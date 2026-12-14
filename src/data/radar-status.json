@@ -1,9 +1,9 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-14T20:50:57.637Z",
-  "ultimaExecucaoOk": "2026-12-14T20:50:57.637Z",
+  "ultimaTentativa": "2026-12-14T20:54:21.796Z",
+  "ultimaExecucaoOk": "2026-12-14T20:54:21.796Z",
   "totalItens": 41,
-  "totalNovos": 4,
+  "totalNovos": 0,
   "iaUtilizada": false,
   "fontes": [
     {
@@ -12,8 +12,8 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 9,
-      "itensNovos": 4,
-      "duracaoMs": 864,
+      "itensNovos": 0,
+      "duracaoMs": 801,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -24,7 +24,7 @@
       "ok": true,
       "itensLidos": 10,
       "itensNovos": 0,
-      "duracaoMs": 1422,
+      "duracaoMs": 991,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -35,7 +35,7 @@
       "ok": false,
       "itensLidos": 0,
       "itensNovos": 0,
-      "duracaoMs": 884,
+      "duracaoMs": 659,
       "erro": "Nenhum item encontrado na página HTML nfse-noticias. Seletores podem ter mudado.",
       "observacao": null
     }
