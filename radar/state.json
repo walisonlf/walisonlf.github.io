@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-14T16:02:05.275Z",
+  "atualizadoEm": "2026-12-14T20:50:57.637Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -371,6 +371,46 @@
       "publicadoEm": "2026-07-23T03:00:00.000Z",
       "primeiraColeta": "2026-12-14T16:02:05.275Z",
       "arquivo": "src/content/news/2026-07-23-manutencao-no-ambiente-do-cnpj-neste-sabado-25-nao-afetara-os-princi-e70cd97e.md"
+    },
+    "2026-12-14-receita-federal-retem-mercadorias-avaliadas-em-r-2-2-milhoes-durante-3294473d": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-retem-mercadorias-avaliadas-em-r-2-2-milhoes-durante-fiscalizacao-de-onibus-de-turismo-em-foz-do-iguacu",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-retem-mercadorias-avaliadas-em-r-2-2-milhoes-durante-fiscalizacao-de-onibus-de-turismo-em-foz-do-iguacu",
+      "chaveTitulo": "receita federal retem mercadorias avaliadas em r 2 2 milhoes durante fiscalizacao de onibus de turismo em foz do iguacu",
+      "titulo": "Receita Federal retém mercadorias avaliadas em R$ 2,2 milhões durante fiscalização de ônibus de turismo em Foz do Iguaçu",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-14T16:57:51.000Z",
+      "primeiraColeta": "2026-12-14T20:50:57.637Z",
+      "arquivo": "src/content/news/2026-12-14-receita-federal-retem-mercadorias-avaliadas-em-r-2-2-milhoes-durante-3294473d.md"
+    },
+    "2026-12-14-receita-federal-regulamenta-a-utilizacao-de-saldos-credores-da-nao-c-3343c4ed": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-regulamenta-a-utilizacao-de-saldos-credores-da-nao-cumulatividade-de-pis-pasep-e-de-cofins-para-compensacao-com-a-cbs",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-regulamenta-a-utilizacao-de-saldos-credores-da-nao-cumulatividade-de-pis-pasep-e-de-cofins-para-compensacao-com-a-cbs",
+      "chaveTitulo": "receita federal regulamenta a utilizacao de saldos credores da nao cumulatividade de pis pasep e de cofins para compensacao com a cbs",
+      "titulo": "Receita Federal regulamenta a utilização de saldos credores da não-cumulatividade de PIS/Pasep e de Cofins para compensação com a CBS",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-14T15:28:00.000Z",
+      "primeiraColeta": "2026-12-14T20:50:57.637Z",
+      "arquivo": "src/content/news/2026-12-14-receita-federal-regulamenta-a-utilizacao-de-saldos-credores-da-nao-c-3343c4ed.md"
+    },
+    "2026-12-14-comunicado-cashback-desconto-da-contribuicao-sobre-bens-e-servicos-c-61635707": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-cashback-desconto-da-contribuicao-sobre-bens-e-servicos-cbs",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-cashback-desconto-da-contribuicao-sobre-bens-e-servicos-cbs",
+      "chaveTitulo": "comunicado cashback desconto da contribuicao sobre bens e servicos cbs",
+      "titulo": "Comunicado - Cashback Desconto da Contribuição sobre Bens e Serviços (CBS)",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-14T13:41:11.000Z",
+      "primeiraColeta": "2026-12-14T20:50:57.637Z",
+      "arquivo": "src/content/news/2026-12-14-comunicado-cashback-desconto-da-contribuicao-sobre-bens-e-servicos-c-61635707.md"
+    },
+    "2026-12-14-reforma-tributaria-receita-federal-e-comite-gestor-do-ibs-consolidam-1ee478ff": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/reforma-tributaria-receita-federal-e-comite-gestor-do-ibs-consolidam-regras-sobre-documentos-fiscais-eletronicos",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/reforma-tributaria-receita-federal-e-comite-gestor-do-ibs-consolidam-regras-sobre-documentos-fiscais-eletronicos",
+      "chaveTitulo": "reforma tributaria receita federal e comite gestor do ibs consolidam regras sobre documentos fiscais eletronicos",
+      "titulo": "Reforma Tributária: Receita Federal e Comitê Gestor do IBS consolidam regras sobre documentos fiscais eletrônicos",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-14T11:34:02.000Z",
+      "primeiraColeta": "2026-12-14T20:50:57.637Z",
+      "arquivo": "src/content/news/2026-12-14-reforma-tributaria-receita-federal-e-comite-gestor-do-ibs-consolidam-1ee478ff.md"
     }
   }
 }
