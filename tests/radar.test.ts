@@ -95,9 +95,9 @@ test('util: mesmoItem deduplica por URL, chave ou similaridade', () => {
 
 test('util: dataISO aceita ISO, data brasileira e data extensa', () => {
   assert.equal(dataISO('2026-12-14T12:00:00.000Z'), '2026-12-14T12:00:00.000Z');
-  assert.equal(dataISO('08/12/2026'), new Date(2026, 11, 8).toISOString());
-  assert.equal(dataISO('08/12/2026 14:30'), new Date(2026, 11, 8, 14, 30).toISOString());
-  assert.match(dataISO('08 de dezembro de 2026') ?? '', /^2026-12-08T15:00:00\.000Z$/);
+  assert.equal(dataISO('08/12/2026'), '2026-12-08T03:00:00.000Z');
+  assert.equal(dataISO('08/12/2026 14:30'), '2026-12-08T17:30:00.000Z');
+  assert.equal(dataISO('08 de dezembro de 2026'), '2026-12-08T15:00:00.000Z');
   assert.equal(dataISO('sem data'), null);
 });
 

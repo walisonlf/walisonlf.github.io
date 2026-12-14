@@ -133,6 +133,12 @@ const MESES = {
   dez: 11,
 };
 
+function dataBrasilISO(ano, mes, dia, hora = 0, minuto = 0) {
+  // America/Sao_Paulo está em UTC-3 desde 2019, sem horário de verão.
+  // Fixar o fuso evita que a data mude conforme a máquina (CI roda em UTC).
+  return new Date(Date.UTC(ano, mes, dia, hora + 3, minuto)).toISOString();
+}
+
 export function dataISO(valor) {
   if (!valor) return null;
   const texto = limparTexto(valor);
@@ -142,14 +148,7 @@ export function dataISO(valor) {
   const br = texto.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ T](\d{1,2}):(\d{2}))?/);
   if (br) {
     const [, dia, mes, ano, hora = '0', minuto = '0'] = br;
-    const data = new Date(
-      Number(ano),
-      Number(mes) - 1,
-      Number(dia),
-      Number(hora),
-      Number(minuto),
-    );
-    if (!Number.isNaN(data.getTime())) return data.toISOString();
+    return dataBrasilISO(Number(ano), Number(mes) - 1, Number(dia), Number(hora), Number(minuto));
   }
 
   // ISO / RFC 822
@@ -162,8 +161,7 @@ export function dataISO(valor) {
     const [, dia, mesNome, ano] = extenso;
     const mes = MESES[mesNome.slice(0, 3).replace('ç', 'c')];
     if (mes !== undefined) {
-      const data = new Date(Number(ano), mes, Number(dia), 12, 0);
-      if (!Number.isNaN(data.getTime())) return data.toISOString();
+      return dataBrasilISO(Number(ano), mes, Number(dia), 12, 0);
     }
   }
 
