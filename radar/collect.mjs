@@ -75,11 +75,13 @@ for (const fonte of fontesAtivas) {
 
   try {
     const resposta = await baixar(fonte.url, {
-      respeitarRobots: fonte.tipo === 'html',
+      respeitarRobots: fonte.tipo === 'html' || fonte.tipo === 'json',
       accept:
         fonte.tipo === 'html'
           ? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5'
-          : 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5',
+          : fonte.tipo === 'json'
+            ? 'application/json,*/*;q=0.5'
+            : 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5',
     });
 
     let itens = parseFonte(resposta.texto, fonte);

@@ -195,8 +195,45 @@ export function parseHtmlNoticias(html, fonte) {
   return itens;
 }
 
+export function parsePlone(dados, fonte) {
+  // Plone 6 (gov.br) expõe a pasta como JSON em /++api++/...?expand=items.
+  // Pastas internas aparecem como "Document"; só notícias interessam.
+  const itens = lista(dados?.items).filter((item) => item && item['@type'] === 'News Item');
+
+  if (itens.length === 0) {
+    throw new Error(`Nenhum item encontrado na API ${fonte.id}.`);
+  }
+
+  return itens
+    .map((item) => {
+      const titulo = limparTexto(item.title ?? item.nav_title ?? '');
+      const url = urlSegura(item['@id'] ?? '');
+      if (!titulo || !url) return null;
+      return {
+        titulo: truncar(titulo, 240),
+        url,
+        urlCanonica: canonizarUrl(url),
+        chaveTitulo: chaveTitulo(titulo),
+        resumoOriginal: truncar(limparTexto(item.description ?? ''), 1200),
+        publicadoEm: dataISO(item.effective ?? item.created ?? null),
+        categoriaOficial: limparTexto(item.type_title ?? ''),
+        autor: limparTexto(item.creators?.[0] ?? ''),
+        fonteId: fonte.id,
+      };
+    })
+    .filter(Boolean);
+}
+
 export function parseFonte(conteudo, fonte) {
-  return fonte.tipo === 'rss' || fonte.tipo === 'atom'
-    ? parseFeed(conteudo, fonte)
-    : parseHtmlNoticias(conteudo, fonte);
+  if (fonte.tipo === 'rss' || fonte.tipo === 'atom') return parseFeed(conteudo, fonte);
+  if (fonte.tipo === 'json') {
+    let dados;
+    try {
+      dados = JSON.parse(conteudo);
+    } catch (erro) {
+      throw new Error(`JSON inválido em ${fonte.id}: ${erro.message}`);
+    }
+    return parsePlone(dados, fonte);
+  }
+  return parseHtmlNoticias(conteudo, fonte);
 }

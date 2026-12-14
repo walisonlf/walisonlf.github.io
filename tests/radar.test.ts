@@ -15,7 +15,7 @@ import {
   urlSegura,
   hash,
 } from '../radar/lib/util.mjs';
-import { parseFeed, parseHtmlNoticias } from '../radar/lib/parse.mjs';
+import { parseFeed, parseHtmlNoticias, parsePlone } from '../radar/lib/parse.mjs';
 import { classificarItem, pareceFiscal } from '../radar/lib/classify.mjs';
 import { idNoticia, indexarEstado } from '../radar/lib/store.mjs';
 import { CATEGORIAS, RELEVANCIAS, fontes } from '../radar/sources.config.mjs';
@@ -198,6 +198,32 @@ test('parse: Atom com entry, link href e summary', () => {
 
 test('parse: feed vazio lança erro claro', () => {
   assert.throws(() => parseFeed('<rss><channel></channel></rss>', fonteRss), /Nenhum item/);
+});
+
+test('parse: API Plone 6 ignora pastas e lê notícias', () => {
+  const dados = {
+    items: [
+      {
+        '@type': 'Document',
+        '@id': 'https://www.gov.br/nfse/pt-br/noticias/ultimas-noticias',
+        title: 'Últimas notícias',
+      },
+      {
+        '@type': 'News Item',
+        '@id': 'https://www.gov.br/nfse/pt-br/noticias/nota-tecnica-009',
+        title: 'Publicada a Nota Técnica 009',
+        effective: '2026-12-08T12:00:00+00:00',
+      },
+    ],
+  };
+
+  const itens = parsePlone(dados, { ...fonteRss, id: 'nfse-noticias' });
+  assert.equal(itens.length, 1);
+  assert.equal(itens[0]!.titulo, 'Publicada a Nota Técnica 009');
+  assert.equal(itens[0]!.url, 'https://www.gov.br/nfse/pt-br/noticias/nota-tecnica-009');
+  assert.equal(itens[0]!.publicadoEm, '2026-12-08T12:00:00.000Z');
+  assert.equal(itens[0]!.fonteId, 'nfse-noticias');
+  assert.throws(() => parsePlone({ items: [] }, fonteRss), /Nenhum item/);
 });
 
 test('parse: HTML com seletores e URL relativa', () => {

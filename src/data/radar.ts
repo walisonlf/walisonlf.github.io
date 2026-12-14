@@ -110,7 +110,7 @@ export const fontesMonitoradas: FonteRadar[] = [
     nome: 'Portal Nacional da NFS-e',
     url: 'https://www.gov.br/nfse/pt-br/noticias',
     coletaAutomatica: true,
-    observacao: 'Notícias coletadas automaticamente pela listagem oficial.',
+    observacao: 'Notícias coletadas automaticamente pela API oficial do portal.',
   },
   {
     id: 'cte',
