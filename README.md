@@ -75,9 +75,10 @@ quebrariam — nesse caso é necessário configurar `base` no `astro.config.mjs`
 Depois do primeiro push, em **Settings → Pages**, selecione a origem
 **GitHub Actions**.
 
-O workflow `.github/workflows/radar.yml` roda a coleta às 09:00 e 21:00 UTC
-(06:00 e 18:00 de Brasília) e também pode ser disparado manualmente na aba
-**Actions**. Ele commita as notícias novas, o que dispara a publicação.
+O workflow `.github/workflows/radar.yml` roda a coleta **4× por dia, a cada
+6 horas** (00h, 06h, 12h e 18h de Brasília) e também pode ser disparado
+manualmente na aba **Actions**. Ele commita as notícias novas, o que dispara
+a publicação.
 
 ## Estrutura
 

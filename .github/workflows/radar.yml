@@ -1,12 +1,14 @@
 name: Radar Tributário
 
 # Coleta automática das fontes oficiais.
-# Fuso: UTC. 09:00 e 21:00 UTC = 06:00 e 18:00 em Brasília.
+# 4 execuções por dia, a cada 6 horas. O minuto 17 evita o pico de
+# agendamentos do GitHub (topo da hora costuma atrasar).
+# UTC 03, 09, 15 e 21 = Brasília 00, 06, 12 e 18.
 # As notícias novas entram como commit, o que dispara a publicação do site.
 
 on:
   schedule:
-    - cron: '0 9,21 * * *'
+    - cron: '17 3,9,15,21 * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,7 @@ jobs:
   coletar:
     name: Coletar e publicar notícias
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:

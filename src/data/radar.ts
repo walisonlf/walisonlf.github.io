@@ -1,4 +1,5 @@
 import statusGerado from './radar-status.json';
+import { site } from '../config/site';
 
 /**
  * Metadados de exibição do Radar.
@@ -195,7 +196,7 @@ export function statusAtualizacao(agora = new Date()): {
   return {
     ultima,
     horasDesde: horas,
-    desatualizado: horas > 12,
+    desatualizado: horas > site.radar.atrasoAlertaHoras,
     nuncaAtualizado: false,
   };
 }

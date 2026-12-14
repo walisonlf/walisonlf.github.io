@@ -47,7 +47,7 @@ export const site = {
     descricao:
       'Monitoramento de publicações oficiais que podem afetar a operação fiscal das empresas.',
     /** Janela nominal de coleta, em horas (configurada no workflow do GitHub Actions). */
-    intervaloHoras: 5,
+    intervaloHoras: 6,
     /** Após este atraso, o site sinaliza atualização pendente. */
     atrasoAlertaHoras: Number(import.meta.env.RADAR_STALE_HOURS || 12) || 12,
   },
