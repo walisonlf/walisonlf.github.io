@@ -399,3 +399,27 @@ test('config: fontes ativas têm id único e categoria válida', () => {
     assert.match(fonte.url, /^https:\/\//);
   }
 });
+
+test('config: resoluções do CGIBS descartam atos internos, não os fiscais', () => {
+  const resolucoes = fontes.find((fonte) => fonte.id === 'cgibs-resolucoes');
+  assert.ok(resolucoes?.excluirConteudo, 'fonte sem excluirConteudo');
+  const filtro = new RegExp(resolucoes.excluirConteudo, 'i');
+
+  const internos = [
+    'Publica a Proposta Orçamentária do Comitê Gestor do IBS para 2026.',
+    'Dispõe sobre o processo de eleição do Presidente e dos Vice-Presidentes do CGIBS.',
+    'Institui Comissões de Trabalho de caráter transitório no âmbito do CGIBS.',
+    'Institui o Sistema Eletrônico de Informações – SEI como sistema oficial.',
+    'Adota o marco regulamentar federal de licitações e contratações.',
+    'Estabelece diretrizes para a ampliação da força de trabalho do CGIBS.',
+    'Dispõe sobre a tipologia e a publicidade dos atos do CGIBS.',
+  ];
+  for (const ementa of internos) assert.ok(filtro.test(ementa), `não excluiu: ${ementa}`);
+
+  const fiscais = [
+    'Regulamenta o Imposto sobre Bens e Serviços (IBS) e dá outras providências.',
+    'Altera a Resolução CGIBS nº 6, de 30 de abril de 2026, que regulamenta o IBS.',
+    'Dispõe sobre obrigações acessórias do IBS e da CBS.',
+  ];
+  for (const ementa of fiscais) assert.ok(!filtro.test(ementa), `excluiu indevidamente: ${ementa}`);
+});

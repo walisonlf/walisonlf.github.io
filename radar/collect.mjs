@@ -220,6 +220,18 @@ const algumSucesso = resultados.some((resultado) => resultado.ok);
 const todosFalharam = resultados.length > 0 && !algumSucesso;
 const falhas = resultados.filter((resultado) => !resultado.ok);
 
+// Numa execução parcial (`--fonte=...`), mantém no status o último resultado
+// conhecido das demais fontes para o site não exibir apenas uma fonte.
+const ordemFontes = new Map(fontes.map((fonte, indice) => [fonte.id, indice]));
+const resultadosStatus = filtroFonte
+  ? [
+      ...resultados,
+      ...(statusAnterior.fontes ?? []).filter(
+        (anterior) => !resultados.some((resultado) => resultado.id === anterior.id),
+      ),
+    ].sort((a, b) => (ordemFontes.get(a.id) ?? 99) - (ordemFontes.get(b.id) ?? 99))
+  : resultados;
+
 let aviso = null;
 if (todosFalharam) {
   aviso = 'Nenhuma fonte pôde ser coletada nesta execução. O conteúdo anterior foi preservado.';
@@ -236,7 +248,7 @@ const status = {
   totalItens: Object.keys(estado.itens).length,
   totalNovos: novasNoticias.length,
   iaUtilizada: iaUsadas > 0,
-  fontes: resultados,
+  fontes: resultadosStatus,
   aviso,
 };
 
