@@ -1,13 +1,13 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { resolverSiteUrl } from './dominio.mjs';
 
 /**
- * Domínio de publicação.
- * Defina SITE_URL no ambiente (ou em .env) antes de publicar.
- * O fallback existe apenas para o build não quebrar em ambiente local.
+ * Domínio de publicação — definido em dominio.mjs (fonte única).
+ * Defina SITE_URL no ambiente antes de publicar; o fallback evita quebrar o build local.
  */
-const SITE_URL = process.env.SITE_URL || 'https://walisonlf.github.io';
+const SITE_URL = resolverSiteUrl();
 
 export default defineConfig({
   site: SITE_URL,

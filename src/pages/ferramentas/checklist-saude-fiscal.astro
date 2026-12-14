@@ -134,7 +134,7 @@ const opcoes = [
           <div class="barra-lista" data-dimensoes-saude></div>
         </div>
 
-        <div class="resultado-bloco">
+        <div class="resultado-bloco" data-bloco-prioridades-saude>
           <h3 class="resultado-bloco__titulo">
             <Icon name="target" size={17} />
             Prioridades de atenção
@@ -266,6 +266,7 @@ const opcoes = [
     const metricas = resultado.querySelector<HTMLElement>('[data-metricas-saude]');
     const dimensoes = resultado.querySelector<HTMLElement>('[data-dimensoes-saude]');
     const prioridades = resultado.querySelector<HTMLElement>('[data-prioridades-saude]');
+    const blocoPrioridades = resultado.querySelector<HTMLElement>('[data-bloco-prioridades-saude]');
 
     if (numero) numero.textContent = `${r.pontuacao}/100`;
     if (nivel) {
@@ -314,7 +315,9 @@ const opcoes = [
         .join('');
     }
 
-    if (prioridades) {
+    if (blocoPrioridades) blocoPrioridades.hidden = r.pontuacao >= 100;
+
+    if (prioridades && r.pontuacao < 100) {
       const principais = r.prioridades.slice(0, 4);
       prioridades.innerHTML = principais
         .map(

@@ -5,6 +5,7 @@ import {
   canonizarUrl,
   chaveTitulo,
   dataBR,
+  dataDoTitulo,
   dataISO,
   jsonSeguro,
   limparTexto,
@@ -18,7 +19,7 @@ import {
 import { parseFeed, parseHtmlNoticias, parsePlone } from '../radar/lib/parse.mjs';
 import { classificarItem, pareceFiscal } from '../radar/lib/classify.mjs';
 import { idNoticia, indexarEstado } from '../radar/lib/store.mjs';
-import { CATEGORIAS, RELEVANCIAS, fontes } from '../radar/sources.config.mjs';
+import { CATEGORIAS, FORA_DO_ESCOPO, RELEVANCIAS, fontes } from '../radar/sources.config.mjs';
 
 const fonteRss = {
   id: 'teste-rss',
@@ -326,6 +327,66 @@ test('classify: filtra assunto não fiscal sem olhar o corpo', () => {
   );
 });
 
+test('datas: data do ato no título prevalece sobre a disponibilização no site', () => {
+  assert.equal(
+    dataDoTitulo('ATO CONJUNTO RFB/CGIBS Nº 11, DE 9 DE DEZEMBRO DE 2026'),
+    '2026-12-09T03:00:00.000Z',
+  );
+  assert.equal(
+    dataDoTitulo('ATO TÉCNICO CONJUNTO RFB/CGIBS Nº 3, DE 02 DE SETEMBRO DE 2026'),
+    '2026-09-02T03:00:00.000Z',
+  );
+  assert.equal(dataDoTitulo('Notícia sem data no título'), null);
+});
+
+test('datas: ISO sem fuso é lida como horário de Brasília', () => {
+  assert.equal(dataISO('2026-12-09'), '2026-12-09T03:00:00.000Z');
+  assert.equal(dataISO('2026-12-09T14:30'), '2026-12-09T17:30:00.000Z');
+  assert.equal(dataISO('2026-12-09T14:30:00Z'), '2026-12-09T14:30:00.000Z');
+  assert.equal(dataISO('09/12/2026'), '2026-12-09T03:00:00.000Z');
+});
+
+test('parse: ato usa a data do título, não a data de disponibilização do PDF', () => {
+  const html = `
+    <article>
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <h4 class="panel-title">ATO TÉCNICO CONJUNTO Nº 15, DE 9 DE DEZEMBRO DE 2026</h4>
+        </div>
+        <div class="panel-body">
+          <p><a href="/arquivos/ato-15.pdf">Ato Técnico 15 (.pdf)</a></p>
+          <p>Publicado e disponibilizado no site do CGIBS em 15/12/2026</p>
+        </div>
+      </div>
+    </article>`;
+  const fonte = {
+    id: 'teste-ato',
+    nome: 'Atos de teste',
+    orgao: 'Órgão de teste',
+    tipo: 'html',
+    dataDoTitulo: true,
+    categoriaPadrao: 'Reforma Tributária',
+    url: 'https://exemplo.gov.br/atos',
+    seletores: {
+      item: 'article div.panel.panel-default',
+      titulo: '.panel-title',
+      link: '.panel-body a[href$=".pdf"]',
+      dataRegex: 'em\\s*(\\d{2}\\/\\d{2}\\/\\d{4})',
+    },
+  };
+  const [item] = parseHtmlNoticias(html, fonte);
+  assert.equal(item.publicadoEm, '2026-12-09T03:00:00.000Z');
+});
+
+test('config: filtro de escopo descarta pauta administrativa e preserva atos', () => {
+  const fora = new RegExp(FORA_DO_ESCOPO, 'i');
+  assert.ok(fora.test('Manutenção no ambiente do CNPJ neste sábado'));
+  assert.ok(fora.test('Receita Federal lança nova edição da Revista de Estudos Tributários'));
+  assert.ok(fora.test('Receita Federal participa da entrega do Selo Gertrudes Maria'));
+  assert.ok(!fora.test('ATO CONJUNTO RFB/CGIBS Nº 11, DE 9 DE DEZEMBRO DE 2026'));
+  assert.ok(!fora.test('Liberadas novas APIs para Apuração de CBS'));
+});
+
 test('classify: categoria e relevância respeitam os vocabulários', () => {
   const item = {
     titulo: 'Publicada a Nota Técnica 009 com evoluções da NFS-e',
@@ -338,8 +399,8 @@ test('classify: categoria e relevância respeitam os vocabulários', () => {
   assert.ok(RELEVANCIAS.includes(resultado.relevancia));
   assert.equal(resultado.origemResumo, 'automatico');
   assert.match(resultado.motivoRelevancia, /classificação é indicativa/i);
-  assert.match(resultado.analiseWlf, /revisão humana/i);
-  assert.match(resultado.resumo, /sem uso de IA/i);
+  assert.match(resultado.analiseWlf, /leitura gerada automaticamente/i);
+  assert.match(resultado.resumo, /resumo automático/i);
 });
 
 test('classify: urgência só com termo explícito de prazo imediato', () => {

@@ -73,13 +73,97 @@ const faqJsonLd = {
         {planos.map((plano) => <PlanCard plano={plano} />)}
       </div>
 
-      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+      <div class="aviso aviso--gold" role="note" style="margin-top: 1.5rem;">
+        <Icon name="check-circle" size={20} />
+        <p>
+          <strong>Abatimento visível:</strong> os R$ 990 do Diagnóstico Essencial são abatidos
+          integralmente se você contratar o Completo ou a Correção Assistida em até 30 dias.
+        </p>
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 0.9rem;">
         <Icon name="info" size={20} />
         <p>
           <strong>Escopo, não promessa.</strong> Os diagnósticos identificam riscos, oportunidades e
           impactos estimados. Nenhum plano garante redução de carga tributária, classificação fiscal
           definitiva ou resultado financeiro.
         </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="como-funciona">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Como funciona</span>
+        <h2>Quatro passos, do primeiro contato ao plano de ação.</h2>
+        <p class="lead">
+          O prazo começa após o recebimento dos arquivos completos definidos no escopo. Antes disso,
+          a conversa serve para confirmar se o plano faz sentido para a sua operação.
+        </p>
+      </header>
+
+      <ol class="passos-plano">
+        <li class="passo-plano">
+          <span class="passo-plano__numero">01</span>
+          <h3>Conversa inicial</h3>
+          <p>
+            Contexto, regime tributário, portfólio e objetivo. Sem formulário longo: a primeira
+            conversa é para saber se o diagnóstico resolve o problema.
+          </p>
+        </li>
+        <li class="passo-plano">
+          <span class="passo-plano__numero">02</span>
+          <h3>Escopo e arquivos</h3>
+          <p>
+            Lista objetiva do que será analisado: NF-e, SPED Fiscal, EFD Contribuições (quando
+            aplicável), cadastro de produtos e informações de contexto.
+          </p>
+        </li>
+        <li class="passo-plano">
+          <span class="passo-plano__numero">03</span>
+          <h3>Análise e relatório</h3>
+          <p>
+            Leitura dos documentos, classificação dos achados por gravidade e estimativas com
+            premissas explícitas. O relatório separa fato, hipótese e recomendação.
+          </p>
+        </li>
+        <li class="passo-plano">
+          <span class="passo-plano__numero">04</span>
+          <h3>Devolutiva e plano 30/60/90</h3>
+          <p>
+            Reunião para explicar o que foi encontrado, o que priorizar e o que depende de decisão da
+            empresa. No Completo, o plano já sai organizado por prazo e responsável.
+          </p>
+        </li>
+      </ol>
+
+      <div class="split split--2" style="margin-top: 2rem;">
+        <article class="card card--gold-top">
+          <span class="eyebrow">Exemplo fictício</span>
+          <h3>Uma distribuidora do Lucro Presumido</h3>
+          <p>
+            Na amostra de 50 itens, 12 apresentavam divergência entre NCM, CEST e a regra de ST
+            aplicada; o cClassTrib ainda não estava preenchido no cadastro. A recomendação foi
+            corrigir o cadastro antes de 2027 e revisar a precificação das operações interestaduais,
+            com validação em duas rodadas.
+          </p>
+          <p class="small muted">
+            Exemplo criado apenas para ilustrar o formato da entrega. Não descreve cliente real, não
+            usa dados reais e não representa resultado obtido.
+          </p>
+        </article>
+
+        <article class="card">
+          <h3>O que fica fora do diagnóstico</h3>
+          <ul class="check-list check-list--x">
+            {foraDoEscopo.map((item) => <li>{item}</li>)}
+          </ul>
+          <p class="small muted" style="margin-top: 0.75rem;">
+            A execução das alterações é da empresa, do contador ou do fornecedor do ERP. A WLF
+            orienta, prioriza e valida dentro do escopo contratado.
+          </p>
+        </article>
       </div>
     </div>
   </section>
@@ -119,6 +203,17 @@ const faqJsonLd = {
           </p>
         </article>
       </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+        <Icon name="calculator" size={20} />
+        <p>
+          <strong>Por que a Correção Assistida começa em R$ 3.900?</strong> O valor parte do
+          Diagnóstico Completo (R$ 2.200) e acrescenta plano de correção priorizado, regras de
+          cadastro prontas para aplicação, treinamento da equipe, até duas rodadas de validação e
+          acompanhamento de 30 dias. O escopo final é definido após o diagnóstico — não há correção
+          ilimitada nem parametrização ilimitada de ERP.
+        </p>
+      </div>
     </div>
   </section>
 
@@ -133,6 +228,7 @@ const faqJsonLd = {
         </p>
       </header>
 
+      <p class="tabela-dica small muted">Deslize a tabela para o lado para comparar os três planos.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela comparativa dos planos">
         <table class="compare-table">
           <thead>
@@ -179,7 +275,70 @@ const faqJsonLd = {
 </BaseLayout>
 
 <style>
+  .tabela-dica {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .tabela-dica {
+      display: block;
+      margin: 0 0 0.55rem;
+    }
+  }
+
   .planos-grade {
     align-items: stretch;
+  }
+
+  .passos-plano {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.9rem;
+    counter-reset: passo;
+  }
+
+  .passo-plano {
+    position: relative;
+    background: var(--white);
+    border: 1px solid var(--ice-200);
+    border-radius: 14px;
+    padding: 1.25rem 1.35rem;
+    margin: 0;
+  }
+
+  .passo-plano__numero {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--gold-700);
+    margin-bottom: 0.35rem;
+  }
+
+  .passo-plano h3 {
+    font-size: 1rem;
+    margin: 0 0 0.3rem;
+  }
+
+  .passo-plano p {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--ink-600);
+  }
+
+  @media (min-width: 720px) {
+    .passos-plano {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .passos-plano {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 </style>

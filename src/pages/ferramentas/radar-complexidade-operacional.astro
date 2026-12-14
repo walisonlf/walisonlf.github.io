@@ -261,7 +261,7 @@ const ferramenta = ferramentasPorSlug.get('radar-complexidade-operacional')!;
       metricas.innerHTML = `
         <div class="metrica">
           <span class="metrica__rotulo">Pontos</span>
-          <span class="metrica__valor">${formatarNumero(r.pontos)} de ${r.pontosMaximos}</span>
+          <span class="metrica__valor">${formatarNumero(r.pontos, Number.isInteger(r.pontos) ? 0 : 1)} de ${formatarNumero(r.pontosMaximos)}</span>
           <span class="metrica__nota">Soma dos pesos dos fatores.</span>
         </div>
         <div class="metrica">

@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import FAQ from '../components/FAQ.astro';
 import PlanCard from '../components/PlanCard.astro';
+import Monograma from '../components/Monograma.astro';
 import NewsCard from '../components/NewsCard.astro';
 import CTABand from '../components/CTABand.astro';
 import { site } from '../config/site';
@@ -16,12 +17,36 @@ import { statusRadar, statusAtualizacao } from '../data/radar';
 import { formatarDataHora } from '../lib/format';
 import { getCollection } from 'astro:content';
 
-const noticias = (await getCollection('noticias'))
-  .sort((a, b) => Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) - Date.parse(a.data.publicadoEm ?? a.data.coletadoEm))
+const todasNoticias = (await getCollection('noticias')).sort(
+  (a, b) =>
+    Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) -
+    Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),
+);
+
+/** Curadoria da home: 3 itens, sem títulos repetidos sobre o mesmo ato. */
+const vistos = new Set<string>();
+const noticias = todasNoticias
+  .filter((noticia) => {
+    const chave = noticia.data.titulo
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+      .split(' ')
+      .slice(0, 6)
+      .join(' ');
+    if (vistos.has(chave)) return false;
+    vistos.add(chave);
+    return true;
+  })
   .slice(0, 3);
 
 const atualizacao = statusAtualizacao();
-const ferramentasDestaque = ferramentas.slice(0, 6);
+const slugsDestaque = ['checklist-reforma-2027', 'calculadora-split-payment', 'simulador-cbs-ibs-margem'];
+const ferramentasDestaque = slugsDestaque
+  .map((slug) => ferramentas.find((ferramenta) => ferramenta.slug === slug))
+  .filter((ferramenta): ferramenta is (typeof ferramentas)[number] => Boolean(ferramenta));
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -35,39 +60,38 @@ const faqJsonLd = {
 ---
 
 <BaseLayout
-  titulo="Consultoria fiscal e tributária para decisões melhores"
-  descricao="WLF Inteligência Fiscal: diagnóstico fiscal, preparação para a Reforma Tributária, ferramentas gratuitas e Radar Tributário com fontes oficiais."
+  titulo="Consultoria fiscal e tributária em Contagem e Belo Horizonte"
+  descricao="WLF Soluções Fiscais: diagnóstico fiscal, preparação para a Reforma 2027, ferramentas gratuitas e Radar Tributário. Atendimento em Contagem, BH e remoto para todo o Brasil."
   jsonLd={faqJsonLd}
   palavrasChave={['consultoria fiscal', 'reforma tributária', 'IBS', 'CBS', 'ICMS-ST', 'DIFAL', 'SPED', 'radar tributário']}
 >
   <section class="home-hero">
     <div class="container home-hero__grade">
       <div class="home-hero__texto">
-        <span class="eyebrow">Consultoria fiscal e tributária · Inteligência aplicada</span>
-        <h1>Sua operação fiscal precisa de inteligência, não apenas de conformidade.</h1>
+        <span class="eyebrow">Consultoria Fiscal e Reforma Tributária</span>
+        <h1>Diagnóstico fiscal e Reforma 2027 para Lucro Real e Presumido.</h1>
         <p class="home-hero__lead">
-          A WLF lê documentos, cadastros e processos para identificar riscos, organizar prioridades
-          e apoiar decisões — com foco em ICMS-ST, DIFAL, créditos, obrigações acessórias e na
-          transição para o IBS e a CBS.
+          Para quem precisa decidir com clareza: você recebe um relatório com riscos priorizados,
+          documentos analisados e um plano de ação de 30, 60 e 90 dias — a partir de R$ 990.
         </p>
         <div class="btn-row home-hero__acoes">
-          <CTAWhatsApp contexto="diagnostico" rotulo="Conversar sobre meu cenário" variante="gold" tamanho="lg" />
+          <CTAWhatsApp contexto="diagnostico" rotulo="Falar no WhatsApp" variante="gold" tamanho="lg" />
           <a class="btn btn--ghost btn--lg" href="/servicos-e-planos">
-            Ver diagnósticos e planos
+            Ver planos e preços
             <Icon name="arrow-right" size={17} />
           </a>
         </div>
         <ul class="home-hero__marcas" aria-label="Características do atendimento">
+          <li><Icon name="map-pin" size={17} /> Contagem, Belo Horizonte e região metropolitana</li>
+          <li><Icon name="phone" size={17} /> Atendimento remoto para todo o Brasil</li>
           <li><Icon name="shield" size={17} /> Mais de 15 anos em rotinas fiscais</li>
-          <li><Icon name="map-pin" size={17} /> Presencial em MG e remoto no Brasil</li>
-          <li><Icon name="sparkles" size={17} /> 9 ferramentas gratuitas</li>
         </ul>
       </div>
 
       <div class="home-hero__painel" aria-label="Como o trabalho da WLF se organiza">
         <div class="painel">
           <div class="painel__topo">
-            <span class="painel__selo"><Icon name="shield" size={16} /> Inteligência fiscal</span>
+            <span class="painel__selo"><Icon name="shield" size={16} /> Leitura fiscal</span>
             <span class="painel__status"><span aria-hidden="true"></span> Radar ativo</span>
           </div>
 
@@ -174,9 +198,10 @@ const faqJsonLd = {
         <span class="eyebrow">Reforma Tributária</span>
         <h2>A mudança já está no seu documento fiscal.</h2>
         <p class="reforma-home__lead">
-          O período de teste começou em 2026. A cobrança da CBS e o Imposto Seletivo estão previstos
-          para 2027, e a substituição gradual de ICMS e ISS pelo IBS segue até 2033. Cadastro, ERP,
-          preços e caixa precisam ser preparados antes.
+          Em 2026, CBS (0,9%) e IBS (0,1%) aparecem apenas como destaque informativo. Em
+          01/01/2027, PIS e Cofins são extintos e a CBS passa a ser cobrada, com alíquota de
+          referência de 10,4%; o Imposto Seletivo começa em 02/02/2027 (MP 1.399/2026). O split
+          payment entra de forma gradual e facultativa. ICMS e ISS seguem até 2033.
         </p>
         <div class="btn-row">
           <a class="btn btn--gold" href="/reforma-tributaria">
@@ -198,8 +223,8 @@ const faqJsonLd = {
         <li>
           <span class="linha-tempo-mini__ano">2027</span>
           <div>
-            <strong>CBS e Imposto Seletivo</strong>
-            <p>Início da cobrança da CBS e do IS; split payment começa de forma gradual.</p>
+            <strong>CBS, Imposto Seletivo e fim do PIS/Cofins</strong>
+            <p>PIS e Cofins extintos em 01/01; CBS cobrada; IS a partir de 02/02. Split payment gradual e facultativo.</p>
           </div>
         </li>
         <li>
@@ -290,8 +315,8 @@ const faqJsonLd = {
           <h2>Publicações oficiais, sem ruído e sem alarmismo.</h2>
           <p class="lead">
             Monitoramento de fontes oficiais com classificação por categoria e relevância. Cada
-            item separa a informação oficial, o resumo automático e a leitura da WLF — esta última
-            pendente de revisão humana.
+            item separa a informação oficial, o resumo automático e a leitura da WLF, sempre com
+            link para o ato original.
           </p>
         </div>
         <div class="radar-home__status" role="status">
@@ -301,7 +326,7 @@ const faqJsonLd = {
               ? formatarDataHora(statusRadar.ultimaExecucaoOk)
               : 'Aguardando primeira coleta'}
           </strong>
-          <span class="small muted">{statusRadar.totalItens} publicações no acervo</span>
+          <span class="small muted">{todasNoticias.length} publicações no acervo</span>
           {atualizacao.desatualizado && (
             <span class="badge badge--warn">Atualização pendente</span>
           )}
@@ -330,17 +355,38 @@ const faqJsonLd = {
 
   <section class="section section--ice sobre-home">
     <div class="container sobre-home__grade">
-      <div class="sobre-home__marca" aria-hidden="true">
-        <span>W</span><span>L</span><span>F</span>
-        <p>Inteligência<br />Fiscal</p>
+      <div class="sobre-home__retrato">
+        {site.foto ? (
+          <img
+            src={site.foto}
+            alt={`Retrato de ${site.responsavel}`}
+            width="360"
+            height="420"
+            loading="lazy"
+          />
+        ) : (
+          <div
+            class="sobre-home__placeholder"
+            role="img"
+            aria-label="Espaço reservado para foto profissional de Walison Leopoldino Ferreira Sol"
+          >
+            <Monograma size={64} />
+            <span>Foto profissional em atualização</span>
+          </div>
+        )}
+        <ul class="sobre-home__credenciais">
+          <li><Icon name="shield" size={16} /> CRC ativo</li>
+          <li><Icon name="database" size={16} /> SAP S/4HANA Key User</li>
+          <li><Icon name="clock" size={16} /> 15+ anos em rotinas fiscais</li>
+        </ul>
       </div>
       <div>
-        <span class="eyebrow">Sobre a WLF</span>
-        <h2>Experiência fiscal com linguagem de gestão.</h2>
+        <span class="eyebrow">Quem conduz</span>
+        <h2>Walison Leopoldino Ferreira Sol</h2>
         <p>
-          Walison Leopoldino Ferreira Sol atua há mais de 15 anos na área fiscal e tributária, com
-          experiência em ICMS, ICMS-ST, DIFAL, PIS/COFINS, obrigações acessórias, benefícios fiscais
-          e importação. Também soma vivência em SAP S/4HANA como Key User, SAP Fiori e Tax One.
+          Consultor fiscal e tributário, com mais de 15 anos em ICMS, ICMS-ST, DIFAL, PIS/Cofins,
+          obrigações acessórias, benefícios fiscais e importação. Somou vivência em SAP S/4HANA como
+          Key User, SAP Fiori e Tax One — a ponte entre a regra fiscal e o sistema que a executa.
         </p>
         <p>
           A WLF nasce para aproximar a operação, os sistemas e a decisão. O objetivo não é entregar
@@ -828,38 +874,63 @@ const faqJsonLd = {
     align-items: center;
   }
 
-  .sobre-home__marca {
+  .sobre-home__retrato {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.4rem;
+    gap: 0.9rem;
     max-width: 21rem;
-    padding: 1.6rem;
-    border: 1px solid var(--line-200, #dfe5ec);
+    min-width: 0;
+  }
+
+  .sobre-home__retrato img {
+    width: 100%;
+    height: auto;
     border-radius: 16px;
-    background: var(--white);
+    border: 1px solid var(--line-200, #dfe5ec);
+    display: block;
+  }
+
+  .sobre-home__placeholder {
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+    min-height: 11rem;
+    padding: 1.9rem 1.5rem;
+    border: 1px dashed var(--line-300, #c9d3df);
+    border-radius: 16px;
+    background:
+      radial-gradient(320px 200px at 50% 10%, rgba(201, 165, 72, 0.16), transparent 70%),
+      var(--white);
     text-align: center;
   }
 
-  .sobre-home__marca span {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    background: var(--navy-900);
-    color: var(--gold-300);
-    font-family: var(--font-display, inherit);
-    font-size: clamp(2rem, 5vw, 3rem);
-    font-weight: 700;
-    border-radius: 10px;
-  }
-
-  .sobre-home__marca p {
-    grid-column: 1 / -1;
-    margin: 0.6rem 0 0;
-    font-size: 0.78rem;
-    letter-spacing: 0.22em;
+  .sobre-home__placeholder span {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-500);
-    line-height: 1.6;
+    line-height: 1.5;
+  }
+
+  .sobre-home__credenciais {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    color: var(--ink-600);
+  }
+
+  .sobre-home__credenciais li {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+  }
+
+  .sobre-home__credenciais svg {
+    color: var(--gold-700);
+    flex: none;
   }
 
   .sobre-home h2 {

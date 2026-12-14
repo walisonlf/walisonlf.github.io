@@ -11,8 +11,8 @@ categoria: "IBS"
 relevancia: "Atenção"
 motivoRelevancia: "Classificação automática: Atenção. O título menciona \"prazo\", termo associado a prazo, orientação ou atualização operacional. A classificação é indicativa e não representa urgência legal."
 resumoOficial: "Prorrogação até 15 de dezembro de 2026 amplia o prazo para que as cooperativas realizem os procedimentos necessários à opção pelo regime aplicável em 2027. Mais de 5 mil opções já foram registradas."
-resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: Prorrogação até 15 de dezembro de 2026 amplia o prazo para que as cooperativas realizem os procedimentos necessários à opção pelo regime aplicável em 2027. Mais de 5 mil opções já foram registradas."
-analiseWlf: "O que observar: se o ato muda regras do IBS, do CGIBS, de classificação tributária, alíquotas ou obrigações acessórias. Avalie o impacto em cadastro, documentos fiscais, créditos e precificação. Comitê Gestor do IBS divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+resumo: "Resumo automático, a partir do texto oficial: Prorrogação até 15 de dezembro de 2026 amplia o prazo para que as cooperativas realizem os procedimentos necessários à opção pelo regime aplicável em 2027. Mais de 5 mil opções já foram registradas."
+analiseWlf: "O que observar: se o ato muda regras do IBS, do CGIBS, de classificação tributária, alíquotas ou obrigações acessórias. Avalie o impacto em cadastro, documentos fiscais, créditos e precificação. Comitê Gestor do IBS divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
 ---

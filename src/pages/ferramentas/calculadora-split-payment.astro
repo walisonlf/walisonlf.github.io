@@ -17,13 +17,23 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
   limitacoes={[
     'Não calcula imposto devido, alíquota efetiva, CBS, IBS ou Imposto Seletivo.',
     'Não considera calendário de recolhimento, compensações, créditos ou fluxo detalhado por nota.',
-    'O split payment terá regras operacionais definidas pela regulamentação; o modelo é simplificado.',
+    'O split payment entra de forma gradual e facultativa em 2027; regras operacionais e escopo ainda dependem da regulamentação.',
     'Não substitui projeção financeira com dados reais de contas a receber.',
   ]}
   revisao="2026-12-14"
   relacionados={['simulador-cbs-ibs-margem', 'checklist-reforma-2027', 'calculadora-retrabalho-fiscal']}
 >
   <div class="wlf-tool">
+    <div class="aviso aviso--neutral" role="note">
+      <Icon name="info" size={20} />
+      <p>
+        <strong>Como o split payment entra em 2027.</strong> A implementação é gradual e
+        facultativa, com escopo e operações definidos pela regulamentação. Não há, hoje, alíquota
+        única de retenção: os percentuais abaixo são premissas de estudo para medir sensibilidade de
+        caixa.
+      </p>
+    </div>
+
     <div class="tool-box">
       <h2 class="tool-box__titulo">Premissas do seu cenário</h2>
       <p class="tool-box__desc">
@@ -239,7 +249,7 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
 
     if (capital) capital.textContent = formatarMoeda(r.capitalComprometido);
     if (legenda) {
-      legenda.textContent = `Estimativa de capital de giro comprometido com a retenção simulada, considerando ${formatarPercentual(r.percentualDaReceita)} da receita mensal e prazo de ${r.prazoMeses} ${r.prazoMeses === 1 ? 'mês' : 'meses'}.`;
+      legenda.textContent = `Estimativa de capital de giro comprometido com a retenção simulada, considerando ${formatarPercentual(r.percentualDaReceita)} da receita mensal e prazo de ${r.prazoMeses.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${r.prazoMeses === 1 ? 'mês' : 'meses'}.`;
     }
     if (data) data.textContent = `Gerado em ${textoData()}`;
 

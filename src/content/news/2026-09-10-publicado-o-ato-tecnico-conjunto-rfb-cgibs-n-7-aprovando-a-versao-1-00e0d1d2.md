@@ -11,8 +11,8 @@ categoria: "NFS-e"
 relevancia: "Relevante"
 motivoRelevancia: "Classificação automática: Relevante. O título menciona \"Ato Técnico\", termo associado a nota técnica ou ato conjunto. A classificação é indicativa e não representa urgência legal."
 resumoOficial: "09/10/2026 - Os documentos técnicos trazem mudanças no leiaute da nota fiscal de serviço para o IBS e a CBS, regras específicas para comércio exterior, condomínios e eventos, e o Evento de Manifestação do Adquirente da NFS-e Via"
-resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: 09/10/2026 - Os documentos técnicos trazem mudanças no leiaute da nota fiscal de serviço para o IBS e a CBS, regras específicas para comércio exterior, condomínios e eventos, e o Evento de Manifestação do Adquirente da NFS-e Via"
-analiseWlf: "O que observar: se a publicação altera o padrão nacional da NFS-e, campos de IBS/CBS, prazos de obrigatoriedade ou integrações. Prestadores de serviços devem verificar o cronograma e o sistema emissor. CGNFS-e / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+resumo: "Resumo automático, a partir do texto oficial: 09/10/2026 - Os documentos técnicos trazem mudanças no leiaute da nota fiscal de serviço para o IBS e a CBS, regras específicas para comércio exterior, condomínios e eventos, e o Evento de Manifestação do Adquirente da NFS-e Via"
+analiseWlf: "O que observar: se a publicação altera o padrão nacional da NFS-e, campos de IBS/CBS, prazos de obrigatoriedade ou integrações. Prestadores de serviços devem verificar o cronograma e o sistema emissor. CGNFS-e / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
 ---

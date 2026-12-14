@@ -43,13 +43,20 @@ const organizacao = {
   '@id': `${site.url}/#organizacao`,
   name: site.nome,
   alternateName: 'WLF',
+  slogan: site.assinatura,
   url: site.url,
   description: site.descricaoCurta,
   telephone: `+${site.whatsapp.numeroE164}`,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Contagem',
+    addressRegion: 'MG',
+    addressCountry: 'BR',
+  },
   founder: {
     '@type': 'Person',
     name: site.responsavel,
-    jobTitle: 'Consultor fiscal e tributário',
+    jobTitle: site.responsavelCargo,
     sameAs: [site.linkedin],
   },
   areaServed: [
@@ -71,6 +78,9 @@ const organizacao = {
     'SPED Fiscal',
     'EFD Contribuições',
     'Adequação fiscal de ERP',
+    'Split payment',
+    'Obrigações acessórias',
+    'Planejamento tributário',
   ],
   ...(site.email ? { email: site.email } : {}),
 };

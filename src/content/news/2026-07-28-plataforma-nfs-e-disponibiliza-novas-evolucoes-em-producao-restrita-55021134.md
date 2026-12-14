@@ -11,8 +11,8 @@ categoria: "NFS-e"
 relevancia: "Relevante"
 motivoRelevancia: "Classificação automática: Relevante. O título menciona \"cronograma\", termo associado a regra, alíquota ou cronograma. A classificação é indicativa e não representa urgência legal."
 resumoOficial: "Entre as evoluções estão o CNPJ Alfanumérico e os grupos IBS/CBS no Emissor Web"
-resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: Entre as evoluções estão o CNPJ Alfanumérico e os grupos IBS/CBS no Emissor Web"
-analiseWlf: "O que observar: se a publicação altera o padrão nacional da NFS-e, campos de IBS/CBS, prazos de obrigatoriedade ou integrações. Prestadores de serviços devem verificar o cronograma e o sistema emissor. CGNFS-e / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+resumo: "Resumo automático, a partir do texto oficial: Entre as evoluções estão o CNPJ Alfanumérico e os grupos IBS/CBS no Emissor Web"
+analiseWlf: "O que observar: se a publicação altera o padrão nacional da NFS-e, campos de IBS/CBS, prazos de obrigatoriedade ou integrações. Prestadores de serviços devem verificar o cronograma e o sistema emissor. CGNFS-e / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
 ---

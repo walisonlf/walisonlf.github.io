@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Plataforma digital da WLF Inteligência Fiscal: consultoria fiscal, ferramentas e Radar Tributário automatizado.",
+  "description": "Plataforma digital da WLF Soluções Fiscais: consultoria fiscal, ferramentas e Radar Tributário automatizado.",
   "engines": {
     "node": ">=22.12.0"
   },

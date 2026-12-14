@@ -1,5 +1,5 @@
 export const bioSobre = [
-  'Walison Leopoldino Ferreira Sol é o responsável pela WLF Inteligência Fiscal. Com mais de 15 anos de atuação na área fiscal e tributária, construiu experiência em processos fiscais, apuração de tributos, obrigações acessórias e organização de rotinas em ambientes de média e alta complexidade.',
+  'Walison Leopoldino Ferreira Sol é o responsável pela WLF Soluções Fiscais e mantém registro ativo no CRC. Com mais de 15 anos de atuação na área fiscal e tributária, construiu experiência em processos fiscais, apuração de tributos, obrigações acessórias e organização de rotinas em ambientes de média e alta complexidade.',
   'A atuação inclui ICMS, ICMS-ST, DIFAL, PIS/COFINS, benefícios fiscais e atividades relacionadas à importação, além de obrigações como SPED, EFD, ECD, ECF e DCTF. Também envolve conhecimento de SAP S/4HANA como Key User, SAP Fiori e Tax One, aplicado à interface entre a área fiscal e os sistemas corporativos.',
   'A WLF nasce da percepção de que grande parte dos problemas fiscais não está apenas na legislação, mas na distância entre o que a operação faz, o que o sistema registra e o que a empresa decide. O trabalho é aproximar esses três pontos com análise técnica, priorização e linguagem de gestão.',
 ];

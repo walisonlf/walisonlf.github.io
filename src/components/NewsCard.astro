@@ -59,7 +59,11 @@ const busca = `${titulo} ${fonte} ${orgao} ${categoria} ${resumo}`
     </span>
     <span class="news-card__data">
       <Icon name="calendar" size={14} />
-      <time datetime={publicadoEm ?? undefined}>{data}</time>
+      {publicadoEm ? (
+        <time datetime={publicadoEm}>Publicado em {data}</time>
+      ) : (
+        <span>Data não informada</span>
+      )}
     </span>
   </footer>
 

@@ -151,7 +151,15 @@ export function dataISO(valor) {
     return dataBrasilISO(Number(ano), Number(mes) - 1, Number(dia), Number(hora), Number(minuto));
   }
 
-  // ISO / RFC 822
+  // ISO sem fuso (ex.: 2026-12-09 ou 2026-12-09T14:30) é data local do Brasil.
+  // Sem isso, "2026-12-09" vira meia-noite UTC e aparece como 08/12 no site.
+  const isoSemFuso = texto.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2})?)?$/);
+  if (isoSemFuso) {
+    const [, ano, mes, dia, hora = '0', minuto = '0'] = isoSemFuso;
+    return dataBrasilISO(Number(ano), Number(mes) - 1, Number(dia), Number(hora), Number(minuto));
+  }
+
+  // ISO / RFC 822 com fuso explícito
   const tentativa = new Date(texto);
   if (!Number.isNaN(tentativa.getTime())) return tentativa.toISOString();
 
@@ -166,6 +174,22 @@ export function dataISO(valor) {
   }
 
   return null;
+}
+
+/**
+ * Data do próprio ato, extraída do título oficial
+ * ("ATO CONJUNTO ... Nº 11, DE 9 DE DEZEMBRO DE 2026").
+ * Em atos normativos, essa data prevalece sobre a data em que o site
+ * disponibilizou o PDF — que costuma ser posterior e não é a data do ato.
+ */
+export function dataDoTitulo(titulo) {
+  const texto = limparTexto(titulo).toLowerCase();
+  const encontrado = texto.match(/(?:,\s*|\s+)de\s+(\d{1,2})\s+de\s+([a-zç]+)\s+de\s+(\d{4})/);
+  if (!encontrado) return null;
+  const [, dia, mesNome, ano] = encontrado;
+  const mes = MESES[mesNome.slice(0, 3).replace('ç', 'c')];
+  if (mes === undefined) return null;
+  return dataBrasilISO(Number(ano), mes, Number(dia), 0, 0);
 }
 
 export function dataBR(iso, comHora = false) {

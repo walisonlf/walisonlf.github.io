@@ -11,8 +11,8 @@ categoria: "IBS"
 relevancia: "Informativo"
 motivoRelevancia: "Classificação automática: Informativo. Não foram identificados, no título, termos de obrigação, prazo ou alteração normativa. A classificação é indicativa e não representa urgência legal."
 resumoOficial: "Ato Conjunto RFB/CGIBS nº 12 reúne as regras relativas a 18 documentos fiscais eletrônicos, preserva as bases do trabalho de adaptação já realizado pelas empresas e amplia a segurança jurídica para a implementação da Reforma Tributária do Consumo"
-resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: Ato Conjunto RFB/CGIBS nº 12 reúne as regras relativas a 18 documentos fiscais eletrônicos, preserva as bases do trabalho de adaptação já realizado pelas empresas e amplia a segurança jurídica para a implementação da Reforma Tributária do Consumo"
-analiseWlf: "O que observar: se o ato muda regras do IBS, do CGIBS, de classificação tributária, alíquotas ou obrigações acessórias. Avalie o impacto em cadastro, documentos fiscais, créditos e precificação. Comitê Gestor do IBS divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+resumo: "Resumo automático, a partir do texto oficial: Ato Conjunto RFB/CGIBS nº 12 reúne as regras relativas a 18 documentos fiscais eletrônicos, preserva as bases do trabalho de adaptação já realizado pelas empresas e amplia a segurança jurídica para a implementação da Reforma Tributária do Consumo"
+analiseWlf: "O que observar: se o ato muda regras do IBS, do CGIBS, de classificação tributária, alíquotas ou obrigações acessórias. Avalie o impacto em cadastro, documentos fiscais, créditos e precificação. Comitê Gestor do IBS divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
 ---

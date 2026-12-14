@@ -34,7 +34,6 @@ const categoriasComItens = categoriasRadar.filter((categoria) => contagemCategor
 const atualizacao = statusAtualizacao();
 const fontesAutomaticas = statusRadar.fontes;
 const fontesEditoriais = fontesMonitoradas.filter((fonte) => !fonte.coletaAutomatica);
-const revisadas = noticias.filter((noticia) => noticia.data.revisado).length;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -98,20 +97,20 @@ const jsonLd = {
         </div>
 
         <div class="radar-status">
-          <span class="radar-status__rotulo">Revisão humana</span>
-          <strong>{revisadas} de {noticias.length} itens revisados</strong>
+          <span class="radar-status__rotulo">Escopo</span>
+          <strong>Só pauta fiscal e tributária</strong>
           <span class="small muted">
-            A análise automática é um ponto de partida. Itens sem revisão humana estão sinalizados na
-            página individual.
+            Avisos de manutenção, eventos, homenagens e notícias institucionais ficam de fora. O foco
+            é regra, documento fiscal, obrigação e prazo que afetam a operação da empresa.
           </span>
         </div>
 
         <div class="radar-status">
-          <span class="radar-status__rotulo">Resumo automático</span>
-          <strong>{statusRadar.iaUtilizada ? 'Com apoio de IA' : 'Sem uso de IA'}</strong>
+          <span class="radar-status__rotulo">Revisão editorial</span>
+          <strong>Informação oficial, resumo e análise</strong>
           <span class="small muted">
-            Quando a IA não está configurada, o resumo é gerado por regras e sempre indicado como
-            automático.
+            Cada item mostra a fonte, a data e o link original. O resumo é automático e a análise da
+            WLF, quando existe, está identificada — sem substituir a leitura do ato.
           </span>
         </div>
       </div>

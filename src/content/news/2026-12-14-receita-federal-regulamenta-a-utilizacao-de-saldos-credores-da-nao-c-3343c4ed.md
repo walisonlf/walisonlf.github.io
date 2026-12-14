@@ -11,8 +11,8 @@ categoria: "CBS"
 relevancia: "Relevante"
 motivoRelevancia: "Classificação automática: Relevante. O título menciona \"regulamenta\", termo associado a regra, alíquota ou cronograma. A classificação é indicativa e não representa urgência legal."
 resumoOficial: "Nova Instrução Normativa cria o Pedido de Utilização de Créditos (PUC) e estabelece regras para aproveitamento de créditos da não-cumulatividade remanescentes para compensação com débitos da CBS."
-resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: Nova Instrução Normativa cria o Pedido de Utilização de Créditos (PUC) e estabelece regras para aproveitamento de créditos da não-cumulatividade remanescentes para compensação com débitos da CBS."
-analiseWlf: "O que observar: se a publicação afeta a apuração da CBS, hipóteses de crédito, alíquotas ou obrigações federais. Compare com o cronograma de transição e com o regime da empresa. Receita Federal do Brasil divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+resumo: "Resumo automático, a partir do texto oficial: Nova Instrução Normativa cria o Pedido de Utilização de Créditos (PUC) e estabelece regras para aproveitamento de créditos da não-cumulatividade remanescentes para compensação com débitos da CBS."
+analiseWlf: "O que observar: se a publicação afeta a apuração da CBS, hipóteses de crédito, alíquotas ou obrigações federais. Compare com o cronograma de transição e com o regime da empresa. Receita Federal do Brasil divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
 ---

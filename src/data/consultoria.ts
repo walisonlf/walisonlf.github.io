@@ -83,7 +83,7 @@ export const frentesConsultoria = [
     icone: 'shield',
   },
   {
-    titulo: 'Inteligência e indicadores fiscais',
+    titulo: 'Indicadores fiscais',
     descricao:
       'Organização de dados para acompanhar a saúde fiscal da operação e apoiar decisões recorrentes.',
     itens: [
@@ -176,7 +176,7 @@ export const perguntasConsultoria = [
   {
     pergunta: 'A WLF faz contabilidade, folha ou jurídico?',
     resposta:
-      'Não. O foco é consultoria fiscal e tributária, inteligência de dados fiscais e preparação para a Reforma. Contabilidade completa, folha de pagamento, jurídico e contencioso estão fora do escopo.',
+      'Não. O foco é consultoria fiscal e tributária, análise de dados fiscais e preparação para a Reforma. Contabilidade completa, folha de pagamento, jurídico e contencioso estão fora do escopo.',
   },
   {
     pergunta: 'O diagnóstico inclui a correção dos problemas encontrados?',

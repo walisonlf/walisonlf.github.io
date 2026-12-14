@@ -4,9 +4,9 @@
  */
 export const mensagensWhatsApp = {
   geral:
-    'Olá! Conheci a WLF Inteligência Fiscal pelo site e gostaria de conversar.',
+    'Olá! Conheci a WLF Soluções Fiscais pelo site e gostaria de conversar.',
   diagnostico:
-    'Olá! Conheci a WLF Inteligência Fiscal pelo site e gostaria de entender melhor como funciona o diagnóstico fiscal da minha empresa.',
+    'Olá! Conheci a WLF Soluções Fiscais pelo site e gostaria de entender melhor como funciona o diagnóstico fiscal da minha empresa.',
   reforma:
     'Olá! Gostaria de conversar sobre os impactos da Reforma Tributária na operação da minha empresa.',
   consultoria:

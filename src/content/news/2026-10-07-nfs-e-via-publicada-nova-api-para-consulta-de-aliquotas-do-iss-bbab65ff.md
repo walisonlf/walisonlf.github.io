@@ -11,8 +11,8 @@ categoria: "Legislação municipal"
 relevancia: "Relevante"
 motivoRelevancia: "Classificação automática: Relevante. O título menciona \"alíquota\", termo associado a regra, alíquota ou cronograma. A classificação é indicativa e não representa urgência legal."
 resumoOficial: "As Administrações Municipais poderão consultar alíquotas de ISS por trecho e data"
-resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: As Administrações Municipais poderão consultar alíquotas de ISS por trecho e data"
-analiseWlf: "O que observar: abrangência do município, vigência e efeitos sobre a prestação de serviços e o recolhimento de ISS. Confirme a applicabilidade à atividade da empresa. CGNFS-e / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+resumo: "Resumo automático, a partir do texto oficial: As Administrações Municipais poderão consultar alíquotas de ISS por trecho e data"
+analiseWlf: "O que observar: abrangência do município, vigência e efeitos sobre a prestação de serviços e o recolhimento de ISS. Confirme a applicabilidade à atividade da empresa. CGNFS-e / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
 ---

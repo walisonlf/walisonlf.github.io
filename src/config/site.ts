@@ -3,24 +3,23 @@
  * Alterar contatos, domínio, e-mail e dados institucionais APENAS neste arquivo.
  */
 
-const SITE_URL_FALLBACK = 'https://walisonlf.github.io';
-
-function normalizeUrl(value: string): string {
-  return value.replace(/\/+$/, '');
-}
+import { resolverSiteUrl } from '../../dominio.mjs';
 
 export const site = {
-  nome: 'WLF Inteligência Fiscal',
+  nome: 'WLF Soluções Fiscais',
   nomeCurto: 'WLF',
   sigla: 'WLF',
+  assinatura: 'Consultoria Fiscal e Reforma Tributária',
   responsavel: 'Walison Leopoldino Ferreira Sol',
-  responsavelCargo: 'Responsável técnico',
+  responsavelCargo: 'Consultor fiscal e tributário',
   experiencia: 'Mais de 15 anos de atuação na área fiscal e tributária',
+  /** Foto profissional opcional: basta enviar o arquivo e definir o caminho. */
+  foto: import.meta.env.PUBLIC_WALISON_FOTO?.trim() || null,
 
   descricaoCurta:
-    'Consultoria fiscal e tributária com inteligência, tecnologia e preparação para a Reforma Tributária.',
+    'Consultoria Fiscal e Reforma Tributária para empresas do Lucro Real e Lucro Presumido.',
 
-  url: normalizeUrl(import.meta.env.SITE_URL || SITE_URL_FALLBACK),
+  url: resolverSiteUrl(),
 
   /** E-mail comercial. Se não configurado, não é exibido em nenhum ponto do site. */
   email: import.meta.env.PUBLIC_CONTACT_EMAIL?.trim() || null,

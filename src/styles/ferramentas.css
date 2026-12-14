@@ -4,6 +4,7 @@
 
 .wlf-tool {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.35rem;
 }
 
@@ -1080,4 +1081,58 @@
 
 [hidden] {
   display: none !important;
+}
+
+/* Ajustes de resultado no mobile ------------------------------------------ */
+.metrica,
+.cenario,
+.resultado-principal,
+.resultado-bloco,
+.ferramenta-grid,
+.ferramenta-conteudo,
+.wlf-tool,
+.tabela-scroll {
+  min-width: 0;
+}
+
+.tabela-scroll {
+  width: 100%;
+  max-width: 100%;
+}
+
+.metrica__valor,
+.cenario__valor,
+.resultado-numero,
+.grafico__valor {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .metricas,
+  .cenarios {
+    grid-template-columns: 1fr;
+  }
+
+  .resultado-numero {
+    font-size: clamp(1.6rem, 8.4vw, 2.2rem);
+  }
+
+  .grafico {
+    gap: 0.4rem;
+  }
+
+  .grafico__valor {
+    font-size: 0.62rem;
+    white-space: normal;
+  }
+
+  .grafico-legendas {
+    flex-wrap: wrap;
+    gap: 0.3rem 0.6rem;
+  }
+
+  .grafico-legendas > * {
+    flex: 1 1 30%;
+    font-size: 0.68rem;
+  }
 }

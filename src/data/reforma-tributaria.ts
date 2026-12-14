@@ -37,7 +37,7 @@ export const tributosReforma = [
     nome: 'Contribuição sobre Bens e Serviços',
     substitui: 'PIS e COFINS',
     descricao:
-      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 há fase de teste com alíquota reduzida e destaque informativo; a cobrança plena e as regras definitivas seguem o cronograma e a regulamentação.',
+      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 há fase de teste, com CBS de 0,9% e IBS de 0,1% em destaque informativo. A partir de 01/01/2027 o PIS e a Cofins são extintos e a CBS passa a ser cobrada, com alíquota de referência de 10,4%.',
     pontos: [
       'Substitui PIS e COFINS.',
       'Modelo de não cumulatividade com regras próprias de crédito.',
@@ -50,9 +50,9 @@ export const tributosReforma = [
     nome: 'Imposto Seletivo',
     substitui: 'Novo tributo',
     descricao:
-      'Tributo federal que incide sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras definidas na LC 214/2025. Tem lógica distinta do IBS e da CBS e atinge produtos específicos.',
+      'Tributo federal que incide sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras definidas na LC 214/2025. A cobrança está prevista para 02/02/2027, conforme a MP 1.399/2026. Tem lógica distinta do IBS e da CBS e atinge produtos específicos.',
     pontos: [
-      'Previsto para entrar em vigor em 2027, conforme o cronograma.',
+      'Cobrança prevista para 02/02/2027, conforme a MP 1.399/2026.',
       'Incidência sobre bens e serviços específicos, não sobre a economia inteira.',
       'Pode exigir destaque, controle e precificação específicos.',
     ],
@@ -66,7 +66,7 @@ export const cronogramaReforma = [
     titulo: 'Ano de teste',
     status: 'regulamentacao' as StatusInformacao,
     descricao:
-      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais, com compensação dos valores destacados na apuração de PIS/COFINS. É o período de adaptação de sistemas, cadastros e testes de emissão.',
+      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais, com compensação dos valores destacados na apuração de PIS/Cofins. É o período de adaptação de sistemas, cadastros e testes de emissão; a cobrança plena começa em 2027.',
     marcos: [
       'Novos campos e alíquotas de teste nos documentos fiscais.',
       'Adaptação de ERP, emissores e integrações.',
@@ -78,11 +78,13 @@ export const cronogramaReforma = [
     titulo: 'CBS e Imposto Seletivo',
     status: 'publicado' as StatusInformacao,
     descricao:
-      'Início da cobrança da CBS e do Imposto Seletivo. O split payment começa a ser implementado de forma gradual, com escopo e operações definidos pela regulamentação. ICMS e ISS continuam sendo cobrados.',
+      'Em 01/01/2027, PIS e Cofins são extintos e a CBS passa a ser cobrada, com alíquota de referência de 10,4%. O Imposto Seletivo começa em 02/02/2027 (MP 1.399/2026). O split payment entra de forma gradual e facultativa, com escopo definido pela regulamentação. ICMS e ISS continuam sendo cobrados.',
     marcos: [
-      'Cobrança da CBS e do Imposto Seletivo.',
-      'Início gradual do split payment, conforme regulamentação.',
-      'Convência entre tributos antigos e novos.',
+      'PIS e Cofins extintos em 01/01/2027.',
+      'Cobrança da CBS (referência de 10,4%).',
+      'Imposto Seletivo a partir de 02/02/2027 (MP 1.399/2026).',
+      'Split payment gradual e facultativo, conforme regulamentação.',
+      'Convivência entre tributos antigos e novos.',
     ],
   },
   {

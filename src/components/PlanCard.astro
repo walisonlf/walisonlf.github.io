@@ -35,7 +35,10 @@ const lista = compacto ? plano.inclui.slice(0, 6) : plano.inclui;
       {lista.map((item) => <li>{item}</li>)}
     </ul>
     {compacto && plano.inclui.length > lista.length && (
-      <p class="plano__mais">+ {plano.inclui.length - lista.length} itens no escopo completo</p>
+      <p class="plano__mais">
+        + {plano.inclui.length - lista.length}
+        {plano.inclui.length - lista.length === 1 ? 'item' : 'itens'} no escopo completo
+      </p>
     )}
 
     {!compacto && plano.naoInclui.length > 0 && (

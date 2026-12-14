@@ -11,8 +11,8 @@ categoria: "Reforma Tributária"
 relevancia: "Relevante"
 motivoRelevancia: "Classificação automática: Relevante. O título menciona \"transição\", termo associado a regra, alíquota ou cronograma. A classificação é indicativa e não representa urgência legal."
 resumoOficial: "Ato Conjunto da Receita Federal e do CGIBS regulamenta o Programa Nacional de Conformidade Tributária - PNCT para 2027 e afasta penalidade por divergência interpretativa nas obrigações acessórias do IBS e da CBS para quem cumprir os requisitos de boa-fé"
-resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: Ato Conjunto da Receita Federal e do CGIBS regulamenta o Programa Nacional de Conformidade Tributária - PNCT para 2027 e afasta penalidade por divergência interpretativa nas obrigações acessórias do IBS e da CBS para quem cumprir os requisitos de boa-fé"
-analiseWlf: "O que observar: se a publicação altera regras de transição, cronograma, classificação tributária ou obrigações de IBS e CBS. Verifique a vigência e a aplicabilidade ao regime e às operações da empresa. Comitê Gestor do IBS divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+resumo: "Resumo automático, a partir do texto oficial: Ato Conjunto da Receita Federal e do CGIBS regulamenta o Programa Nacional de Conformidade Tributária - PNCT para 2027 e afasta penalidade por divergência interpretativa nas obrigações acessórias do IBS e da CBS para quem cumprir os requisitos de boa-fé"
+analiseWlf: "O que observar: se a publicação altera regras de transição, cronograma, classificação tributária ou obrigações de IBS e CBS. Verifique a vigência e a aplicabilidade ao regime e às operações da empresa. Comitê Gestor do IBS divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
 ---

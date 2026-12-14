@@ -11,8 +11,8 @@ categoria: "Legislação federal"
 relevancia: "Informativo"
 motivoRelevancia: "Classificação automática: Informativo. Não foram identificados, no título, termos de obrigação, prazo ou alteração normativa. A classificação é indicativa e não representa urgência legal."
 resumoOficial: "Nova etapa da ação de conformidade alcança aproximadamente 670 contribuintes e analisa mais de 3,4 mil pedidos de ressarcimento."
-resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: Nova etapa da ação de conformidade alcança aproximadamente 670 contribuintes e analisa mais de 3,4 mil pedidos de ressarcimento."
-analiseWlf: "O que observar: se o ato foi publicado e está vigente, qual o alcance e quais obrigações cria para pessoas jurídicas. Confira o texto oficial e a regulamentação aplicável. Receita Federal do Brasil divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+resumo: "Resumo automático, a partir do texto oficial: Nova etapa da ação de conformidade alcança aproximadamente 670 contribuintes e analisa mais de 3,4 mil pedidos de ressarcimento."
+analiseWlf: "O que observar: se o ato foi publicado e está vigente, qual o alcance e quais obrigações cria para pessoas jurídicas. Confira o texto oficial e a regulamentação aplicável. Receita Federal do Brasil divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
 ---

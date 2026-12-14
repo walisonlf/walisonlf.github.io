@@ -174,14 +174,14 @@ export function classificarItem(item, fonte) {
   const resumoOriginal = truncar(item.resumoOriginal ?? '', 600);
 
   const resumo = resumoOriginal.length >= 60
-    ? `Resumo automático, sem uso de IA, a partir do texto oficial: ${truncar(resumoOriginal, 460)}`
-    : `Publicação oficial de ${fonte.orgao} intitulada "${item.titulo}". O conteúdo completo está disponível no link original. Este resumo foi montado automaticamente, sem uso de IA.`;
+    ? `Resumo automático a partir do texto oficial: ${truncar(resumoOriginal, 460)}`
+    : `Publicação oficial de ${fonte.orgao} intitulada "${item.titulo}". O conteúdo completo está disponível no link original. Este resumo foi montado automaticamente a partir do conteúdo coletado.`;
 
   const dica = DICAS_CATEGORIA[categoria] ?? DICA_GENERICA;
   const analiseWlf = [
     dica,
     `${fonte.orgao} divulgou a publicação em ${item.publicadoEm ? 'data indicada na fonte oficial' : 'data não informada pela fonte'}; confirme no link original a abrangência, a vigência e as exceções.`,
-    'Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto.',
+    'Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto.',
   ].join(' ');
 
   return {

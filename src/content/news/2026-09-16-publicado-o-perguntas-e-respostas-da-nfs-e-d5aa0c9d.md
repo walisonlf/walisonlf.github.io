@@ -11,8 +11,8 @@ categoria: "NFS-e"
 relevancia: "Relevante"
 motivoRelevancia: "Classificação automática: Relevante. O título menciona \"Publicado\", termo associado a layout, vigência ou publicação. A classificação é indicativa e não representa urgência legal."
 resumoOficial: "16/09/2026 - O material foi compilado com base nas dúvidas recebidas de Municípios, contribuintes e empresas de desenvolvimento"
-resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: 16/09/2026 - O material foi compilado com base nas dúvidas recebidas de Municípios, contribuintes e empresas de desenvolvimento"
-analiseWlf: "O que observar: se a publicação altera o padrão nacional da NFS-e, campos de IBS/CBS, prazos de obrigatoriedade ou integrações. Prestadores de serviços devem verificar o cronograma e o sistema emissor. CGNFS-e / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+resumo: "Resumo automático, a partir do texto oficial: 16/09/2026 - O material foi compilado com base nas dúvidas recebidas de Municípios, contribuintes e empresas de desenvolvimento"
+analiseWlf: "O que observar: se a publicação altera o padrão nacional da NFS-e, campos de IBS/CBS, prazos de obrigatoriedade ou integrações. Prestadores de serviços devem verificar o cronograma e o sistema emissor. CGNFS-e / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
 ---

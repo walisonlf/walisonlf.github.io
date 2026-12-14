@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import { ferramentas, type Ferramenta } from '../config/ferramentas';
 import { urlWhatsAppFerramenta } from '../lib/whatsapp';
 import { formatarDataLonga } from '../lib/format';
+import { site } from '../config/site';
 import '../styles/ferramentas.css';
 
 interface Props {
@@ -35,13 +36,13 @@ const jsonLd = {
   '@type': 'WebApplication',
   name: ferramenta.nome,
   description: ferramenta.resumo,
-  url: `${(Astro.site ?? new URL('https://walisonlf.github.io')).toString().replace(/\/+$/, '')}/ferramentas/${ferramenta.slug}`,
+  url: `${(Astro.site ?? new URL(site.url)).toString().replace(/\/+$/, '')}/ferramentas/${ferramenta.slug}`,
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Qualquer navegador moderno',
   inLanguage: 'pt-BR',
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-  provider: { '@type': 'Organization', name: 'WLF Inteligência Fiscal' },
+  provider: { '@type': 'Organization', name: 'WLF Soluções Fiscais' },
 };
 ---
 
@@ -86,6 +87,24 @@ const jsonLd = {
           </div>
 
           <slot />
+
+          <div class="proximo-passo no-print">
+            <h2>Como ler o resultado</h2>
+            <ul class="check-list">
+              <li>O número indica onde olhar primeiro — não é apuração oficial nem diagnóstico fechado.</li>
+              <li>Confira os documentos e cadastros que originaram os valores antes de decidir qualquer correção.</li>
+              <li>Se o cenário preocupa, o próximo passo é cruzar o resultado com dados reais da operação.</li>
+            </ul>
+            <div class="btn-row">
+              <a class="btn btn--outline btn--sm" href="/servicos-e-planos">
+                Ver planos e escopo
+                <Icon name="arrow-right" size={15} />
+              </a>
+              <a class="btn btn--ghost btn--sm" href="/ferramentas">
+                Comparar outras ferramentas
+              </a>
+            </div>
+          </div>
 
           <div class="ferramenta-impressao no-print">
             <button type="button" class="btn btn--ghost btn--sm" data-imprimir>
@@ -165,7 +184,7 @@ const jsonLd = {
   </section>
 
   <div class="print-only print-header">
-    <strong>WLF Inteligência Fiscal</strong>
+    <strong>WLF Soluções Fiscais</strong>
     <span>{ferramenta.nome} · Revisão técnica de {dataRevisao}</span>
   </div>
 
@@ -177,8 +196,26 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
+  .proximo-passo {
+    margin-top: 1.5rem;
+    padding: clamp(1.1rem, 2.4vw, 1.6rem);
+    background: var(--white);
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .proximo-passo h2 {
+    font-size: 1.02rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .proximo-passo .check-list {
+    margin-bottom: 1rem;
+  }
   .ferramenta-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(1.5rem, 3vw, 2.5rem);
     align-items: start;
   }
@@ -186,6 +223,7 @@ const jsonLd = {
   .ferramenta-conteudo {
     min-width: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 

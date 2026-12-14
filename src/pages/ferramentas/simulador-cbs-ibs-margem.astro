@@ -168,7 +168,7 @@ const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
 </FerramentaLayout>
 
 <script>
-  import { converterNumero, formatarMoeda, formatarPercentual } from '../../lib/format';
+  import { converterNumero, formatarMoeda, formatarNumero, formatarPercentual } from '../../lib/format';
   import {
     calcularMargem,
     validarMargem,
@@ -235,7 +235,7 @@ const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
       variacao.className = `resultado-numero ${r.variacaoMargemValor < 0 ? 'resultado-numero--bad' : 'resultado-numero--ok'}`;
     }
     if (legenda) {
-      legenda.textContent = `Variação de ${formatarPercentual(r.variacaoMargemPP, 2)} na margem, ao passar da carga atual para a hipotética sem repasse de preço.`;
+      legenda.textContent = `Variação de ${formatarNumero(r.variacaoMargemPP, 2)} pontos percentuais (p.p.) na margem, ao passar da carga atual para a hipotética sem repasse de preço.`;
     }
     if (data) data.textContent = `Gerado em ${textoData()}`;
 

@@ -1,4 +1,4 @@
-# WLF Inteligência Fiscal
+# WLF Soluções Fiscais
 
 Site institucional e ferramentas fiscais da WLF, com o Radar Tributário
 alimentado por coleta automática de fontes oficiais.

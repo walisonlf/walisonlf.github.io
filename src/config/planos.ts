@@ -155,6 +155,7 @@ export type LinhaComparativa = {
 };
 
 export const tabelaComparativa: LinhaComparativa[] = [
+  { criterio: 'Para quem é', essencial: 'Primeiro retrato, com menor investimento', completo: 'Lucro Real ou Presumido com operação interestadual', correcao: 'Quem precisa executar e validar as correções' },
   { criterio: 'Investimento', essencial: 'R$ 990', completo: 'R$ 2.200', correcao: 'A partir de R$ 3.900' },
   { criterio: 'Prazo após o recebimento dos arquivos', essencial: '3 a 5 dias úteis', completo: '5 a 7 dias úteis', correcao: 'Definido com o plano de correção' },
   { criterio: 'Itens analisados', essencial: 'Amostra de até 50 itens', completo: 'Até 150 itens críticos', correcao: 'Até 150 itens críticos' },

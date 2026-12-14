@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import CTABand from '../../components/CTABand.astro';
 import { ferramentas } from '../../config/ferramentas';
+import '../../styles/ferramentas.css';
 
 const categorias = Array.from(new Set(ferramentas.map((f) => f.categoria)));
 const destaque = ferramentas.find((f) => f.destaque);

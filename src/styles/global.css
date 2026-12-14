@@ -1,5 +1,5 @@
 /* ==========================================================================
-   WLF Inteligência Fiscal — Design System
+   WLF Soluções Fiscais — Design System
    Paleta: azul-marinho institucional, branco/gelo, dourado discreto.
    Verde/amarelo/vermelho reservados a indicadores de situação e risco.
    ========================================================================== */
@@ -309,7 +309,13 @@ hr {
   flex: none;
 }
 
-.section--navy .eyebrow {
+.section--navy .eyebrow,
+.page-hero--navy .eyebrow,
+.home-hero .eyebrow,
+.cta-band .eyebrow,
+.card--navy .eyebrow,
+.reforma-home .eyebrow,
+.ferramenta-cta .eyebrow {
   color: var(--gold-300);
 }
 
@@ -493,18 +499,28 @@ hr {
 
 .section--navy .btn--ghost,
 .hero .btn--ghost,
-.cta-band .btn--ghost {
+.page-hero--navy .btn--ghost,
+.home-hero .btn--ghost,
+.cta-band .btn--ghost,
+.card--navy .btn--ghost,
+.reforma-home .btn--ghost,
+.ferramenta-cta .btn--ghost {
   color: var(--white);
-  border-color: rgba(255, 255, 255, 0.28);
-  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .section--navy .btn--ghost:hover,
 .hero .btn--ghost:hover,
-.cta-band .btn--ghost:hover {
+.page-hero--navy .btn--ghost:hover,
+.home-hero .btn--ghost:hover,
+.cta-band .btn--ghost:hover,
+.card--navy .btn--ghost:hover,
+.reforma-home .btn--ghost:hover,
+.ferramenta-cta .btn--ghost:hover {
   border-color: var(--gold-400);
   color: var(--gold-300);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .btn--light {
@@ -561,8 +577,18 @@ hr {
 }
 
 .section--navy .link-arrow,
-.hero .link-arrow {
+.hero .link-arrow,
+.page-hero--navy .link-arrow,
+.home-hero .link-arrow,
+.cta-band .link-arrow,
+.card--navy .link-arrow,
+.ferramenta-cta .link-arrow {
   color: var(--gold-300);
+}
+
+/* Elementos com [hidden] precisam vencer o display dos componentes. */
+[hidden] {
+  display: none !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -939,6 +965,12 @@ hr {
   border-color: var(--ice-200);
   background: var(--ice-50);
   color: var(--ink-700);
+}
+
+.aviso--gold {
+  border-color: rgba(201, 165, 72, 0.55);
+  background: rgba(201, 165, 72, 0.12);
+  color: #4a3708;
 }
 
 .aviso strong {

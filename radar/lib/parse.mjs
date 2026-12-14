@@ -4,6 +4,7 @@ import {
   canonizarUrl,
   chaveTitulo,
   dataISO,
+  dataDoTitulo,
   limparTexto,
   truncar,
   urlSegura,
@@ -183,7 +184,9 @@ export function parseHtmlNoticias(html, fonte) {
       resumoOriginal = truncar(limparTexto(clone.text()), 1200);
     }
 
-    const publicadoEm = dataISO(dataTexto);
+    // Atos normativos trazem a data do ato no título. A data exibida pelo
+    // portal costuma ser a de disponibilização do PDF, às vezes dias depois.
+    const publicadoEm = (fonte.dataDoTitulo && dataDoTitulo(titulo)) || dataISO(dataTexto);
     itens.push({
       titulo: truncar(titulo, 240),
       url,

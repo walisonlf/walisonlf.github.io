@@ -12,6 +12,8 @@
  *   4. se o conteúdo é de domínio público / citação permitida.
  */
 
+import { resolverSiteUrl } from '../dominio.mjs';
+
 export const CATEGORIAS = [
   'Reforma Tributária',
   'IBS',
@@ -38,6 +40,19 @@ export const CATEGORIAS = [
 ];
 
 export const RELEVANCIAS = ['Informativo', 'Atenção', 'Relevante', 'Urgente'];
+
+/**
+ * Pauta administrativa/institucional que não muda a operação fiscal da empresa.
+ * Mantida fora do Radar para que o feed trate de regra, documento e obrigação.
+ */
+export const FORA_DO_ESCOPO =
+  'manuten[cç][aã]o|indisponibilidade|instabilidade|fora do ar|' +
+  'selo|livro|revista|estudos tribut[aá]rios|semin[aá]rio|congresso|debate|itinerante|' +
+  'reuni[aã]o presencial|reuni[oõ]es presenciais|homologa[cç][aã]o|' +
+  'altern[aâ]ncia de perfil|representa[cç][aã]o e altern|painel administrativo|' +
+  'atendimento aos contribuintes|reten[cç][aã]o de mercadorias|apreens[aã]o de mercadorias|' +
+  'inclus[aã]o digital|igualdade racial|' +
+  'participa de iniciativa|participa da entrega';
 
 export const fontes = [
   {
@@ -78,6 +93,7 @@ export const fontes = [
     exigirTermoFiscal: false,
     maxItens: 30,
     enriquecer: false,
+    dataDoTitulo: true,
     observacao: 'Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação.',
     seletores: {
       item: 'article div.panel.panel-default',
@@ -99,6 +115,7 @@ export const fontes = [
     exigirTermoFiscal: false,
     maxItens: 30,
     enriquecer: false,
+    dataDoTitulo: true,
     observacao: 'Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs.',
     seletores: {
       item: 'article div.panel.panel-default',
@@ -120,6 +137,7 @@ export const fontes = [
     exigirTermoFiscal: false,
     maxItens: 30,
     enriquecer: false,
+    dataDoTitulo: true,
     observacao: 'Resoluções do CGIBS com PDF, ementa e data de publicação.',
     // Atos internos (orçamento, eleição, comissões, estrutura) não afetam a
     // operação fiscal; ficam fora para não poluir o Radar.
@@ -145,6 +163,7 @@ export const fontes = [
     exigirTermoFiscal: false,
     maxItens: 10,
     enriquecer: false,
+    dataDoTitulo: true,
     observacao: 'Regulamentos do IBS e da CBS publicados pelo CGIBS.',
     seletores: {
       item: 'article div.panel.panel-default',
@@ -318,9 +337,8 @@ export const termosFiscais = [
 ];
 
 export const radar = {
-  site: 'https://walisonlf.github.io',
-  userAgent:
-    'WLF-Radar-Tributario/1.0 (+https://walisonlf.github.io/radar-tributario; monitoramento de fontes oficiais)',
+  site: resolverSiteUrl(),
+  userAgent: `WLF-Radar-Tributario/1.0 (+${resolverSiteUrl()}/radar-tributario; monitoramento de fontes oficiais)`,
   timeoutMs: Number(process.env.RADAR_TIMEOUT_MS || 25_000),
   tentativas: 3,
   intervaloEntreRequisicoesMs: 400,

@@ -1,8 +1,8 @@
 export const faqHome = [
   {
-    pergunta: 'O que a WLF Inteligência Fiscal faz?',
+    pergunta: 'O que a WLF Soluções Fiscais faz?',
     resposta:
-      'A WLF é uma consultoria de inteligência fiscal e tributária. Lê documentos, cadastros e processos da empresa para identificar riscos, organizar prioridades e apoiar decisões — com foco em ICMS-ST, DIFAL, PIS/COFINS, créditos, obrigações acessórias e preparação para a Reforma Tributária.',
+      'A WLF é uma consultoria fiscal e tributária. Lê documentos, cadastros e processos da empresa para identificar riscos, organizar prioridades e apoiar decisões — com foco em ICMS-ST, DIFAL, PIS/COFINS, créditos, obrigações acessórias e preparação para a Reforma Tributária.',
   },
   {
     pergunta: 'A WLF atende empresas de outros estados?',
@@ -27,7 +27,7 @@ export const faqHome = [
   {
     pergunta: 'A WLF faz contabilidade ou folha de pagamento?',
     resposta:
-      'Não. O foco é consultoria fiscal e tributária, inteligência de dados fiscais e preparação para a Reforma. Contabilidade completa, folha, jurídico e contencioso estão fora do escopo.',
+      'Não. O foco é consultoria fiscal e tributária, análise de dados fiscais e preparação para a Reforma. Contabilidade completa, folha, jurídico e contencioso estão fora do escopo.',
   },
   {
     pergunta: 'A WLF executa as correções no meu ERP?',

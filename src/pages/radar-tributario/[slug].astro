@@ -113,7 +113,7 @@ const jsonLd = {
     ]}
     meta={[
       { icone: 'building', texto: orgao },
-      { icone: 'calendar', texto: dataPublicacao },
+      { icone: 'calendar', texto: `Publicado em ${dataPublicacao}` },
       { icone: 'database', texto: fonte },
     ]}
   >
@@ -189,7 +189,7 @@ const jsonLd = {
           </h2>
           <p>
             <span class:list={['badge', origemResumo === 'ia' ? 'badge--info' : 'badge--navy']}>
-              {origemResumo === 'ia' ? 'Gerado com apoio de IA' : 'Gerado por regras, sem IA'}
+              {origemResumo === 'ia' ? 'Resumo com apoio de IA' : 'Resumo automático da fonte'}
             </span>
           </p>
           <p>{resumo}</p>
@@ -202,22 +202,20 @@ const jsonLd = {
         <section class="news-bloco news-bloco--wlf">
           <h2>
             <Icon name="shield" size={18} />
-            3. Análise WLF
+            3. Leitura WLF
           </h2>
           <p>
             {revisado ? (
               <span class="badge badge--ok">Revisado pela WLF</span>
             ) : (
-              <span class="badge badge--warn">Análise automática · revisão humana pendente</span>
+              <span class="badge badge--navy">Leitura automática</span>
             )}
           </p>
           <p>{analiseWlf}</p>
-          {!revisado && (
-            <p class="small muted">
-              Este texto é uma leitura automática de acompanhamento, ainda sem revisão humana
-              individual. Não constitui orientação fiscal para caso concreto.
-            </p>
-          )}
+          <p class="small muted">
+            Leitura de acompanhamento gerada a partir do texto oficial. Não é parecer nem orientação
+            fiscal para caso concreto.
+          </p>
         </section>
 
         <div class="highlight-box">

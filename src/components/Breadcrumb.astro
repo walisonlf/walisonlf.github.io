@@ -1,4 +1,6 @@
 ---
+import { site } from '../config/site';
+
 interface Item {
   rotulo: string;
   href?: string;
@@ -9,7 +11,7 @@ interface Props {
 }
 
 const { itens } = Astro.props;
-const siteUrl = (Astro.site ?? new URL('https://walisonlf.github.io')).toString().replace(/\/+$/, '');
+const siteUrl = (Astro.site ?? new URL(site.url)).toString().replace(/\/+$/, '');
 
 const jsonLd = {
   '@context': 'https://schema.org',
