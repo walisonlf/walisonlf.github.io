@@ -1,0 +1,338 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import CTABand from '../../components/CTABand.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { site } from '../../config/site';
+import {
+  categoriaSlug,
+  descricaoRelevancia,
+  type RelevanciaRadar,
+} from '../../data/radar';
+import { formatarDataLonga, formatarDataHora } from '../../lib/format';
+
+export async function getStaticPaths() {
+  const noticias = await getCollection('noticias');
+  return noticias.map((noticia) => ({
+    params: { slug: noticia.id },
+    props: { noticia },
+  }));
+}
+
+interface Props {
+  noticia: CollectionEntry<'noticias'>;
+}
+
+const { noticia } = Astro.props;
+const {
+  titulo,
+  fonte,
+  orgao,
+  url,
+  publicadoEm,
+  coletadoEm,
+  categoria,
+  relevancia,
+  motivoRelevancia,
+  resumoOficial,
+  resumo,
+  analiseWlf,
+  origemResumo,
+  revisado,
+} = noticia.data;
+
+const todas = await getCollection('noticias');
+const relacionadas = todas
+  .filter((item) => item.id !== noticia.id && item.data.categoria === categoria)
+  .sort(
+    (a, b) =>
+      Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) -
+      Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),
+  )
+  .slice(0, 3);
+
+const classeRelevancia: Record<RelevanciaRadar, string> = {
+  Informativo: 'badge--info',
+  'Atenção': 'badge--warn',
+  Relevante: 'badge--gold',
+  Urgente: 'badge--bad',
+};
+
+const dataPublicacao = publicadoEm ? formatarDataLonga(publicadoEm) : 'Data não informada';
+const dataColeta = formatarDataHora(coletadoEm);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NewsArticle',
+  headline: titulo,
+  description: resumoOficial || resumo,
+  datePublished: publicadoEm ?? coletadoEm,
+  dateModified: coletadoEm,
+  articleSection: categoria,
+  inLanguage: 'pt-BR',
+  url: `${site.url}/radar-tributario/${noticia.id}`,
+  isBasedOn: url,
+  publisher: {
+    '@type': 'Organization',
+    name: site.nome,
+    url: site.url,
+  },
+  isAccessibleForFree: true,
+};
+---
+
+<BaseLayout
+  titulo={titulo}
+  descricao={(resumoOficial || resumo).slice(0, 160)}
+  tipo="article"
+  publicadoEm={publicadoEm ?? coletadoEm}
+  atualizadoEm={coletadoEm}
+  palavrasChave={[categoria, 'radar tributário', fonte, orgao]}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow={`Radar Tributário · ${categoria}`}
+    titulo={titulo}
+    lead={resumoOficial || undefined}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Radar Tributário', href: '/radar-tributario' },
+      { rotulo: categoria, href: `/radar-tributario/categoria/${categoriaSlug(categoria)}` },
+    ]}
+    meta={[
+      { icone: 'building', texto: orgao },
+      { icone: 'calendar', texto: dataPublicacao },
+      { icone: 'database', texto: fonte },
+    ]}
+  >
+    <div class="btn-row">
+      <a
+        class="btn btn--gold btn--lg"
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icon name="external-link" size={17} />
+        Ler a publicação original
+        <span class="sr-only">(abre em nova aba)</span>
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/radar-tributario">Voltar ao Radar</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container news-detail">
+      <div class="news-detail__corpo">
+        <div class="aviso aviso--neutral" role="note">
+          <Icon name="info" size={20} />
+          <p>
+            <strong>Conteúdo de terceiros.</strong> O texto oficial pertence ao órgão de origem. O
+            Radar cita a publicação com link e atribuição. Resumo automático e análise da WLF são
+            camadas separadas e não substituem a leitura da fonte.
+          </p>
+        </div>
+
+        <section class="news-bloco news-bloco--oficial">
+          <h2>
+            <Icon name="building" size={18} />
+            1. Informação oficial
+          </h2>
+          <ul class="news-meta">
+            <li>
+              <Icon name="file-text" size={15} />
+              <span><strong>Título original:</strong> {titulo}</span>
+            </li>
+            <li>
+              <Icon name="building" size={15} />
+              <span><strong>Órgão:</strong> {orgao}</span>
+            </li>
+            <li>
+              <Icon name="database" size={15} />
+              <span><strong>Fonte:</strong> {fonte}</span>
+            </li>
+            <li>
+              <Icon name="calendar" size={15} />
+              <span>
+                <strong>Publicado em:</strong>
+                {publicadoEm ? <time datetime={publicadoEm}>{dataPublicacao}</time> : dataPublicacao}
+              </span>
+            </li>
+          </ul>
+          {resumoOficial && (
+            <p style="margin-top: 0.9rem;"><strong>Trecho/resumo do conteúdo oficial:</strong> {resumoOficial}</p>
+          )}
+          <div class="btn-row" style="margin-top: 1rem;">
+            <a class="btn btn--outline btn--sm" href={url} target="_blank" rel="noopener noreferrer">
+              <Icon name="external-link" size={15} />
+              Abrir fonte oficial
+              <span class="sr-only">(abre em nova aba)</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="news-bloco news-bloco--resumo">
+          <h2>
+            <Icon name="sparkles" size={18} />
+            2. Resumo automático
+          </h2>
+          <p>
+            <span class:list={['badge', origemResumo === 'ia' ? 'badge--info' : 'badge--navy']}>
+              {origemResumo === 'ia' ? 'Gerado com apoio de IA' : 'Gerado por regras, sem IA'}
+            </span>
+          </p>
+          <p>{resumo}</p>
+          <p class="small muted">
+            Este resumo foi produzido automaticamente a partir do conteúdo coletado. Pode conter
+            imprecisões, omissões ou perder contexto. Confirme sempre no link original.
+          </p>
+        </section>
+
+        <section class="news-bloco news-bloco--wlf">
+          <h2>
+            <Icon name="shield" size={18} />
+            3. Análise WLF
+          </h2>
+          <p>
+            {revisado ? (
+              <span class="badge badge--ok">Revisado pela WLF</span>
+            ) : (
+              <span class="badge badge--warn">Análise automática · revisão humana pendente</span>
+            )}
+          </p>
+          <p>{analiseWlf}</p>
+          {!revisado && (
+            <p class="small muted">
+              Este texto é uma leitura automática de acompanhamento, ainda sem revisão humana
+              individual. Não constitui orientação fiscal para caso concreto.
+            </p>
+          )}
+        </section>
+
+        <div class="highlight-box">
+          <h2>Como usar esta publicação</h2>
+          <p>
+            Comece pelo link oficial. Verifique data, vigência, abrangência e exceções. Depois,
+            avalie se o ato alcança a sua operação. Se houver dúvida sobre aplicação, procure
+            orientação profissional com o contexto completo — não decida apenas pelo título ou pelo
+            resumo.
+          </p>
+        </div>
+      </div>
+
+      <aside class="news-detail__lateral" aria-label="Metadados da publicação">
+        <div class="card card--gold-top">
+          <h2 class="titulo-lateral">Resumo do item</h2>
+          <ul class="news-meta">
+            <li>
+              <Icon name="calendar" size={15} />
+              <span><strong>Publicação:</strong> {dataPublicacao}</span>
+            </li>
+            <li>
+              <Icon name="refresh" size={15} />
+              <span><strong>Coletado em:</strong> {dataColeta}</span>
+            </li>
+            <li>
+              <Icon name="layers" size={15} />
+              <span>
+                <strong>Categoria:</strong>{' '}
+                <a href={`/radar-tributario/categoria/${categoriaSlug(categoria)}`}>{categoria}</a>
+              </span>
+            </li>
+            <li>
+              <Icon name="alert" size={15} />
+              <span>
+                <strong>Relevância:</strong>{' '}
+                <span class:list={['badge', classeRelevancia[relevancia]]}>{relevancia}</span>
+              </span>
+            </li>
+          </ul>
+          <p class="small muted" style="margin-top: 0.75rem;">{motivoRelevancia}</p>
+          <p class="small muted" style="margin-top: 0.5rem;">{descricaoRelevancia[relevancia]}</p>
+        </div>
+
+        <div class="card">
+          <h2 class="titulo-lateral">Atribuição e limites</h2>
+          <ul class="check-list">
+            <li>O texto oficial pertence ao órgão de origem.</li>
+            <li>O link original é a referência para decisão.</li>
+            <li>Resumo e análise podem conter imprecisão.</li>
+            <li>O Radar não cria prazos, alíquotas ou obrigações.</li>
+          </ul>
+          <a class="link-arrow" href="/radar-tributario#como-funciona">Como o Radar funciona</a>
+        </div>
+
+        <div class="card card--navy">
+          <h2 class="titulo-claro">Isso afeta a sua empresa?</h2>
+          <p>
+            A WLF pode avaliar o contexto da operação e indicar o que precisa ser verificado — sem
+            transformar a publicação em promessa de resultado.
+          </p>
+          <a class="btn btn--gold btn--block" href="/contato">
+            <Icon name="whatsapp" size={17} />
+            Falar com a WLF
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {relacionadas.length > 0 && (
+    <section class="section section--ice">
+      <div class="container">
+        <header class="section-header">
+          <span class="eyebrow">No mesmo tema</span>
+          <h2>Outras publicações de {categoria}.</h2>
+        </header>
+        <div class="grid grid-3">
+          {relacionadas.map((item) => <NewsCard noticia={item} compacto />)}
+        </div>
+        <div class="btn-row" style="margin-top: 1.5rem;">
+          <a class="btn btn--outline" href="/radar-tributario">
+            Ver todas as publicações
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CTABand
+    titulo="Acompanhar é diferente de decidir."
+    texto="A WLF ajuda a separar o que é informação oficial, o que é leitura automática e o que precisa de análise para a sua operação. Com escopo claro e sem promessa de cobertura total."
+    contexto="radar"
+    rotulo="Conversar sobre o Radar"
+    rotuloSecundario="Conhecer a consultoria"
+    hrefSecundario="/consultoria-fiscal"
+  />
+</BaseLayout>
+
+<style>
+  .news-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    .news-detail {
+      grid-template-columns: minmax(0, 1fr) 330px;
+    }
+  }
+
+  .titulo-lateral {
+    font-size: 1.02rem;
+    margin-bottom: 0.7rem;
+    color: var(--navy-900);
+  }
+
+  .titulo-claro {
+    color: var(--white);
+    font-size: 1.02rem;
+  }
+
+  .news-meta a {
+    color: var(--navy-700);
+    font-weight: 600;
+  }
+</style>

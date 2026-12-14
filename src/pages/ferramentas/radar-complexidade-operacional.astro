@@ -1,0 +1,361 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+
+const ferramenta = ferramentasPorSlug.get('radar-complexidade-operacional')!;
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'O índice é uma soma ponderada de sete fatores operacionais declarados por você.',
+    'A pontuação máxima de referência é 138 pontos; o índice é normalizado para 0 a 100.',
+    'As faixas são: baixa (abaixo de 35), média (35 a 64) e alta (65 ou mais).',
+    'O resultado descreve complexidade operacional, não risco de irregularidade.',
+  ]}
+  limitacoes={[
+    'Não substitui diagnóstico de cadastro, documentos ou apuração.',
+    'Não pondera setor, margem, volume financeiro ou criticidade de cada produto.',
+    'Não afirma que a operação é imune ou exposta a autuação.',
+    'A leitura depende da precisão dos números informados.',
+  ]}
+  revisao="2026-12-14"
+  relacionados={['checklist-reforma-2027', 'checklist-erp-cadastro', 'calculadora-retrabalho-fiscal']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">Retrato operacional</h2>
+      <p class="tool-box__desc">
+        Informe a realidade da operação. O objetivo é identificar quais fatores mais aumentam o esforço
+        de controle fiscal — não ranquear a empresa.
+      </p>
+
+      <form id="form-complexidade" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="cx-estados">Estados de venda</label>
+            <input class="input" id="cx-estados" type="text" inputmode="numeric" value="4" autocomplete="off" />
+            <p class="hint">Quantidade de UFs atendidas (1 a 27).</p>
+          </div>
+          <div class="field">
+            <label for="cx-skus">Quantidade de SKUs ativos</label>
+            <input class="input" id="cx-skus" type="text" inputmode="numeric" value="350" autocomplete="off" />
+            <p class="hint">Itens ativos no cadastro.</p>
+          </div>
+          <div class="field">
+            <label for="cx-devolucoes">Devoluções (% do faturamento)</label>
+            <input class="input" id="cx-devolucoes" type="text" inputmode="decimal" value="3" autocomplete="off" />
+            <p class="hint">Percentual aproximado no período.</p>
+          </div>
+          <div class="field">
+            <label for="cx-canais">Marketplaces e canais adicionais</label>
+            <input class="input" id="cx-canais" type="text" inputmode="numeric" value="2" autocomplete="off" />
+            <p class="hint">Canais além da venda própria.</p>
+          </div>
+          <div class="field">
+            <label for="cx-fornecedores">Fornecedores ativos</label>
+            <input class="input" id="cx-fornecedores" type="text" inputmode="numeric" value="25" autocomplete="off" />
+            <p class="hint">Base de fornecedores relevantes.</p>
+          </div>
+          <div class="field">
+            <label for="cx-regimes">Regimes tributários na cadeia</label>
+            <select class="select" id="cx-regimes">
+              <option value="1">1 regime</option>
+              <option value="2" selected>2 regimes</option>
+              <option value="3">3 regimes</option>
+              <option value="4">4 regimes</option>
+            </select>
+            <p class="hint">Simples, Presumido, Real e outros com que a empresa opera.</p>
+          </div>
+        </div>
+
+        <label class="check-item" style="margin-top: 1rem;">
+          <input type="checkbox" id="cx-interestadual" checked />
+          <span class="check-item__texto">
+            A empresa realiza operações interestaduais.
+            <span class="check-item__detalhe">Vendas para outros estados, com DIFAL, ST ou benefícios fiscais.</span>
+          </span>
+        </label>
+
+        <p class="field-error" data-erro-complexidade role="alert" aria-live="polite"></p>
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="target" size={17} />
+            Calcular complexidade
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-restaurar-complexidade>
+            Restaurar exemplo
+          </button>
+          <span class="tool-acoes__nota">Cálculo local, sem envio de dados.</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="tool-vazio" data-vazio-complexidade>
+      Preencha os dados da operação e clique em <strong>Calcular complexidade</strong> para ver o
+      índice, os fatores com maior peso e os pontos de atenção.
+    </p>
+
+    <section class="tool-resultado" data-resultado-complexidade hidden aria-live="polite" tabindex="-1">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Radar de complexidade operacional</span>
+        <span class="resultado-topo__data" data-data-complexidade></span>
+      </div>
+
+      <div class="resultado-principal">
+        <span class="resultado-numero" data-indice-complexidade>—</span>
+        <span class="nivel" data-nivel-complexidade>—</span>
+        <p class="resultado-legenda" data-resumo-complexidade></p>
+      </div>
+
+      <div class="medidor-wrap">
+        <div class="medidor" role="img" aria-label="Índice de complexidade operacional, de 0 a 100">
+          <span class="medidor__faixa medidor__faixa--baixo"></span>
+          <span class="medidor__faixa medidor__faixa--medio"></span>
+          <span class="medidor__faixa medidor__faixa--alto"></span>
+          <span class="medidor__marcador" data-marcador-complexidade style="left: 0%"></span>
+        </div>
+        <div class="medidor__legendas">
+          <span>0 · baixa</span>
+          <span>35</span>
+          <span>65</span>
+          <span>100 · alta</span>
+        </div>
+      </div>
+
+      <div class="metricas" data-metricas-complexidade></div>
+
+      <div class="resultado-duas-colunas">
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="layers" size={17} />
+            Fatores que mais pesam
+          </h3>
+          <div class="barra-lista" data-fatores-complexidade></div>
+        </div>
+
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="alert" size={17} />
+            Pontos de atenção
+          </h3>
+          <ul class="resultado-lista" data-atencao-complexidade></ul>
+        </div>
+      </div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="check-circle" size={17} />
+          Próximos passos sugeridos
+        </h3>
+        <ul class="resultado-lista" data-plano-complexidade></ul>
+      </div>
+
+      <p class="nota-calculo">
+        Índice educativo calculado a partir de pesos fixos. Não mede risco fiscal, conformidade ou
+        probabilidade de autuação. Revisão técnica: 14/12/2026.
+      </p>
+    </section>
+
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">Complexidade não é o mesmo que risco</h2>
+      <p class="small muted">
+        Uma operação complexa pode ser bem controlada; uma operação simples pode ter um risco
+        relevante escondido. O índice ajuda a dimensionar esforço de controle, necessidade de
+        automação e prioridade de revisão de cadastro — não a concluir que existe irregularidade.
+      </p>
+      <div class="linha-acoes">
+        <a class="btn btn--outline btn--sm" href="/ferramentas/checklist-erp-cadastro">
+          Avaliar ERP e cadastro
+          <Icon name="arrow-right" size={15} />
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/consultoria-fiscal">
+          Conhecer a consultoria
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import { converterNumero, formatarNumero } from '../../lib/format';
+  import {
+    calcularComplexidade,
+    validarComplexidade,
+    type ResultadoComplexidade,
+  } from '../../lib/ferramentas/complexidade';
+
+  const form = document.querySelector<HTMLFormElement>('#form-complexidade');
+  const resultado = document.querySelector<HTMLElement>('[data-resultado-complexidade]');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio-complexidade]');
+  const erro = document.querySelector<HTMLElement>('[data-erro-complexidade]');
+  const campos = {
+    estadosVenda: document.querySelector<HTMLInputElement>('#cx-estados'),
+    skus: document.querySelector<HTMLInputElement>('#cx-skus'),
+    percentualDevolucoes: document.querySelector<HTMLInputElement>('#cx-devolucoes'),
+    canaisMarketplace: document.querySelector<HTMLInputElement>('#cx-canais'),
+    fornecedores: document.querySelector<HTMLInputElement>('#cx-fornecedores'),
+    regimesEnvolvidos: document.querySelector<HTMLSelectElement>('#cx-regimes'),
+    operaInterestadual: document.querySelector<HTMLInputElement>('#cx-interestadual'),
+  };
+
+  function ler() {
+    return {
+      estadosVenda: converterNumero(campos.estadosVenda?.value ?? '') ?? NaN,
+      skus: converterNumero(campos.skus?.value ?? '') ?? NaN,
+      percentualDevolucoes: converterNumero(campos.percentualDevolucoes?.value ?? '') ?? NaN,
+      canaisMarketplace: converterNumero(campos.canaisMarketplace?.value ?? '') ?? NaN,
+      fornecedores: converterNumero(campos.fornecedores?.value ?? '') ?? NaN,
+      regimesEnvolvidos: converterNumero(campos.regimesEnvolvidos?.value ?? '') ?? NaN,
+      operaInterestadual: Boolean(campos.operaInterestadual?.checked),
+    };
+  }
+
+  function textoData(): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+  }
+
+  const classeNivel: Record<string, string> = {
+    baixa: 'nivel--baixo',
+    media: 'nivel--moderado',
+    alta: 'nivel--alto',
+  };
+
+  const classeBarra: Record<string, string> = {
+    baixa: 'barra-linha__fill--ok',
+    media: 'barra-linha__fill--warn',
+    alta: 'barra-linha__fill--bad',
+  };
+
+  function renderizar(r: ResultadoComplexidade): void {
+    if (!resultado) return;
+
+    const indice = resultado.querySelector<HTMLElement>('[data-indice-complexidade]');
+    const nivel = resultado.querySelector<HTMLElement>('[data-nivel-complexidade]');
+    const resumo = resultado.querySelector<HTMLElement>('[data-resumo-complexidade]');
+    const marcador = resultado.querySelector<HTMLElement>('[data-marcador-complexidade]');
+    const data = resultado.querySelector<HTMLElement>('[data-data-complexidade]');
+    const metricas = resultado.querySelector<HTMLElement>('[data-metricas-complexidade]');
+    const fatores = resultado.querySelector<HTMLElement>('[data-fatores-complexidade]');
+    const atencao = resultado.querySelector<HTMLElement>('[data-atencao-complexidade]');
+    const plano = resultado.querySelector<HTMLElement>('[data-plano-complexidade]');
+
+    if (indice) indice.textContent = `${r.indice}/100`;
+    if (nivel) {
+      nivel.textContent = r.rotuloNivel;
+      nivel.className = `nivel ${classeNivel[r.nivel] ?? 'nivel--moderado'}`;
+    }
+    if (resumo) resumo.textContent = r.resumo;
+    if (marcador) marcador.style.left = `${r.indice}%`;
+    if (data) data.textContent = `Gerado em ${textoData()}`;
+
+    if (metricas) {
+      metricas.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Pontos</span>
+          <span class="metrica__valor">${formatarNumero(r.pontos)} de ${r.pontosMaximos}</span>
+          <span class="metrica__nota">Soma dos pesos dos fatores.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Fatores relevantes</span>
+          <span class="metrica__valor">${r.fatores.length}</span>
+          <span class="metrica__nota">Fatores com pontuação acima de zero.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Nível</span>
+          <span class="metrica__valor" style="font-size:1rem;">${r.rotuloNivel}</span>
+          <span class="metrica__nota">Faixas: baixa, média e alta.</span>
+        </div>
+      `;
+    }
+
+    if (fatores) {
+      const maximo = Math.max(...r.fatores.map((f) => f.pontos), 1);
+      const classe = classeBarra[r.nivel] ?? '';
+      fatores.innerHTML = r.fatores
+        .map(
+          (fator) => `
+            <div class="barra-linha">
+              <span class="barra-linha__rotulo">${fator.nome}</span>
+              <span class="barra-linha__valor">${fator.pontos} pts</span>
+              <span class="barra-linha__trilho">
+                <span class="barra-linha__fill ${classe}" style="width:${Math.round((fator.pontos / maximo) * 100)}%"></span>
+              </span>
+            </div>
+          `,
+        )
+        .join('');
+    }
+
+    if (atencao) {
+      atencao.innerHTML = r.atencao.map((item) => `<li>${item}</li>`).join('');
+    }
+
+    if (plano) {
+      plano.innerHTML = r.plano.map((item) => `<li>${item}</li>`).join('');
+    }
+
+    resultado.hidden = false;
+    if (vazio) vazio.hidden = true;
+    resultado.focus({ preventScroll: true });
+    resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const entrada = ler();
+    const erros = validarComplexidade(entrada);
+
+    (['estadosVenda', 'skus', 'percentualDevolucoes', 'canaisMarketplace', 'fornecedores', 'regimesEnvolvidos'] as const).forEach((chave) => {
+      const campo = campos[chave];
+      if (!campo) return;
+      const valor = entrada[chave];
+      const invalido =
+        !Number.isFinite(valor) ||
+        (chave === 'estadosVenda' && (!Number.isInteger(valor) || valor < 1 || valor > 27)) ||
+        (chave === 'skus' && (!Number.isInteger(valor) || valor < 0)) ||
+        (chave === 'percentualDevolucoes' && (valor < 0 || valor > 100)) ||
+        (chave === 'canaisMarketplace' && (!Number.isInteger(valor) || valor < 0)) ||
+        (chave === 'fornecedores' && (!Number.isInteger(valor) || valor < 0)) ||
+        (chave === 'regimesEnvolvidos' && (!Number.isInteger(valor) || valor < 1 || valor > 4));
+      if (invalido) campo.setAttribute('aria-invalid', 'true');
+      else campo.removeAttribute('aria-invalid');
+    });
+
+    if (erros.length > 0) {
+      if (erro) erro.textContent = erros.join(' ');
+      return;
+    }
+
+    if (erro) erro.textContent = '';
+    renderizar(calcularComplexidade(entrada));
+  });
+
+  Object.values(campos).forEach((campo) => {
+    campo?.addEventListener('input', () => {
+      campo.removeAttribute('aria-invalid');
+      if (erro) erro.textContent = '';
+    });
+  });
+
+  document.querySelector('[data-restaurar-complexidade]')?.addEventListener('click', () => {
+    if (campos.estadosVenda) campos.estadosVenda.value = '4';
+    if (campos.skus) campos.skus.value = '350';
+    if (campos.percentualDevolucoes) campos.percentualDevolucoes.value = '3';
+    if (campos.canaisMarketplace) campos.canaisMarketplace.value = '2';
+    if (campos.fornecedores) campos.fornecedores.value = '25';
+    if (campos.regimesEnvolvidos) campos.regimesEnvolvidos.value = '2';
+    if (campos.operaInterestadual) campos.operaInterestadual.checked = true;
+    if (erro) erro.textContent = '';
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+  });
+</script>

@@ -1,0 +1,378 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+
+const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'Os percentuais de tributos são informados por você e representam premissas de estudo, não alíquotas oficiais de CBS ou IBS.',
+    'A margem é calculada como preço de venda menos custo e menos tributos sobre o preço.',
+    'O cenário “com repasse” calcula o preço que preserva o lucro absoluto do cenário atual.',
+    'Não há consideração de créditos, regimes específicos, benefícios ou outros custos indiretos.',
+  ]}
+  limitacoes={[
+    'Não calcula imposto devido nem indica regime tributário.',
+    'Não substitui precificação oficial, análise contábil ou estudo de formação de preço.',
+    'Não considera elasticidade de demanda, concorrência ou contratos de longo prazo.',
+    'A margem informada é apenas uma referência de conferência; o cálculo usa os valores digitados.',
+  ]}
+  revisao="2026-12-14"
+  relacionados={['calculadora-split-payment', 'radar-complexidade-operacional', 'checklist-reforma-2027']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">Cenário de venda</h2>
+      <p class="tool-box__desc">
+        Informe preço, custo e as premissas de carga tributária. Os percentuais são hipóteses de
+        trabalho: a alíquota efetiva depende do produto, do regime, dos créditos e da regulamentação.
+      </p>
+
+      <form id="form-margem" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="margem-venda">Valor de venda unitário (R$)</label>
+            <input class="input" id="margem-venda" type="text" inputmode="decimal" value="1.000,00" autocomplete="off" />
+            <p class="hint">Preço atual praticado, sem frete ou despesas acessórias.</p>
+          </div>
+          <div class="field">
+            <label for="margem-custo">Custo unitário (R$)</label>
+            <input class="input" id="margem-custo" type="text" inputmode="decimal" value="600,00" autocomplete="off" />
+            <p class="hint">Custo de aquisição ou produção conhecido.</p>
+          </div>
+          <div class="field">
+            <label for="margem-informada">Margem atual informada (%)</label>
+            <input class="input" id="margem-informada" type="text" inputmode="decimal" value="25" autocomplete="off" />
+            <p class="hint">Usada apenas para conferência com a margem calculada.</p>
+          </div>
+          <div class="field">
+            <label for="margem-atual">Carga tributária atual (%)</label>
+            <input class="input" id="margem-atual" type="text" inputmode="decimal" value="12" autocomplete="off" />
+            <p class="hint">Percentual hipotético sobre o preço de venda.</p>
+          </div>
+          <div class="field">
+            <label for="margem-hipotetica">Carga tributária hipotética (%)</label>
+            <input class="input" id="margem-hipotetica" type="text" inputmode="decimal" value="25" autocomplete="off" />
+            <p class="hint">Premissa de estudo, não alíquota oficial de CBS/IBS.</p>
+          </div>
+        </div>
+
+        <p class="field-error" data-erro-margem role="alert" aria-live="polite"></p>
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="percent" size={17} />
+            Comparar cenários
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-restaurar-margem>
+            Restaurar exemplo
+          </button>
+          <span class="tool-acoes__nota">Cálculo local, sem envio de dados.</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="tool-vazio" data-vazio-margem>
+      Preencha os valores e clique em <strong>Comparar cenários</strong> para ver a variação de
+      margem, o preço necessário para preservar o lucro e os pontos de atenção.
+    </p>
+
+    <section class="tool-resultado" data-resultado-margem hidden aria-live="polite" tabindex="-1">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Comparação educativa de margem</span>
+        <span class="resultado-topo__data" data-data-margem></span>
+      </div>
+
+      <div class="resultado-principal">
+        <span class="resultado-numero" data-variacao-margem>—</span>
+        <p class="resultado-legenda" data-legenda-margem></p>
+      </div>
+
+      <div class="metricas" data-metricas-margem></div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="layers" size={17} />
+          Margem em cada cenário
+        </h3>
+        <div class="cenarios" data-cenarios-margem></div>
+        <div class="grafico" data-grafico-margem role="img" aria-label="Comparação da margem em valor entre cenários"></div>
+        <div class="grafico-legendas" data-legendas-margem></div>
+      </div>
+
+      <div class="resultado-duas-colunas">
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="target" size={17} />
+            Preço para preservar o lucro
+          </h3>
+          <div class="metricas" data-repasse-margem></div>
+        </div>
+
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="chart" size={17} />
+            Leitura do cenário
+          </h3>
+          <p class="small muted" data-leitura-margem></p>
+          <p class="small muted">
+            O preço de equilíbrio indicado abaixo zera a margem no cenário hipotético — não é uma
+            recomendação comercial.
+          </p>
+          <div class="metrica">
+            <span class="metrica__rotulo">Preço de equilíbrio</span>
+            <span class="metrica__valor" data-equilibrio-margem>—</span>
+            <span class="metrica__nota">Custo dividido por (1 − carga hipotética).</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="resultado-bloco" data-alertas-margem-wrap hidden>
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="alert" size={17} />
+          Pontos de atenção
+        </h3>
+        <ul class="resultado-lista" data-alertas-margem></ul>
+      </div>
+
+      <p class="nota-calculo">
+        Simulação educativa com premissas informadas pelo usuário. Não representa apuração de
+        imposto, não confirma alíquota efetiva e não garante resultado financeiro. Revisão técnica:
+        14/12/2026.
+      </p>
+    </section>
+
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">O que este simulador não resolve</h2>
+      <p class="small muted">
+        A decisão de preço não depende apenas da carga tributária. Créditos, concorrência, contratos,
+        prazos, mix de produtos e elasticidade da demanda também importam. O simulador serve para
+        tornar a conversa mais concreta — não para definir o preço final. Para isso, é necessário
+        olhar a operação inteira, com dados reais e premissas documentadas.
+      </p>
+      <div class="linha-acoes">
+        <a class="btn btn--outline btn--sm" href="/ferramentas/calculadora-split-payment">
+          Ver impacto no caixa
+          <Icon name="arrow-right" size={15} />
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/servicos-e-planos">
+          Conhecer o diagnóstico
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import { converterNumero, formatarMoeda, formatarPercentual } from '../../lib/format';
+  import {
+    calcularMargem,
+    validarMargem,
+    type ResultadoMargem,
+  } from '../../lib/ferramentas/simulador-margem';
+
+  const form = document.querySelector<HTMLFormElement>('#form-margem');
+  const resultado = document.querySelector<HTMLElement>('[data-resultado-margem]');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio-margem]');
+  const erro = document.querySelector<HTMLElement>('[data-erro-margem]');
+  const campos = {
+    valorVenda: document.querySelector<HTMLInputElement>('#margem-venda'),
+    custo: document.querySelector<HTMLInputElement>('#margem-custo'),
+    margemAtualInformada: document.querySelector<HTMLInputElement>('#margem-informada'),
+    percentualAtual: document.querySelector<HTMLInputElement>('#margem-atual'),
+    percentualHipotetico: document.querySelector<HTMLInputElement>('#margem-hipotetica'),
+  };
+
+  const exemplos = {
+    valorVenda: '1.000,00',
+    custo: '600,00',
+    margemAtualInformada: '25',
+    percentualAtual: '12',
+    percentualHipotetico: '25',
+  };
+
+  function ler() {
+    return {
+      valorVenda: converterNumero(campos.valorVenda?.value ?? '') ?? NaN,
+      custo: converterNumero(campos.custo?.value ?? '') ?? NaN,
+      margemAtualInformada: converterNumero(campos.margemAtualInformada?.value ?? '') ?? NaN,
+      percentualAtual: converterNumero(campos.percentualAtual?.value ?? '') ?? NaN,
+      percentualHipotetico: converterNumero(campos.percentualHipotetico?.value ?? '') ?? NaN,
+    };
+  }
+
+  function textoData(): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+  }
+
+  function renderizar(r: ResultadoMargem): void {
+    if (!resultado) return;
+
+    const variacao = resultado.querySelector<HTMLElement>('[data-variacao-margem]');
+    const legenda = resultado.querySelector<HTMLElement>('[data-legenda-margem]');
+    const data = resultado.querySelector<HTMLElement>('[data-data-margem]');
+    const metricas = resultado.querySelector<HTMLElement>('[data-metricas-margem]');
+    const cenarios = resultado.querySelector<HTMLElement>('[data-cenarios-margem]');
+    const grafico = resultado.querySelector<HTMLElement>('[data-grafico-margem]');
+    const legendas = resultado.querySelector<HTMLElement>('[data-legendas-margem]');
+    const repasse = resultado.querySelector<HTMLElement>('[data-repasse-margem]');
+    const leitura = resultado.querySelector<HTMLElement>('[data-leitura-margem]');
+    const equilibrio = resultado.querySelector<HTMLElement>('[data-equilibrio-margem]');
+    const alertasWrap = resultado.querySelector<HTMLElement>('[data-alertas-margem-wrap]');
+    const alertas = resultado.querySelector<HTMLElement>('[data-alertas-margem]');
+
+    if (variacao) {
+      variacao.textContent = `${r.variacaoMargemValor > 0 ? '+' : ''}${formatarMoeda(r.variacaoMargemValor)}`;
+      variacao.className = `resultado-numero ${r.variacaoMargemValor < 0 ? 'resultado-numero--bad' : 'resultado-numero--ok'}`;
+    }
+    if (legenda) {
+      legenda.textContent = `Variação de ${formatarPercentual(r.variacaoMargemPP, 2)} na margem, ao passar da carga atual para a hipotética sem repasse de preço.`;
+    }
+    if (data) data.textContent = `Gerado em ${textoData()}`;
+
+    if (metricas) {
+      metricas.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Margem atual</span>
+          <span class="metrica__valor">${formatarMoeda(r.atual.margemValor)}</span>
+          <span class="metrica__nota">${formatarPercentual(r.atual.margemPercentual, 2)} do preço.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Margem hipotética</span>
+          <span class="metrica__valor">${formatarMoeda(r.hipotetico.margemValor)}</span>
+          <span class="metrica__nota">${formatarPercentual(r.hipotetico.margemPercentual, 2)} do preço, sem repasse.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Tributos no cenário atual</span>
+          <span class="metrica__valor">${formatarMoeda(r.atual.tributos)}</span>
+          <span class="metrica__nota">Sobre o preço informado.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Tributos no cenário hipotético</span>
+          <span class="metrica__valor">${formatarMoeda(r.hipotetico.tributos)}</span>
+          <span class="metrica__nota">Premissa informada, não alíquota oficial.</span>
+        </div>
+      `;
+    }
+
+    if (cenarios) {
+      cenarios.innerHTML = [r.atual, r.hipotetico, r.comRepasse]
+        .map(
+          (cenario, indice) => `
+            <div class="cenario ${indice === 1 ? 'cenario--destaque' : ''}">
+              <p class="cenario__titulo">${cenario.nome}</p>
+              <span class="cenario__valor">${formatarMoeda(cenario.margemValor)}</span>
+              <p class="cenario__nota">Preço ${formatarMoeda(cenario.preco)} · margem ${formatarPercentual(cenario.margemPercentual, 2)}</p>
+            </div>
+          `,
+        )
+        .join('');
+    }
+
+    if (grafico && legendas) {
+      const valores = [r.atual, r.hipotetico, r.comRepasse];
+      const maximo = Math.max(...valores.map((c) => Math.abs(c.margemValor)), 1);
+      grafico.innerHTML = valores
+        .map((cenario) => {
+          const altura = Math.max(3, Math.round((Math.abs(cenario.margemValor) / maximo) * 100));
+          const classe = cenario.margemValor < 0 ? 'grafico__barra--bad' : cenario === r.comRepasse ? 'grafico__barra--ok' : '';
+          return `
+            <div class="grafico__coluna">
+              <span class="grafico__valor">${formatarMoeda(cenario.margemValor)}</span>
+              <span class="grafico__barra ${classe}" style="height:${altura}%"></span>
+            </div>
+          `;
+        })
+        .join('');
+      legendas.innerHTML = valores.map((c) => `<span>${c.nome}</span>`).join('');
+    }
+
+    if (repasse) {
+      repasse.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Novo preço necessário</span>
+          <span class="metrica__valor">${formatarMoeda(r.precoParaManterLucro)}</span>
+          <span class="metrica__nota">Para preservar o lucro absoluto atual.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Aumento sobre o preço atual</span>
+          <span class="metrica__valor">${formatarMoeda(r.aumentoPrecoValor)}</span>
+          <span class="metrica__nota">${formatarPercentual(r.aumentoPrecoPercentual, 2)} de aumento.</span>
+        </div>
+      `;
+    }
+
+    if (leitura) {
+      leitura.textContent =
+        r.variacaoMargemValor < 0
+          ? 'Sem repasse, a margem cai. O novo preço mostra o esforço de repasse necessário para manter o mesmo lucro absoluto — uma decisão que envolve mercado, contratos e percepção de valor.'
+          : 'A premissa hipotética não reduz a margem em relação ao cenário atual. Ainda assim, confira os percentuais e os créditos aplicáveis antes de usar o número em uma decisão.';
+    }
+    if (equilibrio) equilibrio.textContent = formatarMoeda(r.precoEquilibrio);
+
+    if (alertas && alertasWrap) {
+      alertas.innerHTML = r.alertas.map((alerta) => `<li>${alerta}</li>`).join('');
+      alertasWrap.hidden = r.alertas.length === 0;
+    }
+
+    resultado.hidden = false;
+    if (vazio) vazio.hidden = true;
+    resultado.focus({ preventScroll: true });
+    resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const entrada = ler();
+    const erros = validarMargem(entrada);
+
+    (Object.keys(campos) as (keyof typeof campos)[]).forEach((chave) => {
+      const campo = campos[chave];
+      if (!campo) return;
+      const valor = entrada[chave];
+      const invalido =
+        !Number.isFinite(valor) ||
+        (chave === 'valorVenda' && valor <= 0) ||
+        (chave === 'custo' && valor < 0) ||
+        (chave === 'margemAtualInformada' && (valor < -100 || valor > 100)) ||
+        ((chave === 'percentualAtual' || chave === 'percentualHipotetico') &&
+          (valor < 0 || valor > 95));
+      if (invalido) campo.setAttribute('aria-invalid', 'true');
+      else campo.removeAttribute('aria-invalid');
+    });
+
+    if (erros.length > 0) {
+      if (erro) erro.textContent = erros.join(' ');
+      return;
+    }
+
+    if (erro) erro.textContent = '';
+    renderizar(calcularMargem(entrada));
+  });
+
+  Object.values(campos).forEach((campo) => {
+    campo?.addEventListener('input', () => {
+      campo.removeAttribute('aria-invalid');
+      if (erro) erro.textContent = '';
+    });
+  });
+
+  document.querySelector('[data-restaurar-margem]')?.addEventListener('click', () => {
+    (Object.keys(campos) as (keyof typeof campos)[]).forEach((chave) => {
+      const campo = campos[chave];
+      if (campo) campo.value = exemplos[chave];
+    });
+    if (erro) erro.textContent = '';
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+  });
+</script>

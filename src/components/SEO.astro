@@ -1,0 +1,80 @@
+---
+import { site } from '../config/site';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  tipo?: 'website' | 'article';
+  imagem?: string;
+  imagemAlt?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  publicadoEm?: string;
+  atualizadoEm?: string;
+  palavrasChave?: string[];
+  tituloCompleto?: boolean;
+}
+
+const {
+  titulo,
+  descricao,
+  tipo = 'website',
+  imagem = '/og-wlf.png',
+  imagemAlt = 'WLF Inteligência Fiscal — consultoria fiscal, tecnologia e Radar Tributário',
+  noindex = false,
+  jsonLd,
+  publicadoEm,
+  atualizadoEm,
+  palavrasChave = [],
+  tituloCompleto = false,
+} = Astro.props;
+
+const tituloFinal = tituloCompleto ? titulo : `${titulo} | ${site.nome}`;
+const siteUrl = (Astro.site ?? new URL(site.url)).toString().replace(/\/+$/, '');
+const caminho = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonical = `${siteUrl}${caminho === '/' ? '/' : caminho}`;
+const imagemAbsoluta = imagem.startsWith('http') ? imagem : `${siteUrl}${imagem}`;
+
+const jsonLdLista = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const jsonLdSeguro = jsonLdLista.map((item) =>
+  JSON.stringify(item).replace(/</g, '\\u003c'),
+);
+---
+
+<title>{tituloFinal}</title>
+<meta name="description" content={descricao} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+{palavrasChave.length > 0 && <meta name="keywords" content={palavrasChave.join(', ')} />}
+<meta name="author" content={site.responsavel} />
+<meta name="theme-color" content="#0a1c36" />
+
+<!-- Open Graph -->
+<meta property="og:type" content={tipo} />
+<meta property="og:site_name" content={site.nome} />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:title" content={tituloFinal} />
+<meta property="og:description" content={descricao} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={imagemAbsoluta} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imagemAlt} />
+{publicadoEm && <meta property="article:published_time" content={publicadoEm} />}
+{atualizadoEm && <meta property="article:modified_time" content={atualizadoEm} />}
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={tituloFinal} />
+<meta name="twitter:description" content={descricao} />
+<meta name="twitter:image" content={imagemAbsoluta} />
+<meta name="twitter:image:alt" content={imagemAlt} />
+
+<!-- Icons -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+
+{jsonLdSeguro.map((json) => (
+  <script type="application/ld+json" set:html={json} />
+))}

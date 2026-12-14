@@ -1,0 +1,345 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import { documentosDiagnostico } from '../../lib/ferramentas/organizador-documentos';
+
+const ferramenta = ferramentasPorSlug.get('organizador-documentos')!;
+const grupos = Array.from(new Set(documentosDiagnostico.map((doc) => doc.grupo)));
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'A ferramenta organiza a lista de documentos; ela não recebe, armazena ou envia arquivos.',
+    'As marcações representam o que já está pronto na empresa, não uma validação de conteúdo.',
+    'Documentos essenciais são os que costumam ser necessários para iniciar um diagnóstico.',
+    'As marcações podem ser salvas apenas no armazenamento local do seu navegador.',
+  ]}
+  limitacoes={[
+    'Não verifica se o arquivo está correto, completo ou dentro do prazo.',
+    'Não substitui a lista de documentos definida no escopo do plano contratado.',
+    'Não envia arquivos nem cria pasta compartilhada.',
+    'As marcações podem ser perdidas ao limpar o navegador ou trocar de dispositivo.',
+  ]}
+  revisao="2026-12-14"
+  relacionados={['checklist-saude-fiscal', 'checklist-erp-cadastro', 'checklist-reforma-2027']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Checklist de documentos</h2>
+          <p class="tool-box__desc">
+            Marque apenas o que já está pronto. Não é necessário anexar nada nesta página. Use a
+            lista para alinhar com o fiscal, o contador e o responsável pelo ERP.
+          </p>
+        </div>
+        <span class="tool-box__contador" data-contador-docs>0 de {documentosDiagnostico.length}</span>
+      </div>
+
+      <div class="progresso">
+        <div class="progresso__topo">
+          <span>Documentos prontos</span>
+          <span data-percentual-docs>0%</span>
+        </div>
+        <div class="progresso__trilho">
+          <div class="progresso__barra" data-barra-docs></div>
+        </div>
+      </div>
+
+      <form id="form-documentos" novalidate>
+        {grupos.map((grupo) => (
+          <fieldset class="tool-secao">
+            <legend class="tool-secao__titulo">
+              <Icon name="file-text" size={17} />
+              {grupo}
+            </legend>
+            {documentosDiagnostico
+              .filter((doc) => doc.grupo === grupo)
+              .map((doc) => (
+                <label class="check-item">
+                  <input type="checkbox" value={doc.id} data-doc />
+                  <span class="check-item__texto">
+                    {doc.nome}
+                    {doc.essencial && <span class="pill-critico">essencial</span>}
+                    <span class="check-item__detalhe">{doc.descricao} · {doc.formato}</span>
+                    <span class="check-item__detalhe"><strong>Dica:</strong> {doc.dica}</span>
+                  </span>
+                </label>
+              ))}
+          </fieldset>
+        ))}
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="check-circle" size={17} />
+            Ver resumo da organização
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-marcar-todos>Marcar todos</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-limpar-docs>Limpar marcações</button>
+          <span class="tool-acoes__nota">Salvo apenas neste navegador.</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="tool-vazio" data-vazio-docs>
+      Marque os documentos disponíveis e clique em <strong>Ver resumo da organização</strong> para
+      identificar o que falta — especialmente os itens essenciais.
+    </p>
+
+    <section class="tool-resultado" data-resultado-docs hidden aria-live="polite" tabindex="-1">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Organização de documentos para diagnóstico</span>
+        <span class="resultado-topo__data" data-data-docs></span>
+      </div>
+
+      <div class="resultado-principal">
+        <span class="resultado-numero" data-numero-docs>—</span>
+        <span class="nivel" data-situacao-docs>—</span>
+        <p class="resultado-legenda" data-resumo-docs></p>
+      </div>
+
+      <div class="metricas" data-metricas-docs></div>
+
+      <div class="resultado-duas-colunas">
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="alert" size={17} />
+            Essenciais ainda pendentes
+          </h3>
+          <ul class="lista-prioridades" data-essenciais-docs></ul>
+        </div>
+
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="layers" size={17} />
+            Situação por grupo
+          </h3>
+          <div class="barra-lista" data-grupos-docs></div>
+        </div>
+      </div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="file-text" size={17} />
+          Lista completa
+        </h3>
+        <div class="resultado-duas-colunas" data-lista-docs></div>
+      </div>
+
+      <p class="nota-calculo">
+        A lista é um roteiro de organização. O escopo final de documentos depende do plano contratado
+        e do contexto da empresa. Nenhum arquivo foi enviado ou armazenado pela WLF. Revisão técnica:
+        14/12/2026.
+      </p>
+    </section>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import {
+    documentosDiagnostico,
+    resumirOrganizador,
+    type ResultadoOrganizador,
+  } from '../../lib/ferramentas/organizador-documentos';
+
+  const CHAVE = 'wlf:organizador-documentos:v1';
+  const form = document.querySelector<HTMLFormElement>('#form-documentos');
+  const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('[data-doc]'));
+  const resultado = document.querySelector<HTMLElement>('[data-resultado-docs]');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio-docs]');
+  const contador = document.querySelector<HTMLElement>('[data-contador-docs]');
+  const percentual = document.querySelector<HTMLElement>('[data-percentual-docs]');
+  const barra = document.querySelector<HTMLElement>('[data-barra-docs]');
+
+  function marcados(): string[] {
+    return checkboxes.filter((campo) => campo.checked).map((campo) => campo.value);
+  }
+
+  function atualizarProgresso(): void {
+    const total = documentosDiagnostico.length;
+    const prontos = marcados().length;
+    const pct = total > 0 ? Math.round((prontos / total) * 100) : 0;
+    if (contador) contador.textContent = `${prontos} de ${total}`;
+    if (percentual) percentual.textContent = `${pct}%`;
+    if (barra) barra.style.width = `${pct}%`;
+  }
+
+  function salvar(): void {
+    try {
+      window.localStorage.setItem(CHAVE, JSON.stringify(marcados()));
+    } catch {
+      /* ignora indisponibilidade */
+    }
+  }
+
+  function restaurar(): void {
+    try {
+      const bruto = window.localStorage.getItem(CHAVE);
+      if (!bruto) return;
+      const salvos = new Set<string>(JSON.parse(bruto) as string[]);
+      checkboxes.forEach((campo) => {
+        campo.checked = salvos.has(campo.value);
+      });
+    } catch {
+      /* ignora */
+    }
+  }
+
+  function textoData(): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+  }
+
+  const classeSituacao: Record<string, string> = {
+    completo: 'nivel--baixo',
+    'em-andamento': 'nivel--moderado',
+    inicial: 'nivel--alto',
+  };
+
+  function renderizar(r: ResultadoOrganizador): void {
+    if (!resultado) return;
+
+    const numero = resultado.querySelector<HTMLElement>('[data-numero-docs]');
+    const situacao = resultado.querySelector<HTMLElement>('[data-situacao-docs]');
+    const resumo = resultado.querySelector<HTMLElement>('[data-resumo-docs]');
+    const data = resultado.querySelector<HTMLElement>('[data-data-docs]');
+    const metricas = resultado.querySelector<HTMLElement>('[data-metricas-docs]');
+    const essenciais = resultado.querySelector<HTMLElement>('[data-essenciais-docs]');
+    const gruposEl = resultado.querySelector<HTMLElement>('[data-grupos-docs]');
+    const lista = resultado.querySelector<HTMLElement>('[data-lista-docs]');
+
+    if (numero) numero.textContent = `${r.prontos} de ${r.total}`;
+    if (situacao) {
+      situacao.textContent = r.rotuloSituacao;
+      situacao.className = `nivel ${classeSituacao[r.situacao] ?? 'nivel--moderado'}`;
+    }
+    if (resumo) resumo.textContent = r.resumo;
+    if (data) data.textContent = `Gerado em ${textoData()}`;
+
+    if (metricas) {
+      metricas.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Prontos</span>
+          <span class="metrica__valor">${r.prontos}</span>
+          <span class="metrica__nota">Documentos marcados como disponíveis.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Pendentes</span>
+          <span class="metrica__valor">${r.pendentes}</span>
+          <span class="metrica__nota">Itens ainda não marcados.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Essenciais pendentes</span>
+          <span class="metrica__valor">${r.essenciaisPendentes.length}</span>
+          <span class="metrica__nota">Prioridade para iniciar o diagnóstico.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Percentual organizado</span>
+          <span class="metrica__valor">${r.percentual}%</span>
+          <span class="metrica__nota">Proporção de itens prontos.</span>
+        </div>
+      `;
+    }
+
+    if (essenciais) {
+      essenciais.innerHTML =
+        r.essenciaisPendentes.length > 0
+          ? r.essenciaisPendentes
+              .map(
+                (doc) => `
+                  <li>
+                    <strong>${doc.grupo}</strong>
+                    <span>${doc.nome} — ${doc.formato}</span>
+                  </li>
+                `,
+              )
+              .join('')
+          : '<li><strong>Tudo certo</strong><span>Nenhum documento essencial está pendente nas marcações atuais.</span></li>';
+    }
+
+    if (gruposEl) {
+      gruposEl.innerHTML = r.grupos
+        .map((grupo) => {
+          const total = grupo.prontos.length + grupo.pendentes.length;
+          const pct = total > 0 ? Math.round((grupo.prontos.length / total) * 100) : 0;
+          const classe = pct === 100 ? 'barra-linha__fill--ok' : pct >= 50 ? 'barra-linha__fill--warn' : 'barra-linha__fill--bad';
+          return `
+            <div class="barra-linha">
+              <span class="barra-linha__rotulo">${grupo.grupo}</span>
+              <span class="barra-linha__valor">${grupo.prontos.length}/${total}</span>
+              <span class="barra-linha__trilho">
+                <span class="barra-linha__fill ${classe}" style="width:${pct}%"></span>
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    if (lista) {
+      lista.innerHTML = r.grupos
+        .map(
+          (grupo) => `
+            <article class="card">
+              <h4 style="font-size:0.95rem;margin-bottom:0.5rem;">${grupo.grupo}</h4>
+              ${
+                grupo.pendentes.length > 0
+                  ? `<p class="small muted" style="margin-bottom:0.35rem;"><strong>Pendentes:</strong></p>
+                     <ul class="resultado-lista">${grupo.pendentes.map((doc) => `<li>${doc.nome}</li>`).join('')}</ul>`
+                  : '<p class="small muted">Todos os itens deste grupo estão marcados.</p>'
+              }
+            </article>
+          `,
+        )
+        .join('');
+    }
+
+    resultado.hidden = false;
+    if (vazio) vazio.hidden = true;
+    resultado.focus({ preventScroll: true });
+    resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  checkboxes.forEach((campo) => {
+    campo.addEventListener('change', () => {
+      atualizarProgresso();
+      salvar();
+    });
+  });
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    renderizar(resumirOrganizador(marcados()));
+  });
+
+  document.querySelector('[data-marcar-todos]')?.addEventListener('click', () => {
+    checkboxes.forEach((campo) => {
+      campo.checked = true;
+    });
+    atualizarProgresso();
+    salvar();
+  });
+
+  document.querySelector('[data-limpar-docs]')?.addEventListener('click', () => {
+    checkboxes.forEach((campo) => {
+      campo.checked = false;
+    });
+    atualizarProgresso();
+    try {
+      window.localStorage.removeItem(CHAVE);
+    } catch {
+      /* ignora */
+    }
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+  });
+
+  restaurar();
+  atualizarProgresso();
+</script>

@@ -1,0 +1,417 @@
+---
+import Monograma from './Monograma.astro';
+import Icon from './Icon.astro';
+import { navegacaoPrincipal } from '../config/navegacao';
+import { urlWhatsApp } from '../lib/whatsapp';
+
+const caminhoAtual = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+function ativo(href: string): boolean {
+  if (href === '/') return caminhoAtual === '/';
+  return caminhoAtual === href || caminhoAtual.startsWith(`${href}/`);
+}
+---
+
+<header class="site-header" id="topo">
+  <div class="header__inner">
+    <a class="marca" href="/" aria-label={`${'WLF Inteligência Fiscal'} — página inicial`}>
+      <Monograma size={40} class="marca__logo" />
+      <span class="marca__texto">
+        <span class="marca__nome">WLF</span>
+        <span class="marca__descritor">Inteligência Fiscal</span>
+      </span>
+    </a>
+
+    <button
+      class="menu-botao"
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu-principal"
+      aria-label="Abrir menu de navegação"
+      data-menu-toggle
+    >
+      <Icon name="menu" size={24} class="menu-botao__abrir" />
+      <Icon name="close" size={24} class="menu-botao__fechar" />
+    </button>
+
+    <nav class="navegacao" id="menu-principal" aria-label="Navegação principal" data-menu>
+      <ul class="navegacao__lista">
+        {navegacaoPrincipal.map((grupo) =>
+          grupo.itens ? (
+            <li class="navegacao__item navegacao__item--sub">
+              <details class="submenu">
+                <summary class:list={['navegacao__link', 'submenu__gatilho', { 'is-ativo': grupo.itens.some((i) => ativo(i.href)) }]}>
+                  {grupo.rotulo}
+                  <Icon name="chevron-down" size={15} class="submenu__seta" />
+                </summary>
+                <ul class="submenu__lista">
+                  {grupo.itens.map((item) => (
+                    <li>
+                      <a class="submenu__link" href={item.href} aria-current={ativo(item.href) ? 'page' : undefined}>
+                        <span class="submenu__rotulo">{item.rotulo}</span>
+                        {item.descricao && <span class="submenu__descricao">{item.descricao}</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ) : (
+            <li class="navegacao__item">
+              <a
+                class:list={['navegacao__link', { 'is-ativo': grupo.href ? ativo(grupo.href) : false }]}
+                href={grupo.href ?? '/'}
+                aria-current={grupo.href && ativo(grupo.href) ? 'page' : undefined}
+              >
+                {grupo.rotulo}
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
+
+      <div class="navegacao__cta">
+        <a
+          class="btn btn--gold btn--sm"
+          href={urlWhatsApp('geral')}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Falar com especialista
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  const header = document.querySelector<HTMLElement>('.site-header');
+
+  function fecharMenu(): void {
+    if (!botao || !menu || !header) return;
+    botao.setAttribute('aria-expanded', 'false');
+    botao.setAttribute('aria-label', 'Abrir menu de navegação');
+    header.classList.remove('menu-aberto');
+    document.body.classList.remove('menu-aberto');
+  }
+
+  function abrirMenu(): void {
+    if (!botao || !menu || !header) return;
+    botao.setAttribute('aria-expanded', 'true');
+    botao.setAttribute('aria-label', 'Fechar menu de navegação');
+    header.classList.add('menu-aberto');
+    document.body.classList.add('menu-aberto');
+  }
+
+  botao?.addEventListener('click', () => {
+    const aberto = botao.getAttribute('aria-expanded') === 'true';
+    if (aberto) fecharMenu();
+    else abrirMenu();
+  });
+
+  menu?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (window.matchMedia('(max-width: 1023px)').matches) fecharMenu();
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') fecharMenu();
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.matchMedia('(min-width: 1024px)').matches) fecharMenu();
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy-900);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    color: var(--white);
+  }
+
+  .header__inner {
+    width: 100%;
+    max-width: calc(var(--container) + var(--gutter) * 2);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    min-height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--white);
+    flex: none;
+    min-height: 44px;
+  }
+
+  .marca:hover {
+    color: var(--white);
+  }
+
+  .marca__logo {
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+  }
+
+  .marca__texto {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+
+  .marca__nome {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.12rem;
+    letter-spacing: 0.09em;
+  }
+
+  .marca__descritor {
+    font-family: var(--font-display);
+    font-size: 0.63rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold-300);
+    margin-top: 0.22rem;
+  }
+
+  .menu-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-sm);
+    color: var(--white);
+    cursor: pointer;
+  }
+
+  :global(.menu-botao__fechar) {
+    display: none;
+  }
+
+  :global(.site-header.menu-aberto .menu-botao__abrir) {
+    display: none;
+  }
+
+  :global(.site-header.menu-aberto .menu-botao__fechar) {
+    display: block;
+  }
+
+  .navegacao {
+    display: none;
+  }
+
+  .site-header.menu-aberto .navegacao {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--navy-900);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 0.75rem var(--gutter) 1.5rem;
+    max-height: calc(100dvh - var(--header-h));
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .navegacao__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .navegacao__item {
+    margin: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .navegacao__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.75rem 0.25rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: #e4ebf4;
+    text-decoration: none;
+  }
+
+  .navegacao__link:hover,
+  .navegacao__link.is-ativo {
+    color: var(--gold-300);
+  }
+
+  .navegacao__link.is-ativo {
+    box-shadow: inset 0 -2px 0 var(--gold-500);
+  }
+
+  .submenu summary {
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .submenu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .submenu__seta {
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .submenu[open] .submenu__seta {
+    transform: rotate(180deg);
+  }
+
+  .submenu__lista {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0 0 0 0.25rem;
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .submenu__link {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    border-left: 2px solid rgba(201, 165, 72, 0.35);
+    text-decoration: none;
+    color: #cfdaea;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  }
+
+  .submenu__link:hover,
+  .submenu__link[aria-current='page'] {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--white);
+    border-left-color: var(--gold-500);
+  }
+
+  .submenu__rotulo {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.94rem;
+  }
+
+  .submenu__descricao {
+    display: block;
+    font-size: 0.82rem;
+    color: #a9bacf;
+    line-height: 1.4;
+    margin-top: 0.15rem;
+  }
+
+  .navegacao__cta {
+    margin-top: 1.25rem;
+  }
+
+  .navegacao__cta .btn {
+    width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .menu-botao {
+      display: none;
+    }
+
+    .navegacao {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .navegacao__lista {
+      display: flex;
+      align-items: center;
+      gap: 0.1rem;
+    }
+
+    .navegacao__item {
+      border-bottom: 0;
+    }
+
+    .navegacao__link {
+      min-height: 44px;
+      padding: 0.5rem 0.72rem;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      border-radius: var(--radius-sm);
+    }
+
+    .navegacao__link.is-ativo {
+      box-shadow: inset 0 -2px 0 var(--gold-500);
+      color: var(--gold-300);
+    }
+
+    .navegacao__cta {
+      margin-top: 0;
+      margin-left: 0.6rem;
+    }
+
+    .navegacao__cta .btn {
+      width: auto;
+    }
+
+    .submenu {
+      position: relative;
+    }
+
+    .submenu__lista {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 332px;
+      margin: 0;
+      padding: 0.5rem;
+      background: var(--navy-850);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      z-index: 120;
+    }
+
+    .submenu__link {
+      border-left: 0;
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.7rem;
+    }
+
+    .submenu__link:hover,
+    .submenu__link[aria-current='page'] {
+      border-left: 0;
+    }
+
+    .submenu__descricao {
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .site-header.menu-aberto .marca {
+      color: var(--white);
+    }
+  }
+</style>

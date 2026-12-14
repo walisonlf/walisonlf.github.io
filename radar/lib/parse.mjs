@@ -1,0 +1,202 @@
+import { XMLParser } from 'fast-xml-parser';
+import { load } from 'cheerio';
+import {
+  canonizarUrl,
+  chaveTitulo,
+  dataISO,
+  limparTexto,
+  truncar,
+  urlSegura,
+} from './util.mjs';
+
+const parser = new XMLParser({
+  ignoreAttributes: false,
+  attributeNamePrefix: '@_',
+  removeNSPrefix: true,
+  trimValues: true,
+  parseTagValue: false,
+  cdataPropName: '#cdata',
+});
+
+function lista(valor) {
+  if (valor === null || valor === undefined) return [];
+  return Array.isArray(valor) ? valor : [valor];
+}
+
+function textoNo(valor) {
+  if (valor === null || valor === undefined) return '';
+  if (typeof valor === 'string' || typeof valor === 'number') return String(valor);
+  if (Array.isArray(valor)) return textoNo(valor[0]);
+  if (typeof valor === 'object') {
+    return textoNo(valor['#text'] ?? valor['#cdata'] ?? valor.text ?? '');
+  }
+  return '';
+}
+
+function linkDoItem(item) {
+  const candidatos = [];
+  const links = lista(item.link);
+  for (const link of links) {
+    if (typeof link === 'string') candidatos.push(link);
+    else if (link && typeof link === 'object') {
+      const rel = String(link['@_rel'] ?? '');
+      if (!rel || rel === 'alternate') {
+        candidatos.push(String(link['@_href'] ?? textoNo(link)));
+      }
+    }
+  }
+  if (candidatos.length === 0) {
+    const guid = item.guid;
+    const permalink = guid && typeof guid === 'object' ? guid['@_isPermaLink'] !== 'false' : true;
+    if (permalink) candidatos.push(textoNo(guid));
+  }
+  if (candidatos.length === 0) candidatos.push(textoNo(item['@_about']));
+  return candidatos.map((valor) => limparTexto(valor)).find((valor) => /^https?:\/\//i.test(valor)) ?? '';
+}
+
+function descricaoDoItem(item) {
+  const candidatos = [
+    item.description,
+    item.summary,
+    item.encoded,
+    item.content,
+    item['content'],
+    item.subtitle,
+  ];
+  for (const candidato of candidatos) {
+    const texto = limparTexto(textoNo(candidato));
+    if (texto.length > 0) return truncar(texto, 1200);
+  }
+  return '';
+}
+
+function dataDoItem(item) {
+  const candidatos = [
+    item.pubDate,
+    item.published,
+    item.updated,
+    item.date,
+    item.created,
+    item.issued,
+    item.modified,
+  ];
+  for (const candidato of candidatos) {
+    const data = dataISO(textoNo(candidato));
+    if (data) return data;
+  }
+  return null;
+}
+
+/** Identifica a raiz do feed e devolve a lista de itens. */
+function itensDoFeed(dados) {
+  const raiz = dados?.RDF ?? dados?.rss ?? dados?.feed ?? dados?.channel ?? dados;
+  const itens =
+    raiz?.item ??
+    raiz?.channel?.item ??
+    raiz?.entry ??
+    raiz?.channel?.entry ??
+    dados?.item ??
+    dados?.entry;
+  return lista(itens);
+}
+
+/** Feeds do Plone/gov.br podem misturar pastas, imagens e links na listagem. */
+function tipoDescartavel(item) {
+  const tipo = textoNo(item.type).toLowerCase();
+  return ['folder', 'collection', 'link', 'image', 'file'].includes(tipo);
+}
+
+export function parseFeed(xml, fonte) {
+  let dados;
+  try {
+    dados = parser.parse(xml);
+  } catch (erro) {
+    throw new Error(`XML inválido em ${fonte.id}: ${erro.message}`);
+  }
+
+  const itens = itensDoFeed(dados);
+  if (itens.length === 0) {
+    throw new Error(`Nenhum item encontrado no feed ${fonte.id}.`);
+  }
+
+  return itens
+    .map((item) => {
+      if (tipoDescartavel(item)) return null;
+      const titulo = limparTexto(textoNo(item.title ?? item['dc:title']));
+      const urlOriginal = linkDoItem(item);
+      const url = urlSegura(urlOriginal);
+      if (!titulo || !url) return null;
+      const publicadoEm = dataDoItem(item);
+      return {
+        titulo: truncar(titulo, 240),
+        url,
+        urlCanonica: canonizarUrl(url),
+        chaveTitulo: chaveTitulo(titulo),
+        resumoOriginal: descricaoDoItem(item),
+        publicadoEm,
+        categoriaOficial: limparTexto(
+          textoNo(item.category ?? item.subject ?? item['dc:subject']),
+        ),
+        autor: limparTexto(textoNo(item.author ?? item.creator ?? item['dc:creator'])),
+        fonteId: fonte.id,
+      };
+    })
+    .filter(Boolean);
+}
+
+export function parseHtmlNoticias(html, fonte) {
+  const seletores = fonte.seletores;
+  if (!seletores?.item) {
+    throw new Error(`Fonte HTML ${fonte.id} sem seletores configurados.`);
+  }
+
+  const $ = load(html);
+  const base = fonte.url;
+  const itens = [];
+
+  $(seletores.item).each((_, elemento) => {
+    const item = $(elemento);
+    const noTitulo = item.find(seletores.titulo).first();
+    const titulo = limparTexto(noTitulo.text());
+    const href = noTitulo.attr('href') ?? item.find('a').first().attr('href') ?? '';
+    const url = urlSegura(new URL(href, base).toString());
+    if (!titulo || !url) return;
+
+    const dataTexto = limparTexto(item.find(seletores.data).first().text());
+    const categoriaOficial = limparTexto(
+      item.find(seletores.categoriaOficial).first().text(),
+    );
+
+    let resumoOriginal = '';
+    if (seletores.resumo) {
+      const clone = item.find(seletores.resumo).first().clone();
+      clone.find(seletores.data).remove();
+      resumoOriginal = truncar(limparTexto(clone.text()), 1200);
+    }
+
+    const publicadoEm = dataISO(dataTexto);
+    itens.push({
+      titulo: truncar(titulo, 240),
+      url,
+      urlCanonica: canonizarUrl(url),
+      chaveTitulo: chaveTitulo(titulo),
+      resumoOriginal,
+      publicadoEm,
+      categoriaOficial,
+      autor: '',
+      fonteId: fonte.id,
+    });
+  });
+
+  if (itens.length === 0) {
+    throw new Error(`Nenhum item encontrado na página HTML ${fonte.id}. Seletores podem ter mudado.`);
+  }
+
+  return itens;
+}
+
+export function parseFonte(conteudo, fonte) {
+  return fonte.tipo === 'rss' || fonte.tipo === 'atom'
+    ? parseFeed(conteudo, fonte)
+    : parseHtmlNoticias(conteudo, fonte);
+}

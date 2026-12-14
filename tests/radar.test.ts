@@ -1,0 +1,335 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  canonizarUrl,
+  chaveTitulo,
+  dataBR,
+  dataISO,
+  jsonSeguro,
+  limparTexto,
+  mesmoItem,
+  similaridade,
+  slugify,
+  truncar,
+  urlSegura,
+  hash,
+} from '../radar/lib/util.mjs';
+import { parseFeed, parseHtmlNoticias } from '../radar/lib/parse.mjs';
+import { classificarItem, pareceFiscal } from '../radar/lib/classify.mjs';
+import { idNoticia, indexarEstado } from '../radar/lib/store.mjs';
+import { CATEGORIAS, RELEVANCIAS, fontes } from '../radar/sources.config.mjs';
+
+const fonteRss = {
+  id: 'teste-rss',
+  nome: 'Fonte de teste',
+  orgao: 'Órgão de teste',
+  tipo: 'rss',
+  categoriaPadrao: 'Legislação federal',
+  url: 'https://exemplo.gov.br/noticias',
+};
+
+test('util: slugify remove acentos e caracteres especiais', () => {
+  assert.equal(slugify('Reforma Tributária — CBS/IBS 2027!'), 'reforma-tributaria-cbs-ibs-2027');
+  assert.equal(slugify('   '), '');
+  assert.ok(slugify('a'.repeat(200)).length <= 80);
+});
+
+test('util: limparTexto remove tags, scripts e entidades', () => {
+  assert.equal(limparTexto('<p>Ol&aacute; <strong>mundo</strong></p>'), 'Olá mundo');
+  assert.equal(limparTexto('<script>alert(1)</script>Texto'), 'Texto');
+  assert.equal(limparTexto('A&nbsp;&amp;&nbsp;B'), 'A & B');
+  assert.equal(limparTexto(null), '');
+});
+
+test('util: truncar preserva palavra e adiciona reticências', () => {
+  assert.equal(truncar('abc', 10), 'abc');
+  const cortado = truncar('uma frase longa para testar o corte de texto', 20);
+  assert.ok(cortado.endsWith('…'));
+  assert.ok(cortado.length <= 21);
+});
+
+test('util: canonizarUrl remove utm, hash e barra final', () => {
+  assert.equal(
+    canonizarUrl('https://exemplo.gov.br/noticia/?utm_source=x&utm_medium=y&id=1#topo'),
+    'https://exemplo.gov.br/noticia?id=1',
+  );
+  assert.equal(canonizarUrl('javascript:alert(1)'), null);
+});
+
+test('util: chaveTitulo e similaridade aproximam títulos equivalentes', () => {
+  const a = 'Publicada a Nota Técnica 009 da NFS-e';
+  const b = 'Publicada a nota técnica 009 da NFS-e!';
+  assert.equal(chaveTitulo(a), chaveTitulo(b));
+  assert.ok(similaridade(a, b) >= 0.9);
+  assert.equal(similaridade('', ''), 0);
+});
+
+test('util: mesmoItem deduplica por URL, chave ou similaridade', () => {
+  assert.ok(
+    mesmoItem(
+      { urlCanonica: 'https://a.gov.br/x', chaveTitulo: 'um', titulo: 'Um' },
+      { urlCanonica: 'https://a.gov.br/x', chaveTitulo: 'dois', titulo: 'Dois' },
+    ),
+  );
+  assert.ok(
+    mesmoItem(
+      { urlCanonica: 'https://a.gov.br/1', chaveTitulo: 'titulo igual', titulo: 'Título igual' },
+      { urlCanonica: 'https://a.gov.br/2', chaveTitulo: 'titulo igual', titulo: 'Título igual' },
+    ),
+  );
+  assert.ok(
+    mesmoItem(
+      { urlCanonica: 'https://a.gov.br/1', titulo: 'Liberadas novas APIs para apuração de CBS' },
+      { urlCanonica: 'https://a.gov.br/2', titulo: 'Liberadas novas APIs para apuração da CBS' },
+    ),
+  );
+  assert.equal(
+    mesmoItem(
+      { urlCanonica: 'https://a.gov.br/1', titulo: 'Notícia sobre ICMS' },
+      { urlCanonica: 'https://a.gov.br/2', titulo: 'Evento discute reforma tributária' },
+    ),
+    false,
+  );
+});
+
+test('util: dataISO aceita ISO, data brasileira e data extensa', () => {
+  assert.equal(dataISO('2026-12-14T12:00:00.000Z'), '2026-12-14T12:00:00.000Z');
+  assert.equal(dataISO('08/12/2026'), new Date(2026, 11, 8).toISOString());
+  assert.equal(dataISO('08/12/2026 14:30'), new Date(2026, 11, 8, 14, 30).toISOString());
+  assert.match(dataISO('08 de dezembro de 2026') ?? '', /^2026-12-08T15:00:00\.000Z$/);
+  assert.equal(dataISO('sem data'), null);
+});
+
+test('util: dataBR formata no fuso de São Paulo', () => {
+  assert.equal(dataBR('2026-12-14T12:00:00.000Z'), '14/12/2026');
+});
+
+test('util: urlSegura aceita apenas http(s)', () => {
+  assert.equal(urlSegura('https://exemplo.gov.br'), 'https://exemplo.gov.br/');
+  assert.equal(urlSegura('javascript:alert(1)'), null);
+  assert.equal(urlSegura('data:text/html,oi'), null);
+  assert.equal(urlSegura('nao-e-url'), null);
+});
+
+test('util: jsonSeguro escapa abertura de tag', () => {
+  assert.equal(jsonSeguro({ x: '</script>' }), '{"x":"\\u003c/script>"}');
+  assert.equal(hash('abc').length, 64);
+});
+
+test('parse: RSS 2.0 com CDATA e categorias', () => {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+  <rss version="2.0">
+    <channel>
+      <title>Notícias</title>
+      <item>
+        <title><![CDATA[Publicada a Nota Técnica 009 da NFS-e]]></title>
+        <link>https://exemplo.gov.br/noticia-1?utm_source=rss</link>
+        <description><![CDATA[<p>Resumo <strong>oficial</strong> da nota.</p>]]></description>
+        <pubDate>Tue, 08 Dec 2026 12:00:00 GMT</pubDate>
+        <category>NFS-e</category>
+      </item>
+      <item>
+        <title>Segunda notícia</title>
+        <link>https://exemplo.gov.br/noticia-2</link>
+        <description>Outro resumo.</description>
+      </item>
+    </channel>
+  </rss>`;
+
+  const itens = parseFeed(xml, fonteRss);
+  assert.equal(itens.length, 2);
+  assert.equal(itens[0]!.titulo, 'Publicada a Nota Técnica 009 da NFS-e');
+  assert.equal(itens[0]!.url, 'https://exemplo.gov.br/noticia-1?utm_source=rss');
+  assert.equal(itens[0]!.urlCanonica, 'https://exemplo.gov.br/noticia-1');
+  assert.equal(itens[0]!.resumoOriginal, 'Resumo oficial da nota.');
+  assert.equal(itens[0]!.categoriaOficial, 'NFS-e');
+  assert.equal(itens[0]!.fonteId, 'teste-rss');
+  assert.match(itens[0]!.publicadoEm ?? '', /^2026-12-08/);
+});
+
+test('parse: RSS 1.0/RDF com link em objeto e filtro de tipo', () => {
+  const xml = `<?xml version="1.0"?>
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/">
+    <channel rdf:about="https://exemplo.gov.br">
+      <title>Últimas notícias</title>
+      <items><rdf:Seq><rdf:li rdf:resource="https://exemplo.gov.br/a"/></rdf:Seq></items>
+    </channel>
+    <item rdf:about="https://exemplo.gov.br/a">
+      <title>Notícia fiscal</title>
+      <link>https://exemplo.gov.br/a</link>
+      <description>Descrição da notícia fiscal.</description>
+      <type>Document</type>
+    </item>
+    <item rdf:about="https://exemplo.gov.br/pasta">
+      <title>Pasta institucional</title>
+      <link>https://exemplo.gov.br/pasta</link>
+      <type>Folder</type>
+    </item>
+    <item rdf:about="https://exemplo.gov.br/imagem">
+      <title>Imagem</title>
+      <link>https://exemplo.gov.br/imagem</link>
+      <type>Image</type>
+    </item>
+  </rdf:RDF>`;
+
+  const itens = parseFeed(xml, fonteRss);
+  assert.equal(itens.length, 1);
+  assert.equal(itens[0]!.titulo, 'Notícia fiscal');
+});
+
+test('parse: Atom com entry, link href e summary', () => {
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+  <feed xmlns="http://www.w3.org/2005/Atom">
+    <title>Feed</title>
+    <entry>
+      <title>Reforma Tributária: nova regra</title>
+      <link rel="alternate" href="https://exemplo.gov.br/atom-1"/>
+      <summary>Resumo da nova regra.</summary>
+      <updated>2026-12-14T10:00:00Z</updated>
+    </entry>
+  </feed>`;
+
+  const itens = parseFeed(xml, { ...fonteRss, tipo: 'atom' });
+  assert.equal(itens.length, 1);
+  assert.equal(itens[0]!.url, 'https://exemplo.gov.br/atom-1');
+  assert.equal(itens[0]!.resumoOriginal, 'Resumo da nova regra.');
+});
+
+test('parse: feed vazio lança erro claro', () => {
+  assert.throws(() => parseFeed('<rss><channel></channel></rss>', fonteRss), /Nenhum item/);
+});
+
+test('parse: HTML com seletores e URL relativa', () => {
+  const fonteHtml = {
+    id: 'teste-html',
+    nome: 'Página de teste',
+    orgao: 'Órgão de teste',
+    tipo: 'html',
+    url: 'https://exemplo.gov.br/nfse/noticias',
+    categoriaPadrao: 'NFS-e',
+    seletores: {
+      item: 'article.noticia',
+      titulo: 'h2 a',
+      data: 'time',
+      categoriaOficial: '.categoria',
+      resumo: 'p.resumo',
+    },
+  };
+
+  const html = `<html><body>
+    <article class="noticia">
+      <h2><a href="/noticias/primeira">Primeira notícia da NFS-e</a></h2>
+      <time>08/12/2026</time>
+      <span class="categoria">NFS-e</span>
+      <p class="resumo">Resumo da primeira notícia.</p>
+    </article>
+    <article class="noticia">
+      <h2><a href="segunda">Segunda notícia</a></h2>
+      <time>09/12/2026</time>
+      <p class="resumo">Resumo da segunda.</p>
+    </article>
+  </body></html>`;
+
+  const itens = parseHtmlNoticias(html, fonteHtml);
+  assert.equal(itens.length, 2);
+  assert.equal(itens[0]!.url, 'https://exemplo.gov.br/noticias/primeira');
+  assert.equal(itens[0]!.resumoOriginal, 'Resumo da primeira notícia.');
+  assert.equal(itens[0]!.categoriaOficial, 'NFS-e');
+  assert.equal(itens[1].url, 'https://exemplo.gov.br/nfse/segunda');
+});
+
+test('parse: HTML sem item lança erro de seletores', () => {
+  const fonteHtml = {
+    ...fonteRss,
+    tipo: 'html',
+    seletores: { item: 'article.nao-existe', titulo: 'h2' },
+  };
+  assert.throws(() => parseHtmlNoticias('<html><body></body></html>', fonteHtml), /Nenhum item/);
+});
+
+test('classify: filtra assunto não fiscal sem olhar o corpo', () => {
+  assert.ok(pareceFiscal({ titulo: 'Receita Federal publica novo Ato Conjunto sobre CBS' }));
+  assert.ok(pareceFiscal({ titulo: 'Notícia institucional', categoriaOficial: 'NFS-e' }));
+  assert.equal(
+    pareceFiscal({
+      titulo: 'Receita Federal entrega medalha de mérito',
+      resumoOriginal: 'Evento cita temas tributários no rodapé.',
+    }),
+    false,
+  );
+});
+
+test('classify: categoria e relevância respeitam os vocabulários', () => {
+  const item = {
+    titulo: 'Publicada a Nota Técnica 009 com evoluções da NFS-e',
+    resumoOriginal: 'A nota técnica altera o leiaute e o prazo de implantação da NFS-e.',
+    publicadoEm: '2026-12-14T12:00:00.000Z',
+  };
+  const resultado = classificarItem(item, fonteRss);
+
+  assert.ok(CATEGORIAS.includes(resultado.categoria));
+  assert.ok(RELEVANCIAS.includes(resultado.relevancia));
+  assert.equal(resultado.origemResumo, 'automatico');
+  assert.match(resultado.motivoRelevancia, /classificação é indicativa/i);
+  assert.match(resultado.analiseWlf, /revisão humana/i);
+  assert.match(resultado.resumo, /sem uso de IA/i);
+});
+
+test('classify: urgência só com termo explícito de prazo imediato', () => {
+  const urgente = classificarItem(
+    { titulo: 'Sistema entra em vigor hoje com prazo final para emissão', publicadoEm: null },
+    fonteRss,
+  );
+  assert.equal(urgente.relevancia, 'Urgente');
+
+  const informativo = classificarItem(
+    { titulo: 'Órgão realiza reunião institucional', publicadoEm: null },
+    fonteRss,
+  );
+  assert.equal(informativo.relevancia, 'Informativo');
+});
+
+test('classify: fallback usa a categoria padrão da fonte', () => {
+  const fonte = { ...fonteRss, categoriaPadrao: 'NFS-e' };
+  const resultado = classificarItem({ titulo: 'Comunicado geral', publicadoEm: null }, fonte);
+  assert.equal(resultado.categoria, 'NFS-e');
+});
+
+test('store: idNoticia é estável, seguro e inclui data', () => {
+  const noticia = {
+    titulo: 'Notícia com Acentuação e Símbolos!',
+    url: 'https://exemplo.gov.br/noticia',
+    publicadoEm: '2026-12-14T12:00:00.000Z',
+  };
+  const id = idNoticia(noticia);
+  assert.match(id, /^2026-12-14-noticia-com-acentuacao-e-simbolos-[a-f0-9]{8}$/);
+  assert.equal(idNoticia({ ...noticia }), id);
+  assert.notEqual(idNoticia({ ...noticia, url: 'https://exemplo.gov.br/outra' }), id);
+});
+
+test('store: indexarEstado monta conjuntos de URL e título', () => {
+  const estado = {
+    itens: {
+      a: { urlCanonica: 'https://a.gov.br/1', chaveTitulo: 'titulo a' },
+      b: { urlCanonica: 'https://a.gov.br/2', chaveTitulo: 'titulo b' },
+      c: null,
+    },
+  };
+  const indice = indexarEstado(estado);
+  assert.equal(indice.urls.size, 2);
+  assert.equal(indice.titulos.size, 2);
+  assert.equal(indice.registros.length, 2);
+});
+
+test('config: fontes ativas têm id único e categoria válida', () => {
+  const ativas = fontes.filter((fonte) => fonte.ativo !== false);
+  assert.ok(ativas.length >= 1);
+  const ids = new Set();
+  for (const fonte of ativas) {
+    assert.ok(!ids.has(fonte.id), `id duplicado: ${fonte.id}`);
+    ids.add(fonte.id);
+    assert.ok(CATEGORIAS.includes(fonte.categoriaPadrao), `categoria inválida em ${fonte.id}`);
+    assert.match(fonte.url, /^https:\/\//);
+  }
+});

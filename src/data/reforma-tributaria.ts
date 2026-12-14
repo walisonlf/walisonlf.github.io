@@ -1,0 +1,352 @@
+/**
+ * Conteúdo da página Reforma Tributária.
+ * Revisão editorial: 14/12/2026.
+ * Legislação de referência: EC 132/2023, LC 214/2025 e LC 227/2026.
+ * Regulamentação e cronograma devem ser conferidos nas fontes oficiais antes de decisões.
+ */
+
+export const revisaoReforma = '2026-12-14';
+
+export type StatusInformacao = 'publicado' | 'regulamentacao' | 'projecao';
+
+export const rotulosStatus: Record<StatusInformacao, string> = {
+  publicado: 'Legislação publicada',
+  regulamentacao: 'Regulamentação em evolução',
+  projecao: 'Projeção / planejamento',
+};
+
+export const resumoReforma =
+  'A reforma tributária do consumo substitui ICMS, ISS, PIS e COFINS por dois tributos — IBS e CBS — e cria o Imposto Seletivo. A transição vai de 2026 a 2033. Para a empresa, o impacto começa antes da cobrança plena: cadastro, ERP, documentos fiscais, precificação, margem, caixa e processos precisam ser preparados.';
+
+export const tributosReforma = [
+  {
+    sigla: 'IBS',
+    nome: 'Imposto sobre Bens e Serviços',
+    substitui: 'ICMS e ISS',
+    descricao:
+      'Tributo de competência compartilhada entre estados, Distrito Federal e municípios, com administração pelo Comitê Gestor do IBS (CGIBS). A lógica é tributar no destino e adotar não cumulatividade ampla, com regras específicas e exceções previstas na legislação.',
+    pontos: [
+      'Substitui gradualmente o ICMS e o ISS.',
+      'Administração compartilhada por meio do CGIBS.',
+      'Regras de crédito, regimes específicos e transição definidos na LC 214/2025 e na regulamentação.',
+    ],
+    icone: 'building2',
+  },
+  {
+    sigla: 'CBS',
+    nome: 'Contribuição sobre Bens e Serviços',
+    substitui: 'PIS e COFINS',
+    descricao:
+      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 há fase de teste com alíquota reduzida e destaque informativo; a cobrança plena e as regras definitivas seguem o cronograma e a regulamentação.',
+    pontos: [
+      'Substitui PIS e COFINS.',
+      'Modelo de não cumulatividade com regras próprias de crédito.',
+      'Impacta apuração federal, custo de aquisição e preço de venda.',
+    ],
+    icone: 'landmark',
+  },
+  {
+    sigla: 'IS',
+    nome: 'Imposto Seletivo',
+    substitui: 'Novo tributo',
+    descricao:
+      'Tributo federal que incide sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras definidas na LC 214/2025. Tem lógica distinta do IBS e da CBS e atinge produtos específicos.',
+    pontos: [
+      'Previsto para entrar em vigor em 2027, conforme o cronograma.',
+      'Incidência sobre bens e serviços específicos, não sobre a economia inteira.',
+      'Pode exigir destaque, controle e precificação específicos.',
+    ],
+    icone: 'alert',
+  },
+];
+
+export const cronogramaReforma = [
+  {
+    periodo: '2026',
+    titulo: 'Ano de teste',
+    status: 'regulamentacao' as StatusInformacao,
+    descricao:
+      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais, com compensação dos valores destacados na apuração de PIS/COFINS. É o período de adaptação de sistemas, cadastros e testes de emissão.',
+    marcos: [
+      'Novos campos e alíquotas de teste nos documentos fiscais.',
+      'Adaptação de ERP, emissores e integrações.',
+      'Preparação de cadastro e classificação tributária.',
+    ],
+  },
+  {
+    periodo: '2027',
+    titulo: 'CBS e Imposto Seletivo',
+    status: 'publicado' as StatusInformacao,
+    descricao:
+      'Início da cobrança da CBS e do Imposto Seletivo. O split payment começa a ser implementado de forma gradual, com escopo e operações definidos pela regulamentação. ICMS e ISS continuam sendo cobrados.',
+    marcos: [
+      'Cobrança da CBS e do Imposto Seletivo.',
+      'Início gradual do split payment, conforme regulamentação.',
+      'Convência entre tributos antigos e novos.',
+    ],
+  },
+  {
+    periodo: '2028',
+    titulo: 'Ajustes e aprofundamento',
+    status: 'projecao' as StatusInformacao,
+    descricao:
+      'Continuidade da convivência entre os sistemas e aprofundamento das regras operacionais, com ampliação gradual do split payment e ajustes de processos pelas empresas.',
+    marcos: [
+      'Consolidação de rotinas e conciliações.',
+      'Revisão de preços, contratos e créditos.',
+      'Preparação para a redução do ICMS e do ISS.',
+    ],
+  },
+  {
+    periodo: '2029 a 2032',
+    titulo: 'Transição do ICMS e do ISS para o IBS',
+    status: 'publicado' as StatusInformacao,
+    descricao:
+      'Redução gradual das alíquotas de ICMS e ISS e aumento correspondente do IBS, ano a ano, até a substituição completa. Benefícios fiscais e saldos acumulados exigem acompanhamento específico.',
+    marcos: [
+      'Redução proporcional de ICMS e ISS.',
+      'Crescimento gradual do IBS.',
+      'Gestão de saldos, benefícios e contratos.',
+    ],
+  },
+  {
+    periodo: '2033',
+    titulo: 'IBS integral',
+    status: 'publicado' as StatusInformacao,
+    descricao:
+      'O IBS passa a vigorar integralmente, com a extinção do ICMS e do ISS. O novo desenho tributário do consumo está completo, com regras e sistemas consolidados.',
+    marcos: [
+      'IBS em vigor integral.',
+      'ICMS e ISS extintos.',
+      'Operação totalmente adaptada ao novo modelo.',
+    ],
+  },
+];
+
+export const impactosReforma = [
+  {
+    titulo: 'Cadastro de produtos',
+    icone: 'database',
+    descricao:
+      'NCM, CST, cClassTrib, origem, unidade e descrição passam a sustentar a classificação tributária e o cálculo do IBS e da CBS.',
+    acoes: [
+      'Revisar os itens de maior representatividade.',
+      'Definir responsável e rotina de atualização.',
+      'Validar a relação entre produto, operação e código de classificação.',
+    ],
+  },
+  {
+    titulo: 'ERP e documentos fiscais',
+    icone: 'layers',
+    descricao:
+      'Novos campos, layouts e regras exigem atualização de ERP, emissores, integrações e testes em homologação.',
+    acoes: [
+      'Confirmar cronograma de atualização com o fornecedor.',
+      'Mapear integrações e emissores terceiros.',
+      'Testar emissão, XML e rejeições antes da produção.',
+    ],
+  },
+  {
+    titulo: 'Formação de preços',
+    icone: 'calculator',
+    descricao:
+      'A carga efetiva, os créditos e o momento do recolhimento mudam. Preço calculado apenas com alíquota nominal deixa de ser suficiente.',
+    acoes: [
+      'Separar preço, custo, tributos e margem.',
+      'Simular cenários de repasse total, parcial e nenhum.',
+      'Revisar contratos e condições comerciais.',
+    ],
+  },
+  {
+    titulo: 'Margem',
+    icone: 'chart',
+    descricao:
+      'A margem por produto e por canal pode mudar de forma diferente. Sem visão granular, o impacto fica escondido no total.',
+    acoes: [
+      'Calcular margem por produto e por canal.',
+      'Identificar itens mais sensíveis à mudança.',
+      'Definir critérios de priorização comercial.',
+    ],
+  },
+  {
+    titulo: 'Fluxo de caixa',
+    icone: 'wallet',
+    descricao:
+      'O split payment tende a antecipar a saída de tributos e reduzir o valor líquido recebido, afetando capital de giro.',
+    acoes: [
+      'Simular o efeito por prazo de recebimento.',
+      'Revisar necessidade de capital de giro.',
+      'Avaliar antecipação de recebíveis e prazos com clientes.',
+    ],
+  },
+  {
+    titulo: 'Processos internos',
+    icone: 'users',
+    descricao:
+      'A convivência de regras e a maior granularidade de dados exigem rotinas, responsáveis e conciliações mais claras.',
+    acoes: [
+      'Documentar rotinas e responsabilidades.',
+      'Definir conciliações e indicadores.',
+      'Treinar equipe fiscal, contábil e de TI.',
+    ],
+  },
+];
+
+export const publicoReforma = [
+  {
+    titulo: 'Lucro Real e Lucro Presumido',
+    porque:
+      'Mudança na lógica de PIS/COFINS para CBS e maior importância do crédito e da classificação fiscal.',
+  },
+  {
+    titulo: 'Distribuidoras e atacadistas',
+    porque:
+      'ICMS-ST, créditos, prazos comerciais e grande volume de documentos e SKUs.',
+  },
+  {
+    titulo: 'Indústrias',
+    porque:
+      'Compra de insumos, industrialização, crédito e formação de preço com maior exposição.',
+  },
+  {
+    titulo: 'Varejistas e e-commerces',
+    porque:
+      'DIFAL, vendas interestaduais, NFC-e, marketplaces e recebimento com prazo.',
+  },
+  {
+    titulo: 'Empresas com operações interestaduais',
+    porque:
+      'Regras por UF, benefícios fiscais e transição do ICMS para o IBS no destino.',
+  },
+  {
+    titulo: 'Empresas com muitos SKUs',
+    porque:
+      'Classificação fiscal em escala, manutenção de cadastro e risco de inconsistência.',
+  },
+];
+
+export const avaliacoesReforma = [
+  {
+    grupo: 'Cadastro e documentos',
+    itens: [
+      'Quais produtos concentram faturamento e ainda têm classificação fiscal frágil?',
+      'O cadastro tem NCM, CST, CEST, origem e unidade preenchidos de forma consistente?',
+      'A empresa já sabe quais campos de IBS/CBS e cClassTrib serão exigidos?',
+    ],
+  },
+  {
+    grupo: 'Sistemas e dados',
+    itens: [
+      'O fornecedor do ERP confirmou versão, data e escopo das atualizações?',
+      'Existem integrações, emissores terceiros ou marketplaces que podem ficar de fora?',
+      'A empresa consegue testar layouts e validar XML em homologação?',
+    ],
+  },
+  {
+    grupo: 'Preço, margem e caixa',
+    itens: [
+      'A precificação usa carga efetiva ou apenas alíquota nominal?',
+      'A margem é conhecida por produto e por canal?',
+      'O fluxo de caixa já simula retenção de tributos e prazos de recebimento?',
+    ],
+  },
+  {
+    grupo: 'Processos e pessoas',
+    itens: [
+      'Quem é o responsável por cada etapa da adequação?',
+      'A contabilidade participa do planejamento e das conciliações?',
+      'Existe treinamento e documentação das rotinas fiscais?',
+    ],
+  },
+];
+
+export const perguntasReforma = [
+  {
+    pergunta: 'A reforma acaba com o ICMS e o ISS de uma vez?',
+    resposta:
+      'Não. A substituição é gradual: o ICMS e o ISS continuam sendo cobrados durante a transição e são reduzidos ano a ano a partir de 2029, até a extinção em 2033, quando o IBS passa a vigorar integralmente.',
+  },
+  {
+    pergunta: 'O que muda para a minha empresa em 2026?',
+    resposta:
+      '2026 é o ano de teste. Os documentos passam a destacar CBS e IBS com alíquotas reduzidas e informativas, e a empresa precisa adaptar sistemas, cadastros e testes. O valor destacado é compensado na apuração de PIS/COFINS, conforme as regras aplicáveis.',
+  },
+  {
+    pergunta: 'O split payment já está valendo?',
+    resposta:
+      'O split payment está previsto na LC 214/2025 e começa a ser implementado de forma gradual a partir de 2027, com escopo e operações definidos pela regulamentação. O cronograma e as regras operacionais devem ser conferidos nas fontes oficiais.',
+  },
+  {
+    pergunta: 'Minha empresa do Simples Nacional será afetada?',
+    resposta:
+      'Sim, ainda que com regras próprias. Optantes pelo Simples têm tratamento específico na reforma, com impacto no DAS, nos créditos e na competitividade. As condições devem ser acompanhadas na legislação e na regulamentação.',
+  },
+  {
+    pergunta: 'Preciso mudar o NCM dos meus produtos?',
+    resposta:
+      'Não necessariamente. O NCM continua existindo, mas passa a conviver com a classificação tributária do IBS/CBS (cClassTrib) e com novas regras de operação. O ponto de partida é revisar a coerência do cadastro, não trocar códigos sem análise técnica.',
+  },
+  {
+    pergunta: 'A reforma garante redução de carga tributária?',
+    resposta:
+      'Não há garantia. A reforma muda a estrutura dos tributos, a não cumulatividade, os créditos e a distribuição da arrecadação. O efeito varia por setor, cadeia, regime e operação. Por isso, simulações com premissas explícitas são mais úteis do que promessas genéricas.',
+  },
+  {
+    pergunta: 'O que a WLF faz na prática?',
+    resposta:
+      'A WLF lê documentos e cadastros, identifica riscos e inconsistências, organiza prioridades e entrega um plano de ação. Também orienta a adequação de cadastro e ERP e valida correções dentro do escopo contratado. A execução nos sistemas é da empresa, do contador ou do fornecedor do ERP.',
+  },
+  {
+    pergunta: 'Quando devo começar?',
+    resposta:
+      'Antes de a mudança chegar ao seu documento fiscal. Revisar cadastro, testar ERP e simular preços e caixa leva tempo e depende de outras áreas. Começar com antecedência reduz o risco de decisões apressadas.',
+  },
+];
+
+export const fontesOficiais = [
+  {
+    nome: 'Receita Federal — Reforma Tributária do Consumo',
+    url: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/entenda',
+    descricao: 'Materiais oficiais, perguntas e respostas e orientações da RFB.',
+  },
+  {
+    nome: 'Ministério da Fazenda',
+    url: 'https://www.gov.br/fazenda/pt-br',
+    descricao: 'Notícias, atos e informações sobre a política tributária federal.',
+  },
+  {
+    nome: 'Comitê Gestor do IBS (CGIBS)',
+    url: 'https://www.cgibs.gov.br/',
+    descricao: 'Regulamentação, atos e informações sobre a administração do IBS.',
+  },
+  {
+    nome: 'Planalto — EC 132/2023',
+    url: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm',
+    descricao: 'Texto constitucional da reforma tributária.',
+  },
+  {
+    nome: 'Planalto — LC 214/2025',
+    url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+    descricao: 'Regulamentação do IBS, da CBS e do Imposto Seletivo.',
+  },
+  {
+    nome: 'Planalto — LC 227/2026',
+    url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm',
+    descricao: 'Instituição do CGIBS e normas gerais complementares.',
+  },
+  {
+    nome: 'Portal Nacional da NF-e',
+    url: 'https://www.nfe.fazenda.gov.br/',
+    descricao: 'Notas técnicas, layouts e informações dos documentos fiscais eletrônicos.',
+  },
+  {
+    nome: 'Portal Nacional da NFS-e',
+    url: 'https://www.gov.br/nfse/pt-br',
+    descricao: 'Padrão nacional da nota fiscal de serviço eletrônica.',
+  },
+  {
+    nome: 'CONFAZ',
+    url: 'https://www.confaz.fazenda.gov.br/',
+    descricao: 'Convênios, ajustes e legislação estadual.',
+  },
+];

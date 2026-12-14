@@ -1,0 +1,256 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import { ferramentas } from '../../config/ferramentas';
+
+const categorias = Array.from(new Set(ferramentas.map((f) => f.categoria)));
+const destaque = ferramentas.find((f) => f.destaque);
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    {
+      '@type': 'Question',
+      name: 'As ferramentas fiscais da WLF são gratuitas?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Sim. As nove ferramentas são gratuitas, não exigem cadastro e calculam no próprio navegador. Os resultados são estimativas educativas e não substituem apuração oficial ou orientação profissional.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'As ferramentas salvam os dados que eu digito?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'Os valores calculados não são enviados para servidores da WLF. Apenas o Organizador de Documentos e o Checklist de ERP podem salvar marcações no armazenamento local do navegador, e isso pode ser apagado a qualquer momento.',
+      },
+    },
+  ],
+};
+---
+
+<BaseLayout
+  titulo="Ferramentas fiscais gratuitas"
+  descricao="Nove ferramentas gratuitas para avaliar prontidão para a Reforma 2027, saúde fiscal, split payment, margem, retrabalho, complexidade, documentos, ERP e glossário fiscal."
+  palavrasChave={['ferramentas fiscais gratuitas', 'checklist reforma tributária', 'calculadora split payment', 'simulador CBS IBS']}
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Ferramentas gratuitas"
+    titulo="Diagnóstico começa com a pergunta certa — e com um cálculo honesto."
+    lead="Nove ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, documentos, ERP e vocabulário fiscal. Sem cadastro, sem envio de dados e sem promessa de resultado."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Ferramentas' }]}
+    meta={[
+      { icone: 'lock', texto: 'Cálculo no seu navegador' },
+      { icone: 'clock', texto: 'De 2 a 10 minutos por ferramenta' },
+      { icone: 'info', texto: 'Resultados educativos, não apuração oficial' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="#lista">Ver as 9 ferramentas</a>
+      <a class="btn btn--ghost btn--lg" href="/ferramentas/checklist-reforma-2027">
+        Começar pela Reforma 2027
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="aviso aviso--neutral" role="note">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Ferramenta educativa.</strong> Os resultados são estimativas e não substituem
+          apuração oficial, análise individualizada ou orientação profissional. Nenhuma ferramenta
+          classifica produto, confirma crédito ou calcula imposto devido.
+        </p>
+      </div>
+
+      {destaque && (
+        <div class="destaque-ferramenta">
+          <div>
+            <span class="eyebrow">Comece por aqui</span>
+            <h2>{destaque.nome}</h2>
+            <p>{destaque.resumo}</p>
+            <ul class="tag-list">
+              <li class="tag tag--gold">12 áreas</li>
+              <li class="tag">Plano 30/60/90</li>
+              <li class="tag">Relatório para imprimir</li>
+            </ul>
+          </div>
+          <a class="btn btn--primary btn--lg" href={`/ferramentas/${destaque.slug}`}>
+            Abrir checklist
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--ice" id="lista">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Catálogo</span>
+        <h2>Escolha a pergunta que você quer responder agora.</h2>
+        <p class="lead">
+          Todas as ferramentas são independentes. Você pode usar uma, imprimir o resultado e voltar
+          depois — sem criar conta.
+        </p>
+      </header>
+
+      <div class="glossario-filtros" role="group" aria-label="Filtrar ferramentas por categoria">
+        <button type="button" class="chip" data-filtro-categoria="todas" aria-pressed="true">
+          Todas
+        </button>
+        {categorias.map((categoria) => (
+          <button type="button" class="chip" data-filtro-categoria={categoria} aria-pressed="false">
+            {categoria}
+          </button>
+        ))}
+      </div>
+
+      <p class="contador-resultados" data-contador-ferramentas aria-live="polite">
+        {ferramentas.length} ferramentas disponíveis.
+      </p>
+
+      <div class="tool-index" data-lista-ferramentas>
+        {ferramentas.map((ferramenta) => (
+          <a
+            class="card card--hover tool-index__card"
+            href={`/ferramentas/${ferramenta.slug}`}
+            data-categoria-card={ferramenta.categoria}
+          >
+            <span class="icon-tile icon-tile--sm">
+              <Icon name={ferramenta.icone === 'caixa' ? 'wallet' : ferramenta.icone === 'saude' ? 'shield' : ferramenta.icone === 'simulador' ? 'percent' : ferramenta.icone === 'retrabalho' ? 'refresh' : ferramenta.icone === 'radar' ? 'target' : ferramenta.icone === 'glossario' ? 'book' : ferramenta.icone === 'erp' ? 'database' : ferramenta.icone === 'documentos' ? 'file-text' : 'check-circle'} size={20} />
+            </span>
+            <span class="tool-index__cat">{ferramenta.categoria}</span>
+            <h3>{ferramenta.nome}</h3>
+            <p>{ferramenta.resumo}</p>
+            <span class="tool-index__meta">
+              <span><Icon name="clock" size={14} /> {ferramenta.tempo}</span>
+              <span><Icon name="arrow-right" size={14} /> Abrir ferramenta</span>
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="radar-vazio" data-vazio-ferramentas hidden>
+        <strong>Nenhuma ferramenta nesta categoria.</strong>
+        <p>Escolha outra categoria ou volte para “Todas”.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split split--2">
+      <article class="card card--gold-top">
+        <span class="icon-tile icon-tile--sm"><Icon name="lock" size={20} /></span>
+        <h2>Privacidade por padrão</h2>
+        <p>
+          As ferramentas rodam no navegador. Os valores digitados não são enviados para servidores da
+          WLF. Apenas o Organizador de Documentos e o Checklist de ERP podem guardar marcações no
+          armazenamento local do navegador — nunca em um banco de dados da WLF.
+        </p>
+        <p class="small muted">
+          Evite digitar dados pessoais, nomes de clientes ou informações sensíveis nos campos.
+        </p>
+      </article>
+
+      <article class="card">
+        <span class="icon-tile icon-tile--sm"><Icon name="alert" size={20} /></span>
+        <h2>O limite de cada resultado</h2>
+        <p>
+          Percentuais, índices e cenários são leituras educativas. Não representam apuração oficial,
+          não confirmam classificação fiscal e não garantem economia tributária. Antes de decidir,
+          confira a legislação, a regulamentação e o contexto da sua empresa.
+        </p>
+        <div class="btn-row" style="margin-top: 0.9rem;">
+          <a class="btn btn--outline btn--sm" href="/reforma-tributaria">
+            Ler sobre a Reforma
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer transformar o resultado em um plano de ação?"
+    texto="A WLF lê documentos, cadastros e processos para identificar riscos, priorizar o que importa e organizar os próximos 30, 60 e 90 dias."
+    contexto="ferramentas"
+    rotulo="Falar sobre meu resultado"
+    rotuloSecundario="Ver planos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .destaque-ferramenta {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+    margin-top: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background: linear-gradient(145deg, var(--white), var(--ice-50));
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+  }
+
+  .destaque-ferramenta h2 {
+    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+    margin-bottom: 0.5rem;
+  }
+
+  .destaque-ferramenta p {
+    color: var(--ink-600);
+    max-width: 66ch;
+    margin-bottom: 0.9rem;
+  }
+
+  .destaque-ferramenta .btn {
+    justify-self: start;
+  }
+
+  @media (min-width: 860px) {
+    .destaque-ferramenta {
+      grid-template-columns: 1fr auto;
+    }
+
+    .destaque-ferramenta .btn {
+      justify-self: end;
+    }
+  }
+</style>
+
+<script>
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filtro-categoria]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-categoria-card]');
+  const contador = document.querySelector<HTMLElement>('[data-contador-ferramentas]');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio-ferramentas]');
+
+  function filtrar(categoria: string): void {
+    let visiveis = 0;
+    cards.forEach((card) => {
+      const combina = categoria === 'todas' || card.dataset.categoriaCard === categoria;
+      card.hidden = !combina;
+      if (combina) visiveis += 1;
+    });
+    chips.forEach((chip) => {
+      chip.setAttribute('aria-pressed', String(chip.dataset.filtroCategoria === categoria));
+    });
+    if (contador) {
+      contador.textContent =
+        visiveis === 1 ? '1 ferramenta disponível.' : `${visiveis} ferramentas disponíveis.`;
+    }
+    if (vazio) vazio.hidden = visiveis > 0;
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => filtrar(chip.dataset.filtroCategoria ?? 'todas'));
+  });
+</script>

@@ -1,0 +1,355 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import FAQ from '../components/FAQ.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+import CTABand from '../components/CTABand.astro';
+import {
+  revisaoReforma,
+  resumoReforma,
+  tributosReforma,
+  cronogramaReforma,
+  impactosReforma,
+  publicoReforma,
+  avaliacoesReforma,
+  perguntasReforma,
+  fontesOficiais,
+  rotulosStatus,
+  type StatusInformacao,
+} from '../data/reforma-tributaria';
+import { formatarDataLonga } from '../lib/format';
+
+const dataRevisao = formatarDataLonga(revisaoReforma);
+const classeStatus: Record<StatusInformacao, string> = {
+  publicado: 'badge--ok',
+  regulamentacao: 'badge--warn',
+  projecao: 'badge--info',
+};
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: perguntasReforma.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Reforma Tributária: o que muda na operação"
+  descricao="Entenda IBS, CBS, Imposto Seletivo, split payment e o cronograma de transição de 2026 a 2033. Conteúdo com fontes oficiais e revisão editorial."
+  palavrasChave={['reforma tributária', 'IBS', 'CBS', 'Imposto Seletivo', 'split payment', 'EC 132/2023', 'LC 214/2025']}
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Reforma Tributária do Consumo"
+    titulo="A mudança já chegou ao documento fiscal. A decisão começa antes do imposto."
+    lead={resumoReforma}
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Reforma Tributária' }]}
+    meta={[
+      { icone: 'calendar', texto: `Revisão editorial: ${dataRevisao}` },
+      { icone: 'file-text', texto: 'EC 132/2023 · LC 214/2025 · LC 227/2026' },
+      { icone: 'clock', texto: 'Transição de 2026 a 2033' },
+    ]}
+  >
+    <div class="btn-row">
+      <CTAWhatsApp contexto="reforma" rotulo="Avaliar impacto na minha empresa" variante="gold" tamanho="lg" />
+      <a class="btn btn--ghost btn--lg" href="#cronograma">
+        Ver cronograma
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="split split--wide">
+        <div>
+          <span class="eyebrow">Entenda em um minuto</span>
+          <h2>Dois tributos novos, um tributo seletivo e uma transição longa.</h2>
+          <p class="lead">
+            O IBS e a CBS substituem ICMS, ISS, PIS e COFINS. O Imposto Seletivo alcança bens e
+            serviços específicos. A transição combina convivência, redução gradual e adaptação de
+            sistemas, cadastros, preços e caixa.
+          </p>
+          <div class="aviso aviso--neutral" role="note">
+            <Icon name="info" size={20} />
+            <p>
+              <strong>Leia com contexto.</strong> Legislação publicada, regulamentação em evolução e
+              projeções de planejamento são coisas diferentes. Este conteúdo separa essas camadas e
+              indica as fontes oficiais para conferência.
+            </p>
+          </div>
+        </div>
+
+        <div class="stat-grid" aria-label="Números-chave da reforma">
+          <div class="stat">
+            <span class="stat__valor">2026</span>
+            <span class="stat__rotulo">Ano de teste, com destaque informativo de CBS e IBS.</span>
+          </div>
+          <div class="stat">
+            <span class="stat__valor">2027</span>
+            <span class="stat__rotulo">Início previsto da cobrança da CBS e do Imposto Seletivo.</span>
+          </div>
+          <div class="stat">
+            <span class="stat__valor">2029–2032</span>
+            <span class="stat__rotulo">Redução gradual de ICMS e ISS e crescimento do IBS.</span>
+          </div>
+          <div class="stat">
+            <span class="stat__valor">2033</span>
+            <span class="stat__rotulo">IBS integral, com ICMS e ISS extintos.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Os tributos</span>
+        <h2>Quem substitui quem — e o que isso muda na prática.</h2>
+        <p class="lead">
+          A sigla nova não é apenas uma troca de nome. Muda a lógica de crédito, o momento do
+          recolhimento, a classificação do item e a forma de precificar.
+        </p>
+      </header>
+
+      <div class="grid grid-3">
+        {tributosReforma.map((tributo) => (
+          <article class="card card--gold-top">
+            <div class="split-tags">
+              <span class="badge badge--navy">{tributo.sigla}</span>
+              <span class="badge badge--info">Substitui: {tributo.substitui}</span>
+            </div>
+            <span class="icon-tile icon-tile--sm"><Icon name={tributo.icone} size={20} /></span>
+            <h3>{tributo.nome}</h3>
+            <p>{tributo.descricao}</p>
+            <ul class="check-list">
+              {tributo.pontos.map((ponto) => <li>{ponto}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cronograma">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Cronograma</span>
+        <h2>A transição não é uma virada única. É uma sequência de ajustes.</h2>
+        <p class="lead">
+          Cada etapa tem efeitos diferentes sobre documento fiscal, apuração, preço e caixa. O
+          cronograma abaixo é uma leitura de referência e deve ser confirmado na legislação e na
+          regulamentação vigentes.
+        </p>
+      </header>
+
+      <ol class="timeline">
+        {cronogramaReforma.map((etapa) => (
+          <li class="timeline__item">
+            <div class="timeline__topo">
+              <span class="timeline__periodo">{etapa.periodo}</span>
+              <span class:list={['badge', classeStatus[etapa.status]]}>
+                {rotulosStatus[etapa.status]}
+              </span>
+            </div>
+            <h3>{etapa.titulo}</h3>
+            <p>{etapa.descricao}</p>
+            <ul class="timeline__marcos">
+              {etapa.marcos.map((marco) => <li>{marco}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+
+      <p class="small muted" style="margin-top: 1rem; max-width: 78ch;">
+        Datas e regras de cobrança, split payment e obrigações acessórias dependem da regulamentação
+        e de atos posteriores. Consulte sempre o texto oficial antes de tomar decisões.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Impactos na empresa</span>
+        <h2>O que precisa ser revisto — e em que ordem.</h2>
+        <p class="lead">
+          A reforma afeta seis frentes que se conectam. Corrigir apenas o cadastro, sem olhar preço e
+          caixa, resolve metade do problema.
+        </p>
+      </header>
+
+      <div class="grid grid-3">
+        {impactosReforma.map((impacto) => (
+          <article class="card">
+            <span class="icon-tile icon-tile--sm"><Icon name={impacto.icone} size={20} /></span>
+            <h3>{impacto.titulo}</h3>
+            <p>{impacto.descricao}</p>
+            <ul class="check-list">
+              {impacto.acoes.map((acao) => <li>{acao}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split split--2">
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Quem sente primeiro</span>
+          <h2>Perfis com maior exposição na transição.</h2>
+        </header>
+        <div class="stack">
+          {publicoReforma.map((publico) => (
+            <article class="card">
+              <h3>{publico.titulo}</h3>
+              <p>{publico.porque}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Autoavaliação</span>
+          <h2>Perguntas para levar à sua equipe.</h2>
+        </header>
+        <div class="stack">
+          {avaliacoesReforma.map((grupo) => (
+            <article class="card card--gold-top">
+              <h3>{grupo.grupo}</h3>
+              <ul class="check-list">
+                {grupo.itens.map((item) => <li>{item}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <div class="highlight-box" style="margin-top: 1rem;">
+          <h2>Quer uma leitura aplicada?</h2>
+          <p>
+            O Checklist de Prontidão para a Reforma 2027 organiza 12 áreas da operação e gera um
+            plano de ação em 30/60/90 dias, direto no navegador.
+          </p>
+          <div class="btn-row" style="margin-top: 0.9rem;">
+            <a class="btn btn--primary btn--sm" href="/ferramentas/checklist-reforma-2027">
+              Fazer o checklist
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container split split--aside">
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Fontes oficiais</span>
+          <h2>Onde conferir a informação original.</h2>
+          <p class="lead">
+            A WLF cita as fontes e não substitui a leitura da legislação. Normas, prazos e
+            procedimentos devem ser confirmados nos canais oficiais.
+          </p>
+        </header>
+
+        <ul class="source-list">
+          {fontesOficiais.map((fonte) => (
+            <li>
+              <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                <Icon name="external-link" size={17} />
+                <span>
+                  <strong>{fonte.nome}</strong>
+                  <span>{fonte.descricao}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <aside class="stack" aria-label="Aviso editorial">
+        <div class="card">
+          <h2 class="titulo-lateral">
+            <Icon name="alert" size={18} />
+            Como ler este conteúdo
+          </h2>
+          <ul class="check-list">
+            <li><strong>Legislação publicada:</strong> textos já aprovados e publicados.</li>
+            <li><strong>Regulamentação em evolução:</strong> detalhes operacionais ainda em definição.</li>
+            <li><strong>Projeção:</strong> leitura de planejamento, não uma regra vigente.</li>
+          </ul>
+        </div>
+
+        <div class="card card--navy">
+          <h2 class="titulo-lateral titulo-lateral--claro">Precisa de ajuda para aplicar?</h2>
+          <p>
+            A WLF avalia cadastro, documentos, ERP, preço e caixa para transformar a reforma em um
+            plano de ação com prioridades.
+          </p>
+          <CTAWhatsApp contexto="reforma" rotulo="Conversar sobre a reforma" variante="gold" bloco />
+        </div>
+
+        <p class="small muted">
+          Conteúdo revisado em <time datetime={revisaoReforma}>{dataRevisao}</time>. Se você
+          identificar uma inconsistência, informe a WLF pelo WhatsApp.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Dúvidas comuns sobre a reforma.</h2>
+      </header>
+      <FAQ itens={perguntasReforma} id="faq-reforma" />
+    </div>
+  </section>
+
+  <CTABand
+    titulo="A reforma já está no seu cadastro, mesmo antes de mudar a alíquota."
+    texto="Converse com a WLF sobre o contexto da sua empresa e veja quais frentes precisam ser priorizadas primeiro: cadastro, ERP, documentos, preço ou caixa."
+    contexto="reforma"
+    rotulo="Avaliar meu cenário"
+    rotuloSecundario="Conhecer os diagnósticos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .split-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .titulo-lateral {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 1rem;
+    margin-bottom: 0.7rem;
+    color: var(--navy-900);
+  }
+
+  .titulo-lateral svg {
+    color: var(--gold-600);
+    flex: none;
+  }
+
+  .titulo-lateral--claro {
+    color: var(--white);
+  }
+</style>

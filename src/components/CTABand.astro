@@ -1,0 +1,100 @@
+---
+import CTAWhatsApp from './CTAWhatsApp.astro';
+import type { ContextoWhatsApp } from '../lib/whatsapp';
+
+interface Props {
+  titulo: string;
+  texto: string;
+  contexto?: ContextoWhatsApp;
+  rotulo?: string;
+  rotuloSecundario?: string;
+  hrefSecundario?: string;
+  eyebrow?: string;
+}
+
+const {
+  titulo,
+  texto,
+  contexto = 'geral',
+  rotulo = 'Conversar com a WLF',
+  rotuloSecundario,
+  hrefSecundario,
+  eyebrow = 'Próximo passo',
+} = Astro.props;
+---
+
+<section class="cta-band">
+  <div class="container cta-band__inner">
+    <div class="cta-band__texto">
+      <span class="eyebrow">{eyebrow}</span>
+      <h2>{titulo}</h2>
+      <p>{texto}</p>
+    </div>
+    <div class="btn-row cta-band__acoes">
+      <CTAWhatsApp contexto={contexto} rotulo={rotulo} variante="gold" tamanho="lg" />
+      {rotuloSecundario && hrefSecundario && (
+        <a class="btn btn--ghost btn--lg" href={hrefSecundario}>{rotuloSecundario}</a>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 380px at 88% 0%, rgba(201, 165, 72, 0.16), transparent 62%),
+      linear-gradient(155deg, var(--navy-850), var(--navy-950));
+    color: #d5e0ee;
+    padding-block: clamp(3.25rem, 6vw, 5rem);
+    border-block: 1px solid rgba(201, 165, 72, 0.25);
+  }
+
+  .cta-band::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(700px 300px at 75% 20%, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+
+  .cta-band__inner {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  .cta-band h2 {
+    color: var(--white);
+    max-width: 22ch;
+    margin-bottom: 0.75rem;
+  }
+
+  .cta-band p {
+    color: #b9c7da;
+    max-width: 62ch;
+    margin-bottom: 0;
+    font-size: 1.03rem;
+  }
+
+  .cta-band__acoes {
+    align-items: stretch;
+  }
+
+  @media (min-width: 900px) {
+    .cta-band__inner {
+      grid-template-columns: 1.5fr auto;
+      gap: 3rem;
+    }
+
+    .cta-band__acoes {
+      justify-content: flex-end;
+      max-width: 320px;
+    }
+  }
+</style>

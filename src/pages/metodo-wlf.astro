@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import FAQ from '../components/FAQ.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+import CTABand from '../components/CTABand.astro';
+import { etapasMetodo, entregaveisMetodo, avisoMetodo, faqMetodo } from '../data/metodo-wlf';
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqMetodo.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Método WLF: levantar, priorizar, decidir e agir"
+  descricao="Conheça o Método WLF: quatro etapas para transformar documentos, cadastros e processos fiscais em um mapa de riscos e um plano de ação 30/60/90."
+  palavrasChave={['método WLF', 'diagnóstico fiscal', 'mapa de riscos', 'plano de ação fiscal']}
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Método WLF"
+    titulo="Da leitura dos dados à decisão que sobrevive ao dia seguinte."
+    lead="O Método WLF organiza o trabalho em quatro etapas: levantar a operação real, priorizar o que importa, decidir com premissas claras e agir com um plano executável. É uma abordagem própria de organização — não uma certificação."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Método WLF' }]}
+    meta={[
+      { icone: 'check-circle', texto: 'Mapa de riscos por gravidade' },
+      { icone: 'chart', texto: 'Impacto em margem e caixa quando mensurável' },
+      { icone: 'calendar', texto: 'Matriz de ação 30/60/90 dias' },
+    ]}
+  >
+    <div class="btn-row">
+      <CTAWhatsApp contexto="metodo" rotulo="Aplicar o método na minha empresa" variante="gold" tamanho="lg" />
+      <a class="btn btn--ghost btn--lg" href="#entregaveis">
+        Ver entregáveis
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">As quatro etapas</span>
+        <h2>Um processo para reduzir ruído e aumentar clareza.</h2>
+        <p class="lead">
+          O objetivo não é produzir a lista mais longa de erros. É produzir uma lista útil, com
+          critério, ordem e responsável.
+        </p>
+      </header>
+
+      <div class="metodo-grid">
+        {etapasMetodo.map((etapa) => (
+          <article class="metodo-card">
+            <div class="metodo-card__topo">
+              <span class="metodo-card__num">{etapa.numero}</span>
+              <h2>{etapa.nome}</h2>
+            </div>
+            <p class="metodo-card__resumo">{etapa.resumo}</p>
+            <p>{etapa.descricao}</p>
+            <ul class="check-list">
+              {etapa.itens.map((item) => <li>{item}</li>)}
+            </ul>
+            <p class="metodo-card__entrega">
+              <strong>Entrega:</strong> {etapa.entrega}
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice" id="entregaveis">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Entregáveis</span>
+        <h2>O que a empresa recebe — e o que faz com isso.</h2>
+        <p class="lead">
+          Os entregáveis variam conforme o plano. A lógica é constante: informação organizada para
+          decisão, não um relatório para arquivar.
+        </p>
+      </header>
+
+      <div class="grid grid-3">
+        {entregaveisMetodo.map((entrega) => (
+          <article class="card card--gold-top">
+            <span class="icon-tile icon-tile--sm"><Icon name={entrega.icone} size={20} /></span>
+            <h3>{entrega.titulo}</h3>
+            <p>{entrega.descricao}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split split--aside">
+      <div>
+        <span class="eyebrow">Limites do método</span>
+        <h2>O que ele é — e o que ele não é.</h2>
+        <p class="lead">
+          A clareza sobre o limite é parte do trabalho. O método não substitui auditoria
+          independente, parecer jurídico ou apuração oficial.
+        </p>
+        <div class="aviso aviso--warn" role="note">
+          <Icon name="alert" size={20} />
+          <p>{avisoMetodo}</p>
+        </div>
+
+        <div class="grid grid-2" style="margin-top: 1.25rem;">
+          <article class="card">
+            <h3>O método ajuda a…</h3>
+            <ul class="check-list">
+              <li>Organizar achados e evitar decisão por impressão.</li>
+              <li>Separar risco crítico de ruído operacional.</li>
+              <li>Dar sequência viável às correções.</li>
+              <li>Alinhar fiscal, contabilidade, TI e gestão.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>O método não substitui…</h3>
+            <ul class="check-list check-list--x">
+              <li>Auditoria independente ou parecer de auditoria.</li>
+              <li>Análise jurídica e contencioso.</li>
+              <li>Classificação fiscal definitiva sem análise do produto.</li>
+              <li>Apuração oficial de tributos.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+
+      <aside class="stack" aria-label="Resumo do método">
+        <div class="card card--navy">
+          <h2 class="titulo-claro">Em uma frase</h2>
+          <p>
+            Levantar sem priorizar gera ruído; priorizar sem decidir gera paralisia; decidir sem agir
+            gera relatório na gaveta.
+          </p>
+          <CTAWhatsApp contexto="metodo" rotulo="Conversar sobre o método" variante="gold" bloco />
+        </div>
+        <div class="card">
+          <h2 class="titulo-card">Onde o método é aplicado</h2>
+          <ul class="check-list">
+            <li>Diagnóstico fiscal e tributário.</li>
+            <li>Preparação para a Reforma Tributária.</li>
+            <li>Organização de cadastro e ERP.</li>
+            <li>Correção assistida, quando contratada.</li>
+          </ul>
+          <a class="link-arrow" href="/servicos-e-planos">Ver planos e escopos</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Sobre o método e seus limites.</h2>
+      </header>
+      <FAQ itens={faqMetodo} id="faq-metodo" />
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Um diagnóstico útil começa pela pergunta certa."
+    texto="Converse com a WLF sobre o contexto da sua empresa e veja como o método pode ser aplicado ao seu momento — sem promessa de economia e com escopo claro."
+    contexto="metodo"
+    rotulo="Falar com a WLF"
+    rotuloSecundario="Ver diagnósticos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .titulo-claro {
+    color: var(--white);
+    font-size: 1.05rem;
+  }
+
+  .titulo-card {
+    font-size: 1.05rem;
+  }
+</style>

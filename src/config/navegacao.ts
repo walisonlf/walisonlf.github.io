@@ -1,0 +1,73 @@
+export type ItemNavegacao = {
+  rotulo: string;
+  href: string;
+  descricao?: string;
+};
+
+export type GrupoNavegacao = {
+  rotulo: string;
+  href?: string;
+  itens?: ItemNavegacao[];
+};
+
+export const navegacaoPrincipal: GrupoNavegacao[] = [
+  {
+    rotulo: 'Soluções',
+    itens: [
+      {
+        rotulo: 'Consultoria Fiscal',
+        href: '/consultoria-fiscal',
+        descricao: 'Diagnóstico, riscos e organização fiscal da operação.',
+      },
+      {
+        rotulo: 'Reforma Tributária',
+        href: '/reforma-tributaria',
+        descricao: 'O que muda, quando muda e o que avaliar.',
+      },
+      {
+        rotulo: 'Método WLF',
+        href: '/metodo-wlf',
+        descricao: 'Levantar, priorizar, decidir e agir.',
+      },
+      {
+        rotulo: 'Serviços e Planos',
+        href: '/servicos-e-planos',
+        descricao: 'Diagnósticos e correção assistida.',
+      },
+    ],
+  },
+  { rotulo: 'Ferramentas', href: '/ferramentas' },
+  { rotulo: 'Radar Tributário', href: '/radar-tributario' },
+  { rotulo: 'Sobre', href: '/sobre' },
+  { rotulo: 'Contato', href: '/contato' },
+];
+
+export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
+  {
+    titulo: 'Soluções',
+    itens: [
+      { rotulo: 'Consultoria Fiscal', href: '/consultoria-fiscal' },
+      { rotulo: 'Reforma Tributária', href: '/reforma-tributaria' },
+      { rotulo: 'Método WLF', href: '/metodo-wlf' },
+      { rotulo: 'Serviços e Planos', href: '/servicos-e-planos' },
+    ],
+  },
+  {
+    titulo: 'Conteúdo e ferramentas',
+    itens: [
+      { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
+      { rotulo: 'Radar Tributário', href: '/radar-tributario' },
+      { rotulo: 'Glossário fiscal', href: '/ferramentas/glossario' },
+      { rotulo: 'Checklist Reforma 2027', href: '/ferramentas/checklist-reforma-2027' },
+    ],
+  },
+  {
+    titulo: 'Institucional',
+    itens: [
+      { rotulo: 'Sobre a WLF', href: '/sobre' },
+      { rotulo: 'Contato', href: '/contato' },
+      { rotulo: 'Política de Privacidade', href: '/politica-de-privacidade' },
+      { rotulo: 'Termos de Uso', href: '/termos-de-uso' },
+    ],
+  },
+];

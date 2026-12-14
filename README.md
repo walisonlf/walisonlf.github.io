@@ -1,0 +1,93 @@
+# WLF Inteligência Fiscal
+
+Site institucional e ferramentas fiscais da WLF, com o Radar Tributário
+alimentado por coleta automática de fontes oficiais.
+
+Feito com [Astro](https://astro.build) (saída estática, sem servidor).
+
+## Requisitos
+
+- Node.js 22.12 ou superior
+- npm
+
+## Uso local
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+```
+
+## Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | servidor local com hot reload |
+| `npm run build` | gera o site em `dist/` |
+| `npm run preview` | pré-visualiza o build |
+| `npm run check` | checagem de tipos nas páginas Astro |
+| `npm run test` | testes das regras e ferramentas |
+| `npm run check:links` | valida todos os links internos do build |
+| `npm run verify` | check + test + build + links (use antes de publicar) |
+| `npm run radar:collect` | coleta notícias do Radar |
+| `npm run radar:doctor` | diagnostica as fontes do Radar |
+
+## Variáveis de ambiente
+
+Copie `.env.example` para `.env`:
+
+- `SITE_URL` — URL pública do site (usada no sitemap, canonical e Open Graph).
+- `PUBLIC_CONTACT_EMAIL` — e-mail comercial. Se vazio, não aparece no site.
+- `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_MAX_ITEMS` — opcionais. Sem a
+  chave, o Radar funciona só com as regras locais.
+
+Nunca versione o `.env`.
+
+## Radar Tributário
+
+O coletor fica em `radar/` e roda em Node puro:
+
+- `radar/sources.config.mjs` — fontes, categorias, termos fiscais e limites.
+- `radar/collect.mjs` — baixa, filtra, deduplica, classifica e grava.
+- `radar/state.json` — memória de deduplicação (versionada de propósito).
+- `src/content/news/` — uma notícia por arquivo Markdown.
+- `src/data/radar-status.json` — saúde da última execução, exibida no site.
+
+Toda notícia nasce com `revisado: false` e aviso de revisão humana pendente.
+Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
+
+Execução segura, sem gravar nada:
+
+```bash
+npm run radar:collect -- --dry-run
+```
+
+## Publicação
+
+O workflow `.github/workflows/deploy.yml` publica no GitHub Pages a cada push
+na branch `main`.
+
+**Importante:** o repositório precisa se chamar `<usuario>.github.io`, porque
+todos os links internos do site são absolutos (`/servicos-e-planos/`). Se o
+repositório tiver outro nome, o site ficaria em `/<repo>/` e os links
+quebrariam — nesse caso é necessário configurar `base` no `astro.config.mjs`.
+
+Depois do primeiro push, em **Settings → Pages**, selecione a origem
+**GitHub Actions**.
+
+O workflow `.github/workflows/radar.yml` roda a coleta às 09:00 e 21:00 UTC
+(06:00 e 18:00 de Brasília) e também pode ser disparado manualmente na aba
+**Actions**. Ele commita as notícias novas, o que dispara a publicação.
+
+## Estrutura
+
+```
+radar/                 coletor e configuração das fontes
+scripts/               utilitários (links, assets)
+src/components/        componentes de interface
+src/content/news/      notícias do Radar (Markdown)
+src/data/              metadados e status do Radar
+src/layouts/           layouts base e de ferramentas
+src/pages/             rotas do site
+src/styles/            CSS global e de páginas
+tests/                 testes em node:test
+```

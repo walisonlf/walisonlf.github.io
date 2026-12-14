@@ -1,0 +1,894 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+import FAQ from '../components/FAQ.astro';
+import PlanCard from '../components/PlanCard.astro';
+import NewsCard from '../components/NewsCard.astro';
+import CTABand from '../components/CTABand.astro';
+import { site } from '../config/site';
+import { planos } from '../config/planos';
+import { ferramentas } from '../config/ferramentas';
+import { doresFiscais } from '../data/consultoria';
+import { etapasMetodo } from '../data/metodo-wlf';
+import { faqHome } from '../data/faq';
+import { statusRadar, statusAtualizacao } from '../data/radar';
+import { formatarDataHora } from '../lib/format';
+import { getCollection } from 'astro:content';
+
+const noticias = (await getCollection('noticias'))
+  .sort((a, b) => Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) - Date.parse(a.data.publicadoEm ?? a.data.coletadoEm))
+  .slice(0, 3);
+
+const atualizacao = statusAtualizacao();
+const ferramentasDestaque = ferramentas.slice(0, 6);
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqHome.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Consultoria fiscal e tributária para decisões melhores"
+  descricao="WLF Inteligência Fiscal: diagnóstico fiscal, preparação para a Reforma Tributária, ferramentas gratuitas e Radar Tributário com fontes oficiais."
+  jsonLd={faqJsonLd}
+  palavrasChave={['consultoria fiscal', 'reforma tributária', 'IBS', 'CBS', 'ICMS-ST', 'DIFAL', 'SPED', 'radar tributário']}
+>
+  <section class="home-hero">
+    <div class="container home-hero__grade">
+      <div class="home-hero__texto">
+        <span class="eyebrow">Consultoria fiscal e tributária · Inteligência aplicada</span>
+        <h1>Sua operação fiscal precisa de inteligência, não apenas de conformidade.</h1>
+        <p class="home-hero__lead">
+          A WLF lê documentos, cadastros e processos para identificar riscos, organizar prioridades
+          e apoiar decisões — com foco em ICMS-ST, DIFAL, créditos, obrigações acessórias e na
+          transição para o IBS e a CBS.
+        </p>
+        <div class="btn-row home-hero__acoes">
+          <CTAWhatsApp contexto="diagnostico" rotulo="Conversar sobre meu cenário" variante="gold" tamanho="lg" />
+          <a class="btn btn--ghost btn--lg" href="/servicos-e-planos">
+            Ver diagnósticos e planos
+            <Icon name="arrow-right" size={17} />
+          </a>
+        </div>
+        <ul class="home-hero__marcas" aria-label="Características do atendimento">
+          <li><Icon name="shield" size={17} /> Mais de 15 anos em rotinas fiscais</li>
+          <li><Icon name="map-pin" size={17} /> Presencial em MG e remoto no Brasil</li>
+          <li><Icon name="sparkles" size={17} /> 9 ferramentas gratuitas</li>
+        </ul>
+      </div>
+
+      <div class="home-hero__painel" aria-label="Como o trabalho da WLF se organiza">
+        <div class="painel">
+          <div class="painel__topo">
+            <span class="painel__selo"><Icon name="shield" size={16} /> Inteligência fiscal</span>
+            <span class="painel__status"><span aria-hidden="true"></span> Radar ativo</span>
+          </div>
+
+          <div class="painel__bloco">
+            <p class="painel__rotulo">Do dado à decisão</p>
+            <ol class="painel__fluxo">
+              <li><span>01</span> Levantar a operação real</li>
+              <li><span>02</span> Priorizar riscos e impactos</li>
+              <li><span>03</span> Decidir com premissas claras</li>
+              <li><span>04</span> Agir com plano 30/60/90</li>
+            </ol>
+          </div>
+
+          <div class="painel__base">
+            <div>
+              <span class="painel__mini-rotulo">Radar Tributário</span>
+              <strong>
+                {atualizacao.ultima
+                  ? `Última coleta em ${formatarDataHora(atualizacao.ultima)}`
+                  : 'Primeira coleta em preparação'}
+              </strong>
+            </div>
+            <a href="/radar-tributario" class="painel__link">
+              Acompanhar
+              <Icon name="arrow-up-right" size={15} />
+            </a>
+          </div>
+        </div>
+        <p class="home-hero__nota">
+          Painel ilustrativo do método de trabalho. Não representa resultado de cliente nem
+          diagnóstico concluído.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">O problema não é só o imposto</span>
+        <h2>Quando a operação fiscal cresce, o improviso também cresce.</h2>
+        <p class="lead">
+          Grande parte dos riscos fiscais nasce na distância entre o que a empresa faz, o que o
+          sistema registra e o que a gestão decide. O trabalho começa por aproximar esses pontos.
+        </p>
+      </header>
+
+      <div class="grid grid-3 dores">
+        {doresFiscais.map((dor) => (
+          <article class="card card--hover dor">
+            <span class="icon-tile icon-tile--sm"><Icon name={dor.icone} size={20} /></span>
+            <h3>{dor.titulo}</h3>
+            <p>{dor.descricao}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="btn-row dores__acao">
+        <a class="btn btn--outline" href="/consultoria-fiscal">
+          Entender a consultoria fiscal
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container metodo-visual">
+      <div class="metodo-visual__intro">
+        <span class="eyebrow">Método WLF</span>
+        <h2>Quatro etapas para transformar dados fiscais em decisão.</h2>
+        <p>
+          Levantar, priorizar, decidir e agir. O método organiza a análise e o plano de ação, sem
+          prometer economia garantida e sem transformar toda divergência em urgência.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/metodo-wlf">
+            Conhecer o método
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+        <p class="nota-metodo">
+          Abordagem própria de organização do trabalho. Não é certificação ou metodologia oficial.
+        </p>
+      </div>
+
+      <ol class="metodo-visual__etapas">
+        {etapasMetodo.map((etapa) => (
+          <li class="etapa-mini">
+            <span class="etapa-mini__numero">{etapa.numero}</span>
+            <div>
+              <h3>{etapa.nome}</h3>
+              <p>{etapa.resumo}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--navy reforma-home">
+    <div class="container reforma-home__grade">
+      <div>
+        <span class="eyebrow">Reforma Tributária</span>
+        <h2>A mudança já está no seu documento fiscal.</h2>
+        <p class="reforma-home__lead">
+          O período de teste começou em 2026. A cobrança da CBS e o Imposto Seletivo estão previstos
+          para 2027, e a substituição gradual de ICMS e ISS pelo IBS segue até 2033. Cadastro, ERP,
+          preços e caixa precisam ser preparados antes.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--gold" href="/reforma-tributaria">
+            Entender o que muda
+            <Icon name="arrow-right" size={16} />
+          </a>
+          <CTAWhatsApp contexto="reforma" rotulo="Avaliar impacto na minha empresa" variante="ghost" />
+        </div>
+      </div>
+
+      <ol class="linha-tempo-mini" aria-label="Marcos principais da transição">
+        <li>
+          <span class="linha-tempo-mini__ano">2026</span>
+          <div>
+            <strong>Ano de teste</strong>
+            <p>Destaque informativo de CBS e IBS nos documentos, adaptação de sistemas e cadastros.</p>
+          </div>
+        </li>
+        <li>
+          <span class="linha-tempo-mini__ano">2027</span>
+          <div>
+            <strong>CBS e Imposto Seletivo</strong>
+            <p>Início da cobrança da CBS e do IS; split payment começa de forma gradual.</p>
+          </div>
+        </li>
+        <li>
+          <span class="linha-tempo-mini__ano">2029–2032</span>
+          <div>
+            <strong>Transição do ICMS e do ISS</strong>
+            <p>Redução ano a ano dos tributos atuais e aumento correspondente do IBS.</p>
+          </div>
+        </li>
+        <li>
+          <span class="linha-tempo-mini__ano">2033</span>
+          <div>
+            <strong>IBS integral</strong>
+            <p>ICMS e ISS extintos; novo desenho tributário do consumo consolidado.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+    <p class="reforma-home__fonte">
+      Referências: EC 132/2023, LC 214/2025 e LC 227/2026. Cronograma e regulamentação devem ser
+      conferidos nas fontes oficiais. Conteúdo revisado em <time datetime="2026-12-14">14 de dezembro de 2026</time>.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Diagnósticos e planos</span>
+        <h2>Escolha o nível de profundidade — com escopo claro desde o início.</h2>
+        <p class="lead">
+          Da leitura inicial de sinais de risco à orientação para corrigir cadastros e validar
+          alterações nos sistemas. Sem promessa de economia e sem correção ilimitada.
+        </p>
+      </header>
+
+      <div class="grid grid-3 planos-home">
+        {planos.map((plano) => <PlanCard plano={plano} compacto />)}
+      </div>
+
+      <div class="btn-row planos-home__acao">
+        <a class="btn btn--outline" href="/servicos-e-planos">
+          Comparar planos, prazos e escopo
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Ferramentas gratuitas</span>
+        <h2>Comece a olhar para a sua operação agora.</h2>
+        <p class="lead">
+          Nove ferramentas educativas, sem cadastro. Os cálculos acontecem no seu navegador e não
+          substituem apuração oficial ou análise individualizada.
+        </p>
+      </header>
+
+      <div class="grid grid-3 ferramentas-home">
+        {ferramentasDestaque.map((ferramenta) => (
+          <a class="card card--hover ferramenta-home__card" href={`/ferramentas/${ferramenta.slug}`}>
+            <span class="icon-tile"><Icon name={ferramenta.icone} size={21} /></span>
+            <div>
+              <span class="ferramenta-home__cat">{ferramenta.categoria}</span>
+              <h3>{ferramenta.nomeCurto}</h3>
+              <p>{ferramenta.resumo}</p>
+            </div>
+            <Icon name="arrow-right" size={17} class="ferramenta-home__seta" />
+          </a>
+        ))}
+      </div>
+
+      <div class="btn-row">
+        <a class="btn btn--primary" href="/ferramentas">
+          Ver as 9 ferramentas
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="radar-home__topo">
+        <div>
+          <span class="eyebrow">WLF Radar Tributário</span>
+          <h2>Publicações oficiais, sem ruído e sem alarmismo.</h2>
+          <p class="lead">
+            Monitoramento de fontes oficiais com classificação por categoria e relevância. Cada
+            item separa a informação oficial, o resumo automático e a leitura da WLF — esta última
+            pendente de revisão humana.
+          </p>
+        </div>
+        <div class="radar-home__status" role="status">
+          <span class="radar-home__status-rotulo">Última atualização bem-sucedida</span>
+          <strong>
+            {statusRadar.ultimaExecucaoOk
+              ? formatarDataHora(statusRadar.ultimaExecucaoOk)
+              : 'Aguardando primeira coleta'}
+          </strong>
+          <span class="small muted">{statusRadar.totalItens} publicações no acervo</span>
+          {atualizacao.desatualizado && (
+            <span class="badge badge--warn">Atualização pendente</span>
+          )}
+        </div>
+      </div>
+
+      {noticias.length > 0 ? (
+        <div class="grid grid-3 radar-home__lista">
+          {noticias.map((noticia) => <NewsCard noticia={noticia} compacto />)}
+        </div>
+      ) : (
+        <div class="aviso aviso--neutral">
+          <Icon name="info" size={20} />
+          <p>O acervo do Radar está sendo formado. Acompanhe a página para ver as próximas publicações.</p>
+        </div>
+      )}
+
+      <div class="btn-row">
+        <a class="btn btn--outline" href="/radar-tributario">
+          Acessar o Radar Tributário
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice sobre-home">
+    <div class="container sobre-home__grade">
+      <div class="sobre-home__marca" aria-hidden="true">
+        <span>W</span><span>L</span><span>F</span>
+        <p>Inteligência<br />Fiscal</p>
+      </div>
+      <div>
+        <span class="eyebrow">Sobre a WLF</span>
+        <h2>Experiência fiscal com linguagem de gestão.</h2>
+        <p>
+          Walison Leopoldino Ferreira Sol atua há mais de 15 anos na área fiscal e tributária, com
+          experiência em ICMS, ICMS-ST, DIFAL, PIS/COFINS, obrigações acessórias, benefícios fiscais
+          e importação. Também soma vivência em SAP S/4HANA como Key User, SAP Fiori e Tax One.
+        </p>
+        <p>
+          A WLF nasce para aproximar a operação, os sistemas e a decisão. O objetivo não é entregar
+          uma lista infinita de erros, mas um mapa de riscos com prioridades defensáveis.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="/sobre">
+            Conhecer a WLF
+            <Icon name="arrow-right" size={16} />
+          </a>
+          <a class="btn btn--ghost" href={site.linkedin} target="_blank" rel="noopener noreferrer">
+            <Icon name="linkedin" size={17} />
+            LinkedIn
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Antes de conversar, talvez você queira saber.</h2>
+      </header>
+      <FAQ itens={faqHome} id="faq-home" />
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Sua operação fiscal está pronta para o que vem?"
+    texto="Converse com a WLF sobre o contexto da sua empresa. A primeira conversa serve para entender o cenário e verificar se o trabalho faz sentido — sem formulário longo e sem promessa de resultado."
+    contexto="diagnostico"
+    rotulo="Falar com a WLF no WhatsApp"
+    rotuloSecundario="Ver planos e prazos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .home-hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(900px 420px at 85% 0%, rgba(201, 165, 72, 0.16), transparent 62%),
+      linear-gradient(160deg, var(--navy-900) 0%, var(--navy-950) 100%);
+    color: #d4dfec;
+    padding-block: clamp(3.5rem, 7vw, 6rem) clamp(4rem, 8vw, 6.5rem);
+  }
+
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 68px 68px;
+    mask-image: radial-gradient(720px 400px at 78% 15%, #000 20%, transparent 78%);
+    pointer-events: none;
+  }
+
+  .home-hero__grade {
+    position: relative;
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .home-hero h1 {
+    color: var(--white);
+    font-size: clamp(2.15rem, 5.4vw, 3.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    max-width: 17ch;
+    margin-top: 1rem;
+  }
+
+  .home-hero__lead {
+    margin-top: 1.35rem;
+    max-width: 56ch;
+    font-size: clamp(1rem, 1.4vw, 1.13rem);
+    line-height: 1.72;
+    color: #c3d2e2;
+  }
+
+  .home-hero__acoes {
+    margin-top: 1.9rem;
+  }
+
+  .home-hero__marcas {
+    list-style: none;
+    margin: 2.1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem;
+    font-size: 0.85rem;
+    color: #aebfd2;
+  }
+
+  .home-hero__marcas li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .home-hero__marcas svg {
+    color: var(--gold-400);
+    flex: none;
+    margin-top: 0.1rem;
+  }
+
+  .home-hero__painel {
+    min-width: 0;
+  }
+
+  .painel {
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(201, 165, 72, 0.3);
+    border-radius: 18px;
+    padding: clamp(1.2rem, 2.5vw, 1.8rem);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(6px);
+  }
+
+  .painel__topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.7rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .painel__selo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-300);
+  }
+
+  .painel__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    color: #a9bccf;
+  }
+
+  .painel__status span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4caf89;
+    box-shadow: 0 0 0 4px rgba(76, 175, 137, 0.16);
+  }
+
+  .painel__rotulo {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #8fa4ba;
+    margin: 1.2rem 0 0.8rem;
+  }
+
+  .painel__fluxo {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .painel__fluxo li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.72rem 0.85rem;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    margin: 0;
+    font-size: 0.88rem;
+    color: #e4edf6;
+  }
+
+  .painel__fluxo span {
+    font-family: var(--font-display, inherit);
+    font-size: 0.72rem;
+    color: var(--gold-400);
+    letter-spacing: 0.08em;
+  }
+
+  .painel__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-top: 1.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .painel__mini-rotulo {
+    display: block;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: #8fa4ba;
+    margin-bottom: 0.2rem;
+  }
+
+  .painel__base strong {
+    font-size: 0.82rem;
+    color: #dbe7f2;
+    font-weight: 550;
+  }
+
+  .painel__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 44px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--gold-300);
+    text-decoration: none;
+  }
+
+  .home-hero__nota {
+    margin-top: 0.8rem;
+    font-size: 0.72rem;
+    color: #8399ae;
+    line-height: 1.5;
+  }
+
+  .dores {
+    margin-top: 2.5rem;
+  }
+
+  .dor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .dor h3 {
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  .dor p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--ink-600);
+  }
+
+  .dores__acao,
+  .planos-home__acao {
+    margin-top: 2rem;
+    justify-content: center;
+  }
+
+  .metodo-visual {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .metodo-visual h2 {
+    margin-top: 0.7rem;
+  }
+
+  .metodo-visual__intro p {
+    margin-top: 1rem;
+  }
+
+  .nota-metodo {
+    margin-top: 1rem;
+    font-size: 0.76rem;
+    color: var(--ink-500);
+    line-height: 1.55;
+  }
+
+  .metodo-visual__etapas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .etapa-mini {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 1.1rem 1.2rem;
+    background: var(--white);
+    border: 1px solid var(--line-200, #dfe5ec);
+    border-radius: 14px;
+    margin: 0;
+  }
+
+  .etapa-mini__numero {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--gold-700);
+    font-weight: 700;
+    padding-top: 0.15rem;
+  }
+
+  .etapa-mini h3 {
+    font-size: 0.98rem;
+    margin: 0 0 0.15rem;
+  }
+
+  .etapa-mini p {
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--ink-600);
+  }
+
+  .reforma-home {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .reforma-home__grade {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: start;
+  }
+
+  .reforma-home h2 {
+    color: var(--white);
+    margin-top: 0.7rem;
+  }
+
+  .reforma-home__lead {
+    color: #b9cadb;
+    margin-top: 1rem;
+    max-width: 58ch;
+  }
+
+  .linha-tempo-mini {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border-left: 1px solid rgba(201, 165, 72, 0.4);
+  }
+
+  .linha-tempo-mini li {
+    display: flex;
+    gap: 1.1rem;
+    padding: 0 0 1.35rem 1.1rem;
+    margin: 0;
+    position: relative;
+  }
+
+  .linha-tempo-mini li::before {
+    content: '';
+    position: absolute;
+    left: -4.5px;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold-400);
+  }
+
+  .linha-tempo-mini li:last-child {
+    padding-bottom: 0;
+  }
+
+  .linha-tempo-mini__ano {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold-300);
+    min-width: 5.4rem;
+  }
+
+  .linha-tempo-mini strong {
+    display: block;
+    color: var(--white);
+    font-size: 0.92rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .linha-tempo-mini p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: #a7b9cc;
+  }
+
+  .reforma-home__fonte {
+    position: relative;
+    max-width: var(--container, 1160px);
+    margin: 2rem auto 0;
+    padding: 0 1.25rem;
+    font-size: 0.76rem;
+    line-height: 1.6;
+    color: #8da2b7;
+  }
+
+  .ferramenta-home__card {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .ferramenta-home__card h3 {
+    font-size: 0.98rem;
+    margin: 0.3rem 0 0.4rem;
+    color: var(--navy-900);
+  }
+
+  .ferramenta-home__card p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--ink-600);
+  }
+
+  .ferramenta-home__cat {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--gold-700);
+    font-weight: 650;
+  }
+
+  .ferramenta-home__seta {
+    color: var(--ink-400);
+    margin-top: 0.4rem;
+  }
+
+  .radar-home__topo {
+    display: grid;
+    gap: 1.5rem;
+    align-items: end;
+    margin-bottom: 2rem;
+  }
+
+  .radar-home__status {
+    display: grid;
+    gap: 0.25rem;
+    justify-items: start;
+    padding: 1rem 1.15rem;
+    background: var(--ice-100, #f4f7fa);
+    border: 1px solid var(--line-200, #dfe5ec);
+    border-radius: 12px;
+    max-width: 24rem;
+  }
+
+  .radar-home__status-rotulo {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-500);
+  }
+
+  .radar-home__status strong {
+    font-size: 0.92rem;
+    color: var(--navy-900);
+  }
+
+  .sobre-home__grade {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: center;
+  }
+
+  .sobre-home__marca {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+    max-width: 21rem;
+    padding: 1.6rem;
+    border: 1px solid var(--line-200, #dfe5ec);
+    border-radius: 16px;
+    background: var(--white);
+    text-align: center;
+  }
+
+  .sobre-home__marca span {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    background: var(--navy-900);
+    color: var(--gold-300);
+    font-family: var(--font-display, inherit);
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    border-radius: 10px;
+  }
+
+  .sobre-home__marca p {
+    grid-column: 1 / -1;
+    margin: 0.6rem 0 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+    line-height: 1.6;
+  }
+
+  .sobre-home h2 {
+    margin-top: 0.7rem;
+  }
+
+  .sobre-home p {
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 860px) {
+    .home-hero__grade {
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+    }
+
+    .metodo-visual {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    }
+
+    .reforma-home__grade {
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+    }
+
+    .radar-home__topo {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .sobre-home__grade {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    }
+  }
+</style>

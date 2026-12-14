@@ -1,0 +1,24 @@
+---
+interface Item {
+  pergunta: string;
+  resposta: string;
+}
+
+interface Props {
+  itens: Item[];
+  id?: string;
+}
+
+const { itens, id = 'faq' } = Astro.props;
+---
+
+<div class="faq" id={id}>
+  {itens.map((item) => (
+    <details>
+      <summary>{item.pergunta}</summary>
+      <div class="faq__corpo">
+        <p>{item.resposta}</p>
+      </div>
+    </details>
+  ))}
+</div>

@@ -1,0 +1,235 @@
+---
+import Icon from './Icon.astro';
+import CTAWhatsApp from './CTAWhatsApp.astro';
+import type { Plano } from '../config/planos';
+
+interface Props {
+  plano: Plano;
+  compacto?: boolean;
+}
+
+const { plano, compacto = false } = Astro.props;
+const lista = compacto ? plano.inclui.slice(0, 6) : plano.inclui;
+---
+
+<article class:list={['plano', { 'plano--destaque': plano.recomendado }]}>
+  {plano.recomendado && (
+    <div class="plano__selo">
+      <Icon name="star" size={14} />
+      Plano recomendado
+    </div>
+  )}
+
+  <header class="plano__cabecalho">
+    <h3 class="plano__nome">{plano.nome}</h3>
+    <p class="plano__resumo">{plano.resumo}</p>
+    <div class="plano__preco">
+      <span class="plano__valor">{plano.preco}</span>
+      <span class="plano__detalhe">{plano.precoDetalhe}</span>
+    </div>
+  </header>
+
+  <div class="plano__corpo">
+    <p class="plano__rotulo">Inclui</p>
+    <ul class="check-list plano__lista">
+      {lista.map((item) => <li>{item}</li>)}
+    </ul>
+    {compacto && plano.inclui.length > lista.length && (
+      <p class="plano__mais">+ {plano.inclui.length - lista.length} itens no escopo completo</p>
+    )}
+
+    {!compacto && plano.naoInclui.length > 0 && (
+      <details class="plano__fora">
+        <summary>O que não está incluído</summary>
+        <ul class="check-list check-list--x">
+          {plano.naoInclui.map((item) => <li>{item}</li>)}
+        </ul>
+      </details>
+    )}
+
+    <dl class="plano__meta">
+      <div>
+        <dt><Icon name="clock" size={15} /> Prazo</dt>
+        <dd>{plano.prazo}</dd>
+      </div>
+      <div>
+        <dt><Icon name="target" size={15} /> Indicado para</dt>
+        <dd>{plano.indicadoPara}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <footer class="plano__rodape">
+    <CTAWhatsApp
+      contexto={plano.contextoWhatsApp}
+      rotulo={plano.cta}
+      variante={plano.recomendado ? 'gold' : 'outline'}
+      bloco
+    />
+  </footer>
+</article>
+
+<style>
+  .plano {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--white);
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+
+  .plano:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .plano--destaque {
+    border: 1.5px solid var(--gold-500);
+    box-shadow: 0 22px 50px -26px rgba(10, 28, 54, 0.4);
+  }
+
+  .plano__selo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--gold-500);
+    color: var(--navy-950);
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+  }
+
+  .plano__cabecalho {
+    padding: 1.75rem 1.65rem 1.25rem;
+    border-bottom: 1px solid var(--ice-100);
+  }
+
+  .plano__nome {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.25;
+  }
+
+  .plano__resumo {
+    font-size: 0.93rem;
+    color: var(--ink-600);
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+  }
+
+  .plano__preco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .plano__valor {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 1.1vw + 1.35rem, 1.95rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--navy-900);
+  }
+
+  .plano__detalhe {
+    font-size: 0.8rem;
+    color: var(--ink-500);
+  }
+
+  .plano__corpo {
+    padding: 1.35rem 1.65rem;
+    flex: 1;
+  }
+
+  .plano__rotulo {
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+    margin-bottom: 0.8rem;
+  }
+
+  .plano__lista {
+    margin-bottom: 0.9rem;
+  }
+
+  .plano__lista li {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 0.55rem;
+  }
+
+  .plano__mais {
+    font-size: 0.85rem;
+    color: var(--navy-700);
+    font-weight: 600;
+    margin-bottom: 0.9rem;
+  }
+
+  .plano__fora {
+    border-top: 1px solid var(--ice-100);
+    padding-top: 0.9rem;
+    margin-top: 0.9rem;
+  }
+
+  .plano__fora summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-600);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .plano__fora ul {
+    margin-top: 0.6rem;
+  }
+
+  .plano__fora li {
+    font-size: 0.85rem;
+    color: var(--ink-500);
+  }
+
+  .plano__meta {
+    display: grid;
+    gap: 0.8rem;
+    margin: 1rem 0 0;
+    border-top: 1px solid var(--ice-100);
+    padding-top: 1rem;
+  }
+
+  .plano__meta dt {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--navy-700);
+    margin-bottom: 0.15rem;
+  }
+
+  .plano__meta dd {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--ink-600);
+    line-height: 1.55;
+  }
+
+  .plano__rodape {
+    padding: 0 1.65rem 1.65rem;
+  }
+</style>

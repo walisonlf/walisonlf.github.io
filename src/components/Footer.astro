@@ -1,0 +1,317 @@
+---
+import Monograma from './Monograma.astro';
+import Icon from './Icon.astro';
+import { site, anoAtual } from '../config/site';
+import { navegacaoRodape } from '../config/navegacao';
+import { urlWhatsApp } from '../lib/whatsapp';
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__topo">
+      <div class="footer__marca">
+        <a class="footer__logo" href="/" aria-label="WLF Inteligência Fiscal — página inicial">
+          <Monograma size={44} />
+          <span>
+            <span class="footer__nome">WLF</span>
+            <span class="footer__descritor">Inteligência Fiscal</span>
+          </span>
+        </a>
+        <p class="footer__resumo">
+          Consultoria fiscal e tributária com análise técnica, tecnologia e preparação para a
+          Reforma Tributária. Da leitura dos dados à decisão.
+        </p>
+        <div class="footer__acoes">
+          <a
+            class="btn btn--gold btn--sm"
+            href={urlWhatsApp('geral')}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="whatsapp" size={17} />
+            WhatsApp comercial
+          </a>
+          <a
+            class="btn btn--ghost btn--sm"
+            href={site.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="linkedin" size={17} />
+            LinkedIn
+            <span class="sr-only">(abre em nova aba)</span>
+          </a>
+        </div>
+      </div>
+
+      {navegacaoRodape.map((grupo) => (
+        <nav class="footer__coluna" aria-label={grupo.titulo}>
+          <h2 class="footer__titulo">{grupo.titulo}</h2>
+          <ul class="footer__lista">
+            {grupo.itens.map((item) => (
+              <li>
+                <a href={item.href}>{item.rotulo}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
+
+      <div class="footer__coluna footer__contato">
+        <h2 class="footer__titulo">Contato</h2>
+        <ul class="footer__lista footer__lista--contato">
+          <li>
+            <Icon name="whatsapp" size={17} />
+            <a href={urlWhatsApp('contato')} target="_blank" rel="noopener noreferrer">
+              {site.whatsapp.numeroExibicao}
+              <span class="sr-only">(abre o WhatsApp em nova aba)</span>
+            </a>
+          </li>
+          <li>
+            <Icon name="linkedin" size={17} />
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+              linkedin.com/in/walison-ferreira
+              <span class="sr-only">(abre em nova aba)</span>
+            </a>
+          </li>
+          {site.email && (
+            <li>
+              <Icon name="mail" size={17} />
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </li>
+          )}
+          <li>
+            <Icon name="map-pin" size={17} />
+            <span>{site.regiao}</span>
+          </li>
+          <li>
+            <Icon name="building" size={17} />
+            <span>{site.atendimento}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__aviso">
+      <p>
+        <strong>Conteúdo informativo.</strong> As informações, ferramentas e publicações deste site
+        têm caráter educativo e não substituem apuração oficial, análise individualizada ou
+        orientação profissional. No Radar Tributário, títulos, resumos e links remetem sempre à
+        publicação oficial; verifique a fonte original antes de tomar decisões.
+      </p>
+    </div>
+
+    <div class="footer__base">
+      <p>
+        © {anoAtual} {site.nome}. Todos os direitos reservados.
+        {site.cnpj && <span> · CNPJ {site.cnpj}</span>}
+      </p>
+      <ul class="footer__legais">
+        <li><a href="/politica-de-privacidade">Política de Privacidade</a></li>
+        <li><a href="/termos-de-uso">Termos de Uso</a></li>
+        <li><a href="/contato">Contato</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--navy-950);
+    color: #b7c5d8;
+    padding-top: clamp(3rem, 6vw, 4.5rem);
+    font-size: 0.92rem;
+    border-top: 1px solid rgba(201, 165, 72, 0.28);
+  }
+
+  .footer__topo {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.25rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .footer__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--white);
+    margin-bottom: 1.1rem;
+  }
+
+  .footer__logo:hover {
+    color: var(--white);
+  }
+
+  .footer__nome {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.09em;
+    line-height: 1;
+  }
+
+  .footer__descritor {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.63rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold-300);
+    margin-top: 0.28rem;
+  }
+
+  .footer__resumo {
+    max-width: 34ch;
+    color: #a9bacf;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    margin-bottom: 1.25rem;
+  }
+
+  .footer__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .footer__coluna {
+    min-width: 0;
+  }
+
+  .footer__titulo {
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-300);
+    margin: 0 0 0.9rem;
+  }
+
+  .footer__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .footer__lista li {
+    margin: 0;
+  }
+
+  .footer__lista a,
+  .footer__lista span {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    min-height: 38px;
+    padding: 0.42rem 0;
+    color: #c3d0e0;
+    text-decoration: none;
+    line-height: 1.5;
+  }
+
+  .footer__lista a:hover {
+    color: var(--gold-300);
+    text-decoration: underline;
+  }
+
+  .footer__lista svg {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--gold-400);
+  }
+
+  .footer__lista--contato span {
+    color: #b7c5d8;
+  }
+
+  .footer__aviso {
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    padding-block: 1.4rem;
+  }
+
+  .footer__aviso p {
+    max-width: 100ch;
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: #93a6bd;
+  }
+
+  .footer__aviso strong {
+    color: #c3d0e0;
+  }
+
+  .footer__base {
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    padding-block: 1.35rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: #93a6bd;
+  }
+
+  .footer__base p {
+    margin: 0;
+  }
+
+  .footer__legais {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer__legais li {
+    margin: 0;
+  }
+
+  .footer__legais a {
+    color: #b7c5d8;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .footer__legais a:hover {
+    color: var(--gold-300);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 700px) {
+    .footer__topo {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .footer__marca {
+      grid-column: 1 / -1;
+    }
+
+    .footer__base {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .footer__topo {
+      grid-template-columns: 1.35fr 0.8fr 0.9fr 0.8fr 1.15fr;
+      gap: 2rem;
+    }
+
+    .footer__marca {
+      grid-column: auto;
+    }
+  }
+</style>

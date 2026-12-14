@@ -1,0 +1,118 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/global.css';
+import '../styles/paginas.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SEO from '../components/SEO.astro';
+import { site } from '../config/site';
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  tipo?: 'website' | 'article';
+  imagem?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  publicadoEm?: string;
+  atualizadoEm?: string;
+  palavrasChave?: string[];
+  tituloCompleto?: boolean;
+  bodyClass?: string;
+}
+
+const {
+  titulo,
+  descricao,
+  tipo = 'website',
+  imagem,
+  noindex = false,
+  jsonLd,
+  publicadoEm,
+  atualizadoEm,
+  palavrasChave,
+  tituloCompleto = false,
+  bodyClass = '',
+} = Astro.props;
+
+const organizacao = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${site.url}/#organizacao`,
+  name: site.nome,
+  alternateName: 'WLF',
+  url: site.url,
+  description: site.descricaoCurta,
+  telephone: `+${site.whatsapp.numeroE164}`,
+  founder: {
+    '@type': 'Person',
+    name: site.responsavel,
+    jobTitle: 'Consultor fiscal e tributário',
+    sameAs: [site.linkedin],
+  },
+  areaServed: [
+    { '@type': 'City', name: 'Contagem' },
+    { '@type': 'City', name: 'Belo Horizonte' },
+    { '@type': 'AdministrativeArea', name: 'Região metropolitana de Minas Gerais' },
+    { '@type': 'Country', name: 'Brasil' },
+  ],
+  sameAs: [site.linkedin],
+  knowsAbout: [
+    'Consultoria fiscal',
+    'Consultoria tributária',
+    'Reforma Tributária',
+    'IBS',
+    'CBS',
+    'ICMS-ST',
+    'DIFAL',
+    'PIS/COFINS',
+    'SPED Fiscal',
+    'EFD Contribuições',
+    'Adequação fiscal de ERP',
+  ],
+  ...(site.email ? { email: site.email } : {}),
+};
+
+const siteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${site.url}/#website`,
+  url: site.url,
+  name: site.nome,
+  inLanguage: 'pt-BR',
+  publisher: { '@id': `${site.url}/#organizacao` },
+};
+
+const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <SEO
+      titulo={titulo}
+      descricao={descricao}
+      tipo={tipo}
+      imagem={imagem}
+      noindex={noindex}
+      jsonLd={jsonLdCompleto}
+      publicadoEm={publicadoEm}
+      atualizadoEm={atualizadoEm}
+      palavrasChave={palavrasChave}
+      tituloCompleto={tituloCompleto}
+    />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#conteudo">Ir para o conteúdo principal</a>
+    <Header />
+    <main id="conteudo">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

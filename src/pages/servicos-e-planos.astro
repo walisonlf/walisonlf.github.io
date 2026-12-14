@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import PlanCard from '../components/PlanCard.astro';
+import FAQ from '../components/FAQ.astro';
+import CTABand from '../components/CTABand.astro';
+import {
+  planos,
+  condicoesComerciais,
+  responsabilidadesCorrecao,
+  foraDoEscopo,
+  tabelaComparativa,
+  perguntasPlanos,
+} from '../config/planos';
+
+function rotuloValor(valor: string | boolean): string {
+  if (valor === true) return 'Incluído';
+  if (valor === false) return 'Não incluído';
+  return valor;
+}
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: perguntasPlanos.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Serviços e planos de diagnóstico fiscal"
+  descricao="Diagnóstico Essencial R$ 990, Diagnóstico Completo Reforma 2027 R$ 2.200 e Completo + Correção Assistida a partir de R$ 3.900. Escopo, prazos e limites claros."
+  palavrasChave={['planos de consultoria fiscal', 'diagnóstico fiscal preço', 'reforma tributária 2027', 'correção assistida']}
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Serviços e planos"
+    titulo="Escolha a profundidade do diagnóstico — com escopo claro desde o início."
+    lead="Três níveis de trabalho para momentos diferentes: um primeiro retrato da operação, uma análise aprofundada para a Reforma 2027 ou o diagnóstico somado à orientação e validação das correções."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Serviços e Planos' }]}
+    meta={[
+      { icone: 'clock', texto: 'Prazos contados após o recebimento dos arquivos completos' },
+      { icone: 'shield', texto: 'Compromisso WLF de entrega dentro do escopo' },
+      { icone: 'check-circle', texto: 'Sem promessa de economia tributária' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="#planos">
+        Comparar os planos
+        <Icon name="chevron-down" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="#comparativo">Ver tabela comparativa</a>
+    </div>
+  </PageHero>
+
+  <section class="section" id="planos">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Planos</span>
+        <h2>Um ponto de partida para cada nível de exposição.</h2>
+        <p class="lead">
+          Os valores são de referência e valem para o escopo descrito. A contratação é precedida de
+          conversa para confirmar se o plano faz sentido para a operação.
+        </p>
+      </header>
+
+      <div class="grid grid-3 planos-grade">
+        {planos.map((plano) => <PlanCard plano={plano} />)}
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Escopo, não promessa.</strong> Os diagnósticos identificam riscos, oportunidades e
+          impactos estimados. Nenhum plano garante redução de carga tributária, classificação fiscal
+          definitiva ou resultado financeiro.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Condições comerciais</span>
+        <h2>O que está combinado antes de começar.</h2>
+      </header>
+
+      <div class="grid grid-4">
+        {condicoesComerciais.map((condicao) => (
+          <article class="card">
+            <h3>{condicao.titulo}</h3>
+            <p>{condicao.texto}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="split split--2" style="margin-top: 1.5rem;">
+        <article class="card card--gold-top">
+          <h3>Na Correção Assistida, quem faz o quê</h3>
+          <p><strong>A WLF:</strong> {responsabilidadesCorrecao.wlf.join(', ').toLowerCase()}.</p>
+          <p><strong>A empresa:</strong> {responsabilidadesCorrecao.empresa.join(' ')}</p>
+          <p class="small muted">{responsabilidadesCorrecao.aviso}</p>
+        </article>
+
+        <article class="card">
+          <h3>Fora do escopo dos planos</h3>
+          <ul class="check-list check-list--x">
+            {foraDoEscopo.map((item) => <li>{item}</li>)}
+          </ul>
+          <p class="small muted" style="margin-top: 0.75rem;">
+            Revisão fiscal mensal e Radar da Reforma trimestral são oferecidos sob proposta
+            personalizada, conforme a necessidade da empresa.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="comparativo">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Comparativo</span>
+        <h2>O que muda entre os planos.</h2>
+        <p class="lead">
+          A tabela resume o escopo. Detalhes de execução, arquivos necessários e critérios de entrega
+          são alinhados antes da contratação.
+        </p>
+      </header>
+
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela comparativa dos planos">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Critério</th>
+              <th scope="col">Essencial<br /><span class="small muted">R$ 990</span></th>
+              <th scope="col">Completo Reforma 2027<br /><span class="small muted">R$ 2.200</span></th>
+              <th scope="col">Completo + Correção<br /><span class="small muted">A partir de R$ 3.900</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {tabelaComparativa.map((linha) => (
+              <tr>
+                <th scope="row">{linha.criterio}</th>
+                <td>{rotuloValor(linha.essencial)}</td>
+                <td>{rotuloValor(linha.completo)}</td>
+                <td>{rotuloValor(linha.correcao)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Antes de escolher um plano.</h2>
+      </header>
+      <FAQ itens={perguntasPlanos} id="faq-planos" />
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Ainda em dúvida sobre qual plano faz sentido?"
+    texto="Converse com a WLF. A primeira conversa serve para entender o contexto e indicar o nível de diagnóstico mais adequado — sem formulário longo e sem compromisso."
+    contexto="servicos"
+    rotulo="Falar sobre os planos"
+    rotuloSecundario="Voltar às ferramentas"
+    hrefSecundario="/ferramentas"
+  />
+</BaseLayout>
+
+<style>
+  .planos-grade {
+    align-items: stretch;
+  }
+</style>

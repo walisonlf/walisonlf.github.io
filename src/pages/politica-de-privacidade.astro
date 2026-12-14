@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import { urlWhatsApp } from '../lib/whatsapp';
+---
+
+<BaseLayout
+  titulo="Política de Privacidade"
+  descricao="Saiba como a WLF Inteligência Fiscal trata dados de contato, usa armazenamento local nas ferramentas e lida com conteúdos de terceiros no Radar Tributário."
+  palavrasChave={['política de privacidade', 'LGPD', 'WLF Inteligência Fiscal']}
+  noindex={false}
+>
+  <PageHero
+    eyebrow="Institucional"
+    titulo="Política de Privacidade"
+    lead="Esta política explica, de forma direta, quais dados podem ser tratados no site, para quê, com base em qual fundamento e como exercer seus direitos. Ela foi escrita para ser lida — não para esconder o essencial."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Política de Privacidade' }]}
+    meta={[
+      { icone: 'shield', texto: 'Compromisso com transparência e minimização' },
+      { icone: 'lock', texto: 'Ferramentas calculam no navegador' },
+      { icone: 'refresh', texto: `Última atualização: 14/12/2026` },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <article class="legal">
+        <h2>1. Quem é o controlador</h2>
+        <p>
+          O site e as ferramentas são mantidos por <strong>{site.nome}</strong>, nome comercial
+          associado ao responsável técnico {site.responsavel}. O canal oficial para assuntos de
+          privacidade é o WhatsApp comercial
+          <a href={urlWhatsApp('geral')} target="_blank" rel="noopener noreferrer">
+            {site.whatsapp.numeroExibicao}
+          </a>
+          . Também é possível usar o
+          <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+        </p>
+        <p>
+          Endereço e CNPJ não são divulgados publicamente neste site. Quando necessários para uma
+          contratação, são informados diretamente no processo comercial.
+        </p>
+
+        <h2>2. Quais dados podem ser tratados</h2>
+        <p>
+          O site não exige cadastro para navegar nem para usar as ferramentas. Os dados tratados
+          dependem de como você interage:
+        </p>
+        <ul>
+          <li>
+            <strong>Contato voluntário:</strong> nome, telefone, e-mail e informações que você
+            decidir enviar ao falar com a WLF pelo WhatsApp, LinkedIn ou outro canal indicado.
+          </li>
+          <li>
+            <strong>Contexto profissional:</strong> empresa, cargo, regime tributário, sistema
+            utilizado e outras informações que você compartilhar para viabilizar uma conversa ou um
+            diagnóstico.
+          </li>
+          <li>
+            <strong>Dados de navegação técnica:</strong> o site é estático e não possui sistema
+            próprio de analytics. O provedor de hospedagem pode registrar dados técnicos de acesso
+            (como endereço IP e data/hora) conforme suas próprias políticas.
+          </li>
+          <li>
+            <strong>Armazenamento local:</strong> algumas ferramentas podem salvar suas marcações no
+            <code>localStorage</code> do navegador. Esses dados ficam no seu dispositivo e não são
+            enviados para servidores da WLF.
+          </li>
+        </ul>
+        <p>
+          A WLF não solicita dados pessoais sensíveis no site e orienta que você não digite
+          informações confidenciais nos campos das ferramentas. As ferramentas não recebem arquivos.
+        </p>
+
+        <h2>3. Para que os dados são usados</h2>
+        <ul>
+          <li>Responder solicitações de contato e dúvidas.</li>
+          <li>Entender o contexto da empresa antes de uma eventual contratação.</li>
+          <li>Executar serviços contratados e cumprir obrigações legais, contábeis ou fiscais.</li>
+          <li>Organizar o atendimento e manter histórico comercial básico.</li>
+          <li>Melhorar a clareza do conteúdo e das ferramentas, sem criar perfis de comportamento.</li>
+        </ul>
+
+        <h2>4. Fundamentos legais</h2>
+        <p>
+          O tratamento pode se apoiar em: consentimento (quando você procura a WLF voluntariamente),
+          procedimentos preliminares à contratação, execução de contrato, cumprimento de obrigação
+          legal ou regulatória e legítimo interesse para organização do atendimento, sempre com
+          respeito à sua privacidade e às expectativas legítimas.
+        </p>
+
+        <h2>5. Compartilhamento</h2>
+        <p>
+          A WLF não vende dados pessoais. O compartilhamento ocorre apenas quando necessário para a
+          operação do site ou do atendimento, por exemplo:
+        </p>
+        <ul>
+          <li>Provedores de hospedagem e infraestrutura do site.</li>
+          <li>WhatsApp/Meta, quando você escolhe esse canal de contato.</li>
+          <li>LinkedIn, quando você acessa o perfil profissional.</li>
+          <li>Prestadores necessários à execução de um serviço contratado, sempre com dever de confidencialidade.</li>
+          <li>Autoridades públicas, quando houver obrigação legal.</li>
+        </ul>
+        <p>
+          O Radar Tributário exibe conteúdos e links de órgãos públicos. Ao acessar o link original,
+          você passa a estar sujeito às políticas do site de destino.
+        </p>
+
+        <h2>6. Cookies e armazenamento local</h2>
+        <p>
+          O site não utiliza cookies próprios de publicidade ou rastreamento. O armazenamento local é
+          usado apenas para conveniência das ferramentas que salvam marcações. Você pode limpar esses
+          dados pelo navegador a qualquer momento; isso não afeta o acesso ao site.
+        </p>
+        <p>
+          Se o provedor de hospedagem ou algum serviço incorporado utilizar cookies técnicos, isso
+          seguirá as políticas desse provedor. A WLF não instala pop-ups de consentimento artificial
+          quando não há rastreamento próprio.
+        </p>
+
+        <h2>7. Retenção</h2>
+        <p>
+          Dados de contato são mantidos pelo tempo necessário para responder à solicitação e manter o
+          histórico do relacionamento. Dados ligados a serviços contratados podem ser mantidos pelos
+          prazos legais, fiscais, contábeis e de defesa de direitos. Quando não houver mais
+          finalidade legítima ou obrigação de guarda, os dados são eliminados ou anonimizados.
+        </p>
+
+        <h2>8. Seus direitos</h2>
+        <p>
+          Nos termos da Lei Geral de Proteção de Dados (Lei nº 13.709/2018), você pode solicitar:
+          confirmação de tratamento, acesso, correção, anonimização, bloqueio ou eliminação de dados
+          desnecessários, portabilidade quando aplicável, informação sobre compartilhamento e
+          revogação de consentimento. Para exercer um direito, entre em contato pelo WhatsApp
+          comercial informando o pedido e os dados necessários para localizar o registro.
+        </p>
+        <p>
+          A WLF pode precisar confirmar sua identidade antes de atender a solicitação, para evitar
+          acesso indevido a dados de terceiros. O pedido será respondido dentro dos prazos aplicáveis.
+        </p>
+
+        <h2>9. Segurança</h2>
+        <p>
+          A WLF adota medidas razoáveis de organização e segurança para proteger os dados sob sua
+          responsabilidade, incluindo acesso restrito e cuidado com canais de comunicação. Nenhum
+          sistema é completamente imune a incidentes. Se houver incidente relevante, a WLF adotará as
+          providências cabíveis e comunicará os titulares e a autoridade quando exigido.
+        </p>
+        <p>
+          Evite enviar documentos ou dados sensíveis por WhatsApp antes de alinhar o escopo e o canal
+          adequado. O envio de arquivos é combinado após a contratação.
+        </p>
+
+        <h2>10. Crianças e adolescentes</h2>
+        <p>
+          O site é direcionado a profissionais e empresas. A WLF não coleta intencionalmente dados de
+          crianças ou adolescentes. Se você identificar esse tipo de dado em um contato, informe para
+          que seja tratado adequadamente.
+        </p>
+
+        <h2>11. Alterações desta política</h2>
+        <p>
+          Esta política pode ser atualizada para refletir mudanças no site, nas ferramentas ou na
+          legislação. A data de atualização é indicada ao final. Mudanças relevantes serão destacadas
+          no site quando possível.
+        </p>
+
+        <h2>12. Contato</h2>
+        <p>
+          Para dúvidas, solicitações ou reclamações sobre privacidade, use o WhatsApp comercial
+          <a href={urlWhatsApp('geral')} target="_blank" rel="noopener noreferrer">
+            {site.whatsapp.numeroExibicao}
+          </a>
+          . Você também pode consultar os
+          <a href="/termos-de-uso">Termos de Uso</a>.
+        </p>
+
+        <p class="legal__atualizacao">
+          <Icon name="refresh" size={14} /> Última atualização: 14 de dezembro de 2026. Este documento
+          é informativo e não substitui orientação jurídica específica.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

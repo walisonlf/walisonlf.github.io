@@ -1,0 +1,24 @@
+---
+id: "2026-11-17-comite-gestor-da-nfs-e-realiza-nova-etapa-de-homologacao-de-funciona-e336603b"
+titulo: "Comitê Gestor da NFS-e realiza nova etapa de homologação de funcionalidades para a Reforma Tributária em Belo Horizonte/MG"
+fonte: "Portal Nacional da NFS-e — Notícias"
+fonteId: "nfse-noticias"
+orgao: "CGNFS-e / Receita Federal"
+url: "https://www.gov.br/nfse/pt-br/noticias/comite-gestor-da-nfs-e-realiza-nova-etapa-de-homologacao-de-funcionalidades-para-a-reforma-tributaria-em-belo-horizonte-mg"
+publicadoEm: "2026-11-17T03:00:00.000Z"
+coletadoEm: "2026-12-14T16:02:05.275Z"
+categoria: "NFS-e"
+relevancia: "Atenção"
+motivoRelevancia: "Classificação automática: Atenção. O título menciona \"homologação\", termo associado a consulta pública, testes ou homologação. A classificação é indicativa e não representa urgência legal."
+resumoOficial: "Entre os dias 16 e 19 de novembro de 2026, o Comitê Gestor da Nota Fiscal de Serviço Eletrônica de Padrão Nacional (CGNFS-e) promove, nas instalações do Serviço Federal de Processamento de Dados (Serpro), em Belo Horizonte/MG, mais uma rodada de homologações de funcionalidades da NFS-e para atender as exigências trazidas pela implementação da Reforma Tributário do Consumo. A iniciativa reúne equipes técnicas do Serpro, da Receita Federal do Brasil (RFB) e representantes dos municípios de Belo Horizonte/BH, Porto Alegre/RS, Sinop/MT, Rio de Janeiro/RJ, Sobral/CE, Fortaleza/CE, São Paulo/SP, Campinas/SP, entre outros. Entre as principais demandas submetidas à homologação, destacam-se: As homologações fazem parte do esforço conjunto de preparação da infraestrutura tecnológica da NFS-e Nacional para atender às novas exigências decorrentes da Reforma Tributária, assegurando a compatibilidade dos sistemas com os novos fatos geradores e as respectivas regras de emissão dos documentos fiscais. A realização dos testes presenciais fortalece a cooperação entre o CGNFS-e, a Receita Federal, o Serpro e as administrações tributárias municipais, permitindo que as necessidades identificadas pelos municípios sejam consideradas no processo de evolução e aperfeiçoamento da plataforma nacional."
+resumo: "Resumo automático, sem uso de IA, a partir do texto oficial: Entre os dias 16 e 19 de novembro de 2026, o Comitê Gestor da Nota Fiscal de Serviço Eletrônica de Padrão Nacional (CGNFS-e) promove, nas instalações do Serviço Federal de Processamento de Dados (Serpro), em Belo Horizonte/MG, mais uma rodada de homologações de funcionalidades da NFS-e para atender as exigências trazidas pela implementação da Reforma Tributário do Consumo. A iniciativa reúne equipes técnicas do Serpro, da Receita Federal do Brasil (RFB) e…"
+analiseWlf: "O que observar: se a publicação altera o padrão nacional da NFS-e, campos de IBS/CBS, prazos de obrigatoriedade ou integrações. Prestadores de serviços devem verificar o cronograma e o sistema emissor. CGNFS-e / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF, pendente de revisão humana individual. Não constitui orientação fiscal para caso concreto."
+origemResumo: "automatico"
+revisado: false
+---
+
+Publicação monitorada pelo WLF Radar Tributário. O texto abaixo é um resumo automático do conteúdo oficial e não substitui a leitura da fonte original.
+
+**Fonte oficial:** [Portal Nacional da NFS-e — Notícias](https://www.gov.br/nfse/pt-br/noticias/comite-gestor-da-nfs-e-realiza-nova-etapa-de-homologacao-de-funcionalidades-para-a-reforma-tributaria-em-belo-horizonte-mg)
+
+Entre os dias 16 e 19 de novembro de 2026, o Comitê Gestor da Nota Fiscal de Serviço Eletrônica de Padrão Nacional (CGNFS-e) promove, nas instalações do Serviço Federal de Processamento de Dados (Serpro), em Belo Horizonte/MG, mais uma rodada de homologações de funcionalidades da NFS-e para atender as exigências trazidas pela implementação da Reforma Tributário do Consumo. A iniciativa reúne equipes técnicas do Serpro, da Receita Federal do Brasil (RFB) e representantes dos municípios de Belo Horizonte/BH, Porto Alegre/RS, Sinop/MT, Rio de Janeiro/RJ, Sobral/CE, Fortaleza/CE, São Paulo/SP, Campinas/SP, entre outros. Entre as principais demandas submetidas à homologação, destacam-se: As homologações fazem parte do esforço conjunto de preparação da infraestrutura tecnológica da NFS-e Nacional para atender às novas exigências decorrentes da Reforma Tributária, assegurando a compatibilidade dos sistemas com os novos fatos geradores e as respectivas regras de emissão dos documentos fiscais. A realização dos testes presenciais fortalece a cooperação entre o CGNFS-e, a Receita Federal, o Serpro e as administrações tributárias municipais, permitindo que as necessidades identificadas pelos municípios sejam consideradas no processo de evolução e aperfeiçoamento da plataforma nacional.

@@ -1,0 +1,62 @@
+name: Radar Tributário
+
+# Coleta automática das fontes oficiais.
+# Fuso: UTC. 09:00 e 21:00 UTC = 06:00 e 18:00 em Brasília.
+# As notícias novas entram como commit, o que dispara a publicação do site.
+
+on:
+  schedule:
+    - cron: '0 9,21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    name: Coletar e publicar notícias
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # garante histórico para o commit de volta
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Coletar notícias
+        run: npm run radar:collect
+        env:
+          # IA é opcional: sem o secret, o Radar usa apenas as regras locais.
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_MAX_ITEMS: ${{ vars.AI_MAX_ITEMS }}
+
+      - name: Commitar notícias novas
+        run: |
+          set -euo pipefail
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "Nenhuma novidade nesta execução."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add src/content/news radar/state.json src/data/radar-status.json
+          git commit -m "radar: coleta automatica $(date -u +%Y-%m-%dT%H:%MZ)"
+
+          # evita conflito se alguém publicou algo na main durante a coleta
+          git pull --rebase --autostash origin main
+          git push

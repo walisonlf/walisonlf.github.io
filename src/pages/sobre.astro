@@ -1,0 +1,279 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Monograma from '../components/Monograma.astro';
+import CTABand from '../components/CTABand.astro';
+import { site } from '../config/site';
+import {
+  bioSobre,
+  competenciasSobre,
+  principiosSobre,
+  naoFazSobre,
+  timelineSobre,
+} from '../data/sobre';
+---
+
+<BaseLayout
+  titulo="Sobre a WLF e Walison Leopoldino Ferreira Sol"
+  descricao="Conheça a WLF Inteligência Fiscal e a trajetória de Walison Leopoldino Ferreira Sol: mais de 15 anos em rotinas fiscais, ICMS, ICMS-ST, DIFAL, PIS/COFINS, SPED e tecnologia."
+  palavrasChave={['Walison Leopoldino Ferreira Sol', 'WLF Inteligência Fiscal', 'consultor fiscal', 'SAP S/4HANA Key User']}
+>
+  <PageHero
+    eyebrow="Sobre"
+    titulo="Experiência fiscal com linguagem de gestão."
+    lead="A WLF nasce para aproximar a operação, os sistemas e a decisão. O trabalho combina leitura técnica, priorização e clareza sobre limites — sem transformar complexidade em marketing."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Sobre' }]}
+    meta={[
+      { icone: 'shield', texto: 'Mais de 15 anos de atuação fiscal e tributária' },
+      { icone: 'map-pin', texto: 'Contagem, Belo Horizonte e região metropolitana' },
+      { icone: 'building', texto: 'Atendimento remoto para todo o Brasil' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href={site.linkedin} target="_blank" rel="noopener noreferrer">
+        <Icon name="linkedin" size={17} />
+        Perfil no LinkedIn
+        <span class="sr-only">(abre em nova aba)</span>
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/contato">Falar com a WLF</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container split split--aside split--center">
+      <div class="stack">
+        <div class="perfil-card">
+          <div class="perfil-card__marca">
+            <Monograma size={58} />
+          </div>
+          <div>
+            <span class="eyebrow">Responsável técnico</span>
+            <h2>{site.responsavel}</h2>
+            <p class="perfil-card__cargo">Consultoria fiscal e tributária · WLF Inteligência Fiscal</p>
+            <p class="perfil-card__local">
+              <Icon name="map-pin" size={16} />
+              {site.regiao}
+            </p>
+            <a class="btn btn--outline btn--sm" href={site.linkedin} target="_blank" rel="noopener noreferrer">
+              <Icon name="linkedin" size={16} />
+              linkedin.com/in/walison-ferreira
+              <span class="sr-only">(abre em nova aba)</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="bio">
+          {bioSobre.map((paragrafo) => <p>{paragrafo}</p>)}
+        </div>
+      </div>
+
+      <aside class="card card--gold-top" aria-label="Resumo de atuação">
+        <h2 class="titulo-lateral">
+          <Icon name="chart" size={18} />
+          Em resumo
+        </h2>
+        <ul class="check-list">
+          <li>Mais de 15 anos em rotinas fiscais e tributárias.</li>
+          <li>ICMS, ICMS-ST, DIFAL, PIS/COFINS e benefícios fiscais.</li>
+          <li>SPED, EFD, ECD, ECF e DCTF.</li>
+          <li>SAP S/4HANA como Key User, SAP Fiori e Tax One.</li>
+          <li>Temas da Reforma Tributária, IBS, CBS e classificação tributária.</li>
+        </ul>
+        <p class="small muted" style="margin-top: 1rem;">
+          Informações factuais de trajetória profissional. A WLF não divulga clientes, resultados ou
+          certificações sem autorização.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Competências</span>
+        <h2>O que está no repertório técnico.</h2>
+        <p class="lead">
+          Conhecimento aplicado à rotina fiscal, à interface com sistemas e à preparação para a
+          transição tributária.
+        </p>
+      </header>
+
+      <div class="grid grid-4">
+        {competenciasSobre.map((competencia) => (
+          <article class="card">
+            <span class="icon-tile icon-tile--sm"><Icon name={competencia.icone} size={20} /></span>
+            <h3>{competencia.titulo}</h3>
+            <ul class="tag-list" aria-label={competencia.titulo}>
+              {competencia.itens.map((item) => <li class="tag">{item}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split split--2">
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Trajetória</span>
+          <h2>Uma linha de trabalho construída na operação.</h2>
+        </header>
+        <ol class="steps">
+          {timelineSobre.map((item, indice) => (
+            <li class="step">
+              <span class="step__num">{String(indice + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{item.titulo}</h3>
+                <p>{item.texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Princípios</span>
+          <h2>O que orienta o trabalho.</h2>
+        </header>
+        <div class="stack">
+          {principiosSobre.map((principio) => (
+            <article class="card">
+              <h3>{principio.titulo}</h3>
+              <p>{principio.descricao}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container split split--aside">
+      <div>
+        <span class="eyebrow">Transparência</span>
+        <h2>O que a WLF não faz.</h2>
+        <p class="lead">
+          A confiança começa por delimitar o escopo. Estes serviços não fazem parte da atuação da WLF.
+        </p>
+        <ul class="check-list check-list--x nao-faz">
+          {naoFazSobre.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <aside class="card card--navy">
+        <h2 class="titulo-claro">Contato profissional</h2>
+        <p>
+          O WhatsApp comercial é o canal mais rápido para o primeiro contato. A primeira conversa
+          serve para entender o contexto e verificar se a WLF é o apoio adequado.
+        </p>
+        <a class="btn btn--gold btn--block" href={site.whatsapp.base} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={17} />
+          {site.whatsapp.numeroExibicao}
+        </a>
+        <a class="btn btn--ghost btn--block" href="/contato" style="margin-top: 0.6rem;">
+          Página de contato
+          <Icon name="arrow-right" size={16} />
+        </a>
+        <p class="small" style="color: #a9bacf; margin-top: 0.8rem;">
+          {site.whatsapp.horario}.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer conversar sobre a sua operação?"
+    texto="A WLF atende presencialmente em Contagem, Belo Horizonte e região metropolitana, e de forma remota para empresas de todo o Brasil."
+    contexto="sobre"
+    rotulo="Falar com a WLF"
+    rotuloSecundario="Conhecer os planos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .perfil-card {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    background: var(--white);
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .perfil-card__marca {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    background: var(--navy-900);
+    border-radius: 14px;
+  }
+
+  .perfil-card h2 {
+    margin: 0.2rem 0 0.25rem;
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+  }
+
+  .perfil-card__cargo {
+    margin: 0 0 0.35rem;
+    font-size: 0.88rem;
+    color: var(--ink-600);
+  }
+
+  .perfil-card__local {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0 0 0.7rem;
+    font-size: 0.82rem;
+    color: var(--ink-500);
+  }
+
+  .perfil-card__local svg {
+    color: var(--gold-600);
+    flex: none;
+  }
+
+  .bio p {
+    font-size: 0.98rem;
+    line-height: 1.72;
+    color: var(--ink-700);
+  }
+
+  .titulo-lateral {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 1.05rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .titulo-lateral svg {
+    color: var(--gold-600);
+    flex: none;
+  }
+
+  .titulo-claro {
+    color: var(--white);
+    font-size: 1.05rem;
+  }
+
+  .nao-faz {
+    max-width: 62ch;
+  }
+
+  @media (max-width: 620px) {
+    .perfil-card {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

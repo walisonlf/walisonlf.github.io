@@ -1,0 +1,21 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+.astro/
+
+# Variáveis de ambiente (nunca versionar segredos)
+.env
+.env.*
+!.env.example
+
+# Radar — o estado (radar/state.json) é versionado de propósito:
+# é a memória de deduplicação usada pela coleta automática no CI.
+# Não versione apenas execuções simuladas locais em radar/data/.
+radar/data/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

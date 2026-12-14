@@ -1,0 +1,310 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+
+const ferramenta = ferramentasPorSlug.get('calculadora-retrabalho-fiscal')!;
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'O cálculo considera apenas o custo direto das horas gastas em retrabalho fiscal.',
+    'O custo por hora deve incluir salário, encargos e benefícios, conforme a realidade da empresa.',
+    'Horas mensais por pessoa devem representar apenas o tempo refeito, não a rotina normal.',
+    'A referência de dias úteis usa jornada de 8 horas para traduzir horas anuais em dias equivalentes.',
+  ]}
+  limitacoes={[
+    'Não mede custo indireto, impacto em prazo, multas, juros ou perda de oportunidade.',
+    'Não identifica a causa do retrabalho nem confirma se ele é evitável.',
+    'A estimativa depende da qualidade das horas e do custo por hora informados.',
+    'Não substitui medição de tempo por amostragem ou análise de processos.',
+  ]}
+  revisao="2026-12-14"
+  relacionados={['checklist-saude-fiscal', 'radar-complexidade-operacional', 'organizador-documentos']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">Horas que voltam para a mesa</h2>
+      <p class="tool-box__desc">
+        Considere apenas o tempo gasto refazendo, corrigindo ou conferindo algo que já deveria estar
+        certo. Se a dúvida for sobre o total de horas da equipe, o número ficará superestimado.
+      </p>
+
+      <form id="form-retrabalho" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="retrabalho-horas">Horas de retrabalho por pessoa/mês</label>
+            <input class="input" id="retrabalho-horas" type="text" inputmode="decimal" value="12" autocomplete="off" />
+            <p class="hint">Exemplo: refazer notas, corrigir SPED, conferir cadastro.</p>
+          </div>
+          <div class="field">
+            <label for="retrabalho-custo">Custo médio por hora (R$)</label>
+            <input class="input" id="retrabalho-custo" type="text" inputmode="decimal" value="55,00" autocomplete="off" />
+            <p class="hint">Salário com encargos e benefícios, dividido pelas horas.</p>
+          </div>
+          <div class="field">
+            <label for="retrabalho-pessoas">Pessoas envolvidas</label>
+            <input class="input" id="retrabalho-pessoas" type="text" inputmode="numeric" value="2" autocomplete="off" />
+            <p class="hint">Quantidade de pessoas que executam o retrabalho.</p>
+          </div>
+        </div>
+
+        <p class="field-error" data-erro-retrabalho role="alert" aria-live="polite"></p>
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="calculator" size={17} />
+            Calcular custo do retrabalho
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-restaurar-retrabalho>
+            Restaurar exemplo
+          </button>
+          <span class="tool-acoes__nota">Cálculo local, sem envio de dados.</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="tool-vazio" data-vazio-retrabalho>
+      Informe as horas, o custo por hora e o número de pessoas para estimar o custo mensal, trimestral
+      e anual do retrabalho fiscal.
+    </p>
+
+    <section class="tool-resultado" data-resultado-retrabalho hidden aria-live="polite" tabindex="-1">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Custo estimado do retrabalho fiscal</span>
+        <span class="resultado-topo__data" data-data-retrabalho></span>
+      </div>
+
+      <div class="resultado-principal">
+        <span class="resultado-numero" data-custo-anual>—</span>
+        <p class="resultado-legenda" data-legenda-retrabalho></p>
+      </div>
+
+      <div class="metricas" data-metricas-retrabalho></div>
+
+      <div class="resultado-duas-colunas">
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="chart" size={17} />
+            Custo por período
+          </h3>
+          <div class="grafico" data-grafico-retrabalho role="img" aria-label="Custo estimado por mês, trimestre e ano"></div>
+          <div class="grafico-legendas">
+            <span>Mês</span>
+            <span>Trimestre</span>
+            <span>Ano</span>
+          </div>
+          <p class="inline-note">
+            A escala do gráfico é normalizada pelo maior valor. Compare a proporção, não a altura
+            absoluta.
+          </p>
+        </div>
+
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="clock" size={17} />
+            Horas equivalentes
+          </h3>
+          <ul class="lista-prioridades" data-horas-retrabalho></ul>
+          <p class="small muted" style="margin-top: 0.75rem;">
+            O retrabalho recorrente costuma ter causa estrutural: cadastro frágil, regra
+            desatualizada, integração falha ou processo sem responsável. Medir é o primeiro passo
+            para priorizar a correção.
+          </p>
+        </div>
+      </div>
+
+      <p class="nota-calculo">
+        Estimativa de custo direto com base nas premissas informadas. Não inclui multas, juros,
+        retrabalho de terceiros, horas extras ou impacto comercial. Revisão técnica: 14/12/2026.
+      </p>
+    </section>
+
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">Como usar esse número</h2>
+      <p class="small muted">
+        O valor não serve para provar que existe um problema — serve para dimensionar a conversa. Se o
+        retrabalho consome horas todos os meses, ele compete com análise, planejamento e preparação
+        para a reforma. A decisão de corrigir deve considerar causa, esforço e impacto, não apenas o
+        custo visível.
+      </p>
+      <div class="linha-acoes">
+        <a class="btn btn--outline btn--sm" href="/ferramentas/checklist-saude-fiscal">
+          Avaliar saúde fiscal
+          <Icon name="arrow-right" size={15} />
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/metodo-wlf">
+          Conhecer o método
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import { converterNumero, formatarMoeda, formatarMoedaCompacta, formatarNumero } from '../../lib/format';
+  import {
+    calcularRetrabalho,
+    validarRetrabalho,
+    type ResultadoRetrabalho,
+  } from '../../lib/ferramentas/retrabalho';
+
+  const form = document.querySelector<HTMLFormElement>('#form-retrabalho');
+  const resultado = document.querySelector<HTMLElement>('[data-resultado-retrabalho]');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio-retrabalho]');
+  const erro = document.querySelector<HTMLElement>('[data-erro-retrabalho]');
+  const campos = {
+    horasPorPessoaMes: document.querySelector<HTMLInputElement>('#retrabalho-horas'),
+    custoHora: document.querySelector<HTMLInputElement>('#retrabalho-custo'),
+    pessoas: document.querySelector<HTMLInputElement>('#retrabalho-pessoas'),
+  };
+
+  const exemplos = {
+    horasPorPessoaMes: '12',
+    custoHora: '55,00',
+    pessoas: '2',
+  };
+
+  function ler() {
+    return {
+      horasPorPessoaMes: converterNumero(campos.horasPorPessoaMes?.value ?? '') ?? NaN,
+      custoHora: converterNumero(campos.custoHora?.value ?? '') ?? NaN,
+      pessoas: converterNumero(campos.pessoas?.value ?? '') ?? NaN,
+    };
+  }
+
+  function textoData(): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+  }
+
+  function renderizar(r: ResultadoRetrabalho): void {
+    if (!resultado) return;
+
+    const anual = resultado.querySelector<HTMLElement>('[data-custo-anual]');
+    const legenda = resultado.querySelector<HTMLElement>('[data-legenda-retrabalho]');
+    const data = resultado.querySelector<HTMLElement>('[data-data-retrabalho]');
+    const metricas = resultado.querySelector<HTMLElement>('[data-metricas-retrabalho]');
+    const grafico = resultado.querySelector<HTMLElement>('[data-grafico-retrabalho]');
+    const horas = resultado.querySelector<HTMLElement>('[data-horas-retrabalho]');
+
+    if (anual) anual.textContent = formatarMoeda(r.custoAnual);
+    if (legenda) {
+      legenda.textContent = `Custo direto estimado por ano, considerando ${formatarNumero(r.horasMesTotal, 1)} horas de retrabalho por mês.`;
+    }
+    if (data) data.textContent = `Gerado em ${textoData()}`;
+
+    if (metricas) {
+      metricas.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Custo mensal</span>
+          <span class="metrica__valor">${formatarMoeda(r.custoMensal)}</span>
+          <span class="metrica__nota">${formatarMoeda(r.custoMensalPorPessoa)} por pessoa.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Custo trimestral</span>
+          <span class="metrica__valor">${formatarMoeda(r.custoTrimestral)}</span>
+          <span class="metrica__nota">Repetição simples do cenário mensal.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Custo anual</span>
+          <span class="metrica__valor">${formatarMoeda(r.custoAnual)}</span>
+          <span class="metrica__nota">${formatarMoeda(r.custoAnualPorPessoa)} por pessoa.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Horas por ano</span>
+          <span class="metrica__valor">${formatarNumero(r.horasAnoTotal, 1)} h</span>
+          <span class="metrica__nota">Equivalente a ${formatarNumero(r.diasUteisEquivalentesAno, 1)} dias de 8 horas.</span>
+        </div>
+      `;
+    }
+
+    if (grafico) {
+      const valores = [r.custoMensal, r.custoTrimestral, r.custoAnual];
+      const maximo = Math.max(...valores, 1);
+      grafico.innerHTML = valores
+        .map((valor, indice) => {
+          const altura = Math.max(4, Math.round((valor / maximo) * 100));
+          return `
+            <div class="grafico__coluna">
+              <span class="grafico__valor">${formatarMoedaCompacta(valor)}</span>
+              <span class="grafico__barra ${indice === 2 ? 'grafico__barra--gold' : ''}" style="height:${altura}%"></span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    if (horas) {
+      horas.innerHTML = `
+        <li>
+          <strong>Horas por mês</strong>
+          <span>${formatarNumero(r.horasMesTotal, 1)} horas somando todas as pessoas envolvidas.</span>
+        </li>
+        <li>
+          <strong>Horas por ano</strong>
+          <span>${formatarNumero(r.horasAnoTotal, 1)} horas — o equivalente a ${formatarNumero(r.diasUteisEquivalentesAno, 1)} dias úteis de 8 horas.</span>
+        </li>
+        <li>
+          <strong>Leitura de gestão</strong>
+          <span>Horas recorrentes de retrabalho reduzem a capacidade de analisar, planejar e testar mudanças.</span>
+        </li>
+      `;
+    }
+
+    resultado.hidden = false;
+    if (vazio) vazio.hidden = true;
+    resultado.focus({ preventScroll: true });
+    resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const entrada = ler();
+    const erros = validarRetrabalho(entrada);
+
+    (Object.keys(campos) as (keyof typeof campos)[]).forEach((chave) => {
+      const campo = campos[chave];
+      if (!campo) return;
+      const valor = entrada[chave];
+      const invalido =
+        !Number.isFinite(valor) ||
+        (chave === 'horasPorPessoaMes' && (valor < 0 || valor > 744)) ||
+        (chave === 'custoHora' && (valor < 0 || valor > 100000)) ||
+        (chave === 'pessoas' && (!Number.isInteger(valor) || valor < 1 || valor > 1000));
+      if (invalido) campo.setAttribute('aria-invalid', 'true');
+      else campo.removeAttribute('aria-invalid');
+    });
+
+    if (erros.length > 0) {
+      if (erro) erro.textContent = erros.join(' ');
+      return;
+    }
+
+    if (erro) erro.textContent = '';
+    renderizar(calcularRetrabalho(entrada));
+  });
+
+  Object.values(campos).forEach((campo) => {
+    campo?.addEventListener('input', () => {
+      campo.removeAttribute('aria-invalid');
+      if (erro) erro.textContent = '';
+    });
+  });
+
+  document.querySelector('[data-restaurar-retrabalho]')?.addEventListener('click', () => {
+    (Object.keys(campos) as (keyof typeof campos)[]).forEach((chave) => {
+      const campo = campos[chave];
+      if (campo) campo.value = exemplos[chave];
+    });
+    if (erro) erro.textContent = '';
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+  });
+</script>

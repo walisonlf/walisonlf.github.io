@@ -1,0 +1,376 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import { dimensoesSaude, itensSaude } from '../../lib/ferramentas/checklist-saude-fiscal';
+
+const ferramenta = ferramentasPorSlug.get('checklist-saude-fiscal')!;
+
+const grupos = dimensoesSaude.map((dimensao) => ({
+  dimensao,
+  itens: itensSaude.filter((item) => item.dimensaoId === dimensao.id),
+}));
+
+const opcoes = [
+  { valor: 'pronto', rotulo: 'Pronto' },
+  { valor: 'parcial', rotulo: 'Parcial' },
+  { valor: 'pendente', rotulo: 'Pendente' },
+  { valor: 'nao-sei', rotulo: 'Não sei' },
+];
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'A pontuação é orientativa e reflete a percepção da equipe sobre a rotina atual.',
+    'Oito dimensões têm pesos diferentes; itens de maior impacto valem mais pontos.',
+    '“Parcial” recebe metade dos pontos; “pendente” e “não sei” não pontuam.',
+    'A classificação usa três faixas: boa (80+), atenção (55 a 79) e crítica (abaixo de 55).',
+  ]}
+  limitacoes={[
+    'Não substitui auditoria, revisão de arquivos ou apuração oficial.',
+    'Não confirma se um crédito é legítimo nem se um documento é hábil.',
+    'Não mede risco de autuação nem probabilidade de divergência futura.',
+    'O resultado depende do conhecimento de quem responde.',
+  ]}
+  revisao="2026-12-14"
+  relacionados={['checklist-reforma-2027', 'calculadora-retrabalho-fiscal', 'radar-complexidade-operacional']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Oito frentes da rotina fiscal</h2>
+          <p class="tool-box__desc">
+            Responda com base no que acontece hoje — não no que está previsto para acontecer.
+            “Não sei” também revela falta de visibilidade sobre a rotina.
+          </p>
+        </div>
+        <span class="tool-box__contador" data-progresso>0 de {itensSaude.length} respondidos</span>
+      </div>
+
+      <form id="form-saude" novalidate>
+        {grupos.map((grupo) => (
+          <fieldset class="tool-secao">
+            <legend class="tool-secao__titulo">
+              <Icon name="shield" size={17} />
+              {grupo.dimensao.nome}
+            </legend>
+            <p class="tool-secao__desc">{grupo.dimensao.descricao}</p>
+            {grupo.itens.map((item) => (
+              <div class="item-aval" data-item={item.id}>
+                <p class="item-aval__texto">
+                  {item.texto}
+                  <span class="item-aval__detalhe">{item.detalhe}</span>
+                </p>
+                <div class="item-aval__opcoes" role="radiogroup" aria-label={item.texto}>
+                  {opcoes.map((opcao) => (
+                    <label class="opcao">
+                      <input type="radio" name={item.id} value={opcao.valor} />
+                      <span>{opcao.rotulo}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </fieldset>
+        ))}
+
+        <p class="field-error" data-erro-saude role="alert" aria-live="polite"></p>
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="chart" size={17} />
+            Calcular pontuação
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-limpar-saude>
+            Limpar respostas
+          </button>
+          <span class="tool-acoes__nota">Nada é enviado para a WLF.</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="tool-vazio" data-vazio-saude>
+      Responda os 16 itens e clique em <strong>Calcular pontuação</strong> para ver o índice, as
+      dimensões mais frágeis e as recomendações.
+    </p>
+
+    <section class="tool-resultado" data-resultado-saude hidden aria-live="polite" tabindex="-1">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Checklist de Saúde Fiscal</span>
+        <span class="resultado-topo__data" data-data-saude></span>
+      </div>
+
+      <div class="resultado-principal">
+        <span class="resultado-numero" data-pontuacao-saude>—</span>
+        <span class="nivel" data-nivel-saude>—</span>
+        <p class="resultado-legenda" data-resumo-saude></p>
+      </div>
+
+      <div class="medidor-wrap">
+        <div class="medidor" role="img" aria-label="Indicador de saúde fiscal, de 0 a 100">
+          <span class="medidor__faixa medidor__faixa--alto"></span>
+          <span class="medidor__faixa medidor__faixa--medio"></span>
+          <span class="medidor__faixa medidor__faixa--baixo"></span>
+          <span class="medidor__marcador" data-marcador-saude style="left: 0%"></span>
+        </div>
+        <div class="medidor__legendas">
+          <span>0 · crítica</span>
+          <span>55</span>
+          <span>80</span>
+          <span>100 · boa</span>
+        </div>
+      </div>
+
+      <div class="metricas" data-metricas-saude></div>
+
+      <div class="resultado-duas-colunas">
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="layers" size={17} />
+            Pontuação por dimensão
+          </h3>
+          <div class="barra-lista" data-dimensoes-saude></div>
+        </div>
+
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="target" size={17} />
+            Prioridades de atenção
+          </h3>
+          <ul class="lista-prioridades" data-prioridades-saude></ul>
+        </div>
+      </div>
+
+      <p class="nota-calculo">
+        Pontuação orientativa calculada no navegador. Não representa conformidade fiscal, não
+        substitui auditoria e não confirma crédito ou documento hábil. Revisão técnica: 14/12/2026.
+      </p>
+    </section>
+
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">O que a pontuação não diz</h2>
+      <p class="small muted">
+        Um índice alto não significa ausência de risco: significa que a equipe percebe a rotina
+        organizada nos itens avaliados. Um índice baixo não significa irregularidade: significa que
+        faltam controles, documentação ou visibilidade. Em ambos os casos, a leitura correta é a das
+        dimensões específicas — e não apenas do número final.
+      </p>
+      <div class="linha-acoes">
+        <a class="btn btn--outline btn--sm" href="/ferramentas/organizador-documentos">
+          Organizar documentos
+          <Icon name="arrow-right" size={15} />
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/ferramentas/calculadora-retrabalho-fiscal">
+          Calcular retrabalho
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import {
+    avaliarSaudeFiscal,
+    itensSaude,
+    type ResultadoSaude,
+  } from '../../lib/ferramentas/checklist-saude-fiscal';
+
+  const CHAVE = 'wlf:checklist-saude:v1';
+  const form = document.querySelector<HTMLFormElement>('#form-saude');
+  const resultado = document.querySelector<HTMLElement>('[data-resultado-saude]');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio-saude]');
+  const erro = document.querySelector<HTMLElement>('[data-erro-saude]');
+  const progresso = document.querySelector<HTMLElement>('[data-progresso]');
+  const itens = Array.from(document.querySelectorAll<HTMLElement>('[data-item]'));
+
+  const rotuloNivel: Record<string, string> = {
+    boa: 'Saúde fiscal boa',
+    atencao: 'Requer atenção',
+    critica: 'Situação crítica',
+  };
+
+  const classeNivel: Record<string, string> = {
+    boa: 'nivel--baixo',
+    atencao: 'nivel--moderado',
+    critica: 'nivel--alto',
+  };
+
+  const classeBarra: Record<string, string> = {
+    boa: 'barra-linha__fill--ok',
+    atencao: 'barra-linha__fill--warn',
+    critica: 'barra-linha__fill--bad',
+  };
+
+  function lerRespostas(): Record<string, string> {
+    const respostas: Record<string, string> = {};
+    itens.forEach((item) => {
+      const marcado = item.querySelector<HTMLInputElement>('input:checked');
+      if (marcado && item.dataset.item) respostas[item.dataset.item] = marcado.value;
+    });
+    return respostas;
+  }
+
+  function atualizarProgresso(): void {
+    const respondidos = Object.keys(lerRespostas()).length;
+    if (progresso) progresso.textContent = `${respondidos} de ${itensSaude.length} respondidos`;
+    itens.forEach((item) => {
+      item.dataset.pendente = item.querySelector('input:checked') ? 'false' : 'true';
+    });
+    if (erro) erro.textContent = '';
+  }
+
+  function salvar(): void {
+    try {
+      window.localStorage.setItem(CHAVE, JSON.stringify(lerRespostas()));
+    } catch {
+      /* ignora indisponibilidade */
+    }
+  }
+
+  function restaurar(): void {
+    try {
+      const bruto = window.localStorage.getItem(CHAVE);
+      if (!bruto) return;
+      const respostas = JSON.parse(bruto) as Record<string, string>;
+      itens.forEach((item) => {
+        const valor = item.dataset.item ? respostas[item.dataset.item] : undefined;
+        if (!valor) return;
+        const input = item.querySelector<HTMLInputElement>(`input[value="${valor}"]`);
+        if (input) input.checked = true;
+      });
+    } catch {
+      /* ignora */
+    }
+  }
+
+  function textoData(): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+  }
+
+  function renderizar(r: ResultadoSaude): void {
+    if (!resultado) return;
+
+    const numero = resultado.querySelector<HTMLElement>('[data-pontuacao-saude]');
+    const nivel = resultado.querySelector<HTMLElement>('[data-nivel-saude]');
+    const resumo = resultado.querySelector<HTMLElement>('[data-resumo-saude]');
+    const marcador = resultado.querySelector<HTMLElement>('[data-marcador-saude]');
+    const data = resultado.querySelector<HTMLElement>('[data-data-saude]');
+    const metricas = resultado.querySelector<HTMLElement>('[data-metricas-saude]');
+    const dimensoes = resultado.querySelector<HTMLElement>('[data-dimensoes-saude]');
+    const prioridades = resultado.querySelector<HTMLElement>('[data-prioridades-saude]');
+
+    if (numero) numero.textContent = `${r.pontuacao}/100`;
+    if (nivel) {
+      nivel.textContent = rotuloNivel[r.nivel] ?? r.rotuloNivel;
+      nivel.className = `nivel ${classeNivel[r.nivel] ?? 'nivel--moderado'}`;
+    }
+    if (resumo) resumo.textContent = r.resumo;
+    if (marcador) marcador.style.left = `${r.pontuacao}%`;
+    if (data) data.textContent = `Gerado em ${textoData()}`;
+
+    if (metricas) {
+      const criticas = r.dimensoes.filter((d) => d.nivel === 'critica').length;
+      const atencao = r.dimensoes.filter((d) => d.nivel === 'atencao').length;
+      metricas.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Itens respondidos</span>
+          <span class="metrica__valor">${r.respondidos} de ${r.total}</span>
+          <span class="metrica__nota">Itens sem resposta não pontuam.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Dimensões críticas</span>
+          <span class="metrica__valor">${criticas}</span>
+          <span class="metrica__nota">Prioridade de correção.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Dimensões em atenção</span>
+          <span class="metrica__valor">${atencao}</span>
+          <span class="metrica__nota">Acompanhar e estruturar rotina.</span>
+        </div>
+      `;
+    }
+
+    if (dimensoes) {
+      dimensoes.innerHTML = r.dimensoes
+        .map(
+          (dim) => `
+            <div class="barra-linha">
+              <span class="barra-linha__rotulo">${dim.nome}</span>
+              <span class="barra-linha__valor">${dim.percentual}%</span>
+              <span class="barra-linha__trilho">
+                <span class="barra-linha__fill ${classeBarra[dim.nivel] ?? ''}" style="width:${dim.percentual}%"></span>
+              </span>
+            </div>
+          `,
+        )
+        .join('');
+    }
+
+    if (prioridades) {
+      const principais = r.prioridades.slice(0, 4);
+      prioridades.innerHTML = principais
+        .map(
+          (dim) => `
+            <li>
+              <strong>${dim.nome} · ${dim.percentual}%</strong>
+              <span>${dim.recomendacao}</span>
+            </li>
+          `,
+        )
+        .join('');
+    }
+
+    resultado.hidden = false;
+    if (vazio) vazio.hidden = true;
+    resultado.focus({ preventScroll: true });
+    resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form?.addEventListener('change', () => {
+    atualizarProgresso();
+    salvar();
+  });
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const respostas = lerRespostas();
+    const faltantes = itens.filter((item) => !item.querySelector('input:checked'));
+
+    if (faltantes.length > 0) {
+      if (erro) {
+        erro.textContent = `Ainda faltam ${faltantes.length} ${faltantes.length === 1 ? 'item' : 'itens'}. Responda todos para calcular a pontuação.`;
+      }
+      const primeiro = faltantes[0];
+      primeiro?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      primeiro?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+      return;
+    }
+
+    if (erro) erro.textContent = '';
+    renderizar(avaliarSaudeFiscal(respostas));
+  });
+
+  document.querySelector('[data-limpar-saude]')?.addEventListener('click', () => {
+    form?.reset();
+    atualizarProgresso();
+    try {
+      window.localStorage.removeItem(CHAVE);
+    } catch {
+      /* ignora */
+    }
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+    if (erro) erro.textContent = '';
+  });
+
+  restaurar();
+  atualizarProgresso();
+</script>

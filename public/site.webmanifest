@@ -1,0 +1,23 @@
+{
+  "name": "WLF Inteligência Fiscal",
+  "short_name": "WLF",
+  "description": "Consultoria fiscal e tributária com inteligência, tecnologia e preparação para a Reforma Tributária.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f8fb",
+  "theme_color": "#0a1c36",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

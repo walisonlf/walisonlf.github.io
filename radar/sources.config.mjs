@@ -1,0 +1,246 @@
+/**
+ * Configuração do WLF Radar Tributário.
+ *
+ * Fontes ativas: apenas URLs cujo acesso e formato foram verificados.
+ * Fontes sem feed estável permanecem monitoradas manualmente e estão listadas
+ * em `fontesMonitoradas` — nunca são apresentadas como coleta automática.
+ *
+ * Para incluir uma fonte, verifique antes:
+ *   1. se a URL responde sem bloqueio (HTTP 200);
+ *   2. se o conteúdo é RSS/Atom/RDF ou HTML com seletores estáveis;
+ *   3. se o robots.txt permite o acesso;
+ *   4. se o conteúdo é de domínio público / citação permitida.
+ */
+
+export const CATEGORIAS = [
+  'Reforma Tributária',
+  'IBS',
+  'CBS',
+  'Split Payment',
+  'ICMS',
+  'ICMS-ST',
+  'DIFAL',
+  'PIS/COFINS',
+  'NF-e',
+  'NFC-e',
+  'NFS-e',
+  'CT-e',
+  'MDF-e',
+  'SPED',
+  'EFD',
+  'Benefícios fiscais',
+  'Legislação federal',
+  'Legislação estadual',
+  'Legislação municipal',
+  'Simples Nacional',
+  'Importação e exportação',
+  'Tecnologia e ERP',
+];
+
+export const RELEVANCIAS = ['Informativo', 'Atenção', 'Relevante', 'Urgente'];
+
+export const fontes = [
+  {
+    id: 'rfb-noticias',
+    nome: 'Receita Federal — Últimas notícias',
+    orgao: 'Receita Federal do Brasil',
+    tipo: 'rss',
+    url: 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias/ultimas-noticias/RSS',
+    site: 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias/ultimas-noticias',
+    ativo: true,
+    categoriaPadrao: 'Legislação federal',
+    exigirTermoFiscal: true,
+    maxItens: 15,
+    observacao: 'Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado.',
+  },
+  {
+    id: 'cgibs-noticias',
+    nome: 'CGIBS — Notícias',
+    orgao: 'Comitê Gestor do IBS',
+    tipo: 'rss',
+    url: 'https://www.cgibs.gov.br/RSS',
+    site: 'https://www.cgibs.gov.br/noticias',
+    ativo: true,
+    categoriaPadrao: 'IBS',
+    exigirTermoFiscal: false,
+    maxItens: 25,
+    observacao: 'Feed RSS oficial (RSS 2.0) verificado.',
+  },
+  {
+    id: 'nfse-noticias',
+    nome: 'Portal Nacional da NFS-e — Notícias',
+    orgao: 'CGNFS-e / Receita Federal',
+    tipo: 'html',
+    url: 'https://www.gov.br/nfse/pt-br/noticias',
+    site: 'https://www.gov.br/nfse/pt-br/noticias',
+    ativo: true,
+    categoriaPadrao: 'NFS-e',
+    exigirTermoFiscal: false,
+    maxItens: 20,
+    enriquecer: true,
+    observacao: 'Listagem HTML oficial verificada; resumo complementado na página do artigo.',
+    seletores: {
+      item: 'ul.listagem-noticias-com-foto > li',
+      titulo: '.conteudo h2.titulo a',
+      link: '.conteudo h2.titulo a',
+      data: '.conteudo .data',
+      categoriaOficial: '.conteudo .categoria-noticia',
+      resumo: '.conteudo .descricao',
+      artigo: 'article p',
+    },
+  },
+];
+
+/**
+ * Fontes oficiais acompanhadas editorialmente.
+ * `coletaAutomatica: false` significa que a equipe confere o portal manualmente
+ * e que nenhum item é gerado automaticamente a partir dela.
+ */
+export const fontesMonitoradas = [
+  {
+    id: 'rfb',
+    nome: 'Receita Federal',
+    url: 'https://www.gov.br/receitafederal/pt-br',
+    coletaAutomatica: true,
+    observacao: 'Feed de notícias ativo. Atos e legislação exigem conferência editorial.',
+  },
+  {
+    id: 'fazenda',
+    nome: 'Ministério da Fazenda',
+    url: 'https://www.gov.br/fazenda/pt-br',
+    coletaAutomatica: false,
+    observacao: 'O canal de notícias não oferece feed de artigos estável na verificação; conferência editorial.',
+  },
+  {
+    id: 'reforma',
+    nome: 'Reforma Tributária do Consumo — RFB',
+    url: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo',
+    coletaAutomatica: false,
+    observacao: 'Página de referência; sem feed estável. Conferência editorial.',
+  },
+  {
+    id: 'cgibs',
+    nome: 'Comitê Gestor do IBS (CGIBS)',
+    url: 'https://www.cgibs.gov.br/',
+    coletaAutomatica: true,
+    observacao: 'Feed de notícias ativo.',
+  },
+  {
+    id: 'confaz',
+    nome: 'CONFAZ',
+    url: 'https://www.confaz.fazenda.gov.br/',
+    coletaAutomatica: false,
+    observacao: 'Boletim do ICMS e convênios exigem conferência editorial; listagem sem feed estável.',
+  },
+  {
+    id: 'dou',
+    nome: 'Diário Oficial da União',
+    url: 'https://www.in.gov.br/',
+    coletaAutomatica: false,
+    observacao: 'Acesso automatizado bloqueado (HTTP 403) na verificação. Consulta manual.',
+  },
+  {
+    id: 'nfe',
+    nome: 'Portal Nacional da NF-e',
+    url: 'https://www.nfe.fazenda.gov.br/portal/principal.aspx',
+    coletaAutomatica: false,
+    observacao: 'Notas técnicas e informes exigem conferência manual; acesso TLS instável em automação.',
+  },
+  {
+    id: 'nfse',
+    nome: 'Portal Nacional da NFS-e',
+    url: 'https://www.gov.br/nfse/pt-br/noticias',
+    coletaAutomatica: true,
+    observacao: 'Listagem de notícias ativa.',
+  },
+  {
+    id: 'cte',
+    nome: 'Portal Nacional do CT-e',
+    url: 'https://www.cte.fazenda.gov.br/portal/principal.aspx',
+    coletaAutomatica: false,
+    observacao: 'Sem feed estável; conferência editorial.',
+  },
+  {
+    id: 'sefaz',
+    nome: 'Secretarias Estaduais de Fazenda',
+    url: 'https://www.confaz.fazenda.gov.br/menu-de-apoio/secretarias-de-fazenda-financas-e-tributacao',
+    coletaAutomatica: false,
+    observacao: 'Cada UF publica em formato próprio. Acompanhamento manual por estado.',
+  },
+  {
+    id: 'simples',
+    nome: 'Simples Nacional',
+    url: 'https://www8.receitafederal.gov.br/SimplesNacional/',
+    coletaAutomatica: false,
+    observacao: 'Atos e prazos exigem conferência editorial.',
+  },
+  {
+    id: 'planalto',
+    nome: 'Planalto — Legislação',
+    url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
+    coletaAutomatica: false,
+    observacao: 'Textos legais são citados por link oficial; não há coleta automática.',
+  },
+];
+
+/** Termos usados para descartar notícias genéricas em feeds amplos. */
+export const termosFiscais = [
+  'imposto',
+  'tribut',
+  'fiscal',
+  'icms',
+  'iss',
+  'pis',
+  'cofins',
+  'ibs',
+  'cbs',
+  'split payment',
+  'contribui',
+  'declara',
+  'arrecada',
+  'ditr',
+  'dirpf',
+  'irpf',
+  'restitui',
+  'ressarcimento',
+  'cobrança',
+  'cobranca',
+  'crédito tributário',
+  'credito tributario',
+  'nota fiscal',
+  'nf-e',
+  'nfc-e',
+  'nfs-e',
+  'ct-e',
+  'mdf-e',
+  'sped',
+  'efd',
+  'simples nacional',
+  'mei',
+  'reforma tribut',
+  'benefício fiscal',
+  'beneficio fiscal',
+  'aduaneir',
+  'importa',
+  'exporta',
+  'credit',
+  'crédito',
+  'classificação fiscal',
+  'classificacao fiscal',
+  'regulament',
+  'alíquota',
+  'aliquota',
+  'governança fiscal',
+  'governanca fiscal',
+];
+
+export const radar = {
+  site: 'https://walisonlf.github.io',
+  userAgent:
+    'WLF-Radar-Tributario/1.0 (+https://walisonlf.github.io/radar-tributario; monitoramento de fontes oficiais)',
+  timeoutMs: Number(process.env.RADAR_TIMEOUT_MS || 25_000),
+  tentativas: 3,
+  intervaloEntreRequisicoesMs: 400,
+  maxNovosPorExecucao: 60,
+  categoriaFallback: 'Legislação federal',
+};

@@ -1,0 +1,261 @@
+#!/usr/bin/env node
+/**
+ * WLF Radar Tributário — coleta automática.
+ *
+ * Uso:
+ *   node radar/collect.mjs            # coleta e grava notícias/estado/status
+ *   node radar/collect.mjs --dry-run  # apenas simula, sem gravar arquivos
+ *   node radar/collect.mjs --fonte=nfse-noticias
+ *
+ * O script nunca apaga notícias já publicadas. Falhas em uma fonte são
+ * registradas no status e não interrompem as demais.
+ */
+import { fontes, radar } from './sources.config.mjs';
+import { baixar } from './lib/fetch.mjs';
+import { parseFonte } from './lib/parse.mjs';
+import { classificarItem, pareceFiscal } from './lib/classify.mjs';
+import { enriquecerItem } from './lib/enrich.mjs';
+import { iaConfigurada, iaMaxItens, melhorarComIA } from './lib/ai.mjs';
+import {
+  idNoticia,
+  indexarEstado,
+  lerEstado,
+  lerStatus,
+  salvarEstado,
+  salvarNoticia,
+  salvarStatus,
+} from './lib/store.mjs';
+import {
+  canonizarUrl,
+  chaveTitulo,
+  esperar,
+  limparTexto,
+  mesmoItem,
+  truncar,
+  urlSegura,
+} from './lib/util.mjs';
+
+const argumentos = process.argv.slice(2);
+const dryRun = argumentos.includes('--dry-run');
+const filtroFonte = argumentos.find((arg) => arg.startsWith('--fonte='))?.split('=')[1] ?? null;
+const limiteGlobalArg = Number.parseInt(
+  argumentos.find((arg) => arg.startsWith('--limite='))?.split('=')[1] ?? '',
+  10,
+);
+const maxNovos = Number.isFinite(limiteGlobalArg) && limiteGlobalArg > 0
+  ? limiteGlobalArg
+  : radar.maxNovosPorExecucao;
+
+const agora = new Date().toISOString();
+const estado = await lerEstado();
+const indice = indexarEstado(estado);
+const statusAnterior = await lerStatus();
+
+const fontesAtivas = fontes.filter((fonte) => fonte.ativo && (!filtroFonte || fonte.id === filtroFonte));
+const resultados = [];
+const novasNoticias = [];
+let iaUsadas = 0;
+
+console.log(`WLF Radar Tributário — coleta em ${agora}${dryRun ? ' (simulação)' : ''}`);
+console.log(`Fontes ativas selecionadas: ${fontesAtivas.length}`);
+
+for (const fonte of fontesAtivas) {
+  const inicio = Date.now();
+  const resultado = {
+    id: fonte.id,
+    nome: fonte.nome,
+    tipo: fonte.tipo,
+    ok: false,
+    itensLidos: 0,
+    itensNovos: 0,
+    duracaoMs: 0,
+    erro: null,
+    observacao: null,
+  };
+
+  try {
+    const resposta = await baixar(fonte.url, {
+      respeitarRobots: fonte.tipo === 'html',
+      accept:
+        fonte.tipo === 'html'
+          ? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5'
+          : 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5',
+    });
+
+    let itens = parseFonte(resposta.texto, fonte);
+
+    itens = itens.filter(
+      (item) =>
+        item.titulo &&
+        item.titulo.length >= 12 &&
+        urlSegura(item.url) &&
+        (!fonte.exigirTermoFiscal || pareceFiscal(item)),
+    );
+
+    for (const item of itens) {
+      item.urlCanonica = item.urlCanonica || canonizarUrl(item.url);
+      item.chaveTitulo = item.chaveTitulo || chaveTitulo(item.titulo);
+    }
+
+    itens.sort((a, b) => {
+      const dataA = a.publicadoEm ? Date.parse(a.publicadoEm) : 0;
+      const dataB = b.publicadoEm ? Date.parse(b.publicadoEm) : 0;
+      return dataB - dataA;
+    });
+
+    const limiteFonte = Math.min(fonte.maxItens ?? 20, 50);
+    const selecionados = itens.slice(0, limiteFonte);
+    resultado.itensLidos = selecionados.length;
+
+    for (const item of selecionados) {
+      if (novasNoticias.length >= maxNovos) break;
+
+      if (indice.urls.has(item.urlCanonica) || indice.titulos.has(item.chaveTitulo)) continue;
+      const duplicado = indice.registros.some((registro) => mesmoItem(registro, item));
+      if (duplicado) continue;
+
+      const enriquecido = await enriquecerItem(item, fonte);
+      if ((enriquecido.resumoOriginal ?? '').length > (item.resumoOriginal ?? '').length) {
+        await esperar(radar.intervaloEntreRequisicoesMs);
+      }
+
+      const base = {
+        titulo: item.titulo,
+        url: item.url,
+        publicadoEm: item.publicadoEm ?? null,
+        resumoOriginal: limparTexto(enriquecido.resumoOriginal ?? ''),
+        categoriaOficial: item.categoriaOficial ?? '',
+      };
+
+      const classificacao = classificarItem(base, fonte);
+      let conteudo = { ...classificacao };
+
+      if (iaConfigurada() && iaUsadas < iaMaxItens()) {
+        const melhorado = await melhorarComIA(
+          { ...base, fonteNome: fonte.nome, orgao: fonte.orgao },
+          classificacao,
+        );
+        if (melhorado) {
+          conteudo = { ...classificacao, ...melhorado };
+          iaUsadas += 1;
+        }
+      }
+
+      const noticia = {
+        id: null,
+        titulo: truncar(base.titulo, 220),
+        fonte: fonte.nome,
+        fonteId: fonte.id,
+        orgao: fonte.orgao,
+        url: base.url,
+        publicadoEm: base.publicadoEm,
+        coletadoEm: agora,
+        categoria: conteudo.categoria,
+        relevancia: conteudo.relevancia,
+        motivoRelevancia: conteudo.motivoRelevancia,
+        resumoOficial: truncar(base.resumoOriginal, 1500),
+        resumo: conteudo.resumo,
+        analiseWlf: conteudo.analiseWlf,
+        origemResumo: conteudo.origemResumo,
+        revisado: false,
+      };
+      noticia.id = idNoticia(noticia);
+
+      if (!dryRun) {
+        const gravado = await salvarNoticia(noticia);
+        if (!gravado.criado) continue;
+        estado.itens[noticia.id] = {
+          url: noticia.url,
+          urlCanonica: item.urlCanonica,
+          chaveTitulo: item.chaveTitulo,
+          titulo: noticia.titulo,
+          fonteId: fonte.id,
+          publicadoEm: noticia.publicadoEm,
+          primeiraColeta: agora,
+          arquivo: gravado.arquivo,
+        };
+      }
+
+      indice.urls.add(item.urlCanonica);
+      indice.titulos.add(item.chaveTitulo);
+      indice.registros.push({
+        id: noticia.id,
+        url: noticia.url,
+        urlCanonica: item.urlCanonica,
+        chaveTitulo: item.chaveTitulo,
+        titulo: noticia.titulo,
+      });
+
+      novasNoticias.push(noticia);
+      resultado.itensNovos += 1;
+
+      if (dryRun) {
+        console.log(`  [simulação] ${fonte.id}: ${noticia.titulo} (${noticia.categoria} / ${noticia.relevancia})`);
+      }
+    }
+
+    resultado.ok = true;
+    resultado.observacao = fonte.observacao ?? null;
+    console.log(`✔ ${fonte.id}: ${resultado.itensLidos} lidos, ${resultado.itensNovos} novos`);
+  } catch (erro) {
+    resultado.erro = limparTexto(erro?.message ?? 'Erro desconhecido');
+    console.error(`✖ ${fonte.id}: ${resultado.erro}`);
+  } finally {
+    resultado.duracaoMs = Date.now() - inicio;
+    resultados.push(resultado);
+  }
+
+  if (fonte !== fontesAtivas[fontesAtivas.length - 1]) {
+    await esperar(radar.intervaloEntreRequisicoesMs);
+  }
+}
+
+const algumSucesso = resultados.some((resultado) => resultado.ok);
+const todosFalharam = resultados.length > 0 && !algumSucesso;
+const falhas = resultados.filter((resultado) => !resultado.ok);
+
+let aviso = null;
+if (todosFalharam) {
+  aviso = 'Nenhuma fonte pôde ser coletada nesta execução. O conteúdo anterior foi preservado.';
+} else if (falhas.length > 0) {
+  aviso = `${falhas.length} de ${resultados.length} fonte(s) falharam nesta execução: ${falhas
+    .map((f) => f.id)
+    .join(', ')}. O conteúdo anterior foi preservado.`;
+}
+
+const status = {
+  versao: 1,
+  ultimaTentativa: agora,
+  ultimaExecucaoOk: algumSucesso ? agora : statusAnterior.ultimaExecucaoOk ?? null,
+  totalItens: Object.keys(estado.itens).length,
+  totalNovos: novasNoticias.length,
+  iaUtilizada: iaUsadas > 0,
+  fontes: resultados,
+  aviso,
+};
+
+if (!dryRun) {
+  if (algumSucesso) estado.atualizadoEm = agora;
+  await salvarEstado(estado);
+  await salvarNoticiasStatus(status);
+  console.log('Estado, status e notícias gravados.');
+} else {
+  console.log(`Simulação concluída: ${novasNoticias.length} notícia(s) seriam adicionadas.`);
+}
+
+async function salvarNoticiasStatus(valor) {
+  await salvarStatus(valor);
+}
+
+// Resumo final para os logs do GitHub Actions.
+console.log('--- Resumo ---');
+for (const resultado of resultados) {
+  console.log(
+    `${resultado.ok ? 'OK  ' : 'ERRO'} ${resultado.id} — lidos: ${resultado.itensLidos}, novos: ${resultado.itensNovos}, ${resultado.duracaoMs}ms${resultado.erro ? ` — ${resultado.erro}` : ''}`,
+  );
+}
+console.log(`Novos nesta execução: ${novasNoticias.length}. Total no acervo: ${status.totalItens}.`);
+
+if (todosFalharam) {
+  process.exitCode = 1;
+}

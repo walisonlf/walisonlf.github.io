@@ -1,0 +1,149 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import { formatarData } from '../lib/format';
+import { categoriaSlug, type RelevanciaRadar } from '../data/radar';
+
+interface Props {
+  noticia: CollectionEntry<'noticias'>;
+  compacto?: boolean;
+}
+
+const { noticia, compacto = false } = Astro.props;
+const { titulo, resumo, resumoOficial, categoria, relevancia, fonte, orgao, publicadoEm } =
+  noticia.data;
+const id = noticia.id;
+
+const classeRelevancia: Record<RelevanciaRadar, string> = {
+  Informativo: 'badge--info',
+  'Atenção': 'badge--warn',
+  Relevante: 'badge--gold',
+  Urgente: 'badge--bad',
+};
+
+const texto = (compacto ? resumoOficial || resumo : resumo).slice(0, compacto ? 150 : 230);
+const data = publicadoEm ? formatarData(publicadoEm) : 'Data não informada';
+const busca = `${titulo} ${fonte} ${orgao} ${categoria} ${resumo}`
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase();
+---
+
+<article
+  class:list={['card', 'news-card', { 'news-card--compacto': compacto }]}
+  data-noticia
+  data-categoria={categoria}
+  data-relevancia={relevancia}
+  data-data={publicadoEm ?? ''}
+  data-busca={busca}
+>
+  <div class="news-card__topo">
+    <a class="badge badge--navy" href={`/radar-tributario/categoria/${categoriaSlug(categoria)}`}>
+      {categoria}
+    </a>
+    <span class:list={['badge', classeRelevancia[relevancia]]}>{relevancia}</span>
+  </div>
+
+  <h3 class="news-card__titulo">
+    <a href={`/radar-tributario/${id}`}>{titulo}</a>
+  </h3>
+
+  <p class="news-card__resumo">{texto}{texto.length >= (compacto ? 150 : 230) ? '…' : ''}</p>
+
+  <footer class="news-card__rodape">
+    <span class="news-card__fonte">
+      <Icon name="building" size={14} />
+      {orgao}
+    </span>
+    <span class="news-card__data">
+      <Icon name="calendar" size={14} />
+      <time datetime={publicadoEm ?? undefined}>{data}</time>
+    </span>
+  </footer>
+
+  <a class="news-card__link" href={`/radar-tributario/${id}`} aria-label={`Ler publicação: ${titulo}`}>
+    Ler publicação
+    <Icon name="arrow-right" size={15} />
+  </a>
+</article>
+
+<style>
+  .news-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    min-width: 0;
+    position: relative;
+  }
+
+  .news-card__topo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .news-card__topo a.badge {
+    text-decoration: none;
+  }
+
+  .news-card__titulo {
+    font-size: 1.03rem;
+    line-height: 1.4;
+    margin: 0;
+    color: var(--navy-900);
+  }
+
+  .news-card__titulo a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .news-card__titulo a:hover {
+    color: var(--gold-700);
+  }
+
+  .news-card__titulo a:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: 3px;
+  }
+
+  .news-card__resumo {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-600);
+  }
+
+  .news-card__rodape {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    font-size: 0.78rem;
+    color: var(--ink-500);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line-100, rgba(15, 38, 66, 0.1));
+  }
+
+  .news-card__fonte,
+  .news-card__data {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .news-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    font-size: 0.84rem;
+    font-weight: 650;
+    color: var(--navy-800);
+    text-decoration: none;
+  }
+
+  .news-card__link:hover {
+    color: var(--gold-700);
+  }
+</style>

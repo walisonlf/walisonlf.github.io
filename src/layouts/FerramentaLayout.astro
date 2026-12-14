@@ -1,0 +1,329 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { ferramentas, type Ferramenta } from '../config/ferramentas';
+import { urlWhatsAppFerramenta } from '../lib/whatsapp';
+import { formatarDataLonga } from '../lib/format';
+import '../styles/ferramentas.css';
+
+interface Props {
+  ferramenta: Ferramenta;
+  premissas: string[];
+  limitacoes: string[];
+  revisao: string;
+  relacionados?: string[];
+}
+
+const {
+  ferramenta,
+  premissas,
+  limitacoes,
+  revisao,
+  relacionados = [],
+} = Astro.props;
+
+const outras = (relacionados.length > 0
+  ? relacionados.map((slug) => ferramentas.find((f) => f.slug === slug)).filter((f): f is Ferramenta => Boolean(f))
+  : ferramentas.filter((f) => f.slug !== ferramenta.slug).slice(0, 3));
+
+const dataRevisao = formatarDataLonga(revisao);
+const linkFerramenta = urlWhatsAppFerramenta(ferramenta.nome);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: ferramenta.nome,
+  description: ferramenta.resumo,
+  url: `${(Astro.site ?? new URL('https://walisonlf.github.io')).toString().replace(/\/+$/, '')}/ferramentas/${ferramenta.slug}`,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Qualquer navegador moderno',
+  inLanguage: 'pt-BR',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+  provider: { '@type': 'Organization', name: 'WLF Inteligência Fiscal' },
+};
+---
+
+<BaseLayout
+  titulo={ferramenta.nome}
+  descricao={ferramenta.resumo}
+  jsonLd={jsonLd}
+  palavrasChave={[ferramenta.nome, 'ferramenta fiscal gratuita', 'reforma tributária', 'diagnóstico fiscal']}
+>
+  <PageHero
+    eyebrow={`Ferramenta gratuita · ${ferramenta.categoria}`}
+    titulo={ferramenta.nome}
+    lead={ferramenta.descricao}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Ferramentas', href: '/ferramentas' },
+      { rotulo: ferramenta.nomeCurto },
+    ]}
+    meta={[
+      { icone: 'clock', texto: `Tempo estimado: ${ferramenta.tempo}` },
+      { icone: 'refresh', texto: `Revisado em ${dataRevisao}` },
+      { icone: 'lock', texto: 'Não exige cadastro' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold" href="#ferramenta">Ir para a ferramenta</a>
+      <a class="btn btn--ghost" href="/ferramentas">Todas as ferramentas</a>
+    </div>
+  </PageHero>
+
+  <section class="section" id="ferramenta">
+    <div class="container">
+      <div class="ferramenta-grid">
+        <div class="ferramenta-conteudo">
+          <div class="aviso no-print" role="note">
+            <Icon name="info" size={20} />
+            <p>
+              <strong>Ferramenta educativa.</strong> Os resultados são estimativas e não substituem
+              apuração oficial, análise individualizada ou orientação profissional.
+            </p>
+          </div>
+
+          <slot />
+
+          <div class="ferramenta-impressao no-print">
+            <button type="button" class="btn btn--ghost btn--sm" data-imprimir>
+              <Icon name="printer" size={17} />
+              Imprimir resultado
+            </button>
+            <span class="small muted">A impressão inclui apenas o conteúdo desta página.</span>
+          </div>
+        </div>
+
+        <aside class="ferramenta-lateral no-print" aria-label="Premissas, limitações e contato">
+          <div class="card card--gold-top">
+            <h2 class="ferramenta-lateral__titulo">
+              <Icon name="info" size={18} />
+              Premissas
+            </h2>
+            <ul class="ferramenta-lateral__lista">
+              {premissas.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+
+          <div class="card">
+            <h2 class="ferramenta-lateral__titulo">
+              <Icon name="alert" size={18} />
+              Limitações
+            </h2>
+            <ul class="ferramenta-lateral__lista">
+              {limitacoes.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+
+          <div class="card card--navy ferramenta-cta">
+            <h2 class="ferramenta-cta__titulo">Quer aplicar isso na sua empresa?</h2>
+            <p>
+              A WLF lê os dados da sua operação, identifica riscos e transforma o resultado em um
+              plano de ação com prioridades.
+            </p>
+            <a
+              class="btn btn--gold btn--block"
+              href={linkFerramenta}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="whatsapp" size={17} />
+              Falar sobre meu resultado
+            </a>
+            <a class="ferramenta-cta__link" href="/servicos-e-planos">Conhecer os planos →</a>
+          </div>
+
+          <p class="ferramenta-lateral__nota">
+            Revisão técnica: {dataRevisao}. Se você identificar uma inconsistência, informe a WLF
+            pelo WhatsApp.
+          </p>
+        </aside>
+      </div>
+
+      {outras.length > 0 && (
+        <div class="ferramenta-relacionadas no-print">
+          <h2>Outras ferramentas</h2>
+          <div class="grid grid-3">
+            {outras.map((item) => (
+              <a class="card card--hover ferramenta-card" href={`/ferramentas/${item.slug}`}>
+                <span class="icon-tile icon-tile--sm">
+                  <Icon name={item.icone} size={19} />
+                </span>
+                <span class="ferramenta-card__corpo">
+                  <span class="ferramenta-card__nome">{item.nomeCurto}</span>
+                  <span class="ferramenta-card__cat">{item.categoria}</span>
+                </span>
+                <Icon name="arrow-right" size={16} class="ferramenta-card__seta" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <div class="print-only print-header">
+    <strong>WLF Inteligência Fiscal</strong>
+    <span>{ferramenta.nome} · Revisão técnica de {dataRevisao}</span>
+  </div>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('[data-imprimir]').forEach((botao) => {
+      botao.addEventListener('click', () => window.print());
+    });
+  </script>
+</BaseLayout>
+
+<style>
+  .ferramenta-grid {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+
+  .ferramenta-conteudo {
+    min-width: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .ferramenta-lateral {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .ferramenta-lateral__titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+    color: var(--navy-900);
+  }
+
+  .ferramenta-lateral__titulo svg {
+    color: var(--gold-600);
+    flex: none;
+  }
+
+  .ferramenta-lateral__lista {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.87rem;
+    color: var(--ink-600);
+    line-height: 1.58;
+  }
+
+  .ferramenta-lateral__lista li {
+    margin-bottom: 0.5rem;
+  }
+
+  .ferramenta-lateral__lista li:last-child {
+    margin-bottom: 0;
+  }
+
+  .ferramenta-cta p {
+    color: #b9c7da;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .ferramenta-cta__titulo {
+    font-size: 1.05rem;
+    color: var(--white);
+  }
+
+  .ferramenta-cta__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0.65rem;
+    font-size: 0.85rem;
+    color: var(--gold-300);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .ferramenta-cta__link:hover {
+    color: var(--gold-200, #f3e2b6);
+    text-decoration: underline;
+  }
+
+  .ferramenta-lateral__nota {
+    font-size: 0.78rem;
+    color: var(--ink-500);
+    line-height: 1.5;
+    margin: 0;
+    padding-inline: 0.25rem;
+  }
+
+  .ferramenta-impressao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.9rem;
+    border-top: 1px solid var(--ice-200);
+    padding-top: 1.25rem;
+  }
+
+  .ferramenta-relacionadas {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    border-top: 1px solid var(--ice-200);
+    padding-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .ferramenta-relacionadas h2 {
+    font-size: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .ferramenta-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+    color: var(--ink-900);
+    border-radius: var(--radius-md);
+  }
+
+  .ferramenta-card__corpo {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ferramenta-card__nome {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+
+  .ferramenta-card__cat {
+    font-size: 0.76rem;
+    color: var(--ink-500);
+    margin-top: 0.2rem;
+  }
+
+  .ferramenta-card__seta {
+    color: var(--navy-600);
+    flex: none;
+  }
+
+  @media (min-width: 1024px) {
+    .ferramenta-grid {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 2.5rem;
+    }
+
+    .ferramenta-lateral {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+</style>

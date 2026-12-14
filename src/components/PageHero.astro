@@ -1,0 +1,146 @@
+---
+import Breadcrumb from './Breadcrumb.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  eyebrow?: string;
+  titulo: string;
+  lead?: string;
+  variante?: 'navy' | 'ice' | 'white';
+  trilha?: { rotulo: string; href?: string }[];
+  meta?: { icone: string; texto: string }[];
+}
+
+const {
+  eyebrow,
+  titulo,
+  lead,
+  variante = 'navy',
+  trilha,
+  meta = [],
+} = Astro.props;
+---
+
+<section class:list={['page-hero', `page-hero--${variante}`]}>
+  <div class:list={['container', { 'container--narrow': false }]}>
+    {trilha && <Breadcrumb itens={trilha} />}
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    <h1>{titulo}</h1>
+    {lead && <p class="page-hero__lead">{lead}</p>}
+    {meta.length > 0 && (
+      <ul class="page-hero__meta">
+        {meta.map((item) => (
+          <li>
+            <Icon name={item.icone} size={16} />
+            {item.texto}
+          </li>
+        ))}
+      </ul>
+    )}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3rem, 6vw, 5rem);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .page-hero--navy {
+    background:
+      radial-gradient(760px 340px at 82% 0%, rgba(201, 165, 72, 0.15), transparent 65%),
+      linear-gradient(158deg, var(--navy-900) 0%, var(--navy-950) 100%);
+    color: #cbd8e7;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .page-hero--navy::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(620px 320px at 85% 10%, #000, transparent 78%);
+    pointer-events: none;
+  }
+
+  .page-hero > .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .page-hero--ice {
+    background: linear-gradient(180deg, var(--ice-50), var(--white));
+    border-bottom: 1px solid var(--ice-100);
+  }
+
+  .page-hero--white {
+    background: var(--white);
+    border-bottom: 1px solid var(--ice-100);
+  }
+
+  .page-hero h1 {
+    max-width: 22ch;
+    margin-bottom: 1rem;
+    font-size: clamp(2rem, 3.2vw + 0.7rem, 3.2rem);
+  }
+
+  .page-hero--navy h1 {
+    color: var(--white);
+  }
+
+  .page-hero__lead {
+    max-width: 68ch;
+    font-size: clamp(1.03rem, 0.4vw + 0.95rem, 1.2rem);
+    line-height: 1.65;
+    color: var(--ink-600);
+    margin-bottom: 1.25rem;
+  }
+
+  .page-hero--navy .page-hero__lead {
+    color: #b9c7da;
+  }
+
+  .page-hero--navy :global(.eyebrow) {
+    color: var(--gold-300);
+  }
+
+  .page-hero__meta {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    padding: 0;
+    margin: 0 0 1.5rem;
+    font-size: 0.85rem;
+    color: var(--ink-500);
+  }
+
+  .page-hero--navy .page-hero__meta {
+    color: #a9bacf;
+  }
+
+  .page-hero__meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+  }
+
+  .page-hero__meta svg {
+    color: var(--gold-600);
+  }
+
+  .page-hero--navy .page-hero__meta svg {
+    color: var(--gold-400);
+  }
+
+  @media (min-width: 900px) {
+    .page-hero h1 {
+      max-width: 26ch;
+    }
+  }
+</style>

@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import NewsCard from '../../../components/NewsCard.astro';
+import CTABand from '../../../components/CTABand.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import {
+  categoriasRadar,
+  categoriaSlug,
+  type CategoriaRadar,
+} from '../../../data/radar';
+
+export async function getStaticPaths() {
+  const noticias = await getCollection('noticias');
+  return categoriasRadar.map((categoria) => ({
+    params: { categoria: categoriaSlug(categoria) },
+    props: {
+      categoria,
+      noticias: noticias
+        .filter((noticia) => noticia.data.categoria === categoria)
+        .sort(
+          (a, b) =>
+            Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) -
+            Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),
+        ),
+    },
+  }));
+}
+
+interface Props {
+  categoria: CategoriaRadar;
+  noticias: CollectionEntry<'noticias'>[];
+}
+
+const { categoria, noticias } = Astro.props;
+const outras = categoriasRadar.filter((item) => item !== categoria);
+---
+
+<BaseLayout
+  titulo={`Radar Tributário · ${categoria}`}
+  descricao={`Publicações oficiais monitoradas pelo WLF Radar Tributário na categoria ${categoria}. Fonte, data e link original em cada item.`}
+  palavrasChave={[categoria, 'radar tributário', 'publicações oficiais', 'reforma tributária']}
+>
+  <PageHero
+    eyebrow="Radar Tributário · Categoria"
+    titulo={categoria}
+    lead={
+      noticias.length > 0
+        ? `${noticias.length} ${noticias.length === 1 ? 'publicação monitorada' : 'publicações monitoradas'} nesta categoria, com fonte, data e link original.`
+        : 'Ainda não há publicações desta categoria no Radar. Você pode acompanhar as demais categorias ou consultar as fontes oficiais diretamente.'
+    }
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Radar Tributário', href: '/radar-tributario' },
+      { rotulo: categoria },
+    ]}
+    meta={[
+      { icone: 'database', texto: `${noticias.length} publicações` },
+      { icone: 'shield', texto: 'Fonte e link original em cada item' },
+      { icone: 'info', texto: 'Classificação de relevância indicativa' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold" href="/radar-tributario">
+        Ver todas as categorias
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      {noticias.length > 0 ? (
+        <div class="radar-lista">
+          {noticias.map((noticia) => <NewsCard noticia={noticia} />)}
+        </div>
+      ) : (
+        <div class="radar-vazio">
+          <strong>Nenhuma publicação nesta categoria por enquanto.</strong>
+          <p>
+            O Radar só exibe o que foi encontrado nas fontes monitoradas. A ausência de itens não
+            significa que o tema não tenha novidades — consulte os canais oficiais e volte depois.
+          </p>
+          <a class="btn btn--outline btn--sm" href="/radar-tributario">
+            Voltar ao Radar
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+      )}
+
+      <div class="outras-categorias">
+        <h2>Outras categorias</h2>
+        <ul class="tag-list">
+          {outras.map((item) => (
+            <li>
+              <a class="tag" href={`/radar-tributario/categoria/${categoriaSlug(item)}`}>{item}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer acompanhar o que afeta a sua operação?"
+    texto="A WLF organiza publicações oficiais e ajuda a identificar possíveis impactos na sua rotina fiscal — com análise contextual e escopo definido."
+    contexto="radar"
+    rotulo="Falar sobre acompanhamento"
+    rotuloSecundario="Entender a Reforma"
+    hrefSecundario="/reforma-tributaria"
+  />
+</BaseLayout>
+
+<style>
+  .outras-categorias {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--ice-200);
+    padding-top: 1.5rem;
+  }
+
+  .outras-categorias h2 {
+    font-size: 1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .tag-list a.tag {
+    text-decoration: none;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  .tag-list a.tag:hover {
+    background: var(--navy-800);
+    color: var(--white);
+  }
+</style>

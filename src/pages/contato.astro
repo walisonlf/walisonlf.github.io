@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import FAQ from '../components/FAQ.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+import { site } from '../config/site';
+import { urlWhatsApp } from '../lib/whatsapp';
+import { faqContato } from '../data/faq';
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqContato.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Contato"
+  descricao="Fale com a WLF Inteligência Fiscal pelo WhatsApp comercial ou LinkedIn. Atendimento presencial em Minas Gerais e remoto para todo o Brasil."
+  palavrasChave={['contato WLF', 'consultoria fiscal WhatsApp', 'consultor tributário Minas Gerais']}
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Contato"
+    titulo="O primeiro passo é entender o seu cenário."
+    lead="A conversa inicial serve para conhecer a operação, o regime e o objetivo — e verificar se a WLF é o apoio adequado. Não é necessário ter documentos em mãos nem preencher formulário longo."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Contato' }]}
+    meta={[
+      { icone: 'clock', texto: site.whatsapp.horario },
+      { icone: 'map-pin', texto: site.regiao },
+      { icone: 'lock', texto: 'Seus dados não são vendidos ou compartilhados para marketing' },
+    ]}
+  >
+    <div class="btn-row">
+      <CTAWhatsApp contexto="contato" rotulo="Falar no WhatsApp" variante="gold" tamanho="lg" />
+      <a class="btn btn--ghost btn--lg" href={site.linkedin} target="_blank" rel="noopener noreferrer">
+        <Icon name="linkedin" size={17} />
+        LinkedIn
+        <span class="sr-only">(abre em nova aba)</span>
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container split split--aside">
+      <div class="stack">
+        <div class="contact-card">
+          <span class="contact-card__icone"><Icon name="whatsapp" size={22} /></span>
+          <div>
+            <h2>WhatsApp comercial</h2>
+            <p>
+              Canal mais rápido para o primeiro contato. A WLF usa o WhatsApp para alinhamentos
+              objetivos; a análise técnica é feita com escopo, documentos e reunião.
+            </p>
+            <a href={urlWhatsApp('contato')} target="_blank" rel="noopener noreferrer">
+              {site.whatsapp.numeroExibicao}
+              <Icon name="arrow-up-right" size={15} />
+            </a>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <span class="contact-card__icone"><Icon name="linkedin" size={22} /></span>
+          <div>
+            <h2>LinkedIn</h2>
+            <p>
+              Perfil profissional de Walison Leopoldino Ferreira Sol, com informações de trajetória e
+              atuação fiscal.
+            </p>
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+              linkedin.com/in/walison-ferreira
+              <Icon name="arrow-up-right" size={15} />
+            </a>
+          </div>
+        </div>
+
+        {site.email && (
+          <div class="contact-card">
+            <span class="contact-card__icone"><Icon name="mail" size={22} /></span>
+            <div>
+              <h2>E-mail</h2>
+              <p>Para contatos formais e envio de documentos após o alinhamento do escopo.</p>
+              <a href={`mailto:${site.email}`}>
+                {site.email}
+                <Icon name="arrow-up-right" size={15} />
+              </a>
+            </div>
+          </div>
+        )}
+
+        <div class="contact-card">
+          <span class="contact-card__icone"><Icon name="map-pin" size={22} /></span>
+          <div>
+            <h2>Atendimento</h2>
+            <p>{site.atendimento}.</p>
+            <p class="small muted" style="margin-top: 0.35rem;">
+              {site.whatsapp.horario}. Endereço e CNPJ não são divulgados publicamente neste site.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="stack" aria-label="Antes de entrar em contato">
+        <div class="card card--gold-top">
+          <h2 class="titulo-lateral">
+            <Icon name="check-circle" size={18} />
+            Para acelerar a conversa
+          </h2>
+          <ul class="check-list">
+            <li>Regime tributário da empresa.</li>
+            <li>Principais produtos ou serviços e operações interestaduais.</li>
+            <li>ERP ou sistema emissor utilizado.</li>
+            <li>Objetivo principal: diagnóstico, reforma ou correção.</li>
+          </ul>
+          <p class="small muted" style="margin-top: 0.8rem;">
+            Não é obrigatório enviar arquivos nem dados sensíveis pelo WhatsApp. O envio de
+            documentos é combinado após a contratação.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2 class="titulo-lateral">
+            <Icon name="file-text" size={18} />
+            Organize os documentos
+          </h2>
+          <p>
+            Use o Organizador de Documentos para montar a lista do que já está pronto e do que falta.
+            As marcações ficam apenas no seu navegador.
+          </p>
+          <a class="btn btn--outline btn--block" href="/ferramentas/organizador-documentos">
+            Abrir organizador
+            <Icon name="arrow-right" size={16} />
+          </a>
+        </div>
+
+        <div class="highlight-box">
+          <h2>Privacidade</h2>
+          <p>
+            Dados enviados para contato são usados para responder à solicitação e, se houver
+            contratação, para executar o trabalho. Veja os detalhes na
+            <a href="/politica-de-privacidade">Política de Privacidade</a>.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Antes do primeiro contato.</h2>
+      </header>
+      <FAQ itens={faqContato} id="faq-contato" />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .titulo-lateral {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 1.02rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .titulo-lateral svg {
+    color: var(--gold-600);
+    flex: none;
+  }
+</style>

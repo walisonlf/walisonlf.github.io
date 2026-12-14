@@ -1,0 +1,358 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import { itensErp } from '../../lib/ferramentas/checklist-erp';
+
+const ferramenta = ferramentasPorSlug.get('checklist-erp-cadastro')!;
+const grupos = Array.from(new Set(itensErp.map((item) => item.grupo)));
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'O checklist avalia a capacidade do ERP e do cadastro de sustentar a rotina fiscal e a transição.',
+    'As marcações representam o que a empresa já consegue fazer hoje, não o que está prometido pelo fornecedor.',
+    'Itens críticos são os que costumam bloquear correções, testes ou emissão.',
+    'As marcações podem ser salvas apenas no armazenamento local do navegador.',
+  ]}
+  limitacoes={[
+    'Não testa o ERP, não acessa o sistema e não valida XML.',
+    'Não confirma classificação fiscal, crédito ou tratamento tributário.',
+    'Não avalia contrato, preço ou qualidade do suporte do fornecedor.',
+    'Não substitui testes em ambiente de homologação.',
+  ]}
+  revisao="2026-12-14"
+  relacionados={['checklist-reforma-2027', 'organizador-documentos', 'radar-complexidade-operacional']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Prepare a conversa com o fornecedor do ERP</h2>
+          <p class="tool-box__desc">
+            Marque o que já existe ou está confirmado. Use o resultado para priorizar perguntas ao
+            fornecedor, à TI e à equipe fiscal — com itens concretos, não impressões.
+          </p>
+        </div>
+        <span class="tool-box__contador" data-contador-erp>0 de {itensErp.length}</span>
+      </div>
+
+      <div class="progresso">
+        <div class="progresso__topo">
+          <span>Itens validados</span>
+          <span data-percentual-erp>0%</span>
+        </div>
+        <div class="progresso__trilho">
+          <div class="progresso__barra" data-barra-erp></div>
+        </div>
+      </div>
+
+      <form id="form-erp" novalidate>
+        {grupos.map((grupo) => (
+          <fieldset class="tool-secao">
+            <legend class="tool-secao__titulo">
+              <Icon name="database" size={17} />
+              {grupo}
+            </legend>
+            {itensErp
+              .filter((item) => item.grupo === grupo)
+              .map((item) => (
+                <label class="check-item">
+                  <input type="checkbox" value={item.id} data-erp />
+                  <span class="check-item__texto">
+                    {item.texto}
+                    {item.critico && <span class="pill-critico">crítico</span>}
+                    <span class="check-item__detalhe">{item.detalhe}</span>
+                  </span>
+                </label>
+              ))}
+          </fieldset>
+        ))}
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="check-circle" size={17} />
+            Ver lacunas e prioridades
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-marcar-todos-erp>Marcar todos</button>
+          <button type="button" class="btn btn--ghost btn--sm" data-limpar-erp>Limpar marcações</button>
+          <span class="tool-acoes__nota">Salvo apenas neste navegador.</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="tool-vazio" data-vazio-erp>
+      Marque os itens já validados e clique em <strong>Ver lacunas e prioridades</strong> para
+      identificar o que precisa ser tratado antes da próxima atualização do ERP.
+    </p>
+
+    <section class="tool-resultado" data-resultado-erp hidden aria-live="polite" tabindex="-1">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Adequação de ERP e cadastro</span>
+        <span class="resultado-topo__data" data-data-erp></span>
+      </div>
+
+      <div class="resultado-principal">
+        <span class="resultado-numero" data-percentual-resultado-erp>—</span>
+        <span class="nivel" data-nivel-erp>—</span>
+        <p class="resultado-legenda" data-resumo-erp></p>
+      </div>
+
+      <div class="metricas" data-metricas-erp></div>
+
+      <div class="resultado-duas-colunas">
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="alert" size={17} />
+            Prioridades críticas
+          </h3>
+          <ul class="lista-prioridades" data-prioridades-erp></ul>
+        </div>
+
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="layers" size={17} />
+            Pendências por grupo
+          </h3>
+          <div class="barra-lista" data-grupos-erp></div>
+        </div>
+      </div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="database" size={17} />
+          Todas as pendências
+        </h3>
+        <div class="resultado-duas-colunas" data-lista-erp></div>
+      </div>
+
+      <p class="nota-calculo">
+        Checklist orientativo. Não confirma que o ERP está adequado, não testa emissão e não valida
+        classificação fiscal. Revisão técnica: 14/12/2026.
+      </p>
+    </section>
+
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">O que levar para a reunião com o fornecedor</h2>
+      <ul class="check-list">
+        <li>Lista de campos fiscais que precisam existir no cadastro e nas regras.</li>
+        <li>Calendário de atualizações e disponibilidade de ambiente de homologação.</li>
+        <li>Roteiro de testes com os principais tipos de operação da empresa.</li>
+        <li>Responsáveis internos por cadastro, regras, testes e validação de XML.</li>
+        <li>Critério para aceitar a atualização como concluída.</li>
+      </ul>
+      <div class="linha-acoes">
+        <a class="btn btn--outline btn--sm" href="/ferramentas/organizador-documentos">
+          Organizar documentos
+          <Icon name="arrow-right" size={15} />
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/ferramentas/checklist-reforma-2027">
+          Checklist da Reforma
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import {
+    avaliarErp,
+    itensErp,
+    type ResultadoErp,
+  } from '../../lib/ferramentas/checklist-erp';
+
+  const CHAVE = 'wlf:checklist-erp:v1';
+  const form = document.querySelector<HTMLFormElement>('#form-erp');
+  const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('[data-erp]'));
+  const resultado = document.querySelector<HTMLElement>('[data-resultado-erp]');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio-erp]');
+  const contador = document.querySelector<HTMLElement>('[data-contador-erp]');
+  const percentual = document.querySelector<HTMLElement>('[data-percentual-erp]');
+  const barra = document.querySelector<HTMLElement>('[data-barra-erp]');
+
+  function marcados(): string[] {
+    return checkboxes.filter((campo) => campo.checked).map((campo) => campo.value);
+  }
+
+  function atualizarProgresso(): void {
+    const total = itensErp.length;
+    const prontos = marcados().length;
+    const pct = total > 0 ? Math.round((prontos / total) * 100) : 0;
+    if (contador) contador.textContent = `${prontos} de ${total}`;
+    if (percentual) percentual.textContent = `${pct}%`;
+    if (barra) barra.style.width = `${pct}%`;
+  }
+
+  function salvar(): void {
+    try {
+      window.localStorage.setItem(CHAVE, JSON.stringify(marcados()));
+    } catch {
+      /* ignora indisponibilidade */
+    }
+  }
+
+  function restaurar(): void {
+    try {
+      const bruto = window.localStorage.getItem(CHAVE);
+      if (!bruto) return;
+      const salvos = new Set<string>(JSON.parse(bruto) as string[]);
+      checkboxes.forEach((campo) => {
+        campo.checked = salvos.has(campo.value);
+      });
+    } catch {
+      /* ignora */
+    }
+  }
+
+  function textoData(): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+  }
+
+  const classeNivel: Record<string, string> = {
+    organizado: 'nivel--baixo',
+    atencao: 'nivel--moderado',
+    critico: 'nivel--alto',
+  };
+
+  function renderizar(r: ResultadoErp): void {
+    if (!resultado) return;
+
+    const numero = resultado.querySelector<HTMLElement>('[data-percentual-resultado-erp]');
+    const nivel = resultado.querySelector<HTMLElement>('[data-nivel-erp]');
+    const resumo = resultado.querySelector<HTMLElement>('[data-resumo-erp]');
+    const data = resultado.querySelector<HTMLElement>('[data-data-erp]');
+    const metricas = resultado.querySelector<HTMLElement>('[data-metricas-erp]');
+    const prioridades = resultado.querySelector<HTMLElement>('[data-prioridades-erp]');
+    const gruposEl = resultado.querySelector<HTMLElement>('[data-grupos-erp]');
+    const lista = resultado.querySelector<HTMLElement>('[data-lista-erp]');
+
+    if (numero) numero.textContent = `${r.percentual}%`;
+    if (nivel) {
+      nivel.textContent = r.rotuloNivel;
+      nivel.className = `nivel ${classeNivel[r.nivel] ?? 'nivel--moderado'}`;
+    }
+    if (resumo) resumo.textContent = r.resumo;
+    if (data) data.textContent = `Gerado em ${textoData()}`;
+
+    if (metricas) {
+      const criticas = r.prioridades.filter((p) => p.critico).length;
+      metricas.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Itens validados</span>
+          <span class="metrica__valor">${r.marcados} de ${r.total}</span>
+          <span class="metrica__nota">Conforme as marcações atuais.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Pendências</span>
+          <span class="metrica__valor">${r.prioridades.length}</span>
+          <span class="metrica__nota">Itens ainda não confirmados.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Pendências críticas</span>
+          <span class="metrica__valor">${criticas}</span>
+          <span class="metrica__nota">Prioridade na conversa com o fornecedor.</span>
+        </div>
+      `;
+    }
+
+    if (prioridades) {
+      const principais = r.prioridades.slice(0, 8);
+      prioridades.innerHTML =
+        principais.length > 0
+          ? principais
+              .map(
+                (item) => `
+                  <li>
+                    <strong>${item.grupo}</strong>
+                    <span>${item.texto}${item.critico ? '<span class="pill-critico">crítico</span>' : ''}</span>
+                  </li>
+                `,
+              )
+              .join('')
+          : '<li><strong>Tudo validado</strong><span>Nenhuma pendência foi marcada. Mantenha o roteiro de testes ativo.</span></li>';
+    }
+
+    if (gruposEl) {
+      gruposEl.innerHTML = r.pendentesPorGrupo
+        .map((grupo) => {
+          const total = itensErp.filter((item) => item.grupo === grupo.grupo).length;
+          const pct = total > 0 ? Math.round(((total - grupo.itens.length) / total) * 100) : 0;
+          const classe = pct === 100 ? 'barra-linha__fill--ok' : pct >= 50 ? 'barra-linha__fill--warn' : 'barra-linha__fill--bad';
+          return `
+            <div class="barra-linha">
+              <span class="barra-linha__rotulo">${grupo.grupo}</span>
+              <span class="barra-linha__valor">${total - grupo.itens.length}/${total}</span>
+              <span class="barra-linha__trilho">
+                <span class="barra-linha__fill ${classe}" style="width:${pct}%"></span>
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    if (lista) {
+      lista.innerHTML = r.pendentesPorGrupo
+        .map(
+          (grupo) => `
+            <article class="card">
+              <h4 style="font-size:0.95rem;margin-bottom:0.5rem;">${grupo.grupo}</h4>
+              <ul class="resultado-lista">
+                ${grupo.itens.map((item) => `<li>${item.texto}${item.critico ? ' <span class="pill-critico">crítico</span>' : ''}</li>`).join('')}
+              </ul>
+            </article>
+          `,
+        )
+        .join('');
+    }
+
+    resultado.hidden = false;
+    if (vazio) vazio.hidden = true;
+    resultado.focus({ preventScroll: true });
+    resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  checkboxes.forEach((campo) => {
+    campo.addEventListener('change', () => {
+      atualizarProgresso();
+      salvar();
+    });
+  });
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    renderizar(avaliarErp(marcados()));
+  });
+
+  document.querySelector('[data-marcar-todos-erp]')?.addEventListener('click', () => {
+    checkboxes.forEach((campo) => {
+      campo.checked = true;
+    });
+    atualizarProgresso();
+    salvar();
+  });
+
+  document.querySelector('[data-limpar-erp]')?.addEventListener('click', () => {
+    checkboxes.forEach((campo) => {
+      campo.checked = false;
+    });
+    atualizarProgresso();
+    try {
+      window.localStorage.removeItem(CHAVE);
+    } catch {
+      /* ignora */
+    }
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+  });
+
+  restaurar();
+  atualizarProgresso();
+</script>

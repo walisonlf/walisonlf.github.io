@@ -1,0 +1,202 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import FAQ from '../components/FAQ.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+import CTABand from '../components/CTABand.astro';
+import {
+  doresFiscais,
+  frentesConsultoria,
+  publicosAtendidos,
+  comoFuncionaConsultoria,
+  perguntasConsultoria,
+} from '../data/consultoria';
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: perguntasConsultoria.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Consultoria fiscal e tributária"
+  descricao="Diagnóstico fiscal, análise de ICMS-ST, DIFAL, créditos e obrigações acessórias. A WLF transforma documentos e cadastros em um mapa de riscos com prioridades claras."
+  palavrasChave={['consultoria fiscal', 'consultoria tributária', 'diagnóstico fiscal', 'ICMS-ST', 'DIFAL', 'créditos PIS COFINS']}
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Consultoria fiscal e tributária"
+    titulo="Enxergar o risco fiscal antes que ele vire custo."
+    lead="A WLF lê documentos, cadastros, sistemas e processos para identificar onde a operação se afasta da regra — e onde a decisão pode ser tomada com informação. Sem lista infinita de erros e sem promessa de economia."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Consultoria Fiscal' }]}
+    meta={[
+      { icone: 'shield', texto: 'Mais de 15 anos em rotinas fiscais' },
+      { icone: 'map-pin', texto: 'Presencial em MG e remoto no Brasil' },
+      { icone: 'file-text', texto: 'Relatório executivo e plano de ação' },
+    ]}
+  >
+    <div class="btn-row">
+      <CTAWhatsApp contexto="consultoria" rotulo="Conversar sobre minha operação" variante="gold" tamanho="lg" />
+      <a class="btn btn--ghost btn--lg" href="/servicos-e-planos">
+        Ver planos e escopo
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">O problema real</span>
+        <h2>O risco fiscal raramente nasce no imposto. Ele nasce na distância entre a operação e o sistema.</h2>
+        <p class="lead">
+          Cadastro desatualizado, regra copiada de outro cenário e conciliação feita tarde produzem o
+          mesmo efeito: a empresa descobre o problema quando corrigir já custa caro.
+        </p>
+      </header>
+
+      <div class="grid grid-3">
+        {doresFiscais.map((dor) => (
+          <article class="card card--hover">
+            <span class="icon-tile icon-tile--sm"><Icon name={dor.icone} size={20} /></span>
+            <h3>{dor.titulo}</h3>
+            <p>{dor.descricao}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Frentes de trabalho</span>
+        <h2>Da leitura do documento à orientação para a equipe.</h2>
+        <p class="lead">
+          O escopo é definido conforme o problema e o plano contratado. Cada frente termina em uma
+          entrega concreta, não em uma apresentação genérica.
+        </p>
+      </header>
+
+      <div class="grid grid-3">
+        {frentesConsultoria.map((frente) => (
+          <article class="card card--gold-top">
+            <span class="icon-tile"><Icon name={frente.icone} size={21} /></span>
+            <h3>{frente.titulo}</h3>
+            <p>{frente.descricao}</p>
+            <ul class="check-list">
+              {frente.itens.map((item) => <li>{item}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split split--aside">
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Para quem</span>
+          <h2>Empresas em que o fiscal deixou de ser só obrigação acessória.</h2>
+          <p class="lead">
+            O trabalho faz mais sentido quando existe volume, multiplicidade de regras ou uma
+            transição relevante pela frente.
+          </p>
+        </header>
+
+        <div class="grid grid-2">
+          {publicosAtendidos.map((publico) => (
+            <article class="card">
+              <h3>{publico.titulo}</h3>
+              <p>{publico.descricao}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <aside class="stack" aria-label="Como a consultoria funciona">
+        <div class="card card--navy">
+          <h2 class="h5-semantico">Como começa</h2>
+          <p>
+            A primeira conversa serve para entender o contexto, o regime e o objetivo. Não é
+            necessário enviar arquivos antes de saber se a WLF é o apoio adequado.
+          </p>
+          <a class="btn btn--gold btn--block" href="/contato">
+            <Icon name="whatsapp" size={17} />
+            Agendar conversa inicial
+          </a>
+        </div>
+
+        <div class="card">
+          <h2 class="h5-semantico">O que a WLF não faz</h2>
+          <ul class="check-list check-list--x">
+            <li>Contabilidade completa e folha de pagamento.</li>
+            <li>Jurídico e contencioso tributário.</li>
+            <li>Classificação fiscal definitiva sem análise do produto.</li>
+            <li>Garantia de economia tributária.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Como funciona</span>
+        <h2>Um processo curto para chegar a uma decisão defensável.</h2>
+      </header>
+
+      <ol class="steps">
+        {comoFuncionaConsultoria.map((etapa, indice) => (
+          <li class="step">
+            <span class="step__num">{String(indice + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{etapa.titulo}</h3>
+              <p>{etapa.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Dúvidas comuns antes de contratar.</h2>
+      </header>
+      <FAQ itens={perguntasConsultoria} id="faq-consultoria" />
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer saber onde sua operação está mais exposta?"
+    texto="Converse com a WLF sobre o contexto da empresa. A primeira conversa ajuda a identificar o tipo de diagnóstico mais adequado — sem compromisso e sem promessa de resultado."
+    contexto="consultoria"
+    rotulo="Falar com a WLF"
+    rotuloSecundario="Ver diagnósticos e planos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .h5-semantico {
+    font-size: 1.05rem;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+  }
+
+  .card--gold-top .check-list {
+    margin-top: 0.9rem;
+  }
+</style>

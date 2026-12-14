@@ -1,0 +1,425 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import { areasReforma, itensReforma } from '../../lib/ferramentas/checklist-reforma';
+
+const ferramenta = ferramentasPorSlug.get('checklist-reforma-2027')!;
+
+const grupos = areasReforma.map((area) => ({
+  area,
+  itens: itensReforma.filter((item) => item.area === area),
+}));
+
+const opcoes = [
+  { valor: 'pronto', rotulo: 'Pronto' },
+  { valor: 'parcial', rotulo: 'Parcial' },
+  { valor: 'pendente', rotulo: 'Pendente' },
+  { valor: 'nao-sei', rotulo: 'Não sei' },
+];
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'A avaliação representa a percepção da equipe sobre a rotina atual, não uma auditoria.',
+    'Cada resposta tem peso diferente: itens estruturais valem mais que itens de apoio.',
+    'Itens respondidos como “parcial” recebem metade dos pontos; “pendente” e “não sei” não pontuam.',
+    'O plano 30/60/90 é uma sugestão de sequência, não um cronograma obrigatório.',
+  ]}
+  limitacoes={[
+    'Não verifica documentos, arquivos SPED, XML ou cadastros reais.',
+    'Não confirma classificação fiscal, crédito ou tratamento tributário.',
+    'A pontuação não mede conformidade legal nem risco de autuação.',
+    'O resultado depende da honestidade e do conhecimento de quem responde.',
+  ]}
+  revisao="2026-12-14"
+  relacionados={['checklist-erp-cadastro', 'checklist-saude-fiscal', 'radar-complexidade-operacional']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Avalie 12 áreas da operação</h2>
+          <p class="tool-box__desc">
+            Marque a situação real de cada item. Se a informação não é conhecida pela equipe,
+            responda “Não sei” — isso também é um achado do diagnóstico.
+          </p>
+        </div>
+        <span class="tool-box__contador" data-progresso>0 de {itensReforma.length} respondidos</span>
+      </div>
+
+      <form id="form-reforma" novalidate>
+        {grupos.map((grupo) => (
+          <fieldset class="tool-secao">
+            <legend class="tool-secao__titulo">
+              <Icon name="layers" size={17} />
+              {grupo.area}
+            </legend>
+            {grupo.itens.map((item) => (
+              <div class="item-aval" data-item={item.id}>
+                <p class="item-aval__texto">
+                  {item.texto}
+                  {item.critico && <span class="pill-critico">crítico</span>}
+                  <span class="item-aval__detalhe">{item.detalhe}</span>
+                </p>
+                <div class="item-aval__opcoes" role="radiogroup" aria-label={item.texto}>
+                  {opcoes.map((opcao) => (
+                    <label class="opcao">
+                      <input type="radio" name={item.id} value={opcao.valor} />
+                      <span>{opcao.rotulo}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </fieldset>
+        ))}
+
+        <p class="field-error" data-erro-reforma role="alert" aria-live="polite"></p>
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="chart" size={17} />
+            Gerar diagnóstico
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-limpar-reforma>
+            Limpar respostas
+          </button>
+          <span class="tool-acoes__nota">Nada é enviado para a WLF.</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="tool-vazio" data-vazio-reforma>
+      Responda os itens e clique em <strong>Gerar diagnóstico</strong> para ver a pontuação, as
+      áreas mais frágeis e o plano de ação 30/60/90.
+    </p>
+
+    <section class="tool-resultado" data-resultado-reforma hidden aria-live="polite" tabindex="-1">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Diagnóstico de prontidão · Reforma 2027</span>
+        <span class="resultado-topo__data" data-data-reforma></span>
+      </div>
+
+      <div class="resultado-principal">
+        <span class="resultado-numero" data-pontuacao-reforma>—</span>
+        <span class="nivel" data-nivel-reforma>—</span>
+        <p class="resultado-legenda" data-resumo-reforma></p>
+      </div>
+
+      <div class="medidor-wrap">
+        <div
+          class="medidor"
+          role="img"
+          aria-label="Indicador de prontidão: 0 a 100 por cento"
+        >
+          <span class="medidor__faixa medidor__faixa--alto"></span>
+          <span class="medidor__faixa medidor__faixa--medio"></span>
+          <span class="medidor__faixa medidor__faixa--baixo"></span>
+          <span class="medidor__marcador" data-marcador-reforma style="left: 0%"></span>
+        </div>
+        <div class="medidor__legendas">
+          <span>0% · atenção alta</span>
+          <span>45%</span>
+          <span>75%</span>
+          <span>100% · atenção baixa</span>
+        </div>
+      </div>
+
+      <div class="metricas" data-metricas-reforma></div>
+
+      <div class="resultado-duas-colunas">
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="layers" size={17} />
+            Prontidão por área
+          </h3>
+          <div class="barra-lista" data-areas-reforma></div>
+        </div>
+
+        <div class="resultado-bloco">
+          <h3 class="resultado-bloco__titulo">
+            <Icon name="alert" size={17} />
+            Prioridades identificadas
+          </h3>
+          <ul class="lista-prioridades" data-prioridades-reforma></ul>
+        </div>
+      </div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="calendar" size={17} />
+          Plano sugerido 30/60/90
+        </h3>
+        <div class="plano-grid" data-plano-reforma></div>
+      </div>
+
+      <p class="nota-calculo">
+        Pontuação calculada a partir das respostas e dos pesos definidos nesta ferramenta.
+        “Parcial” vale metade dos pontos. O resultado é educativo, não representa conformidade
+        fiscal e não substitui análise individualizada. Revisão técnica: 14/12/2026.
+      </p>
+    </section>
+
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">Como ler o resultado</h2>
+      <div class="resultado-duas-colunas">
+        <div>
+          <p class="small muted">
+            <strong>Atenção baixa (75% ou mais):</strong> os fundamentos estão encaminhados.
+            Mantenha a revisão periódica e conclua o que ainda está pendente.
+          </p>
+          <p class="small muted">
+            <strong>Atenção moderada (45% a 74%):</strong> há frentes em andamento, mas lacunas
+            podem gerar retrabalho e custo na transição.
+          </p>
+        </div>
+        <div>
+          <p class="small muted">
+            <strong>Atenção alta (abaixo de 45%):</strong> existem lacunas estruturais em cadastro,
+            ERP, preço ou caixa. Priorize os itens críticos antes de ampliar o escopo.
+          </p>
+          <p class="small muted">
+            Um item “crítico” não significa irregularidade fiscal: significa que a ausência dele
+            tende a bloquear outras correções.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import {
+    avaliarReforma,
+    itensReforma,
+    type ResultadoReforma,
+  } from '../../lib/ferramentas/checklist-reforma';
+
+  const CHAVE = 'wlf:checklist-reforma:v1';
+  const form = document.querySelector<HTMLFormElement>('#form-reforma');
+  const resultado = document.querySelector<HTMLElement>('[data-resultado-reforma]');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio-reforma]');
+  const erro = document.querySelector<HTMLElement>('[data-erro-reforma]');
+  const progresso = document.querySelector<HTMLElement>('[data-progresso]');
+  const itens = Array.from(document.querySelectorAll<HTMLElement>('[data-item]'));
+
+  const rotuloNivel: Record<string, string> = {
+    baixo: 'Atenção baixa',
+    moderado: 'Atenção moderada',
+    alto: 'Atenção alta',
+  };
+
+  const classeNivel: Record<string, string> = {
+    baixo: 'nivel--baixo',
+    moderado: 'nivel--moderado',
+    alto: 'nivel--alto',
+  };
+
+  const classeBarra: Record<string, string> = {
+    baixo: 'barra-linha__fill--ok',
+    moderado: 'barra-linha__fill--warn',
+    alto: 'barra-linha__fill--bad',
+  };
+
+  function lerRespostas(): Record<string, string> {
+    const respostas: Record<string, string> = {};
+    itens.forEach((item) => {
+      const marcado = item.querySelector<HTMLInputElement>('input:checked');
+      if (marcado && item.dataset.item) respostas[item.dataset.item] = marcado.value;
+    });
+    return respostas;
+  }
+
+  function atualizarProgresso(): void {
+    const total = lerRespostas();
+    const respondidos = Object.keys(total).length;
+    if (progresso) {
+      progresso.textContent = `${respondidos} de ${itensReforma.length} respondidos`;
+    }
+    itens.forEach((item) => {
+      const respondido = Boolean(item.querySelector('input:checked'));
+      item.dataset.pendente = respondido ? 'false' : 'true';
+    });
+    if (erro) erro.textContent = '';
+  }
+
+  function salvar(): void {
+    try {
+      window.localStorage.setItem(CHAVE, JSON.stringify(lerRespostas()));
+    } catch {
+      /* armazenamento indisponível: a ferramenta continua funcionando */
+    }
+  }
+
+  function restaurar(): void {
+    try {
+      const bruto = window.localStorage.getItem(CHAVE);
+      if (!bruto) return;
+      const respostas = JSON.parse(bruto) as Record<string, string>;
+      itens.forEach((item) => {
+        const valor = item.dataset.item ? respostas[item.dataset.item] : undefined;
+        if (!valor) return;
+        const input = item.querySelector<HTMLInputElement>(`input[value="${valor}"]`);
+        if (input) input.checked = true;
+      });
+    } catch {
+      /* ignora dados inválidos */
+    }
+  }
+
+  function textoData(): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+  }
+
+  function renderizar(r: ResultadoReforma): void {
+    if (!resultado) return;
+
+    const numero = resultado.querySelector<HTMLElement>('[data-pontuacao-reforma]');
+    const nivel = resultado.querySelector<HTMLElement>('[data-nivel-reforma]');
+    const resumo = resultado.querySelector<HTMLElement>('[data-resumo-reforma]');
+    const marcador = resultado.querySelector<HTMLElement>('[data-marcador-reforma]');
+    const data = resultado.querySelector<HTMLElement>('[data-data-reforma]');
+    const metricas = resultado.querySelector<HTMLElement>('[data-metricas-reforma]');
+    const areas = resultado.querySelector<HTMLElement>('[data-areas-reforma]');
+    const prioridades = resultado.querySelector<HTMLElement>('[data-prioridades-reforma]');
+    const plano = resultado.querySelector<HTMLElement>('[data-plano-reforma]');
+
+    if (numero) numero.textContent = `${r.percentual}%`;
+    if (nivel) {
+      nivel.textContent = rotuloNivel[r.nivel] ?? r.rotuloNivel;
+      nivel.className = `nivel ${classeNivel[r.nivel] ?? 'nivel--moderado'}`;
+    }
+    if (resumo) resumo.textContent = r.resumo;
+    if (marcador) marcador.style.left = `${r.percentual}%`;
+    if (data) data.textContent = `Gerado em ${textoData()}`;
+
+    if (metricas) {
+      const criticas = r.pendencias.filter((p) => p.critico).length;
+      metricas.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Pontos obtidos</span>
+          <span class="metrica__valor">${r.pontosObtidos} / ${r.pontosMaximos}</span>
+          <span class="metrica__nota">Pesos conforme criticidade do item.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Itens respondidos</span>
+          <span class="metrica__valor">${r.respondidos} de ${r.total}</span>
+          <span class="metrica__nota">Itens sem resposta não pontuam.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Pendências críticas</span>
+          <span class="metrica__valor">${criticas}</span>
+          <span class="metrica__nota">Itens que tendem a bloquear outras correções.</span>
+        </div>
+      `;
+    }
+
+    if (areas) {
+      areas.innerHTML = r.porArea
+        .map(
+          (area) => `
+            <div class="barra-linha">
+              <span class="barra-linha__rotulo">${area.area}</span>
+              <span class="barra-linha__valor">${area.percentual}%</span>
+              <span class="barra-linha__trilho">
+                <span class="barra-linha__fill ${classeBarra[area.nivel] ?? ''}" style="width:${area.percentual}%"></span>
+              </span>
+            </div>
+          `,
+        )
+        .join('');
+    }
+
+    if (prioridades) {
+      const principais = r.prioridades.slice(0, 8);
+      prioridades.innerHTML =
+        principais.length > 0
+          ? principais
+              .map(
+                (p) => `
+                  <li>
+                    <strong>${p.area}</strong>
+                    <span>${p.texto}${p.critico ? '<span class="pill-critico">crítico</span>' : ''}</span>
+                  </li>
+                `,
+              )
+              .join('')
+          : '<li><strong>Tudo pronto</strong><span>Nenhuma pendência foi registrada nas respostas atuais. Mantenha a revisão periódica.</span></li>';
+    }
+
+    if (plano) {
+      plano.innerHTML = r.plano
+        .map(
+          (coluna) => `
+            <div class="plano-coluna">
+              <h4>${coluna.titulo}</h4>
+              ${
+                coluna.itens.length > 0
+                  ? `<ul>${coluna.itens.slice(0, 8).map((item) => `<li>${item}</li>`).join('')}</ul>`
+                  : '<p class="plano-coluna__vazio">Nenhuma pendência identificada neste prazo.</p>'
+              }
+            </div>
+          `,
+        )
+        .join('');
+    }
+
+    resultado.hidden = false;
+    if (vazio) vazio.hidden = true;
+    resultado.focus({ preventScroll: true });
+    resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form?.addEventListener('change', () => {
+    atualizarProgresso();
+    salvar();
+    if (resultado && !resultado.hidden) {
+      const respostas = lerRespostas();
+      if (Object.keys(respostas).length === itensReforma.length) {
+        renderizar(avaliarReforma(respostas));
+      }
+    }
+  });
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const respostas = lerRespostas();
+    const faltantes = itens.filter((item) => !item.querySelector('input:checked'));
+
+    if (faltantes.length > 0) {
+      if (erro) {
+        erro.textContent = `Ainda faltam ${faltantes.length} ${faltantes.length === 1 ? 'item' : 'itens'}. Responda todos para gerar uma pontuação comparável.`;
+      }
+      const primeiro = faltantes[0];
+      primeiro?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      primeiro?.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
+      return;
+    }
+
+    if (erro) erro.textContent = '';
+    renderizar(avaliarReforma(respostas));
+  });
+
+  document.querySelector('[data-limpar-reforma]')?.addEventListener('click', () => {
+    form?.reset();
+    atualizarProgresso();
+    try {
+      window.localStorage.removeItem(CHAVE);
+    } catch {
+      /* ignora */
+    }
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+    if (erro) erro.textContent = '';
+  });
+
+  restaurar();
+  atualizarProgresso();
+</script>

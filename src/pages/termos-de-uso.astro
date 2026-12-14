@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+import { urlWhatsApp } from '../lib/whatsapp';
+---
+
+<BaseLayout
+  titulo="Termos de Uso"
+  descricao="Condições de uso do site, das ferramentas gratuitas e do Radar Tributário da WLF Inteligência Fiscal, incluindo limites de responsabilidade e propriedade intelectual."
+  palavrasChave={['termos de uso', 'WLF Inteligência Fiscal', 'ferramentas fiscais']}
+>
+  <PageHero
+    eyebrow="Institucional"
+    titulo="Termos de Uso"
+    lead="Estas condições explicam o que o site oferece, o que ele não promete e como o conteúdo pode ser usado. A leitura leva poucos minutos e evita expectativas equivocadas."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Termos de Uso' }]}
+    meta={[
+      { icone: 'file-text', texto: 'Condições claras e sem letras miúdas' },
+      { icone: 'shield', texto: 'Conteúdo educativo, não orientação individual' },
+      { icone: 'refresh', texto: 'Última atualização: 14/12/2026' },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <article class="legal">
+        <h2>1. Aceitação</h2>
+        <p>
+          Ao acessar e usar este site, você concorda com estes Termos de Uso e com a
+          <a href="/politica-de-privacidade">Política de Privacidade</a>. Se não concordar, não
+          utilize o site. O uso continua sujeito à legislação aplicável, inclusive às regras de
+          proteção de dados e de propriedade intelectual.
+        </p>
+
+        <h2>2. Natureza do conteúdo</h2>
+        <p>
+          O site apresenta conteúdo informativo e educativo sobre temas fiscais e tributários,
+          incluindo a Reforma Tributária, IBS, CBS, Imposto Seletivo, split payment, obrigações
+          acessórias e rotina fiscal. Nada aqui constitui:
+        </p>
+        <ul>
+          <li>apuração oficial de tributos;</li>
+          <li>parecer, consultoria ou orientação fiscal para um caso concreto;</li>
+          <li>confirmação de classificação fiscal, crédito tributário ou regime aplicável;</li>
+          <li>garantia de economia, redução de risco ou resultado financeiro;</li>
+          <li>substituição da legislação, da regulamentação ou de atos oficiais.</li>
+        </ul>
+        <p>
+          Decisões fiscais exigem análise individualizada, com documentos, dados e contexto da
+          empresa. Quando necessário, procure orientação profissional habilitada.
+        </p>
+
+        <h2>3. Ferramentas gratuitas</h2>
+        <p>
+          As ferramentas disponibilizadas no site são educativas, gratuitas e calculam no próprio
+          navegador. Elas não exigem cadastro e não enviam os valores digitados para servidores da
+          WLF. Ao usá-las, você entende que:
+        </p>
+        <ul>
+          <li>os resultados são estimativas baseadas nas premissas informadas por você;</li>
+          <li>a qualidade do resultado depende da qualidade e da veracidade dos dados inseridos;</li>
+          <li>percentuais hipotéticos não representam alíquotas oficiais;</li>
+          <li>índices, pontuações e cenários não medem conformidade legal nem risco de autuação;</li>
+          <li>o uso é por sua conta e risco, sem garantia de adequação a um caso específico.</li>
+        </ul>
+        <p>
+          Algumas ferramentas podem salvar marcações no armazenamento local do navegador. Esses dados
+          permanecem no seu dispositivo e podem ser apagados por você a qualquer momento.
+        </p>
+
+        <h2>4. Radar Tributário</h2>
+        <p>
+          O Radar Tributário organiza publicações de fontes oficiais e as apresenta em camadas
+          separadas: informação oficial, resumo automático e análise da WLF. Sobre o Radar, você
+          entende que:
+        </p>
+        <ul>
+          <li>o conteúdo oficial pertence ao órgão de origem e deve ser consultado no link original;</li>
+          <li>resumos automáticos podem conter imprecisões, omissões ou perda de contexto;</li>
+          <li>a classificação de relevância é indicativa e não representa prazo ou urgência legal;</li>
+          <li>a WLF não garante cobertura de todos os atos, entes ou publicações;</li>
+          <li>falhas de coleta ou indisponibilidade de fontes podem atrasar a atualização.</li>
+        </ul>
+        <p>
+          A análise da WLF publicada no Radar é acompanhamento editorial e não constitui orientação
+          fiscal individualizada.
+        </p>
+
+        <h2>5. Planos e contratação</h2>
+        <p>
+          Informações sobre planos, preços, prazos e escopo têm caráter comercial e podem ser
+          atualizadas. A contratação depende de proposta, alinhamento de escopo e condições
+          específicas. Preços e prazos exibidos no site não constituem oferta irrevogável nem
+          garantia de disponibilidade. Condições como abatimento, janela de execução e limites de
+          escopo são as descritas na página de serviços e na proposta comercial.
+        </p>
+        <p>
+          A WLF não garante economia tributária. Os serviços envolvem diagnóstico, priorização e
+          orientação; a execução de correções operacionais é responsabilidade da empresa, do
+          contador ou do fornecedor do ERP, conforme o escopo contratado.
+        </p>
+
+        <h2>6. Uso permitido</h2>
+        <p>Você se compromete a não:</p>
+        <ul>
+          <li>usar o site para fins ilícitos ou fraudulentos;</li>
+          <li>tentar acessar áreas restritas, comprometer a segurança ou sobrecarregar a infraestrutura;</li>
+          <li>inserir dados de terceiros sem autorização nos campos das ferramentas;</li>
+          <li>reproduzir conteúdo de forma que sugira autoria ou endosso da WLF sem autorização;</li>
+          <li>remover avisos de autoria, fonte ou limitação de responsabilidade.</li>
+        </ul>
+
+        <h2>7. Propriedade intelectual</h2>
+        <p>
+          Textos, identidade visual, marca, layout, ferramentas, código e materiais próprios da WLF
+          são protegidos pela legislação aplicável. É permitido compartilhar links e citar trechos
+          curtos com atribuição. A reprodução integral, a modificação ou o uso comercial do conteúdo
+          da WLF exigem autorização prévia.
+        </p>
+        <p>
+          Conteúdos de terceiros exibidos no Radar pertencem aos respectivos órgãos ou autores e são
+          citados com link e atribuição. A WLF não reivindica titularidade sobre eles.
+        </p>
+
+        <h2>8. Links externos</h2>
+        <p>
+          O site contém links para páginas de órgãos públicos, redes sociais e outros destinos. A WLF
+          não controla esses sites e não se responsabiliza por conteúdo, disponibilidade ou práticas
+          de privacidade de terceiros. Ao acessar um link externo, você passa a estar sujeito às
+          condições do destino.
+        </p>
+
+        <h2>9. Limitação de responsabilidade</h2>
+        <p>
+          A WLF adota cuidado razoável para manter o conteúdo correto e atualizado, mas não garante
+          que ele esteja livre de erros, desatualizações ou interrupções. Na máxima extensão
+          permitida pela lei, a WLF não responde por decisões tomadas exclusivamente com base no
+          conteúdo educativo do site, nas estimativas das ferramentas ou em resumos automáticos do
+          Radar.
+        </p>
+        <p>
+          Nada nestes termos exclui responsabilidades que não possam ser limitadas por lei, inclusive
+          em relações de consumo quando aplicáveis.
+        </p>
+
+        <h2>10. Disponibilidade e alterações</h2>
+        <p>
+          O site pode passar por manutenção, mudanças de conteúdo ou indisponibilidade temporária sem
+          aviso prévio. A WLF pode atualizar estes termos para refletir mudanças no site, nas
+          ferramentas ou na legislação. A data de atualização é indicada ao final. O uso contínuo
+          após uma alteração representa concordância com a versão vigente.
+        </p>
+
+        <h2>11. Legislação e foro</h2>
+        <p>
+          Estes termos são regidos pela legislação brasileira. Eventuais controvérsias serão
+          tratadas no foro competente conforme as regras aplicáveis, respeitados os direitos do
+          consumidor quando a relação for de consumo. Antes de qualquer medida formal, a WLF se
+          coloca à disposição para tentar resolver a questão de forma direta.
+        </p>
+
+        <h2>12. Contato</h2>
+        <p>
+          Para dúvidas sobre estes termos, use o WhatsApp comercial
+          <a href={urlWhatsApp('geral')} target="_blank" rel="noopener noreferrer">
+            {site.whatsapp.numeroExibicao}
+          </a>
+          ou o <a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>.
+        </p>
+
+        <p class="legal__atualizacao">
+          <Icon name="refresh" size={14} /> Última atualização: 14 de dezembro de 2026. Este documento
+          é informativo e não substitui orientação jurídica específica.
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>

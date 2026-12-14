@@ -1,0 +1,46 @@
+---
+import Icon from './Icon.astro';
+import { urlWhatsApp, type ContextoWhatsApp } from '../lib/whatsapp';
+
+interface Props {
+  contexto?: ContextoWhatsApp;
+  rotulo?: string;
+  variante?: 'gold' | 'primary' | 'outline' | 'ghost' | 'light';
+  tamanho?: 'sm' | 'md' | 'lg';
+  bloco?: boolean;
+  seta?: boolean;
+  textoOculto?: string;
+}
+
+const {
+  contexto = 'geral',
+  rotulo = 'Falar com especialista',
+  variante = 'gold',
+  tamanho = 'md',
+  bloco = false,
+  seta = true,
+  textoOculto,
+} = Astro.props;
+
+const classes = [
+  'btn',
+  `btn--${variante}`,
+  tamanho === 'sm' ? 'btn--sm' : tamanho === 'lg' ? 'btn--lg' : '',
+  bloco ? 'btn--block' : '',
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<a
+  class={classes}
+  href={urlWhatsApp(contexto)}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-cta={contexto}
+>
+  <Icon name="whatsapp" size={17} />
+  {rotulo}
+  {seta && <Icon name="arrow-right" size={16} />}
+  {textoOculto && <span class="sr-only">{textoOculto}</span>}
+</a>

@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { ferramentas } from '../config/ferramentas';
+
+const atalhos = [
+  { rotulo: 'Início', href: '/', descricao: 'Visão geral da WLF e do método de trabalho.' },
+  { rotulo: 'Serviços e planos', href: '/servicos-e-planos', descricao: 'Escopo, prazos e condições dos diagnósticos.' },
+  { rotulo: 'Ferramentas gratuitas', href: '/ferramentas', descricao: 'Nove calculadoras e checklists educativos.' },
+  { rotulo: 'Radar Tributário', href: '/radar-tributario', descricao: 'Publicações oficiais monitoradas e organizadas.' },
+];
+
+const ferramentasDestaque = ferramentas.slice(0, 3);
+---
+
+<BaseLayout
+  titulo="Página não encontrada"
+  descricao="A página que você procura não existe ou foi movida. Use os atalhos para voltar ao conteúdo da WLF Inteligência Fiscal."
+  noindex={true}
+  tituloCompleto={true}
+>
+  <PageHero
+    eyebrow="Erro 404"
+    titulo="Esta página não existe — ou mudou de lugar."
+    lead="O endereço acessado não corresponde a uma página disponível. Nada foi perdido: use um dos atalhos abaixo para continuar."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Página não encontrada' }]}
+    meta={[
+      { icone: 'info', texto: 'Verifique o endereço digitado' },
+      { icone: 'search', texto: 'Ou escolha um atalho abaixo' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="/">
+        Voltar ao início
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/ferramentas">Ver ferramentas gratuitas</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Atalhos</span>
+        <h2>Para onde você quer ir?</h2>
+      </header>
+
+      <div class="grid grid-2">
+        {atalhos.map((atalho) => (
+          <a class="card card--hover" href={atalho.href}>
+            <h3>{atalho.rotulo}</h3>
+            <p class="small muted">{atalho.descricao}</p>
+            <span class="link-arrow">Abrir</span>
+          </a>
+        ))}
+      </div>
+
+      <div class="not-found-ferramentas">
+        <h2>Ferramentas mais usadas</h2>
+        <ul class="tag-list">
+          {ferramentasDestaque.map((ferramenta) => (
+            <li>
+              <a class="tag" href={`/ferramentas/${ferramenta.slug}`}>{ferramenta.nome}</a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p class="small muted" style="margin-top: 2rem;">
+        Se você chegou aqui por um link interno do site, avise a WLF pelo
+        <a href="/contato">canal de contato</a> para que o endereço seja corrigido.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found-ferramentas {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ice-200);
+  }
+
+  .not-found-ferramentas h2 {
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .tag-list a.tag {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+</style>

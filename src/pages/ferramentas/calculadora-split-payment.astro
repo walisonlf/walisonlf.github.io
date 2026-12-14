@@ -1,0 +1,359 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+
+const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'A retenção informada é uma premissa hipotética de estudo, não a alíquota oficial do split payment.',
+    'Somente vendas B2B são consideradas na retenção simulada; vendas B2C entram apenas na receita total.',
+    'O capital comprometido é estimado como retenção mensal multiplicada pelo prazo médio de recebimento em meses.',
+    'Cenários otimista e pessimista alteram prazo e retenção em pontos fixos, apenas para leitura de sensibilidade.',
+  ]}
+  limitacoes={[
+    'Não calcula imposto devido, alíquota efetiva, CBS, IBS ou Imposto Seletivo.',
+    'Não considera calendário de recolhimento, compensações, créditos ou fluxo detalhado por nota.',
+    'O split payment terá regras operacionais definidas pela regulamentação; o modelo é simplificado.',
+    'Não substitui projeção financeira com dados reais de contas a receber.',
+  ]}
+  revisao="2026-12-14"
+  relacionados={['simulador-cbs-ibs-margem', 'checklist-reforma-2027', 'calculadora-retrabalho-fiscal']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">Premissas do seu cenário</h2>
+      <p class="tool-box__desc">
+        Os valores abaixo são exemplos para você entender o modelo. Substitua pelos números da sua
+        operação. A retenção é uma hipótese de trabalho — não uma alíquota oficial.
+      </p>
+
+      <form id="form-split" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="split-receita">Receita mensal (R$)</label>
+            <input class="input" id="split-receita" name="receitaMensal" type="text" inputmode="decimal" value="300.000,00" autocomplete="off" />
+            <p class="hint">Faturamento médio mensal, antes de tributos.</p>
+          </div>
+          <div class="field">
+            <label for="split-b2b">Vendas B2B (%)</label>
+            <input class="input" id="split-b2b" name="percentualB2B" type="text" inputmode="decimal" value="60" autocomplete="off" />
+            <p class="hint">Participação de clientes que são empresas.</p>
+          </div>
+          <div class="field">
+            <label for="split-prazo">Prazo médio de recebimento (dias)</label>
+            <input class="input" id="split-prazo" name="prazoMedioDias" type="text" inputmode="decimal" value="45" autocomplete="off" />
+            <p class="hint">Do faturamento até o dinheiro entrar no caixa.</p>
+          </div>
+          <div class="field">
+            <label for="split-retencao">Retenção hipotética (%)</label>
+            <input class="input" id="split-retencao" name="percentualRetencao" type="text" inputmode="decimal" value="10" autocomplete="off" />
+            <p class="hint">Premissa de estudo, não alíquota oficial.</p>
+          </div>
+        </div>
+
+        <p class="field-error" data-erro-split role="alert" aria-live="polite"></p>
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="calculator" size={17} />
+            Calcular impacto no caixa
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-restaurar-split>
+            Restaurar exemplo
+          </button>
+          <span class="tool-acoes__nota">Cálculo local, sem envio de dados.</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="tool-vazio" data-vazio-split>
+      Informe as premissas e clique em <strong>Calcular impacto no caixa</strong> para estimar o
+      capital comprometido, os cenários e a sensibilidade à retenção.
+    </p>
+
+    <section class="tool-resultado" data-resultado-split hidden aria-live="polite" tabindex="-1">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Impacto estimado no capital de giro</span>
+        <span class="resultado-topo__data" data-data-split></span>
+      </div>
+
+      <div class="resultado-principal">
+        <span class="resultado-numero" data-capital-split>—</span>
+        <p class="resultado-legenda" data-legenda-split></p>
+      </div>
+
+      <div class="metricas" data-metricas-split></div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="layers" size={17} />
+          Cenários de prazo e retenção
+        </h3>
+        <div class="cenarios" data-cenarios-split></div>
+        <div class="grafico" data-grafico-split role="img" aria-label="Comparação do capital comprometido entre cenários"></div>
+        <div class="grafico-legendas" data-legendas-split></div>
+        <p class="inline-note">
+          Otimista: 15 dias menos de prazo e 5 pontos menos de retenção. Pessimista: 30 dias a mais e
+          5 pontos a mais. São variações fixas para leitura, não previsões.
+        </p>
+      </div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="percent" size={17} />
+          Sensibilidade à retenção
+        </h3>
+        <div class="tabela-scroll">
+          <table class="tabela-resultado">
+            <thead>
+              <tr>
+                <th scope="col">Retenção</th>
+                <th scope="col">Retido no mês</th>
+                <th scope="col">Capital comprometido</th>
+                <th scope="col">Variação vs. base</th>
+              </tr>
+            </thead>
+            <tbody data-sensibilidade-split></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="resultado-bloco" data-alertas-split-wrap hidden>
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="alert" size={17} />
+          Pontos de atenção
+        </h3>
+        <ul class="resultado-lista" data-alertas-split></ul>
+      </div>
+
+      <p class="nota-calculo">
+        Modelo educativo simplificado. O split payment será implementado conforme a regulamentação,
+        com escopo, operações e prazos próprios. Este resultado não calcula imposto devido e não
+        substitui projeção de caixa com dados reais. Revisão técnica: 14/12/2026.
+      </p>
+    </section>
+
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">Por que o prazo importa tanto quanto a alíquota</h2>
+      <p class="small muted">
+        O efeito no caixa nasce da combinação entre o valor retido e o tempo que a empresa espera
+        para receber. Um prazo maior aumenta o volume de tributos “preso” entre o faturamento e o
+        recebimento. Por isso, a conversa não é só sobre alíquota: é sobre ciclo financeiro,
+        negociação de prazos e previsibilidade de recebíveis.
+      </p>
+      <div class="linha-acoes">
+        <a class="btn btn--outline btn--sm" href="/ferramentas/simulador-cbs-ibs-margem">
+          Simular margem
+          <Icon name="arrow-right" size={15} />
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/reforma-tributaria">
+          Entender a transição
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import { converterNumero, formatarMoeda, formatarPercentual } from '../../lib/format';
+  import {
+    calcularSplit,
+    validarSplit,
+    type ResultadoSplit,
+  } from '../../lib/ferramentas/split-payment';
+
+  const form = document.querySelector<HTMLFormElement>('#form-split');
+  const resultado = document.querySelector<HTMLElement>('[data-resultado-split]');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio-split]');
+  const erro = document.querySelector<HTMLElement>('[data-erro-split]');
+  const campos = {
+    receitaMensal: document.querySelector<HTMLInputElement>('#split-receita'),
+    percentualB2B: document.querySelector<HTMLInputElement>('#split-b2b'),
+    prazoMedioDias: document.querySelector<HTMLInputElement>('#split-prazo'),
+    percentualRetencao: document.querySelector<HTMLInputElement>('#split-retencao'),
+  };
+
+  const exemplos = {
+    receitaMensal: '300.000,00',
+    percentualB2B: '60',
+    prazoMedioDias: '45',
+    percentualRetencao: '10',
+  };
+
+  function ler(): { receitaMensal: number; percentualB2B: number; prazoMedioDias: number; percentualRetencao: number } {
+    return {
+      receitaMensal: converterNumero(campos.receitaMensal?.value ?? '') ?? NaN,
+      percentualB2B: converterNumero(campos.percentualB2B?.value ?? '') ?? NaN,
+      prazoMedioDias: converterNumero(campos.prazoMedioDias?.value ?? '') ?? NaN,
+      percentualRetencao: converterNumero(campos.percentualRetencao?.value ?? '') ?? NaN,
+    };
+  }
+
+  function marcarInvalidos(entrada: ReturnType<typeof ler>): void {
+    const invalidos: Record<keyof typeof campos, boolean> = {
+      receitaMensal: !Number.isFinite(entrada.receitaMensal) || entrada.receitaMensal <= 0,
+      percentualB2B:
+        !Number.isFinite(entrada.percentualB2B) || entrada.percentualB2B < 0 || entrada.percentualB2B > 100,
+      prazoMedioDias:
+        !Number.isFinite(entrada.prazoMedioDias) || entrada.prazoMedioDias < 0 || entrada.prazoMedioDias > 365,
+      percentualRetencao:
+        !Number.isFinite(entrada.percentualRetencao) ||
+        entrada.percentualRetencao < 0 ||
+        entrada.percentualRetencao > 100,
+    };
+    (Object.keys(campos) as (keyof typeof campos)[]).forEach((chave) => {
+      const campo = campos[chave];
+      if (!campo) return;
+      if (invalidos[chave]) campo.setAttribute('aria-invalid', 'true');
+      else campo.removeAttribute('aria-invalid');
+    });
+  }
+
+  function textoData(): string {
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date());
+  }
+
+  function renderizar(r: ResultadoSplit): void {
+    if (!resultado) return;
+
+    const capital = resultado.querySelector<HTMLElement>('[data-capital-split]');
+    const legenda = resultado.querySelector<HTMLElement>('[data-legenda-split]');
+    const data = resultado.querySelector<HTMLElement>('[data-data-split]');
+    const metricas = resultado.querySelector<HTMLElement>('[data-metricas-split]');
+    const cenarios = resultado.querySelector<HTMLElement>('[data-cenarios-split]');
+    const grafico = resultado.querySelector<HTMLElement>('[data-grafico-split]');
+    const legendas = resultado.querySelector<HTMLElement>('[data-legendas-split]');
+    const sensibilidade = resultado.querySelector<HTMLElement>('[data-sensibilidade-split]');
+    const alertasWrap = resultado.querySelector<HTMLElement>('[data-alertas-split-wrap]');
+    const alertas = resultado.querySelector<HTMLElement>('[data-alertas-split]');
+
+    if (capital) capital.textContent = formatarMoeda(r.capitalComprometido);
+    if (legenda) {
+      legenda.textContent = `Estimativa de capital de giro comprometido com a retenção simulada, considerando ${formatarPercentual(r.percentualDaReceita)} da receita mensal e prazo de ${r.prazoMeses} ${r.prazoMeses === 1 ? 'mês' : 'meses'}.`;
+    }
+    if (data) data.textContent = `Gerado em ${textoData()}`;
+
+    if (metricas) {
+      metricas.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Retido no mês</span>
+          <span class="metrica__valor">${formatarMoeda(r.retidoMes)}</span>
+          <span class="metrica__nota">Sobre vendas B2B, na premissa informada.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Retido no ano</span>
+          <span class="metrica__valor">${formatarMoeda(r.retidoAno)}</span>
+          <span class="metrica__nota">Repetição simples do cenário mensal.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Receita B2B mensal</span>
+          <span class="metrica__valor">${formatarMoeda(r.receitaB2B)}</span>
+          <span class="metrica__nota">Base sujeita à retenção simulada.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Prazo em meses</span>
+          <span class="metrica__valor">${r.prazoMeses.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</span>
+          <span class="metrica__nota">Prazo médio informado dividido por 30.</span>
+        </div>
+      `;
+    }
+
+    if (cenarios) {
+      cenarios.innerHTML = r.cenarios
+        .map(
+          (cenario) => `
+            <div class="cenario ${cenario.chave === 'base' ? 'cenario--destaque' : ''}">
+              <p class="cenario__titulo">${cenario.nome}</p>
+              <span class="cenario__valor">${formatarMoeda(cenario.capitalComprometido)}</span>
+              <p class="cenario__nota">Retenção ${formatarPercentual(cenario.retencao)} · prazo ${cenario.prazoDias} dias</p>
+            </div>
+          `,
+        )
+        .join('');
+    }
+
+    if (grafico && legendas) {
+      const maximo = Math.max(...r.cenarios.map((c) => c.capitalComprometido), 1);
+      grafico.innerHTML = r.cenarios
+        .map((cenario) => {
+          const altura = Math.max(4, Math.round((cenario.capitalComprometido / maximo) * 100));
+          const classe = cenario.chave === 'base' ? 'grafico__barra--gold' : '';
+          return `
+            <div class="grafico__coluna">
+              <span class="grafico__valor">${formatarMoeda(cenario.capitalComprometido)}</span>
+              <span class="grafico__barra ${classe}" style="height:${altura}%"></span>
+            </div>
+          `;
+        })
+        .join('');
+      legendas.innerHTML = r.cenarios.map((c) => `<span>${c.nome}</span>`).join('');
+    }
+
+    if (sensibilidade) {
+      sensibilidade.innerHTML = r.sensibilidade
+        .map(
+          (linha) => `
+            <tr>
+              <td>${formatarPercentual(linha.retencao)}</td>
+              <td>${formatarMoeda(linha.retidoMes)}</td>
+              <td>${formatarMoeda(linha.capitalComprometido)}</td>
+              <td>${linha.variacaoCapital === 0 ? 'Base' : `${linha.variacaoCapital > 0 ? '+' : ''}${formatarMoeda(linha.variacaoCapital)}`}</td>
+            </tr>
+          `,
+        )
+        .join('');
+    }
+
+    if (alertas && alertasWrap) {
+      alertas.innerHTML = r.alertas.map((alerta) => `<li>${alerta}</li>`).join('');
+      alertasWrap.hidden = r.alertas.length === 0;
+    }
+
+    resultado.hidden = false;
+    if (vazio) vazio.hidden = true;
+    resultado.focus({ preventScroll: true });
+    resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const entrada = ler();
+    const erros = validarSplit(entrada);
+    marcarInvalidos(entrada);
+
+    if (erros.length > 0) {
+      if (erro) erro.textContent = erros.join(' ');
+      return;
+    }
+
+    if (erro) erro.textContent = '';
+    renderizar(calcularSplit(entrada));
+  });
+
+  Object.values(campos).forEach((campo) => {
+    campo?.addEventListener('input', () => {
+      campo.removeAttribute('aria-invalid');
+      if (erro) erro.textContent = '';
+    });
+  });
+
+  document.querySelector('[data-restaurar-split]')?.addEventListener('click', () => {
+    (Object.keys(campos) as (keyof typeof campos)[]).forEach((chave) => {
+      const campo = campos[chave];
+      if (campo) campo.value = exemplos[chave];
+    });
+    if (erro) erro.textContent = '';
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+  });
+</script>

@@ -1,0 +1,101 @@
+---
+interface Item {
+  rotulo: string;
+  href?: string;
+}
+
+interface Props {
+  itens: Item[];
+}
+
+const { itens } = Astro.props;
+const siteUrl = (Astro.site ?? new URL('https://walisonlf.github.io')).toString().replace(/\/+$/, '');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: itens.map((item, indice) => ({
+    '@type': 'ListItem',
+    position: indice + 1,
+    name: item.rotulo,
+    ...(item.href ? { item: `${siteUrl}${item.href}` } : {}),
+  })),
+};
+---
+
+<nav class="trilha" aria-label="Você está aqui">
+  <ol>
+    {itens.map((item, indice) => (
+      <li>
+        {item.href && indice < itens.length - 1 ? (
+          <a href={item.href}>{item.rotulo}</a>
+        ) : (
+          <span aria-current="page">{item.rotulo}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+
+<style>
+  .trilha {
+    margin-bottom: 1.5rem;
+  }
+
+  .trilha ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.82rem;
+    color: var(--ink-500);
+  }
+
+  .trilha li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+  }
+
+  .trilha li + li::before {
+    content: '/';
+    color: var(--ink-400);
+    margin-right: 0.1rem;
+  }
+
+  .trilha a {
+    color: var(--ink-600);
+    text-decoration: none;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .trilha a:hover {
+    color: var(--navy-700);
+    text-decoration: underline;
+  }
+
+  .trilha span[aria-current='page'] {
+    color: var(--ink-800);
+    font-weight: 600;
+  }
+
+  :global(.page-hero--navy) .trilha,
+  :global(.page-hero--navy) .trilha a {
+    color: #a9bacf;
+  }
+
+  :global(.page-hero--navy) .trilha span[aria-current='page'] {
+    color: var(--gold-300);
+  }
+
+  :global(.page-hero--navy) .trilha li + li::before {
+    color: #6f8199;
+  }
+</style>

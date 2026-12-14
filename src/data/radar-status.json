@@ -1,0 +1,44 @@
+{
+  "versao": 1,
+  "ultimaTentativa": "2026-12-14T16:02:05.275Z",
+  "ultimaExecucaoOk": "2026-12-14T16:02:05.275Z",
+  "totalItens": 37,
+  "totalNovos": 37,
+  "iaUtilizada": false,
+  "fontes": [
+    {
+      "id": "rfb-noticias",
+      "nome": "Receita Federal — Últimas notícias",
+      "tipo": "rss",
+      "ok": true,
+      "itensLidos": 7,
+      "itensNovos": 7,
+      "duracaoMs": 302,
+      "erro": null,
+      "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
+    },
+    {
+      "id": "cgibs-noticias",
+      "nome": "CGIBS — Notícias",
+      "tipo": "rss",
+      "ok": true,
+      "itensLidos": 10,
+      "itensNovos": 10,
+      "duracaoMs": 542,
+      "erro": null,
+      "observacao": "Feed RSS oficial (RSS 2.0) verificado."
+    },
+    {
+      "id": "nfse-noticias",
+      "nome": "Portal Nacional da NFS-e — Notícias",
+      "tipo": "html",
+      "ok": true,
+      "itensLidos": 20,
+      "itensNovos": 20,
+      "duracaoMs": 7911,
+      "erro": null,
+      "observacao": "Listagem HTML oficial verificada; resumo complementado na página do artigo."
+    }
+  ],
+  "aviso": null
+}
