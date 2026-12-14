@@ -91,7 +91,11 @@ for (const fonte of fontesAtivas) {
         item.titulo &&
         item.titulo.length >= 12 &&
         urlSegura(item.url) &&
-        (!fonte.exigirTermoFiscal || pareceFiscal(item)),
+        (!fonte.exigirTermoFiscal || pareceFiscal(item)) &&
+        (!fonte.excluirConteudo ||
+          !new RegExp(fonte.excluirConteudo, 'i').test(
+            `${item.titulo} ${item.resumoOriginal ?? ''}`,
+          )),
     );
 
     for (const item of itens) {

@@ -53,6 +53,12 @@ O coletor fica em `radar/` e roda em Node puro:
 - `src/data/radar-status.json` — saúde da última execução, exibida no site.
 - `/radar-tributario/rss.xml` — feed RSS com as 50 publicações mais recentes.
 
+Fontes com coleta automática hoje: notícias da Receita Federal (RSS), do CGIBS
+(RSS) e do Portal Nacional da NFS-e (API Plone), além das seções de **atos
+conjuntos, atos técnicos conjuntos, resoluções e regulamentos** do CGIBS. Atos
+internos do CGIBS (orçamento, eleição, contratações) são descartados por
+`excluirConteudo` em `radar/sources.config.mjs` para não poluir o Radar.
+
 Toda notícia nasce com `revisado: false` e aviso de revisão humana pendente.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
 

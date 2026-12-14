@@ -62,6 +62,7 @@ const classeRelevancia: Record<RelevanciaRadar, string> = {
 
 const dataPublicacao = publicadoEm ? formatarDataLonga(publicadoEm) : 'Data não informada';
 const dataColeta = formatarDataHora(coletadoEm);
+const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 
 const urlCompartilhavel = `${site.url}/radar-tributario/${noticia.id}`;
 const linkCompartilharWhatsApp = `https://wa.me/?text=${encodeURIComponent(
@@ -124,7 +125,7 @@ const jsonLd = {
         rel="noopener noreferrer"
       >
         <Icon name="external-link" size={17} />
-        Ler a publicação original
+        {ehDocumento ? 'Abrir documento oficial (PDF)' : 'Ler a publicação original'}
         <span class="sr-only">(abre em nova aba)</span>
       </a>
       <a class="btn btn--ghost btn--lg" href="/radar-tributario">Voltar ao Radar</a>
@@ -175,7 +176,7 @@ const jsonLd = {
           <div class="btn-row" style="margin-top: 1rem;">
             <a class="btn btn--outline btn--sm" href={url} target="_blank" rel="noopener noreferrer">
               <Icon name="external-link" size={15} />
-              Abrir fonte oficial
+              {ehDocumento ? 'Abrir o PDF oficial' : 'Abrir fonte oficial'}
               <span class="sr-only">(abre em nova aba)</span>
             </a>
           </div>

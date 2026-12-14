@@ -10,9 +10,10 @@ interface Props {
 }
 
 const { noticia, compacto = false } = Astro.props;
-const { titulo, resumo, resumoOficial, categoria, relevancia, fonte, orgao, publicadoEm } =
+const { titulo, resumo, resumoOficial, categoria, relevancia, fonte, orgao, publicadoEm, url } =
   noticia.data;
 const id = noticia.id;
+const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 
 const classeRelevancia: Record<RelevanciaRadar, string> = {
   Informativo: 'badge--info',
@@ -42,6 +43,7 @@ const busca = `${titulo} ${fonte} ${orgao} ${categoria} ${resumo}`
       {categoria}
     </a>
     <span class:list={['badge', classeRelevancia[relevancia]]}>{relevancia}</span>
+    {ehDocumento && <span class="badge badge--info">Documento oficial</span>}
   </div>
 
   <h3 class="news-card__titulo">
@@ -62,7 +64,7 @@ const busca = `${titulo} ${fonte} ${orgao} ${categoria} ${resumo}`
   </footer>
 
   <a class="news-card__link" href={`/radar-tributario/${id}`} aria-label={`Ler publicação: ${titulo}`}>
-    Ler publicação
+    {ehDocumento ? 'Ver documento' : 'Ler publicação'}
     <Icon name="arrow-right" size={15} />
   </a>
 </article>

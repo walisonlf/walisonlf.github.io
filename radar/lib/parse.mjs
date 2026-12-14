@@ -157,20 +157,29 @@ export function parseHtmlNoticias(html, fonte) {
   $(seletores.item).each((_, elemento) => {
     const item = $(elemento);
     const noTitulo = item.find(seletores.titulo).first();
-    const titulo = limparTexto(noTitulo.text());
-    const href = noTitulo.attr('href') ?? item.find('a').first().attr('href') ?? '';
+    const titulo = limparTexto(noTitulo.text()).replace(/\s*\(\.pdf[^)]*\)\s*$/i, '');
+    const noLink = seletores.link ? item.find(seletores.link).first() : noTitulo;
+    const href =
+      noLink.attr('href') ?? noTitulo.attr('href') ?? item.find('a').first().attr('href') ?? '';
     const url = urlSegura(new URL(href, base).toString());
     if (!titulo || !url) return;
 
-    const dataTexto = limparTexto(item.find(seletores.data).first().text());
-    const categoriaOficial = limparTexto(
-      item.find(seletores.categoriaOficial).first().text(),
-    );
+    let dataTexto = '';
+    if (seletores.data) {
+      dataTexto = limparTexto(item.find(seletores.data).first().text());
+    } else if (seletores.dataRegex) {
+      const encontrado = item.text().match(new RegExp(seletores.dataRegex, 'i'));
+      dataTexto = encontrado?.[1] ?? '';
+    }
+
+    const categoriaOficial = seletores.categoriaOficial
+      ? limparTexto(item.find(seletores.categoriaOficial).first().text())
+      : '';
 
     let resumoOriginal = '';
     if (seletores.resumo) {
       const clone = item.find(seletores.resumo).first().clone();
-      clone.find(seletores.data).remove();
+      if (seletores.data) clone.find(seletores.data).remove();
       resumoOriginal = truncar(limparTexto(clone.text()), 1200);
     }
 

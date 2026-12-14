@@ -265,6 +265,46 @@ test('parse: HTML com seletores e URL relativa', () => {
   assert.equal(itens[1].url, 'https://exemplo.gov.br/nfse/segunda');
 });
 
+test('parse: HTML com painel CGIBS (PDF, data na ementa e título limpo)', () => {
+  const fonteAto = {
+    id: 'cgibs-atos-conjuntos',
+    nome: 'CGIBS — Atos Conjuntos',
+    orgao: 'CGIBS / Receita Federal',
+    tipo: 'html',
+    url: 'https://www.cgibs.gov.br/atos-conjuntos',
+    categoriaPadrao: 'Reforma Tributária',
+    seletores: {
+      item: 'article div.panel.panel-default',
+      titulo: '.panel-heading .panel-title',
+      link: '.panel-body a[href*=".pdf"]',
+      dataRegex: 'em\\s*(\\d{2}\\/\\d{2}\\/\\d{4})',
+      resumo: '.panel-body p strong',
+    },
+  };
+
+  const html = `<html><body><article>
+    <div class="panel-group accordion"><div class="panel panel-default">
+      <div class="panel-heading">
+        <h4 class="panel-title">ATO CONJUNTO RFB/CGIBS&nbsp;Nº 1, DE 22 DE DEZEMBRO DE 2025</h4>
+      </div>
+      <div class="panel-collapse collapse in"><div class="panel-body">
+        <p><a href="/upload/arquivos/ato-conjunto-1.pdf" download="">
+          ATO CONJUNTO RFB CGIBS Nº 1 (.pdf 160,22 KBytes)
+        </a></p>
+        <p><strong>Dispõe sobre as obrigações acessórias do IBS e da CBS em 2026.</strong></p>
+        <p>Publicado somente no DOU em 23/12/2025 (ver Art. 5º)</p>
+      </div></div>
+    </div></div>
+  </article></body></html>`;
+
+  const itens = parseHtmlNoticias(html, fonteAto);
+  assert.equal(itens.length, 1);
+  assert.equal(itens[0]!.titulo, 'ATO CONJUNTO RFB/CGIBS Nº 1, DE 22 DE DEZEMBRO DE 2025');
+  assert.equal(itens[0]!.url, 'https://www.cgibs.gov.br/upload/arquivos/ato-conjunto-1.pdf');
+  assert.equal(itens[0]!.publicadoEm, '2025-12-23T03:00:00.000Z');
+  assert.equal(itens[0]!.resumoOriginal, 'Dispõe sobre as obrigações acessórias do IBS e da CBS em 2026.');
+});
+
 test('parse: HTML sem item lança erro de seletores', () => {
   const fonteHtml = {
     ...fonteRss,

@@ -41,7 +41,7 @@ const jsonLd = {
   '@type': 'CollectionPage',
   name: 'WLF Radar Tributário',
   description:
-    'Monitoramento de publicações oficiais sobre reforma tributária, IBS, CBS, NF-e, NFS-e, ICMS e obrigações acessórias.',
+    'Monitoramento de publicações oficiais sobre reforma tributária: notícias, atos conjuntos, atos técnicos, resoluções, regulamentos, IBS, CBS, NF-e, NFS-e, ICMS e obrigações acessórias.',
   url: `${site.url}/radar-tributario`,
   isPartOf: { '@type': 'WebSite', name: site.nome, url: site.url },
 };
@@ -49,14 +49,14 @@ const jsonLd = {
 
 <BaseLayout
   titulo="Radar Tributário"
-  descricao="Acompanhe publicações oficiais sobre reforma tributária, IBS, CBS, split payment, NF-e, NFS-e, ICMS e obrigações. Fonte, data e link original em cada item."
-  palavrasChave={['radar tributário', 'notícias fiscais', 'reforma tributária', 'IBS', 'CBS', 'Receita Federal']}
+  descricao="Acompanhe notícias, atos conjuntos, atos técnicos, resoluções e regulamentos oficiais sobre reforma tributária, IBS, CBS, split payment, NF-e, NFS-e e obrigações acessórias. Fonte, data e link original em cada item."
+  palavrasChave={['radar tributário', 'notícias fiscais', 'reforma tributária', 'ato conjunto', 'nota técnica', 'resolução CGIBS', 'IBS', 'CBS', 'Receita Federal']}
   jsonLd={jsonLd}
 >
   <PageHero
     eyebrow="WLF Radar Tributário"
     titulo="A publicação oficial, separada da leitura automática e da análise."
-    lead="O Radar acompanha canais oficiais e organiza o que pode afetar a operação fiscal. Cada item informa a fonte, a data, o link original e o nível de relevância — com espaço claro para a diferença entre informação oficial, resumo automático e análise da WLF."
+    lead="O Radar acompanha canais oficiais e reúne notícias, atos conjuntos, atos técnicos, resoluções e regulamentos que podem afetar a operação fiscal. Cada item informa a fonte, a data, o link original e o nível de relevância — com espaço claro para a diferença entre informação oficial, resumo automático e análise da WLF."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Radar Tributário' }]}
     meta={[

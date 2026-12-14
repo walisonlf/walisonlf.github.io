@@ -83,7 +83,8 @@ export const fontesMonitoradas: FonteRadar[] = [
     nome: 'Comitê Gestor do IBS (CGIBS)',
     url: 'https://www.cgibs.gov.br/',
     coletaAutomatica: true,
-    observacao: 'Notícias coletadas automaticamente pelo feed oficial.',
+    observacao:
+      'Notícias, atos conjuntos, atos técnicos, resoluções e regulamentos coletados automaticamente.',
   },
   {
     id: 'confaz',

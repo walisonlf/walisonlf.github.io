@@ -1,43 +1,21 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-14T21:30:10.075Z",
-  "ultimaExecucaoOk": "2026-12-14T21:30:10.075Z",
-  "totalItens": 45,
-  "totalNovos": 0,
+  "ultimaTentativa": "2026-12-14T21:51:50.334Z",
+  "ultimaExecucaoOk": "2026-12-14T21:51:50.334Z",
+  "totalItens": 65,
+  "totalNovos": 4,
   "iaUtilizada": false,
   "fontes": [
     {
-      "id": "rfb-noticias",
-      "nome": "Receita Federal — Últimas notícias",
-      "tipo": "rss",
+      "id": "cgibs-resolucoes",
+      "nome": "CGIBS — Resoluções",
+      "tipo": "html",
       "ok": true,
-      "itensLidos": 9,
-      "itensNovos": 0,
-      "duracaoMs": 957,
+      "itensLidos": 7,
+      "itensNovos": 4,
+      "duracaoMs": 469,
       "erro": null,
-      "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
-    },
-    {
-      "id": "cgibs-noticias",
-      "nome": "CGIBS — Notícias",
-      "tipo": "rss",
-      "ok": true,
-      "itensLidos": 10,
-      "itensNovos": 0,
-      "duracaoMs": 1143,
-      "erro": null,
-      "observacao": "Feed RSS oficial (RSS 2.0) verificado."
-    },
-    {
-      "id": "nfse-noticias",
-      "nome": "Portal Nacional da NFS-e — Notícias",
-      "tipo": "json",
-      "ok": true,
-      "itensLidos": 20,
-      "itensNovos": 0,
-      "duracaoMs": 405,
-      "erro": null,
-      "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
+      "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     }
   ],
   "aviso": null
