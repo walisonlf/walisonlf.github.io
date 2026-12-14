@@ -1,9 +1,9 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-14T21:08:29.220Z",
-  "ultimaExecucaoOk": "2026-12-14T21:08:29.220Z",
+  "ultimaTentativa": "2026-12-14T21:30:10.075Z",
+  "ultimaExecucaoOk": "2026-12-14T21:30:10.075Z",
   "totalItens": 45,
-  "totalNovos": 4,
+  "totalNovos": 0,
   "iaUtilizada": false,
   "fontes": [
     {
@@ -13,7 +13,7 @@
       "ok": true,
       "itensLidos": 9,
       "itensNovos": 0,
-      "duracaoMs": 1154,
+      "duracaoMs": 957,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -24,7 +24,7 @@
       "ok": true,
       "itensLidos": 10,
       "itensNovos": 0,
-      "duracaoMs": 1182,
+      "duracaoMs": 1143,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -34,8 +34,8 @@
       "tipo": "json",
       "ok": true,
       "itensLidos": 20,
-      "itensNovos": 4,
-      "duracaoMs": 1814,
+      "itensNovos": 0,
+      "duracaoMs": 405,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     }
