@@ -11,6 +11,9 @@ on:
 
 permissions:
   contents: write
+  # necessário para disparar o deploy: pushes feitos com GITHUB_TOKEN
+  # não acionam outros workflows (proteção contra loops do GitHub).
+  actions: write
 
 concurrency:
   group: radar
@@ -44,10 +47,12 @@ jobs:
           AI_MAX_ITEMS: ${{ vars.AI_MAX_ITEMS }}
 
       - name: Commitar notícias novas
+        id: commit
         run: |
           set -euo pipefail
           if git diff --quiet && git diff --cached --quiet; then
             echo "Nenhuma novidade nesta execução."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -60,3 +65,11 @@ jobs:
           # evita conflito se alguém publicou algo na main durante a coleta
           git pull --rebase --autostash origin main
           git push
+
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar site atualizado
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --ref main
