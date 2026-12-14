@@ -51,6 +51,7 @@ O coletor fica em `radar/` e roda em Node puro:
 - `radar/state.json` — memória de deduplicação (versionada de propósito).
 - `src/content/news/` — uma notícia por arquivo Markdown.
 - `src/data/radar-status.json` — saúde da última execução, exibida no site.
+- `/radar-tributario/rss.xml` — feed RSS com as 50 publicações mais recentes.
 
 Toda notícia nasce com `revisado: false` e aviso de revisão humana pendente.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.

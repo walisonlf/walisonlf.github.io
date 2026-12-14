@@ -13,6 +13,10 @@ export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'ignore',
   output: 'static',
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: 'hover',
+  },
   integrations: [
     sitemap({
       filter: (page) => !page.includes('/404'),

@@ -5,6 +5,7 @@ import '../styles/global.css';
 import '../styles/paginas.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import WhatsAppFlutuante from '../components/WhatsAppFlutuante.astro';
 import SEO from '../components/SEO.astro';
 import { site } from '../config/site';
 
@@ -114,5 +115,6 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
       <slot />
     </main>
     <Footer />
+    <WhatsAppFlutuante />
   </body>
 </html>

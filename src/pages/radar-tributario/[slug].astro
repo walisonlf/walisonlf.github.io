@@ -63,6 +63,14 @@ const classeRelevancia: Record<RelevanciaRadar, string> = {
 const dataPublicacao = publicadoEm ? formatarDataLonga(publicadoEm) : 'Data não informada';
 const dataColeta = formatarDataHora(coletadoEm);
 
+const urlCompartilhavel = `${site.url}/radar-tributario/${noticia.id}`;
+const linkCompartilharWhatsApp = `https://wa.me/?text=${encodeURIComponent(
+  `${titulo} — Radar Tributário WLF: ${urlCompartilhavel}`,
+)}`;
+const linkCompartilharLinkedIn = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
+  urlCompartilhavel,
+)}`;
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'NewsArticle',
@@ -264,6 +272,43 @@ const jsonLd = {
           <a class="link-arrow" href="/radar-tributario#como-funciona">Como o Radar funciona</a>
         </div>
 
+        <div class="card">
+          <h2 class="titulo-lateral">Compartilhar</h2>
+          <p class="small muted">Encaminhe para quem precisa acompanhar o tema.</p>
+          <div class="compartilhar">
+            <a
+              class="btn btn--outline btn--sm"
+              href={linkCompartilharWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="whatsapp" size={16} />
+              WhatsApp
+              <span class="sr-only">(abre em nova aba)</span>
+            </a>
+            <a
+              class="btn btn--outline btn--sm"
+              href={linkCompartilharLinkedIn}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="linkedin" size={16} />
+              LinkedIn
+              <span class="sr-only">(abre em nova aba)</span>
+            </a>
+            <button
+              class="btn btn--ghost btn--sm"
+              type="button"
+              data-copiar-link
+              data-link={urlCompartilhavel}
+            >
+              <Icon name="link" size={16} />
+              Copiar link
+            </button>
+          </div>
+          <p class="small muted" data-copia-status role="status" aria-live="polite"></p>
+        </div>
+
         <div class="card card--navy">
           <h2 class="titulo-claro">Isso afeta a sua empresa?</h2>
           <p>
@@ -309,6 +354,45 @@ const jsonLd = {
   />
 </BaseLayout>
 
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copiar-link]').forEach((botao) => {
+    botao.addEventListener('click', async () => {
+      const link = botao.dataset.link ?? window.location.href;
+      const cartao = botao.closest('.card');
+      const status = cartao?.querySelector<HTMLElement>('[data-copia-status]');
+      let copiado = false;
+
+      try {
+        await navigator.clipboard.writeText(link);
+        copiado = true;
+      } catch {
+        // Fallback para navegadores antigos ou contexto sem permissão de clipboard.
+        const area = document.createElement('textarea');
+        area.value = link;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        try {
+          copiado = document.execCommand('copy');
+        } finally {
+          area.remove();
+        }
+      }
+
+      if (status) {
+        status.textContent = copiado
+          ? 'Link copiado.'
+          : 'Não foi possível copiar. Selecione o endereço do navegador.';
+        window.setTimeout(() => {
+          status.textContent = '';
+        }, 3000);
+      }
+    });
+  });
+</script>
+
 <style>
   .news-detail {
     grid-template-columns: minmax(0, 1fr);
@@ -334,5 +418,21 @@ const jsonLd = {
   .news-meta a {
     color: var(--navy-700);
     font-weight: 600;
+  }
+
+  .compartilhar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .compartilhar .btn {
+    flex: 1 1 auto;
+  }
+
+  [data-copia-status] {
+    min-height: 1.1em;
+    margin: 0.5rem 0 0;
+    color: var(--ok-700, #166534);
   }
 </style>
