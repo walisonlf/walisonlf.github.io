@@ -1,9 +1,9 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-14T20:54:21.796Z",
-  "ultimaExecucaoOk": "2026-12-14T20:54:21.796Z",
-  "totalItens": 41,
-  "totalNovos": 0,
+  "ultimaTentativa": "2026-12-14T21:08:29.220Z",
+  "ultimaExecucaoOk": "2026-12-14T21:08:29.220Z",
+  "totalItens": 45,
+  "totalNovos": 4,
   "iaUtilizada": false,
   "fontes": [
     {
@@ -13,7 +13,7 @@
       "ok": true,
       "itensLidos": 9,
       "itensNovos": 0,
-      "duracaoMs": 801,
+      "duracaoMs": 1154,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -24,21 +24,21 @@
       "ok": true,
       "itensLidos": 10,
       "itensNovos": 0,
-      "duracaoMs": 991,
+      "duracaoMs": 1182,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
     {
       "id": "nfse-noticias",
       "nome": "Portal Nacional da NFS-e — Notícias",
-      "tipo": "html",
-      "ok": false,
-      "itensLidos": 0,
-      "itensNovos": 0,
-      "duracaoMs": 659,
-      "erro": "Nenhum item encontrado na página HTML nfse-noticias. Seletores podem ter mudado.",
-      "observacao": null
+      "tipo": "json",
+      "ok": true,
+      "itensLidos": 20,
+      "itensNovos": 4,
+      "duracaoMs": 1814,
+      "erro": null,
+      "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     }
   ],
-  "aviso": "1 de 3 fonte(s) falharam nesta execução: nfse-noticias. O conteúdo anterior foi preservado."
+  "aviso": null
 }
