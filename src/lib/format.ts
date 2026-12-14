@@ -87,19 +87,33 @@ export function arredondar(valor: number, casas = 2): number {
   return Math.round((valor + Number.EPSILON) * fator) / fator;
 }
 
+/**
+ * Datas sem hora (AAAA-MM-DD) representam um dia de calendário, não um instante.
+ * Interpretá-las como meia-noite UTC fazia o dia voltar em Brasília.
+ */
+function prepararData(iso: string | Date): { data: Date; timeZone: string } {
+  if (typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    return { data: new Date(`${iso}T12:00:00Z`), timeZone: 'UTC' };
+  }
+  return {
+    data: typeof iso === 'string' ? new Date(iso) : iso,
+    timeZone: 'America/Sao_Paulo',
+  };
+}
+
 export function formatarData(iso: string | Date): string {
-  const data = typeof iso === 'string' ? new Date(iso) : iso;
+  const { data, timeZone } = prepararData(iso);
   if (Number.isNaN(data.getTime())) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
-    timeZone: 'America/Sao_Paulo',
+    timeZone,
   }).format(data);
 }
 
 export function formatarDataHora(iso: string | Date): string {
-  const data = typeof iso === 'string' ? new Date(iso) : iso;
+  const { data, timeZone } = prepararData(iso);
   if (Number.isNaN(data.getTime())) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
@@ -107,17 +121,17 @@ export function formatarDataHora(iso: string | Date): string {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
-    timeZone: 'America/Sao_Paulo',
+    timeZone,
   }).format(data);
 }
 
 export function formatarDataLonga(iso: string | Date): string {
-  const data = typeof iso === 'string' ? new Date(iso) : iso;
+  const { data, timeZone } = prepararData(iso);
   if (Number.isNaN(data.getTime())) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
     month: 'long',
     year: 'numeric',
-    timeZone: 'America/Sao_Paulo',
+    timeZone,
   }).format(data);
 }

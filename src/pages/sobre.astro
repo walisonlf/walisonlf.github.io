@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import Monograma from '../components/Monograma.astro';
 import CTABand from '../components/CTABand.astro';
 import { site } from '../config/site';
 import {
@@ -45,22 +44,6 @@ import {
     <div class="container split split--aside split--center">
       <div class="stack">
         <div class="perfil-card">
-          <div class="perfil-card__marca">
-            {site.foto ? (
-              <img
-                src={site.foto}
-                alt={`Retrato de ${site.responsavel}`}
-                width="120"
-                height="120"
-                loading="lazy"
-              />
-            ) : (
-              <div class="perfil-card__placeholder">
-                <Monograma size={58} />
-                <span>Foto em atualização</span>
-              </div>
-            )}
-          </div>
           <div>
             <span class="eyebrow">Responsável técnico</span>
             <h2>{site.responsavel}</h2>
@@ -219,41 +202,6 @@ import {
     border: 1px solid var(--ice-200);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-sm);
-  }
-
-  .perfil-card__marca {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 5rem;
-    height: 5rem;
-    background: var(--navy-900);
-    border-radius: 14px;
-    overflow: hidden;
-  }
-
-  .perfil-card__marca img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .perfil-card__placeholder {
-    display: grid;
-    place-items: center;
-    gap: 0.15rem;
-    width: 100%;
-    height: 100%;
-    text-align: center;
-  }
-
-  .perfil-card__placeholder span {
-    font-size: 0.5rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #9fb3c8;
-    padding: 0 0.2rem 0.35rem;
-    line-height: 1.3;
   }
 
   .perfil-card h2 {

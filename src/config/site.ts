@@ -13,8 +13,6 @@ export const site = {
   responsavel: 'Walison Leopoldino Ferreira Sol',
   responsavelCargo: 'Consultor fiscal e tributário',
   experiencia: 'Mais de 15 anos de atuação na área fiscal e tributária',
-  /** Foto profissional opcional: basta enviar o arquivo e definir o caminho. */
-  foto: import.meta.env.PUBLIC_WALISON_FOTO?.trim() || null,
 
   descricaoCurta:
     'Consultoria Fiscal e Reforma Tributária para empresas do Lucro Real e Lucro Presumido.',

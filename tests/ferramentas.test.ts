@@ -16,11 +16,22 @@ import { calcularComplexidade } from '../src/lib/ferramentas/complexidade.ts';
 import { resumirOrganizador, documentosDiagnostico } from '../src/lib/ferramentas/organizador-documentos.ts';
 import { avaliarErp, itensErp } from '../src/lib/ferramentas/checklist-erp.ts';
 import { termosGlossario, categoriasGlossario } from '../src/lib/ferramentas/glossario-data.ts';
-import { converterNumero, formatarMoeda, formatarPercentual } from '../src/lib/format.ts';
+import {
+  converterNumero,
+  formatarData,
+  formatarDataLonga,
+  formatarMoeda,
+  formatarPercentual,
+} from '../src/lib/format.ts';
 
 function respostasTodos(itens: { id: string }[], valor: string): Record<string, string> {
   return Object.fromEntries(itens.map((item) => [item.id, valor]));
 }
+
+test('datas: dia sem hora não volta um dia no fuso de Brasília', () => {
+  assert.equal(formatarData('2026-12-14'), '14/12/2026');
+  assert.equal(formatarDataLonga('2026-12-14'), '14 de dezembro de 2026');
+});
 
 test('checklist reforma: sem respostas gera nível alto e todas as pendências', () => {
   const resultado = avaliarReforma({});

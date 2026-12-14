@@ -4,7 +4,6 @@ import Icon from '../components/Icon.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import FAQ from '../components/FAQ.astro';
 import PlanCard from '../components/PlanCard.astro';
-import Monograma from '../components/Monograma.astro';
 import NewsCard from '../components/NewsCard.astro';
 import CTABand from '../components/CTABand.astro';
 import { site } from '../config/site';
@@ -355,39 +354,21 @@ const faqJsonLd = {
 
   <section class="section section--ice sobre-home">
     <div class="container sobre-home__grade">
-      <div class="sobre-home__retrato">
-        {site.foto ? (
-          <img
-            src={site.foto}
-            alt={`Retrato de ${site.responsavel}`}
-            width="360"
-            height="420"
-            loading="lazy"
-          />
-        ) : (
-          <div
-            class="sobre-home__placeholder"
-            role="img"
-            aria-label="Espaço reservado para foto profissional de Walison Leopoldino Ferreira Sol"
-          >
-            <Monograma size={64} />
-            <span>Foto profissional em atualização</span>
-          </div>
-        )}
-        <ul class="sobre-home__credenciais">
-          <li><Icon name="shield" size={16} /> CRC ativo</li>
-          <li><Icon name="database" size={16} /> SAP S/4HANA Key User</li>
-          <li><Icon name="clock" size={16} /> 15+ anos em rotinas fiscais</li>
-        </ul>
-      </div>
-      <div>
+      <div class="sobre-home__conteudo">
         <span class="eyebrow">Quem conduz</span>
         <h2>Walison Leopoldino Ferreira Sol</h2>
         <p>
-          Consultor fiscal e tributário, com mais de 15 anos em ICMS, ICMS-ST, DIFAL, PIS/Cofins,
-          obrigações acessórias, benefícios fiscais e importação. Somou vivência em SAP S/4HANA como
-          Key User, SAP Fiori e Tax One — a ponte entre a regra fiscal e o sistema que a executa.
+          Consultor fiscal e tributário, com mais de 15 anos em ICMS-ST, DIFAL, SPED/EFD e Reforma
+          Tributária. A atuação inclui ICMS, PIS/Cofins, obrigações acessórias, benefícios fiscais e
+          importação, com vivência em SAP S/4HANA como Key User, SAP Fiori e Tax One — a ponte entre
+          a regra fiscal e o sistema que a executa.
         </p>
+        <ul class="sobre-home__credenciais">
+          <li><Icon name="shield" size={16} /> CRC ativo</li>
+          <li><Icon name="clock" size={16} /> 15+ anos em rotinas fiscais</li>
+          <li><Icon name="database" size={16} /> SAP S/4HANA Key User</li>
+          <li><Icon name="map-pin" size={16} /> Contagem, BH e região</li>
+        </ul>
         <p>
           A WLF nasce para aproximar a operação, os sistemas e a decisão. O objetivo não é entregar
           uma lista infinita de erros, mas um mapa de riscos com prioridades defensáveis.
@@ -870,53 +851,20 @@ const faqJsonLd = {
 
   .sobre-home__grade {
     display: grid;
-    gap: clamp(2rem, 5vw, 3.5rem);
-    align-items: center;
   }
 
-  .sobre-home__retrato {
-    display: grid;
-    gap: 0.9rem;
-    max-width: 21rem;
+  .sobre-home__conteudo {
+    max-width: 52rem;
     min-width: 0;
-  }
-
-  .sobre-home__retrato img {
-    width: 100%;
-    height: auto;
-    border-radius: 16px;
-    border: 1px solid var(--line-200, #dfe5ec);
-    display: block;
-  }
-
-  .sobre-home__placeholder {
-    display: grid;
-    place-items: center;
-    gap: 0.75rem;
-    min-height: 11rem;
-    padding: 1.9rem 1.5rem;
-    border: 1px dashed var(--line-300, #c9d3df);
-    border-radius: 16px;
-    background:
-      radial-gradient(320px 200px at 50% 10%, rgba(201, 165, 72, 0.16), transparent 70%),
-      var(--white);
-    text-align: center;
-  }
-
-  .sobre-home__placeholder span {
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink-500);
-    line-height: 1.5;
   }
 
   .sobre-home__credenciais {
     list-style: none;
-    margin: 0;
+    margin: 1.25rem 0 0;
     padding: 0;
-    display: grid;
-    gap: 0.45rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
     font-size: 0.82rem;
     color: var(--ink-600);
   }
@@ -926,6 +874,10 @@ const faqJsonLd = {
     align-items: center;
     gap: 0.45rem;
     margin: 0;
+    padding: 0.38rem 0.7rem;
+    background: var(--white);
+    border: 1px solid var(--ice-200);
+    border-radius: 999px;
   }
 
   .sobre-home__credenciais svg {
@@ -958,8 +910,5 @@ const faqJsonLd = {
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    .sobre-home__grade {
-      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
-    }
   }
 </style>
