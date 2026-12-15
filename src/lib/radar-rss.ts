@@ -1,0 +1,94 @@
+/**
+ * Geração de RSS 2.0 para o Radar Tributário (feed geral e feeds por tema).
+ */
+
+export interface NoticiaRss {
+  id: string;
+  titulo: string;
+  categoria: string;
+  publicadoEm?: string | null;
+  coletadoEm: string;
+  resumoOficial?: string | null;
+  resumo: string;
+  quemAfetado?: readonly string[] | null;
+}
+
+export interface OpcoesFeedRss {
+  siteUrl: string;
+  siteNome: string;
+  titulo: string;
+  descricao: string;
+  link: string;
+  selfLink: string;
+  noticias: readonly NoticiaRss[];
+  limite?: number;
+}
+
+export function escaparXml(valor: string): string {
+  return String(valor ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+export function dataRss(valor: string | null | undefined): string {
+  const data = new Date(valor ?? '');
+  return Number.isNaN(data.getTime()) ? new Date().toUTCString() : data.toUTCString();
+}
+
+export function gerarRss({
+  siteUrl,
+  siteNome,
+  titulo,
+  descricao,
+  link,
+  selfLink,
+  noticias,
+  limite = 50,
+}: OpcoesFeedRss): string {
+  const base = siteUrl.replace(/\/+$/, '');
+  const itens = noticias
+    .slice(0, limite)
+    .map((noticia) => {
+      const itemLink = `${base}/radar-tributario/${noticia.id}`;
+      const descricaoItem = (noticia.resumoOficial || noticia.resumo).slice(0, 600);
+      const categorias = [
+        `      <category>${escaparXml(noticia.categoria)}</category>`,
+        ...(noticia.quemAfetado ?? []).map(
+          (afetado) => `      <category>${escaparXml(afetado)}</category>`,
+        ),
+      ].join('\n');
+
+      return [
+        '    <item>',
+        `      <title>${escaparXml(noticia.titulo)}</title>`,
+        `      <link>${escaparXml(itemLink)}</link>`,
+        `      <guid isPermaLink="true">${escaparXml(itemLink)}</guid>`,
+        `      <pubDate>${dataRss(noticia.publicadoEm ?? noticia.coletadoEm)}</pubDate>`,
+        categorias,
+        `      <dc:creator>${escaparXml(siteNome)}</dc:creator>`,
+        `      <description>${escaparXml(descricaoItem)}</description>`,
+        '    </item>',
+      ].join('\n');
+    })
+    .join('\n');
+
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">',
+    '  <channel>',
+    `    <title>${escaparXml(titulo)}</title>`,
+    `    <link>${escaparXml(link)}</link>`,
+    `    <description>${escaparXml(descricao)}</description>`,
+    '    <language>pt-BR</language>',
+    `    <atom:link href="${escaparXml(selfLink)}" rel="self" type="application/rss+xml" />`,
+    `    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
+    `    <generator>${escaparXml(siteNome)} — Radar Tributário</generator>`,
+    itens,
+    '  </channel>',
+    '</rss>',
+    '',
+  ].join('\n');
+}

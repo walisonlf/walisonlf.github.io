@@ -1,0 +1,213 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  alternarSalvo,
+  correspondeFiltros,
+  criarPreferenciasMeuRadar,
+  filtrosComPreferencias,
+  parsePreferenciasMeuRadar,
+  parseSalvos,
+  pontuarRelacionada,
+  selecionarRelacionadas,
+  serializarPreferenciasMeuRadar,
+  serializarSalvos,
+  type FiltrosRadar,
+  type ItemRadarFiltravel,
+  type NoticiaRelacionavel,
+} from '../src/lib/radar-filtros.ts';
+import { escaparXml, gerarRss } from '../src/lib/radar-rss.ts';
+
+const AGORA = Date.parse('2026-12-15T12:00:00Z');
+
+const itemBase: ItemRadarFiltravel = {
+  id: 'noticia-1',
+  categoria: 'Reforma Tributária',
+  relevancia: 'Relevante',
+  data: '2026-12-10T12:00:00Z',
+  busca: 'ibs cbs split payment industria',
+  afetados: ['Indústria', 'Lucro Real'],
+  prazo: true,
+  acao: true,
+};
+
+test('filtros: combina categoria, relevância, busca, afetado, regime, prazo e ação', () => {
+  assert.equal(correspondeFiltros(itemBase, {}, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { categoria: 'Reforma Tributária' }, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { categoria: 'NF-e' }, AGORA), false);
+  assert.equal(correspondeFiltros(itemBase, { relevancia: 'Relevante' }, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { busca: 'SPLIT payment' }, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { busca: 'nfs-e' }, AGORA), false);
+  assert.equal(correspondeFiltros(itemBase, { afetado: 'Indústria' }, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { afetado: 'Comércio' }, AGORA), false);
+  assert.equal(correspondeFiltros(itemBase, { regime: 'Lucro Real' }, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { regime: 'Simples Nacional' }, AGORA), false);
+  assert.equal(correspondeFiltros(itemBase, { comPrazo: true }, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { exigeAcao: true }, AGORA), true);
+  assert.equal(correspondeFiltros({ ...itemBase, prazo: false, acao: false }, { comPrazo: true }, AGORA), false);
+  assert.equal(correspondeFiltros({ ...itemBase, prazo: false, acao: false }, { exigeAcao: true }, AGORA), false);
+});
+
+test('filtros: período e salvos respeitam data e lista local', () => {
+  assert.equal(correspondeFiltros(itemBase, { periodoDias: 7 }, AGORA), true);
+  assert.equal(
+    correspondeFiltros({ ...itemBase, data: '2026-11-01T12:00:00Z' }, { periodoDias: 7 }, AGORA),
+    false,
+  );
+  assert.equal(correspondeFiltros(itemBase, { periodoDias: 30 }, AGORA), true);
+
+  assert.equal(
+    correspondeFiltros(itemBase, { apenasSalvos: true, salvos: ['noticia-1'] }, AGORA),
+    true,
+  );
+  assert.equal(
+    correspondeFiltros(itemBase, { apenasSalvos: true, salvos: ['outra'] }, AGORA),
+    false,
+  );
+  assert.equal(correspondeFiltros(itemBase, { apenasSalvos: false, salvos: [] }, AGORA), true);
+});
+
+test('meu radar: preferências fazem round-trip e descartam JSON inválido', () => {
+  const filtros: FiltrosRadar = {
+    busca: 'ignorada',
+    categoria: 'NF-e',
+    relevancia: 'Atenção',
+    periodoDias: 90,
+    afetado: 'Serviços',
+    regime: 'Simples Nacional',
+    comPrazo: true,
+    exigeAcao: true,
+    apenasSalvos: false,
+    salvos: [],
+  };
+  const prefs = criarPreferenciasMeuRadar(filtros, '2026-12-15T12:00:00.000Z');
+  const roundTrip = parsePreferenciasMeuRadar(serializarPreferenciasMeuRadar(prefs));
+  assert.deepEqual(roundTrip, prefs);
+
+  const aplicados = filtrosComPreferencias(
+    { ...filtros, busca: 'termo atual', apenasSalvos: true, salvos: ['x'] },
+    prefs,
+  );
+  assert.equal(aplicados.busca, 'termo atual');
+  assert.equal(aplicados.apenasSalvos, true);
+  assert.deepEqual(aplicados.salvos, ['x']);
+  assert.equal(aplicados.categoria, 'NF-e');
+  assert.equal(aplicados.afetado, 'Serviços');
+  assert.equal(aplicados.regime, 'Simples Nacional');
+  assert.equal(aplicados.comPrazo, true);
+
+  assert.equal(parsePreferenciasMeuRadar(null), null);
+  assert.equal(parsePreferenciasMeuRadar('{quebrado'), null);
+  assert.equal(parsePreferenciasMeuRadar('{"versao":99}'), null);
+  assert.equal(parsePreferenciasMeuRadar('[]'), null);
+});
+
+test('meu radar: período inválido cai para todo o histórico', () => {
+  const prefs = criarPreferenciasMeuRadar({ periodoDias: 999 });
+  assert.equal(prefs.periodoDias, 0);
+});
+
+test('salvos: alterna, deduplica e ignora conteúdo inválido', () => {
+  assert.deepEqual(parseSalvos(null), []);
+  assert.deepEqual(parseSalvos('não é json'), []);
+  assert.deepEqual(parseSalvos('{"id":"x"}'), []);
+  assert.deepEqual(parseSalvos('["a","b","a",2,"  "]'), ['a', 'b']);
+  assert.equal(serializarSalvos(['a', 'b', 'a']), '["a","b"]');
+
+  let ids = alternarSalvo([], 'noticia-1');
+  assert.deepEqual(ids, ['noticia-1']);
+  ids = alternarSalvo(ids, 'noticia-2');
+  assert.deepEqual(ids, ['noticia-1', 'noticia-2']);
+  ids = alternarSalvo(ids, 'noticia-1');
+  assert.deepEqual(ids, ['noticia-2']);
+});
+
+test('relacionadas: prioriza afinidade de tema e público, não só categoria', () => {
+  const base: NoticiaRelacionavel = {
+    id: 'base',
+    titulo: 'Nova regra de split payment no IBS para indústria',
+    resumo: 'Mudança no recolhimento do IBS afeta indústria e fluxo de caixa.',
+    categoria: 'Reforma Tributária',
+    quemAfetado: ['Indústria', 'Lucro Real'],
+    publicadoEm: '2026-12-10T12:00:00Z',
+  };
+  const mesmaCategoriaSemTema: NoticiaRelacionavel = {
+    id: 'categoria',
+    titulo: 'Resumo semanal de publicações',
+    resumo: 'Notícias diversas sem relação temática.',
+    categoria: 'Reforma Tributária',
+    quemAfetado: [],
+    publicadoEm: '2026-12-14T12:00:00Z',
+  };
+  const outroTemaComAfinidade: NoticiaRelacionavel = {
+    id: 'afinidade',
+    titulo: 'Split payment e fluxo de caixa na indústria',
+    resumo: 'Como o recolhimento do IBS impacta a indústria.',
+    categoria: 'IBS',
+    quemAfetado: ['Indústria'],
+    publicadoEm: '2026-12-01T12:00:00Z',
+  };
+  const irrelevante: NoticiaRelacionavel = {
+    id: 'irrelevante',
+    titulo: 'Agenda administrativa do órgão',
+    resumo: 'Reunião interna sem pauta fiscal.',
+    categoria: 'Benefícios fiscais',
+    quemAfetado: [],
+    publicadoEm: '2026-12-15T12:00:00Z',
+  };
+
+  assert.equal(pontuarRelacionada(base, base), -1);
+  assert.ok(pontuarRelacionada(base, outroTemaComAfinidade) > pontuarRelacionada(base, mesmaCategoriaSemTema));
+
+  const selecionadas = selecionarRelacionadas(base, [
+    mesmaCategoriaSemTema,
+    outroTemaComAfinidade,
+    irrelevante,
+  ]);
+  assert.deepEqual(
+    selecionadas.map((n) => n.id),
+    ['afinidade', 'categoria'],
+  );
+  assert.equal(selecionarRelacionadas(base, [irrelevante]).length, 0);
+});
+
+test('rss: gera XML escapado com links, categorias e limite de itens', () => {
+  assert.equal(escaparXml('A & B <C> "D"'), 'A &amp; B &lt;C&gt; &quot;D&quot;');
+
+  const xml = gerarRss({
+    siteUrl: 'https://walisonlf.github.io/',
+    siteNome: 'WLF Soluções Fiscais',
+    titulo: 'Radar — NF-e',
+    descricao: 'Feed de teste & validação',
+    link: 'https://walisonlf.github.io/radar-tributario/categoria/nf-e',
+    selfLink: 'https://walisonlf.github.io/radar-tributario/rss/nf-e.xml',
+    limite: 1,
+    noticias: [
+      {
+        id: 'noticia-a',
+        titulo: 'NF-e & NFC-e: mudança <relevante>',
+        categoria: 'NF-e',
+        publicadoEm: '2026-12-10T12:00:00Z',
+        coletadoEm: '2026-12-11T12:00:00Z',
+        resumoOficial: 'Resumo com & e <tags>.',
+        resumo: 'Outro resumo',
+        quemAfetado: ['Indústria'],
+      },
+      {
+        id: 'noticia-b',
+        titulo: 'Segunda notícia',
+        categoria: 'NF-e',
+        coletadoEm: '2026-12-11T12:00:00Z',
+        resumo: 'Não deve aparecer por causa do limite.',
+      },
+    ],
+  });
+
+  assert.match(xml, /<title>Radar — NF-e<\/title>/);
+  assert.match(xml, /<atom:link href="https:\/\/walisonlf\.github\.io\/radar-tributario\/rss\/nf-e\.xml"/);
+  assert.match(xml, /<title>NF-e &amp; NFC-e: mudança &lt;relevante&gt;<\/title>/);
+  assert.match(xml, /<link>https:\/\/walisonlf\.github\.io\/radar-tributario\/noticia-a<\/link>/);
+  assert.match(xml, /<category>Indústria<\/category>/);
+  assert.match(xml, /<dc:creator>WLF Soluções Fiscais<\/dc:creator>/);
+  assert.doesNotMatch(xml, /noticia-b/);
+});
