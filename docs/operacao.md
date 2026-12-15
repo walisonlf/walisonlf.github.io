@@ -71,7 +71,7 @@ Configuração no GitHub:
 |---|---|---|
 | `AI_API_KEY` | secret | chave do provedor (nunca versionar) |
 | `AI_BASE_URL` | variable | `https://integrate.api.nvidia.com/v1` |
-| `AI_MODEL` | variable | `moonshotai/kimi-k3.1-pro,nvidia/nemotron-3.5-super-vl-120b-a12b,stepfun-ai/step-5-preview` |
+| `AI_MODEL` | variable | `nvidia/nemotron-3.5-super-vl-120b-a12b,moonshotai/kimi-k3.1-pro,stepfun-ai/step-5-preview` |
 | `AI_MAX_ITEMS` | variable | `4` |
 
 Comportamento implementado em `radar/lib/ai.mjs`:
@@ -81,7 +81,7 @@ Comportamento implementado em `radar/lib/ai.mjs`:
 2. Cada modelo é tentado em sequência; falha, timeout ou resposta sem JSON válido
    passa para o próximo.
 3. A resposta é lida de `content` e, se necessário, de `reasoning_content`.
-4. `AI_TIMEOUT_MS` (padrão 75s) limita cada chamada e `AI_BUDGET_MS` (padrão 5 min)
+4. `AI_TIMEOUT_MS` (padrão 90s) limita cada chamada e `AI_BUDGET_MS` (padrão 4 min)
    limita o tempo total de IA por execução, para não estourar o timeout do workflow.
 5. Se todos falharem, a coleta continua com o classificador por regras.
 

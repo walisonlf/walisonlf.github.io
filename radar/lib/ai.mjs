@@ -20,14 +20,14 @@ export function iaMaxItens() {
 }
 
 export function iaTimeoutMs() {
-  const valor = Number.parseInt(process.env.AI_TIMEOUT_MS ?? '75000', 10);
-  return Number.isFinite(valor) && valor > 5000 ? Math.min(valor, 120000) : 75000;
+  const valor = Number.parseInt(process.env.AI_TIMEOUT_MS ?? '90000', 10);
+  return Number.isFinite(valor) && valor > 5000 ? Math.min(valor, 120000) : 90000;
 }
 
 /** Orçamento total de IA por execução, para não estourar o timeout do workflow. */
 export function iaOrcamentoMs() {
-  const valor = Number.parseInt(process.env.AI_BUDGET_MS ?? '300000', 10);
-  return Number.isFinite(valor) && valor > 30000 ? Math.min(valor, 480000) : 300000;
+  const valor = Number.parseInt(process.env.AI_BUDGET_MS ?? '240000', 10);
+  return Number.isFinite(valor) && valor > 30000 ? Math.min(valor, 480000) : 240000;
 }
 
 let inicioIa = null;
@@ -130,7 +130,7 @@ async function tentarModelo(modelo, system, user, baseUrl, timeoutMs) {
     body: JSON.stringify({
       model: modelo,
       temperature: 0.2,
-      max_tokens: 2000,
+      max_tokens: 3000,
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: user },
