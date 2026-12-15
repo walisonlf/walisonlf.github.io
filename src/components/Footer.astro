@@ -10,7 +10,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
   <div class="container">
     <div class="footer__topo">
       <div class="footer__marca">
-        <a class="footer__logo" href="/" aria-label="WLF Soluções Fiscais — página inicial">
+        <a class="footer__logo" href="/">
           <Monograma size={44} />
           <span>
             <span class="footer__nome">WLF</span>
@@ -176,6 +176,17 @@ import { urlWhatsApp } from '../lib/whatsapp';
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
+  }
+
+  .footer__acoes .btn--ghost {
+    color: #e6eef8;
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+
+  .footer__acoes .btn--ghost:hover {
+    color: var(--navy-950);
+    background: var(--gold-300);
+    border-color: var(--gold-300);
   }
 
   .footer__coluna {
