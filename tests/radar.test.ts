@@ -400,6 +400,9 @@ test('config: escopo descarta reuniões, eventos, apreensões e operações sem 
     'Comitê Gestor da NFS-e se reúne em Belo Horizonte/MG para homologar novas funcionalidades',
     'Receita Federal retém mercadorias avaliadas em R$ 2,2 milhões durante fiscalização de ônibus',
     'Operação Nafta II identifica R$ 1,18 bilhão em pedidos de ressarcimento sem respaldo',
+    'Operação Blefe apura indícios de crimes tributário e financeiro no setor de apostas online',
+    'Receita Federal conclui Operação Panaceia com mais de R$ 2,5 bilhões em créditos tributários lançados',
+    'Comitê Gestor e Receita Federal informam ajuste temporário no retorno do Fechamento Mensal da DeRE',
   ];
   for (const titulo of descartar) assert.ok(fora.test(titulo), `não descartou: ${titulo}`);
 
@@ -408,6 +411,7 @@ test('config: escopo descarta reuniões, eventos, apreensões e operações sem 
     'Liberadas novas APIs para Apuração de CBS',
     'Resolução CGIBS nº 23 regulamenta obrigações acessórias do IBS',
     'Receita Federal publica nova regra de crédito de PIS/Cofins',
+    'Operação de importação por encomenda tem novas regras de tributação',
   ];
   for (const titulo of manter) assert.ok(!fora.test(titulo), `descartou indevidamente: ${titulo}`);
 });

@@ -31,3 +31,6 @@ evitar que os mesmos itens sejam recoletados.
 | 14/12/2026 | Receita Federal retém mercadorias avaliadas em R$ 2,2 milhões durante fiscalização de ônibus de turismo em Foz do Iguaçu | Apreensão e fiscalização de transporte; fora do escopo tributário do Radar. |
 | 14/12/2026 | Reforma Tributária: Receita Federal e Comitê Gestor do IBS consolidam regras sobre documentos fiscais eletrônicos | Duplicidade. Mantida a versão do CGIBS, que cita o Ato Conjunto RFB/CGIBS nº 12. |
 | 03/12/2026 | Programa de Conformidade tem como principal meta trazer segurança aos contribuintes, diz Presidente do CGIBS | Declaração institucional que repete o anúncio do programa, sem regra ou procedimento novo. Mantida a publicação sobre o programa. |
+| 15/12/2026 | Comitê Gestor e Receita Federal informam ajuste temporário no retorno do Fechamento Mensal da DeRE | Aviso operacional sobre sistema, sem alteração de regra ou obrigação. |
+| 15/12/2026 | Operação Blefe apura indícios de crimes tributário e financeiro no setor de apostas online | Operação de fiscalização; não altera regra, prazo ou obrigação. |
+| 15/12/2026 | Receita Federal conclui Operação Panaceia com mais de R$ 2,5 bilhões em créditos tributários lançados | Operação de fiscalização; não altera regra, prazo ou obrigação. |
