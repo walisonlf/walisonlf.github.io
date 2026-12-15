@@ -1,10 +1,10 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-15T15:20:35.781Z",
-  "ultimaExecucaoOk": "2026-12-15T15:20:35.781Z",
+  "ultimaTentativa": "2026-12-15T15:34:20.149Z",
+  "ultimaExecucaoOk": "2026-12-15T15:34:20.149Z",
   "totalItens": 56,
-  "totalNovos": 7,
-  "iaUtilizada": true,
+  "totalNovos": 0,
+  "iaUtilizada": false,
   "fontes": [
     {
       "id": "rfb-noticias",
@@ -12,8 +12,8 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 6,
-      "itensNovos": 1,
-      "duracaoMs": 36288,
+      "itensNovos": 0,
+      "duracaoMs": 1136,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -24,7 +24,7 @@
       "ok": true,
       "itensLidos": 8,
       "itensNovos": 0,
-      "duracaoMs": 985,
+      "duracaoMs": 1135,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -35,7 +35,7 @@
       "ok": true,
       "itensLidos": 13,
       "itensNovos": 0,
-      "duracaoMs": 1802,
+      "duracaoMs": 789,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -46,7 +46,7 @@
       "ok": true,
       "itensLidos": 15,
       "itensNovos": 0,
-      "duracaoMs": 156,
+      "duracaoMs": 187,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -57,7 +57,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 154,
+      "duracaoMs": 174,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -68,7 +68,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 144,
+      "duracaoMs": 164,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -78,8 +78,8 @@
       "tipo": "json",
       "ok": true,
       "itensLidos": 17,
-      "itensNovos": 6,
-      "duracaoMs": 208252,
+      "itensNovos": 0,
+      "duracaoMs": 409,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     }
