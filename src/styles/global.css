@@ -726,8 +726,8 @@ hr {
 }
 
 .badge--navy {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--gold-300);
+  background: var(--navy-900);
+  color: var(--white);
 }
 
 .check-list {
