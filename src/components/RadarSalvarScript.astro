@@ -1,0 +1,69 @@
+---
+// Script compartilhado de "salvar para ler depois" (localStorage).
+// Incluído no BaseLayout para funcionar em qualquer página com botões [data-salvar-noticia].
+---
+<script>
+  import {
+    CHAVE_SALVOS,
+    alternarSalvo,
+    parseSalvos,
+    serializarSalvos,
+  } from '../lib/radar-filtros';
+
+  function lerSalvos(): string[] {
+    try {
+      return parseSalvos(window.localStorage.getItem(CHAVE_SALVOS));
+    } catch {
+      return [];
+    }
+  }
+
+  function gravarSalvos(ids: string[]): void {
+    try {
+      window.localStorage.setItem(CHAVE_SALVOS, serializarSalvos(ids));
+    } catch {
+      // Navegador sem armazenamento local: o botão continua alternando em memória.
+    }
+  }
+
+  function atualizarBotoes(ids: readonly string[]): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-salvar-noticia]').forEach((botao) => {
+      const id = botao.dataset.noticiaId ?? '';
+      const ativo = id !== '' && ids.includes(id);
+      botao.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+      const rotulo = botao.querySelector<HTMLElement>('[data-salvar-rotulo]');
+      if (rotulo) {
+        rotulo.textContent = ativo
+          ? botao.dataset.rotuloSalvo ?? 'Salvo'
+          : botao.dataset.rotuloInativo ?? 'Salvar';
+      }
+      botao.title = ativo ? 'Remover dos salvos' : 'Salvar para ler depois';
+    });
+  }
+
+  function atualizar(salvos: string[]): void {
+    atualizarBotoes(salvos);
+    document.dispatchEvent(
+      new CustomEvent('radar:salvos-atualizados', { detail: { salvos } }),
+    );
+  }
+
+  document.addEventListener('click', (event) => {
+    const alvo = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+      '[data-salvar-noticia]',
+    );
+    if (!alvo) return;
+    event.preventDefault();
+    const id = alvo.dataset.noticiaId ?? '';
+    if (!id) return;
+    const salvos = alternarSalvo(lerSalvos(), id);
+    gravarSalvos(salvos);
+    atualizar(salvos);
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === CHAVE_SALVOS) atualizarBotoes(lerSalvos());
+  });
+
+  atualizarBotoes(lerSalvos());
+</script>

@@ -6,6 +6,7 @@ import '../styles/paginas.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFlutuante from '../components/WhatsAppFlutuante.astro';
+import RadarSalvarScript from '../components/RadarSalvarScript.astro';
 import SEO from '../components/SEO.astro';
 import { site } from '../config/site';
 
@@ -126,5 +127,6 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
     </main>
     <Footer />
     <WhatsAppFlutuante />
+    <RadarSalvarScript />
   </body>
 </html>

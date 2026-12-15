@@ -42,6 +42,13 @@ const outras = categoriasRadar.filter((item) => item !== categoria);
   descricao={`Publicações oficiais monitoradas pelo WLF Radar Tributário na categoria ${categoria}. Fonte, data e link original em cada item.`}
   palavrasChave={[categoria, 'radar tributário', 'publicações oficiais', 'reforma tributária']}
 >
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/rss+xml"
+    title={`Radar Tributário — ${categoria}`}
+    href={`/radar-tributario/rss/${categoriaSlug(categoria)}.xml`}
+  />
   <PageHero
     eyebrow="Radar Tributário · Categoria"
     titulo={categoria}
@@ -66,6 +73,14 @@ const outras = categoriasRadar.filter((item) => item !== categoria);
       <a class="btn btn--gold" href="/radar-tributario">
         Ver todas as categorias
         <Icon name="arrow-right" size={16} />
+      </a>
+      <a
+        class="btn btn--ghost"
+        href={`/radar-tributario/rss/${categoriaSlug(categoria)}.xml`}
+        type="application/rss+xml"
+      >
+        <Icon name="rss" size={16} />
+        Assinar RSS de {categoria}
       </a>
     </div>
   </PageHero>

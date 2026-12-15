@@ -59,6 +59,7 @@ const busca = [
 <article
   class:list={['card', 'news-card', { 'news-card--compacto': compacto }]}
   data-noticia
+  data-noticia-id={id}
   data-categoria={categoria}
   data-relevancia={relevancia}
   data-data={publicadoEm ?? ''}
@@ -79,6 +80,20 @@ const busca = [
         Verificado
       </span>
     )}
+    <button
+      type="button"
+      class="news-card__salvar"
+      data-salvar-noticia
+      data-noticia-id={id}
+      data-rotulo-inativo="Salvar"
+      data-rotulo-salvo="Salvo"
+      aria-pressed="false"
+      aria-label={`Salvar para ler depois: ${titulo}`}
+      title="Salvar para ler depois"
+    >
+      <Icon name="star" size={14} />
+      <span data-salvar-rotulo>Salvar</span>
+    </button>
   </div>
 
   <h3 class="news-card__titulo">
@@ -132,6 +147,35 @@ const busca = [
 
   .news-card__topo a.badge {
     text-decoration: none;
+  }
+
+  .news-card__salvar {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 32px;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--ice-300);
+    border-radius: var(--radius-full);
+    background: var(--white);
+    color: var(--ink-600);
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--dur) var(--ease);
+  }
+
+  .news-card__salvar:hover {
+    border-color: var(--navy-600);
+    color: var(--navy-800);
+  }
+
+  .news-card__salvar[aria-pressed='true'] {
+    background: var(--gold-500, #e6b422);
+    border-color: var(--gold-500, #e6b422);
+    color: var(--navy-900);
   }
 
   .news-card__titulo {

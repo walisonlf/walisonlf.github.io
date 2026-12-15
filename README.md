@@ -58,7 +58,9 @@ O coletor fica em `radar/` e roda em Node puro:
 - `radar/state.json` — memória de deduplicação (versionada de propósito).
 - `src/content/news/` — uma notícia por arquivo Markdown.
 - `src/data/radar-status.json` — saúde da última execução, exibida no site.
-- `/radar-tributario/rss.xml` — feed RSS com as 50 publicações mais recentes.
+- `/radar-tributario/rss.xml` - feed RSS com as 50 publicações mais recentes.
+- `/radar-tributario/rss/<categoria>.xml` e `/radar-tributario/rss/afetado-<segmento>.xml` - feeds RSS por categoria e por público afetado.
+- `/radar-tributario/reuniao` - modo reunião imprimível com as publicações salvas neste navegador (`?item=<slug>` inclui uma publicação específica).
 
 Fontes com coleta automática hoje: notícias da Receita Federal (RSS), do CGIBS
 (RSS) e do Portal Nacional da NFS-e (API Plone), além das seções de **atos
@@ -79,6 +81,12 @@ verificação (`iaVerificacao`, `confianca`, `verificado`). Sem trecho localizad
 texto oficial, o item nunca é marcado como verificado. O cache de conferências fica
 em `radar/ai-cache.json` e o painel `/radar-tributario/#transparencia` resume
 modelos, latência, fallbacks, tokens e custo estimado quando configurado.
+
+A listagem do Radar permite filtrar por busca, categoria, relevância, período,
+público afetado, regime tributário, prazo citado, “exige ação” e itens salvos. Os
+filtros ficam guardados no `localStorage` como “Meu Radar”, os itens podem ser
+salvos para leitura posterior e o artigo mostra relacionadas por tema e público
+afetado. Nada disso envia dados para servidor.
 
 Execução segura, sem gravar nada:
 

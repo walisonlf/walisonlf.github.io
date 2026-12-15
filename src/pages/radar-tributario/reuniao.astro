@@ -1,0 +1,461 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../config/site';
+
+const noticias = (await getCollection('noticias')).sort(
+  (a, b) =>
+    Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) -
+    Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),
+);
+
+const dados = noticias.map((noticia) => ({
+  id: noticia.id,
+  titulo: noticia.data.titulo,
+  categoria: noticia.data.categoria,
+  relevancia: noticia.data.relevancia,
+  fonte: noticia.data.fonte,
+  orgao: noticia.data.orgao,
+  url: noticia.data.url,
+  publicadoEm: noticia.data.publicadoEm ?? null,
+  coletadoEm: noticia.data.coletadoEm,
+  resumo: noticia.data.resumo,
+  resumoOficial: noticia.data.resumoOficial,
+  oQueMudou: noticia.data.oQueMudou ?? null,
+  quemAfetado: noticia.data.quemAfetado,
+  prazo: noticia.data.prazo ?? null,
+  acaoSugerida: noticia.data.acaoSugerida ?? null,
+  trechoApoio: noticia.data.trechoApoio ?? null,
+  verificado: Boolean(noticia.data.verificado),
+  iaVerificacao: noticia.data.iaVerificacao ?? null,
+}));
+
+// Evita que o JSON quebre o fechamento da tag <script>.
+const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
+---
+
+<BaseLayout
+  titulo="Modo reunião — Radar Tributário"
+  descricao="Monte uma pauta de reunião imprimível com as publicações salvas no Radar Tributário, com impacto, prazo, ação sugerida e link oficial."
+  palavrasChave={['radar tributário', 'modo reunião', 'pauta fiscal', 'reforma tributária']}
+  noindex
+>
+  <PageHero
+    eyebrow="Radar Tributário · Modo reunião"
+    titulo="Pauta de reunião imprimível"
+    lead="As publicações que você salvou no Radar aparecem aqui em formato de pauta: o que mudou, quem é afetado, prazo citado, ação sugerida e link para a fonte oficial. Nada é enviado para servidor — a seleção fica apenas neste navegador."
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Radar Tributário', href: '/radar-tributario' },
+      { rotulo: 'Modo reunião' },
+    ]}
+    meta={[
+      { icone: 'printer', texto: 'Pronto para imprimir ou salvar em PDF' },
+      { icone: 'star', texto: 'Usa os itens salvos neste navegador' },
+      { icone: 'shield', texto: 'Fonte oficial em cada item' },
+    ]}
+  >
+    <div class="btn-row no-print">
+      <button type="button" class="btn btn--gold btn--lg" data-imprimir-reuniao>
+        <Icon name="printer" size={16} />
+        Imprimir / salvar PDF
+      </button>
+      <a class="btn btn--ghost btn--lg" href="/radar-tributario">
+        Voltar ao Radar
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container reuniao">
+      <div class="print-only print-header">
+        <strong>{site.nome}</strong>
+        <span>Pauta de reunião — Radar Tributário</span>
+        <span data-reuniao-data-geracao></span>
+      </div>
+
+      <div class="reuniao-controles no-print">
+        <p class="small muted" data-reuniao-status role="status" aria-live="polite"></p>
+        <button type="button" class="btn btn--ghost btn--sm" data-reuniao-limpar>
+          Remover itens salvos
+        </button>
+      </div>
+
+      <div class="radar-vazio" data-reuniao-vazio hidden>
+        <strong>Nenhuma publicação na pauta ainda.</strong>
+        <p>
+          Salve publicações pelo botão “Salvar” nos cards do Radar ou abra o “Modo reunião” a partir
+          de uma notícia. Os itens salvos ficam apenas neste navegador.
+        </p>
+        <a class="btn btn--outline btn--sm" href="/radar-tributario">
+          Escolher publicações no Radar
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+
+      <div class="reuniao-lista" data-reuniao-lista></div>
+
+      <div class="aviso aviso--neutral reuniao-aviso" role="note">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Uso interno.</strong> Esta pauta organiza publicações oficiais e sínteses
+          automáticas para discussão. Não substitui a leitura da fonte oficial nem constitui
+          orientação fiscal para caso concreto.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="radar-reuniao-dados" set:html={dadosJson}></script>
+</BaseLayout>
+
+<style>
+  .reuniao {
+    max-width: 920px;
+  }
+
+  .reuniao-controles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .reuniao-controles p {
+    margin: 0;
+  }
+
+  .reuniao-lista {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .reuniao-aviso {
+    margin-top: 1.5rem;
+  }
+
+  .reuniao-vazio {
+    margin-bottom: 1rem;
+  }
+</style>
+
+<script>
+  import { CHAVE_SALVOS, parseSalvos, serializarSalvos } from '../../lib/radar-filtros';
+
+  interface ItemReuniao {
+    id: string;
+    titulo: string;
+    categoria: string;
+    relevancia: string;
+    fonte: string;
+    orgao: string;
+    url: string;
+    publicadoEm: string | null;
+    coletadoEm: string;
+    resumo: string;
+    resumoOficial: string;
+    oQueMudou: string | null;
+    quemAfetado: string[];
+    prazo: string | null;
+    acaoSugerida: string | null;
+    trechoApoio: string | null;
+    verificado: boolean;
+    iaVerificacao: string | null;
+  }
+
+  const dados = JSON.parse(
+    document.getElementById('radar-reuniao-dados')?.textContent ?? '[]',
+  ) as ItemReuniao[];
+  const mapa = new Map(dados.map((item) => [item.id, item]));
+  const lista = document.querySelector<HTMLElement>('[data-reuniao-lista]');
+  const vazio = document.querySelector<HTMLElement>('[data-reuniao-vazio]');
+  const status = document.querySelector<HTMLElement>('[data-reuniao-status]');
+  const botaoLimpar = document.querySelector<HTMLButtonElement>('[data-reuniao-limpar]');
+  const dataGeracao = document.querySelector<HTMLElement>('[data-reuniao-data-geracao]');
+
+  const params = new URLSearchParams(window.location.search);
+  const itensUrl = (params.get('item') ?? '')
+    .split(',')
+    .map((id) => id.trim())
+    .filter((id) => id && mapa.has(id));
+  const removidos = new Set<string>();
+
+  function lerSalvos(): string[] {
+    try {
+      return parseSalvos(window.localStorage.getItem(CHAVE_SALVOS));
+    } catch {
+      return [];
+    }
+  }
+
+  function gravarSalvos(ids: string[]): void {
+    try {
+      window.localStorage.setItem(CHAVE_SALVOS, serializarSalvos(ids));
+    } catch {
+      // Sem armazenamento local, a seleção vale só para esta página.
+    }
+  }
+
+  function escapar(valor: string | null | undefined): string {
+    return String(valor ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function urlSegura(valor: string | null | undefined): string {
+    try {
+      const url = new URL(String(valor ?? ''));
+      return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '#';
+    } catch {
+      return '#';
+    }
+  }
+
+  function formatarData(iso: string | null | undefined): string {
+    if (!iso) return 'Data não informada';
+    const data = new Date(iso);
+    if (Number.isNaN(data.getTime())) return 'Data não informada';
+    return data.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  }
+
+  function idsSelecionados(): string[] {
+    const salvos = lerSalvos();
+    const ids: string[] = [];
+    for (const id of [...itensUrl, ...salvos]) {
+      if (!mapa.has(id) || removidos.has(id) || ids.includes(id)) continue;
+      ids.push(id);
+    }
+    return ids;
+  }
+
+  function renderizar(): void {
+    if (!lista) return;
+    const ids = idsSelecionados();
+    if (status) {
+      status.textContent =
+        ids.length === 0
+          ? 'Nenhuma publicação selecionada.'
+          : ids.length === 1
+            ? '1 publicação na pauta.'
+            : `${ids.length} publicações na pauta.`;
+    }
+    if (vazio) vazio.hidden = ids.length > 0;
+    if (botaoLimpar) botaoLimpar.hidden = lerSalvos().length === 0;
+
+    lista.innerHTML = ids
+      .map((id) => {
+        const item = mapa.get(id);
+        if (!item) return '';
+        const afetados = item.quemAfetado ?? [];
+        const ficha = [
+          item.oQueMudou
+            ? `<div><dt>O que mudou</dt><dd>${escapar(item.oQueMudou)}</dd></div>`
+            : '',
+          afetados.length > 0
+            ? `<div><dt>Quem é afetado</dt><dd>${escapar(afetados.join(' · '))}</dd></div>`
+            : '',
+          item.prazo
+            ? `<div><dt>Prazo citado</dt><dd>${escapar(item.prazo)}</dd></div>`
+            : '',
+          item.acaoSugerida
+            ? `<div><dt>Ação sugerida</dt><dd>${escapar(item.acaoSugerida)}</dd></div>`
+            : '',
+        ]
+          .filter(Boolean)
+          .join('');
+
+        const verificacao = item.verificado
+          ? 'Fidelidade conferida automaticamente'
+          : item.iaVerificacao === 'parcial'
+            ? 'Verificação parcial'
+            : 'Não verificado';
+
+        return `
+          <article class="card reuniao-item" data-reuniao-item="${escapar(item.id)}">
+            <div class="reuniao-item__topo">
+              <span class="badge badge--info">${escapar(item.categoria)}</span>
+              <span class="badge badge--navy">${escapar(item.relevancia)}</span>
+              <button
+                type="button"
+                class="btn btn--ghost btn--sm no-print"
+                data-reuniao-remover="${escapar(item.id)}"
+              >
+                Remover
+              </button>
+            </div>
+            <h2 class="reuniao-item__titulo">
+              <a href="/radar-tributario/${encodeURIComponent(item.id)}">${escapar(item.titulo)}</a>
+            </h2>
+            <p class="small muted reuniao-item__meta">
+              ${escapar(item.orgao)} · ${escapar(item.fonte)} · Publicado em ${formatarData(item.publicadoEm)}
+            </p>
+            ${ficha ? `<dl class="reuniao-ficha">${ficha}</dl>` : ''}
+            <p class="reuniao-item__resumo">${escapar(item.resumo)}</p>
+            ${
+              item.trechoApoio
+                ? `<blockquote class="reuniao-item__trecho">${escapar(item.trechoApoio)}</blockquote>`
+                : ''
+            }
+            <p class="small muted">
+              ${escapar(verificacao)}. Confirme prazo, abrangência e exceções no texto oficial.
+            </p>
+            <div class="reuniao-item__links">
+              <a class="btn btn--outline btn--sm" href="${escapar(urlSegura(item.url))}" target="_blank" rel="noopener noreferrer">
+                Abrir fonte oficial
+              </a>
+              <a class="btn btn--ghost btn--sm no-print" href="/radar-tributario/${encodeURIComponent(item.id)}">
+                Ver no Radar
+              </a>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+  }
+
+  lista?.addEventListener('click', (event) => {
+    const botao = (event.target as HTMLElement | null)?.closest<HTMLButtonElement>(
+      '[data-reuniao-remover]',
+    );
+    if (!botao) return;
+    const id = botao.dataset.reuniaoRemover ?? '';
+    if (!id) return;
+    removidos.add(id);
+    gravarSalvos(lerSalvos().filter((salvo) => salvo !== id));
+    renderizar();
+  });
+
+  botaoLimpar?.addEventListener('click', () => {
+    gravarSalvos([]);
+    renderizar();
+  });
+
+  document.querySelector('[data-imprimir-reuniao]')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  if (dataGeracao) {
+    dataGeracao.textContent = new Date().toLocaleDateString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+    });
+  }
+
+  renderizar();
+</script>
+
+<style is:global>
+  .reuniao-item {
+    display: grid;
+    gap: 0.65rem;
+    padding: 1.15rem 1.25rem;
+  }
+
+  .reuniao-item__topo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .reuniao-item__topo [data-reuniao-remover] {
+    margin-left: auto;
+  }
+
+  .reuniao-item__titulo {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.4;
+  }
+
+  .reuniao-item__titulo a {
+    color: var(--navy-900);
+    text-decoration: none;
+  }
+
+  .reuniao-item__meta {
+    margin: 0;
+  }
+
+  .reuniao-ficha {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.75rem 0.9rem;
+    background: var(--ice-50);
+    border-radius: var(--radius-md);
+  }
+
+  .reuniao-ficha > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 150px) minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .reuniao-ficha dt {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-600);
+  }
+
+  .reuniao-ficha dd {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-800);
+  }
+
+  .reuniao-item__resumo {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-700);
+  }
+
+  .reuniao-item__trecho {
+    margin: 0;
+    padding-left: 0.85rem;
+    border-left: 3px solid var(--gold-500);
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--ink-600);
+  }
+
+  .reuniao-item__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media print {
+    .reuniao-item {
+      border: 1px solid #999;
+      box-shadow: none;
+      padding: 0.75rem 0.9rem;
+      break-inside: avoid;
+    }
+
+    .reuniao-ficha {
+      background: #fff;
+      border: 1px solid #ccc;
+    }
+
+    .reuniao-item__links {
+      display: none;
+    }
+
+    .reuniao-ficha > div {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.1rem;
+    }
+  }
+</style>

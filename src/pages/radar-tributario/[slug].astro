@@ -17,6 +17,7 @@ import {
   type VerificacaoRadar,
 } from '../../data/radar';
 import { impactoDaCategoria } from '../../data/radar-impacto';
+import { selecionarRelacionadas } from '../../lib/radar-filtros';
 import { formatarDataLonga, formatarDataHora } from '../../lib/format';
 
 export async function getStaticPaths() {
@@ -66,14 +67,27 @@ const estadoVerificacao: VerificacaoRadar | null = verificado
   : (iaVerificacao ?? null);
 
 const todas = await getCollection('noticias');
-const relacionadas = todas
-  .filter((item) => item.id !== noticia.id && item.data.categoria === categoria)
-  .sort(
-    (a, b) =>
-      Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) -
-      Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),
-  )
-  .slice(0, 3);
+const relacionadas = selecionarRelacionadas(
+  {
+    id: noticia.id,
+    titulo,
+    resumo,
+    categoria,
+    quemAfetado,
+    publicadoEm: publicadoEm ?? null,
+    coletadoEm,
+  },
+  todas.map((item) => ({
+    ...item,
+    titulo: item.data.titulo,
+    resumo: item.data.resumo,
+    categoria: item.data.categoria,
+    quemAfetado: item.data.quemAfetado,
+    publicadoEm: item.data.publicadoEm ?? null,
+    coletadoEm: item.data.coletadoEm,
+  })),
+  3,
+);
 
 const classeRelevancia: Record<RelevanciaRadar, string> = {
   Informativo: 'badge--info',
@@ -129,6 +143,13 @@ const jsonLd = {
   palavrasChave={[categoria, 'radar tributário', fonte, orgao]}
   jsonLd={jsonLd}
 >
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/rss+xml"
+    title={`Radar Tributário — ${categoria}`}
+    href={`/radar-tributario/rss/${categoriaSlug(categoria)}.xml`}
+  />
   <PageHero
     eyebrow={`Radar Tributário · ${categoria}`}
     titulo={titulo}
@@ -155,6 +176,22 @@ const jsonLd = {
         <Icon name="external-link" size={17} />
         {ehDocumento ? 'Abrir documento oficial (PDF)' : 'Ler a publicação original'}
         <span class="sr-only">(abre em nova aba)</span>
+      </a>
+      <button
+        type="button"
+        class="btn btn--ghost btn--lg"
+        data-salvar-noticia
+        data-noticia-id={noticia.id}
+        data-rotulo-inativo="Salvar para depois"
+        data-rotulo-salvo="Salvo para depois"
+        aria-pressed="false"
+      >
+        <Icon name="star" size={16} />
+        <span data-salvar-rotulo>Salvar para depois</span>
+      </button>
+      <a class="btn btn--ghost btn--lg" href={`/radar-tributario/reuniao?item=${noticia.id}`}>
+        <Icon name="printer" size={16} />
+        Modo reunião
       </a>
       <a class="btn btn--ghost btn--lg" href="/radar-tributario">Voltar ao Radar</a>
     </div>
@@ -510,8 +547,11 @@ const jsonLd = {
     <section class="section section--ice">
       <div class="container">
         <header class="section-header">
-          <span class="eyebrow">No mesmo tema</span>
-          <h2>Outras publicações de {categoria}.</h2>
+          <span class="eyebrow">Relacionadas</span>
+          <h2>Publicações relacionadas por tema e público afetado.</h2>
+          <p class="lead">
+            Selecionadas por afinidade de categoria, público afetado e termos do título e do resumo.
+          </p>
         </header>
         <div class="grid grid-3">
           {relacionadas.map((item) => <NewsCard noticia={item} compacto />)}

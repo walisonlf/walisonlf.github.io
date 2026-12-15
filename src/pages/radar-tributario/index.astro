@@ -9,12 +9,16 @@ import { getCollection } from 'astro:content';
 import { site } from '../../config/site';
 import {
   categoriasRadar,
-  relevanciasRadar,
+  categoriaSlug,
   descricaoRelevancia,
   fontesMonitoradas,
-  statusRadar,
+  relevanciasRadar,
+  segmentosAfetados,
+  segmentoSlug,
   statusAtualizacao,
+  statusRadar,
 } from '../../data/radar';
+import { REGIMES_TRIBUTARIOS } from '../../lib/radar-filtros';
 import { formatarDataHora } from '../../lib/format';
 
 const noticias = (await getCollection('noticias')).sort(
@@ -53,6 +57,13 @@ const jsonLd = {
   palavrasChave={['radar tributário', 'notícias fiscais', 'reforma tributária', 'ato conjunto', 'nota técnica', 'resolução CGIBS', 'IBS', 'CBS', 'Receita Federal']}
   jsonLd={jsonLd}
 >
+  <link
+    slot="head"
+    rel="alternate"
+    type="application/rss+xml"
+    title="Radar Tributário — WLF Soluções Fiscais"
+    href={`${site.url}/radar-tributario/rss.xml`}
+  />
   <PageHero
     eyebrow="WLF Radar Tributário"
     titulo="A publicação oficial, separada da leitura automática e da análise."
@@ -158,7 +169,7 @@ const jsonLd = {
             <select class="select" id="radar-categoria" data-categoria-radar>
               <option value="todas">Todas as categorias</option>
               {categoriasComItens.map((categoria) => (
-                <option value={categoria}>
+                <option value={categoria} data-slug={categoriaSlug(categoria)}>
                   {categoria} ({contagemCategoria.get(categoria)})
                 </option>
               ))}
@@ -181,6 +192,54 @@ const jsonLd = {
               <option value="365">Últimos 12 meses</option>
             </select>
           </div>
+          <div class="field">
+            <label for="radar-afetado">Público afetado</label>
+            <select class="select" id="radar-afetado" data-afetado-radar>
+              <option value="">Todos os públicos</option>
+              {segmentosAfetados.map((segmento) => (
+                <option value={segmento} data-slug={segmentoSlug(segmento)}>
+                  {segmento}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div class="field">
+            <label for="radar-regime">Regime tributário</label>
+            <select class="select" id="radar-regime" data-regime-radar>
+              <option value="">Todos os regimes</option>
+              {REGIMES_TRIBUTARIOS.map((regime) => <option value={regime}>{regime}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div class="radar-checks">
+          <label class="radar-check">
+            <input type="checkbox" data-prazo-radar />
+            <span>Com prazo citado</span>
+          </label>
+          <label class="radar-check">
+            <input type="checkbox" data-acao-radar />
+            <span>Exige ação</span>
+          </label>
+          <label class="radar-check">
+            <input type="checkbox" data-apenas-salvos-radar />
+            <span>Somente salvos</span>
+          </label>
+        </div>
+
+        <div class="radar-meu">
+          <p class="radar-meu__texto" data-meu-radar-status role="status" aria-live="polite">
+            Ajuste os filtros e eles ficam salvos neste navegador.
+          </p>
+          <div class="radar-meu__acoes">
+            <a class="btn btn--outline btn--sm" href="/radar-tributario/reuniao">
+              <Icon name="printer" size={15} />
+              Modo reunião
+            </a>
+            <button type="button" class="btn btn--ghost btn--sm" data-limpar-meu-radar>
+              Limpar meu Radar
+            </button>
+          </div>
         </div>
 
         <div class="filter-bar__acoes">
@@ -192,6 +251,36 @@ const jsonLd = {
           </button>
         </div>
       </form>
+
+      <details class="radar-feeds">
+        <summary>
+          <Icon name="rss" size={15} />
+          Assinar feed por tema (RSS)
+        </summary>
+        <p class="small muted">
+          Feed geral do Radar, feeds por categoria e feeds por público afetado para acompanhar no
+          seu leitor de RSS.
+        </p>
+        <ul class="tag-list">
+          <li>
+            <a class="tag" href="/radar-tributario/rss.xml">Feed geral</a>
+          </li>
+          {categoriasComItens.map((categoria) => (
+            <li>
+              <a class="tag" href={`/radar-tributario/rss/${categoriaSlug(categoria)}.xml`}>
+                {categoria}
+              </a>
+            </li>
+          ))}
+          {segmentosAfetados.map((segmento) => (
+            <li>
+              <a class="tag" href={`/radar-tributario/rss/afetado-${segmentoSlug(segmento)}.xml`}>
+                Afeta: {segmento}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
 
       <div class="radar-lista" data-lista-radar>
         {noticias.map((noticia) => <NewsCard noticia={noticia} />)}
@@ -473,41 +562,158 @@ const jsonLd = {
   .titulo-card {
     font-size: 1.05rem;
   }
+
+  .radar-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.25rem;
+    padding: 0.15rem 0;
+  }
+
+  .radar-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink-700);
+    cursor: pointer;
+  }
+
+  .radar-check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--navy-800);
+  }
+
+  .radar-meu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px dashed var(--ice-300);
+    border-radius: var(--radius-md);
+    background: var(--ice-50);
+  }
+
+  .radar-meu__texto {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-600);
+  }
+
+  .radar-meu__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .radar-feeds {
+    margin: -0.5rem 0 1.5rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--white);
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-md);
+  }
+
+  .radar-feeds summary {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 650;
+    color: var(--navy-800);
+    min-height: 32px;
+  }
+
+  .radar-feeds .tag-list {
+    margin-top: 0.75rem;
+  }
+
+  .radar-feeds .tag {
+    text-decoration: none;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .radar-feeds .tag:hover {
+    background: var(--navy-800);
+    color: var(--white);
+  }
 </style>
 
 <script>
+  import {
+    CHAVE_MEU_RADAR,
+    CHAVE_SALVOS,
+    correspondeFiltros,
+    criarPreferenciasMeuRadar,
+    filtrosComPreferencias,
+    parsePreferenciasMeuRadar,
+    parseSalvos,
+    serializarPreferenciasMeuRadar,
+    type FiltrosRadar,
+    type ItemRadarFiltravel,
+  } from '../../lib/radar-filtros';
+
   const campoBusca = document.querySelector<HTMLInputElement>('[data-busca-radar]');
   const selectCategoria = document.querySelector<HTMLSelectElement>('[data-categoria-radar]');
   const selectRelevancia = document.querySelector<HTMLSelectElement>('[data-relevancia-radar]');
   const selectPeriodo = document.querySelector<HTMLSelectElement>('[data-periodo-radar]');
+  const selectAfetado = document.querySelector<HTMLSelectElement>('[data-afetado-radar]');
+  const selectRegime = document.querySelector<HTMLSelectElement>('[data-regime-radar]');
+  const checkPrazo = document.querySelector<HTMLInputElement>('[data-prazo-radar]');
+  const checkAcao = document.querySelector<HTMLInputElement>('[data-acao-radar]');
+  const checkSalvos = document.querySelector<HTMLInputElement>('[data-apenas-salvos-radar]');
   const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-noticia]'));
   const contador = document.querySelector<HTMLElement>('[data-contador-radar]');
   const vazio = document.querySelector<HTMLElement>('[data-vazio-radar]');
+  const statusMeuRadar = document.querySelector<HTMLElement>('[data-meu-radar-status]');
 
-  function normalizar(texto: string): string {
-    return texto
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .trim();
+  let salvos: string[] = [];
+  try {
+    salvos = parseSalvos(window.localStorage.getItem(CHAVE_SALVOS));
+  } catch {
+    salvos = [];
   }
 
-  function filtrar(): void {
-    const busca = normalizar(campoBusca?.value ?? '');
-    const categoria = selectCategoria?.value ?? 'todas';
-    const relevancia = selectRelevancia?.value ?? 'todas';
-    const periodo = Number(selectPeriodo?.value ?? '0');
-    const limite = periodo > 0 ? Date.now() - periodo * 24 * 60 * 60 * 1000 : 0;
-    let visiveis = 0;
+  const itens: ItemRadarFiltravel[] = cards.map((card) => ({
+    id: card.dataset.noticiaId ?? '',
+    categoria: card.dataset.categoria ?? '',
+    relevancia: card.dataset.relevancia ?? '',
+    data: card.dataset.data || null,
+    busca: card.dataset.busca ?? '',
+    afetados: (card.dataset.afetados ?? '').split('|').filter(Boolean),
+    prazo: card.dataset.prazo === 'com-prazo',
+    acao: card.dataset.acao === 'com-acao',
+  }));
 
-    cards.forEach((card) => {
-      const combinaCategoria = categoria === 'todas' || card.dataset.categoria === categoria;
-      const combinaRelevancia =
-        relevancia === 'todas' || card.dataset.relevancia === relevancia;
-      const combinaBusca = busca === '' || (card.dataset.busca ?? '').includes(busca);
-      const dataCard = card.dataset.data ? Date.parse(card.dataset.data) : 0;
-      const combinaPeriodo = limite === 0 || (dataCard > 0 && dataCard >= limite);
-      const visivel = combinaCategoria && combinaRelevancia && combinaBusca && combinaPeriodo;
+  function filtrosAtuais(): FiltrosRadar {
+    return {
+      busca: campoBusca?.value ?? '',
+      categoria: selectCategoria?.value ?? 'todas',
+      relevancia: selectRelevancia?.value ?? 'todas',
+      periodoDias: Number(selectPeriodo?.value ?? '0') || 0,
+      afetado: selectAfetado?.value ?? '',
+      regime: selectRegime?.value ?? '',
+      comPrazo: Boolean(checkPrazo?.checked),
+      exigeAcao: Boolean(checkAcao?.checked),
+      apenasSalvos: Boolean(checkSalvos?.checked),
+      salvos,
+    };
+  }
+
+  function aplicarFiltros(filtros: FiltrosRadar): void {
+    let visiveis = 0;
+    cards.forEach((card, indice) => {
+      const item = itens[indice];
+      const visivel = !item || correspondeFiltros(item, filtros);
       card.hidden = !visivel;
       if (visivel) visiveis += 1;
     });
@@ -519,9 +725,112 @@ const jsonLd = {
     if (vazio) vazio.hidden = visiveis > 0;
   }
 
-  [campoBusca, selectCategoria, selectRelevancia, selectPeriodo].forEach((campo) => {
-    campo?.addEventListener('input', filtrar);
-    campo?.addEventListener('change', filtrar);
+  function textoMeuRadar(restaurado: boolean): void {
+    if (!statusMeuRadar) return;
+    statusMeuRadar.textContent = restaurado
+      ? 'Meu Radar restaurado deste navegador. Os ajustes de filtro são salvos automaticamente.'
+      : 'Ajuste os filtros e eles ficam salvos neste navegador.';
+  }
+
+  function salvarMeuRadar(filtros: FiltrosRadar): void {
+    try {
+      const prefs = criarPreferenciasMeuRadar(filtros);
+      window.localStorage.setItem(CHAVE_MEU_RADAR, serializarPreferenciasMeuRadar(prefs));
+    } catch {
+      // Sem localStorage, o filtro continua funcionando na sessão atual.
+    }
+  }
+
+  function restaurarMeuRadar(): boolean {
+    let prefs = null;
+    try {
+      prefs = parsePreferenciasMeuRadar(window.localStorage.getItem(CHAVE_MEU_RADAR));
+    } catch {
+      prefs = null;
+    }
+    if (!prefs) return false;
+    const base = filtrosAtuais();
+    const aplicados = filtrosComPreferencias(base, prefs);
+    if (selectCategoria) {
+      const existe = Array.from(selectCategoria.options).some((o) => o.value === aplicados.categoria);
+      selectCategoria.value = existe ? aplicados.categoria : 'todas';
+    }
+    if (selectRelevancia) {
+      const existe = Array.from(selectRelevancia.options).some(
+        (o) => o.value === aplicados.relevancia,
+      );
+      selectRelevancia.value = existe ? aplicados.relevancia : 'todas';
+    }
+    if (selectPeriodo) selectPeriodo.value = String(aplicados.periodoDias);
+    if (selectAfetado) {
+      const existe = Array.from(selectAfetado.options).some((o) => o.value === aplicados.afetado);
+      selectAfetado.value = existe ? aplicados.afetado : '';
+    }
+    if (selectRegime) {
+      const existe = Array.from(selectRegime.options).some((o) => o.value === aplicados.regime);
+      selectRegime.value = existe ? aplicados.regime : '';
+    }
+    if (checkPrazo) checkPrazo.checked = aplicados.comPrazo;
+    if (checkAcao) checkAcao.checked = aplicados.exigeAcao;
+    return true;
+  }
+
+  function aplicarParametrosUrl(): void {
+    const params = new URLSearchParams(window.location.search);
+    const afetado = params.get('afetado');
+    if (afetado && selectAfetado) {
+      const opcao = Array.from(selectAfetado.options).find(
+        (o) => o.dataset.slug === afetado || o.value === afetado,
+      );
+      if (opcao) selectAfetado.value = opcao.value;
+    }
+    const categoria = params.get('categoria');
+    if (categoria && selectCategoria) {
+      const opcao = Array.from(selectCategoria.options).find(
+        (o) => o.dataset.slug === categoria || o.value === categoria,
+      );
+      if (opcao) selectCategoria.value = opcao.value;
+    }
+    if (params.get('prazo') === '1' && checkPrazo) checkPrazo.checked = true;
+    if (params.get('acao') === '1' && checkAcao) checkAcao.checked = true;
+    if (params.get('salvos') === '1' && checkSalvos) checkSalvos.checked = true;
+  }
+
+  function filtrar(): void {
+    aplicarFiltros(filtrosAtuais());
+  }
+
+  function aoAlterar(): void {
+    const filtros = filtrosAtuais();
+    salvarMeuRadar(filtros);
+    textoMeuRadar(true);
+    aplicarFiltros(filtros);
+  }
+
+  const restaurado = restaurarMeuRadar();
+  aplicarParametrosUrl();
+  textoMeuRadar(restaurado);
+  filtrar();
+
+  [
+    campoBusca,
+    selectCategoria,
+    selectRelevancia,
+    selectPeriodo,
+    selectAfetado,
+    selectRegime,
+    checkPrazo,
+    checkAcao,
+    checkSalvos,
+  ].forEach((campo) => {
+    campo?.addEventListener('input', aoAlterar);
+    campo?.addEventListener('change', aoAlterar);
+  });
+
+  document.addEventListener('radar:salvos-atualizados', (event) => {
+    const detalhe = (event as CustomEvent<{ salvos?: string[] }>).detail;
+    salvos = parseSalvos(JSON.stringify(detalhe?.salvos ?? []));
+    filtrar();
   });
 
   function limpar(): void {
@@ -529,9 +838,21 @@ const jsonLd = {
     if (selectCategoria) selectCategoria.value = 'todas';
     if (selectRelevancia) selectRelevancia.value = 'todas';
     if (selectPeriodo) selectPeriodo.value = '0';
+    if (selectAfetado) selectAfetado.value = '';
+    if (selectRegime) selectRegime.value = '';
+    if (checkPrazo) checkPrazo.checked = false;
+    if (checkAcao) checkAcao.checked = false;
+    if (checkSalvos) checkSalvos.checked = false;
+    try {
+      window.localStorage.removeItem(CHAVE_MEU_RADAR);
+    } catch {
+      // ignore
+    }
+    textoMeuRadar(false);
     filtrar();
   }
 
   document.querySelector('[data-limpar-radar]')?.addEventListener('click', limpar);
   document.querySelector('[data-limpar-radar-vazio]')?.addEventListener('click', limpar);
+  document.querySelector('[data-limpar-meu-radar]')?.addEventListener('click', limpar);
 </script>

@@ -106,6 +106,12 @@ Comportamento implementado em `radar/lib/ai.mjs`:
 9. **Painel de transparência:** o Radar exibe total do acervo, itens com IA,
    verificados, parciais, revisados por humano e os metadados da última execução.
    Itens verificados mostram o trecho de apoio na página da notícia.
+10. **Experiência do Radar:** filtros combinados por público afetado, regime,
+    prazo e ação; “Meu Radar” guarda os filtros no `localStorage`; itens podem ser
+    salvos para depois; relacionadas usam tema e público afetado; feeds RSS são
+    gerados por categoria e por público afetado; e `/radar-tributario/reuniao`
+    monta uma pauta imprimível com os itens salvos (ou `?item=<slug>`). Tudo é
+    client-side, sem backend nem envio de dados.
 
 O cache contém apenas metadados de verificação — nunca chave, prompt ou dado de
 cliente. O golden set em `tests/fixtures/ia-golden.json` usa publicações reais do
