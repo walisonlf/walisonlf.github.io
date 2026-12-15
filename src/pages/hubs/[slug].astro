@@ -1,0 +1,324 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import CTABand from '../../components/CTABand.astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { site } from '../../config/site';
+import { hubs, type HubTema } from '../../data/hubs';
+import { guias } from '../../data/guias';
+import { eventosCalendario } from '../../data/calendario';
+import { categoriaSlug } from '../../data/radar';
+import { rotulosStatusCalendario } from '../../lib/calendario';
+import { formatarDataLonga } from '../../lib/format';
+import { noticiasRelacionadas } from '../../lib/conteudo-relacionado';
+
+export function getStaticPaths() {
+  return hubs.map((hub) => ({
+    params: { slug: hub.slug },
+    props: { hub },
+  }));
+}
+
+interface Props {
+  hub: HubTema;
+}
+
+const { hub } = Astro.props;
+const noticias = await getCollection('noticias');
+const porId = new Map(noticias.map((noticia) => [noticia.id, noticia]));
+const relacionadas = noticiasRelacionadas(
+  noticias.map((noticia) => ({ ...noticia.data, id: noticia.id })),
+  hub,
+  9,
+);
+const noticiasHub = relacionadas
+  .map((item) => porId.get(item.id))
+  .filter((item): item is CollectionEntry<'noticias'> => Boolean(item));
+
+const guiasHub = hub.guias
+  .map((id) => guias.find((guia) => guia.id === id))
+  .filter((guia): guia is (typeof guias)[number] => Boolean(guia));
+
+const eventosHub = eventosCalendario
+  .filter((evento) => hub.eventos.includes(evento.id))
+  .sort((a, b) => a.data.localeCompare(b.data));
+
+const url = `${site.url}/hubs/${hub.slug}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${hub.nome} — WLF Soluções Fiscais`,
+  description: hub.descricao,
+  url,
+  inLanguage: 'pt-BR',
+  isPartOf: { '@type': 'WebSite', name: site.nome, url: site.url },
+};
+---
+
+<BaseLayout
+  titulo={`${hub.nome} — Hub temático`}
+  descricao={hub.descricao}
+  palavrasChave={[hub.nome, 'hub temático', 'reforma tributária', 'radar tributário', ...hub.categorias]}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow={hub.eyebrow}
+    titulo={hub.titulo}
+    lead={hub.lead}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Hubs temáticos', href: '/hubs' },
+      { rotulo: hub.nome },
+    ]}
+    meta={[
+      { icone: 'database', texto: `${noticiasHub.length} publicações relacionadas no Radar` },
+      { icone: 'book', texto: `${guiasHub.length} guias abertos` },
+      { icone: 'calendar', texto: `${eventosHub.length} datas de referência` },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="#radar-hub">
+        Ver publicações do tema
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/radar-tributario">Radar completo</a>
+      <a class="btn btn--ghost btn--lg" href="/calendario-tributario">
+        <Icon name="calendar" size={16} />
+        Calendário
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section" id="radar-hub">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Radar Tributário · {hub.nome}</span>
+        <h2>Publicações oficiais relacionadas a este tema.</h2>
+        <p class="lead">
+          Itens do acervo que combinam com as categorias ou termos deste hub. Cada cartão mantém
+          fonte, data, link original e o status de verificação da publicação.
+        </p>
+      </header>
+
+      {noticiasHub.length > 0 ? (
+        <div class="grid grid-3">
+          {noticiasHub.map((noticia) => (
+            <NewsCard noticia={noticia} compacto />
+          ))}
+        </div>
+      ) : (
+        <div class="radar-vazio">
+          <strong>Ainda não há publicação do Radar relacionada a este hub.</strong>
+          <p>
+            Você pode consultar as categorias do tema ou acompanhar as demais publicações oficiais
+            no Radar Tributário.
+          </p>
+          <a class="btn btn--outline btn--sm" href="/radar-tributario">
+            Abrir Radar Tributário
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </div>
+      )}
+
+      <div class="hub-categorias">
+        <span class="small muted">Categorias do tema:</span>
+        {hub.categorias.map((categoria) => (
+          <a class="tag" href={`/radar-tributario/categoria/${categoriaSlug(categoria)}`}>
+            {categoria}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container hub-grid">
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Entenda o tema</span>
+          <h2>Guias abertos relacionados.</h2>
+        </header>
+        <div class="hub-lista">
+          {guiasHub.map((guia) => (
+            <a class="card card--hover hub-lista__item" href={guia.caminho}>
+              <span class="badge badge--info">{guia.destaque}</span>
+              <h3>{guia.titulo}</h3>
+              <p>{guia.subtitulo}</p>
+              <span class="small muted">
+                Revisão editorial: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Ferramentas gratuitas</span>
+          <h2>Coloque o tema em prática.</h2>
+        </header>
+        <div class="hub-lista">
+          {hub.ferramentas.map((ferramenta) => (
+            <a class="card card--hover hub-lista__item" href={ferramenta.href}>
+              <h3>{ferramenta.rotulo}</h3>
+              <p>{ferramenta.descricao}</p>
+              <span class="link-arrow">
+                Abrir ferramenta
+                <Icon name="arrow-right" size={15} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container hub-grid">
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Calendário</span>
+          <h2>Datas de referência do tema.</h2>
+        </header>
+        {eventosHub.length > 0 ? (
+          <ul class="hub-eventos">
+            {eventosHub.map((evento) => (
+              <li class="card">
+                <a href={`/calendario-tributario#${evento.id}`}>
+                  <span class="hub-eventos__data">
+                    <Icon name="calendar" size={15} />
+                    {formatarDataLonga(evento.data)}
+                  </span>
+                  <strong>{evento.titulo}</strong>
+                  <span class="small muted">{rotulosStatusCalendario[evento.status]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="small muted">Consulte o calendário tributário para as datas monitoradas.</p>
+        )}
+        <div class="btn-row" style="margin-top: 1rem;">
+          <a class="btn btn--outline btn--sm" href="/calendario-tributario">
+            <Icon name="calendar" size={15} />
+            Ver calendário completo
+          </a>
+          <a class="btn btn--ghost btn--sm" href="/calendario-tributario/calendario.ics" type="text/calendar">
+            <Icon name="download" size={15} />
+            Baixar .ics
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Conferência</span>
+          <h2>Fontes oficiais do tema.</h2>
+        </header>
+        <ul class="source-list">
+          {hub.fontes.map((fonte) => (
+            <li>
+              <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                <Icon name="external-link" size={17} />
+                <span>
+                  <strong>{fonte.nome}</strong>
+                  <span>{fonte.url}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="small muted" style="margin-top: 0.75rem;">
+          Última organização do hub: <time datetime="2026-12-15">{formatarDataLonga('2026-12-15')}</time>.
+          Confirme sempre o texto vigente nas fontes oficiais antes de decidir.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer aplicar este tema na sua operação?"
+    texto="A WLF ajuda a separar o que já está publicado do que ainda depende de regulamentação e a priorizar o que revisar primeiro."
+    contexto="reforma"
+    rotulo="Conversar sobre meu cenário"
+    rotuloSecundario="Ver serviços e planos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .hub-categorias {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+  }
+
+  .hub-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .hub-lista {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .hub-lista__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .hub-lista__item h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.4;
+    color: var(--navy-900);
+  }
+
+  .hub-lista__item p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-600);
+  }
+
+  .hub-eventos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .hub-eventos a {
+    display: grid;
+    gap: 0.3rem;
+    text-decoration: none;
+    color: var(--navy-900);
+  }
+
+  .hub-eventos__data {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold-700);
+  }
+
+  @media (min-width: 900px) {
+    .hub-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+</style>

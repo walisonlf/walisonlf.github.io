@@ -133,6 +133,43 @@ Comportamento implementado em `radar/lib/ai.mjs`:
 - **Limite:** o `.ics` e a página não substituem a leitura da legislação e da
   regulamentação vigentes.
 
+## Hubs temáticos, guias e conteúdo assistido
+
+- **Hubs:** `src/data/hubs.ts` define os temas; as páginas `/hubs` e `/hubs/<slug>`
+  agregam publicações do Radar por categoria/termos, guias, ferramentas, datas e
+  fontes oficiais. A regra de relação fica em `src/lib/conteudo-relacionado.ts` e é
+  testada em `tests/conteudo-relacionado.test.ts`. Ao adicionar um hub, valide
+  referências de guias, ferramentas e eventos com `npm run verify`.
+- **Guias enriquecidos:** cada guia em `src/data/guias.ts` aponta para um hub,
+  categorias e termos do Radar. A página do guia lista até quatro publicações
+  relacionadas e datas futuras do calendário, além de linkar o hub.
+- **Resumo semanal (rascunho):**
+
+  ```bash
+  npm run radar:resumo-semanal -- --dry-run
+  npm run radar:resumo-semanal -- --data=2026-12-15
+  ```
+
+  Agrupa a semana civil de segunda a domingo no fuso de São Paulo e salva em
+  `radar/rascunhos/resumo-semanal-AAAA-MM-DD.md`. O arquivo não é publicado e não
+  sobrescreve rascunho existente sem `--forcar`.
+- **Conteúdo editorial assistido (rascunho):**
+
+  ```bash
+  npm run radar:rascunho-editorial -- --tema="Split Payment" --dias=14 --dry-run
+  npm run radar:rascunho-editorial -- --noticias=id1,id2 --tema="NFS-e"
+  ```
+
+  Sem `AI_API_KEY`, monta o rascunho de forma determinística com as notícias reais.
+  Com chave, tenta redação assistida por IA via `gerarEditorialComIA` (em
+  `radar/lib/ai.mjs`), com fallback automático para o determinístico em falha,
+  timeout, orçamento esgotado ou resposta fora das regras. A validação rejeita
+  URLs no texto gerado (as fontes são anexadas pelo sistema a partir do acervo) e
+  o arquivo só pode ser salvo em `radar/rascunhos/`, marcado como rascunho e não
+  publicado. Revisão humana é obrigatória antes de qualquer publicação.
+- **Limite editorial:** nenhum rascunho gerado por essas ferramentas deve ser
+  publicado como verificado, nem receber data de revisão fictícia.
+
 O cache contém apenas metadados de verificação — nunca chave, prompt ou dado de
 cliente. O golden set em `tests/fixtures/ia-golden.json` usa publicações reais do
 acervo para testar as regras determinísticas do verificador.

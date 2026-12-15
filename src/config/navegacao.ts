@@ -45,6 +45,11 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Materiais práticos e imprimíveis, sem cadastro.',
       },
       {
+        rotulo: 'Hubs temáticos',
+        href: '/hubs',
+        descricao: 'Reforma, Split Payment, NFS-e e cadastro fiscal reunidos.',
+      },
+      {
         rotulo: 'Segmentos',
         href: '/segmentos',
         descricao: 'Indústria, comércio e serviços.',
@@ -73,6 +78,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     itens: [
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
       { rotulo: 'Guias abertos', href: '/guias' },
+      { rotulo: 'Hubs temáticos', href: '/hubs' },
       { rotulo: 'Segmentos', href: '/segmentos' },
       { rotulo: 'Radar Tributário', href: '/radar-tributario' },
       { rotulo: 'Calendário tributário', href: '/calendario-tributario' },

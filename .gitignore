@@ -15,6 +15,10 @@ dist/
 # Não versione apenas execuções simuladas locais em radar/data/.
 radar/data/
 
+# Rascunhos editoriais gerados localmente (não publicados no site)
+radar/rascunhos/*
+!radar/rascunhos/README.md
+
 # Sistema
 .DS_Store
 Thumbs.db

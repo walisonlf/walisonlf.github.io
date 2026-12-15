@@ -30,6 +30,8 @@ npm run dev        # http://localhost:4321
 | `npm run verify` | check + test + build + links (use antes de publicar) |
 | `npm run radar:collect` | coleta notícias do Radar |
 | `npm run radar:doctor` | diagnostica as fontes do Radar |
+| `npm run radar:resumo-semanal` | gera rascunho Markdown do resumo semanal em `radar/rascunhos/` |
+| `npm run radar:rascunho-editorial` | gera rascunho editorial assistido a partir de notícias do Radar |
 
 ## Variáveis de ambiente
 
@@ -63,6 +65,8 @@ O coletor fica em `radar/` e roda em Node puro:
 - `/radar-tributario/reuniao` - modo reunião imprimível com as publicações salvas neste navegador (`?item=<slug>` inclui uma publicação específica).
 - `/calendario-tributario` - calendário editorial de referência (2026–2033) com marcos da reforma e prazos monitorados; `/calendario-tributario/calendario.ics` exporta todos os eventos em iCalendar.
 - `src/data/calendario.ts` - coleção de eventos do calendário, com status, fonte e observação quando a data é marco anual de referência. A linha do tempo interativa de `/reforma-tributaria` é montada a partir dessa coleção e de `cronogramaReforma`.
+- `/hubs` e `/hubs/<tema>` - hubs temáticos (Reforma Tributária, Split Payment, NFS-e e cadastro fiscal/ERP) que reúnem publicações do Radar, guias, ferramentas, datas e fontes oficiais. Os guias de `/guias/<slug>` mostram atualizações relacionadas do Radar e datas do calendário.
+- `radar/resumo-semanal.mjs` e `radar/rascunho-editorial.mjs` - geram rascunhos internos em `radar/rascunhos/` (ignorados pelo git), sempre marcados como `status: "rascunho"`, `revisado: false` e `publicado: false`. Nada é publicado automaticamente.
 
 Fontes com coleta automática hoje: notícias da Receita Federal (RSS), do CGIBS
 (RSS) e do Portal Nacional da NFS-e (API Plone), além das seções de **atos

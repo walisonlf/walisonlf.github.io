@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../config/site';
+import { hubs } from '../../data/hubs';
+import { noticiasRelacionadas } from '../../lib/conteudo-relacionado';
+
+const noticias = await getCollection('noticias');
+const noticiasResumo = noticias.map((noticia) => ({ ...noticia.data, id: noticia.id }));
+const hubsComContagem = hubs.map((hub) => ({
+  ...hub,
+  totalNoticias: noticiasRelacionadas(noticiasResumo, hub, 1000).length,
+}));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Hubs temáticos — WLF Soluções Fiscais',
+  description:
+    'Páginas de entrada por tema que reúnem publicações do Radar Tributário, guias abertos, ferramentas, datas e fontes oficiais.',
+  url: `${site.url}/hubs`,
+  inLanguage: 'pt-BR',
+  hasPart: hubsComContagem.map((hub) => ({
+    '@type': 'CollectionPage',
+    name: hub.nome,
+    description: hub.descricao,
+    url: `${site.url}/hubs/${hub.slug}`,
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Hubs temáticos de Reforma Tributária e gestão fiscal"
+  descricao="Hubs temáticos da WLF Soluções Fiscais: Reforma Tributária, Split Payment, NFS-e e cadastro fiscal/ERP reunindo Radar, guias, ferramentas, calendário e fontes oficiais."
+  palavrasChave={['hubs temáticos', 'reforma tributária', 'split payment', 'NFS-e', 'cadastro fiscal', 'ERP', 'radar tributário']}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Hubs temáticos"
+    titulo="Um ponto de entrada para cada tema que está na mesa."
+    lead="Cada hub organiza o que já está publicado no site sobre um assunto: publicações oficiais do Radar, guias abertos, ferramentas gratuitas, datas de referência e links para conferência nas fontes."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Hubs temáticos' }]}
+    meta={[
+      { icone: 'layers', texto: `${hubs.length} temas organizados` },
+      { icone: 'book', texto: 'Guias e ferramentas relacionados' },
+      { icone: 'shield', texto: 'Fontes oficiais em cada tema' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="/radar-tributario">
+        Ver Radar Tributário
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/guias">Guias abertos</a>
+      <a class="btn btn--ghost btn--lg" href="/calendario-tributario">
+        <Icon name="calendar" size={16} />
+        Calendário
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2">
+        {hubsComContagem.map((hub) => (
+          <article class="card card--gold-top hub-card">
+            <div class="hub-card__topo">
+              <span class="icon-tile icon-tile--sm">
+                <Icon name={hub.icone} size={20} />
+              </span>
+              <span class="badge badge--info">
+                {hub.totalNoticias === 1
+                  ? '1 publicação relacionada'
+                  : `${hub.totalNoticias} publicações relacionadas`}
+              </span>
+            </div>
+            <h2>
+              <a href={`/hubs/${hub.slug}`}>{hub.nome}</a>
+            </h2>
+            <p>{hub.descricao}</p>
+            <div class="hub-card__areas">
+              <span class="small muted">Categorias do Radar:</span>
+              {hub.categorias.map((categoria) => (
+                <span class="tag">{categoria}</span>
+              ))}
+            </div>
+            <a class="link-arrow" href={`/hubs/${hub.slug}`}>
+              Abrir hub
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 2rem;">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Como os hubs são montados.</strong> A seleção de publicações usa categoria e termos
+          do acervo do Radar. O conteúdo é organizado a partir de materiais já publicados no site e
+          não substitui a leitura das fontes oficiais indicadas em cada item.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Precisa priorizar um tema na sua operação?"
+    texto="A WLF avalia o contexto da empresa e indica qual diagnóstico ou conversa faz sentido antes de contratar."
+    contexto="servicos"
+    rotulo="Falar com a WLF"
+    rotuloSecundario="Ver serviços e planos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .hub-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .hub-card__topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .hub-card h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    line-height: 1.35;
+  }
+
+  .hub-card h2 a {
+    color: var(--navy-900);
+    text-decoration: none;
+  }
+
+  .hub-card h2 a:hover {
+    text-decoration: underline;
+  }
+
+  .hub-card__areas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+  }
+</style>

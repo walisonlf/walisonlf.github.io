@@ -4,10 +4,15 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import CTABand from '../../components/CTABand.astro';
 import CTAWhatsApp from '../../components/CTAWhatsApp.astro';
+import { getCollection } from 'astro:content';
 import { guias, type Guia } from '../../data/guias';
 import { conteudoGuias, type ConteudoGuia } from '../../data/guias-conteudo';
+import { hubsPorSlug } from '../../data/hubs';
+import { eventosCalendario } from '../../data/calendario';
 import { site } from '../../config/site';
-import { formatarDataLonga } from '../../lib/format';
+import { dataHojeSaoPaulo, rotulosStatusCalendario } from '../../lib/calendario';
+import { eventosRelacionados, noticiasRelacionadas } from '../../lib/conteudo-relacionado';
+import { formatarData, formatarDataLonga } from '../../lib/format';
 
 export function getStaticPaths() {
   return guias
@@ -26,6 +31,19 @@ interface Props {
 const { guia, conteudo } = Astro.props;
 const dataRevisao = formatarDataLonga(guia.revisao);
 const url = `${site.url}${guia.caminho}`;
+
+const noticias = await getCollection('noticias');
+const temaGuia = { categorias: guia.categoriasRadar, termos: guia.termosRadar };
+const atualizacoesRadar = noticiasRelacionadas(
+  noticias.map((noticia) => ({ ...noticia.data, id: noticia.id })),
+  temaGuia,
+  4,
+);
+const datasRelacionadas = eventosRelacionados(eventosCalendario, temaGuia, {
+  limite: 4,
+  somenteAPartirDe: dataHojeSaoPaulo(),
+});
+const hubRelacionado = hubsPorSlug.get(guia.hub);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -105,6 +123,59 @@ const jsonLd = {
             )}
           </section>
         ))}
+
+        <section class="guia-secao guia-atualizacoes">
+          <h2>Atualizações relacionadas no Radar</h2>
+          {atualizacoesRadar.length > 0 ? (
+            <ul class="guia-relacionados-lista">
+              {atualizacoesRadar.map((noticia) => (
+                <li>
+                  <a href={`/radar-tributario/${noticia.id}`}>{noticia.titulo}</a>
+                  <span class="small muted">
+                    {formatarData(noticia.publicadoEm ?? noticia.coletadoEm ?? '')} · {noticia.categoria}
+                    {noticia.verificado ? ' · Verificado' : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="small muted">
+              Ainda não há publicação do Radar relacionada a este guia. Acompanhe as novas
+              publicações oficiais na página do Radar Tributário.
+            </p>
+          )}
+          <a class="link-arrow" href="/radar-tributario">
+            Acompanhar o Radar Tributário
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </section>
+
+        {datasRelacionadas.length > 0 && (
+          <section class="guia-secao">
+            <h2>Datas e prazos relacionados</h2>
+            <ul class="guia-relacionados-lista">
+              {datasRelacionadas.map((evento) => (
+                <li>
+                  <a href={`/calendario-tributario#${evento.id}`}>
+                    {formatarDataLonga(evento.data)} — {evento.titulo}
+                  </a>
+                  <span class="small muted">{rotulosStatusCalendario[evento.status]}</span>
+                </li>
+              ))}
+            </ul>
+            <a class="link-arrow" href="/calendario-tributario">
+              Ver calendário completo e baixar .ics
+              <Icon name="calendar" size={15} />
+            </a>
+          </section>
+        )}
+
+        {hubRelacionado && (
+          <p class="small muted guia-hub">
+            Este guia faz parte do hub temático
+            <a href={`/hubs/${hubRelacionado.slug}`}>{hubRelacionado.nome}</a>.
+          </p>
+        )}
 
         <section class="guia-secao">
           <h2>Fontes oficiais para conferência</h2>
@@ -271,6 +342,37 @@ const jsonLd = {
 
   .guia-lateral .btn {
     margin-top: 0.5rem;
+  }
+
+  .guia-relacionados-lista {
+    list-style: none;
+    margin: 0 0 0.85rem;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .guia-relacionados-lista li {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--ice-50, #f7f9fc);
+    border: 1px solid var(--ice-200);
+    border-radius: 10px;
+  }
+
+  .guia-relacionados-lista a {
+    color: var(--navy-900);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .guia-relacionados-lista a:hover {
+    text-decoration: underline;
+  }
+
+  .guia-hub {
+    margin-top: 1.25rem;
   }
 
   @media (min-width: 1024px) {

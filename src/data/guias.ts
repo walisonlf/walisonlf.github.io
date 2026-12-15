@@ -14,6 +14,12 @@ export type Guia = {
   fontes: string[];
   caminho: string; // rota relativa
   destaque: string;
+  /** Hub temático relacionado (slug em src/data/hubs.ts). */
+  hub: string;
+  /** Categorias do Radar que atualizam este guia. */
+  categoriasRadar: string[];
+  /** Termos usados para encontrar publicações relacionadas no Radar. */
+  termosRadar: string[];
 };
 
 export const guias: Guia[] = [
@@ -31,6 +37,9 @@ export const guias: Guia[] = [
     ],
     caminho: '/guias/decisoes-2027',
     destaque: 'Comece por aqui.',
+    hub: 'reforma-tributaria',
+    categoriasRadar: ['Reforma Tributária', 'IBS', 'CBS'],
+    termosRadar: ['reforma tributária', 'IBS', 'CBS', 'Imposto Seletivo'],
   },
   {
     id: 'guia-cadastro-fiscal',
@@ -43,6 +52,9 @@ export const guias: Guia[] = [
     fontes: ['https://www.cgibs.gov.br', 'https://www.gov.br/nfse/pt-br/noticias'],
     caminho: '/guias/cadastro-fiscal',
     destaque: 'Essencial para indústrias e comércios.',
+    hub: 'cadastro-fiscal-erp',
+    categoriasRadar: ['Tecnologia e ERP', 'NF-e', 'NFC-e', 'SPED', 'EFD'],
+    termosRadar: ['cadastro fiscal', 'NCM', 'CEST', 'CFOP', 'cClassTrib', 'ERP'],
   },
   {
     id: 'guia-split-payment',
@@ -55,5 +67,8 @@ export const guias: Guia[] = [
     fontes: ['https://www.cgibs.gov.br', 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias'],
     caminho: '/guias/split-payment',
     destaque: 'Importante para quem tem margem apertada.',
+    hub: 'split-payment',
+    categoriasRadar: ['Split Payment'],
+    termosRadar: ['split payment', 'retenção'],
   },
 ];

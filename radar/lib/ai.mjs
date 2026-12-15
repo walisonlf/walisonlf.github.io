@@ -1,5 +1,6 @@
 import { CATEGORIAS, RELEVANCIAS } from '../sources.config.mjs';
 import { truncar, limparTexto, hash } from './util.mjs';
+import { normalizarRascunhoEditorial, validarRascunhoEditorial } from './editorial.mjs';
 
 /**
  * Integração opcional com provedor compatível com a API OpenAI.
@@ -634,6 +635,91 @@ export async function verificarComIA(item, gerado) {
       const motivo =
         erro?.name === 'TimeoutError' ? 'timeout' : limparTexto(erro?.message ?? 'erro');
       console.warn(`[IA] verificação com ${modelo} falhou (${motivo}); tentando o próximo.`);
+    }
+  }
+
+  return null;
+}
+
+
+function montarPromptEditorial() {
+  return [
+    'Você apoia a produção editorial da WLF Soluções Fiscais, responsável Walison Leopoldino Ferreira.',
+    'Receberá uma lista de publicações oficiais já monitoradas no Radar Tributário e deve propor um rascunho editorial em português do Brasil, prudente e sem alarmismo.',
+    'Regras obrigatórias:',
+    '- Use SOMENTE fatos presentes nos títulos e resumos fornecidos. Não invente leis, números de norma, datas, prazos, alíquotas, valores ou obrigações.',
+    '- Se um dado não estiver nos itens, diga que precisa ser confirmado na fonte oficial.',
+    '- Não inclua URLs no texto; as fontes serão anexadas automaticamente pelo sistema.',
+    '- Não afirme que a regra se aplica ao caso de um leitor específico nem prometa economia tributária.',
+    '- Separe com clareza o que é publicação oficial do que é orientação geral de observação.',
+    '- Escreva como rascunho sujeito a revisão humana, sem alegar verificação automática.',
+    'Responda somente com um objeto JSON válido com as chaves: titulo (string), linhaFina (string), abertura (string, 2 a 3 frases), secoes (array de objetos com titulo, paragrafos array de strings e itens opcional array de strings), perguntasRevisao (array de strings curtas).',
+  ].join('\n');
+}
+
+/**
+ * Redação assistida por IA para rascunho editorial. É opcional: sem chave ou
+ * em qualquer falha retorna null e o chamador usa o rascunho determinístico.
+ * Nada é publicado automaticamente; o retorno sempre passa por validação.
+ */
+export async function gerarEditorialComIA({ noticias, tema = 'Reforma Tributária' }) {
+  if (!iaConfigurada() || !Array.isArray(noticias) || noticias.length === 0) return null;
+
+  const system = montarPromptEditorial();
+  const user = JSON.stringify({
+    tema,
+    publicacoes: noticias.slice(0, 10).map((noticia) => ({
+      titulo: noticia.titulo,
+      fonte: noticia.fonte || noticia.orgao,
+      orgao: noticia.orgao,
+      data: noticia.publicadoEm || noticia.coletadoEm,
+      categoria: noticia.categoria,
+      relevancia: noticia.relevancia,
+      resumo: truncar(noticia.oQueMudou || noticia.resumo || noticia.resumoOficial || '', 900),
+      prazo: noticia.prazo,
+      acaoSugerida: truncar(noticia.acaoSugerida || '', 300),
+      verificado: Boolean(noticia.verificado),
+    })),
+  });
+
+  let tentativas = 0;
+  for (const modelo of modelosIA()) {
+    const restante = restanteIa();
+    if (restante < 6000) {
+      orcamentoEsgotado = true;
+      console.warn('[IA] orçamento esgotado antes do rascunho editorial.');
+      break;
+    }
+    const timeoutMs = Math.min(iaTimeoutMs(), restante);
+    const inicio = Date.now();
+    tentativas += 1;
+    try {
+      const { json, usage } = await chamarModelo({
+        modelo,
+        system,
+        user,
+        baseUrl: urlBase(),
+        timeoutMs,
+        maxTokens: 3000,
+      });
+      const rascunho = normalizarRascunhoEditorial(json);
+      if (!rascunho) throw new Error('JSON editorial fora do formato mínimo');
+      const validacao = validarRascunhoEditorial(rascunho);
+      if (!validacao.ok) throw new Error(validacao.erros.join('; '));
+      const metricas = { tokensEntrada: usage.tokensEntrada, tokensSaida: usage.tokensSaida };
+      return {
+        rascunho,
+        modelo,
+        latenciaMs: Date.now() - inicio,
+        tentativas,
+        fallbacks: tentativas - 1,
+        ...metricas,
+        custoUsd: estimarCustoUsd(metricas),
+        origem: 'ia',
+      };
+    } catch (erro) {
+      const motivo = erro?.name === 'TimeoutError' ? 'timeout' : limparTexto(erro?.message ?? 'erro');
+      console.warn(`[IA] rascunho editorial com ${modelo} falhou (${motivo}); tentando o próximo modelo.`);
     }
   }
 
