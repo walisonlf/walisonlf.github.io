@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import CTABand from '../../components/CTABand.astro';
 import { guias } from '../../data/guias';
+import { site } from '../../config/site';
 import { formatarDataLonga } from '../../lib/format';
 
 const faqJsonLd = {
@@ -12,13 +13,13 @@ const faqJsonLd = {
   name: 'Guias abertos WLF',
   description:
     'Guias práticos e imprimíveis sobre Reforma Tributária, cadastro fiscal para IBS e CBS e Split Payment no caixa.',
-  url: 'https://walisonlf.github.io/guias',
+  url: `${site.url}/guias`,
   inLanguage: 'pt-BR',
   hasPart: guias.map((guia) => ({
     '@type': 'Article',
     headline: guia.titulo,
     description: guia.resumo,
-    url: `https://walisonlf.github.io${guia.caminho}`,
+    url: `${site.url}${guia.caminho}`,
     dateModified: guia.revisao,
   })),
 };

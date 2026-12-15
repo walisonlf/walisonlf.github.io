@@ -17,7 +17,6 @@ export type DimensaoImpacto = {
   ferramenta: { rotulo: string; href: string };
   plano: { rotulo: string; href: string };
   whatsappContexto: ContextoWhatsApp;
-  whatsappMensagem: string;
 };
 
 export const dimensoesImpacto: DimensaoImpacto[] = [
@@ -38,8 +37,6 @@ export const dimensoesImpacto: DimensaoImpacto[] = [
     },
     plano: { rotulo: 'Diagnóstico Completo Reforma 2027', href: '/servicos-e-planos' },
     whatsappContexto: 'impactoMargem',
-    whatsappMensagem:
-      'Olá, WLF. Gostaria de entender o impacto da Reforma Tributária (IBS/CBS) na margem da minha empresa. Vi o módulo de impacto do site e quero conversar sobre o Diagnóstico Completo.',
   },
   {
     id: 'caixa',
@@ -58,8 +55,6 @@ export const dimensoesImpacto: DimensaoImpacto[] = [
     },
     plano: { rotulo: 'Diagnóstico Completo Reforma 2027', href: '/servicos-e-planos' },
     whatsappContexto: 'impactoCaixa',
-    whatsappMensagem:
-      'Olá, WLF. Quero entender como o Split Payment da Reforma Tributária pode afetar o caixa da minha empresa. Vi o módulo de impacto do site e quero conversar sobre o Diagnóstico Completo.',
   },
   {
     id: 'preco',
@@ -78,8 +73,6 @@ export const dimensoesImpacto: DimensaoImpacto[] = [
     },
     plano: { rotulo: 'Diagnóstico Essencial', href: '/servicos-e-planos' },
     whatsappContexto: 'impactoPreco',
-    whatsappMensagem:
-      'Olá, WLF. Gostaria de entender como a Reforma Tributária afeta a formação de preços da minha empresa. Vi o módulo de impacto do site e quero conversar sobre o Diagnóstico Essencial.',
   },
   {
     id: 'contratos',
@@ -98,8 +91,6 @@ export const dimensoesImpacto: DimensaoImpacto[] = [
     },
     plano: { rotulo: 'Diagnóstico Completo Reforma 2027', href: '/servicos-e-planos' },
     whatsappContexto: 'impactoContratos',
-    whatsappMensagem:
-      'Olá, WLF. Preciso revisar como a Reforma Tributária (IBS/CBS) impacta meus contratos com clientes e fornecedores. Vi o módulo de impacto do site e quero conversar sobre os planos.',
   },
   {
     id: 'sistemas',
@@ -118,8 +109,6 @@ export const dimensoesImpacto: DimensaoImpacto[] = [
     },
     plano: { rotulo: 'Completo + Correção Assistida', href: '/servicos-e-planos' },
     whatsappContexto: 'impactoSistemas',
-    whatsappMensagem:
-      'Olá, WLF. Meu ERP precisa de ajustes para a Reforma Tributária (IBS/CBS). Vi o módulo de impacto do site e quero conversar sobre o plano Completo com Correção Assistida.',
   },
   {
     id: 'dados',
@@ -138,8 +127,6 @@ export const dimensoesImpacto: DimensaoImpacto[] = [
     },
     plano: { rotulo: 'Diagnóstico Essencial', href: '/servicos-e-planos' },
     whatsappContexto: 'impactoDados',
-    whatsappMensagem:
-      'Olá, WLF. Quero organizar meus documentos fiscais (NF-e, SPED, EFD) para me preparar para a Reforma Tributária. Vi o módulo de impacto do site e quero conversar sobre o Diagnóstico Essencial.',
   },
   {
     id: 'governanca',
@@ -158,7 +145,5 @@ export const dimensoesImpacto: DimensaoImpacto[] = [
     },
     plano: { rotulo: 'Completo + Correção Assistida', href: '/servicos-e-planos' },
     whatsappContexto: 'impactoGovernanca',
-    whatsappMensagem:
-      'Olá, WLF. Preciso estruturar a governança fiscal da minha empresa para a Reforma Tributária (IBS/CBS). Vi o módulo de impacto do site e quero conversar sobre o plano Completo com Correção Assistida.',
   },
 ];
