@@ -77,7 +77,7 @@ function ativo(href: string): boolean {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Falar com especialista
+          Falar com o responsável
           <Icon name="arrow-right" size={16} />
         </a>
       </div>
@@ -406,6 +406,27 @@ function ativo(href: string): boolean {
 
     .submenu__descricao {
       font-size: 0.8rem;
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1140px) {
+    .navegacao__lista {
+      gap: 0;
+    }
+
+    .navegacao__link {
+      padding-inline: 0.55rem;
+      font-size: 0.86rem;
+    }
+
+    .navegacao__cta {
+      margin-left: 0.3rem;
+    }
+
+    .navegacao__cta .btn {
+      padding-inline: 0.8rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
     }
   }
 

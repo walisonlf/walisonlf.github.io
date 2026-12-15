@@ -11,8 +11,9 @@ export type GrupoNavegacao = {
 };
 
 export const navegacaoPrincipal: GrupoNavegacao[] = [
+  { rotulo: 'Início', href: '/' },
   {
-    rotulo: 'Soluções',
+    rotulo: 'Serviços',
     itens: [
       {
         rotulo: 'Consultoria Fiscal',
@@ -20,14 +21,14 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Diagnóstico, riscos e organização fiscal da operação.',
       },
       {
+        rotulo: 'Serviços e Planos',
+        href: '/servicos-e-planos',
+        descricao: 'Escopo, prazos e condições dos diagnósticos.',
+      },
+      {
         rotulo: 'Reforma Tributária',
         href: '/reforma-tributaria',
         descricao: 'O que muda, quando muda e o que avaliar.',
-      },
-      {
-        rotulo: 'Diagnóstico guiado',
-        href: '/ferramentas/diagnostico-guiado',
-        descricao: 'Mapa de exposição em sete dimensões e relatório executivo.',
       },
       {
         rotulo: 'Precificação 2027',
@@ -40,9 +41,30 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Levantar, priorizar, decidir e agir.',
       },
       {
-        rotulo: 'Serviços e Planos',
-        href: '/servicos-e-planos',
-        descricao: 'Diagnósticos e correção assistida.',
+        rotulo: 'Segmentos',
+        href: '/segmentos',
+        descricao: 'Indústria, comércio e serviços.',
+      },
+    ],
+  },
+  { rotulo: 'Ferramentas', href: '/ferramentas' },
+  {
+    rotulo: 'Inteligência Fiscal',
+    itens: [
+      {
+        rotulo: 'Radar Tributário',
+        href: '/radar-tributario',
+        descricao: 'Publicações oficiais filtradas e classificadas.',
+      },
+      {
+        rotulo: 'Calendário Tributário',
+        href: '/calendario-tributario',
+        descricao: 'Datas e marcos da transição.',
+      },
+      {
+        rotulo: 'Diagnóstico guiado',
+        href: '/ferramentas/diagnostico-guiado',
+        descricao: 'Mapa de exposição em sete dimensões e relatório executivo.',
       },
       {
         rotulo: 'Guias abertos',
@@ -55,14 +77,12 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Reforma, Split Payment, NFS-e e cadastro fiscal reunidos.',
       },
       {
-        rotulo: 'Segmentos',
-        href: '/segmentos',
-        descricao: 'Indústria, comércio e serviços.',
+        rotulo: 'Glossário fiscal',
+        href: '/ferramentas/glossario',
+        descricao: 'Vocabulário para ler normas e documentos fiscais.',
       },
     ],
   },
-  { rotulo: 'Ferramentas', href: '/ferramentas' },
-  { rotulo: 'Radar Tributário', href: '/radar-tributario' },
   { rotulo: 'Sobre', href: '/sobre' },
   { rotulo: 'Contato', href: '/contato' },
 ];
@@ -79,7 +99,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     ],
   },
   {
-    titulo: 'Conteúdo e ferramentas',
+    titulo: 'Inteligência fiscal',
     itens: [
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
       { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado' },

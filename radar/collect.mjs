@@ -10,10 +10,10 @@
  * O script nunca apaga notícias já publicadas. Falhas em uma fonte são
  * registradas no status e não interrompem as demais.
  */
-import { fontes, radar, FORA_DO_ESCOPO } from './sources.config.mjs';
+import { fontes, radar } from './sources.config.mjs';
 import { baixar } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
-import { classificarItem, pareceFiscal } from './lib/classify.mjs';
+import { classificarItem, itemForaDoRadar, pareceFiscal } from './lib/classify.mjs';
 import { enriquecerItem } from './lib/enrich.mjs';
 import {
   iaConfigurada,
@@ -130,14 +130,12 @@ for (const fonte of fontesAtivas) {
 
     let itens = parseFonte(resposta.texto, fonte);
 
-    const foraDoEscopo = new RegExp(FORA_DO_ESCOPO, 'i');
-
     itens = itens.filter(
       (item) =>
         item.titulo &&
         item.titulo.length >= 12 &&
         urlSegura(item.url) &&
-        !foraDoEscopo.test(item.titulo) &&
+        !itemForaDoRadar(item) &&
         (!fonte.exigirTermoFiscal || pareceFiscal(item)) &&
         (!fonte.excluirConteudo ||
           !new RegExp(fonte.excluirConteudo, 'i').test(

@@ -17,7 +17,13 @@ import {
   hash,
 } from '../radar/lib/util.mjs';
 import { parseFeed, parseHtmlNoticias, parsePlone } from '../radar/lib/parse.mjs';
-import { classificarItem, pareceFiscal } from '../radar/lib/classify.mjs';
+import {
+  classificarItem,
+  foraDaJanelaTemporal,
+  itemForaDoRadar,
+  motivoForaDoEscopo,
+  pareceFiscal,
+} from '../radar/lib/classify.mjs';
 import { idNoticia, indexarEstado } from '../radar/lib/store.mjs';
 import { CATEGORIAS, FORA_DO_ESCOPO, RELEVANCIAS, fontes } from '../radar/sources.config.mjs';
 
@@ -385,6 +391,48 @@ test('config: filtro de escopo descarta pauta administrativa e preserva atos', (
   assert.ok(fora.test('Receita Federal participa da entrega do Selo Gertrudes Maria'));
   assert.ok(!fora.test('ATO CONJUNTO RFB/CGIBS Nº 11, DE 9 DE DEZEMBRO DE 2026'));
   assert.ok(!fora.test('Liberadas novas APIs para Apuração de CBS'));
+});
+
+test('config: escopo descarta reuniões, eventos, apreensões e operações sem regra nova', () => {
+  const fora = new RegExp(FORA_DO_ESCOPO, 'i');
+  const descartar = [
+    'Comitê Gestor da NFS-e e Fiscos da União, Estados e Municípios reúnem-se em São Paulo',
+    'Comitê Gestor da NFS-e se reúne em Belo Horizonte/MG para homologar novas funcionalidades',
+    'Receita Federal retém mercadorias avaliadas em R$ 2,2 milhões durante fiscalização de ônibus',
+    'Operação Nafta II identifica R$ 1,18 bilhão em pedidos de ressarcimento sem respaldo',
+  ];
+  for (const titulo of descartar) assert.ok(fora.test(titulo), `não descartou: ${titulo}`);
+
+  const manter = [
+    'ATO CONJUNTO RFB/CGIBS Nº 11, DE 9 DE DEZEMBRO DE 2026',
+    'Liberadas novas APIs para Apuração de CBS',
+    'Resolução CGIBS nº 23 regulamenta obrigações acessórias do IBS',
+    'Receita Federal publica nova regra de crédito de PIS/Cofins',
+  ];
+  for (const titulo of manter) assert.ok(!fora.test(titulo), `descartou indevidamente: ${titulo}`);
+});
+
+test('classify: reunião com ato normativo não é descartada pelo título', () => {
+  assert.equal(motivoForaDoEscopo('Reunião do Confaz aprova convênio de ICMS'), null);
+  assert.equal(
+    motivoForaDoEscopo('Comitê se reúne para homologar novas funcionalidades'),
+    'se reúne',
+  );
+  assert.ok(itemForaDoRadar({ titulo: 'Receita apreende mercadorias em fiscalização de trânsito' }));
+  assert.equal(itemForaDoRadar({ titulo: 'Resolução CGIBS regulamenta obrigações do IBS' }), null);
+});
+
+test('classify: janela de três anos separa publicação antiga de recente', () => {
+  const referencia = Date.parse('2026-12-15T12:00:00.000Z');
+  assert.equal(foraDaJanelaTemporal({ publicadoEm: '2018-09-10T03:00:00.000Z' }, referencia), true);
+  assert.equal(foraDaJanelaTemporal({ publicadoEm: '2026-12-14T12:00:00.000Z' }, referencia), false);
+  assert.equal(foraDaJanelaTemporal({ publicadoEm: null }, referencia), false);
+});
+
+test('classify: termos curtos não casam dentro de palavras maiores', () => {
+  assert.equal(pareceFiscal({ titulo: 'Comissão aprova calendário de trabalhos' }), false);
+  assert.equal(pareceFiscal({ titulo: 'Meio ambiente e infraestrutura' }), false);
+  assert.ok(pareceFiscal({ titulo: 'Receita Federal publica regra sobre IBS' }));
 });
 
 test('classify: categoria e relevância respeitam os vocabulários', () => {

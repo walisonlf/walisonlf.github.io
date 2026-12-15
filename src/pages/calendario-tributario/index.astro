@@ -263,7 +263,17 @@ const jsonLd = {
   .calendario-filtros .form-grid {
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-bar.calendario-filtros .form-grid > .field:first-child {
+    grid-column: auto;
+  }
+
+  @media (min-width: 700px) {
+    .calendario-filtros .form-grid {
+      grid-template-columns: minmax(0, 2fr) minmax(200px, 1fr);
+    }
   }
 
   .calendario-anos {

@@ -9,9 +9,8 @@ interface Props {
 }
 
 const { plano, compacto = false } = Astro.props;
-const lista = compacto ? plano.inclui.slice(0, 6) : plano.inclui;
-const paraQuemE = compacto ? plano.paraQuemE.slice(0, 2) : plano.paraQuemE;
-const paraQuemNaoE = compacto ? plano.paraQuemNaoE.slice(0, 1) : plano.paraQuemNaoE;
+const lista = compacto ? plano.inclui.slice(0, 4) : plano.inclui;
+const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
 ---
 
 <article id={`plano-${plano.id}`} class:list={['plano', { 'plano--destaque': plano.recomendado }]}>
@@ -37,10 +36,14 @@ const paraQuemNaoE = compacto ? plano.paraQuemNaoE.slice(0, 1) : plano.paraQuemN
       <ul class="check-list plano__perfil-lista">
         {paraQuemE.map((item) => <li>{item}</li>)}
       </ul>
-      <p class="plano__rotulo plano__rotulo--nao">Para quem não é</p>
-      <ul class="check-list check-list--x plano__perfil-lista">
-        {paraQuemNaoE.map((item) => <li>{item}</li>)}
-      </ul>
+      {!compacto && (
+        <>
+          <p class="plano__rotulo plano__rotulo--nao">Para quem não é</p>
+          <ul class="check-list check-list--x plano__perfil-lista">
+            {plano.paraQuemNaoE.map((item) => <li>{item}</li>)}
+          </ul>
+        </>
+      )}
     </div>
 
     <p class="plano__rotulo">Inclui</p>
@@ -54,6 +57,13 @@ const paraQuemNaoE = compacto ? plano.paraQuemNaoE.slice(0, 1) : plano.paraQuemN
       </p>
     )}
 
+    {compacto && (
+      <p class="plano__prazo">
+        <Icon name="clock" size={15} />
+        {plano.prazo}
+      </p>
+    )}
+
     {!compacto && plano.naoInclui.length > 0 && (
       <details class="plano__fora">
         <summary>O que não está incluído</summary>
@@ -63,19 +73,26 @@ const paraQuemNaoE = compacto ? plano.paraQuemNaoE.slice(0, 1) : plano.paraQuemN
       </details>
     )}
 
-    <dl class="plano__meta">
-      <div>
-        <dt><Icon name="clock" size={15} /> Prazo</dt>
-        <dd>{plano.prazo}</dd>
-      </div>
-      <div>
-        <dt><Icon name="target" size={15} /> Indicado para</dt>
-        <dd>{plano.indicadoPara}</dd>
-      </div>
-    </dl>
+    {!compacto && (
+      <dl class="plano__meta">
+        <div>
+          <dt><Icon name="clock" size={15} /> Prazo</dt>
+          <dd>{plano.prazo}</dd>
+        </div>
+        <div>
+          <dt><Icon name="target" size={15} /> Indicado para</dt>
+          <dd>{plano.indicadoPara}</dd>
+        </div>
+      </dl>
+    )}
   </div>
 
   <footer class="plano__rodape">
+    {compacto && (
+      <a class="link-arrow plano__escopo" href={`/servicos-e-planos#plano-${plano.id}`}>
+        Ver escopo completo
+      </a>
+    )}
     <CTAWhatsApp
       contexto={plano.contextoWhatsApp}
       rotulo={plano.cta}
@@ -220,6 +237,30 @@ const paraQuemNaoE = compacto ? plano.paraQuemNaoE.slice(0, 1) : plano.paraQuemN
     color: var(--navy-700);
     font-weight: 600;
     margin-bottom: 0.9rem;
+  }
+
+  .plano__prazo {
+    display: flex;
+    gap: 0.4rem;
+    align-items: flex-start;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-600);
+    margin: 0.2rem 0 0.8rem;
+  }
+
+  .plano__prazo svg {
+    color: var(--gold-700);
+    flex: none;
+    margin-top: 0.12rem;
+  }
+
+  .plano__escopo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.85rem;
+    margin-bottom: 0.45rem;
   }
 
   .plano__fora {

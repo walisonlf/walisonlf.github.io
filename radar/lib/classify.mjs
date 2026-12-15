@@ -1,11 +1,63 @@
-import { CATEGORIAS, termosFiscais } from '../sources.config.mjs';
+import { CATEGORIAS, FORA_DO_ESCOPO, termosFiscais } from '../sources.config.mjs';
 import { chaveTitulo, truncar } from './util.mjs';
+
+/**
+ * Termos de até quatro letras que só valem como palavra inteira.
+ * Sem isso, "iss" casaria com "comissão" e "mei" com "meio".
+ */
+const TERMOS_COMO_TOKEN = new Set(['iss', 'pis', 'cbs', 'ibs', 'mei', 'sped', 'efd', 'icms']);
+
+function contemTermo(texto, termo) {
+  const alvo = chaveTitulo(termo);
+  if (!alvo) return false;
+  const tokens = alvo.split(' ');
+  if (tokens.length === 1 && TERMOS_COMO_TOKEN.has(alvo)) {
+    return texto.split(' ').includes(alvo);
+  }
+  return texto.includes(alvo);
+}
 
 export function pareceFiscal(item) {
   // Avalia apenas título e categoria oficial: o corpo HTML de feeds amplos
   // costuma citar "tributário" em rodapés e menus, o que geraria ruído.
   const texto = chaveTitulo(`${item.titulo ?? ''} ${item.categoriaOficial ?? ''}`);
-  return termosFiscais.some((termo) => texto.includes(chaveTitulo(termo)));
+  return termosFiscais.some((termo) => contemTermo(texto, termo));
+}
+
+/** Publicações mais antigas que esta janela não entram no Radar. */
+export const JANELA_MAXIMA_DIAS = 1095;
+
+/**
+ * Títulos de reunião ou evento podem carregar um ato normativo aprovado.
+ * Nesse caso, o marcador normativo prevalece sobre o bloqueio editorial.
+ */
+const MARCADOR_NORMATIVO =
+  /resolu[cç][aã]o|portaria|instru[cç][aã]o normativa|ato conjunto|ato declarat[oó]rio|conv[eê]nio|decreto|lei complementar|nota t[eé]cnica|regulamenta|al[ií]quota|obrigatoriedade/i;
+
+export function motivoForaDoEscopo(titulo) {
+  const texto = String(titulo ?? '');
+  const achado = texto.match(new RegExp(FORA_DO_ESCOPO, 'i'));
+  if (!achado) return null;
+  if (MARCADOR_NORMATIVO.test(texto)) return null;
+  return achado[0];
+}
+
+export function foraDaJanelaTemporal(item, referencia = Date.now(), maxDias = JANELA_MAXIMA_DIAS) {
+  if (!item.publicadoEm) return false;
+  const data = Date.parse(item.publicadoEm);
+  if (!Number.isFinite(data)) return false;
+  return referencia - data > maxDias * 24 * 60 * 60 * 1000;
+}
+
+/**
+ * Motivo pelo qual o item não deve entrar no Radar, ou null quando está no escopo.
+ * Reúne bloqueio editorial e janela temporal em um único ponto testável.
+ */
+export function itemForaDoRadar(item, referencia = Date.now()) {
+  const motivo = motivoForaDoEscopo(item.titulo);
+  if (motivo) return motivo;
+  if (foraDaJanelaTemporal(item, referencia)) return 'publicação antiga';
+  return null;
 }
 
 /**

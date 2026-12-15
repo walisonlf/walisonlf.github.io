@@ -32,6 +32,7 @@ import { entregaveis } from '../data/entregaveis';
           <div class="entregavel__icone">
             <Icon name="file-text" size={20} />
           </div>
+          <span class="entregavel__selo">Exemplo demonstrativo — dados fictícios</span>
           <h3>{e.nome}</h3>
           <p>{e.descricao}</p>
           <ul class="entregavel__conteudo">
@@ -107,6 +108,22 @@ import { entregaveis } from '../data/entregaveis';
   .entregavel__icone svg {
     color: var(--gold-700);
     flex: none;
+  }
+
+  .entregavel__selo {
+    display: inline-flex;
+    align-self: flex-start;
+    margin-bottom: 0.6rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-full);
+    background: var(--ice-100);
+    color: var(--gold-700);
+    font-family: var(--font-display);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    line-height: 1.4;
   }
 
   .entregavel-card h3 {

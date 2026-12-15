@@ -28,7 +28,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-01-01',
     titulo: 'Início da cobrança da CBS e extinção de PIS e Cofins',
     descricao:
-      'PIS e Cofins são extintos e a CBS passa a ser cobrada, com alíquota de referência de 10,4%. ICMS e ISS continuam sendo cobrados neste período de convivência.',
+      'PIS e Cofins são extintos e a CBS passa a ser cobrada, com alíquota de 10,4% em 2027 e 2028 (referência de 10,5% reduzida em 0,1 ponto percentual). ICMS e ISS continuam sendo cobrados neste período de convivência.',
     categoria: 'Reforma Tributária',
     status: 'publicado',
     fonteNome: 'Planalto — LC 214/2025',
@@ -53,9 +53,9 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-02-02',
     titulo: 'Início previsto do Imposto Seletivo',
     descricao:
-      'Cobrança do Imposto Seletivo sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras da LC 214/2025 e a MP 1.399/2026. A data deve ser confirmada no texto oficial vigente.',
+      'Cobrança do Imposto Seletivo sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras da LC 214/2025 e a MP 1.399/2026. A MP prevê efeitos em 02/02/2027, mas ainda depende de aprovação do Congresso Nacional. A data deve ser confirmada no texto oficial vigente.',
     categoria: 'Imposto Seletivo',
-    status: 'publicado',
+    status: 'regulamentacao',
     fonteNome: 'Planalto — LC 214/2025',
     fonteUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
   },

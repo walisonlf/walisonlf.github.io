@@ -145,6 +145,10 @@ const primeiroId = dimensoesImpacto[0]?.id ?? '';
     align-items: start;
   }
 
+  .impacto-dimensoes__abas {
+    min-width: 0;
+  }
+
   .impacto-dimensoes__abas ul {
     margin: 0;
     padding: 0;
@@ -321,6 +325,8 @@ const primeiroId = dimensoesImpacto[0]?.id ?? '';
     }
 
     .impacto-dimensoes__abas ul {
+      width: 100%;
+      max-width: 100%;
       flex-direction: row;
       overflow-x: auto;
       border-right: none;

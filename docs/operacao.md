@@ -61,6 +61,19 @@ Toda notícia nova nasce com `revisado: false`. A página da notícia mostra aut
 (`WLF Soluções Fiscais — Walison Leopoldino Ferreira`) e o status de revisão humana.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
 
+### Arquivo editorial
+
+O Radar prioriza regra, documento fiscal, obrigação, alíquota, prazo ou procedimento
+com efeito na operação. Eventos, reuniões, homenagens, apreensões, notícias
+institucionais sem norma nova, duplicidades e publicações com mais de três anos
+saem da exibição, mas não são apagados:
+
+1. mova o Markdown com `git mv src/content/news/<arquivo>.md radar/arquivo/noticias/`;
+2. registre data, título e motivo em `radar/arquivo/noticias/README.md`;
+3. mantenha a URL em `radar/state.json` para o coletor não recriar o item;
+4. se o padrão se repetir, ajuste `radar/sources.config.mjs` e
+   `radar/lib/classify.mjs` e cubra o caso em `tests/radar.test.ts`.
+
 ## IA no Radar
 
 A IA é **opcional**. Sem `AI_API_KEY`, o Radar publica resumos gerados por regras.

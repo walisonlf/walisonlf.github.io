@@ -59,8 +59,10 @@ O coletor fica em `radar/` e roda em Node puro:
   cadeia de fallback de modelos e queda para regras em caso de falha.
 - `radar/state.json` — memória de deduplicação (versionada de propósito).
 - `src/content/news/` — uma notícia por arquivo Markdown.
+- `radar/arquivo/noticias/` — itens retirados da exibição por critério editorial,
+  preservados para rastreabilidade. O critério e a lista estão no README da pasta.
 - `src/data/radar-status.json` — saúde da última execução, exibida no site.
-- `/radar-tributario/rss.xml` - feed RSS com as 50 publicações mais recentes.
+- `/radar-tributario/rss.xml` - feed RSS com até 50 publicações recentes.
 - `/radar-tributario/rss/<categoria>.xml` e `/radar-tributario/rss/afetado-<segmento>.xml` - feeds RSS por categoria e por público afetado.
 - `/radar-tributario/reuniao` - modo reunião imprimível com as publicações salvas neste navegador (`?item=<slug>` inclui uma publicação específica).
 - `/calendario-tributario` - calendário editorial de referência (2026–2033) com marcos da reforma e prazos monitorados; `/calendario-tributario/calendario.ics` exporta todos os eventos em iCalendar.
@@ -88,6 +90,13 @@ verificação (`iaVerificacao`, `confianca`, `verificado`). Sem trecho localizad
 texto oficial, o item nunca é marcado como verificado. O cache de conferências fica
 em `radar/ai-cache.json` e o painel `/radar-tributario/#transparencia` resume
 modelos, latência, fallbacks, tokens e custo estimado quando configurado.
+
+A seleção editorial prioriza regra, documento fiscal, obrigação, alíquota, prazo
+ou procedimento com efeito na operação. Eventos, reuniões, homenagens, apreensões,
+notícias institucionais sem norma nova, duplicidades e publicações fora da janela
+de três anos ficam de fora — e podem ser arquivadas em `radar/arquivo/noticias/`
+sem apagar o histórico. O filtro automático equivalente está em
+`radar/lib/classify.mjs` e `radar/sources.config.mjs`.
 
 A listagem do Radar permite filtrar por busca, categoria, relevância, período,
 público afetado, regime tributário, prazo citado, “exige ação” e itens salvos. Os
@@ -130,7 +139,7 @@ revisão editorial e rotação de chave estão em [`docs/operacao.md`](docs/oper
 ## Estrutura
 
 ```
-radar/                 coletor e configuração das fontes
+radar/                 coletor, configuração das fontes e arquivo editorial
 scripts/               utilitários (links, assets)
 src/components/        componentes de interface
 src/content/news/      notícias do Radar (Markdown)
