@@ -1,0 +1,72 @@
+# AGENTS.md — WLF Soluções Fiscais
+
+Guia para agentes que editam este repositório. Leia antes de alterar código ou conteúdo.
+
+## Contexto
+
+Site institucional e ferramentas fiscais da **WLF Soluções Fiscais**, responsável
+**Walison Leopoldino Ferreira** (nunca usar outro nome ou apelido em conteúdo, autor,
+configuração do git ou metadados). Stack: **Astro 5 + TypeScript**, saída estática,
+publicação em **GitHub Pages** no repositório `walisonlf/walisonlf.github.io`, branch `main`.
+
+## Meta de trabalho
+
+- Alterações vão direto para `main` no repositório do site (clone local → `verify` → commit → push).
+- Todo push na `main` dispara `.github/workflows/deploy.yml`.
+- **Sempre** rode `npm run verify` antes de qualquer push.
+- Nunca commite `.env`, chaves, tokens ou segredos. `.env` é ignorado pelo git.
+- Não invente prova social: sem depoimentos, clientes, resultados, números ou
+  certificações fictícias. Exemplos e entregáveis ilustrativos devem estar marcados
+  como exemplo.
+
+## Comandos
+
+| Comando | Função |
+|---|---|
+| `npm run dev` | servidor local |
+| `npm run check` | astro check |
+| `npm run test` | testes `node:test` |
+| `npm run build` | build estático em `dist/` |
+| `npm run check:links` | valida links internos do build |
+| `npm run verify` | check + test + build + check:links |
+| `npm run radar:doctor` | diagnostica fontes do Radar |
+| `npm run radar:collect -- --dry-run` | simula coleta sem gravar |
+
+## Estrutura principal
+
+- `src/pages/` — rotas; páginas dinâmicas usam `getStaticPaths`.
+- `src/components/` — componentes Astro (ícones em `Icon.astro`; confira o nome antes de usar).
+- `src/config/` — site, planos, navegação, ferramentas e mensagens de WhatsApp.
+- `src/data/` — conteúdo estruturado (guias, segmentos, impacto, entregáveis, Radar).
+- `src/lib/ferramentas/` — lógica pura testável das ferramentas e do quiz.
+- `src/content/news/` — notícias do Radar (Markdown, uma por arquivo).
+- `radar/` — coletor Node puro, fontes, estado e integração opcional com IA.
+- `tests/` — testes em `node:test`.
+- `docs/` — documentação operacional.
+
+## Regras de conteúdo e design
+
+- Idioma: português do Brasil, tom claro e prudente, sem alarmismo e sem promessa de
+  economia tributária.
+- Ferramentas e quiz são 100% client-side: sem cadastro, sem backend, sem envio de dados.
+- CTAs de WhatsApp usam `urlWhatsApp(contexto)` e abrem mensagem contextual.
+- Fontes oficiais devem ser linkadas; quando uma fonte do Radar estiver inativa ou
+  limitada, documente honestamente em `radar/sources.config.mjs` e no README/docs.
+- Datas de revisão editorial devem ser reais e coerentes com o conteúdo.
+- Nunca use `Ferreira Sol` ou variações: o responsável é **Walison Leopoldino Ferreira**.
+
+## Radar e IA
+
+- `radar/lib/ai.mjs`: IA é opcional; sem `AI_API_KEY`, o classificador por regras age.
+- `AI_MODEL` aceita lista separada por vírgula, em ordem de preferência; falha de um
+  modelo tenta o próximo e, se todos falharem, cai para regras sem quebrar a coleta.
+- `AI_TIMEOUT_MS` e `AI_BUDGET_MS` limitam tempo por chamada e por execução.
+- Configuração no GitHub: secret `AI_API_KEY`, variables `AI_BASE_URL`, `AI_MODEL`,
+  `AI_MAX_ITEMS`.
+- O workflow `radar.yml` roda 4×/dia (cron `17 3,9,15,21 * * *` UTC) e por dispatch.
+
+## Git
+
+- `user.name` deve ser `Walison Leopoldino Ferreira`.
+- Commits em lotes lógicos, mensagens descritivas em português.
+- Não faça push sem `npm run verify` verde.

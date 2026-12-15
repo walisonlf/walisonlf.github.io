@@ -38,7 +38,8 @@ Copie `.env.example` para `.env`:
 - `SITE_URL` — URL pública do site (usada no sitemap, canonical e Open Graph).
 - `PUBLIC_CONTACT_EMAIL` — e-mail comercial. Se vazio, não aparece no site.
 - `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_MAX_ITEMS` — opcionais. Sem a
-  chave, o Radar funciona só com as regras locais.
+  chave, o Radar funciona só com as regras locais. `AI_MODEL` aceita uma sequência
+  de modelos separada por vírgula (fallback automático).
 
 Nunca versione o `.env`.
 
@@ -48,6 +49,8 @@ O coletor fica em `radar/` e roda em Node puro:
 
 - `radar/sources.config.mjs` — fontes, categorias, termos fiscais e limites.
 - `radar/collect.mjs` — baixa, filtra, deduplica, classifica e grava.
+- `radar/lib/ai.mjs` — integração opcional com IA compatível com OpenAI, com
+  cadeia de fallback de modelos e queda para regras em caso de falha.
 - `radar/state.json` — memória de deduplicação (versionada de propósito).
 - `src/content/news/` — uma notícia por arquivo Markdown.
 - `src/data/radar-status.json` — saúde da última execução, exibida no site.
@@ -58,9 +61,15 @@ Fontes com coleta automática hoje: notícias da Receita Federal (RSS), do CGIBS
 conjuntos, atos técnicos conjuntos, resoluções e regulamentos** do CGIBS. Atos
 internos do CGIBS (orçamento, eleição, contratações) são descartados por
 `excluirConteudo` em `radar/sources.config.mjs` para não poluir o Radar.
+Fontes sem coleta automática estável (Portal NF-e TLS, DOU 403, limitações de
+CONFAZ/Fazenda/Planalto) ficam registradas como inativas/limitadas, com o motivo
+documentado no próprio arquivo de configuração.
 
 Toda notícia nasce com `revisado: false` e aviso de revisão humana pendente.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
+Cada notícia exibe autoria institucional (`WLF Soluções Fiscais — Walison Leopoldino
+Ferreira`) e um bloco "O que isso pode mudar na operação" com links para ferramenta
+e plano relacionados.
 
 Execução segura, sem gravar nada:
 
@@ -70,8 +79,10 @@ npm run radar:collect -- --dry-run
 
 ## Publicação
 
-O workflow `.github/workflows/deploy.yml` publica no GitHub Pages a cada push
-na branch `main`.
+O fluxo de trabalho é direto no GitHub, na branch `main` (sem branch de feature nem
+PR obrigatório): valide localmente com `npm run verify`, faça commit e
+`git push origin main`. O workflow `.github/workflows/deploy.yml` publica no GitHub
+Pages a cada push na `main`.
 
 **Importante:** o repositório precisa se chamar `<usuario>.github.io`, porque
 todos os links internos do site são absolutos (`/servicos-e-planos/`). Se o
@@ -83,8 +94,14 @@ Depois do primeiro push, em **Settings → Pages**, selecione a origem
 
 O workflow `.github/workflows/radar.yml` roda a coleta **4× por dia, a cada
 6 horas** (00h, 06h, 12h e 18h de Brasília) e também pode ser disparado
-manualmente na aba **Actions**. Ele commita as notícias novas, o que dispara
-a publicação.
+manualmente na aba **Actions** (`gh workflow run radar.yml`) ou pelo GitHub CLI.
+Ele commita as notícias novas, o que dispara a publicação.
+
+Configuração de IA no GitHub (opcional): secret `AI_API_KEY` e variables
+`AI_BASE_URL`, `AI_MODEL` (sequência de modelos separados por vírgula, do
+preferido ao fallback) e `AI_MAX_ITEMS`. Detalhes operacionais, coleta manual,
+revisão editorial e rotação de chave estão em [`docs/operacao.md`](docs/operacao.md).
+
 
 ## Estrutura
 
