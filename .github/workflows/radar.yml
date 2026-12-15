@@ -48,6 +48,8 @@ jobs:
           AI_BASE_URL: ${{ vars.AI_BASE_URL }}
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_MAX_ITEMS: ${{ vars.AI_MAX_ITEMS }}
+          AI_TIMEOUT_MS: ${{ vars.AI_TIMEOUT_MS }}
+          AI_BUDGET_MS: ${{ vars.AI_BUDGET_MS }}
 
       - name: Commitar notícias novas
         id: commit
