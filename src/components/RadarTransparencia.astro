@@ -1,0 +1,269 @@
+---
+import { getCollection } from 'astro:content';
+import Icon from './Icon.astro';
+import { statusRadar } from '../data/radar';
+import { formatarDataHora } from '../lib/format';
+
+/**
+ * Painel de transparência da automação.
+ * Mostra o que a IA fez, o que foi conferido e o que segue como rascunho.
+ * Nenhum dado de cliente: apenas metadados das publicações do Radar.
+ */
+const noticias = await getCollection('noticias');
+const total = noticias.length;
+const comApoioIA = noticias.filter((noticia) => noticia.data.origemResumo === 'ia').length;
+const verificadas = noticias.filter((noticia) => noticia.data.verificado).length;
+const parciais = noticias.filter((noticia) => noticia.data.iaVerificacao === 'parcial').length;
+const revisados = noticias.filter((noticia) => noticia.data.revisado).length;
+const ia = statusRadar.ia;
+const ultimaExecucao = statusRadar.ultimaExecucaoOk
+  ? formatarDataHora(statusRadar.ultimaExecucaoOk)
+  : null;
+const modelos = ia?.modelos?.length ? ia.modelos : [];
+const habilitada = ia?.habilitada ?? statusRadar.iaUtilizada;
+const percentual = comApoioIA > 0 ? Math.round((verificadas / comApoioIA) * 100) : 0;
+const custo = ia?.custoEstimadoUsd ?? null;
+const custoTexto =
+  custo === null
+    ? null
+    : custo === 0
+      ? 'US$ 0,00'
+      : custo < 0.0001
+        ? 'menos de US$ 0,0001'
+        : `US$ ${custo.toFixed(4).replace('.', ',')}`;
+const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
+---
+
+<section class="transparencia" id="transparencia" aria-labelledby="transparencia-titulo">
+  <header class="transparencia__cabecalho">
+    <span class="icon-tile icon-tile--sm"><Icon name="shield" size={20} /></span>
+    <div>
+      <h3 id="transparencia-titulo">Painel de transparência da IA</h3>
+      <p class="small muted">
+        Itens com apoio de IA são submetidos a uma segunda conferência contra o texto oficial
+        quando há modelo e orçamento disponíveis. Sem trecho de apoio localizado, o item não recebe
+        o selo de fidelidade conferida e fica marcado como não verificado.
+      </p>
+    </div>
+  </header>
+
+  <dl class="transparencia__numeros">
+    <div>
+      <dt>Publicações no acervo</dt>
+      <dd>{total}</dd>
+    </div>
+    <div>
+      <dt>Com apoio de IA</dt>
+      <dd>{comApoioIA}</dd>
+    </div>
+    <div>
+      <dt>Fidelidade conferida</dt>
+      <dd>{verificadas}</dd>
+    </div>
+    <div>
+      <dt>Verificação parcial</dt>
+      <dd>{parciais}</dd>
+    </div>
+    <div>
+      <dt>Revisados por humano</dt>
+      <dd>{revisados}</dd>
+    </div>
+  </dl>
+
+  <p class="transparencia__taxa">
+    <strong>{percentual}%</strong> dos resumos com apoio de IA têm trecho de apoio localizado no
+    texto oficial. Itens sem conferência ficam marcados como “Não verificado”.
+  </p>
+
+  <ul class="transparencia__meta">
+    <li>
+      <Icon name={habilitada ? 'check-circle' : 'info'} size={16} />
+      <span>
+        <strong>IA na coleta:</strong>
+        {habilitada ? 'ativa' : 'inativa — resumos pelo classificador por regras'}
+      </span>
+    </li>
+    {ia && (
+      <li>
+        <Icon name="sparkles" size={16} />
+        <span>
+          <strong>Última execução:</strong>
+          {ia.itensAnalisados} resumo(s) e {ia.itensVerificados} conferência(s)
+          {ia.verificacoesEmCache > 0 ? ` (${ia.verificacoesEmCache} em cache)` : ''}.
+        </span>
+      </li>
+    )}
+    {ia && (ia.fallbacks ?? 0) > 0 && (
+      <li>
+        <Icon name="refresh" size={16} />
+        <span>
+          <strong>Fallback de modelo:</strong>
+          {ia.fallbacks} troca(s) de modelo em {ia.tentativas ?? 0} chamada(s) nesta execução.
+        </span>
+      </li>
+    )}
+    {ia?.latenciaMediaMs != null && (
+      <li>
+        <Icon name="clock" size={16} />
+        <span><strong>Latência média:</strong> {(ia.latenciaMediaMs / 1000).toFixed(1)}s por chamada de IA.</span>
+      </li>
+    )}
+    {ia && tokensTotais > 0 && (
+      <li>
+        <Icon name="database" size={16} />
+        <span>
+          <strong>Uso de tokens:</strong>
+          {ia.tokensEntrada ?? 0} de entrada e {ia.tokensSaida ?? 0} de saída
+          {custoTexto ? ` — custo estimado ${custoTexto}` : ' — preços não configurados para estimar custo'}.
+        </span>
+      </li>
+    )}
+    {modelos.length > 0 && (
+      <li>
+        <Icon name="database" size={16} />
+        <span>
+          <strong>Modelos usados:</strong>
+          {modelos.map((modelo) => <code class="transparencia__modelo">{modelo}</code>)}
+        </span>
+      </li>
+    )}
+    {ultimaExecucao && (
+      <li>
+        <Icon name="refresh" size={16} />
+        <span><strong>Última coleta bem-sucedida:</strong> {ultimaExecucao}.</span>
+      </li>
+    )}
+  </ul>
+
+  <details class="transparencia__regras">
+    <summary>O que cada estado de verificação significa</summary>
+    <ul>
+      <li><strong>Fidelidade conferida:</strong> um segundo modelo comparou o resumo ao texto oficial e o trecho de apoio foi localizado na fonte.</li>
+      <li><strong>Verificação parcial:</strong> houve ressalva, omissão ou o trecho não foi localizado. Leia o ato antes de decidir.</li>
+      <li><strong>Não verificado:</strong> a conferência não foi concluída. Trate o resumo como rascunho.</li>
+    </ul>
+    <p class="small muted">
+      A conferência automática reduz risco, mas não substitui revisão humana. A WLF revisa itens
+      selecionados e sinaliza a revisão no próprio item.
+    </p>
+  </details>
+</section>
+
+<style>
+  .transparencia {
+    margin-top: 1.75rem;
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-lg, 16px);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .transparencia__cabecalho {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+  }
+
+  .transparencia__cabecalho h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+  }
+
+  .transparencia__cabecalho p {
+    margin: 0;
+  }
+
+  .transparencia__numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: 0.75rem;
+    margin: 1.25rem 0 0.85rem;
+  }
+
+  .transparencia__numeros div {
+    padding: 0.85rem 1rem;
+    background: var(--ice-50, #f7f9fc);
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-md);
+  }
+
+  .transparencia__numeros dt {
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-600);
+    font-weight: 700;
+  }
+
+  .transparencia__numeros dd {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--navy-900);
+  }
+
+  .transparencia__taxa {
+    font-size: 0.88rem;
+    color: var(--ink-700);
+    line-height: 1.6;
+    margin: 0 0 1rem;
+  }
+
+  .transparencia__meta {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+    font-size: 0.84rem;
+    color: var(--ink-600);
+  }
+
+  .transparencia__meta li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .transparencia__meta svg {
+    flex: none;
+    margin-top: 0.1rem;
+    color: var(--gold-700);
+  }
+
+  .transparencia__modelo {
+    display: inline-block;
+    margin: 0 0.35rem 0.2rem 0;
+    padding: 0.1rem 0.4rem;
+    border-radius: 6px;
+    background: var(--ice-100, #eef3f9);
+    font-size: 0.74rem;
+    word-break: break-all;
+  }
+
+  .transparencia__regras {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--ice-200);
+  }
+
+  .transparencia__regras summary {
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 650;
+    color: var(--navy-800);
+  }
+
+  .transparencia__regras ul {
+    margin: 0.7rem 0 0.4rem;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.4rem;
+    font-size: 0.84rem;
+    color: var(--ink-600);
+    line-height: 1.55;
+  }
+</style>

@@ -10,10 +10,25 @@ interface Props {
 }
 
 const { noticia, compacto = false } = Astro.props;
-const { titulo, resumo, resumoOficial, categoria, relevancia, fonte, orgao, publicadoEm, url } =
-  noticia.data;
+const {
+  titulo,
+  resumo,
+  resumoOficial,
+  categoria,
+  relevancia,
+  fonte,
+  orgao,
+  publicadoEm,
+  url,
+  oQueMudou,
+  quemAfetado,
+  prazo,
+  acaoSugerida,
+  verificado,
+} = noticia.data;
 const id = noticia.id;
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
+const temAcao = Boolean(prazo || acaoSugerida);
 
 const classeRelevancia: Record<RelevanciaRadar, string> = {
   Informativo: 'badge--info',
@@ -24,7 +39,18 @@ const classeRelevancia: Record<RelevanciaRadar, string> = {
 
 const texto = (compacto ? resumoOficial || resumo : resumo).slice(0, compacto ? 150 : 230);
 const data = publicadoEm ? formatarData(publicadoEm) : 'Data não informada';
-const busca = `${titulo} ${fonte} ${orgao} ${categoria} ${resumo}`
+const busca = [
+  titulo,
+  fonte,
+  orgao,
+  categoria,
+  resumo,
+  oQueMudou ?? '',
+  acaoSugerida ?? '',
+  prazo ?? '',
+  quemAfetado.join(' '),
+]
+  .join(' ')
   .normalize('NFD')
   .replace(/[\u0300-\u036f]/g, '')
   .toLowerCase();
@@ -37,6 +63,10 @@ const busca = `${titulo} ${fonte} ${orgao} ${categoria} ${resumo}`
   data-relevancia={relevancia}
   data-data={publicadoEm ?? ''}
   data-busca={busca}
+  data-afetados={quemAfetado.join('|')}
+  data-prazo={prazo ? 'com-prazo' : 'sem-prazo'}
+  data-acao={temAcao ? 'com-acao' : 'sem-acao'}
+  data-verificado={verificado ? 'sim' : 'nao'}
 >
   <div class="news-card__topo">
     <a class="badge badge--navy" href={`/radar-tributario/categoria/${categoriaSlug(categoria)}`}>
@@ -44,6 +74,11 @@ const busca = `${titulo} ${fonte} ${orgao} ${categoria} ${resumo}`
     </a>
     <span class:list={['badge', classeRelevancia[relevancia]]}>{relevancia}</span>
     {ehDocumento && <span class="badge badge--info">Documento oficial</span>}
+    {verificado && (
+      <span class="badge badge--ok" title="Resumo conferido contra o texto oficial">
+        Verificado
+      </span>
+    )}
   </div>
 
   <h3 class="news-card__titulo">
@@ -51,6 +86,13 @@ const busca = `${titulo} ${fonte} ${orgao} ${categoria} ${resumo}`
   </h3>
 
   <p class="news-card__resumo">{texto}{texto.length >= (compacto ? 150 : 230) ? '…' : ''}</p>
+
+  {quemAfetado.length > 0 && (
+    <p class="news-card__afetados">
+      <Icon name="users" size={14} />
+      <span>Afeta: {quemAfetado.join(' · ')}</span>
+    </p>
+  )}
 
   <footer class="news-card__rodape">
     <span class="news-card__fonte">
@@ -118,6 +160,22 @@ const busca = `${titulo} ${fonte} ${orgao} ${categoria} ${resumo}`
     font-size: 0.9rem;
     line-height: 1.6;
     color: var(--ink-600);
+  }
+
+  .news-card__afetados {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-600);
+  }
+
+  .news-card__afetados svg {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--gold-700);
   }
 
   .news-card__rodape {

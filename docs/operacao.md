@@ -73,6 +73,11 @@ Configuração no GitHub:
 | `AI_BASE_URL` | variable | `https://integrate.api.nvidia.com/v1` |
 | `AI_MODEL` | variable | `nvidia/nemotron-3.5-super-vl-120b-a12b,moonshotai/kimi-k3.1-pro,stepfun-ai/step-5-preview` |
 | `AI_MAX_ITEMS` | variable | `4` |
+| `AI_VERIFICAR` | variable | `1` (use `0` para desligar a conferência) |
+| `AI_MAX_VERIFICACOES` | variable | `4` (padrão: igual a `AI_MAX_ITEMS`) |
+| `AI_VERIFY_MODEL` | variable | opcional; fixa o modelo verificador |
+| `AI_PRECO_ENTRADA_USD_MILHAO` | variable | opcional; preço por 1M de tokens de entrada |
+| `AI_PRECO_SAIDA_USD_MILHAO` | variable | opcional; preço por 1M de tokens de saída |
 
 Comportamento implementado em `radar/lib/ai.mjs`:
 
@@ -84,12 +89,34 @@ Comportamento implementado em `radar/lib/ai.mjs`:
 4. `AI_TIMEOUT_MS` (padrão 90s) limita cada chamada e `AI_BUDGET_MS` (padrão 4 min)
    limita o tempo total de IA por execução, para não estourar o timeout do workflow.
 5. Se todos falharem, a coleta continua com o classificador por regras.
+6. **Segundo passe (verificação de fidelidade):** um modelo diferente do gerador
+   (quando disponível) compara o resumo, a análise e a ficha de impacto ao texto
+   oficial. O item só recebe `verificado: true` se a resposta confirmar a fidelidade
+   **e** o `trechoApoio` for localizado literalmente no texto oficial. Sem trecho,
+   `verificado` fica `false` e o estado vira `parcial` ou `nao_verificada`.
+7. **Campos estruturados da notícia:** `oQueMudou`, `quemAfetado` (vocabulário
+   controlado), `prazo`, `acaoSugerida`, `trechoApoio`, `confianca`, `iaModelo`,
+   `iaVerificacao` e `verificado`. Itens antigos continuam válidos pelos padrões do
+   schema.
+8. **Cache e métricas:** `radar/ai-cache.json` guarda o resultado da conferência por
+   hash de conteúdo (URL, título, texto oficial, resumo e modelo), com limite de 500
+   entradas, e é versionado pelo workflow. `src/data/radar-status.json` registra
+   modelos, tentativas, fallbacks, latência média, tokens, custo estimado (se os
+   preços forem configurados), itens analisados, verificados e cache hits.
+9. **Painel de transparência:** o Radar exibe total do acervo, itens com IA,
+   verificados, parciais, revisados por humano e os metadados da última execução.
+   Itens verificados mostram o trecho de apoio na página da notícia.
+
+O cache contém apenas metadados de verificação — nunca chave, prompt ou dado de
+cliente. O golden set em `tests/fixtures/ia-golden.json` usa publicações reais do
+acervo para testar as regras determinísticas do verificador.
 
 Definir/atualizar variáveis:
 
 ```bash
 gh variable set AI_MODEL --body "modelo-primario,modelo-fallback"
 gh variable set AI_MAX_ITEMS --body "4"
+gh variable set AI_MAX_VERIFICACOES --body "4"
 gh secret set AI_API_KEY   # cola a chave no prompt, sem histórico
 ```
 

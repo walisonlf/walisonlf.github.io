@@ -9,7 +9,12 @@ import { site } from '../../config/site';
 import {
   categoriaSlug,
   descricaoRelevancia,
+  descricaoVerificacao,
+  rotuloConfianca,
+  rotuloVerificacao,
+  segmentoSlug,
   type RelevanciaRadar,
+  type VerificacaoRadar,
 } from '../../data/radar';
 import { impactoDaCategoria } from '../../data/radar-impacto';
 import { formatarDataLonga, formatarDataHora } from '../../lib/format';
@@ -42,7 +47,23 @@ const {
   analiseWlf,
   origemResumo,
   revisado,
+  oQueMudou,
+  quemAfetado,
+  prazo,
+  acaoSugerida,
+  trechoApoio,
+  confianca,
+  iaModelo,
+  iaVerificacao,
+  verificado,
 } = noticia.data;
+
+const temFicha = Boolean(oQueMudou || quemAfetado.length > 0 || prazo || acaoSugerida);
+const nLeitura = temFicha ? 4 : 3;
+const nImpacto = temFicha ? 5 : 4;
+const estadoVerificacao: VerificacaoRadar | null = verificado
+  ? 'confirmada'
+  : (iaVerificacao ?? null);
 
 const todas = await getCollection('noticias');
 const relacionadas = todas
@@ -198,18 +219,100 @@ const jsonLd = {
             <span class:list={['badge', origemResumo === 'ia' ? 'badge--info' : 'badge--navy']}>
               {origemResumo === 'ia' ? 'Resumo com apoio de IA' : 'Resumo automático da fonte'}
             </span>
+            {estadoVerificacao && (
+              <span
+                class:list={[
+                  'badge',
+                  estadoVerificacao === 'confirmada'
+                    ? 'badge--ok'
+                    : estadoVerificacao === 'parcial'
+                      ? 'badge--warn'
+                      : 'badge--navy',
+                ]}
+              >
+                {estadoVerificacao === 'confirmada'
+                  ? 'Fidelidade conferida'
+                  : estadoVerificacao === 'parcial'
+                    ? 'Verificação parcial'
+                    : 'Não verificado'}
+              </span>
+            )}
           </p>
           <p>{resumo}</p>
+          {estadoVerificacao && <p class="small muted">{descricaoVerificacao[estadoVerificacao]}</p>}
+          {trechoApoio && (
+            <details class="trecho-apoio">
+              <summary>Ver trecho de apoio no texto oficial</summary>
+              <blockquote>{trechoApoio}</blockquote>
+              <p class="small muted">
+                Trecho localizado na publicação oficial pelo verificador automático. Leia o contexto
+                completo no link da fonte.
+              </p>
+            </details>
+          )}
           <p class="small muted">
             Este resumo foi produzido automaticamente a partir do conteúdo coletado. Pode conter
             imprecisões, omissões ou perder contexto. Confirme sempre no link original.
           </p>
         </section>
 
+        {temFicha && (
+          <section class="news-bloco news-bloco--ficha">
+            <h2>
+              <Icon name="target" size={18} />
+              3. Ficha de impacto
+            </h2>
+            <p class="small muted">
+              Síntese estruturada gerada com apoio de IA a partir do texto oficial. Não substitui a
+              leitura da fonte nem constitui orientação fiscal para caso concreto.
+            </p>
+            <dl class="ficha-impacto">
+              {oQueMudou && (
+                <>
+                  <dt>O que mudou</dt>
+                  <dd>{oQueMudou}</dd>
+                </>
+              )}
+              {quemAfetado.length > 0 && (
+                <>
+                  <dt>Quem é afetado</dt>
+                  <dd>
+                    <ul class="ficha-impacto__tags">
+                      {quemAfetado.map((segmento) => (
+                        <li>
+                          <a class="tag" href={`/radar-tributario?afetado=${segmentoSlug(segmento)}`}>
+                            {segmento}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </dd>
+                </>
+              )}
+              {prazo && (
+                <>
+                  <dt>Prazo citado</dt>
+                  <dd>{prazo}</dd>
+                </>
+              )}
+              {acaoSugerida && (
+                <>
+                  <dt>Ação sugerida</dt>
+                  <dd>{acaoSugerida}</dd>
+                </>
+              )}
+            </dl>
+            <p class="small muted">
+              A ação sugerida é um ponto de partida de verificação interna, não uma recomendação
+              fiscal. Confirme prazo, abrangência e exceções no ato oficial.
+            </p>
+          </section>
+        )}
+
         <section class="news-bloco news-bloco--wlf">
           <h2>
             <Icon name="shield" size={18} />
-            3. Leitura WLF
+            {nLeitura}. Leitura WLF
           </h2>
           <p>
             {revisado ? (
@@ -228,7 +331,7 @@ const jsonLd = {
         <section class="news-bloco news-bloco--impacto">
           <h2>
             <Icon name="target" size={18} />
-            4. O que isso pode mudar na operação
+            {nImpacto}. O que isso pode mudar na operação
           </h2>
           <p>{impacto.texto}</p>
           <div class="btn-row">
@@ -298,6 +401,46 @@ const jsonLd = {
           </ul>
           <p class="small muted" style="margin-top: 0.75rem;">{motivoRelevancia}</p>
           <p class="small muted" style="margin-top: 0.5rem;">{descricaoRelevancia[relevancia]}</p>
+        </div>
+
+        <div class="card">
+          <h2 class="titulo-lateral">Transparência do item</h2>
+          <ul class="news-meta">
+            <li>
+              <Icon name="sparkles" size={15} />
+              <span>
+                <strong>Resumo:</strong>
+                {origemResumo === 'ia' ? 'apoio de IA' : 'automático da fonte'}
+              </span>
+            </li>
+            {iaModelo && (
+              <li>
+                <Icon name="database" size={15} />
+                <span><strong>Modelo:</strong> <code class="codigo-modelo">{iaModelo}</code></span>
+              </li>
+            )}
+            <li>
+              <Icon name="shield" size={15} />
+              <span>
+                <strong>Fidelidade:</strong>
+                {estadoVerificacao ? rotuloVerificacao[estadoVerificacao] : 'Não avaliada'}
+              </span>
+            </li>
+            {confianca && (
+              <li>
+                <Icon name="check-circle" size={15} />
+                <span><strong>Confiança:</strong> {rotuloConfianca[confianca]}</span>
+              </li>
+            )}
+            <li>
+              <Icon name="refresh" size={15} />
+              <span><strong>Coletado em:</strong> {dataColeta}</span>
+            </li>
+          </ul>
+          <p class="small muted" style="margin-top: 0.75rem;">
+            A conferência automática compara o resumo ao texto oficial e não substitui revisão
+            humana. O link da fonte continua sendo a referência para decisão.
+          </p>
         </div>
 
         <div class="card">
@@ -497,5 +640,97 @@ const jsonLd = {
 
   .news-autoria strong {
     color: var(--ink-700);
+  }
+
+  .news-bloco--ficha {
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.4rem;
+    background: var(--white);
+  }
+
+  .ficha-impacto {
+    display: grid;
+    grid-template-columns: minmax(120px, 180px) minmax(0, 1fr);
+    gap: 0.75rem 1.25rem;
+    margin: 1rem 0 0.75rem;
+  }
+
+  .ficha-impacto dt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-600);
+    padding-top: 0.15rem;
+  }
+
+  .ficha-impacto dd {
+    margin: 0;
+    color: var(--ink-800);
+    line-height: 1.6;
+  }
+
+  .ficha-impacto__tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .ficha-impacto__tags .tag {
+    text-decoration: none;
+    font-size: 0.8rem;
+  }
+
+  .ficha-impacto__tags .tag:hover {
+    background: var(--navy-800);
+    color: var(--white);
+  }
+
+  .trecho-apoio {
+    margin: 0.85rem 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-md);
+    background: var(--ice-50, #f7f9fc);
+  }
+
+  .trecho-apoio summary {
+    cursor: pointer;
+    font-size: 0.86rem;
+    font-weight: 650;
+    color: var(--navy-800);
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+  }
+
+  .trecho-apoio blockquote {
+    margin: 0.7rem 0 0.4rem;
+    padding-left: 0.9rem;
+    border-left: 3px solid var(--gold-500);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-700);
+  }
+
+  .codigo-modelo {
+    font-size: 0.74rem;
+    word-break: break-all;
+    color: var(--ink-700);
+  }
+
+  @media (max-width: 640px) {
+    .ficha-impacto {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+    }
+
+    .ficha-impacto dd {
+      margin-bottom: 0.6rem;
+    }
   }
 </style>

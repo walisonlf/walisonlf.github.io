@@ -40,6 +40,10 @@ Copie `.env.example` para `.env`:
 - `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_MAX_ITEMS` — opcionais. Sem a
   chave, o Radar funciona só com as regras locais. `AI_MODEL` aceita uma sequência
   de modelos separada por vírgula (fallback automático).
+- `AI_VERIFICAR`, `AI_MAX_VERIFICACOES`, `AI_VERIFY_MODEL` — controlam o segundo
+  passe de conferência de fidelidade (ativado por padrão).
+- `AI_PRECO_ENTRADA_USD_MILHAO` e `AI_PRECO_SAIDA_USD_MILHAO` — opcionais, apenas
+  para estimar custo no painel de transparência; sem eles o painel exibe tokens.
 
 Nunca versione o `.env`.
 
@@ -69,7 +73,12 @@ Toda notícia nasce com `revisado: false` e aviso de revisão humana pendente.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
 Cada notícia exibe autoria institucional (`WLF Soluções Fiscais — Walison Leopoldino
 Ferreira`) e um bloco "O que isso pode mudar na operação" com links para ferramenta
-e plano relacionados.
+e plano relacionados. Itens com apoio de IA podem trazer ficha de impacto
+(`oQueMudou`, `quemAfetado`, `prazo`, `acaoSugerida`), trecho de apoio e estado de
+verificação (`iaVerificacao`, `confianca`, `verificado`). Sem trecho localizado no
+texto oficial, o item nunca é marcado como verificado. O cache de conferências fica
+em `radar/ai-cache.json` e o painel `/radar-tributario/#transparencia` resume
+modelos, latência, fallbacks, tokens e custo estimado quando configurado.
 
 Execução segura, sem gravar nada:
 

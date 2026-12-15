@@ -33,6 +33,51 @@ export const categoriasRadar = [
 
 export type CategoriaRadar = (typeof categoriasRadar)[number];
 export type RelevanciaRadar = 'Informativo' | 'Atenção' | 'Relevante' | 'Urgente';
+export type ConfiancaRadar = 'alta' | 'media' | 'baixa';
+export type VerificacaoRadar = 'confirmada' | 'parcial' | 'nao_verificada';
+
+/**
+ * Vocabulário de "quem é afetado". Deve espelhar `SEGMENTOS_AFETADOS` em
+ * `radar/lib/ai.mjs` — os filtros do site dependem desses rótulos exatos.
+ */
+export const segmentosAfetados = [
+  'Indústria',
+  'Comércio',
+  'Serviços',
+  'Transporte',
+  'Importação',
+  'Exportação',
+  'Simples Nacional',
+  'MEI',
+  'Lucro Presumido',
+  'Lucro Real',
+  'Tecnologia/ERP',
+  'Contabilidade',
+  'Consumidor final',
+] as const;
+
+export type SegmentoAfetado = (typeof segmentosAfetados)[number];
+
+export const descricaoVerificacao: Record<VerificacaoRadar, string> = {
+  confirmada:
+    'Um segundo modelo conferiu o resumo contra o texto oficial e localizou o trecho de apoio citado.',
+  parcial:
+    'A conferência encontrou ressalvas, omissões ou não localizou o trecho de apoio. Leia o texto oficial antes de decidir.',
+  nao_verificada:
+    'A conferência automática não foi concluída para este item. Trate o resumo como rascunho.',
+};
+
+export const rotuloConfianca: Record<ConfiancaRadar, string> = {
+  alta: 'Confiança alta',
+  media: 'Confiança média',
+  baixa: 'Confiança baixa',
+};
+
+export const rotuloVerificacao: Record<VerificacaoRadar, string> = {
+  confirmada: 'Fidelidade conferida',
+  parcial: 'Verificação parcial',
+  nao_verificada: 'Não verificado',
+};
 
 export const relevanciasRadar: RelevanciaRadar[] = [
   'Informativo',
@@ -156,6 +201,25 @@ export interface StatusFonte {
   observacao: string | null;
 }
 
+export interface StatusIA {
+  habilitada: boolean;
+  verificacaoAtiva: boolean;
+  itensAnalisados: number;
+  itensVerificados: number;
+  verificacoesEmCache: number;
+  modelos: string[];
+  /** Total de chamadas tentadas, incluindo os fallbacks de modelo. */
+  tentativas?: number;
+  /** Quantas vezes foi preciso cair para o próximo modelo da lista. */
+  fallbacks?: number;
+  latenciaMediaMs: number | null;
+  tokensEntrada?: number;
+  tokensSaida?: number;
+  /** Custo estimado em USD; nulo quando os preços não foram configurados. */
+  custoEstimadoUsd?: number | null;
+  orcamentoEsgotado: boolean;
+}
+
 export interface StatusRadar {
   versao: number;
   ultimaTentativa: string | null;
@@ -163,6 +227,7 @@ export interface StatusRadar {
   totalItens: number;
   totalNovos: number;
   iaUtilizada: boolean;
+  ia?: StatusIA;
   fontes: StatusFonte[];
   aviso: string | null;
 }
@@ -180,6 +245,11 @@ export function categoriaSlug(categoria: string): string {
 
 export function categoriaPorSlug(slug: string): CategoriaRadar | undefined {
   return categoriasRadar.find((categoria) => categoriaSlug(categoria) === slug);
+}
+
+/** Slug estável para filtrar o Radar por público afetado. */
+export function segmentoSlug(segmento: string): string {
+  return categoriaSlug(segmento);
 }
 
 export function statusAtualizacao(agora = new Date()): {
