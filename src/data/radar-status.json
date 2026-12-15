@@ -1,19 +1,19 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-14T21:56:20.917Z",
-  "ultimaExecucaoOk": "2026-12-14T21:56:20.917Z",
-  "totalItens": 49,
-  "totalNovos": 0,
-  "iaUtilizada": false,
+  "ultimaTentativa": "2026-12-15T15:20:35.781Z",
+  "ultimaExecucaoOk": "2026-12-15T15:20:35.781Z",
+  "totalItens": 56,
+  "totalNovos": 7,
+  "iaUtilizada": true,
   "fontes": [
     {
       "id": "rfb-noticias",
       "nome": "Receita Federal — Últimas notícias",
       "tipo": "rss",
       "ok": true,
-      "itensLidos": 9,
-      "itensNovos": 0,
-      "duracaoMs": 308,
+      "itensLidos": 6,
+      "itensNovos": 1,
+      "duracaoMs": 36288,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -22,9 +22,9 @@
       "nome": "CGIBS — Notícias",
       "tipo": "rss",
       "ok": true,
-      "itensLidos": 10,
+      "itensLidos": 8,
       "itensNovos": 0,
-      "duracaoMs": 3425,
+      "duracaoMs": 985,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -33,9 +33,9 @@
       "nome": "CGIBS — Atos Conjuntos",
       "tipo": "html",
       "ok": true,
-      "itensLidos": 12,
+      "itensLidos": 13,
       "itensNovos": 0,
-      "duracaoMs": 317,
+      "duracaoMs": 1802,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -46,7 +46,7 @@
       "ok": true,
       "itensLidos": 15,
       "itensNovos": 0,
-      "duracaoMs": 1061,
+      "duracaoMs": 156,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -57,7 +57,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 684,
+      "duracaoMs": 154,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -68,7 +68,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 82,
+      "duracaoMs": 144,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -77,9 +77,9 @@
       "nome": "Portal Nacional da NFS-e — Notícias",
       "tipo": "json",
       "ok": true,
-      "itensLidos": 20,
-      "itensNovos": 0,
-      "duracaoMs": 117,
+      "itensLidos": 17,
+      "itensNovos": 6,
+      "duracaoMs": 208252,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     }

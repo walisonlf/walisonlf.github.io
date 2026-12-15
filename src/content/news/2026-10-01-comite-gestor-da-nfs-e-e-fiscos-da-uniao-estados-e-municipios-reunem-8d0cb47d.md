@@ -1,0 +1,24 @@
+---
+id: "2026-10-01-comite-gestor-da-nfs-e-e-fiscos-da-uniao-estados-e-municipios-reunem-8d0cb47d"
+titulo: "Comitê Gestor da NFS-e e Fiscos da União, Estados e Municípios reúnem-se em São Paulo"
+fonte: "Portal Nacional da NFS-e — Notícias"
+fonteId: "nfse-noticias"
+orgao: "CGNFS-e / Receita Federal"
+url: "https://www.gov.br/nfse/pt-br/noticias/comite-gestor-da-nfs-e-e-fiscos-da-uniao-estados-e-municipios-reunem-se-em-sao-paulo"
+publicadoEm: "2026-10-01T14:44:00.000Z"
+coletadoEm: "2026-12-15T15:20:35.781Z"
+categoria: "NFS-e"
+relevancia: "Informativo"
+motivoRelevancia: "Trata-se de notícia sobre reunião institucional e alinhamento técnico, sem imposição de obrigação, ato normativo ou cronograma imediato."
+resumoOficial: "Nesta semana, entre os dias 28 de setembro e 2 de outubro, os membros do Comitê Gestor da Nota Fiscal de Serviço Eletrônica (CGNFS-e), e representantes dos fiscos da União, dos Estados e dos Municípios, estão reunidos presencialmente na sede da Associação dos Auditores Fiscais da Receita Estadual de São Paulo (AFRESP), em São Paulo (SP), para uma intensa agenda de trabalho voltada aos Documentos Fiscais Eletrônicos (DF-e). A programação abrange reuniões de alinhamento técnico entre os órgãos de fiscalização e momentos de integração com o setor privado. A partir da tarde de terça-feira (29/09), a agenda contou com a participação de lideranças do ENCAT (Encontro Nacional de Coordenadores e Administradores Tributários Estaduais), membros do CGNFS-e, empresas e players de tecnologia emissores de documentos fiscais. O objetivo dos encontros conjuntos é detalhar o andamento dos projetos, discutir aspectos normativos e apresentar a evolução dos sistemas à sociedade civil e aos contribuintes. Entre os principais tópicos debatidos ao longo da semana estão: A iniciativa reforça o compromisso do Comitê Gestor da NFS-e e das administrações tributárias em promover a transparência, o diálogo constante com o ambiente empresarial e a modernização contínua do ecossistema de documentos fiscais no país. Parte da agenda, a Reunião Ordinária do Conselho de Assuntos Tributários da FecomercioSP, ocorreu na manhã de quarta-feira, 30 de setembro, no auditório da Fecomercio. O tema do encontro foi os…"
+resumo: "O Comitê Gestor da NFS-e e fiscos da União, Estados e Municípios reuniram-se presencialmente em São Paulo entre 28 de setembro e 2 de outubro para discutir Documentos Fiscais Eletrônicos. A agenda incluiu alinhamento técnico, integração com o setor privado e participação do ENCAT, com foco em projetos, aspectos normativos e evolução dos sistemas. Também ocorreu reunião do Conselho de Assuntos Tributários da FecomercioSP em 30 de setembro."
+analiseWlf: "O que observar: a continuidade do diálogo entre o CGNFS-e, os fiscos e o setor privado sobre a modernização da NFS-e e dos DF-e, sem que o texto apresente novas regras ou prazos para contribuintes. Limites: a publicação não traz alterações normativas, alíquotas ou obrigações imediatas; eventuais detalhes dos projetos debatidos devem ser confirmados no link oficial."
+origemResumo: "ia"
+revisado: false
+---
+
+Publicação monitorada pelo WLF Radar Tributário. O texto abaixo é um resumo automático do conteúdo oficial e não substitui a leitura da fonte original.
+
+**Fonte oficial:** [Portal Nacional da NFS-e — Notícias](https://www.gov.br/nfse/pt-br/noticias/comite-gestor-da-nfs-e-e-fiscos-da-uniao-estados-e-municipios-reunem-se-em-sao-paulo)
+
+Nesta semana, entre os dias 28 de setembro e 2 de outubro, os membros do Comitê Gestor da Nota Fiscal de Serviço Eletrônica (CGNFS-e), e representantes dos fiscos da União, dos Estados e dos Municípios, estão reunidos presencialmente na sede da Associação dos Auditores Fiscais da Receita Estadual de São Paulo (AFRESP), em São Paulo (SP), para uma intensa agenda de trabalho voltada aos Documentos Fiscais Eletrônicos (DF-e). A programação abrange reuniões de alinhamento técnico entre os órgãos de fiscalização e momentos de integração com o setor privado. A partir da tarde de terça-feira (29/09), a agenda contou com a participação de lideranças do ENCAT (Encontro Nacional de Coordenadores e Administradores Tributários Estaduais), membros do CGNFS-e, empresas e players de tecnologia emissores de documentos fiscais. O objetivo dos encontros conjuntos é detalhar o andamento dos projetos, discutir aspectos normativos e apresentar a evolução dos sistemas à sociedade civil e aos contribuintes. Entre os principais tópicos debatidos ao longo da semana estão: A iniciativa reforça o compromisso do Comitê Gestor da NFS-e e das administrações tributárias em promover a transparência, o diálogo constante com o ambiente empresarial e a modernização contínua do ecossistema de documentos fiscais no país. Parte da agenda, a Reunião Ordinária do Conselho de Assuntos Tributários da FecomercioSP, ocorreu na manhã de quarta-feira, 30 de setembro, no auditório da Fecomercio. O tema do encontro foi os…

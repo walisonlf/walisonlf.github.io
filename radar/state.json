@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-14T21:56:20.917Z",
+  "atualizadoEm": "2026-12-15T15:20:35.781Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -491,6 +491,76 @@
       "publicadoEm": "2026-03-10T03:00:00.000Z",
       "primeiraColeta": "2026-12-14T21:51:50.334Z",
       "arquivo": "src/content/news/2026-03-10-resolucao-cgibs-n-3-de-10-de-marco-de-2026-d1f1680f.md"
+    },
+    "2026-12-14-receita-federal-retem-mercadorias-avaliadas-em-r-2-2-milhoes-durante-3294473d": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-retem-mercadorias-avaliadas-em-r-2-2-milhoes-durante-fiscalizacao-de-onibus-de-turismo-em-foz-do-iguacu",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-retem-mercadorias-avaliadas-em-r-2-2-milhoes-durante-fiscalizacao-de-onibus-de-turismo-em-foz-do-iguacu",
+      "chaveTitulo": "receita federal retem mercadorias avaliadas em r 2 2 milhoes durante fiscalizacao de onibus de turismo em foz do iguacu",
+      "titulo": "Receita Federal retém mercadorias avaliadas em R$ 2,2 milhões durante fiscalização de ônibus de turismo em Foz do Iguaçu",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-14T16:57:51.000Z",
+      "primeiraColeta": "2026-12-15T15:20:35.781Z",
+      "arquivo": "src/content/news/2026-12-14-receita-federal-retem-mercadorias-avaliadas-em-r-2-2-milhoes-durante-3294473d.md"
+    },
+    "2026-10-09-comite-gestor-da-nfs-e-se-reune-belo-horizonte-mg-para-homologar-nov-b10270c3": {
+      "url": "https://www.gov.br/nfse/pt-br/noticias/comite-gestor-da-nfs-e-se-reune-belo-horizonte-mg-para-homologar-novas-funcionalidades-para-a-reforma-tributaria",
+      "urlCanonica": "https://www.gov.br/nfse/pt-br/noticias/comite-gestor-da-nfs-e-se-reune-belo-horizonte-mg-para-homologar-novas-funcionalidades-para-a-reforma-tributaria",
+      "chaveTitulo": "comite gestor da nfs e se reune belo horizonte mg para homologar novas funcionalidades para a reforma tributaria",
+      "titulo": "Comitê Gestor da NFS-e se reúne Belo Horizonte/MG para homologar novas funcionalidades para a Reforma Tributária",
+      "fonteId": "nfse-noticias",
+      "publicadoEm": "2026-10-09T16:22:00.000Z",
+      "primeiraColeta": "2026-12-15T15:20:35.781Z",
+      "arquivo": "src/content/news/2026-10-09-comite-gestor-da-nfs-e-se-reune-belo-horizonte-mg-para-homologar-nov-b10270c3.md"
+    },
+    "2026-10-01-comite-gestor-da-nfs-e-e-fiscos-da-uniao-estados-e-municipios-reunem-8d0cb47d": {
+      "url": "https://www.gov.br/nfse/pt-br/noticias/comite-gestor-da-nfs-e-e-fiscos-da-uniao-estados-e-municipios-reunem-se-em-sao-paulo",
+      "urlCanonica": "https://www.gov.br/nfse/pt-br/noticias/comite-gestor-da-nfs-e-e-fiscos-da-uniao-estados-e-municipios-reunem-se-em-sao-paulo",
+      "chaveTitulo": "comite gestor da nfs e e fiscos da uniao estados e municipios reunem se em sao paulo",
+      "titulo": "Comitê Gestor da NFS-e e Fiscos da União, Estados e Municípios reúnem-se em São Paulo",
+      "fonteId": "nfse-noticias",
+      "publicadoEm": "2026-10-01T14:44:00.000Z",
+      "primeiraColeta": "2026-12-15T15:20:35.781Z",
+      "arquivo": "src/content/news/2026-10-01-comite-gestor-da-nfs-e-e-fiscos-da-uniao-estados-e-municipios-reunem-8d0cb47d.md"
+    },
+    "2026-04-17-modulo-de-apuracao-nacional-para-o-issqn-e-disponibilizado-no-ambien-52b9d36c": {
+      "url": "https://www.gov.br/nfse/pt-br/noticias/modulo-de-apuracao-nacional-para-o-issqn-e-disponibilizado-no-ambiente-de-producao-restrita-da-nfs-e",
+      "urlCanonica": "https://www.gov.br/nfse/pt-br/noticias/modulo-de-apuracao-nacional-para-o-issqn-e-disponibilizado-no-ambiente-de-producao-restrita-da-nfs-e",
+      "chaveTitulo": "modulo de apuracao nacional para o issqn e disponibilizado no ambiente de producao restrita da nfs e",
+      "titulo": "Módulo de Apuração Nacional para o ISSQN é disponibilizado no ambiente de Produção Restrita da NFS-e",
+      "fonteId": "nfse-noticias",
+      "publicadoEm": "2026-04-17T15:51:50.000Z",
+      "primeiraColeta": "2026-12-15T15:20:35.781Z",
+      "arquivo": "src/content/news/2026-04-17-modulo-de-apuracao-nacional-para-o-issqn-e-disponibilizado-no-ambien-52b9d36c.md"
+    },
+    "2026-02-07-publicada-nota-tecnica-se-cgnfs-e-n-007-com-atualizacoes-e-esclareci-4c6fd9d7": {
+      "url": "https://www.gov.br/nfse/pt-br/noticias/publicada-nota-tecnica-se-cgnfs-e-no-007-com-atualizacoes-e-esclarecimentos",
+      "urlCanonica": "https://www.gov.br/nfse/pt-br/noticias/publicada-nota-tecnica-se-cgnfs-e-no-007-com-atualizacoes-e-esclarecimentos",
+      "chaveTitulo": "publicada nota tecnica se cgnfs e n 007 com atualizacoes e esclarecimentos",
+      "titulo": "Publicada Nota Técnica SE/CGNFS-e nº 007 com Atualizações e Esclarecimentos",
+      "fonteId": "nfse-noticias",
+      "publicadoEm": "2026-02-07T13:01:00.000Z",
+      "primeiraColeta": "2026-12-15T15:20:35.781Z",
+      "arquivo": "src/content/news/2026-02-07-publicada-nota-tecnica-se-cgnfs-e-n-007-com-atualizacoes-e-esclareci-4c6fd9d7.md"
+    },
+    "2025-12-10-publicada-nova-nota-tecnica-com-novidades-acerca-do-ambiente-rtc-da-47532efb": {
+      "url": "https://www.gov.br/nfse/pt-br/noticias/nfs-e-nova-nota-tecnica",
+      "urlCanonica": "https://www.gov.br/nfse/pt-br/noticias/nfs-e-nova-nota-tecnica",
+      "chaveTitulo": "publicada nova nota tecnica com novidades acerca do ambiente rtc da nfs e",
+      "titulo": "Publicada Nova Nota Técnica com Novidades acerca do Ambiente RTC da NFS-e",
+      "fonteId": "nfse-noticias",
+      "publicadoEm": "2025-12-10T23:33:00.000Z",
+      "primeiraColeta": "2026-12-15T15:20:35.781Z",
+      "arquivo": "src/content/news/2025-12-10-publicada-nova-nota-tecnica-com-novidades-acerca-do-ambiente-rtc-da-47532efb.md"
+    },
+    "2018-09-10-simplificacao-das-obrigacoes-tributarias-e-foco-do-xii-enat-595c2303": {
+      "url": "https://www.gov.br/nfse/pt-br/noticias/copy3_of_titulo-da-noticia-entre-35-e-90-caracteres-com-espaco",
+      "urlCanonica": "https://www.gov.br/nfse/pt-br/noticias/copy3_of_titulo-da-noticia-entre-35-e-90-caracteres-com-espaco",
+      "chaveTitulo": "simplificacao das obrigacoes tributarias e foco do xii enat",
+      "titulo": "Simplificação das obrigações tributárias é foco do XII Enat",
+      "fonteId": "nfse-noticias",
+      "publicadoEm": "2018-09-10T03:00:00.000Z",
+      "primeiraColeta": "2026-12-15T15:20:35.781Z",
+      "arquivo": "src/content/news/2018-09-10-simplificacao-das-obrigacoes-tributarias-e-foco-do-xii-enat-595c2303.md"
     }
   }
 }
