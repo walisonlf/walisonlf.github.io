@@ -25,6 +25,11 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'O que muda, quando muda e o que avaliar.',
       },
       {
+        rotulo: 'Diagnóstico guiado',
+        href: '/ferramentas/diagnostico-guiado',
+        descricao: 'Mapa de exposição em sete dimensões e relatório executivo.',
+      },
+      {
         rotulo: 'Precificação 2027',
         href: '/precificacao-2027',
         descricao: 'Margem, preço e efeito do Split Payment.',
@@ -77,6 +82,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     titulo: 'Conteúdo e ferramentas',
     itens: [
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
+      { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado' },
       { rotulo: 'Guias abertos', href: '/guias' },
       { rotulo: 'Hubs temáticos', href: '/hubs' },
       { rotulo: 'Segmentos', href: '/segmentos' },

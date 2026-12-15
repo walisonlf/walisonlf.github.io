@@ -103,6 +103,17 @@ const primeiroId = dimensoesImpacto[0]?.id ?? '';
         </section>
       ))}
     </div>
+
+    <div class="impacto-dimensoes__cta">
+      <p>
+        Quer transformar essas sete dimensões em um mapa de exposição priorizado, com relatório
+        executivo imprimível?
+      </p>
+      <a class="btn btn--gold btn--sm" href="/ferramentas/diagnostico-guiado">
+        Abrir diagnóstico guiado
+        <Icon name="arrow-right" size={15} />
+      </a>
+    </div>
     </div>
   </div>
 </section>
@@ -280,6 +291,28 @@ const primeiroId = dimensoesImpacto[0]?.id ?? '';
 
   .impacto-dimensoes__item__acoes .btn {
     min-height: 44px;
+  }
+
+  .impacto-dimensoes__cta {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem 1.25rem;
+    padding: 1rem 1.25rem;
+    background: var(--white);
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .impacto-dimensoes__cta p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--ink-700);
+    max-width: 62ch;
   }
 
   @media (max-width: 768px) {

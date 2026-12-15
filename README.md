@@ -67,6 +67,7 @@ O coletor fica em `radar/` e roda em Node puro:
 - `src/data/calendario.ts` - coleção de eventos do calendário, com status, fonte e observação quando a data é marco anual de referência. A linha do tempo interativa de `/reforma-tributaria` é montada a partir dessa coleção e de `cronogramaReforma`.
 - `/hubs` e `/hubs/<tema>` - hubs temáticos (Reforma Tributária, Split Payment, NFS-e e cadastro fiscal/ERP) que reúnem publicações do Radar, guias, ferramentas, datas e fontes oficiais. Os guias de `/guias/<slug>` mostram atualizações relacionadas do Radar e datas do calendário.
 - `radar/resumo-semanal.mjs` e `radar/rascunho-editorial.mjs` - geram rascunhos internos em `radar/rascunhos/` (ignorados pelo git), sempre marcados como `status: "rascunho"`, `revisado: false` e `publicado: false`. Nada é publicado automaticamente.
+- `/ferramentas/diagnostico-guiado` e `/ferramentas/diagnostico-guiado/relatorio` - diagnóstico guiado de exposição em sete dimensões (margem, caixa, preço, contratos, sistemas, dados e governança), com mapa de exposição, prioridades iniciais, plano sugerido, WhatsApp contextual e relatório executivo imprimível. As respostas ficam apenas no `localStorage` do navegador (`wlf-diagnostico-guiado-v1`).
 
 Fontes com coleta automática hoje: notícias da Receita Federal (RSS), do CGIBS
 (RSS) e do Portal Nacional da NFS-e (API Plone), além das seções de **atos

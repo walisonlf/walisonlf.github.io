@@ -1,0 +1,280 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { site } from '../../../config/site';
+import '../../../styles/diagnostico.css';
+---
+
+<BaseLayout
+  titulo="Relatório executivo — Diagnóstico guiado"
+  descricao="Relatório executivo imprimível do Diagnóstico guiado de exposição à Reforma Tributária, gerado localmente a partir das respostas salvas neste navegador."
+  palavrasChave={['diagnóstico guiado', 'relatório executivo', 'exposição reforma tributária', 'mapa de exposição']}
+  noindex
+>
+  <section class="section relatorio-pagina">
+    <div class="container relatorio">
+      <div class="relatorio__controles no-print">
+        <a class="btn btn--ghost btn--sm" href="/ferramentas/diagnostico-guiado">
+          <Icon name="arrow-right" size={15} />
+          Voltar ao diagnóstico
+        </a>
+        <div class="btn-row" data-relatorio-acoes hidden>
+          <a
+            class="btn btn--gold btn--sm"
+            data-relatorio-whatsapp
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="whatsapp" size={16} />
+            Falar no WhatsApp sobre este resultado
+          </a>
+          <button type="button" class="btn btn--outline btn--sm" data-imprimir-relatorio>
+            <Icon name="printer" size={16} />
+            Imprimir / salvar PDF
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-relatorio-limpar>
+            Remover dados salvos
+          </button>
+        </div>
+      </div>
+
+      <div class="print-only print-header">
+        <strong>{site.nome}</strong>
+        <span>Relatório executivo · Diagnóstico guiado de exposição</span>
+      </div>
+
+      <p class="relatorio__carregando" data-relatorio-carregando>
+        Carregando o diagnóstico salvo neste navegador…
+      </p>
+
+      <div class="radar-vazio" data-relatorio-vazio hidden>
+        <strong>Nenhum diagnóstico salvo neste navegador.</strong>
+        <p>
+          Responda as sete dimensões do diagnóstico guiado para gerar o mapa de exposição, as
+          prioridades iniciais e este relatório executivo imprimível. Os dados ficam apenas neste
+          navegador e não são enviados para a WLF.
+        </p>
+        <a class="btn btn--outline btn--sm" href="/ferramentas/diagnostico-guiado">
+          Abrir o diagnóstico guiado
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+
+      <article class="relatorio__documento" data-relatorio-documento hidden>
+        <header class="relatorio__cabecalho">
+          <div>
+            <span class="eyebrow">WLF Soluções Fiscais · Documento executivo</span>
+            <h1>Diagnóstico guiado de exposição à Reforma Tributária</h1>
+            <p class="relatorio__subtitulo">
+              Autoavaliação declarada em sete dimensões de gestão — margem, caixa, preço, contratos,
+              sistemas, dados e governança — com mapa de exposição, prioridades iniciais e plano
+              sugerido para conversa.
+            </p>
+          </div>
+          <div class="relatorio__meta">
+            <span>Gerado em</span>
+            <strong data-relatorio-data>—</strong>
+            <span>Documento local, não enviado à WLF</span>
+            <span>Responsável técnico: {site.responsavel}</span>
+          </div>
+        </header>
+
+        <section class="relatorio__resumo" aria-label="Resumo do diagnóstico">
+          <div class="relatorio__metrica relatorio__metrica--principal">
+            <span class="metrica__rotulo">Exposição declarada</span>
+            <span class="relatorio__pontuacao" data-relatorio-pontuacao>—</span>
+            <span class="nivel" data-relatorio-nivel>—</span>
+            <p data-relatorio-resumo></p>
+          </div>
+          <div class="relatorio__metrica">
+            <span class="metrica__rotulo">Plano sugerido para conversar</span>
+            <strong data-relatorio-plano>—</strong>
+            <span class="small muted" data-relatorio-plano-preco></span>
+            <p class="small muted">
+              Sugestão baseada apenas nas respostas declaradas. Não representa contratação,
+              diagnóstico fechado nem garantia de resultado.
+            </p>
+          </div>
+        </section>
+
+        <section class="relatorio__secao">
+          <h2>Mapa de exposição</h2>
+          <p class="small muted">
+            Cada dimensão varia de 0 (baixa) a 3 (crítica), conforme a resposta escolhida. Barras
+            maiores indicam frentes que pedem atenção primeiro.
+          </p>
+          <div class="diag-mapa" data-relatorio-mapa></div>
+        </section>
+
+        <section class="relatorio__secao">
+          <h2>Prioridades iniciais</h2>
+          <p class="small muted">
+            Até três dimensões com maior pontuação declarada, com uma ação inicial sugerida e uma
+            ferramenta de apoio.
+          </p>
+          <div data-relatorio-prioridades></div>
+        </section>
+
+        <section class="relatorio__secao">
+          <h2>Leitura por dimensão</h2>
+          <p class="small muted">
+            Situação declarada, ação inicial sugerida e ferramenta relacionada para cada uma das
+            sete dimensões.
+          </p>
+          <div data-relatorio-detalhes></div>
+        </section>
+
+        <section class="relatorio__secao" data-relatorio-plano-bloco></section>
+
+        <section class="relatorio__secao relatorio__proximos">
+          <h2>Próximos passos sugeridos</h2>
+          <ol>
+            <li>
+              <strong>Validar as respostas</strong> com sócios, contador ou equipe fiscal antes de
+              transformar a leitura em decisão.
+            </li>
+            <li>
+              <strong>Conferir os documentos reais</strong> (NF-e, SPED e cadastro de produtos) nas
+              dimensões com maior pontuação.
+            </li>
+            <li>
+              <strong>Escolher o escopo de apoio</strong> compatível com o momento da empresa, sem
+              tratar o plano sugerido como obrigatório.
+            </li>
+          </ol>
+        </section>
+
+        <footer class="relatorio__rodape">
+          <p>
+            <strong>Limite do documento.</strong> Este relatório é uma autoavaliação educativa gerada
+            no navegador a partir das respostas de quem preencheu. Não é auditoria, não confirma
+            classificação fiscal, crédito ou imposto devido, não mede conformidade legal e não
+            substitui análise individualizada. Revisão técnica da ferramenta: 15/12/2026.
+          </p>
+          <p>
+            WLF Soluções Fiscais · Responsável técnico: Walison Leopoldino Ferreira · Documento
+            gerado localmente, sem envio de dados para servidores da WLF.
+          </p>
+        </footer>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    CHAVE_DIAGNOSTICO,
+    resultadoDoDiagnosticoSalvo,
+    type NivelExposicao,
+    type ResultadoDiagnostico,
+  } from '../../../lib/ferramentas/diagnostico-guiado';
+  import {
+    renderizarDimensoesDetalhadas,
+    renderizarMapaExposicao,
+    renderizarPlanoSugerido,
+    renderizarPrioridades,
+  } from '../../../lib/ferramentas/diagnostico-relatorio';
+  import { urlWhatsAppComTexto } from '../../../lib/whatsapp';
+
+  const carregando = document.querySelector<HTMLElement>('[data-relatorio-carregando]');
+  const vazio = document.querySelector<HTMLElement>('[data-relatorio-vazio]');
+  const documento = document.querySelector<HTMLElement>('[data-relatorio-documento]');
+  const acoes = document.querySelector<HTMLElement>('[data-relatorio-acoes]');
+
+  function classeNivel(nivel: NivelExposicao): string {
+    if (nivel === 'critica') return 'nivel--critico';
+    return `nivel--${nivel}`;
+  }
+
+  function formatarDataHora(iso: string): string {
+    const data = new Date(iso);
+    if (Number.isNaN(data.getTime())) return '';
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Sao_Paulo',
+    }).format(data);
+  }
+
+  function mostrarVazio(): void {
+    if (carregando) carregando.hidden = true;
+    if (vazio) vazio.hidden = false;
+    if (documento) documento.hidden = true;
+    if (acoes) acoes.hidden = true;
+  }
+
+  function renderizar(resultado: ResultadoDiagnostico): void {
+    if (!documento) return;
+    const urlWhatsApp = urlWhatsAppComTexto(resultado.mensagemWhatsApp);
+
+    const data = documento.querySelector<HTMLElement>('[data-relatorio-data]');
+    const pontuacao = documento.querySelector<HTMLElement>('[data-relatorio-pontuacao]');
+    const nivel = documento.querySelector<HTMLElement>('[data-relatorio-nivel]');
+    const resumo = documento.querySelector<HTMLElement>('[data-relatorio-resumo]');
+    const plano = documento.querySelector<HTMLElement>('[data-relatorio-plano]');
+    const planoPreco = documento.querySelector<HTMLElement>('[data-relatorio-plano-preco]');
+    const mapa = documento.querySelector<HTMLElement>('[data-relatorio-mapa]');
+    const prioridades = documento.querySelector<HTMLElement>('[data-relatorio-prioridades]');
+    const detalhes = documento.querySelector<HTMLElement>('[data-relatorio-detalhes]');
+    const planoBloco = documento.querySelector<HTMLElement>('[data-relatorio-plano-bloco]');
+
+    if (data) data.textContent = formatarDataHora(resultado.geradoEm);
+    if (pontuacao) pontuacao.textContent = `${resultado.pontuacao} / ${resultado.pontuacaoMaxima} pontos`;
+    if (nivel) {
+      nivel.textContent = `Exposição ${resultado.nivelRotulo.toLowerCase()}`;
+      nivel.className = `nivel ${classeNivel(resultado.nivel)}`;
+    }
+    if (resumo) resumo.textContent = resultado.resumo;
+    if (plano) plano.textContent = resultado.plano.nome;
+    if (planoPreco) planoPreco.textContent = resultado.plano.preco;
+
+    if (mapa) mapa.innerHTML = renderizarMapaExposicao(resultado);
+    if (prioridades) prioridades.innerHTML = renderizarPrioridades(resultado);
+    if (detalhes) detalhes.innerHTML = renderizarDimensoesDetalhadas(resultado);
+    if (planoBloco) {
+      planoBloco.innerHTML = renderizarPlanoSugerido(resultado, urlWhatsApp, false);
+    }
+
+    const btnWhatsApp = document.querySelector<HTMLAnchorElement>('[data-relatorio-whatsapp]');
+    if (btnWhatsApp) btnWhatsApp.href = urlWhatsApp;
+
+    if (carregando) carregando.hidden = true;
+    if (vazio) vazio.hidden = true;
+    documento.hidden = false;
+    if (acoes) acoes.hidden = false;
+  }
+
+  function iniciar(): void {
+    let bruto: string | null = null;
+    try {
+      bruto = window.localStorage.getItem(CHAVE_DIAGNOSTICO);
+    } catch {
+      bruto = null;
+    }
+    const resultado = resultadoDoDiagnosticoSalvo(bruto);
+    if (!resultado) {
+      mostrarVazio();
+      return;
+    }
+    renderizar(resultado);
+  }
+
+  document.querySelector('[data-imprimir-relatorio]')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  document.querySelector('[data-relatorio-limpar]')?.addEventListener('click', () => {
+    try {
+      window.localStorage.removeItem(CHAVE_DIAGNOSTICO);
+    } catch {
+      /* ignora */
+    }
+    mostrarVazio();
+  });
+
+  iniciar();
+</script>

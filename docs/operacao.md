@@ -170,6 +170,39 @@ Comportamento implementado em `radar/lib/ai.mjs`:
 - **Limite editorial:** nenhum rascunho gerado por essas ferramentas deve ser
   publicado como verificado, nem receber data de revisão fictícia.
 
+## Diagnóstico guiado e relatório executivo
+
+- **Rota da ferramenta:** `/ferramentas/diagnostico-guiado`, cadastrada em
+  `src/config/ferramentas.ts`. A lógica pura fica em
+  `src/lib/ferramentas/diagnostico-guiado.ts` e a renderização compartilhada dos
+  blocos em `src/lib/ferramentas/diagnostico-relatorio.ts`.
+- **Sete dimensões:** as mesmas do módulo de impacto (`src/data/impacto-dimensoes.ts`):
+  margem, caixa, preço, contratos, sistemas, dados e governança. Cada resposta vale
+  de 0 a 3; a soma máxima é 21.
+- **Faixas e plano sugerido:** pontuação até 4 é exposição baixa (plano sugerido:
+  Diagnóstico Essencial); de 5 a 9, moderada; de 10 a 14, alta; 15 ou mais, crítica.
+  O Completo + Correção Assistida é sugerido a partir de 13 pontos ou com duas
+  dimensões críticas e pelo menos 9 pontos; o Completo, a partir de 5 pontos ou
+  qualquer dimensão com nota 2 ou 3. O plano é uma referência para conversa, não
+  uma contratação automática.
+- **Persistência e privacidade:** as respostas ficam apenas no
+  `localStorage` do navegador sob a chave `wlf-diagnostico-guiado-v1`, no formato
+  `{ versao: 1, respostas, geradoEm }`. Nenhum dado é enviado para servidor. O
+  botão “Limpar respostas” e o relatório removem o registro local.
+- **Relatório executivo:** `/ferramentas/diagnostico-guiado/relatorio` (`noindex`)
+  lê o diagnóstico salvo no mesmo navegador, mostra resumo, mapa de exposição,
+  prioridades, leitura por dimensão, plano sugerido e próximos passos, e pode ser
+  impresso ou salvo em PDF. Sem diagnóstico salvo, exibe estado vazio com link para
+  a ferramenta.
+- **WhatsApp e planos:** o botão contextual usa `urlWhatsAppComTexto` com
+  pontuação, nível, principais dimensões e plano sugerido, sem dados pessoais. Os
+  links de plano apontam para `/servicos-e-planos#plano-<id>` (âncoras nos cards de
+  `PlanCard.astro`).
+- **Testes:** `tests/diagnostico-guiado.test.ts` cobre pontuação, faixas, prioridades,
+  recomendação de plano, mensagem de WhatsApp, validação de persistência e
+  renderização dos blocos. Rode `npm run verify` após alterar perguntas, textos ou
+  critérios.
+
 O cache contém apenas metadados de verificação — nunca chave, prompt ou dado de
 cliente. O golden set em `tests/fixtures/ia-golden.json` usa publicações reais do
 acervo para testar as regras determinísticas do verificador.

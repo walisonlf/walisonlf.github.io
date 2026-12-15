@@ -1,0 +1,357 @@
+---
+import FerramentaLayout from '../../../layouts/FerramentaLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../../config/ferramentas';
+import { perguntasDiagnostico } from '../../../lib/ferramentas/diagnostico-guiado';
+import '../../../styles/diagnostico.css';
+
+const ferramenta = ferramentasPorSlug.get('diagnostico-guiado')!;
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'O diagnóstico usa as sete dimensões do módulo de impacto: margem, caixa, preço, contratos, sistemas, dados e governança.',
+    'Cada dimensão vale de 0 a 3 pontos; a soma máxima é 21 e o nível geral considera a pontuação total.',
+    'O plano sugerido é uma referência para conversar, não uma contratação automática nem uma obrigação.',
+    'As respostas ficam salvas apenas no armazenamento local deste navegador para permitir o relatório executivo.',
+  ]}
+  limitacoes={[
+    'É uma autoavaliação declarada por quem responde, não uma auditoria da operação.',
+    'Não verifica documentos, cadastros, ERP, apuração ou conformidade legal.',
+    'Não mede risco de autuação nem garante economia tributária ou resultado financeiro.',
+    'A leitura depende da honestidade e do conhecimento de quem preenche.',
+  ]}
+  revisao="2026-12-15"
+  relacionados={['checklist-reforma-2027', 'radar-complexidade-operacional', 'simulador-cbs-ibs-margem']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Sete perguntas, um mapa de exposição</h2>
+          <p class="tool-box__desc">
+            Escolha em cada dimensão a opção que mais se aproxima da realidade atual da empresa.
+            Não há resposta certa: o objetivo é localizar onde olhar primeiro antes da transição.
+          </p>
+        </div>
+        <span class="tool-box__contador" data-diag-progresso>0 de 7 respondidos</span>
+      </div>
+
+      <form id="form-diagnostico" class="diag-form" novalidate>
+        {perguntasDiagnostico.map((pergunta, indice) => (
+          <fieldset class="diag-pergunta" data-pergunta={pergunta.id} data-pendente="true">
+            <legend>
+              <span class="diag-pergunta__numero">{String(indice + 1).padStart(2, '0')}</span>
+              {pergunta.dimensao}
+            </legend>
+            <p class="diag-pergunta__subtitulo">{pergunta.subtitulo}</p>
+            <p class="diag-pergunta__enunciado">{pergunta.pergunta}</p>
+            <div class="diag-opcoes">
+              {pergunta.opcoes.map((opcao) => (
+                <label class="diag-opcao">
+                  <input
+                    type="radio"
+                    name={pergunta.id}
+                    value={String(opcao.valor)}
+                  />
+                  <span class="diag-opcao__texto">{opcao.texto}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+
+        <p class="field-error" data-diag-erro role="alert" aria-live="polite"></p>
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="chart" size={17} />
+            Gerar meu mapa de exposição
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-diag-limpar>
+            Limpar respostas
+          </button>
+          <span class="tool-acoes__nota">Cálculo local. Nada é enviado para a WLF.</span>
+        </div>
+      </form>
+    </div>
+
+    <p class="tool-vazio" data-diag-vazio>
+      Responda as sete dimensões e clique em <strong>Gerar meu mapa de exposição</strong> para ver
+      a pontuação, as prioridades iniciais, o plano sugerido e o relatório executivo imprimível.
+    </p>
+
+    <section
+      class="tool-resultado diag-resultado"
+      data-diag-resultado
+      hidden
+      aria-live="polite"
+      tabindex="-1"
+    >
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Diagnóstico guiado · Reforma Tributária</span>
+        <span class="resultado-topo__data" data-diag-data></span>
+      </div>
+
+      <div class="resultado-principal">
+        <span class="resultado-numero" data-diag-pontuacao>—</span>
+        <span class="nivel" data-diag-nivel>—</span>
+        <p class="resultado-legenda" data-diag-resumo></p>
+      </div>
+
+      <div class="metricas" data-diag-metricas></div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="target" size={17} />
+          Mapa de exposição
+        </h3>
+        <p class="small muted">
+          Autoavaliação declarada por dimensão. Quanto maior a barra, mais atenção inicial a frente
+          pede — não é uma medida de risco de autuação.
+        </p>
+        <div class="diag-mapa" data-diag-mapa></div>
+      </div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="alert" size={17} />
+          Prioridades iniciais
+        </h3>
+        <div data-diag-prioridades></div>
+      </div>
+
+      <div class="resultado-bloco" data-diag-plano></div>
+
+      <p class="nota-calculo">
+        Pontuação calculada a partir das respostas e dos critérios definidos nesta ferramenta.
+        O resultado é educativo, não representa auditoria nem conformidade fiscal e não substitui
+        análise individualizada. O relatório executivo fica salvo apenas neste navegador.
+        Revisão técnica: 15/12/2026.
+      </p>
+    </section>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import {
+    CHAVE_DIAGNOSTICO,
+    avaliarDiagnostico,
+    normalizarRespostas,
+    perguntasDiagnostico,
+    resultadoDoDiagnosticoSalvo,
+    serializarDiagnosticoSalvo,
+    type NivelExposicao,
+    type RespostasDiagnostico,
+    type ResultadoDiagnostico,
+  } from '../../../lib/ferramentas/diagnostico-guiado';
+  import {
+    renderizarMapaExposicao,
+    renderizarPlanoSugerido,
+    renderizarPrioridades,
+  } from '../../../lib/ferramentas/diagnostico-relatorio';
+  import { urlWhatsAppComTexto } from '../../../lib/whatsapp';
+
+  const form = document.querySelector<HTMLFormElement>('#form-diagnostico');
+  const resultadoEl = document.querySelector<HTMLElement>('[data-diag-resultado]');
+  const vazioEl = document.querySelector<HTMLElement>('[data-diag-vazio]');
+  const erroEl = document.querySelector<HTMLElement>('[data-diag-erro]');
+  const progressoEl = document.querySelector<HTMLElement>('[data-diag-progresso]');
+  const fieldsets = Array.from(document.querySelectorAll<HTMLFieldSetElement>('[data-pergunta]'));
+
+  function classeNivel(nivel: NivelExposicao): string {
+    if (nivel === 'critica') return 'nivel--critico';
+    return `nivel--${nivel}`;
+  }
+
+  function lerRespostas(): RespostasDiagnostico {
+    const respostas: RespostasDiagnostico = {};
+    fieldsets.forEach((fieldset) => {
+      const id = fieldset.dataset.pergunta;
+      if (!id) return;
+      const marcado = fieldset.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      if (!marcado) return;
+      respostas[id as keyof RespostasDiagnostico] = Number(marcado.value);
+    });
+    return respostas;
+  }
+
+  function atualizarProgresso(): void {
+    const respostas = lerRespostas();
+    const respondidos = Object.keys(respostas).length;
+    if (progressoEl) {
+      progressoEl.textContent = `${respondidos} de ${perguntasDiagnostico.length} respondidos`;
+    }
+    fieldsets.forEach((fieldset) => {
+      const respondido = Boolean(fieldset.querySelector('input[type="radio"]:checked'));
+      fieldset.dataset.pendente = respondido ? 'false' : 'true';
+    });
+    if (erroEl) erroEl.textContent = '';
+  }
+
+  function formatarDataHora(iso: string): string {
+    const data = new Date(iso);
+    if (Number.isNaN(data.getTime())) return '';
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Sao_Paulo',
+    }).format(data);
+  }
+
+  function salvar(respostas: RespostasDiagnostico, geradoEm: string): void {
+    try {
+      window.localStorage.setItem(
+        CHAVE_DIAGNOSTICO,
+        serializarDiagnosticoSalvo(respostas, geradoEm),
+      );
+    } catch {
+      /* armazenamento indisponível: a ferramenta continua funcionando */
+    }
+  }
+
+  function preencherFormulario(respostas: Record<string, number>): void {
+    fieldsets.forEach((fieldset) => {
+      const id = fieldset.dataset.pergunta;
+      if (!id) return;
+      const valor = respostas[id];
+      if (valor === undefined) return;
+      const input = fieldset.querySelector<HTMLInputElement>(
+        `input[type="radio"][value="${valor}"]`,
+      );
+      if (input) input.checked = true;
+    });
+  }
+
+  function renderizar(resultado: ResultadoDiagnostico, rolar: boolean): void {
+    if (!resultadoEl) return;
+
+    const pontuacao = resultadoEl.querySelector<HTMLElement>('[data-diag-pontuacao]');
+    const nivel = resultadoEl.querySelector<HTMLElement>('[data-diag-nivel]');
+    const resumo = resultadoEl.querySelector<HTMLElement>('[data-diag-resumo]');
+    const data = resultadoEl.querySelector<HTMLElement>('[data-diag-data]');
+    const metricas = resultadoEl.querySelector<HTMLElement>('[data-diag-metricas]');
+    const mapa = resultadoEl.querySelector<HTMLElement>('[data-diag-mapa]');
+    const prioridades = resultadoEl.querySelector<HTMLElement>('[data-diag-prioridades]');
+    const plano = resultadoEl.querySelector<HTMLElement>('[data-diag-plano]');
+
+    if (pontuacao) pontuacao.textContent = `${resultado.pontuacao} / ${resultado.pontuacaoMaxima}`;
+    if (nivel) {
+      nivel.textContent = `Exposição ${resultado.nivelRotulo.toLowerCase()}`;
+      nivel.className = `nivel ${classeNivel(resultado.nivel)}`;
+    }
+    if (resumo) resumo.textContent = resultado.resumo;
+    if (data) data.textContent = `Gerado em ${formatarDataHora(resultado.geradoEm)}`;
+
+    const emAlta = resultado.dimensoes.filter((d) => d.valor >= 2).length;
+    const principal = resultado.prioridades[0];
+    if (metricas) {
+      metricas.innerHTML = `
+        <div class="metrica">
+          <span class="metrica__rotulo">Exposição declarada</span>
+          <span class="metrica__valor">${resultado.percentualExposicao}%</span>
+          <span class="metrica__nota">${resultado.pontuacao} de ${resultado.pontuacaoMaxima} pontos possíveis.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Dimensões em alta ou crítica</span>
+          <span class="metrica__valor">${emAlta} de ${resultado.dimensoes.length}</span>
+          <span class="metrica__nota">Respostas com pontuação 2 ou 3.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Prioridade principal</span>
+          <span class="metrica__valor">${principal ? principal.titulo : 'Nenhuma'}</span>
+          <span class="metrica__nota">${principal ? `${principal.nivelRotulo} · ${principal.valor}/3` : 'Nenhuma dimensão com exposição relevante.'}</span>
+        </div>
+      `;
+    }
+
+    if (mapa) mapa.innerHTML = renderizarMapaExposicao(resultado);
+    if (prioridades) prioridades.innerHTML = renderizarPrioridades(resultado);
+    if (plano) {
+      plano.innerHTML = renderizarPlanoSugerido(
+        resultado,
+        urlWhatsAppComTexto(resultado.mensagemWhatsApp),
+        true,
+      );
+    }
+
+    resultadoEl.hidden = false;
+    if (vazioEl) vazioEl.hidden = true;
+
+    if (rolar) {
+      resultadoEl.focus({ preventScroll: true });
+      resultadoEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function gerarResultado(rolar: boolean): void {
+    const respostas = lerRespostas();
+    const completas = normalizarRespostas(respostas);
+    if (!completas) {
+      const faltantes = fieldsets.filter(
+        (fieldset) => !fieldset.querySelector('input[type="radio"]:checked'),
+      );
+      if (erroEl) {
+        erroEl.textContent = `Ainda faltam ${faltantes.length} ${faltantes.length === 1 ? 'dimensão' : 'dimensões'}. Responda todas para gerar uma leitura comparável.`;
+      }
+      const primeiro = faltantes[0];
+      primeiro?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      primeiro?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus({ preventScroll: true });
+      return;
+    }
+
+    const geradoEm = new Date().toISOString();
+    const resultado = avaliarDiagnostico(completas, geradoEm);
+    salvar(completas, geradoEm);
+    renderizar(resultado, rolar);
+  }
+
+  form?.addEventListener('change', () => {
+    atualizarProgresso();
+    const respostas = lerRespostas();
+    if (resultadoEl && !resultadoEl.hidden && normalizarRespostas(respostas)) {
+      gerarResultado(false);
+    }
+  });
+
+  form?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    gerarResultado(true);
+  });
+
+  document.querySelector('[data-diag-limpar]')?.addEventListener('click', () => {
+    form?.reset();
+    try {
+      window.localStorage.removeItem(CHAVE_DIAGNOSTICO);
+    } catch {
+      /* ignora */
+    }
+    if (resultadoEl) resultadoEl.hidden = true;
+    if (vazioEl) vazioEl.hidden = false;
+    if (erroEl) erroEl.textContent = '';
+    atualizarProgresso();
+    form?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    form?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus({ preventScroll: true });
+  });
+
+  (function iniciar() {
+    let bruto: string | null = null;
+    try {
+      bruto = window.localStorage.getItem(CHAVE_DIAGNOSTICO);
+    } catch {
+      bruto = null;
+    }
+    const salvo = resultadoDoDiagnosticoSalvo(bruto);
+    if (salvo) {
+      preencherFormulario(salvo.respostas);
+      atualizarProgresso();
+      renderizar(salvo, false);
+    } else {
+      atualizarProgresso();
+    }
+  })();
+</script>

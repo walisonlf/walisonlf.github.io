@@ -19,7 +19,8 @@ export type IconeNome =
   | 'documentos'
   | 'radar'
   | 'glossario'
-  | 'erp';
+  | 'erp'
+  | 'diagnostico';
 
 export const ferramentas: Ferramenta[] = [
   {
@@ -34,6 +35,18 @@ export const ferramentas: Ferramenta[] = [
     categoria: 'Reforma',
     tempo: '6 a 10 minutos',
     destaque: true,
+  },
+  {
+    slug: 'diagnostico-guiado',
+    nome: 'Diagnóstico Guiado de Exposição à Reforma Tributária',
+    nomeCurto: 'Diagnóstico guiado',
+    resumo:
+      'Responda sete dimensões de gestão e receba um mapa de exposição, prioridades iniciais, plano sugerido e relatório executivo imprimível.',
+    descricao:
+      'Autoavaliação orientada por margem, caixa, preço, contratos, sistemas, dados e governança, com pontuação de 0 a 21, leitura por dimensão e integração com planos e WhatsApp.',
+    icone: 'diagnostico',
+    categoria: 'Reforma',
+    tempo: '4 a 6 minutos',
   },
   {
     slug: 'checklist-saude-fiscal',

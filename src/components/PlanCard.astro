@@ -14,7 +14,7 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 2) : plano.paraQuemE;
 const paraQuemNaoE = compacto ? plano.paraQuemNaoE.slice(0, 1) : plano.paraQuemNaoE;
 ---
 
-<article class:list={['plano', { 'plano--destaque': plano.recomendado }]}>
+<article id={`plano-${plano.id}`} class:list={['plano', { 'plano--destaque': plano.recomendado }]}>
   {plano.recomendado && (
     <div class="plano__selo">
       <Icon name="star" size={14} />
@@ -88,6 +88,7 @@ const paraQuemNaoE = compacto ? plano.paraQuemNaoE.slice(0, 1) : plano.paraQuemN
 <style>
   .plano {
     position: relative;
+    scroll-margin-top: calc(var(--header-h) + 1rem);
     display: flex;
     flex-direction: column;
     background: var(--white);
