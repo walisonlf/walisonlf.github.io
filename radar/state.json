@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-15T15:34:20.149Z",
+  "atualizadoEm": "2026-12-15T23:04:26.120Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -561,6 +561,46 @@
       "publicadoEm": "2018-09-10T03:00:00.000Z",
       "primeiraColeta": "2026-12-15T15:20:35.781Z",
       "arquivo": "src/content/news/2018-09-10-simplificacao-das-obrigacoes-tributarias-e-foco-do-xii-enat-595c2303.md"
+    },
+    "2026-12-15-prazo-para-cancelamento-das-opcoes-pelo-simples-nacional-e-pelo-regi-bb870513": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/prazo-para-cancelamento-das-opcoes-pelo-simples-nacional-e-pelo-regime-regular-do-ibs-e-da-cbs-termina-em-20-de-dezembro",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/prazo-para-cancelamento-das-opcoes-pelo-simples-nacional-e-pelo-regime-regular-do-ibs-e-da-cbs-termina-em-20-de-dezembro",
+      "chaveTitulo": "prazo para cancelamento das opcoes pelo simples nacional e pelo regime regular do ibs e da cbs termina em 20 de dezembro",
+      "titulo": "Prazo para cancelamento das opções pelo Simples Nacional e pelo regime regular do IBS e da CBS termina em 20 de dezembro",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-15T19:07:37.000Z",
+      "primeiraColeta": "2026-12-15T23:04:26.120Z",
+      "arquivo": "src/content/news/2026-12-15-prazo-para-cancelamento-das-opcoes-pelo-simples-nacional-e-pelo-regi-bb870513.md"
+    },
+    "2026-12-15-receita-federal-conclui-operacao-panaceia-com-mais-de-r-2-5-bilhoes-c3efdd76": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-conclui-operacao-panaceia-com-mais-de-r-2-5-bilhoes-em-creditos-tributarios-lancados",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-conclui-operacao-panaceia-com-mais-de-r-2-5-bilhoes-em-creditos-tributarios-lancados",
+      "chaveTitulo": "receita federal conclui operacao panaceia com mais de r 2 5 bilhoes em creditos tributarios lancados",
+      "titulo": "Receita Federal conclui Operação Panaceia com mais de R$ 2,5 bilhões em créditos tributários lançados",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-15T18:20:00.000Z",
+      "primeiraColeta": "2026-12-15T23:04:26.120Z",
+      "arquivo": "src/content/news/2026-12-15-receita-federal-conclui-operacao-panaceia-com-mais-de-r-2-5-bilhoes-c3efdd76.md"
+    },
+    "2026-12-15-operacao-blefe-apura-indicios-de-crimes-tributario-e-financeiro-no-s-a78621b6": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/operacao-blefe-apura-indicios-de-crimes-tributario-e-financeiro-no-setor-de-apostas-online",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/operacao-blefe-apura-indicios-de-crimes-tributario-e-financeiro-no-setor-de-apostas-online",
+      "chaveTitulo": "operacao blefe apura indicios de crimes tributario e financeiro no setor de apostas online",
+      "titulo": "Operação Blefe apura indícios de crimes tributário e financeiro no setor de apostas online",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-15T11:34:00.000Z",
+      "primeiraColeta": "2026-12-15T23:04:26.120Z",
+      "arquivo": "src/content/news/2026-12-15-operacao-blefe-apura-indicios-de-crimes-tributario-e-financeiro-no-s-a78621b6.md"
+    },
+    "2026-12-15-comite-gestor-e-receita-federal-informam-ajuste-temporario-no-retorn-040ebc61": {
+      "url": "https://www.cgibs.gov.br/cgibs-e-receita-federal-informam-ajuste-temporario-no-retorno-do-fechamento-mensal-da-dere",
+      "urlCanonica": "https://www.cgibs.gov.br/cgibs-e-receita-federal-informam-ajuste-temporario-no-retorno-do-fechamento-mensal-da-dere",
+      "chaveTitulo": "comite gestor e receita federal informam ajuste temporario no retorno do fechamento mensal da dere",
+      "titulo": "Comitê Gestor e Receita Federal informam ajuste temporário no retorno do Fechamento Mensal da DeRE",
+      "fonteId": "cgibs-noticias",
+      "publicadoEm": "2026-12-15T13:25:00.000Z",
+      "primeiraColeta": "2026-12-15T23:04:26.120Z",
+      "arquivo": "src/content/news/2026-12-15-comite-gestor-e-receita-federal-informam-ajuste-temporario-no-retorn-040ebc61.md"
     }
   }
 }

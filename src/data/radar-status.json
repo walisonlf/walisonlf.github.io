@@ -1,19 +1,37 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-15T15:34:20.149Z",
-  "ultimaExecucaoOk": "2026-12-15T15:34:20.149Z",
-  "totalItens": 56,
-  "totalNovos": 0,
-  "iaUtilizada": false,
+  "ultimaTentativa": "2026-12-15T23:04:26.120Z",
+  "ultimaExecucaoOk": "2026-12-15T23:04:26.120Z",
+  "totalItens": 60,
+  "totalNovos": 4,
+  "iaUtilizada": true,
+  "ia": {
+    "habilitada": true,
+    "verificacaoAtiva": true,
+    "itensAnalisados": 2,
+    "itensVerificados": 0,
+    "verificacoesEmCache": 0,
+    "modelos": [
+      "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "stepfun-ai/step-5-preview"
+    ],
+    "tentativas": 4,
+    "fallbacks": 2,
+    "latenciaMediaMs": 41010,
+    "tokensEntrada": 1760,
+    "tokensSaida": 5686,
+    "custoEstimadoUsd": null,
+    "orcamentoEsgotado": true
+  },
   "fontes": [
     {
       "id": "rfb-noticias",
       "nome": "Receita Federal — Últimas notícias",
       "tipo": "rss",
       "ok": true,
-      "itensLidos": 6,
-      "itensNovos": 0,
-      "duracaoMs": 1136,
+      "itensLidos": 7,
+      "itensNovos": 3,
+      "duracaoMs": 241098,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -22,9 +40,9 @@
       "nome": "CGIBS — Notícias",
       "tipo": "rss",
       "ok": true,
-      "itensLidos": 8,
-      "itensNovos": 0,
-      "duracaoMs": 1135,
+      "itensLidos": 9,
+      "itensNovos": 1,
+      "duracaoMs": 1104,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -35,7 +53,7 @@
       "ok": true,
       "itensLidos": 13,
       "itensNovos": 0,
-      "duracaoMs": 789,
+      "duracaoMs": 795,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -46,7 +64,7 @@
       "ok": true,
       "itensLidos": 15,
       "itensNovos": 0,
-      "duracaoMs": 187,
+      "duracaoMs": 172,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -57,7 +75,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 174,
+      "duracaoMs": 177,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -68,7 +86,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 164,
+      "duracaoMs": 1094,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -79,7 +97,7 @@
       "ok": true,
       "itensLidos": 17,
       "itensNovos": 0,
-      "duracaoMs": 409,
+      "duracaoMs": 764,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     }
