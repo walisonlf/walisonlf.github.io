@@ -119,7 +119,7 @@ test('ics: gera calendário válido, escapa texto, dobra linhas e usa datas excl
   const ics = gerarIcs(eventos, {
     nome: 'Calendário WLF',
     descricao: 'Calendário de teste',
-    siteUrl: 'https://walisonlf.github.io/',
+    siteUrl: 'https://wlfsolucoesfiscais.online/',
     agora: new Date('2026-12-15T12:00:00Z'),
   });
 
@@ -128,7 +128,7 @@ test('ics: gera calendário válido, escapa texto, dobra linhas e usa datas excl
   assert.equal(ics.includes('\n') && !ics.includes('\r\n'), false);
   assert.match(ics, /DTSTART;VALUE=DATE:20270202\r\n/);
   assert.match(ics, /DTEND;VALUE=DATE:20270203\r\n/);
-  assert.match(ics, /UID:evento-teste@walisonlf\.github\.io\r\n/);
+  assert.match(ics, /UID:evento-teste@wlfsolucoesfiscais\.online\r\n/);
   assert.match(ics, /DTSTAMP:20261215T120000Z\r\n/);
   assert.match(ics, /SUMMARY:Evento com acento: ação\\; teste\\, ok/);
   assert.match(ics, /TRANSP:TRANSPARENT/);

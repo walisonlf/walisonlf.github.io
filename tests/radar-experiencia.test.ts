@@ -175,12 +175,12 @@ test('rss: gera XML escapado com links, categorias e limite de itens', () => {
   assert.equal(escaparXml('A & B <C> "D"'), 'A &amp; B &lt;C&gt; &quot;D&quot;');
 
   const xml = gerarRss({
-    siteUrl: 'https://walisonlf.github.io/',
+    siteUrl: 'https://wlfsolucoesfiscais.online/',
     siteNome: 'WLF Soluções Fiscais',
     titulo: 'Radar — NF-e',
     descricao: 'Feed de teste & validação',
-    link: 'https://walisonlf.github.io/radar-tributario/categoria/nf-e',
-    selfLink: 'https://walisonlf.github.io/radar-tributario/rss/nf-e.xml',
+    link: 'https://wlfsolucoesfiscais.online/radar-tributario/categoria/nf-e',
+    selfLink: 'https://wlfsolucoesfiscais.online/radar-tributario/rss/nf-e.xml',
     limite: 1,
     noticias: [
       {
@@ -204,9 +204,9 @@ test('rss: gera XML escapado com links, categorias e limite de itens', () => {
   });
 
   assert.match(xml, /<title>Radar — NF-e<\/title>/);
-  assert.match(xml, /<atom:link href="https:\/\/walisonlf\.github\.io\/radar-tributario\/rss\/nf-e\.xml"/);
+  assert.match(xml, /<atom:link href="https:\/\/wlfsolucoesfiscais\.online\/radar-tributario\/rss\/nf-e\.xml"/);
   assert.match(xml, /<title>NF-e &amp; NFC-e: mudança &lt;relevante&gt;<\/title>/);
-  assert.match(xml, /<link>https:\/\/walisonlf\.github\.io\/radar-tributario\/noticia-a<\/link>/);
+  assert.match(xml, /<link>https:\/\/wlfsolucoesfiscais\.online\/radar-tributario\/noticia-a<\/link>/);
   assert.match(xml, /<category>Indústria<\/category>/);
   assert.match(xml, /<dc:creator>WLF Soluções Fiscais<\/dc:creator>/);
   assert.doesNotMatch(xml, /noticia-b/);

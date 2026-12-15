@@ -3,7 +3,7 @@
  * Mude SITE_URL no ambiente (ou o fallback abaixo) e todo o site acompanha:
  * canônicas, sitemap, robots, Open Graph e dados estruturados.
  */
-export const SITE_URL_FALLBACK = 'https://walisonlf.github.io';
+export const SITE_URL_FALLBACK = 'https://wlfsolucoesfiscais.online';
 
 /** Remove barras finais para evitar URLs com barra duplicada. */
 export function normalizarUrl(valor) {

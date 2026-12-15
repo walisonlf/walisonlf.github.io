@@ -37,7 +37,8 @@ npm run dev        # http://localhost:4321
 
 Copie `.env.example` para `.env`:
 
-- `SITE_URL` — URL pública do site (usada no sitemap, canonical e Open Graph).
+- `SITE_URL` — URL pública do site (padrão: `https://wlfsolucoesfiscais.online`;
+  usada no sitemap, canonical e Open Graph).
 - `PUBLIC_CONTACT_EMAIL` — e-mail comercial. Se vazio, não aparece no site.
 - `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_MAX_ITEMS` — opcionais. Sem a
   chave, o Radar funciona só com as regras locais. `AI_MODEL` aceita uma sequência

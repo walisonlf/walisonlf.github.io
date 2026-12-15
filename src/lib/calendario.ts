@@ -245,9 +245,9 @@ export function gerarIcs(
   const baseUrl = opcoes.siteUrl.replace(/\/+$/, '');
   const host = (() => {
     try {
-      return new URL(baseUrl).host || 'walisonlf.github.io';
+      return new URL(baseUrl).host || 'wlfsolucoesfiscais.online';
     } catch {
-      return 'walisonlf.github.io';
+      return 'wlfsolucoesfiscais.online';
     }
   })();
 

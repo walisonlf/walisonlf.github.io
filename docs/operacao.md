@@ -23,10 +23,12 @@ gh run watch <run-id>
 ```
 
 O workflow executa `npm ci`, `check`, `test`, `build`, `check:links` e publica o
-conteúdo de `dist/`. O site fica em `https://walisonlf.github.io`.
+conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.online`.
 
-> O repositório precisa continuar com o nome `walisonlf.github.io`: os links internos
-> são absolutos (`/servicos-e-planos/`). Em outro nome seria necessário configurar `base`.
+> O domínio personalizado é configurado em **Settings → Pages** e o workflow define
+> `SITE_URL=https://wlfsolucoesfiscais.online` no build. No DNS, o domínio raiz aponta
+> para os IPs do GitHub Pages e `www` aponta por CNAME para o domínio raiz. O HTTPS
+> deve permanecer com "Enforce HTTPS" ativo.
 
 ## Radar Tributário
 
