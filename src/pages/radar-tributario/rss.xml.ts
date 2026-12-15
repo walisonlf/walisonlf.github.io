@@ -38,6 +38,7 @@ export const GET: APIRoute = async () => {
         `      <guid isPermaLink="true">${escaparXml(link)}</guid>`,
         `      <pubDate>${dataRss(dados.publicadoEm ?? dados.coletadoEm)}</pubDate>`,
         `      <category>${escaparXml(dados.categoria)}</category>`,
+        `      <dc:creator>${escaparXml(site.nome)}</dc:creator>`,
         `      <description>${escaparXml(descricao)}</description>`,
         '    </item>',
       ].join('\n');
@@ -46,7 +47,7 @@ export const GET: APIRoute = async () => {
 
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+    '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">',
     '  <channel>',
     `    <title>${escaparXml(`${site.nome} — Radar Tributário`)}</title>`,
     `    <link>${site.url}/radar-tributario</link>`,

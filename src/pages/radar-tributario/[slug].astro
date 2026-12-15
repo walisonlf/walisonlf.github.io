@@ -11,6 +11,7 @@ import {
   descricaoRelevancia,
   type RelevanciaRadar,
 } from '../../data/radar';
+import { impactoDaCategoria } from '../../data/radar-impacto';
 import { formatarDataLonga, formatarDataHora } from '../../lib/format';
 
 export async function getStaticPaths() {
@@ -63,6 +64,7 @@ const classeRelevancia: Record<RelevanciaRadar, string> = {
 const dataPublicacao = publicadoEm ? formatarDataLonga(publicadoEm) : 'Data não informada';
 const dataColeta = formatarDataHora(coletadoEm);
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
+const impacto = impactoDaCategoria(categoria);
 
 const urlCompartilhavel = `${site.url}/radar-tributario/${noticia.id}`;
 const linkCompartilharWhatsApp = `https://wa.me/?text=${encodeURIComponent(
@@ -83,6 +85,11 @@ const jsonLd = {
   inLanguage: 'pt-BR',
   url: `${site.url}/radar-tributario/${noticia.id}`,
   isBasedOn: url,
+  author: {
+    '@type': 'Organization',
+    name: site.nome,
+    url: site.url,
+  },
   publisher: {
     '@type': 'Organization',
     name: site.nome,
@@ -218,6 +225,28 @@ const jsonLd = {
           </p>
         </section>
 
+        <section class="news-bloco news-bloco--impacto">
+          <h2>
+            <Icon name="target" size={18} />
+            4. O que isso pode mudar na operação
+          </h2>
+          <p>{impacto.texto}</p>
+          <div class="btn-row">
+            {impacto.ferramenta && (
+              <a class="btn btn--outline btn--sm" href={impacto.ferramenta.href}>
+                <Icon name="calculator" size={15} />
+                {impacto.ferramenta.rotulo}
+              </a>
+            )}
+            {impacto.plano && (
+              <a class="btn btn--ghost btn--sm" href={impacto.plano.href}>
+                {impacto.plano.rotulo}
+                <Icon name="arrow-right" size={15} />
+              </a>
+            )}
+          </div>
+        </section>
+
         <div class="highlight-box">
           <h2>Como usar esta publicação</h2>
           <p>
@@ -227,6 +256,17 @@ const jsonLd = {
             resumo.
           </p>
         </div>
+
+        <footer class="news-autoria">
+          <p>
+            <strong>Autoria e curadoria:</strong> {site.nome} — {site.responsavel}.
+          </p>
+          <p>
+            <strong>Revisão humana:</strong>{' '}
+            {revisado ? 'revisão editorial concluída.' : 'pendente de revisão editorial.'}
+            {' '}Coleta e resumo automatizados em <time datetime={coletadoEm}>{dataColeta}</time>.
+          </p>
+        </footer>
       </div>
 
       <aside class="news-detail__lateral" aria-label="Metadados da publicação">
@@ -433,5 +473,29 @@ const jsonLd = {
     min-height: 1.1em;
     margin: 0.5rem 0 0;
     color: var(--ok-700, #166534);
+  }
+
+  .news-bloco--impacto {
+    border-left: 3px solid var(--gold-500);
+    background: var(--ice-50, #f7f9fc);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 1.25rem 1.4rem;
+  }
+
+  .news-autoria {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ice-200);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ink-500);
+  }
+
+  .news-autoria p {
+    margin: 0 0 0.35rem;
+  }
+
+  .news-autoria strong {
+    color: var(--ink-700);
   }
 </style>

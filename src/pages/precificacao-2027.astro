@@ -1,0 +1,304 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import FAQ from '../components/FAQ.astro';
+import CTABand from '../components/CTABand.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+import { formatarDataLonga } from '../lib/format';
+
+const revisao = '2026-12-14';
+const dataRevisao = formatarDataLonga(revisao);
+
+const perguntas = [
+  {
+    pergunta: 'O Simulador CBS/IBS e Margem calcula o imposto que minha empresa vai pagar em 2027?',
+    resposta:
+      'Não. O simulador é uma ferramenta educativa: você informa os percentuais e custos como premissas e vê o efeito na margem. Ele não calcula imposto devido, não define alíquota efetiva e não substitui apuração oficial nem estudo de formação de preço.',
+  },
+  {
+    pergunta: 'Por que a margem pode mudar se a carga tributária total for parecida?',
+    resposta:
+      'Porque a Reforma altera a base de cálculo, o momento de recolhimento, a forma de aproveitamento de créditos e o fluxo de pagamento (split payment). Mesmo com carga semelhante, produto com poucos créditos, operação interestadual ou contrato de longa duração pode sentir o impacto de formas diferentes.',
+  },
+  {
+    pergunta: 'Como usar o resultado do simulador sem tomar uma decisão precipitada?',
+    resposta:
+      'Trate o número como ponto de partida para uma conversa. Confira os percentuais informados, valide custos e créditos, leia as regras de transição e só depois discuta preço com clientes. O simulador não considera elasticidade de demanda, concorrência ou contratos.',
+  },
+  {
+    pergunta: 'A WLF garante que a empresa vai pagar menos tributo com o novo preço?',
+    resposta:
+      'Não. Nenhum diagnóstico ou simulação séria garante economia tributária. A WLF identifica riscos, oportunidades e impactos estimados com premissas explícitas para que a empresa decida com informação.',
+  },
+  {
+    pergunta: 'O que fazer primeiro: revisar cadastro, preço ou caixa?',
+    resposta:
+      'Depende do ponto de partida, mas normalmente o cadastro fiscal e a qualidade dos dados vêm antes de qualquer simulação confiável. Preço e caixa caminham juntos: o Split Payment afeta o recebimento, e a formação de preço precisa refletir a nova apuração de IBS e CBS.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: perguntas.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Precificação 2027: IBS, CBS e margem"
+  descricao="Entenda o que muda no preço com IBS e CBS, use o simulador de margem e saiba o que revisar antes de 2027. Ferramenta educativa gratuita e diagnóstico fiscal com escopo claro."
+  palavrasChave={['precificação 2027', 'IBS', 'CBS', 'margem', 'simulador CBS IBS', 'reforma tributária', 'split payment']}
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Precificação e Reforma Tributária"
+    titulo="Preço em 2027 não se resolve com uma conta de alíquota."
+    lead="IBS e CBS mudam base de cálculo, créditos, momento de recolhimento e caixa. Antes de repassar ou absorver custo, simule premissas e revise o que sustenta a sua margem."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Precificação 2027' }]}
+    meta={[
+      { icone: 'refresh', texto: `Revisão editorial: ${dataRevisao}` },
+      { icone: 'calculator', texto: 'Simulador gratuito, sem cadastro' },
+      { icone: 'alert', texto: 'Premissas explícitas, sem promessa de economia' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="/ferramentas/simulador-cbs-ibs-margem">
+        Abrir o simulador
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <CTAWhatsApp contexto="reforma" rotulo="Conversar sobre meu cenário" variante="ghost" tamanho="lg" />
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">O que muda</span>
+        <h2>Quatro frentes que alteram o preço — não só a alíquota.</h2>
+        <p class="lead">
+          A transição de 2026 a 2033 convive com tributos antigos e novos. O impacto no preço depende
+          do produto, do regime, da cadeia de créditos e do contrato.
+        </p>
+      </header>
+
+      <div class="grid grid-4">
+        <article class="card card--gold-top">
+          <span class="icon-tile icon-tile--sm"><Icon name="percent" size={20} /></span>
+          <h3>Base de cálculo</h3>
+          <p>
+            IBS e CBS incidem sobre operações com bens e serviços, com regras próprias de base e
+            momento de ocorrência. O preço precisa ser lido por dentro da nova lógica.
+          </p>
+        </article>
+        <article class="card card--gold-top">
+          <span class="icon-tile icon-tile--sm"><Icon name="layers" size={20} /></span>
+          <h3>Créditos</h3>
+          <p>
+            A não cumulatividade passa a valer para IBS e CBS, mas o crédito depende de documento
+            fiscal correto, classificação adequada e regras específicas de cada operação.
+          </p>
+        </article>
+        <article class="card card--gold-top">
+          <span class="icon-tile icon-tile--sm"><Icon name="wallet" size={20} /></span>
+          <h3>Caixa e split payment</h3>
+          <p>
+            A retenção na fonte pode travar parte do recebimento até a apuração. Margem apertada e
+            prazo de fornecedor curto exigem planejamento de capital de giro.
+          </p>
+        </article>
+        <article class="card card--gold-top">
+          <span class="icon-tile icon-tile--sm"><Icon name="file-text" size={20} /></span>
+          <h3>Contratos e preço</h3>
+          <p>
+            Cláusulas de reajuste, reajuste tributário e responsabilidade por retenção podem ficar
+            defasadas. Contratos de longa duração são pontos sensíveis.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <div class="split split--wide">
+        <div>
+          <span class="eyebrow">Como simular</span>
+          <h2>Use o simulador para tornar a conversa concreta.</h2>
+          <p class="lead">
+            O simulador CBS/IBS e Margem compara cenários com os percentuais que você informa. Ele
+            mostra a margem atual, a margem hipotética sem repasse e o preço necessário para
+            preservar o lucro absoluto.
+          </p>
+          <ol class="steps">
+            <li class="step">
+              <span class="step__num">01</span>
+              <div>
+                <h3>Informe preço, custo e margem</h3>
+                <p>Use dados de uma linha representativa de produto ou serviço.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num">02</span>
+              <div>
+                <h3>Defina premissas de carga atual e hipotética</h3>
+                <p>Os percentuais são seus. Não são alíquotas oficiais de CBS ou IBS.</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num">03</span>
+              <div>
+                <h3>Leia os cenários e o preço de equilíbrio</h3>
+                <p>Veja o esforço de repasse necessário e os pontos de atenção apontados.</p>
+              </div>
+            </li>
+          </ol>
+          <div class="btn-row" style="margin-top: 1.25rem;">
+            <a class="btn btn--primary" href="/ferramentas/simulador-cbs-ibs-margem">
+              Simular agora
+              <Icon name="arrow-right" size={16} />
+            </a>
+            <a class="btn btn--outline" href="/ferramentas/calculadora-split-payment">
+              Calcular efeito no caixa
+              <Icon name="arrow-right" size={16} />
+            </a>
+          </div>
+        </div>
+
+        <aside class="stack" aria-label="Leitura do resultado">
+          <div class="card card--gold-top">
+            <h2 class="titulo-lateral">
+              <Icon name="search" size={18} />
+              O que olhar no resultado
+            </h2>
+            <ul class="check-list">
+              <li>A margem cai ou se mantém sem repasse?</li>
+              <li>Qual aumento de preço preserva o lucro absoluto?</li>
+              <li>O preço de equilíbrio zera a margem — não é recomendação.</li>
+              <li>Os percentuais informados fazem sentido para a operação?</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h2 class="titulo-lateral">
+              <Icon name="alert" size={18} />
+              Exemplo ilustrativo de leitura
+            </h2>
+            <p class="small">
+              Uma empresa com preço de R$ 1.000, custo de R$ 600 e carga atual de 12% simula uma
+              carga hipotética de 25%. O simulador mostra a variação de margem em valores e pontos
+              percentuais, o preço que preserva o lucro e o preço de equilíbrio.
+            </p>
+            <p class="small muted">
+              Exemplo criado apenas para ilustrar o formato do cálculo. Não representa cliente real
+              nem resultado obtido.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Premissas e limites</span>
+        <h2>O que o simulador não faz.</h2>
+      </header>
+      <div class="grid grid-2">
+        <article class="card">
+          <h3>Premissas explícitas</h3>
+          <ul class="check-list">
+            <li>Os percentuais de tributos são informados por você.</li>
+            <li>A margem é preço de venda menos custo e menos tributos sobre o preço.</li>
+            <li>O cenário com repasse preserva o lucro absoluto do cenário atual.</li>
+            <li>Não há consideração de créditos, regimes específicos ou outros custos indiretos.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Limites de decisão</h3>
+          <ul class="check-list check-list--x">
+            <li>Não calcula imposto devido nem indica regime tributário.</li>
+            <li>Não substitui precificação oficial, análise contábil ou estudo de formação de preço.</li>
+            <li>Não considera elasticidade de demanda, concorrência ou contratos de longo prazo.</li>
+            <li>Não valida classificação fiscal, NCM, cClassTrib ou créditos.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Da simulação à decisão</span>
+        <h2>O que revisar antes de mexer na tabela de preços.</h2>
+        <p class="lead">
+          O número do simulador ajuda a priorizar. Para decidir, é preciso cruzar com cadastro,
+          documentos fiscais, contratos e caixa reais.
+        </p>
+      </header>
+      <div class="grid grid-3">
+        <article class="card card--gold-top">
+          <h3>1. Cadastro e classificação</h3>
+          <p>Revise NCM, CEST, CFOP, cClassTrib e regras de tributação dos itens de maior faturamento.</p>
+          <a class="link-arrow" href="/guias/cadastro-fiscal">Ler o guia de cadastro fiscal</a>
+        </article>
+        <article class="card card--gold-top">
+          <h3>2. Margem e caixa</h3>
+          <p>Simule o efeito no preço e no recebimento. Veja o impacto do split payment no capital de giro.</p>
+          <a class="link-arrow" href="/guias/split-payment">Ler o guia de split payment</a>
+        </article>
+        <article class="card card--gold-top">
+          <h3>3. Plano de ação</h3>
+          <p>O Diagnóstico Completo Reforma 2027 organiza riscos, premissas e uma matriz 30/60/90.</p>
+          <a class="link-arrow" href="/servicos-e-planos">Ver planos e escopo</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Precificação, margem e Reforma 2027.</h2>
+      </header>
+      <FAQ itens={perguntas} id="faq-precificacao" />
+      <p class="small muted" style="margin-top: 1rem; text-align: center;">
+        Conteúdo revisado em <time datetime={revisao}>{dataRevisao}</time>. Fontes de referência:
+        EC 132/2023, LC 214/2025 e LC 227/2026. Confira sempre a legislação e a regulamentação
+        vigentes.
+      </p>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer simular com os dados reais da sua operação?"
+    texto="A WLF analisa cadastro, documentos fiscais e premissas para transformar a simulação em um plano de ação com prioridades — sem promessa de economia garantida."
+    contexto="reforma"
+    rotulo="Falar sobre preço e margem"
+    rotuloSecundario="Conhecer os diagnósticos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .titulo-lateral {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 1rem;
+    margin-bottom: 0.7rem;
+    color: var(--navy-900);
+  }
+
+  .titulo-lateral svg {
+    color: var(--gold-600);
+    flex: none;
+  }
+</style>

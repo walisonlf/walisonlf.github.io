@@ -10,6 +10,8 @@ interface Props {
 
 const { plano, compacto = false } = Astro.props;
 const lista = compacto ? plano.inclui.slice(0, 6) : plano.inclui;
+const paraQuemE = compacto ? plano.paraQuemE.slice(0, 2) : plano.paraQuemE;
+const paraQuemNaoE = compacto ? plano.paraQuemNaoE.slice(0, 1) : plano.paraQuemNaoE;
 ---
 
 <article class:list={['plano', { 'plano--destaque': plano.recomendado }]}>
@@ -30,6 +32,17 @@ const lista = compacto ? plano.inclui.slice(0, 6) : plano.inclui;
   </header>
 
   <div class="plano__corpo">
+    <div class="plano__perfil">
+      <p class="plano__rotulo">Para quem é</p>
+      <ul class="check-list plano__perfil-lista">
+        {paraQuemE.map((item) => <li>{item}</li>)}
+      </ul>
+      <p class="plano__rotulo plano__rotulo--nao">Para quem não é</p>
+      <ul class="check-list check-list--x plano__perfil-lista">
+        {paraQuemNaoE.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
     <p class="plano__rotulo">Inclui</p>
     <ul class="check-list plano__lista">
       {lista.map((item) => <li>{item}</li>)}
@@ -159,7 +172,36 @@ const lista = compacto ? plano.inclui.slice(0, 6) : plano.inclui;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--ink-500);
-    margin-bottom: 0.8rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .plano__perfil {
+    border: 1px solid var(--ice-200);
+    background: var(--ice-50, #f7f9fc);
+    border-radius: 12px;
+    padding: 0.9rem 1rem 0.95rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .plano__perfil .plano__rotulo {
+    margin-bottom: 0.4rem;
+    color: var(--navy-700);
+  }
+
+  .plano__perfil .plano__rotulo--nao {
+    margin-top: 0.7rem;
+    color: var(--ink-500);
+  }
+
+  .plano__perfil-lista {
+    margin: 0 0 0.1rem;
+  }
+
+  .plano__perfil-lista li {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    margin-bottom: 0.35rem;
+    color: var(--ink-600);
   }
 
   .plano__lista {

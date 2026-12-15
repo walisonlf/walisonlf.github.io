@@ -31,6 +31,20 @@ export const mensagensWhatsApp = {
     'Olá! Conheci a WLF pelo site e gostaria de conversar sobre a minha operação fiscal.',
   metodo:
     'Olá! Conheci o Método WLF e gostaria de entender como ele poderia ser aplicado na minha empresa.',
+  impactoMargem:
+    'Olá, WLF. Gostaria de entender o impacto da Reforma Tributária (IBS/CBS) na margem da minha empresa. Vi o módulo de impacto do site e quero conversar sobre o Diagnóstico Completo.',
+  impactoCaixa:
+    'Olá, WLF. Quero entender como o Split Payment da Reforma Tributária pode afetar o caixa da minha empresa. Vi o módulo de impacto do site e quero conversar sobre o Diagnóstico Completo.',
+  impactoPreco:
+    'Olá, WLF. Gostaria de entender como a Reforma Tributária afeta a formação de preços da minha empresa. Vi o módulo de impacto do site e quero conversar sobre o Diagnóstico Essencial.',
+  impactoContratos:
+    'Olá, WLF. Preciso revisar como a Reforma Tributária (IBS/CBS) impacta meus contratos com clientes e fornecedores. Vi o módulo de impacto do site e quero conversar sobre os planos.',
+  impactoSistemas:
+    'Olá, WLF. Meu ERP precisa de ajustes para a Reforma Tributária (IBS/CBS). Vi o módulo de impacto do site e quero conversar sobre o plano Completo com Correção Assistida.',
+  impactoDados:
+    'Olá, WLF. Quero organizar meus documentos fiscais (NF-e, SPED, EFD) para me preparar para a Reforma Tributária. Vi o módulo de impacto do site e quero conversar sobre o Diagnóstico Essencial.',
+  impactoGovernanca:
+    'Olá, WLF. Preciso estruturar a governança fiscal da minha empresa para a Reforma Tributária (IBS/CBS). Vi o módulo de impacto do site e quero conversar sobre o plano Completo com Correção Assistida.',
 } as const;
 
 export type ContextoWhatsApp = keyof typeof mensagensWhatsApp;

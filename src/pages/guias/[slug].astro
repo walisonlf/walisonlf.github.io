@@ -1,0 +1,305 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import CTAWhatsApp from '../../components/CTAWhatsApp.astro';
+import { guias, type Guia } from '../../data/guias';
+import { conteudoGuias, type ConteudoGuia } from '../../data/guias-conteudo';
+import { site } from '../../config/site';
+import { formatarDataLonga } from '../../lib/format';
+
+export function getStaticPaths() {
+  return guias
+    .map((guia) => ({
+      params: { slug: guia.caminho.replace('/guias/', '') },
+      props: { guia, conteudo: conteudoGuias[guia.id] },
+    }))
+    .filter((item) => Boolean(item.props.conteudo));
+}
+
+interface Props {
+  guia: Guia;
+  conteudo: ConteudoGuia;
+}
+
+const { guia, conteudo } = Astro.props;
+const dataRevisao = formatarDataLonga(guia.revisao);
+const url = `${site.url}${guia.caminho}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: guia.titulo,
+  description: guia.resumo,
+  inLanguage: 'pt-BR',
+  url,
+  mainEntityOfPage: url,
+  datePublished: guia.revisao,
+  dateModified: guia.revisao,
+  author: {
+    '@type': 'Organization',
+    name: site.nome,
+    url: site.url,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: site.nome,
+    url: site.url,
+  },
+};
+---
+
+<BaseLayout
+  titulo={`${guia.titulo} — Guia aberto WLF`}
+  descricao={guia.resumo}
+  tipo="article"
+  publicadoEm={guia.revisao}
+  atualizadoEm={guia.revisao}
+  palavrasChave={['guia', 'reforma tributária', 'IBS', 'CBS', 'split payment', 'gestão fiscal']}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Guia aberto"
+    titulo={guia.titulo}
+    lead={guia.subtitulo}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Guias', href: '/guias' },
+      { rotulo: guia.titulo },
+    ]}
+    meta={[
+      { icone: 'refresh', texto: `Revisão editorial: ${dataRevisao}` },
+      { icone: 'lock', texto: 'Acesso livre, sem cadastro' },
+      { icone: 'printer', texto: 'Pode ser impresso pelo navegador' },
+    ]}
+  >
+    <div class="btn-row no-print">
+      <button type="button" class="btn btn--gold btn--lg" data-imprimir-guia>
+        <Icon name="printer" size={17} />
+        Imprimir guia
+      </button>
+      <a class="btn btn--ghost btn--lg" href="/guias">Todos os guias</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container guia-layout">
+      <article class="guia-conteudo">
+        <p class="guia-intro">{conteudo.intro}</p>
+
+        {conteudo.secoes.map((secao) => (
+          <section class="guia-secao">
+            <h2>{secao.titulo}</h2>
+            {secao.paragrafos?.map((paragrafo) => <p>{paragrafo}</p>)}
+            {secao.itens && (
+              <ul class="check-list">
+                {secao.itens.map((item) => <li>{item}</li>)}
+              </ul>
+            )}
+            {secao.checklist && (
+              <ul class="check-list guia-checklist">
+                {secao.checklist.map((item) => <li>{item}</li>)}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        <section class="guia-secao">
+          <h2>Fontes oficiais para conferência</h2>
+          <ul class="source-list">
+            {guia.fontes.map((fonte) => (
+              <li>
+                <a href={fonte} target="_blank" rel="noopener noreferrer">
+                  <Icon name="external-link" size={17} />
+                  <span>
+                    <strong>{fonte.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}</strong>
+                    <span>{fonte}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="small muted">
+            Conteúdo revisado em <time datetime={guia.revisao}>{dataRevisao}</time>. Se você
+            identificar uma inconsistência, informe a WLF pelo WhatsApp.
+          </p>
+        </section>
+
+        <div class="guia-impressao no-print">
+          <button type="button" class="btn btn--outline btn--sm" data-imprimir-guia>
+            <Icon name="printer" size={16} />
+            Imprimir este guia
+          </button>
+          <a class="btn btn--ghost btn--sm" href="/guias">Voltar aos guias</a>
+        </div>
+      </article>
+
+      <aside class="guia-lateral no-print" aria-label="Próximos passos">
+        <div class="card card--gold-top">
+          <h2 class="titulo-lateral">
+            <Icon name="calculator" size={18} />
+            Ferramenta relacionada
+          </h2>
+          <p class="small">Coloque o conteúdo em prática com uma ferramenta gratuita.</p>
+          <a class="btn btn--outline btn--sm btn--block" href={conteudo.ferramenta.href}>
+            {conteudo.ferramenta.rotulo}
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+
+        <div class="card">
+          <h2 class="titulo-lateral">
+            <Icon name="target" size={18} />
+            Precisa de análise individualizada?
+          </h2>
+          <p class="small">
+            Conheça o escopo do {conteudo.plano.rotulo} e veja se faz sentido para o momento da sua
+            empresa.
+          </p>
+          <a class="btn btn--primary btn--sm btn--block" href={conteudo.plano.href}>
+            {conteudo.plano.rotulo}
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+
+        <div class="card card--navy">
+          <h2 class="titulo-claro">Ficou com dúvida?</h2>
+          <p class="small" style="color: #b9c7da;">
+            A primeira conversa serve para entender o contexto e verificar se a WLF é o apoio
+            adequado — sem formulário longo e sem compromisso.
+          </p>
+          <CTAWhatsApp contexto="servicos" rotulo="Falar com a WLF" variante="gold" bloco />
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer transformar este guia em plano de ação?"
+    texto="A WLF avalia cadastro, documentos, preço e caixa da sua operação para priorizar o que precisa ser feito primeiro."
+    contexto="reforma"
+    rotulo="Conversar sobre meu cenário"
+    rotuloSecundario="Ver planos e prazos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-imprimir-guia]').forEach((botao) => {
+    botao.addEventListener('click', () => window.print());
+  });
+</script>
+
+<style>
+  .guia-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .guia-conteudo {
+    min-width: 0;
+    max-width: 76ch;
+  }
+
+  .guia-intro {
+    font-size: 1.04rem;
+    line-height: 1.75;
+    color: var(--ink-700);
+    margin-top: 0;
+  }
+
+  .guia-secao {
+    margin-top: 2rem;
+    padding-top: 0.25rem;
+  }
+
+  .guia-secao h2 {
+    font-size: 1.3rem;
+    margin-bottom: 0.75rem;
+    color: var(--navy-900);
+  }
+
+  .guia-secao p {
+    color: var(--ink-600);
+    line-height: 1.72;
+  }
+
+  .guia-checklist {
+    list-style: none;
+    padding: 1rem 1.25rem;
+    background: var(--ice-50, #f7f9fc);
+    border: 1px solid var(--ice-200);
+    border-radius: 12px;
+  }
+
+  .guia-impressao {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ice-200);
+  }
+
+  .guia-lateral {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .titulo-lateral {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 1rem;
+    margin-bottom: 0.65rem;
+    color: var(--navy-900);
+  }
+
+  .titulo-lateral svg {
+    color: var(--gold-600);
+    flex: none;
+  }
+
+  .titulo-claro {
+    color: var(--white);
+    font-size: 1rem;
+  }
+
+  .guia-lateral .btn {
+    margin-top: 0.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .guia-layout {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 2.5rem;
+    }
+
+    .guia-lateral {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+
+    .guia-layout {
+      display: block;
+    }
+
+    .guia-conteudo {
+      max-width: none;
+    }
+
+    .guia-secao {
+      break-inside: avoid;
+    }
+  }
+</style>

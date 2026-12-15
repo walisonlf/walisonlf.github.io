@@ -1,0 +1,157 @@
+---
+/**
+ * WLF — Pré-visualização ilustrativa dos entregáveis.
+ *
+ * Apenas exemplos de formato. Não descreve cliente real, não usa dados reais,
+ * não representa resultado obtido. Nenhum número aqui é prova social nem
+ * garantia de resultado.
+ */
+import Icon from './Icon.astro';
+import { entregaveis } from '../data/entregaveis';
+---
+
+<section class="section entregaveis-preview" aria-labelledby="entregaveis-titulo">
+  <div class="container">
+    <header class="entregaveis-preview__cabecalho">
+      <span class="eyebrow">Formato da entrega</span>
+      <h2 id="entregaveis-titulo">Como é o relatório da WLF.</h2>
+      <p class="lead">
+        Cada diagnóstico entrega evidência, prioridade e plano de ação — com
+        premissas explícitas e sem promessa de economia.
+      </p>
+      <p class="exemplo-aviso">
+        <Icon name="alert-circle" size={14} />
+        Exemplos ilustrativos de formato. Não descrevem clientes reais, não usam
+        dados reais e não representam resultado obtido.
+      </p>
+    </header>
+
+    <div class="entregaveis__grade">
+      {entregaveis.map((e) => (
+        <article class="entregavel-card">
+          <div class="entregavel__icone">
+            <Icon name="file-text" size={20} />
+          </div>
+          <h3>{e.nome}</h3>
+          <p>{e.descricao}</p>
+          <ul class="entregavel__conteudo">
+            {e.conteudo.map((item) => (
+              <li><Icon name="check" size={13} /> {item}</li>
+            ))}
+          </ul>
+          <p class="entregavel__ilustracao">{e.ilustracao}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .entregaveis-preview {
+    background: var(--ice-50, #f7f9fc);
+  }
+
+  .entregaveis-preview__cabecalho {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .entregaveis-preview__cabecalho .lead {
+    max-width: 62ch;
+    margin: 0.75rem auto 0;
+    color: var(--ink-600);
+  }
+
+  .exemplo-aviso {
+    margin-top: 1rem;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ink-500);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .exemplo-aviso svg {
+    color: var(--gold-600);
+    flex: none;
+  }
+
+  .entregaveis__grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .entregavel-card {
+    background: var(--white);
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .entregavel__icone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--ice-100);
+    border-radius: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .entregavel__icone svg {
+    color: var(--gold-700);
+    flex: none;
+  }
+
+  .entregavel-card h3 {
+    font-size: 1.1rem;
+    margin: 0 0 0.75rem;
+    line-height: 1.35;
+    color: var(--navy-900);
+  }
+
+  .entregavel-card p {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--ink-600);
+    margin: 0 0 1rem;
+    flex: 1;
+  }
+
+  .entregavel__conteudo {
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--ink-600);
+  }
+
+  .entregavel__conteudo li {
+    margin-bottom: 0.5rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+
+  .entregavel__conteudo svg {
+    color: var(--gold-600);
+    flex: none;
+    margin-top: 0.1rem;
+  }
+
+  .entregavel__ilustracao {
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--ink-500);
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ice-100);
+  }
+</style>

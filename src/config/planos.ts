@@ -12,6 +12,8 @@ export type Plano = {
   precoDetalhe: string;
   resumo: string;
   indicadoPara: string;
+  paraQuemE: string[];
+  paraQuemNaoE: string[];
   prazo: string;
   recomendado: boolean;
   inclui: string[];
@@ -30,6 +32,16 @@ export const planos: Plano[] = [
       'Um primeiro retrato da operação fiscal, para enxergar sinais de risco e entender o que a Reforma Tributária exige da sua empresa.',
     indicadoPara:
       'Empresas que querem um ponto de partida objetivo antes de investir em uma revisão mais profunda.',
+    paraQuemE: [
+      'Quer entender o tamanho da exposição fiscal antes de decidir.',
+      'Tem poucos cadastros para revisar ou está começando a se organizar.',
+      'Precisa de um laudo rápido para apresentar a sócios ou ao contador.',
+    ],
+    paraQuemNaoE: [
+      'Já sabe exatamente quais cadastros precisam ser corrigidos.',
+      'Precisa de revisão integral da operação ou simulação financeira completa.',
+      'Quer que a WLF execute as alterações nos sistemas.',
+    ],
     prazo: '3 a 5 dias úteis após o recebimento dos arquivos completos.',
     recomendado: false,
     inclui: [
@@ -57,6 +69,16 @@ export const planos: Plano[] = [
       'Análise aprofundada de cadastros, documentos fiscais e tributos, com mapa de riscos, estimativa de impactos e plano de ação para a transição.',
     indicadoPara:
       'Empresas do Lucro Real e Lucro Presumido, indústrias, distribuidoras, atacadistas, varejistas e e-commerces com operações interestaduais.',
+    paraQuemE: [
+      'Tem operações interestaduais e precisa avaliar ICMS-ST, DIFAL e créditos de PIS/COFINS.',
+      'Precisa de mapa de riscos por gravidade e estimativa de impacto em margem e caixa.',
+      'Quer um plano de ação com matriz 30/60/90 para a transição de 2027.',
+    ],
+    paraQuemNaoE: [
+      'Opera apenas dentro de um único estado, sem interesse em créditos federais.',
+      'Só precisa de um primeiro retrato superficial da operação.',
+      'Já tem todo o cadastro fiscal organizado e validado.',
+    ],
     prazo: '5 a 7 dias úteis após o recebimento dos arquivos completos.',
     recomendado: true,
     inclui: [
@@ -88,6 +110,16 @@ export const planos: Plano[] = [
       'Tudo do Diagnóstico Completo, somado a um plano de correção priorizado, orientação à equipe e validação das alterações ao longo de 30 dias.',
     indicadoPara:
       'Empresas que, além de diagnosticar, precisam estruturar e validar a execução das correções com a própria equipe, contador ou fornecedor de ERP.',
+    paraQuemE: [
+      'Já identificou problemas nos cadastros e precisa de um plano de correção priorizado.',
+      'Precisa que a equipe ou o contador seja orientado e treinado nas novas regras.',
+      'Quer regras de cadastro prontas e validação das alterações em até duas rodadas.',
+    ],
+    paraQuemNaoE: [
+      'Espera que a WLF execute as alterações nos sistemas (isso fica com a empresa, contador ou ERP).',
+      'Precisa de correção ilimitada ou parametrização ilimitada de ERP.',
+      'Quer correção retroativa integral de todos os períodos anteriores.',
+    ],
     prazo: 'Definido junto com o plano de correção, após a entrega do diagnóstico.',
     recomendado: false,
     inclui: [

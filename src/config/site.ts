@@ -10,7 +10,7 @@ export const site = {
   nomeCurto: 'WLF',
   sigla: 'WLF',
   assinatura: 'Consultoria Fiscal e Reforma Tributária',
-  responsavel: 'Walison Leopoldino Ferreira Sol',
+  responsavel: 'Walison Leopoldino Ferreira',
   responsavelCargo: 'Consultor fiscal e tributário',
   experiencia: 'Mais de 15 anos de atuação na área fiscal e tributária',
 

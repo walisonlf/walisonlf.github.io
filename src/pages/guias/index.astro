@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import { guias } from '../../data/guias';
+import { formatarDataLonga } from '../../lib/format';
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Guias abertos WLF',
+  description:
+    'Guias práticos e imprimíveis sobre Reforma Tributária, cadastro fiscal para IBS e CBS e Split Payment no caixa.',
+  url: 'https://walisonlf.github.io/guias',
+  inLanguage: 'pt-BR',
+  hasPart: guias.map((guia) => ({
+    '@type': 'Article',
+    headline: guia.titulo,
+    description: guia.resumo,
+    url: `https://walisonlf.github.io${guia.caminho}`,
+    dateModified: guia.revisao,
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Guias abertos de Reforma Tributária e gestão fiscal"
+  descricao="Guias práticos, gratuitos e imprimíveis sobre decisões para 2027, cadastro fiscal para IBS e CBS e Split Payment no caixa. Sem cadastro e com fontes oficiais."
+  palavrasChave={['guia reforma tributária', 'cadastro fiscal IBS CBS', 'split payment caixa', 'precificação 2027', 'material gratuito']}
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Guias abertos"
+    titulo="Material prático para decidir com clareza — sem cadastro e sem promessa de resultado."
+    lead="Três guias em HTML, imprimíveis, com data de revisão e fontes oficiais. Leia no navegador, imprima para levar à reunião ou use como roteiro de autoavaliação."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Guias' }]}
+    meta={[
+      { icone: 'lock', texto: 'Acesso livre, sem cadastro' },
+      { icone: 'printer', texto: 'Versão para impressão no navegador' },
+      { icone: 'refresh', texto: 'Revisão editorial e fontes indicadas' },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Biblioteca aberta</span>
+        <h2>Comece pelo tema que está na mesa agora.</h2>
+        <p class="lead">
+          Cada guia explica o conceito em linguagem de gestão, aponta o que observar e conecta com
+          uma ferramenta gratuita e com os planos de diagnóstico.
+        </p>
+      </header>
+
+      <div class="grid grid-3">
+        {guias.map((guia) => (
+          <article class="card card--gold-top guia-card">
+            <span class="badge badge--info">{guia.destaque}</span>
+            <h3>
+              <a href={guia.caminho}>{guia.titulo}</a>
+            </h3>
+            <p class="guia-card__subtitulo">{guia.subtitulo}</p>
+            <p>{guia.resumo}</p>
+            <p class="small muted">
+              Revisão: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
+            </p>
+            <a class="link-arrow" href={guia.caminho}>
+              Abrir guia
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 2rem;">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Conteúdo educativo.</strong> Os guias não substituem a leitura da legislação nem
+          orientação profissional individualizada. Datas, regras e procedimentos devem ser
+          confirmados nas fontes oficiais.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Continue explorando</span>
+        <h2>Ferramentas, segmentos e diagnóstico.</h2>
+      </header>
+      <div class="grid grid-3">
+        <a class="card card--hover" href="/ferramentas">
+          <span class="icon-tile icon-tile--sm"><Icon name="calculator" size={20} /></span>
+          <h3>Ferramentas gratuitas</h3>
+          <p>Nove ferramentas para avaliar prontidão, caixa, margem, cadastro e complexidade.</p>
+        </a>
+        <a class="card card--hover" href="/segmentos">
+          <span class="icon-tile icon-tile--sm"><Icon name="building" size={20} /></span>
+          <h3>Por segmento</h3>
+          <p>Dores e impactos da Reforma para indústria, comércio e serviços.</p>
+        </a>
+        <a class="card card--hover" href="/precificacao-2027">
+          <span class="icon-tile icon-tile--sm"><Icon name="percent" size={20} /></span>
+          <h3>Precificação 2027</h3>
+          <p>Como simular margem e preço com premissas explícitas.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer aplicar o guia na sua operação?"
+    texto="Converse com a WLF para avaliar o contexto da sua empresa e verificar qual nível de diagnóstico faz sentido."
+    contexto="servicos"
+    rotulo="Falar com a WLF"
+    rotuloSecundario="Ver planos e escopo"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .guia-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .guia-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.35;
+  }
+
+  .guia-card h3 a {
+    color: var(--navy-900);
+    text-decoration: none;
+  }
+
+  .guia-card h3 a:hover {
+    color: var(--gold-700);
+  }
+
+  .guia-card p {
+    margin: 0;
+  }
+
+  .guia-card__subtitulo {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--navy-700);
+    line-height: 1.5;
+  }
+
+  .guia-card .link-arrow {
+    margin-top: auto;
+  }
+</style>

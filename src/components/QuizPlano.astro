@@ -1,0 +1,278 @@
+---
+/**
+ * WLF — Mini-quiz "Qual plano faz sentido para o meu momento?".
+ *
+ * Três perguntas no navegador, cálculo puro, recomendação de plano e
+ * mensagem pré-montada para o WhatsApp. Sem backend, sem cadastro.
+ */
+import Icon from './Icon.astro';
+import { perguntasQuiz } from '../lib/ferramentas/qual-plano';
+import { urlWhatsApp } from '../lib/whatsapp';
+
+interface Props {
+  tituloSecao?: string;
+}
+
+const { tituloSecao = 'Qual plano faz sentido para a sua empresa?' } = Astro.props;
+---
+
+<section class="section quiz-plano" aria-labelledby="quiz-plano-titulo">
+  <div class="container">
+    <header class="quiz-plano__cabecalho">
+      <span class="eyebrow">Diagnóstico fiscal</span>
+      <h2 id="quiz-plano-titulo">{tituloSecao}</h2>
+      <p class="lead">
+        Três perguntas rápidas. A resposta fica apenas no seu navegador e a recomendação abre direto
+        no WhatsApp com a mensagem já pronta.
+      </p>
+    </header>
+
+    <div class="quiz-plano__grade">
+      <form class="quiz-plano__formulario" id="quiz-plano-form">
+        {perguntasQuiz.map((pergunta, indice) => (
+          <fieldset class="quiz-plano__pergunta" aria-labelledby={`quiz-pergunta-${pergunta.id}`}>
+            <legend id={`quiz-pergunta-${pergunta.id}`}>{pergunta.pergunta}</legend>
+            {pergunta.opcoes.map((opcao) => (
+              <label class="quiz-plano__opcao">
+                <input
+                  type="radio"
+                  name={`q${indice + 1}`}
+                  value={opcao.id}
+                  required
+                />
+                <span class="quiz-plano__opcao__texto">{opcao.texto}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
+        <div class="quiz-plano__acao">
+          <button type="submit" class="btn btn--gold btn--lg" id="quiz-plano-botao">
+            Ver meu plano recomendado
+            <Icon name="arrow-right" size={16} />
+          </button>
+        </div>
+      </form>
+
+      <div class="quiz-plano__resultado" id="quiz-plano-resultado" hidden>
+        <div class="quiz-plano__resultado__card">
+          <span class="quiz-plano__selo">Recomendação</span>
+          <h3 id="quiz-plano-resultado-nome">Plano recomendado</h3>
+          <p id="quiz-plano-resultado-justificativa"></p>
+          <a
+            id="quiz-plano-whatsapp"
+            class="btn btn--gold btn--block"
+            href={urlWhatsApp('planoEssencial')}
+            data-href-essencial={urlWhatsApp('planoEssencial')}
+            data-href-completo={urlWhatsApp('planoCompleto')}
+            data-href-correcao={urlWhatsApp('planoCorrecao')}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="whatsapp" size={17} />
+            Falar no WhatsApp sobre este plano
+            <span class="sr-only">(abre em nova aba)</span>
+          </a>
+        </div>
+        <button type="button" class="btn btn--outline btn--sm" id="quiz-plano-reiniciar">
+          <Icon name="rotate-ccw" size={15} />
+          Responder novamente
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .quiz-plano {
+    background: var(--white);
+  }
+
+  .quiz-plano__cabecalho {
+    text-align: center;
+    margin-bottom: 2.25rem;
+  }
+
+  .quiz-plano__cabecalho .lead {
+    max-width: 62ch;
+    margin: 0.75rem auto 0;
+    color: var(--ink-600);
+  }
+
+  .quiz-plano__grade {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .quiz-plano__formulario {
+    display: grid;
+    gap: 1.25rem;
+    background: var(--ice-50, #f7f9fc);
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem 2rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .quiz-plano__pergunta {
+    border: 1px solid var(--ice-200);
+    border-radius: 12px;
+    padding: 1.15rem 1.35rem;
+    margin: 0;
+    background: var(--white);
+    min-width: 0;
+  }
+
+  .quiz-plano__pergunta legend {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--navy-900);
+    padding: 0 0.5rem;
+    line-height: 1.45;
+  }
+
+  .quiz-plano__opcao {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.7rem 0.9rem;
+    margin: 0.5rem 0;
+    border: 1px solid var(--ice-200);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border var(--dur) var(--ease), background var(--dur) var(--ease);
+    min-height: 44px;
+    background: var(--white);
+  }
+
+  .quiz-plano__opcao:hover {
+    border-color: var(--gold-500);
+    background: var(--ice-100);
+  }
+
+  .quiz-plano__opcao:has(input:checked) {
+    border-color: var(--gold-500);
+    background: var(--ice-100);
+  }
+
+  .quiz-plano__opcao input {
+    margin: 0.2rem 0 0;
+    accent-color: var(--gold-600);
+    flex: none;
+  }
+
+  .quiz-plano__opcao__texto {
+    font-size: 0.92rem;
+    color: var(--ink-700);
+    line-height: 1.5;
+  }
+
+  .quiz-plano__acao {
+    margin-top: 0.25rem;
+  }
+
+  .quiz-plano__resultado {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .quiz-plano__resultado[hidden] {
+    display: none;
+  }
+
+  .quiz-plano__resultado__card {
+    background: var(--navy-900);
+    color: var(--white);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem 2rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .quiz-plano__selo {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-300);
+    margin-bottom: 0.5rem;
+  }
+
+  .quiz-plano__resultado__card h3 {
+    font-size: 1.25rem;
+    margin: 0 0 0.75rem;
+    color: var(--gold-300);
+    line-height: 1.3;
+  }
+
+  .quiz-plano__resultado__card p {
+    margin: 0 0 1.25rem;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: #dbe7f2;
+  }
+
+  @media (max-width: 768px) {
+    .quiz-plano__grade {
+      grid-template-columns: 1fr;
+    }
+
+    .quiz-plano__formulario {
+      padding: 1.25rem 1.25rem;
+    }
+  }
+</style>
+
+<script>
+  import { avaliarQuiz, resultadoTexto } from '../lib/ferramentas/qual-plano';
+
+  const form = document.getElementById('quiz-plano-form') as HTMLFormElement | null;
+  const resultado = document.getElementById('quiz-plano-resultado');
+  const nomeEl = document.getElementById('quiz-plano-resultado-nome');
+  const justEl = document.getElementById('quiz-plano-resultado-justificativa');
+  const btnWhatsApp = document.getElementById('quiz-plano-whatsapp');
+  const btnReiniciar = document.getElementById('quiz-plano-reiniciar');
+  const btnSubmit = document.getElementById('quiz-plano-botao') as HTMLButtonElement | null;
+
+  if (form && resultado && nomeEl && justEl && btnWhatsApp && btnReiniciar) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+      const respostas: ('a' | 'b' | 'c')[] = [];
+      for (let i = 1; i <= 3; i++) {
+        const valor = formData.get(`q${i}`);
+        if (valor !== 'a' && valor !== 'b' && valor !== 'c') return;
+        respostas.push(valor);
+      }
+
+      const { plano, justificativa } = avaliarQuiz(respostas);
+      const href =
+        plano === 'essencial'
+          ? btnWhatsApp.dataset.hrefEssencial
+          : plano === 'completo'
+            ? btnWhatsApp.dataset.hrefCompleto
+            : btnWhatsApp.dataset.hrefCorrecao;
+      if (href) btnWhatsApp.setAttribute('href', href);
+
+      nomeEl.textContent = resultadoTexto(plano);
+      justEl.textContent = justificativa;
+
+      form.hidden = true;
+      resultado.hidden = false;
+      if (btnSubmit) btnSubmit.disabled = false;
+      btnReiniciar.focus();
+      resultado.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    btnReiniciar.addEventListener('click', () => {
+      form.reset();
+      resultado.hidden = true;
+      form.hidden = false;
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const primeiro = form.querySelector<HTMLInputElement>('input[type="radio"]');
+      primeiro?.focus({ preventScroll: true });
+    });
+  }
+</script>

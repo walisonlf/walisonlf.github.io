@@ -15,6 +15,9 @@ import { faqHome } from '../data/faq';
 import { statusRadar, statusAtualizacao } from '../data/radar';
 import { formatarDataHora } from '../lib/format';
 import { getCollection } from 'astro:content';
+import ImpactoDimensoes from '../components/ImpactoDimensoes.astro';
+import QuizPlano from '../components/QuizPlano.astro';
+import EntregaveisPreview from '../components/EntregaveisPreview.astro';
 
 const todasNoticias = (await getCollection('noticias')).sort(
   (a, b) =>
@@ -248,6 +251,11 @@ const faqJsonLd = {
     </p>
   </section>
 
+  <ImpactoDimensoes
+    tituloSecao="O que a Reforma muda na sua operação"
+    descricaoSecao="Escolha uma dimensão para ver o impacto na gestão, o que observar e qual ferramenta ou plano ajuda a decidir."
+  />
+
   <section class="section">
     <div class="container">
       <header class="section-header section-header--center">
@@ -271,6 +279,10 @@ const faqJsonLd = {
       </div>
     </div>
   </section>
+
+  <QuizPlano tituloSecao="Qual plano faz sentido para a sua empresa?" />
+
+  <EntregaveisPreview />
 
   <section class="section section--ice">
     <div class="container">
@@ -301,6 +313,13 @@ const faqJsonLd = {
         <a class="btn btn--primary" href="/ferramentas">
           Ver as 9 ferramentas
           <Icon name="arrow-right" size={16} />
+        </a>
+        <a class="btn btn--outline" href="/guias">
+          Ler os guias abertos
+          <Icon name="arrow-right" size={16} />
+        </a>
+        <a class="btn btn--ghost" href="/precificacao-2027">
+          Precificação 2027
         </a>
       </div>
     </div>
@@ -356,7 +375,7 @@ const faqJsonLd = {
     <div class="container sobre-home__grade">
       <div class="sobre-home__conteudo">
         <span class="eyebrow">Quem conduz</span>
-        <h2>Walison Leopoldino Ferreira Sol</h2>
+        <h2>Walison Leopoldino Ferreira</h2>
         <p>
           Consultor fiscal e tributário, com mais de 15 anos em ICMS-ST, DIFAL, SPED/EFD e Reforma
           Tributária. A atuação inclui ICMS, PIS/Cofins, obrigações acessórias, benefícios fiscais e

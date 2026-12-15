@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import { segmentos } from '../../data/segmentos';
+import { site } from '../../config/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Soluções fiscais por segmento',
+  description:
+    'Dores, impactos da Reforma Tributária e caminhos de diagnóstico para indústria, comércio e varejo e serviços.',
+  url: `${site.url}/segmentos`,
+  inLanguage: 'pt-BR',
+  hasPart: segmentos.map((segmento) => ({
+    '@type': 'WebPage',
+    name: segmento.nome,
+    description: segmento.descricao,
+    url: `${site.url}/segmentos/${segmento.id}`,
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Reforma Tributária por segmento: indústria, comércio e serviços"
+  descricao="Entenda as dores, os impactos da Reforma Tributária e o diagnóstico indicado para indústria, comércio e varejo e serviços. Conteúdo educativo com ferramentas gratuitas."
+  palavrasChave={['reforma tributária indústria', 'reforma tributária comércio', 'reforma tributária serviços', 'diagnóstico fiscal por segmento']}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Soluções por segmento"
+    titulo="A Reforma não bate igual em todo tipo de operação."
+    lead="Indústria, comércio e serviços têm cadeias, cadastros e prazos diferentes. Escolha o seu segmento para ver as dores mais frequentes, os impactos da transição e o caminho de diagnóstico indicado."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Segmentos' }]}
+    meta={[
+      { icone: 'building', texto: 'Indústria, comércio e serviços' },
+      { icone: 'info', texto: 'Conteúdo educativo, sem promessa de resultado' },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Escolha o seu contexto</span>
+        <h2>Três recortes para começar a conversa.</h2>
+        <p class="lead">
+          As páginas de segmento não substituem uma análise individualizada. Elas ajudam a
+          identificar onde olhar primeiro e qual ferramenta gratuita usar antes de decidir.
+        </p>
+      </header>
+
+      <div class="grid grid-3">
+        {segmentos.map((segmento) => (
+          <article class="card card--gold-top segmento-card">
+            <span class="icon-tile icon-tile--sm">
+              <Icon
+                name={
+                  segmento.id === 'industria'
+                    ? 'building2'
+                    : segmento.id === 'comercio'
+                      ? 'wallet'
+                      : 'users'
+                }
+                size={20}
+              />
+            </span>
+            <h3>
+              <a href={`/segmentos/${segmento.id}`}>{segmento.nome}</a>
+            </h3>
+            <p>{segmento.descricao}</p>
+            <ul class="check-list">
+              {segmento.dores.slice(0, 2).map((dor) => <li>{dor}</li>)}
+            </ul>
+            <a class="link-arrow" href={`/segmentos/${segmento.id}`}>
+              Ver dores e impactos
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 2rem;">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Leitura transversal.</strong> Os impactos de IBS, CBS, IS e Split Payment
+          atravessam segmentos. Veja também o módulo de impacto na página de{' '}
+          <a href="/reforma-tributaria">Reforma Tributária</a> e os{' '}
+          <a href="/guias">guias abertos</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Seu segmento não aparece aqui?"
+    texto="Converse com a WLF sobre a sua operação. O diagnóstico parte do contexto real da empresa, não de um roteiro fixo por setor."
+    contexto="diagnostico"
+    rotulo="Falar com a WLF"
+    rotuloSecundario="Ver planos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .segmento-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .segmento-card h3 {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .segmento-card h3 a {
+    color: var(--navy-900);
+    text-decoration: none;
+  }
+
+  .segmento-card h3 a:hover {
+    color: var(--gold-700);
+  }
+
+  .segmento-card p {
+    margin: 0;
+  }
+
+  .segmento-card .link-arrow {
+    margin-top: auto;
+  }
+</style>

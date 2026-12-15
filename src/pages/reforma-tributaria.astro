@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import FAQ from '../components/FAQ.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import CTABand from '../components/CTABand.astro';
+import ImpactoDimensoes from '../components/ImpactoDimensoes.astro';
 import {
   revisaoReforma,
   resumoReforma,
@@ -61,6 +62,9 @@ const faqJsonLd = {
       <a class="btn btn--ghost btn--lg" href="#cronograma">
         Ver cronograma
         <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/precificacao-2027">
+        Precificação 2027
       </a>
     </div>
   </PageHero>
@@ -201,7 +205,12 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <section class="section">
+  <ImpactoDimensoes
+    tituloSecao="Sete dimensões para avaliar o impacto na sua operação"
+    descricaoSecao="Escolha uma dimensão para ver o impacto na gestão, o que observar e qual ferramenta ou plano ajuda a decidir."
+  />
+
+  <section class="section section--ice">
     <div class="container split split--2">
       <div>
         <header class="section-header">
@@ -250,7 +259,7 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <section class="section section--ice">
+  <section class="section">
     <div class="container split split--aside">
       <div>
         <header class="section-header">

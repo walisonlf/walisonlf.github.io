@@ -25,6 +25,11 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'O que muda, quando muda e o que avaliar.',
       },
       {
+        rotulo: 'Precificação 2027',
+        href: '/precificacao-2027',
+        descricao: 'Margem, preço e efeito do Split Payment.',
+      },
+      {
         rotulo: 'Método WLF',
         href: '/metodo-wlf',
         descricao: 'Levantar, priorizar, decidir e agir.',
@@ -33,6 +38,16 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         rotulo: 'Serviços e Planos',
         href: '/servicos-e-planos',
         descricao: 'Diagnósticos e correção assistida.',
+      },
+      {
+        rotulo: 'Guias abertos',
+        href: '/guias',
+        descricao: 'Materiais práticos e imprimíveis, sem cadastro.',
+      },
+      {
+        rotulo: 'Segmentos',
+        href: '/segmentos',
+        descricao: 'Indústria, comércio e serviços.',
       },
     ],
   },
@@ -48,6 +63,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     itens: [
       { rotulo: 'Consultoria Fiscal', href: '/consultoria-fiscal' },
       { rotulo: 'Reforma Tributária', href: '/reforma-tributaria' },
+      { rotulo: 'Precificação 2027', href: '/precificacao-2027' },
       { rotulo: 'Método WLF', href: '/metodo-wlf' },
       { rotulo: 'Serviços e Planos', href: '/servicos-e-planos' },
     ],
@@ -56,6 +72,8 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     titulo: 'Conteúdo e ferramentas',
     itens: [
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
+      { rotulo: 'Guias abertos', href: '/guias' },
+      { rotulo: 'Segmentos', href: '/segmentos' },
       { rotulo: 'Radar Tributário', href: '/radar-tributario' },
       { rotulo: 'Glossário fiscal', href: '/ferramentas/glossario' },
       { rotulo: 'Checklist Reforma 2027', href: '/ferramentas/checklist-reforma-2027' },

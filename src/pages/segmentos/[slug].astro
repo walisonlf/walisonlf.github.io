@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTABand from '../../components/CTABand.astro';
+import CTAWhatsApp from '../../components/CTAWhatsApp.astro';
+import { segmentos, type Segmento } from '../../data/segmentos';
+
+export function getStaticPaths() {
+  return segmentos.map((segmento) => ({
+    params: { slug: segmento.id },
+    props: { segmento },
+  }));
+}
+
+interface Props {
+  segmento: Segmento;
+}
+
+const { segmento } = Astro.props;
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: segmento.faq.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+
+const outros = segmentos.filter((item) => item.id !== segmento.id);
+---
+
+<BaseLayout
+  titulo={`Reforma Tributária para ${segmento.nome}`}
+  descricao={`${segmento.descricao} Veja dores, impactos da Reforma Tributária, ferramentas gratuitas e o diagnóstico indicado para ${segmento.nome.toLowerCase()}.`}
+  palavrasChave={[`reforma tributária ${segmento.nome.toLowerCase()}`, 'IBS', 'CBS', 'diagnóstico fiscal', 'split payment']}
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Soluções por segmento"
+    titulo={`Reforma Tributária e gestão fiscal para ${segmento.nome}.`}
+    lead={segmento.descricao}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Segmentos', href: '/segmentos' },
+      { rotulo: segmento.nome },
+    ]}
+    meta={[
+      { icone: 'building', texto: `Recorte: ${segmento.nome}` },
+      { icone: 'info', texto: 'Conteúdo educativo, sem promessa de resultado' },
+    ]}
+  >
+    <div class="btn-row">
+      <CTAWhatsApp contexto="diagnostico" rotulo={`Falar sobre minha operação`} variante="gold" tamanho="lg" />
+      <a class="btn btn--ghost btn--lg" href={segmento.ferramenta.href}>
+        {segmento.ferramenta.rotulo}
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="split split--2">
+        <article class="card card--gold-top">
+          <span class="eyebrow">Dores frequentes</span>
+          <h2>O que costuma pesar na rotina fiscal.</h2>
+          <ul class="check-list check-list--x">
+            {segmento.dores.map((dor) => <li>{dor}</li>)}
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="eyebrow">Impactos da Reforma</span>
+          <h2>O que a transição muda na prática.</h2>
+          <ul class="check-list">
+            {segmento.impactos.map((impacto) => <li>{impacto}</li>)}
+          </ul>
+        </article>
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Leia com contexto.</strong> Regras, prazos e classificações dependem da
+          legislação e da regulamentação vigentes. Confirme nas fontes oficiais antes de tomar
+          decisão.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Próximo passo</span>
+        <h2>Ferramenta gratuita e plano indicado para este recorte.</h2>
+      </header>
+
+      <div class="grid grid-2">
+        <article class="card card--gold-top">
+          <span class="icon-tile icon-tile--sm"><Icon name="calculator" size={20} /></span>
+          <h3>{segmento.ferramenta.rotulo}</h3>
+          <p>
+            Use antes de qualquer decisão para colocar a operação em perspectiva. A ferramenta roda
+            no navegador, sem cadastro.
+          </p>
+          <a class="btn btn--outline btn--sm" href={segmento.ferramenta.href}>
+            Abrir ferramenta
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </article>
+
+        <article class="card">
+          <span class="icon-tile icon-tile--sm"><Icon name="target" size={20} /></span>
+          <h3>{segmento.plano.rotulo}</h3>
+          <p>
+            Conheça o escopo, os prazos e o que está incluído antes de decidir. A contratação é
+            precedida de conversa para confirmar se o plano faz sentido para a operação.
+          </p>
+          <a class="btn btn--primary btn--sm" href={segmento.plano.href}>
+            Ver escopo e prazos
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </article>
+      </div>
+
+      <div class="btn-row" style="margin-top: 1.5rem;">
+        <a class="btn btn--ghost btn--sm" href="/reforma-tributaria">
+          Módulo de impacto da Reforma
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/guias">
+          Guias abertos
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/precificacao-2027">
+          Precificação 2027
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Dúvidas sobre {segmento.nome.toLowerCase()}.</h2>
+      </header>
+      <FAQ itens={segmento.faq} id={`faq-${segmento.id}`} />
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Outros segmentos</span>
+        <h2>Veja também.</h2>
+      </header>
+      <div class="grid grid-2">
+        {outros.map((outro) => (
+          <a class="card card--hover" href={`/segmentos/${outro.id}`}>
+            <h3>{outro.nome}</h3>
+            <p>{outro.descricao}</p>
+            <span class="link-arrow">
+              Abrir segmento
+              <Icon name="arrow-right" size={15} />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo={`Quer avaliar o contexto da sua operação em ${segmento.nome.toLowerCase()}?`}
+    texto="A WLF conversa sobre o cenário real da empresa antes de indicar qualquer plano. Sem formulário longo e sem promessa de resultado."
+    contexto="diagnostico"
+    rotulo="Conversar com a WLF"
+    rotuloSecundario="Comparar planos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
