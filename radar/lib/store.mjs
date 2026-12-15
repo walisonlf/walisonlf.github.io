@@ -8,6 +8,7 @@ export const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 export const DIR_NOTICIAS = join(RAIZ, 'src', 'content', 'news');
 export const CAMINHO_ESTADO = join(RAIZ, 'radar', 'state.json');
 export const CAMINHO_STATUS = join(RAIZ, 'src', 'data', 'radar-status.json');
+export const CAMINHO_CACHE_IA = join(RAIZ, 'radar', 'ai-cache.json');
 
 async function existe(caminho) {
   try {
@@ -58,10 +59,34 @@ export async function salvarStatus(status) {
   await writeFile(CAMINHO_STATUS, `${JSON.stringify(status, null, 2)}\n`, 'utf8');
 }
 
+/**
+ * Cache de verificação de fidelidade. Fica versionado no repositório para
+ * evitar reprocessar a mesma publicação a cada execução do workflow.
+ * Contém apenas metadados de verificação — nunca a chave ou dados de cliente.
+ */
+export async function lerCacheIA() {
+  const cache = await lerJSON(CAMINHO_CACHE_IA, null);
+  if (!cache || typeof cache !== 'object' || !cache.entradas || typeof cache.entradas !== 'object') {
+    return { versao: 1, atualizadoEm: null, entradas: {} };
+  }
+  return cache;
+}
+
+export async function salvarCacheIA(cache) {
+  await mkdir(join(RAIZ, 'radar'), { recursive: true });
+  await writeFile(CAMINHO_CACHE_IA, `${JSON.stringify(cache, null, 2)}\n`, 'utf8');
+}
+
 function serializarYaml(valor) {
   if (typeof valor === 'boolean' || typeof valor === 'number') return String(valor);
   if (Array.isArray(valor)) return JSON.stringify(valor);
   return JSON.stringify(String(valor ?? ''));
+}
+
+function vazio(valor) {
+  if (valor === undefined || valor === null) return true;
+  if (Array.isArray(valor)) return valor.length === 0;
+  return typeof valor === 'string' && valor.trim() === '';
 }
 
 function montarFrontmatter(noticia) {
@@ -81,9 +106,34 @@ function montarFrontmatter(noticia) {
     'resumo',
     'analiseWlf',
     'origemResumo',
+    'oQueMudou',
+    'quemAfetado',
+    'prazo',
+    'acaoSugerida',
+    'trechoApoio',
+    'confianca',
+    'iaModelo',
+    'iaVerificacao',
+    'verificado',
     'revisado',
   ];
-  return chaves.map((chave) => `${chave}: ${serializarYaml(noticia[chave])}`).join('\n');
+
+  // Campos opcionais vazios são omitidos para não poluir o frontmatter.
+  const opcionais = new Set([
+    'oQueMudou',
+    'quemAfetado',
+    'prazo',
+    'acaoSugerida',
+    'trechoApoio',
+    'confianca',
+    'iaModelo',
+    'iaVerificacao',
+  ]);
+
+  return chaves
+    .filter((chave) => !(opcionais.has(chave) && vazio(noticia[chave])))
+    .map((chave) => `${chave}: ${serializarYaml(noticia[chave])}`)
+    .join('\n');
 }
 
 export function idNoticia(noticia) {

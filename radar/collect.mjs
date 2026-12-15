@@ -15,12 +15,25 @@ import { baixar } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
 import { classificarItem, pareceFiscal } from './lib/classify.mjs';
 import { enriquecerItem } from './lib/enrich.mjs';
-import { iaConfigurada, iaMaxItens, melhorarComIA } from './lib/ai.mjs';
+import {
+  iaConfigurada,
+  iaMaxItens,
+  iaMaxVerificacoes,
+  iaOrcamentoEsgotado,
+  iaVerificacaoAtiva,
+  melhorarComIA,
+  verificarComIA,
+  chaveFidelidade,
+  consultarCache,
+  registrarCache,
+} from './lib/ai.mjs';
 import {
   idNoticia,
   indexarEstado,
+  lerCacheIA,
   lerEstado,
   lerStatus,
+  salvarCacheIA,
   salvarEstado,
   salvarNoticia,
   salvarStatus,
@@ -50,11 +63,42 @@ const agora = new Date().toISOString();
 const estado = await lerEstado();
 const indice = indexarEstado(estado);
 const statusAnterior = await lerStatus();
+let cacheIA = await lerCacheIA();
 
 const fontesAtivas = fontes.filter((fonte) => fonte.ativo && (!filtroFonte || fonte.id === filtroFonte));
 const resultados = [];
 const novasNoticias = [];
 let iaUsadas = 0;
+let iaVerificadas = 0;
+let iaCacheHits = 0;
+let iaTentativasVerificacao = 0;
+let latenciaIaTotal = 0;
+let latenciaIaChamadas = 0;
+let cacheAlterado = false;
+let iaTentativas = 0;
+let iaFallbacks = 0;
+let iaTokensEntrada = 0;
+let iaTokensSaida = 0;
+let iaCustoUsd = 0;
+let iaCustoDisponivel = false;
+const modelosUsados = new Set();
+
+function acumularMetricasIA(resultado) {
+  if (!resultado) return;
+  if (resultado.modelo) modelosUsados.add(resultado.modelo);
+  if (Number.isFinite(resultado.latenciaMs)) {
+    latenciaIaTotal += resultado.latenciaMs;
+    latenciaIaChamadas += 1;
+  }
+  if (Number.isFinite(resultado.tentativas)) iaTentativas += resultado.tentativas;
+  if (Number.isFinite(resultado.fallbacks)) iaFallbacks += resultado.fallbacks;
+  if (Number.isFinite(resultado.tokensEntrada)) iaTokensEntrada += resultado.tokensEntrada;
+  if (Number.isFinite(resultado.tokensSaida)) iaTokensSaida += resultado.tokensSaida;
+  if (typeof resultado.custoUsd === 'number') {
+    iaCustoUsd += resultado.custoUsd;
+    iaCustoDisponivel = true;
+  }
+}
 
 console.log(`WLF Radar Tributário — coleta em ${agora}${dryRun ? ' (simulação)' : ''}`);
 console.log(`Fontes ativas selecionadas: ${fontesAtivas.length}`);
@@ -150,6 +194,43 @@ for (const fonte of fontesAtivas) {
         if (melhorado) {
           conteudo = { ...classificacao, ...melhorado };
           iaUsadas += 1;
+          acumularMetricasIA(melhorado);
+        }
+      }
+
+      // Segundo passe: só confere resumo gerado por IA, respeitando o limite
+      // de conferências e o cache por conteúdo (evita reprocessar o mesmo item).
+      let verificacao = null;
+      if (
+        conteudo.origemResumo === 'ia' &&
+        iaConfigurada() &&
+        iaVerificacaoAtiva() &&
+        iaTentativasVerificacao < iaMaxVerificacoes()
+      ) {
+        const chave = chaveFidelidade(base, conteudo);
+        const emCache = consultarCache(cacheIA, chave);
+        if (emCache) {
+          verificacao = emCache;
+          iaCacheHits += 1;
+        } else {
+          iaTentativasVerificacao += 1;
+          verificacao = await verificarComIA(
+            { ...base, fonteNome: fonte.nome, orgao: fonte.orgao },
+            conteudo,
+          );
+          if (verificacao) {
+            acumularMetricasIA(verificacao);
+            cacheIA = registrarCache(cacheIA, chave, {
+              iaVerificacao: verificacao.iaVerificacao,
+              verificado: verificacao.verificado,
+              confianca: verificacao.confianca,
+              problemas: verificacao.problemas,
+              trechoApoio: verificacao.trechoApoio,
+              modelo: verificacao.modelo,
+            });
+            cacheAlterado = true;
+            iaVerificadas += 1;
+          }
         }
       }
 
@@ -169,6 +250,18 @@ for (const fonte of fontesAtivas) {
         resumo: conteudo.resumo,
         analiseWlf: conteudo.analiseWlf,
         origemResumo: conteudo.origemResumo,
+        oQueMudou: conteudo.oQueMudou || undefined,
+        quemAfetado: Array.isArray(conteudo.quemAfetado) ? conteudo.quemAfetado : [],
+        prazo: conteudo.prazo ?? null,
+        acaoSugerida: conteudo.acaoSugerida || undefined,
+        trechoApoio: verificacao?.trechoApoio ?? conteudo.trechoApoio ?? undefined,
+        confianca: verificacao?.confianca ?? undefined,
+        iaModelo: conteudo.origemResumo === 'ia' ? (conteudo.modelo ?? null) : undefined,
+        iaVerificacao:
+          conteudo.origemResumo === 'ia'
+            ? (verificacao?.iaVerificacao ?? 'nao_verificada')
+            : undefined,
+        verificado: Boolean(verificacao?.verificado),
         revisado: false,
       };
       noticia.id = idNoticia(noticia);
@@ -254,6 +347,23 @@ const status = {
   totalItens: Object.keys(estado.itens).length,
   totalNovos: novasNoticias.length,
   iaUtilizada: iaUsadas > 0,
+  ia: {
+    habilitada: iaConfigurada(),
+    verificacaoAtiva: iaVerificacaoAtiva(),
+    itensAnalisados: iaUsadas,
+    itensVerificados: iaVerificadas,
+    verificacoesEmCache: iaCacheHits,
+    modelos: [...modelosUsados],
+    tentativas: iaTentativas,
+    fallbacks: iaFallbacks,
+    latenciaMediaMs: latenciaIaChamadas > 0
+      ? Math.round(latenciaIaTotal / latenciaIaChamadas)
+      : null,
+    tokensEntrada: iaTokensEntrada,
+    tokensSaida: iaTokensSaida,
+    custoEstimadoUsd: iaCustoDisponivel ? Number(iaCustoUsd.toFixed(6)) : null,
+    orcamentoEsgotado: iaOrcamentoEsgotado(),
+  },
   fontes: resultadosStatus,
   aviso,
 };
@@ -262,6 +372,7 @@ if (!dryRun) {
   if (algumSucesso) estado.atualizadoEm = agora;
   await salvarEstado(estado);
   await salvarNoticiasStatus(status);
+  if (cacheAlterado) await salvarCacheIA(cacheIA);
   console.log('Estado, status e notícias gravados.');
 } else {
   console.log(`Simulação concluída: ${novasNoticias.length} notícia(s) seriam adicionadas.`);
@@ -279,6 +390,10 @@ for (const resultado of resultados) {
   );
 }
 console.log(`Novos nesta execução: ${novasNoticias.length}. Total no acervo: ${status.totalItens}.`);
+console.log(
+  `IA: ${iaUsadas} resumo(s), ${iaVerificadas} verificação(ões), ${iaCacheHits} em cache` +
+    `${iaOrcamentoEsgotado() ? ' — orçamento de tempo esgotado' : ''}.`,
+);
 
 if (todosFalharam) {
   process.exitCode = 1;

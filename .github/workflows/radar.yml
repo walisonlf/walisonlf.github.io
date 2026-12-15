@@ -50,6 +50,9 @@ jobs:
           AI_MAX_ITEMS: ${{ vars.AI_MAX_ITEMS }}
           AI_TIMEOUT_MS: ${{ vars.AI_TIMEOUT_MS }}
           AI_BUDGET_MS: ${{ vars.AI_BUDGET_MS }}
+          AI_MAX_VERIFICACOES: ${{ vars.AI_MAX_VERIFICACOES }}
+          AI_VERIFY_MODEL: ${{ vars.AI_VERIFY_MODEL }}
+          AI_VERIFICAR: ${{ vars.AI_VERIFICAR }}
 
       - name: Commitar notícias novas
         id: commit
@@ -65,6 +68,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add src/content/news radar/state.json src/data/radar-status.json
+          # cache de verificação é opcional; não falha se ainda não existir
+          if [ -f radar/ai-cache.json ]; then git add radar/ai-cache.json; fi
           git commit -m "radar: coleta automatica $(date -u +%Y-%m-%dT%H:%MZ)"
 
           # evita conflito se alguém publicou algo na main durante a coleta

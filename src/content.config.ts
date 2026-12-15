@@ -19,6 +19,16 @@ const noticias = defineCollection({
     resumo: z.string(),
     analiseWlf: z.string(),
     origemResumo: z.enum(['automatico', 'ia']).default('automatico'),
+    // Ficha de impacto estruturada (gerada com apoio de IA e conferida no coletor).
+    oQueMudou: z.string().optional(),
+    quemAfetado: z.array(z.string()).default([]),
+    prazo: z.string().nullable().optional(),
+    acaoSugerida: z.string().optional(),
+    trechoApoio: z.string().optional(),
+    confianca: z.enum(['alta', 'media', 'baixa']).optional(),
+    iaModelo: z.string().nullable().optional(),
+    iaVerificacao: z.enum(['confirmada', 'parcial', 'nao_verificada']).optional(),
+    verificado: z.boolean().default(false),
     revisado: z.boolean().default(false),
   }),
 });

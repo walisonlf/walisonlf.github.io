@@ -45,3 +45,309 @@ test('ai: timeouts e orçamento respeitam limites mínimos', () => {
   assert.ok(ai.iaTimeoutMs() >= 5000);
   assert.ok(ai.iaOrcamentoMs() >= 30000);
 });
+
+test('ai: normalizarComparacao ignora acento, caixa e pontuação', () => {
+  assert.equal(ai.normalizarComparacao('Reforma Tributária — IBS/CBS'), 'reforma tributaria ibs cbs');
+  assert.equal(ai.normalizarComparacao(null), '');
+});
+
+test('ai: trechoConfere exige trecho literal presente no texto oficial', () => {
+  const oficial =
+    'A Receita Federal publicou a Instrução Normativa RFB nº 2.200, que altera o prazo de entrega da EFD-Contribuições.';
+  assert.equal(
+    ai.trechoConfere('Instrução Normativa RFB nº 2.200', oficial),
+    true,
+    'deve aceitar trecho literal',
+  );
+  assert.equal(
+    ai.trechoConfere('INSTRUCAO NORMATIVA RFB Nº 2.200', oficial),
+    true,
+    'deve aceitar diferença de acento, caixa e pontuação',
+  );
+  assert.equal(
+    ai.trechoConfere('Instrução Normativa RFB nº 9.999', oficial),
+    false,
+    'não deve aceitar trecho inventado',
+  );
+  assert.equal(ai.trechoConfere('curto', oficial), false, 'não deve aceitar trecho curto');
+  assert.equal(ai.trechoConfere('', oficial), false);
+});
+
+test('ai: trechoConfere aceita citação com elipse entre partes reais', () => {
+  const oficial =
+    'O prazo de entrega da EFD-Contribuições foi alterado. A nova data passa a valer para fatos geradores a partir de janeiro.';
+  assert.equal(
+    ai.trechoConfere('O prazo de entrega da EFD-Contribuições foi alterado … para fatos geradores a partir de janeiro', oficial),
+    true,
+  );
+});
+
+test('ai: normalizarFicha usa vocabulário controlado e descarta prazo vazio', () => {
+  const ficha = ai.normalizarFicha({
+    oQueMudou: '  Alterou o prazo da EFD.  ',
+    quemAfetado: ['Indústria', 'industria', 'Serviços', 'Pessoas físicas', 'Lucro Real'],
+    prazo: 'não informado',
+    acaoSugerida: 'Revisar o calendário interno.',
+    trechoApoio: 'trecho',
+  });
+  assert.equal(ficha.oQueMudou, 'Alterou o prazo da EFD.');
+  assert.deepEqual(ficha.quemAfetado, ['Indústria', 'Serviços', 'Lucro Real']);
+  assert.equal(ficha.prazo, null);
+  assert.equal(ficha.acaoSugerida, 'Revisar o calendário interno.');
+  assert.equal(ficha.trechoApoio, 'trecho');
+});
+
+test('ai: normalizarFicha aceita string de afetados separada por vírgula', () => {
+  const ficha = ai.normalizarFicha({ quemAfetado: 'Comércio; Serviços' });
+  assert.deepEqual(ficha.quemAfetado, ['Comércio', 'Serviços']);
+});
+
+test('ai: avaliarVerificacao só confirma com trecho localizado', () => {
+  const textoOficial =
+    'A Instrução Normativa RFB nº 2.200 altera o prazo de entrega da EFD-Contribuições para os fatos geradores de 2027.';
+
+  const confirmada = ai.avaliarVerificacao({
+    verificacao: {
+      fidelidade: 'confirmada',
+      confianca: 'alta',
+      problemas: [],
+      trechoApoio: 'altera o prazo de entrega da EFD-Contribuições',
+    },
+    textoOficial,
+  });
+  assert.equal(confirmada.verificado, true);
+  assert.equal(confirmada.iaVerificacao, 'confirmada');
+  assert.equal(confirmada.confianca, 'alta');
+
+  const semTrecho = ai.avaliarVerificacao({
+    verificacao: { fidelidade: 'confirmada', confianca: 'alta', problemas: [] },
+    textoOficial,
+  });
+  assert.equal(semTrecho.verificado, false);
+  assert.equal(semTrecho.iaVerificacao, 'parcial');
+  assert.ok(semTrecho.problemas.some((p) => /trecho de apoio/i.test(p)));
+
+  const trechoInventado = ai.avaliarVerificacao({
+    verificacao: {
+      fidelidade: 'confirmada',
+      confianca: 'alta',
+      trechoApoio: 'A alíquota do IBS será de 12% em 2027 para todos os setores.',
+    },
+    textoOficial,
+  });
+  assert.equal(trechoInventado.verificado, false);
+  assert.equal(trechoInventado.trechoApoio, null);
+});
+
+test('ai: avaliarVerificacao trata parcial, não confirmada e ausência de resposta', () => {
+  const parcial = ai.avaliarVerificacao({
+    verificacao: { fidelidade: 'parcial', confianca: 'media', problemas: ['omite prazo'] },
+    textoOficial: 'texto oficial',
+  });
+  assert.equal(parcial.iaVerificacao, 'parcial');
+  assert.equal(parcial.verificado, false);
+  assert.deepEqual(parcial.problemas, ['omite prazo']);
+
+  const naoConfirmada = ai.avaliarVerificacao({
+    verificacao: { fidelidade: 'nao_confirmada', confianca: 'baixa', problemas: ['inventa data'] },
+    textoOficial: 'texto oficial',
+  });
+  assert.equal(naoConfirmada.iaVerificacao, 'nao_verificada');
+  assert.equal(naoConfirmada.verificado, false);
+
+  const ausente = ai.avaliarVerificacao({});
+  assert.equal(ausente.iaVerificacao, 'nao_verificada');
+  assert.equal(ausente.verificado, false);
+});
+
+test('ai: cache de verificação registra, consulta e limita entradas', () => {
+  const chave = ai.chaveFidelidade(
+    { url: 'https://exemplo.gov.br/a', titulo: 'T', resumoOriginal: 'R' },
+    { resumo: 'resumo', analiseWlf: 'analise', modelo: 'modelo-a' },
+  );
+  assert.equal(chave.length, 24);
+
+  let cache: { versao: number; atualizadoEm: string | null; entradas: Record<string, unknown> } = {
+    versao: 1,
+    atualizadoEm: null,
+    entradas: {},
+  };
+  assert.equal(ai.consultarCache(cache, chave), null);
+
+  cache = ai.registrarCache(cache, chave, { iaVerificacao: 'confirmada', verificado: true });
+  const entrada = ai.consultarCache(cache, chave);
+  assert.ok(entrada);
+  assert.equal(entrada.iaVerificacao, 'confirmada');
+  assert.ok(entrada.verificadoEm);
+
+  for (let i = 0; i < 5; i++) {
+    cache = ai.registrarCache(cache, `chave-${i}`, { iaVerificacao: 'parcial' }, `2026-01-0${i + 1}T00:00:00.000Z`);
+  }
+  assert.equal(Object.keys(cache.entradas).length, 6);
+});
+
+test('ai: modelosVerificacao evita o modelo gerador como primeira opção', () => {
+  const originalModel = process.env.AI_MODEL;
+  const originalVerify = process.env.AI_VERIFY_MODEL;
+  try {
+    delete process.env.AI_VERIFY_MODEL;
+    process.env.AI_MODEL = 'modelo-a,modelo-b';
+    assert.deepEqual(ai.modelosVerificacao('modelo-a'), ['modelo-b', 'modelo-a']);
+    assert.deepEqual(ai.modelosVerificacao(null), ['modelo-a', 'modelo-b']);
+    process.env.AI_VERIFY_MODEL = 'verificador-fixo';
+    assert.deepEqual(ai.modelosVerificacao('modelo-a'), ['verificador-fixo']);
+  } finally {
+    if (originalModel === undefined) delete process.env.AI_MODEL;
+    else process.env.AI_MODEL = originalModel;
+    if (originalVerify === undefined) delete process.env.AI_VERIFY_MODEL;
+    else process.env.AI_VERIFY_MODEL = originalVerify;
+  }
+});
+
+test('ai: limite de verificações acompanha AI_MAX_ITEMS e aceita zero', () => {
+  const originalItens = process.env.AI_MAX_ITEMS;
+  const originalVerif = process.env.AI_MAX_VERIFICACOES;
+  try {
+    delete process.env.AI_MAX_VERIFICACOES;
+    process.env.AI_MAX_ITEMS = '4';
+    assert.equal(ai.iaMaxVerificacoes(), 4);
+    process.env.AI_MAX_VERIFICACOES = '0';
+    assert.equal(ai.iaMaxVerificacoes(), 0);
+    process.env.AI_MAX_VERIFICACOES = '7';
+    assert.equal(ai.iaMaxVerificacoes(), 7);
+  } finally {
+    if (originalItens === undefined) delete process.env.AI_MAX_ITEMS;
+    else process.env.AI_MAX_ITEMS = originalItens;
+    if (originalVerif === undefined) delete process.env.AI_MAX_VERIFICACOES;
+    else process.env.AI_MAX_VERIFICACOES = originalVerif;
+  }
+});
+
+test('ai: estimarCustoUsd só calcula com preços configurados e tokens informados', () => {
+  const originalEntrada = process.env.AI_PRECO_ENTRADA_USD_MILHAO;
+  const originalSaida = process.env.AI_PRECO_SAIDA_USD_MILHAO;
+  try {
+    delete process.env.AI_PRECO_ENTRADA_USD_MILHAO;
+    delete process.env.AI_PRECO_SAIDA_USD_MILHAO;
+    assert.equal(ai.precosIA(), null);
+    assert.equal(ai.estimarCustoUsd({ tokensEntrada: 1000, tokensSaida: 500 }), null);
+
+    process.env.AI_PRECO_ENTRADA_USD_MILHAO = '0.5';
+    process.env.AI_PRECO_SAIDA_USD_MILHAO = '1.5';
+    assert.deepEqual(ai.precosIA(), { entrada: 0.5, saida: 1.5 });
+    assert.equal(
+      ai.estimarCustoUsd({ tokensEntrada: 2_000_000, tokensSaida: 1_000_000 }),
+      2.5,
+    );
+    assert.equal(ai.estimarCustoUsd({ tokensEntrada: 0, tokensSaida: 0 }), null);
+  } finally {
+    if (originalEntrada === undefined) delete process.env.AI_PRECO_ENTRADA_USD_MILHAO;
+    else process.env.AI_PRECO_ENTRADA_USD_MILHAO = originalEntrada;
+    if (originalSaida === undefined) delete process.env.AI_PRECO_SAIDA_USD_MILHAO;
+    else process.env.AI_PRECO_SAIDA_USD_MILHAO = originalSaida;
+  }
+});
+
+test('ai: melhorarComIA e verificarComIA reportam fallback, tokens e uso da API', async () => {
+  const chaves = [
+    'AI_API_KEY',
+    'AI_MODEL',
+    'AI_MODELS',
+    'AI_VERIFY_MODEL',
+    'AI_BASE_URL',
+    'AI_PRECO_ENTRADA_USD_MILHAO',
+    'AI_PRECO_SAIDA_USD_MILHAO',
+  ] as const;
+  const originais = Object.fromEntries(chaves.map((chave) => [chave, process.env[chave]])) as Record<
+    (typeof chaves)[number],
+    string | undefined
+  >;
+  const fetchOriginal = globalThis.fetch;
+  let modo = 'resumo';
+  let chamadas = 0;
+
+  globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    chamadas += 1;
+    const corpo = JSON.parse(String(init?.body ?? '{}')) as { model: string };
+    if (modo === 'resumo' && corpo.model === 'modelo-a') {
+      return new Response('indisponível', { status: 503 });
+    }
+    const conteudo =
+      modo === 'resumo'
+        ? {
+            resumo:
+              'A Receita Federal publicou norma de teste com prazo de entrega definido para 2027.',
+            analiseWlf:
+              'O que observar: o prazo citado na norma. Limites: confirme o texto oficial completo.',
+            categoria: 'Legislação federal',
+            relevancia: 'Relevante',
+            motivoRelevancia: 'A norma altera prazo de entrega.',
+            oQueMudou: 'Alterou o prazo de entrega.',
+            quemAfetado: ['Indústria', 'Lucro Real'],
+            prazo: '2027',
+            acaoSugerida: 'Revisar o calendário interno.',
+            trechoApoio: 'altera o prazo de entrega da EFD-Contribuições',
+          }
+        : {
+            fidelidade: 'confirmada',
+            confianca: 'alta',
+            problemas: [],
+            trechoApoio: 'altera o prazo de entrega da EFD-Contribuições',
+          };
+    return new Response(
+      JSON.stringify({
+        choices: [{ message: { content: JSON.stringify(conteudo) } }],
+        usage: { prompt_tokens: 120, completion_tokens: 45 },
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  }) as typeof fetch;
+
+  try {
+    process.env.AI_API_KEY = 'chave-de-teste';
+    process.env.AI_MODEL = 'modelo-a,modelo-b';
+    delete process.env.AI_MODELS;
+    delete process.env.AI_VERIFY_MODEL;
+    process.env.AI_BASE_URL = 'https://exemplo.test/v1';
+    delete process.env.AI_PRECO_ENTRADA_USD_MILHAO;
+    delete process.env.AI_PRECO_SAIDA_USD_MILHAO;
+
+    const item = {
+      titulo: 'Instrução Normativa RFB nº 2.200',
+      url: 'https://exemplo.gov.br/norma',
+      fonteNome: 'Receita Federal',
+      orgao: 'Receita Federal do Brasil',
+      resumoOriginal:
+        'A Instrução Normativa RFB nº 2.200 altera o prazo de entrega da EFD-Contribuições para os fatos geradores de 2027.',
+    };
+    const base = { categoria: 'Legislação federal', relevancia: 'Informativo' };
+
+    const gerado = await ai.melhorarComIA(item, base);
+    assert.ok(gerado);
+    assert.equal(gerado.modelo, 'modelo-b');
+    assert.equal(gerado.tentativas, 2);
+    assert.equal(gerado.fallbacks, 1);
+    assert.equal(gerado.tokensEntrada, 120);
+    assert.equal(gerado.tokensSaida, 45);
+    assert.equal(gerado.custoUsd, null);
+    assert.deepEqual(gerado.quemAfetado, ['Indústria', 'Lucro Real']);
+
+    modo = 'verificacao';
+    const verificacao = await ai.verificarComIA(item, gerado);
+    assert.ok(verificacao);
+    assert.equal(verificacao.iaVerificacao, 'confirmada');
+    assert.equal(verificacao.verificado, true);
+    assert.equal(verificacao.modelo, 'modelo-a');
+    assert.equal(verificacao.fallbacks, 0);
+    assert.equal(verificacao.tokensEntrada, 120);
+    assert.equal(verificacao.custoUsd, null);
+    assert.ok(chamadas >= 3);
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    for (const chave of chaves) {
+      if (originais[chave] === undefined) delete process.env[chave];
+      else process.env[chave] = originais[chave];
+    }
+  }
+});
+
