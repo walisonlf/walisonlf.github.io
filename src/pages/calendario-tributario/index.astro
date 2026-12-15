@@ -1,0 +1,435 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import { getCollection } from 'astro:content';
+import { site } from '../../config/site';
+import { eventosCalendario } from '../../data/calendario';
+import {
+  ordenarEventos,
+  rotulosStatusCalendario,
+  type StatusCalendario,
+} from '../../lib/calendario';
+import { formatarDataLonga } from '../../lib/format';
+
+const eventos = ordenarEventos(eventosCalendario);
+const anos = Array.from({ length: 8 }, (_, indice) => 2026 + indice);
+
+const noticias = await getCollection('noticias');
+const slugsNoticias = new Set(noticias.map((noticia) => noticia.id));
+
+const classeStatus: Record<StatusCalendario, string> = {
+  publicado: 'badge--ok',
+  regulamentacao: 'badge--warn',
+  projecao: 'badge--info',
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Calendário Tributário 2026–2033 — WLF Soluções Fiscais',
+  description:
+    'Datas de referência da Reforma Tributária e obrigações monitoradas, com fonte oficial e exportação em .ics.',
+  url: `${site.url}/calendario-tributario`,
+  numberOfItems: eventos.length,
+  itemListElement: eventos.map((evento, indice) => ({
+    '@type': 'ListItem',
+    position: indice + 1,
+    name: evento.titulo,
+    url: `${site.url}/calendario-tributario#${evento.id}`,
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Calendário Tributário 2026–2033"
+  descricao="Calendário de referência da Reforma Tributária e das obrigações monitoradas: CBS, Imposto Seletivo, split payment, NFS-e para IBS e CBS, transição de ICMS e ISS e IBS integral. Com fonte oficial e exportação .ics."
+  palavrasChave={['calendário tributário', 'calendário reforma tributária', 'prazos fiscais', 'CBS', 'IBS', 'split payment', 'NFS-e', 'Imposto Seletivo', '.ics']}
+  jsonLd={jsonLd}
+>
+  <link
+    slot="head"
+    rel="alternate"
+    type="text/calendar"
+    title="Calendário Tributário WLF (.ics)"
+    href={`${site.url}/calendario-tributario/calendario.ics`}
+  />
+  <PageHero
+    eyebrow="Calendário Tributário"
+    titulo="As datas da reforma e os prazos monitorados, prontos para a sua agenda."
+    lead="Coleção editorial de marcos da transição de 2026 a 2033 e prazos de publicações monitoradas, cada um com status, fonte oficial e exportação em .ics. Marcos anuais são sinalizados como datas de referência e devem ser confirmados na regulamentação vigente."
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Calendário Tributário' },
+    ]}
+    meta={[
+      { icone: 'calendar', texto: '2026 a 2033' },
+      { icone: 'database', texto: `${eventos.length} marcos e prazos` },
+      { icone: 'shield', texto: 'Fonte oficial em cada item' },
+    ]}
+  >
+    <div class="btn-row">
+      <a
+        class="btn btn--gold btn--lg"
+        href="/calendario-tributario/calendario.ics"
+        type="text/calendar"
+      >
+        <Icon name="download" size={16} />
+        Baixar calendário (.ics)
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/reforma-tributaria#cronograma">
+        <Icon name="clock" size={16} />
+        Linha do tempo interativa
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/radar-tributario">Radar Tributário</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="aviso aviso--neutral" role="note">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Como ler o calendário.</strong> Esta é uma coleção editorial de referência, não
+          uma coleta automática de calendário oficial. Onde a data é um marco anual, usamos 1º de
+          janeiro apenas para posicionar o evento na agenda — o próprio item explica isso. Prazos e
+          regras podem mudar com a regulamentação; confirme sempre no link da fonte oficial antes
+          de decidir.
+        </p>
+      </div>
+
+      <form
+        class="filter-bar calendario-filtros"
+        data-filtros-calendario
+        role="search"
+        aria-label="Filtrar eventos do calendário"
+      >
+        <div class="calendario-anos" role="group" aria-label="Filtrar por ano">
+          <button type="button" class="chip" data-cal-ano="" aria-pressed="true">Todos</button>
+          {anos.map((ano) => (
+            <button type="button" class="chip" data-cal-ano={String(ano)} aria-pressed="false">
+              {ano}
+            </button>
+          ))}
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="cal-busca">Buscar</label>
+            <input
+              class="input"
+              id="cal-busca"
+              type="search"
+              placeholder="Ex.: NFS-e, split payment, IBS…"
+              autocomplete="off"
+              data-cal-busca
+            />
+          </div>
+          <div class="field">
+            <label for="cal-status">Status</label>
+            <select class="select" id="cal-status" data-cal-status>
+              <option value="todos">Todos os status</option>
+              {(Object.keys(rotulosStatusCalendario) as StatusCalendario[]).map((status) => (
+                <option value={status}>{rotulosStatusCalendario[status]}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div class="filter-bar__acoes">
+          <p class="contador-resultados" style="margin:0;" data-cal-contador aria-live="polite">
+            {eventos.length} eventos encontrados.
+          </p>
+          <button type="button" class="btn btn--ghost btn--sm" data-cal-limpar>
+            Limpar filtros
+          </button>
+        </div>
+      </form>
+
+      <div class="calendario-lista" data-cal-lista>
+        {eventos.map((evento) => {
+          const noticiaExiste = evento.noticiaSlug ? slugsNoticias.has(evento.noticiaSlug) : false;
+          const busca = [
+            evento.titulo,
+            evento.descricao,
+            evento.categoria,
+            evento.fonteNome,
+            rotulosStatusCalendario[evento.status],
+            evento.notaData ?? '',
+          ]
+            .join(' ')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+          return (
+            <article
+              class="card calendario-evento"
+              id={evento.id}
+              data-evento
+              data-ano={evento.data.slice(0, 4)}
+              data-status={evento.status}
+              data-busca={busca}
+            >
+              <div class="calendario-evento__topo">
+                <time class="calendario-evento__data" datetime={evento.data}>
+                  <Icon name="calendar" size={15} />
+                  {formatarDataLonga(evento.data)}
+                </time>
+                <span class:list={['badge', classeStatus[evento.status]]}>
+                  {rotulosStatusCalendario[evento.status]}
+                </span>
+                <span class="badge badge--info">{evento.categoria}</span>
+                {evento.destaque && <span class="badge badge--gold">Destaque</span>}
+              </div>
+              <h2 class="calendario-evento__titulo">{evento.titulo}</h2>
+              <p class="calendario-evento__descricao">{evento.descricao}</p>
+              {evento.notaData && (
+                <p class="small muted calendario-evento__nota">
+                  <strong>Sobre a data:</strong> {evento.notaData}
+                </p>
+              )}
+              <div class="calendario-evento__rodape">
+                <a
+                  class="link-arrow"
+                  href={evento.fonteUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {evento.fonteNome}
+                  <Icon name="external-link" size={14} />
+                  <span class="sr-only">(abre em nova aba)</span>
+                </a>
+                {noticiaExiste && evento.noticiaSlug && (
+                  <a class="btn btn--ghost btn--sm" href={`/radar-tributario/${evento.noticiaSlug}`}>
+                    Ver publicação no Radar
+                    <Icon name="arrow-right" size={14} />
+                  </a>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="radar-vazio" data-cal-vazio hidden>
+        <strong>Nenhum evento encontrado com esses filtros.</strong>
+        <p>
+          Tente outro termo, outro status ou selecione “Todos” para ver o calendário completo.
+        </p>
+        <button type="button" class="btn btn--outline btn--sm" data-cal-limpar-vazio>
+          Limpar filtros
+        </button>
+      </div>
+
+      <div class="calendario-ics card">
+        <div>
+          <h2 class="calendario-ics__titulo">
+            <Icon name="download" size={18} />
+            Como usar o arquivo .ics
+          </h2>
+          <p class="small muted">
+            O arquivo contém todos os eventos como compromissos de dia inteiro, com descrição,
+            status e link da fonte. Ele não inclui alarmes automáticos. Importe no Google Agenda,
+            Outlook ou Apple Calendário e confira os detalhes no seu aplicativo.
+          </p>
+        </div>
+        <a
+          class="btn btn--outline btn--sm"
+          href="/calendario-tributario/calendario.ics"
+          type="text/calendar"
+        >
+          <Icon name="rss" size={15} />
+          Abrir / baixar .ics
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer transformar as datas em plano de ação?"
+    texto="A WLF ajuda a priorizar o que a sua operação precisa revisar antes de cada marco da reforma, com escopo claro e sem promessa de cobertura total."
+    contexto="reforma"
+    rotulo="Avaliar meu calendário"
+    rotuloSecundario="Conhecer os diagnósticos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<style>
+  .calendario-filtros {
+    margin-top: 1.25rem;
+  }
+
+  .calendario-filtros .form-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  }
+
+  .calendario-anos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .calendario-anos .chip {
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--ice-300);
+    background: var(--white);
+    font-family: var(--font-display);
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--ink-700);
+    cursor: pointer;
+    transition: all var(--dur) var(--ease);
+  }
+
+  .calendario-anos .chip:hover {
+    border-color: var(--navy-600);
+    color: var(--navy-800);
+  }
+
+  .calendario-anos .chip[aria-pressed='true'] {
+    background: var(--navy-800);
+    border-color: var(--navy-800);
+    color: var(--white);
+  }
+
+  .calendario-lista {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .calendario-evento {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1.25rem 1.35rem;
+    scroll-margin-top: calc(var(--header-h, 72px) + 1rem);
+  }
+
+  .calendario-evento__topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .calendario-evento__data {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--gold-700);
+  }
+
+  .calendario-evento__titulo {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.4;
+    color: var(--navy-900);
+  }
+
+  .calendario-evento__descricao {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ink-700);
+  }
+
+  .calendario-evento__nota {
+    margin: 0;
+  }
+
+  .calendario-evento__rodape {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--ice-200);
+    margin-top: 0.2rem;
+  }
+
+  .calendario-ics {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .calendario-ics__titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+  }
+</style>
+
+<script>
+  import { normalizarTextoCalendario } from '../../lib/calendario';
+
+  const campoBusca = document.querySelector<HTMLInputElement>('[data-cal-busca]');
+  const selectStatus = document.querySelector<HTMLSelectElement>('[data-cal-status]');
+  const botoesAno = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cal-ano]'));
+  const eventos = Array.from(document.querySelectorAll<HTMLElement>('[data-evento]'));
+  const contador = document.querySelector<HTMLElement>('[data-cal-contador]');
+  const vazio = document.querySelector<HTMLElement>('[data-cal-vazio]');
+
+  let anoSelecionado = '';
+
+  function filtrar(): void {
+    const busca = normalizarTextoCalendario(campoBusca?.value ?? '');
+    const status = selectStatus?.value ?? 'todos';
+    let visiveis = 0;
+
+    eventos.forEach((evento) => {
+      const combinaAno = anoSelecionado === '' || evento.dataset.ano === anoSelecionado;
+      const combinaStatus = status === 'todos' || evento.dataset.status === status;
+      const combinaBusca = busca === '' || (evento.dataset.busca ?? '').includes(busca);
+      const visivel = combinaAno && combinaStatus && combinaBusca;
+      evento.hidden = !visivel;
+      if (visivel) visiveis += 1;
+    });
+
+    if (contador) {
+      contador.textContent =
+        visiveis === 1 ? '1 evento encontrado.' : `${visiveis} eventos encontrados.`;
+    }
+    if (vazio) vazio.hidden = visiveis > 0;
+  }
+
+  botoesAno.forEach((botao) => {
+    botao.addEventListener('click', () => {
+      anoSelecionado = botao.dataset.calAno ?? '';
+      botoesAno.forEach((outro) => {
+        outro.setAttribute('aria-pressed', outro === botao ? 'true' : 'false');
+      });
+      filtrar();
+    });
+  });
+
+  campoBusca?.addEventListener('input', filtrar);
+  selectStatus?.addEventListener('change', filtrar);
+
+  function limpar(): void {
+    anoSelecionado = '';
+    if (campoBusca) campoBusca.value = '';
+    if (selectStatus) selectStatus.value = 'todos';
+    botoesAno.forEach((botao) => {
+      botao.setAttribute('aria-pressed', botao.dataset.calAno === '' ? 'true' : 'false');
+    });
+    filtrar();
+  }
+
+  document.querySelector('[data-cal-limpar]')?.addEventListener('click', limpar);
+  document.querySelector('[data-cal-limpar-vazio]')?.addEventListener('click', limpar);
+  filtrar();
+</script>

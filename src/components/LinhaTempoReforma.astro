@@ -1,0 +1,320 @@
+---
+import { cronogramaReforma, type StatusInformacao } from '../data/reforma-tributaria';
+import { eventosCalendario } from '../data/calendario';
+import { construirLinhaTempo, rotulosStatusCalendario } from '../lib/calendario';
+import { formatarDataLonga } from '../lib/format';
+
+const linha = construirLinhaTempo(cronogramaReforma, eventosCalendario);
+const classeStatus: Record<StatusInformacao, string> = {
+  publicado: 'badge--ok',
+  regulamentacao: 'badge--warn',
+  projecao: 'badge--info',
+};
+---
+
+<div class="linha-tempo" data-linha-tempo>
+  <div class="linha-tempo__cabecalho">
+    <p class="linha-tempo__instrucao small muted">
+      Escolha um ano para ver a etapa da transição e as datas monitoradas.
+    </p>
+    <div
+      class="linha-tempo__nav"
+      role="group"
+      aria-label="Selecionar ano da linha do tempo da reforma"
+    >
+      {linha.map((etapa) => (
+        <button
+          type="button"
+          class="linha-tempo__ano"
+          data-lt-ano={etapa.ano}
+          aria-pressed={etapa.ano === linha[0]?.ano ? 'true' : 'false'}
+          aria-controls={`lt-painel-${etapa.ano}`}
+        >
+          {etapa.ano}
+        </button>
+      ))}
+    </div>
+    <div class="linha-tempo__trilho" aria-hidden="true">
+      <span class="linha-tempo__progresso" data-lt-progresso></span>
+    </div>
+  </div>
+
+  <div class="linha-tempo__paineis">
+    {linha.map((etapa) => (
+      <article
+        class="linha-tempo__painel"
+        id={`lt-painel-${etapa.ano}`}
+        data-lt-painel={etapa.ano}
+        aria-labelledby={`lt-titulo-${etapa.ano}`}
+      >
+        <div class="linha-tempo__topo">
+          <span class="linha-tempo__periodo">
+            {etapa.periodo}
+            {etapa.anoDaTransicao && etapa.totalAnosTransicao
+              ? ` · ano ${etapa.anoDaTransicao} de ${etapa.totalAnosTransicao}`
+              : ''}
+          </span>
+          <span class:list={['badge', classeStatus[etapa.status]]}>
+            {rotulosStatusCalendario[etapa.status]}
+          </span>
+        </div>
+        <h3 id={`lt-titulo-${etapa.ano}`}>{etapa.titulo}</h3>
+        <p>{etapa.descricao}</p>
+        <ul class="linha-tempo__marcos">
+          {etapa.marcos.map((marco) => <li>{marco}</li>)}
+        </ul>
+
+        {etapa.eventos.length > 0 && (
+          <div class="linha-tempo__eventos">
+            <h4>Datas e prazos neste ano</h4>
+            <ul>
+              {etapa.eventos.map((evento) => (
+                <li>
+                  <a href={`/calendario-tributario#${evento.id}`}>
+                    <strong>{formatarDataLonga(evento.data)}</strong>
+                    <span>{evento.titulo}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {etapa.ano >= 2029 && etapa.ano <= 2032 && (
+          <p class="small muted linha-tempo__observacao">
+            A redução de ICMS e ISS e o crescimento do IBS ocorrem de forma gradual até 2033.
+            Percentuais anuais e regras de compensação devem ser conferidos na legislação e na
+            regulamentação vigentes.
+          </p>
+        )}
+      </article>
+    ))}
+  </div>
+</div>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-linha-tempo]');
+  if (raiz) {
+    const botoes = Array.from(raiz.querySelectorAll<HTMLButtonElement>('[data-lt-ano]'));
+    const paineis = Array.from(raiz.querySelectorAll<HTMLElement>('[data-lt-painel]'));
+    const progresso = raiz.querySelector<HTMLElement>('[data-lt-progresso]');
+    const anos = botoes.map((botao) => Number(botao.dataset.ltAno)).filter(Number.isFinite);
+    const primeiro = anos[0] ?? 2026;
+    const ultimo = anos[anos.length - 1] ?? 2033;
+
+    const anoAtual = new Date().getFullYear();
+    let selecionado = Math.min(Math.max(anoAtual, primeiro), ultimo);
+    const hash = window.location.hash.match(/^#ano-(\d{4})$/);
+    if (hash && anos.includes(Number(hash[1]))) selecionado = Number(hash[1]);
+
+    function selecionar(ano: number): void {
+      selecionado = ano;
+      botoes.forEach((botao) => {
+        botao.setAttribute('aria-pressed', Number(botao.dataset.ltAno) === ano ? 'true' : 'false');
+      });
+      paineis.forEach((painel) => {
+        painel.hidden = Number(painel.dataset.ltPainel) !== ano;
+      });
+      const indice = Math.max(0, anos.indexOf(ano));
+      if (progresso) {
+        const percentual = anos.length > 1 ? (indice / (anos.length - 1)) * 100 : 100;
+        progresso.style.width = `${percentual}%`;
+      }
+    }
+
+    botoes.forEach((botao, indice) => {
+      botao.addEventListener('click', () => {
+        selecionar(Number(botao.dataset.ltAno));
+      });
+      botao.addEventListener('keydown', (event) => {
+        let destino = -1;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') destino = (indice + 1) % botoes.length;
+        else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp')
+          destino = (indice - 1 + botoes.length) % botoes.length;
+        else if (event.key === 'Home') destino = 0;
+        else if (event.key === 'End') destino = botoes.length - 1;
+        if (destino < 0) return;
+        event.preventDefault();
+        const proximo = botoes[destino];
+        if (!proximo) return;
+        proximo.focus();
+        selecionar(Number(proximo.dataset.ltAno));
+      });
+    });
+
+    selecionar(selecionado);
+  }
+</script>
+
+<style>
+  .linha-tempo {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .linha-tempo__cabecalho {
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .linha-tempo__instrucao {
+    margin: 0;
+  }
+
+  .linha-tempo__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .linha-tempo__ano {
+    min-width: 56px;
+    min-height: 44px;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--ice-300);
+    border-radius: var(--radius-full);
+    background: var(--white);
+    color: var(--ink-700);
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--dur) var(--ease);
+  }
+
+  .linha-tempo__ano:hover {
+    border-color: var(--navy-600);
+    color: var(--navy-800);
+  }
+
+  .linha-tempo__ano[aria-pressed='true'] {
+    background: var(--navy-800);
+    border-color: var(--navy-800);
+    color: var(--white);
+  }
+
+  .linha-tempo__ano:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: 2px;
+  }
+
+  .linha-tempo__trilho {
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--ice-200);
+    overflow: hidden;
+  }
+
+  .linha-tempo__progresso {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--gold-500);
+    transition: width var(--dur) var(--ease);
+  }
+
+  .linha-tempo__paineis {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .linha-tempo__painel {
+    display: grid;
+    gap: 0.65rem;
+    padding: 1.35rem 1.5rem;
+    background: var(--white);
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-lg);
+    border-top: 3px solid var(--gold-500);
+  }
+
+  .linha-tempo__painel[hidden] {
+    display: none;
+  }
+
+  .linha-tempo__topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .linha-tempo__periodo {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-700);
+  }
+
+  .linha-tempo__painel h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: var(--navy-900);
+  }
+
+  .linha-tempo__painel p {
+    margin: 0;
+  }
+
+  .linha-tempo__marcos {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--ink-700);
+  }
+
+  .linha-tempo__eventos {
+    margin-top: 0.35rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--ice-200);
+  }
+
+  .linha-tempo__eventos h4 {
+    margin: 0 0 0.55rem;
+    font-size: 0.82rem;
+    font-family: var(--font-display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-600);
+  }
+
+  .linha-tempo__eventos ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .linha-tempo__eventos a {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.6rem;
+    align-items: baseline;
+    min-height: 36px;
+    padding: 0.55rem 0.75rem;
+    border-radius: var(--radius-md);
+    background: var(--ice-50);
+    border: 1px solid var(--ice-200);
+    text-decoration: none;
+    color: var(--navy-800);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .linha-tempo__eventos a:hover {
+    border-color: var(--navy-600);
+  }
+
+  .linha-tempo__eventos strong {
+    color: var(--gold-700);
+  }
+
+  .linha-tempo__observacao {
+    margin-top: 0.25rem;
+  }
+</style>

@@ -113,6 +113,26 @@ Comportamento implementado em `radar/lib/ai.mjs`:
     monta uma pauta imprimível com os itens salvos (ou `?item=<slug>`). Tudo é
     client-side, sem backend nem envio de dados.
 
+## Calendário Tributário e linha do tempo
+
+- **Coleção de eventos:** `src/data/calendario.ts`. É uma coleção editorial
+  versionada, não uma coleta automática de calendário oficial. Cada evento cita
+  fonte oficial e status (`publicado`, `regulamentacao` ou `projecao`). Marcos
+  anuais usam 1º de janeiro como data de referência e explicam isso em `notaData`.
+- **Página:** `/calendario-tributario` lista os eventos com filtros por ano, busca
+  e status. O link `Ver publicação no Radar` só aparece quando o `noticiaSlug`
+  existe no acervo.
+- **Exportação `.ics`:** `/calendario-tributario/calendario.ics`, gerado por
+  `src/lib/calendario.ts` com eventos de dia inteiro, escape e dobra de linhas
+  conforme RFC 5545. Não inclui alarmes.
+- **Linha do tempo interativa:** componente `LinhaTempoReforma` usado em
+  `/reforma-tributaria#cronograma`; expande o cronograma por período em anos de
+  2026 a 2033 e mostra as datas do calendário de cada ano. Para atualizar datas,
+  edite `src/data/calendario.ts` e/ou `src/data/reforma-tributaria.ts` e rode
+  `npm run verify`.
+- **Limite:** o `.ics` e a página não substituem a leitura da legislação e da
+  regulamentação vigentes.
+
 O cache contém apenas metadados de verificação — nunca chave, prompt ou dado de
 cliente. O golden set em `tests/fixtures/ia-golden.json` usa publicações reais do
 acervo para testar as regras determinísticas do verificador.

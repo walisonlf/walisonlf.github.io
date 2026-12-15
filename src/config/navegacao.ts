@@ -75,6 +75,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
       { rotulo: 'Guias abertos', href: '/guias' },
       { rotulo: 'Segmentos', href: '/segmentos' },
       { rotulo: 'Radar Tributário', href: '/radar-tributario' },
+      { rotulo: 'Calendário tributário', href: '/calendario-tributario' },
       { rotulo: 'Glossário fiscal', href: '/ferramentas/glossario' },
       { rotulo: 'Checklist Reforma 2027', href: '/ferramentas/checklist-reforma-2027' },
     ],

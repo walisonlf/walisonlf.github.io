@@ -61,6 +61,8 @@ O coletor fica em `radar/` e roda em Node puro:
 - `/radar-tributario/rss.xml` - feed RSS com as 50 publicações mais recentes.
 - `/radar-tributario/rss/<categoria>.xml` e `/radar-tributario/rss/afetado-<segmento>.xml` - feeds RSS por categoria e por público afetado.
 - `/radar-tributario/reuniao` - modo reunião imprimível com as publicações salvas neste navegador (`?item=<slug>` inclui uma publicação específica).
+- `/calendario-tributario` - calendário editorial de referência (2026–2033) com marcos da reforma e prazos monitorados; `/calendario-tributario/calendario.ics` exporta todos os eventos em iCalendar.
+- `src/data/calendario.ts` - coleção de eventos do calendário, com status, fonte e observação quando a data é marco anual de referência. A linha do tempo interativa de `/reforma-tributaria` é montada a partir dessa coleção e de `cronogramaReforma`.
 
 Fontes com coleta automática hoje: notícias da Receita Federal (RSS), do CGIBS
 (RSS) e do Portal Nacional da NFS-e (API Plone), além das seções de **atos

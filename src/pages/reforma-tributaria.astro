@@ -6,27 +6,20 @@ import FAQ from '../components/FAQ.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import CTABand from '../components/CTABand.astro';
 import ImpactoDimensoes from '../components/ImpactoDimensoes.astro';
+import LinhaTempoReforma from '../components/LinhaTempoReforma.astro';
 import {
   revisaoReforma,
   resumoReforma,
   tributosReforma,
-  cronogramaReforma,
   impactosReforma,
   publicoReforma,
   avaliacoesReforma,
   perguntasReforma,
   fontesOficiais,
-  rotulosStatus,
-  type StatusInformacao,
 } from '../data/reforma-tributaria';
 import { formatarDataLonga } from '../lib/format';
 
 const dataRevisao = formatarDataLonga(revisaoReforma);
-const classeStatus: Record<StatusInformacao, string> = {
-  publicado: 'badge--ok',
-  regulamentacao: 'badge--warn',
-  projecao: 'badge--info',
-};
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -65,6 +58,10 @@ const faqJsonLd = {
       </a>
       <a class="btn btn--ghost btn--lg" href="/precificacao-2027">
         Precificação 2027
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/calendario-tributario">
+        <Icon name="calendar" size={16} />
+        Calendário e .ics
       </a>
     </div>
   </PageHero>
@@ -154,23 +151,14 @@ const faqJsonLd = {
         </p>
       </header>
 
-      <ol class="timeline">
-        {cronogramaReforma.map((etapa) => (
-          <li class="timeline__item">
-            <div class="timeline__topo">
-              <span class="timeline__periodo">{etapa.periodo}</span>
-              <span class:list={['badge', classeStatus[etapa.status]]}>
-                {rotulosStatus[etapa.status]}
-              </span>
-            </div>
-            <h3>{etapa.titulo}</h3>
-            <p>{etapa.descricao}</p>
-            <ul class="timeline__marcos">
-              {etapa.marcos.map((marco) => <li>{marco}</li>)}
-            </ul>
-          </li>
-        ))}
-      </ol>
+      <LinhaTempoReforma />
+
+      <div class="btn-row" style="margin-top: 1.25rem;">
+        <a class="btn btn--outline" href="/calendario-tributario">
+          <Icon name="calendar" size={16} />
+          Ver calendário completo e baixar .ics
+        </a>
+      </div>
 
       <p class="small muted" style="margin-top: 1rem; max-width: 78ch;">
         Datas e regras de cobrança, split payment e obrigações acessórias dependem da regulamentação
