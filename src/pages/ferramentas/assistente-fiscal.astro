@@ -25,6 +25,8 @@ const base = montarBaseAssistente({
     categoria: noticia.data.categoria,
     resumoOficial: noticia.data.resumoOficial,
     resumo: noticia.data.resumo,
+    naturezaFonte: noticia.data.naturezaFonte,
+    origemResumo: noticia.data.origemResumo,
     quemAfetado: noticia.data.quemAfetado,
     verificado: noticia.data.verificado,
   })),
@@ -45,6 +47,7 @@ const totalFontesOficiais = new Set(
   base.flatMap((entrada) => (entrada.fonteOficial ? [entrada.fonteOficial.url] : [])),
 ).size;
 const totalRadar = base.filter((entrada) => entrada.tipo === 'radar').length;
+const totalAnalisesRadar = base.filter((entrada) => entrada.tipo === 'analise_juridica').length;
 const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =>
   base.some((entrada) => entrada.tipo === tipo),
 );
@@ -53,8 +56,8 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
 <FerramentaLayout
   ferramenta={ferramenta}
   premissas={[
-    'A resposta local é montada por busca determinística em trechos literais já revisados do site: Reforma Tributária, guias, glossário, Central de Inteligência Fiscal, casos demonstrativos, planos e publicações do Radar.',
-    'Cada trecho mantém tipo de informação, data de revisão ou publicação, página interna e link para a fonte oficial quando houver.',
+    'A resposta local é montada por busca determinística em trechos literais versionados do site: Reforma Tributária, guias, glossário, Central de Inteligência Fiscal, casos demonstrativos, planos, publicações oficiais do Radar e análises jurídicas complementares de fonte externa.',
+    'Cada trecho mantém tipo de informação, data de revisão ou publicação, página interna e link para a fonte oficial quando houver; análises jurídicas complementares são identificadas como fonte externa e não são tratadas como ato oficial.',
     'Quando nenhum trecho atinge pontuação mínima e cobertura suficiente, o assistente recusa explicitamente em vez de completar a resposta.',
     'A pergunta não é armazenada no navegador nem enviada a servidores no modo local; o parâmetro ?q= apenas preenche o campo.',
   ]}
@@ -71,7 +74,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
     <div class="tool-box">
       <div class="tool-box__cabecalho">
         <div>
-          <h2 class="tool-box__titulo">Pergunte ao acervo revisado da WLF</h2>
+          <h2 class="tool-box__titulo">Pergunte à base de conteúdo da WLF</h2>
           <p class="tool-box__desc">
             Digite uma dúvida sobre IBS, CBS, split payment, cadastro fiscal, documentos,
             diagnóstico ou planos. A resposta reúne trechos literais da base, com fonte, data e
@@ -229,7 +232,8 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
           <p>
             A pergunta é normalizada e comparada com {base.length} trechos versionados. Só entram
             resultados com pontuação mínima e cobertura de termos suficiente. Cada trecho exibe
-            título, tipo, data, link interno e fonte oficial.
+            título, tipo, data, link interno e fonte oficial quando houver; análises jurídicas
+            complementares aparecem identificadas como fonte externa.
           </p>
         </article>
         <article class="assistente-info-card">
@@ -252,7 +256,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       <div class="assistente-metricas">
         <div class="assistente-metrica">
           <strong>{base.length}</strong>
-          <span>trechos revisados na base</span>
+          <span>trechos versionados na base</span>
         </div>
         <div class="assistente-metrica">
           <strong>{totalFontesOficiais}</strong>
@@ -260,7 +264,11 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         </div>
         <div class="assistente-metrica">
           <strong>{totalRadar}</strong>
-          <span>publicações do Radar incluídas</span>
+          <span>publicações oficiais do Radar incluídas</span>
+        </div>
+        <div class="assistente-metrica">
+          <strong>{totalAnalisesRadar}</strong>
+          <span>análises jurídicas complementares (fonte externa)</span>
         </div>
         <div class="assistente-metrica">
           <strong>{tiposPresentes.length}</strong>
@@ -275,8 +283,9 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       </ul>
 
       <p class="small muted" style="margin-top: 1rem;">
-        Revisão da base: 16 de dezembro de 2026. As publicações do Radar incluídas são atualizadas a
-        cada nova coleta publicada. Casos demonstrativos são fictícios e estão marcados como tal.
+        Revisão da base: 16 de dezembro de 2026. As publicações oficiais e as análises jurídicas
+        complementares do Radar incluídas são atualizadas a cada nova coleta publicada; análises
+        externas não são atos oficiais. Casos demonstrativos são fictícios e estão marcados como tal.
       </p>
     </div>
   </div>

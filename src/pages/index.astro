@@ -10,7 +10,7 @@ import { planos } from '../config/planos';
 import { ferramentas, iconeGlifo } from '../config/ferramentas';
 import { frentesConsultoria } from '../data/consultoria';
 import { faqHome } from '../data/faq';
-import { statusRadar, statusAtualizacao } from '../data/radar';
+import { ehPublicacaoOficial, statusRadar, statusAtualizacao } from '../data/radar';
 import { formatarDataHora } from '../lib/format';
 import { getCollection } from 'astro:content';
 import EntregaveisPreview from '../components/EntregaveisPreview.astro';
@@ -22,9 +22,12 @@ const todasNoticias = (await getCollection('noticias')).sort(
     Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),
 );
 
-/** Curadoria da home: 3 itens, sem títulos repetidos sobre o mesmo ato. */
+const noticiasOficiais = todasNoticias.filter((noticia) => ehPublicacaoOficial(noticia.data));
+const noticiasAnalise = todasNoticias.filter((noticia) => !ehPublicacaoOficial(noticia.data));
+
+/** Curadoria da home: 3 publicações oficiais, sem títulos repetidos sobre o mesmo ato. */
 const vistos = new Set<string>();
-const noticias = todasNoticias
+const noticias = noticiasOficiais
   .filter((noticia) => {
     const chave = noticia.data.titulo
       .normalize('NFD')
@@ -241,8 +244,8 @@ const faqJsonLd = {
         </article>
         <article class="diferencial-home">
           <span class="diferencial-home__num">04</span>
-          <h3>Fonte oficial em cada publicação</h3>
-          <p>No Radar, o resumo automático e a leitura da WLF ficam separados do texto oficial, com link para o ato.</p>
+          <h3>Publicações oficiais separadas de análises</h3>
+          <p>No Radar, publicações oficiais ficam em destaque; análises jurídicas complementares de fontes externas (ConJur) aparecem em aba própria, com natureza e status visíveis.</p>
         </article>
       </div>
     </div>
@@ -290,8 +293,12 @@ const faqJsonLd = {
 
       <dl class="quem-somos__numeros" aria-label="A WLF em números">
         <div>
-          <dt>{todasNoticias.length}</dt>
+          <dt>{noticiasOficiais.length}</dt>
           <dd>publicações oficiais no Radar Tributário</dd>
+        </div>
+        <div>
+          <dt>{noticiasAnalise.length}</dt>
+          <dd>análises jurídicas complementares (ConJur) em aba separada</dd>
         </div>
         <div>
           <dt>{ferramentas.length}</dt>
@@ -491,8 +498,9 @@ const faqJsonLd = {
           <h2>Publicações oficiais, sem ruído e sem alarmismo.</h2>
           <p class="lead">
             Monitoramento de fontes oficiais com classificação por categoria e relevância. Cada
-            item separa a informação oficial, o resumo automático e a leitura da WLF, sempre com
-            link para o ato original.
+            publicação separa a informação oficial, o resumo automático e a leitura da WLF, sempre
+            com link para o ato original. Análises jurídicas complementares de fontes externas
+            (ConJur) ficam em aba separada no Radar e não são tratadas como atos oficiais.
           </p>
         </div>
         <div class="radar-home__status" role="status">
@@ -502,7 +510,7 @@ const faqJsonLd = {
               ? formatarDataHora(statusRadar.ultimaExecucaoOk)
               : 'Aguardando primeira coleta'}
           </strong>
-          <span class="small muted">{todasNoticias.length} publicações no acervo</span>
+          <span class="small muted">{noticiasOficiais.length} publicações oficiais e {noticiasAnalise.length} análises jurídicas complementares no acervo</span>
           {atualizacao.desatualizado && (
             <span class="badge badge--warn">Atualização pendente</span>
           )}

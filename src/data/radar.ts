@@ -80,6 +80,25 @@ export const rotuloNaturezaFonte: Record<NaturezaFonteRadar, string> = {
   analise_jornalistica: 'Análise jornalística complementar',
 };
 
+/** Indica se o item é uma publicação de fonte oficial (não uma análise de terceiro). */
+export function ehPublicacaoOficial(noticia: {
+  naturezaFonte?: NaturezaFonteRadar | null;
+}): boolean {
+  return (noticia.naturezaFonte ?? 'oficial') === 'oficial';
+}
+
+/**
+ * Resumos de análise jurídica gerados apenas por regras são genéricos e não
+ * são exibidos como síntese editorial. Só há resumo exibível em análises com
+ * apoio de IA ou em publicações oficiais.
+ */
+export function resumoAnaliseExibivel(noticia: {
+  naturezaFonte?: NaturezaFonteRadar | null;
+  origemResumo?: string | null;
+}): boolean {
+  return ehPublicacaoOficial(noticia) || noticia.origemResumo === 'ia';
+}
+
 export const rotuloStatusVerificacao: Record<StatusVerificacaoRadar, string> = {
   fonte_original_localizada: 'Fonte original localizada',
   confirmada_fonte_oficial: 'Confirmada em fonte oficial',
@@ -170,6 +189,8 @@ export interface FonteRadar {
   nome: string;
   url: string;
   coletaAutomatica: boolean;
+  /** Fonte externa de análise complementar (ex.: ConJur) não é fonte oficial. */
+  naturezaFonte?: NaturezaFonteRadar;
   observacao: string;
 }
 
@@ -265,8 +286,9 @@ export const fontesMonitoradas: FonteRadar[] = [
     nome: 'ConJur — Consultor Jurídico (Tributário)',
     url: 'https://www.conjur.com.br/secao/tributario/',
     coletaAutomatica: true,
+    naturezaFonte: 'analise_juridica',
     observacao:
-      'Feed RSS da seção Tributário ativo como análise jurídica complementar; não confirma obrigação por si só.',
+      'Fonte externa: feed RSS da seção Tributário ativo como análise jurídica complementar; não é órgão oficial e não confirma obrigação por si só.',
   },
 ];
 

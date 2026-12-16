@@ -11,6 +11,7 @@ import {
   categoriasRadar,
   categoriaSlug,
   descricaoRelevancia,
+  ehPublicacaoOficial,
   fontesMonitoradas,
   relevanciasRadar,
   segmentosAfetados,
@@ -27,18 +28,31 @@ const noticias = (await getCollection('noticias')).sort(
     Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),
 );
 
-const contagemCategoria = new Map<string, number>();
-noticias.forEach((noticia) => {
-  contagemCategoria.set(
+const noticiasOficiais = noticias.filter((noticia) => ehPublicacaoOficial(noticia.data));
+const noticiasAnalise = noticias.filter((noticia) => !ehPublicacaoOficial(noticia.data));
+
+const contagemCategoriaOficial = new Map<string, number>();
+noticiasOficiais.forEach((noticia) => {
+  contagemCategoriaOficial.set(
     noticia.data.categoria,
-    (contagemCategoria.get(noticia.data.categoria) ?? 0) + 1,
+    (contagemCategoriaOficial.get(noticia.data.categoria) ?? 0) + 1,
   );
 });
 
-const categoriasComItens = categoriasRadar.filter((categoria) => contagemCategoria.has(categoria));
+const categoriasComItens = categoriasRadar.filter((categoria) =>
+  noticias.some((noticia) => noticia.data.categoria === categoria),
+);
+// Primeiro carregamento renderiza somente as 12 primeiras publicações oficiais,
+// que são o padrão do Radar. O script aplica os filtros completos depois.
+const idsOficiaisIniciais = new Set(noticiasOficiais.slice(0, 12).map((noticia) => noticia.id));
 const atualizacao = statusAtualizacao();
 const fontesAutomaticas = statusRadar.fontes;
-const fontesEditoriais = fontesMonitoradas.filter((fonte) => !fonte.coletaAutomatica);
+const fonteDeAnalise = (id: string) => /conjur/i.test(id);
+const fontesAutomaticasOficiais = fontesAutomaticas.filter((fonte) => !fonteDeAnalise(fonte.id));
+const fontesAutomaticasAnalise = fontesAutomaticas.filter((fonte) => fonteDeAnalise(fonte.id));
+const fontesEditoriais = fontesMonitoradas.filter(
+  (fonte) => !fonte.coletaAutomatica && (fonte.naturezaFonte ?? 'oficial') === 'oficial',
+);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -66,12 +80,12 @@ const jsonLd = {
   />
   <PageHero
     eyebrow="WLF Radar Tributário"
-    titulo="A publicação oficial, separada da leitura automática e da análise."
-    lead="O Radar acompanha canais oficiais e o feed da seção Tributário da ConJur como análise jurídica complementar. Reúne notícias, atos conjuntos, atos técnicos, resoluções e regulamentos que podem afetar a operação fiscal. Cada item informa a fonte, a data, o link original, o status de verificação e o nível de relevância — com espaço claro para a diferença entre informação oficial, análise jurídica complementar, resumo automático e análise da WLF."
+    titulo="A publicação oficial, separada da leitura automática e da análise jurídica complementar."
+    lead="O Radar acompanha canais oficiais e o feed da seção Tributário da ConJur como análise jurídica complementar de fonte externa. Reúne notícias, atos conjuntos, atos técnicos, resoluções e regulamentos que podem afetar a operação fiscal. Cada item informa a fonte, a data, o link original, o status de verificação e o nível de relevância — com espaço claro para a diferença entre informação oficial, análise jurídica complementar, resumo automático e leitura de acompanhamento da WLF."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Radar Tributário' }]}
     meta={[
-      { icone: 'database', texto: `${noticias.length} publicações monitoradas` },
+      { icone: 'database', texto: `${noticiasOficiais.length} publicações oficiais e ${noticiasAnalise.length} análises complementares` },
       { icone: 'clock', texto: `Coleta nominal a cada ${site.radar.intervaloHoras} horas` },
       { icone: 'shield', texto: 'Fontes oficiais, análise complementar e link para o original' },
     ]}
@@ -121,12 +135,13 @@ const jsonLd = {
         </div>
 
         <div class="radar-status">
-          <span class="radar-status__rotulo">Revisão editorial</span>
-          <strong>Informação oficial, resumo e análise</strong>
+          <span class="radar-status__rotulo">Natureza e transparência</span>
+          <strong>Publicações oficiais e análises separadas</strong>
           <span class="small muted">
-            Cada item mostra a fonte, a data, o link original e o status de verificação. O resumo é
-            automático, a análise da WLF está identificada e a análise jurídica complementar da
-            ConJur é sempre separada da informação oficial — sem substituir a leitura do ato.
+            Cada item mostra natureza da fonte, data, link original e status real de verificação. O
+            padrão exibe publicações oficiais; análises jurídicas complementares da ConJur (fonte
+            externa) ficam na aba própria. Conferência automática não é validação jurídica nem
+            revisão humana.
           </span>
         </div>
       </div>
@@ -147,13 +162,42 @@ const jsonLd = {
   <section class="section section--ice" id="publicacoes">
     <div class="container">
       <header class="section-header">
-        <span class="eyebrow">Publicações</span>
-        <h2>Filtre por tema, relevância e período.</h2>
+        <span class="eyebrow">Acervo do Radar</span>
+        <h2>Filtre por natureza, tema, relevância e período.</h2>
         <p class="lead">
-          A classificação de relevância é indicativa e gerada a partir do título e da categoria. Ela
-          não representa urgência legal nem prazo oficial.
+          Por padrão, o Radar mostra apenas publicações de fontes oficiais. As análises jurídicas
+          complementares da ConJur (fonte externa) ficam separadas na aba “Análise jurídica”. A
+          classificação de relevância é indicativa, gerada a partir do título e da categoria, e não
+          representa urgência legal nem prazo oficial.
         </p>
       </header>
+
+      <div class="radar-natureza" role="group" aria-label="Natureza dos itens do Radar">
+        <button
+          type="button"
+          class="radar-natureza__aba"
+          data-natureza-radar="oficiais"
+          aria-pressed="true"
+        >
+          Publicações oficiais <span class="radar-natureza__contagem">{noticiasOficiais.length}</span>
+        </button>
+        <button
+          type="button"
+          class="radar-natureza__aba"
+          data-natureza-radar="analises"
+          aria-pressed="false"
+        >
+          Análise jurídica <span class="radar-natureza__contagem">{noticiasAnalise.length}</span>
+        </button>
+        <button
+          type="button"
+          class="radar-natureza__aba"
+          data-natureza-radar="todas"
+          aria-pressed="false"
+        >
+          Todas <span class="radar-natureza__contagem">{noticias.length}</span>
+        </button>
+      </div>
 
       <form class="filter-bar" data-filtros-radar role="search" aria-label="Filtrar publicações do Radar">
         <div class="form-grid">
@@ -173,8 +217,12 @@ const jsonLd = {
             <select class="select" id="radar-categoria" data-categoria-radar>
               <option value="todas">Todas as categorias</option>
               {categoriasComItens.map((categoria) => (
-                <option value={categoria} data-slug={categoriaSlug(categoria)}>
-                  {categoria} ({contagemCategoria.get(categoria)})
+                <option
+                  value={categoria}
+                  data-slug={categoriaSlug(categoria)}
+                  data-rotulo={categoria}
+                >
+                  {categoria} ({contagemCategoriaOficial.get(categoria) ?? 0})
                 </option>
               ))}
             </select>
@@ -248,7 +296,7 @@ const jsonLd = {
 
         <div class="filter-bar__acoes">
           <p class="contador-resultados" style="margin:0;" data-contador-radar aria-live="polite">
-            {noticias.length} publicações encontradas.
+            {noticiasOficiais.length} publicações oficiais encontradas.
           </p>
           <button type="button" class="btn btn--ghost btn--sm" data-limpar-radar>
             Limpar filtros
@@ -287,20 +335,25 @@ const jsonLd = {
       </details>
 
       <div class="radar-lista" data-lista-radar>
-        {noticias.map((noticia) => <NewsCard noticia={noticia} />)}
+        {noticias.map((noticia) => (
+          <NewsCard
+            noticia={noticia}
+            oculto={!ehPublicacaoOficial(noticia.data) || !idsOficiaisIniciais.has(noticia.id)}
+          />
+        ))}
       </div>
 
       <div class="radar-mais">
         <button type="button" class="btn btn--outline" data-mais-radar hidden>
-          Mostrar mais publicações
+          Mostrar mais itens
         </button>
       </div>
 
       <div class="radar-vazio" data-vazio-radar hidden>
-        <strong>Nenhuma publicação encontrada com esses filtros.</strong>
+        <strong>Nenhum item encontrado com esses filtros.</strong>
         <p>
-          Tente outro termo, amplie o período ou selecione “Todas as categorias”. O Radar não cria
-          publicações: ele organiza o que foi encontrado nas fontes.
+          Tente outro termo, amplie o período, troque a aba de natureza ou selecione “Todas as
+          categorias”. O Radar não cria publicações: ele organiza o que foi encontrado nas fontes.
         </p>
         <button type="button" class="btn btn--outline btn--sm" data-limpar-radar-vazio>
           Limpar filtros
@@ -366,11 +419,12 @@ const jsonLd = {
         </article>
         <article class="card card--gold-top">
           <span class="icon-tile icon-tile--sm"><Icon name="shield" size={20} /></span>
-          <h3>Resumo e análise WLF</h3>
+          <h3>Resumo e leitura automática</h3>
           <p>
-            Síntese automática (por regras ou com apoio de IA) e leitura de acompanhamento da WLF,
-            ambas identificadas como interpretação. Podem conter imprecisões e omissões; não
-            substituem a leitura do original nem constituem orientação fiscal para caso concreto.
+            Síntese automática (por regras ou com apoio de IA) e leitura de acompanhamento gerada
+            automaticamente, sempre identificadas como interpretação e nunca apresentadas como
+            análise jurídica da WLF nem como revisão humana. Podem conter imprecisões e omissões;
+            não substituem a leitura do original nem constituem orientação fiscal para caso concreto.
           </p>
         </article>
       </div>
@@ -416,9 +470,9 @@ const jsonLd = {
             </p>
           </header>
 
-          <h3 class="fontes-subtitulo">Coleta automática nesta execução</h3>
+          <h3 class="fontes-subtitulo">Coleta automática — fontes oficiais</h3>
           <ul class="fonte-status">
-            {fontesAutomaticas.map((fonte) => (
+            {fontesAutomaticasOficiais.map((fonte) => (
               <li>
                 <span class:list={['fonte-status__sinal', fonte.ok ? 'fonte-status__sinal--ok' : 'fonte-status__sinal--erro']}>
                   <Icon name={fonte.ok ? 'check-circle' : 'alert'} size={18} />
@@ -435,6 +489,31 @@ const jsonLd = {
               </li>
             ))}
           </ul>
+
+          {fontesAutomaticasAnalise.length > 0 && (
+            <>
+              <h3 class="fontes-subtitulo">Coleta automática — fonte externa de análise jurídica</h3>
+              <ul class="fonte-status">
+                {fontesAutomaticasAnalise.map((fonte) => (
+                  <li>
+                    <span class:list={['fonte-status__sinal', fonte.ok ? 'fonte-status__sinal--ok' : 'fonte-status__sinal--erro']}>
+                      <Icon name={fonte.ok ? 'check-circle' : 'alert'} size={18} />
+                    </span>
+                    <div>
+                      <strong>{fonte.nome} <span class="badge badge--info">Fonte externa</span></strong>
+                      <span class="small muted">
+                        {fonte.ok
+                          ? `${fonte.itensLidos} itens lidos, ${fonte.itensNovos} novos.`
+                          : `Falha na última coleta: ${fonte.erro ?? 'erro não informado'}.`}
+                        {' '}Análise jurídica complementar: não é órgão oficial e não confirma obrigação tributária por si só.
+                        {fonte.observacao ? ` ${fonte.observacao}` : ''}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
           <h3 class="fontes-subtitulo">Conferência editorial</h3>
           <ul class="source-list">
@@ -454,11 +533,12 @@ const jsonLd = {
 
         <aside class="stack">
           <div class="card card--navy">
-            <h2 class="titulo-claro">Radar com revisão humana</h2>
+            <h2 class="titulo-claro">Acompanhamento editorial da WLF</h2>
             <p>
-              A WLF pode revisar, complementar e contextualizar as publicações do Radar para a
-              realidade da sua empresa. É um acompanhamento editorial, não uma promessa de cobertura
-              total nem de prazo legal.
+              A WLF pode revisar, complementar e contextualizar publicações em trabalho editorial
+              definido em escopo. No acervo, só aparece como “Revisado por humano” o item com
+              revisão editorial efetivamente registrada. A conferência automática não é validação
+              jurídica nem revisão humana, e o Radar não promete cobertura total nem prazo legal.
             </p>
             <a class="btn btn--gold btn--block" href="/contato">
               <Icon name="whatsapp" size={17} />
@@ -483,7 +563,7 @@ const jsonLd = {
 
   <CTABand
     titulo="Quer que o Radar dialogue com a sua operação?"
-    texto="A WLF organiza publicações oficiais, identifica possíveis impactos e transforma o acompanhamento em pauta de decisão — com escopo claro e sem promessa de cobertura total."
+    texto="A WLF organiza publicações oficiais e análises complementares em separado, identifica possíveis impactos e transforma o acompanhamento em pauta de decisão — com escopo claro e sem promessa de cobertura total."
     contexto="radar"
     rotulo="Falar com a WLF"
     rotuloSecundario="Conhecer os planos"
@@ -492,6 +572,59 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
+  .radar-natureza {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .radar-natureza__aba {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--ice-300);
+    border-radius: var(--radius-full, 999px);
+    background: var(--white);
+    color: var(--ink-700);
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  .radar-natureza__aba:hover {
+    border-color: var(--navy-600);
+    color: var(--navy-900);
+  }
+
+  .radar-natureza__aba[aria-pressed='true'] {
+    background: var(--navy-800);
+    border-color: var(--navy-800);
+    color: var(--white);
+  }
+
+  .radar-natureza__aba:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: 2px;
+  }
+
+  .radar-natureza__contagem {
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(3, 12, 26, 0.08);
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+
+  .radar-natureza__aba[aria-pressed='true'] .radar-natureza__contagem {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--gold-200, #f3d98b);
+  }
+
   .radar-painel {
     display: grid;
     gap: 0.9rem;
@@ -692,13 +825,18 @@ const jsonLd = {
     correspondeFiltros,
     criarPreferenciasMeuRadar,
     filtrosComPreferencias,
+    naturezaRadarValida,
     parsePreferenciasMeuRadar,
     parseSalvos,
     serializarPreferenciasMeuRadar,
+    type FiltroNaturezaRadar,
     type FiltrosRadar,
     type ItemRadarFiltravel,
   } from '../../lib/radar-filtros';
 
+  const abasNatureza = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-natureza-radar]'),
+  );
   const campoBusca = document.querySelector<HTMLInputElement>('[data-busca-radar]');
   const selectCategoria = document.querySelector<HTMLSelectElement>('[data-categoria-radar]');
   const selectRelevancia = document.querySelector<HTMLSelectElement>('[data-relevancia-radar]');
@@ -728,6 +866,7 @@ const jsonLd = {
     id: card.dataset.noticiaId ?? '',
     categoria: card.dataset.categoria ?? '',
     relevancia: card.dataset.relevancia ?? '',
+    naturezaFonte: card.dataset.naturezaFonte ?? 'oficial',
     data: card.dataset.data || null,
     busca: card.dataset.busca ?? '',
     afetados: (card.dataset.afetados ?? '').split('|').filter(Boolean),
@@ -735,11 +874,39 @@ const jsonLd = {
     acao: card.dataset.acao === 'com-acao',
   }));
 
+  function naturezaAtual(): FiltroNaturezaRadar {
+    const ativa = abasNatureza.find((aba) => aba.getAttribute('aria-pressed') === 'true');
+    return naturezaRadarValida(ativa?.dataset.naturezaRadar);
+  }
+
+  function selecionarAba(natureza: FiltroNaturezaRadar): void {
+    abasNatureza.forEach((aba) => {
+      aba.setAttribute('aria-pressed', String(aba.dataset.naturezaRadar === natureza));
+    });
+  }
+
+  function atualizarRotulosCategorias(natureza: FiltroNaturezaRadar): void {
+    if (!selectCategoria) return;
+    const contagem = new Map<string, number>();
+    itens.forEach((item) => {
+      const oficial = (item.naturezaFonte ?? 'oficial') === 'oficial';
+      if (natureza === 'oficiais' && !oficial) return;
+      if (natureza === 'analises' && oficial) return;
+      contagem.set(item.categoria, (contagem.get(item.categoria) ?? 0) + 1);
+    });
+    Array.from(selectCategoria.options).forEach((opcao) => {
+      if (opcao.value === 'todas') return;
+      const rotulo = opcao.dataset.rotulo ?? opcao.value;
+      opcao.textContent = `${rotulo} (${contagem.get(opcao.value) ?? 0})`;
+    });
+  }
+
   function filtrosAtuais(): FiltrosRadar {
     return {
       busca: campoBusca?.value ?? '',
       categoria: selectCategoria?.value ?? 'todas',
       relevancia: selectRelevancia?.value ?? 'todas',
+      natureza: naturezaAtual(),
       periodoDias: Number(selectPeriodo?.value ?? '0') || 0,
       afetado: selectAfetado?.value ?? '',
       regime: selectRegime?.value ?? '',
@@ -770,26 +937,53 @@ const jsonLd = {
       card.hidden = indice >= limiteAtual;
     });
 
+    const natureza = naturezaRadarValida(filtros.natureza);
     if (contador) {
       const total = correspondentes.length;
       const exibidas = Math.min(total, limiteAtual);
-      contador.textContent =
-        total === 0
-          ? '0 publicações encontradas.'
-          : total === 1
-            ? '1 publicação encontrada.'
-            : total > exibidas
-              ? `${total} publicações encontradas — ${exibidas} exibidas.`
-              : `${total} publicações encontradas.`;
+      const sufixo = total > exibidas
+        ? ` — ${exibidas} ${natureza === 'todas' ? 'exibidos' : 'exibidas'}`
+        : '';
+      if (natureza === 'analises') {
+        contador.textContent =
+          total === 0
+            ? '0 análises jurídicas complementares encontradas.'
+            : total === 1
+              ? `1 análise jurídica complementar encontrada${sufixo}.`
+              : `${total} análises jurídicas complementares encontradas${sufixo}.`;
+      } else if (natureza === 'todas') {
+        contador.textContent =
+          total === 0
+            ? '0 itens encontrados.'
+            : total === 1
+              ? `1 item encontrado${sufixo}.`
+              : `${total} itens encontrados${sufixo}.`;
+      } else {
+        contador.textContent =
+          total === 0
+            ? '0 publicações oficiais encontradas.'
+            : total === 1
+              ? `1 publicação oficial encontrada${sufixo}.`
+              : `${total} publicações oficiais encontradas${sufixo}.`;
+      }
     }
 
     if (botaoMais) {
       const restantes = Math.max(0, correspondentes.length - limiteAtual);
       botaoMais.hidden = restantes === 0;
-      botaoMais.textContent =
-        restantes === 1
-          ? 'Mostrar mais 1 publicação'
-          : `Mostrar mais publicações (${restantes})`;
+      const rotulo =
+        natureza === 'analises'
+          ? restantes === 1
+            ? 'Mostrar mais 1 análise'
+            : `Mostrar mais análises (${restantes})`
+          : natureza === 'todas'
+            ? restantes === 1
+              ? 'Mostrar mais 1 item'
+              : `Mostrar mais itens (${restantes})`
+            : restantes === 1
+              ? 'Mostrar mais 1 publicação oficial'
+              : `Mostrar mais publicações oficiais (${restantes})`;
+      botaoMais.textContent = rotulo;
     }
 
     if (vazio) vazio.hidden = correspondentes.length > 0;
@@ -847,6 +1041,8 @@ const jsonLd = {
     }
     if (checkPrazo) checkPrazo.checked = aplicados.comPrazo;
     if (checkAcao) checkAcao.checked = aplicados.exigeAcao;
+    selecionarAba(naturezaRadarValida(aplicados.natureza));
+    atualizarRotulosCategorias(naturezaAtual());
     return true;
   }
 
@@ -866,6 +1062,9 @@ const jsonLd = {
       );
       if (opcao) selectCategoria.value = opcao.value;
     }
+    if (params.get('natureza')) {
+      selecionarAba(naturezaRadarValida(params.get('natureza')));
+    }
     if (params.get('prazo') === '1' && checkPrazo) checkPrazo.checked = true;
     if (params.get('acao') === '1' && checkAcao) checkAcao.checked = true;
     if (params.get('salvos') === '1' && checkSalvos) checkSalvos.checked = true;
@@ -884,8 +1083,17 @@ const jsonLd = {
 
   const restaurado = restaurarMeuRadar();
   aplicarParametrosUrl();
+  atualizarRotulosCategorias(naturezaAtual());
   textoMeuRadar(restaurado);
   filtrar();
+
+  abasNatureza.forEach((aba) => {
+    aba.addEventListener('click', () => {
+      selecionarAba(naturezaRadarValida(aba.dataset.naturezaRadar));
+      atualizarRotulosCategorias(naturezaAtual());
+      aoAlterar();
+    });
+  });
 
   [
     campoBusca,
@@ -910,6 +1118,8 @@ const jsonLd = {
 
   function limpar(): void {
     if (campoBusca) campoBusca.value = '';
+    selecionarAba('oficiais');
+    atualizarRotulosCategorias('oficiais');
     if (selectCategoria) selectCategoria.value = 'todas';
     if (selectRelevancia) selectRelevancia.value = 'todas';
     if (selectPeriodo) selectPeriodo.value = '0';

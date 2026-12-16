@@ -17,7 +17,13 @@ import { formatarDataHora } from '../lib/format';
  */
 const noticias = await getCollection('noticias');
 const total = noticias.length;
+const oficiais = noticias.filter(
+  (noticia) => (noticia.data.naturezaFonte ?? 'oficial') === 'oficial',
+).length;
 const comApoioIA = noticias.filter((noticia) => noticia.data.origemResumo === 'ia').length;
+const verificadasIA = noticias.filter(
+  (noticia) => noticia.data.origemResumo === 'ia' && noticia.data.verificado,
+).length;
 const verificadas = noticias.filter((noticia) => noticia.data.verificado).length;
 const parciais = noticias.filter((noticia) => noticia.data.iaVerificacao === 'parcial').length;
 const revisados = noticias.filter((noticia) => noticia.data.revisado).length;
@@ -40,7 +46,7 @@ const ultimaExecucao = statusRadar.ultimaExecucaoOk
   : null;
 const modelos = ia?.modelos?.length ? ia.modelos : [];
 const habilitada = ia?.habilitada ?? statusRadar.iaUtilizada;
-const percentual = comApoioIA > 0 ? Math.round((verificadas / comApoioIA) * 100) : 0;
+const percentual = comApoioIA > 0 ? Math.round((verificadasIA / comApoioIA) * 100) : 0;
 const custo = ia?.custoEstimadoUsd ?? null;
 const custoTexto =
   custo === null
@@ -75,6 +81,10 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
       <dd>{total}</dd>
     </div>
     <div>
+      <dt>Publicações oficiais</dt>
+      <dd>{oficiais}</dd>
+    </div>
+    <div>
       <dt>Com apoio de IA</dt>
       <dd>{comApoioIA}</dd>
     </div>
@@ -95,14 +105,18 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
       <dd>{aguardandoConfirmacao}</dd>
     </div>
     <div>
-      <dt>Revisados por humano</dt>
+      <dt>Revisados por humanos</dt>
       <dd>{revisados}</dd>
     </div>
   </dl>
 
   <p class="transparencia__taxa">
-    <strong>{percentual}%</strong> dos resumos com apoio de IA têm trecho de apoio localizado no
-    texto oficial. Itens sem conferência ficam marcados como “Não verificado”.
+    <strong>{percentual}%</strong> dos itens com resumo apoiado por IA têm trecho de apoio
+    localizado no texto da fonte. Itens sem conferência ficam marcados como “Não verificado”.
+    Conferência automática não é revisão humana nem validação jurídica.
+    {revisados === 0
+      ? ' Nenhum item passou por revisão humana até o momento.'
+      : ` ${revisados} ${revisados === 1 ? 'item passou' : 'itens passaram'} por revisão humana.`}
   </p>
 
   <ul class="transparencia__meta">
@@ -169,8 +183,8 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
     <Icon name="sparkles" size={15} />
     <span>
       Dúvida sobre um tema do Radar? O
-      <a href="/ferramentas/assistente-fiscal">Assistente Fiscal</a> consulta a base revisada da WLF
-      com fonte, data e limites — sem inventar regra, alíquota ou obrigação.
+      <a href="/ferramentas/assistente-fiscal">Assistente Fiscal</a> consulta a base de conteúdo da
+      WLF, com trechos versionados, fonte, data e limites — sem inventar regra, alíquota ou obrigação.
     </span>
   </p>
 
@@ -192,8 +206,9 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
       por si só e deve ser confrontada com a fonte oficial.
     </p>
     <p class="small muted">
-      A conferência automática reduz risco, mas não substitui revisão humana. A WLF revisa itens
-      selecionados e sinaliza a revisão no próprio item.
+      A conferência automática reduz risco, mas não substitui revisão humana nem constitui
+      validação jurídica. A revisão humana é opcional, só é sinalizada no próprio item quando
+      efetivamente realizada (<code>revisado: true</code>) e, até o momento, {revisados === 0 ? 'nenhum item foi revisado por humano.' : `${revisados} ${revisados === 1 ? 'item foi revisado' : 'itens foram revisados'} por humano.`}
     </p>
   </details>
 </section>

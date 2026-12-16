@@ -16,10 +16,14 @@ export const REGIMES_TRIBUTARIOS = [
 
 export const PERIODOS_PERMITIDOS = [0, 7, 30, 90, 365] as const;
 
+export const NATUREZAS_RADAR = ['oficiais', 'analises', 'todas'] as const;
+export type FiltroNaturezaRadar = (typeof NATUREZAS_RADAR)[number];
+
 export interface ItemRadarFiltravel {
   id: string;
   categoria: string;
   relevancia: string;
+  naturezaFonte?: string | null;
   data?: string | null;
   busca?: string | null;
   afetados?: readonly string[] | null;
@@ -31,6 +35,8 @@ export interface FiltrosRadar {
   busca: string;
   categoria: string;
   relevancia: string;
+  /** 'oficiais' é o padrão; 'analises' mostra só análises complementares. */
+  natureza?: FiltroNaturezaRadar;
   periodoDias: number;
   afetado: string;
   regime: string;
@@ -44,6 +50,7 @@ export const FILTROS_PADRAO: FiltrosRadar = {
   busca: '',
   categoria: 'todas',
   relevancia: 'todas',
+  natureza: 'oficiais',
   periodoDias: 0,
   afetado: '',
   regime: '',
@@ -52,6 +59,12 @@ export const FILTROS_PADRAO: FiltrosRadar = {
   apenasSalvos: false,
   salvos: [],
 };
+
+export function naturezaRadarValida(valor: unknown): FiltroNaturezaRadar {
+  return typeof valor === 'string' && (NATUREZAS_RADAR as readonly string[]).includes(valor)
+    ? (valor as FiltroNaturezaRadar)
+    : 'oficiais';
+}
 
 export function normalizarTexto(texto: string | null | undefined): string {
   return String(texto ?? '')
@@ -76,6 +89,11 @@ export function correspondeFiltros(
   if (f.categoria !== 'todas' && item.categoria !== f.categoria) return false;
   if (f.relevancia !== 'todas' && item.relevancia !== f.relevancia) return false;
 
+  const natureza = f.natureza ?? 'oficiais';
+  const itemEhOficial = (item.naturezaFonte ?? 'oficial') === 'oficial';
+  if (natureza === 'oficiais' && !itemEhOficial) return false;
+  if (natureza === 'analises' && itemEhOficial) return false;
+
   const afetados = item.afetados ?? [];
   if (f.afetado && !afetados.includes(f.afetado)) return false;
   if (f.regime && !afetados.includes(f.regime)) return false;
@@ -97,6 +115,8 @@ export interface PreferenciasMeuRadar {
   atualizadoEm: string;
   categoria: string;
   relevancia: string;
+  /** Campo aditivo: preferências antigas sem ele são lidas como 'oficiais'. */
+  natureza: FiltroNaturezaRadar;
   periodoDias: number;
   afetado: string;
   regime: string;
@@ -124,6 +144,7 @@ export function criarPreferenciasMeuRadar(
     atualizadoEm: agora,
     categoria: textoLimitado(filtros.categoria, 'todas'),
     relevancia: textoLimitado(filtros.relevancia, 'todas'),
+    natureza: naturezaRadarValida(filtros.natureza),
     periodoDias: periodoValido(filtros.periodoDias),
     afetado: textoLimitado(filtros.afetado),
     regime: textoLimitado(filtros.regime),
@@ -144,6 +165,7 @@ export function parsePreferenciasMeuRadar(raw: string | null): PreferenciasMeuRa
       atualizadoEm: textoLimitado(obj.atualizadoEm, new Date(0).toISOString(), 40),
       categoria: textoLimitado(obj.categoria, 'todas'),
       relevancia: textoLimitado(obj.relevancia, 'todas'),
+      natureza: naturezaRadarValida(obj.natureza),
       periodoDias: periodoValido(obj.periodoDias),
       afetado: textoLimitado(obj.afetado),
       regime: textoLimitado(obj.regime),
@@ -167,6 +189,7 @@ export function filtrosComPreferencias(
     ...filtros,
     categoria: prefs.categoria,
     relevancia: prefs.relevancia,
+    natureza: prefs.natureza,
     periodoDias: prefs.periodoDias,
     afetado: prefs.afetado,
     regime: prefs.regime,

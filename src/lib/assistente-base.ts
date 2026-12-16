@@ -35,6 +35,8 @@ export type NoticiaBaseAssistente = {
   categoria: string;
   resumoOficial?: string;
   resumo: string;
+  naturezaFonte?: string | null;
+  origemResumo?: string | null;
   quemAfetado?: string[];
   verificado?: boolean;
 };
@@ -317,7 +319,8 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
     });
   }
 
-  // Radar — publicações oficiais já coletadas, com link para o original.
+  // Radar — publicações oficiais e análises jurídicas complementares de
+  // fontes externas ficam separadas e nunca são tratadas como ato oficial.
   const noticias = [...(opcoes.noticias ?? [])]
     .sort(
       (a, b) =>
@@ -327,6 +330,34 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
 
   for (const noticia of noticias) {
     const data = dataIso(noticia.publicadoEm ?? noticia.coletadoEm);
+    const ehAnalise = (noticia.naturezaFonte ?? 'oficial') !== 'oficial';
+    if (ehAnalise) {
+      // Só usa resumo próprio quando há apoio de IA; análises geradas por
+      // regras entram apenas com título, identificação da fonte e link.
+      const resumo =
+        noticia.origemResumo === 'ia' && noticia.resumo.trim() ? noticia.resumo.trim() : '';
+      const texto = resumo
+        ? `Análise jurídica complementar de fonte externa (não é ato oficial), publicada por ${noticia.orgao} em ${data || 'data não informada'}: ${resumo}`
+        : `Análise jurídica complementar de fonte externa (não é ato oficial), publicada por ${noticia.orgao} em ${data || 'data não informada'}. Não confirma obrigação tributária por si só; consulte o link original.`;
+      base.push({
+        id: `radar-${noticia.id}`,
+        titulo: `Radar — análise jurídica complementar (fonte externa): ${noticia.titulo}`,
+        texto: limitarTexto(texto),
+        href: `/radar-tributario/${noticia.id}`,
+        fonteNome: noticia.fonte,
+        fonteUrl: noticia.url,
+        tipo: 'analise_juridica',
+        data: data || revisaoReforma,
+        termos: [
+          noticia.categoria,
+          noticia.orgao,
+          'análise jurídica complementar',
+          ...(noticia.quemAfetado ?? []),
+        ],
+        externo: true,
+      });
+      continue;
+    }
     const resumo = noticia.resumoOficial || noticia.resumo;
     base.push({
       id: `radar-${noticia.id}`,

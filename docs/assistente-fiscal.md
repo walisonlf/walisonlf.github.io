@@ -6,7 +6,7 @@ Revisão desta documentação: 16 de dezembro de 2026
 ## O que foi entregue
 
 O Assistente Fiscal responde perguntas em português do Brasil usando **apenas** uma base
-versionada de trechos já revisados do próprio site. No modo padrão não há geração de
+versionada de trechos do próprio site (conteúdo próprio e publicações do Radar identificadas por natureza). No modo padrão não há geração de
 texto livre, não há backend e nenhuma pergunta sai do navegador.
 
 - **Busca determinística:** normalização (sem acentos, minúsculas, sem pontuação),
@@ -135,7 +135,7 @@ Sem `PUBLIC_IA_ENDPOINT`, o bloco de IA nem é renderizado na página e o site c
 - **Saída renderizada com DOM APIs:** todo texto vindo da base ou do modelo é inserido
   com `textContent`; não há `innerHTML` para conteúdo dinâmico. Links só são criados para
   caminhos internos ou `https://`.
-- **Sem promessa tributária:** a resposta local reproduz trechos revisados; o modo IA é
+- **Sem promessa tributária:** a resposta local reproduz trechos versionados da base; o modo IA é
   interpretação educativa validada por schema e não converte hipótese em obrigação.
 
 ## O que não está ativo / o que não foi medido

@@ -47,7 +47,7 @@ export const site = {
   radar: {
     nome: 'WLF Radar Tributário',
     descricao:
-      'Monitoramento de publicações oficiais que podem afetar a operação fiscal das empresas.',
+      'Monitoramento de publicações oficiais e registro separado de análises jurídicas complementares (ConJur) que podem afetar a operação fiscal das empresas.',
     /** Janela nominal de coleta, em horas (configurada no workflow do GitHub Actions). */
     intervaloHoras: 6,
     /** Após este atraso, o site sinaliza atualização pendente. */

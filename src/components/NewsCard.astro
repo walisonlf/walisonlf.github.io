@@ -5,6 +5,8 @@ import { formatarData } from '../lib/format';
 import {
   categoriaSlug,
   descricaoStatusVerificacao,
+  resumoAnaliseExibivel,
+  rotuloNaturezaFonte,
   rotuloStatusVerificacao,
   statusVerificacaoDaNoticia,
   type RelevanciaRadar,
@@ -13,9 +15,10 @@ import {
 interface Props {
   noticia: CollectionEntry<'noticias'>;
   compacto?: boolean;
+  oculto?: boolean;
 }
 
-const { noticia, compacto = false } = Astro.props;
+const { noticia, compacto = false, oculto = false } = Astro.props;
 const {
   titulo,
   resumo,
@@ -39,24 +42,24 @@ const {
 } = noticia.data;
 const id = noticia.id;
 const statusVerificacao = statusVerificacaoDaNoticia(noticia.data);
-const ehAnalise = naturezaFonte !== 'oficial';
-const rotuloStatusCard = ehAnalise
-  ? 'Análise jurídica'
-  : rotuloStatusVerificacao[statusVerificacao];
+const natureza = naturezaFonte ?? 'oficial';
+const ehAnalise = natureza !== 'oficial';
+const rotuloNaturezaCard = rotuloNaturezaFonte[natureza];
+// O status real nunca é substituído pelo rótulo de natureza: itens em
+// "aguardando_confirmacao" continuam exibindo esse estado no card.
+const rotuloStatusCard = rotuloStatusVerificacao[statusVerificacao];
 const classeStatusCard =
   statusVerificacao === 'confirmada_fonte_oficial'
     ? 'badge--ok'
-    : ehAnalise
+    : statusVerificacao === 'analise_jornalistica_juridica'
       ? 'badge--info'
       : statusVerificacao === 'fonte_original_localizada'
         ? 'badge--navy'
         : 'badge--warn';
-const tituloStatusCard = ehAnalise
-  ? `${rotuloStatusVerificacao[statusVerificacao]}. ${descricaoStatusVerificacao[statusVerificacao]}`
-  : descricaoStatusVerificacao[statusVerificacao];
+const tituloStatusCard = `${rotuloStatusVerificacao[statusVerificacao]}. ${descricaoStatusVerificacao[statusVerificacao]}`;
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const temAcao = Boolean(prazo || acaoSugerida);
-const rotuloLink = ehAnalise ? 'Ler análise' : ehDocumento ? 'Ver documento' : 'Ler publicação';
+const rotuloLink = ehAnalise ? 'Ler análise original' : ehDocumento ? 'Ver documento' : 'Ler publicação';
 
 const classeRelevancia: Record<RelevanciaRadar, string> = {
   Informativo: 'badge--info',
@@ -65,12 +68,13 @@ const classeRelevancia: Record<RelevanciaRadar, string> = {
   Urgente: 'badge--bad',
 };
 
-// Em análise complementar, o card sempre usa a síntese própria da WLF;
-// nunca troca o resumo pela sinopse do veículo no modo compacto.
-const texto = (compacto && !ehAnalise ? resumoOficial || resumo : resumo).slice(
-  0,
-  compacto ? 150 : 230,
-);
+// Em análise complementar gerada por regras, o resumo é um modelo genérico
+// que não substitui a leitura do original: o card exibe apenas título, fonte
+// e link. Só há texto próprio em análise com apoio de IA ou em item oficial.
+const temResumoProprio = resumoAnaliseExibivel(noticia.data);
+const texto = temResumoProprio
+  ? (compacto && !ehAnalise ? resumoOficial || resumo : resumo).slice(0, compacto ? 150 : 230)
+  : '';
 const data = publicadoEm ? formatarData(publicadoEm) : 'Data não informada';
 const busca = [
   titulo,
@@ -105,15 +109,25 @@ const busca = [
   data-prazo={prazo ? 'com-prazo' : 'sem-prazo'}
   data-acao={temAcao ? 'com-acao' : 'sem-acao'}
   data-verificado={verificado ? 'sim' : 'nao'}
-  data-natureza-fonte={naturezaFonte}
+  data-natureza-fonte={natureza}
   data-status-verificacao={statusVerificacao}
+  hidden={oculto ? true : undefined}
 >
   <div class="news-card__topo">
     <a class="badge badge--navy" href={`/radar-tributario/categoria/${categoriaSlug(categoria)}`}>
       {categoria}
     </a>
+    <span
+      class:list={['badge', ehAnalise ? 'badge--info' : 'badge--ok']}
+      data-natureza-badge
+      title={ehAnalise
+        ? 'Análise jurídica complementar: fonte externa; não é ato oficial.'
+        : 'Publicação de fonte oficial.'}
+    >
+      {rotuloNaturezaCard}
+    </span>
     <span class:list={['badge', classeRelevancia[relevancia]]}>{relevancia}</span>
-    {ehDocumento && <span class="badge badge--info">Documento oficial</span>}
+    {ehDocumento && !ehAnalise && <span class="badge badge--info">Documento oficial</span>}
     <span
       class:list={['badge', classeStatusCard]}
       title={tituloStatusCard}
@@ -141,7 +155,9 @@ const busca = [
     <a href={`/radar-tributario/${id}`}>{titulo}</a>
   </h3>
 
-  <p class="news-card__resumo">{texto}{texto.length >= (compacto ? 150 : 230) ? '…' : ''}</p>
+  {texto && (
+    <p class="news-card__resumo">{texto}{texto.length >= (compacto ? 150 : 230) ? '…' : ''}</p>
+  )}
 
   {quemAfetado.length > 0 && (
     <p class="news-card__afetados">

@@ -11,6 +11,10 @@ export interface NoticiaRss {
   resumoOficial?: string | null;
   resumo: string;
   naturezaFonte?: string | null;
+  origemResumo?: string | null;
+  fonte?: string | null;
+  orgao?: string | null;
+  url?: string | null;
   quemAfetado?: readonly string[] | null;
 }
 
@@ -67,11 +71,25 @@ export function gerarRss({
     .slice(0, limite)
     .map((noticia) => {
       const itemLink = `${base}/radar-tributario/${noticia.id}`;
-      const textoBase =
-        noticia.naturezaFonte === 'analise_juridica'
-          ? noticia.resumo
-          : noticia.resumoOficial || noticia.resumo;
-      const descricaoItem = limparSinopseFeed(textoBase).slice(0, 600);
+      const ehAnalise = (noticia.naturezaFonte ?? 'oficial') !== 'oficial';
+      const fonteExterna = (noticia.orgao || noticia.fonte || 'veículo externo').trim();
+      let descricaoItem: string;
+      if (ehAnalise) {
+        // Análise de fonte externa nunca é atribuída à WLF nem tratada como ato
+        // oficial. Sem resumo próprio adequado (ex.: regras), ficam somente a
+        // identificação da fonte e o link original.
+        descricaoItem =
+          noticia.origemResumo === 'ia' && noticia.resumo?.trim()
+            ? `Análise jurídica complementar (fonte externa; não é ato oficial). ${limparSinopseFeed(noticia.resumo)}`
+            : `Análise jurídica complementar publicada por ${fonteExterna} (fonte externa). Não é ato oficial e não confirma obrigação tributária por si só.`;
+        if (noticia.origemResumo !== 'ia' && noticia.url) {
+          descricaoItem += ` Link original: ${noticia.url}`;
+        }
+      } else {
+        descricaoItem = limparSinopseFeed(noticia.resumoOficial || noticia.resumo);
+      }
+      descricaoItem = descricaoItem.slice(0, 600);
+      const creator = ehAnalise ? fonteExterna : siteNome;
       const categorias = [
         `      <category>${escaparXml(noticia.categoria)}</category>`,
         ...(noticia.quemAfetado ?? []).map(
@@ -86,7 +104,10 @@ export function gerarRss({
         `      <guid isPermaLink="true">${escaparXml(itemLink)}</guid>`,
         `      <pubDate>${dataRss(noticia.publicadoEm ?? noticia.coletadoEm)}</pubDate>`,
         categorias,
-        `      <dc:creator>${escaparXml(siteNome)}</dc:creator>`,
+        ...(ehAnalise && noticia.url
+          ? [`      <source url="${escaparXml(noticia.url)}">${escaparXml(fonteExterna)}</source>`]
+          : []),
+        `      <dc:creator>${escaparXml(creator)}</dc:creator>`,
         `      <description>${escaparXml(descricaoItem)}</description>`,
         '    </item>',
       ].join('\n');

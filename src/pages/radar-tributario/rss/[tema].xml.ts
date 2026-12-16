@@ -27,6 +27,10 @@ function paraRss(noticia: CollectionEntry<'noticias'>): NoticiaRss {
     resumoOficial: noticia.data.resumoOficial,
     resumo: noticia.data.resumo,
     naturezaFonte: noticia.data.naturezaFonte,
+    origemResumo: noticia.data.origemResumo,
+    fonte: noticia.data.fonte,
+    orgao: noticia.data.orgao,
+    url: noticia.data.url,
     quemAfetado: noticia.data.quemAfetado,
   };
 }
@@ -47,7 +51,7 @@ export async function getStaticPaths() {
       params: { tema: slug },
       props: {
         titulo: `${site.nome} — Radar Tributário · ${categoria}`,
-        descricao: `Publicações oficiais da categoria ${categoria} monitoradas pelo Radar Tributário, com fonte, data e link original.`,
+        descricao: `Itens do Radar Tributário na categoria ${categoria}, com fonte, data e link original: publicações oficiais e, quando houver, análises jurídicas complementares identificadas como fonte externa.`,
         link: `${site.url}/radar-tributario/categoria/${slug}`,
         selfLink: `${site.url}/radar-tributario/rss/${slug}.xml`,
         noticias: filtradas.map(paraRss),
@@ -64,7 +68,7 @@ export async function getStaticPaths() {
       params: { tema: slug },
       props: {
         titulo: `${site.nome} — Radar Tributário · ${segmento}`,
-        descricao: `Publicações oficiais que afetam ${segmento}, monitoradas pelo Radar Tributário, com fonte, data e link original.`,
+        descricao: `Itens do Radar Tributário que afetam ${segmento}, com fonte, data e link original; análises jurídicas complementares de fonte externa são identificadas no próprio item.`,
         link: `${site.url}/radar-tributario?afetado=${segmentoSlug(segmento)}`,
         selfLink: `${site.url}/radar-tributario/rss/${slug}.xml`,
         noticias: filtradas.map(paraRss),

@@ -33,6 +33,14 @@ const itemBase: ItemRadarFiltravel = {
 
 test('filtros: combina categoria, relevância, busca, afetado, regime, prazo e ação', () => {
   assert.equal(correspondeFiltros(itemBase, {}, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { natureza: 'oficiais' }, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { natureza: 'analises' }, AGORA), false);
+  const analise = { ...itemBase, naturezaFonte: 'analise_juridica' };
+  assert.equal(correspondeFiltros(analise, {}, AGORA), false);
+  assert.equal(correspondeFiltros(analise, { natureza: 'oficiais' }, AGORA), false);
+  assert.equal(correspondeFiltros(analise, { natureza: 'analises' }, AGORA), true);
+  assert.equal(correspondeFiltros(analise, { natureza: 'todas' }, AGORA), true);
+  assert.equal(correspondeFiltros(itemBase, { natureza: 'todas' }, AGORA), true);
   assert.equal(correspondeFiltros(itemBase, { categoria: 'Reforma Tributária' }, AGORA), true);
   assert.equal(correspondeFiltros(itemBase, { categoria: 'NF-e' }, AGORA), false);
   assert.equal(correspondeFiltros(itemBase, { relevancia: 'Relevante' }, AGORA), true);
@@ -100,6 +108,11 @@ test('meu radar: preferências fazem round-trip e descartam JSON inválido', () 
   assert.equal(parsePreferenciasMeuRadar('{quebrado'), null);
   assert.equal(parsePreferenciasMeuRadar('{"versao":99}'), null);
   assert.equal(parsePreferenciasMeuRadar('[]'), null);
+
+  // Preferências antigas sem natureza passam a ler o padrão oficial.
+  const antigas = JSON.parse(serializarPreferenciasMeuRadar(prefs));
+  delete antigas.natureza;
+  assert.equal(parsePreferenciasMeuRadar(JSON.stringify(antigas))?.natureza, 'oficiais');
 });
 
 test('meu radar: período inválido cai para todo o histórico', () => {
@@ -212,7 +225,7 @@ test('rss: gera XML escapado com links, categorias e limite de itens', () => {
   assert.doesNotMatch(xml, /noticia-b/);
 });
 
-test('rss: limpa rodapé de WordPress e usa resumo próprio em itens de análise', () => {
+test('rss: separa natureza, fonte externa e resumo exibível em itens de análise', () => {
   assert.equal(
     limparSinopseFeed(
       'Texto da sinopse do feed. O post Título apareceu primeiro em Consultor Jurídico .',
@@ -235,9 +248,27 @@ test('rss: limpa rodapé de WordPress e usa resumo próprio em itens de análise
         categoria: 'Reforma Tributária',
         coletadoEm: '2026-12-16T12:00:00Z',
         resumoOficial: 'Sinopse bruta do feed. O post Análise apareceu primeiro em Consultor Jurídico .',
-        resumo: 'Resumo próprio da WLF sobre a análise.',
+        resumo: 'Resumo com apoio de IA sobre a análise.',
         naturezaFonte: 'analise_juridica',
+        origemResumo: 'ia',
+        fonte: 'ConJur — Tributário',
+        orgao: 'ConJur — Consultor Jurídico',
+        url: 'https://conjur.com.br/analise-a',
         quemAfetado: ['Serviços'],
+      },
+      {
+        id: 'analise-regras',
+        titulo: 'Análise jurídica gerada por regras',
+        categoria: 'Legislação federal',
+        coletadoEm: '2026-12-16T13:00:00Z',
+        resumoOficial: 'Sinopse do feed.',
+        resumo: 'Resumo genérico por regras que não deve aparecer.',
+        naturezaFonte: 'analise_juridica',
+        origemResumo: 'automatico',
+        fonte: 'ConJur — Tributário',
+        orgao: 'ConJur — Consultor Jurídico',
+        url: 'https://conjur.com.br/analise-regras',
+        quemAfetado: [],
       },
       {
         id: 'oficial-b',
@@ -252,8 +283,21 @@ test('rss: limpa rodapé de WordPress e usa resumo próprio em itens de análise
     ],
   });
 
-  assert.ok(xml.includes('<description>Resumo próprio da WLF sobre a análise.</description>'));
+  assert.ok(
+    xml.includes(
+      '<description>Análise jurídica complementar (fonte externa; não é ato oficial). Resumo com apoio de IA sobre a análise.</description>',
+    ),
+  );
   assert.ok(!xml.includes('Sinopse bruta do feed'));
   assert.ok(!xml.includes('apareceu primeiro em'));
+  assert.ok(xml.includes('<dc:creator>ConJur — Consultor Jurídico</dc:creator>'));
+  assert.ok(xml.includes('<source url="https://conjur.com.br/analise-a">ConJur — Consultor Jurídico</source>'));
+  assert.ok(!xml.includes('Resumo genérico por regras que não deve aparecer'));
+  assert.ok(
+    xml.includes(
+      '<description>Análise jurídica complementar publicada por ConJur — Consultor Jurídico (fonte externa). Não é ato oficial e não confirma obrigação tributária por si só. Link original: https://conjur.com.br/analise-regras</description>',
+    ),
+  );
   assert.ok(xml.includes('<description>Trecho oficial da fonte.</description>'));
+  assert.ok(xml.includes('<dc:creator>WLF Soluções Fiscais</dc:creator>'));
 });

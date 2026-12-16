@@ -2,7 +2,7 @@
  * WLF — Assistente Fiscal fundamentado.
  *
  * Núcleo puro, executado no navegador e testado em Node. A busca é
- * determinística: percorre uma base versionada de trechos já revisados e
+ * determinística: percorre uma base versionada de trechos do site e
  * devolve os mais relevantes com fonte, data e tipo de informação. Não há
  * geração de texto livre no modo local e nenhuma resposta é montada sem
  * trecho de apoio.
@@ -19,6 +19,7 @@ export type TipoEntradaAssistente =
   | 'guia'
   | 'glossario'
   | 'radar'
+  | 'analise_juridica'
   | 'caso'
   | 'plano'
   | 'central';
@@ -46,6 +47,7 @@ export const ROTULOS_TIPO_ASSISTENTE: Record<TipoEntradaAssistente, string> = {
   guia: 'Guia WLF',
   glossario: 'Glossário WLF',
   radar: 'Publicação oficial monitorada',
+  analise_juridica: 'Análise jurídica complementar (fonte externa)',
   caso: 'Caso demonstrativo fictício',
   plano: 'Plano e escopo WLF',
   central: 'Central de Inteligência Fiscal',
@@ -187,6 +189,7 @@ const PRIORIDADE_TIPO: Record<TipoEntradaAssistente, number> = {
   central: 3,
   plano: 4,
   radar: 5,
+  analise_juridica: 5,
   caso: 6,
 };
 

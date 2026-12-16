@@ -8,6 +8,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import {
   categoriasRadar,
   categoriaSlug,
+  ehPublicacaoOficial,
   type CategoriaRadar,
 } from '../../../data/radar';
 
@@ -34,14 +35,25 @@ interface Props {
 }
 
 const { categoria, noticias } = Astro.props;
+const oficiais = noticias.filter((noticia) => ehPublicacaoOficial(noticia.data));
+const analises = noticias.filter((noticia) => !ehPublicacaoOficial(noticia.data));
+const partesQuantidade = [
+  oficiais.length > 0
+    ? `${oficiais.length} ${oficiais.length === 1 ? 'publicação oficial' : 'publicações oficiais'}`
+    : '',
+  analises.length > 0
+    ? `${analises.length} ${analises.length === 1 ? 'análise jurídica complementar' : 'análises jurídicas complementares'} (fonte externa)`
+    : '',
+].filter(Boolean);
+const resumoQuantidade = partesQuantidade.join(' e ');
 const outras = categoriasRadar.filter((item) => item !== categoria);
 ---
 
 <BaseLayout
   titulo={`${categoria}: Radar Tributário | WLF`}
   tituloCompleto
-  descricao={`Publicações oficiais monitoradas pelo WLF Radar Tributário na categoria ${categoria}. Fonte, data e link original em cada item.`}
-  palavrasChave={[categoria, 'radar tributário', 'publicações oficiais', 'reforma tributária']}
+  descricao={`Publicações oficiais e análises jurídicas complementares (fonte externa) no Radar Tributário — ${categoria}. Natureza, fonte e link original.`}
+  palavrasChave={[categoria, 'radar tributário', 'publicações oficiais', 'análise jurídica complementar', 'reforma tributária']}
 >
   <link
     slot="head"
@@ -55,7 +67,7 @@ const outras = categoriasRadar.filter((item) => item !== categoria);
     titulo={categoria}
     lead={
       noticias.length > 0
-        ? `${noticias.length} ${noticias.length === 1 ? 'publicação monitorada' : 'publicações monitoradas'} nesta categoria, com fonte, data e link original.`
+        ? `${resumoQuantidade} nesta categoria, com natureza, fonte, data e link original.`
         : 'Ainda não há publicações desta categoria no Radar. Você pode acompanhar as demais categorias ou consultar as fontes oficiais diretamente.'
     }
     variante="navy"
@@ -65,8 +77,11 @@ const outras = categoriasRadar.filter((item) => item !== categoria);
       { rotulo: categoria },
     ]}
     meta={[
-      { icone: 'database', texto: `${noticias.length} publicações` },
-      { icone: 'shield', texto: 'Fonte e link original em cada item' },
+      {
+        icone: 'database',
+        texto: `${oficiais.length} oficiais · ${analises.length} análises complementares`,
+      },
+      { icone: 'shield', texto: 'Natureza, fonte e link original em cada item' },
       { icone: 'info', texto: 'Classificação de relevância indicativa' },
     ]}
   >
@@ -89,9 +104,28 @@ const outras = categoriasRadar.filter((item) => item !== categoria);
   <section class="section">
     <div class="container">
       {noticias.length > 0 ? (
-        <div class="radar-lista">
-          {noticias.map((noticia) => <NewsCard noticia={noticia} />)}
-        </div>
+        <>
+          {oficiais.length > 0 && (
+            <div class="radar-grupo" data-grupo-natureza="oficiais">
+              <h2 class="radar-grupo__titulo">Publicações oficiais</h2>
+              <div class="radar-lista">
+                {oficiais.map((noticia) => <NewsCard noticia={noticia} />)}
+              </div>
+            </div>
+          )}
+          {analises.length > 0 && (
+            <div class="radar-grupo" data-grupo-natureza="analises">
+              <h2 class="radar-grupo__titulo">Análises jurídicas complementares (fonte externa)</h2>
+              <p class="small muted">
+                Conteúdo publicado pela ConJur, não é ato oficial e não confirma obrigação
+                tributária por si só. Confirme a norma ou decisão em fonte oficial competente.
+              </p>
+              <div class="radar-lista">
+                {analises.map((noticia) => <NewsCard noticia={noticia} />)}
+              </div>
+            </div>
+          )}
+        </>
       ) : (
         <div class="radar-vazio">
           <strong>Nenhuma publicação nesta categoria por enquanto.</strong>
@@ -121,7 +155,7 @@ const outras = categoriasRadar.filter((item) => item !== categoria);
 
   <CTABand
     titulo="Quer acompanhar o que afeta a sua operação?"
-    texto="A WLF organiza publicações oficiais e ajuda a identificar possíveis impactos na sua rotina fiscal — com análise contextual e escopo definido."
+    texto="A WLF organiza publicações oficiais e registra análises complementares em separado, ajudando a identificar possíveis impactos na sua rotina fiscal — com análise contextual e escopo definido."
     contexto="radar"
     rotulo="Falar sobre acompanhamento"
     rotuloSecundario="Entender a Reforma"
@@ -130,6 +164,17 @@ const outras = categoriasRadar.filter((item) => item !== categoria);
 </BaseLayout>
 
 <style>
+  .radar-grupo + .radar-grupo {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--ice-200);
+  }
+
+  .radar-grupo__titulo {
+    font-size: 1.15rem;
+    margin-bottom: 0.75rem;
+  }
+
   .outras-categorias {
     margin-top: 2.5rem;
     border-top: 1px solid var(--ice-200);

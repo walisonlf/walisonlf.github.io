@@ -33,6 +33,21 @@ const NOTICIAS_FIXTURE: NoticiaBaseAssistente[] = [
     quemAfetado: ['Comércio', 'Serviços'],
   },
   {
+    id: '2026-12-16-analise-fixture',
+    titulo: 'Análise jurídica sobre crédito de PIS e Cofins',
+    fonte: 'ConJur — Tributário',
+    orgao: 'ConJur — Consultor Jurídico',
+    url: 'https://conjur.com.br/exemplo-analise',
+    publicadoEm: '2026-12-16T12:00:00.000Z',
+    coletadoEm: '2026-12-16T12:30:00.000Z',
+    categoria: 'Legislação federal',
+    resumoOficial: 'Sinopse do feed.',
+    resumo: 'Resumo genérico gerado por regras que não deve ser exibido.',
+    naturezaFonte: 'analise_juridica',
+    origemResumo: 'automatico',
+    quemAfetado: ['Indústria'],
+  },
+  {
     id: '2026-12-15-noticia-fixture',
     titulo: 'Ajuste temporário no retorno de IBS e CBS',
     fonte: 'Receita Federal — Notícias',
@@ -69,7 +84,7 @@ test('assistente: base reaproveita conteúdo revisado e mantém metadados comple
   }
 
   const tipos = new Set(base.map((entrada) => entrada.tipo));
-  for (const tipo of ['legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'caso', 'plano', 'central'] as TipoEntradaAssistente[]) {
+  for (const tipo of ['legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'analise_juridica', 'caso', 'plano', 'central'] as TipoEntradaAssistente[]) {
     assert.ok(tipos.has(tipo), `tipo ausente na base: ${tipo}`);
   }
 
@@ -92,6 +107,16 @@ test('assistente: base reaproveita conteúdo revisado e mantém metadados comple
   assert.equal(radar.href, '/radar-tributario/2026-12-09-ato-conjunto-exemplo');
   assert.equal(radar.fonteOficial?.url, 'https://www.cgibs.gov.br/upload/arquivos/exemplo.pdf');
   assert.equal(radar.data, '2026-12-09');
+
+  const analise = base.find((entrada) => entrada.id === 'radar-2026-12-16-analise-fixture');
+  assert.ok(analise);
+  assert.equal(analise.tipo, 'analise_juridica');
+  assert.equal(analise.fonteOficial, undefined, 'análise externa não é fonte oficial');
+  assert.match(analise.titulo, /análise jurídica complementar/i);
+  assert.match(analise.texto, /fonte externa/i);
+  assert.doesNotMatch(analise.texto, /Publicação oficial monitorada/i);
+  assert.doesNotMatch(analise.texto, /Resumo genérico gerado por regras/i);
+  assert.match(analise.texto, /link original/i);
 });
 
 test('assistente: limite de notícias e ordenação por data', () => {

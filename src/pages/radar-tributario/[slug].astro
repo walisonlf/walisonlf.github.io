@@ -11,6 +11,8 @@ import {
   descricaoRelevancia,
   descricaoStatusVerificacao,
   descricaoVerificacao,
+  ehPublicacaoOficial,
+  resumoAnaliseExibivel,
   rotuloConfianca,
   rotuloNaturezaFonte,
   rotuloStatusVerificacao,
@@ -71,7 +73,8 @@ const {
 } = noticia.data;
 
 const statusVerificacao = statusVerificacaoDaNoticia(noticia.data);
-const ehAnalise = naturezaFonte !== 'oficial';
+const ehAnalise = !ehPublicacaoOficial(noticia.data);
+const resumoExibivel = resumoAnaliseExibivel(noticia.data);
 const temQuatroCamadas = Boolean(
   oQueInforma || interpretacaoAnalise || impactoEmpresarial || confirmacaoOficial,
 );
@@ -88,6 +91,10 @@ const estadoVerificacao: VerificacaoRadar | null = verificado
   : (iaVerificacao ?? null);
 
 const todas = await getCollection('noticias');
+const naturezaAtual = naturezaFonte ?? 'oficial';
+const todasMesmaNatureza = todas.filter(
+  (item) => (item.data.naturezaFonte ?? 'oficial') === naturezaAtual,
+);
 const relacionadas = selecionarRelacionadas(
   {
     id: noticia.id,
@@ -98,7 +105,7 @@ const relacionadas = selecionarRelacionadas(
     publicadoEm: publicadoEm ?? null,
     coletadoEm,
   },
-  todas.map((item) => ({
+  todasMesmaNatureza.map((item) => ({
     ...item,
     titulo: item.data.titulo,
     resumo: item.data.resumo,
@@ -118,11 +125,18 @@ const classeRelevancia: Record<RelevanciaRadar, string> = {
 };
 
 const dataPublicacao = publicadoEm ? formatarDataLonga(publicadoEm) : 'Data não informada';
-const resumoPrincipal = ehAnalise ? resumo : resumoOficial || resumo;
+const resumoPrincipal = ehAnalise
+  ? resumoExibivel
+    ? resumo
+    : `Análise jurídica complementar publicada por ${fonte}. Não é ato oficial nem confirma obrigação tributária por si só.`
+  : resumoOficial || resumo;
 const sufixoDescricao = ` Fonte: ${fonte}, ${dataPublicacao}.`;
-const descricaoMeta = `${resumir(resumoPrincipal, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
+const descricaoMeta =
+  ehAnalise && !resumoExibivel
+    ? `${resumir(titulo, 68)} | Análise jurídica complementar (${fonte}); não é ato oficial.`.slice(0, 165)
+    : `${resumir(resumoPrincipal, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
 const dataCurta = publicadoEm ? formatarData(publicadoEm) : '';
-const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, dataCurta ? 39 : 52)}${dataCurta ? ` · ${dataCurta}` : ''} | WLF`;
+const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, dataCurta ? (ehAnalise ? 33 : 39) : 52)}${dataCurta ? ` · ${dataCurta}` : ''} | WLF`;
 const dataColeta = formatarDataHora(coletadoEm);
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const impacto = impactoDaCategoria(categoria);
@@ -137,22 +151,36 @@ const linkCompartilharLinkedIn = `https://www.linkedin.com/sharing/share-offsite
 const perguntaAssistente = `${titulo} — ${categoria}`.slice(0, 280);
 const linkAssistente = `/ferramentas/assistente-fiscal?q=${encodeURIComponent(perguntaAssistente)}`;
 
+const origemUrl = (() => {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return url;
+  }
+})();
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'NewsArticle',
   headline: titulo,
-  description: resumoPrincipal,
+  description: ehAnalise && !resumoExibivel ? descricaoMeta : resumoPrincipal,
   datePublished: publicadoEm ?? coletadoEm,
   dateModified: coletadoEm,
   articleSection: categoria,
+  genre: ehAnalise ? 'Análise jurídica complementar (fonte externa)' : 'Publicação oficial',
   inLanguage: 'pt-BR',
   url: `${site.url}/radar-tributario/${noticia.id}`,
   isBasedOn: url,
-  author: {
-    '@type': 'Organization',
-    name: site.nome,
-    url: site.url,
-  },
+  author: ehAnalise
+    ? {
+        '@type': 'Organization',
+        name: orgao,
+        url: origemUrl,
+      }
+    : {
+        '@type': 'Organization',
+        name: site.nome,
+        url: site.url,
+      },
   publisher: {
     '@type': 'Organization',
     name: site.nome,
@@ -250,8 +278,8 @@ const jsonLd = {
           <p>
             <strong>Conteúdo de terceiros.</strong> O texto {ehAnalise ? 'da análise' : 'oficial'}{' '}
             pertence {ehAnalise ? 'ao veículo de origem' : 'ao órgão de origem'}. O Radar cita a
-            publicação com link e atribuição. Resumo automático e análise da WLF são camadas
-            separadas e não substituem a leitura da fonte.
+            publicação com link e atribuição. Resumo automático e leitura de acompanhamento da WLF
+            são camadas separadas do texto original e não substituem a leitura da fonte.
           </p>
         </div>
 
@@ -315,8 +343,8 @@ const jsonLd = {
             <p class="small muted">
               <strong>Natureza deste bloco:</strong>{' '}
               {ehAnalise
-                ? 'síntese interpretativa da análise publicada pela ConJur, organizada pela WLF. Não é o texto original nem confirmação oficial de obrigação.'
-                : 'síntese interpretativa organizada a partir da publicação; não é o texto oficial.'}
+                ? 'síntese interpretativa gerada automaticamente a partir da análise publicada pela ConJur, organizada pela WLF. Não é o texto original nem confirmação oficial de obrigação.'
+                : 'síntese interpretativa gerada automaticamente a partir da publicação; não é o texto oficial.'}
             </p>
             <ol class="camadas">
               <li class="camada">
@@ -358,62 +386,74 @@ const jsonLd = {
             <Icon name="sparkles" size={18} />
             {nResumo}.{' '}
             {ehAnalise
-              ? 'Resumo próprio — síntese da WLF, não é a análise original'
+              ? resumoExibivel
+                ? 'Resumo automático com apoio de IA — não é a análise original'
+                : 'Sem resumo editorial próprio'
               : 'Resumo automático — interpretação, não texto oficial'}
           </h2>
-          <p>
-            <span class:list={['badge', origemResumo === 'ia' ? 'badge--info' : 'badge--navy']}>
-              {origemResumo === 'ia'
-                ? 'Resumo com apoio de IA'
-                : ehAnalise
-                  ? 'Síntese própria por regras'
-                  : 'Resumo automático da fonte'}
-            </span>
-            <span class="badge badge--warn">
-              {ehAnalise ? 'Não é a análise original' : 'Não é o texto oficial'}
-            </span>
-            {estadoVerificacao && (
-              <span
-                class:list={[
-                  'badge',
-                  estadoVerificacao === 'confirmada'
-                    ? 'badge--ok'
-                    : estadoVerificacao === 'parcial'
-                      ? 'badge--warn'
-                      : 'badge--navy',
-                ]}
-              >
-                {estadoVerificacao === 'confirmada'
-                  ? 'Fidelidade conferida'
-                  : estadoVerificacao === 'parcial'
-                    ? 'Verificação parcial'
-                    : 'Não verificado'}
-              </span>
-            )}
-          </p>
-          <p>{resumo}</p>
-          {estadoVerificacao && <p class="small muted">{descricaoVerificacao[estadoVerificacao]}</p>}
-          {trechoApoio && (
-            <details class="trecho-apoio">
-              <summary>
-                {ehAnalise
-                  ? 'Ver trecho de apoio no texto da análise'
-                  : 'Ver trecho de apoio no texto oficial'}
-              </summary>
-              <blockquote>{trechoApoio}</blockquote>
-              <p class="small muted">
-                {ehAnalise
-                  ? 'Trecho localizado no texto da análise pelo verificador automático. A análise não confirma obrigação tributária por si só; leia o contexto completo no link da fonte e confirme a norma ou decisão em fonte oficial.'
-                  : 'Trecho localizado na publicação oficial pelo verificador automático. Leia o contexto completo no link da fonte.'}
+          {ehAnalise && !resumoExibivel ? (
+            <p>
+              Esta análise jurídica complementar é exibida com título, identificação da fonte e
+              link original. Não há resumo editorial próprio adequado para este item; consulte a
+              fonte externa para conhecer o conteúdo.
+            </p>
+          ) : (
+            <>
+              <p>
+                <span class:list={['badge', origemResumo === 'ia' ? 'badge--info' : 'badge--navy']}>
+                  {origemResumo === 'ia'
+                    ? 'Resumo automático com apoio de IA'
+                    : ehAnalise
+                      ? 'Resumo automático por regras'
+                      : 'Resumo automático da fonte'}
+                </span>
+                <span class="badge badge--warn">
+                  {ehAnalise ? 'Não é a análise original' : 'Não é o texto oficial'}
+                </span>
+                {estadoVerificacao && (
+                  <span
+                    class:list={[
+                      'badge',
+                      estadoVerificacao === 'confirmada'
+                        ? 'badge--ok'
+                        : estadoVerificacao === 'parcial'
+                          ? 'badge--warn'
+                          : 'badge--navy',
+                    ]}
+                  >
+                    {estadoVerificacao === 'confirmada'
+                      ? 'Fidelidade conferida'
+                      : estadoVerificacao === 'parcial'
+                        ? 'Verificação parcial'
+                        : 'Não verificado'}
+                  </span>
+                )}
               </p>
-            </details>
+              <p>{resumo}</p>
+              {estadoVerificacao && <p class="small muted">{descricaoVerificacao[estadoVerificacao]}</p>}
+              {trechoApoio && (
+                <details class="trecho-apoio">
+                  <summary>
+                    {ehAnalise
+                      ? 'Ver trecho de apoio no texto da análise'
+                      : 'Ver trecho de apoio no texto oficial'}
+                  </summary>
+                  <blockquote>{trechoApoio}</blockquote>
+                  <p class="small muted">
+                    {ehAnalise
+                      ? 'Trecho localizado no texto da análise pelo verificador automático. A análise não confirma obrigação tributária por si só; leia o contexto completo no link da fonte e confirme a norma ou decisão em fonte oficial.'
+                      : 'Trecho localizado na publicação oficial pelo verificador automático. Leia o contexto completo no link da fonte.'}
+                  </p>
+                </details>
+              )}
+              <p class="small muted">
+                <strong>Natureza deste bloco:</strong>{' '}
+                {ehAnalise
+                  ? 'é um resumo automático produzido a partir da análise publicada — não é texto da WLF nem reprodução do texto original, não é ato oficial e pode conter imprecisões ou perder contexto. Confirme a norma ou decisão em fonte oficial antes de qualquer decisão.'
+                  : 'é uma síntese interpretativa produzida automaticamente a partir do conteúdo coletado — não é reprodução do texto oficial e pode conter imprecisões, omissões ou perder contexto. Confirme sempre no link original antes de qualquer decisão.'}
+              </p>
+            </>
           )}
-          <p class="small muted">
-            <strong>Natureza deste bloco:</strong>{' '}
-            {ehAnalise
-              ? 'é uma síntese própria produzida automaticamente a partir da análise publicada — não é reprodução do texto original nem ato oficial, e pode conter imprecisões ou perder contexto. Confirme a norma ou decisão em fonte oficial antes de qualquer decisão.'
-              : 'é uma síntese interpretativa produzida automaticamente a partir do conteúdo coletado — não é reprodução do texto oficial e pode conter imprecisões, omissões ou perder contexto. Confirme sempre no link original antes de qualquer decisão.'}
-          </p>
         </section>
 
         {temFicha && (
@@ -474,20 +514,20 @@ const jsonLd = {
         <section class="news-bloco news-bloco--wlf">
           <h2>
             <Icon name="shield" size={18} />
-            {nLeitura}. Leitura WLF
+            {nLeitura}. Leitura de acompanhamento da WLF
           </h2>
           <p>
             {revisado ? (
               <span class="badge badge--ok">Revisado pela WLF</span>
             ) : (
-              <span class="badge badge--navy">Leitura automática</span>
+              <span class="badge badge--navy">Leitura automática gerada por regras</span>
             )}
           </p>
           <p>{analiseWlf}</p>
           <p class="small muted">
-            Leitura de acompanhamento gerada a partir do texto {ehAnalise ? 'da análise' : 'oficial'}.
+            Leitura de acompanhamento gerada automaticamente a partir do texto {ehAnalise ? 'da análise' : 'oficial'}.
             {ehAnalise
-              ? 'A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só; confirme a norma ou decisão em fonte oficial.'
+              ? 'Não é análise jurídica da WLF nem confirma obrigação tributária por si só; a ConJur é fonte externa de análise complementar e a norma ou decisão deve ser confirmada em fonte oficial.'
               : 'Não é parecer nem orientação fiscal para caso concreto.'}
           </p>
         </section>
@@ -528,13 +568,20 @@ const jsonLd = {
         </div>
 
         <footer class="news-autoria">
-          <p>
-            <strong>Autoria e curadoria:</strong> {site.nome} — {site.responsavel}.
-          </p>
+          {ehAnalise ? (
+            <p>
+              <strong>Autoria do conteúdo:</strong> {orgao} (fonte externa).{' '}
+              <strong>Curadoria e organização:</strong> {site.nome} — {site.responsavel}.
+            </p>
+          ) : (
+            <p>
+              <strong>Autoria e curadoria:</strong> {site.nome} — {site.responsavel}.
+            </p>
+          )}
           <p>
             <strong>Revisão humana:</strong>{' '}
             {revisado ? 'revisão editorial concluída.' : 'pendente de revisão editorial.'}
-            {' '}Coleta e resumo automatizados em <time datetime={coletadoEm}>{dataColeta}</time>.
+            {' '}Coleta, classificação e sínteses automáticas registradas em <time datetime={coletadoEm}>{dataColeta}</time>.
           </p>
         </footer>
       </div>
@@ -602,11 +649,13 @@ const jsonLd = {
               <Icon name="sparkles" size={15} />
               <span>
                 <strong>Resumo:</strong>
-                {origemResumo === 'ia'
-                  ? 'apoio de IA'
-                  : ehAnalise
-                    ? 'síntese própria por regras'
-                    : 'automático da fonte'}
+                {ehAnalise && !resumoExibivel
+                  ? 'sem resumo editorial próprio (fonte externa)'
+                  : origemResumo === 'ia'
+                    ? 'automático com apoio de IA'
+                    : ehAnalise
+                      ? 'automático por regras'
+                      : 'automático da fonte'}
               </span>
             </li>
             {iaModelo && (
@@ -712,9 +761,9 @@ const jsonLd = {
       <div class="container">
         <header class="section-header">
           <span class="eyebrow">Relacionadas</span>
-          <h2>Publicações relacionadas por tema e público afetado.</h2>
+          <h2>{ehAnalise ? 'Análises complementares relacionadas' : 'Publicações oficiais relacionadas'} por tema e público afetado.</h2>
           <p class="lead">
-            Selecionadas por afinidade de categoria, público afetado e termos do título e do resumo.
+            Selecionadas por afinidade de categoria, público afetado e termos do título e do resumo, mantendo a mesma natureza de fonte.
           </p>
         </header>
         <div class="grid grid-3">
