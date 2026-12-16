@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { urlWhatsApp, type ContextoWhatsApp } from '../lib/whatsapp';
+import { urlWhatsApp, urlWhatsAppComTexto, type ContextoWhatsApp } from '../lib/whatsapp';
 
 interface Props {
   contexto?: ContextoWhatsApp;
@@ -10,6 +10,8 @@ interface Props {
   bloco?: boolean;
   seta?: boolean;
   textoOculto?: string;
+  /** Mensagem específica deste CTA; quando ausente, usa a mensagem do contexto. */
+  mensagem?: string;
 }
 
 const {
@@ -20,7 +22,10 @@ const {
   bloco = false,
   seta = true,
   textoOculto,
+  mensagem,
 } = Astro.props;
+
+const href = mensagem ? urlWhatsAppComTexto(mensagem) : urlWhatsApp(contexto);
 
 const classes = [
   'btn',
@@ -34,7 +39,7 @@ const classes = [
 
 <a
   class={classes}
-  href={urlWhatsApp(contexto)}
+  href={href}
   target="_blank"
   rel="noopener noreferrer"
   data-cta={contexto}

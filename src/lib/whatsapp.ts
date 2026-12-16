@@ -17,9 +17,9 @@ export function urlWhatsAppComTexto(texto: string): string {
   return `${site.whatsapp.base}?text=${encoder(texto)}`;
 }
 
-/** Link de WhatsApp contextualizado pelo nome da ferramenta. */
-export function urlWhatsAppFerramenta(nomeFerramenta: string): string {
-  return urlWhatsAppComTexto(mensagemFerramenta(nomeFerramenta));
+/** Link de WhatsApp contextualizado pelo nome (e, quando houver, pelo slug) da ferramenta. */
+export function urlWhatsAppFerramenta(nomeFerramenta: string, slug?: string): string {
+  return urlWhatsAppComTexto(mensagemFerramenta(nomeFerramenta, slug));
 }
 
 export type { ContextoWhatsApp };

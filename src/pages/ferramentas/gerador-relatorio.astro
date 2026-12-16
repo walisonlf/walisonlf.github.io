@@ -3,12 +3,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import { ferramentasPorSlug } from '../../config/ferramentas';
+import { relacionadosPorFerramenta } from '../../config/relacionados-ferramentas';
+import { urlWhatsAppFerramenta } from '../../lib/whatsapp';
 import { fontesDaFerramenta } from '../../config/fontes-ferramentas';
 import { FONTES_RELATORIO_EXECUTIVO } from '../../lib/ferramentas/relatorio-executivo';
 import '../../styles/diagnostico.css';
 
 const ferramenta = ferramentasPorSlug.get('gerador-relatorio')!;
 const fontes = fontesDaFerramenta(ferramenta.slug);
+const relacionado = relacionadosPorFerramenta[ferramenta.slug];
+const linkWhatsInicial = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
 ---
 
 <BaseLayout
@@ -136,7 +140,7 @@ const fontes = fontesDaFerramenta(ferramenta.slug);
             </button>
             <a
               class="btn btn--ghost"
-              href="#"
+              href={linkWhatsInicial}
               data-whatsapp-relatorio
               target="_blank"
               rel="noopener noreferrer"
@@ -215,6 +219,29 @@ const fontes = fontesDaFerramenta(ferramenta.slug);
       </div>
     </div>
   </section>
+
+  {relacionado && (
+    <section class="section no-print">
+      <div class="container">
+        <header class="section-header">
+          <span class="eyebrow">Continue a leitura</span>
+          <h2>{relacionado.titulo}</h2>
+        </header>
+        <div class="grid grid-3">
+          {relacionado.links.map((link) => (
+            <a class="card card--hover relatorio-relacionado" href={link.href}>
+              <span class="relatorio-relacionado__nome">{link.rotulo}</span>
+              <span class="small muted">{link.descricao}</span>
+              <span class="link-arrow">
+                Abrir
+                <Icon name="arrow-right" size={14} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
 <script>
@@ -383,3 +410,26 @@ const fontes = fontesDaFerramenta(ferramenta.slug);
     atualizarFontes();
   })();
 </script>
+
+<style>
+  .relatorio-relacionado {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    text-decoration: none;
+    color: var(--ink-900);
+  }
+
+  .relatorio-relacionado__nome {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.02rem;
+    color: var(--navy-900);
+  }
+
+  .relatorio-relacionado .link-arrow {
+    margin-top: auto;
+    padding-top: 0.35rem;
+  }
+</style>

@@ -174,16 +174,19 @@
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.65rem;
 }
 
 .source-list li {
   margin: 0;
+  min-width: 0;
 }
 
 .source-list a {
   display: flex;
   align-items: flex-start;
+  min-width: 0;
   gap: 0.6rem;
   min-height: 48px;
   padding: 0.75rem 0.9rem;
@@ -213,11 +216,17 @@
   font-size: 0.9rem;
 }
 
+.source-list a > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .source-list span {
   display: block;
   font-size: 0.8rem;
   color: var(--ink-500);
   margin-top: 0.15rem;
+  overflow-wrap: anywhere;
 }
 
 /* Planos: comparação ------------------------------------------------------ */

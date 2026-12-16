@@ -13,6 +13,8 @@ export type FonteCaso = { nome: string; url: string };
 export type CasoPratico = {
   slug: string;
   titulo: string;
+  /** Título curto para SEO (até 65 caracteres com o sufixo da página). */
+  tituloSeo: string;
   tema: string;
   segmento: string;
   resumo: string;
@@ -71,6 +73,7 @@ export const casosPraticos: CasoPratico[] = [
   {
     slug: 'revisao-icms-st',
     titulo: 'Revisão de ICMS-ST em operações interestaduais',
+    tituloSeo: 'Revisão de ICMS-ST: caso demonstrativo',
     tema: 'ICMS-ST',
     segmento: 'Comércio e distribuição',
     resumo:
@@ -117,6 +120,7 @@ export const casosPraticos: CasoPratico[] = [
   {
     slug: 'difal-operacoes-interestaduais',
     titulo: 'DIFAL em vendas para consumidor final de outro estado',
+    tituloSeo: 'DIFAL interestadual: caso demonstrativo',
     tema: 'DIFAL',
     segmento: 'Comércio eletrônico e varejo',
     resumo:
@@ -162,6 +166,7 @@ export const casosPraticos: CasoPratico[] = [
   {
     slug: 'creditos-tributarios',
     titulo: 'Créditos tributários sem conciliação entre compras e apuração',
+    tituloSeo: 'Créditos tributários: caso demonstrativo',
     tema: 'Créditos tributários',
     segmento: 'Indústria e comércio no Lucro Real',
     resumo:
@@ -207,6 +212,7 @@ export const casosPraticos: CasoPratico[] = [
   {
     slug: 'classificacao-fiscal-ncm-cclasstrib',
     titulo: 'NCM genérico e cClassTrib divergente no cadastro de produtos',
+    tituloSeo: 'NCM e cClassTrib: caso demonstrativo',
     tema: 'NCM e classificação tributária',
     segmento: 'Indústria',
     resumo:
@@ -252,6 +258,7 @@ export const casosPraticos: CasoPratico[] = [
   {
     slug: 'transicao-cbs-ibs',
     titulo: 'Ano de teste: destaque de CBS e IBS sem conciliação com PIS/Cofins',
+    tituloSeo: 'Transição CBS e IBS: caso demonstrativo',
     tema: 'CBS e IBS',
     segmento: 'Serviços e comércio',
     resumo:
@@ -297,6 +304,7 @@ export const casosPraticos: CasoPratico[] = [
   {
     slug: 'precificacao-e-margem',
     titulo: 'Formação de preço com margem apertada em cenário de transição',
+    tituloSeo: 'Precificação e margem: caso demonstrativo',
     tema: 'Precificação',
     segmento: 'Comércio e serviços',
     resumo:
@@ -343,6 +351,7 @@ export const casosPraticos: CasoPratico[] = [
   {
     slug: 'parametrizacao-erp',
     titulo: 'ERP com regra tributária padrão aplicada a exceções da operação',
+    tituloSeo: 'Parametrização de ERP: caso demonstrativo',
     tema: 'Parametrização de ERP',
     segmento: 'Indústria e serviços',
     resumo:

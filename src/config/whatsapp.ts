@@ -49,7 +49,61 @@ export const mensagensWhatsApp = {
 
 export type ContextoWhatsApp = keyof typeof mensagensWhatsApp;
 
-/** Mensagem contextual para ferramentas: inclui o nome da ferramenta utilizada. */
-export function mensagemFerramenta(nomeFerramenta: string): string {
+/**
+ * Mensagens contextuais por ferramenta (slug).
+ * Cada texto cita a finalidade da ferramenta sem prometer economia ou resultado.
+ */
+export const mensagensPorFerramenta: Record<string, string> = {
+  'checklist-reforma-2027':
+    'Olá! Usei o Checklist de Prontidão para a Reforma 2027 da WLF e gostaria de conversar sobre as pendências e prioridades da minha empresa.',
+  'diagnostico-guiado':
+    'Olá! Concluí o Diagnóstico Guiado da WLF e gostaria de conversar sobre o mapa de exposição e o próximo passo para a minha empresa.',
+  'checklist-saude-fiscal':
+    'Olá! Usei o Checklist de Saúde Fiscal da WLF e gostaria de entender como aprofundar os pontos de atenção da minha empresa.',
+  'calculadora-split-payment':
+    'Olá! Usei a Calculadora de Impacto do Split Payment da WLF e gostaria de conversar sobre caixa e capital de giro na minha empresa.',
+  'simulador-cbs-ibs-margem':
+    'Olá! Usei o Simulador CBS/IBS e Margem da WLF e gostaria de conversar sobre preço e margem na minha empresa.',
+  'calculadora-retrabalho-fiscal':
+    'Olá! Usei a Calculadora de Retrabalho Fiscal da WLF e gostaria de conversar sobre retrabalho e controles internos da minha empresa.',
+  'organizador-documentos':
+    'Olá! Usei o Organizador de Documentos da WLF e gostaria de conversar sobre a preparação dos arquivos para um diagnóstico.',
+  'radar-complexidade-operacional':
+    'Olá! Usei o Radar de Complexidade Operacional da WLF e gostaria de conversar sobre os fatores de complexidade da minha operação.',
+  glossario:
+    'Olá! Consultei o Glossário da Reforma da WLF e gostaria de conversar sobre como os termos se aplicam à minha empresa.',
+  'checklist-erp-cadastro':
+    'Olá! Usei o Checklist de Adequação de ERP e Cadastro da WLF e gostaria de conversar sobre cadastro e sistemas para a Reforma 2027.',
+  'plano-preparacao-reforma':
+    'Olá! Montei meu Plano de Preparação para a Reforma Tributária na WLF e gostaria de conversar sobre as etapas e prioridades da minha empresa.',
+  'analisador-fiscal':
+    'Olá! Usei o Analisador Fiscal Local da WLF e gostaria de conversar sobre os achados estruturais encontrados nos meus arquivos.',
+  'gerador-relatorio':
+    'Olá! Gerei um Relatório Executivo Educativo na WLF e gostaria de conversar sobre os próximos passos para a minha empresa.',
+  'assistente-fiscal':
+    'Olá! Usei o Assistente Fiscal da WLF e gostaria de validar como o tema consultado se aplica à minha empresa.',
+};
+
+/** Mensagem contextual para ferramentas: usa o texto do slug quando houver, ou inclui o nome. */
+export function mensagemFerramenta(nomeFerramenta: string, slug?: string): string {
+  if (slug && mensagensPorFerramenta[slug]) return mensagensPorFerramenta[slug];
   return `Olá! Utilizei a ferramenta "${nomeFerramenta}" da WLF e gostaria de conversar sobre os resultados da minha empresa.`;
+}
+
+/** Mensagem contextual para um material da Central de Inteligência Fiscal. */
+export function mensagemCentral(nomeDepartamento: string, ferramentaRotulo?: string): string {
+  const complemento = ferramentaRotulo
+    ? ` Usei também a ferramenta ${ferramentaRotulo} como ponto de partida.`
+    : '';
+  return `Olá! Li o material da Central de Inteligência Fiscal da WLF sobre ${nomeDepartamento} e gostaria de conversar sobre a aplicação na minha empresa.${complemento}`;
+}
+
+/** Mensagem contextual para um caso demonstrativo fictício. */
+export function mensagemCasoPratico(tema: string): string {
+  return `Olá! Li o caso demonstrativo fictício sobre ${tema} na WLF e gostaria de conversar sobre como esse tipo de situação pode ser avaliada na minha empresa.`;
+}
+
+/** Mensagem contextual para um guia aberto. */
+export function mensagemGuia(tituloGuia: string): string {
+  return `Olá! Li o guia "${tituloGuia}" da WLF e gostaria de conversar sobre como aplicar o conteúdo à minha empresa.`;
 }

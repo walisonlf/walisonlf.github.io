@@ -3,27 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import CTABand from '../../components/CTABand.astro';
-import { ferramentas } from '../../config/ferramentas';
+import { ferramentas, iconeGlifo } from '../../config/ferramentas';
 import '../../styles/ferramentas.css';
 
 const categorias = Array.from(new Set(ferramentas.map((f) => f.categoria)));
 
-const iconeMapa: Record<string, string> = {
-  checklist: 'check-circle',
-  saude: 'shield',
-  caixa: 'wallet',
-  simulador: 'percent',
-  retrabalho: 'refresh',
-  documentos: 'file-text',
-  radar: 'target',
-  glossario: 'book',
-  erp: 'database',
-  diagnostico: 'diagnostico',
-  plano: 'layers',
-  analisador: 'search',
-  relatorio: 'printer',
-  assistente: 'sparkles',
-};
 const destaque = ferramentas.find((f) => f.destaque);
 
 const faqJsonLd = {
@@ -143,7 +127,7 @@ const faqJsonLd = {
             data-categoria-card={ferramenta.categoria}
           >
             <span class="icon-tile icon-tile--sm">
-              <Icon name={iconeMapa[ferramenta.icone] ?? 'check-circle'} size={20} />
+              <Icon name={iconeGlifo[ferramenta.icone] ?? 'check-circle'} size={20} />
             </span>
             <span class="tool-index__cat">{ferramenta.categoria}</span>
             <h3>{ferramenta.nome}</h3>

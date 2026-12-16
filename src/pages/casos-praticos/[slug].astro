@@ -4,6 +4,8 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import CTABand from '../../components/CTABand.astro';
 import { avisoCasosPraticos, casosPraticos, type CasoPratico } from '../../data/casos-praticos';
+import { departamentosCentral } from '../../data/central-inteligencia';
+import { mensagemCasoPratico } from '../../config/whatsapp';
 import { formatarDataLonga } from '../../lib/format';
 import { site } from '../../config/site';
 
@@ -22,6 +24,9 @@ const { caso } = Astro.props;
 const dataRevisao = formatarDataLonga(caso.revisao);
 const relacionados = casosPraticos.filter((item) => item.slug !== caso.slug).slice(0, 3);
 const url = `${site.url}/casos-praticos/${caso.slug}`;
+const departamentoRelacionado = departamentosCentral.find((item) => item.caso === caso.slug);
+const linkAssistente = `/ferramentas/assistente-fiscal?q=${encodeURIComponent(caso.titulo)}`;
+const mensagemWhats = mensagemCasoPratico(caso.tema);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -46,7 +51,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  titulo={`Caso demonstrativo: ${caso.titulo}`}
+  titulo={caso.tituloSeo}
   descricao={caso.resumo}
   tipo="article"
   publicadoEm={caso.revisao}
@@ -156,6 +161,33 @@ const jsonLd = {
               </a>
             </article>
           ))}
+          <article class="card card--flat">
+            <span class="eyebrow">Tire uma dúvida com fonte</span>
+            <h3>Assistente Fiscal</h3>
+            <p class="small muted">
+              Consulta trechos revisados da WLF com data, tipo de informação e limites declarados.
+            </p>
+            <a class="btn btn--outline btn--sm" href={linkAssistente}>
+              <Icon name="sparkles" size={15} />
+              Perguntar sobre este tema
+            </a>
+          </article>
+          <article class="card card--flat">
+            <span class="eyebrow">Leitura complementar</span>
+            <h3>{departamentoRelacionado ? departamentoRelacionado.nome : 'Central de Inteligência Fiscal'}</h3>
+            <p class="small muted">
+              {departamentoRelacionado
+                ? 'Material aberto com fundamentação, impactos, exemplos e checklist.'
+                : 'Materiais abertos por departamento com fundamentação, impactos e checklists.'}
+            </p>
+            <a
+              class="btn btn--ghost btn--sm"
+              href={departamentoRelacionado ? `/central-inteligencia-fiscal/${departamentoRelacionado.slug}` : '/central-inteligencia-fiscal/'}
+            >
+              Abrir material
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </article>
         </div>
       </section>
 
@@ -200,6 +232,7 @@ const jsonLd = {
     titulo="Sua situação real não cabe em um exemplo."
     texto="A WLF analisa documentos, cadastros e contexto antes de indicar prioridades. O escopo e o preço são transparentes, e nenhuma conclusão é entregue sem validação."
     contexto="diagnostico"
+    mensagem={mensagemWhats}
     rotulo="Conversar sobre meu caso"
     rotuloSecundario="Ver planos"
     hrefSecundario="/servicos-e-planos"

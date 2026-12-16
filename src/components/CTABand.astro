@@ -10,6 +10,8 @@ interface Props {
   rotuloSecundario?: string;
   hrefSecundario?: string;
   eyebrow?: string;
+  /** Mensagem específica deste bloco; quando ausente, usa a mensagem do contexto. */
+  mensagem?: string;
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   rotuloSecundario,
   hrefSecundario,
   eyebrow = 'Próximo passo',
+  mensagem,
 } = Astro.props;
 ---
 
@@ -31,7 +34,7 @@ const {
       <p>{texto}</p>
     </div>
     <div class="btn-row cta-band__acoes">
-      <CTAWhatsApp contexto={contexto} rotulo={rotulo} variante="gold" tamanho="lg" />
+      <CTAWhatsApp contexto={contexto} rotulo={rotulo} variante="gold" tamanho="lg" mensagem={mensagem} />
       {rotuloSecundario && hrefSecundario && (
         <a class="btn btn--ghost btn--lg" href={hrefSecundario}>{rotuloSecundario}</a>
       )}

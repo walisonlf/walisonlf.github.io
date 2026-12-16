@@ -7,7 +7,7 @@ import PlanCard from '../components/PlanCard.astro';
 import NewsCard from '../components/NewsCard.astro';
 import CTABand from '../components/CTABand.astro';
 import { planos } from '../config/planos';
-import { ferramentas } from '../config/ferramentas';
+import { ferramentas, iconeGlifo } from '../config/ferramentas';
 import { frentesConsultoria } from '../data/consultoria';
 import { faqHome } from '../data/faq';
 import { statusRadar, statusAtualizacao } from '../data/radar';
@@ -448,7 +448,7 @@ const faqJsonLd = {
       <div class="grid grid-3 ferramentas-home">
         {ferramentasDestaque.map((ferramenta) => (
           <a class="card card--hover ferramenta-home__card" href={`/ferramentas/${ferramenta.slug}`}>
-            <span class="icon-tile"><Icon name={ferramenta.icone} size={21} /></span>
+            <span class="icon-tile"><Icon name={iconeGlifo[ferramenta.icone] ?? 'info'} size={21} /></span>
             <div>
               <span class="ferramenta-home__cat">{ferramenta.categoria}</span>
               <h3>{ferramenta.nomeCurto}</h3>

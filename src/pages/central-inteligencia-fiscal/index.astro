@@ -43,7 +43,7 @@ const jsonLd = {
 
 <BaseLayout
   titulo="Central de Inteligência Fiscal"
-  descricao="Materiais abertos por departamento sobre IBS, CBS, Reforma Tributária, cadastro, documentos, preço, caixa e ERP. Com fundamentação, impactos, exemplos, checklists e fontes oficiais."
+  descricao="Materiais abertos por departamento sobre IBS, CBS, Reforma Tributária, cadastro, caixa e ERP. Fundamentação, impactos, checklists e fontes oficiais."
   palavrasChave={['central de inteligência fiscal', 'reforma tributária por departamento', 'IBS e CBS', 'checklist fiscal', 'gestão fiscal']}
   jsonLd={jsonLd}
 >
@@ -69,6 +69,10 @@ const jsonLd = {
         Ver casos demonstrativos
       </a>
     </div>
+    <ul class="hero-links">
+      <li><a href="/ferramentas/assistente-fiscal"><Icon name="sparkles" size={15} /> Perguntar ao Assistente Fiscal</a></li>
+      <li><a href="/ferramentas"><Icon name="layers" size={15} /> Ferramentas gratuitas</a></li>
+    </ul>
   </PageHero>
 
   <section class="section">
@@ -158,10 +162,16 @@ const jsonLd = {
             <li>Use a ferramenta indicada para simular ou organizar a operação.</li>
             <li>Leve as dúvidas que exigem validação humana para a conversa com a WLF.</li>
           </ol>
-          <a class="btn btn--gold btn--sm" href="/ferramentas/diagnostico-guiado">
-            Fazer o diagnóstico guiado
-            <Icon name="arrow-right" size={15} />
-          </a>
+          <div class="btn-row">
+            <a class="btn btn--gold btn--sm" href="/ferramentas/diagnostico-guiado">
+              Fazer o diagnóstico guiado
+              <Icon name="arrow-right" size={15} />
+            </a>
+            <a class="btn btn--outline btn--sm" href="/ferramentas/assistente-fiscal">
+              <Icon name="sparkles" size={15} />
+              Perguntar ao assistente
+            </a>
+          </div>
         </article>
 
         <article class="card">

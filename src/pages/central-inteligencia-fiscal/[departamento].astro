@@ -10,6 +10,7 @@ import {
 import { casosPorSlug } from '../../data/casos-praticos';
 import { formatarDataLonga } from '../../lib/format';
 import { site } from '../../config/site';
+import { mensagemCentral } from '../../config/whatsapp';
 
 export function getStaticPaths() {
   return departamentosCentral.map((departamento) => ({
@@ -27,6 +28,8 @@ const dataRevisao = formatarDataLonga(departamento.revisao);
 const caso = casosPorSlug.get(departamento.caso);
 const outros = departamentosCentral.filter((item) => item.slug !== departamento.slug);
 const url = `${site.url}/central-inteligencia-fiscal/${departamento.slug}`;
+const linkAssistente = `/ferramentas/assistente-fiscal?q=${encodeURIComponent(departamento.titulo)}`;
+const mensagemWhats = mensagemCentral(departamento.nome, departamento.ferramenta.rotulo);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -51,7 +54,7 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  titulo={`Central de Inteligência Fiscal: ${departamento.nome}`}
+  titulo={`Central Fiscal: ${departamento.nome}`}
   descricao={departamento.resumo}
   tipo="article"
   publicadoEm={departamento.revisao}
@@ -196,6 +199,16 @@ const jsonLd = {
             </article>
           )}
         </div>
+        <div class="btn-row" style="margin-top: 1rem;">
+          <a class="btn btn--outline btn--sm" href={linkAssistente}>
+            <Icon name="sparkles" size={15} />
+            Perguntar ao Assistente Fiscal sobre este material
+          </a>
+          <a class="btn btn--ghost btn--sm" href="/servicos-e-planos">
+            Ver planos e escopos
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
       </section>
 
       <section class="guia-secao">
@@ -239,6 +252,7 @@ const jsonLd = {
     titulo={`Quer aplicar essa leitura à realidade de ${departamento.nome.toLowerCase()}?`}
     texto="A WLF parte dos documentos e da operação da empresa, não de uma lista genérica. O escopo, o prazo e o preço são definidos antes da contratação."
     contexto="diagnostico"
+    mensagem={mensagemWhats}
     rotulo="Conversar com a WLF"
     rotuloSecundario="Ver planos e escopos"
     hrefSecundario="/servicos-e-planos"

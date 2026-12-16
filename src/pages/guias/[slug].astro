@@ -13,6 +13,7 @@ import { site } from '../../config/site';
 import { dataHojeSaoPaulo, rotulosStatusCalendario } from '../../lib/calendario';
 import { eventosRelacionados, noticiasRelacionadas } from '../../lib/conteudo-relacionado';
 import { formatarData, formatarDataLonga, resumir } from '../../lib/format';
+import { mensagemGuia } from '../../config/whatsapp';
 
 export function getStaticPaths() {
   return guias
@@ -46,6 +47,8 @@ const datasRelacionadas = eventosRelacionados(eventosCalendario, temaGuia, {
   somenteAPartirDe: dataHojeSaoPaulo(),
 });
 const hubRelacionado = hubsPorSlug.get(guia.hub);
+const linkAssistente = `/ferramentas/assistente-fiscal?q=${encodeURIComponent(guia.titulo)}`;
+const mensagemWhats = mensagemGuia(guia.titulo);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -227,6 +230,21 @@ const jsonLd = {
 
         <div class="card">
           <h2 class="titulo-lateral">
+            <Icon name="sparkles" size={18} />
+            Dúvida sobre este guia?
+          </h2>
+          <p class="small">
+            O Assistente Fiscal consulta trechos revisados da WLF com fonte, data e limites
+            declarados.
+          </p>
+          <a class="btn btn--outline btn--sm btn--block" href={linkAssistente}>
+            Perguntar ao Assistente Fiscal
+            <Icon name="sparkles" size={15} />
+          </a>
+        </div>
+
+        <div class="card">
+          <h2 class="titulo-lateral">
             <Icon name="target" size={18} />
             Precisa de análise individualizada?
           </h2>
@@ -246,7 +264,7 @@ const jsonLd = {
             A primeira conversa serve para entender o contexto e verificar se a WLF é o apoio
             adequado — sem formulário longo e sem compromisso.
           </p>
-          <CTAWhatsApp contexto="servicos" rotulo="Falar com a WLF" variante="gold" bloco />
+          <CTAWhatsApp contexto="servicos" mensagem={mensagemWhats} rotulo="Falar com a WLF" variante="gold" bloco />
         </div>
       </aside>
     </div>
@@ -256,6 +274,7 @@ const jsonLd = {
     titulo="Quer transformar este guia em plano de ação?"
     texto="A WLF avalia cadastro, documentos, preço e caixa da sua operação para priorizar o que precisa ser feito primeiro."
     contexto="reforma"
+    mensagem={mensagemWhats}
     rotulo="Conversar sobre meu cenário"
     rotuloSecundario="Ver planos e prazos"
     hrefSecundario="/servicos-e-planos"

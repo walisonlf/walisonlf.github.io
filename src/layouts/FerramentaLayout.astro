@@ -2,9 +2,10 @@
 import BaseLayout from './BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { ferramentas, type Ferramenta } from '../config/ferramentas';
+import { ferramentas, iconeGlifo, type Ferramenta } from '../config/ferramentas';
 import { urlWhatsAppFerramenta } from '../lib/whatsapp';
 import { fontesDaFerramenta } from '../config/fontes-ferramentas';
+import { relacionadosPorFerramenta } from '../config/relacionados-ferramentas';
 import { formatarDataLonga } from '../lib/format';
 import { site } from '../config/site';
 import '../styles/ferramentas.css';
@@ -30,7 +31,8 @@ const outras = (relacionados.length > 0
   : ferramentas.filter((f) => f.slug !== ferramenta.slug).slice(0, 3));
 
 const dataRevisao = formatarDataLonga(revisao);
-const linkFerramenta = urlWhatsAppFerramenta(ferramenta.nome);
+const linkFerramenta = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
+const relacionado = relacionadosPorFerramenta[ferramenta.slug];
 const fontes = fontesDaFerramenta(ferramenta.slug);
 
 const jsonLd = {
@@ -223,6 +225,24 @@ const jsonLd = {
         </aside>
       </div>
 
+      {relacionado && (
+        <div class="ferramenta-relacionadas no-print">
+          <h2>{relacionado.titulo}</h2>
+          <div class="grid grid-3">
+            {relacionado.links.map((link) => (
+              <a class="card card--hover ferramenta-relacionado-card" href={link.href}>
+                <span class="ferramenta-card__nome">{link.rotulo}</span>
+                <span class="small muted">{link.descricao}</span>
+                <span class="link-arrow">
+                  Abrir
+                  <Icon name="arrow-right" size={14} />
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
       {outras.length > 0 && (
         <div class="ferramenta-relacionadas no-print">
           <h2>Outras ferramentas</h2>
@@ -230,7 +250,7 @@ const jsonLd = {
             {outras.map((item) => (
               <a class="card card--hover ferramenta-card" href={`/ferramentas/${item.slug}`}>
                 <span class="icon-tile icon-tile--sm">
-                  <Icon name={item.icone} size={19} />
+                  <Icon name={iconeGlifo[item.icone] ?? 'info'} size={19} />
                 </span>
                 <span class="ferramenta-card__corpo">
                   <span class="ferramenta-card__nome">{item.nomeCurto}</span>
@@ -378,6 +398,22 @@ const jsonLd = {
   .ferramenta-relacionadas h2 {
     font-size: 1.25rem;
     margin-bottom: 1.25rem;
+  }
+
+  .ferramenta-relacionado-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 1rem 1.1rem;
+    text-decoration: none;
+    color: var(--ink-900);
+    border-radius: var(--radius-md);
+  }
+
+  .ferramenta-relacionado-card .link-arrow {
+    margin-top: auto;
+    padding-top: 0.35rem;
   }
 
   .ferramenta-card {

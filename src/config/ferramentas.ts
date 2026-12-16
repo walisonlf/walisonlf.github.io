@@ -27,6 +27,24 @@ export type IconeNome =
   | 'relatorio'
   | 'assistente';
 
+/** Mapeia o ícone simbólico do catálogo para um glifo disponível em Icon.astro. */
+export const iconeGlifo: Record<IconeNome, string> = {
+  checklist: 'check-circle',
+  saude: 'shield',
+  caixa: 'wallet',
+  simulador: 'percent',
+  retrabalho: 'refresh',
+  documentos: 'file-text',
+  radar: 'target',
+  glossario: 'book',
+  erp: 'database',
+  diagnostico: 'diagnostico',
+  plano: 'layers',
+  analisador: 'search',
+  relatorio: 'printer',
+  assistente: 'sparkles',
+};
+
 export const ferramentas: Ferramenta[] = [
   {
     slug: 'checklist-reforma-2027',
