@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 const noticias = defineCollection({
@@ -9,7 +10,7 @@ const noticias = defineCollection({
     fonte: z.string(),
     fonteId: z.string(),
     orgao: z.string(),
-    url: z.string().url(),
+    url: z.url(),
     publicadoEm: z.string().nullable(),
     coletadoEm: z.string(),
     categoria: z.string(),

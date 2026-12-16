@@ -1345,10 +1345,10 @@ hr {
 }
 
 .radio-cards input {
-  margin-top: 0.2rem;
+  margin-top: 0.15rem;
   accent-color: var(--navy-700);
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   flex: none;
 }
 
