@@ -58,9 +58,10 @@ const jsonLd = {
   datePublished: guia.revisao,
   dateModified: guia.revisao,
   author: {
-    '@type': 'Organization',
-    name: site.nome,
-    url: site.url,
+    '@type': 'Person',
+    name: site.responsavel,
+    jobTitle: site.responsavelCargo,
+    url: `${site.url}/sobre/`,
   },
   publisher: {
     '@type': 'Organization',
@@ -196,8 +197,9 @@ const jsonLd = {
             ))}
           </ul>
           <p class="small muted">
-            Conteúdo revisado em <time datetime={guia.revisao}>{dataRevisao}</time>. Se você
-            identificar uma inconsistência, informe a WLF pelo WhatsApp.
+            Conteúdo revisado em <time datetime={guia.revisao}>{dataRevisao}</time> por
+            {site.responsavel} ({site.nome}). Se você identificar uma inconsistência, informe a WLF
+            pelo WhatsApp.
           </p>
         </section>
 

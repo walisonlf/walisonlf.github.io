@@ -21,7 +21,11 @@ export default defineConfig({
   },
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/404'),
+      // Mantém fora do sitemap páginas noindex ou de erro.
+      filter: (page) =>
+        !['/404', '/ferramentas/diagnostico-guiado/relatorio', '/radar-tributario/reuniao'].some(
+          (rota) => page.includes(rota),
+        ),
       changefreq: 'weekly',
       lastmod: new Date(),
     }),

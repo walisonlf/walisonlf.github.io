@@ -17,7 +17,7 @@ export const faqHome = [
   {
     pergunta: 'Quanto custa?',
     resposta:
-      'O Diagnóstico Essencial custa R$ 990 e o Diagnóstico Completo Reforma 2027 custa R$ 2.200. A Correção Assistida parte de R$ 3.900. Os valores dos R$ 990 são abatidos se houver contratação de um plano maior em até 30 dias.',
+      'O Diagnóstico Essencial custa R$ 990 e o Diagnóstico Completo Reforma 2027 custa R$ 2.200. A Correção Assistida parte de R$ 3.900. O valor dos R$ 990 do Diagnóstico Essencial é abatido se houver contratação de um plano maior em até 30 dias.',
   },
   {
     pergunta: 'A WLF garante economia tributária?',

@@ -49,6 +49,9 @@ jobs:
       - name: Verificar links internos
         run: npm run check:links
 
+      - name: Verificar SEO técnico
+        run: npm run check:seo
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

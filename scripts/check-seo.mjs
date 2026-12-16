@@ -1,0 +1,177 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
+/**
+ * Validação pós-build de SEO técnico e metadados.
+ * Não faz requisições externas: lê os arquivos estáticos gerados em dist/.
+ */
+const wd = process.cwd();
+const dist = path.join(wd, 'dist');
+const carregar = createRequire(path.join(wd, 'package.json'));
+const cheerio = carregar('cheerio');
+
+const SITE = 'https://wlfsolucoesfiscais.online';
+const rotasNoindex = new Set([
+  '/404.html/',
+  '/ferramentas/diagnostico-guiado/relatorio/',
+  '/radar-tributario/reuniao/',
+]);
+
+function walk(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walk(full));
+    else if (entry.name.endsWith('.html')) out.push(full);
+  }
+  return out;
+}
+
+if (!fs.existsSync(dist)) {
+  console.error('ERRO: dist/ não encontrado. Rode npm run build antes de check:seo.');
+  process.exit(1);
+}
+
+const erros = [];
+const avisos = [];
+const files = walk(dist);
+const paginas = [];
+const titulos = new Map();
+const descricoes = new Map();
+
+for (const file of files) {
+  const rel = path.relative(dist, file).replace(/\\/g, '/');
+  const route = '/' + rel.replace(/index\.html$/, '').replace(/\/$/, '');
+  const html = fs.readFileSync(file, 'utf8');
+  const $ = cheerio.load(html);
+  const title = $('title').first().text().replace(/\s+/g, ' ').trim();
+  const desc = ($('meta[name="description"]').attr('content') || '').replace(/\s+/g, ' ').trim();
+  const canonical = $('link[rel="canonical"]').attr('href') || '';
+  const robots = $('meta[name="robots"]').attr('content') || '';
+  const noindex = /noindex/i.test(robots);
+  const h1 = $('h1').map((_, el) => $(el).text().replace(/\s+/g, ' ').trim()).get();
+  const imgsSemAlt = $('img:not([alt])').length;
+  const blankSemNoopener = $('a[target="_blank"]')
+    .filter((_, el) => !/noopener/.test($(el).attr('rel') || ''))
+    .length;
+
+  let jsonLdOk = true;
+  let provaSocialInventada = false;
+  $('script[type="application/ld+json"]').each((_, el) => {
+    try {
+      const dados = JSON.parse($(el).text());
+      const itens = Array.isArray(dados) ? dados : [dados];
+      for (const item of itens) {
+        if (!item || typeof item !== 'object') continue;
+        if (item.aggregateRating || item.review) provaSocialInventada = true;
+      }
+    } catch {
+      jsonLdOk = false;
+    }
+  });
+
+  const ogTitle = ($('meta[property="og:title"]').attr('content') || '').trim();
+  const ogDesc = ($('meta[property="og:description"]').attr('content') || '').trim();
+  const ogImage = ($('meta[property="og:image"]').attr('content') || '').trim();
+  const ogUrl = ($('meta[property="og:url"]').attr('content') || '').trim();
+  const twitterCard = ($('meta[name="twitter:card"]').attr('content') || '').trim();
+
+  const pagina = {
+    route: route === '/' ? '/' : route + '/',
+    file: rel,
+    title,
+    desc,
+    canonical,
+    noindex,
+    h1,
+    jsonLdOk,
+    provaSocialInventada,
+    ogTitle,
+    ogDesc,
+    ogImage,
+    ogUrl,
+    twitterCard,
+    imgsSemAlt,
+    blankSemNoopener,
+    lang: $('html').attr('lang'),
+  };
+  paginas.push(pagina);
+
+  if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
+  if ($('meta[name="viewport"]').length === 0) erros.push(`${pagina.route}: sem meta viewport`);
+  if (!title) erros.push(`${pagina.route}: sem title`);
+  if (!desc) erros.push(`${pagina.route}: sem meta description`);
+  if (!jsonLdOk) erros.push(`${pagina.route}: JSON-LD inválido`);
+  if (imgsSemAlt > 0) erros.push(`${pagina.route}: ${imgsSemAlt} imagem(ns) sem alt`);
+  if (blankSemNoopener > 0) erros.push(`${pagina.route}: ${blankSemNoopener} link(s) target=_blank sem noopener`);
+  if (provaSocialInventada) erros.push(`${pagina.route}: prova social (review/aggregateRating) em JSON-LD`);
+  if (!ogTitle || !ogDesc || !ogImage || !ogUrl || !twitterCard) {
+    erros.push(`${pagina.route}: metadados Open Graph/Twitter incompletos`);
+  }
+
+  if (!noindex) {
+    if (!canonical.startsWith(SITE + '/') || !canonical.endsWith('/')) {
+      erros.push(`${pagina.route}: canonical inválido (${canonical || 'ausente'})`);
+    }
+    if (title.length < 20 || title.length > 65) {
+      avisos.push(`${pagina.route}: title com ${title.length} caracteres`);
+    }
+    if (desc.length < 50 || desc.length > 165) {
+      avisos.push(`${pagina.route}: description com ${desc.length} caracteres`);
+    }
+    if (h1.length !== 1) erros.push(`${pagina.route}: ${h1.length} h1 encontrado(s)`);
+    if (titulos.has(title)) erros.push(`${pagina.route}: title duplicado com ${titulos.get(title)}`);
+    else titulos.set(title, pagina.route);
+    if (descricoes.has(desc)) erros.push(`${pagina.route}: description duplicada com ${descricoes.get(desc)}`);
+    else descricoes.set(desc, pagina.route);
+  }
+}
+
+// Páginas noindex previstas devem continuar fora da indexação.
+for (const rota of rotasNoindex) {
+  const pagina = paginas.find((item) => item.route === rota);
+  if (!pagina) erros.push(`rota noindex esperada não encontrada (${rota})`);
+  else if (!pagina.noindex) erros.push(`${rota}: deveria estar noindex`);
+}
+
+// Sitemap: todas as URLs devem existir, ser indexáveis e ter canonical correspondente.
+const sitemapFile = path.join(dist, 'sitemap-0.xml');
+if (!fs.existsSync(sitemapFile)) {
+  erros.push('sitemap-0.xml não encontrado');
+} else {
+  const xml = fs.readFileSync(sitemapFile, 'utf8');
+  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  if (locs.length === 0) erros.push('sitemap-0.xml sem URLs');
+  const porCanonical = new Map(paginas.filter((p) => p.canonical).map((p) => [p.canonical, p]));
+  for (const loc of locs) {
+    const pagina = porCanonical.get(loc);
+    if (!pagina) {
+      erros.push(`sitemap: URL sem página construída correspondente (${loc})`);
+      continue;
+    }
+    if (pagina.noindex) erros.push(`sitemap: página noindex listada (${loc})`);
+  }
+  for (const pagina of paginas) {
+    if (pagina.noindex || page404(pagina)) continue;
+    if (!locs.includes(pagina.canonical)) erros.push(`sitemap: página indexável ausente (${pagina.canonical})`);
+  }
+  if (!fs.existsSync(path.join(dist, 'sitemap-index.xml'))) erros.push('sitemap-index.xml não encontrado');
+}
+
+function page404(pagina) {
+  return pagina.file === '404.html';
+}
+
+if (avisos.length > 0) {
+  console.warn(`Avisos de SEO (${avisos.length}):`);
+  for (const aviso of avisos) console.warn('  - ' + aviso);
+}
+
+if (erros.length > 0) {
+  console.error(`Falhas de SEO (${erros.length}):`);
+  for (const erro of erros) console.error('  - ' + erro);
+  process.exit(1);
+}
+
+console.log(`OK: SEO técnico validado em ${paginas.length} páginas (${paginas.filter((p) => !p.noindex && !page404(p)).length} indexáveis, ${paginas.filter((p) => p.noindex).length} noindex).`);

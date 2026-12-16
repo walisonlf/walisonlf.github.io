@@ -27,7 +27,8 @@ npm run dev        # http://localhost:4321
 | `npm run check` | checagem de tipos nas páginas Astro |
 | `npm run test` | testes das regras e ferramentas |
 | `npm run check:links` | valida todos os links internos do build |
-| `npm run verify` | check + test + build + links (use antes de publicar) |
+| `npm run check:seo` | valida SEO técnico, metadados e sitemap do build |
+| `npm run verify` | check + test + build + links + SEO (use antes de publicar) |
 | `npm run radar:collect` | coleta notícias do Radar |
 | `npm run radar:doctor` | diagnostica as fontes do Radar |
 | `npm run radar:resumo-semanal` | gera rascunho Markdown do resumo semanal em `radar/rascunhos/` |
@@ -49,6 +50,18 @@ Copie `.env.example` para `.env`:
   para estimar custo no painel de transparência; sem eles o painel exibe tokens.
 
 Nunca versione o `.env`.
+
+## Ferramentas fiscais e documentos
+
+As dez ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend.
+Cada página exibe premissas, limitações e fontes oficiais na lateral e inclui um bloco
+de metodologia que entra apenas na impressão. O botão **Imprimir ou salvar em PDF** usa a
+impressão do navegador (destino "Salvar como PDF") e leva resultado, metodologia,
+limitações e fontes — sem servidor de geração de PDF. As fontes por ferramenta ficam em
+`src/config/fontes-ferramentas.ts`; a avaliação das novas ferramentas candidatas
+(NCM/cClassTrib, comparador de cenários, formação de preços, riscos fiscais e relatório
+2027) está em [`docs/avaliacao-ferramentas.md`](docs/avaliacao-ferramentas.md), e o
+registro da auditoria está em [`docs/auditoria-2026-12.md`](docs/auditoria-2026-12.md).
 
 ## Radar Tributário
 
@@ -131,6 +144,9 @@ O workflow `.github/workflows/radar.yml` roda a coleta **4× por dia, a cada
 manualmente na aba **Actions** (`gh workflow run radar.yml`) ou pelo GitHub CLI.
 Ele commita as notícias novas, o que dispara a publicação.
 
+O workflow `.github/workflows/deploy.yml` roda `check`, `test`, `build`,
+`check:links` e `check:seo` antes de publicar.
+
 Configuração de IA no GitHub (opcional): secret `AI_API_KEY` e variables
 `AI_BASE_URL`, `AI_MODEL` (sequência de modelos separados por vírgula, do
 preferido ao fallback) e `AI_MAX_ITEMS`. Detalhes operacionais, coleta manual,
@@ -141,7 +157,8 @@ revisão editorial e rotação de chave estão em [`docs/operacao.md`](docs/oper
 
 ```
 radar/                 coletor, configuração das fontes e arquivo editorial
-scripts/               utilitários (links, assets)
+docs/                  operação, avaliação de ferramentas e auditoria
+scripts/               utilitários (links, SEO, assets)
 src/components/        componentes de interface
 src/content/news/      notícias do Radar (Markdown)
 src/data/              metadados e status do Radar

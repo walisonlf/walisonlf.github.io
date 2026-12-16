@@ -22,8 +22,8 @@ gh run list --workflow deploy.yml --limit 5
 gh run watch <run-id>
 ```
 
-O workflow executa `npm ci`, `check`, `test`, `build`, `check:links` e publica o
-conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.online`.
+O workflow executa `npm ci`, `check`, `test`, `build`, `check:links`, `check:seo` e
+publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.online`.
 
 > O domínio personalizado é configurado em **Settings → Pages** e o workflow define
 > `SITE_URL=https://wlfsolucoesfiscais.online` no build. No DNS, o domínio raiz aponta
@@ -247,10 +247,62 @@ gh secret set AI_API_KEY   # cola a chave no prompt, sem histórico
 > Segurança: se uma chave for colada em chat, issue ou log, gere uma nova no provedor e
 > atualize o secret. Nunca commite a chave.
 
+## Ferramentas fiscais: metodologia, fontes e PDF
+
+- **Metodologia visível:** cada ferramenta usa `src/layouts/FerramentaLayout.astro` e
+  recebe `premissas`, `limitacoes` e `revisao` da própria página. A lateral mostra
+  premissas, limitações, fontes e contato; um bloco `.ferramenta-metodologia` é exibido
+  apenas na impressão para que o relatório salvo carregue a metodologia completa.
+- **Fontes por ferramenta:** `src/config/fontes-ferramentas.ts` centraliza as fontes
+  oficiais (RFB, Planalto, CGIBS, Portal NF-e, Portal NFS-e e CONFAZ) e é coberto por
+  `tests/ferramentas.test.ts`. Confira os links antes de alterar ou acrescentar fontes.
+- **Impressão/PDF:** o botão "Imprimir ou salvar em PDF" chama `window.print()`. O CSS de
+  impressão oculta formulários, avisos e controles interativos, preservando resultado,
+  conteúdo explicativo, metodologia e fontes. Resultados ainda não calculados
+  (`[hidden]`) não aparecem na impressão. Não há geração de PDF no servidor.
+- **Split payment:** `capitalComprometido` representa o estoque de tributos embutido nos
+  recebíveis B2B em aberto (`retidoMes × prazoMeses`), não custo adicional nem perda de
+  receita; o modelo não compara com o calendário atual de vencimento de tributos. A
+  sensibilidade omite níveis repetidos quando a retenção está em 0% ou 100%.
+- **Revisões:** ao alterar fórmula, premissa, texto de metodologia ou fonte, atualize a
+  data `revisao` da página e rode `npm run verify`.
+
+## SEO técnico, local e GEO
+
+- **Validação automática:** `npm run check:seo` (`scripts/check-seo.mjs`) roda após o
+  build e verifica title/description (presença, tamanho e duplicidade), canonical com
+  barra final no domínio de produção, um único `h1` nas páginas indexáveis, `lang`,
+  viewport, JSON-LD válido, imagens com `alt`, links `target="_blank"` com
+  `noopener`, Open Graph/Twitter, sitemap sem URLs noindex e presença das rotas
+  noindex previstas (`404`, relatório do diagnóstico e modo reunião).
+- **Prova social:** `check:seo` falha se houver `review` ou `aggregateRating` em
+  JSON-LD. O site não publica depoimentos, avaliações, clientes ou certificações
+  inventadas.
+- **SEO local:** Contagem, Belo Horizonte e Betim aparecem no título/descrição da home,
+  no schema `ProfessionalService` (`areaServed`), em Sobre, Contato, FAQ e Betim também
+  no conteúdo. Não há endereço físico nem CNPJ cadastrados (`site.endereco` e
+  `site.cnpj` são `null`) e não foram criadas páginas locais artificiais.
+- **GEO (conteúdo para busca com IA):** autor e revisor identificados
+  (`Walison Leopoldino Ferreira`), datas de revisão reais, fontes oficiais linkadas em
+  guias, hubs, notícias e ferramentas, FAQ com `FAQPage` e respostas diretas no corpo
+  das páginas. Ao criar ou revisar conteúdo, preserve essas âncoras de confiança.
+- **GSC e GA:** o repositório não contém IDs de Search Console nem de Google Analytics;
+  nenhum ID foi inventado. Se forem fornecidos IDs reais pelo responsável, adicione-os
+  em `BaseLayout`/configuração com validação e sem coletar dados nas ferramentas.
+
+## Avaliação de novas ferramentas e auditoria
+
+- A avaliação de NCM/cClassTrib, comparador de cenários, formação de preços, riscos
+  fiscais e relatório 2027 está em `docs/avaliacao-ferramentas.md`.
+- O registro da auditoria completa, com os 20 itens classificados e evidências, está em
+  `docs/auditoria-2026-12.md`.
+
 ## Roteiro de conferência antes de publicar
 
-- `npm run verify` verde (check, testes, build e links internos).
+- `npm run verify` verde (check, testes, build, links internos e SEO técnico).
 - Nenhuma ocorrência de `Ferreira Sol` no repositório.
 - Preços, prazos e escopo dos planos coerentes com `src/config/planos.ts` e as páginas.
 - Exemplos e entregáveis ilustrativos marcados como exemplo.
 - Revisão responsiva básica e leitura das páginas novas.
+- Em alterações de ferramentas, conferir também a impressão (formulários ocultos,
+  metodologia e fontes visíveis) e as fontes oficiais em `fontes-ferramentas.ts`.

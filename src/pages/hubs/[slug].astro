@@ -26,7 +26,7 @@ interface Props {
 }
 
 const { hub } = Astro.props;
-const tituloMeta = `${resumir(hub.nome, 52)} | WLF`;
+const tituloMeta = `${resumir(hub.nome, 52)} | WLF Soluções Fiscais`;
 const descricaoMeta = resumir(hub.descricao, 158);
 const noticias = await getCollection('noticias');
 const porId = new Map(noticias.map((noticia) => [noticia.id, noticia]));
