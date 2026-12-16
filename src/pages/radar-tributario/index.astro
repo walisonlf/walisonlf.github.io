@@ -82,19 +82,13 @@ const jsonLd = {
         <Icon name="arrow-right" size={16} />
       </a>
       <a class="btn btn--ghost btn--lg" href="#como-funciona">Como o Radar funciona</a>
-      <a class="btn btn--ghost btn--lg" href="/radar-tributario/rss.xml" type="application/rss+xml">
-        <Icon name="rss" size={16} />
-        Assinar RSS
-      </a>
-      <a class="btn btn--ghost btn--lg" href="/calendario-tributario">
-        <Icon name="calendar" size={16} />
-        Calendário fiscal
-      </a>
-      <a class="btn btn--ghost btn--lg" href="/hubs">
-        <Icon name="layers" size={16} />
-        Hubs temáticos
-      </a>
     </div>
+
+    <ul class="hero-links">
+      <li><a href="/radar-tributario/rss.xml" type="application/rss+xml"><Icon name="rss" size={15} /> Assinar RSS</a></li>
+      <li><a href="/calendario-tributario"><Icon name="calendar" size={15} /> Calendário fiscal</a></li>
+      <li><a href="/hubs"><Icon name="layers" size={15} /> Hubs temáticos</a></li>
+    </ul>
   </PageHero>
 
   <section class="section">
@@ -292,6 +286,12 @@ const jsonLd = {
 
       <div class="radar-lista" data-lista-radar>
         {noticias.map((noticia) => <NewsCard noticia={noticia} />)}
+      </div>
+
+      <div class="radar-mais">
+        <button type="button" class="btn btn--outline" data-mais-radar hidden>
+          Mostrar mais publicações
+        </button>
       </div>
 
       <div class="radar-vazio" data-vazio-radar hidden>
@@ -654,6 +654,16 @@ const jsonLd = {
     background: var(--navy-800);
     color: var(--white);
   }
+
+  .radar-mais {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+  }
+
+  .radar-mais .btn[hidden] {
+    display: none;
+  }
 </style>
 
 <script>
@@ -683,6 +693,10 @@ const jsonLd = {
   const contador = document.querySelector<HTMLElement>('[data-contador-radar]');
   const vazio = document.querySelector<HTMLElement>('[data-vazio-radar]');
   const statusMeuRadar = document.querySelector<HTMLElement>('[data-meu-radar-status]');
+  const botaoMais = document.querySelector<HTMLButtonElement>('[data-mais-radar]');
+  const LIMITE_PUBLICACOES = 12;
+  let limiteAtual = LIMITE_PUBLICACOES;
+  let assinaturaFiltros = '';
 
   let salvos: string[] = [];
   try {
@@ -718,20 +732,54 @@ const jsonLd = {
   }
 
   function aplicarFiltros(filtros: FiltrosRadar): void {
-    let visiveis = 0;
+    const assinatura = JSON.stringify(filtros);
+    if (assinatura !== assinaturaFiltros) {
+      assinaturaFiltros = assinatura;
+      limiteAtual = LIMITE_PUBLICACOES;
+    }
+
+    const correspondentes: HTMLElement[] = [];
+
     cards.forEach((card, indice) => {
       const item = itens[indice];
-      const visivel = !item || correspondeFiltros(item, filtros);
-      card.hidden = !visivel;
-      if (visivel) visiveis += 1;
+      const corresponde = !item || correspondeFiltros(item, filtros);
+      if (corresponde) correspondentes.push(card);
+      else card.hidden = true;
+    });
+
+    correspondentes.forEach((card, indice) => {
+      card.hidden = indice >= limiteAtual;
     });
 
     if (contador) {
+      const total = correspondentes.length;
+      const exibidas = Math.min(total, limiteAtual);
       contador.textContent =
-        visiveis === 1 ? '1 publicação encontrada.' : `${visiveis} publicações encontradas.`;
+        total === 0
+          ? '0 publicações encontradas.'
+          : total === 1
+            ? '1 publicação encontrada.'
+            : total > exibidas
+              ? `${total} publicações encontradas — ${exibidas} exibidas.`
+              : `${total} publicações encontradas.`;
     }
-    if (vazio) vazio.hidden = visiveis > 0;
+
+    if (botaoMais) {
+      const restantes = Math.max(0, correspondentes.length - limiteAtual);
+      botaoMais.hidden = restantes === 0;
+      botaoMais.textContent =
+        restantes === 1
+          ? 'Mostrar mais 1 publicação'
+          : `Mostrar mais publicações (${restantes})`;
+    }
+
+    if (vazio) vazio.hidden = correspondentes.length > 0;
   }
+
+  botaoMais?.addEventListener('click', () => {
+    limiteAtual += LIMITE_PUBLICACOES;
+    aplicarFiltros(filtrosAtuais());
+  });
 
   function textoMeuRadar(restaurado: boolean): void {
     if (!statusMeuRadar) return;

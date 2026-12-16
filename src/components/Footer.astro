@@ -262,7 +262,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
   .footer__base {
     border-top: 1px solid rgba(255, 255, 255, 0.09);
     /* Espaço para o botão flutuante do WhatsApp não cobrir os links legais. */
-    padding-block: 1.35rem 5rem;
+    padding-block: 1.35rem 2rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -298,6 +298,12 @@ import { urlWhatsApp } from '../lib/whatsapp';
   .footer__legais a:hover {
     color: var(--gold-300);
     text-decoration: underline;
+  }
+
+  @media (min-width: 640px) {
+    .footer__base {
+      padding-bottom: 5rem;
+    }
   }
 
   @media (min-width: 700px) {

@@ -14,6 +14,13 @@
   --navy-600: #2a5890;
   --navy-500: #3f72ad;
 
+  /* Azul tecnológico (dados, Radar e estados informativos) */
+  --tech-700: #0f4c9c;
+  --tech-600: #1663c7;
+  --tech-500: #2b7ce0;
+  --tech-200: #c2d8f4;
+  --tech-100: #e7f0fb;
+
   /* Dourado (destaque) */
   --gold-600: #a8862f;
   --gold-500: #c9a548;
@@ -33,6 +40,13 @@
   --ink-600: #47596f;
   --ink-500: #5f7189;
   --ink-400: #8192a8;
+
+  /* Linhas e superfícies */
+  --line: #dfe6ef;
+  --line-strong: #c9d4e2;
+  --surface: #ffffff;
+  --surface-alt: #f7f9fc;
+  --surface-paper: #fbfcfe;
 
   /* Indicadores de situação (uso restrito) */
   --ok-700: #14613e;
@@ -248,6 +262,18 @@ hr {
   border-block: 1px solid var(--ice-100);
 }
 
+.section--paper {
+  background: var(--surface-paper);
+}
+
+.section--tight {
+  padding-block: clamp(2.9rem, 5vw, 4.5rem);
+}
+
+.section--flush-top {
+  padding-top: 0;
+}
+
 .section--navy {
   background: linear-gradient(160deg, var(--navy-900) 0%, var(--navy-850) 45%, var(--navy-950) 100%);
   color: #d7e1ee;
@@ -276,6 +302,27 @@ hr {
 .section-header--center {
   margin-inline: auto;
   text-align: center;
+}
+
+.section-header--wide {
+  max-width: 880px;
+}
+
+.section-header--split {
+  max-width: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.section-header--split > div {
+  max-width: 700px;
+}
+
+.section-header--split .btn-row {
+  padding-bottom: 0.15rem;
 }
 
 .section-header p {
@@ -553,6 +600,44 @@ hr {
   align-items: center;
 }
 
+.hero-links {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.35rem;
+  padding: 0;
+  margin: 1.15rem 0 0;
+  font-size: 0.88rem;
+}
+
+.hero-links li {
+  margin: 0;
+}
+
+.hero-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 38px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--navy-700);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.hero-links a:hover {
+  border-bottom-color: currentColor;
+}
+
+.page-hero--navy .hero-links a {
+  color: #d3dfee;
+}
+
+.page-hero--navy .hero-links a:hover {
+  color: var(--gold-300);
+}
+
 .link-arrow {
   display: inline-flex;
   align-items: center;
@@ -633,6 +718,60 @@ hr {
 
 .card p:last-child {
   margin-bottom: 0;
+}
+
+.card--flat {
+  box-shadow: none;
+}
+
+.card--bordered {
+  border-color: var(--line);
+}
+
+.card--accent {
+  border-top: 3px solid var(--gold-500);
+}
+
+.card--tech {
+  border-top: 3px solid var(--tech-500);
+}
+
+.card__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-500);
+  margin-bottom: 0.7rem;
+}
+
+.card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--navy-800);
+  text-decoration: none;
+}
+
+.card__link svg {
+  transition: transform var(--dur) var(--ease);
+}
+
+.card__link:hover svg {
+  transform: translateX(3px);
+}
+
+.card--navy .card__link {
+  color: var(--gold-300);
 }
 
 .icon-tile {
@@ -719,6 +858,11 @@ hr {
 .badge--info {
   background: var(--info-100);
   color: var(--info-700);
+}
+
+.badge--tech {
+  background: var(--tech-100);
+  color: var(--tech-700);
 }
 
 .badge--navy {
