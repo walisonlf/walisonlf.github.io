@@ -265,7 +265,8 @@ export const fontesMonitoradas = [
     nome: 'Diário Oficial da União',
     url: 'https://www.in.gov.br/',
     coletaAutomatica: false,
-    observacao: 'Acesso automatizado bloqueado (HTTP 403) na verificação. Consulta manual.',
+    observacao:
+      'Redireciona para a Imprensa Nacional (gov.br/imprensanacional); sem feed estável para coleta automática. Consulta manual.',
   },
   {
     id: 'nfe',
@@ -291,16 +292,18 @@ export const fontesMonitoradas = [
   {
     id: 'sefaz',
     nome: 'Secretarias Estaduais de Fazenda',
-    url: 'https://www.confaz.fazenda.gov.br/menu-de-apoio/secretarias-de-fazenda-financas-e-tributacao',
+    url: 'https://www.confaz.fazenda.gov.br/menu-de-apoio/secretarias%20de%20fazenda%20financas%20e%20tributacao',
     coletaAutomatica: false,
-    observacao: 'Cada UF publica em formato próprio. Acompanhamento manual por estado.',
+    observacao:
+      'Cada UF publica em formato próprio. Acompanhamento manual por estado (link do CONFAZ corrigido na auditoria de 16/12/2026).',
   },
   {
     id: 'simples',
     nome: 'Simples Nacional',
-    url: 'https://www8.receitafederal.gov.br/SimplesNacional/',
+    url: 'https://www8.receita.fazenda.gov.br/simplesnacional/',
     coletaAutomatica: false,
-    observacao: 'Atos e prazos exigem conferência editorial.',
+    observacao:
+      'Atos e prazos exigem conferência editorial (portal oficial no domínio legado ativo, verificado em 16/12/2026).',
   },
   {
     id: 'planalto',

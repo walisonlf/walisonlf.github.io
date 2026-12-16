@@ -215,7 +215,8 @@ export const fontesMonitoradas: FonteRadar[] = [
     nome: 'Diário Oficial da União',
     url: 'https://www.in.gov.br/',
     coletaAutomatica: false,
-    observacao: 'Acesso automatizado bloqueado na verificação; consulta manual.',
+    observacao:
+      'Redireciona para a Imprensa Nacional; sem feed estável para coleta automática. Consulta manual.',
   },
   {
     id: 'nfe',
@@ -248,9 +249,9 @@ export const fontesMonitoradas: FonteRadar[] = [
   {
     id: 'simples',
     nome: 'Simples Nacional',
-    url: 'https://www.gov.br/receitafederal/pt-br/portais/simples-nacional',
+    url: 'https://www8.receita.fazenda.gov.br/simplesnacional/',
     coletaAutomatica: false,
-    observacao: 'Atos e prazos com conferência editorial.',
+    observacao: 'Atos e prazos com conferência editorial; portal oficial verificado em 16/12/2026.',
   },
   {
     id: 'planalto',

@@ -35,7 +35,16 @@ publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.onlin
 - Fontes e limites: `radar/sources.config.mjs`.
 - Coletor: `radar/collect.mjs` — baixa, filtra, deduplica, classifica, (opcionalmente)
   enriquece com IA e grava notícias em `src/content/news/`, estado em `radar/state.json`
-  e saúde em `src/data/radar-status.json`.
+  e saúde em `src/data/radar-status.json`. A IA roda somente em itens novos, depois dos
+  filtros de deduplicação e escopo.
+- **ConJur — Tributário:** única fonte de análise desta etapa. Consome apenas o feed RSS
+  oficial `https://www.conjur.com.br/secao/tributario/feed/`, com `respeitarRobots: true`,
+  sem baixar a página do artigo e sem reproduzir o texto integral. Cada item recebe
+  `naturezaFonte: analise_juridica`, resumo próprio, categoria, relevância, segmentos
+  afetados e as quatro camadas separadas (o que a publicação informa; interpretação e
+  análise; possível impacto empresarial; o que precisa de confirmação oficial). A ConJur é
+  análise jurídica complementar e **não confirma obrigação tributária por si só**; falha
+  dela não interrompe as demais fontes.
 - Agendamento: `.github/workflows/radar.yml` — cron `17 3,9,15,21 * * *` (UTC), ou seja,
   00h, 06h, 12h e 18h de Brasília, além de dispatch manual.
 - O próprio workflow commita notícias/estado/status e dispara o deploy (permissão
@@ -48,20 +57,44 @@ npm run radar:doctor                    # diagnostica fontes sem gravar nada
 npm run radar:collect -- --dry-run      # simula a coleta
 npm run radar:collect                   # coleta real (grava notícias/estado/status)
 npm run radar:collect -- --fonte=nfse-noticias
+npm run radar:collect -- --dry-run --fonte=conjur-tributario
 ```
 
 ### Fontes inativas ou limitadas (documentar com honestidade)
 
-Algumas fontes não permitem coleta automática estável (robots.txt, bloqueio 403,
-TLS ou falta de endpoint). Elas permanecem listadas como inativas ou monitoradas
-manualmente em `radar/sources.config.mjs`, com observação explicando o motivo
-(ex.: Portal NF-e TLS, DOU 403, limitações de CONFAZ/Fazenda/Planalto).
+Algumas fontes não permitem coleta automática estável (robots.txt, bloqueio,
+TLS ou falta de endpoint). Elas permanecem listadas como monitoradas manualmente em
+`radar/sources.config.mjs`, com observação explicando o motivo. A auditoria de
+16/12/2026 está em `docs/auditoria-fontes-radar-2026-12.md`: as 7 fontes ativas
+originais e a ConJur responderam; nenhuma fonte foi removida. Duas URLs de fontes
+monitoradas editoriais foram corrigidas para o endereço oficial ativo da mesma fonte
+(SEFAZ/CONFAZ e Simples Nacional). O Portal NF-e segue com falha de TLS no cliente
+Node e o DOU redireciona para a Imprensa Nacional, ambos mantidos como conferência
+editorial.
 
 ### Revisão editorial
 
 Toda notícia nova nasce com `revisado: false`. A página da notícia mostra autoria
 (`WLF Soluções Fiscais — Walison Leopoldino Ferreira`) e o status de revisão humana.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
+
+### Status de verificação (aditivo e retrocompatível)
+
+O campo `statusVerificacao` foi adicionado sem substituir `iaVerificacao` nem `verificado`.
+Itens antigos sem o campo usam a regra derivada em `src/data/radar.ts`
+(`statusVerificacaoDaNoticia`), espelhando `radar/lib/status.mjs`:
+
+| Status | Quando aparece |
+|---|---|
+| `fonte_original_localizada` | Fonte oficial com link localizado e resumo automático sem conferência de fidelidade |
+| `confirmada_fonte_oficial` | Resumo conferido contra a fonte oficial, com trecho de apoio localizado |
+| `analise_jornalistica_juridica` | Conteúdo de análise complementar (ConJur), conferido contra o texto da análise, não contra ato oficial |
+| `interpretacao_preliminar` | Resumo com apoio de IA com conferência parcial ou não concluída |
+| `aguardando_confirmacao` | Tema que depende de confirmação em fonte oficial (ex.: projeto, decisão judicial ou análise sem ato oficial confirmado) |
+
+A página do item, o card do Radar e o modo reunião exibem o status; o painel de
+transparência explica cada um. Para a ConJur, `verificado: true` continua indicando
+fidelidade ao texto da análise, mas o status nunca é promovido a confirmação oficial.
 
 ### Arquivo editorial
 
@@ -129,8 +162,12 @@ Comportamento implementado em `radar/lib/ai.mjs`:
    `verificado` fica `false` e o estado vira `parcial` ou `nao_verificada`.
 7. **Campos estruturados da notícia:** `oQueMudou`, `quemAfetado` (vocabulário
    controlado), `prazo`, `acaoSugerida`, `trechoApoio`, `confianca`, `iaModelo`,
-   `iaVerificacao` e `verificado`. Itens antigos continuam válidos pelos padrões do
-   schema.
+   `iaVerificacao` e `verificado`, além dos campos aditivos `naturezaFonte`,
+   `statusVerificacao`, `oQueInforma`, `interpretacaoAnalise`, `impactoEmpresarial` e
+   `confirmacaoOficial`. Itens antigos continuam válidos pelos padrões do schema.
+   Os prompts de geração e de conferência recebem a natureza da fonte: para análise,
+   deixam expresso que ela não é ato oficial, não confirma obrigação tributária por si
+   só e precisa ser confrontada com a fonte oficial competente.
 8. **Cache e métricas:** `radar/ai-cache.json` guarda o resultado da conferência por
    hash de conteúdo (URL, título, texto oficial, resumo e modelo), com limite de 500
    entradas, e é versionado pelo workflow. `src/data/radar-status.json` registra
@@ -312,8 +349,10 @@ gh secret set AI_API_KEY   # cola a chave no prompt, sem histórico
 
 - A avaliação de NCM/cClassTrib, comparador de cenários, formação de preços, riscos
   fiscais e relatório 2027 está em `docs/avaliacao-ferramentas.md`.
-- O registro da auditoria completa, com os 20 itens classificados e evidências, está em
-  `docs/auditoria-2026-12.md`.
+- O registro da auditoria completa da plataforma, com os 20 itens classificados e
+  evidências, está em `docs/auditoria-2026-12.md`.
+- A auditoria das fontes do Radar (7 ativas, ConJur e monitoradas) está em
+  `docs/auditoria-fontes-radar-2026-12.md`.
 
 ## Roteiro de conferência antes de publicar
 
