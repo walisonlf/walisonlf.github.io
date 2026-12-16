@@ -1,7 +1,7 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-16T14:22:26.481Z",
-  "ultimaExecucaoOk": "2026-12-16T14:22:26.481Z",
+  "ultimaTentativa": "2026-12-16T15:22:25.242Z",
+  "ultimaExecucaoOk": "2026-12-16T15:22:25.242Z",
   "totalItens": 60,
   "totalNovos": 0,
   "iaUtilizada": false,
@@ -28,7 +28,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 601,
+      "duracaoMs": 825,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -39,7 +39,7 @@
       "ok": true,
       "itensLidos": 8,
       "itensNovos": 0,
-      "duracaoMs": 1033,
+      "duracaoMs": 1146,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -50,7 +50,7 @@
       "ok": true,
       "itensLidos": 15,
       "itensNovos": 0,
-      "duracaoMs": 819,
+      "duracaoMs": 830,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -61,7 +61,7 @@
       "ok": true,
       "itensLidos": 15,
       "itensNovos": 0,
-      "duracaoMs": 169,
+      "duracaoMs": 1143,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -72,7 +72,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 163,
+      "duracaoMs": 1142,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -83,7 +83,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 151,
+      "duracaoMs": 1060,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -94,7 +94,7 @@
       "ok": true,
       "itensLidos": 14,
       "itensNovos": 0,
-      "duracaoMs": 380,
+      "duracaoMs": 407,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     }
