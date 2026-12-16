@@ -38,7 +38,8 @@ export const site = {
   instagram: 'https://www.instagram.com/wlfsolucoesfiscais',
 
   regiao: 'Contagem, Belo Horizonte, Betim e região metropolitana de Minas Gerais',
-  atendimento: 'Atendimento presencial na região e remoto para empresas de todo o Brasil',
+  atendimento:
+    'Atendimento presencial na região, mediante agendamento, e remoto para empresas de todo o Brasil',
 
   /** Endereço e CNPJ não foram fornecidos: permanecem nulos e não são exibidos. */
   endereco: null as string | null,
@@ -85,7 +86,7 @@ export const redesSociais = [
     id: 'instagram',
     nome: 'Instagram',
     nomeAcessivel: 'Instagram da WLF Soluções Fiscais',
-    detalhe: 'Perfil institucional',
+    detalhe: '@wlfsolucoesfiscais',
     href: site.instagram,
     icone: 'instagram',
   },

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { fontes, CATEGORIAS, RELEVANCIAS } from '../radar/sources.config.mjs';
 import { parseFeed } from '../radar/lib/parse.mjs';
@@ -387,5 +387,28 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
   }
   for (const campo of ['oQueInforma', 'interpretacaoAnalise', 'impactoEmpresarial', 'confirmacaoOficial']) {
     assert.ok(schema.includes(campo), `schema sem campo ${campo}`);
+  }
+});
+test('conjur: itens publicados têm resumoOficial sem rodapé automático do WordPress', () => {
+  const dir = new URL('../src/content/news/', import.meta.url);
+  const arquivos = readdirSync(dir).filter((nome) => nome.endsWith('.md'));
+  assert.equal(arquivos.length, 61, 'acervo publicado preservado com 61 itens');
+  const analises = arquivos.filter((nome) => {
+    const texto = readFileSync(new URL(nome, dir), 'utf8');
+    return /^naturezaFonte: "analise_juridica"$/m.test(texto);
+  });
+  assert.equal(analises.length, 10, '10 análises ConJur preservadas');
+  for (const nome of analises) {
+    const texto = readFileSync(new URL(nome, dir), 'utf8');
+    const corte = texto.indexOf('\n---\n', 4);
+    assert.ok(corte > 0, `${nome}: frontmatter inválido`);
+    const frontmatter = texto.slice(0, corte);
+    const corpo = texto.slice(corte);
+    assert.ok(
+      !/apareceu primeiro em|O post /i.test(frontmatter),
+      `${nome}: frontmatter ainda tem rodapé automático do WordPress`,
+    );
+    assert.ok(frontmatter.includes('resumoOficial: "'), `${nome}: resumoOficial ausente`);
+    assert.ok(corpo.includes('**Fonte da análise:**'), `${nome}: corpo original preservado`);
   }
 });

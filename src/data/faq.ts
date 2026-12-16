@@ -7,7 +7,7 @@ export const faqHome = [
   {
     pergunta: 'A WLF atende empresas de outros estados?',
     resposta:
-      'Sim. O atendimento presencial é feito em Contagem, Belo Horizonte e região metropolitana de Minas Gerais. Para empresas de todo o Brasil, o atendimento é remoto.',
+      'Sim. O atendimento presencial é feito em Contagem, Belo Horizonte e região metropolitana de Minas Gerais, mediante agendamento. Para empresas de todo o Brasil, o atendimento é remoto.',
   },
   {
     pergunta: 'Como funciona o diagnóstico fiscal?',

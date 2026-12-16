@@ -26,6 +26,13 @@ const verificadasIA = noticias.filter(
 ).length;
 const verificadas = noticias.filter((noticia) => noticia.data.verificado).length;
 const parciais = noticias.filter((noticia) => noticia.data.iaVerificacao === 'parcial').length;
+const naoConfirmadas = noticias.filter(
+  (noticia) =>
+    noticia.data.origemResumo === 'ia' &&
+    !noticia.data.verificado &&
+    noticia.data.iaVerificacao !== 'parcial',
+).length;
+const semAnaliseIA = total - comApoioIA;
 const revisados = noticias.filter((noticia) => noticia.data.revisado).length;
 const analises = noticias.filter(
   (noticia) => (noticia.data.naturezaFonte ?? 'oficial') !== 'oficial',
@@ -97,6 +104,14 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
       <dd>{parciais}</dd>
     </div>
     <div>
+      <dt>Verificação não confirmada</dt>
+      <dd>{naoConfirmadas}</dd>
+    </div>
+    <div>
+      <dt>Não analisado por IA</dt>
+      <dd>{semAnaliseIA}</dd>
+    </div>
+    <div>
       <dt>Análises complementares</dt>
       <dd>{analises}</dd>
     </div>
@@ -113,7 +128,8 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
   <p class="transparencia__taxa">
     <strong>{percentual}%</strong> dos itens com resumo apoiado por IA têm trecho de apoio
     localizado no texto da fonte. Itens sem conferência ficam marcados como “Não verificado”.
-    Conferência automática não é revisão humana nem validação jurídica.
+    A ausência de análise por IA não indica erro nem reprovação. Conferência automática não é
+    revisão humana nem validação jurídica.
     {revisados === 0
       ? ' Nenhum item passou por revisão humana até o momento.'
       : ` ${revisados} ${revisados === 1 ? 'item passou' : 'itens passaram'} por revisão humana.`}

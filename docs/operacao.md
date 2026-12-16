@@ -351,7 +351,18 @@ gh secret set AI_API_KEY   # cola a chave no prompt, sem histórico
 - **SEO local:** Contagem, Belo Horizonte e Betim aparecem no título/descrição da home,
   no schema `ProfessionalService` (`areaServed`), em Sobre, Contato, FAQ e Betim também
   no conteúdo. Não há endereço físico nem CNPJ cadastrados (`site.endereco` e
-  `site.cnpj` são `null`) e não foram criadas páginas locais artificiais.
+  `site.cnpj` são `null`) e não foram criadas páginas locais artificiais. O JSON-LD da
+  organização não declara `PostalAddress`/`address`; a cobertura fica em `areaServed`.
+  Textos de atendimento presencial informam “mediante agendamento”.
+- **Redes e Instagram:** o LinkedIn institucional, o Facebook e o Instagram
+  (`@wlfsolucoesfiscais`) ficam em `redesSociais`/`sameAs`; o LinkedIn pessoal do
+  responsável fica separado em `perfilPessoal`/`founder.sameAs`. O rodapé exibe cada
+  canal uma única vez e o WhatsApp apenas como canal de contato.
+- **Radar (ConJur e transparência):** o Radar separa publicações oficiais das análises
+  jurídicas complementares da ConJur; `itensDeduplicados` (estado de deduplicação) não
+  é exibido como total do acervo publicado. Conferência automática de fidelidade não é
+  revisão humana nem validação jurídica, e revisão humana só aparece com `revisado: true`.
+  As sinopses de análise no frontmatter não mantêm o rodapé automático do WordPress.
 - **GEO (conteúdo para busca com IA):** autor e revisor identificados
   (`Walison Leopoldino Ferreira`), datas de revisão reais, fontes oficiais linkadas em
   guias, hubs, notícias e ferramentas, FAQ com `FAQPage` e respostas diretas no corpo

@@ -93,3 +93,39 @@ test('redes: Sobre mantém o LinkedIn pessoal e contato mantém os cards dos can
   assert.ok(sobre.includes('href={site.linkedin}'));
   assert.match(sobre, /LinkedIn pessoal de Walison Leopoldino Ferreira/);
 });
+test('identidade: JSON-LD sem PostalAddress mantém areaServed e atendimento com agendamento', () => {
+  const layout = ler('src/layouts/BaseLayout.astro');
+  assert.ok(!/PostalAddress|addressLocality|addressRegion|addressCountry/.test(layout));
+  assert.ok(!/\baddress\s*:/.test(layout), 'JSON-LD da organização não deve ter address');
+  assert.ok(layout.includes('areaServed: ['));
+  for (const area of ['Contagem', 'Belo Horizonte', 'Betim', 'Região metropolitana de Minas Gerais', 'Brasil']) {
+    assert.ok(layout.includes(area), `areaServed sem ${area}`);
+  }
+  const arquivos = [
+    'src/config/site.ts',
+    'src/pages/contato.astro',
+    'src/pages/sobre.astro',
+    'src/pages/index.astro',
+    'src/pages/consultoria-fiscal.astro',
+    'src/data/faq.ts',
+    'src/data/consultoria.ts',
+  ];
+  for (const rel of arquivos) {
+    const texto = ler(rel);
+    assert.match(
+      texto,
+      /(presencial|presencialmente)[^.\n]{0,160}mediante agendamento/i,
+      `${rel}: menção presencial sem "mediante agendamento"`,
+    );
+  }
+});
+
+test('redes: Instagram exibido como @wlfsolucoesfiscais sem alterar o perfil externo', () => {
+  const site = ler('src/config/site.ts');
+  assert.ok(site.includes("instagram: 'https://www.instagram.com/wlfsolucoesfiscais'"));
+  assert.ok(site.includes("detalhe: '@wlfsolucoesfiscais'"));
+  const contato = ler('src/pages/contato.astro');
+  assert.ok(contato.includes('@wlfsolucoesfiscais'));
+  assert.ok(contato.includes('href={site.instagram}'));
+  assert.ok(!contato.includes('instagram.com/wlfsolucoesfiscais'));
+});

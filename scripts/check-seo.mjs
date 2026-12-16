@@ -115,6 +115,15 @@ for (const file of files) {
   if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
   if ($('meta[name="viewport"]').length === 0) erros.push(`${pagina.route}: sem meta viewport`);
   if (!title) erros.push(`${pagina.route}: sem title`);
+  const artigoRadar = jsonLdItens.find((item) => item && item['@type'] === 'NewsArticle');
+  if (artigoRadar && typeof artigoRadar.genre === 'string' && /^Análise jurídica/i.test(artigoRadar.genre)) {
+    if (!/^\[Análise\]/.test(title)) erros.push(`${pagina.route}: análise jurídica sem prefixo [Análise] no title`);
+    if (!/análise jurídica|conjur/i.test(desc)) erros.push(`${pagina.route}: análise jurídica sem identificação na description`);
+    if (!/^https?:\/\//.test(String(artigoRadar.isBasedOn || ''))) erros.push(`${pagina.route}: análise jurídica sem isBasedOn`);
+    if (artigoRadar.author?.['@type'] !== 'Organization' || artigoRadar.author?.name === 'WLF Soluções Fiscais') {
+      erros.push(`${pagina.route}: análise jurídica com autoria incorreta no JSON-LD`);
+    }
+  }
   if (!desc) erros.push(`${pagina.route}: sem meta description`);
   if (!jsonLdOk) erros.push(`${pagina.route}: JSON-LD inválido`);
   if (imgsSemAlt > 0) erros.push(`${pagina.route}: ${imgsSemAlt} imagem(ns) sem alt`);
@@ -159,6 +168,12 @@ for (const file of files) {
     if (sameAs.some((href) => /wa\.me|whatsapp/i.test(href))) {
       erros.push(`${pagina.route}: sameAs da organização não deve incluir WhatsApp`);
     }
+    if ('address' in organizacao || JSON.stringify(organizacao).includes('PostalAddress')) {
+      erros.push(`${pagina.route}: JSON-LD da organização não deve ter PostalAddress/address`);
+    }
+    if (!Array.isArray(organizacao.areaServed) || organizacao.areaServed.length < 3) {
+      erros.push(`${pagina.route}: JSON-LD da organização sem areaServed`);
+    }
     const founderSameAs = Array.isArray(organizacao.founder?.sameAs) ? organizacao.founder.sameAs : [];
     if (!founderSameAs.includes(LINKEDIN_PESSOAL)) {
       erros.push(`${pagina.route}: founder.sameAs sem o LinkedIn pessoal`);
@@ -196,6 +211,9 @@ for (const file of files) {
   const whatsRodape = $('.site-footer a[href^="https://wa.me/"]');
   if (whatsRodape.length !== 1) {
     erros.push(`${pagina.route}: rodapé deveria ter 1 CTA de WhatsApp (encontrados ${whatsRodape.length})`);
+  }
+  if (!$('.site-footer').text().includes('@wlfsolucoesfiscais')) {
+    erros.push(`${pagina.route}: rodapé sem identificação @wlfsolucoesfiscais`);
   }
 
   if (!noindex) {

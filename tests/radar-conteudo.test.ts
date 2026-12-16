@@ -76,6 +76,10 @@ test('status e transparência: deduplicação tem nome próprio e revisão human
   const normalizar = (texto: string) => texto.replace(/\s+/g, ' ');
   const transparencia = normalizar(ler('src/components/RadarTransparencia.astro'));
   assert.ok(transparencia.includes('Revisados por humanos'));
+  assert.ok(transparencia.includes('Verificação parcial'));
+  assert.ok(transparencia.includes('Verificação não confirmada'));
+  assert.ok(transparencia.includes('Não analisado por IA'));
+  assert.ok(transparencia.includes('A ausência de análise por IA não indica erro nem reprovação.'));
   assert.ok(transparencia.includes('Conferência automática não é revisão humana nem validação jurídica.'));
   assert.ok(transparencia.includes('Nenhum item passou por revisão humana até o momento.'));
 
