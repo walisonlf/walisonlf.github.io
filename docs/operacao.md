@@ -86,7 +86,7 @@ Configuração no GitHub:
 |---|---|---|
 | `AI_API_KEY` | secret | chave do provedor (nunca versionar) |
 | `AI_BASE_URL` | variable | `https://integrate.api.nvidia.com/v1` |
-| `AI_MODEL` | variable | `nvidia/nemotron-3.5-super-vl-120b-a12b,moonshotai/kimi-k3.1-pro,stepfun-ai/step-5-preview` |
+| `AI_MODEL` | variable | `nvidia/nemotron-3.5-super-vl-120b-a12b,moonshotai/kimi-k3.1-pro` (validados em 16/12/2026; o StepFun saiu da sequência por timeout recorrente) |
 | `AI_MAX_ITEMS` | variable | `4` |
 | `AI_TIMEOUT_MS` | variable | `90000` (limite por chamada) |
 | `AI_BUDGET_MS` | variable | `360000` (orçamento total por execução) |

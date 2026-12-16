@@ -8,10 +8,12 @@ pendente de aprovação ou validação externa. Documentos relacionados:
 ## Resumo executivo
 
 O ciclo corrigiu achados reais sem alterar preços, escopos, promessas comerciais, domínio
-ou DNS. A árvore foi validada com `npm run verify` (tipos, 122 testes, build de 111 páginas,
+ou DNS. A árvore foi validada com `npm run verify` (tipos, 128 testes, build de 111 páginas,
 links internos e SEO técnico), testes funcionais em navegador headless (Microsoft Edge via
 Playwright), matriz responsiva de 360 a 1440 px, axe-core em 14 rotas × 2 larguras, impressão
 das dez ferramentas e auditoria de dependências (`npm audit` sem vulnerabilidades).
+A integração NVIDIA do Radar foi validada com chamada real no GitHub Actions em 16/12/2026
+(execução `49830741205`), incluindo geração de resumo e conferência de fidelidade.
 
 ## Achados e correções do ciclo
 
@@ -41,6 +43,20 @@ das dez ferramentas e auditoria de dependências (`npm audit` sem vulnerabilidad
   reduziu o layout inicial sob CPU 4× lenta, mas causou deslocamento de altura e **deep links
   de âncora** (`/#faq-home`) caindo fora do destino em 390 px e 1366 px. O experimento foi
   removido; a âncora volta a pousar no bloco correto (`top ≈ 92 px`) após a rolagem suave.
+- **Integração NVIDIA validada:** o diagnóstico seguro (`radar/test-ai.mjs`, input
+  `diagnostico_ia` no `radar.yml`) confirmou o catálogo `/models` com 33 modelos e os três
+  IDs configurados. A primeira execução real expôs truncamento por consumo de raciocínio e
+  timeouts; a correção ampliou o orçamento de `max_tokens` (geração 8000, conferência 3000,
+  editorial 6000), adicionou `AI_REASONING_EFFORT=low` com fallback automático quando o
+  modelo rejeita o parâmetro e removeu o StepFun da sequência por timeout recorrente. Na
+  execução `49830741205`, `melhorarComIA` respondeu com o Nemotron em 47 s (3581 tokens de
+  saída) e `verificarComIA` confirmou a fidelidade com o Kimi em 57 s (confiança alta).
+- **Institucional e conversão:** a home e `/sobre` passaram a destacar **Walison Leopoldino
+  Ferreira** como fundador e responsável técnico (CRC ativo, mais de 15 anos), com CTA de
+  WhatsApp contextual; `/consultoria-fiscal` passou a abrir o WhatsApp em vez de apenas
+  levar ao formulário; `/servicos-e-planos#quiz-plano` recebeu âncora para o quiz de três
+  perguntas; o título principal da home teve o espaçamento corrigido. Preços, escopos e
+  promessas permaneceram inalterados.
 - **Segurança:** `npm audit` e `npm audit --omit=dev` sem vulnerabilidades (Astro 7.5.2;
   override `css-what@8.1.0`). Nenhuma chave de IA ou segredo foi encontrado em `src/` ou
   `dist/`; a integração NVIDIA segue opcional, restrita ao coletor do Radar nas Actions.
@@ -56,7 +72,7 @@ das dez ferramentas e auditoria de dependências (`npm audit` sem vulnerabilidad
 | 5 | Metodologia, premissas, limitações e fontes | **Implementado/testado** | Premissas e limitações visíveis na lateral; fontes oficiais por ferramenta; bloco de metodologia na impressão. |
 | 6 | Exportação PDF | **Implementado/testado** | Botão “Imprimir ou salvar em PDF” via impressão do navegador; QA em 10 rotas, PDF de teste do split payment com resultado, metodologia e fontes. Não há geração de PDF no servidor. |
 | 7 | Novas ferramentas: NCM/cClassTrib, comparador de cenários, formação de preços, riscos fiscais e relatório 2027 | **Pendente de aprovação** | Não publicadas como ferramentas novas. Cobertura atual e critérios em `docs/avaliacao-ferramentas.md`. Dependem de escopo, premissas e regras fiscais aprovadas. |
-| 8 | Integração NVIDIA no Radar | **Implementado/testado (mocks); aguardando validação externa** | Lista de modelos com fallback, prompts, limites de itens/tempo, retentativas, rate limit, HTTPS, cache e queda para regras. Chamada real depende de `AI_API_KEY` no GitHub Actions; nenhuma chave no frontend. |
+| 8 | Integração NVIDIA no Radar | **Implementado/validado com chamada real (16/12/2026)** | Diagnóstico seguro e fluxo real no GitHub Actions: catálogo `/models` (33 modelos), `melhorarComIA` com Nemotron e `verificarComIA` com Kimi, ambos com JSON válido e conferência de trecho. Fallback para regras mantido; nenhuma chave no frontend. |
 | 9 | Radar: fontes oficiais, filtros, busca, relevância, novidades, resumos e salvamento | **Implementado/testado** | Coleta de RFB, CGIBS e NFS-e; filtros por busca, categoria, relevância, período, público, regime, prazo e ação; “Meu Radar” e itens salvos em `localStorage` (`wlf-radar-salvos-v1`). Teste: 50 itens, busca “split” → 2, salvar → filtro de salvos → 1. |
 | 10 | Radar: RSS, calendário .ics, hubs, guias, modo reunião e relatório | **Implementado/testado** | RSS geral/categoria/público, `/calendario-tributario/calendario.ics` (200, `text/calendar`), hubs temáticos, guias com fontes, modo reunião e relatório executivo do diagnóstico. |
 | 11 | SEO técnico | **Implementado/testado** | `npm run check:seo`: 111 páginas construídas, 108 indexáveis e 3 noindex; titles/descriptions únicos, JSON-LD válido, OG/Twitter completos, sitemap coerente. |
@@ -66,13 +82,13 @@ das dez ferramentas e auditoria de dependências (`npm audit` sem vulnerabilidad
 | 15 | Performance web | **Implementado/testado (lab); aguardando validação externa (campo)** | Remoção de JS síncrono no Header (~330 ms), fontes pré-carregadas, prefetch sob demanda, CLS 0 nas 14 medições locais (perf-a11y). Dados de campo (Core Web Vitals/CrUX) ainda não existem. |
 | 16 | Segurança e dependências | **Implementado/testado** | Astro 7.5.2, override `css-what@8.1.0`, `npm audit` sem vulnerabilidades, ferramentas 100% client-side, segredo de IA apenas em backend/Actions. |
 | 17 | Acessibilidade WCAG 2.2 AA | **Implementado/testado (automatizado e estrutural)** | axe-core: 0 violações em 28 verificações (14 rotas × 2 larguras); alvos de toque ≥24 px, nomes acessíveis, contraste e foco revisados. Não houve teste com leitor de tela real/usuários. |
-| 18 | Testes, QA, build e deploy | **Implementado/testado; aguardando validação externa do deploy** | 122 testes Node, verify completo, QA funcional Playwright, matriz responsiva, impressão, axe e feeds. Validação do workflow `deploy.yml` e da URL pública é feita após o push. |
+| 18 | Testes, QA, build e deploy | **Implementado/testado; deploy validado em 16/12/2026** | 128 testes Node, verify completo, QA funcional Playwright, matriz responsiva, impressão, axe e feeds. Workflows `deploy.yml` e `radar.yml` executados com sucesso e produção conferida em desktop e mobile. |
 | 19 | Aprovações de negócio (preços, escopos, regras fiscais controversas e DNS) | **Pendente de aprovação** | Nada foi alterado: preços R$ 990 / R$ 2.200 / a partir de R$ 3.900, escopos, promessas e DNS permanecem como estavam. Mudanças futuras exigem aprovação prévia. |
 | 20 | Google Search Console, Google Analytics e IDs de medição | **Não implementado com justificativa** | Não há IDs reais de GSC/GA no repositório; nenhum ID foi inventado. Quando o responsável fornecer os IDs reais, a instalação pode ser feita com validação e sem afetar o modo client-side das ferramentas. |
 
 ## Evidências de QA (16/12/2026)
 
-- `npm run verify`: verde — check, 122 testes, build, links internos e `check:seo`.
+- `npm run verify`: verde — check, 128 testes, build, links internos e `check:seo`.
 - **Funcional Playwright (390 px):** ERP 24 itens (100% e parcial 17%, persistência e limpeza),
   organizador 10 documentos (5/10 com 4 essenciais pendentes, 10/10, persistência e limpeza),
   glossário 34 termos (busca “split” → 1; categoria → 11), radar (busca, limpar, salvar,
@@ -90,13 +106,37 @@ das dez ferramentas e auditoria de dependências (`npm audit` sem vulnerabilidad
   demais rotas medidas entre ~0,26 s e ~1,24 s; CLS 0 em todas. Números de laboratório não
   substituem CrUX/PSI de campo.
 
+## Validação real da IA (GitHub Actions, 16/12/2026)
+
+- **Diagnóstico:** execução `49830741205` (`radar.yml` com `diagnostico_ia=true`) concluída
+  com sucesso, sem coletar nem publicar. O catálogo `/models` respondeu HTTP 200 com 33
+  modelos e os três IDs configurados estavam presentes.
+- **Sondagens:** Nemotron aprovado (HTTP 200, ~2,3 s, JSON em `content`); Kimi respondeu
+  HTTP 503 por sobrecarga temporária do roteador; StepFun estourou o timeout de 45 s. As
+  duas falhas não interrompem a coleta: a sequência cai para o próximo modelo e, no limite,
+  para as regras locais.
+- **Fluxo real:** `melhorarComIA` gerou resumo/ficha com `nvidia/nemotron-3.5-super-vl-120b-a12b`
+  em 47 s (874 tokens de entrada, 3581 de saída); `verificarComIA` conferiu a fidelidade com
+  `moonshotai/kimi-k3.1-pro` em 57 s, resultado **confirmada**, confiança **alta** e trecho de
+  apoio localizado no texto oficial. Nenhum item sintético foi salvo no acervo.
+- **Configuração final:** `AI_MODEL=nvidia/nemotron-3.5-super-vl-120b-a12b,moonshotai/kimi-k3.1-pro`
+  e `AI_REASONING_EFFORT=low`; o StepFun saiu da sequência por timeout recorrente. A chave
+  permaneceu apenas no secret `AI_API_KEY` e não apareceu em logs, arquivos ou no frontend.
+- **Coleta real sem novidades:** a execução `49831696752` (16/12, 15:22Z) leu 67 itens nas
+  sete fontes ativas e não encontrou notícias novas; como a IA só é chamada para itens novos,
+  não houve chamada nem gravação de conteúdo. O fluxo de dados, estado e commit automático
+  seguiu normal.
+- **Diagnóstico reproduzível:** `npm run radar:test-ai` e `npm run radar:test-ai -- --fluxo`
+  localmente (com chave no ambiente) ou pelo input `diagnostico_ia=true` no `radar.yml`.
+
 ## Critérios de revalidação
 
 1. Rodar `npm run verify` antes de qualquer push.
 2. Em alteração de ferramenta, revisar premissas, limitações, fontes, data de revisão e a
    impressão; manter fórmulas cobertas por testes unitários.
 3. Em alteração de integração de IA, manter segredos somente em secrets/variables das Actions
-   e validar com `npm run radar:doctor` e execução manual `radar.yml`.
+   e validar com `npm run radar:doctor`, `npm run radar:test-ai -- --fluxo` e execução manual
+   `radar.yml` (input `diagnostico_ia=true`).
 4. Não publicar prova social, endereço, CNPJ ou IDs de medição sem fonte/aprovação.
 5. Alterações de preço, escopo, regra fiscal controversa, remoção de funcionalidade ou DNS
    exigem aprovação prévia do responsável.
