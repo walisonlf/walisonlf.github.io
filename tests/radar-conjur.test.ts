@@ -56,7 +56,7 @@ test('conjur: feed RSS oficial é interpretado com título, link, data, categori
   assert.ok(segundo.categoriaOficial.includes('Tributário'));
 });
 
-test('conjur: classificação gera resumo próprio, relevância prudente, segmentos e quatro camadas', () => {
+test('conjur: classificação gera resumo automático identificado, relevância prudente, segmentos e quatro camadas', () => {
   const item = parseFeed(FIXTURE, FONTE_CONJUR)[0]!;
   const resultado = classificarItem(item, FONTE_CONJUR);
 
@@ -66,8 +66,11 @@ test('conjur: classificação gera resumo próprio, relevância prudente, segmen
   assert.equal(resultado.origemResumo, 'automatico');
   assert.equal(resultado.naturezaFonte, 'analise_juridica');
 
-  // Resumo próprio: não reproduz a sinopse do feed.
+  // Resumo automático de análise: não reproduz a sinopse do feed nem se
+  // apresenta como síntese editorial da WLF.
   assert.match(resultado.resumo, /^Análise jurídica da ConJur — Tributário/);
+  assert.match(resultado.resumo, /Resumo automático gerado por regras/);
+  assert.doesNotMatch(resultado.resumo, /síntese própria|palavras próprias pela WLF/);
   assert.ok(!resultado.resumo.includes('O governo federal sancionou a Lei 15.588/2026'));
   assert.ok(resultado.resumo.length <= 640);
 

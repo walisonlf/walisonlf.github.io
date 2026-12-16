@@ -64,7 +64,7 @@ const NOTICIAS_FIXTURE: NoticiaBaseAssistente[] = [
 
 const base = montarBaseAssistente({ noticias: NOTICIAS_FIXTURE });
 
-test('assistente: base reaproveita conteúdo revisado e mantém metadados completos', () => {
+test('assistente: base reaproveita conteúdo versionado e mantém metadados completos', () => {
   assert.ok(base.length >= 70, `base pequena: ${base.length}`);
   const ids = new Set(base.map((entrada) => entrada.id));
   assert.equal(ids.size, base.length, 'há ids duplicados na base');

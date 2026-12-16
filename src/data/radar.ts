@@ -327,7 +327,8 @@ export interface StatusRadar {
   versao: number;
   ultimaTentativa: string | null;
   ultimaExecucaoOk: string | null;
-  totalItens: number;
+  /** Itens únicos no estado de deduplicação; não é o total exibido no site. */
+  itensDeduplicados: number;
   totalNovos: number;
   iaUtilizada: boolean;
   ia?: StatusIA;

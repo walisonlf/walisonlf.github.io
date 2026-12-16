@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 import { SEGMENTOS_AFETADOS } from '../radar/lib/ai.mjs';
 
+const ler = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
+
 const DIR_NOTICIAS = fileURLToPath(new URL('../src/content/news/', import.meta.url));
 
 function lerFrontmatter(texto: string): Record<string, string> {
@@ -55,4 +57,38 @@ test('conteúdo: notícias do acervo respeitam as regras de verificação e voca
       }
     }
   }
+});
+
+test('status e transparência: deduplicação tem nome próprio e revisão humana não é ambígua', () => {
+  const status = JSON.parse(ler('src/data/radar-status.json')) as Record<string, unknown>;
+  assert.equal(typeof status.itensDeduplicados, 'number');
+  assert.equal('totalItens' in status, false);
+  assert.equal(Object.keys(status).includes('totalItens'), false);
+
+  for (const rel of ['radar/lib/store.mjs', 'radar/collect.mjs', 'src/data/radar.ts']) {
+    const texto = ler(rel);
+    assert.ok(texto.includes('itensDeduplicados'), `${rel}: usa itensDeduplicados`);
+    assert.equal(texto.includes('totalItens'), false, `${rel}: não deve manter totalItens`);
+  }
+  const collect = ler('radar/collect.mjs');
+  assert.ok(!collect.includes('Total no acervo:'), 'log do coletor não confunde deduplicação com acervo');
+
+  const normalizar = (texto: string) => texto.replace(/\s+/g, ' ');
+  const transparencia = normalizar(ler('src/components/RadarTransparencia.astro'));
+  assert.ok(transparencia.includes('Revisados por humanos'));
+  assert.ok(transparencia.includes('Conferência automática não é revisão humana nem validação jurídica.'));
+  assert.ok(transparencia.includes('Nenhum item passou por revisão humana até o momento.'));
+
+  const indice = normalizar(ler('src/pages/radar-tributario/index.astro'));
+  assert.equal(indice.includes('Radar com revisão humana'), false);
+  assert.ok(indice.includes('A conferência automática não é validação jurídica nem revisão humana'));
+
+  const detalhe = normalizar(ler('src/pages/radar-tributario/[slug].astro'));
+  assert.ok(detalhe.includes('Revisado por humano (WLF)'));
+  assert.ok(detalhe.includes('não realizada até o momento.'));
+  assert.ok(detalhe.includes('Conferência automática de fidelidade não é revisão humana nem validação jurídica.'));
+
+  assert.ok(!ler('README.md').includes('base revisada'));
+  assert.ok(!ler('src/config/ferramentas.ts').includes('base revisada'));
+  assert.ok(!ler('src/config/ferramentas.ts').includes('trechos revisados'));
 });

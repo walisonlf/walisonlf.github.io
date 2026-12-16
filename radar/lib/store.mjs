@@ -47,7 +47,7 @@ export async function lerStatus() {
     versao: 1,
     ultimaTentativa: null,
     ultimaExecucaoOk: null,
-    totalItens: 0,
+    itensDeduplicados: 0,
     totalNovos: 0,
     fontes: [],
     aviso: 'Nenhuma coleta realizada ainda.',
@@ -169,13 +169,17 @@ export async function salvarNoticia(noticia) {
 
   const ehAnalise =
     noticia.naturezaFonte && noticia.naturezaFonte !== 'oficial';
+  const resumoAnalise =
+    noticia.origemResumo === 'ia' && noticia.resumo?.trim()
+      ? `Resumo automático com apoio de IA (não é texto do veículo nem análise da WLF). ${truncar(noticia.resumo, 1200)}`
+      : 'Sem resumo editorial próprio. Consulte o título, a identificação da fonte e o link original.';
   const corpo = ehAnalise
     ? [
-        'Análise jornalística/jurídica monitorada pelo WLF Radar Tributário. O texto pertence ao veículo de origem e é citado com link e atribuição; o resumo abaixo é uma síntese própria da WLF e não substitui a leitura da fonte. A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só.',
+        'Análise jornalística/jurídica complementar monitorada pelo WLF Radar Tributário. O texto pertence ao veículo de origem e é citado com link e atribuição; a natureza da fonte é externa e não é ato oficial. A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só.',
         '',
         `**Fonte da análise:** [${noticia.fonte}](${noticia.url})`,
         '',
-        truncar(noticia.resumo, 1200) || 'Consulte a análise no link original.',
+        resumoAnalise,
         '',
         `**O que precisa de confirmação oficial:** ${noticia.confirmacaoOficial || 'Confirme a norma, o ato ou a decisão em fonte oficial competente.'}`,
         '',

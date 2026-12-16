@@ -2,7 +2,7 @@
   "versao": 1,
   "ultimaTentativa": "2026-12-16T19:16:11.689Z",
   "ultimaExecucaoOk": "2026-12-16T19:16:11.689Z",
-  "totalItens": 71,
+  "itensDeduplicados": 71,
   "totalNovos": 11,
   "iaUtilizada": true,
   "ia": {

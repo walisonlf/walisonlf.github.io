@@ -380,7 +380,7 @@ const status = {
   versao: 1,
   ultimaTentativa: agora,
   ultimaExecucaoOk: algumSucesso ? agora : statusAnterior.ultimaExecucaoOk ?? null,
-  totalItens: Object.keys(estado.itens).length,
+  itensDeduplicados: Object.keys(estado.itens).length,
   totalNovos: novasNoticias.length,
   iaUtilizada: iaUsadas > 0,
   ia: {
@@ -425,7 +425,7 @@ for (const resultado of resultados) {
     `${resultado.ok ? 'OK  ' : 'ERRO'} ${resultado.id} — lidos: ${resultado.itensLidos}, novos: ${resultado.itensNovos}, ${resultado.duracaoMs}ms${resultado.erro ? ` — ${resultado.erro}` : ''}`,
   );
 }
-console.log(`Novos nesta execução: ${novasNoticias.length}. Total no acervo: ${status.totalItens}.`);
+console.log(`Novos nesta execução: ${novasNoticias.length}. Itens únicos no estado de deduplicação: ${status.itensDeduplicados}.`);
 console.log(
   `IA: ${iaUsadas} resumo(s), ${iaVerificadas} verificação(ões), ${iaCacheHits} em cache` +
     `${iaOrcamentoEsgotado() ? ' — orçamento de tempo esgotado' : ''}.`,

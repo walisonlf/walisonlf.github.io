@@ -140,7 +140,7 @@ const jsonLd = {
           <span class="small muted">
             Cada item mostra natureza da fonte, data, link original e status real de verificação. O
             padrão exibe publicações oficiais; análises jurídicas complementares da ConJur (fonte
-            externa) ficam na aba própria. Conferência automática não é validação jurídica nem
+            externa) ficam na aba própria. A conferência automática não é validação jurídica nem
             revisão humana.
           </span>
         </div>
@@ -535,10 +535,10 @@ const jsonLd = {
           <div class="card card--navy">
             <h2 class="titulo-claro">Acompanhamento editorial da WLF</h2>
             <p>
-              A WLF pode revisar, complementar e contextualizar publicações em trabalho editorial
-              definido em escopo. No acervo, só aparece como “Revisado por humano” o item com
-              revisão editorial efetivamente registrada. A conferência automática não é validação
-              jurídica nem revisão humana, e o Radar não promete cobertura total nem prazo legal.
+              A revisão humana é opcional e só é registrada no item quando efetivamente
+              realizada (<code>revisado: true</code>); o acervo não é integralmente revisado por
+              humano. A conferência automática de fidelidade não é validação jurídica nem revisão
+              humana, e o Radar não promete cobertura total nem prazo legal.
             </p>
             <a class="btn btn--gold btn--block" href="/contato">
               <Icon name="whatsapp" size={17} />

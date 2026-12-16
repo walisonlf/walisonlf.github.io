@@ -1,7 +1,7 @@
 /**
  * WLF — Montagem da base de conhecimento do Assistente Fiscal.
  *
- * Reaproveita conteúdo já revisado do site (Reforma, guias, glossário,
+ * Reaproveita conteúdo versionado do site (Reforma, guias, glossário,
  * Central, casos demonstrativos, planos e Radar) em vez de duplicar textos.
  * A saída é uma lista de trechos literais e limitados, cada um com página
  * interna, fonte, data e tipo de informação.

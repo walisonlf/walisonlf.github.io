@@ -36,17 +36,24 @@ publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.onlin
 - Coletor: `radar/collect.mjs` — baixa, filtra, deduplica, classifica, (opcionalmente)
   enriquece com IA e grava notícias em `src/content/news/`, estado em `radar/state.json`
   e saúde em `src/data/radar-status.json`. A IA roda somente em itens novos, depois dos
-  filtros de deduplicação e escopo.
+  filtros de deduplicação e escopo. O campo `itensDeduplicados` do status registra o
+  total único da memória de deduplicação (`radar/state.json`) e não equivale ao total
+  exibido no site, que é calculado pela coleção `src/content/news/`.
 - **ConJur — Tributário:** única fonte de análise desta etapa. Consome apenas o feed RSS
   oficial `https://www.conjur.com.br/secao/tributario/feed/`, com `respeitarRobots: true`,
   sem baixar a página do artigo e sem reproduzir o texto integral. Cada item recebe
-  `naturezaFonte: analise_juridica`, resumo próprio, categoria, relevância, segmentos
-  afetados e as quatro camadas separadas (o que a publicação informa; interpretação e
-  análise; possível impacto empresarial; o que precisa de confirmação oficial). A ConJur é
-  análise jurídica complementar e **não confirma obrigação tributária por si só**; falha
-  dela não interrompe as demais fontes. No RSS do Radar, itens de análise usam o resumo
-  próprio da WLF; a sinopse do feed é exibida na página como trecho atribuído, sem o
-  rodapé automático do veículo.
+  `naturezaFonte: analise_juridica`, categoria, relevância, segmentos afetados e as
+  quatro camadas separadas (o que a publicação informa; interpretação e análise; possível
+  impacto empresarial; o que precisa de confirmação oficial). A ConJur é análise jurídica
+  complementar e **não confirma obrigação tributária por si só**; falha dela não
+  interrompe as demais fontes. Análises nunca são tratadas como ato oficial nem como
+  análise da WLF: quando o resumo é gerado por regras (`origemResumo: automatico`), o
+  card e a página exibem apenas título, identificação da fonte e link original; quando
+  há apoio de IA (`origemResumo: ia`), o texto aparece rotulado como resumo automático
+  com apoio de IA. No RSS, análises levam rótulo de fonte externa e `dc:creator` do
+  veículo, e só usam resumo próprio quando há apoio de IA; sem isso, trazem identificação
+  da fonte e link original. A sinopse do feed fica como trecho atribuído na página
+  quando existir, sem o rodapé automático do veículo.
 - Agendamento: `.github/workflows/radar.yml` — cron `17 3,9,15,21 * * *` (UTC), ou seja,
   00h, 06h, 12h e 18h de Brasília, além de dispatch manual.
 - O próprio workflow commita notícias/estado/status e dispara o deploy (permissão
@@ -78,7 +85,10 @@ editorial.
 
 Toda notícia nova nasce com `revisado: false`. A página da notícia mostra autoria
 (`WLF Soluções Fiscais — Walison Leopoldino Ferreira`) e o status de revisão humana.
-Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
+A revisão humana é opcional e `revisado: true` só deve ser marcado após revisão
+editorial humana efetiva. Conferência automática de fidelidade não é revisão humana nem
+validação jurídica, e o acervo não é integralmente revisado por humanos. Para revisar,
+edite o Markdown em `src/content/news/` e mude para `revisado: true`.
 
 ### Status de verificação (aditivo e retrocompatível)
 
@@ -175,9 +185,12 @@ Comportamento implementado em `radar/lib/ai.mjs`:
    entradas, e é versionado pelo workflow. `src/data/radar-status.json` registra
    modelos, tentativas, fallbacks, latência média, tokens, custo estimado (se os
    preços forem configurados), itens analisados, verificados e cache hits.
-9. **Painel de transparência:** o Radar exibe total do acervo, itens com IA,
-   verificados, parciais, revisados por humano e os metadados da última execução.
-   Itens verificados mostram o trecho de apoio na página da notícia.
+9. **Painel de transparência:** o Radar exibe total do acervo, publicações oficiais,
+   análises complementares, itens com IA, verificados, parciais, revisados por humanos
+   (revisão editorial registrada, com nota explícita quando o contador está em zero) e
+   os metadados da última execução. Itens verificados mostram o trecho de apoio na
+   página da notícia; a conferência automática não é validação jurídica nem revisão
+   humana.
 10. **Experiência do Radar:** filtros combinados por público afetado, regime,
     prazo e ação; “Meu Radar” guarda os filtros no `localStorage`; itens podem ser
     salvos para depois; relacionadas usam tema e público afetado; feeds RSS são

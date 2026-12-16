@@ -53,7 +53,7 @@ Nunca versione o `.env`.
 
 ## Ferramentas fiscais e documentos
 
-As quatorze ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` usa busca determinística em uma base revisada; o modo IA assistida é opcional e depende de um proxy próprio ainda não publicado (ver [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md)).
+As quatorze ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` usa busca determinística em uma base versionada de conteúdo próprio e itens do Radar identificados por natureza; o modo IA assistida é opcional e depende de um proxy próprio ainda não publicado (ver [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md)).
 Cada página exibe premissas, limitações e fontes oficiais na lateral e inclui um bloco
 de metodologia que entra apenas na impressão. O botão **Imprimir ou salvar em PDF** usa a
 impressão do navegador (destino "Salvar como PDF") e leva resultado, metodologia,
@@ -71,7 +71,7 @@ O coletor fica em `radar/` e roda em Node puro:
 - `radar/collect.mjs` — baixa, filtra, deduplica, classifica e grava.
 - `radar/lib/ai.mjs` — integração opcional com IA compatível com OpenAI, com
   cadeia de fallback de modelos e queda para regras em caso de falha.
-- `radar/state.json` — memória de deduplicação (versionada de propósito).
+- `radar/state.json` — memória de deduplicação (versionada de propósito). O status registra o total único dessa memória em `itensDeduplicados`, que não é o total exibido no site.
 - `src/content/news/` — uma notícia por arquivo Markdown.
 - `radar/arquivo/noticias/` — itens retirados da exibição por critério editorial,
   preservados para rastreabilidade. O critério e a lista estão no README da pasta.
@@ -94,7 +94,10 @@ Fontes sem coleta automática estável (Portal NF-e TLS, DOU 403, limitações d
 CONFAZ/Fazenda/Planalto) ficam registradas como inativas/limitadas, com o motivo
 documentado no próprio arquivo de configuração.
 
-Toda notícia nasce com `revisado: false` e aviso de revisão humana pendente.
+Toda notícia nasce com `revisado: false` (sem revisão humana registrada). A revisão
+humana é opcional e só deve ser marcada como `revisado: true` depois de revisão
+editorial efetivamente realizada; a conferência automática de fidelidade não é
+revisão humana nem validação jurídica, e o acervo não é integralmente revisado.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
 Cada notícia exibe autoria institucional (`WLF Soluções Fiscais — Walison Leopoldino
 Ferreira`) e um bloco "O que isso pode mudar na operação" com links para ferramenta

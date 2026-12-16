@@ -121,6 +121,8 @@ test('resumo semanal: Markdown é rascunho, cita fontes e não inclui item fora 
   assert.match(md, /status: "rascunho"/);
   assert.match(md, /revisado: false/);
   assert.match(md, /publicado: false/);
+  assert.match(md, /totalSelecionados: 1/);
+  assert.doesNotMatch(md, /^totalItens:/m);
   assert.match(md, /RASCUNHO PARA REVISÃO EDITORIAL/);
   assert.match(md, /https:\/\/exemplo\.gov\.br\/ato/);
   assert.match(md, /\/radar-tributario\/2026-12-15-ato-teste/);

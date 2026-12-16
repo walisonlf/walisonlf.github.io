@@ -331,10 +331,10 @@ export function classificarItem(item, fonte) {
     : 'data não informada pela fonte';
 
   if (ehAnalise) {
-    // Resumo próprio do Radar: não reproduz o corpo nem copia a sinopse do
-    // veículo. A análise é camada complementar, nunca confirmação oficial.
+    // Resumo automático de análise gerado por regras: não reproduz o corpo
+    // nem copia a sinopse do veículo e nunca se apresenta como análise da WLF.
     const resumo = truncar(
-      `Análise jurídica da ${fonte.nome} sobre "${item.titulo}". O texto é uma leitura jornalística/jurídica complementar sobre ${categoria.toLowerCase()}, sintetizada com palavras próprias pela WLF a partir do título e da sinopse do feed. Consulte a íntegra no link original e confirme a norma ou decisão em fonte oficial.`,
+      `Análise jurídica da ${fonte.nome} sobre "${item.titulo}". Resumo automático gerado por regras a partir do título e da sinopse do feed; não é texto do veículo nem análise da WLF. A análise é camada complementar, nunca confirmação oficial. Consulte a íntegra no link original e confirme a norma ou decisão em fonte oficial.`,
       640,
     );
 

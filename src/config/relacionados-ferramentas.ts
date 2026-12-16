@@ -1,6 +1,6 @@
 /**
  * Conteúdo relacionado por ferramenta: liga cada ferramenta a materiais já
- * revisados da Central, guias, casos demonstrativos e páginas de apoio.
+ * da Central, guias, casos demonstrativos e páginas de apoio.
  * Todos os hrefs são internos e verificados por scripts/check-links.mjs.
  */
 export type LinkRelacionadoFerramenta = {
@@ -189,7 +189,7 @@ export const relacionadosPorFerramenta: Record<
       {
         rotulo: 'Assistente Fiscal',
         href: '/ferramentas/assistente-fiscal',
-        descricao: 'Perguntas respondidas com trechos revisados e fontes.',
+        descricao: 'Perguntas respondidas com trechos versionados e fontes.',
       },
     ],
   },

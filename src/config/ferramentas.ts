@@ -215,9 +215,9 @@ export const ferramentas: Ferramenta[] = [
     nomeCurto: 'Assistente fiscal',
     tituloSeo: 'Assistente fiscal com fontes e limites',
     resumo:
-      'Pergunte sobre IBS, CBS, split payment, cadastro fiscal e planos. A resposta local usa só trechos revisados da WLF, com fonte, data e tipo de informação.',
+      'Pergunte sobre IBS, CBS, split payment, cadastro fiscal e planos. A resposta local usa só trechos versionados da WLF, com fonte, data e tipo de informação.',
     descricao:
-      'Busca determinística na base revisada da WLF — Reforma, guias, glossário, Central, casos demonstrativos, planos e Radar — com resposta, fontes, data, limitações e validação humana. Sem cadastro e sem armazenar perguntas. O modo IA assistida é opcional e só aparece quando um proxy próprio está configurado.',
+      'Busca determinística na base de conteúdo da WLF — Reforma, guias, glossário, Central, casos demonstrativos, planos e Radar — com resposta, fontes, data, limitações e tipo de informação. Sem cadastro e sem armazenar perguntas. O modo IA assistida é opcional e só aparece quando um proxy próprio está configurado.',
     icone: 'assistente',
     categoria: 'Referência',
     tempo: 'Consulta livre',

@@ -151,7 +151,7 @@ export function gerarResumoMarkdown({
     `periodoInicio: "${inicio}"`,
     `periodoFim: "${fim}"`,
     `geradoEm: "${geradoEm}"`,
-    `totalItens: ${selecionadas.length}`,
+    `totalSelecionados: ${selecionadas.length}`,
     `verificados: ${verificados}`,
     '---',
     '',
@@ -186,7 +186,9 @@ export function gerarResumoMarkdown({
           linhas.push(`  - Trecho do resumo automático (não revisado): ${escaparMarkdown(resumoCurto)}`);
         }
         if (noticia.url) {
-          linhas.push(`  - Fonte oficial: ${noticia.url}`);
+          linhas.push(
+            `  - ${noticia.naturezaFonte === 'analise_juridica' ? 'Fonte externa (análise complementar)' : 'Fonte oficial'}: ${noticia.url}`,
+          );
         }
         if (noticia.id) {
           linhas.push(`  - No Radar: /radar-tributario/${noticia.id}`);

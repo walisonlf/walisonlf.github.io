@@ -518,7 +518,9 @@ const jsonLd = {
           </h2>
           <p>
             {revisado ? (
-              <span class="badge badge--ok">Revisado pela WLF</span>
+              <span class="badge badge--ok">Revisado por humano (WLF)</span>
+            ) : origemResumo === 'ia' ? (
+              <span class="badge badge--navy">Leitura automática com apoio de IA</span>
             ) : (
               <span class="badge badge--navy">Leitura automática gerada por regras</span>
             )}
@@ -580,7 +582,8 @@ const jsonLd = {
           )}
           <p>
             <strong>Revisão humana:</strong>{' '}
-            {revisado ? 'revisão editorial concluída.' : 'pendente de revisão editorial.'}
+            {revisado ? 'revisão editorial concluída por humano.' : 'não realizada até o momento.'}
+            {' '}Conferência automática de fidelidade não é revisão humana nem validação jurídica.
             {' '}Coleta, classificação e sínteses automáticas registradas em <time datetime={coletadoEm}>{dataColeta}</time>.
           </p>
         </footer>
