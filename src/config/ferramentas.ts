@@ -24,7 +24,8 @@ export type IconeNome =
   | 'diagnostico'
   | 'plano'
   | 'analisador'
-  | 'relatorio';
+  | 'relatorio'
+  | 'assistente';
 
 export const ferramentas: Ferramenta[] = [
   {
@@ -189,6 +190,19 @@ export const ferramentas: Ferramenta[] = [
     icone: 'relatorio',
     categoria: 'Organização',
     tempo: '2 a 4 minutos',
+  },
+  {
+    slug: 'assistente-fiscal',
+    nome: 'Assistente Fiscal Fundamentado',
+    nomeCurto: 'Assistente fiscal',
+    tituloSeo: 'Assistente fiscal com fontes e limites',
+    resumo:
+      'Pergunte sobre IBS, CBS, split payment, cadastro fiscal e planos. A resposta local usa só trechos revisados da WLF, com fonte, data e tipo de informação.',
+    descricao:
+      'Busca determinística na base revisada da WLF — Reforma, guias, glossário, Central, casos demonstrativos, planos e Radar — com resposta, fontes, data, limitações e validação humana. Sem cadastro e sem armazenar perguntas. O modo IA assistida é opcional e só aparece quando um proxy próprio está configurado.',
+    icone: 'assistente',
+    categoria: 'Referência',
+    tempo: 'Consulta livre',
   },
 ];
 

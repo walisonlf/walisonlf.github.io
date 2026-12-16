@@ -1,0 +1,355 @@
+/**
+ * WLF — Montagem da base de conhecimento do Assistente Fiscal.
+ *
+ * Reaproveita conteúdo já revisado do site (Reforma, guias, glossário,
+ * Central, casos demonstrativos, planos e Radar) em vez de duplicar textos.
+ * A saída é uma lista de trechos literais e limitados, cada um com página
+ * interna, fonte, data e tipo de informação.
+ */
+
+import { planos } from '../config/planos.ts';
+import { casosPraticos } from '../data/casos-praticos.ts';
+import { departamentosCentral } from '../data/central-inteligencia.ts';
+import { guias } from '../data/guias.ts';
+import { conteudoGuias } from '../data/guias-conteudo.ts';
+import {
+  cronogramaReforma,
+  impactosReforma,
+  perguntasReforma,
+  resumoReforma,
+  revisaoReforma,
+  tributosReforma,
+} from '../data/reforma-tributaria.ts';
+import type { EntradaAssistente } from './assistente-fiscal.ts';
+import { termosGlossario } from './ferramentas/glossario-data.ts';
+import { documentosDiagnostico } from './ferramentas/organizador-documentos.ts';
+
+export type NoticiaBaseAssistente = {
+  id: string;
+  titulo: string;
+  fonte: string;
+  orgao: string;
+  url: string;
+  publicadoEm?: string | null;
+  coletadoEm: string;
+  categoria: string;
+  resumoOficial?: string;
+  resumo: string;
+  quemAfetado?: string[];
+  verificado?: boolean;
+};
+
+export type OpcoesBaseAssistente = {
+  noticias?: NoticiaBaseAssistente[];
+  limiteNoticias?: number;
+};
+
+const REVISAO_GLOSSARIO = '2026-12-16';
+const REVISAO_PLANOS = '2026-12-16';
+const LIMITE_TEXTO_BASE = 640;
+
+const FONTE_REFORMA = {
+  nome: 'Receita Federal — Reforma Tributária do Consumo',
+  url: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/entenda',
+};
+
+const FONTE_LC214 = {
+  nome: 'Planalto — LC 214/2025',
+  url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+};
+
+function limitarTexto(texto: string, max = LIMITE_TEXTO_BASE): string {
+  const limpo = texto.replace(/\s+/g, ' ').trim();
+  if (limpo.length <= max) return limpo;
+  const corte = limpo.slice(0, max - 1);
+  const ultimoEspaco = corte.lastIndexOf(' ');
+  const base = ultimoEspaco > max * 0.6 ? corte.slice(0, ultimoEspaco) : corte;
+  return `${base.trim()}…`;
+}
+
+function rotuloFonteOficial(url: string): string {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, '');
+    if (host.includes('planalto.gov.br')) return 'Planalto';
+    if (host.includes('receitafederal.gov.br') || host.includes('gov.br/receitafederal')) {
+      return 'Receita Federal';
+    }
+    if (host.includes('cgibs.gov.br')) return 'CGIBS';
+    if (host.includes('nfe.fazenda.gov.br')) return 'Portal Nacional da NF-e';
+    if (host.includes('nfse.gov.br')) return 'Portal Nacional da NFS-e';
+    if (host.includes('confaz.fazenda.gov.br')) return 'CONFAZ';
+    if (host.includes('sped.rfb.gov.br')) return 'SPED — Receita Federal';
+    return host;
+  } catch {
+    return 'Fonte oficial';
+  }
+}
+
+function fonteOficial(url: string | undefined): { nome: string; url: string } | undefined {
+  if (!url || !/^https:\/\//.test(url)) return undefined;
+  return { nome: rotuloFonteOficial(url), url };
+}
+
+function dataIso(valor: string | null | undefined): string {
+  if (!valor) return '';
+  return valor.slice(0, 10);
+}
+
+/** Monta a base completa, incluindo as publicações do Radar recebidas. */
+export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): EntradaAssistente[] {
+  const base: EntradaAssistente[] = [];
+
+  // Reforma Tributária — visão geral, tributos, cronograma, impactos e perguntas.
+  base.push({
+    id: 'reforma-visao-geral',
+    titulo: 'Reforma Tributária do consumo — visão geral',
+    texto: limitarTexto(resumoReforma),
+    href: '/reforma-tributaria',
+    fonteNome: 'WLF — Reforma Tributária (síntese com fontes oficiais)',
+    fonteUrl: '/reforma-tributaria',
+    fonteOficial: FONTE_REFORMA,
+    tipo: 'legislacao',
+    data: revisaoReforma,
+    termos: ['reforma tributária', 'IBS', 'CBS', 'Imposto Seletivo', 'transição', '2026', '2027', '2033'],
+  });
+
+  for (const tributo of tributosReforma) {
+    base.push({
+      id: `reforma-tributo-${tributo.sigla.toLowerCase()}`,
+      titulo: `${tributo.nome} (${tributo.sigla})`,
+      texto: limitarTexto(
+        `${tributo.descricao} Substitui: ${tributo.substitui}. Pontos de atenção: ${tributo.pontos.join(' ')}`,
+      ),
+      href: '/reforma-tributaria',
+      fonteNome: 'WLF — Reforma Tributária (síntese com fontes oficiais)',
+      fonteUrl: '/reforma-tributaria',
+      fonteOficial: FONTE_LC214,
+      tipo: 'legislacao',
+      data: revisaoReforma,
+      termos: [tributo.sigla, tributo.nome, 'tributo', 'reforma'],
+    });
+  }
+
+  for (const marco of cronogramaReforma) {
+    base.push({
+      id: `reforma-cronograma-${marco.periodo.replace(/\s+/g, '-').toLowerCase()}`,
+      titulo: `Cronograma da Reforma — ${marco.periodo}: ${marco.titulo}`,
+      texto: limitarTexto(`${marco.descricao} Marcos: ${marco.marcos.join(' ')}`),
+      href: '/reforma-tributaria',
+      fonteNome: 'WLF — Reforma Tributária (síntese com fontes oficiais)',
+      fonteUrl: '/reforma-tributaria',
+      fonteOficial: FONTE_LC214,
+      tipo: marco.status === 'publicado' ? 'legislacao' : 'regulamentacao',
+      data: revisaoReforma,
+      termos: ['cronograma', 'transição', marco.periodo, marco.titulo, '2026', '2027', '2028', '2033'],
+    });
+  }
+
+  for (const impacto of impactosReforma) {
+    base.push({
+      id: `reforma-impacto-${impacto.titulo.replace(/\s+/g, '-').toLowerCase()}`,
+      titulo: `Impacto da Reforma — ${impacto.titulo}`,
+      texto: limitarTexto(`${impacto.descricao} O que fazer: ${impacto.acoes.join(' ')}`),
+      href: '/reforma-tributaria',
+      fonteNome: 'WLF — Reforma Tributária (síntese com fontes oficiais)',
+      fonteUrl: '/reforma-tributaria',
+      fonteOficial: FONTE_REFORMA,
+      tipo: 'guia',
+      data: revisaoReforma,
+      termos: ['impacto', 'reforma', impacto.titulo, 'cadastro', 'ERP', 'preço', 'margem', 'caixa', 'processos'],
+    });
+  }
+
+  perguntasReforma.forEach((item, indice) => {
+    base.push({
+      id: `reforma-pergunta-${indice + 1}`,
+      titulo: item.pergunta,
+      texto: limitarTexto(item.resposta),
+      href: '/reforma-tributaria',
+      fonteNome: 'WLF — Perguntas frequentes sobre a Reforma',
+      fonteUrl: '/reforma-tributaria',
+      fonteOficial: FONTE_REFORMA,
+      tipo: 'guia',
+      data: revisaoReforma,
+      termos: ['reforma', 'pergunta frequente', 'IBS', 'CBS', 'split payment', 'Simples Nacional', 'NCM'],
+    });
+  });
+
+  // Guias abertos — visão geral e seções.
+  for (const guia of guias) {
+    const conteudo = conteudoGuias[guia.id];
+    if (!conteudo) continue;
+    const oficial = fonteOficial(guia.fontes[0]);
+
+    base.push({
+      id: `guia-${guia.id}-visao`,
+      titulo: guia.titulo,
+      texto: limitarTexto(`${guia.subtitulo} ${guia.resumo} ${conteudo.intro}`),
+      href: guia.caminho,
+      fonteNome: `WLF — ${guia.titulo}`,
+      fonteUrl: guia.caminho,
+      fonteOficial: oficial,
+      tipo: 'guia',
+      data: guia.revisao,
+      termos: [guia.titulo, guia.subtitulo, ...guia.termosRadar, ...guia.categoriasRadar],
+    });
+
+    conteudo.secoes.forEach((secao, indice) => {
+      const partes = [
+        ...(secao.paragrafos ?? []),
+        ...(secao.itens ?? []),
+        ...(secao.checklist ?? []),
+      ];
+      if (partes.length === 0) return;
+      base.push({
+        id: `guia-${guia.id}-secao-${indice + 1}`,
+        titulo: `${guia.titulo} — ${secao.titulo}`,
+        texto: limitarTexto(partes.join(' ')),
+        href: guia.caminho,
+        fonteNome: `WLF — ${guia.titulo}`,
+        fonteUrl: guia.caminho,
+        fonteOficial: oficial,
+        tipo: 'guia',
+        data: guia.revisao,
+        termos: [guia.titulo, secao.titulo, ...guia.termosRadar],
+      });
+    });
+  }
+
+  // Ferramenta de organização de documentos (lista revisada de itens).
+  base.push({
+    id: 'ferramenta-organizador-documentos',
+    titulo: 'Documentos para diagnóstico fiscal — Organizador de Documentos',
+    texto: limitarTexto(
+      'A lista de documentos costuma incluir: ' +
+        documentosDiagnostico.map((doc) => `${doc.nome} (${doc.grupo})`).join('; ') +
+        '. O Organizador permite marcar o que já está pronto e imprimir o que falta, sem enviar arquivos.',
+    ),
+    href: '/ferramentas/organizador-documentos',
+    fonteNome: 'WLF — Organizador de Documentos para Diagnóstico',
+    fonteUrl: '/ferramentas/organizador-documentos',
+    tipo: 'guia',
+    data: REVISAO_GLOSSARIO,
+    termos: [
+      'documentos',
+      'diagnóstico',
+      'organizador',
+      'XML de NF-e',
+      'SPED Fiscal',
+      'EFD Contribuições',
+      'cadastro de produtos',
+      'regime tributário',
+    ],
+  });
+
+  // Glossário — cada termo é uma entrada autônoma.
+  for (const termo of termosGlossario) {
+    base.push({
+      id: `glossario-${termo.id}`,
+      titulo: `${termo.termo}${termo.sigla ? ` (${termo.sigla})` : ''}`,
+      texto: limitarTexto(`${termo.definicao} ${termo.pratica}`),
+      href: `/ferramentas/glossario#${termo.id}`,
+      fonteNome: 'WLF — Glossário fiscal',
+      fonteUrl: '/ferramentas/glossario',
+      fonteOficial:
+        termo.fonte && /^https:\/\//.test(termo.fonte.url)
+          ? { nome: termo.fonte.rotulo, url: termo.fonte.url }
+          : undefined,
+      tipo: 'glossario',
+      data: REVISAO_GLOSSARIO,
+      termos: [termo.termo, termo.sigla ?? '', termo.categoria],
+    });
+  }
+
+  // Central de Inteligência Fiscal — um trecho por departamento.
+  for (const departamento of departamentosCentral) {
+    base.push({
+      id: `central-${departamento.slug}`,
+      titulo: `${departamento.nome}: ${departamento.titulo}`,
+      texto: limitarTexto(
+        `${departamento.resumo} ${departamento.explicacao.slice(0, 2).join(' ')} ` +
+          `Pontos de atenção: ${departamento.pontosAtencao.slice(0, 2).join(' ')}`,
+      ),
+      href: `/central-inteligencia-fiscal/${departamento.slug}`,
+      fonteNome: 'WLF — Central de Inteligência Fiscal',
+      fonteUrl: '/central-inteligencia-fiscal',
+      fonteOficial: fonteOficial(departamento.fontes[0]?.url),
+      tipo: 'central',
+      data: departamento.revisao,
+      termos: [departamento.nome, departamento.publico, 'departamento', 'rotina fiscal'],
+    });
+  }
+
+  // Casos demonstrativos — sempre marcados como fictícios.
+  for (const caso of casosPraticos) {
+    base.push({
+      id: `caso-${caso.slug}`,
+      titulo: `Caso demonstrativo fictício — ${caso.titulo}`,
+      texto: limitarTexto(
+        `Cenário fictício para explicar um método de análise. ${caso.resumo} ` +
+          `Problema: ${caso.problema} Recomendações: ${caso.recomendacao.slice(0, 2).join(' ')}`,
+      ),
+      href: `/casos-praticos/${caso.slug}`,
+      fonteNome: 'WLF — Caso demonstrativo fictício',
+      fonteUrl: `/casos-praticos/${caso.slug}`,
+      fonteOficial: fonteOficial(caso.fontes[0]?.url),
+      tipo: 'caso',
+      data: caso.revisao,
+      termos: [caso.tema, caso.segmento, 'caso', 'exemplo', 'demonstrativo'],
+    });
+  }
+
+  // Planos e escopos — preços publicados, sem promessa de resultado.
+  for (const plano of planos) {
+    base.push({
+      id: `plano-${plano.id}`,
+      titulo: `Plano — ${plano.nome}`,
+      texto: limitarTexto(
+        `${plano.resumo} Preço publicado: ${plano.preco} (${plano.precoDetalhe}). ` +
+          `Prazo: ${plano.prazo} Inclui: ${plano.inclui.slice(0, 5).join('; ')}.`,
+      ),
+      href: '/servicos-e-planos',
+      fonteNome: 'WLF — Serviços e Planos',
+      fonteUrl: '/servicos-e-planos',
+      tipo: 'plano',
+      data: REVISAO_PLANOS,
+      termos: ['plano', 'preço', 'diagnóstico', 'escopo', plano.nome],
+    });
+  }
+
+  // Radar — publicações oficiais já coletadas, com link para o original.
+  const noticias = [...(opcoes.noticias ?? [])]
+    .sort(
+      (a, b) =>
+        Date.parse(b.publicadoEm ?? b.coletadoEm) - Date.parse(a.publicadoEm ?? a.coletadoEm),
+    )
+    .slice(0, opcoes.limiteNoticias ?? 40);
+
+  for (const noticia of noticias) {
+    const data = dataIso(noticia.publicadoEm ?? noticia.coletadoEm);
+    const resumo = noticia.resumoOficial || noticia.resumo;
+    base.push({
+      id: `radar-${noticia.id}`,
+      titulo: `Radar — ${noticia.titulo}`,
+      texto: limitarTexto(
+        `Publicação oficial monitorada. ${noticia.orgao} publicou em ${data || 'data não informada'}: ${resumo}`,
+      ),
+      href: `/radar-tributario/${noticia.id}`,
+      fonteNome: noticia.fonte,
+      fonteUrl: noticia.url,
+      fonteOficial: { nome: noticia.fonte, url: noticia.url },
+      tipo: 'radar',
+      data: data || revisaoReforma,
+      termos: [noticia.categoria, noticia.orgao, 'radar', ...(noticia.quemAfetado ?? [])],
+      externo: true,
+    });
+  }
+
+  // Garante ids únicos sem depender da ordem de montagem.
+  const vistos = new Set<string>();
+  return base.filter((entrada) => {
+    if (vistos.has(entrada.id)) return false;
+    vistos.add(entrada.id);
+    return true;
+  });
+}

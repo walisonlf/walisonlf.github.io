@@ -135,6 +135,15 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
     )}
   </ul>
 
+  <p class="transparencia__assistente">
+    <Icon name="sparkles" size={15} />
+    <span>
+      Dúvida sobre um tema do Radar? O
+      <a href="/ferramentas/assistente-fiscal">Assistente Fiscal</a> consulta a base revisada da WLF
+      com fonte, data e limites — sem inventar regra, alíquota ou obrigação.
+    </span>
+  </p>
+
   <details class="transparencia__regras">
     <summary>O que cada estado de verificação significa</summary>
     <ul>
@@ -242,6 +251,32 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
     background: var(--ice-100, #eef3f9);
     font-size: 0.74rem;
     word-break: break-all;
+  }
+
+  .transparencia__assistente {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--ice-50, #f7f9fc);
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--ink-600);
+  }
+
+  .transparencia__assistente svg {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--gold-600);
+  }
+
+  .transparencia__assistente a {
+    color: var(--navy-700);
+    font-weight: 600;
   }
 
   .transparencia__regras {

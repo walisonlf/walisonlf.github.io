@@ -112,6 +112,8 @@ const linkCompartilharWhatsApp = `https://wa.me/?text=${encodeURIComponent(
 const linkCompartilharLinkedIn = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
   urlCompartilhavel,
 )}`;
+const perguntaAssistente = `${titulo} — ${categoria}`.slice(0, 280);
+const linkAssistente = `/ferramentas/assistente-fiscal?q=${encodeURIComponent(perguntaAssistente)}`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -255,12 +257,13 @@ const jsonLd = {
         <section class="news-bloco news-bloco--resumo">
           <h2>
             <Icon name="sparkles" size={18} />
-            2. Resumo automático
+            2. Resumo automático — interpretação, não texto oficial
           </h2>
           <p>
             <span class:list={['badge', origemResumo === 'ia' ? 'badge--info' : 'badge--navy']}>
               {origemResumo === 'ia' ? 'Resumo com apoio de IA' : 'Resumo automático da fonte'}
             </span>
+            <span class="badge badge--warn">Não é o texto oficial</span>
             {estadoVerificacao && (
               <span
                 class:list={[
@@ -293,8 +296,10 @@ const jsonLd = {
             </details>
           )}
           <p class="small muted">
-            Este resumo foi produzido automaticamente a partir do conteúdo coletado. Pode conter
-            imprecisões, omissões ou perder contexto. Confirme sempre no link original.
+            <strong>Natureza deste bloco:</strong> é uma síntese interpretativa produzida
+            automaticamente a partir do conteúdo coletado — não é reprodução do texto oficial e pode
+            conter imprecisões, omissões ou perder contexto. Confirme sempre no link original antes
+            de qualquer decisão.
           </p>
         </section>
 
@@ -302,11 +307,12 @@ const jsonLd = {
           <section class="news-bloco news-bloco--ficha">
             <h2>
               <Icon name="target" size={18} />
-              3. Ficha de impacto
+              3. Ficha de impacto — leitura assistida, não texto oficial
             </h2>
             <p class="small muted">
-              Síntese estruturada gerada com apoio de IA a partir do texto oficial. Não substitui a
-              leitura da fonte nem constitui orientação fiscal para caso concreto.
+              <strong>Natureza deste bloco:</strong> síntese estruturada gerada com apoio de IA a
+              partir do texto oficial. É interpretação sujeita a erro, não é o texto oficial, não
+              substitui a leitura da fonte e não constitui orientação fiscal para caso concreto.
             </p>
             <dl class="ficha-impacto">
               {oQueMudou && (
@@ -389,6 +395,10 @@ const jsonLd = {
                 <Icon name="arrow-right" size={15} />
               </a>
             )}
+            <a class="btn btn--outline btn--sm" href={linkAssistente}>
+              <Icon name="sparkles" size={15} />
+              Perguntar ao Assistente Fiscal sobre este tema
+            </a>
           </div>
         </section>
 

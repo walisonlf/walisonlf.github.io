@@ -22,6 +22,7 @@ const iconeMapa: Record<string, string> = {
   plano: 'layers',
   analisador: 'search',
   relatorio: 'printer',
+  assistente: 'sparkles',
 };
 const destaque = ferramentas.find((f) => f.destaque);
 
@@ -34,7 +35,7 @@ const faqJsonLd = {
       name: 'As ferramentas fiscais da WLF são gratuitas?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Sim. As treze ferramentas são gratuitas, não exigem cadastro e calculam no próprio navegador. Os resultados são estimativas educativas e não substituem apuração oficial ou orientação profissional.',
+        text: 'Sim. As quatorze ferramentas são gratuitas, não exigem cadastro e rodam no próprio navegador — o Assistente Fiscal consulta uma base local e só usa IA assistida se um proxy próprio estiver configurado. Os resultados são estimativas educativas e não substituem apuração oficial ou orientação profissional.',
       },
     },
     {
@@ -42,7 +43,7 @@ const faqJsonLd = {
       name: 'As ferramentas salvam os dados que eu digito?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Os valores calculados não são enviados para servidores da WLF. Organizador de Documentos, Checklist de ERP, Diagnóstico guiado e Meu Plano de Preparação podem salvar marcações, respostas ou status no armazenamento local do navegador; o Analisador fiscal salva um resumo agregado apenas se você pedir, sem nomes nem conteúdo de arquivos. Tudo pode ser apagado a qualquer momento.',
+        text: 'Os valores calculados não são enviados para servidores da WLF. Organizador de Documentos, Checklist de ERP, Diagnóstico guiado e Meu Plano de Preparação podem salvar marcações, respostas ou status no armazenamento local do navegador; o Analisador fiscal salva um resumo agregado apenas se você pedir, sem nomes nem conteúdo de arquivos. O Assistente Fiscal não armazena perguntas: a consulta local roda no navegador e só envia pergunta e trechos públicos se o modo IA assistida estiver ativo e você clicar para usá-lo. Tudo pode ser apagado a qualquer momento.',
       },
     },
   ],
@@ -51,14 +52,14 @@ const faqJsonLd = {
 
 <BaseLayout
   titulo="Ferramentas fiscais gratuitas"
-  descricao="Treze ferramentas gratuitas: prontidão à Reforma 2027, saúde fiscal, split payment, plano de preparação, análise de XML/CSV e relatório executivo. Sem cadastro."
+  descricao="Quatorze ferramentas gratuitas: Reforma 2027, saúde fiscal, split payment, plano, análise de XML/CSV, relatório e assistente fiscal com fontes. Sem cadastro."
   palavrasChave={['ferramentas fiscais gratuitas', 'checklist reforma tributária', 'calculadora split payment', 'simulador CBS IBS']}
   jsonLd={faqJsonLd}
 >
   <PageHero
     eyebrow="Ferramentas gratuitas"
     titulo="Diagnóstico começa com a pergunta certa — e com um cálculo honesto."
-    lead="Treze ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, diagnóstico guiado, plano de preparação, análise local de XML/CSV, relatório executivo, documentos, ERP e vocabulário fiscal. Sem cadastro, sem envio de dados e sem promessa de resultado."
+    lead="Quatorze ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, diagnóstico guiado, plano de preparação, análise local de XML/CSV, relatório executivo, assistente fiscal com fontes, documentos, ERP e vocabulário fiscal. Sem cadastro, sem envio de dados e sem promessa de resultado."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Ferramentas' }]}
     meta={[
@@ -68,7 +69,7 @@ const faqJsonLd = {
     ]}
   >
     <div class="btn-row">
-      <a class="btn btn--gold btn--lg" href="#lista">Ver as 13 ferramentas</a>
+      <a class="btn btn--gold btn--lg" href="#lista">Ver as 14 ferramentas</a>
       <a class="btn btn--ghost btn--lg" href="/ferramentas/checklist-reforma-2027">
         Começar pela Reforma 2027
         <Icon name="arrow-right" size={16} />
@@ -172,7 +173,8 @@ const faqJsonLd = {
           WLF. Organizador de Documentos, Checklist de ERP, Diagnóstico guiado e Meu Plano de
           Preparação podem guardar marcações, respostas ou status no armazenamento local do
           navegador; o Analisador fiscal guarda apenas um resumo agregado se você pedir, sem nomes
-          nem conteúdo de arquivos — nunca em um banco de dados da WLF.
+          nem conteúdo de arquivos. O Assistente Fiscal não armazena perguntas — nunca em um banco
+          de dados da WLF.
         </p>
         <p class="small muted">
           Evite digitar dados pessoais, nomes de clientes ou informações sensíveis nos campos.

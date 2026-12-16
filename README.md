@@ -53,7 +53,7 @@ Nunca versione o `.env`.
 
 ## Ferramentas fiscais e documentos
 
-As dez ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend.
+As quatorze ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` usa busca determinística em uma base revisada; o modo IA assistida é opcional e depende de um proxy próprio ainda não publicado (ver [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md)).
 Cada página exibe premissas, limitações e fontes oficiais na lateral e inclui um bloco
 de metodologia que entra apenas na impressão. O botão **Imprimir ou salvar em PDF** usa a
 impressão do navegador (destino "Salvar como PDF") e leva resultado, metodologia,

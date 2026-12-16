@@ -1,0 +1,230 @@
+/**
+ * WLF — handler serverless de referência para o modo IA assistida.
+ *
+ * Não está publicado nem conectado ao site. Use apenas em hospedagem com
+ * segredo próprio (`AI_API_KEY`). O navegador nunca recebe a chave.
+ *
+ * Compatível com ambientes que expõem Request/Response (Netlify Functions,
+ * Vercel Edge, Cloudflare Workers, Node 22+). O adaptador do provedor deve
+ * encaminhar a requisição para `criarHandler()`.
+ */
+
+import {
+  criarLimitador,
+  extrairJson,
+  montarPrompt,
+  validarPayload,
+  validarSaidaIA,
+  LIMITE_CORPO,
+} from './lib.mjs';
+
+function cabecalhosBase() {
+  return {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'no-store',
+    'x-content-type-options': 'nosniff',
+  };
+}
+
+function responder(status, corpo, extras = {}) {
+  return new Response(JSON.stringify(corpo), {
+    status,
+    headers: { ...cabecalhosBase(), ...extras },
+  });
+}
+
+function origensPermitidas(env) {
+  return String(env.ALLOWED_ORIGIN ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function verificarOrigem(origem, request, env) {
+  const permitidas = origensPermitidas(env);
+  if (permitidas.length === 0) {
+    if (!origem) return { ok: true, headers: {} };
+    try {
+      if (new URL(request.url).origin === origem) return { ok: true, headers: {} };
+    } catch {
+      // URL inválida cai no bloqueio abaixo.
+    }
+    return { ok: false, headers: {} };
+  }
+  if (!origem) return { ok: true, headers: {} };
+  if (permitidas.includes('*')) {
+    return { ok: true, headers: { 'access-control-allow-origin': '*', vary: 'Origin' } };
+  }
+  if (permitidas.includes(origem)) {
+    return {
+      ok: true,
+      headers: { 'access-control-allow-origin': origem, vary: 'Origin' },
+    };
+  }
+  return { ok: false, headers: {} };
+}
+
+function chaveDoCliente(request) {
+  const encaminhado = request.headers.get('x-forwarded-for');
+  const primeiro = encaminhado ? encaminhado.split(',')[0]?.trim() : '';
+  const ip = primeiro || request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip');
+  return (ip || 'anon').slice(0, 80);
+}
+
+/**
+ * Cria o handler com dependências injetáveis para teste.
+ * @param {{
+ *   fetchImpl?: typeof fetch,
+ *   env?: Record<string, string | undefined>,
+ *   agora?: () => number,
+ *   limitador?: { permitir: (chave: string) => boolean },
+ *   timeoutMs?: number,
+ * }} [deps]
+ * @returns {(request: Request) => Promise<Response>}
+ */
+export function criarHandler({
+  fetchImpl = globalThis.fetch,
+  env = typeof process !== 'undefined' ? process.env : {},
+  agora = Date.now,
+  limitador,
+  timeoutMs,
+} = {}) {
+  const limite = limitador ?? criarLimitador({ agora });
+
+  return async function handler(request) {
+    const origem = request.headers.get('origin') ?? '';
+    const cors = verificarOrigem(origem, request, env);
+    if (!cors.ok) return responder(403, { erro: 'origem_nao_permitida' });
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          ...cors.headers,
+          'access-control-allow-methods': 'POST, OPTIONS',
+          'access-control-allow-headers': 'content-type',
+          'access-control-max-age': '600',
+        },
+      });
+    }
+
+    if (request.method !== 'POST') {
+      return responder(405, { erro: 'metodo_nao_permitido' }, { ...cors.headers, allow: 'POST, OPTIONS' });
+    }
+
+    const tamanhoDeclarado = Number(request.headers.get('content-length') ?? '0');
+    if (Number.isFinite(tamanhoDeclarado) && tamanhoDeclarado > LIMITE_CORPO) {
+      return responder(413, { erro: 'corpo_muito_grande' }, cors.headers);
+    }
+
+    let texto;
+    try {
+      texto = await request.text();
+    } catch {
+      return responder(400, { erro: 'corpo_ilegivel' }, cors.headers);
+    }
+    if (texto.length > LIMITE_CORPO) {
+      return responder(413, { erro: 'corpo_muito_grande' }, cors.headers);
+    }
+
+    let body;
+    try {
+      body = JSON.parse(texto);
+    } catch {
+      return responder(400, { erro: 'json_invalido' }, cors.headers);
+    }
+
+    const validacao = validarPayload(body);
+    if (!validacao.ok) {
+      return responder(400, { erro: 'payload_invalido', detalhe: validacao.erro }, cors.headers);
+    }
+
+    if (!limite.permitir(chaveDoCliente(request))) {
+      return responder(429, { erro: 'limite_excedido' }, { ...cors.headers, 'retry-after': '60' });
+    }
+
+    const apiKey = String(env.AI_API_KEY ?? '');
+    const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\/+$/, '');
+    const modelo = String(env.AI_MODEL ?? '');
+    if (!apiKey || !baseUrl || !modelo) {
+      return responder(503, { erro: 'nao_configurado' }, cors.headers);
+    }
+    if (!/^https:\/\//.test(baseUrl)) {
+      return responder(503, { erro: 'configuracao_invalida' }, cors.headers);
+    }
+
+    const { system, user } = montarPrompt(validacao.payload);
+    const maxTokens = Math.min(
+      2000,
+      Math.max(200, Number(env.AI_MAX_TOKENS ?? 800) || 800),
+    );
+    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 15000) || 15000);
+    const controlador = new AbortController();
+    const temporizador = setTimeout(() => controlador.abort(), limiteTempo);
+    const inicio = agora();
+
+    try {
+      const resposta = await fetchImpl(`${baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: modelo,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+          temperature: 0.2,
+          max_tokens: maxTokens,
+          stream: false,
+        }),
+        signal: controlador.signal,
+      });
+
+      if (!resposta.ok) {
+        return responder(502, { erro: 'falha_provedor', status: resposta.status }, cors.headers);
+      }
+
+      let dados;
+      try {
+        dados = await resposta.json();
+      } catch {
+        return responder(502, { erro: 'resposta_provedor_invalida' }, cors.headers);
+      }
+
+      const conteudo = dados?.choices?.[0]?.message?.content;
+      const parseado = extrairJson(conteudo);
+      const saida = validarSaidaIA(parseado, validacao.payload);
+      if (!saida) {
+        return responder(422, { erro: 'saida_invalida' }, cors.headers);
+      }
+
+      return responder(
+        200,
+        {
+          resposta: saida,
+          modelo,
+          uso: {
+            tokensEntrada: dados?.usage?.prompt_tokens ?? null,
+            tokensSaida: dados?.usage?.completion_tokens ?? null,
+          },
+          duracaoMs: Math.max(0, agora() - inicio),
+        },
+        cors.headers,
+      );
+    } catch (erro) {
+      const abortado = erro && erro.name === 'AbortError';
+      return responder(
+        abortado ? 504 : 502,
+        { erro: abortado ? 'tempo_excedido' : 'falha_rede' },
+        cors.headers,
+      );
+    } finally {
+      clearTimeout(temporizador);
+    }
+  };
+}
+
+export default criarHandler();

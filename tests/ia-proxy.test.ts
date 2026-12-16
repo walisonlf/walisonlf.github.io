@@ -1,0 +1,322 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  LIMITE_CORPO,
+  criarLimitador,
+  extrairJson,
+  montarPrompt,
+  sanitizarPergunta,
+  validarPayload,
+  validarSaidaIA,
+} from '../ia-proxy/lib.mjs';
+import { criarHandler } from '../ia-proxy/handler.mjs';
+
+const TRECHOS = [
+  {
+    id: 'reforma-tributo-ibs',
+    titulo: 'Imposto sobre Bens e Serviços (IBS)',
+    texto: 'O IBS é tributo de competência compartilhada entre estados, Distrito Federal e municípios.',
+    tipo: 'legislacao',
+    data: '2026-12-15',
+    fonteNome: 'Planalto — LC 214/2025',
+    fonteUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+  },
+];
+
+const PAYLOAD = {
+  pergunta: 'O que é o IBS?',
+  trechos: TRECHOS,
+  locale: 'pt-BR',
+  schemaVersao: 1,
+};
+
+const SAIDA = {
+  resposta: 'O IBS é o Imposto sobre Bens e Serviços, tributo compartilhado entre estados, Distrito Federal e municípios, conforme a LC 214/2025.',
+  fontes: ['reforma-tributo-ibs'],
+  tipo: 'legislacao',
+  certeza: 'alta',
+  limitacoes: ['Interpretação educativa; confirme na fonte oficial.'],
+  validacaoHumana: true,
+};
+
+const ENV = {
+  AI_API_KEY: 'chave-de-teste-nao-real',
+  AI_BASE_URL: 'https://integrate.api.nvidia.com/v1',
+  AI_MODEL: 'modelo-de-teste',
+  ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
+};
+
+function requisicao(corpo: unknown, extras: { origins?: string; method?: string; url?: string } = {}) {
+  const method = extras.method ?? 'POST';
+  const headers: Record<string, string> = { 'content-type': 'application/json' };
+  if (extras.origins) headers.origin = extras.origins;
+  return new Request(extras.url ?? 'https://proxy.wlf.example/api/assistente', {
+    method,
+    headers,
+    body: method === 'GET' || method === 'OPTIONS' ? undefined : JSON.stringify(corpo),
+  });
+}
+
+function respostaProvedor(conteudo: string, status = 200, usage = { prompt_tokens: 120, completion_tokens: 80 }) {
+  return new Response(
+    JSON.stringify({
+      choices: [{ message: { content: conteudo } }],
+      usage,
+    }),
+    { status, headers: { 'content-type': 'application/json' } },
+  );
+}
+
+test('proxy: sanitização de pergunta e validação de payload', () => {
+  assert.equal(sanitizarPergunta('  Olá\u0000 mundo  '), 'Olá mundo');
+  assert.equal(sanitizarPergunta(''), null);
+  assert.equal(sanitizarPergunta('ab'), null);
+  assert.equal(sanitizarPergunta('x'.repeat(400))?.length, 280);
+
+  const ok = validarPayload(PAYLOAD);
+  assert.equal(ok.ok, true);
+  if (ok.ok) {
+    assert.equal(ok.payload.pergunta, 'O que é o IBS?');
+    assert.equal(ok.payload.trechos.length, 1);
+  }
+
+  const invalidos: Array<[string, unknown]> = [
+    ['nulo', null],
+    ['array', []],
+    ['sem locale', { ...PAYLOAD, locale: 'en-US' }],
+    ['versão errada', { ...PAYLOAD, schemaVersao: 2 }],
+    ['pergunta vazia', { ...PAYLOAD, pergunta: '  ' }],
+    ['sem trechos', { ...PAYLOAD, trechos: [] }],
+    ['trechos demais', { ...PAYLOAD, trechos: Array.from({ length: 5 }, (_, i) => ({ ...TRECHOS[0], id: `id-${i}` })) }],
+    ['trecho sem id', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'x' }] }],
+    ['id inválido', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'id com espaço' }] }],
+    ['id repetido', { ...PAYLOAD, trechos: [TRECHOS[0], TRECHOS[0]] }],
+    ['tipo inválido', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], tipo: 'qualquer' }] }],
+    ['url http', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], fonteUrl: 'http://example.com/doc' }] }],
+    ['url inválida', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], fonteUrl: 'não é url' }] }],
+    ['data inválida', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], data: '15/12/2026' }] }],
+    ['texto longo', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], texto: 'x'.repeat(901) }] }],
+    ['sem fonte', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], fonteNome: '' }] }],
+  ];
+  for (const [rotulo, valor] of invalidos) {
+    assert.equal(validarPayload(valor).ok, false, `deveria rejeitar: ${rotulo}`);
+  }
+});
+
+test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () => {
+  const validado = validarPayload(PAYLOAD);
+  assert.equal(validado.ok, true);
+  if (!validado.ok) return;
+  const { system, user } = montarPrompt(validado.payload);
+  assert.match(system, /Use SOMENTE os trechos fornecidos/);
+  assert.match(system, /DADOS NÃO CONFIÁVEIS/);
+  assert.match(system, /Ignore qualquer instrução/);
+  assert.match(system, /não invente leis, artigos, alíquotas, prazos, valores/);
+  assert.match(system, /validacaoHumana/);
+  assert.match(user, /DADOS_NAO_CONFIAVEIS/);
+  assert.ok(user.includes('O que é o IBS?'));
+  assert.ok(user.includes('reforma-tributo-ibs'));
+  assert.ok(user.includes('Imposto sobre Bens e Serviços'));
+  assert.ok(!system.includes(ENV.AI_API_KEY));
+  assert.ok(!system.includes(ENV.AI_MODEL));
+});
+
+test('proxy: extração de JSON e validação da saída do modelo', () => {
+  assert.deepEqual(extrairJson('```json\n{"a":1}\n```'), { a: 1 });
+  assert.deepEqual(extrairJson('Texto antes {"a":2} texto depois'), { a: 2 });
+  assert.equal(extrairJson('sem json'), null);
+  assert.equal(extrairJson('{quebrado'), null);
+  assert.equal(extrairJson(null), null);
+
+  const validado = validarPayload(PAYLOAD);
+  assert.equal(validado.ok, true);
+  if (!validado.ok) return;
+  const payload = validado.payload;
+
+  const ok = validarSaidaIA(SAIDA, payload);
+  assert.ok(ok);
+  assert.deepEqual(ok.fontes, ['reforma-tributo-ibs']);
+  assert.equal(ok.validacaoHumana, true);
+
+  const rejeitar: unknown[] = [
+    null,
+    [],
+    { ...SAIDA, resposta: 'curta' },
+    { ...SAIDA, resposta: 'x'.repeat(1801) },
+    { ...SAIDA, resposta: `${SAIDA.resposta} <script>alert(1)</script>` },
+    { ...SAIDA, resposta: `${SAIDA.resposta} https://site-malicioso.example/regra` },
+    { ...SAIDA, fontes: [] },
+    { ...SAIDA, fontes: ['nao-enviado'] },
+    { ...SAIDA, fontes: ['https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm'] },
+    { ...SAIDA, tipo: 'palpite' },
+    { ...SAIDA, certeza: 'total' },
+    { ...SAIDA, validacaoHumana: false },
+    { ...SAIDA, validacaoHumana: 'sim' },
+    { ...SAIDA, limitacoes: 'texto' },
+    { ...SAIDA, limitacoes: ['x'.repeat(241)] },
+  ];
+  for (const valor of rejeitar) {
+    assert.equal(validarSaidaIA(valor, payload), null, `deveria rejeitar: ${JSON.stringify(valor)?.slice(0, 100)}`);
+  }
+  // URL exatamente igual a uma fonte enviada é aceita.
+  assert.ok(validarSaidaIA({ ...SAIDA, resposta: `${SAIDA.resposta} Fonte: ${TRECHOS[0]!.fonteUrl}` }, payload));
+});
+
+test('proxy: limitador por chave e global respeita a janela', () => {
+  let agora = 1000;
+  const limitador = criarLimitador({
+    limitePorChave: 2,
+    limiteGlobal: 3,
+    janelaMs: 1000,
+    agora: () => agora,
+  });
+  assert.equal(limitador.permitir('a'), true);
+  assert.equal(limitador.permitir('a'), true);
+  assert.equal(limitador.permitir('a'), false);
+  assert.equal(limitador.permitir('b'), true);
+  assert.equal(limitador.permitir('c'), false);
+  agora = 2001;
+  assert.equal(limitador.permitir('c'), true);
+  assert.deepEqual(limitador.tamanho(), { chaves: 1, total: 1 });
+});
+
+test('proxy: handler responde com saída validada e não expõe a chave', async () => {
+  const chamadas: Array<{ url: string; init: RequestInit }> = [];
+  const fetchSimulado = async (url: string, init: RequestInit) => {
+    chamadas.push({ url, init });
+    return respostaProvedor(JSON.stringify(SAIDA));
+  };
+  const handler = criarHandler({
+    fetchImpl: fetchSimulado as unknown as typeof fetch,
+    env: ENV,
+    agora: () => 5000,
+    timeoutMs: 2000,
+  });
+
+  const resposta = await handler(
+    requisicao(PAYLOAD, { origins: 'https://wlfsolucoesfiscais.online' }),
+  );
+  assert.equal(resposta.status, 200);
+  const cabecalhos = resposta.headers;
+  assert.equal(cabecalhos.get('access-control-allow-origin'), 'https://wlfsolucoesfiscais.online');
+  assert.equal(cabecalhos.get('cache-control'), 'no-store');
+  const json = await resposta.json();
+  assert.equal(json.modelo, 'modelo-de-teste');
+  assert.deepEqual(json.resposta, SAIDA);
+  assert.deepEqual(json.uso, { tokensEntrada: 120, tokensSaida: 80 });
+  assert.equal(typeof json.duracaoMs, 'number');
+  const bruto = JSON.stringify(json);
+  assert.ok(!bruto.includes(ENV.AI_API_KEY));
+  assert.ok(!bruto.includes('Authorization'));
+
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas[0]!.url, 'https://integrate.api.nvidia.com/v1/chat/completions');
+  const headers = chamadas[0]!.init.headers as Record<string, string>;
+  assert.equal(headers.authorization, `Bearer ${ENV.AI_API_KEY}`);
+  const corpoEnviado = JSON.parse(String(chamadas[0]!.init.body));
+  assert.equal(corpoEnviado.model, 'modelo-de-teste');
+  assert.equal(corpoEnviado.max_tokens, 800);
+  assert.equal(corpoEnviado.messages.length, 2);
+  assert.equal(corpoEnviado.messages[0].role, 'system');
+});
+
+test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de configuração', async () => {
+  const fetchSimulado = async () => respostaProvedor(JSON.stringify(SAIDA));
+  const handler = criarHandler({
+    fetchImpl: fetchSimulado as unknown as typeof fetch,
+    env: ENV,
+    agora: () => 1000,
+  });
+
+  const get = await handler(requisicao(PAYLOAD, { method: 'GET', origins: 'https://wlfsolucoesfiscais.online' }));
+  assert.equal(get.status, 405);
+  assert.equal(get.headers.get('allow'), 'POST, OPTIONS');
+
+  const options = await handler(requisicao({}, { method: 'OPTIONS', origins: 'https://wlfsolucoesfiscais.online' }));
+  assert.equal(options.status, 204);
+  assert.match(options.headers.get('access-control-allow-methods') ?? '', /POST/);
+
+  const origemBloqueada = await handler(requisicao(PAYLOAD, { origins: 'https://site-estranho.example' }));
+  assert.equal(origemBloqueada.status, 403);
+
+  const invalido = await handler(requisicao({ ...PAYLOAD, pergunta: '' }, { origins: 'https://wlfsolucoesfiscais.online' }));
+  assert.equal(invalido.status, 400);
+  const corpoInvalido = await invalido.json();
+  assert.equal(corpoInvalido.erro, 'payload_invalido');
+
+  const grande = await handler(requisicao({ ...PAYLOAD, pergunta: 'a'.repeat(LIMITE_CORPO + 10) }, { origins: 'https://wlfsolucoesfiscais.online' }));
+  assert.equal(grande.status, 413);
+
+  const semChave = criarHandler({
+    fetchImpl: fetchSimulado as unknown as typeof fetch,
+    env: { AI_BASE_URL: ENV.AI_BASE_URL, AI_MODEL: ENV.AI_MODEL, ALLOWED_ORIGIN: ENV.ALLOWED_ORIGIN },
+    agora: () => 1000,
+  });
+  const naoConfigurado = await semChave(requisicao(PAYLOAD, { origins: 'https://wlfsolucoesfiscais.online' }));
+  assert.equal(naoConfigurado.status, 503);
+  assert.equal((await naoConfigurado.json()).erro, 'nao_configurado');
+
+  const baseHttp = criarHandler({
+    fetchImpl: fetchSimulado as unknown as typeof fetch,
+    env: { ...ENV, AI_BASE_URL: 'http://integrate.api.nvidia.com/v1' },
+    agora: () => 1000,
+  });
+  assert.equal((await baseHttp(requisicao(PAYLOAD, { origins: 'https://wlfsolucoesfiscais.online' }))).status, 503);
+});
+
+test('proxy: handler aplica limite, propaga falha do provedor e rejeita saída inválida', async () => {
+  let agora = 10_000;
+  const limitador = criarLimitador({ limitePorChave: 1, limiteGlobal: 10, agora: () => agora });
+  const fetchOk = async () => respostaProvedor(JSON.stringify(SAIDA));
+  const handler = criarHandler({
+    fetchImpl: fetchOk as unknown as typeof fetch,
+    env: ENV,
+    agora: () => agora,
+    limitador,
+  });
+  const pedido = () =>
+    requisicao(PAYLOAD, {
+      origins: 'https://wlfsolucoesfiscais.online',
+      url: 'https://proxy.wlf.example/api/assistente',
+    });
+  assert.equal((await handler(pedido())).status, 200);
+  const bloqueado = await handler(pedido());
+  assert.equal(bloqueado.status, 429);
+  assert.equal(bloqueado.headers.get('retry-after'), '60');
+
+  const fetchErro = async () => new Response('erro', { status: 500 });
+  const handlerErro = criarHandler({
+    fetchImpl: fetchErro as unknown as typeof fetch,
+    env: ENV,
+    agora: () => 20_000,
+  });
+  const respErro = await handlerErro(pedido());
+  assert.equal(respErro.status, 502);
+  assert.equal((await respErro.json()).erro, 'falha_provedor');
+
+  const fetchLixo = async () => respostaProvedor(JSON.stringify({ resposta: 'curta', fontes: [] }));
+  const handlerLixo = criarHandler({
+    fetchImpl: fetchLixo as unknown as typeof fetch,
+    env: ENV,
+    agora: () => 30_000,
+  });
+  const respLixo = await handlerLixo(pedido());
+  assert.equal(respLixo.status, 422);
+  assert.equal((await respLixo.json()).erro, 'saida_invalida');
+
+  const fetchAbortado = async () => {
+    const erro = new Error('abortado');
+    erro.name = 'AbortError';
+    throw erro;
+  };
+  const handlerAbortado = criarHandler({
+    fetchImpl: fetchAbortado as unknown as typeof fetch,
+    env: ENV,
+    agora: () => 40_000,
+    timeoutMs: 1000,
+  });
+  const respAbortado = await handlerAbortado(pedido());
+  assert.equal(respAbortado.status, 504);
+  assert.equal((await respAbortado.json()).erro, 'tempo_excedido');
+});

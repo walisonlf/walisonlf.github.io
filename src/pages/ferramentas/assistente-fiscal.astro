@@ -1,0 +1,704 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import { getCollection } from 'astro:content';
+import { montarBaseAssistente } from '../../lib/assistente-base';
+import {
+  LIMITE_PERGUNTA,
+  PERGUNTAS_EXEMPLO,
+  ROTULOS_TIPO_ASSISTENTE,
+} from '../../lib/assistente-fiscal';
+import '../../styles/assistente.css';
+
+const ferramenta = ferramentasPorSlug.get('assistente-fiscal')!;
+const noticias = await getCollection('noticias');
+const base = montarBaseAssistente({
+  noticias: noticias.map((noticia) => ({
+    id: noticia.id,
+    titulo: noticia.data.titulo,
+    fonte: noticia.data.fonte,
+    orgao: noticia.data.orgao,
+    url: noticia.data.url,
+    publicadoEm: noticia.data.publicadoEm ?? null,
+    coletadoEm: noticia.data.coletadoEm,
+    categoria: noticia.data.categoria,
+    resumoOficial: noticia.data.resumoOficial,
+    resumo: noticia.data.resumo,
+    quemAfetado: noticia.data.quemAfetado,
+    verificado: noticia.data.verificado,
+  })),
+});
+
+const baseJson = JSON.stringify(base)
+  .replace(/</g, '\\u003c')
+  .replace(/\u2028/g, '\\u2028')
+  .replace(/\u2029/g, '\\u2029');
+
+const endpointBruto = import.meta.env.PUBLIC_IA_ENDPOINT ?? '';
+const iaEndpoint =
+  typeof endpointBruto === 'string' && /^https:\/\/[^\s]+$/i.test(endpointBruto.trim())
+    ? endpointBruto.trim()
+    : '';
+
+const totalFontesOficiais = new Set(
+  base.flatMap((entrada) => (entrada.fonteOficial ? [entrada.fonteOficial.url] : [])),
+).size;
+const totalRadar = base.filter((entrada) => entrada.tipo === 'radar').length;
+const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =>
+  base.some((entrada) => entrada.tipo === tipo),
+);
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'A resposta local é montada por busca determinística em trechos literais já revisados do site: Reforma Tributária, guias, glossário, Central de Inteligência Fiscal, casos demonstrativos, planos e publicações do Radar.',
+    'Cada trecho mantém tipo de informação, data de revisão ou publicação, página interna e link para a fonte oficial quando houver.',
+    'Quando nenhum trecho atinge pontuação mínima e cobertura suficiente, o assistente recusa explicitamente em vez de completar a resposta.',
+    'A pergunta não é armazenada no navegador nem enviada a servidores no modo local; o parâmetro ?q= apenas preenche o campo.',
+  ]}
+  limitacoes={[
+    'Não é parecer tributário nem orientação para caso concreto; a resposta é educativa e exige validação humana.',
+    'Não acessa documentos, XML, SPED, cadastros ou dados internos da empresa.',
+    'Regras, prazos, alíquotas e entendimentos podem mudar; confira sempre a redação vigente na fonte oficial indicada.',
+    'O modo IA assistida é opcional, depende de proxy próprio e, quando ativado, não transforma hipótese em obrigação confirmada.',
+  ]}
+  revisao="2026-12-16"
+  relacionados={['glossario', 'diagnostico-guiado', 'gerar-relatorio']}
+>
+  <div class="wlf-tool" data-assistente data-ia-endpoint={iaEndpoint}>
+    <div class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Pergunte ao acervo revisado da WLF</h2>
+          <p class="tool-box__desc">
+            Digite uma dúvida sobre IBS, CBS, split payment, cadastro fiscal, documentos,
+            diagnóstico ou planos. A resposta reúne trechos literais da base, com fonte, data e
+            tipo de informação — sem gerar texto livre no modo local.
+          </p>
+        </div>
+        <span class="tool-box__contador">{base.length} trechos na base</span>
+      </div>
+
+      <div class="assistente-privacidade">
+        <Icon name="lock" size={16} />
+        <p>
+          <strong>Privacidade:</strong> a consulta local acontece no seu navegador. A pergunta não é
+          salva no armazenamento local. Evite digitar dados pessoais, nomes de clientes ou
+          informações confidenciais.
+        </p>
+      </div>
+
+      <form id="form-assistente" class="assistente-form" novalidate>
+        <div class="field">
+          <label for="assistente-pergunta">Sua pergunta</label>
+          <textarea
+            id="assistente-pergunta"
+            name="pergunta"
+            class="input assistente-pergunta"
+            rows="3"
+            maxlength={LIMITE_PERGUNTA}
+            placeholder="Ex.: O que é o IBS e o que ele substitui?"
+            aria-describedby="assistente-dica"
+            required
+            data-assistente-campo></textarea>
+          <div class="assistente-form__rodape">
+            <span class="small muted" id="assistente-dica">
+              Até {LIMITE_PERGUNTA} caracteres. Use termos fiscais específicos para melhorar a
+              busca.
+            </span>
+            <span class="assistente-contador" data-assistente-contador aria-live="polite">
+              0/{LIMITE_PERGUNTA}
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <span class="small muted">Perguntas de exemplo</span>
+          <div class="assistente-exemplos" role="group" aria-label="Perguntas de exemplo">
+            {PERGUNTAS_EXEMPLO.map((pergunta) => (
+              <button type="button" class="chip" data-assistente-exemplo={pergunta}>
+                {pergunta}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary">
+            <Icon name="search" size={17} />
+            Consultar base WLF
+          </button>
+          <button type="button" class="btn btn--ghost" data-assistente-limpar>
+            Limpar consulta
+          </button>
+          <span class="tool-acoes__nota">Sem cadastro · resposta local determinística</span>
+        </div>
+      </form>
+
+      <p class="assistente-erro" data-assistente-erro role="alert" hidden></p>
+    </div>
+
+    <section
+      class="tool-resultado assistente-resultado"
+      data-assistente-resultado
+      aria-live="polite"
+      hidden
+    >
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo" data-assistente-rotulo>Resposta da base local WLF</span>
+        <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
+      </div>
+
+      <p class="assistente-eco" data-assistente-eco></p>
+      <div class="assistente-resposta" data-assistente-resposta></div>
+
+      <div class="assistente-entradas" data-assistente-entradas hidden>
+        <h3 class="assistente-bloco-titulo">Trechos consultados</h3>
+        <div class="assistente-entradas" data-assistente-lista></div>
+      </div>
+
+      <div class="assistente-validacao">
+        <Icon name="shield" size={17} />
+        <p data-assistente-validacao></p>
+      </div>
+
+      <div>
+        <h3 class="assistente-bloco-titulo">Limitações desta resposta</h3>
+        <ul class="assistente-limitacoes" data-assistente-limitacoes></ul>
+      </div>
+
+      {iaEndpoint && (
+        <div class="assistente-ia" data-assistente-ia hidden>
+          <div class="assistente-ia__topo">
+            <span class="assistente-selo assistente-selo--gold">
+              <Icon name="sparkles" size={13} />
+              Modo IA assistida (opcional)
+            </span>
+            <span class="assistente-selo assistente-selo--neutral">Complementar à base local</span>
+          </div>
+          <p class="small muted">
+            Envia apenas a pergunta e os trechos públicos recuperados para um proxy próprio. A
+            resposta do modelo passa por validação de schema e de fontes; se falhar, a resposta
+            local acima permanece como única exibida.
+          </p>
+          <div>
+            <button type="button" class="btn btn--outline btn--sm" data-assistente-ia-btn>
+              <Icon name="sparkles" size={15} />
+              Complementar com IA assistida
+            </button>
+          </div>
+          <p class="assistente-ia__status small" data-assistente-ia-status role="status" aria-live="polite"></p>
+          <div class="assistente-ia__resultado" data-assistente-ia-resultado hidden></div>
+        </div>
+      )}
+
+      <div class="assistente-acoes no-print">
+        <a
+          class="btn btn--gold"
+          data-assistente-whatsapp
+          href="/contato"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="whatsapp" size={17} />
+          Validar na minha empresa
+        </a>
+        <a class="btn btn--outline" href="/servicos-e-planos">
+          Ver planos e escopo
+          <Icon name="arrow-right" size={15} />
+        </a>
+        <button type="button" class="btn btn--ghost" data-assistente-imprimir>
+          <Icon name="printer" size={16} />
+          Imprimir resposta
+        </button>
+      </div>
+    </section>
+
+    <div class="tool-box no-print">
+      <h2 class="tool-box__titulo">Como esta resposta é construída</h2>
+      <p class="tool-box__desc">
+        O assistente separa o que é recuperação literal da base do que seria interpretação
+        assistida por IA. As três camadas têm limites declarados.
+      </p>
+
+      <div class="assistente-info-grid">
+        <article class="assistente-info-card">
+          <h3><Icon name="database" size={17} /> 1. Base local determinística</h3>
+          <p>
+            A pergunta é normalizada e comparada com {base.length} trechos versionados. Só entram
+            resultados com pontuação mínima e cobertura de termos suficiente. Cada trecho exibe
+            título, tipo, data, link interno e fonte oficial.
+          </p>
+        </article>
+        <article class="assistente-info-card">
+          <h3><Icon name="sparkles" size={17} /> 2. Modo IA assistida (opcional)</h3>
+          <p>
+            {iaEndpoint
+              ? 'Disponível após a resposta local, por botão explícito. A resposta do modelo é validada contra o schema e os trechos enviados; falha ou saída inválida mantém a resposta local.'
+              : 'O modo IA assistida não está ativado nesta publicação: o proxy próprio não está configurado. Nenhuma pergunta sai do navegador e o modo local é a única forma de consulta.'}
+          </p>
+        </article>
+        <article class="assistente-info-card">
+          <h3><Icon name="alert" size={17} /> 3. Recusa explícita</h3>
+          <p>
+            Quando o assunto não está coberto pela base, o assistente responde que não encontrou
+            base suficiente e não preenche lacunas com lei, alíquota, prazo ou obrigação inventados.
+          </p>
+        </article>
+      </div>
+
+      <div class="assistente-metricas">
+        <div class="assistente-metrica">
+          <strong>{base.length}</strong>
+          <span>trechos revisados na base</span>
+        </div>
+        <div class="assistente-metrica">
+          <strong>{totalFontesOficiais}</strong>
+          <span>fontes oficiais linkadas</span>
+        </div>
+        <div class="assistente-metrica">
+          <strong>{totalRadar}</strong>
+          <span>publicações do Radar incluídas</span>
+        </div>
+        <div class="assistente-metrica">
+          <strong>{tiposPresentes.length}</strong>
+          <span>tipos de informação sinalizados</span>
+        </div>
+      </div>
+
+      <ul class="assistente-tipos" aria-label="Tipos de informação presentes na base">
+        {tiposPresentes.map(([, rotulo]) => (
+          <li>{rotulo}</li>
+        ))}
+      </ul>
+
+      <p class="small muted" style="margin-top: 1rem;">
+        Revisão da base: 16 de dezembro de 2026. As publicações do Radar incluídas são atualizadas a
+        cada nova coleta publicada. Casos demonstrativos são fictícios e estão marcados como tal.
+      </p>
+    </div>
+  </div>
+
+  <script type="application/json" id="assistente-base" is:inline set:html={baseJson}></script>
+</FerramentaLayout>
+
+<script>
+  import {
+    LIMITE_PERGUNTA,
+    ROTULOS_TIPO_ASSISTENTE,
+    buscarNaBase,
+    montarMensagemWhatsAppAssistente,
+    montarPayloadIA,
+    sanitizarPergunta,
+    validarRespostaIA,
+    type EntradaAssistente,
+    type RespostaIA,
+    type ResultadoConsulta,
+  } from '../../lib/assistente-fiscal';
+  import { urlWhatsAppComTexto } from '../../lib/whatsapp';
+
+  const raiz = document.querySelector<HTMLElement>('[data-assistente]');
+
+  if (raiz) {
+    const campo = raiz.querySelector<HTMLTextAreaElement>('[data-assistente-campo]');
+    const form = raiz.querySelector<HTMLFormElement>('#form-assistente');
+    const contador = raiz.querySelector<HTMLElement>('[data-assistente-contador]');
+    const erroEl = raiz.querySelector<HTMLElement>('[data-assistente-erro]');
+    const resultadoEl = raiz.querySelector<HTMLElement>('[data-assistente-resultado]');
+    const rotuloEl = raiz.querySelector<HTMLElement>('[data-assistente-rotulo]');
+    const rotuloAuxEl = raiz.querySelector<HTMLElement>('[data-assistente-rotulo-aux]');
+    const ecoEl = raiz.querySelector<HTMLElement>('[data-assistente-eco]');
+    const respostaEl = raiz.querySelector<HTMLElement>('[data-assistente-resposta]');
+    const entradasEl = raiz.querySelector<HTMLElement>('[data-assistente-entradas]');
+    const listaEl = raiz.querySelector<HTMLElement>('[data-assistente-lista]');
+    const validacaoEl = raiz.querySelector<HTMLElement>('[data-assistente-validacao]');
+    const limitacoesEl = raiz.querySelector<HTMLElement>('[data-assistente-limitacoes]');
+    const whatsappEl = raiz.querySelector<HTMLAnchorElement>('[data-assistente-whatsapp]');
+    const imprimirBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-imprimir]');
+    const limiteBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-limpar]');
+    const iaCaixa = raiz.querySelector<HTMLElement>('[data-assistente-ia]');
+    const iaBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-ia-btn]');
+    const iaStatus = raiz.querySelector<HTMLElement>('[data-assistente-ia-status]');
+    const iaResultado = raiz.querySelector<HTMLElement>('[data-assistente-ia-resultado]');
+    const iaEndpoint = raiz.dataset.iaEndpoint ?? '';
+
+    let base: EntradaAssistente[] = [];
+    try {
+      const bruto = document.getElementById('assistente-base')?.textContent ?? '[]';
+      const valor = JSON.parse(bruto);
+      if (Array.isArray(valor)) base = valor as EntradaAssistente[];
+    } catch {
+      base = [];
+    }
+
+    let ultimoResultado: ResultadoConsulta | null = null;
+
+    function formatarData(valor: string): string {
+      const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
+      if (!partes) return valor;
+      return `${partes[3]}/${partes[2]}/${partes[1]}`;
+    }
+
+    function linkSeguro(href: string): string | null {
+      if (/^\/(?!\/)[a-z0-9\-/?#=&._~]*$/i.test(href)) return href;
+      if (/^https:\/\/[^\s]+$/i.test(href)) return href;
+      return null;
+    }
+
+    function criarLink(href: string, texto: string, externo: boolean): HTMLAnchorElement | null {
+      const seguro = linkSeguro(href);
+      if (!seguro) return null;
+      const a = document.createElement('a');
+      a.href = seguro;
+      a.textContent = externo ? `${texto} ↗` : `${texto} →`;
+      if (externo) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+      return a;
+    }
+
+    function atualizarContador(): void {
+      const tamanho = campo?.value.length ?? 0;
+      if (contador) {
+        contador.textContent = `${tamanho}/${LIMITE_PERGUNTA}`;
+        contador.classList.toggle('assistente-contador--limite', tamanho >= LIMITE_PERGUNTA);
+      }
+    }
+
+    function mostrarErro(mensagem: string): void {
+      if (!erroEl) return;
+      erroEl.textContent = mensagem;
+      erroEl.hidden = false;
+    }
+
+    function limparErro(): void {
+      if (!erroEl) return;
+      erroEl.textContent = '';
+      erroEl.hidden = true;
+    }
+
+    function resetarIA(): void {
+      if (!iaCaixa) return;
+      iaCaixa.hidden = true;
+      if (iaBtn) {
+        iaBtn.disabled = false;
+        iaBtn.hidden = false;
+        iaBtn.textContent = 'Complementar com IA assistida';
+      }
+      if (iaStatus) {
+        iaStatus.textContent = '';
+        iaStatus.classList.remove('assistente-ia__status--erro');
+      }
+      if (iaResultado) {
+        iaResultado.hidden = true;
+        iaResultado.replaceChildren();
+      }
+    }
+
+    function renderizarEntradas(entradas: ResultadoConsulta['entradas']): void {
+      if (!listaEl) return;
+      listaEl.replaceChildren();
+
+      entradas.forEach((entrada) => {
+        const artigo = document.createElement('article');
+        artigo.className = 'assistente-entrada';
+
+        const topo = document.createElement('div');
+        topo.className = 'assistente-entrada__topo';
+
+        const selo = document.createElement('span');
+        selo.className = 'assistente-selo assistente-selo--neutral';
+        selo.textContent = ROTULOS_TIPO_ASSISTENTE[entrada.tipo] ?? 'Conteúdo WLF';
+        topo.append(selo);
+
+        const data = document.createElement('span');
+        data.className = 'assistente-entrada__data';
+        data.textContent = `Revisão/publicação: ${formatarData(entrada.data)}`;
+        topo.append(data);
+
+        const titulo = document.createElement('h4');
+        titulo.className = 'assistente-entrada__titulo';
+        titulo.textContent = entrada.titulo;
+
+        const texto = document.createElement('p');
+        texto.className = 'assistente-entrada__texto';
+        texto.textContent = entrada.texto;
+
+        const links = document.createElement('div');
+        links.className = 'assistente-entrada__links';
+
+        const interno = criarLink(entrada.href, 'Ler na WLF', false);
+        if (interno) links.append(interno);
+
+        const fonteExterna = entrada.fonteOficial?.url ?? (/^https:\/\//.test(entrada.fonteUrl) ? entrada.fonteUrl : null);
+        if (fonteExterna) {
+          const externo = criarLink(
+            fonteExterna,
+            entrada.fonteOficial?.nome ?? entrada.fonteNome,
+            true,
+          );
+          if (externo) links.append(externo);
+        }
+
+        artigo.append(topo, titulo, texto, links);
+        listaEl.append(artigo);
+      });
+    }
+
+    function renderizarResultado(resultado: ResultadoConsulta, rolar: boolean): void {
+      ultimoResultado = resultado;
+      if (!resultadoEl || !respostaEl) return;
+
+      resultadoEl.hidden = false;
+
+      if (rotuloEl) {
+        rotuloEl.textContent = resultado.encontrou
+          ? 'Resposta da base local WLF'
+          : 'Sem base suficiente na WLF';
+      }
+      if (rotuloAuxEl) {
+        rotuloAuxEl.textContent = resultado.encontrou
+          ? `${resultado.entradas.length} trecho(s) ${resultado.entradas.length === 1 ? 'recuperado' : 'recuperados'}`
+          : 'Recusa explícita · nenhum trecho compatível';
+      }
+
+      if (ecoEl) {
+        ecoEl.replaceChildren();
+        const forte = document.createElement('strong');
+        forte.textContent = 'Pergunta: ';
+        ecoEl.append(forte, document.createTextNode(resultado.pergunta));
+      }
+
+      respostaEl.textContent = resultado.resposta;
+      respostaEl.classList.toggle('assistente-resposta--recusa', !resultado.encontrou);
+
+      if (entradasEl) entradasEl.hidden = !resultado.encontrou || resultado.entradas.length === 0;
+      if (resultado.encontrou) renderizarEntradas(resultado.entradas);
+      else if (listaEl) listaEl.replaceChildren();
+
+      if (validacaoEl) validacaoEl.textContent = resultado.validacaoHumana;
+
+      if (limitacoesEl) {
+        limitacoesEl.replaceChildren();
+        resultado.limitacoes.forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          limitacoesEl.append(li);
+        });
+      }
+
+      if (whatsappEl) {
+        whatsappEl.href = urlWhatsAppComTexto(
+          montarMensagemWhatsAppAssistente(resultado.pergunta, resultado.encontrou),
+        );
+      }
+
+      resetarIA();
+      if (iaCaixa && iaEndpoint && resultado.encontrou) iaCaixa.hidden = false;
+
+      if (rolar) {
+        resultadoEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function consultar(pergunta: string, rolar: boolean): void {
+      const perguntaLimpa = sanitizarPergunta(pergunta);
+      if (!perguntaLimpa) {
+        mostrarErro('Digite uma pergunta com pelo menos 3 caracteres para consultar a base.');
+        campo?.focus();
+        return;
+      }
+      limparErro();
+      if (base.length === 0) {
+        mostrarErro('A base do assistente não pôde ser carregada nesta página. Recarregue e tente novamente.');
+        return;
+      }
+      const resultado = buscarNaBase(perguntaLimpa, base);
+      renderizarResultado(resultado, rolar);
+    }
+
+    function renderizarRespostaIA(saida: RespostaIA, dados: Record<string, unknown>): void {
+      if (!iaResultado) return;
+      iaResultado.replaceChildren();
+      iaResultado.hidden = false;
+
+      const topo = document.createElement('div');
+      topo.className = 'assistente-entrada__topo';
+      const selo = document.createElement('span');
+      selo.className = 'assistente-selo assistente-selo--gold';
+      selo.textContent = 'IA assistida · interpretação';
+      topo.append(selo);
+
+      const tipo = document.createElement('span');
+      tipo.className = 'assistente-selo assistente-selo--neutral';
+      tipo.textContent = ROTULOS_TIPO_ASSISTENTE[saida.tipo];
+      topo.append(tipo);
+
+      const certeza = document.createElement('span');
+      certeza.className = 'assistente-entrada__data';
+      certeza.textContent = `Certeza declarada: ${saida.certeza}`;
+      topo.append(certeza);
+      iaResultado.append(topo);
+
+      const resposta = document.createElement('p');
+      resposta.className = 'assistente-resposta';
+      resposta.textContent = saida.resposta;
+      iaResultado.append(resposta);
+
+      const entradas = ultimoResultado?.entradas ?? [];
+      const fontesBox = document.createElement('div');
+      fontesBox.className = 'assistente-entrada__links';
+      saida.fontes.forEach((id) => {
+        const entrada = entradas.find((item) => item.id === id);
+        if (!entrada) return;
+        const link = criarLink(entrada.href, `Fonte: ${entrada.titulo}`, false);
+        if (link) fontesBox.append(link);
+      });
+      if (fontesBox.childElementCount > 0) {
+        iaResultado.append(fontesBox);
+      }
+
+      const limitacoes = [...(saida.limitacoes ?? [])];
+      if (limitacoes.length > 0) {
+        const ul = document.createElement('ul');
+        ul.className = 'assistente-limitacoes';
+        limitacoes.forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          ul.append(li);
+        });
+        iaResultado.append(ul);
+      }
+
+      const validacao = document.createElement('p');
+      validacao.className = 'small muted';
+      validacao.textContent = ultimoResultado?.validacaoHumana ?? '';
+      validacao.style.margin = '0';
+      iaResultado.append(validacao);
+
+      const metaPartes: string[] = [];
+      if (typeof dados.modelo === 'string' && dados.modelo) metaPartes.push(`Modelo: ${dados.modelo}`);
+      const uso = dados.uso as { tokensEntrada?: unknown; tokensSaida?: unknown } | undefined;
+      if (typeof uso?.tokensEntrada === 'number' || typeof uso?.tokensSaida === 'number') {
+        metaPartes.push(
+          `Tokens: ${uso?.tokensEntrada ?? '—'} entrada / ${uso?.tokensSaida ?? '—'} saída`,
+        );
+      }
+      if (typeof dados.duracaoMs === 'number') {
+        metaPartes.push(`Latência medida: ${Math.round(dados.duracaoMs)} ms`);
+      }
+      if (metaPartes.length > 0) {
+        const meta = document.createElement('p');
+        meta.className = 'assistente-ia__meta';
+        meta.textContent = metaPartes.join(' · ');
+        iaResultado.append(meta);
+      }
+    }
+
+    async function solicitarIA(): Promise<void> {
+      if (!ultimoResultado || !ultimoResultado.encontrou || !iaEndpoint) return;
+      if (!/^https:\/\//i.test(iaEndpoint)) return;
+      const payload = montarPayloadIA(ultimoResultado.pergunta, ultimoResultado.entradas);
+      if (!payload) return;
+
+      if (iaBtn) {
+        iaBtn.disabled = true;
+        iaBtn.textContent = 'Consultando IA assistida…';
+      }
+      if (iaStatus) {
+        iaStatus.textContent = 'Enviando pergunta e trechos públicos ao proxy configurado…';
+        iaStatus.classList.remove('assistente-ia__status--erro');
+      }
+
+      const controlador = new AbortController();
+      const temporizador = window.setTimeout(() => controlador.abort(), 20000);
+
+      try {
+        const resposta = await fetch(iaEndpoint, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controlador.signal,
+        });
+        const dados = await resposta.json().catch(() => null);
+        if (!resposta.ok || !dados || typeof dados !== 'object') {
+          throw new Error(`HTTP ${resposta.status}`);
+        }
+        const ids = payload.trechos.map((trecho) => trecho.id);
+        const urls = payload.trechos.map((trecho) => trecho.fonteUrl);
+        const validada = validarRespostaIA(dados.resposta, { ids, urls });
+        if (!validada) throw new Error('saída inválida');
+
+        renderizarRespostaIA(validada, dados as Record<string, unknown>);
+        if (iaStatus) iaStatus.textContent = 'Resposta assistida validada. A base local continua como referência principal.';
+        if (iaBtn) {
+          iaBtn.disabled = true;
+          iaBtn.textContent = 'Resposta assistida exibida';
+        }
+      } catch (erro) {
+        const motivo = erro instanceof Error ? erro.message : 'falha';
+        if (iaStatus) {
+          iaStatus.textContent =
+            `Não foi possível obter a resposta assistida (${motivo}). ` +
+            'A resposta da base local acima permanece válida e é a única exibida.';
+          iaStatus.classList.add('assistente-ia__status--erro');
+        }
+        if (iaBtn) {
+          iaBtn.disabled = false;
+          iaBtn.textContent = 'Tentar novamente';
+        }
+      } finally {
+        window.clearTimeout(temporizador);
+      }
+    }
+
+    campo?.addEventListener('input', atualizarContador);
+
+    raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-exemplo]').forEach((botao) => {
+      botao.addEventListener('click', () => {
+        const pergunta = botao.dataset.assistenteExemplo ?? '';
+        if (campo) campo.value = pergunta.slice(0, LIMITE_PERGUNTA);
+        atualizarContador();
+        consultar(pergunta, true);
+      });
+    });
+
+    form?.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      consultar(campo?.value ?? '', true);
+    });
+
+    limiteBtn?.addEventListener('click', () => {
+      if (campo) campo.value = '';
+      atualizarContador();
+      limparErro();
+      ultimoResultado = null;
+      if (resultadoEl) resultadoEl.hidden = true;
+      resetarIA();
+      campo?.focus();
+    });
+
+    imprimirBtn?.addEventListener('click', () => window.print());
+    iaBtn?.addEventListener('click', () => {
+      void solicitarIA();
+    });
+
+    atualizarContador();
+
+    // Suporte a link contextual (?q=...). A pergunta não é gravada no histórico nem no armazenamento local.
+    try {
+      const inicial = new URLSearchParams(window.location.search).get('q');
+      const limpa = inicial ? sanitizarPergunta(inicial) : null;
+      if (limpa) {
+        if (campo) campo.value = limpa;
+        atualizarContador();
+        consultar(limpa, false);
+      }
+    } catch {
+      // URL inválida: a página segue no estado inicial.
+    }
+  }
+</script>

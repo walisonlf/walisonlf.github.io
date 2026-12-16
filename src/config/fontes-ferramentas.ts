@@ -115,6 +115,19 @@ const porSlug: Record<string, FonteFerramenta[]> = {
     },
   ],
   'gerador-relatorio': FONTES_OFICIAIS_BASE,
+  'assistente-fiscal': [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'Portal Nacional da NF-e',
+      url: 'https://www.nfe.fazenda.gov.br/',
+      descricao: 'Notas técnicas, layouts e regras dos documentos fiscais eletrônicos.',
+    },
+    {
+      nome: 'Portal Nacional da NFS-e',
+      url: 'https://www.gov.br/nfse/pt-br',
+      descricao: 'Padrão nacional da nota fiscal de serviço eletrônica.',
+    },
+  ],
 };
 
 export function fontesDaFerramenta(slug: string): FonteFerramenta[] {
