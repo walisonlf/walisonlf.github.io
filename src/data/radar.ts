@@ -169,14 +169,14 @@ export const fontesMonitoradas: FonteRadar[] = [
   {
     id: 'sefaz',
     nome: 'Secretarias Estaduais de Fazenda',
-    url: 'https://www.confaz.fazenda.gov.br/menu-de-apoio/secretarias-de-fazenda-financas-e-tributacao',
+    url: 'https://www.confaz.fazenda.gov.br/menu-de-apoio/secretarias%20de%20fazenda%20financas%20e%20tributacao',
     coletaAutomatica: false,
     observacao: 'Formatos variam por UF; acompanhamento manual.',
   },
   {
     id: 'simples',
     nome: 'Simples Nacional',
-    url: 'https://www8.receitafederal.gov.br/SimplesNacional/',
+    url: 'https://www.gov.br/receitafederal/pt-br/portais/simples-nacional',
     coletaAutomatica: false,
     observacao: 'Atos e prazos com conferência editorial.',
   },

@@ -13,8 +13,10 @@ export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'ignore',
   output: 'static',
+  // Prefetch sob demanda: só links marcados com data-astro-prefetch, no hover.
+  // Evita baixar dezenas de rotas só por estarem visíveis ou ao passar o mouse.
   prefetch: {
-    prefetchAll: true,
+    prefetchAll: false,
     defaultStrategy: 'hover',
   },
   integrations: [

@@ -32,7 +32,7 @@ export const site = {
 
   linkedin: 'https://www.linkedin.com/in/walison-ferreira',
 
-  regiao: 'Contagem, Belo Horizonte e região metropolitana de Minas Gerais',
+  regiao: 'Contagem, Belo Horizonte, Betim e região metropolitana de Minas Gerais',
   atendimento: 'Atendimento presencial na região e remoto para empresas de todo o Brasil',
 
   /** Endereço e CNPJ não foram fornecidos: permanecem nulos e não são exibidos. */

@@ -78,7 +78,7 @@ function ativo(href: string): boolean {
                 <ul class="submenu__lista">
                   {grupo.itens.map((item) => (
                     <li>
-                      <a class="submenu__link" href={item.href} aria-current={ativo(item.href) ? 'page' : undefined}>
+                      <a class="submenu__link" href={item.href} data-astro-prefetch aria-current={ativo(item.href) ? 'page' : undefined}>
                         <span class="submenu__rotulo">{item.rotulo}</span>
                         {item.descricao && <span class="submenu__descricao">{item.descricao}</span>}
                       </a>
@@ -92,6 +92,7 @@ function ativo(href: string): boolean {
               <a
                 class:list={['navegacao__link', { 'is-ativo': grupo.href ? ativo(grupo.href) : false }]}
                 href={grupo.href ?? '/'}
+                data-astro-prefetch
                 aria-current={grupo.href && ativo(grupo.href) ? 'page' : undefined}
               >
                 {grupo.rotulo}
