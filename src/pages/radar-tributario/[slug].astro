@@ -18,7 +18,7 @@ import {
 } from '../../data/radar';
 import { impactoDaCategoria } from '../../data/radar-impacto';
 import { selecionarRelacionadas } from '../../lib/radar-filtros';
-import { formatarDataLonga, formatarDataHora } from '../../lib/format';
+import { formatarData, formatarDataLonga, formatarDataHora, resumir } from '../../lib/format';
 
 export async function getStaticPaths() {
   const noticias = await getCollection('noticias');
@@ -97,6 +97,10 @@ const classeRelevancia: Record<RelevanciaRadar, string> = {
 };
 
 const dataPublicacao = publicadoEm ? formatarDataLonga(publicadoEm) : 'Data não informada';
+const sufixoDescricao = ` Fonte: ${fonte}, ${dataPublicacao}.`;
+const descricaoMeta = `${resumir(resumoOficial || resumo, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
+const dataCurta = publicadoEm ? formatarData(publicadoEm) : '';
+const tituloMeta = `${resumir(titulo, dataCurta ? 39 : 52)}${dataCurta ? ` · ${dataCurta}` : ''} | WLF`;
 const dataColeta = formatarDataHora(coletadoEm);
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const impacto = impactoDaCategoria(categoria);
@@ -135,8 +139,9 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  titulo={titulo}
-  descricao={(resumoOficial || resumo).slice(0, 160)}
+  titulo={tituloMeta}
+  tituloCompleto
+  descricao={descricaoMeta}
   tipo="article"
   publicadoEm={publicadoEm ?? coletadoEm}
   atualizadoEm={coletadoEm}

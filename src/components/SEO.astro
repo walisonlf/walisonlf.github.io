@@ -32,7 +32,7 @@ const {
 const tituloFinal = tituloCompleto ? titulo : `${titulo} | ${site.nome}`;
 const siteUrl = (Astro.site ?? new URL(site.url)).toString().replace(/\/+$/, '');
 const caminho = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const canonical = `${siteUrl}${caminho === '/' ? '/' : caminho}`;
+const canonical = `${siteUrl}${caminho === '/' ? '/' : `${caminho}/`}`;
 const imagemAbsoluta = imagem.startsWith('http') ? imagem : `${siteUrl}${imagem}`;
 
 const jsonLdLista = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];

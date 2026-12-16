@@ -135,3 +135,13 @@ export function formatarDataLonga(iso: string | Date): string {
     timeZone,
   }).format(data);
 }
+
+/** Corta um texto no limite sem quebrar palavras; usado em title e description. */
+export function resumir(texto: string, max = 155): string {
+  const limpo = texto.replace(/\s+/g, ' ').trim();
+  if (limpo.length <= max) return limpo;
+  const corte = limpo.slice(0, Math.max(1, max - 1));
+  const espaco = corte.lastIndexOf(' ');
+  const base = espaco >= Math.floor(max * 0.6) ? corte.slice(0, espaco) : corte;
+  return `${base.replace(/[\s,;:.!?—–-]+$/, '')}…`;
+}

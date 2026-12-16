@@ -2,6 +2,7 @@ export type Ferramenta = {
   slug: string;
   nome: string;
   nomeCurto: string;
+  tituloSeo?: string;
   resumo: string;
   descricao: string;
   icone: IconeNome;
@@ -40,6 +41,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'diagnostico-guiado',
     nome: 'Diagnóstico Guiado de Exposição à Reforma Tributária',
     nomeCurto: 'Diagnóstico guiado',
+    tituloSeo: 'Diagnóstico guiado da Reforma',
     resumo:
       'Responda sete dimensões de gestão e receba um mapa de exposição, prioridades iniciais, plano sugerido e relatório executivo imprimível.',
     descricao:

@@ -22,6 +22,7 @@ import {
   formatarDataLonga,
   formatarMoeda,
   formatarPercentual,
+  resumir,
 } from '../src/lib/format.ts';
 
 function respostasTodos(itens: { id: string }[], valor: string): Record<string, string> {
@@ -393,4 +394,14 @@ test('formatadores pt-BR: conversão de números digitados', () => {
   assert.equal(converterNumero('-15,5'), -15.5);
   assert.match(formatarMoeda(1234.5), /1\.234,50/);
   assert.equal(formatarPercentual(12.345), '12,3%');
+});
+
+test('formatadores pt-BR: resumo de título e descrição não quebra palavra', () => {
+  assert.equal(resumir('Texto curto', 40), 'Texto curto');
+  const longo = resumir('Publicada a Nota Técnica 009 com evoluções da NFS-e Nacional', 30);
+  assert.ok(longo.length <= 30);
+  assert.ok(longo.endsWith('…'));
+  assert.ok(!/\s…$/.test(longo));
+  const semEspaco = resumir('a'.repeat(50), 20);
+  assert.equal(semEspaco.length, 20);
 });

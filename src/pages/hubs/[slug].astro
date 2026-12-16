@@ -11,7 +11,7 @@ import { guias } from '../../data/guias';
 import { eventosCalendario } from '../../data/calendario';
 import { categoriaSlug } from '../../data/radar';
 import { rotulosStatusCalendario } from '../../lib/calendario';
-import { formatarDataLonga } from '../../lib/format';
+import { formatarDataLonga, resumir } from '../../lib/format';
 import { noticiasRelacionadas } from '../../lib/conteudo-relacionado';
 
 export function getStaticPaths() {
@@ -26,6 +26,8 @@ interface Props {
 }
 
 const { hub } = Astro.props;
+const tituloMeta = `${resumir(hub.nome, 52)} | WLF`;
+const descricaoMeta = resumir(hub.descricao, 158);
 const noticias = await getCollection('noticias');
 const porId = new Map(noticias.map((noticia) => [noticia.id, noticia]));
 const relacionadas = noticiasRelacionadas(
@@ -58,8 +60,9 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  titulo={`${hub.nome} — Hub temático`}
-  descricao={hub.descricao}
+  titulo={tituloMeta}
+  tituloCompleto
+  descricao={descricaoMeta}
   palavrasChave={[hub.nome, 'hub temático', 'reforma tributária', 'radar tributário', ...hub.categorias]}
   jsonLd={jsonLd}
 >

@@ -6,6 +6,7 @@ import FAQ from '../../components/FAQ.astro';
 import CTABand from '../../components/CTABand.astro';
 import CTAWhatsApp from '../../components/CTAWhatsApp.astro';
 import { segmentos, type Segmento } from '../../data/segmentos';
+import { resumir } from '../../lib/format';
 
 export function getStaticPaths() {
   return segmentos.map((segmento) => ({
@@ -19,6 +20,8 @@ interface Props {
 }
 
 const { segmento } = Astro.props;
+const tituloMeta = `${resumir(`${segmento.nome}: Reforma Tributária`, 52)} | WLF`;
+const descricaoMeta = resumir(`${segmento.descricao} Impactos, ferramentas gratuitas e diagnóstico indicado.`, 158);
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -34,8 +37,9 @@ const outros = segmentos.filter((item) => item.id !== segmento.id);
 ---
 
 <BaseLayout
-  titulo={`Reforma Tributária para ${segmento.nome}`}
-  descricao={`${segmento.descricao} Veja dores, impactos da Reforma Tributária, ferramentas gratuitas e o diagnóstico indicado para ${segmento.nome.toLowerCase()}.`}
+  titulo={tituloMeta}
+  tituloCompleto
+  descricao={descricaoMeta}
   palavrasChave={[`reforma tributária ${segmento.nome.toLowerCase()}`, 'IBS', 'CBS', 'diagnóstico fiscal', 'split payment']}
   jsonLd={faqJsonLd}
 >
