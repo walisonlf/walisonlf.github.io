@@ -7,6 +7,22 @@ import { ferramentas } from '../../config/ferramentas';
 import '../../styles/ferramentas.css';
 
 const categorias = Array.from(new Set(ferramentas.map((f) => f.categoria)));
+
+const iconeMapa: Record<string, string> = {
+  checklist: 'check-circle',
+  saude: 'shield',
+  caixa: 'wallet',
+  simulador: 'percent',
+  retrabalho: 'refresh',
+  documentos: 'file-text',
+  radar: 'target',
+  glossario: 'book',
+  erp: 'database',
+  diagnostico: 'diagnostico',
+  plano: 'layers',
+  analisador: 'search',
+  relatorio: 'printer',
+};
 const destaque = ferramentas.find((f) => f.destaque);
 
 const faqJsonLd = {
@@ -18,7 +34,7 @@ const faqJsonLd = {
       name: 'As ferramentas fiscais da WLF são gratuitas?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Sim. As dez ferramentas são gratuitas, não exigem cadastro e calculam no próprio navegador. Os resultados são estimativas educativas e não substituem apuração oficial ou orientação profissional.',
+        text: 'Sim. As treze ferramentas são gratuitas, não exigem cadastro e calculam no próprio navegador. Os resultados são estimativas educativas e não substituem apuração oficial ou orientação profissional.',
       },
     },
     {
@@ -26,7 +42,7 @@ const faqJsonLd = {
       name: 'As ferramentas salvam os dados que eu digito?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Os valores calculados não são enviados para servidores da WLF. Apenas o Organizador de Documentos, o Checklist de ERP e o Diagnóstico guiado podem salvar marcações ou respostas no armazenamento local do navegador, e isso pode ser apagado a qualquer momento.',
+        text: 'Os valores calculados não são enviados para servidores da WLF. Organizador de Documentos, Checklist de ERP, Diagnóstico guiado e Meu Plano de Preparação podem salvar marcações, respostas ou status no armazenamento local do navegador; o Analisador fiscal salva um resumo agregado apenas se você pedir, sem nomes nem conteúdo de arquivos. Tudo pode ser apagado a qualquer momento.',
       },
     },
   ],
@@ -35,14 +51,14 @@ const faqJsonLd = {
 
 <BaseLayout
   titulo="Ferramentas fiscais gratuitas"
-  descricao="Dez ferramentas gratuitas para prontidão à Reforma 2027, saúde fiscal, split payment, margem, retrabalho, complexidade e diagnóstico guiado. Sem cadastro."
+  descricao="Treze ferramentas gratuitas: prontidão à Reforma 2027, saúde fiscal, split payment, plano de preparação, análise de XML/CSV e relatório executivo. Sem cadastro."
   palavrasChave={['ferramentas fiscais gratuitas', 'checklist reforma tributária', 'calculadora split payment', 'simulador CBS IBS']}
   jsonLd={faqJsonLd}
 >
   <PageHero
     eyebrow="Ferramentas gratuitas"
     titulo="Diagnóstico começa com a pergunta certa — e com um cálculo honesto."
-    lead="Dez ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, diagnóstico guiado, documentos, ERP e vocabulário fiscal. Sem cadastro, sem envio de dados e sem promessa de resultado."
+    lead="Treze ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, diagnóstico guiado, plano de preparação, análise local de XML/CSV, relatório executivo, documentos, ERP e vocabulário fiscal. Sem cadastro, sem envio de dados e sem promessa de resultado."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Ferramentas' }]}
     meta={[
@@ -52,7 +68,7 @@ const faqJsonLd = {
     ]}
   >
     <div class="btn-row">
-      <a class="btn btn--gold btn--lg" href="#lista">Ver as 10 ferramentas</a>
+      <a class="btn btn--gold btn--lg" href="#lista">Ver as 13 ferramentas</a>
       <a class="btn btn--ghost btn--lg" href="/ferramentas/checklist-reforma-2027">
         Começar pela Reforma 2027
         <Icon name="arrow-right" size={16} />
@@ -126,7 +142,7 @@ const faqJsonLd = {
             data-categoria-card={ferramenta.categoria}
           >
             <span class="icon-tile icon-tile--sm">
-              <Icon name={ferramenta.icone === 'caixa' ? 'wallet' : ferramenta.icone === 'saude' ? 'shield' : ferramenta.icone === 'simulador' ? 'percent' : ferramenta.icone === 'retrabalho' ? 'refresh' : ferramenta.icone === 'radar' ? 'target' : ferramenta.icone === 'glossario' ? 'book' : ferramenta.icone === 'erp' ? 'database' : ferramenta.icone === 'documentos' ? 'file-text' : ferramenta.icone === 'diagnostico' ? 'diagnostico' : 'check-circle'} size={20} />
+              <Icon name={iconeMapa[ferramenta.icone] ?? 'check-circle'} size={20} />
             </span>
             <span class="tool-index__cat">{ferramenta.categoria}</span>
             <h3>{ferramenta.nome}</h3>
@@ -153,9 +169,10 @@ const faqJsonLd = {
         <h2>Privacidade por padrão</h2>
         <p>
           As ferramentas rodam no navegador. Os valores digitados não são enviados para servidores da
-          WLF. Apenas o Organizador de Documentos, o Checklist de ERP e o Diagnóstico guiado podem
-          guardar marcações ou respostas no armazenamento local do navegador — nunca em um banco de
-          dados da WLF.
+          WLF. Organizador de Documentos, Checklist de ERP, Diagnóstico guiado e Meu Plano de
+          Preparação podem guardar marcações, respostas ou status no armazenamento local do
+          navegador; o Analisador fiscal guarda apenas um resumo agregado se você pedir, sem nomes
+          nem conteúdo de arquivos — nunca em um banco de dados da WLF.
         </p>
         <p class="small muted">
           Evite digitar dados pessoais, nomes de clientes ou informações sensíveis nos campos.

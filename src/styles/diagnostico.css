@@ -611,3 +611,442 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+
+/* Origem da informação — diagnóstico e relatório executivo --------------- */
+.origem-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  margin-top: 0.75rem;
+}
+
+.origem-card {
+  background: var(--white);
+  border: 1px solid var(--ice-200);
+  border-top: 3px solid var(--gold-500);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  padding: 0.9rem 1rem;
+  min-width: 0;
+}
+
+.origem-card--validacao {
+  border-top-color: var(--bad-600, #b53a3a);
+}
+
+.origem-card h4 {
+  margin: 0.55rem 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--navy-900);
+}
+
+.origem-card ul {
+  margin: 0;
+  padding-left: 1.05rem;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--ink-600);
+}
+
+.origem-card li {
+  margin-bottom: 0.35rem;
+}
+
+.origem-card li:last-child {
+  margin-bottom: 0;
+}
+
+.origem-valor {
+  color: var(--ink-500);
+  white-space: nowrap;
+}
+
+/* Relatório executivo em 11 seções --------------------------------------- */
+.relatorio-exec__cabecalho {
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--navy-900);
+}
+
+.relatorio-exec__cabecalho h1 {
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  margin: 0.35rem 0 0.45rem;
+  color: var(--navy-900);
+}
+
+.relatorio-exec__cabecalho p {
+  margin: 0.15rem 0;
+}
+
+.relatorio-exec__secao {
+  margin-top: 1.5rem;
+}
+
+.relatorio-exec__secao h2 {
+  font-size: 1.08rem;
+  margin-bottom: 0.65rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--ice-200);
+  color: var(--navy-900);
+}
+
+.relatorio-exec__bloco {
+  margin-bottom: 1rem;
+}
+
+.relatorio-exec__bloco h3 {
+  font-size: 0.92rem;
+  margin: 0.6rem 0 0.4rem;
+  color: var(--navy-800);
+}
+
+.relatorio-exec__bloco p {
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--ink-700);
+  margin: 0 0 0.5rem;
+}
+
+.relatorio-exec__bloco .check-list {
+  margin-top: 0.35rem;
+}
+
+.relatorio-exec__rodape {
+  margin-top: 1.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ice-200);
+  font-size: 0.8rem;
+  color: var(--ink-500);
+  line-height: 1.55;
+}
+
+/* Etapas do plano de preparação ------------------------------------------ */
+.etapa-plano {
+  background: var(--white);
+  border: 1px solid var(--ice-200);
+  border-left: 3px solid var(--ice-300);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 1rem 1.1rem;
+}
+
+.etapa-plano[data-status='em_andamento'] {
+  border-left-color: var(--gold-500);
+}
+
+.etapa-plano[data-status='concluido'] {
+  border-left-color: var(--ok-600, #2f8f63);
+}
+
+.etapa-plano__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.55rem;
+}
+
+.etapa-plano__titulo {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  font-size: 1rem;
+  color: var(--navy-900);
+}
+
+.etapa-plano__numero {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--navy-900);
+  color: var(--gold-300);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex: none;
+}
+
+.etapa-plano__objetivo {
+  margin: 0 0 0.65rem;
+  font-size: 0.89rem;
+  line-height: 1.55;
+  color: var(--ink-700);
+}
+
+.etapa-plano__detalhes {
+  margin-top: 0.65rem;
+}
+
+.etapa-plano__detalhes summary {
+  cursor: pointer;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--navy-700);
+}
+
+.etapa-plano__corpo {
+  margin-top: 0.35rem;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--ink-600);
+}
+
+.etapa-plano__corpo h4 {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  margin: 0.7rem 0 0.3rem;
+  color: var(--navy-800);
+}
+
+.etapa-plano__corpo ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.etapa-plano__corpo li {
+  margin-bottom: 0.25rem;
+}
+
+.etapa-plano__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+}
+
+.etapa-plano__status .opcao {
+  min-height: 40px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.79rem;
+}
+
+.etapa-plano__orientacao {
+  margin: 0.7rem 0 0;
+  padding: 0.65rem 0.8rem;
+  background: var(--ice-50);
+  border-left: 2px solid var(--gold-500);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--ink-600);
+}
+
+.etapa-plano__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.7rem;
+  font-size: 0.82rem;
+}
+
+.etapa-plano__links a {
+  color: var(--navy-700);
+  font-weight: 600;
+  text-underline-offset: 2px;
+}
+
+.etapa-status-impressao {
+  display: none;
+}
+
+/* Analisador fiscal ------------------------------------------------------- */
+.analise-arquivo {
+  background: var(--white);
+  border: 1px solid var(--ice-200);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.1rem;
+  margin-top: 0.9rem;
+}
+
+.analise-arquivo__topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.analise-arquivo__nome {
+  margin: 0;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.analise-resumo-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+}
+
+.analise-achado {
+  border: 1px solid var(--ice-200);
+  border-left: 3px solid var(--ice-300);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 0.65rem 0.8rem;
+  margin-top: 0.5rem;
+  background: var(--ice-50);
+}
+
+.analise-achado--alta {
+  border-left-color: var(--bad-700);
+}
+
+.analise-achado--media {
+  border-left-color: var(--warn-700);
+}
+
+.analise-achado--baixa,
+.analise-achado--info {
+  border-left-color: var(--navy-500);
+}
+
+.analise-achado h4 {
+  margin: 0.25rem 0 0.25rem;
+  font-size: 0.88rem;
+  color: var(--navy-900);
+}
+
+.analise-achado p {
+  margin: 0 0 0.25rem;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--ink-600);
+}
+
+.analise-achado__evidencia {
+  font-size: 0.78rem !important;
+  color: var(--ink-500) !important;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .origem-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .origem-card,
+  .analise-arquivo,
+  .etapa-plano {
+    break-inside: avoid;
+    border: 1px solid #999;
+    box-shadow: none;
+  }
+
+  .etapa-plano__status,
+  .etapa-plano__links,
+  .etapa-plano__detalhes summary {
+    display: none !important;
+  }
+
+  .etapa-plano__detalhes > .etapa-plano__corpo {
+    display: block !important;
+  }
+
+  .etapa-status-impressao {
+    display: inline !important;
+    font-weight: 700;
+  }
+
+  .relatorio-exec__secao {
+    break-inside: avoid;
+  }
+
+  .relatorio-exec__bloco p,
+  .relatorio-exec__bloco li,
+  .origem-card li,
+  .analise-achado p {
+    font-size: 9pt;
+    line-height: 1.45;
+  }
+}
+
+
+/* Gerador de relatório executivo ----------------------------------------- */
+.gerador-fontes {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  margin: 1rem 0 1.25rem;
+}
+
+.fonte-local {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+  background: var(--ice-50);
+  border: 1px solid var(--ice-200);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+
+.fonte-local .check-item {
+  align-items: flex-start;
+  margin: 0;
+  width: 100%;
+}
+
+.fonte-local .check-item__texto {
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.fonte-local p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.fonte-local .btn {
+  margin-top: auto;
+}
+
+.gerador-relatorio__saida {
+  margin-top: 1.5rem;
+  padding: clamp(1.1rem, 3vw, 2rem);
+  background: var(--white);
+  border: 1px solid var(--ice-200);
+  border-radius: var(--radius-md);
+  outline: none;
+}
+
+.gerador-relatorio__saida:focus-visible {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}
+
+@media print {
+  body.pagina-gerador-relatorio .page-hero {
+    display: none !important;
+  }
+
+  .gerador-relatorio__saida {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .gerador-relatorio__saida[hidden] {
+    display: none !important;
+  }
+
+  .fonte-local {
+    border: 1px solid #999;
+    break-inside: avoid;
+  }
+}

@@ -124,6 +124,18 @@ const ferramenta = ferramentasPorSlug.get('diagnostico-guiado')!;
 
       <div class="resultado-bloco" data-diag-plano></div>
 
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="layers" size={17} />
+          Origem da informação
+        </h3>
+        <p class="small muted">
+          Separação explícita entre o que foi declarado, a regra determinística aplicada, a
+          inferência educativa e o que ainda exige validação humana.
+        </p>
+        <div data-diag-origem></div>
+      </div>
+
       <p class="nota-calculo">
         Pontuação calculada a partir das respostas e dos critérios definidos nesta ferramenta.
         O resultado é educativo, não representa auditoria nem conformidade fiscal e não substitui
@@ -148,6 +160,7 @@ const ferramenta = ferramentasPorSlug.get('diagnostico-guiado')!;
   } from '../../../lib/ferramentas/diagnostico-guiado';
   import {
     renderizarMapaExposicao,
+    renderizarOrigemDaInformacao,
     renderizarPlanoSugerido,
     renderizarPrioridades,
   } from '../../../lib/ferramentas/diagnostico-relatorio';
@@ -238,6 +251,7 @@ const ferramenta = ferramentasPorSlug.get('diagnostico-guiado')!;
     const mapa = resultadoEl.querySelector<HTMLElement>('[data-diag-mapa]');
     const prioridades = resultadoEl.querySelector<HTMLElement>('[data-diag-prioridades]');
     const plano = resultadoEl.querySelector<HTMLElement>('[data-diag-plano]');
+    const origem = resultadoEl.querySelector<HTMLElement>('[data-diag-origem]');
 
     if (pontuacao) pontuacao.textContent = `${resultado.pontuacao} / ${resultado.pontuacaoMaxima}`;
     if (nivel) {
@@ -271,6 +285,7 @@ const ferramenta = ferramentasPorSlug.get('diagnostico-guiado')!;
 
     if (mapa) mapa.innerHTML = renderizarMapaExposicao(resultado);
     if (prioridades) prioridades.innerHTML = renderizarPrioridades(resultado);
+    if (origem) origem.innerHTML = renderizarOrigemDaInformacao(resultado);
     if (plano) {
       plano.innerHTML = renderizarPlanoSugerido(
         resultado,

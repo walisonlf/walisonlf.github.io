@@ -1,0 +1,350 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import '../../styles/diagnostico.css';
+import {
+  etapasPlanoPreparacao,
+  ROTULOS_STATUS_ETAPA,
+  STATUS_ETAPA_PLANO,
+} from '../../lib/ferramentas/plano-preparacao';
+
+const ferramenta = ferramentasPorSlug.get('plano-preparacao-reforma')!;
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'O plano organiza dez etapas de preparação para a transição tributária, com base em conteúdo educativo e fontes oficiais.',
+    'O percentual de conclusão é calculado por regra simples: etapas marcadas como concluídas divididas por dez.',
+    'As orientações e ferramentas sugeridas são genéricas e não substituem análise da operação nem validação de responsável técnico.',
+    'O navegador guarda apenas o status de cada etapa e a data de atualização; nenhum dado pessoal ou fiscal é salvo.',
+  ]}
+  limitacoes={[
+    'É um roteiro de preparação, não uma auditoria nem confirmação de conformidade legal.',
+    'Marcar uma etapa como concluída não comprova que a evidência foi executada ou validada.',
+    'A aplicação de cada etapa depende do regime, do porte, do segmento e das operações da empresa.',
+    'Regras, prazos e regulamentação da Reforma podem mudar; confira sempre as fontes oficiais vigentes.',
+  ]}
+  revisao="2026-12-16"
+  relacionados={['diagnostico-guiado', 'analisador-fiscal', 'gerador-relatorio']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Dez etapas para sair do discurso e chegar ao plano</h2>
+          <p class="tool-box__desc">
+            Marque o status de cada etapa conforme a sua empresa avança. O progresso fica salvo
+            somente neste navegador e pode ser impresso ou limpo a qualquer momento.
+          </p>
+        </div>
+        <span class="tool-box__contador" data-plano-contador>0% concluído</span>
+      </div>
+
+      <div class="progresso">
+        <div class="progresso__topo">
+          <span data-plano-resumo>0 de 10 etapas concluídas</span>
+          <span data-plano-proxima>Próxima pendência: —</span>
+        </div>
+        <div
+          class="progresso__trilho"
+          role="progressbar"
+          aria-label="Progresso do plano de preparação"
+          aria-valuemin="0"
+          aria-valuemax="10"
+          aria-valuenow="0"
+          data-plano-barra
+        >
+          <span class="progresso__barra" data-plano-barra-fill></span>
+        </div>
+      </div>
+
+      <div class="metricas" data-plano-metricas>
+        <div class="metrica">
+          <span class="metrica__rotulo">Concluídas</span>
+          <span class="metrica__valor" data-plano-concluidas>0</span>
+          <span class="metrica__nota">Etapas marcadas como concluídas.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Em andamento</span>
+          <span class="metrica__valor" data-plano-andamento>0</span>
+          <span class="metrica__nota">Etapas iniciadas e ainda em aberto.</span>
+        </div>
+        <div class="metrica">
+          <span class="metrica__rotulo">Não iniciadas</span>
+          <span class="metrica__valor" data-plano-nao-iniciadas>10</span>
+          <span class="metrica__nota">Etapas ainda sem início declarado.</span>
+        </div>
+      </div>
+
+      <p class="inline-note" data-plano-atualizado role="status" aria-live="polite">
+        Seu progresso ainda não foi salvo neste navegador.
+      </p>
+
+      <form id="form-plano-preparacao" novalidate>
+        <div class="stack" style="margin-top: 1rem;">
+          {etapasPlanoPreparacao.map((etapa) => (
+            <article class="etapa-plano" data-etapa={etapa.id} data-status="nao_iniciado">
+              <div class="etapa-plano__topo">
+                <h3 class="etapa-plano__titulo">
+                  <span class="etapa-plano__numero">{String(etapa.numero).padStart(2, '0')}</span>
+                  <span>{etapa.titulo}</span>
+                </h3>
+                <span class="badge badge--info" data-etapa-badge>Não iniciado</span>
+                <span class="etapa-status-impressao" data-etapa-print>
+                  Status: {ROTULOS_STATUS_ETAPA.nao_iniciado}
+                </span>
+              </div>
+
+              <p class="etapa-plano__objetivo">
+                <strong>Objetivo:</strong> {etapa.objetivo}
+              </p>
+
+              <div
+                class="etapa-plano__status"
+                role="radiogroup"
+                aria-label={`Status da etapa ${etapa.numero}: ${etapa.titulo}`}
+              >
+                {STATUS_ETAPA_PLANO.map((status) => (
+                  <label class="opcao">
+                    <input
+                      type="radio"
+                      name={`status-${etapa.id}`}
+                      value={status}
+                      checked={status === 'nao_iniciado'}
+                    />
+                    <span>{ROTULOS_STATUS_ETAPA[status]}</span>
+                  </label>
+                ))}
+              </div>
+
+              <details class="etapa-plano__detalhes" open data-plano-detalhes>
+                <summary>Ver orientação, ações e evidências da etapa</summary>
+                <div class="etapa-plano__corpo">
+                  <p><strong>Por que importa:</strong> {etapa.porQue}</p>
+
+                  <h4>Ações recomendadas</h4>
+                  <ul>
+                    {etapa.acoes.map((acao) => <li>{acao}</li>)}
+                  </ul>
+
+                  <h4>Evidências para reunir</h4>
+                  <ul>
+                    {etapa.evidencias.map((evidencia) => <li>{evidencia}</li>)}
+                  </ul>
+
+                  <p class="etapa-plano__orientacao">
+                    <strong>Orientação:</strong> {etapa.orientacao}
+                  </p>
+
+                  <div class="etapa-plano__links">
+                    <a href={etapa.ferramenta.href}>
+                      {etapa.ferramenta.rotulo}
+                      <Icon name="arrow-right" size={14} />
+                    </a>
+                    <a href={etapa.fonte.url} target="_blank" rel="noopener noreferrer">
+                      {etapa.fonte.nome}
+                      <Icon name="external-link" size={13} />
+                    </a>
+                  </div>
+                </div>
+              </details>
+            </article>
+          ))}
+        </div>
+
+        <div class="tool-acoes">
+          <button type="button" class="btn btn--primary" data-imprimir>
+            <Icon name="printer" size={17} />
+            Imprimir ou salvar PDF
+          </button>
+          <a
+            class="btn btn--outline"
+            href="#"
+            data-plano-whatsapp
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="whatsapp" size={17} />
+            Falar sobre meu plano
+          </a>
+          <a class="btn btn--ghost" href="/ferramentas/gerador-relatorio">
+            Gerar relatório executivo
+            <Icon name="arrow-right" size={15} />
+          </a>
+          <button type="button" class="btn btn--ghost btn--sm" data-plano-limpar>
+            Limpar progresso
+          </button>
+          <span class="tool-acoes__nota">Salvo apenas neste navegador. Nada é enviado à WLF.</span>
+        </div>
+      </form>
+    </div>
+
+    <div class="tool-resultado print-only">
+      <p>
+        Este é um roteiro educativo de preparação. O status de cada etapa foi marcado pelo próprio
+        usuário e não comprova execução, evidência ou conformidade legal. Revisão técnica:
+        16/12/2026.
+      </p>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import {
+    CHAVE_PLANO_PREPARACAO,
+    ROTULOS_STATUS_ETAPA,
+    montarMensagemPlano,
+    normalizarEstadoPlano,
+    parsearPlanoPreparacaoSalvo,
+    resumirPlanoPreparacao,
+    serializarPlanoPreparacao,
+    type StatusEtapaPlano,
+  } from '../../lib/ferramentas/plano-preparacao';
+  import { urlWhatsAppComTexto } from '../../lib/whatsapp';
+
+  const form = document.querySelector<HTMLFormElement>('#form-plano-preparacao');
+  const artigos = Array.from(document.querySelectorAll<HTMLElement>('[data-etapa]'));
+  const contador = document.querySelector<HTMLElement>('[data-plano-contador]');
+  const resumoEl = document.querySelector<HTMLElement>('[data-plano-resumo]');
+  const proximaEl = document.querySelector<HTMLElement>('[data-plano-proxima]');
+  const barra = document.querySelector<HTMLElement>('[data-plano-barra]');
+  const barraFill = document.querySelector<HTMLElement>('[data-plano-barra-fill]');
+  const concluidasEl = document.querySelector<HTMLElement>('[data-plano-concluidas]');
+  const andamentoEl = document.querySelector<HTMLElement>('[data-plano-andamento]');
+  const naoIniciadasEl = document.querySelector<HTMLElement>('[data-plano-nao-iniciadas]');
+  const atualizadoEl = document.querySelector<HTMLElement>('[data-plano-atualizado]');
+  const whatsappEl = document.querySelector<HTMLAnchorElement>('[data-plano-whatsapp]');
+
+  function formatarHora(iso: string): string {
+    const data = new Date(iso);
+    if (Number.isNaN(data.getTime())) return '';
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Sao_Paulo',
+    }).format(data);
+  }
+
+  function lerStatus(): Record<string, StatusEtapaPlano> {
+    const status: Record<string, StatusEtapaPlano> = {};
+    artigos.forEach((artigo) => {
+      const id = artigo.dataset.etapa;
+      if (!id) return;
+      const marcado = artigo.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      status[id] = (marcado?.value as StatusEtapaPlano) ?? 'nao_iniciado';
+    });
+    return normalizarEstadoPlano(status);
+  }
+
+  function aplicarStatusNosCampos(status: Record<string, StatusEtapaPlano>): void {
+    artigos.forEach((artigo) => {
+      const id = artigo.dataset.etapa;
+      if (!id) return;
+      const valor = status[id] ?? 'nao_iniciado';
+      const input = artigo.querySelector<HTMLInputElement>(`input[type="radio"][value="${valor}"]`);
+      if (input) input.checked = true;
+    });
+  }
+
+  function classeBadge(status: StatusEtapaPlano): string {
+    if (status === 'concluido') return 'badge badge--ok';
+    if (status === 'em_andamento') return 'badge badge--warn';
+    return 'badge badge--info';
+  }
+
+  function renderizarResumo(atualizadoEm?: string, mensagem?: string): void {
+    const status = lerStatus();
+    const resumo = resumirPlanoPreparacao(status);
+
+    artigos.forEach((artigo) => {
+      const id = artigo.dataset.etapa;
+      if (!id) return;
+      const valor = status[id] ?? 'nao_iniciado';
+      artigo.dataset.status = valor;
+      const badge = artigo.querySelector<HTMLElement>('[data-etapa-badge]');
+      if (badge) {
+        badge.textContent = ROTULOS_STATUS_ETAPA[valor];
+        badge.className = classeBadge(valor);
+      }
+      const print = artigo.querySelector<HTMLElement>('[data-etapa-print]');
+      if (print) print.textContent = `Status: ${ROTULOS_STATUS_ETAPA[valor]}`;
+    });
+
+    if (contador) contador.textContent = `${resumo.percentual}% concluído`;
+    if (resumoEl) {
+      resumoEl.textContent = `${resumo.concluidas} de ${resumo.total} etapas concluídas · ${resumo.emAndamento} em andamento`;
+    }
+    if (proximaEl) {
+      proximaEl.textContent = resumo.proximaEtapa
+        ? `Próxima pendência: ${resumo.proximaEtapa.titulo}`
+        : 'Todas as etapas foram marcadas como concluídas.';
+    }
+    if (barra) {
+      barra.setAttribute('aria-valuenow', String(resumo.concluidas));
+      barra.setAttribute('aria-valuetext', `${resumo.concluidas} de ${resumo.total} etapas concluídas`);
+    }
+    if (barraFill) barraFill.style.width = `${resumo.percentual}%`;
+    if (concluidasEl) concluidasEl.textContent = String(resumo.concluidas);
+    if (andamentoEl) andamentoEl.textContent = String(resumo.emAndamento);
+    if (naoIniciadasEl) naoIniciadasEl.textContent = String(resumo.naoIniciadas);
+
+    if (atualizadoEl) {
+      if (mensagem) atualizadoEl.textContent = mensagem;
+      else if (atualizadoEm) {
+        atualizadoEl.textContent = `Progresso salvo apenas neste navegador. Última atualização: ${formatarHora(atualizadoEm)}.`;
+      }
+    }
+
+    if (whatsappEl) whatsappEl.href = urlWhatsAppComTexto(montarMensagemPlano(resumo));
+  }
+
+  function salvar(): void {
+    const agora = new Date().toISOString();
+    try {
+      window.localStorage.setItem(CHAVE_PLANO_PREPARACAO, serializarPlanoPreparacao(lerStatus(), agora));
+      renderizarResumo(agora, `Progresso salvo apenas neste navegador. Última atualização: ${formatarHora(agora)}.`);
+    } catch {
+      renderizarResumo(undefined, 'Não foi possível salvar neste navegador. O progresso continua válido nesta página.');
+    }
+  }
+
+  form?.addEventListener('change', salvar);
+
+  document.querySelector('[data-plano-limpar]')?.addEventListener('click', () => {
+    try {
+      window.localStorage.removeItem(CHAVE_PLANO_PREPARACAO);
+    } catch {
+      /* armazenamento indisponível */
+    }
+    form?.reset();
+    renderizarResumo(undefined, 'Progresso limpo neste navegador. Nenhuma etapa está marcada.');
+    const primeiro = form?.querySelector<HTMLInputElement>('input[type="radio"]');
+    primeiro?.focus({ preventScroll: true });
+  });
+
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll<HTMLDetailsElement>('[data-plano-detalhes]').forEach((detalhe) => {
+      detalhe.open = true;
+    });
+  });
+
+  (function iniciar() {
+    let bruto: string | null = null;
+    try {
+      bruto = window.localStorage.getItem(CHAVE_PLANO_PREPARACAO);
+    } catch {
+      bruto = null;
+    }
+    const salvo = parsearPlanoPreparacaoSalvo(bruto);
+    if (salvo) {
+      aplicarStatusNosCampos(salvo.status);
+      renderizarResumo(salvo.atualizadoEm);
+    } else {
+      renderizarResumo(undefined, 'Seu progresso ainda não foi salvo neste navegador. Marque uma etapa para começar.');
+    }
+  })();
+</script>

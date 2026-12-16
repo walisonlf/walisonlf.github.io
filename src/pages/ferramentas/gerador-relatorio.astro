@@ -1,0 +1,385 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import { fontesDaFerramenta } from '../../config/fontes-ferramentas';
+import { FONTES_RELATORIO_EXECUTIVO } from '../../lib/ferramentas/relatorio-executivo';
+import '../../styles/diagnostico.css';
+
+const ferramenta = ferramentasPorSlug.get('gerador-relatorio')!;
+const fontes = fontesDaFerramenta(ferramenta.slug);
+---
+
+<BaseLayout
+  titulo={ferramenta.tituloSeo ?? 'Gerador de relatório executivo educativo'}
+  descricao={ferramenta.resumo}
+  palavrasChave={[
+    'relatório executivo fiscal',
+    'diagnóstico guiado',
+    'plano de preparação reforma tributária',
+    'relatório imprimível',
+  ]}
+  bodyClass="pagina-gerador-relatorio"
+>
+  <PageHero
+    eyebrow={`Ferramenta gratuita · ${ferramenta.categoria}`}
+    titulo="Gerador de Relatório Executivo Educativo"
+    lead="Combine o Diagnóstico guiado, o Meu Plano de Preparação e o resumo do analisador local em um documento imprimível de 11 seções — tudo montado no seu navegador, sem envio de dados."
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Ferramentas', href: '/ferramentas' },
+      { rotulo: 'Gerador de relatório' },
+    ]}
+    meta={[
+      { icone: 'clock', texto: 'Revisão das fontes: 2 a 4 minutos' },
+      { icone: 'refresh', texto: 'Revisado em 16/12/2026' },
+      { icone: 'lock', texto: 'Montado localmente, sem cadastro' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold" href="#gerador">Montar meu relatório</a>
+      <a class="btn btn--ghost" href="/ferramentas">Todas as ferramentas</a>
+    </div>
+  </PageHero>
+
+  <section class="section" id="gerador">
+    <div class="container">
+      <div class="aviso aviso--neutral no-print" role="note">
+        <Icon name="lock" size={20} />
+        <p>
+          <strong>Documento educativo gerado no seu navegador.</strong> O relatório combina apenas
+          dados que já estão salvos localmente neste dispositivo. Nada é enviado à WLF, nenhuma IA
+          generativa é chamada e o texto é montado por regras determinísticas com separação explícita
+          entre informação fornecida, leitura por regras, inferência educativa e pontos que exigem
+          validação humana.
+        </p>
+      </div>
+
+      <div class="tool-box no-print">
+        <div class="tool-box__cabecalho">
+          <div>
+            <h2 class="tool-box__titulo">Fontes locais disponíveis</h2>
+            <p class="tool-box__desc">
+              Marque as fontes que deseja combinar. Cada uma fica salva em uma ferramenta diferente e
+              só entra no relatório se você tiver gerado os dados neste navegador.
+            </p>
+          </div>
+          <span class="tool-box__contador" data-gerador-contador>Verificando dados locais…</span>
+        </div>
+
+        <div class="gerador-fontes">
+          <article class="fonte-local" data-fonte="diagnostico">
+            <label class="check-item">
+              <input type="checkbox" data-incluir="diagnostico" disabled />
+              <span class="check-item__texto">
+                <strong>Diagnóstico guiado</strong>
+                <span class="check-item__detalhe">
+                  Sete dimensões, pontuação de 0 a 21 e plano sugerido para conversa.
+                </span>
+              </span>
+            </label>
+            <p class="small muted" data-status-fonte="diagnostico">Verificando dados locais…</p>
+            <a class="btn btn--ghost btn--sm" href="/ferramentas/diagnostico-guiado">
+              Abrir diagnóstico
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </article>
+
+          <article class="fonte-local" data-fonte="plano">
+            <label class="check-item">
+              <input type="checkbox" data-incluir="plano" disabled />
+              <span class="check-item__texto">
+                <strong>Meu Plano de Preparação</strong>
+                <span class="check-item__detalhe">
+                  Status das dez etapas de preparação e próxima pendência.
+                </span>
+              </span>
+            </label>
+            <p class="small muted" data-status-fonte="plano">Verificando dados locais…</p>
+            <a class="btn btn--ghost btn--sm" href="/ferramentas/plano-preparacao-reforma">
+              Abrir plano de preparação
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </article>
+
+          <article class="fonte-local" data-fonte="analise">
+            <label class="check-item">
+              <input type="checkbox" data-incluir="analise" disabled />
+              <span class="check-item__texto">
+                <strong>Resumo da análise local de arquivos</strong>
+                <span class="check-item__detalhe">
+                  Apenas contagens e códigos de achados estruturais de XML/CSV.
+                </span>
+              </span>
+            </label>
+            <p class="small muted" data-status-fonte="analise">Verificando dados locais…</p>
+            <a class="btn btn--ghost btn--sm" href="/ferramentas/analisador-fiscal">
+              Abrir analisador fiscal
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </article>
+        </div>
+
+        <p class="field-error" data-gerador-erro role="alert" aria-live="assertive"></p>
+
+        <div class="tool-acoes">
+          <button type="button" class="btn btn--primary" data-gerar-relatorio>
+            <Icon name="printer" size={17} />
+            Gerar relatório executivo
+          </button>
+          <div class="btn-row" data-acoes-relatorio hidden>
+            <button type="button" class="btn btn--outline" data-imprimir-relatorio>
+              <Icon name="printer" size={16} />
+              Imprimir ou salvar PDF
+            </button>
+            <a
+              class="btn btn--ghost"
+              href="#"
+              data-whatsapp-relatorio
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="whatsapp" size={16} />
+              Falar no WhatsApp
+            </a>
+          </div>
+          <span class="tool-acoes__nota">
+            O relatório é montado no navegador. Nenhum dado é enviado à WLF.
+          </span>
+        </div>
+      </div>
+
+      <p class="tool-vazio no-print" data-gerador-vazio>
+        Para um relatório completo, responda o Diagnóstico guiado, marque o status das etapas no Meu
+        Plano de Preparação e, se tiver XMLs ou CSV, salve o resumo do analisador local. Depois volte
+        aqui e gere as 11 seções.
+      </p>
+
+      <p class="field-error no-print" data-gerador-erro-2 role="status" aria-live="polite"></p>
+
+      <section
+        class="gerador-relatorio__saida"
+        data-relatorio-saida
+        tabindex="-1"
+        aria-live="polite"
+        hidden
+      ></section>
+    </div>
+  </section>
+
+  <section class="section section--ice no-print">
+    <div class="container">
+      <div class="split split--2">
+        <article class="card card--gold-top">
+          <h2>Premissas do gerador</h2>
+          <ul class="check-list">
+            <li>O relatório combina somente dados locais salvos por você nas ferramentas da WLF neste navegador.</li>
+            <li>As 11 seções são montadas por regras determinísticas; não há chamada a modelo de IA generativa nesta geração.</li>
+            <li>A origem da informação é separada em informação fornecida, leitura por regras, inferência educativa e validação humana.</li>
+            <li>O documento não altera os dados salvos e pode ser regenerado sempre que você atualizar as ferramentas de origem.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>Limitações</h2>
+          <ul class="check-list">
+            <li>É um documento educativo, não auditoria, parecer, apuração fiscal ou confirmação de classificação e crédito.</li>
+            <li>As respostas e status são declarados por quem preencheu e não foram verificados pela WLF.</li>
+            <li>Os achados do analisador local são estruturais e não confirmam obrigação tributária nem cálculo.</li>
+            <li>As leituras podem não se aplicar ao caso concreto e exigem validação de responsável técnico habilitado.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="card" style="margin-top: 1.5rem;">
+        <h2>Fontes para conferência</h2>
+        <ul class="check-list">
+          {FONTES_RELATORIO_EXECUTIVO.map((fonte) => (
+            <li>
+              <a href={fonte.url} target="_blank" rel="noopener noreferrer">{fonte.nome}</a>
+            </li>
+          ))}
+        </ul>
+        {fontes.length > 0 && (
+          <p class="small muted" style="margin-top: 0.75rem;">
+            Fontes cadastradas para esta ferramenta: {fontes.map((fonte) => fonte.nome).join(' · ')}.
+          </p>
+        )}
+        <p class="small muted">
+          Revisão técnica das ferramentas: 16/12/2026. Responsável técnico: Walison Leopoldino
+          Ferreira — CRC ativo. Confira sempre a redação vigente das fontes oficiais antes de
+          decidir.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import {
+    CHAVE_DIAGNOSTICO,
+    resultadoDoDiagnosticoSalvo,
+    type ResultadoDiagnostico,
+  } from '../../lib/ferramentas/diagnostico-guiado';
+  import {
+    CHAVE_PLANO_PREPARACAO,
+    parsearPlanoPreparacaoSalvo,
+    resumirPlanoPreparacao,
+    type PlanoPreparacaoSalvo,
+  } from '../../lib/ferramentas/plano-preparacao';
+  import {
+    CHAVE_ANALISADOR_FISCAL,
+    parsearResumoAnaliseSalvo,
+    type ResumoAnaliseSalvo,
+  } from '../../lib/ferramentas/analisador-fiscal';
+  import {
+    montarRelatorioExecutivo,
+    renderizarRelatorioExecutivoHtml,
+  } from '../../lib/ferramentas/relatorio-executivo';
+  import { urlWhatsAppComTexto } from '../../lib/whatsapp';
+
+  let diagnostico: ResultadoDiagnostico | null = null;
+  let plano: PlanoPreparacaoSalvo | null = null;
+  let analise: ResumoAnaliseSalvo | null = null;
+
+  const contador = document.querySelector<HTMLElement>('[data-gerador-contador]');
+  const erroEl = document.querySelector<HTMLElement>('[data-gerador-erro]');
+  const vazioEl = document.querySelector<HTMLElement>('[data-gerador-vazio]');
+  const saidaEl = document.querySelector<HTMLElement>('[data-relatorio-saida]');
+  const acoesEl = document.querySelector<HTMLElement>('[data-acoes-relatorio]');
+  const whatsappEl = document.querySelector<HTMLAnchorElement>('[data-whatsapp-relatorio]');
+
+  function formatarDataHora(iso: string): string {
+    const data = new Date(iso);
+    if (Number.isNaN(data.getTime())) return '—';
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Sao_Paulo',
+    }).format(data);
+  }
+
+  function checkboxDe(nome: string): HTMLInputElement | null {
+    return document.querySelector<HTMLInputElement>(`[data-incluir="${nome}"]`);
+  }
+
+  function statusDe(nome: string): HTMLElement | null {
+    return document.querySelector<HTMLElement>(`[data-status-fonte="${nome}"]`);
+  }
+
+  function atualizarFontes(): void {
+    let encontradas = 0;
+
+    const cbDiag = checkboxDe('diagnostico');
+    const stDiag = statusDe('diagnostico');
+    if (diagnostico && cbDiag && stDiag) {
+      encontradas += 1;
+      cbDiag.disabled = false;
+      cbDiag.checked = true;
+      stDiag.textContent = `Encontrado neste navegador: ${diagnostico.pontuacao}/${diagnostico.pontuacaoMaxima} pontos · exposição ${diagnostico.nivelRotulo.toLowerCase()} · gerado em ${formatarDataHora(diagnostico.geradoEm)}.`;
+    } else if (cbDiag && stDiag) {
+      cbDiag.disabled = true;
+      cbDiag.checked = false;
+      stDiag.textContent = 'Nenhum diagnóstico salvo neste navegador.';
+    }
+
+    const cbPlano = checkboxDe('plano');
+    const stPlano = statusDe('plano');
+    if (plano && cbPlano && stPlano) {
+      const resumo = resumirPlanoPreparacao(plano.status);
+      encontradas += 1;
+      cbPlano.disabled = false;
+      cbPlano.checked = true;
+      stPlano.textContent = `Encontrado neste navegador: ${resumo.concluidas} de ${resumo.total} etapas concluídas (${resumo.percentual}%) · atualizado em ${formatarDataHora(plano.atualizadoEm)}.`;
+    } else if (cbPlano && stPlano) {
+      cbPlano.disabled = true;
+      cbPlano.checked = false;
+      stPlano.textContent = 'Nenhum plano salvo neste navegador.';
+    }
+
+    const cbAnalise = checkboxDe('analise');
+    const stAnalise = statusDe('analise');
+    if (analise && cbAnalise && stAnalise) {
+      encontradas += 1;
+      cbAnalise.disabled = false;
+      cbAnalise.checked = true;
+      stAnalise.textContent = `Encontrado neste navegador: ${analise.arquivos} arquivo(s) e ${analise.achados} achado(s) agregados · gerado em ${formatarDataHora(analise.geradoEm)}.`;
+    } else if (cbAnalise && stAnalise) {
+      cbAnalise.disabled = true;
+      cbAnalise.checked = false;
+      stAnalise.textContent = 'Nenhum resumo do analisador salvo neste navegador.';
+    }
+
+    if (contador) {
+      contador.textContent =
+        encontradas === 0
+          ? '0 de 3 fontes locais encontradas'
+          : `${encontradas} de 3 fonte(s) local(is) disponível(is)`;
+    }
+    if (vazioEl) vazioEl.hidden = encontradas > 0;
+  }
+
+  function lerFontes(): void {
+    try {
+      diagnostico = resultadoDoDiagnosticoSalvo(window.localStorage.getItem(CHAVE_DIAGNOSTICO));
+    } catch {
+      diagnostico = null;
+    }
+    try {
+      plano = parsearPlanoPreparacaoSalvo(window.localStorage.getItem(CHAVE_PLANO_PREPARACAO));
+    } catch {
+      plano = null;
+    }
+    try {
+      analise = parsearResumoAnaliseSalvo(window.localStorage.getItem(CHAVE_ANALISADOR_FISCAL));
+    } catch {
+      analise = null;
+    }
+  }
+
+  document.querySelector('[data-gerar-relatorio]')?.addEventListener('click', () => {
+    if (erroEl) erroEl.textContent = '';
+    const incluirDiag = Boolean(checkboxDe('diagnostico')?.checked && diagnostico);
+    const incluirPlano = Boolean(checkboxDe('plano')?.checked && plano);
+    const incluirAnalise = Boolean(checkboxDe('analise')?.checked && analise);
+
+    if (!incluirDiag && !incluirPlano && !incluirAnalise) {
+      if (erroEl) {
+        erroEl.textContent =
+          'Selecione ao menos uma fonte disponível neste navegador ou gere primeiro o diagnóstico, o plano ou o resumo do analisador.';
+      }
+      return;
+    }
+
+    const relatorio = montarRelatorioExecutivo({
+      diagnostico: incluirDiag ? diagnostico : null,
+      plano:
+        incluirPlano && plano
+          ? { status: plano.status, atualizadoEm: plano.atualizadoEm }
+          : null,
+      analise: incluirAnalise ? analise : null,
+    });
+
+    if (!saidaEl) return;
+    saidaEl.innerHTML = renderizarRelatorioExecutivoHtml(relatorio);
+    saidaEl.hidden = false;
+    if (acoesEl) acoesEl.hidden = false;
+    if (whatsappEl) whatsappEl.href = urlWhatsAppComTexto(relatorio.mensagemWhatsApp);
+    saidaEl.focus({ preventScroll: true });
+    saidaEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  document.querySelector('[data-imprimir-relatorio]')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  (function iniciar() {
+    lerFontes();
+    atualizarFontes();
+  })();
+</script>

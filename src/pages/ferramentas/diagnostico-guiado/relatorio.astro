@@ -127,6 +127,15 @@ import '../../../styles/diagnostico.css';
 
         <section class="relatorio__secao" data-relatorio-plano-bloco></section>
 
+        <section class="relatorio__secao">
+          <h2>Origem da informação</h2>
+          <p class="small muted">
+            Separação entre informação fornecida, leitura por regras determinísticas, inferência
+            educativa e pontos que exigem validação humana.
+          </p>
+          <div data-relatorio-origem></div>
+        </section>
+
         <section class="relatorio__secao relatorio__proximos">
           <h2>Próximos passos sugeridos</h2>
           <ol>
@@ -172,6 +181,7 @@ import '../../../styles/diagnostico.css';
   import {
     renderizarDimensoesDetalhadas,
     renderizarMapaExposicao,
+    renderizarOrigemDaInformacao,
     renderizarPlanoSugerido,
     renderizarPrioridades,
   } from '../../../lib/ferramentas/diagnostico-relatorio';
@@ -221,6 +231,7 @@ import '../../../styles/diagnostico.css';
     const prioridades = documento.querySelector<HTMLElement>('[data-relatorio-prioridades]');
     const detalhes = documento.querySelector<HTMLElement>('[data-relatorio-detalhes]');
     const planoBloco = documento.querySelector<HTMLElement>('[data-relatorio-plano-bloco]');
+    const origem = documento.querySelector<HTMLElement>('[data-relatorio-origem]');
 
     if (data) data.textContent = formatarDataHora(resultado.geradoEm);
     if (pontuacao) pontuacao.textContent = `${resultado.pontuacao} / ${resultado.pontuacaoMaxima} pontos`;
@@ -238,6 +249,7 @@ import '../../../styles/diagnostico.css';
     if (planoBloco) {
       planoBloco.innerHTML = renderizarPlanoSugerido(resultado, urlWhatsApp, false);
     }
+    if (origem) origem.innerHTML = renderizarOrigemDaInformacao(resultado);
 
     const btnWhatsApp = document.querySelector<HTMLAnchorElement>('[data-relatorio-whatsapp]');
     if (btnWhatsApp) btnWhatsApp.href = urlWhatsApp;

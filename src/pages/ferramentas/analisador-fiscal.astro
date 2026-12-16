@@ -1,0 +1,451 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import {
+  LIMITE_ARQUIVOS_ANALISE,
+  LIMITE_BYTES_ANALISE,
+  LIMITE_LINHAS_CSV,
+} from '../../lib/ferramentas/analisador-fiscal';
+import '../../styles/diagnostico.css';
+
+const ferramenta = ferramentasPorSlug.get('analisador-fiscal')!;
+const limiteMb = Math.round(LIMITE_BYTES_ANALISE / (1024 * 1024));
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'A análise é estrutural: verifica presença e formato de campos (chave, NCM, CFOP, CST/CSOSN, cClassTrib, grupo IBSCBS e colunas de CSV) e não valida conteúdo tributário.',
+    'O processamento acontece no próprio navegador, em memória. Nenhum arquivo é enviado, copiado ou alterado, e o arquivo original permanece intacto.',
+    'Limites locais: até 10 arquivos por rodada, 2 MB por arquivo e as primeiras 5.000 linhas de cada CSV.',
+    'O salvamento opcional do resumo guarda apenas contagens e códigos de achados no armazenamento local; nunca guarda nomes, chaves, emitentes ou conteúdo dos arquivos.',
+  ]}
+  limitacoes={[
+    'Não confirma obrigação tributária, crédito, alíquota, cálculo ou classificação fiscal correta de NCM, CST, CFOP ou cClassTrib.',
+    'A ausência de um campo pode decorrer do tipo de documento, do período ou do leiaute aplicável; confira a nota técnica oficial antes de alterar qualquer cadastro.',
+    'XMLs fora dos padrões de NF-e e NFS-e e declarações DOCTYPE/ENTITY são recusados por segurança.',
+    'Achados estruturais não substituem auditoria, escrituração, conferência documental nem validação de responsável técnico.',
+  ]}
+  revisao="2026-12-16"
+  relacionados={['gerador-relatorio', 'plano-preparacao-reforma', 'checklist-erp-cadastro']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Conferência local de XML e CSV</h2>
+          <p class="tool-box__desc">
+            Selecione XMLs de NF-e/NFS-e ou um CSV de cadastro/produtos para levantar achados
+            estruturais. Os arquivos são lidos em memória no seu navegador e não saem do seu
+            dispositivo.
+          </p>
+        </div>
+        <span class="tool-box__contador" data-analise-contador>Nenhum arquivo analisado</span>
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-bottom: 1rem;">
+        <Icon name="lock" size={18} />
+        <p>
+          <strong>Privacidade por padrão.</strong> Nada é enviado à WLF, nada é salvo
+          automaticamente e os arquivos originais não são modificados. Só há armazenamento local se
+          você clicar em <em>Salvar resumo para o relatório</em>, e mesmo assim apenas contagens e
+          códigos de achados são guardados — sem nomes nem conteúdo.
+        </p>
+      </div>
+
+      <form id="form-analise" novalidate>
+        <div class="field">
+          <label for="arquivos-analise">Arquivos para analisar (XML ou CSV)</label>
+          <input
+            id="arquivos-analise"
+            class="input"
+            type="file"
+            name="arquivos"
+            accept=".xml,.csv,text/xml,application/xml,text/csv"
+            multiple
+            data-arquivos
+          />
+          <p class="hint">
+            Até {LIMITE_ARQUIVOS_ANALISE} arquivos por rodada, com no máximo {limiteMb} MB cada. Em
+            CSV, entram na análise as primeiras {LIMITE_LINHAS_CSV.toLocaleString('pt-BR')} linhas.
+            Cabeçalhos reconhecidos: descrição, NCM, cClassTrib, CST/CSOSN, CFOP e preço.
+          </p>
+        </div>
+
+        <p class="field-error" data-analise-erro role="alert" aria-live="assertive"></p>
+
+        <div class="tool-acoes">
+          <button type="submit" class="btn btn--primary" data-analisar>
+            <Icon name="search" size={17} />
+            Analisar arquivos localmente
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-limpar-analise>
+            Limpar análise
+          </button>
+          <span class="tool-acoes__nota">
+            Leitura local em memória. Nenhum upload é feito.
+          </span>
+        </div>
+      </form>
+
+      <div class="inline-note no-print" data-resumo-salvo hidden>
+        <p data-resumo-salvo-texto></p>
+        <button type="button" class="btn btn--ghost btn--sm" data-remover-resumo>
+          Remover resumo salvo
+        </button>
+      </div>
+    </div>
+
+    <p class="tool-vazio" data-analise-vazio>
+      Escolha os arquivos e clique em <strong>Analisar arquivos localmente</strong>. A ferramenta
+      mostra achados de formato e estrutura por arquivo, com severidade e evidência — sem afirmar
+      obrigação, crédito ou classificação fiscal.
+    </p>
+
+    <section
+      class="tool-resultado"
+      data-analise-resultado
+      aria-live="polite"
+      tabindex="-1"
+      hidden
+    >
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Análise estrutural local</span>
+        <span class="resultado-topo__data" data-analise-data></span>
+      </div>
+
+      <div class="metricas" data-analise-metricas></div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="file-text" size={17} />
+          Achados por arquivo
+        </h3>
+        <p class="small muted">
+          Os nomes dos arquivos aparecem apenas nesta tela em memória. Eles não são gravados no
+          armazenamento local nem incluídos no resumo opcional.
+        </p>
+        <div data-analise-lista></div>
+      </div>
+
+      <div class="resultado-bloco no-print" data-analise-acoes hidden>
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="layers" size={17} />
+          Próximos passos
+        </h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" data-salvar-resumo>
+            Salvar resumo para o relatório executivo
+          </button>
+          <a class="btn btn--outline" href="/ferramentas/gerador-relatorio">
+            Abrir gerador de relatório
+            <Icon name="arrow-right" size={15} />
+          </a>
+          <a class="btn btn--ghost" href="/ferramentas/plano-preparacao-reforma">
+            Montar plano de preparação
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+        <p class="inline-note" data-salvar-status role="status" aria-live="polite"></p>
+      </div>
+
+      <p class="nota-calculo">
+        Achados estruturais não confirmam obrigação tributária, crédito, alíquota ou classificação
+        fiscal correta. Confira os XMLs originais, o cadastro e a legislação vigente antes de
+        qualquer correção.
+      </p>
+    </section>
+
+    <div class="tool-resultado print-only">
+      <p>
+        Análise estrutural local e educativa gerada no navegador. Nenhum arquivo foi enviado ou
+        alterado. Achados de formato não confirmam obrigação, crédito ou classificação fiscal.
+        Revisão técnica: 16/12/2026.
+      </p>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import {
+    CHAVE_ANALISADOR_FISCAL,
+    LIMITE_ARQUIVOS_ANALISE,
+    LIMITE_BYTES_ANALISE,
+    ROTULOS_SEVERIDADE,
+    analisarArquivoFiscal,
+    parsearResumoAnaliseSalvo,
+    resumirAnaliseParaSalvar,
+    serializarResumoAnalise,
+    type ResumoAnaliseSalvo,
+    type ResultadoAnaliseArquivo,
+    type SeveridadeAchado,
+    type TipoArquivoAnalisado,
+  } from '../../lib/ferramentas/analisador-fiscal';
+
+  const form = document.querySelector<HTMLFormElement>('#form-analise');
+  const input = document.querySelector<HTMLInputElement>('[data-arquivos]');
+  const erroEl = document.querySelector<HTMLElement>('[data-analise-erro]');
+  const vazioEl = document.querySelector<HTMLElement>('[data-analise-vazio]');
+  const resultadoEl = document.querySelector<HTMLElement>('[data-analise-resultado]');
+  const listaEl = document.querySelector<HTMLElement>('[data-analise-lista]');
+  const metricasEl = document.querySelector<HTMLElement>('[data-analise-metricas]');
+  const dataEl = document.querySelector<HTMLElement>('[data-analise-data]');
+  const contadorEl = document.querySelector<HTMLElement>('[data-analise-contador]');
+  const acoesEl = document.querySelector<HTMLElement>('[data-analise-acoes]');
+  const botaoAnalisar = document.querySelector<HTMLButtonElement>('[data-analisar]');
+  const salvarStatus = document.querySelector<HTMLElement>('[data-salvar-status]');
+  const resumoSalvoBox = document.querySelector<HTMLElement>('[data-resumo-salvo]');
+  const resumoSalvoTexto = document.querySelector<HTMLElement>('[data-resumo-salvo-texto]');
+
+  let ultimosResultados: ResultadoAnaliseArquivo[] = [];
+
+  function escapar(valor: string): string {
+    return valor
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatarDataHora(iso: string): string {
+    const data = new Date(iso);
+    if (Number.isNaN(data.getTime())) return '—';
+    return new Intl.DateTimeFormat('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'America/Sao_Paulo',
+    }).format(data);
+  }
+
+  function formatarTamanho(bytes: number): string {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1).replace('.', ',')} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2).replace('.', ',')} MB`;
+  }
+
+  const ROTULOS_TIPO: Record<TipoArquivoAnalisado, string> = {
+    'xml-nfe': 'XML NF-e',
+    'xml-nfse': 'XML NFS-e',
+    csv: 'CSV',
+    desconhecido: 'Não reconhecido',
+  };
+
+  function classeSeveridade(severidade: SeveridadeAchado): string {
+    if (severidade === 'alta') return 'badge badge--bad';
+    if (severidade === 'media') return 'badge badge--warn';
+    if (severidade === 'baixa') return 'badge badge--info';
+    return 'badge badge--navy';
+  }
+
+  function renderizarArquivo(resultado: ResultadoAnaliseArquivo): string {
+    const resumoItens: string[] = [];
+    if (resultado.resumo.chave) resumoItens.push(`Chave de acesso: ${resultado.resumo.chave}`);
+    if (resultado.resumo.numero) resumoItens.push(`Número: ${resultado.resumo.numero}`);
+    if (resultado.resumo.emitente) resumoItens.push(`Emitente: ${resultado.resumo.emitente}`);
+    if (resultado.resumo.valorTotal) resumoItens.push(`Valor total no XML: ${resultado.resumo.valorTotal}`);
+    if (typeof resultado.resumo.linhas === 'number') {
+      resumoItens.push(`Linhas de dados: ${resultado.resumo.linhas}`);
+    }
+    if (resultado.resumo.colunasReconhecidas?.length) {
+      resumoItens.push(`Colunas reconhecidas: ${resultado.resumo.colunasReconhecidas.join(', ')}`);
+    }
+
+    const resumoHtml = resumoItens.length
+      ? `<ul class="analise-resumo-lista">${resumoItens
+          .map((item) => `<li class="tag">${escapar(item)}</li>`)
+          .join('')}</ul>`
+      : '';
+
+    const achadosHtml = resultado.achados.length
+      ? resultado.achados
+          .map(
+            (achado) => `
+              <article class="analise-achado analise-achado--${achado.severidade}">
+                <span class="${classeSeveridade(achado.severidade)}">${escapar(ROTULOS_SEVERIDADE[achado.severidade])}</span>
+                <h4>${escapar(achado.titulo)}</h4>
+                <p>${escapar(achado.descricao)}</p>
+                <p class="analise-achado__evidencia"><strong>Evidência:</strong> ${escapar(achado.evidencia)}</p>
+                <p class="analise-achado__evidencia">Código: ${escapar(achado.codigo)}</p>
+              </article>
+            `,
+          )
+          .join('')
+      : '<p class="small muted">Nenhum achado estrutural registrado neste arquivo.</p>';
+
+    const avisosHtml = resultado.avisos.length
+      ? `<p class="small muted"><strong>Aviso:</strong> ${escapar(resultado.avisos.join(' '))}</p>`
+      : '';
+
+    return `
+      <article class="analise-arquivo">
+        <div class="analise-arquivo__topo">
+          <h4 class="analise-arquivo__nome">${escapar(resultado.nomeArquivo)}</h4>
+          <span class="badge badge--navy">${escapar(ROTULOS_TIPO[resultado.tipo])}</span>
+        </div>
+        <p class="small muted">
+          ${formatarTamanho(resultado.tamanhoBytes)} · ${resultado.itensAnalisados} item(ns) analisado(s)
+        </p>
+        ${resumoHtml}
+        ${avisosHtml}
+        ${achadosHtml}
+      </article>
+    `;
+  }
+
+  function renderizarResultados(resultados: ResultadoAnaliseArquivo[]): void {
+    if (!resultadoEl || !listaEl || !metricasEl) return;
+    const achados = resultados.flatMap((r) => r.achados);
+    const altos = achados.filter((a) => a.severidade === 'alta').length;
+    const medios = achados.filter((a) => a.severidade === 'media').length;
+    const baixos = achados.filter((a) => a.severidade === 'baixa').length;
+    const informativos = achados.filter((a) => a.severidade === 'info').length;
+
+    metricasEl.innerHTML = `
+      <div class="metrica">
+        <span class="metrica__rotulo">Arquivos analisados</span>
+        <span class="metrica__valor">${resultados.length}</span>
+        <span class="metrica__nota">Lidos localmente em memória.</span>
+      </div>
+      <div class="metrica">
+        <span class="metrica__rotulo">Atenção alta</span>
+        <span class="metrica__valor">${altos}</span>
+        <span class="metrica__nota">Achados estruturais que pedem conferência prioritária.</span>
+      </div>
+      <div class="metrica">
+        <span class="metrica__rotulo">Atenção média e baixa</span>
+        <span class="metrica__valor">${medios} / ${baixos}</span>
+        <span class="metrica__nota">Achados de formato ou de campo não localizado.</span>
+      </div>
+    `;
+
+    if (dataEl) dataEl.textContent = `Analisado em ${formatarDataHora(new Date().toISOString())}`;
+    if (contadorEl) {
+      contadorEl.textContent = `${resultados.length} arquivo(s) · ${achados.length} achado(s)`;
+    }
+    listaEl.innerHTML = resultados.map(renderizarArquivo).join('');
+    if (vazioEl) vazioEl.hidden = true;
+    resultadoEl.hidden = false;
+    if (acoesEl) acoesEl.hidden = false;
+    if (salvarStatus) salvarStatus.textContent = `${informativos} achado(s) informativo(s) também foram registrados na tela, sem entrar no resumo salvo.`;
+  }
+
+  function renderizarResumoSalvo(resumo: ResumoAnaliseSalvo | null): void {
+    if (!resumoSalvoBox) return;
+    if (!resumo) {
+      resumoSalvoBox.hidden = true;
+      if (resumoSalvoTexto) resumoSalvoTexto.textContent = '';
+      return;
+    }
+    resumoSalvoBox.hidden = false;
+    if (resumoSalvoTexto) {
+      resumoSalvoTexto.textContent = `Há um resumo agregado salvo neste navegador em ${formatarDataHora(
+        resumo.geradoEm,
+      )}: ${resumo.arquivos} arquivo(s) e ${resumo.achados} achado(s) (${resumo.altos} alta, ${resumo.medios} média, ${resumo.baixos} baixa). Apenas contagens e códigos foram guardados; nenhum nome ou conteúdo de arquivo. Ele pode ser incluído no relatório executivo.`;
+    }
+  }
+
+  function lerResumoSalvo(): ResumoAnaliseSalvo | null {
+    try {
+      return parsearResumoAnaliseSalvo(window.localStorage.getItem(CHAVE_ANALISADOR_FISCAL));
+    } catch {
+      return null;
+    }
+  }
+
+  form?.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    if (erroEl) erroEl.textContent = '';
+    const arquivos = Array.from(input?.files ?? []);
+    if (arquivos.length === 0) {
+      if (erroEl) erroEl.textContent = 'Escolha pelo menos um arquivo XML ou CSV para analisar.';
+      input?.focus();
+      return;
+    }
+
+    const selecionados = arquivos.slice(0, LIMITE_ARQUIVOS_ANALISE);
+    const excedente = arquivos.length - selecionados.length;
+    if (botaoAnalisar) {
+      botaoAnalisar.disabled = true;
+      botaoAnalisar.setAttribute('aria-busy', 'true');
+    }
+
+    try {
+      const resultados: ResultadoAnaliseArquivo[] = [];
+      for (const arquivo of selecionados) {
+        if (arquivo.size > LIMITE_BYTES_ANALISE) {
+          resultados.push(analisarArquivoFiscal(arquivo.name, '', arquivo.size));
+          continue;
+        }
+        let texto = '';
+        try {
+          texto = await arquivo.text();
+        } catch {
+          texto = '';
+        }
+        resultados.push(analisarArquivoFiscal(arquivo.name, texto, arquivo.size));
+      }
+      ultimosResultados = resultados;
+      renderizarResultados(resultados);
+      if (excedente > 0 && erroEl) {
+        erroEl.textContent = `Foram analisados os primeiros ${LIMITE_ARQUIVOS_ANALISE} arquivos; ${excedente} arquivo(s) excedente(s) ficaram fora desta rodada.`;
+      }
+      resultadoEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      resultadoEl?.focus({ preventScroll: true });
+    } finally {
+      if (botaoAnalisar) {
+        botaoAnalisar.disabled = false;
+        botaoAnalisar.removeAttribute('aria-busy');
+      }
+    }
+  });
+
+  document.querySelector('[data-limpar-analise]')?.addEventListener('click', () => {
+    form?.reset();
+    ultimosResultados = [];
+    if (erroEl) erroEl.textContent = '';
+    if (vazioEl) vazioEl.hidden = false;
+    if (resultadoEl) resultadoEl.hidden = true;
+    if (acoesEl) acoesEl.hidden = true;
+    if (contadorEl) contadorEl.textContent = 'Nenhum arquivo analisado';
+    if (salvarStatus) salvarStatus.textContent = '';
+    input?.focus();
+  });
+
+  document.querySelector('[data-salvar-resumo]')?.addEventListener('click', () => {
+    if (ultimosResultados.length === 0) return;
+    const resumo = resumirAnaliseParaSalvar(ultimosResultados);
+    try {
+      window.localStorage.setItem(CHAVE_ANALISADOR_FISCAL, serializarResumoAnalise(resumo));
+      renderizarResumoSalvo(resumo);
+      if (salvarStatus) {
+        salvarStatus.textContent = `Resumo salvo neste navegador em ${formatarDataHora(
+          resumo.geradoEm,
+        )}. Foram guardados apenas contagens e códigos de achados — sem nomes nem conteúdo dos arquivos.`;
+      }
+    } catch {
+      if (salvarStatus) {
+        salvarStatus.textContent =
+          'Não foi possível salvar o resumo neste navegador. A análise continua disponível nesta tela.';
+      }
+    }
+  });
+
+  document.querySelector('[data-remover-resumo]')?.addEventListener('click', () => {
+    try {
+      window.localStorage.removeItem(CHAVE_ANALISADOR_FISCAL);
+    } catch {
+      /* armazenamento indisponível */
+    }
+    renderizarResumoSalvo(null);
+    if (salvarStatus) salvarStatus.textContent = 'Resumo agregado removido deste navegador.';
+  });
+
+  (function iniciar() {
+    renderizarResumoSalvo(lerResumoSalvo());
+  })();
+</script>

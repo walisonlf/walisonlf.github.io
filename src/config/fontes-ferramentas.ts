@@ -88,6 +88,33 @@ const porSlug: Record<string, FonteFerramenta[]> = {
     },
   ],
   'diagnostico-guiado': FONTES_OFICIAIS_BASE,
+  'plano-preparacao-reforma': [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'Portal Nacional da NF-e',
+      url: 'https://www.nfe.fazenda.gov.br/',
+      descricao: 'Notas técnicas, layouts e regras dos documentos fiscais eletrônicos.',
+    },
+    {
+      nome: 'Portal Nacional da NFS-e',
+      url: 'https://www.gov.br/nfse/pt-br',
+      descricao: 'Padrão nacional da nota fiscal de serviço eletrônica.',
+    },
+  ],
+  'analisador-fiscal': [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'Portal Nacional da NF-e',
+      url: 'https://www.nfe.fazenda.gov.br/',
+      descricao: 'Notas técnicas, layouts e regras dos documentos fiscais eletrônicos.',
+    },
+    {
+      nome: 'Portal Nacional da NFS-e',
+      url: 'https://www.gov.br/nfse/pt-br',
+      descricao: 'Padrão nacional da nota fiscal de serviço eletrônica.',
+    },
+  ],
+  'gerador-relatorio': FONTES_OFICIAIS_BASE,
 };
 
 export function fontesDaFerramenta(slug: string): FonteFerramenta[] {

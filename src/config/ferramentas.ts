@@ -21,7 +21,10 @@ export type IconeNome =
   | 'radar'
   | 'glossario'
   | 'erp'
-  | 'diagnostico';
+  | 'diagnostico'
+  | 'plano'
+  | 'analisador'
+  | 'relatorio';
 
 export const ferramentas: Ferramenta[] = [
   {
@@ -147,6 +150,45 @@ export const ferramentas: Ferramenta[] = [
     icone: 'erp',
     categoria: 'Reforma',
     tempo: '5 a 8 minutos',
+  },
+  {
+    slug: 'plano-preparacao-reforma',
+    nome: 'Meu Plano de Preparação para a Reforma Tributária',
+    nomeCurto: 'Plano de preparação',
+    tituloSeo: 'Plano de preparação para a Reforma',
+    resumo:
+      'Organize a preparação em dez etapas, marque o que já avançou e imprima um roteiro com ações, evidências e ferramentas de apoio.',
+    descricao:
+      'Roteiro com dez etapas de preparação — governança, escopo, classificação fiscal, documentos, ERP, preço, caixa, contratos, conciliação e revisão regulatória — com progresso salvo apenas no navegador.',
+    icone: 'plano',
+    categoria: 'Reforma',
+    tempo: '10 a 15 minutos',
+  },
+  {
+    slug: 'analisador-fiscal',
+    nome: 'Analisador Fiscal Local de XML e CSV',
+    nomeCurto: 'Analisador fiscal',
+    tituloSeo: 'Analisador local de XML e CSV',
+    resumo:
+      'Leia XMLs de NF-e/NFS-e e CSV no próprio navegador e encontre achados estruturais de cadastro com severidade e evidência, sem upload.',
+    descricao:
+      'Conferência estrutural de chave de acesso, itens, NCM, CFOP, CST/CSOSN, cClassTrib e grupo IBSCBS em XMLs, e de colunas fiscais em CSV. Processamento em memória, sem envio nem alteração do arquivo original.',
+    icone: 'analisador',
+    categoria: 'Gestão fiscal',
+    tempo: '3 a 6 minutos',
+  },
+  {
+    slug: 'gerador-relatorio',
+    nome: 'Gerador de Relatório Executivo Educativo',
+    nomeCurto: 'Relatório executivo',
+    tituloSeo: 'Gerador de relatório executivo educativo',
+    resumo:
+      'Combine diagnóstico guiado, plano de preparação e resumo da análise local em um relatório educativo imprimível de 11 seções.',
+    descricao:
+      'Documento montado localmente com identificação, sumário executivo, dados fornecidos, leituras por regras, prioridades, origem da informação, limitações, plano 30/60/90 e fontes oficiais.',
+    icone: 'relatorio',
+    categoria: 'Organização',
+    tempo: '2 a 4 minutos',
   },
 ];
 

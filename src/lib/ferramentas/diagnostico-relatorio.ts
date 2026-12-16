@@ -131,3 +131,65 @@ export function renderizarPlanoSugerido(
     </div>
   `;
 }
+
+
+export function renderizarOrigemDaInformacao(resultado: ResultadoDiagnostico): string {
+  const respostasFornecidas = resultado.dimensoes
+    .map(
+      (dimensao) =>
+        `<li><strong>${escaparHtml(dimensao.titulo)}:</strong> ${escaparHtml(dimensao.leitura)} <span class="origem-valor">(${dimensao.valor}/3)</span></li>`,
+    )
+    .join('');
+
+  const leituraRegras = [
+    `Pontuação = soma das sete respostas (0 a 3) = ${resultado.pontuacao} de ${resultado.pontuacaoMaxima} pontos (${resultado.percentualExposicao}%).`,
+    `Nível geral por faixa de pontuação: exposição ${escaparHtml(resultado.nivelRotulo.toLowerCase())}.`,
+    `Plano sugerido por regra declarada: ${escaparHtml(resultado.plano.nome)} — ${escaparHtml(resultado.plano.preco)}.`,
+    'As faixas e a regra do plano estão documentadas nas premissas desta ferramenta.',
+  ]
+    .map((item) => `<li>${item}</li>`)
+    .join('');
+
+  const inferencias = [
+    resultado.prioridades.length > 0
+      ? `Ordem de prioridades: ${escaparHtml(resultado.prioridades.map((d) => d.titulo).join(', '))}.`
+      : 'Nenhuma dimensão foi marcada com exposição relevante; não há prioridade inferida.',
+    'As ações iniciais sugeridas e a ordem de prioridades são orientações educativas, não fatos apurados nem recomendações para caso concreto.',
+  ]
+    .map((item) => `<li>${item}</li>`)
+    .join('');
+
+  const validacaoHumana = [
+    'As respostas são declaradas por quem preencheu e não foram auditadas.',
+    'A ferramenta não verifica documentos, cadastros, ERP, apuração ou conformidade legal.',
+    'Classificação fiscal, créditos, preço, contratos, caixa e obrigações exigem conferência documental e validação de responsável técnico.',
+    'A sugestão de plano não representa contratação, diagnóstico fechado nem garantia de resultado.',
+  ]
+    .map((item) => `<li>${item}</li>`)
+    .join('');
+
+  return `
+    <div class="origem-grid">
+      <article class="origem-card">
+        <span class="badge badge--navy">Informação fornecida</span>
+        <h4>O que foi declarado</h4>
+        <ul>${respostasFornecidas}</ul>
+      </article>
+      <article class="origem-card">
+        <span class="badge badge--navy">Leitura por regras</span>
+        <h4>O que o cálculo determinístico faz</h4>
+        <ul>${leituraRegras}</ul>
+      </article>
+      <article class="origem-card">
+        <span class="badge badge--warn">Inferência educativa</span>
+        <h4>O que é interpretação da ferramenta</h4>
+        <ul>${inferencias}</ul>
+      </article>
+      <article class="origem-card origem-card--validacao">
+        <span class="badge badge--bad">Validação humana</span>
+        <h4>O que ainda precisa ser confirmado</h4>
+        <ul>${validacaoHumana}</ul>
+      </article>
+    </div>
+  `;
+}

@@ -37,7 +37,7 @@ export const faqHome = [
   {
     pergunta: 'As ferramentas do site guardam meus dados?',
     resposta:
-      'Não. As ferramentas calculam no próprio navegador e não enviam os valores digitados para servidores da WLF. O Organizador de Documentos pode salvar suas marcações apenas no armazenamento local do seu navegador, se você usar essa opção.',
+      'Não. As ferramentas calculam no próprio navegador e não enviam os valores digitados para servidores da WLF. Algumas ferramentas podem salvar marcações, respostas, status ou um resumo agregado apenas no armazenamento local do seu navegador, sempre com opção de limpar; o conteúdo de arquivos XML/CSV não é armazenado.',
   },
 ];
 
