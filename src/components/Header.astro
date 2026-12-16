@@ -168,13 +168,29 @@ function ativo(href: string): boolean {
 
   const submenus = document.querySelectorAll<HTMLDetailsElement>('.submenu');
   const consultaDesktop = window.matchMedia('(min-width: 1024px)');
+  const fechamentos = new WeakMap<HTMLDetailsElement, number>();
 
   submenus.forEach((submenu) => {
     submenu.addEventListener('mouseenter', () => {
-      if (consultaDesktop.matches) submenu.open = true;
+      if (!consultaDesktop.matches) return;
+      const pendente = fechamentos.get(submenu);
+      if (pendente) {
+        window.clearTimeout(pendente);
+        fechamentos.delete(submenu);
+      }
+      submenu.open = true;
     });
     submenu.addEventListener('mouseleave', () => {
-      if (consultaDesktop.matches) submenu.open = false;
+      if (!consultaDesktop.matches) return;
+      const pendente = fechamentos.get(submenu);
+      if (pendente) window.clearTimeout(pendente);
+      fechamentos.set(
+        submenu,
+        window.setTimeout(() => {
+          fechamentos.delete(submenu);
+          submenu.open = false;
+        }, 160),
+      );
     });
   });
 
@@ -494,17 +510,28 @@ function ativo(href: string): boolean {
 
     .submenu__lista {
       position: absolute;
-      top: calc(100% + 0.5rem);
+      top: calc(100% + 6px);
       left: 0;
-      z-index: 130;
-      width: 336px;
+      z-index: 120;
+      width: 332px;
       margin: 0;
-      padding: 0.45rem;
+      padding: 0.5rem;
       display: none;
-      background: var(--navy-900);
-      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: var(--navy-850);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-lg);
+    }
+
+    /* Ponte invisível sobre o vão entre o gatilho e a lista: o ponteiro
+       continua dentro do submenu ao descer para a primeira opção. */
+    .submenu__lista::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -8px;
+      height: 8px;
     }
 
     .submenu[open] .submenu__lista {
@@ -543,20 +570,6 @@ function ativo(href: string): boolean {
 
     .submenu {
       position: relative;
-    }
-
-    .submenu__lista {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      width: 332px;
-      margin: 0;
-      padding: 0.5rem;
-      background: var(--navy-850);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-lg);
-      z-index: 120;
     }
 
     .submenu__link {
