@@ -19,6 +19,7 @@
     "verify": "npm run check && npm run test && npm run build && npm run check:links && npm run check:seo",
     "radar:collect": "node radar/collect.mjs",
     "radar:doctor": "node radar/doctor.mjs",
+    "radar:test-ai": "node radar/test-ai.mjs",
     "radar:resumo-semanal": "node radar/resumo-semanal.mjs",
     "radar:rascunho-editorial": "node radar/rascunho-editorial.mjs"
   },

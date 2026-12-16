@@ -10,6 +10,12 @@ on:
   schedule:
     - cron: '17 3,9,15,21 * * *'
   workflow_dispatch:
+    inputs:
+      diagnostico_ia:
+        description: 'Apenas diagnosticar a integração de IA (sem coletar nem publicar)'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -41,8 +47,9 @@ jobs:
         run: npm ci
 
       - name: Coletar notícias
+        if: ${{ inputs.diagnostico_ia != true }}
         run: npm run radar:collect
-        env:
+        env: &env-ia
           # IA é opcional: sem o secret, o Radar usa apenas as regras locais.
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           AI_BASE_URL: ${{ vars.AI_BASE_URL }}
@@ -59,8 +66,14 @@ jobs:
           AI_PRECO_ENTRADA_USD_MILHAO: ${{ vars.AI_PRECO_ENTRADA_USD_MILHAO }}
           AI_PRECO_SAIDA_USD_MILHAO: ${{ vars.AI_PRECO_SAIDA_USD_MILHAO }}
 
+      - name: Diagnosticar integração de IA
+        if: ${{ inputs.diagnostico_ia == true }}
+        run: npm run radar:test-ai -- --fluxo
+        env: *env-ia
+
       - name: Commitar notícias novas
         id: commit
+        if: ${{ inputs.diagnostico_ia != true }}
         run: |
           set -euo pipefail
           if git diff --quiet && git diff --cached --quiet; then

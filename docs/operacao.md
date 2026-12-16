@@ -235,6 +235,19 @@ O cache contém apenas metadados de verificação — nunca chave, prompt ou dad
 cliente. O golden set em `tests/fixtures/ia-golden.json` usa publicações reais do
 acervo para testar as regras determinísticas do verificador.
 
+### Diagnóstico seguro da IA
+
+```bash
+npm run radar:test-ai               # sonda catálogo /models e modelos configurados, sem gravar nada
+npm run radar:test-ai -- --fluxo    # testa também melhorarComIA e verificarComIA com amostra sintética
+```
+
+No GitHub Actions, dispare o workflow **Radar Tributário** com a opção
+`diagnostico_ia=true`: ele executa apenas `npm run radar:test-ai -- --fluxo` usando o
+secret `AI_API_KEY`, sem coletar nem publicar. A saída mostra status HTTP, latência,
+tokens, presença de JSON em `content`/`reasoning_content`, catálogo `/models` e
+sempre sanitiza/omite a chave.
+
 Definir/atualizar variáveis:
 
 ```bash
