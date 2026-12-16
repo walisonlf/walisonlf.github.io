@@ -104,16 +104,20 @@ const primeiroId = dimensoesImpacto[0]?.id ?? '';
       ))}
     </div>
 
-    <div class="impacto-dimensoes__cta">
-      <p>
-        Quer transformar essas sete dimensões em um mapa de exposição priorizado, com relatório
-        executivo imprimível?
-      </p>
-      <a class="btn btn--gold btn--sm" href="/ferramentas/diagnostico-guiado">
-        Abrir diagnóstico guiado
-        <Icon name="arrow-right" size={15} />
-      </a>
     </div>
+
+    <div class="impacto-dimensoes__cta">
+      <div class="impacto-dimensoes__cta-texto">
+        <span class="impacto-dimensoes__cta-rotulo">Diagnóstico guiado gratuito</span>
+        <p>
+          Transforme as sete dimensões em um mapa de exposição priorizado, com relatório executivo
+          imprimível.
+        </p>
+      </div>
+      <a class="btn btn--gold impacto-dimensoes__cta-botao" href="/ferramentas/diagnostico-guiado">
+        Abrir diagnóstico guiado
+        <Icon name="arrow-right" size={16} />
+      </a>
     </div>
   </div>
 </section>
@@ -298,25 +302,55 @@ const primeiroId = dimensoesImpacto[0]?.id ?? '';
   }
 
   .impacto-dimensoes__cta {
-    margin-top: 1.5rem;
+    margin-top: 1.75rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.9rem 1.25rem;
-    padding: 1rem 1.25rem;
-    background: var(--white);
+    gap: 1rem 1.75rem;
+    padding: 1.15rem 1.5rem;
+    background: linear-gradient(100deg, var(--ice-50) 0%, var(--white) 62%);
     border: 1px solid var(--ice-200);
     border-left: 3px solid var(--gold-500);
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
   }
 
+  .impacto-dimensoes__cta-texto {
+    min-width: 0;
+    max-width: 64ch;
+  }
+
+  .impacto-dimensoes__cta-rotulo {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #6b5315;
+    margin-bottom: 0.2rem;
+  }
+
   .impacto-dimensoes__cta p {
     margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    font-size: 0.95rem;
+    line-height: 1.55;
     color: var(--ink-700);
-    max-width: 62ch;
+  }
+
+  .impacto-dimensoes__cta-botao {
+    flex: none;
+    min-height: 48px;
+    padding-inline: 1.4rem;
+    white-space: nowrap;
+  }
+
+  .impacto-dimensoes__cta-botao svg {
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .impacto-dimensoes__cta-botao:hover svg {
+    transform: translateX(3px);
   }
 
   @media (max-width: 768px) {
@@ -343,6 +377,16 @@ const primeiroId = dimensoesImpacto[0]?.id ?? '';
 
     .impacto-dimensoes__painel-item {
       padding: 1.25rem 1.5rem;
+    }
+
+    .impacto-dimensoes__cta {
+      margin-top: 1.25rem;
+      padding: 1.1rem 1.15rem;
+    }
+
+    .impacto-dimensoes__cta-botao {
+      width: 100%;
+      justify-content: center;
     }
   }
 </style>
