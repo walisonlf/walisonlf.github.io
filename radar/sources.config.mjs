@@ -196,6 +196,27 @@ export const fontes = [
       artigo: '.newsitem-view p',
     },
   },
+  {
+    // Única fonte de análise desta etapa. Consome somente o feed RSS oficial
+    // da seção Tributário; não baixa a página do artigo nem reproduz o texto
+    // integral. A análise é complementar e não confirma obrigação por si só.
+    id: 'conjur-tributario',
+    nome: 'ConJur — Tributário',
+    orgao: 'ConJur — Consultor Jurídico',
+    tipo: 'rss',
+    url: 'https://www.conjur.com.br/secao/tributario/feed/',
+    site: 'https://www.conjur.com.br/secao/tributario/',
+    ativo: true,
+    naturezaFonte: 'analise_juridica',
+    categoriaPadrao: 'Legislação federal',
+    exigirTermoFiscal: false,
+    maxItens: 10,
+    enriquecer: false,
+    respeitarRobots: true,
+    limiteResumoOriginal: 600,
+    observacao:
+      'Feed RSS oficial da seção Tributário (análise jurídica complementar; sem coleta da página do artigo e sem reprodução do texto integral).',
+  },
 ];
 
 /**
@@ -287,6 +308,14 @@ export const fontesMonitoradas = [
     url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
     coletaAutomatica: false,
     observacao: 'Textos legais são citados por link oficial; não há coleta automática.',
+  },
+  {
+    id: 'conjur',
+    nome: 'ConJur — Consultor Jurídico (Tributário)',
+    url: 'https://www.conjur.com.br/secao/tributario/',
+    coletaAutomatica: true,
+    observacao:
+      'Feed RSS da seção Tributário ativo. Análise jurídica complementar; não confirma obrigação por si só e é sempre confrontada com a fonte oficial.',
   },
 ];
 

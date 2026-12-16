@@ -45,7 +45,7 @@ const jsonLd = {
   '@type': 'CollectionPage',
   name: 'WLF Radar Tributário',
   description:
-    'Monitoramento de publicações oficiais sobre reforma tributária: notícias, atos conjuntos, atos técnicos, resoluções, regulamentos, IBS, CBS, NF-e, NFS-e, ICMS e obrigações acessórias.',
+    'Monitoramento de publicações oficiais e de análise jurídica complementar sobre reforma tributária: notícias, atos conjuntos, atos técnicos, resoluções, regulamentos, IBS, CBS, NF-e, NFS-e, ICMS e obrigações acessórias.',
   url: `${site.url}/radar-tributario`,
   isPartOf: { '@type': 'WebSite', name: site.nome, url: site.url },
 };
@@ -53,7 +53,7 @@ const jsonLd = {
 
 <BaseLayout
   titulo="Radar Tributário: fontes oficiais"
-  descricao="Acompanhe atos oficiais sobre Reforma, IBS, CBS, split payment, NF-e e obrigações acessórias, com fonte, data e link original em cada item."
+  descricao="Acompanhe atos oficiais e análise jurídica complementar sobre Reforma, IBS, CBS, NF-e e obrigações acessórias, com fonte, data, status e link original."
   palavrasChave={['radar tributário', 'notícias fiscais', 'reforma tributária', 'ato conjunto', 'nota técnica', 'resolução CGIBS', 'IBS', 'CBS', 'Receita Federal']}
   jsonLd={jsonLd}
 >
@@ -67,13 +67,13 @@ const jsonLd = {
   <PageHero
     eyebrow="WLF Radar Tributário"
     titulo="A publicação oficial, separada da leitura automática e da análise."
-    lead="O Radar acompanha canais oficiais e reúne notícias, atos conjuntos, atos técnicos, resoluções e regulamentos que podem afetar a operação fiscal. Cada item informa a fonte, a data, o link original e o nível de relevância — com espaço claro para a diferença entre informação oficial, resumo automático e análise da WLF."
+    lead="O Radar acompanha canais oficiais e o feed da seção Tributário da ConJur como análise jurídica complementar. Reúne notícias, atos conjuntos, atos técnicos, resoluções e regulamentos que podem afetar a operação fiscal. Cada item informa a fonte, a data, o link original, o status de verificação e o nível de relevância — com espaço claro para a diferença entre informação oficial, análise jurídica complementar, resumo automático e análise da WLF."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Radar Tributário' }]}
     meta={[
       { icone: 'database', texto: `${noticias.length} publicações monitoradas` },
       { icone: 'clock', texto: `Coleta nominal a cada ${site.radar.intervaloHoras} horas` },
-      { icone: 'shield', texto: 'Fontes oficiais e link para o original' },
+      { icone: 'shield', texto: 'Fontes oficiais, análise complementar e link para o original' },
     ]}
   >
     <div class="btn-row">
@@ -124,8 +124,9 @@ const jsonLd = {
           <span class="radar-status__rotulo">Revisão editorial</span>
           <strong>Informação oficial, resumo e análise</strong>
           <span class="small muted">
-            Cada item mostra a fonte, a data e o link original. O resumo é automático e a análise da
-            WLF, quando existe, está identificada — sem substituir a leitura do ato.
+            Cada item mostra a fonte, a data, o link original e o status de verificação. O resumo é
+            automático, a análise da WLF está identificada e a análise jurídica complementar da
+            ConJur é sempre separada da informação oficial — sem substituir a leitura do ato.
           </span>
         </div>
       </div>
@@ -337,10 +338,11 @@ const jsonLd = {
     <div class="container">
       <header class="section-header section-header--center">
         <span class="eyebrow">Como funciona</span>
-        <h2>Três camadas que não devem ser confundidas.</h2>
+        <h2>Informação, análise e interpretação em camadas separadas.</h2>
         <p class="lead">
-          O Radar foi desenhado para preservar a diferença entre o que o órgão publicou, o que a
-          automação resumiu e o que a WLF analisou.
+          O Radar foi desenhado para preservar a diferença entre o que o órgão publicou, o que é
+          análise jurídica complementar (ConJur), o que a automação resumiu e o que a WLF observou.
+          A análise da ConJur não é ato oficial e não confirma obrigação tributária por si só.
         </p>
       </header>
 
@@ -355,20 +357,33 @@ const jsonLd = {
         </article>
         <article class="card card--gold-top">
           <span class="icon-tile icon-tile--sm"><Icon name="sparkles" size={20} /></span>
-          <h3>Resumo automático</h3>
+          <h3>Análise jurídica complementar</h3>
           <p>
-            Síntese gerada a partir do texto oficial. Pode conter imprecisões e omissões; não
-            substitui a leitura do original.
+            Feed da seção Tributário da ConJur, sempre marcado como análise jornalística/jurídica.
+            Não é ato oficial nem confirma obrigação por si só; serve para acompanhar debates e
+            interpretações, que devem ser confrontados com a fonte oficial competente.
           </p>
         </article>
         <article class="card card--gold-top">
           <span class="icon-tile icon-tile--sm"><Icon name="shield" size={20} /></span>
-          <h3>Análise WLF</h3>
+          <h3>Resumo e análise WLF</h3>
           <p>
-            Leitura de acompanhamento com foco no que observar. A revisão humana é sinalizada item a
-            item; a análise não constitui orientação fiscal para caso concreto.
+            Síntese automática (por regras ou com apoio de IA) e leitura de acompanhamento da WLF,
+            ambas identificadas como interpretação. Podem conter imprecisões e omissões; não
+            substituem a leitura do original nem constituem orientação fiscal para caso concreto.
           </p>
         </article>
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+        <Icon name="layers" size={20} />
+        <p>
+          <strong>Leitura em quatro camadas.</strong> Em cada item, o Radar separa explicitamente:
+          (1) o que a publicação informa; (2) interpretação e análise; (3) possível impacto
+          empresarial; e (4) o que precisa de confirmação oficial. Na ConJur, a camada (1) descreve
+          apenas o tema noticiado e o que a análise discute — a confirmação de obrigação depende
+          sempre da fonte oficial.
+        </p>
       </div>
 
       <RadarTransparencia />
@@ -376,9 +391,10 @@ const jsonLd = {
       <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
         <Icon name="info" size={20} />
         <p>
-          <strong>Conteúdo de terceiros.</strong> Os textos oficiais pertencem aos órgãos de origem e
-          são citados com link e atribuição. O Radar não copia o conteúdo integral nem substitui a
-          consulta à fonte. Se um link estiver indisponível, consulte o portal oficial do órgão.
+          <strong>Conteúdo de terceiros.</strong> Os textos oficiais pertencem aos órgãos de origem
+          e as análises, aos veículos que as publicaram; em ambos os casos são citados com link e
+          atribuição. O Radar não copia o conteúdo integral nem substitui a consulta à fonte. Se um
+          link estiver indisponível, consulte o portal oficial do órgão ou do veículo.
         </p>
       </div>
     </div>
@@ -394,7 +410,9 @@ const jsonLd = {
             <p class="lead">
               A coleta automática depende de feeds e páginas estáveis. Quando o canal não oferece
               estrutura confiável, a fonte permanece acompanhada por conferência editorial e não é
-              apresentada como coleta automática.
+              apresentada como coleta automática. O feed da seção Tributário da ConJur entra como
+              análise jurídica complementar, sem coleta da página do artigo e sem confirmação de
+              obrigação por si só.
             </p>
           </header>
 

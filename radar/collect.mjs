@@ -14,6 +14,7 @@ import { fontes, radar } from './sources.config.mjs';
 import { baixar } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
 import { classificarItem, itemForaDoRadar, pareceFiscal } from './lib/classify.mjs';
+import { derivarStatusVerificacao } from './lib/status.mjs';
 import { enriquecerItem } from './lib/enrich.mjs';
 import {
   iaConfigurada,
@@ -119,7 +120,8 @@ for (const fonte of fontesAtivas) {
 
   try {
     const resposta = await baixar(fonte.url, {
-      respeitarRobots: fonte.tipo === 'html' || fonte.tipo === 'json',
+      respeitarRobots:
+        fonte.respeitarRobots ?? (fonte.tipo === 'html' || fonte.tipo === 'json'),
       accept:
         fonte.tipo === 'html'
           ? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5'
@@ -170,6 +172,7 @@ for (const fonte of fontesAtivas) {
         await esperar(radar.intervaloEntreRequisicoesMs);
       }
 
+      const naturezaFonte = fonte.naturezaFonte ?? 'oficial';
       const base = {
         titulo: item.titulo,
         url: item.url,
@@ -177,20 +180,44 @@ for (const fonte of fontesAtivas) {
           item.publicadoEm && Date.parse(item.publicadoEm) <= Date.now()
             ? item.publicadoEm
             : null,
-        resumoOriginal: limparTexto(enriquecido.resumoOriginal ?? ''),
+        resumoOriginal: truncar(
+          limparTexto(enriquecido.resumoOriginal ?? ''),
+          fonte.limiteResumoOriginal ?? 1200,
+        ),
         categoriaOficial: item.categoriaOficial ?? '',
+        naturezaFonte,
       };
 
       const classificacao = classificarItem(base, fonte);
       let conteudo = { ...classificacao };
 
+      // A IA roda somente aqui, depois dos filtros de deduplicação e escopo:
+      // itens já existentes no estado não são reprocessados nem gastam chamadas.
       if (iaConfigurada() && iaUsadas < iaMaxItens()) {
         const melhorado = await melhorarComIA(
           { ...base, fonteNome: fonte.nome, orgao: fonte.orgao },
           classificacao,
         );
         if (melhorado) {
-          conteudo = { ...classificacao, ...melhorado };
+          conteudo = {
+            ...classificacao,
+            ...melhorado,
+            categoria: melhorado.categoria || classificacao.categoria,
+            relevancia: melhorado.relevancia || classificacao.relevancia,
+            motivoRelevancia:
+              melhorado.motivoRelevancia || classificacao.motivoRelevancia,
+            oQueInforma: melhorado.oQueInforma || classificacao.oQueInforma,
+            interpretacaoAnalise:
+              melhorado.interpretacaoAnalise || classificacao.interpretacaoAnalise,
+            impactoEmpresarial:
+              melhorado.impactoEmpresarial || classificacao.impactoEmpresarial,
+            confirmacaoOficial:
+              melhorado.confirmacaoOficial || classificacao.confirmacaoOficial,
+            quemAfetado:
+              melhorado.quemAfetado?.length > 0
+                ? melhorado.quemAfetado
+                : (classificacao.quemAfetado ?? []),
+          };
           iaUsadas += 1;
           acumularMetricasIA(melhorado);
         }
@@ -248,6 +275,11 @@ for (const fonte of fontesAtivas) {
         resumo: conteudo.resumo,
         analiseWlf: conteudo.analiseWlf,
         origemResumo: conteudo.origemResumo,
+        naturezaFonte,
+        oQueInforma: conteudo.oQueInforma || undefined,
+        interpretacaoAnalise: conteudo.interpretacaoAnalise || undefined,
+        impactoEmpresarial: conteudo.impactoEmpresarial || undefined,
+        confirmacaoOficial: conteudo.confirmacaoOficial || undefined,
         oQueMudou: conteudo.oQueMudou || undefined,
         quemAfetado: Array.isArray(conteudo.quemAfetado) ? conteudo.quemAfetado : [],
         prazo: conteudo.prazo ?? null,
@@ -260,8 +292,12 @@ for (const fonte of fontesAtivas) {
             ? (verificacao?.iaVerificacao ?? 'nao_verificada')
             : undefined,
         verificado: Boolean(verificacao?.verificado),
+        statusVerificacao: null,
         revisado: false,
       };
+      // Status aditivo: preserva iaVerificacao/verificado e nunca promove
+      // análise complementar (ConJur) a confirmação em fonte oficial.
+      noticia.statusVerificacao = derivarStatusVerificacao(noticia);
       noticia.id = idNoticia(noticia);
 
       if (!dryRun) {
@@ -293,7 +329,9 @@ for (const fonte of fontesAtivas) {
       resultado.itensNovos += 1;
 
       if (dryRun) {
-        console.log(`  [simulação] ${fonte.id}: ${noticia.titulo} (${noticia.categoria} / ${noticia.relevancia})`);
+        console.log(
+          `  [simulação] ${fonte.id}: ${noticia.titulo} (${noticia.categoria} / ${noticia.relevancia} / ${noticia.statusVerificacao})`,
+        );
       }
     }
 

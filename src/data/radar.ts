@@ -35,6 +35,13 @@ export type CategoriaRadar = (typeof categoriasRadar)[number];
 export type RelevanciaRadar = 'Informativo' | 'Atenção' | 'Relevante' | 'Urgente';
 export type ConfiancaRadar = 'alta' | 'media' | 'baixa';
 export type VerificacaoRadar = 'confirmada' | 'parcial' | 'nao_verificada';
+export type NaturezaFonteRadar = 'oficial' | 'analise_juridica' | 'analise_jornalistica';
+export type StatusVerificacaoRadar =
+  | 'fonte_original_localizada'
+  | 'confirmada_fonte_oficial'
+  | 'analise_jornalistica_juridica'
+  | 'interpretacao_preliminar'
+  | 'aguardando_confirmacao';
 
 /**
  * Vocabulário de "quem é afetado". Deve espelhar `SEGMENTOS_AFETADOS` em
@@ -66,6 +73,71 @@ export const descricaoVerificacao: Record<VerificacaoRadar, string> = {
   nao_verificada:
     'A conferência automática não foi concluída para este item. Trate o resumo como rascunho.',
 };
+
+export const rotuloNaturezaFonte: Record<NaturezaFonteRadar, string> = {
+  oficial: 'Fonte oficial',
+  analise_juridica: 'Análise jurídica complementar',
+  analise_jornalistica: 'Análise jornalística complementar',
+};
+
+export const rotuloStatusVerificacao: Record<StatusVerificacaoRadar, string> = {
+  fonte_original_localizada: 'Fonte original localizada',
+  confirmada_fonte_oficial: 'Confirmada em fonte oficial',
+  analise_jornalistica_juridica: 'Análise jornalística ou jurídica',
+  interpretacao_preliminar: 'Interpretação preliminar',
+  aguardando_confirmacao: 'Aguardando confirmação oficial',
+};
+
+export const descricaoStatusVerificacao: Record<StatusVerificacaoRadar, string> = {
+  fonte_original_localizada:
+    'O link para a publicação original foi localizado. O resumo é automático e ainda não passou por conferência de fidelidade.',
+  confirmada_fonte_oficial:
+    'O resumo foi conferido contra a fonte oficial e um trecho de apoio foi localizado no texto original.',
+  analise_jornalistica_juridica:
+    'O conteúdo é uma análise jornalística ou jurídica complementar (ex.: ConJur). Não é ato oficial e não confirma obrigação tributária por si só.',
+  interpretacao_preliminar:
+    'Resumo ou leitura gerada com apoio de IA com conferência parcial ou não concluída. Trate como interpretação preliminar.',
+  aguardando_confirmacao:
+    'O tema depende de confirmação em fonte oficial (norma, ato ou decisão) antes de qualquer decisão.',
+};
+
+const PENDENTE_OFICIAL =
+  /projeto de lei|\bplp?\b|\bpec\b|proposta de emenda|medida provis[oó]ria|anteprojeto|minuta|consulta p[uú]blica|liminar|decis[aã]o judicial|julgamento|recurso|tese|s[uú]mula/i;
+
+/**
+ * Espelha a regra de `radar/lib/status.mjs` para itens antigos que ainda não
+ * têm o campo `statusVerificacao` no frontmatter (retrocompatibilidade).
+ */
+export function statusVerificacaoDaNoticia(noticia: {
+  naturezaFonte?: NaturezaFonteRadar;
+  statusVerificacao?: StatusVerificacaoRadar;
+  verificado?: boolean;
+  iaVerificacao?: VerificacaoRadar;
+  origemResumo?: string;
+  url?: string;
+  titulo?: string;
+  resumo?: string;
+  resumoOficial?: string;
+}): StatusVerificacaoRadar {
+  if (noticia.statusVerificacao) return noticia.statusVerificacao;
+  const natureza = noticia.naturezaFonte ?? 'oficial';
+  if (natureza !== 'oficial') {
+    const texto = [noticia.titulo, noticia.resumo, noticia.resumoOficial]
+      .filter(Boolean)
+      .join(' ');
+    return PENDENTE_OFICIAL.test(texto)
+      ? 'aguardando_confirmacao'
+      : 'analise_jornalistica_juridica';
+  }
+  if (noticia.verificado === true && noticia.iaVerificacao === 'confirmada') {
+    return 'confirmada_fonte_oficial';
+  }
+  if (noticia.origemResumo === 'ia' && noticia.iaVerificacao !== 'confirmada') {
+    return 'interpretacao_preliminar';
+  }
+  if (noticia.url) return 'fonte_original_localizada';
+  return 'aguardando_confirmacao';
+}
 
 export const rotuloConfianca: Record<ConfiancaRadar, string> = {
   alta: 'Confiança alta',
@@ -186,6 +258,14 @@ export const fontesMonitoradas: FonteRadar[] = [
     url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
     coletaAutomatica: false,
     observacao: 'Textos legais citados por link oficial, sem coleta automática.',
+  },
+  {
+    id: 'conjur',
+    nome: 'ConJur — Consultor Jurídico (Tributário)',
+    url: 'https://www.conjur.com.br/secao/tributario/',
+    coletaAutomatica: true,
+    observacao:
+      'Feed RSS da seção Tributário ativo como análise jurídica complementar; não confirma obrigação por si só.',
   },
 ];
 

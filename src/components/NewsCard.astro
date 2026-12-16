@@ -2,7 +2,13 @@
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import { formatarData } from '../lib/format';
-import { categoriaSlug, type RelevanciaRadar } from '../data/radar';
+import {
+  categoriaSlug,
+  descricaoStatusVerificacao,
+  rotuloStatusVerificacao,
+  statusVerificacaoDaNoticia,
+  type RelevanciaRadar,
+} from '../data/radar';
 
 interface Props {
   noticia: CollectionEntry<'noticias'>;
@@ -25,11 +31,32 @@ const {
   prazo,
   acaoSugerida,
   verificado,
+  naturezaFonte,
+  oQueInforma,
+  interpretacaoAnalise,
+  impactoEmpresarial,
+  confirmacaoOficial,
 } = noticia.data;
 const id = noticia.id;
+const statusVerificacao = statusVerificacaoDaNoticia(noticia.data);
+const ehAnalise = naturezaFonte !== 'oficial';
+const rotuloStatusCard = ehAnalise
+  ? 'Análise jurídica'
+  : rotuloStatusVerificacao[statusVerificacao];
+const classeStatusCard =
+  statusVerificacao === 'confirmada_fonte_oficial'
+    ? 'badge--ok'
+    : ehAnalise
+      ? 'badge--info'
+      : statusVerificacao === 'fonte_original_localizada'
+        ? 'badge--navy'
+        : 'badge--warn';
+const tituloStatusCard = ehAnalise
+  ? `${rotuloStatusVerificacao[statusVerificacao]}. ${descricaoStatusVerificacao[statusVerificacao]}`
+  : descricaoStatusVerificacao[statusVerificacao];
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const temAcao = Boolean(prazo || acaoSugerida);
-const rotuloLink = ehDocumento ? 'Ver documento' : 'Ler publicação';
+const rotuloLink = ehAnalise ? 'Ler análise' : ehDocumento ? 'Ver documento' : 'Ler publicação';
 
 const classeRelevancia: Record<RelevanciaRadar, string> = {
   Informativo: 'badge--info',
@@ -38,7 +65,12 @@ const classeRelevancia: Record<RelevanciaRadar, string> = {
   Urgente: 'badge--bad',
 };
 
-const texto = (compacto ? resumoOficial || resumo : resumo).slice(0, compacto ? 150 : 230);
+// Em análise complementar, o card sempre usa a síntese própria da WLF;
+// nunca troca o resumo pela sinopse do veículo no modo compacto.
+const texto = (compacto && !ehAnalise ? resumoOficial || resumo : resumo).slice(
+  0,
+  compacto ? 150 : 230,
+);
 const data = publicadoEm ? formatarData(publicadoEm) : 'Data não informada';
 const busca = [
   titulo,
@@ -46,6 +78,10 @@ const busca = [
   orgao,
   categoria,
   resumo,
+  oQueInforma ?? '',
+  interpretacaoAnalise ?? '',
+  impactoEmpresarial ?? '',
+  confirmacaoOficial ?? '',
   oQueMudou ?? '',
   acaoSugerida ?? '',
   prazo ?? '',
@@ -69,6 +105,8 @@ const busca = [
   data-prazo={prazo ? 'com-prazo' : 'sem-prazo'}
   data-acao={temAcao ? 'com-acao' : 'sem-acao'}
   data-verificado={verificado ? 'sim' : 'nao'}
+  data-natureza-fonte={naturezaFonte}
+  data-status-verificacao={statusVerificacao}
 >
   <div class="news-card__topo">
     <a class="badge badge--navy" href={`/radar-tributario/categoria/${categoriaSlug(categoria)}`}>
@@ -76,11 +114,13 @@ const busca = [
     </a>
     <span class:list={['badge', classeRelevancia[relevancia]]}>{relevancia}</span>
     {ehDocumento && <span class="badge badge--info">Documento oficial</span>}
-    {verificado && (
-      <span class="badge badge--ok" title="Resumo conferido contra o texto oficial">
-        Verificado
-      </span>
-    )}
+    <span
+      class:list={['badge', classeStatusCard]}
+      title={tituloStatusCard}
+      data-status-badge={statusVerificacao}
+    >
+      {rotuloStatusCard}
+    </span>
     <button
       type="button"
       class="news-card__salvar"

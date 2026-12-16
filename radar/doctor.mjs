@@ -23,7 +23,9 @@ for (const fonte of fontes) {
 
   const inicio = Date.now();
   try {
-    if (fonte.tipo === 'html') {
+    const respeitarRobots =
+      fonte.respeitarRobots ?? (fonte.tipo === 'html' || fonte.tipo === 'json');
+    if (respeitarRobots) {
       const robots = await permitidoPorRobots(fonte.url);
       console.log(`${robots.permitido ? '✔' : '✖'} ${fonte.id}: robots.txt — ${robots.motivo || 'sem restrição'}`);
       if (!robots.permitido) {
@@ -32,7 +34,7 @@ for (const fonte of fontes) {
       }
     }
     const resposta = await baixar(fonte.url, {
-      respeitarRobots: fonte.tipo === 'html',
+      respeitarRobots,
       accept:
         fonte.tipo === 'html'
           ? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5'
@@ -42,7 +44,7 @@ for (const fonte of fontes) {
     const comData = itens.filter((item) => item.publicadoEm).length;
     const exemplo = itens[0];
     console.log(
-      `✔ ${fonte.id}: ${itens.length} itens (${comData} com data), ${resposta.texto.length} bytes, ${Date.now() - inicio}ms`,
+      `✔ ${fonte.id}: ${itens.length} itens (${comData} com data)${fonte.naturezaFonte && fonte.naturezaFonte !== 'oficial' ? ` [${fonte.naturezaFonte}]` : ''}, ${resposta.texto.length} bytes, ${Date.now() - inicio}ms`,
     );
     if (exemplo) {
       console.log(`   exemplo: ${exemplo.titulo.slice(0, 90)} | ${exemplo.publicadoEm ?? 'sem data'} | ${exemplo.url}`);

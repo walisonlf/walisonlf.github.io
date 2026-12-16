@@ -1,7 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
-import { statusRadar } from '../data/radar';
+import {
+  descricaoStatusVerificacao,
+  rotuloStatusVerificacao,
+  statusRadar,
+  statusVerificacaoDaNoticia,
+  type StatusVerificacaoRadar,
+} from '../data/radar';
 import { formatarDataHora } from '../lib/format';
 
 /**
@@ -15,6 +21,19 @@ const comApoioIA = noticias.filter((noticia) => noticia.data.origemResumo === 'i
 const verificadas = noticias.filter((noticia) => noticia.data.verificado).length;
 const parciais = noticias.filter((noticia) => noticia.data.iaVerificacao === 'parcial').length;
 const revisados = noticias.filter((noticia) => noticia.data.revisado).length;
+const analises = noticias.filter(
+  (noticia) => (noticia.data.naturezaFonte ?? 'oficial') !== 'oficial',
+).length;
+const aguardandoConfirmacao = noticias.filter(
+  (noticia) => statusVerificacaoDaNoticia(noticia.data) === 'aguardando_confirmacao',
+).length;
+const statusRadarOrdem: StatusVerificacaoRadar[] = [
+  'fonte_original_localizada',
+  'confirmada_fonte_oficial',
+  'analise_jornalistica_juridica',
+  'interpretacao_preliminar',
+  'aguardando_confirmacao',
+];
 const ia = statusRadar.ia;
 const ultimaExecucao = statusRadar.ultimaExecucaoOk
   ? formatarDataHora(statusRadar.ultimaExecucaoOk)
@@ -40,9 +59,12 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
     <div>
       <h3 id="transparencia-titulo">Painel de transparência da IA</h3>
       <p class="small muted">
-        Itens com apoio de IA são submetidos a uma segunda conferência contra o texto oficial
+        Itens com apoio de IA são submetidos a uma segunda conferência contra o texto da fonte
         quando há modelo e orçamento disponíveis. Sem trecho de apoio localizado, o item não recebe
-        o selo de fidelidade conferida e fica marcado como não verificado.
+        o selo de fidelidade conferida e fica marcado como não verificado. O status de verificação
+        é aditivo e separa fonte original localizada, confirmação em fonte oficial, análise
+        jornalística/jurídica complementar (ConJur), interpretação preliminar e aguardo de
+        confirmação oficial.
       </p>
     </div>
   </header>
@@ -63,6 +85,14 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
     <div>
       <dt>Verificação parcial</dt>
       <dd>{parciais}</dd>
+    </div>
+    <div>
+      <dt>Análises complementares</dt>
+      <dd>{analises}</dd>
+    </div>
+    <div>
+      <dt>Aguardando confirmação oficial</dt>
+      <dd>{aguardandoConfirmacao}</dd>
     </div>
     <div>
       <dt>Revisados por humano</dt>
@@ -145,12 +175,22 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
   </p>
 
   <details class="transparencia__regras">
-    <summary>O que cada estado de verificação significa</summary>
+    <summary>O que cada status de verificação significa</summary>
     <ul>
-      <li><strong>Fidelidade conferida:</strong> um segundo modelo comparou o resumo ao texto oficial e o trecho de apoio foi localizado na fonte.</li>
-      <li><strong>Verificação parcial:</strong> houve ressalva, omissão ou o trecho não foi localizado. Leia o ato antes de decidir.</li>
-      <li><strong>Não verificado:</strong> a conferência não foi concluída. Trate o resumo como rascunho.</li>
+      {statusRadarOrdem.map((status) => (
+        <li>
+          <strong>{rotuloStatusVerificacao[status]}:</strong>{' '}
+          {descricaoStatusVerificacao[status]}
+        </li>
+      ))}
     </ul>
+    <p class="small muted">
+      <strong>Fidelidade do resumo (camada de IA):</strong> “Fidelidade conferida” indica que um
+      segundo modelo comparou o resumo ao texto da fonte e localizou o trecho de apoio; “verificação
+      parcial” indica ressalva, omissão ou trecho não localizado; “não verificado” indica conferência
+      não concluída. A análise jurídica complementar (ConJur) nunca confirma obrigação tributária
+      por si só e deve ser confrontada com a fonte oficial.
+    </p>
     <p class="small muted">
       A conferência automática reduz risco, mas não substitui revisão humana. A WLF revisa itens
       selecionados e sinaliza a revisão no próprio item.

@@ -9,10 +9,14 @@ import { site } from '../../config/site';
 import {
   categoriaSlug,
   descricaoRelevancia,
+  descricaoStatusVerificacao,
   descricaoVerificacao,
   rotuloConfianca,
+  rotuloNaturezaFonte,
+  rotuloStatusVerificacao,
   rotuloVerificacao,
   segmentoSlug,
+  statusVerificacaoDaNoticia,
   type RelevanciaRadar,
   type VerificacaoRadar,
 } from '../../data/radar';
@@ -57,11 +61,26 @@ const {
   iaModelo,
   iaVerificacao,
   verificado,
+  naturezaFonte,
+  oQueInforma,
+  interpretacaoAnalise,
+  impactoEmpresarial,
+  confirmacaoOficial,
 } = noticia.data;
 
+const statusVerificacao = statusVerificacaoDaNoticia(noticia.data);
+const ehAnalise = naturezaFonte !== 'oficial';
+const temQuatroCamadas = Boolean(
+  oQueInforma || interpretacaoAnalise || impactoEmpresarial || confirmacaoOficial,
+);
 const temFicha = Boolean(oQueMudou || quemAfetado.length > 0 || prazo || acaoSugerida);
-const nLeitura = temFicha ? 4 : 3;
-const nImpacto = temFicha ? 5 : 4;
+let numeroSecao = 1;
+const nOficial = numeroSecao++;
+const nQuatro = temQuatroCamadas ? numeroSecao++ : null;
+const nResumo = numeroSecao++;
+const nFicha = temFicha ? numeroSecao++ : null;
+const nLeitura = numeroSecao++;
+const nImpacto = numeroSecao++;
 const estadoVerificacao: VerificacaoRadar | null = verificado
   ? 'confirmada'
   : (iaVerificacao ?? null);
@@ -97,10 +116,11 @@ const classeRelevancia: Record<RelevanciaRadar, string> = {
 };
 
 const dataPublicacao = publicadoEm ? formatarDataLonga(publicadoEm) : 'Data não informada';
+const resumoPrincipal = ehAnalise ? resumo : resumoOficial || resumo;
 const sufixoDescricao = ` Fonte: ${fonte}, ${dataPublicacao}.`;
-const descricaoMeta = `${resumir(resumoOficial || resumo, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
+const descricaoMeta = `${resumir(resumoPrincipal, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
 const dataCurta = publicadoEm ? formatarData(publicadoEm) : '';
-const tituloMeta = `${resumir(titulo, dataCurta ? 39 : 52)}${dataCurta ? ` · ${dataCurta}` : ''} | WLF`;
+const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, dataCurta ? 39 : 52)}${dataCurta ? ` · ${dataCurta}` : ''} | WLF`;
 const dataColeta = formatarDataHora(coletadoEm);
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const impacto = impactoDaCategoria(categoria);
@@ -119,7 +139,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'NewsArticle',
   headline: titulo,
-  description: resumoOficial || resumo,
+  description: resumoPrincipal,
   datePublished: publicadoEm ?? coletadoEm,
   dateModified: coletadoEm,
   articleSection: categoria,
@@ -160,7 +180,7 @@ const jsonLd = {
   <PageHero
     eyebrow={`Radar Tributário · ${categoria}`}
     titulo={titulo}
-    lead={resumoOficial || undefined}
+    lead={resumoPrincipal || undefined}
     variante="navy"
     trilha={[
       { rotulo: 'Início', href: '/' },
@@ -181,7 +201,11 @@ const jsonLd = {
         rel="noopener noreferrer"
       >
         <Icon name="external-link" size={17} />
-        {ehDocumento ? 'Abrir documento oficial (PDF)' : 'Ler a publicação original'}
+        {ehAnalise
+          ? 'Ler a análise original'
+          : ehDocumento
+            ? 'Abrir documento oficial (PDF)'
+            : 'Ler a publicação original'}
         <span class="sr-only">(abre em nova aba)</span>
       </a>
       <button
@@ -207,20 +231,39 @@ const jsonLd = {
   <section class="section">
     <div class="container news-detail">
       <div class="news-detail__corpo">
+        {ehAnalise && (
+          <div class="aviso aviso--warn" role="note">
+            <Icon name="info" size={20} />
+            <p>
+              <strong>Análise jurídica complementar.</strong> Este item é uma análise
+              jornalística/jurídica publicada pela ConJur, não uma norma nem ato oficial. A
+              análise não confirma obrigação tributária por si só; confirme a norma, o ato ou a
+              decisão na fonte oficial competente antes de qualquer decisão.
+            </p>
+          </div>
+        )}
+
         <div class="aviso aviso--neutral" role="note">
           <Icon name="info" size={20} />
           <p>
-            <strong>Conteúdo de terceiros.</strong> O texto oficial pertence ao órgão de origem. O
-            Radar cita a publicação com link e atribuição. Resumo automático e análise da WLF são
-            camadas separadas e não substituem a leitura da fonte.
+            <strong>Conteúdo de terceiros.</strong> O texto {ehAnalise ? 'da análise' : 'oficial'}{' '}
+            pertence {ehAnalise ? 'ao veículo de origem' : 'ao órgão de origem'}. O Radar cita a
+            publicação com link e atribuição. Resumo automático e análise da WLF são camadas
+            separadas e não substituem a leitura da fonte.
           </p>
         </div>
 
-        <section class="news-bloco news-bloco--oficial">
+        <section class:list={['news-bloco', 'news-bloco--oficial', { 'news-bloco--analise': ehAnalise }]}>
           <h2>
             <Icon name="building" size={18} />
-            1. Informação oficial
+            {nOficial}. {ehAnalise ? 'O que a publicação informa' : 'Informação oficial'}
           </h2>
+          {ehAnalise && (
+            <p>
+              <span class="badge badge--info">Análise jurídica complementar</span>{' '}
+              <span class="badge badge--warn">Não é ato oficial</span>
+            </p>
+          )}
           <ul class="news-meta">
             <li>
               <Icon name="file-text" size={15} />
@@ -228,7 +271,7 @@ const jsonLd = {
             </li>
             <li>
               <Icon name="building" size={15} />
-              <span><strong>Órgão:</strong> {orgao}</span>
+              <span><strong>{ehAnalise ? 'Veículo de análise' : 'Órgão'}:</strong> {orgao}</span>
             </li>
             <li>
               <Icon name="database" size={15} />
@@ -243,27 +286,90 @@ const jsonLd = {
             </li>
           </ul>
           {resumoOficial && (
-            <p style="margin-top: 0.9rem;"><strong>Trecho/resumo do conteúdo oficial:</strong> {resumoOficial}</p>
+            <p style="margin-top: 0.9rem;">
+              <strong>{ehAnalise ? 'Sinopse publicada no feed (trecho):' : 'Trecho/resumo do conteúdo oficial:'}</strong>{' '}
+              {resumoOficial}
+            </p>
           )}
           <div class="btn-row" style="margin-top: 1rem;">
             <a class="btn btn--outline btn--sm" href={url} target="_blank" rel="noopener noreferrer">
               <Icon name="external-link" size={15} />
-              {ehDocumento ? 'Abrir o PDF oficial' : 'Abrir fonte oficial'}
+              {ehAnalise
+                ? 'Abrir a análise original'
+                : ehDocumento
+                  ? 'Abrir o PDF oficial'
+                  : 'Abrir fonte oficial'}
               <span class="sr-only">(abre em nova aba)</span>
             </a>
           </div>
         </section>
 
+        {temQuatroCamadas && (
+          <section class:list={['news-bloco', 'news-bloco--camadas', { 'news-bloco--analise': ehAnalise }]}>
+            <h2>
+              <Icon name="layers" size={18} />
+              {nQuatro}. Leitura em quatro camadas
+            </h2>
+            <p class="small muted">
+              <strong>Natureza deste bloco:</strong>{' '}
+              {ehAnalise
+                ? 'síntese interpretativa da análise publicada pela ConJur, organizada pela WLF. Não é o texto original nem confirmação oficial de obrigação.'
+                : 'síntese interpretativa organizada a partir da publicação; não é o texto oficial.'}
+            </p>
+            <ol class="camadas">
+              <li class="camada">
+                <h3>1. O que a publicação informa</h3>
+                <p>{oQueInforma || resumoOficial || resumo}</p>
+              </li>
+              <li class="camada">
+                <h3>2. Interpretação e análise</h3>
+                <p>{interpretacaoAnalise || analiseWlf}</p>
+              </li>
+              <li class="camada">
+                <h3>3. Possível impacto empresarial</h3>
+                <p>{impactoEmpresarial || impacto.texto}</p>
+                {quemAfetado.length > 0 && (
+                  <p class="small muted">
+                    <strong>Públicos possivelmente afetados:</strong> {quemAfetado.join(' · ')}
+                  </p>
+                )}
+              </li>
+              <li class="camada">
+                <h3>4. O que precisa de confirmação oficial</h3>
+                <p>
+                  {confirmacaoOficial ||
+                    'Confirme na fonte oficial a íntegra, a vigência, a abrangência e as exceções antes de qualquer decisão.'}
+                </p>
+              </li>
+            </ol>
+            {ehAnalise && (
+              <p class="small muted destaque-analise">
+                <strong>ConJur é análise jurídica complementar e não confirma obrigação tributária por si só.</strong>{' '}
+                Confirme a norma, o ato ou a decisão citada em fonte oficial competente.
+              </p>
+            )}
+          </section>
+        )}
+
         <section class="news-bloco news-bloco--resumo">
           <h2>
             <Icon name="sparkles" size={18} />
-            2. Resumo automático — interpretação, não texto oficial
+            {nResumo}.{' '}
+            {ehAnalise
+              ? 'Resumo próprio — síntese da WLF, não é a análise original'
+              : 'Resumo automático — interpretação, não texto oficial'}
           </h2>
           <p>
             <span class:list={['badge', origemResumo === 'ia' ? 'badge--info' : 'badge--navy']}>
-              {origemResumo === 'ia' ? 'Resumo com apoio de IA' : 'Resumo automático da fonte'}
+              {origemResumo === 'ia'
+                ? 'Resumo com apoio de IA'
+                : ehAnalise
+                  ? 'Síntese própria por regras'
+                  : 'Resumo automático da fonte'}
             </span>
-            <span class="badge badge--warn">Não é o texto oficial</span>
+            <span class="badge badge--warn">
+              {ehAnalise ? 'Não é a análise original' : 'Não é o texto oficial'}
+            </span>
             {estadoVerificacao && (
               <span
                 class:list={[
@@ -287,19 +393,24 @@ const jsonLd = {
           {estadoVerificacao && <p class="small muted">{descricaoVerificacao[estadoVerificacao]}</p>}
           {trechoApoio && (
             <details class="trecho-apoio">
-              <summary>Ver trecho de apoio no texto oficial</summary>
+              <summary>
+                {ehAnalise
+                  ? 'Ver trecho de apoio no texto da análise'
+                  : 'Ver trecho de apoio no texto oficial'}
+              </summary>
               <blockquote>{trechoApoio}</blockquote>
               <p class="small muted">
-                Trecho localizado na publicação oficial pelo verificador automático. Leia o contexto
-                completo no link da fonte.
+                {ehAnalise
+                  ? 'Trecho localizado no texto da análise pelo verificador automático. A análise não confirma obrigação tributária por si só; leia o contexto completo no link da fonte e confirme a norma ou decisão em fonte oficial.'
+                  : 'Trecho localizado na publicação oficial pelo verificador automático. Leia o contexto completo no link da fonte.'}
               </p>
             </details>
           )}
           <p class="small muted">
-            <strong>Natureza deste bloco:</strong> é uma síntese interpretativa produzida
-            automaticamente a partir do conteúdo coletado — não é reprodução do texto oficial e pode
-            conter imprecisões, omissões ou perder contexto. Confirme sempre no link original antes
-            de qualquer decisão.
+            <strong>Natureza deste bloco:</strong>{' '}
+            {ehAnalise
+              ? 'é uma síntese própria produzida automaticamente a partir da análise publicada — não é reprodução do texto original nem ato oficial, e pode conter imprecisões ou perder contexto. Confirme a norma ou decisão em fonte oficial antes de qualquer decisão.'
+              : 'é uma síntese interpretativa produzida automaticamente a partir do conteúdo coletado — não é reprodução do texto oficial e pode conter imprecisões, omissões ou perder contexto. Confirme sempre no link original antes de qualquer decisão.'}
           </p>
         </section>
 
@@ -307,12 +418,13 @@ const jsonLd = {
           <section class="news-bloco news-bloco--ficha">
             <h2>
               <Icon name="target" size={18} />
-              3. Ficha de impacto — leitura assistida, não texto oficial
+              {nFicha}. Ficha de impacto — leitura assistida, não texto oficial
             </h2>
             <p class="small muted">
               <strong>Natureza deste bloco:</strong> síntese estruturada gerada com apoio de IA a
-              partir do texto oficial. É interpretação sujeita a erro, não é o texto oficial, não
-              substitui a leitura da fonte e não constitui orientação fiscal para caso concreto.
+              partir do texto {ehAnalise ? 'da análise' : 'oficial'}. É interpretação sujeita a erro,
+              não é o texto original, não substitui a leitura da fonte e não constitui orientação
+              fiscal para caso concreto.
             </p>
             <dl class="ficha-impacto">
               {oQueMudou && (
@@ -352,7 +464,7 @@ const jsonLd = {
             </dl>
             <p class="small muted">
               A ação sugerida é um ponto de partida de verificação interna, não uma recomendação
-              fiscal. Confirme prazo, abrangência e exceções no ato oficial.
+              fiscal. Confirme prazo, abrangência e exceções {ehAnalise ? 'na fonte oficial competente' : 'no ato oficial'}.
             </p>
           </section>
         )}
@@ -371,8 +483,10 @@ const jsonLd = {
           </p>
           <p>{analiseWlf}</p>
           <p class="small muted">
-            Leitura de acompanhamento gerada a partir do texto oficial. Não é parecer nem orientação
-            fiscal para caso concreto.
+            Leitura de acompanhamento gerada a partir do texto {ehAnalise ? 'da análise' : 'oficial'}.
+            {ehAnalise
+              ? 'A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só; confirme a norma ou decisão em fonte oficial.'
+              : 'Não é parecer nem orientação fiscal para caso concreto.'}
           </p>
         </section>
 
@@ -405,10 +519,9 @@ const jsonLd = {
         <div class="highlight-box">
           <h2>Como usar esta publicação</h2>
           <p>
-            Comece pelo link oficial. Verifique data, vigência, abrangência e exceções. Depois,
-            avalie se o ato alcança a sua operação. Se houver dúvida sobre aplicação, procure
-            orientação profissional com o contexto completo — não decida apenas pelo título ou pelo
-            resumo.
+            {ehAnalise
+              ? 'Comece pelo link da análise e identifique a norma, o ato ou a decisão comentada. Confirme o texto oficial, a data, a vigência, a abrangência e as exceções; a análise não confirma obrigação por si só. Depois, avalie se o tema alcança a sua operação. Se houver dúvida sobre aplicação, procure orientação profissional com o contexto completo — não decida apenas pelo título ou pelo resumo.'
+              : 'Comece pelo link oficial. Verifique data, vigência, abrangência e exceções. Depois, avalie se o ato alcança a sua operação. Se houver dúvida sobre aplicação, procure orientação profissional com o contexto completo — não decida apenas pelo título ou pelo resumo.'}
           </p>
         </div>
 
@@ -437,6 +550,30 @@ const jsonLd = {
               <span><strong>Coletado em:</strong> {dataColeta}</span>
             </li>
             <li>
+              <Icon name="shield" size={15} />
+              <span>
+                <strong>Status de verificação:</strong>{' '}
+                <span
+                  class:list={[
+                    'badge',
+                    statusVerificacao === 'confirmada_fonte_oficial'
+                      ? 'badge--ok'
+                      : ehAnalise
+                        ? 'badge--info'
+                        : statusVerificacao === 'aguardando_confirmacao'
+                          ? 'badge--warn'
+                          : 'badge--navy',
+                  ]}
+                >
+                  {rotuloStatusVerificacao[statusVerificacao]}
+                </span>
+              </span>
+            </li>
+            <li>
+              <Icon name="database" size={15} />
+              <span><strong>Natureza da fonte:</strong> {rotuloNaturezaFonte[naturezaFonte]}</span>
+            </li>
+            <li>
               <Icon name="layers" size={15} />
               <span>
                 <strong>Categoria:</strong>{' '}
@@ -453,6 +590,7 @@ const jsonLd = {
           </ul>
           <p class="small muted" style="margin-top: 0.75rem;">{motivoRelevancia}</p>
           <p class="small muted" style="margin-top: 0.5rem;">{descricaoRelevancia[relevancia]}</p>
+          <p class="small muted" style="margin-top: 0.5rem;">{descricaoStatusVerificacao[statusVerificacao]}</p>
         </div>
 
         <div class="card">
@@ -462,7 +600,11 @@ const jsonLd = {
               <Icon name="sparkles" size={15} />
               <span>
                 <strong>Resumo:</strong>
-                {origemResumo === 'ia' ? 'apoio de IA' : 'automático da fonte'}
+                {origemResumo === 'ia'
+                  ? 'apoio de IA'
+                  : ehAnalise
+                    ? 'síntese própria por regras'
+                    : 'automático da fonte'}
               </span>
             </li>
             {iaModelo && (
@@ -490,15 +632,20 @@ const jsonLd = {
             </li>
           </ul>
           <p class="small muted" style="margin-top: 0.75rem;">
-            A conferência automática compara o resumo ao texto oficial e não substitui revisão
-            humana. O link da fonte continua sendo a referência para decisão.
+            {ehAnalise
+              ? 'A conferência automática compara o resumo ao texto da análise publicada, não a um ato oficial. A análise nunca confirma obrigação tributária por si só. O link da fonte continua sendo a referência.'
+              : 'A conferência automática compara o resumo ao texto oficial e não substitui revisão humana. O link da fonte continua sendo a referência para decisão.'}
           </p>
         </div>
 
         <div class="card">
           <h2 class="titulo-lateral">Atribuição e limites</h2>
           <ul class="check-list">
-            <li>O texto oficial pertence ao órgão de origem.</li>
+            <li>
+              {ehAnalise
+                ? 'O texto da análise pertence ao veículo de origem.'
+                : 'O texto oficial pertence ao órgão de origem.'}
+            </li>
             <li>O link original é a referência para decisão.</li>
             <li>Resumo e análise podem conter imprecisão.</li>
             <li>O Radar não cria prazos, alíquotas ou obrigações.</li>
@@ -691,6 +838,46 @@ const jsonLd = {
     border-radius: var(--radius-md);
     padding: 1.25rem 1.4rem;
     background: var(--white);
+  }
+
+  .news-bloco--analise {
+    border-left: 3px solid var(--gold-500);
+  }
+
+  .camadas {
+    list-style: none;
+    margin: 1rem 0 0.75rem;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .camada {
+    padding: 0.95rem 1rem;
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-md);
+    background: var(--ice-50, #f7f9fc);
+  }
+
+  .camada h3 {
+    margin: 0 0 0.4rem;
+    font-size: 0.92rem;
+    color: var(--navy-900);
+  }
+
+  .camada p {
+    margin: 0 0 0.35rem;
+    line-height: 1.6;
+  }
+
+  .camada p:last-child {
+    margin-bottom: 0;
+  }
+
+  .destaque-analise {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--ice-200);
   }
 
   .ficha-impacto {

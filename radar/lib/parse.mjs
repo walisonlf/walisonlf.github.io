@@ -34,6 +34,29 @@ function textoNo(valor) {
   return '';
 }
 
+function textosNo(valor) {
+  if (valor === null || valor === undefined) return [];
+  if (Array.isArray(valor)) return valor.flatMap(textosNo);
+  if (typeof valor === 'string' || typeof valor === 'number') {
+    const texto = limparTexto(String(valor));
+    return texto ? [texto] : [];
+  }
+  if (typeof valor === 'object') {
+    const texto = limparTexto(textoNo(valor));
+    return texto ? [texto] : [];
+  }
+  return [];
+}
+
+function categoriasDoItem(item) {
+  const categorias = [
+    ...textosNo(item.category),
+    ...textosNo(item.subject),
+    ...textosNo(item['dc:subject']),
+  ];
+  return [...new Set(categorias)].join(' | ');
+}
+
 function linkDoItem(item) {
   const candidatos = [];
   const links = lista(item.link);
@@ -135,9 +158,7 @@ export function parseFeed(xml, fonte) {
         chaveTitulo: chaveTitulo(titulo),
         resumoOriginal: descricaoDoItem(item),
         publicadoEm,
-        categoriaOficial: limparTexto(
-          textoNo(item.category ?? item.subject ?? item['dc:subject']),
-        ),
+        categoriaOficial: categoriasDoItem(item),
         autor: limparTexto(textoNo(item.author ?? item.creator ?? item['dc:creator'])),
         fonteId: fonte.id,
       };

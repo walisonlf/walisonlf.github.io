@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { site } from '../../config/site';
+import { rotuloStatusVerificacao, statusVerificacaoDaNoticia } from '../../data/radar';
 
 const noticias = (await getCollection('noticias')).sort(
   (a, b) =>
@@ -11,7 +12,9 @@ const noticias = (await getCollection('noticias')).sort(
     Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),
 );
 
-const dados = noticias.map((noticia) => ({
+const dados = noticias.map((noticia) => {
+  const statusVerificacao = statusVerificacaoDaNoticia(noticia.data);
+  return {
   id: noticia.id,
   titulo: noticia.data.titulo,
   categoria: noticia.data.categoria,
@@ -30,7 +33,15 @@ const dados = noticias.map((noticia) => ({
   trechoApoio: noticia.data.trechoApoio ?? null,
   verificado: Boolean(noticia.data.verificado),
   iaVerificacao: noticia.data.iaVerificacao ?? null,
-}));
+  naturezaFonte: noticia.data.naturezaFonte ?? 'oficial',
+  statusVerificacao,
+  statusRotulo: rotuloStatusVerificacao[statusVerificacao],
+  oQueInforma: noticia.data.oQueInforma ?? null,
+  interpretacaoAnalise: noticia.data.interpretacaoAnalise ?? null,
+  impactoEmpresarial: noticia.data.impactoEmpresarial ?? null,
+  confirmacaoOficial: noticia.data.confirmacaoOficial ?? null,
+  };
+});
 
 // Evita que o JSON quebre o fechamento da tag <script>.
 const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
@@ -38,14 +49,14 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
 
 <BaseLayout
   titulo="Modo reunião — Radar Tributário"
-  descricao="Monte uma pauta de reunião imprimível com as publicações salvas no Radar Tributário, com impacto, prazo, ação sugerida e link oficial."
+  descricao="Monte uma pauta de reunião imprimível com as publicações e análises complementares salvas no Radar Tributário, com status de verificação, camadas de leitura, impacto, prazo, ação sugerida e link original."
   palavrasChave={['radar tributário', 'modo reunião', 'pauta fiscal', 'reforma tributária']}
   noindex
 >
   <PageHero
     eyebrow="Radar Tributário · Modo reunião"
     titulo="Pauta de reunião imprimível"
-    lead="As publicações que você salvou no Radar aparecem aqui em formato de pauta: o que mudou, quem é afetado, prazo citado, ação sugerida e link para a fonte oficial. Nada é enviado para servidor — a seleção fica apenas neste navegador."
+    lead="As publicações e análises complementares que você salvou no Radar aparecem aqui em formato de pauta: status de verificação, o que a publicação informa, interpretação, possível impacto empresarial, o que precisa de confirmação oficial e link para a fonte original. Nada é enviado para servidor — a seleção fica apenas neste navegador."
     variante="navy"
     trilha={[
       { rotulo: 'Início', href: '/' },
@@ -55,7 +66,7 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
     meta={[
       { icone: 'printer', texto: 'Pronto para imprimir ou salvar em PDF' },
       { icone: 'star', texto: 'Usa os itens salvos neste navegador' },
-      { icone: 'shield', texto: 'Fonte oficial em cada item' },
+      { icone: 'shield', texto: 'Fonte, natureza e status em cada item' },
     ]}
   >
     <div class="btn-row no-print">
@@ -101,9 +112,10 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
       <div class="aviso aviso--neutral reuniao-aviso" role="note">
         <Icon name="info" size={20} />
         <p>
-          <strong>Uso interno.</strong> Esta pauta organiza publicações oficiais e sínteses
-          automáticas para discussão. Não substitui a leitura da fonte oficial nem constitui
-          orientação fiscal para caso concreto.
+          <strong>Uso interno.</strong> Esta pauta organiza publicações oficiais, análises
+          complementares e sínteses automáticas para discussão. Análises (como as da ConJur) não
+          confirmam obrigação tributária por si só. O material não substitui a leitura da fonte
+          oficial nem constitui orientação fiscal para caso concreto.
         </p>
       </div>
     </div>
@@ -166,6 +178,13 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
     trechoApoio: string | null;
     verificado: boolean;
     iaVerificacao: string | null;
+    naturezaFonte: string;
+    statusVerificacao: string;
+    statusRotulo: string;
+    oQueInforma: string | null;
+    interpretacaoAnalise: string | null;
+    impactoEmpresarial: string | null;
+    confirmacaoOficial: string | null;
   }
 
   const dados = JSON.parse(
@@ -255,34 +274,61 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
         const item = mapa.get(id);
         if (!item) return '';
         const afetados = item.quemAfetado ?? [];
-        const ficha = [
-          item.oQueMudou
-            ? `<div><dt>O que mudou</dt><dd>${escapar(item.oQueMudou)}</dd></div>`
+        const ehAnalise = item.naturezaFonte !== 'oficial';
+        const camadas = [
+          item.oQueInforma
+            ? `<div><dt>O que a publicação informa</dt><dd>${escapar(item.oQueInforma)}</dd></div>`
             : '',
-          afetados.length > 0
-            ? `<div><dt>Quem é afetado</dt><dd>${escapar(afetados.join(' · '))}</dd></div>`
+          item.interpretacaoAnalise
+            ? `<div><dt>Interpretação e análise</dt><dd>${escapar(item.interpretacaoAnalise)}</dd></div>`
             : '',
-          item.prazo
-            ? `<div><dt>Prazo citado</dt><dd>${escapar(item.prazo)}</dd></div>`
+          item.impactoEmpresarial
+            ? `<div><dt>Possível impacto empresarial</dt><dd>${escapar(item.impactoEmpresarial)}</dd></div>`
             : '',
-          item.acaoSugerida
-            ? `<div><dt>Ação sugerida</dt><dd>${escapar(item.acaoSugerida)}</dd></div>`
+          item.confirmacaoOficial
+            ? `<div><dt>O que precisa de confirmação oficial</dt><dd>${escapar(item.confirmacaoOficial)}</dd></div>`
             : '',
         ]
           .filter(Boolean)
           .join('');
+        const ficha =
+          camadas ||
+          [
+            item.oQueMudou
+              ? `<div><dt>O que mudou</dt><dd>${escapar(item.oQueMudou)}</dd></div>`
+              : '',
+            item.prazo
+              ? `<div><dt>Prazo citado</dt><dd>${escapar(item.prazo)}</dd></div>`
+              : '',
+            item.acaoSugerida
+              ? `<div><dt>Ação sugerida</dt><dd>${escapar(item.acaoSugerida)}</dd></div>`
+              : '',
+          ]
+            .filter(Boolean)
+            .join('');
+        const afetadosBloco =
+          afetados.length > 0
+            ? `<div><dt>Públicos possivelmente afetados</dt><dd>${escapar(afetados.join(' · '))}</dd></div>`
+            : '';
 
         const verificacao = item.verificado
-          ? 'Fidelidade conferida automaticamente'
+          ? 'Fidelidade do resumo conferida automaticamente'
           : item.iaVerificacao === 'parcial'
             ? 'Verificação parcial'
-            : 'Não verificado';
+            : item.iaVerificacao === 'nao_verificada'
+              ? 'Não verificado'
+              : 'Resumo automático por regras';
+        const orientacao = ehAnalise
+          ? 'A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só. Confirme a norma, o ato ou a decisão em fonte oficial competente.'
+          : 'Confirme prazo, abrangência e exceções no texto oficial.';
 
         return `
-          <article class="card reuniao-item" data-reuniao-item="${escapar(item.id)}">
+          <article class="card reuniao-item" data-reuniao-item="${escapar(item.id)}" data-natureza-fonte="${escapar(item.naturezaFonte)}" data-status-verificacao="${escapar(item.statusVerificacao)}">
             <div class="reuniao-item__topo">
               <span class="badge badge--info">${escapar(item.categoria)}</span>
               <span class="badge badge--navy">${escapar(item.relevancia)}</span>
+              ${ehAnalise ? '<span class="badge badge--info">Análise jurídica complementar</span>' : ''}
+              <span class="badge badge--navy">${escapar(item.statusRotulo)}</span>
               <button
                 type="button"
                 class="btn btn--ghost btn--sm no-print"
@@ -297,7 +343,7 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
             <p class="small muted reuniao-item__meta">
               ${escapar(item.orgao)} · ${escapar(item.fonte)} · Publicado em ${formatarData(item.publicadoEm)}
             </p>
-            ${ficha ? `<dl class="reuniao-ficha">${ficha}</dl>` : ''}
+            ${ficha || afetadosBloco ? `<dl class="reuniao-ficha">${ficha}${afetadosBloco}</dl>` : ''}
             <p class="reuniao-item__resumo">${escapar(item.resumo)}</p>
             ${
               item.trechoApoio
@@ -305,11 +351,11 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
                 : ''
             }
             <p class="small muted">
-              ${escapar(verificacao)}. Confirme prazo, abrangência e exceções no texto oficial.
+              Status de verificação: ${escapar(item.statusRotulo)}. ${escapar(verificacao)}. ${escapar(orientacao)}
             </p>
             <div class="reuniao-item__links">
               <a class="btn btn--outline btn--sm" href="${escapar(urlSegura(item.url))}" target="_blank" rel="noopener noreferrer">
-                Abrir fonte oficial
+                ${ehAnalise ? 'Abrir análise original' : 'Abrir fonte oficial'}
               </a>
               <a class="btn btn--ghost btn--sm no-print" href="/radar-tributario/${encodeURIComponent(item.id)}">
                 Ver no Radar

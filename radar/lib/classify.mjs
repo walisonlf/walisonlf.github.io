@@ -139,14 +139,104 @@ const DICAS_CATEGORIA = {
 const DICA_GENERICA =
   'O que observar: verifique a abrangência, a vigência e as obrigações decorrentes da publicação antes de tomar qualquer decisão.';
 
+/**
+ * Possível impacto empresarial por categoria. É sempre leitura preliminar,
+ * sem prometer economia nem afirmar aplicação automática ao caso do leitor.
+ */
+const IMPACTOS_CATEGORIA = {
+  'Reforma Tributária':
+    'mudanças no cronograma e nas regras de transição podem exigir revisão de cadastro, documentos fiscais, precificação e sistemas.',
+  IBS:
+    'regras do IBS podem afetar documentos fiscais, créditos, precificação e obrigações acessórias.',
+  CBS:
+    'regras da CBS podem afetar apuração, créditos, obrigações federais e previsão de caixa.',
+  'Split Payment':
+    'a segregação no pagamento pode alterar o fluxo de caixa, a conciliação financeira e a previsão de recebimentos.',
+  ICMS:
+    'a regra estadual pode afetar operações, créditos, benefícios fiscais e obrigações acessórias no estado de atuação.',
+  'ICMS-ST':
+    'mudanças na substituição tributária podem exigir revisão de cadastro, cálculo por NCM e UF e controle de ressarcimento.',
+  DIFAL:
+    'vendas interestaduais a consumidor final podem exigir revisão de cálculo, emissão e partilha entre estados.',
+  'PIS/COFINS':
+    'a apuração, os créditos e o regime de PIS/COFINS podem demandar revisão de rotinas e conciliações.',
+  'NF-e':
+    'alterações de layout, campos ou prazos exigem testes e ajustes no sistema emissor e no ERP.',
+  'NFC-e':
+    'mudanças podem afetar PDV, contingência, emissão ao consumidor e integração fiscal do varejo.',
+  'NFS-e':
+    'mudanças no padrão nacional, campos de IBS/CBS ou prazos podem exigir ajustes no sistema emissor e no ERP.',
+  'CT-e':
+    'alterações de layout ou regras de emissão podem impactar transportadores, integrações e documentos vinculados.',
+  'MDF-e':
+    'mudanças de emissão, encerramento ou vinculação de documentos podem exigir revisão da operação logística.',
+  SPED:
+    'mudanças de leiaute, prazo ou orientação de preenchimento podem afetar fechamento, geração de arquivos e conciliações.',
+  EFD:
+    'mudanças de leiaute, prazo ou regra podem impactar a geração de arquivos e a conciliação fiscal.',
+  'Benefícios fiscais':
+    'alterações em incentivos, isenções ou regimes especiais podem afetar preço, crédito e planejamento, conforme requisitos e vigência.',
+  'Legislação federal':
+    'a publicação pode afetar obrigações federais, rotinas de apuração e documentos fiscais, conforme o alcance do ato.',
+  'Legislação estadual':
+    'a regra estadual pode afetar operações, créditos e obrigações acessórias no estado de atuação, conforme vigência e abrangência.',
+  'Legislação municipal':
+    'a regra municipal pode afetar a prestação de serviços, o recolhimento de ISS e obrigações acessórias locais.',
+  'Simples Nacional':
+    'optantes podem precisar reavaliar enquadramento, DAS, preço e competitividade diante das novas regras.',
+  'Importação e exportação':
+    'operações internacionais podem exigir revisão de tributos, despacho aduaneiro, drawback ou obrigações de comércio exterior.',
+  'Tecnologia e ERP':
+    'sistemas, layouts, integrações e prazos de homologação podem exigir testes e ajustes técnicos.',
+};
+
+const IMPACTO_GENERICO =
+  'o tema pode afetar rotinas fiscais, documentos, sistemas e decisões de preço; avalie a aplicabilidade ao regime e às operações da empresa.';
+
+const REGRAS_SEGMENTOS = [
+  { segmento: 'Indústria', padrao: /ind[uú]stria|industrial|f[aá]brica|fabricante|produtor|insumo/ },
+  { segmento: 'Comércio', padrao: /com[eé]rcio|comerciante|varejo|varejista|loja|revenda/ },
+  { segmento: 'Serviços', padrao: /servi[cç]os|prestador|prestadora|advocacia|escrit[oó]rio|sa[uú]de|educa[cç][aã]o/ },
+  { segmento: 'Transporte', padrao: /transport|frete|log[ií]stica|\bct-e\b|\bmdf-e\b|rodovi[aá]rio/ },
+  { segmento: 'Importação', padrao: /importa[cç][aã]o|importad|importar|aduaneir/ },
+  { segmento: 'Exportação', padrao: /exporta[cç][aã]o|exportad|exportar/ },
+  { segmento: 'Simples Nacional', padrao: /simples nacional|das[- ]nacional|optante pelo simples|fator r/ },
+  { segmento: 'MEI', padrao: /\bmei\b|microempreendedor/ },
+  { segmento: 'Lucro Presumido', padrao: /lucro presumido/ },
+  { segmento: 'Lucro Real', padrao: /lucro real/ },
+  { segmento: 'Tecnologia/ERP', padrao: /\berp\b|software|sistema|tecnologia|big tech|plataforma digital|\bapi\b|nota fiscal|nfs-e|nf-e|nfc-e/ },
+  { segmento: 'Contabilidade', padrao: /contabil|contador|escrit[oó]rio cont[aá]bil/ },
+  { segmento: 'Consumidor final', padrao: /consumidor final|cashback|pessoa f[ií]sica|e-commerce|com[eé]rcio eletr[oô]nico/ },
+];
+
+/**
+ * Sugere públicos afetados por palavras-chave, dentro do vocabulário
+ * controlado. É uma sugestão automática, revisável pela IA e pela curadoria.
+ */
+export function sugerirSegmentos(item, { analise = false } = {}) {
+  const texto = chaveTitulo(`${item.titulo ?? ''} ${item.resumoOriginal ?? ''} ${item.categoriaOficial ?? ''}`);
+  const encontrados = [];
+  for (const regra of REGRAS_SEGMENTOS) {
+    if (regra.padrao.test(texto) && !encontrados.includes(regra.segmento)) {
+      encontrados.push(regra.segmento);
+    }
+  }
+  if (encontrados.length === 0 && analise) {
+    return ['Comércio', 'Serviços'];
+  }
+  return encontrados.slice(0, 6);
+}
+
 function escolherCategoria(item, fonte) {
   const titulo = item.titulo ?? '';
   const corpo = item.resumoOriginal ?? '';
+  const categoriaOficial = item.categoriaOficial ?? '';
   let melhor = null;
 
   for (const regra of REGRAS_CATEGORIA) {
     let pontos = 0;
     if (regra.padrao.test(titulo)) pontos += 3;
+    if (regra.padrao.test(categoriaOficial)) pontos += 2;
     if (regra.padrao.test(corpo)) pontos += 1;
     if (pontos > 0 && (!melhor || pontos > melhor.pontos)) {
       melhor = { categoria: regra.categoria, pontos };
@@ -221,15 +311,60 @@ function escolherRelevancia(item) {
 }
 
 export function classificarItem(item, fonte) {
+  const naturezaFonte = fonte.naturezaFonte ?? 'oficial';
+  const ehAnalise = naturezaFonte !== 'oficial';
   const categoria = escolherCategoria(item, fonte);
-  const { relevancia, motivo } = escolherRelevancia(item);
+  let { relevancia, motivo } = escolherRelevancia(item);
+
+  // Análise jornalística/jurídica não deve soar como alerta urgente oficial.
+  if (ehAnalise && relevancia === 'Urgente') {
+    relevancia = 'Relevante';
+    motivo = `${motivo} Em análise jurídica complementar, o Radar não usa a classificação urgente de forma automática; confirme o prazo na fonte oficial.`;
+  }
+
   const resumoOriginal = truncar(item.resumoOriginal ?? '', 600);
+  const dica = DICAS_CATEGORIA[categoria] ?? DICA_GENERICA;
+  const impacto = IMPACTOS_CATEGORIA[categoria] ?? IMPACTO_GENERICO;
+  const quemAfetado = sugerirSegmentos(item, { analise: ehAnalise });
+  const dataNota = item.publicadoEm
+    ? 'data indicada na fonte'
+    : 'data não informada pela fonte';
+
+  if (ehAnalise) {
+    // Resumo próprio do Radar: não reproduz o corpo nem copia a sinopse do
+    // veículo. A análise é camada complementar, nunca confirmação oficial.
+    const resumo = truncar(
+      `Análise jurídica da ${fonte.nome} sobre "${item.titulo}". O texto é uma leitura jornalística/jurídica complementar sobre ${categoria.toLowerCase()}, sintetizada com palavras próprias pela WLF a partir do título e da sinopse do feed. Consulte a íntegra no link original e confirme a norma ou decisão em fonte oficial.`,
+      640,
+    );
+
+    const analiseWlf = [
+      dica,
+      `A ${fonte.nome} publicou esta análise em ${dataNota}. Trata-se de análise jornalística/jurídica complementar, não de ato oficial nem de confirmação de obrigação tributária; o texto pode refletir a perspectiva do veículo e do autor.`,
+      'Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto.',
+    ].join(' ');
+
+    return {
+      categoria,
+      relevancia,
+      motivoRelevancia: motivo,
+      resumo,
+      analiseWlf,
+      origemResumo: 'automatico',
+      naturezaFonte,
+      quemAfetado,
+      oQueInforma: `A publicação da ${fonte.nome} informa o tema "${item.titulo}" e apresenta análise jurídica sobre ${categoria.toLowerCase()}.`,
+      interpretacaoAnalise: `${dica} O conteúdo é interpretativo, de caráter jornalístico/jurídico, e não substitui a leitura da norma, do ato ou da decisão comentada.`,
+      impactoEmpresarial: `Possível impacto empresarial, a avaliar no contexto da empresa: ${impacto}`,
+      confirmacaoOficial:
+        'A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só. Confirme a norma, o ato ou a decisão citada na fonte oficial competente (como Diário Oficial, portal do órgão ou tribunal) antes de qualquer decisão.',
+    };
+  }
 
   const resumo = resumoOriginal.length >= 60
     ? `Resumo automático a partir do texto oficial: ${truncar(resumoOriginal, 460)}`
     : `Publicação oficial de ${fonte.orgao} intitulada "${item.titulo}". O conteúdo completo está disponível no link original. Este resumo foi montado automaticamente a partir do conteúdo coletado.`;
 
-  const dica = DICAS_CATEGORIA[categoria] ?? DICA_GENERICA;
   const analiseWlf = [
     dica,
     `${fonte.orgao} divulgou a publicação em ${item.publicadoEm ? 'data indicada na fonte oficial' : 'data não informada pela fonte'}; confirme no link original a abrangência, a vigência e as exceções.`,
@@ -243,5 +378,12 @@ export function classificarItem(item, fonte) {
     resumo,
     analiseWlf,
     origemResumo: 'automatico',
+    naturezaFonte,
+    quemAfetado,
+    oQueInforma: `A fonte informa, em síntese: ${truncar(resumoOriginal || item.titulo, 480)}`,
+    interpretacaoAnalise: `${dica} Interpretação preliminar gerada automaticamente; confirme a leitura na fonte oficial.`,
+    impactoEmpresarial: `Possível impacto empresarial, a avaliar no contexto da empresa: ${impacto}`,
+    confirmacaoOficial:
+      'Antes de qualquer decisão, confirme na fonte oficial a íntegra, a vigência, a abrangência, as exceções e eventuais regulamentações aplicáveis.',
   };
 }

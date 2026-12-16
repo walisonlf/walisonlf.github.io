@@ -20,6 +20,23 @@ const noticias = defineCollection({
     resumo: z.string(),
     analiseWlf: z.string(),
     origemResumo: z.enum(['automatico', 'ia']).default('automatico'),
+    // Natureza da fonte e camadas separadas (aditivo; itens antigos ficam com o padrão).
+    naturezaFonte: z
+      .enum(['oficial', 'analise_juridica', 'analise_jornalistica'])
+      .default('oficial'),
+    statusVerificacao: z
+      .enum([
+        'fonte_original_localizada',
+        'confirmada_fonte_oficial',
+        'analise_jornalistica_juridica',
+        'interpretacao_preliminar',
+        'aguardando_confirmacao',
+      ])
+      .optional(),
+    oQueInforma: z.string().optional(),
+    interpretacaoAnalise: z.string().optional(),
+    impactoEmpresarial: z.string().optional(),
+    confirmacaoOficial: z.string().optional(),
     // Ficha de impacto estruturada (gerada com apoio de IA e conferida no coletor).
     oQueMudou: z.string().optional(),
     quemAfetado: z.array(z.string()).default([]),
