@@ -539,11 +539,13 @@
 .contact-card a {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.35rem;
   min-height: 44px;
   margin-top: 0.25rem;
   font-weight: 650;
   color: var(--navy-800);
+  overflow-wrap: anywhere;
 }
 
 /* Conteúdo legal ---------------------------------------------------------- */

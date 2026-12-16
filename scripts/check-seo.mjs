@@ -12,6 +12,12 @@ const carregar = createRequire(path.join(wd, 'package.json'));
 const cheerio = carregar('cheerio');
 
 const SITE = 'https://wlfsolucoesfiscais.online';
+const REDES_ESPERADAS = [
+  'https://www.linkedin.com/in/walison-ferreira',
+  'https://www.linkedin.com/company/wlf-solucoes-fiscais',
+  'https://www.facebook.com/profile.php?id=61597339214551',
+  'https://www.instagram.com/wlfsolucoesfiscais',
+];
 const rotasNoindex = new Set([
   '/404.html/',
   '/ferramentas/diagnostico-guiado/relatorio/',
@@ -58,12 +64,14 @@ for (const file of files) {
 
   let jsonLdOk = true;
   let provaSocialInventada = false;
+  const jsonLdItens = [];
   $('script[type="application/ld+json"]').each((_, el) => {
     try {
       const dados = JSON.parse($(el).text());
       const itens = Array.isArray(dados) ? dados : [dados];
       for (const item of itens) {
         if (!item || typeof item !== 'object') continue;
+        jsonLdItens.push(item);
         if (item.aggregateRating || item.review) provaSocialInventada = true;
       }
     } catch {
@@ -75,6 +83,8 @@ for (const file of files) {
   const ogDesc = ($('meta[property="og:description"]').attr('content') || '').trim();
   const ogImage = ($('meta[property="og:image"]').attr('content') || '').trim();
   const ogUrl = ($('meta[property="og:url"]').attr('content') || '').trim();
+  const ogSiteName = ($('meta[property="og:site_name"]').attr('content') || '').trim();
+  const ogLocale = ($('meta[property="og:locale"]').attr('content') || '').trim();
   const twitterCard = ($('meta[name="twitter:card"]').attr('content') || '').trim();
 
   const pagina = {
@@ -91,7 +101,10 @@ for (const file of files) {
     ogDesc,
     ogImage,
     ogUrl,
+    ogSiteName,
+    ogLocale,
     twitterCard,
+    jsonLdItens,
     imgsSemAlt,
     blankSemNoopener,
     lang: $('html').attr('lang'),
@@ -108,6 +121,63 @@ for (const file of files) {
   if (provaSocialInventada) erros.push(`${pagina.route}: prova social (review/aggregateRating) em JSON-LD`);
   if (!ogTitle || !ogDesc || !ogImage || !ogUrl || !twitterCard) {
     erros.push(`${pagina.route}: metadados Open Graph/Twitter incompletos`);
+  }
+  if (ogImage !== SITE + '/og-wlf-2026-12.png') {
+    erros.push(`${pagina.route}: og:image deve usar URL absoluta versionada (${ogImage || 'ausente'})`);
+  }
+  if (ogSiteName !== 'WLF Soluções Fiscais') {
+    erros.push(`${pagina.route}: og:site_name inválido (${ogSiteName || 'ausente'})`);
+  }
+  if (ogLocale !== 'pt_BR') {
+    erros.push(`${pagina.route}: og:locale inválido (${ogLocale || 'ausente'})`);
+  }
+  if (twitterCard !== 'summary_large_image') {
+    erros.push(`${pagina.route}: twitter:card inválido (${twitterCard || 'ausente'})`);
+  }
+  if (ogUrl !== canonical) {
+    erros.push(`${pagina.route}: og:url diverge do canonical`);
+  }
+
+  const organizacao = jsonLdItens.find((item) => item['@type'] === 'ProfessionalService');
+  if (!organizacao) {
+    erros.push(`${pagina.route}: JSON-LD sem organização`);
+  } else {
+    const logoUrl = typeof organizacao.logo === 'string' ? organizacao.logo : organizacao.logo?.url;
+    if (logoUrl !== SITE + '/marca/wlf-logo-completo-2026-12.png') {
+      erros.push(`${pagina.route}: logo do JSON-LD inválido (${logoUrl || 'ausente'})`);
+    }
+    const sameAs = Array.isArray(organizacao.sameAs) ? organizacao.sameAs : [];
+    for (const rede of REDES_ESPERADAS) {
+      if (!sameAs.includes(rede)) {
+        erros.push(`${pagina.route}: sameAs sem ${rede}`);
+      }
+    }
+  }
+
+  // Ícones e manifest referenciados no head.
+  for (const href of ['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/site.webmanifest']) {
+    if ($(`link[href="${href}"]`).length === 0) {
+      erros.push(`${pagina.route}: head sem link para ${href}`);
+    }
+  }
+
+  // Canais sociais no rodapé: nova aba, rel com noopener+noreferrer+me, aria-label e sem UTM.
+  for (const rede of REDES_ESPERADAS) {
+    const links = $(`.site-footer a[href="${rede}"]`);
+    if (links.length === 0) {
+      erros.push(`${pagina.route}: rodapé sem link para ${rede}`);
+      continue;
+    }
+    links.each((_, el) => {
+      const link = $(el);
+      const rel = link.attr('rel') || '';
+      if (link.attr('target') !== '_blank') erros.push(`${pagina.route}: link social sem target=_blank (${rede})`);
+      if (!/noopener/.test(rel) || !/noreferrer/.test(rel) || !/(^|\s)me(\s|$)/.test(rel)) {
+        erros.push(`${pagina.route}: rel social incompleto em ${rede} (${rel})`);
+      }
+      const aria = (link.attr('aria-label') || '').trim();
+      if (aria.length < 8) erros.push(`${pagina.route}: link social sem aria-label descritivo (${rede})`);
+    });
   }
 
   if (!noindex) {

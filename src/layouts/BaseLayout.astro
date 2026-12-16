@@ -8,7 +8,7 @@ import Footer from '../components/Footer.astro';
 import WhatsAppFlutuante from '../components/WhatsAppFlutuante.astro';
 import RadarSalvarScript from '../components/RadarSalvarScript.astro';
 import SEO from '../components/SEO.astro';
-import { site } from '../config/site';
+import { site, redesSociais } from '../config/site';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
@@ -79,7 +79,7 @@ const organizacao = {
     { '@type': 'AdministrativeArea', name: 'Região metropolitana de Minas Gerais' },
     { '@type': 'Country', name: 'Brasil' },
   ],
-  sameAs: [site.linkedin],
+  sameAs: redesSociais.map((rede) => rede.href),
   knowsAbout: [
     'Consultoria fiscal',
     'Consultoria tributária',

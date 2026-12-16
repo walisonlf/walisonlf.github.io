@@ -30,7 +30,12 @@ export const site = {
     horario: 'Atendimento em dias úteis, horário comercial',
   },
 
+  /** LinkedIn pessoal: principal canal de relacionamento profissional. */
   linkedin: 'https://www.linkedin.com/in/walison-ferreira',
+  /** Página institucional da WLF no LinkedIn. */
+  linkedinEmpresa: 'https://www.linkedin.com/company/wlf-solucoes-fiscais',
+  facebook: 'https://www.facebook.com/profile.php?id=61597339214551',
+  instagram: 'https://www.instagram.com/wlfsolucoesfiscais',
 
   regiao: 'Contagem, Belo Horizonte, Betim e região metropolitana de Minas Gerais',
   atendimento: 'Atendimento presencial na região e remoto para empresas de todo o Brasil',
@@ -53,6 +58,41 @@ export const site = {
 } as const;
 
 export type SiteConfig = typeof site;
+
+/**
+ * Canais oficiais usados em rodapé, contato e no sameAs do JSON-LD.
+ * Semparâmetros de campanha (UTM) e sem contadores ou widgets incorporados.
+ */
+export const redesSociais = [
+  {
+    id: 'linkedin-pessoal',
+    nome: 'LinkedIn pessoal',
+    nomeAcessivel: 'LinkedIn de Walison Leopoldino Ferreira',
+    href: site.linkedin,
+    icone: 'linkedin',
+  },
+  {
+    id: 'linkedin-empresa',
+    nome: 'LinkedIn da empresa',
+    nomeAcessivel: 'LinkedIn da WLF Soluções Fiscais',
+    href: site.linkedinEmpresa,
+    icone: 'linkedin',
+  },
+  {
+    id: 'facebook',
+    nome: 'Facebook',
+    nomeAcessivel: 'Facebook da WLF Soluções Fiscais',
+    href: site.facebook,
+    icone: 'facebook',
+  },
+  {
+    id: 'instagram',
+    nome: 'Instagram',
+    nomeAcessivel: 'Instagram da WLF Soluções Fiscais',
+    href: site.instagram,
+    icone: 'instagram',
+  },
+] as const;
 
 /** Ano corrente usado em rodapés e avisos de revisão. */
 export const anoAtual = new Date().getFullYear();

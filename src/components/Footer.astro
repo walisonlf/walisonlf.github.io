@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { site, anoAtual } from '../config/site';
+import { site, anoAtual, redesSociais } from '../config/site';
 import { navegacaoRodape } from '../config/navegacao';
 import { urlWhatsApp } from '../lib/whatsapp';
 ---
@@ -28,7 +28,8 @@ import { urlWhatsApp } from '../lib/whatsapp';
             class="btn btn--gold btn--sm"
             href={urlWhatsApp('geral')}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener noreferrer me"
+            aria-label="Falar com a WLF no WhatsApp (abre em nova aba)"
           >
             <Icon name="whatsapp" size={17} />
             WhatsApp comercial
@@ -37,13 +38,43 @@ import { urlWhatsApp } from '../lib/whatsapp';
             class="btn btn--ghost btn--sm"
             href={site.linkedin}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="noopener noreferrer me"
+            aria-label="LinkedIn pessoal de Walison Leopoldino Ferreira (abre em nova aba)"
           >
             <Icon name="linkedin" size={17} />
             LinkedIn
             <span class="sr-only">(abre em nova aba)</span>
           </a>
         </div>
+
+        <ul class="footer__redes" aria-label="Redes sociais oficiais da WLF Soluções Fiscais">
+          <li>
+            <a
+              class="footer-rede"
+              href={urlWhatsApp('geral')}
+              target="_blank"
+              rel="noopener noreferrer me"
+              aria-label="Falar com a WLF no WhatsApp (abre em nova aba)"
+              title="WhatsApp"
+            >
+              <Icon name="whatsapp" size={19} />
+            </a>
+          </li>
+          {redesSociais.map((rede) => (
+            <li>
+              <a
+                class="footer-rede"
+                href={rede.href}
+                target="_blank"
+                rel="noopener noreferrer me"
+                aria-label={`${rede.nomeAcessivel} (abre em nova aba)`}
+                title={rede.nome}
+              >
+                <Icon name={rede.icone} size={19} />
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
 
       {navegacaoRodape.map((grupo) => (
@@ -64,16 +95,57 @@ import { urlWhatsApp } from '../lib/whatsapp';
         <ul class="footer__lista footer__lista--contato">
           <li>
             <Icon name="whatsapp" size={17} />
-            <a href={urlWhatsApp('contato')} target="_blank" rel="noopener noreferrer">
+            <a
+              href={urlWhatsApp('contato')}
+              target="_blank"
+              rel="noopener noreferrer me"
+              aria-label="Falar com a WLF no WhatsApp (abre em nova aba)"
+            >
               {site.whatsapp.numeroExibicao}
-              <span class="sr-only">(abre o WhatsApp em nova aba)</span>
             </a>
           </li>
           <li>
             <Icon name="linkedin" size={17} />
-            <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+            <a
+              href={site.linkedin}
+              target="_blank"
+              rel="noopener noreferrer me"
+              aria-label="LinkedIn pessoal de Walison Leopoldino Ferreira (abre em nova aba)"
+            >
               linkedin.com/in/walison-ferreira
-              <span class="sr-only">(abre em nova aba)</span>
+            </a>
+          </li>
+          <li>
+            <Icon name="linkedin" size={17} />
+            <a
+              href={site.linkedinEmpresa}
+              target="_blank"
+              rel="noopener noreferrer me"
+              aria-label="LinkedIn da WLF Soluções Fiscais (abre em nova aba)"
+            >
+              linkedin.com/company/wlf-solucoes-fiscais
+            </a>
+          </li>
+          <li>
+            <Icon name="facebook" size={17} />
+            <a
+              href={site.facebook}
+              target="_blank"
+              rel="noopener noreferrer me"
+              aria-label="Facebook da WLF Soluções Fiscais (abre em nova aba)"
+            >
+              facebook.com/profile.php?id=61597339214551
+            </a>
+          </li>
+          <li>
+            <Icon name="instagram" size={17} />
+            <a
+              href={site.instagram}
+              target="_blank"
+              rel="noopener noreferrer me"
+              aria-label="Instagram da WLF Soluções Fiscais (abre em nova aba)"
+            >
+              instagram.com/wlfsolucoesfiscais
             </a>
           </li>
           {site.email && (
@@ -174,6 +246,44 @@ import { urlWhatsApp } from '../lib/whatsapp';
     border-color: var(--gold-300);
   }
 
+  .footer__redes {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 1rem 0 0;
+    padding: 0;
+  }
+
+  .footer__redes li {
+    margin: 0;
+  }
+
+  .footer-rede {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-sm);
+    color: var(--gold-300);
+    text-decoration: none;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .footer-rede:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gold-200);
+  }
+
+  .footer-rede:focus-visible {
+    outline: 3px solid var(--gold-400, #e8c25c);
+    outline-offset: 2px;
+  }
+
   .footer__coluna {
     min-width: 0;
   }
@@ -215,6 +325,10 @@ import { urlWhatsApp } from '../lib/whatsapp';
   .footer__lista a:hover {
     color: var(--gold-300);
     text-decoration: underline;
+  }
+
+  .footer__lista--contato a {
+    overflow-wrap: anywhere;
   }
 
   .footer__lista svg {
