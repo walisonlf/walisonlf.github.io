@@ -102,6 +102,17 @@ export function iaRetryBaseMs() {
   return Number.isFinite(valor) && valor >= 0 ? Math.min(valor, 15000) : 1500;
 }
 
+/**
+ * Esforço de raciocínio opcional para modelos que aceitam reasoning_effort.
+ * Modelos de raciocínio podem consumir todo o max_tokens antes de emitir o
+ * JSON final; "low" reduz latência e risco de truncamento.
+ */
+export function iaEsforcoRaciocinio() {
+  const bruto = (process.env.AI_REASONING_EFFORT ?? '').trim().toLowerCase();
+  if (!bruto) return null;
+  return ['none', 'low', 'medium', 'high', 'max'].includes(bruto) ? bruto : null;
+}
+
 let inicioIa = null;
 let orcamentoEsgotado = false;
 let ultimaRequisicaoHttp = 0;
@@ -507,15 +518,12 @@ function extrairTextoMensagem(conteudo) {
 }
 
 async function requisitarModelo({ modelo, system, user, baseUrl, timeoutMs, maxTokens }) {
-  await respeitarIntervaloHttp();
-  const resposta = await fetch(`${baseUrl}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      accept: 'application/json',
-      authorization: `Bearer ${process.env.AI_API_KEY.trim()}`,
-    },
-    body: JSON.stringify({
+  const esforco = iaEsforcoRaciocinio();
+  let semEsforco = false;
+
+  while (true) {
+    await respeitarIntervaloHttp();
+    const corpo = {
       model: modelo,
       temperature: 0.2,
       max_tokens: maxTokens,
@@ -523,38 +531,61 @@ async function requisitarModelo({ modelo, system, user, baseUrl, timeoutMs, maxT
         { role: 'system', content: system },
         { role: 'user', content: user },
       ],
-    }),
-    signal: AbortSignal.timeout(timeoutMs),
-  });
+    };
+    if (esforco && !semEsforco) corpo.reasoning_effort = esforco;
 
-  if (!resposta.ok) {
-    const erro = new Error(`HTTP ${resposta.status}`);
-    erro.status = resposta.status;
-    erro.transitorio = resposta.status === 408 || resposta.status === 429 || resposta.status >= 500;
-    const retryAfter = resposta.headers.get('retry-after');
-    if (retryAfter) {
-      const segundos = Number(retryAfter);
-      if (Number.isFinite(segundos)) erro.retryAfterMs = Math.max(0, segundos * 1000);
-      else {
-        const data = Date.parse(retryAfter);
-        if (Number.isFinite(data)) erro.retryAfterMs = Math.max(0, data - Date.now());
+    const resposta = await fetch(`${baseUrl}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        authorization: `Bearer ${process.env.AI_API_KEY.trim()}`,
+      },
+      body: JSON.stringify(corpo),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+
+    if (!resposta.ok) {
+      const erro = new Error(`HTTP ${resposta.status}`);
+      erro.status = resposta.status;
+      erro.transitorio = resposta.status === 408 || resposta.status === 429 || resposta.status >= 500;
+      const retryAfter = resposta.headers.get('retry-after');
+      if (retryAfter) {
+        const segundos = Number(retryAfter);
+        if (Number.isFinite(segundos)) erro.retryAfterMs = Math.max(0, segundos * 1000);
+        else {
+          const data = Date.parse(retryAfter);
+          if (Number.isFinite(data)) erro.retryAfterMs = Math.max(0, data - Date.now());
+        }
       }
+
+      // Alguns modelos não aceitam reasoning_effort: em HTTP 400 por parâmetro
+      // desconhecido, repete uma vez sem o campo opcional.
+      if (corpo.reasoning_effort && resposta.status === 400) {
+        const detalhe = await resposta.text().catch(() => '');
+        if (/reasoning_effort|unknown|unrecognized|unsupported|extra/i.test(detalhe)) {
+          semEsforco = true;
+          continue;
+        }
+      }
+      throw erro;
     }
-    throw erro;
-  }
 
-  const dados = await resposta.json();
-  const escolha = dados?.choices?.[0];
-  const mensagem = escolha?.message;
-  const conteudo = extrairTextoMensagem(mensagem?.content);
-  const raciocinio = extrairTextoMensagem(mensagem?.reasoning_content);
+    const dados = await resposta.json();
+    const escolha = dados?.choices?.[0];
+    const mensagem = escolha?.message;
+    const conteudo = extrairTextoMensagem(mensagem?.content);
+    const raciocinio = extrairTextoMensagem(
+      mensagem?.reasoning_content ?? mensagem?.reasoning,
+    );
 
-  const json = extrairJson(conteudo) ?? extrairJson(raciocinio);
-  if (!json) {
-    const truncado = escolha?.finish_reason === 'length';
-    throw new Error(truncado ? 'resposta truncada sem JSON válido' : 'resposta sem JSON válido');
+    const json = extrairJson(conteudo) ?? extrairJson(raciocinio);
+    if (!json) {
+      const truncado = escolha?.finish_reason === 'length';
+      throw new Error(truncado ? 'resposta truncada sem JSON válido' : 'resposta sem JSON válido');
+    }
+    return { json, usage: metricasChamada(dados?.usage) };
   }
-  return { json, usage: metricasChamada(dados?.usage) };
 }
 
 function erroTransitorio(erro) {
@@ -651,7 +682,7 @@ export async function melhorarComIA(item, classificacaoBase) {
         user,
         baseUrl,
         timeoutMs,
-        maxTokens: 3000,
+        maxTokens: 8000,
       });
       modeloGeracaoPreferido = modelo;
 
@@ -765,7 +796,7 @@ export async function verificarComIA(item, gerado) {
         user,
         baseUrl,
         timeoutMs,
-        maxTokens: 1200,
+        maxTokens: 3000,
       });
       const avaliado = avaliarVerificacao({ verificacao: json, textoOficial });
       return {
@@ -852,7 +883,7 @@ export async function gerarEditorialComIA({ noticias, tema = 'Reforma Tributári
         user,
         baseUrl,
         timeoutMs,
-        maxTokens: 3000,
+        maxTokens: 6000,
       });
       const rascunho = normalizarRascunhoEditorial(json);
       if (!rascunho) throw new Error('JSON editorial fora do formato mínimo');

@@ -93,6 +93,7 @@ Configuração no GitHub:
 | `AI_MIN_INTERVAL_MS` | variable | `1000` (intervalo mínimo entre chamadas) |
 | `AI_HTTP_RETRIES` | variable | `2` (retentativas em 429/5xx/rede) |
 | `AI_RETRY_BASE_MS` | variable | `1500` (base do backoff exponencial) |
+| `AI_REASONING_EFFORT` | variable | opcional (`low`/`none`/`medium`/`high`); `low` reduz tokens de raciocínio em modelos que aceitam `reasoning_effort`, com fallback automático sem o campo se o modelo responder HTTP 400 |
 | `AI_VERIFICAR` | variable | `1` (use `0` para desligar a conferência) |
 | `AI_MAX_VERIFICACOES` | variable | `4` (padrão: igual a `AI_MAX_ITEMS`) |
 | `AI_VERIFY_MODEL` | variable | opcional; fixa o modelo verificador |
@@ -116,6 +117,10 @@ Comportamento implementado em `radar/lib/ai.mjs`:
    (HTTP 408/429/5xx ou falha de rede) são retentados até `AI_HTTP_RETRIES` vezes com
    backoff exponencial (`AI_RETRY_BASE_MS`), respeitando `Retry-After` e o orçamento.
    O último modelo que respondeu bem é priorizado nas chamadas seguintes da execução.
+   `AI_REASONING_EFFORT` (opcional) envia `reasoning_effort` para modelos que suportam o
+   parâmetro; se o provedor responder HTTP 400 apontando parâmetro desconhecido, a chamada
+   é repetida uma vez sem o campo. Geração, conferência e editorial têm orçamento próprio de
+   `max_tokens` (8000/3000/6000) para reduzir truncamento por consumo de raciocínio.
 5. Se todos falharem, a coleta continua com o classificador por regras.
 6. **Segundo passe (verificação de fidelidade):** um modelo diferente do gerador
    (quando disponível) compara o resumo, a análise e a ficha de impacto ao texto

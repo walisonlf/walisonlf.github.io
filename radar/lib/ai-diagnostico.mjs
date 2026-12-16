@@ -140,6 +140,7 @@ export async function probarModelo({
   chave,
   timeoutMs = 45000,
   maxTokens = 512,
+  reasoningEffort = null,
   fetchImpl = globalThis.fetch,
   system = 'Você responde somente com JSON válido, sem texto fora do JSON.',
   prompt = 'Responda somente com este objeto JSON: {"ok": true, "area": "fiscal", "itens": ["IBS", "CBS"]}',
@@ -157,6 +158,7 @@ export async function probarModelo({
         model: modelo,
         temperature: 0,
         max_tokens: maxTokens,
+        ...(reasoningEffort ? { reasoning_effort: reasoningEffort } : {}),
         messages: [
           { role: 'system', content: system },
           { role: 'user', content: prompt },

@@ -60,6 +60,7 @@ jobs:
           AI_MIN_INTERVAL_MS: ${{ vars.AI_MIN_INTERVAL_MS }}
           AI_HTTP_RETRIES: ${{ vars.AI_HTTP_RETRIES }}
           AI_RETRY_BASE_MS: ${{ vars.AI_RETRY_BASE_MS }}
+          AI_REASONING_EFFORT: ${{ vars.AI_REASONING_EFFORT }}
           AI_MAX_VERIFICACOES: ${{ vars.AI_MAX_VERIFICACOES }}
           AI_VERIFY_MODEL: ${{ vars.AI_VERIFY_MODEL }}
           AI_VERIFICAR: ${{ vars.AI_VERIFICAR }}

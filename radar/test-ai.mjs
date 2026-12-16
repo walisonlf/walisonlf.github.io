@@ -55,6 +55,10 @@ const maxTokens =
   Number.isFinite(opcoes.maxTokens) && opcoes.maxTokens > 0
     ? Math.min(opcoes.maxTokens, 4096)
     : 512;
+const esforcoBruto = String(process.env.AI_REASONING_EFFORT ?? '').trim().toLowerCase();
+const esforcoRaciocinio = ['none', 'low', 'medium', 'high', 'max'].includes(esforcoBruto)
+  ? esforcoBruto
+  : null;
 
 console.log('WLF Radar Tributário — diagnóstico seguro de IA\n');
 
@@ -73,7 +77,9 @@ if (!baseUrl) {
 console.log(`Base URL: ${baseUrl}`);
 console.log(`Modelos configurados: ${modelos.length}`);
 console.log(`Sequência: ${modelos.join(' → ')}`);
-console.log(`Timeout por sondagem: ${timeoutProbe}ms · max_tokens: ${maxTokens}\n`);
+console.log(
+  `Timeout por sondagem: ${timeoutProbe}ms · max_tokens: ${maxTokens} · reasoning_effort: ${esforcoRaciocinio ?? '(não enviado)'}\n`,
+);
 
 let catalogo = null;
 if (!opcoes.semCatalogo) {
@@ -104,6 +110,7 @@ for (const modelo of modelos) {
     chave,
     timeoutMs: timeoutProbe,
     maxTokens,
+    reasoningEffort: esforcoRaciocinio,
   });
   resultados.push(resultado);
 

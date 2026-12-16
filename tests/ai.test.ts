@@ -503,3 +503,63 @@ test('ai: prioriza o último modelo que funcionou nas chamadas seguintes', async
   }
 });
 
+
+test('ai: iaEsforcoRaciocinio valida vocabulário de reasoning_effort', () => {
+  const original = process.env.AI_REASONING_EFFORT;
+  try {
+    delete process.env.AI_REASONING_EFFORT;
+    assert.equal(ai.iaEsforcoRaciocinio(), null);
+    process.env.AI_REASONING_EFFORT = ' low ';
+    assert.equal(ai.iaEsforcoRaciocinio(), 'low');
+    process.env.AI_REASONING_EFFORT = 'HIGH';
+    assert.equal(ai.iaEsforcoRaciocinio(), 'high');
+    process.env.AI_REASONING_EFFORT = 'extremo';
+    assert.equal(ai.iaEsforcoRaciocinio(), null);
+  } finally {
+    if (original === undefined) delete process.env.AI_REASONING_EFFORT;
+    else process.env.AI_REASONING_EFFORT = original;
+  }
+});
+
+test('ai: envia reasoning_effort e repete sem o campo quando o modelo o rejeita', async () => {
+  const chaves = ['AI_API_KEY', 'AI_MODEL', 'AI_MODELS', 'AI_BASE_URL', 'AI_MIN_INTERVAL_MS', 'AI_HTTP_RETRIES', 'AI_RETRY_BASE_MS', 'AI_REASONING_EFFORT'] as const;
+  const originais = Object.fromEntries(chaves.map((c) => [c, process.env[c]])) as Record<(typeof chaves)[number], string | undefined>;
+  const fetchOriginal = globalThis.fetch;
+  const corpos: Array<Record<string, unknown>> = [];
+  globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    const corpo = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+    corpos.push(corpo);
+    if ('reasoning_effort' in corpo) {
+      return new Response(
+        JSON.stringify({ error: { message: 'Unrecognized request argument supplied: reasoning_effort' } }),
+        { status: 400, headers: { 'content-type': 'application/json' } },
+      );
+    }
+    return respostaJson(conteudoResumo);
+  }) as typeof fetch;
+  try {
+    process.env.AI_API_KEY = 'chave-teste';
+    process.env.AI_MODEL = 'modelo-a';
+    delete process.env.AI_MODELS;
+    process.env.AI_BASE_URL = 'https://exemplo.test/v1';
+    process.env.AI_MIN_INTERVAL_MS = '0';
+    process.env.AI_HTTP_RETRIES = '0';
+    process.env.AI_RETRY_BASE_MS = '0';
+    process.env.AI_REASONING_EFFORT = 'low';
+    ai.redefinirEstadoIA();
+
+    const gerado = await ai.melhorarComIA(itemTeste, { categoria: 'Legislação federal', relevancia: 'Informativo' });
+    assert.ok(gerado);
+    assert.equal(gerado.modelo, 'modelo-a');
+    assert.equal(corpos.length, 2);
+    assert.equal(corpos[0]?.reasoning_effort, 'low');
+    assert.equal('reasoning_effort' in (corpos[1] ?? {}), false);
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    for (const c of chaves) {
+      if (originais[c] === undefined) delete process.env[c];
+      else process.env[c] = originais[c];
+    }
+    ai.redefinirEstadoIA();
+  }
+});
