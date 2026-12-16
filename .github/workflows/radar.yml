@@ -25,7 +25,7 @@ jobs:
   coletar:
     name: Coletar e publicar notícias
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,9 +50,14 @@ jobs:
           AI_MAX_ITEMS: ${{ vars.AI_MAX_ITEMS }}
           AI_TIMEOUT_MS: ${{ vars.AI_TIMEOUT_MS }}
           AI_BUDGET_MS: ${{ vars.AI_BUDGET_MS }}
+          AI_MIN_INTERVAL_MS: ${{ vars.AI_MIN_INTERVAL_MS }}
+          AI_HTTP_RETRIES: ${{ vars.AI_HTTP_RETRIES }}
+          AI_RETRY_BASE_MS: ${{ vars.AI_RETRY_BASE_MS }}
           AI_MAX_VERIFICACOES: ${{ vars.AI_MAX_VERIFICACOES }}
           AI_VERIFY_MODEL: ${{ vars.AI_VERIFY_MODEL }}
           AI_VERIFICAR: ${{ vars.AI_VERIFICAR }}
+          AI_PRECO_ENTRADA_USD_MILHAO: ${{ vars.AI_PRECO_ENTRADA_USD_MILHAO }}
+          AI_PRECO_SAIDA_USD_MILHAO: ${{ vars.AI_PRECO_SAIDA_USD_MILHAO }}
 
       - name: Commitar notícias novas
         id: commit

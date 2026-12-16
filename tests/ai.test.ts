@@ -257,6 +257,9 @@ test('ai: melhorarComIA e verificarComIA reportam fallback, tokens e uso da API'
     'AI_BASE_URL',
     'AI_PRECO_ENTRADA_USD_MILHAO',
     'AI_PRECO_SAIDA_USD_MILHAO',
+    'AI_MIN_INTERVAL_MS',
+    'AI_HTTP_RETRIES',
+    'AI_RETRY_BASE_MS',
   ] as const;
   const originais = Object.fromEntries(chaves.map((chave) => [chave, process.env[chave]])) as Record<
     (typeof chaves)[number],
@@ -311,6 +314,10 @@ test('ai: melhorarComIA e verificarComIA reportam fallback, tokens e uso da API'
     process.env.AI_BASE_URL = 'https://exemplo.test/v1';
     delete process.env.AI_PRECO_ENTRADA_USD_MILHAO;
     delete process.env.AI_PRECO_SAIDA_USD_MILHAO;
+    process.env.AI_MIN_INTERVAL_MS = '0';
+    process.env.AI_HTTP_RETRIES = '0';
+    process.env.AI_RETRY_BASE_MS = '0';
+    ai.redefinirEstadoIA();
 
     const item = {
       titulo: 'Instrução Normativa RFB nº 2.200',
@@ -348,6 +355,151 @@ test('ai: melhorarComIA e verificarComIA reportam fallback, tokens e uso da API'
       if (originais[chave] === undefined) delete process.env[chave];
       else process.env[chave] = originais[chave];
     }
+    ai.redefinirEstadoIA();
+  }
+});
+
+function respostaJson(conteudo: Record<string, unknown>, status = 200) {
+  return new Response(
+    JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(conteudo) } }],
+      usage: { prompt_tokens: 100, completion_tokens: 30 },
+    }),
+    { status, headers: { 'content-type': 'application/json' } },
+  );
+}
+
+const conteudoResumo = {
+  resumo: 'A Receita Federal publicou norma de teste com prazo de entrega definido para 2027.',
+  analiseWlf: 'O que observar: o prazo citado na norma. Limites: confirme o texto oficial completo.',
+  categoria: 'Legislação federal',
+  relevancia: 'Relevante',
+  motivoRelevancia: 'A norma altera prazo de entrega.',
+  oQueMudou: 'Alterou o prazo de entrega.',
+  quemAfetado: ['Indústria'],
+  prazo: '2027',
+  acaoSugerida: 'Revisar o calendário interno.',
+  trechoApoio: 'altera o prazo de entrega da EFD-Contribuições',
+};
+
+const itemTeste = {
+  titulo: 'Instrução Normativa RFB nº 2.200',
+  url: 'https://exemplo.gov.br/norma',
+  fonteNome: 'Receita Federal',
+  orgao: 'Receita Federal do Brasil',
+  resumoOriginal:
+    'A Instrução Normativa RFB nº 2.200 altera o prazo de entrega da EFD-Contribuições para os fatos geradores de 2027.',
+};
+
+test('ai: valida chave e base URL (HTTPS, sem credenciais, query ou fragmento)', () => {
+  const originalBase = process.env.AI_BASE_URL;
+  const originalChave = process.env.AI_API_KEY;
+  try {
+    assert.equal(ai.chaveApiValida('chave-valida'), true);
+    assert.equal(ai.chaveApiValida('  chave  '), true);
+    assert.equal(ai.chaveApiValida('linha1\nlinha2'), false);
+    assert.equal(ai.chaveApiValida('   '), false);
+    assert.equal(ai.chaveApiValida(undefined), false);
+
+    process.env.AI_API_KEY = 'chave-com-quebra\n';
+    assert.equal(ai.iaConfigurada(), false);
+    process.env.AI_API_KEY = 'chave-valida';
+
+    process.env.AI_BASE_URL = 'https://integrate.api.nvidia.com/v1/';
+    assert.equal(ai.urlBaseIA(), 'https://integrate.api.nvidia.com/v1');
+    process.env.AI_BASE_URL = 'http://integrate.api.nvidia.com/v1';
+    assert.equal(ai.urlBaseIA(), null);
+    process.env.AI_BASE_URL = 'https://usuario:senha@exemplo.test/v1';
+    assert.equal(ai.urlBaseIA(), null);
+    process.env.AI_BASE_URL = 'https://exemplo.test/v1?chave=1';
+    assert.equal(ai.urlBaseIA(), null);
+    process.env.AI_BASE_URL = 'https://exemplo.test/v1#frag';
+    assert.equal(ai.urlBaseIA(), null);
+    process.env.AI_BASE_URL = 'nao-e-url';
+    assert.equal(ai.urlBaseIA(), null);
+  } finally {
+    if (originalBase === undefined) delete process.env.AI_BASE_URL;
+    else process.env.AI_BASE_URL = originalBase;
+    if (originalChave === undefined) delete process.env.AI_API_KEY;
+    else process.env.AI_API_KEY = originalChave;
+  }
+});
+
+test('ai: retenta erro transitório (429/5xx) respeitando Retry-After', async () => {
+  const chaves = ['AI_API_KEY', 'AI_MODEL', 'AI_MODELS', 'AI_BASE_URL', 'AI_MIN_INTERVAL_MS', 'AI_HTTP_RETRIES', 'AI_RETRY_BASE_MS'] as const;
+  const originais = Object.fromEntries(chaves.map((c) => [c, process.env[c]])) as Record<(typeof chaves)[number], string | undefined>;
+  const fetchOriginal = globalThis.fetch;
+  let chamadas = 0;
+  globalThis.fetch = (async () => {
+    chamadas += 1;
+    if (chamadas === 1) {
+      return new Response('limite', { status: 429, headers: { 'retry-after': '0' } });
+    }
+    return respostaJson(conteudoResumo);
+  }) as typeof fetch;
+  try {
+    process.env.AI_API_KEY = 'chave-teste';
+    process.env.AI_MODEL = 'modelo-a';
+    delete process.env.AI_MODELS;
+    process.env.AI_BASE_URL = 'https://exemplo.test/v1';
+    process.env.AI_MIN_INTERVAL_MS = '0';
+    process.env.AI_HTTP_RETRIES = '1';
+    process.env.AI_RETRY_BASE_MS = '0';
+    ai.redefinirEstadoIA();
+
+    const gerado = await ai.melhorarComIA(itemTeste, { categoria: 'Legislação federal', relevancia: 'Informativo' });
+    assert.ok(gerado);
+    assert.equal(chamadas, 2);
+    assert.equal(gerado.modelo, 'modelo-a');
+    assert.equal(gerado.tentativas, 1);
+    assert.equal(gerado.fallbacks, 0);
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    for (const c of chaves) {
+      if (originais[c] === undefined) delete process.env[c];
+      else process.env[c] = originais[c];
+    }
+    ai.redefinirEstadoIA();
+  }
+});
+
+test('ai: prioriza o último modelo que funcionou nas chamadas seguintes', async () => {
+  const chaves = ['AI_API_KEY', 'AI_MODEL', 'AI_MODELS', 'AI_BASE_URL', 'AI_MIN_INTERVAL_MS', 'AI_HTTP_RETRIES', 'AI_RETRY_BASE_MS'] as const;
+  const originais = Object.fromEntries(chaves.map((c) => [c, process.env[c]])) as Record<(typeof chaves)[number], string | undefined>;
+  const fetchOriginal = globalThis.fetch;
+  const chamadas: string[] = [];
+  globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    const corpo = JSON.parse(String(init?.body ?? '{}')) as { model: string };
+    chamadas.push(corpo.model);
+    if (corpo.model === 'modelo-a') return new Response('indisponível', { status: 400 });
+    return respostaJson(conteudoResumo);
+  }) as typeof fetch;
+  try {
+    process.env.AI_API_KEY = 'chave-teste';
+    process.env.AI_MODEL = 'modelo-a,modelo-b';
+    delete process.env.AI_MODELS;
+    process.env.AI_BASE_URL = 'https://exemplo.test/v1';
+    process.env.AI_MIN_INTERVAL_MS = '0';
+    process.env.AI_HTTP_RETRIES = '0';
+    process.env.AI_RETRY_BASE_MS = '0';
+    ai.redefinirEstadoIA();
+
+    const primeiro = await ai.melhorarComIA(itemTeste, { categoria: 'Legislação federal', relevancia: 'Informativo' });
+    assert.equal(primeiro?.modelo, 'modelo-b');
+    assert.deepEqual(chamadas, ['modelo-a', 'modelo-b']);
+
+    chamadas.length = 0;
+    const segundo = await ai.melhorarComIA(itemTeste, { categoria: 'Legislação federal', relevancia: 'Informativo' });
+    assert.equal(segundo?.modelo, 'modelo-b');
+    assert.equal(segundo?.tentativas, 1);
+    assert.deepEqual(chamadas, ['modelo-b']);
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    for (const c of chaves) {
+      if (originais[c] === undefined) delete process.env[c];
+      else process.env[c] = originais[c];
+    }
+    ai.redefinirEstadoIA();
   }
 });
 

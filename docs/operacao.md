@@ -88,6 +88,11 @@ Configuração no GitHub:
 | `AI_BASE_URL` | variable | `https://integrate.api.nvidia.com/v1` |
 | `AI_MODEL` | variable | `nvidia/nemotron-3.5-super-vl-120b-a12b,moonshotai/kimi-k3.1-pro,stepfun-ai/step-5-preview` |
 | `AI_MAX_ITEMS` | variable | `4` |
+| `AI_TIMEOUT_MS` | variable | `90000` (limite por chamada) |
+| `AI_BUDGET_MS` | variable | `360000` (orçamento total por execução) |
+| `AI_MIN_INTERVAL_MS` | variable | `1000` (intervalo mínimo entre chamadas) |
+| `AI_HTTP_RETRIES` | variable | `2` (retentativas em 429/5xx/rede) |
+| `AI_RETRY_BASE_MS` | variable | `1500` (base do backoff exponencial) |
 | `AI_VERIFICAR` | variable | `1` (use `0` para desligar a conferência) |
 | `AI_MAX_VERIFICACOES` | variable | `4` (padrão: igual a `AI_MAX_ITEMS`) |
 | `AI_VERIFY_MODEL` | variable | opcional; fixa o modelo verificador |
@@ -100,9 +105,17 @@ Comportamento implementado em `radar/lib/ai.mjs`:
    em ordem de preferência.
 2. Cada modelo é tentado em sequência; falha, timeout ou resposta sem JSON válido
    passa para o próximo.
-3. A resposta é lida de `content` e, se necessário, de `reasoning_content`.
-4. `AI_TIMEOUT_MS` (padrão 90s) limita cada chamada e `AI_BUDGET_MS` (padrão 4 min)
+3. A resposta é lida de `content` (texto ou lista de partes) e, se necessário, de
+   `reasoning_content`; resposta truncada ou sem JSON válido caracteriza falha do modelo.
+   `AI_BASE_URL` precisa ser HTTPS e não pode conter credenciais, query ou fragmento.
+   Os prompts tratam o texto das publicações como conteúdo não confiável (proteção contra
+   injeção de instruções) e a versão do prompt entra na chave do cache de conferência.
+4. `AI_TIMEOUT_MS` (padrão 90s) limita cada chamada e `AI_BUDGET_MS` (padrão 6 min)
    limita o tempo total de IA por execução, para não estourar o timeout do workflow.
+   `AI_MIN_INTERVAL_MS` espaça as chamadas (rate limit simples); erros transitórios
+   (HTTP 408/429/5xx ou falha de rede) são retentados até `AI_HTTP_RETRIES` vezes com
+   backoff exponencial (`AI_RETRY_BASE_MS`), respeitando `Retry-After` e o orçamento.
+   O último modelo que respondeu bem é priorizado nas chamadas seguintes da execução.
 5. Se todos falharem, a coleta continua com o classificador por regras.
 6. **Segundo passe (verificação de fidelidade):** um modelo diferente do gerador
    (quando disponível) compara o resumo, a análise e a ficha de impacto ao texto
