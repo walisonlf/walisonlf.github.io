@@ -22,17 +22,29 @@ function ativo(href: string): boolean {
       </span>
     </a>
 
-    <button
-      class="menu-botao"
-      type="button"
-      aria-expanded="false"
-      aria-controls="menu-principal"
-      aria-label="Abrir menu de navegação"
-      data-menu-toggle
-    >
-      <Icon name="menu" size={24} class="menu-botao__abrir" />
-      <Icon name="close" size={24} class="menu-botao__fechar" />
-    </button>
+    <div class="header__acoes">
+      <a
+        class="header-zap"
+        href={urlWhatsApp('geral')}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Falar com a WLF no WhatsApp"
+      >
+        <Icon name="whatsapp" size={21} />
+      </a>
+
+      <button
+        class="menu-botao"
+        type="button"
+        aria-expanded="false"
+        aria-controls="menu-principal"
+        aria-label="Abrir menu de navegação"
+        data-menu-toggle
+      >
+        <Icon name="menu" size={24} class="menu-botao__abrir" />
+        <Icon name="close" size={24} class="menu-botao__fechar" />
+      </button>
+    </div>
 
     <nav class="navegacao" id="menu-principal" aria-label="Navegação principal" data-menu>
       <ul class="navegacao__lista">
@@ -190,6 +202,37 @@ function ativo(href: string): boolean {
     margin-top: 0.22rem;
   }
 
+  .header__acoes {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .header-zap {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-sm);
+    color: var(--gold-300);
+    text-decoration: none;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .header-zap:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gold-200);
+  }
+
+  .header-zap:focus-visible {
+    outline: 3px solid var(--gold-400, #e8c25c);
+    outline-offset: 2px;
+  }
+
   .menu-botao {
     display: inline-flex;
     align-items: center;
@@ -333,6 +376,10 @@ function ativo(href: string): boolean {
   }
 
   @media (min-width: 1024px) {
+    .header__acoes {
+      display: none;
+    }
+
     .menu-botao {
       display: none;
     }
@@ -433,6 +480,10 @@ function ativo(href: string): boolean {
   @media (max-width: 1023px) {
     .site-header.menu-aberto .marca {
       color: var(--white);
+    }
+
+    .header-zap {
+      display: inline-flex;
     }
   }
 </style>
