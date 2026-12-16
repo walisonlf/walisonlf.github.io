@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-16T15:22:25.242Z",
+  "atualizadoEm": "2026-12-16T19:16:11.689Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -601,6 +601,116 @@
       "publicadoEm": "2026-12-15T13:25:00.000Z",
       "primeiraColeta": "2026-12-15T23:04:26.120Z",
       "arquivo": "src/content/news/2026-12-15-comite-gestor-e-receita-federal-informam-ajuste-temporario-no-retorn-040ebc61.md"
+    },
+    "2026-12-16-receita-federal-e-comite-gestor-ampliam-prazo-para-pagar-cbs-e-ibs-d-82944135": {
+      "url": "https://www.cgibs.gov.br/receita-federal-e-comite-gestor-ampliam-prazo-para-pagar-cbs-e-ibs-de-janeiro-a-outubro-de-2027",
+      "urlCanonica": "https://www.cgibs.gov.br/receita-federal-e-comite-gestor-ampliam-prazo-para-pagar-cbs-e-ibs-de-janeiro-a-outubro-de-2027",
+      "chaveTitulo": "receita federal e comite gestor ampliam prazo para pagar cbs e ibs de janeiro a outubro de 2027",
+      "titulo": "Receita Federal e Comitê Gestor ampliam prazo para pagar CBS e IBS de janeiro a outubro de 2027",
+      "fonteId": "cgibs-noticias",
+      "publicadoEm": "2026-12-16T13:41:00.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-16-receita-federal-e-comite-gestor-ampliam-prazo-para-pagar-cbs-e-ibs-d-82944135.md"
+    },
+    "2026-12-16-reforma-tributaria-e-reequilibrio-contratual-na-visao-do-tcu-mais-ri-f96e503a": {
+      "url": "https://conjur.com.br/2026-dez-16/reforma-tributaria-e-reequilibrio-contratual-na-visao-do-tcu-mais-rigor-na-prova-nao-nos-requisitos-legais/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-16/reforma-tributaria-e-reequilibrio-contratual-na-visao-do-tcu-mais-rigor-na-prova-nao-nos-requisitos-legais",
+      "chaveTitulo": "reforma tributaria e reequilibrio contratual na visao do tcu mais rigor na prova nao nos requisitos legais",
+      "titulo": "Reforma tributária e reequilíbrio contratual na visão do TCU: mais rigor na prova, não nos requisitos legais",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-16T18:18:10.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-16-reforma-tributaria-e-reequilibrio-contratual-na-visao-do-tcu-mais-ri-f96e503a.md"
+    },
+    "2026-12-16-governo-sanciona-taxacao-de-big-techs-e-aumento-da-csll-para-bancos-7da51b7a": {
+      "url": "https://conjur.com.br/2026-dez-16/governo-sanciona-taxacao-de-big-techs-e-aumento-da-csll-para-bancos/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-16/governo-sanciona-taxacao-de-big-techs-e-aumento-da-csll-para-bancos",
+      "chaveTitulo": "governo sanciona taxacao de big techs e aumento da csll para bancos",
+      "titulo": "Governo sanciona taxação de big techs e aumento da CSLL para bancos",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-16T15:42:41.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-16-governo-sanciona-taxacao-de-big-techs-e-aumento-da-csll-para-bancos-7da51b7a.md"
+    },
+    "2026-12-16-empresas-do-simples-tem-direito-a-credito-presumido-de-cbs-sobre-est-5d578c52": {
+      "url": "https://conjur.com.br/2026-dez-16/empresas-do-simples-tem-direito-a-credito-presumido-de-cbs-diz-receita/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-16/empresas-do-simples-tem-direito-a-credito-presumido-de-cbs-diz-receita",
+      "chaveTitulo": "empresas do simples tem direito a credito presumido de cbs sobre estoques",
+      "titulo": "Empresas do Simples têm direito a crédito presumido de CBS sobre estoques",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-16T14:01:37.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-16-empresas-do-simples-tem-direito-a-credito-presumido-de-cbs-sobre-est-5d578c52.md"
+    },
+    "2026-12-16-toffoli-nega-adiamento-da-reforma-tributaria-e-pede-sessao-extraordi-0561694c": {
+      "url": "https://conjur.com.br/2026-dez-16/toffoli-nega-adiamento-da-reforma-tributaria-e-pede-sessao-extraordinaria/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-16/toffoli-nega-adiamento-da-reforma-tributaria-e-pede-sessao-extraordinaria",
+      "chaveTitulo": "toffoli nega adiamento da reforma tributaria e pede sessao extraordinaria",
+      "titulo": "Toffoli nega adiamento da reforma tributária e pede sessão extraordinária",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-16T11:50:31.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-16-toffoli-nega-adiamento-da-reforma-tributaria-e-pede-sessao-extraordi-0561694c.md"
+    },
+    "2026-12-16-imunidade-de-itbi-alcanca-todo-o-capital-integralizado-afirma-juiza-f358b575": {
+      "url": "https://conjur.com.br/2026-dez-16/fisco-deve-comprovar-excedente-para-tributar-itbi-de-empresa-imune-diz-juiza/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-16/fisco-deve-comprovar-excedente-para-tributar-itbi-de-empresa-imune-diz-juiza",
+      "chaveTitulo": "imunidade de itbi alcanca todo o capital integralizado afirma juiza",
+      "titulo": "Imunidade de ITBI alcança todo o capital integralizado, afirma juíza",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-16T11:23:34.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-16-imunidade-de-itbi-alcanca-todo-o-capital-integralizado-afirma-juiza-f358b575.md"
+    },
+    "2026-12-16-pressa-para-julgar-paciencia-para-cumprir-precedentes-do-carf-e-tema-20fceeab": {
+      "url": "https://conjur.com.br/2026-dez-16/pressa-para-julgar-paciencia-para-cumprir-os-precedentes-do-carf-e-o-tema-1-309/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-16/pressa-para-julgar-paciencia-para-cumprir-os-precedentes-do-carf-e-o-tema-1-309",
+      "chaveTitulo": "pressa para julgar paciencia para cumprir precedentes do carf e tema 1 309",
+      "titulo": "Pressa para julgar, paciência para cumprir: precedentes do Carf e Tema 1.309",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-16T11:00:08.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-16-pressa-para-julgar-paciencia-para-cumprir-precedentes-do-carf-e-tema-20fceeab.md"
+    },
+    "2026-12-16-inconstitucionalidade-na-incidencia-de-ibs-e-cbs-sobre-prestacao-de-d3de7cde": {
+      "url": "https://conjur.com.br/2026-dez-16/incidencia-de-ibs-e-cbs-sobre-a-prestacao-de-servicos-por-pessoas-fisicas-inconstitucionalidade/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-16/incidencia-de-ibs-e-cbs-sobre-a-prestacao-de-servicos-por-pessoas-fisicas-inconstitucionalidade",
+      "chaveTitulo": "inconstitucionalidade na incidencia de ibs e cbs sobre prestacao de servicos por pessoas fisicas",
+      "titulo": "Inconstitucionalidade na incidência de IBS e CBS sobre prestação de serviços por pessoas físicas",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-16T09:02:30.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-16-inconstitucionalidade-na-incidencia-de-ibs-e-cbs-sobre-prestacao-de-d3de7cde.md"
+    },
+    "2026-12-15-5-tendencias-governamentais-que-o-empresario-precisara-acompanhar-em-b19171a4": {
+      "url": "https://conjur.com.br/2026-dez-15/5-tendencias-governamentais-que-o-empresario-precisara-acompanhar-em-2027/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-15/5-tendencias-governamentais-que-o-empresario-precisara-acompanhar-em-2027",
+      "chaveTitulo": "5 tendencias governamentais que o empresario precisara acompanhar em 2027",
+      "titulo": "5 tendências governamentais que o empresário precisará acompanhar em 2027",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-15T20:21:00.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-15-5-tendencias-governamentais-que-o-empresario-precisara-acompanhar-em-b19171a4.md"
+    },
+    "2026-12-15-empresas-podem-usar-saldo-credor-de-pis-e-cofins-para-compensar-debi-b3dc4c17": {
+      "url": "https://conjur.com.br/2026-dez-15/empresas-podem-usar-saldo-credor-de-pis-cofins-para-compensar-debitos-da-cbs/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-15/empresas-podem-usar-saldo-credor-de-pis-cofins-para-compensar-debitos-da-cbs",
+      "chaveTitulo": "empresas podem usar saldo credor de pis e cofins para compensar debitos da cbs",
+      "titulo": "Empresas podem usar saldo credor de PIS e Cofins para compensar débitos da CBS",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-15T13:43:27.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-15-empresas-podem-usar-saldo-credor-de-pis-e-cofins-para-compensar-debi-b3dc4c17.md"
+    },
+    "2026-12-14-mendonca-ve-risco-de-enxurrada-de-processos-com-a-reforma-tributaria-4f52e77c": {
+      "url": "https://conjur.com.br/2026-dez-14/mendonca-fala-em-risco-de-enxurrada-de-processos-com-a-reforma-tributaria/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-14/mendonca-fala-em-risco-de-enxurrada-de-processos-com-a-reforma-tributaria",
+      "chaveTitulo": "mendonca ve risco de enxurrada de processos com a reforma tributaria",
+      "titulo": "Mendonça vê risco de ‘enxurrada de processos’ com a reforma tributária",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-14T23:52:29.000Z",
+      "primeiraColeta": "2026-12-16T19:16:11.689Z",
+      "arquivo": "src/content/news/2026-12-14-mendonca-ve-risco-de-enxurrada-de-processos-com-a-reforma-tributaria-4f52e77c.md"
     }
   }
 }

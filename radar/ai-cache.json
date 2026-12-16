@@ -1,5 +1,35 @@
 {
   "versao": 1,
-  "atualizadoEm": null,
-  "entradas": {}
+  "atualizadoEm": "2026-12-16T19:21:54.307Z",
+  "entradas": {
+    "392df7a1b39cb2ef92348fa0": {
+      "iaVerificacao": "parcial",
+      "verificado": false,
+      "confianca": "alta",
+      "problemas": [
+        "A data de sanção em 16 de dezembro de 2026 não aparece no texto da fonte."
+      ],
+      "trechoApoio": "O governo federal sancionou, sem vetos, a Lei 15.588/2026, que institui a Cide-Digital, tributação que vai incidir sobre as grandes plataformas digitais ou big techs.",
+      "modelo": "moonshotai/kimi-k3.1-pro",
+      "verificadoEm": "2026-12-16T19:21:54.307Z"
+    },
+    "f834f7e1e5fb6da7cc9ad60e": {
+      "iaVerificacao": "confirmada",
+      "verificado": true,
+      "confianca": "alta",
+      "problemas": [],
+      "trechoApoio": "No Acórdão 3.290/26, de 2 de dezembro, o Plenário do TCU definiu referenciais para examinar orçamentos, pesquisas de preços e reequilíbrios de contratos de serviços terceirizados.",
+      "modelo": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "verificadoEm": "2026-12-16T19:20:09.397Z"
+    },
+    "137e8980e0eb63f3d861f1c9": {
+      "iaVerificacao": "confirmada",
+      "verificado": true,
+      "confianca": "alta",
+      "problemas": [],
+      "trechoApoio": "Regime transitório dá mais tempo para quitar o saldo definitivo dos novos tributos, e o contribuinte deve recolher um valor estimado no mês seguinte ao de cada apuração. Confira o Ato Conjunto nº 15",
+      "modelo": "moonshotai/kimi-k3.1-pro",
+      "verificadoEm": "2026-12-16T19:17:46.253Z"
+    }
+  }
 }
