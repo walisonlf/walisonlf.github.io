@@ -55,6 +55,7 @@ const outros = segmentos.filter((item) => item.id !== segmento.id);
     ]}
     meta={[
       { icone: 'building', texto: `Recorte: ${segmento.nome}` },
+      { icone: 'checklist', texto: '10 frentes de conferência' },
       { icone: 'info', texto: 'Conteúdo educativo, sem promessa de resultado' },
     ]}
   >
@@ -93,6 +94,40 @@ const outros = segmentos.filter((item) => item.id !== segmento.id);
           <strong>Leia com contexto.</strong> Regras, prazos e classificações dependem da
           legislação e da regulamentação vigentes. Confirme nas fontes oficiais antes de tomar
           decisão.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header section-header--split">
+        <div>
+          <span class="eyebrow">Dez frentes de conferência</span>
+          <h2>O que revisar neste segmento — sem generalizar.</h2>
+        </div>
+        <p class="lead">
+          A tributação não é uniforme dentro do mesmo segmento. Regime, UF, produto, serviço,
+          cliente e contrato alteram a análise. Use esta lista como roteiro de perguntas, não
+          como conclusão sobre a sua empresa.
+        </p>
+      </header>
+
+      <div class="grid grid-2">
+        {segmento.pontosAtencao.map((ponto) => (
+          <article class="card card--flat">
+            <span class="badge badge--navy">{ponto.tema}</span>
+            <p style="margin: 0.8rem 0 0;">{ponto.texto}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+        <Icon name="alert-circle" size={20} />
+        <p>
+          <strong>O recorte não define a regra aplicável.</strong> A WLF não classifica
+          automaticamente produto, NCM, cClassTrib ou crédito. Cada ponto exige conferência
+          documental e validação técnica antes de qualquer alteração.
         </p>
       </div>
     </div>

@@ -1,0 +1,253 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import {
+  departamentosCentral,
+  departamentosPorSlug,
+  type DepartamentoCentral,
+} from '../../data/central-inteligencia';
+import { casosPorSlug } from '../../data/casos-praticos';
+import { formatarDataLonga } from '../../lib/format';
+import { site } from '../../config/site';
+
+export function getStaticPaths() {
+  return departamentosCentral.map((departamento) => ({
+    params: { departamento: departamento.slug },
+    props: { departamento },
+  }));
+}
+
+interface Props {
+  departamento: DepartamentoCentral;
+}
+
+const { departamento } = Astro.props;
+const dataRevisao = formatarDataLonga(departamento.revisao);
+const caso = casosPorSlug.get(departamento.caso);
+const outros = departamentosCentral.filter((item) => item.slug !== departamento.slug);
+const url = `${site.url}/central-inteligencia-fiscal/${departamento.slug}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: departamento.titulo,
+  description: departamento.resumo,
+  inLanguage: 'pt-BR',
+  url,
+  mainEntityOfPage: url,
+  datePublished: departamento.revisao,
+  dateModified: departamento.revisao,
+  author: {
+    '@type': 'Person',
+    name: site.responsavel,
+    jobTitle: site.responsavelCargo,
+    url: `${site.url}/sobre/`,
+  },
+  publisher: { '@type': 'Organization', name: site.nome, url: site.url },
+  about: ['Reforma Tributária', 'IBS', 'CBS', departamento.nome],
+  isAccessibleForFree: true,
+};
+---
+
+<BaseLayout
+  titulo={`Central de Inteligência Fiscal: ${departamento.nome}`}
+  descricao={departamento.resumo}
+  tipo="article"
+  publicadoEm={departamento.revisao}
+  atualizadoEm={departamento.revisao}
+  palavrasChave={['reforma tributária', 'IBS', 'CBS', departamento.nome, 'central de inteligência fiscal']}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow={`Central de Inteligência Fiscal · ${departamento.nome}`}
+    titulo={departamento.titulo}
+    lead={departamento.resumo}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Central de Inteligência Fiscal', href: '/central-inteligencia-fiscal' },
+      { rotulo: departamento.nome },
+    ]}
+    meta={[
+      { icone: 'users', texto: departamento.publico },
+      { icone: 'refresh', texto: `Revisão editorial: ${dataRevisao}` },
+      { icone: 'lock', texto: 'Acesso livre, sem cadastro' },
+      { icone: 'printer', texto: 'Pode ser impresso pelo navegador' },
+    ]}
+  >
+    <div class="btn-row no-print">
+      <button type="button" class="btn btn--gold btn--lg" data-imprimir-central>
+        <Icon name="printer" size={17} />
+        Imprimir material
+      </button>
+      <a class="btn btn--ghost btn--lg" href="/central-inteligencia-fiscal">
+        Todos os departamentos
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="aviso aviso--neutral" role="note">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Como ler este material.</strong> Ele organiza perguntas e evidências para a
+          conversa interna. Regras, prazos e classificações dependem da legislação e da
+          regulamentação vigentes e da operação de cada contribuinte. Confirme nas fontes oficiais
+          antes de decidir.
+        </p>
+      </div>
+
+      <section class="guia-secao">
+        <h2>1. O que muda na prática</h2>
+        {departamento.explicacao.map((paragrafo) => <p>{paragrafo}</p>)}
+      </section>
+
+      <section class="guia-secao">
+        <h2>2. Fundamentação legal e referências</h2>
+        <p class="small muted">
+          Links oficiais para conferência. A lista não esgota a legislação aplicável nem substitui
+          a leitura do texto vigente.
+        </p>
+        <ul class="source-list">
+          {departamento.fundamentacao.map((fonte) => (
+            <li>
+              <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                <Icon name="external-link" size={17} />
+                <span>
+                  <strong>{fonte.nome}</strong>
+                  <span>{fonte.texto}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="guia-secao">
+        <h2>3. Impactos operacionais</h2>
+        <ul class="check-list">
+          {departamento.impactos.map((impacto) => <li>{impacto}</li>)}
+        </ul>
+      </section>
+
+      <section class="guia-secao">
+        <h2>4. Pontos de atenção</h2>
+        <div class="stack">
+          {departamento.pontosAtencao.map((ponto) => (
+            <div class="card card--flat">
+              <p style="margin: 0;"><strong>{ponto}</strong></p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="guia-secao">
+        <h2>5. Exemplos práticos demonstrativos</h2>
+        <p class="small muted">
+          Os cenários abaixo são fictícios e servem apenas para ilustrar o raciocínio. Não
+          representam cliente, resultado ou recomendação para caso concreto.
+        </p>
+        <div class="stack">
+          {departamento.exemplos.map((exemplo) => (
+            <article class="card card--gold-top">
+              <span class="badge badge--warn">Exemplo demonstrativo</span>
+              <h3>{exemplo.titulo}</h3>
+              <p><strong>Cenário:</strong> {exemplo.cenario}</p>
+              <p><strong>Leitura:</strong> {exemplo.leitura}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="guia-secao">
+        <h2>6. Checklist de ações</h2>
+        <ul class="check-list check-list--gold">
+          {departamento.checklist.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section class="guia-secao">
+        <h2>7. Ferramenta e caso relacionados</h2>
+        <div class="grid grid-2">
+          <article class="card card--flat">
+            <span class="eyebrow">Ferramenta gratuita</span>
+            <h3>{departamento.ferramenta.rotulo}</h3>
+            <p>
+              Roda no navegador, sem cadastro. O resultado é educativo e não substitui análise
+              individualizada.
+            </p>
+            <a class="btn btn--outline btn--sm" href={departamento.ferramenta.href}>
+              Abrir ferramenta
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </article>
+
+          {caso && (
+            <article class="card card--flat">
+              <span class="eyebrow">Caso demonstrativo</span>
+              <h3>{caso.titulo}</h3>
+              <p>{caso.resumo}</p>
+              <a class="btn btn--ghost btn--sm" href={`/casos-praticos/${caso.slug}`}>
+                Ler o caso
+                <Icon name="arrow-right" size={15} />
+              </a>
+            </article>
+          )}
+        </div>
+      </section>
+
+      <section class="guia-secao">
+        <h2>8. Fontes oficiais e revisão</h2>
+        <ul class="source-list">
+          {departamento.fontes.map((fonte) => (
+            <li>
+              <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                <Icon name="external-link" size={17} />
+                <span><strong>{fonte.nome}</strong><span>{fonte.url}</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="small muted">
+          Revisão editorial em <time datetime={departamento.revisao}>{dataRevisao}</time> por
+          {site.responsavel} ({site.nome}). Se identificar uma inconsistência, informe a WLF para
+          conferência.
+        </p>
+      </section>
+
+      <section class="guia-secao no-print">
+        <h2>Outros departamentos</h2>
+        <div class="grid grid-2">
+          {outros.map((outro) => (
+            <a class="card card--hover" href={`/central-inteligencia-fiscal/${outro.slug}`}>
+              <h3>{outro.nome}</h3>
+              <p>{outro.resumo}</p>
+              <span class="link-arrow">
+                Abrir material
+                <Icon name="arrow-right" size={15} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <CTABand
+    titulo={`Quer aplicar essa leitura à realidade de ${departamento.nome.toLowerCase()}?`}
+    texto="A WLF parte dos documentos e da operação da empresa, não de uma lista genérica. O escopo, o prazo e o preço são definidos antes da contratação."
+    contexto="diagnostico"
+    rotulo="Conversar com a WLF"
+    rotuloSecundario="Ver planos e escopos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-imprimir-central]')?.addEventListener('click', () => {
+    window.print();
+  });
+</script>

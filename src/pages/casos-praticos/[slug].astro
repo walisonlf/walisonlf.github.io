@@ -1,0 +1,207 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import { avisoCasosPraticos, casosPraticos, casosPorSlug, type CasoPratico } from '../../data/casos-praticos';
+import { formatarDataLonga } from '../../lib/format';
+import { site } from '../../config/site';
+
+export function getStaticPaths() {
+  return casosPraticos.map((caso) => ({
+    params: { slug: caso.slug },
+    props: { caso },
+  }));
+}
+
+interface Props {
+  caso: CasoPratico;
+}
+
+const { caso } = Astro.props;
+const dataRevisao = formatarDataLonga(caso.revisao);
+const relacionados = casosPraticos.filter((item) => item.slug !== caso.slug).slice(0, 3);
+const url = `${site.url}/casos-praticos/${caso.slug}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: caso.titulo,
+  description: caso.resumo,
+  inLanguage: 'pt-BR',
+  url,
+  mainEntityOfPage: url,
+  datePublished: caso.revisao,
+  dateModified: caso.revisao,
+  author: {
+    '@type': 'Person',
+    name: site.responsavel,
+    jobTitle: site.responsavelCargo,
+    url: `${site.url}/sobre/`,
+  },
+  publisher: { '@type': 'Organization', name: site.nome, url: site.url },
+  about: ['Caso demonstrativo fictício', caso.tema, 'Reforma Tributária'],
+  isAccessibleForFree: true,
+};
+---
+
+<BaseLayout
+  titulo={`Caso demonstrativo: ${caso.titulo}`}
+  descricao={caso.resumo}
+  tipo="article"
+  publicadoEm={caso.revisao}
+  atualizadoEm={caso.revisao}
+  palavrasChave={['caso demonstrativo fiscal', caso.tema, 'reforma tributária', 'gestão fiscal']}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow={`Caso demonstrativo fictício · ${caso.tema}`}
+    titulo={caso.titulo}
+    lead={caso.resumo}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Casos práticos', href: '/casos-praticos' },
+      { rotulo: caso.tema },
+    ]}
+    meta={[
+      { icone: 'building', texto: caso.segmento },
+      { icone: 'alert', texto: 'Cenário fictício' },
+      { icone: 'refresh', texto: `Revisão editorial: ${dataRevisao}` },
+    ]}
+  >
+    <div class="btn-row no-print">
+      <a class="btn btn--gold btn--lg" href={caso.ferramenta.href}>
+        {caso.ferramenta.rotulo}
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/casos-praticos">Todos os casos</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="aviso aviso--warn" role="note">
+        <Icon name="alert" size={20} />
+        <p><strong>Caso fictício.</strong> {avisoCasosPraticos}</p>
+      </div>
+
+      <section class="guia-secao">
+        <h2>1. Cenário</h2>
+        <p>{caso.cenario}</p>
+      </section>
+
+      <section class="guia-secao">
+        <h2>2. Problema</h2>
+        <p>{caso.problema}</p>
+      </section>
+
+      <section class="guia-secao">
+        <h2>3. Evidência necessária</h2>
+        <ul class="check-list">
+          {caso.evidenciaNecessaria.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section class="guia-secao">
+        <h2>4. Análise</h2>
+        {caso.analise.map((paragrafo) => <p>{paragrafo}</p>)}
+      </section>
+
+      <section class="guia-secao">
+        <h2>5. Impacto potencial</h2>
+        <p>{caso.impactoPotencial}</p>
+      </section>
+
+      <section class="guia-secao">
+        <h2>6. Prioridade ilustrativa</h2>
+        <p>
+          <span class="badge badge--warn">Prioridade {caso.prioridade}</span>
+        </p>
+        <p class="small muted">{caso.prioridadeNota}</p>
+      </section>
+
+      <section class="guia-secao">
+        <h2>7. Recomendação</h2>
+        <ul class="check-list check-list--gold">
+          {caso.recomendacao.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section class="guia-secao">
+        <h2>8. Próxima ação</h2>
+        <div class="card card--gold-top">
+          <p style="margin: 0;">{caso.proximaAcao}</p>
+        </div>
+      </section>
+
+      <section class="guia-secao">
+        <h2>Ferramentas para continuar</h2>
+        <div class="grid grid-2">
+          <article class="card card--flat">
+            <span class="eyebrow">Ferramenta recomendada</span>
+            <h3>{caso.ferramenta.rotulo}</h3>
+            <a class="btn btn--outline btn--sm" href={caso.ferramenta.href}>
+              Abrir ferramenta
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </article>
+          {caso.ferramentasExtra?.map((ferramenta) => (
+            <article class="card card--flat">
+              <span class="eyebrow">Também útil</span>
+              <h3>{ferramenta.rotulo}</h3>
+              <a class="btn btn--ghost btn--sm" href={ferramenta.href}>
+                Abrir ferramenta
+                <Icon name="arrow-right" size={15} />
+              </a>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="guia-secao">
+        <h2>Fontes oficiais para conferência</h2>
+        <ul class="source-list">
+          {caso.fontes.map((fonte) => (
+            <li>
+              <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                <Icon name="external-link" size={17} />
+                <span><strong>{fonte.nome}</strong><span>{fonte.url}</span></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="small muted">
+          Revisão editorial em <time datetime={caso.revisao}>{dataRevisao}</time> por
+          {site.responsavel} ({site.nome}).
+        </p>
+      </section>
+
+      <section class="guia-secao no-print">
+        <h2>Outros casos demonstrativos</h2>
+        <div class="grid grid-2">
+          {relacionados.map((outro) => (
+            <a class="card card--hover" href={`/casos-praticos/${outro.slug}`}>
+              <span class="badge badge--navy">{outro.tema}</span>
+              <h3>{outro.titulo}</h3>
+              <p>{outro.resumo}</p>
+              <span class="link-arrow">
+                Abrir caso
+                <Icon name="arrow-right" size={15} />
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Sua situação real não cabe em um exemplo."
+    texto="A WLF analisa documentos, cadastros e contexto antes de indicar prioridades. O escopo e o preço são transparentes, e nenhuma conclusão é entregue sem validação."
+    contexto="diagnostico"
+    rotulo="Conversar sobre meu caso"
+    rotuloSecundario="Ver planos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>

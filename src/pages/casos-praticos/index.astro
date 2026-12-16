@@ -1,0 +1,158 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import { avisoCasosPraticos, casosPraticos } from '../../data/casos-praticos';
+import { formatarDataLonga } from '../../lib/format';
+
+const revisao = '2026-12-16';
+const dataRevisao = formatarDataLonga(revisao);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Casos práticos demonstrativos — WLF',
+  description:
+    'Sete casos fictícios para explicar método de análise fiscal: cenário, problema, evidência, análise, impacto, prioridade e próxima ação.',
+  inLanguage: 'pt-BR',
+  dateModified: revisao,
+  isAccessibleForFree: true,
+  author: { '@type': 'Person', name: 'Walison Leopoldino Ferreira' },
+  publisher: { '@type': 'Organization', name: 'WLF Soluções Fiscais' },
+};
+---
+
+<BaseLayout
+  titulo="Casos práticos demonstrativos"
+  descricao="Sete casos fictícios para explicar como organizar cenário, problema, evidência, análise, impacto, prioridade e próxima ação em temas fiscais. Sem clientes reais e sem promessa de resultado."
+  palavrasChave={['casos práticos fiscais', 'ICMS-ST', 'DIFAL', 'créditos tributários', 'classificação fiscal', 'precificação', 'ERP']}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Biblioteca demonstrativa"
+    titulo="Casos fictícios para treinar o raciocínio — não para copiar conclusões."
+    lead="Sete situações ilustram como a WLF organiza um problema fiscal: qual é o cenário, que evidência falta, o que pode ser analisado, qual é o impacto possível e qual é a próxima ação. Nenhum caso representa cliente real."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Casos práticos' }]}
+    meta={[
+      { icone: 'file-text', texto: '7 casos demonstrativos' },
+      { icone: 'alert', texto: 'Cenários fictícios e ilustrativos' },
+      { icone: 'refresh', texto: `Revisão editorial: ${dataRevisao}` },
+      { icone: 'lock', texto: 'Acesso livre, sem cadastro' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="#casos">
+        Explorar os casos
+        <Icon name="chevron-down" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/central-inteligencia-fiscal">
+        Voltar à Central
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="aviso aviso--warn" role="note">
+        <Icon name="alert" size={20} />
+        <p><strong>Leia antes de usar.</strong> {avisoCasosPraticos}</p>
+      </div>
+
+      <div class="split split--2" style="margin-top: 1.5rem;">
+        <div>
+          <span class="eyebrow">Como ler</span>
+          <h2>Um caso não é um parecer.</h2>
+          <p class="lead">
+            Cada caso segue a mesma estrutura para mostrar o caminho entre o dado bruto e a
+            decisão. A prioridade é ilustrativa e não substitui critérios da sua empresa.
+          </p>
+        </div>
+        <div class="stack">
+          <div class="card card--flat">
+            <h3>1. Separe o fato da hipótese</h3>
+            <p class="small muted">
+              O cenário é inventado; a norma citada é real e deve ser conferida na fonte oficial.
+              O que é interpretação aparece como análise, não como obrigação.
+            </p>
+          </div>
+          <div class="card card--flat">
+            <h3>2. Peça a evidência antes da conclusão</h3>
+            <p class="small muted">
+              Nota, XML, cadastro, contrato, relatório e versão do sistema são mais úteis do que
+              uma lista genérica de erros.
+            </p>
+          </div>
+          <div class="card card--flat">
+            <h3>3. Valide com quem responde</h3>
+            <p class="small muted">
+              Classificação fiscal, crédito e obrigação exigem validação técnica e documental. A
+              WLF não decide por você a partir de um exemplo.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice" id="casos">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Sete situações</span>
+        <h2>Escolha o tema que mais se parece com a sua dúvida.</h2>
+      </header>
+
+      <div class="grid grid-2">
+        {casosPraticos.map((caso) => (
+          <a class="card card--hover card--gold-top" href={`/casos-praticos/${caso.slug}`}>
+            <div class="btn-row" style="margin: 0 0 0.75rem;">
+              <span class="badge badge--navy">{caso.tema}</span>
+              <span class="badge badge--info">{caso.segmento}</span>
+            </div>
+            <h3>{caso.titulo}</h3>
+            <p>{caso.resumo}</p>
+            <div class="btn-row" style="margin-top: 1rem;">
+              <span class="badge badge--warn">Prioridade ilustrativa: {caso.prioridade}</span>
+            </div>
+            <span class="link-arrow">
+              Abrir caso demonstrativo
+              <Icon name="arrow-right" size={15} />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="card card--navy">
+        <span class="eyebrow">Do exemplo ao método</span>
+        <h2>O valor está na pergunta, não na resposta pronta.</h2>
+        <p>
+          Use os casos para montar a pauta da sua equipe: quais evidências existem, quais faltam,
+          quem precisa validar e qual decisão pode esperar. Se a dúvida for sobre a sua operação,
+          o próximo passo é uma conversa com escopo definido.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--gold btn--sm" href="/ferramentas/diagnostico-guiado">
+            Fazer o diagnóstico guiado
+          </a>
+          <a class="btn btn--ghost btn--sm" href="/servicos-e-planos">
+            Ver planos e escopos
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer transformar um caso fictício em uma pergunta sobre a sua empresa?"
+    texto="A WLF conduz a leitura a partir dos documentos e do contexto real, com premissas explícitas e sem promessa de economia tributária."
+    contexto="diagnostico"
+    rotulo="Conversar com a WLF"
+    rotuloSecundario="Ver a Central"
+    hrefSecundario="/central-inteligencia-fiscal"
+  />
+</BaseLayout>

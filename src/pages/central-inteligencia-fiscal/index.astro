@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import { departamentosCentral } from '../../data/central-inteligencia';
+import { casosPraticos } from '../../data/casos-praticos';
+import { formatarDataLonga } from '../../lib/format';
+
+const icones: Record<string, string> = {
+  'empresarios-e-gestores': 'users',
+  'financeiro-e-controladoria': 'wallet',
+  'compras-e-fornecedores': 'scale',
+  'comercial-e-precificacao': 'percent',
+  'departamento-fiscal': 'file-text',
+  'ti-e-erp': 'database',
+};
+
+const revisao = '2026-12-16';
+const dataRevisao = formatarDataLonga(revisao);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Central de Inteligência Fiscal WLF',
+  description:
+    'Materiais abertos por departamento sobre a Reforma Tributária, com fundamentação, impactos, exemplos, checklists e fontes oficiais.',
+  inLanguage: 'pt-BR',
+  dateModified: revisao,
+  author: { '@type': 'Person', name: 'Walison Leopoldino Ferreira' },
+  publisher: { '@type': 'Organization', name: 'WLF Soluções Fiscais' },
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: departamentosCentral.map((departamento, indice) => ({
+      '@type': 'ListItem',
+      position: indice + 1,
+      name: departamento.nome,
+      url: `https://wlfsolucoesfiscais.online/central-inteligencia-fiscal/${departamento.slug}/`,
+    })),
+  },
+};
+---
+
+<BaseLayout
+  titulo="Central de Inteligência Fiscal"
+  descricao="Materiais abertos por departamento sobre IBS, CBS, Reforma Tributária, cadastro, documentos, preço, caixa e ERP. Com fundamentação, impactos, exemplos, checklists e fontes oficiais."
+  palavrasChave={['central de inteligência fiscal', 'reforma tributária por departamento', 'IBS e CBS', 'checklist fiscal', 'gestão fiscal']}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Central de Inteligência Fiscal WLF"
+    titulo="Inteligência fiscal organizada por quem decide e por quem executa."
+    lead="Seis materiais abertos para levar a Reforma Tributária à rotina de cada área: o que muda, o que observar, quais evidências reunir e como transformar a leitura em ação. Sem cadastro e com fontes oficiais."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Central de Inteligência Fiscal' }]}
+    meta={[
+      { icone: 'layers', texto: '6 departamentos' },
+      { icone: 'check-circle', texto: 'Fundamentação, impactos e checklist' },
+      { icone: 'refresh', texto: `Revisão editorial: ${dataRevisao}` },
+      { icone: 'lock', texto: 'Acesso livre, sem cadastro' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="#departamentos">
+        Escolher meu departamento
+        <Icon name="chevron-down" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/casos-praticos">
+        Ver casos demonstrativos
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="split split--2">
+        <div>
+          <span class="eyebrow">Como funciona</span>
+          <h2>Um material para cada mesa — com a mesma exigência de evidência.</h2>
+          <p class="lead">
+            A Central não substitui a legislação nem a análise do caso concreto. Ela organiza a
+            conversa para que cada área saiba o que perguntar, quais dados reunir e onde conferir
+            a fonte oficial.
+          </p>
+        </div>
+        <div class="stack">
+          <div class="card card--flat">
+            <h3>Oito blocos em cada material</h3>
+            <p class="small muted">
+              Explicação objetiva, fundamentação legal, impactos operacionais, pontos de atenção,
+              exemplos demonstrativos, checklist de ações, fontes oficiais e data de revisão.
+            </p>
+          </div>
+          <div class="card card--flat">
+            <h3>Sem promessa e sem atalho</h3>
+            <p class="small muted">
+              Não há classificação automática de NCM ou cClassTrib, estimativa de economia
+              tributária ou conclusão sobre o caso de uma empresa. O material aponta o que
+              validar com documentos e com o responsável técnico.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice" id="departamentos">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Seis departamentos</span>
+        <h2>Por onde começar na sua área.</h2>
+        <p class="lead">
+          Cada departamento tem uma pergunta central, um roteiro de conferência e uma ferramenta
+          gratuita para colocar a operação em perspectiva.
+        </p>
+      </header>
+
+      <div class="grid grid-2">
+        {departamentosCentral.map((departamento) => (
+          <a
+            class="card card--hover card--gold-top"
+            href={`/central-inteligencia-fiscal/${departamento.slug}`}
+          >
+            <span class="icon-tile icon-tile--sm">
+              <Icon name={icones[departamento.slug] ?? 'file-text'} size={20} />
+            </span>
+            <span class="eyebrow">{departamento.publico}</span>
+            <h3>{departamento.nome}</h3>
+            <p>{departamento.resumo}</p>
+            <span class="link-arrow">
+              Abrir material
+              <Icon name="arrow-right" size={15} />
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Conteúdo educativo e aberto.</strong> A Central é um ponto de partida para a
+          conversa interna e para a conferência documental. Ela não substitui apuração oficial,
+          parecer ou análise individualizada.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="split split--2">
+        <article class="card card--navy">
+          <span class="eyebrow">Da leitura à ação</span>
+          <h2>Transforme o material em uma pauta de decisão.</h2>
+          <ol class="num-list">
+            <li>Escolha o departamento mais exposto e leia os oito blocos.</li>
+            <li>Reúna as evidências do checklist antes de discutir solução.</li>
+            <li>Use a ferramenta indicada para simular ou organizar a operação.</li>
+            <li>Leve as dúvidas que exigem validação humana para a conversa com a WLF.</li>
+          </ol>
+          <a class="btn btn--gold btn--sm" href="/ferramentas/diagnostico-guiado">
+            Fazer o diagnóstico guiado
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </article>
+
+        <article class="card">
+          <span class="eyebrow">Casos demonstrativos</span>
+          <h2>Veja o método aplicado a situações fictícias.</h2>
+          <p>
+            Sete casos ilustram como organizar cenário, problema, evidência, análise, impacto,
+            prioridade e próxima ação — sem clientes reais, resultados ou economia tributária
+            inventada.
+          </p>
+          <ul class="check-list">
+            {casosPraticos.slice(0, 4).map((caso) => (
+              <li>
+                <a href={`/casos-praticos/${caso.slug}`}>{caso.titulo}</a>
+              </li>
+            ))}
+          </ul>
+          <a class="btn btn--outline btn--sm" href="/casos-praticos">
+            Ver todos os casos
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="A Reforma chega à operação por decisões pequenas."
+    texto="Se a sua equipe precisa organizar prioridades, evidências e responsáveis, a WLF pode conduzir uma leitura aplicada ao contexto da empresa — sem promessa de resultado e com escopo claro."
+    contexto="diagnostico"
+    rotulo="Conversar sobre minha operação"
+    rotuloSecundario="Comparar planos"
+    hrefSecundario="/servicos-e-planos"
+  />
+</BaseLayout>

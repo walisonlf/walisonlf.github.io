@@ -6,12 +6,19 @@
  * resultado.
  */
 
+export type PontoAtencaoSegmento = {
+  tema: string;
+  texto: string;
+};
+
 export type Segmento = {
   id: string;
   nome: string;
   descricao: string;
   dores: string[];
   impactos: string[];
+  /** Dez frentes de conferência, sempre com ressalva de que a tributação varia por contribuinte. */
+  pontosAtencao: PontoAtencaoSegmento[];
   ferramenta: { rotulo: string; href: string };
   plano: { rotulo: string; href: string };
   faq: { pergunta: string; resposta: string }[];
@@ -33,6 +40,58 @@ export const segmentos: Segmento[] = [
       'IBS e CBS mudam a forma de apurar créditos na cadeia produtiva.',
       'O Split Payment pode reter parte do pagamento até a restituição.',
       'Contratos de fornecimento podem precisar de cláusula de revisão tributária.',
+    ],
+    pontosAtencao: [
+      {
+        tema: 'CBS e IBS',
+        texto:
+          'A não cumulatividade de IBS e CBS muda a leitura de créditos sobre insumos, energia e serviços tomados. Confira a cadeia e a documentação antes de projetar custo.',
+      },
+      {
+        tema: 'ICMS e ICMS-ST',
+        texto:
+          'ICMS-ST e benefícios estaduais continuam relevantes durante a transição. Regras por UF, NCM e tipo de operação precisam estar refletidas no cadastro e no ERP.',
+      },
+      {
+        tema: 'DIFAL',
+        texto:
+          'Vendas para consumidor final de outro estado podem envolver DIFAL conforme a regra vigente. O cálculo depende da operação, do destino e da classificação do item.',
+      },
+      {
+        tema: 'Créditos tributários',
+        texto:
+          'Créditos de PIS/Cofins e de IBS/CBS exigem documento, classificação e regra aplicável. Não trate saldo contábil como crédito automaticamente aproveitável.',
+      },
+      {
+        tema: 'NCM e classificação tributária',
+        texto:
+          'NCM genérico ou cClassTrib copiado de outro item contamina nota, crédito e preço. Priorize os itens de maior faturamento para revisão técnica.',
+      },
+      {
+        tema: 'Documentos fiscais',
+        texto:
+          'NF-e, SPED e EFD precisam refletir os novos campos e destaques. Valide XML e concilie a apuração antes de fechar o período.',
+      },
+      {
+        tema: 'Precificação',
+        texto:
+          'Margem industrial depende de custo de insumo, crédito e preço de venda. Simule cenários por linha e canal, sem repasse automático.',
+      },
+      {
+        tema: 'Contratos',
+        texto:
+          'Contratos de fornecimento longo podem precisar de cláusula de revisão tributária e definição sobre documentos e classificação.',
+      },
+      {
+        tema: 'Fluxo de caixa',
+        texto:
+          'Compras de insumos, folha e tributos afetam o capital de giro. O split payment pode mudar o momento de disponibilidade do caixa.',
+      },
+      {
+        tema: 'Parametrização de ERP',
+        texto:
+          'A parametrização do ERP precisa cobrir exceções por produto, UF, cliente e tipo de operação. Teste em homologação antes de publicar regras.',
+      },
     ],
     ferramenta: { rotulo: 'Simulador CBS/IBS e Margem', href: '/ferramentas/simulador-cbs-ibs-margem' },
     plano: { rotulo: 'Diagnóstico Completo Reforma 2027', href: '/servicos-e-planos' },
@@ -65,6 +124,58 @@ export const segmentos: Segmento[] = [
       'O preço ao consumidor precisa refletir a nova apuração de IBS e CBS.',
       'O cadastro de produtos precisa de classificação tributária atualizada.',
     ],
+    pontosAtencao: [
+      {
+        tema: 'CBS e IBS',
+        texto:
+          'A substituição de PIS/Cofins pela CBS e de ICMS/ISS pelo IBS altera a carga e os créditos ao longo da cadeia. O efeito varia por produto, regime e cliente.',
+      },
+      {
+        tema: 'ICMS e ICMS-ST',
+        texto:
+          'ICMS-ST ainda exige controle de MVA, pauta e regras estaduais na transição. Divergência de cadastro pode se repetir em milhares de notas.',
+      },
+      {
+        tema: 'DIFAL',
+        texto:
+          'Vendas a consumidor final de outro estado podem envolver DIFAL. Confira a regra por UF e o tratamento dado pelo sistema.',
+      },
+      {
+        tema: 'Créditos tributários',
+        texto:
+          'Créditos de compras e de despesas precisam de documento e classificação. O volume de fornecedores exige conciliação por amostra e rotina.',
+      },
+      {
+        tema: 'NCM e classificação tributária',
+        texto:
+          'NCM, CEST, CFOP e cClassTrib devem refletir o produto real. Cadastro em massa por cópia é uma das principais fontes de erro.',
+      },
+      {
+        tema: 'Documentos fiscais',
+        texto:
+          'NF-e, NFC-e e SPED precisam de validação e conciliação. Rejeições e campos ausentes afetam apuração e atendimento.',
+      },
+      {
+        tema: 'Precificação',
+        texto:
+          'Margem apertada e preço ao consumidor tornam a simulação de cenários essencial. Não confunda aumento de tributo com repasse garantido.',
+      },
+      {
+        tema: 'Contratos',
+        texto:
+          'Contratos com fornecedores e clientes podem ter cláusulas genéricas de preço e reajuste que precisam ser revistas.',
+      },
+      {
+        tema: 'Fluxo de caixa',
+        texto:
+          'Alto volume de recebíveis e prazos de cartão influenciam o efeito do split payment no capital de giro.',
+      },
+      {
+        tema: 'Parametrização de ERP',
+        texto:
+          'O ERP precisa aplicar regras diferentes por produto, canal e UF. Teste emissão e relatórios antes da virada.',
+      },
+    ],
     ferramenta: { rotulo: 'Calculadora Split Payment no Caixa', href: '/ferramentas/calculadora-split-payment' },
     plano: { rotulo: 'Diagnóstico Essencial', href: '/servicos-e-planos' },
     faq: [
@@ -90,6 +201,58 @@ export const segmentos: Segmento[] = [
       'O Imposto Seletivo (IS) pode incidir sobre serviços específicos.',
       'A não cumulatividade de CBS e IBS muda a apuração de créditos em serviços.',
       'A governança fiscal define quem responde por cada retenção e apuração.',
+    ],
+    pontosAtencao: [
+      {
+        tema: 'CBS e IBS',
+        texto:
+          'A CBS substitui PIS/Cofins e o IBS passa a conviver com o ISS na transição. Serviços podem ter tratamento específico e créditos diferentes.',
+      },
+      {
+        tema: 'ICMS e ICMS-ST',
+        texto:
+          'ICMS e ICMS-ST geralmente não são o centro da operação de serviços, mas podem aparecer em insumos, materiais e serviços vinculados.',
+      },
+      {
+        tema: 'DIFAL',
+        texto:
+          'DIFAL é mais associado a mercadorias; ainda assim, operações mistas exigem conferir a natureza e a regra aplicável.',
+      },
+      {
+        tema: 'Créditos tributários',
+        texto:
+          'Créditos sobre insumos e serviços tomados dependem de documentação e regra. Não presuma que toda despesa gera crédito.',
+      },
+      {
+        tema: 'NCM e classificação tributária',
+        texto:
+          'Serviços não têm NCM, mas podem ter classificação própria e campos de IBS/CBS. Revise o cadastro de serviços e a emissão da NFS-e.',
+      },
+      {
+        tema: 'Documentos fiscais',
+        texto:
+          'NFS-e, NF-e e obrigações acessórias podem exigir novos campos e prazos. Confira o escalonamento aplicável ao seu serviço.',
+      },
+      {
+        tema: 'Precificação',
+        texto:
+          'Preço de serviço costuma ser negociado por projeto ou contrato. Simule margem e revise a política de descontos.',
+      },
+      {
+        tema: 'Contratos',
+        texto:
+          'Contratos de prestação continuada e de longa duração devem prever revisão tributária e responsabilidade por retenções.',
+      },
+      {
+        tema: 'Fluxo de caixa',
+        texto:
+          'Retenções na fonte e prazos de recebimento afetam o caixa. O split payment pode adicionar uma camada de conferência.',
+      },
+      {
+        tema: 'Parametrização de ERP',
+        texto:
+          'O ERP e o emissor de NFS-e precisam refletir os campos e regras do serviço. Teste antes da obrigatoriedade.',
+      },
     ],
     ferramenta: { rotulo: 'Radar de Complexidade Operacional', href: '/ferramentas/radar-complexidade-operacional' },
     plano: { rotulo: 'Diagnóstico Essencial', href: '/servicos-e-planos' },

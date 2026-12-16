@@ -52,6 +52,16 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
     rotulo: 'Inteligência Fiscal',
     itens: [
       {
+        rotulo: 'Central de Inteligência Fiscal',
+        href: '/central-inteligencia-fiscal',
+        descricao: 'Materiais por departamento, com fontes, impactos e checklists.',
+      },
+      {
+        rotulo: 'Casos práticos demonstrativos',
+        href: '/casos-praticos',
+        descricao: 'Sete situações fictícias para treinar o raciocínio fiscal.',
+      },
+      {
         rotulo: 'Radar Tributário',
         href: '/radar-tributario',
         descricao: 'Publicações oficiais filtradas e classificadas.',
@@ -101,6 +111,8 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
   {
     titulo: 'Inteligência fiscal',
     itens: [
+      { rotulo: 'Central de Inteligência Fiscal', href: '/central-inteligencia-fiscal' },
+      { rotulo: 'Casos práticos demonstrativos', href: '/casos-praticos' },
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
       { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado' },
       { rotulo: 'Guias abertos', href: '/guias' },
