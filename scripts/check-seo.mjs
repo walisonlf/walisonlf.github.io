@@ -12,12 +12,13 @@ const carregar = createRequire(path.join(wd, 'package.json'));
 const cheerio = carregar('cheerio');
 
 const SITE = 'https://wlfsolucoesfiscais.online';
-const REDES_ESPERADAS = [
-  'https://www.linkedin.com/in/walison-ferreira',
+const REDES_INSTITUCIONAIS = [
   'https://www.linkedin.com/company/wlf-solucoes-fiscais',
   'https://www.facebook.com/profile.php?id=61597339214551',
   'https://www.instagram.com/wlfsolucoesfiscais',
 ];
+const LINKEDIN_PESSOAL = 'https://www.linkedin.com/in/walison-ferreira';
+const CANAIS_RODAPE = [...REDES_INSTITUCIONAIS, LINKEDIN_PESSOAL];
 const rotasNoindex = new Set([
   '/404.html/',
   '/ferramentas/diagnostico-guiado/relatorio/',
@@ -147,10 +148,20 @@ for (const file of files) {
       erros.push(`${pagina.route}: logo do JSON-LD inválido (${logoUrl || 'ausente'})`);
     }
     const sameAs = Array.isArray(organizacao.sameAs) ? organizacao.sameAs : [];
-    for (const rede of REDES_ESPERADAS) {
+    for (const rede of REDES_INSTITUCIONAIS) {
       if (!sameAs.includes(rede)) {
         erros.push(`${pagina.route}: sameAs sem ${rede}`);
       }
+    }
+    if (sameAs.includes(LINKEDIN_PESSOAL)) {
+      erros.push(`${pagina.route}: sameAs da organização não deve incluir o LinkedIn pessoal`);
+    }
+    if (sameAs.some((href) => /wa\.me|whatsapp/i.test(href))) {
+      erros.push(`${pagina.route}: sameAs da organização não deve incluir WhatsApp`);
+    }
+    const founderSameAs = Array.isArray(organizacao.founder?.sameAs) ? organizacao.founder.sameAs : [];
+    if (!founderSameAs.includes(LINKEDIN_PESSOAL)) {
+      erros.push(`${pagina.route}: founder.sameAs sem o LinkedIn pessoal`);
     }
   }
 
@@ -161,23 +172,30 @@ for (const file of files) {
     }
   }
 
-  // Canais sociais no rodapé: nova aba, rel com noopener+noreferrer+me, aria-label e sem UTM.
-  for (const rede of REDES_ESPERADAS) {
-    const links = $(`.site-footer a[href="${rede}"]`);
+  // Canais no rodapé: uma única ocorrência por canal, nova aba, rel completo e aria-label.
+  for (const canal of CANAIS_RODAPE) {
+    const links = $(`.site-footer a[href="${canal}"]`);
     if (links.length === 0) {
-      erros.push(`${pagina.route}: rodapé sem link para ${rede}`);
+      erros.push(`${pagina.route}: rodapé sem link para ${canal}`);
       continue;
+    }
+    if (links.length !== 1) {
+      erros.push(`${pagina.route}: rodapé deveria ter 1 link para ${canal} (encontrados ${links.length})`);
     }
     links.each((_, el) => {
       const link = $(el);
       const rel = link.attr('rel') || '';
-      if (link.attr('target') !== '_blank') erros.push(`${pagina.route}: link social sem target=_blank (${rede})`);
+      if (link.attr('target') !== '_blank') erros.push(`${pagina.route}: link social sem target=_blank (${canal})`);
       if (!/noopener/.test(rel) || !/noreferrer/.test(rel) || !/(^|\s)me(\s|$)/.test(rel)) {
-        erros.push(`${pagina.route}: rel social incompleto em ${rede} (${rel})`);
+        erros.push(`${pagina.route}: rel social incompleto em ${canal} (${rel})`);
       }
       const aria = (link.attr('aria-label') || '').trim();
-      if (aria.length < 8) erros.push(`${pagina.route}: link social sem aria-label descritivo (${rede})`);
+      if (aria.length < 8) erros.push(`${pagina.route}: link social sem aria-label descritivo (${canal})`);
     });
+  }
+  const whatsRodape = $('.site-footer a[href^="https://wa.me/"]');
+  if (whatsRodape.length !== 1) {
+    erros.push(`${pagina.route}: rodapé deveria ter 1 CTA de WhatsApp (encontrados ${whatsRodape.length})`);
   }
 
   if (!noindex) {

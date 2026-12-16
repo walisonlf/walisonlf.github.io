@@ -22,10 +22,13 @@ test('redes: configuração central contém os quatro canais oficiais sem UTM', 
   }
   assert.ok(site.includes("whatsapp:"));
   assert.ok(site.includes("base: 'https://wa.me/5531987100285'"));
-  const blocoRedes = site.slice(site.indexOf('export const redesSociais'));
-  for (const chave of ['site.linkedin', 'site.linkedinEmpresa', 'site.facebook', 'site.instagram']) {
+  const blocoRedes = site.slice(site.indexOf('export const redesSociais'), site.indexOf('export const perfilPessoal'));
+  for (const chave of ['site.linkedinEmpresa', 'site.facebook', 'site.instagram']) {
     assert.ok(blocoRedes.includes(`href: ${chave}`), `redesSociais sem ${chave}`);
   }
+  assert.ok(!/site\.linkedin(?!Empresa)/.test(blocoRedes), 'LinkedIn pessoal não entra nas redes institucionais');
+  const blocoPessoal = site.slice(site.indexOf('export const perfilPessoal'));
+  assert.ok(blocoPessoal.includes('href: site.linkedin'), 'perfilPessoal sem LinkedIn pessoal');
 });
 
 test('redes: ícones de Facebook e Instagram seguem o padrão dos ícones sólidos', () => {
@@ -40,11 +43,16 @@ test('redes: ícones de Facebook e Instagram seguem o padrão dos ícones sólid
 
 test('redes: rodapé e contato exibem os canais com nova aba, rel completo e aria-label', () => {
   const footer = ler('src/components/Footer.astro');
-  assert.ok(footer.includes('footer__redes'));
   assert.ok(footer.includes('redesSociais.map'));
+  assert.ok(footer.includes('perfilPessoal'));
   assert.ok(footer.includes('rel="noopener noreferrer me"'));
   assert.ok(footer.includes('aria-label'));
   assert.ok(footer.includes('target="_blank"'));
+  assert.ok(!footer.includes('footer__redes'), 'sem faixa duplicada de ícones no rodapé');
+  assert.ok(!footer.includes('site.linkedinEmpresa'), 'redes institucionais só via redesSociais');
+  assert.ok(!footer.includes('site.facebook'), 'Facebook só via redesSociais');
+  assert.ok(!footer.includes('site.instagram'), 'Instagram só via redesSociais');
+  assert.equal((footer.match(/urlWhatsApp\(/g) ?? []).length, 1, 'rodapé com um único CTA de WhatsApp');
   assert.ok(!/instagram\.com\/(embed|.*iframe)/i.test(footer));
   assert.ok(!/facebook\.com\/plugins/i.test(footer));
   assert.ok(!/seguidores|followers/i.test(footer));
@@ -56,6 +64,9 @@ test('redes: rodapé e contato exibem os canais com nova aba, rel completo e ari
   for (const rotulo of ['LinkedIn pessoal', 'LinkedIn da empresa', 'Facebook', 'Instagram', 'WhatsApp comercial']) {
     assert.ok(contato.includes(rotulo), `contato sem rótulo ${rotulo}`);
   }
+  const heroContato = contato.slice(contato.indexOf('<PageHero'), contato.indexOf('</PageHero>'));
+  assert.ok(!heroContato.includes('site.linkedin'), 'hero de contato sem botão de LinkedIn');
+  assert.ok(!heroContato.includes('LinkedIn'), 'hero de contato sem CTA de LinkedIn');
   assert.ok(contato.includes('rel="noopener noreferrer me"'));
   assert.ok(contato.includes('aria-label='));
   assert.ok(!/instagram\.com\/(embed|.*iframe)/i.test(contato));
@@ -63,10 +74,22 @@ test('redes: rodapé e contato exibem os canais com nova aba, rel completo e ari
   assert.ok(!/seguidores|followers/i.test(contato));
 });
 
-test('redes: sameAs do JSON-LD usa os quatro canais e logo absoluto versionado', () => {
+test('redes: sameAs do JSON-LD separa redes institucionais do LinkedIn pessoal', () => {
   const layout = ler('src/layouts/BaseLayout.astro');
+  const site = ler('src/config/site.ts');
+  const blocoRedes = site.slice(site.indexOf('export const redesSociais'), site.indexOf('export const perfilPessoal'));
+  assert.ok(!/site\.linkedin(?!Empresa)/.test(blocoRedes), 'sameAs institucional não usa LinkedIn pessoal');
   assert.ok(layout.includes('sameAs: redesSociais.map((rede) => rede.href)'));
+  assert.ok(layout.includes('sameAs: [site.linkedin]'));
+  assert.ok(layout.indexOf('sameAs: [site.linkedin]') < layout.indexOf('sameAs: redesSociais.map'));
+  assert.ok(!/sameAs:\s*\[[^\]]*wa\.me/.test(layout), 'WhatsApp não entra em sameAs');
   assert.ok(layout.includes('${site.url}/marca/wlf-logo-completo-2026-12.png'));
   assert.ok(layout.includes('${site.url}/og-wlf-2026-12.png'));
   assert.ok(!/aggregateRating|review\s*:/.test(layout));
+});
+
+test('redes: Sobre mantém o LinkedIn pessoal e contato mantém os cards dos canais', () => {
+  const sobre = ler('src/pages/sobre.astro');
+  assert.ok(sobre.includes('href={site.linkedin}'));
+  assert.match(sobre, /LinkedIn pessoal de Walison Leopoldino Ferreira/);
 });

@@ -30,7 +30,7 @@ export const site = {
     horario: 'Atendimento em dias úteis, horário comercial',
   },
 
-  /** LinkedIn pessoal: principal canal de relacionamento profissional. */
+  /** LinkedIn pessoal do responsável (não é rede institucional da WLF). */
   linkedin: 'https://www.linkedin.com/in/walison-ferreira',
   /** Página institucional da WLF no LinkedIn. */
   linkedinEmpresa: 'https://www.linkedin.com/company/wlf-solucoes-fiscais',
@@ -60,21 +60,16 @@ export const site = {
 export type SiteConfig = typeof site;
 
 /**
- * Canais oficiais usados em rodapé, contato e no sameAs do JSON-LD.
- * Semparâmetros de campanha (UTM) e sem contadores ou widgets incorporados.
+ * Redes institucionais da WLF usadas no rodapé, no contato e no sameAs do
+ * JSON-LD da organização. Sem parâmetros de campanha (UTM) e sem contadores
+ * ou widgets incorporados. O LinkedIn pessoal do responsável fica separado.
  */
 export const redesSociais = [
   {
-    id: 'linkedin-pessoal',
-    nome: 'LinkedIn pessoal',
-    nomeAcessivel: 'LinkedIn de Walison Leopoldino Ferreira',
-    href: site.linkedin,
-    icone: 'linkedin',
-  },
-  {
     id: 'linkedin-empresa',
-    nome: 'LinkedIn da empresa',
+    nome: 'LinkedIn da WLF',
     nomeAcessivel: 'LinkedIn da WLF Soluções Fiscais',
+    detalhe: 'Página institucional',
     href: site.linkedinEmpresa,
     icone: 'linkedin',
   },
@@ -82,6 +77,7 @@ export const redesSociais = [
     id: 'facebook',
     nome: 'Facebook',
     nomeAcessivel: 'Facebook da WLF Soluções Fiscais',
+    detalhe: 'Página institucional',
     href: site.facebook,
     icone: 'facebook',
   },
@@ -89,10 +85,20 @@ export const redesSociais = [
     id: 'instagram',
     nome: 'Instagram',
     nomeAcessivel: 'Instagram da WLF Soluções Fiscais',
+    detalhe: 'Perfil institucional',
     href: site.instagram,
     icone: 'instagram',
   },
 ] as const;
+
+/** Perfil pessoal do responsável, exibido separado das redes institucionais. */
+export const perfilPessoal = {
+  nome: 'LinkedIn pessoal',
+  nomeAcessivel: 'LinkedIn de Walison Leopoldino Ferreira',
+  detalhe: 'Walison Leopoldino Ferreira',
+  href: site.linkedin,
+  icone: 'linkedin',
+} as const;
 
 /** Ano corrente usado em rodapés e avisos de revisão. */
 export const anoAtual = new Date().getFullYear();
