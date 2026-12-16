@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-16T19:16:11.689Z",
+  "atualizadoEm": "2026-12-16T22:38:09.339Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -711,6 +711,16 @@
       "publicadoEm": "2026-12-14T23:52:29.000Z",
       "primeiraColeta": "2026-12-16T19:16:11.689Z",
       "arquivo": "src/content/news/2026-12-14-mendonca-ve-risco-de-enxurrada-de-processos-com-a-reforma-tributaria-4f52e77c.md"
+    },
+    "2026-12-16-receita-e-comite-gestor-permitem-recolhimento-de-cbs-ibs-por-estimat-01efce2e": {
+      "url": "https://conjur.com.br/2026-dez-16/receita-e-comite-gestor-definem-recolhimento-de-cbs-ibs-por-estimativa-em-2027/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-16/receita-e-comite-gestor-definem-recolhimento-de-cbs-ibs-por-estimativa-em-2027",
+      "chaveTitulo": "receita e comite gestor permitem recolhimento de cbs ibs por estimativa em 2027",
+      "titulo": "Receita e Comitê Gestor permitem recolhimento de CBS/IBS por estimativa em 2027",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-16T19:56:52.000Z",
+      "primeiraColeta": "2026-12-16T22:38:09.339Z",
+      "arquivo": "src/content/news/2026-12-16-receita-e-comite-gestor-permitem-recolhimento-de-cbs-ibs-por-estimat-01efce2e.md"
     }
   }
 }

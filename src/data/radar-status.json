@@ -1,27 +1,26 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-16T19:16:11.689Z",
-  "ultimaExecucaoOk": "2026-12-16T19:16:11.689Z",
-  "itensDeduplicados": 71,
-  "totalNovos": 11,
+  "ultimaTentativa": "2026-12-16T22:38:09.339Z",
+  "ultimaExecucaoOk": "2026-12-16T22:38:09.339Z",
+  "itensDeduplicados": 72,
+  "totalNovos": 1,
   "iaUtilizada": true,
   "ia": {
     "habilitada": true,
     "verificacaoAtiva": true,
-    "itensAnalisados": 3,
-    "itensVerificados": 3,
+    "itensAnalisados": 1,
+    "itensVerificados": 0,
     "verificacoesEmCache": 0,
     "modelos": [
-      "nvidia/nemotron-3.5-super-vl-120b-a12b",
-      "moonshotai/kimi-k3.1-pro"
+      "nvidia/nemotron-3.5-super-vl-120b-a12b"
     ],
-    "tentativas": 7,
-    "fallbacks": 1,
-    "latenciaMediaMs": 46970,
-    "tokensEntrada": 7962,
-    "tokensSaida": 14460,
+    "tentativas": 1,
+    "fallbacks": 0,
+    "latenciaMediaMs": 38105,
+    "tokensEntrada": 1296,
+    "tokensSaida": 4182,
     "custoEstimadoUsd": null,
-    "orcamentoEsgotado": true
+    "orcamentoEsgotado": false
   },
   "fontes": [
     {
@@ -31,7 +30,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 1113,
+      "duracaoMs": 971,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -41,8 +40,8 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 8,
-      "itensNovos": 1,
-      "duracaoMs": 93042,
+      "itensNovos": 0,
+      "duracaoMs": 1091,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -53,7 +52,7 @@
       "ok": true,
       "itensLidos": 15,
       "itensNovos": 0,
-      "duracaoMs": 1431,
+      "duracaoMs": 1847,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -64,7 +63,7 @@
       "ok": true,
       "itensLidos": 15,
       "itensNovos": 0,
-      "duracaoMs": 1104,
+      "duracaoMs": 182,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -75,7 +74,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 193,
+      "duracaoMs": 1013,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -86,7 +85,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 183,
+      "duracaoMs": 167,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -97,7 +96,7 @@
       "ok": true,
       "itensLidos": 14,
       "itensNovos": 0,
-      "duracaoMs": 775,
+      "duracaoMs": 407,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     },
@@ -107,8 +106,8 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 10,
-      "itensNovos": 10,
-      "duracaoMs": 262137,
+      "itensNovos": 1,
+      "duracaoMs": 120311,
       "erro": null,
       "observacao": "Feed RSS oficial da seção Tributário (análise jurídica complementar; sem coleta da página do artigo e sem reprodução do texto integral)."
     }
