@@ -11,16 +11,17 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
   premissas={[
     'A retenção informada é uma premissa hipotética de estudo, não a alíquota oficial do split payment.',
     'Somente vendas B2B são consideradas na retenção simulada; vendas B2C entram apenas na receita total.',
-    'O capital comprometido é estimado como retenção mensal multiplicada pelo prazo médio de recebimento em meses.',
+    'O “capital comprometido” estima o estoque de tributos embutido nos recebíveis B2B em aberto: retenção mensal multiplicada pelo prazo médio de recebimento em meses.',
     'Cenários otimista e pessimista alteram prazo e retenção em pontos fixos, apenas para leitura de sensibilidade.',
   ]}
   limitacoes={[
     'Não calcula imposto devido, alíquota efetiva, CBS, IBS ou Imposto Seletivo.',
-    'Não considera calendário de recolhimento, compensações, créditos ou fluxo detalhado por nota.',
-    'O split payment entra de forma gradual e facultativa em 2027; regras operacionais e escopo ainda dependem da regulamentação.',
-    'Não substitui projeção financeira com dados reais de contas a receber.',
+    'Não compara com o calendário atual de vencimento de tributos: o efeito líquido no caixa depende de quando o tributo seria pago hoje e de quando o pagamento é liquidado.',
+    'Não modela antecipação de recebíveis, custo financeiro, inadimplência ou fluxo detalhado por nota.',
+    'O valor estimado não é custo adicional nem perda de receita: representa a parcela do preço que será segregada no momento do pagamento.',
+    'O split payment entra de forma gradual em 2027; regras operacionais e escopo ainda dependem da regulamentação.',
   ]}
-  revisao="2026-12-14"
+  revisao="2026-12-16"
   relacionados={['simulador-cbs-ibs-margem', 'checklist-reforma-2027', 'calculadora-retrabalho-fiscal']}
 >
   <div class="wlf-tool">
@@ -130,6 +131,10 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
             <tbody data-sensibilidade-split></tbody>
           </table>
         </div>
+        <p class="inline-note">
+          Faixas de ±5 e ±10 pontos em torno da retenção informada, limitadas entre 0% e 100%. Quando a
+          premissa está no limite, níveis repetidos são omitidos.
+        </p>
       </div>
 
       <div class="resultado-bloco" data-alertas-split-wrap hidden>
@@ -141,19 +146,21 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
       </div>
 
       <p class="nota-calculo">
-        Modelo educativo simplificado. O split payment será implementado conforme a regulamentação,
-        com escopo, operações e prazos próprios. Este resultado não calcula imposto devido e não
-        substitui projeção de caixa com dados reais. Revisão técnica: 14/12/2026.
+        Modelo educativo simplificado. O resultado estima o estoque de tributos embutido nos
+        recebíveis B2B em aberto, não calcula imposto devido e não compara automaticamente com o
+        calendário atual de vencimento de tributos. O split payment será implementado conforme a
+        regulamentação, com escopo, operações e prazos próprios. Revisão técnica: 16/12/2026.
       </p>
     </section>
 
     <div class="tool-box">
-      <h2 class="tool-box__titulo">Por que o prazo importa tanto quanto a alíquota</h2>
+      <h2 class="tool-box__titulo">O que o prazo muda na leitura do caixa</h2>
       <p class="small muted">
-        O efeito no caixa nasce da combinação entre o valor retido e o tempo que a empresa espera
-        para receber. Um prazo maior aumenta o volume de tributos “preso” entre o faturamento e o
-        recebimento. Por isso, a conversa não é só sobre alíquota: é sobre ciclo financeiro,
-        negociação de prazos e previsibilidade de recebíveis.
+        No split payment, a parcela do tributo é segregada quando o pagamento é liquidado e a
+        empresa recebe o valor líquido. Quanto maior o prazo médio de recebimento, maior o estoque
+        de tributos embutido nas notas B2B ainda em aberto — e mais importante planejar o caixa
+        pelo valor que efetivamente entrará. O efeito líquido frente às regras atuais também depende
+        do calendário de vencimento dos tributos, que não é modelado aqui.
       </p>
       <div class="linha-acoes">
         <a class="btn btn--outline btn--sm" href="/ferramentas/simulador-cbs-ibs-margem">
@@ -249,7 +256,7 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
 
     if (capital) capital.textContent = formatarMoeda(r.capitalComprometido);
     if (legenda) {
-      legenda.textContent = `Estimativa de capital de giro comprometido com a retenção simulada, considerando ${formatarPercentual(r.percentualDaReceita)} da receita mensal e prazo de ${r.prazoMeses.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${r.prazoMeses === 1 ? 'mês' : 'meses'}.`;
+      legenda.textContent = `Estimativa do estoque de tributos embutido nos recebíveis B2B em aberto, equivalente a ${formatarPercentual(r.percentualDaReceita)} da receita mensal, com prazo médio de ${r.prazoMeses.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${r.prazoMeses === 1 ? 'mês' : 'meses'}.`;
     }
     if (data) data.textContent = `Gerado em ${textoData()}`;
 

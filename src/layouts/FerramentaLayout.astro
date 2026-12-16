@@ -4,6 +4,7 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import { ferramentas, type Ferramenta } from '../config/ferramentas';
 import { urlWhatsAppFerramenta } from '../lib/whatsapp';
+import { fontesDaFerramenta } from '../config/fontes-ferramentas';
 import { formatarDataLonga } from '../lib/format';
 import { site } from '../config/site';
 import '../styles/ferramentas.css';
@@ -30,6 +31,7 @@ const outras = (relacionados.length > 0
 
 const dataRevisao = formatarDataLonga(revisao);
 const linkFerramenta = urlWhatsAppFerramenta(ferramenta.nome);
+const fontes = fontesDaFerramenta(ferramenta.slug);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -115,9 +117,42 @@ const jsonLd = {
           <div class="ferramenta-impressao no-print">
             <button type="button" class="btn btn--ghost btn--sm" data-imprimir>
               <Icon name="printer" size={17} />
-              Imprimir resultado
+              Imprimir ou salvar em PDF
             </button>
-            <span class="small muted">A impressão inclui apenas o conteúdo desta página.</span>
+            <span class="small muted">
+              Usa a impressão do navegador (destino "Salvar como PDF"). O arquivo inclui o resultado,
+              as premissas, as limitações e as fontes desta ferramenta.
+            </span>
+          </div>
+
+          <div class="ferramenta-metodologia print-only">
+            <h2>Metodologia, premissas e limites</h2>
+            <p>
+              Esta ferramenta é educativa e foi revisada em {dataRevisao}. O resultado depende
+              exclusivamente das premissas informadas e não substitui apuração oficial, análise
+              individualizada ou orientação profissional.
+            </p>
+            <h3>Premissas do cálculo</h3>
+            <ul>
+              {premissas.map((item) => <li>{item}</li>)}
+            </ul>
+            <h3>Limitações</h3>
+            <ul>
+              {limitacoes.map((item) => <li>{item}</li>)}
+            </ul>
+            <h3>Fontes para conferência</h3>
+            <ul>
+              {fontes.map((fonte) => (
+                <li>
+                  <a href={fonte.url} target="_blank" rel="noopener noreferrer">{fonte.nome}</a>
+                  {' '}— {fonte.descricao}
+                </li>
+              ))}
+            </ul>
+            <p class="small">
+              Fontes oficiais consultadas na revisão. Regras, cronograma e regulamentação podem mudar;
+              confira sempre a redação vigente antes de decidir.
+            </p>
           </div>
         </div>
 
@@ -140,6 +175,27 @@ const jsonLd = {
             <ul class="ferramenta-lateral__lista">
               {limitacoes.map((item) => <li>{item}</li>)}
             </ul>
+          </div>
+
+          <div class="card">
+            <h2 class="ferramenta-lateral__titulo">
+              <Icon name="book" size={18} />
+              Fontes para conferência
+            </h2>
+            <ul class="ferramenta-fontes">
+              {fontes.map((fonte) => (
+                <li>
+                  <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                    {fonte.nome}
+                    <Icon name="external-link" size={13} />
+                  </a>
+                  <span>{fonte.descricao}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="ferramenta-lateral__nota">
+              Regras e cronograma podem mudar; confira a redação oficial vigente.
+            </p>
           </div>
 
           <div class="card card--navy ferramenta-cta">
@@ -368,6 +424,97 @@ const jsonLd = {
     .ferramenta-lateral {
       position: sticky;
       top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+
+  .ferramenta-fontes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.7rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .ferramenta-fontes li {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .ferramenta-fontes a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 24px;
+    color: var(--navy-700);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .ferramenta-fontes a:hover {
+    color: var(--navy-900);
+    text-decoration: underline;
+  }
+
+  .ferramenta-fontes a svg {
+    flex: none;
+    color: var(--gold-600);
+  }
+
+  .ferramenta-fontes span {
+    color: var(--ink-500);
+    font-size: 0.78rem;
+  }
+
+  .ferramenta-metodologia {
+    border-top: 2px solid #0a1c36;
+    padding-top: 1rem;
+    font-size: 9.5pt;
+    line-height: 1.5;
+  }
+
+  .ferramenta-metodologia h2 {
+    font-size: 12pt;
+    margin: 0 0 0.5rem;
+  }
+
+  .ferramenta-metodologia h3 {
+    font-size: 10pt;
+    margin: 0.75rem 0 0.3rem;
+  }
+
+  .ferramenta-metodologia ul {
+    margin: 0;
+    padding-left: 1.2rem;
+  }
+
+  .ferramenta-metodologia li {
+    margin-bottom: 0.25rem;
+  }
+
+  @media print {
+    /* O conteúdo das ferramentas vem por slot: :global evita o escopo de estilo do layout. */
+    :global(.ferramenta-conteudo form),
+    :global(.ferramenta-conteudo .tool-acoes),
+    :global(.ferramenta-conteudo .aviso),
+    :global(.ferramenta-conteudo .tool-vazio),
+    :global(.ferramenta-conteudo .tool-box:has(form)),
+    :global(.ferramenta-conteudo .proximo-passo .btn-row),
+    :global(.ferramenta-conteudo .tool-resultado[hidden]) {
+      display: none !important;
+    }
+
+    :global(.ferramenta-conteudo .tool-resultado:not([hidden])) {
+      display: block !important;
+      break-inside: avoid;
+      border: 1px solid #999;
+      padding: 0.75rem;
+    }
+
+    .ferramenta-metodologia a {
+      color: #000;
+      text-decoration: underline;
     }
   }
 </style>

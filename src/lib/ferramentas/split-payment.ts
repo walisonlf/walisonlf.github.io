@@ -138,13 +138,16 @@ export function calcularSplit(entrada: EntradaSplit): ResultadoSplit {
     ),
   ];
 
-  const niveisSensibilidade = [
-    limitar(retencao - 10, 0, 100),
-    limitar(retencao - 5, 0, 100),
-    limitar(retencao, 0, 100),
-    limitar(retencao + 5, 0, 100),
-    limitar(retencao + 10, 0, 100),
-  ];
+  // Remove níveis repetidos quando a retenção informada está perto de 0% ou 100%.
+  const niveisSensibilidade = Array.from(
+    new Set([
+      limitar(retencao - 10, 0, 100),
+      limitar(retencao - 5, 0, 100),
+      limitar(retencao, 0, 100),
+      limitar(retencao + 5, 0, 100),
+      limitar(retencao + 10, 0, 100),
+    ]),
+  ).sort((a, b) => a - b);
 
   const sensibilidade: LinhaSensibilidade[] = niveisSensibilidade.map((nivel) => {
     const retido = receitaB2B * (nivel / 100);

@@ -16,6 +16,7 @@ import { calcularComplexidade } from '../src/lib/ferramentas/complexidade.ts';
 import { resumirOrganizador, documentosDiagnostico } from '../src/lib/ferramentas/organizador-documentos.ts';
 import { avaliarErp, itensErp } from '../src/lib/ferramentas/checklist-erp.ts';
 import { termosGlossario, categoriasGlossario } from '../src/lib/ferramentas/glossario-data.ts';
+import { FONTES_OFICIAIS_BASE, fontesDaFerramenta } from '../src/config/fontes-ferramentas.ts';
 import {
   converterNumero,
   formatarData,
@@ -124,6 +125,41 @@ test('split payment: cálculo base com premissas explícitas', () => {
   assert.equal(pessimista.capitalComprometido, 300_000);
 });
 
+test('split payment: sensibilidade não repete níveis nos limites de 0% e 100%', () => {
+  const noZero = calcularSplit({
+    receitaMensal: 100_000,
+    percentualB2B: 100,
+    prazoMedioDias: 30,
+    percentualRetencao: 0,
+  });
+  assert.deepEqual(
+    noZero.sensibilidade.map((linha) => linha.retencao),
+    [0, 5, 10],
+  );
+
+  const noCem = calcularSplit({
+    receitaMensal: 100_000,
+    percentualB2B: 100,
+    prazoMedioDias: 30,
+    percentualRetencao: 100,
+  });
+  assert.deepEqual(
+    noCem.sensibilidade.map((linha) => linha.retencao),
+    [90, 95, 100],
+  );
+
+  const meio = calcularSplit({
+    receitaMensal: 100_000,
+    percentualB2B: 100,
+    prazoMedioDias: 30,
+    percentualRetencao: 10,
+  });
+  assert.deepEqual(
+    meio.sensibilidade.map((linha) => linha.retencao),
+    [0, 5, 10, 15, 20],
+  );
+});
+
 test('split payment: prazo zero zera o capital comprometido', () => {
   const resultado = calcularSplit({
     receitaMensal: 500_000,
@@ -133,6 +169,33 @@ test('split payment: prazo zero zera o capital comprometido', () => {
   });
   assert.equal(resultado.capitalComprometido, 0);
   assert.equal(resultado.sensibilidade[2]?.variacaoCapital, 0);
+});
+
+test('split payment: validação rejeita NaN, infinito e limites excedidos', () => {
+  const base = { receitaMensal: 100_000, percentualB2B: 50, prazoMedioDias: 30, percentualRetencao: 10 };
+  assert.ok(validarSplit({ ...base, receitaMensal: Number.NaN }).length > 0);
+  assert.ok(validarSplit({ ...base, percentualB2B: Number.POSITIVE_INFINITY }).length > 0);
+  assert.ok(validarSplit({ ...base, prazoMedioDias: Number.NaN }).length > 0);
+  assert.ok(validarSplit({ ...base, percentualRetencao: Number.NaN }).length > 0);
+  assert.ok(validarSplit({ ...base, receitaMensal: 1_000_000_000_001 }).length > 0);
+  assert.ok(validarSplit({ ...base, prazoMedioDias: 365 }).length === 0);
+  assert.ok(validarSplit({ ...base, prazoMedioDias: 365.01 }).length > 0);
+  assert.ok(validarSplit({ ...base, percentualB2B: 0, percentualRetencao: 100 }).length === 0);
+});
+
+test('split payment: vendas B2B zeradas não geram retenção nem capital comprometido', () => {
+  const resultado = calcularSplit({
+    receitaMensal: 250_000,
+    percentualB2B: 0,
+    prazoMedioDias: 60,
+    percentualRetencao: 25,
+  });
+  assert.equal(resultado.receitaB2B, 0);
+  assert.equal(resultado.receitaB2C, 250_000);
+  assert.equal(resultado.retidoMes, 0);
+  assert.equal(resultado.retidoAno, 0);
+  assert.equal(resultado.capitalComprometido, 0);
+  assert.ok(resultado.sensibilidade.every((linha) => linha.capitalComprometido === 0));
 });
 
 test('split payment: validação rejeita entradas inválidas', () => {
@@ -404,4 +467,22 @@ test('formatadores pt-BR: resumo de título e descrição não quebra palavra', 
   assert.ok(!/\s…$/.test(longo));
   const semEspaco = resumir('a'.repeat(50), 20);
   assert.equal(semEspaco.length, 20);
+});
+
+
+test('fontes das ferramentas: URLs oficiais HTTPS e cobertura de todas as ferramentas', async () => {
+  const { ferramentas } = await import('../src/config/ferramentas.ts');
+  assert.ok(FONTES_OFICIAIS_BASE.length >= 4);
+  for (const fonte of FONTES_OFICIAIS_BASE) {
+    assert.match(fonte.url, /^https:\/\//);
+    assert.ok(fonte.nome.length > 5);
+    assert.ok(fonte.descricao.length > 10);
+  }
+  for (const ferramenta of ferramentas) {
+    const fontes = fontesDaFerramenta(ferramenta.slug);
+    assert.ok(fontes.length >= 3, `poucas fontes para ${ferramenta.slug}`);
+    for (const fonte of fontes) {
+      assert.match(fonte.url, /^https:\/\//);
+    }
+  }
 });

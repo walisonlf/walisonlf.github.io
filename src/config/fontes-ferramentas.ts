@@ -1,0 +1,95 @@
+export interface FonteFerramenta {
+  nome: string;
+  url: string;
+  descricao: string;
+}
+
+export const FONTES_OFICIAIS_BASE: FonteFerramenta[] = [
+  {
+    nome: 'Receita Federal — Reforma Tributária do Consumo',
+    url: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/entenda',
+    descricao: 'Orientações e perguntas e respostas oficiais da RFB.',
+  },
+  {
+    nome: 'LC 214/2025 — Planalto',
+    url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+    descricao: 'Institui o IBS, a CBS e o Imposto Seletivo.',
+  },
+  {
+    nome: 'LC 227/2026 — Planalto',
+    url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm',
+    descricao: 'Institui o CGIBS e normas gerais complementares.',
+  },
+  {
+    nome: 'CGIBS — Comitê Gestor do IBS',
+    url: 'https://www.cgibs.gov.br/',
+    descricao: 'Atos, regulamentação e informações sobre o IBS.',
+  },
+];
+
+const porSlug: Record<string, FonteFerramenta[]> = {
+  'checklist-reforma-2027': FONTES_OFICIAIS_BASE,
+  'checklist-saude-fiscal': [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'Portal Nacional da NF-e',
+      url: 'https://www.nfe.fazenda.gov.br/',
+      descricao: 'Notas técnicas, layouts e regras dos documentos fiscais eletrônicos.',
+    },
+    {
+      nome: 'CONFAZ',
+      url: 'https://www.confaz.fazenda.gov.br/',
+      descricao: 'Convênios, ajustes e legislação estadual.',
+    },
+  ],
+  'checklist-erp-cadastro': [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'Portal Nacional da NF-e',
+      url: 'https://www.nfe.fazenda.gov.br/',
+      descricao: 'Notas técnicas, layouts e regras dos documentos fiscais eletrônicos.',
+    },
+    {
+      nome: 'Portal Nacional da NFS-e',
+      url: 'https://www.gov.br/nfse/pt-br',
+      descricao: 'Padrão nacional da nota fiscal de serviço eletrônica.',
+    },
+  ],
+  'calculadora-split-payment': FONTES_OFICIAIS_BASE,
+  'simulador-cbs-ibs-margem': FONTES_OFICIAIS_BASE,
+  'calculadora-retrabalho-fiscal': FONTES_OFICIAIS_BASE,
+  'organizador-documentos': [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'Portal Nacional da NF-e',
+      url: 'https://www.nfe.fazenda.gov.br/',
+      descricao: 'Documentos e layout da NF-e.',
+    },
+    {
+      nome: 'Portal Nacional da NFS-e',
+      url: 'https://www.gov.br/nfse/pt-br',
+      descricao: 'Documentos e padrão nacional da NFS-e.',
+    },
+  ],
+  'radar-complexidade-operacional': [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'CONFAZ',
+      url: 'https://www.confaz.fazenda.gov.br/',
+      descricao: 'Convênios, ajustes e legislação estadual.',
+    },
+  ],
+  glossario: [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'Portal Nacional da NF-e',
+      url: 'https://www.nfe.fazenda.gov.br/',
+      descricao: 'Termos e layouts dos documentos fiscais eletrônicos.',
+    },
+  ],
+  'diagnostico-guiado': FONTES_OFICIAIS_BASE,
+};
+
+export function fontesDaFerramenta(slug: string): FonteFerramenta[] {
+  return porSlug[slug] ?? FONTES_OFICIAIS_BASE;
+}
