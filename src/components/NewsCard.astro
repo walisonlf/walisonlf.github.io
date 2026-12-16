@@ -29,6 +29,7 @@ const {
 const id = noticia.id;
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const temAcao = Boolean(prazo || acaoSugerida);
+const rotuloLink = ehDocumento ? 'Ver documento' : 'Ler publicação';
 
 const classeRelevancia: Record<RelevanciaRadar, string> = {
   Informativo: 'badge--info',
@@ -124,8 +125,8 @@ const busca = [
     </span>
   </footer>
 
-  <a class="news-card__link" href={`/radar-tributario/${id}`} aria-label={`Ler publicação: ${titulo}`}>
-    {ehDocumento ? 'Ver documento' : 'Ler publicação'}
+  <a class="news-card__link" href={`/radar-tributario/${id}`} aria-label={`${rotuloLink}: ${titulo}`}>
+    {rotuloLink}
     <Icon name="arrow-right" size={15} />
   </a>
 </article>

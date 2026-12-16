@@ -53,7 +53,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-02-02',
     titulo: 'Início previsto do Imposto Seletivo',
     descricao:
-      'Cobrança do Imposto Seletivo sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras da LC 214/2025 e a MP 1.399/2026. A MP prevê efeitos em 02/02/2027, mas ainda depende de aprovação do Congresso Nacional. A data deve ser confirmada no texto oficial vigente.',
+      'Cobrança do Imposto Seletivo sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras da LC 214/2025 e a MP 1.399/2026, incorporada ao PL 6.155/2026, aprovado pelo Congresso Nacional e enviado à sanção presidencial. O texto prevê efeitos em 02/02/2027; a data deve ser confirmada no texto oficial vigente.',
     categoria: 'Imposto Seletivo',
     status: 'regulamentacao',
     fonteNome: 'Planalto — LC 214/2025',

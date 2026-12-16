@@ -50,9 +50,9 @@ export const tributosReforma = [
     nome: 'Imposto Seletivo',
     substitui: 'Novo tributo',
     descricao:
-      'Tributo federal que incide sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras definidas na LC 214/2025. A MP 1.399/2026 prevê efeitos a partir de 02/02/2027, mas ainda depende de aprovação do Congresso Nacional. Tem lógica distinta do IBS e da CBS e atinge produtos específicos.',
+      'Tributo federal que incide sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras definidas na LC 214/2025. A MP 1.399/2026 foi incorporada ao PL 6.155/2026, aprovado pelo Congresso Nacional em dezembro de 2026 e enviado à sanção presidencial. O texto prevê efeitos a partir de 02/02/2027. Tem lógica distinta do IBS e da CBS e atinge produtos específicos.',
     pontos: [
-      'Previsão de efeitos em 02/02/2027, conforme a MP 1.399/2026, sujeita à aprovação do Congresso Nacional.',
+      'Previsão de efeitos em 02/02/2027 (MP 1.399/2026, incorporada ao PL 6.155/2026, aprovado pelo Congresso e enviado à sanção presidencial).',
       'Incidência sobre bens e serviços específicos, não sobre a economia inteira.',
       'Pode exigir destaque, controle e precificação específicos.',
     ],
@@ -78,11 +78,11 @@ export const cronogramaReforma = [
     titulo: 'CBS e Imposto Seletivo',
     status: 'publicado' as StatusInformacao,
     descricao:
-      'Em 01/01/2027, PIS e Cofins são extintos e a CBS passa a ser cobrada, com alíquota de 10,4% em 2027 e 2028. O Imposto Seletivo tem previsão de efeitos em 02/02/2027 (MP 1.399/2026, sujeita à aprovação do Congresso Nacional). O split payment entra de forma gradual e facultativa, com escopo definido pela regulamentação. ICMS e ISS continuam sendo cobrados.',
+      'Em 01/01/2027, PIS e Cofins são extintos e a CBS passa a ser cobrada, com alíquota de 10,4% em 2027 e 2028. O Imposto Seletivo tem previsão de efeitos em 02/02/2027 (MP 1.399/2026, incorporada ao PL 6.155/2026, aprovado pelo Congresso e enviado à sanção presidencial). O split payment entra de forma gradual e facultativa, com escopo definido pela regulamentação. ICMS e ISS continuam sendo cobrados.',
     marcos: [
       'PIS e Cofins extintos em 01/01/2027.',
       'Cobrança da CBS (10,4% em 2027 e 2028; referência de 10,5% reduzida em 0,1 p.p.).',
-      'Imposto Seletivo: previsão de efeitos em 02/02/2027 (MP 1.399/2026).',
+      'Imposto Seletivo: previsão de efeitos em 02/02/2027 (PL 6.155/2026, que incorpora a MP 1.399/2026).',
       'Split payment gradual e facultativo, conforme regulamentação.',
       'Convivência entre tributos antigos e novos.',
     ],
@@ -335,6 +335,11 @@ export const fontesOficiais = [
     nome: 'Planalto — LC 227/2026',
     url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm',
     descricao: 'Instituição do CGIBS e normas gerais complementares.',
+  },
+  {
+    nome: 'Senado — PL 6.155/2026',
+    url: 'https://www25.senado.leg.br/web/atividade/materias/-/materia/176914',
+    descricao: 'Regulamentação do Imposto Seletivo para 2027, aprovada pelo Congresso e enviada à sanção presidencial.',
   },
   {
     nome: 'Planalto — MP 1.399/2026',

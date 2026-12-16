@@ -593,19 +593,8 @@ const jsonLd = {
         await navigator.clipboard.writeText(link);
         copiado = true;
       } catch {
-        // Fallback para navegadores antigos ou contexto sem permissão de clipboard.
-        const area = document.createElement('textarea');
-        area.value = link;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.opacity = '0';
-        document.body.appendChild(area);
-        area.select();
-        try {
-          copiado = document.execCommand('copy');
-        } finally {
-          area.remove();
-        }
+        // Sem permissão de clipboard: o endereço continua visível para cópia manual.
+        copiado = false;
       }
 
       if (status) {

@@ -9,6 +9,8 @@ import WhatsAppFlutuante from '../components/WhatsAppFlutuante.astro';
 import RadarSalvarScript from '../components/RadarSalvarScript.astro';
 import SEO from '../components/SEO.astro';
 import { site } from '../config/site';
+import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 interface Props {
   titulo: string;
@@ -105,6 +107,8 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
+    <link rel="preload" as="font" type="font/woff2" href={jakartaLatin} crossorigin="anonymous" />
+    <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin="anonymous" />
     <SEO
       titulo={titulo}
       descricao={descricao}
