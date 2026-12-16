@@ -3,7 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import CTABand from '../components/CTABand.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import { site } from '../config/site';
+import { urlWhatsApp } from '../lib/whatsapp';
 import {
   bioSobre,
   competenciasSobre,
@@ -20,24 +22,24 @@ import {
   palavrasChave={['Walison Leopoldino Ferreira', 'WLF Soluções Fiscais', 'consultor fiscal', 'SAP S/4HANA Key User']}
 >
   <PageHero
-    eyebrow="Sobre"
+    eyebrow="Sobre a WLF"
     titulo="Experiência fiscal com linguagem de gestão."
-    lead="A WLF nasce para aproximar a operação, os sistemas e a decisão. O trabalho combina leitura técnica, priorização e clareza sobre limites — sem transformar complexidade em marketing."
+    lead="A WLF nasce para aproximar a operação, os sistemas e a decisão. O trabalho de Walison Leopoldino Ferreira, fundador e responsável técnico com CRC ativo e mais de 15 anos de rotina fiscal, combina leitura técnica, priorização e clareza sobre limites — sem transformar complexidade em marketing."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Sobre' }]}
     meta={[
-      { icone: 'shield', texto: 'Mais de 15 anos de atuação fiscal e tributária' },
+      { icone: 'shield', texto: 'CRC ativo — fundador e responsável técnico' },
+      { icone: 'clock', texto: 'Mais de 15 anos de atuação fiscal e tributária' },
       { icone: 'map-pin', texto: 'Contagem, Belo Horizonte e região metropolitana' },
       { icone: 'building', texto: 'Atendimento remoto para todo o Brasil' },
     ]}
   >
     <div class="btn-row">
-      <a class="btn btn--gold btn--lg" href={site.linkedin} target="_blank" rel="noopener noreferrer">
-        <Icon name="linkedin" size={17} />
-        Perfil no LinkedIn
-        <span class="sr-only">(abre em nova aba)</span>
+      <CTAWhatsApp contexto="sobre" rotulo="Falar no WhatsApp" variante="gold" tamanho="lg" />
+      <a class="btn btn--ghost btn--lg" href="/servicos-e-planos">
+        Ver serviços e planos
+        <Icon name="arrow-right" size={16} />
       </a>
-      <a class="btn btn--ghost btn--lg" href="/contato">Falar com a WLF</a>
     </div>
   </PageHero>
 
@@ -46,7 +48,7 @@ import {
       <div class="stack">
         <div class="perfil-card">
           <div>
-            <span class="eyebrow">Responsável técnico</span>
+            <span class="eyebrow">Fundador e responsável técnico</span>
             <h2>{site.responsavel}</h2>
             <p class="perfil-card__cargo">Consultor fiscal e tributário · CRC ativo</p>
             <p class="perfil-card__local">
@@ -168,7 +170,7 @@ import {
           O WhatsApp comercial é o canal mais rápido para o primeiro contato. A primeira conversa
           serve para entender o contexto e verificar se a WLF é o apoio adequado.
         </p>
-        <a class="btn btn--gold btn--block" href={site.whatsapp.base} target="_blank" rel="noopener noreferrer">
+        <a class="btn btn--gold btn--block" href={urlWhatsApp('sobre')} target="_blank" rel="noopener noreferrer">
           <Icon name="whatsapp" size={17} />
           {site.whatsapp.numeroExibicao}
         </a>
