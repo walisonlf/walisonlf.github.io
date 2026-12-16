@@ -9,14 +9,12 @@ import CTABand from '../components/CTABand.astro';
 import { site } from '../config/site';
 import { planos } from '../config/planos';
 import { ferramentas } from '../config/ferramentas';
-import { doresFiscais } from '../data/consultoria';
+import { doresFiscais, frentesConsultoria } from '../data/consultoria';
 import { etapasMetodo } from '../data/metodo-wlf';
 import { faqHome } from '../data/faq';
 import { statusRadar, statusAtualizacao } from '../data/radar';
 import { formatarDataHora } from '../lib/format';
 import { getCollection } from 'astro:content';
-import ImpactoDimensoes from '../components/ImpactoDimensoes.astro';
-import QuizPlano from '../components/QuizPlano.astro';
 import EntregaveisPreview from '../components/EntregaveisPreview.astro';
 
 const todasNoticias = (await getCollection('noticias')).sort(
@@ -67,68 +65,78 @@ const faqJsonLd = {
   jsonLd={faqJsonLd}
   palavrasChave={['consultoria fiscal', 'reforma tributária', 'IBS', 'CBS', 'ICMS-ST', 'DIFAL', 'SPED', 'radar tributário']}
 >
-  <section class="home-hero">
+<section class="home-hero">
     <div class="container home-hero__grade">
       <div class="home-hero__texto">
-        <span class="eyebrow">Consultoria fiscal e inteligência tributária</span>
-        <h1>Diagnóstico fiscal e Reforma 2027 para Lucro Real e Presumido.</h1>
+        <span class="eyebrow">WLF Soluções Fiscais · Contagem e Belo Horizonte</span>
+        <h1>
+          Consultoria fiscal e inteligência tributária para empresas que precisam
+          <span class="home-hero__destaque">decidir com segurança</span>.
+        </h1>
         <p class="home-hero__lead">
-          Você fala direto com o responsável — Walison Leopoldino Ferreira, CRC ativo — e recebe
-          um relatório com riscos priorizados, documentos analisados e um plano de ação de 30, 60 e
-          90 dias. Diagnóstico a partir de R$ 990.
+          Transformamos legislação, dados fiscais e processos em diagnósticos, riscos priorizados e
+          planos de ação para a sua empresa — com atendimento direto de Walison Leopoldino Ferreira,
+          CRC ativo e mais de 15 anos de rotina fiscal.
         </p>
+
         <div class="btn-row home-hero__acoes">
-          <CTAWhatsApp contexto="diagnostico" rotulo="Falar no WhatsApp" variante="gold" tamanho="lg" />
-          <a class="btn btn--ghost btn--lg" href="/servicos-e-planos">
-            Ver planos e preços
+          <CTAWhatsApp contexto="diagnostico" rotulo="Solicitar diagnóstico fiscal" variante="gold" tamanho="lg" />
+          <a class="btn btn--outline btn--lg" href="/consultoria-fiscal">
+            Conhecer as soluções
             <Icon name="arrow-right" size={17} />
           </a>
         </div>
-        <ul class="home-hero__marcas" aria-label="Características do atendimento">
-          <li><Icon name="shield" size={17} /> CRC ativo — responsável técnico</li>
-          <li><Icon name="phone" size={17} /> Atendimento direto com o responsável</li>
-          <li><Icon name="map-pin" size={17} /> Contagem, BH e remoto para todo o Brasil</li>
-          <li><Icon name="clock" size={17} /> Mais de 15 anos em rotinas fiscais</li>
-        </ul>
+
+        <dl class="home-hero__numeros">
+          <div>
+            <dt>15+ anos</dt>
+            <dd>de rotina fiscal</dd>
+          </div>
+          <div>
+            <dt>CRC ativo</dt>
+            <dd>responsável técnico</dd>
+          </div>
+          <div>
+            <dt>Contagem e BH</dt>
+            <dd>atendimento presencial</dd>
+          </div>
+          <div>
+            <dt>Brasil</dt>
+            <dd>atendimento remoto</dd>
+          </div>
+        </dl>
       </div>
 
-      <div class="home-hero__painel" aria-label="Como o trabalho da WLF se organiza">
-        <div class="painel">
-          <div class="painel__topo">
-            <span class="painel__selo"><Icon name="shield" size={16} /> Leitura fiscal</span>
-            <span class="painel__status"><span aria-hidden="true"></span> Radar ativo</span>
-          </div>
-
-          <div class="painel__bloco">
-            <p class="painel__rotulo">Do dado à decisão</p>
-            <ol class="painel__fluxo">
-              <li><span>01</span> Levantar a operação real</li>
-              <li><span>02</span> Priorizar riscos e impactos</li>
-              <li><span>03</span> Decidir com premissas claras</li>
-              <li><span>04</span> Agir com plano 30/60/90</li>
-            </ol>
-          </div>
-
-          <div class="painel__base">
-            <div>
-              <span class="painel__mini-rotulo">Radar Tributário</span>
-              <strong>
-                {atualizacao.ultima
-                  ? `Última coleta em ${formatarDataHora(atualizacao.ultima)}`
-                  : 'Primeira coleta em preparação'}
-              </strong>
-            </div>
-            <a href="/radar-tributario" class="painel__link">
-              Acompanhar
-              <Icon name="arrow-up-right" size={15} />
-            </a>
-          </div>
+      <aside class="cartao-responsavel" aria-label="Quem conduz o trabalho">
+        <div class="cartao-responsavel__topo">
+          <span class="cartao-responsavel__monograma" aria-hidden="true">WLF</span>
+          <span class="cartao-responsavel__selo">Responsável técnico</span>
         </div>
-        <p class="home-hero__nota">
-          Painel ilustrativo do método de trabalho. Não representa resultado de cliente nem
-          diagnóstico concluído.
+
+        <p class="cartao-responsavel__nome">Walison Leopoldino Ferreira</p>
+        <p class="cartao-responsavel__cargo">Consultor fiscal e tributário · CRC ativo</p>
+        <p class="cartao-responsavel__texto">
+          Mais de 15 anos de atuação em rotinas fiscais, apuração e obrigações acessórias. O trabalho
+          é conduzido diretamente por ele, do levantamento à entrega.
         </p>
-      </div>
+
+        <ul class="cartao-responsavel__chips" aria-label="Frentes de atuação">
+          <li>ICMS-ST</li>
+          <li>DIFAL</li>
+          <li>PIS/Cofins</li>
+          <li>SPED</li>
+          <li>Reforma 2027</li>
+          <li>SAP S/4HANA</li>
+        </ul>
+
+        <div class="cartao-responsavel__base">
+          <span>Atendimento direto, sem intermediários.</span>
+          <a href="/sobre">
+            Conhecer o responsável
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -162,6 +170,42 @@ const faqJsonLd = {
     </div>
   </section>
 
+  <section class="section">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Serviços</span>
+        <h2>Da leitura do documento à orientação para a equipe.</h2>
+        <p class="lead">
+          Seis frentes que se combinam conforme o problema da empresa. Cada uma começa pelo que será
+          analisado e termina no que será entregue — sem pacote genérico e sem escopo indefinido.
+        </p>
+      </header>
+
+      <div class="grid grid-3 servicos-home">
+        {frentesConsultoria.map((frente) => (
+          <article class="card servico-home">
+            <span class="icon-tile icon-tile--sm"><Icon name={frente.icone} size={20} /></span>
+            <h3>{frente.titulo}</h3>
+            <p>{frente.descricao}</p>
+            <ul class="servico-home__itens">
+              {frente.itens.slice(0, 2).map((item) => <li>{item}</li>)}
+            </ul>
+            <a class="servico-home__link" href="/consultoria-fiscal">
+              Ver escopo e entregáveis
+              <Icon name="arrow-right" size={15} />
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <div class="btn-row servicos-home__acao">
+        <a class="btn btn--outline" href="/servicos-e-planos">
+          Comparar planos e prazos
+          <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    </div>
+  </section>
   <section class="section">
     <div class="container metodo-visual">
       <div class="metodo-visual__intro">
@@ -254,11 +298,6 @@ const faqJsonLd = {
     </p>
   </section>
 
-  <ImpactoDimensoes
-    tituloSecao="O que a Reforma muda na sua operação"
-    descricaoSecao="Escolha uma dimensão para ver o impacto na gestão, o que observar e qual ferramenta ou plano ajuda a decidir."
-  />
-
   <section class="section">
     <div class="container">
       <header class="section-header section-header--center">
@@ -282,8 +321,6 @@ const faqJsonLd = {
       </div>
     </div>
   </section>
-
-  <QuizPlano tituloSecao="Qual plano faz sentido para a sua empresa?" />
 
   <EntregaveisPreview />
 
@@ -430,14 +467,15 @@ const faqJsonLd = {
 </BaseLayout>
 
 <style>
-  .home-hero {
+.home-hero {
     position: relative;
     overflow: hidden;
     background:
-      radial-gradient(900px 420px at 85% 0%, rgba(201, 165, 72, 0.16), transparent 62%),
-      linear-gradient(160deg, var(--navy-900) 0%, var(--navy-950) 100%);
-    color: #d4dfec;
-    padding-block: clamp(3.5rem, 7vw, 6rem) clamp(4rem, 8vw, 6.5rem);
+      radial-gradient(720px 400px at 92% -8%, rgba(201, 165, 72, 0.2), transparent 66%),
+      radial-gradient(880px 500px at 104% 16%, rgba(28, 66, 115, 0.12), transparent 62%),
+      linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+    border-bottom: 1px solid var(--ice-200);
+    padding-block: clamp(2.5rem, 5.6vw, 4.75rem);
   }
 
   .home-hero::before {
@@ -445,192 +483,207 @@ const faqJsonLd = {
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 68px 68px;
-    mask-image: radial-gradient(720px 400px at 78% 15%, #000 20%, transparent 78%);
+      linear-gradient(rgba(10, 28, 54, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(10, 28, 54, 0.05) 1px, transparent 1px);
+    background-size: 76px 76px;
+    mask-image: radial-gradient(620px 360px at 12% 88%, #000 8%, transparent 76%);
     pointer-events: none;
   }
 
   .home-hero__grade {
     position: relative;
     display: grid;
-    gap: clamp(2rem, 5vw, 4rem);
+    gap: clamp(2.25rem, 5vw, 3.75rem);
     align-items: center;
   }
 
   .home-hero h1 {
-    color: var(--white);
-    font-size: clamp(2.15rem, 5.4vw, 3.75rem);
-    line-height: 1.08;
-    letter-spacing: -0.025em;
-    max-width: 17ch;
-    margin-top: 1rem;
+    color: var(--navy-950);
+    font-size: clamp(2rem, 4vw, 3.15rem);
+    line-height: 1.07;
+    letter-spacing: -0.03em;
+    margin-top: 0.9rem;
+    max-width: 22ch;
+  }
+
+  .home-hero__destaque {
+    background: linear-gradient(
+      180deg,
+      transparent 64%,
+      rgba(201, 165, 72, 0.32) 64%,
+      rgba(201, 165, 72, 0.32) 94%,
+      transparent 94%
+    );
   }
 
   .home-hero__lead {
     margin-top: 1.35rem;
-    max-width: 56ch;
-    font-size: clamp(1rem, 1.4vw, 1.13rem);
-    line-height: 1.72;
-    color: #c3d2e2;
+    max-width: 54ch;
+    font-size: clamp(1rem, 1.2vw, 1.1rem);
+    line-height: 1.7;
+    color: var(--ink-600);
   }
 
   .home-hero__acoes {
     margin-top: 1.9rem;
   }
 
-  .home-hero__marcas {
-    list-style: none;
-    margin: 2.1rem 0 0;
-    padding: 0;
+  .home-hero__numeros {
     display: grid;
-    gap: 0.65rem;
-    font-size: 0.85rem;
-    color: #aebfd2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.1rem 1.75rem;
+    margin: 2.25rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ice-200);
+    max-width: 640px;
   }
 
-  .home-hero__marcas li {
-    display: flex;
-    gap: 0.5rem;
-    align-items: flex-start;
+  .home-hero__numeros div {
     margin: 0;
   }
 
-  .home-hero__marcas svg {
-    color: var(--gold-400);
-    flex: none;
-    margin-top: 0.1rem;
+  .home-hero__numeros dt {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--navy-900);
   }
 
-  .home-hero__painel {
-    min-width: 0;
+  .home-hero__numeros dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--ink-500);
   }
 
-  .painel {
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(201, 165, 72, 0.3);
-    border-radius: 18px;
-    padding: clamp(1.2rem, 2.5vw, 1.8rem);
-    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
-    backdrop-filter: blur(6px);
+  .cartao-responsavel {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(1.5rem, 3vw, 2.15rem);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(165deg, var(--navy-850) 0%, var(--navy-950) 100%);
+    box-shadow: var(--shadow-lg);
+    color: #c7d6e8;
   }
 
-  .painel__topo {
+  .cartao-responsavel::after {
+    content: '';
+    position: absolute;
+    right: -28%;
+    bottom: -58%;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201, 165, 72, 0.26), transparent 66%);
+    pointer-events: none;
+  }
+
+  .cartao-responsavel > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .cartao-responsavel__topo {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.7rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    gap: 1rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
 
-  .painel__selo {
+  .cartao-responsavel__monograma {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.75rem;
-    font-weight: 650;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid rgba(201, 165, 72, 0.45);
+    background: rgba(201, 165, 72, 0.14);
+    color: var(--gold-300);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
     letter-spacing: 0.08em;
+  }
+
+  .cartao-responsavel__selo {
+    font-size: 0.68rem;
+    font-weight: 650;
     text-transform: uppercase;
+    letter-spacing: 0.13em;
     color: var(--gold-300);
   }
 
-  .painel__status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-size: 0.74rem;
-    color: #a9bccf;
+  .cartao-responsavel__nome {
+    margin: 1.35rem 0 0.25rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--white);
   }
 
-  .painel__status span {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #4caf89;
-    box-shadow: 0 0 0 4px rgba(76, 175, 137, 0.16);
+  .cartao-responsavel__cargo {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #a9bdd4;
   }
 
-  .painel__rotulo {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #8fa4ba;
-    margin: 1.2rem 0 0.8rem;
+  .cartao-responsavel__texto {
+    margin: 1rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: #c2d2e4;
   }
 
-  .painel__fluxo {
+  .cartao-responsavel__chips {
     list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.45rem;
-  }
-
-  .painel__fluxo li {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.72rem 0.85rem;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 10px;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 1.15rem 0 0;
+    padding: 0;
+  }
+
+  .cartao-responsavel__chips li {
     margin: 0;
-    font-size: 0.88rem;
-    color: #e4edf6;
+    padding: 0.32rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--radius-full);
+    font-size: 0.74rem;
+    color: #dbe6f1;
   }
 
-  .painel__fluxo span {
-    font-family: var(--font-display, inherit);
-    font-size: 0.72rem;
-    color: var(--gold-400);
-    letter-spacing: 0.08em;
-  }
-
-  .painel__base {
+  .cartao-responsavel__base {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.8rem;
-    margin-top: 1.2rem;
-    padding-top: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    gap: 0.65rem;
+    margin-top: 1.35rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.78rem;
+    color: #9db2c8;
   }
 
-  .painel__mini-rotulo {
-    display: block;
-    font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    color: #8fa4ba;
-    margin-bottom: 0.2rem;
-  }
-
-  .painel__base strong {
-    font-size: 0.82rem;
-    color: #dbe7f2;
-    font-weight: 550;
-  }
-
-  .painel__link {
+  .cartao-responsavel__base a {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
     min-height: 44px;
-    font-size: 0.82rem;
     font-weight: 600;
     color: var(--gold-300);
     text-decoration: none;
   }
 
-  .home-hero__nota {
-    margin-top: 0.8rem;
-    font-size: 0.72rem;
-    color: #8399ae;
-    line-height: 1.5;
+  .cartao-responsavel__base a:hover {
+    color: var(--gold-400);
   }
 
   .dores {
@@ -920,9 +973,15 @@ const faqJsonLd = {
     margin-top: 1rem;
   }
 
+  @media (min-width: 560px) {
+    .home-hero__numeros {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
   @media (min-width: 860px) {
     .home-hero__grade {
-      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+      grid-template-columns: minmax(0, 1.28fr) minmax(340px, 0.72fr);
     }
 
     .metodo-visual {
@@ -937,5 +996,79 @@ const faqJsonLd = {
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
+  }
+
+  .servicos-home {
+    margin-top: 0.25rem;
+  }
+
+  .servico-home {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    height: 100%;
+  }
+
+  .servico-home h3 {
+    margin: 0;
+    font-size: 1.02rem;
+  }
+
+  .servico-home p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--ink-600);
+  }
+
+  .servico-home__itens {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-600);
+  }
+
+  .servico-home__itens li {
+    position: relative;
+    margin: 0;
+    padding-left: 0.95rem;
+  }
+
+  .servico-home__itens li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold-500);
+  }
+
+  .servico-home__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--navy-800);
+    text-decoration: none;
+  }
+
+  .servicos-home__acao {
+    margin-top: 2rem;
+    justify-content: center;
+  }
+
+  @media (max-width: 559px) {
+    .home-hero__acoes .btn {
+      width: 100%;
+    }
   }
 </style>
