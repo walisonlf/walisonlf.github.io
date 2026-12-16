@@ -107,6 +107,17 @@ const faqJsonLd = {
       </div>
 
       <aside class="stack" aria-label="Antes de entrar em contato">
+        <figure class="contact-marca">
+          <img
+            src="/marca/wlf-logo-completo-2026-12.webp"
+            width="132"
+            height="132"
+            alt="Logotipo WLF Soluções Fiscais"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+
         <div class="card card--gold-top">
           <h2 class="titulo-lateral">
             <Icon name="check-circle" size={18} />
@@ -163,6 +174,25 @@ const faqJsonLd = {
 </BaseLayout>
 
 <style>
+  .contact-marca {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    padding: 1.15rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .contact-marca img {
+    display: block;
+    width: 132px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 18px;
+  }
+
   .titulo-lateral {
     display: flex;
     align-items: center;

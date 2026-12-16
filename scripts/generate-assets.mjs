@@ -1,78 +1,204 @@
 /**
- * Gera os assets rasterizados usados em metadados (Open Graph e ícone iOS).
+ * Gera os ativos oficiais de marca a partir da arte-mestra da WLF.
  *
- * Uso: node scripts/generate-assets.mjs
- * Requer `sharp` (já instalado como dependência transitiva do Astro).
- * Se o texto não renderizar no seu sistema, substitua o SVG por um arquivo
- * exportado do seu editor de design e mantenha os mesmos nomes de saída.
+ * Fonte: src/assets/marca/wlf-logo-falcao-original.jpg (arte oficial, 1600x1600).
+ * O falcão, as letras WLF e o descritor são derivados da imagem original por
+ * recorte e redimensionamento — nenhum elemento é redesenhado ou substituído.
+ *
+ * Para os ícones pequenos, apenas o fundo azul-marinho é reconstruído na área
+ * onde ficam as letras WLF (abaixo do falcão), de modo que o símbolo apareça
+ * centralizado, sem texto cortado.
+ *
+ * Uso: npm run assets
  */
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import sharp from 'sharp';
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const publico = path.join(raiz, 'public');
+const marcaDir = path.join(publico, 'marca');
+const mestre = path.join(raiz, 'src', 'assets', 'marca', 'wlf-logo-falcao-original.jpg');
+const versao = '2026-12';
 
-const fonte = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+await mkdir(marcaDir, { recursive: true });
 
-const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0a1c36"/>
-      <stop offset="0.55" stop-color="#0e2342"/>
-      <stop offset="1" stop-color="#081527"/>
-    </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#e3c877"/>
-      <stop offset="1" stop-color="#b8923a"/>
-    </linearGradient>
-  </defs>
+const meta = await sharp(mestre).metadata();
+if (meta.width !== 1600 || meta.height !== 1600) {
+  throw new Error(`Arte-mestra inesperada: ${meta.width}x${meta.height}. Esperado 1600x1600.`);
+}
 
-  <rect width="1200" height="630" fill="url(#bg)"/>
+// 1) Logotipo completo oficial (arte inteira, proporção 1:1 preservada).
+const logoCompleto = path.join(marcaDir, `wlf-logo-completo-${versao}`);
+await sharp(mestre)
+  .resize(800, 800, { fit: 'fill', kernel: 'lanczos3' })
+  .png({ compressionLevel: 9 })
+  .toFile(`${logoCompleto}.png`);
+await sharp(mestre)
+  .resize(800, 800, { fit: 'fill', kernel: 'lanczos3' })
+  .webp({ quality: 92, effort: 6 })
+  .toFile(`${logoCompleto}.webp`);
 
-  <g opacity="0.16" stroke="#c9a548" stroke-width="1">
-    <path d="M760 630 L1040 120"/>
-    <path d="M820 630 L1100 120"/>
-    <path d="M880 630 L1160 120"/>
-    <path d="M940 630 L1220 120"/>
+// 2) Base limpa para os ícones: mantém o falcão intacto (y 265..933) e
+// reconstrói o fundo abaixo de y=942, removendo as letras WLF/descritor.
+const { data, info } = await sharp(mestre).raw().toBuffer({ resolveWithObject: true });
+const { width, height, channels } = info;
+const limpo = Buffer.from(data);
+const yBase = 941;
+const yFundo = 1560;
+const suavizarLinha = (origemY) => {
+  const linha = new Float64Array(width * channels);
+  for (let x = 0; x < width; x++) {
+    for (let c = 0; c < channels; c++) {
+      linha[x * channels + c] = data[(origemY * width + x) * channels + c];
+    }
+  }
+  // Média móvel em duas passadas (raio 60 px) para remover ruído de JPEG
+  // sem apagar o gradiente horizontal suave do fundo original.
+  const raio = 60;
+  for (let passada = 0; passada < 2; passada++) {
+    const copia = linha.slice();
+    for (let x = 0; x < width; x++) {
+      for (let c = 0; c < channels; c++) {
+        let soma = 0;
+        for (let k = -raio; k <= raio; k++) {
+          const xx = Math.min(width - 1, Math.max(0, x + k));
+          soma += copia[xx * channels + c];
+        }
+        linha[x * channels + c] = soma / (raio * 2 + 1);
+      }
+    }
+  }
+  return linha;
+};
+const rowBase = suavizarLinha(yBase);
+const rowFundo = suavizarLinha(yFundo);
+for (let y = 936; y < height; y++) {
+  const t = Math.min(1, Math.max(0, (y - yBase) / (yFundo - yBase)));
+  const mistura = y < 961 ? (y - 936) / 25 : 1;
+  for (let x = 0; x < width; x++) {
+    const i = (y * width + x) * channels;
+    const j = x * channels;
+    for (let c = 0; c < channels; c++) {
+      const alvo = rowBase[j + c] + (rowFundo[j + c] - rowBase[j + c]) * t;
+      limpo[i + c] = Math.round(limpo[i + c] * (1 - mistura) + alvo * mistura);
+    }
+  }
+}
+const baseLimpa = sharp(limpo, { raw: { width, height, channels } });
+
+// Recorte quadrado centralizado no falcão (centro 751,599; margens seguras).
+const tamanhoRecorte = 960;
+const recorteFalcao = {
+  left: 751 - tamanhoRecorte / 2,
+  top: 599 - tamanhoRecorte / 2,
+  width: tamanhoRecorte,
+  height: tamanhoRecorte,
+};
+
+const falcaoMaster = await baseLimpa
+  .clone()
+  .extract(recorteFalcao)
+  .png({ compressionLevel: 9 })
+  .toBuffer();
+
+await sharp(falcaoMaster)
+  .resize(512, 512, { kernel: 'lanczos3' })
+  .png({ compressionLevel: 9 })
+  .toFile(path.join(marcaDir, `falcao-wlf-${versao}.png`));
+
+const icone = (tamanho) => sharp(falcaoMaster).resize(tamanho, tamanho, { kernel: 'lanczos3' }).png({ compressionLevel: 9 });
+
+await icone(32).toFile(path.join(publico, 'favicon-32.png'));
+const png32 = await icone(32).toBuffer();
+const png180 = await icone(180).toBuffer();
+await writeFile(path.join(publico, 'apple-touch-icon.png'), png180);
+await icone(192).toFile(path.join(publico, 'icon-192.png'));
+await icone(512).toFile(path.join(publico, 'icon-512.png'));
+
+// favicon.ico: um único quadro PNG 32x32 embrulhado no formato ICO.
+const cabecalho = Buffer.alloc(6);
+cabecalho.writeUInt16LE(0, 0);
+cabecalho.writeUInt16LE(1, 2);
+cabecalho.writeUInt16LE(1, 4);
+const entrada = Buffer.alloc(16);
+entrada[0] = 32;
+entrada[1] = 32;
+entrada[2] = 0;
+entrada[3] = 0;
+entrada.writeUInt16LE(1, 4);
+entrada.writeUInt16LE(32, 6);
+entrada.writeUInt32LE(png32.length, 8);
+entrada.writeUInt32LE(22, 12);
+await writeFile(path.join(publico, 'favicon.ico'), Buffer.concat([cabecalho, entrada, png32]));
+
+// favicon.svg: falcão da arte oficial embutido em PNG, com cantos arredondados.
+const png96 = await icone(96).toBuffer();
+const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WLF Soluções Fiscais">
+  <defs><clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath></defs>
+  <g clip-path="url(#r)">
+    <image width="64" height="64" href="data:image/png;base64,${png96.toString('base64')}"/>
   </g>
+</svg>
+`;
+await writeFile(path.join(publico, 'favicon.svg'), faviconSvg);
 
-  <circle cx="1080" cy="90" r="210" fill="none" stroke="#c9a548" stroke-opacity="0.12" stroke-width="1.5"/>
+// 3) Open Graph 1200x630: arte completa preservada em cartão + fundo da marca.
+const cardSize = 560;
+const card = await sharp(mestre)
+  .resize(cardSize, cardSize, { fit: 'fill', kernel: 'lanczos3' })
+  .png()
+  .toBuffer();
+const mascara = Buffer.from(
+  `<svg width="${cardSize}" height="${cardSize}"><rect width="${cardSize}" height="${cardSize}" rx="28" fill="#fff"/></svg>`,
+);
+const cardArredondado = await sharp(card)
+  .composite([{ input: mascara, blend: 'dest-in' }])
+  .png()
+  .toBuffer();
+const borda = Buffer.from(
+  `<svg width="${cardSize}" height="${cardSize}"><rect x="1" y="1" width="${cardSize - 2}" height="${cardSize - 2}" rx="28" fill="none" stroke="#c9a548" stroke-opacity="0.55" stroke-width="2"/></svg>`,
+);
+const cardFinal = await sharp(cardArredondado).composite([{ input: borda }]).png().toBuffer();
 
-  <rect x="84" y="74" width="92" height="92" rx="20" fill="#0d2240" stroke="#c9a548" stroke-opacity="0.75" stroke-width="1.6"/>
-  <text x="130" y="132" text-anchor="middle" font-family="${fonte}" font-size="26" font-weight="800" letter-spacing="1" fill="#ffffff">WLF</text>
-  <path d="M104 148 h52" stroke="#c9a548" stroke-width="2.4" stroke-linecap="round"/>
-
-  <text x="204" y="112" font-family="${fonte}" font-size="21" font-weight="700" letter-spacing="4" fill="#c9a548">WLF INTELIG&#202;NCIA FISCAL</text>
-  <text x="204" y="146" font-family="${fonte}" font-size="19" font-weight="400" letter-spacing="0.4" fill="#9fb3cc">Consultoria fiscal e tribut&#225;ria</text>
-
-  <text x="84" y="300" font-family="${fonte}" font-size="62" font-weight="700" fill="#ffffff">Fiscalidade com m&#233;todo,</text>
-  <text x="84" y="378" font-family="${fonte}" font-size="62" font-weight="700" fill="#ffffff">tecnologia e clareza.</text>
-
-  <rect x="86" y="424" width="96" height="4" rx="2" fill="url(#gold)"/>
-
-  <text x="84" y="492" font-family="${fonte}" font-size="25" font-weight="400" fill="#c7d5e6">Diagn&#243;stico fiscal &#183; Reforma Tribut&#225;ria &#183; Radar Tribut&#225;rio</text>
-
-  <text x="84" y="566" font-family="${fonte}" font-size="19" font-weight="600" letter-spacing="1.4" fill="#8ea4bf">MAPEAR &#183; PRIORIZAR &#183; DECIDIR &#183; AGIR</text>
-</svg>`;
-
-const iconeSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 64 64">
+const fundoOg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0f2747"/>
-      <stop offset="1" stop-color="#081527"/>
+      <stop offset="0" stop-color="#061226"/>
+      <stop offset="0.55" stop-color="#0a1c36"/>
+      <stop offset="1" stop-color="#0d2547"/>
     </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#c9a548" stop-opacity="0.20"/>
+      <stop offset="0.55" stop-color="#c9a548" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#c9a548" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grade" width="52" height="52" patternUnits="userSpaceOnUse">
+      <path d="M52 0H0V52" fill="none" stroke="#c9a548" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
   </defs>
-  <rect width="64" height="64" fill="url(#bg)"/>
-  <rect x="4.6" y="4.6" width="54.8" height="54.8" rx="10.5" fill="none" stroke="#c9a548" stroke-opacity="0.8" stroke-width="1.4"/>
-  <text x="32" y="37.4" text-anchor="middle" font-family="${fonte}" font-size="17.5" font-weight="800" letter-spacing="0.6" fill="#ffffff">WLF</text>
-  <path d="M19 44h26" stroke="#c9a548" stroke-width="2" stroke-linecap="round"/>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#grade)"/>
+  <circle cx="600" cy="315" r="330" fill="url(#glow)"/>
+  <circle cx="600" cy="315" r="292" fill="none" stroke="#c9a548" stroke-opacity="0.18" stroke-width="1.5"/>
+  <circle cx="600" cy="315" r="306" fill="none" stroke="#c9a548" stroke-opacity="0.08" stroke-width="1"/>
 </svg>`;
 
-await mkdir(publico, { recursive: true });
+await sharp(Buffer.from(fundoOg))
+  .composite([
+    {
+      input: cardFinal,
+      left: Math.round((1200 - cardSize) / 2),
+      top: Math.round((630 - cardSize) / 2),
+    },
+  ])
+  .png({ compressionLevel: 9 })
+  .toFile(path.join(publico, `og-wlf-${versao}.png`));
 
-await sharp(Buffer.from(ogSvg)).png({ quality: 92 }).toFile(path.join(publico, 'og-wlf.png'));
-await sharp(Buffer.from(iconeSvg)).resize(180, 180).png().toFile(path.join(publico, 'apple-touch-icon.png'));
-
-console.log('Assets gerados: public/og-wlf.png, public/apple-touch-icon.png');
+console.log('Ativos de marca gerados a partir da arte oficial:');
+console.log(`- public/marca/wlf-logo-completo-${versao}.png|webp`);
+console.log(`- public/marca/falcao-wlf-${versao}.png`);
+console.log('- public/favicon.ico, favicon-32.png, favicon.svg, apple-touch-icon.png');
+console.log('- public/icon-192.png, icon-512.png');
+console.log(`- public/og-wlf-${versao}.png`);

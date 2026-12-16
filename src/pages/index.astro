@@ -68,6 +68,14 @@ const faqJsonLd = {
 <section class="home-hero">
     <div class="container home-hero__grade">
       <div class="home-hero__texto">
+        <img
+          class="home-hero__marca"
+          src="/marca/wlf-logo-completo-2026-12.webp"
+          width="112"
+          height="112"
+          alt="Logotipo WLF Soluções Fiscais"
+          decoding="async"
+        />
         <span class="eyebrow">WLF Soluções Fiscais<span class="home-hero__local"> · Contagem, BH e Betim</span></span>
         <h1>
           Consultoria fiscal e inteligência tributária para <span class="home-hero__destaque">decisões mais seguras</span>.
@@ -625,6 +633,16 @@ const faqJsonLd = {
     flex-direction: column;
     align-items: center;
     width: 100%;
+  }
+
+  .home-hero__marca {
+    display: block;
+    width: clamp(96px, 14vw, 116px);
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 20px;
+    margin-bottom: 1.15rem;
+    box-shadow: 0 18px 36px -20px rgba(10, 28, 54, 0.55);
   }
 
   .home-hero .eyebrow {

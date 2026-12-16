@@ -50,6 +50,16 @@ const organizacao = {
   url: site.url,
   description: site.descricaoCurta,
   telephone: `+${site.whatsapp.numeroE164}`,
+  logo: {
+    '@type': 'ImageObject',
+    '@id': `${site.url}/#logo`,
+    url: `${site.url}/marca/wlf-logo-completo-2026-12.png`,
+    contentUrl: `${site.url}/marca/wlf-logo-completo-2026-12.png`,
+    width: 800,
+    height: 800,
+    caption: site.nome,
+  },
+  image: `${site.url}/og-wlf-2026-12.png`,
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Contagem',

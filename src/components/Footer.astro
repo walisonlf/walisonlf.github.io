@@ -1,5 +1,4 @@
 ---
-import Monograma from './Monograma.astro';
 import Icon from './Icon.astro';
 import { site, anoAtual } from '../config/site';
 import { navegacaoRodape } from '../config/navegacao';
@@ -11,11 +10,14 @@ import { urlWhatsApp } from '../lib/whatsapp';
     <div class="footer__topo">
       <div class="footer__marca">
         <a class="footer__logo" href="/">
-          <Monograma size={44} />
-          <span>
-            <span class="footer__nome">WLF</span>
-            <span class="footer__descritor">Soluções Fiscais</span>
-          </span>
+          <img
+            src="/marca/wlf-logo-completo-2026-12.webp"
+            width="132"
+            height="132"
+            alt="WLF Soluções Fiscais — página inicial"
+            loading="lazy"
+            decoding="async"
+          />
         </a>
         <p class="footer__resumo">
           Consultoria fiscal e tributária com análise técnica, tecnologia e preparação para a
@@ -133,35 +135,18 @@ import { urlWhatsApp } from '../lib/whatsapp';
 
   .footer__logo {
     display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
     text-decoration: none;
-    color: var(--white);
-    margin-bottom: 1.1rem;
+    margin-bottom: 1.15rem;
+    border-radius: 18px;
   }
 
-  .footer__logo:hover {
-    color: var(--white);
-  }
-
-  .footer__nome {
+  .footer__logo img {
     display: block;
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.1rem;
-    letter-spacing: 0.09em;
-    line-height: 1;
-  }
-
-  .footer__descritor {
-    display: block;
-    font-family: var(--font-display);
-    font-size: 0.63rem;
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--gold-300);
-    margin-top: 0.28rem;
+    width: 132px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 18px;
+    box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.65);
   }
 
   .footer__resumo {
