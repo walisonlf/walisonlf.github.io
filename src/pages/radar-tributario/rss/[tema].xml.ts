@@ -26,6 +26,7 @@ function paraRss(noticia: CollectionEntry<'noticias'>): NoticiaRss {
     coletadoEm: noticia.data.coletadoEm,
     resumoOficial: noticia.data.resumoOficial,
     resumo: noticia.data.resumo,
+    naturezaFonte: noticia.data.naturezaFonte,
     quemAfetado: noticia.data.quemAfetado,
   };
 }

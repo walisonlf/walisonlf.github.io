@@ -22,6 +22,7 @@ import {
 } from '../../data/radar';
 import { impactoDaCategoria } from '../../data/radar-impacto';
 import { selecionarRelacionadas } from '../../lib/radar-filtros';
+import { limparSinopseFeed } from '../../lib/radar-rss';
 import { formatarData, formatarDataLonga, formatarDataHora, resumir } from '../../lib/format';
 
 export async function getStaticPaths() {
@@ -37,6 +38,7 @@ interface Props {
 }
 
 const { noticia } = Astro.props;
+const sinopseFonteExibida = limparSinopseFeed(noticia.data.resumoOficial);
 const {
   titulo,
   fonte,
@@ -288,7 +290,7 @@ const jsonLd = {
           {resumoOficial && (
             <p style="margin-top: 0.9rem;">
               <strong>{ehAnalise ? 'Sinopse publicada no feed (trecho):' : 'Trecho/resumo do conteúdo oficial:'}</strong>{' '}
-              {resumoOficial}
+              {sinopseFonteExibida || resumoOficial}
             </p>
           )}
           <div class="btn-row" style="margin-top: 1rem;">
@@ -319,7 +321,7 @@ const jsonLd = {
             <ol class="camadas">
               <li class="camada">
                 <h3>1. O que a publicação informa</h3>
-                <p>{oQueInforma || resumoOficial || resumo}</p>
+                <p>{oQueInforma || sinopseFonteExibida || resumo}</p>
               </li>
               <li class="camada">
                 <h3>2. Interpretação e análise</h3>

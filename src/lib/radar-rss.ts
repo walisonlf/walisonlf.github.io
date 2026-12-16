@@ -10,6 +10,7 @@ export interface NoticiaRss {
   coletadoEm: string;
   resumoOficial?: string | null;
   resumo: string;
+  naturezaFonte?: string | null;
   quemAfetado?: readonly string[] | null;
 }
 
@@ -22,6 +23,19 @@ export interface OpcoesFeedRss {
   selfLink: string;
   noticias: readonly NoticiaRss[];
   limite?: number;
+}
+
+/**
+ * Remove o rodapé automático de plugins WordPress ("O post ... apareceu primeiro em ...")
+ * que algumas fontes incluem no fim da sinopse do feed, preservando o trecho informativo.
+ */
+export function limparSinopseFeed(valor: string | null | undefined): string {
+  return String(valor ?? '')
+    .replace(
+      /\s*(?:O post|The post)\b[\s\S]*?(?:apareceu primeiro em|appeared first on)\b[\s\S]*?\.?\s*$/i,
+      '',
+    )
+    .trim();
 }
 
 export function escaparXml(valor: string): string {
@@ -53,7 +67,11 @@ export function gerarRss({
     .slice(0, limite)
     .map((noticia) => {
       const itemLink = `${base}/radar-tributario/${noticia.id}`;
-      const descricaoItem = (noticia.resumoOficial || noticia.resumo).slice(0, 600);
+      const textoBase =
+        noticia.naturezaFonte === 'analise_juridica'
+          ? noticia.resumo
+          : noticia.resumoOficial || noticia.resumo;
+      const descricaoItem = limparSinopseFeed(textoBase).slice(0, 600);
       const categorias = [
         `      <category>${escaparXml(noticia.categoria)}</category>`,
         ...(noticia.quemAfetado ?? []).map(

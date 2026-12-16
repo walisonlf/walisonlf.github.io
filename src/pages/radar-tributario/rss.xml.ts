@@ -17,7 +17,7 @@ export const GET: APIRoute = async () => {
     siteNome: site.nome,
     titulo: `${site.nome} — Radar Tributário`,
     descricao:
-      'Publicações oficiais sobre reforma tributária, IBS, CBS, NF-e, NFS-e, ICMS e obrigações acessórias, com fonte, data e link original.',
+      'Publicações oficiais e análise jurídica complementar sobre reforma tributária, IBS, CBS, NF-e, NFS-e, ICMS e obrigações acessórias, com fonte, data e link original.',
     link: `${site.url}/radar-tributario`,
     selfLink: `${site.url}/radar-tributario/rss.xml`,
     noticias: noticias.map((noticia) => ({
@@ -28,6 +28,7 @@ export const GET: APIRoute = async () => {
       coletadoEm: noticia.data.coletadoEm,
       resumoOficial: noticia.data.resumoOficial,
       resumo: noticia.data.resumo,
+      naturezaFonte: noticia.data.naturezaFonte,
       quemAfetado: noticia.data.quemAfetado,
     })),
   });

@@ -16,7 +16,7 @@ import {
   type ItemRadarFiltravel,
   type NoticiaRelacionavel,
 } from '../src/lib/radar-filtros.ts';
-import { escaparXml, gerarRss } from '../src/lib/radar-rss.ts';
+import { escaparXml, gerarRss, limparSinopseFeed } from '../src/lib/radar-rss.ts';
 
 const AGORA = Date.parse('2026-12-15T12:00:00Z');
 
@@ -210,4 +210,50 @@ test('rss: gera XML escapado com links, categorias e limite de itens', () => {
   assert.match(xml, /<category>Indústria<\/category>/);
   assert.match(xml, /<dc:creator>WLF Soluções Fiscais<\/dc:creator>/);
   assert.doesNotMatch(xml, /noticia-b/);
+});
+
+test('rss: limpa rodapé de WordPress e usa resumo próprio em itens de análise', () => {
+  assert.equal(
+    limparSinopseFeed(
+      'Texto da sinopse do feed. O post Título apareceu primeiro em Consultor Jurídico .',
+    ),
+    'Texto da sinopse do feed.',
+  );
+  assert.equal(limparSinopseFeed('Sinopse sem rodapé.'), 'Sinopse sem rodapé.');
+
+  const xml = gerarRss({
+    siteUrl: 'https://wlfsolucoesfiscais.online',
+    siteNome: 'WLF Soluções Fiscais',
+    titulo: 'Radar — ConJur',
+    descricao: 'Feed de teste',
+    link: 'https://wlfsolucoesfiscais.online/radar-tributario',
+    selfLink: 'https://wlfsolucoesfiscais.online/radar-tributario/rss.xml',
+    noticias: [
+      {
+        id: 'analise-a',
+        titulo: 'Análise jurídica de teste',
+        categoria: 'Reforma Tributária',
+        coletadoEm: '2026-12-16T12:00:00Z',
+        resumoOficial: 'Sinopse bruta do feed. O post Análise apareceu primeiro em Consultor Jurídico .',
+        resumo: 'Resumo próprio da WLF sobre a análise.',
+        naturezaFonte: 'analise_juridica',
+        quemAfetado: ['Serviços'],
+      },
+      {
+        id: 'oficial-b',
+        titulo: 'Publicação oficial de teste',
+        categoria: 'CBS',
+        coletadoEm: '2026-12-16T12:00:00Z',
+        resumoOficial: 'Trecho oficial da fonte.',
+        resumo: 'Resumo próprio da WLF sobre a publicação.',
+        naturezaFonte: 'oficial',
+        quemAfetado: [],
+      },
+    ],
+  });
+
+  assert.ok(xml.includes('<description>Resumo próprio da WLF sobre a análise.</description>'));
+  assert.ok(!xml.includes('Sinopse bruta do feed'));
+  assert.ok(!xml.includes('apareceu primeiro em'));
+  assert.ok(xml.includes('<description>Trecho oficial da fonte.</description>'));
 });

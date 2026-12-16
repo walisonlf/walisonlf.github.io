@@ -44,7 +44,9 @@ publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.onlin
   afetados e as quatro camadas separadas (o que a publicação informa; interpretação e
   análise; possível impacto empresarial; o que precisa de confirmação oficial). A ConJur é
   análise jurídica complementar e **não confirma obrigação tributária por si só**; falha
-  dela não interrompe as demais fontes.
+  dela não interrompe as demais fontes. No RSS do Radar, itens de análise usam o resumo
+  próprio da WLF; a sinopse do feed é exibida na página como trecho atribuído, sem o
+  rodapé automático do veículo.
 - Agendamento: `.github/workflows/radar.yml` — cron `17 3,9,15,21 * * *` (UTC), ou seja,
   00h, 06h, 12h e 18h de Brasília, além de dispatch manual.
 - O próprio workflow commita notícias/estado/status e dispara o deploy (permissão
