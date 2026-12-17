@@ -1,9 +1,8 @@
-# Proxy de referência — Assistente Fiscal (modo IA assistida)
+# Proxy Cloudflare — Assistente Fiscal (modo IA assistida)
 
-> **Status: não publicado e não ativado.** O site funciona em modo base local, sem
-> backend. Este diretório existe para documentar e testar o contrato do modo IA
-> assistida quando houver hospedagem serverless e segredo próprios aprovados pelo
-> responsável.
+> **Status: Worker Cloudflare integrado ao site.** O site mantém a consulta local
+> como padrão e oferece a análise assistida somente após clique explícito do visitante.
+> A chave do provedor permanece em segredo no ambiente do Worker.
 
 ## O que é
 
@@ -28,31 +27,28 @@ Um handler serverless mínimo (`handler.mjs`) com funções puras (`lib.mjs`) qu
 Em qualquer erro (rede, timeout, 4xx/5xx do provedor, saída inválida ou limite), o
 navegador mantém a **resposta da base local** e mostra um aviso discreto.
 
-## Por que não está ativo
+## Configuração em produção
 
-O site é estático (GitHub Pages). Não há conta de hospedagem serverless nem segredo
-próprio configurados para o proxy. A `AI_API_KEY` existente fica no secret do GitHub
-Actions e é usada apenas pelo Radar; ela **não** é reutilizada no navegador nem
-exposta ao frontend.
+O site é estático (GitHub Pages), enquanto o endpoint de IA roda em Cloudflare Workers.
+O workflow `.github/workflows/deploy-worker.yml` publica `ia-proxy/cloudflare-worker.mjs`
+com Wrangler. O Worker lê `AI_API_KEY` como Secret e recebe as variáveis
+`AI_BASE_URL`, `AI_MODEL`, `ALLOWED_ORIGIN`, `AI_TIMEOUT_MS`, `AI_MAX_TOKENS`
+e `WEB_SEARCH_ENABLED` pelo `wrangler.toml`.
 
-## Como ativar (quando aprovado)
+O build do site precisa manter `PUBLIC_IA_ENDPOINT` apontando para a URL pública do
+Worker. A chave nunca deve ser adicionada ao repositório, ao HTML ou ao frontend.
+O modo IA é iniciado somente quando o visitante clica no botão de análise assistida.
 
-1. Publicar `handler.mjs` em um provedor serverless com suporte a `Request`/`Response`
-   (Netlify Functions, Vercel Edge, Cloudflare Workers ou equivalente), com adaptador
-   que encaminhe a requisição para `criarHandler()`.
-2. Configurar no provedor:
-   - `AI_API_KEY` — segredo do provedor (nunca em variável pública);
-   - `AI_BASE_URL` — ex.: `https://integrate.api.nvidia.com/v1`;
-   - `AI_MODEL` — modelo de chat escolhido e testado pelo responsável;
-   - `ALLOWED_ORIGIN` — `https://wlfsolucoesfiscais.online` (lista separada por vírgula);
-   - opcionais: `AI_TIMEOUT_MS` (padrão 15000), `AI_MAX_TOKENS` (padrão 800, faixa 200–2000).
-3. Definir `PUBLIC_IA_ENDPOINT` no ambiente de build do site com a URL pública do
-   proxy. Sem essa variável, o botão de IA não aparece e o modo local permanece.
-4. Rodar `npm run verify`, publicar e testar com perguntas da base e perguntas fora
-   da base. Confirmar que falha do proxy mantém a resposta local.
-5. Monitorar custo e abuso. O limite em memória é apenas a primeira barreira; em
-   produção com várias instâncias, usar também o limite do provedor e/ou um
-   armazenamento compartilhado.
+## Operação e verificação
+
+1. Para alterar modelo, origem permitida ou limites, revise `wrangler.toml` e o Secret
+   no painel Cloudflare; não publique valores secretos no GitHub.
+2. Rode `npm run verify` antes de integrar alterações.
+3. Após a publicação, teste uma pergunta com correspondência na base, uma pergunta sem
+   correspondência local (para exercitar a busca externa) e uma falha simulada.
+4. Monitore custo e abuso. O limite em memória é apenas uma barreira inicial; em
+   produção com múltiplas instâncias, use também os controles de limite do provedor
+   e/ou armazenamento compartilhado.
 
 ## Limites e cuidados
 
@@ -79,5 +75,6 @@ real ao provedor é feita pelos testes.
 ## Arquivos
 
 - `lib.mjs` — validação, prompt, extração de JSON, validação de saída e limitador.
+- `cloudflare-worker.mjs` — adaptador usado pelo deploy de produção.
 - `handler.mjs` — handler HTTP com `Request`/`Response`.
 - `.env.example` — nomes de variáveis, sem valores secretos.
