@@ -512,7 +512,7 @@ const iaEndpoint =
       const rodape = document.createElement('div');
       rodape.className = 'assistente-relatorio__rodape';
       const confianca = document.createElement('span');
-      confianca.textContent = 'Grau de confiança declarado: '
+      confianca.textContent = 'Sustentação documental declarada: '
         + (saida.certeza === 'alta' ? 'alto' : saida.certeza === 'media' ? 'moderado' : 'limitado');
       rodape.append(confianca);
       if (saida.limitacoes.length > 0) {
