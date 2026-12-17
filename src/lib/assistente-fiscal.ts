@@ -577,7 +577,8 @@ export function montarMensagemWhatsAppAssistente(
   pergunta: string,
   encontrou: boolean,
 ): string {
-  const perguntaLimpa = sanitizarPergunta(pergunta) ?? 'uma dúvida fiscal';
+  const perguntaCompleta = sanitizarPergunta(pergunta) ?? 'uma dúvida fiscal';
+  const perguntaLimpa = perguntaCompleta.length > 180 ? perguntaCompleta.slice(0, 177) + '…' : perguntaCompleta;
   if (encontrou) {
     return `Olá! Consultei o Assistente Fiscal da WLF sobre "${perguntaLimpa}" e gostaria de validar a aplicação na minha empresa.`;
   }
