@@ -47,6 +47,9 @@ jobs:
         env:
           SITE_URL: https://wlfsolucoesfiscais.online
 
+      - name: Validar configuração e bundle do Worker sem publicar
+        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
+
       - name: Verificar links internos
         run: npm run check:links
 
