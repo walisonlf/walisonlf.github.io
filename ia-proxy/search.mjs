@@ -1,10 +1,16 @@
 /**
- * Pesquisa externa sem chave: DuckDuckGo HTML, filtrando resultados para fontes
- * públicas oficiais brasileiras. O conteúdo retornado é tratado como dado não confiável.
+ * Pesquisa externa sem chave: DuckDuckGo HTML, filtrando resultados para
+ * fontes oficiais e publicações técnicas reconhecidas. Resultados secundários
+ * nunca substituem a legislação e são identificados como material técnico.
  */
 const DOMINIOS_OFICIAIS = [
   'gov.br', 'planalto.gov.br', 'confaz.fazenda.gov.br',
   'sped.rfb.gov.br', 'in.gov.br', 'www8.receita.fazenda.gov.br',
+];
+const DOMINIOS_TECNICOS = [
+  'contabeis.com.br', 'conjur.com.br', 'jota.info', 'migalhas.com.br',
+  'econeteditora.com.br', 'iob.com.br', 'taxgroup.com.br',
+  'portaltributario.com.br',
 ];
 function decodificarHtml(valor) {
   return String(valor ?? '').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
@@ -15,18 +21,25 @@ function textoLimpo(valor) {
   return decodificarHtml(String(valor ?? '').replace(/<[^>]*>/g, ' '))
     .replace(/\s+/g, ' ').trim().slice(0, 1100);
 }
-function urlOficial(href) {
+function classificarUrl(href) {
   try {
     const url = new URL(decodificarHtml(href), 'https://duckduckgo.com');
     const final = new URL(url.searchParams.get('uddg') || url.href);
     if (final.protocol !== 'https:') return null;
     const host = final.hostname.toLowerCase();
-    if (!DOMINIOS_OFICIAIS.some((dominio) => host === dominio || host.endsWith('.' + dominio))) return null;
-    return final.href;
+    if (DOMINIOS_OFICIAIS.some((d) => host === d || host.endsWith('.' + d))) {
+      return { url: final.href, oficial: true };
+    }
+    if (DOMINIOS_TECNICOS.some((d) => host === d || host.endsWith('.' + d))) {
+      return { url: final.href, oficial: false };
+    }
+    return null;
   } catch { return null; }
 }
 export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
-  const consulta = pergunta + ' legislação tributária Receita Federal IBS CBS (site:gov.br OR site:planalto.gov.br OR site:confaz.fazenda.gov.br OR site:sped.rfb.gov.br OR site:in.gov.br)';
+  const dominios = [...DOMINIOS_OFICIAIS, ...DOMINIOS_TECNICOS];
+  const filtro = dominios.map((d) => 'site:' + d).join(' OR ');
+  const consulta = pergunta + ' legislação tributária IBS CBS ICMS Reforma Tributária (' + filtro + ')';
   const url = new URL('https://html.duckduckgo.com/html/');
   url.searchParams.set('q', consulta);
   const resposta = await fetchImpl(url.href, {
@@ -38,19 +51,25 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   const resultados = [];
   const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
   for (const match of anchors) {
-    const href = urlOficial(match[1]);
-    if (!href || resultados.some((item) => item.fonteUrl === href)) continue;
+    const classificado = classificarUrl(match[1]);
+    if (!classificado || resultados.some((item) => item.fonteUrl === classificado.url)) continue;
     const trecho = html.slice(match.index, match.index + 2600);
     const snippetMatch = trecho.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/[^>]+>/i);
     const titulo = textoLimpo(match[2]);
     const resumo = textoLimpo(snippetMatch?.[1] ?? '');
     if (!titulo || resumo.length < 35) continue;
     resultados.push({
-      id: 'web-' + (resultados.length + 1), titulo, texto: resumo, tipo: 'legislacao',
+      id: 'web-' + (resultados.length + 1),
+      titulo,
+      texto: resumo,
+      tipo: classificado.oficial ? 'legislacao' : 'guia',
       data: new Date().toISOString().slice(0, 10),
-      fonteNome: new URL(href).hostname, fonteUrl: href,
+      fonteNome: new URL(classificado.url).hostname,
+      fonteUrl: classificado.url,
+      prioridadeOficial: classificado.oficial,
     });
-    if (resultados.length >= 4) break;
   }
-  return resultados;
+  // Legislação e orientação oficial sempre vêm antes de comentários técnicos.
+  resultados.sort((a, b) => Number(b.prioridadeOficial) - Number(a.prioridadeOficial));
+  return resultados.slice(0, 4).map(({ prioridadeOficial, ...item }) => item);
 }

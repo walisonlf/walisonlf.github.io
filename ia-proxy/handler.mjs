@@ -162,9 +162,13 @@ export function criarHandler({
         fontesExternas = await pesquisarFontesOficiais(validacao.payload.pergunta, fetchImpl);
         const idsExistentes = new Set(validacao.payload.trechos.map((item) => item.id));
         const externas = fontesExternas.filter((item) => !idsExistentes.has(item.id));
+        // Reserva espaço para a pesquisa externa: a base local nunca pode
+        // ocupar sozinha os seis lugares e impedir que a web seja consultada.
+        const locaisPrioritarios = validacao.payload.trechos.slice(0, 3);
+        const vagasExternas = Math.max(0, 6 - locaisPrioritarios.length);
         payloadComPesquisa = {
           ...validacao.payload,
-          trechos: [...validacao.payload.trechos, ...externas].slice(0, 6),
+          trechos: [...locaisPrioritarios, ...externas.slice(0, vagasExternas)],
         };
       } catch {
         // A IA ainda pode responder com a base WLF, mas nunca afirma ter pesquisado.

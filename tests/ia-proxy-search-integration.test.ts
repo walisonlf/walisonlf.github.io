@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { criarHandler } from '../ia-proxy/handler.mjs';
+
+test('pesquisa externa recebe espaço mesmo quando a base WLF envia seis trechos', async () => {
+  const locais = Array.from({ length: 6 }, (_, i) => ({
+    id: `wlf-fonte-${i + 1}`,
+    titulo: `Conteúdo WLF ${i + 1}`,
+    texto: 'Conteúdo técnico local de apoio à análise fiscal e tributária.',
+    tipo: 'guia',
+    data: '2026-12-17',
+    fonteNome: 'WLF Soluções Fiscais',
+    fonteUrl: `https://wlfsolucoesfiscais.online/conteudo/${i + 1}`,
+  }));
+  const payload = {
+    pergunta: 'Como a CBS e o IBS afetam uma empresa em 2027?',
+    trechos: locais,
+    locale: 'pt-BR',
+    schemaVersao: 1,
+  };
+  let corpoEnviado: any;
+  const fetchSimulado = async (url: string, init?: RequestInit) => {
+    if (url.includes('duckduckgo.com/html')) {
+      return new Response(`
+        <div class="result">
+          <a class="result__a" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.gov.br%2Freceitafederal%2Fpt-br%2Fassuntos%2Freforma-tributaria">Receita Federal — Reforma Tributária</a>
+          <a class="result__snippet">Orientações oficiais sobre a implantação da reforma tributária e as obrigações dos contribuintes.</a>
+        </div>`);
+    }
+    corpoEnviado = JSON.parse(String(init?.body));
+    return new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({
+        resposta: 'A implantação deve ser avaliada conforme as regras oficiais e a situação da empresa. A fonte externa localizada deve ser conferida integralmente antes de qualquer parametrização.',
+        fontes: ['web-1'],
+        tipo: 'regulamentacao',
+        certeza: 'media',
+        limitacoes: ['O resultado de busca é um resumo; consulte o ato oficial completo.'],
+        validacaoHumana: true,
+      }) } }],
+      usage: { prompt_tokens: 200, completion_tokens: 100 },
+    }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  const handler = criarHandler({
+    fetchImpl: fetchSimulado as unknown as typeof fetch,
+    env: {
+      AI_API_KEY: 'chave-teste',
+      AI_BASE_URL: 'https://integrate.api.nvidia.com/v1',
+      AI_MODEL: 'modelo-teste',
+      ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
+      WEB_SEARCH_ENABLED: 'true',
+    },
+  });
+  const response = await handler(new Request('https://worker.example/assistente', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: 'https://wlfsolucoesfiscais.online',
+    },
+    body: JSON.stringify(payload),
+  }));
+  assert.equal(response.status, 200);
+  assert.equal(corpoEnviado.messages[1].content.includes('Receita Federal — Reforma Tributária'), true);
+  const trechos = JSON.parse(corpoEnviado.messages[1].content.match(/\{[\s\S]*\}/)?.[0] ?? '{}').trechos;
+  assert.equal(trechos.length, 4);
+  assert.equal(trechos.filter((item: any) => item.id.startsWith('wlf-')).length, 3);
+  assert.equal(trechos.some((item: any) => item.id === 'web-1'), true);
+  const json = await response.json();
+  assert.equal(json.pesquisaExterna, true);
+  assert.equal(json.fontesExternas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');
+});
