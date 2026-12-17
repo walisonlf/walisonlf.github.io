@@ -234,6 +234,19 @@ test('assistente: payload da IA usa só os trechos recuperados e sanitizados', (
   assert.equal(montarPayloadIA('   ', resultado.entradas), null);
 });
 
+test('assistente: converte fontes internas relativas para HTTPS no payload da IA', () => {
+  const resultado = buscarNaBase('O que é o IBS?', base);
+  assert.ok(resultado.encontrou);
+  const entradaInterna = {
+    ...resultado.entradas[0],
+    fonteOficial: undefined,
+    fonteUrl: '/servicos-e-planos',
+  };
+  const payload = montarPayloadIA('O que é o IBS?', [entradaInterna]);
+  assert.ok(payload);
+  assert.equal(payload.trechos[0].fonteUrl, 'https://wlfsolucoesfiscais.online/servicos-e-planos');
+});
+
 test('assistente: validação da resposta de IA rejeita fonte ausente, URL externa e HTML', () => {
   const resultado = buscarNaBase('O que é o IBS?', base);
   const payload = montarPayloadIA('O que é o IBS?', resultado.entradas);
