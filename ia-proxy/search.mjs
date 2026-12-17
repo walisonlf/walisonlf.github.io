@@ -88,7 +88,7 @@ const FONTES_NORMATIVAS_REFORMA = [
 ];
 
 async function pesquisarNormasPrimarias(pergunta, fetchImpl) {
-  if (!/\\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo)\\b/i.test(pergunta)) return [];
+  if (!/\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo)\b/i.test(pergunta)) return [];
   const selecionadas = await Promise.all(FONTES_NORMATIVAS_REFORMA.map(async (fonte) => {
     const item = await enriquecerComConteudo({ ...fonte, texto: '' }, fetchImpl);
     return item.conteudoPagina ? item : null;
