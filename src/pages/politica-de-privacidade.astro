@@ -21,7 +21,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
     meta={[
       { icone: 'shield', texto: 'Compromisso com transparência e minimização' },
       { icone: 'lock', texto: 'Ferramentas calculam no navegador' },
-      { icone: 'refresh', texto: `Última atualização: 14/12/2026` },
+      { icone: 'refresh', texto: `Última atualização: 17/12/2026` },
     ]}
   />
 
@@ -69,10 +69,18 @@ import { urlWhatsApp } from '../lib/whatsapp';
             <code>localStorage</code> do navegador. Esses dados ficam no seu dispositivo e não são
             enviados para servidores da WLF.
           </li>
+          <li>
+            <strong>Consulta opcional com IA assistida:</strong> se esse recurso estiver habilitado
+            na publicação, somente após o clique no botão específico, a pergunta digitada e até
+            quatro trechos públicos recuperados da base são enviados ao endpoint de proxy configurado
+            pela WLF. Arquivos, XML, SPED, cadastros e dados salvos localmente não integram esse envio.
+          </li>
         </ul>
         <p>
           A WLF não solicita dados pessoais sensíveis no site e orienta que você não digite
-          informações confidenciais nos campos das ferramentas. As ferramentas não recebem arquivos.
+          informações confidenciais nos campos das ferramentas. No Analisador Fiscal, os arquivos
+          selecionados pelo usuário são lidos e processados localmente no navegador; não são enviados
+          ao servidor da WLF. As demais ferramentas não precisam de arquivos para funcionar.
         </p>
 
         <h2>3. Para que os dados são usados</h2>
@@ -101,6 +109,11 @@ import { urlWhatsApp } from '../lib/whatsapp';
           <li>Provedores de hospedagem e infraestrutura do site.</li>
           <li>WhatsApp/Meta, quando você escolhe esse canal de contato.</li>
           <li>LinkedIn, quando você acessa o perfil profissional.</li>
+          <li>
+            Infraestrutura de proxy e provedor de modelo de IA, somente se a IA assistida estiver
+            habilitada e você acionar voluntariamente o recurso. O tratamento realizado por esses
+            terceiros segue também suas próprias políticas.
+          </li>
           <li>Prestadores necessários à execução de um serviço contratado, sempre com dever de confidencialidade.</li>
           <li>Autoridades públicas, quando houver obrigação legal.</li>
         </ul>
@@ -117,6 +130,15 @@ import { urlWhatsApp } from '../lib/whatsapp';
           e, se você optar por salvar o resumo, guarda apenas contagens e códigos — sem nomes nem
           conteúdo dos arquivos. Você pode limpar esses dados em cada ferramenta ou pelo navegador a
           qualquer momento; isso não afeta o acesso ao site.
+        </p>
+        <p>
+          Na consulta local do Assistente Fiscal, a pergunta permanece no navegador. Se a IA assistida
+          estiver habilitada, o envio só ocorre depois de você clicar em “Complementar com IA
+          assistida”: são enviados a pergunta e os trechos públicos recuperados, não arquivos ou
+          informações armazenadas pelas outras ferramentas. A publicação atual mantém esse modo
+          desativado. Não inclua nomes de clientes, dados pessoais ou informações fiscais
+          confidenciais. Antes de habilitar o recurso, devem ser verificadas as condições do proxy
+          e do provedor de IA utilizado.
         </p>
         <p>
           Se o provedor de hospedagem ou algum serviço incorporado utilizar cookies técnicos, isso
@@ -182,7 +204,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
         </p>
 
         <p class="legal__atualizacao">
-          <Icon name="refresh" size={14} /> Última atualização: 14 de dezembro de 2026. Este documento
+          <Icon name="refresh" size={14} /> Última atualização: 17 de dezembro de 2026. Este documento
           é informativo e não substitui orientação jurídica específica.
         </p>
       </article>
