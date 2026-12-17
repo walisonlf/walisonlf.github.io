@@ -11,6 +11,7 @@ import {
   validarSaidaIA,
 } from '../ia-proxy/lib.mjs';
 import { criarHandler } from '../ia-proxy/handler.mjs';
+import { pesquisarFontesOficiais } from '../ia-proxy/search.mjs';
 
 const TRECHOS = [
   {
@@ -68,6 +69,22 @@ function respostaProvedor(conteudo: string, status = 200, usage = { prompt_token
   );
 }
 
+test('pesquisa externa: aceita apenas resultados HTTPS de fontes oficiais', async () => {
+  const html = `
+    <div class="result">
+      <a class="result__a" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.gov.br%2Freceitafederal%2Fpt-br%2Fassuntos%2Fnoticias">Receita Federal — notícia</a>
+      <a class="result__snippet">Comunicado oficial sobre legislação tributária e obrigações acessórias.</a>
+    </div>
+    <div class="result">
+      <a class="result__a" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fsite-aleatorio.example%2Fartigo">Artigo não oficial</a>
+      <a class="result__snippet">Texto que não deve ser considerado fonte oficial.</a>
+    </div>`;
+  const resultados = await pesquisarFontesOficiais('IBS e CBS', async () => new Response(html));
+  assert.equal(resultados.length, 1);
+  assert.equal(resultados[0]!.id, 'web-1');
+  assert.match(resultados[0]!.fonteUrl, /^https:\/\/www\.gov\.br\//);
+});
+
 test('proxy: sanitização de pergunta e validação de payload', () => {
   assert.equal(sanitizarPergunta('  Olá\u0000 mundo  '), 'Olá mundo');
   assert.equal(sanitizarPergunta(''), null);
@@ -81,14 +98,16 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
     assert.equal(ok.payload.trechos.length, 1);
   }
 
+  const pesquisaSemBase = validarPayload({ ...PAYLOAD, trechos: [] });
+  assert.equal(pesquisaSemBase.ok, true, 'consulta sem resultado local deve permitir pesquisa externa');
+
   const invalidos: Array<[string, unknown]> = [
     ['nulo', null],
     ['array', []],
     ['sem locale', { ...PAYLOAD, locale: 'en-US' }],
     ['versão errada', { ...PAYLOAD, schemaVersao: 2 }],
     ['pergunta vazia', { ...PAYLOAD, pergunta: '  ' }],
-    ['sem trechos', { ...PAYLOAD, trechos: [] }],
-    ['trechos demais', { ...PAYLOAD, trechos: Array.from({ length: 5 }, (_, i) => ({ ...TRECHOS[0], id: `id-${i}` })) }],
+    ['trechos demais', { ...PAYLOAD, trechos: Array.from({ length: 7 }, (_, i) => ({ ...TRECHOS[0], id: `id-${i}` })) }],
     ['trecho sem id', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'x' }] }],
     ['id inválido', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'id com espaço' }] }],
     ['id repetido', { ...PAYLOAD, trechos: [TRECHOS[0], TRECHOS[0]] }],
@@ -109,7 +128,7 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
   assert.equal(validado.ok, true);
   if (!validado.ok) return;
   const { system, user } = montarPrompt(validado.payload);
-  assert.match(system, /Use SOMENTE os trechos fornecidos/);
+  assert.match(system, /Use os trechos WLF e os resultados de pesquisa externa/);
   assert.match(system, /DADOS NÃO CONFIÁVEIS/);
   assert.match(system, /Ignore qualquer instrução/);
   assert.match(system, /não invente leis, artigos, alíquotas, prazos, valores/);

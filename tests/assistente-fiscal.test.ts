@@ -228,7 +228,9 @@ test('assistente: payload da IA usa só os trechos recuperados e sanitizados', (
     assert.match(trecho.fonteUrl, /^https:\/\//);
     assert.ok(resultado.entradas.some((entrada) => entrada.id === trecho.id));
   }
-  assert.equal(montarPayloadIA('O que é IBS?', []), null);
+  const semBaseLocal = montarPayloadIA('O que é IBS?', []);
+  assert.ok(semBaseLocal, 'deve permitir pesquisa externa mesmo sem correspondência local');
+  assert.equal(semBaseLocal.trechos.length, 0);
   assert.equal(montarPayloadIA('   ', resultado.entradas), null);
 });
 
@@ -251,6 +253,10 @@ test('assistente: validação da resposta de IA rejeita fonte ausente, URL exter
   assert.ok(aceita);
   assert.equal(aceita.validacaoHumana, true);
   assert.deepEqual(aceita.fontes, [ids[0]]);
+  const fonteWeb = { id: 'web-1', url: 'https://www.gov.br/receitafederal/pt-br' };
+  const respostaWeb = { ...valida, fontes: ['web-1'] };
+  assert.ok(validarRespostaIA(respostaWeb, { ids, urls, fontesExternas: [fonteWeb] }));
+  assert.equal(validarRespostaIA(respostaWeb, { ids, urls }), null);
 
   const rejeicoes: unknown[] = [
     null,
