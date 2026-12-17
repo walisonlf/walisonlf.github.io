@@ -259,6 +259,7 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(chamadas[0]!.url, 'https://integrate.api.nvidia.com/v1/chat/completions');
   const headers = chamadas[0]!.init.headers as Record<string, string>;
   assert.equal(headers.authorization, `Bearer ${ENV.AI_API_KEY}`);
+  assert.equal(headers.accept, 'text/event-stream');
   const corpoEnviado = JSON.parse(String(chamadas[0]!.init.body));
   assert.equal(corpoEnviado.model, 'modelo-de-teste');
   assert.equal(corpoEnviado.max_tokens, 3000);
@@ -283,7 +284,7 @@ test('proxy: consome SSE realista em fluxo, acumula JSON e contabiliza tokens', 
     { choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 155, completion_tokens: 245 } },
   ];
   const corpo = eventos.map((evento) => 'data: ' + JSON.stringify(evento) + '\n\n').join('')
-    + 'data: [DONE]\\n\\n';
+    + 'data: [DONE]\n\n';
   const handler = criarHandler({
     fetchImpl: async () => new Response(corpo, {
       status: 200,
