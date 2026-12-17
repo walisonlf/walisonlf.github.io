@@ -188,10 +188,10 @@ export function criarHandler({
     }
     const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
-      6000,
-      Math.max(2000, Number(env.AI_MAX_TOKENS ?? 4800) || 4800),
+      3600,
+      Math.max(1600, Number(env.AI_MAX_TOKENS ?? 3000) || 3000),
     );
-    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 45000) || 45000);
+    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 90000) || 90000);
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), limiteTempo);
     const inicio = agora();
