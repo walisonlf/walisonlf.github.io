@@ -188,7 +188,7 @@ export function criarHandler({
     }
     const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
-      3600,
+      6000,
       Math.max(2000, Number(env.AI_MAX_TOKENS ?? 4800) || 4800),
     );
     const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 45000) || 45000);
