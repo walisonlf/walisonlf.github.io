@@ -146,7 +146,7 @@ function validarDocumentoNFe(valor) {
   for (const uf of ['ufOrigem', 'ufDestino']) {
     if (valor[uf] !== null && (typeof valor[uf] !== 'string' || !/^[A-Z]{2}$/.test(valor[uf]))) return null;
   }
-  if (valor.regimeEmitente !== null && !['1', '2', '3'].includes(valor.regimeEmitente)) return null;
+  if (valor.regimeEmitente !== null && !['1', '2', '3', '4'].includes(valor.regimeEmitente)) return null;
   if (valor.indicadorIEdestinatario !== null && !['1', '2', '9'].includes(valor.indicadorIEdestinatario)) return null;
   if (!Number.isInteger(valor.quantidadeItens) || valor.quantidadeItens < 1 || valor.quantidadeItens > 100000) return null;
   if (!Number.isInteger(valor.gruposTributariosOmitidos) || valor.gruposTributariosOmitidos < 0 || valor.gruposTributariosOmitidos > 100000) return null;
@@ -161,6 +161,9 @@ function validarDocumentoNFe(valor) {
       || !chavesPermitidas(grupo, CAMPOS_GRUPO_NFE)
       || CAMPOS_GRUPO_NFE.some((campo) => !Object.hasOwn(grupo, campo))) return null;
     if (CODIGOS_GRUPO_NFE.some((campo) => !codigoNFe(grupo[campo], campo === 'ncm' ? 8 : campo === 'cest' ? 7 : campo === 'cfop' ? 4 : 8))) return null;
+    if (grupo.ncm !== null && !/^\\d{8}$/.test(grupo.ncm)) return null;
+    if (grupo.cest !== null && !/^\\d{7}$/.test(grupo.cest)) return null;
+    if (grupo.cfop !== null && !/^\\d{4}$/.test(grupo.cfop)) return null;
     if (!Number.isInteger(grupo.quantidadeItens) || grupo.quantidadeItens < 1 || grupo.quantidadeItens > valor.quantidadeItens) return null;
     if (NUMEROS_GRUPO_NFE.some((campo) => {
       const teto = campo.startsWith('aliquota') ? 100 : 1_000_000_000_000;
