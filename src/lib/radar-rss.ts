@@ -2,6 +2,8 @@
  * Geração de RSS 2.0 para o Radar Tributário (feed geral e feeds por tema).
  */
 
+import { limparRodapeWordPress } from '../../radar/lib/limpeza-fonte.mjs';
+
 export interface NoticiaRss {
   id: string;
   titulo: string;
@@ -32,14 +34,10 @@ export interface OpcoesFeedRss {
 /**
  * Remove o rodapé automático de plugins WordPress ("O post ... apareceu primeiro em ...")
  * que algumas fontes incluem no fim da sinopse do feed, preservando o trecho informativo.
+ * A mesma limpeza é aplicada na coleta (radar/lib/limpeza-fonte.mjs).
  */
 export function limparSinopseFeed(valor: string | null | undefined): string {
-  return String(valor ?? '')
-    .replace(
-      /\s*(?:O post|The post)\b[\s\S]*?(?:apareceu primeiro em|appeared first on)\b[\s\S]*?\.?\s*$/i,
-      '',
-    )
-    .trim();
+  return limparRodapeWordPress(valor);
 }
 
 export function escaparXml(valor: string): string {

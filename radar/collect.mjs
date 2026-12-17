@@ -15,6 +15,7 @@ import { baixar } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
 import { classificarItem, itemForaDoRadar, pareceFiscal } from './lib/classify.mjs';
 import { derivarStatusVerificacao } from './lib/status.mjs';
+import { limparRodapeWordPress } from './lib/limpeza-fonte.mjs';
 import { enriquecerItem } from './lib/enrich.mjs';
 import {
   iaConfigurada,
@@ -271,7 +272,7 @@ for (const fonte of fontesAtivas) {
         categoria: conteudo.categoria,
         relevancia: conteudo.relevancia,
         motivoRelevancia: conteudo.motivoRelevancia,
-        resumoOficial: truncar(base.resumoOriginal, 1500),
+        resumoOficial: truncar(limparRodapeWordPress(base.resumoOriginal), 1500),
         resumo: conteudo.resumo,
         analiseWlf: conteudo.analiseWlf,
         origemResumo: conteudo.origemResumo,
