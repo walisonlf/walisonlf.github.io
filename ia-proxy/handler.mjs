@@ -246,6 +246,7 @@ export function criarHandler({
         {
           resposta: saida,
           fontesExternas: fontesExternas.filter((fonte) => saida.fontes.includes(fonte.id)).map(({ id, titulo, fonteNome, fonteUrl, data, fonteContexto }) => ({ id, titulo, nome: fonteNome, url: fonteUrl, data, fonteContexto })),
+          fontesExternasEncontradas: fontesExternas.map(({ id, titulo, fonteNome, fonteUrl, data, fonteContexto }) => ({ id, titulo, nome: fonteNome, url: fonteUrl, data, fonteContexto })),
           pesquisaExterna: fontesExternas.length > 0,
           modelo,
           uso: {
