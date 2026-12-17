@@ -319,7 +319,8 @@ export function extrairResumoNFe(xml: string): DocumentoNFeIA {
         const valorAtual = existente[campo];
         const valorNovo = grupo[campo];
         if (typeof valorAtual === 'number' && typeof valorNovo === 'number') {
-          existente[campo] = arredondar(valorAtual + valorNovo);
+          const agregado = existente as unknown as Record<string, number>;
+          agregado[campo] = arredondar(valorAtual + valorNovo);
         }
       }
     }
