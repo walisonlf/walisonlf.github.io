@@ -177,9 +177,9 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
           <div class="assistente-ia__topo">
             <span class="assistente-selo assistente-selo--gold">
               <Icon name="sparkles" size={13} />
-              Modo IA assistida (opcional)
+              Assistente IA com pesquisa externa
             </span>
-            <span class="assistente-selo assistente-selo--neutral">Complementar à base local</span>
+            <span class="assistente-selo assistente-selo--neutral">WLF + fontes oficiais</span>
           </div>
           <p class="small muted">
             Envia apenas a pergunta e os trechos públicos recuperados para um proxy próprio. A
@@ -189,7 +189,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
           <div>
             <button type="button" class="btn btn--outline btn--sm" data-assistente-ia-btn>
               <Icon name="sparkles" size={15} />
-              Complementar com IA assistida
+              Pesquisar na internet e responder com IA
             </button>
           </div>
           <p class="assistente-ia__status small" data-assistente-ia-status role="status" aria-live="polite"></p>
@@ -506,7 +506,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       }
 
       resetarIA();
-      if (iaCaixa && iaEndpoint && resultado.encontrou) iaCaixa.hidden = false;
+      if (iaCaixa && iaEndpoint) iaCaixa.hidden = false;
 
       if (rolar) {
         resultadoEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -608,7 +608,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
     }
 
     async function solicitarIA(): Promise<void> {
-      if (!ultimoResultado || !ultimoResultado.encontrou || !iaEndpoint) return;
+      if (!ultimoResultado || !iaEndpoint) return;
       if (!/^https:\/\//i.test(iaEndpoint)) return;
       const payload = montarPayloadIA(ultimoResultado.pergunta, ultimoResultado.entradas);
       if (!payload) return;
@@ -618,7 +618,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         iaBtn.textContent = 'Consultando IA assistida…';
       }
       if (iaStatus) {
-        iaStatus.textContent = 'Enviando pergunta e trechos públicos ao proxy configurado…';
+        iaStatus.textContent = 'Pesquisando fontes oficiais e preparando a análise…';
         iaStatus.classList.remove('assistente-ia__status--erro');
       }
 
@@ -638,11 +638,11 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         }
         const ids = payload.trechos.map((trecho) => trecho.id);
         const urls = payload.trechos.map((trecho) => trecho.fonteUrl);
-        const validada = validarRespostaIA(dados.resposta, { ids, urls });
+        const fontesExternas = Array.isArray((dados as any).fontesExternas) ? (dados as any).fontesExternas.filter((fonte: any) => fonte && typeof fonte.id === 'string' && typeof fonte.url === 'string' && /^https:\/\//.test(fonte.url)) : [];\n        const validada = validarRespostaIA(dados.resposta, { ids, urls, fontesExternas });
         if (!validada) throw new Error('saída inválida');
 
         renderizarRespostaIA(validada, dados as Record<string, unknown>);
-        if (iaStatus) iaStatus.textContent = 'Resposta assistida validada. A base local continua como referência principal.';
+        if (iaStatus) iaStatus.textContent = 'Resposta gerada com IA. Confira as fontes oficiais apresentadas antes de aplicar.';
         if (iaBtn) {
           iaBtn.disabled = true;
           iaBtn.textContent = 'Resposta assistida exibida';
@@ -652,7 +652,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         if (iaStatus) {
           iaStatus.textContent =
             `Não foi possível obter a resposta assistida (${motivo}). ` +
-            'A resposta da base local acima permanece válida e é a única exibida.';
+            'A resposta local permanece disponível; tente novamente em instantes.';
           iaStatus.classList.add('assistente-ia__status--erro');
         }
         if (iaBtn) {
