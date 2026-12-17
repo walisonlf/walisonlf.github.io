@@ -178,6 +178,7 @@ test('fallback de pesquisa recupera texto de atos primários oficiais quando o �
   const fontes = await pesquisarFontesOficiais('Diferenças entre IBS e CBS na Reforma Tributária', fetchRealista as typeof fetch);
   assert.ok(fontes.length >= 1);
   assert.ok(fontes.some((fonte) => fonte.id === 'web-normativa-lc214'));
+  assert.ok(fontes.some((fonte) => fonte.id === 'web-rfb-orientacoes-reforma'));
   assert.ok(fontes.every((fonte) => fonte.fonteContexto === 'conteúdo textual da página recuperado'));
   assert.ok(chamadas.some((url) => url.includes('lcp214compilado.htm')));
 });
