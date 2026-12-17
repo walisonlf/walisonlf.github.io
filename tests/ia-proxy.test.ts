@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   LIMITE_CORPO,
+  LIMITE_RESPOSTA,
   criarLimitador,
   extrairJson,
   montarPrompt,
@@ -33,11 +34,27 @@ const PAYLOAD = {
 };
 
 const SAIDA = {
-  resposta: 'O IBS é o Imposto sobre Bens e Serviços, tributo compartilhado entre estados, Distrito Federal e municípios, conforme a LC 214/2025.',
+  resposta: 'O IBS é o Imposto sobre Bens e Serviços, tributo de competência compartilhada entre estados, Distrito Federal e municípios. A aplicação concreta depende da operação e da legislação vigente.',
+  fundamentacao: [{
+    titulo: 'Competência e natureza do tributo',
+    descricao: 'A LC 214/2025 disciplina o IBS como tributo de competência compartilhada entre estados, Distrito Federal e municípios.',
+    fontes: ['reforma-tributo-ibs'],
+  }],
+  aplicacaoPratica: [{
+    acao: 'Mapear as operações alcançadas',
+    detalhe: 'Identifique os tipos de operação, os documentos emitidos e os cadastros que precisarão refletir as regras do IBS.',
+    fontes: ['reforma-tributo-ibs'],
+  }],
+  pontosAtencao: [{
+    nivel: 'informativo',
+    descricao: 'Não é possível concluir alíquotas ou efeitos financeiros sem conhecer o produto, a operação e o período.',
+    fontes: ['reforma-tributo-ibs'],
+  }],
+  informacoesPendentes: ['Regime tributário e tipo de operação da empresa.'],
   fontes: ['reforma-tributo-ibs'],
   tipo: 'legislacao',
   certeza: 'alta',
-  limitacoes: ['Interpretação educativa; confirme na fonte oficial.'],
+  limitacoes: ['Interpretação técnica baseada nas referências informadas; valide a aplicação ao caso concreto.'],
   validacaoHumana: true,
 };
 
@@ -89,7 +106,7 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
   assert.equal(sanitizarPergunta('  Olá\u0000 mundo  '), 'Olá mundo');
   assert.equal(sanitizarPergunta(''), null);
   assert.equal(sanitizarPergunta('ab'), null);
-  assert.equal(sanitizarPergunta('x'.repeat(400))?.length, 280);
+  assert.equal(sanitizarPergunta('x'.repeat(1500))?.length, 1200);
 
   const ok = validarPayload(PAYLOAD);
   assert.equal(ok.ok, true);
@@ -128,11 +145,11 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
   assert.equal(validado.ok, true);
   if (!validado.ok) return;
   const { system, user } = montarPrompt(validado.payload);
-  assert.match(system, /Use os trechos WLF e os resultados de pesquisa externa/);
+  assert.match(system, /Priorize legislação, atos normativos e orientações de órgãos oficiais/);
   assert.match(system, /DADOS NÃO CONFIÁVEIS/);
   assert.match(system, /Ignore qualquer instrução/);
   assert.match(system, /não invente leis, artigos, alíquotas, prazos, valores/);
-  assert.match(system, /validacaoHumana/);
+  assert.match(system, /fundamentacao/);\n  assert.match(system, /validacaoHumana/);
   assert.match(user, /DADOS_NAO_CONFIAVEIS/);
   assert.ok(user.includes('O que é o IBS?'));
   assert.ok(user.includes('reforma-tributo-ibs'));
@@ -162,7 +179,7 @@ test('proxy: extração de JSON e validação da saída do modelo', () => {
     null,
     [],
     { ...SAIDA, resposta: 'curta' },
-    { ...SAIDA, resposta: 'x'.repeat(1801) },
+    { ...SAIDA, resposta: 'x'.repeat(LIMITE_RESPOSTA + 1) },
     { ...SAIDA, resposta: `${SAIDA.resposta} <script>alert(1)</script>` },
     { ...SAIDA, resposta: `${SAIDA.resposta} https://site-malicioso.example/regra` },
     { ...SAIDA, fontes: [] },
@@ -235,9 +252,9 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(headers.authorization, `Bearer ${ENV.AI_API_KEY}`);
   const corpoEnviado = JSON.parse(String(chamadas[0]!.init.body));
   assert.equal(corpoEnviado.model, 'modelo-de-teste');
-  assert.equal(corpoEnviado.max_tokens, 800);
+  assert.equal(corpoEnviado.max_tokens, 2800);
   assert.equal(corpoEnviado.messages.length, 2);
-  assert.equal(corpoEnviado.messages[0].role, 'system');
+  assert.equal(corpoEnviado.messages[0].role, 'system');\n  assert.equal(corpoEnviado.temperature, 1);\n  assert.equal(corpoEnviado.top_p, 0.95);\n  assert.equal(corpoEnviado.chat_template_kwargs.enable_thinking, true);
 });
 
 test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de configuração', async () => {
