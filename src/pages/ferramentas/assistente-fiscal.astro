@@ -203,6 +203,7 @@ const iaEndpoint =
 <script>
   import {
     LIMITE_PERGUNTA,
+    LIMITE_HISTORICO_ASSISTENTE,
     ROTULOS_TIPO_ASSISTENTE,
     buscarNaBase,
     montarMensagemWhatsAppAssistente,
@@ -210,6 +211,7 @@ const iaEndpoint =
     sanitizarPergunta,
     validarRespostaIA,
     type EntradaAssistente,
+    type MensagemAssistente,
     type RespostaIA,
     type ResultadoConsulta,
   } from '../../lib/assistente-fiscal';
@@ -230,6 +232,7 @@ const iaEndpoint =
     const fallbackTitulo = raiz.querySelector<HTMLElement>('[data-assistente-fallback-titulo]');
     const entradasEl = raiz.querySelector<HTMLElement>('[data-assistente-entradas]');
     const listaEl = raiz.querySelector<HTMLElement>('[data-assistente-lista]');
+    const conversaEl = raiz.querySelector<HTMLElement>('[data-assistente-historico]');
     const whatsappEl = raiz.querySelector<HTMLAnchorElement>('[data-assistente-whatsapp]');
     const imprimirBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-imprimir]');
     const limparBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-limpar]');
@@ -249,7 +252,11 @@ const iaEndpoint =
     }
 
     let ultimoResultado: ResultadoConsulta | null = null;
+    let ultimoPayload: ReturnType<typeof montarPayloadIA> = null;
     let controladorAtual: AbortController | null = null;
+    let historicoConversa: MensagemAssistente[] = [];
+    let contextoDoTurno: MensagemAssistente[] = [];
+    let turnoAssistenteRegistrado = false;
 
     function linkSeguro(href: string): string | null {
       if (/^\/(?!\/)[a-z0-9\-/?#=&._~]*$/i.test(href)) return href;
@@ -271,8 +278,7 @@ const iaEndpoint =
     }
 
     function atualizarContador(): void {
-      const tamanho = campo?.value.length ?? 0;
-      if (contador) contador.textContent = tamanho + '/' + LIMITE_PERGUNTA;
+      if (contador) contador.textContent = (campo?.value.length ?? 0) + '/' + LIMITE_PERGUNTA;
     }
 
     function mostrarErro(mensagem: string): void {
@@ -292,6 +298,25 @@ const iaEndpoint =
       return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : valor;
     }
 
+    function adicionarMensagem(role: 'user' | 'assistant', texto: string): void {
+      if (!conversaEl || !texto.trim()) return;
+      const cartao = document.createElement('article');
+      cartao.className = role === 'user'
+        ? 'assistente-chat-mensagem assistente-chat-mensagem--user'
+        : 'assistente-chat-mensagem assistente-chat-mensagem--assistant';
+
+      const rotulo = document.createElement('span');
+      rotulo.className = 'assistente-chat-mensagem__rotulo';
+      rotulo.textContent = role === 'user' ? 'Você' : 'Assistente de Inteligência Fiscal WLF';
+
+      const corpo = document.createElement('p');
+      corpo.className = 'assistente-chat-mensagem__texto';
+      corpo.textContent = texto;
+
+      cartao.append(rotulo, corpo);
+      conversaEl.append(cartao);
+    }
+
     function renderizarEntradas(entradas: ResultadoConsulta['entradas']): void {
       if (!listaEl) return;
       listaEl.replaceChildren();
@@ -303,7 +328,7 @@ const iaEndpoint =
         topo.className = 'assistente-entrada__topo';
         const tipo = document.createElement('span');
         tipo.className = 'assistente-selo assistente-selo--neutral';
-        tipo.textContent = ROTULOS_TIPO_ASSISTENTE[entrada.tipo] ?? 'Conteúdo WLF';
+        tipo.textContent = ROTULOS_TIPO_ASSISTENTE[entrada.tipo] ?? 'Conteúdo fiscal';
         topo.append(tipo);
 
         const data = document.createElement('span');
@@ -323,7 +348,6 @@ const iaEndpoint =
         links.className = 'assistente-entrada__links';
         const interno = criarLink(entrada.href, 'Ler conteúdo na WLF', false);
         if (interno) links.append(interno);
-
         const urlFonte = entrada.fonteOficial?.url
           ?? (/^https:\/\//.test(entrada.fonteUrl) ? entrada.fonteUrl : null);
         if (urlFonte) {
@@ -335,65 +359,178 @@ const iaEndpoint =
       });
     }
 
+    function criarSecao(titulo: string, classe = ''): { secao: HTMLElement; corpo: HTMLElement } {
+      const secao = document.createElement('section');
+      secao.className = 'assistente-relatorio__secao ' + classe;
+      const h3 = document.createElement('h3');
+      h3.className = 'assistente-bloco-titulo';
+      h3.textContent = titulo;
+      const corpo = document.createElement('div');
+      corpo.className = 'assistente-relatorio__corpo';
+      secao.append(h3, corpo);
+      return { secao, corpo };
+    }
+
+    function fontesPorIds(
+      ids: string[],
+      dados: Record<string, unknown>,
+      pai: HTMLElement,
+    ): void {
+      const links = document.createElement('div');
+      links.className = 'assistente-ia__fontes';
+      const externas = Array.isArray(dados.fontesExternas)
+        ? dados.fontesExternas as Array<Record<string, unknown>>
+        : [];
+
+      ids.forEach((id) => {
+        const local = ultimoPayload?.trechos.find((item) => item.id === id);
+        const entrada = ultimoResultado?.entradas.find((item) => item.id === id);
+        if (local) {
+          const destino = entrada?.href ?? local.fonteUrl;
+          const rotulo = entrada?.fonteOficial?.nome ?? local.fonteNome;
+          const link = criarLink(destino, rotulo + ': ' + local.titulo, /^https:\/\//.test(destino));
+          if (link) links.append(link);
+          return;
+        }
+        const externa = externas.find((fonte) => fonte.id === id);
+        if (externa && typeof externa.url === 'string' && /^https:\/\//.test(externa.url)) {
+          const nome = typeof externa.nome === 'string' ? externa.nome : 'Fonte externa';
+          const titulo = typeof externa.titulo === 'string' ? externa.titulo : nome;
+          const data = typeof externa.data === 'string' ? ' · ' + formatarData(externa.data) : '';
+          const link = criarLink(externa.url, nome + ': ' + titulo + data, true);
+          if (link) links.append(link);
+        }
+      });
+
+      if (links.childElementCount > 0) pai.append(links);
+    }
+
     function renderizarRespostaIA(saida: RespostaIA, dados: Record<string, unknown>): void {
       if (!iaResultado) return;
       iaResultado.replaceChildren();
       iaResultado.hidden = false;
 
-      const topo = document.createElement('div');
-      topo.className = 'assistente-entrada__topo';
+      const cartao = document.createElement('article');
+      cartao.className = 'assistente-relatorio';
+
+      const cabecalho = document.createElement('div');
+      cabecalho.className = 'assistente-relatorio__cabecalho';
       const selo = document.createElement('span');
       selo.className = 'assistente-selo assistente-selo--gold';
-      selo.textContent = 'Resposta com IA e pesquisa';
-      topo.append(selo);
-
+      selo.textContent = 'Análise técnica assistida por IA';
       const tipo = document.createElement('span');
       tipo.className = 'assistente-selo assistente-selo--neutral';
-      tipo.textContent = ROTULOS_TIPO_ASSISTENTE[saida.tipo] ?? 'Conteúdo fiscal';
-      topo.append(tipo);
-      iaResultado.append(topo);
+      tipo.textContent = ROTULOS_TIPO_ASSISTENTE[saida.tipo] ?? 'Análise fiscal';
+      cabecalho.append(selo, tipo);
+      cartao.append(cabecalho);
 
-      const resposta = document.createElement('div');
-      resposta.className = 'assistente-resposta assistente-resposta--ia';
-      resposta.textContent = saida.resposta;
-      iaResultado.append(resposta);
+      const direta = document.createElement('div');
+      direta.className = 'assistente-relatorio__resposta';
+      const tituloDireto = document.createElement('h3');
+      tituloDireto.className = 'assistente-bloco-titulo';
+      tituloDireto.textContent = 'Conclusão executiva';
+      const textoDireto = document.createElement('p');
+      textoDireto.textContent = saida.resposta;
+      direta.append(tituloDireto, textoDireto);
+      cartao.append(direta);
 
-      const entradas = ultimoResultado?.entradas ?? [];
-      const fontesBox = document.createElement('div');
-      fontesBox.className = 'assistente-ia__fontes';
-      const fontesExternas = Array.isArray(dados.fontesExternas)
-        ? dados.fontesExternas as Array<Record<string, unknown>>
-        : [];
-
-      saida.fontes.forEach((id) => {
-        const local = entradas.find((entrada) => entrada.id === id);
-        if (local) {
-          const link = criarLink(local.href, 'WLF: ' + local.titulo, false);
-          if (link) fontesBox.append(link);
-          return;
-        }
-        const externa = fontesExternas.find((fonte) => fonte.id === id);
-        if (externa && typeof externa.url === 'string' && /^https:\/\//.test(externa.url)) {
-          const nome = typeof externa.nome === 'string' ? externa.nome : 'Fonte externa consultada';
-          const tituloFonte = typeof externa.titulo === 'string' ? externa.titulo : nome;
-          const link = criarLink(externa.url, nome + ': ' + tituloFonte, true);
-          if (link) fontesBox.append(link);
-        }
-      });
-
-      if (fontesBox.childElementCount > 0) {
-        const tituloFontes = document.createElement('h3');
-        tituloFontes.className = 'assistente-bloco-titulo';
-        tituloFontes.textContent = 'Fontes utilizadas';
-        iaResultado.append(tituloFontes, fontesBox);
+      if (saida.fundamentacao.length > 0) {
+        const { secao, corpo } = criarSecao('Fundamentação e enquadramento');
+        saida.fundamentacao.forEach((item) => {
+          const bloco = document.createElement('article');
+          bloco.className = 'assistente-relatorio__item';
+          const h4 = document.createElement('h4');
+          h4.textContent = item.titulo;
+          const p = document.createElement('p');
+          p.textContent = item.descricao;
+          bloco.append(h4, p);
+          fontesPorIds(item.fontes, dados, bloco);
+          corpo.append(bloco);
+        });
+        cartao.append(secao);
       }
 
+      if (saida.aplicacaoPratica.length > 0) {
+        const { secao, corpo } = criarSecao('Aplicação prática na operação');
+        saida.aplicacaoPratica.forEach((item, indice) => {
+          const bloco = document.createElement('article');
+          bloco.className = 'assistente-relatorio__item';
+          const h4 = document.createElement('h4');
+          h4.textContent = String(indice + 1).padStart(2, '0') + ' · ' + item.acao;
+          const p = document.createElement('p');
+          p.textContent = item.detalhe;
+          bloco.append(h4, p);
+          fontesPorIds(item.fontes, dados, bloco);
+          corpo.append(bloco);
+        });
+        cartao.append(secao);
+      }
+
+      if (saida.pontosAtencao.length > 0) {
+        const { secao, corpo } = criarSecao('Riscos e pontos de atenção');
+        saida.pontosAtencao.forEach((item) => {
+          const bloco = document.createElement('article');
+          bloco.className = 'assistente-relatorio__risco';
+          const nivel = document.createElement('span');
+          nivel.className = 'assistente-relatorio__nivel assistente-relatorio__nivel--' + item.nivel;
+          nivel.textContent = item.nivel === 'medio' ? 'Médio'
+            : item.nivel === 'alto' ? 'Alto'
+            : item.nivel === 'baixo' ? 'Baixo' : 'Atenção';
+          const p = document.createElement('p');
+          p.textContent = item.descricao;
+          bloco.append(nivel, p);
+          fontesPorIds(item.fontes, dados, bloco);
+          corpo.append(bloco);
+        });
+        cartao.append(secao);
+      }
+
+      if (saida.informacoesPendentes.length > 0) {
+        const { secao, corpo } = criarSecao('Dados que faltam para concluir');
+        const lista = document.createElement('ul');
+        saida.informacoesPendentes.forEach((item) => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          lista.append(li);
+        });
+        corpo.append(lista);
+        cartao.append(secao);
+      }
+
+      const fontesUsadas = document.createElement('section');
+      fontesUsadas.className = 'assistente-relatorio__secao';
+      const hFontes = document.createElement('h3');
+      hFontes.className = 'assistente-bloco-titulo';
+      hFontes.textContent = 'Fontes utilizadas';
+      fontesUsadas.append(hFontes);
+      fontesPorIds(saida.fontes, dados, fontesUsadas);
+      if (fontesUsadas.querySelector('a')) cartao.append(fontesUsadas);
+
+      const rodape = document.createElement('div');
+      rodape.className = 'assistente-relatorio__rodape';
+      const confianca = document.createElement('span');
+      confianca.textContent = 'Grau de confiança declarado: '
+        + (saida.certeza === 'alta' ? 'alto' : saida.certeza === 'media' ? 'moderado' : 'limitado');
+      rodape.append(confianca);
       if (saida.limitacoes.length > 0) {
         const notas = document.createElement('p');
-        notas.className = 'assistente-ia__nota';
         notas.textContent = saida.limitacoes.join(' ');
-        iaResultado.append(notas);
+        rodape.append(notas);
       }
+      rodape.append(document.createTextNode('A validação humana permanece necessária antes de decidir ou parametrizar.'));
+      cartao.append(rodape);
+
+      iaResultado.append(cartao);
+      if (conversaEl) conversaEl.append(cartao.cloneNode(true));
+      if (conversaEl) conversaEl.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function resumoParaHistorico(saida: RespostaIA): string {
+      const partes = [saida.resposta];
+      saida.fundamentacao.forEach((item) => partes.push(item.titulo + ': ' + item.descricao));
+      saida.aplicacaoPratica.forEach((item) => partes.push(item.acao + ': ' + item.detalhe));
+      saida.pontosAtencao.forEach((item) => partes.push('Ponto de atenção: ' + item.descricao));
+      return partes.join('\\n').slice(0, 1500);
     }
 
     function resetarResultadoIA(): void {
@@ -414,17 +551,22 @@ const iaEndpoint =
 
     async function solicitarIA(): Promise<void> {
       if (!ultimoResultado || !iaEndpoint || !/^https:\/\//i.test(iaEndpoint)) return;
-      const payload = montarPayloadIA(ultimoResultado.pergunta, ultimoResultado.entradas);
+      const payload = montarPayloadIA(
+        ultimoResultado.pergunta,
+        ultimoResultado.entradas,
+        contextoDoTurno,
+      );
       if (!payload) return;
+      ultimoPayload = payload;
 
       controladorAtual?.abort();
       const controlador = new AbortController();
       controladorAtual = controlador;
-      const temporizador = window.setTimeout(() => controlador.abort(), 30000);
+      const temporizador = window.setTimeout(() => controlador.abort(), 42000);
 
       if (iaCaixa) iaCaixa.hidden = false;
       if (iaStatus) {
-        iaStatus.textContent = 'Consultando a base WLF e pesquisando fontes oficiais e técnicas…';
+        iaStatus.textContent = 'Analisando o contexto, consultando a base WLF e pesquisando fontes externas…';
         iaStatus.classList.remove('assistente-ia__status--erro');
       }
       if (iaBtn) {
@@ -462,16 +604,21 @@ const iaEndpoint =
         if (!validada) throw new Error('resposta_nao_validada');
 
         renderizarRespostaIA(validada, obj);
-        if (rotuloEl) rotuloEl.textContent = 'Resposta do Assistente Fiscal';
+        if (!turnoAssistenteRegistrado) {
+          historicoConversa.push({ role: 'assistant', content: resumoParaHistorico(validada) });
+          historicoConversa = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
+          turnoAssistenteRegistrado = true;
+        }
+        if (rotuloEl) rotuloEl.textContent = 'Análise do Assistente Fiscal';
         if (rotuloAuxEl) {
           rotuloAuxEl.textContent = obj.pesquisaExterna
-            ? 'Pesquisa externa e referências WLF'
+            ? 'Pesquisa externa + referências da WLF'
             : 'Referências disponíveis na base WLF';
         }
         if (iaStatus) {
           iaStatus.textContent = obj.pesquisaExterna
-            ? 'Pesquisa concluída. Confira as fontes indicadas na resposta.'
-            : 'Resposta baseada nas referências WLF disponíveis; a pesquisa externa não retornou fontes nesta consulta.';
+            ? 'Análise concluída. As fontes utilizadas estão identificadas no relatório.'
+            : 'Análise concluída com as referências disponíveis na base WLF.';
         }
         if (respostaEl) respostaEl.hidden = true;
         if (fallbackTitulo) fallbackTitulo.hidden = true;
@@ -481,10 +628,11 @@ const iaEndpoint =
         const mensagens: Record<string, string> = {
           pesquisa_externa_indisponivel: 'A pesquisa externa não encontrou fontes suficientes nesta consulta.',
           falha_provedor: 'O serviço de IA não conseguiu concluir a consulta.',
-          tempo_excedido: 'A pesquisa demorou mais que o limite disponível.',
+          tempo_excedido: 'A análise demorou mais que o limite disponível.',
           falha_rede: 'Não foi possível conectar ao serviço de IA.',
-          saida_invalida: 'A resposta recebida não passou pela validação de fontes.',
-          resposta_nao_validada: 'A resposta recebida não passou pela validação de fontes.',
+          saida_invalida: 'A resposta recebida não passou pela validação de estrutura e fontes.',
+          resposta_nao_validada: 'A resposta recebida não passou pela validação de estrutura e fontes.',
+          resposta_truncada: 'A resposta excedeu o limite de geração. Tente dividir a pergunta em partes.',
           nao_configurado: 'O serviço de IA não está configurado no momento.',
           limite_excedido: 'O limite temporário de consultas foi atingido.',
         };
@@ -498,9 +646,13 @@ const iaEndpoint =
           tipo_invalido: 'Uma referência contém tipo não reconhecido.',
           data_invalida: 'Uma referência contém data inválida.',
           versao_ou_locale_invalido: 'O formato enviado não é compatível.',
+          historico_invalido: 'O histórico desta conversa ultrapassou o limite permitido.',
+          mensagem_historico_invalida: 'Uma mensagem anterior não está em formato válido.',
+          papel_historico_invalido: 'Uma mensagem anterior possui tipo inválido.',
+          conteudo_historico_invalido: 'Uma mensagem anterior está vazia ou longa demais.',
         };
         if (iaStatus) {
-          iaStatus.textContent = mensagens[motivo] ?? detalhesPayload[detalhe] ?? 'A IA não conseguiu concluir a consulta.';
+          iaStatus.textContent = mensagens[motivo] ?? detalhesPayload[detalhe] ?? 'A IA não conseguiu concluir a análise.';
           iaStatus.classList.add('assistente-ia__status--erro');
         }
 
@@ -512,11 +664,20 @@ const iaEndpoint =
         if (fallbackTitulo) {
           fallbackTitulo.hidden = false;
           fallbackTitulo.textContent = ultimoResultado?.encontrou
-            ? 'Referência local disponível como alternativa'
-            : 'Não encontrei referência suficiente na base WLF';
+            ? 'Referências locais disponíveis como alternativa'
+            : 'Não encontrei referência local suficiente; a pesquisa assistida não foi concluída';
         }
-        if (rotuloEl) rotuloEl.textContent = 'Resposta local de apoio';
-        if (rotuloAuxEl) rotuloAuxEl.textContent = 'A pesquisa com IA não foi concluída';
+        if (rotuloEl) rotuloEl.textContent = 'Referência local de apoio';
+        if (rotuloAuxEl) rotuloAuxEl.textContent = 'A IA não concluiu a análise';
+        if (!turnoAssistenteRegistrado && ultimoResultado) {
+          const textoFallback = ultimoResultado.encontrou
+            ? 'A análise assistida não foi concluída. Como apoio, seguem os trechos localizados na base WLF: ' + ultimoResultado.resposta
+            : 'A análise assistida não foi concluída e a base WLF não encontrou referências suficientes para esta pergunta.';
+          adicionarMensagem('assistant', textoFallback);
+          historicoConversa.push({ role: 'assistant', content: textoFallback });
+          historicoConversa = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
+          turnoAssistenteRegistrado = true;
+        }
         if (iaBtn) {
           iaBtn.hidden = false;
           iaBtn.disabled = false;
@@ -540,10 +701,16 @@ const iaEndpoint =
         return;
       }
 
+      contextoDoTurno = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
+      historicoConversa.push({ role: 'user', content: perguntaLimpa });
+      historicoConversa = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
+      turnoAssistenteRegistrado = false;
+      adicionarMensagem('user', perguntaLimpa);
+
       const resultado = buscarNaBase(perguntaLimpa, base);
       ultimoResultado = resultado;
       if (resultadoEl) resultadoEl.hidden = false;
-      if (ecoEl) ecoEl.textContent = 'Sua pergunta: ' + resultado.pergunta;
+      if (ecoEl) ecoEl.textContent = 'Pergunta atual: ' + resultado.pergunta;
       if (respostaEl) {
         respostaEl.hidden = Boolean(iaEndpoint && acionarIA);
         respostaEl.textContent = resultado.resposta;
@@ -553,21 +720,21 @@ const iaEndpoint =
         fallbackTitulo.hidden = Boolean(iaEndpoint && acionarIA);
         fallbackTitulo.textContent = resultado.encontrou
           ? 'Referência local disponível como alternativa'
-          : 'Não encontrei referência suficiente na base WLF';
+          : 'Aguardando pesquisa contextual do assistente';
       }
       if (rotuloEl) {
         rotuloEl.textContent = iaEndpoint && acionarIA
           ? 'Analisando sua pergunta'
-          : resultado.encontrou ? 'Resposta da base WLF' : 'Não encontrei referência suficiente';
+          : resultado.encontrou ? 'Referências da base WLF' : 'Nenhuma referência local suficiente';
       }
       if (rotuloAuxEl) {
         rotuloAuxEl.textContent = iaEndpoint && acionarIA
-          ? 'WLF + pesquisa externa'
+          ? 'Análise fiscal contextual + pesquisa externa'
           : resultado.encontrou ? resultado.entradas.length + ' referência(s) local(is)' : 'Consulta local';
       }
 
-      if (entradasEl) entradasEl.hidden = !resultado.encontrou || resultado.entradas.length === 0;
-      if (resultado.encontrou) renderizarEntradas(resultado.entradas);
+      if (entradasEl) entradasEl.hidden = Boolean(iaEndpoint && acionarIA) || !resultado.encontrou;
+      if (!iaEndpoint && resultado.encontrou) renderizarEntradas(resultado.entradas);
       else if (listaEl) listaEl.replaceChildren();
 
       if (whatsappEl) {
@@ -580,8 +747,12 @@ const iaEndpoint =
       resetarResultadoIA();
       if (iaEndpoint && acionarIA) {
         if (iaCaixa) iaCaixa.hidden = false;
-        if (iaStatus) iaStatus.textContent = 'Consultando a base WLF e pesquisando fontes oficiais e técnicas…';
+        if (iaStatus) iaStatus.textContent = 'Analisando o contexto e verificando fontes…';
         void solicitarIA();
+      } else if (resultado.encontrou) {
+        adicionarMensagem('assistant', resultado.resposta);
+        historicoConversa.push({ role: 'assistant', content: resultado.resposta });
+        historicoConversa = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
       }
 
       if (rolar) resultadoEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -608,6 +779,11 @@ const iaEndpoint =
       atualizarContador();
       limparErro();
       ultimoResultado = null;
+      ultimoPayload = null;
+      historicoConversa = [];
+      contextoDoTurno = [];
+      turnoAssistenteRegistrado = false;
+      conversaEl?.replaceChildren();
       if (resultadoEl) resultadoEl.hidden = true;
       resetarResultadoIA();
       if (respostaEl) respostaEl.hidden = true;
@@ -616,11 +792,14 @@ const iaEndpoint =
     });
 
     imprimirBtn?.addEventListener('click', () => window.print());
-    iaBtn?.addEventListener('click', () => { void solicitarIA(); });
+    iaBtn?.addEventListener('click', () => {
+      turnoAssistenteRegistrado = false;
+      void solicitarIA();
+    });
 
     atualizarContador();
 
-    // Parâmetro contextual preenche o campo, mas nunca dispara uma consulta sozinho.
+    // Preenche uma pergunta contextual sem disparar envio automático.
     try {
       const inicial = new URLSearchParams(window.location.search).get('q');
       const limpa = inicial ? sanitizarPergunta(inicial) : null;
@@ -629,7 +808,7 @@ const iaEndpoint =
         atualizarContador();
       }
     } catch {
-      // A página continua utilizável mesmo com query string inválida.
+      // A página permanece utilizável mesmo com query string inválida.
     }
   }
 </script>
