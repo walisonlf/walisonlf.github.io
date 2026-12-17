@@ -52,6 +52,7 @@ export const CERTEZAS_VALIDAS = new Set(['alta', 'media', 'baixa']);
  * @property {'55'} modelo
  * @property {number} quantidadeItens
  * @property {GrupoTributarioNFeValidado[]} gruposTributarios
+ * @property {number} gruposTributariosOmitidos
  */
 /**
  * @typedef {Object} PayloadValido
