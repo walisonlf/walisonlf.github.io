@@ -38,7 +38,6 @@ const DOCUMENTO_NFE = {
   versao: 1,
   modelo: '55',
   emissao: '2026-12-17',
-  naturezaOperacao: 'VENDA DE MERCADORIA',
   finalidade: 'normal',
   tipoOperacao: 'saida',
   ufOrigem: 'MG',
@@ -97,6 +96,7 @@ const ENV = {
   AI_BASE_URL: 'https://integrate.api.nvidia.com/v1',
   AI_MODEL: 'modelo-de-teste',
   ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
+  AI_PUBLIC_ENABLED: 'true',
 };
 
 function requisicao(corpo: unknown, extras: { origins?: string; method?: string; url?: string } = {}) {
@@ -169,6 +169,12 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
     assert.equal(comDocumento.payload.documento?.quantidadeItens, 2);
     assert.equal(JSON.stringify(comDocumento.payload.documento).includes('CNPJ'), false);
   }
+  const documentoComNaturezaLivre = validarPayload({
+    ...PAYLOAD,
+    documento: { ...DOCUMENTO_NFE, naturezaOperacao: 'VENDA PARA CLIENTE JOAO' },
+  });
+  assert.equal(documentoComNaturezaLivre.ok, false, 'o contrato não deve aceitar texto livre de natureza da operação');
+
   const documentoComIdentificador = validarPayload({
     ...PAYLOAD,
     documento: { ...DOCUMENTO_NFE, cnpj: '00000000000000' },
@@ -483,6 +489,36 @@ test('proxy: consome SSE realista em fluxo, acumula JSON e contabiliza tokens', 
   const saida = await response.json();
   assert.deepEqual(saida.resposta, SAIDA);
   assert.deepEqual(saida.uso, { tokensEntrada: 155, tokensSaida: 245 });
+});
+
+test('proxy: bloqueia CPF e CNPJ em pergunta e histórico antes do provedor', () => {
+  for (const identificador of ['123.456.789-09', '12345678909', '12.345.678/0001-95', '12345678000195']) {
+    assert.equal(validarPayload({ ...PAYLOAD, pergunta: 'Analise o cadastro ' + identificador }).ok, false);
+    assert.equal(validarPayload({
+      ...PAYLOAD,
+      historico: [{ role: 'user', content: 'Documento do cliente: ' + identificador }],
+    }).ok, false);
+  }
+});
+
+test('proxy: Worker desativado rejeita qualquer POST antes de chamar provedor', async () => {
+  let chamadasProvedor = 0;
+  const handler = criarHandler({
+    fetchImpl: async () => {
+      chamadasProvedor += 1;
+      return respostaProvedor(JSON.stringify(SAIDA));
+    },
+    env: { ...ENV, AI_PUBLIC_ENABLED: 'false' },
+  });
+  const resposta = await handler(requisicao({
+    pergunta: 'SENTINELA_CONFIDENCIAL_TESTE',
+    trechos: [],
+    locale: 'pt-BR',
+    schemaVersao: 1,
+  }, { origins: 'https://wlfsolucoesfiscais.online' }));
+  assert.equal(resposta.status, 503);
+  assert.equal((await resposta.json()).erro, 'ia_temporariamente_desativada');
+  assert.equal(chamadasProvedor, 0);
 });
 
 test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de configuração', async () => {
