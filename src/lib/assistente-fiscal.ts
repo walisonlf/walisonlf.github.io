@@ -528,7 +528,7 @@ export function validarRespostaIA(
     if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
     const obj = item as Record<string, unknown>;
     if (typeof obj.nivel !== 'string' || !niveis.has(obj.nivel) || !textoValido(obj.descricao, 800)) return null;
-    const ids = validarFontes(obj.fontes ?? []);
+    const ids = validarFontes(obj.fontes, true);
     if (!ids || ids.some((id) => !fontes.includes(id))) return null;
     pontosAtencao.push({
       nivel: obj.nivel as RespostaIA['pontosAtencao'][number]['nivel'],
