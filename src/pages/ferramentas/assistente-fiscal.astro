@@ -8,7 +8,6 @@ import {
   LIMITE_PERGUNTA,
   PERGUNTAS_EXEMPLO,
   LIMITACOES_ASSISTENTE,
-  ROTULOS_TIPO_ASSISTENTE,
 } from '../../lib/assistente-fiscal';
 import '../../styles/assistente.css';
 
@@ -488,7 +487,7 @@ const iaEndpoint =
           nao_configurado: 'O serviço de IA não está configurado no momento.',
           limite_excedido: 'O limite temporário de consultas foi atingido.',
         };
-        const detalhe = motivo.startsWith('payload_invalido:') ? motivo.split(':')[1] : '';
+        const detalhe = motivo.startsWith('payload_invalido:') ? motivo.slice('payload_invalido:'.length) : '';
         const detalhesPayload: Record<string, string> = {
           pergunta_invalida: 'A pergunta não passou pela validação.',
           trechos_invalidos: 'A quantidade de referências enviadas não é aceita.',
