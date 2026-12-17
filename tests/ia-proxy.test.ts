@@ -165,6 +165,9 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
   assert.match(system, /profundidade deve ser proporcional à pergunta/);
   assert.match(system, /Não repita a mesma informação/);
   assert.match(system, /não trate esse resumo como texto legal/);
+  assert.match(system, /REGRA OBRIGATÓRIA DE CITAÇÃO/);
+  assert.match(system, /remova o item inteiro/);
+  assert.match(system, /no máximo 3 ações concretas/);
   assert.match(user, /CONTEXTO DA CONSULTA/);
   assert.match(user, /historicoAnterior/);
   assert.ok(user.includes('O que é o IBS?'));
@@ -190,6 +193,19 @@ test('proxy: extração de JSON e validação da saída do modelo', () => {
   assert.ok(ok);
   assert.deepEqual(ok.fontes, ['reforma-tributo-ibs']);
   assert.equal(ok.validacaoHumana, true);
+
+  let motivoDetalhado: string | null = null;
+  const aplicacaoSemFonte = {
+    ...SAIDA,
+    aplicacaoPratica: [{
+      ...SAIDA.aplicacaoPratica[0]!,
+      fontes: ['id-nao-enviado'],
+    }],
+  };
+  assert.equal(validarSaidaIA(aplicacaoSemFonte, payload, (motivo: string) => {
+    motivoDetalhado ??= motivo;
+  }), null);
+  assert.equal(motivoDetalhado, 'id_fonte_nao_enviado');
 
   const rejeitar: unknown[] = [
     null,
@@ -330,8 +346,8 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(corpoEnviado.max_tokens, 6000);
   assert.equal(corpoEnviado.messages.length, 2);
   assert.equal(corpoEnviado.messages[0].role, 'system');
-  assert.equal(corpoEnviado.temperature, 1);
-  assert.equal(corpoEnviado.top_p, 0.95);
+  assert.equal(corpoEnviado.temperature, 0.2);
+  assert.equal(corpoEnviado.top_p, 0.9);
   assert.equal(corpoEnviado.stream, true);
   assert.equal(corpoEnviado.stream_options.include_usage, true);
   assert.equal(corpoEnviado.reasoning_effort, 'none');

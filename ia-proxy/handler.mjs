@@ -389,8 +389,8 @@ export function criarHandler({
             { role: 'system', content: system },
             { role: 'user', content: user },
           ],
-          temperature: 1.0,
-          top_p: 0.95,
+          temperature: 0.2,
+          top_p: 0.9,
           max_tokens: maxTokens,
           stream: true,
           stream_options: { include_usage: true },
@@ -426,7 +426,7 @@ export function criarHandler({
       const parseado = extrairJson(conteudo);
       let motivoValidacao = null;
       const saida = validarSaidaIA(parseado, payloadComPesquisa, (motivo) => {
-        motivoValidacao = motivo;
+        motivoValidacao ??= motivo;
       });
       if (!saida) {
         return responder(422, {
