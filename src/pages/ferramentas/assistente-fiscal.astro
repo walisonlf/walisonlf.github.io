@@ -318,6 +318,7 @@ const iaEndpoint =
 
     let documentoNFeAtual: DocumentoNFeIA | null = null;
     let documentoNFeDoTurno: DocumentoNFeIA | null = null;
+    let sequenciaLeituraXml = 0;
     let ultimoResultado: ResultadoConsulta | null = null;
     let ultimoPayload: ReturnType<typeof montarPayloadIA> = null;
     let controladorAtual: AbortController | null = null;
@@ -903,6 +904,7 @@ const iaEndpoint =
     });
 
     arquivoXmlInput?.addEventListener('change', async () => {
+      const sequenciaDestaLeitura = ++sequenciaLeituraXml;
       documentoNFeAtual = null;
       documentoNFeDoTurno = null;
       if (arquivoXmlAutorizacao) arquivoXmlAutorizacao.checked = false;
@@ -925,7 +927,9 @@ const iaEndpoint =
       if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'Lendo e validando a estrutura do XML neste navegador…';
       try {
         const conteudo = await arquivo.text();
-        documentoNFeAtual = extrairResumoNFe(conteudo);
+        const resumoLido = extrairResumoNFe(conteudo);
+        if (sequenciaDestaLeitura !== sequenciaLeituraXml) return;
+        documentoNFeAtual = resumoLido;
         if (arquivoXmlResumo) {
           const valor = documentoNFeAtual.totais.valorDocumento;
           const moeda = valor === null ? 'não informado' : new Intl.NumberFormat('pt-BR', {
@@ -952,6 +956,7 @@ const iaEndpoint =
         if (arquivoXmlConsentimento) arquivoXmlConsentimento.hidden = false;
         if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'XML lido localmente. O arquivo original não foi enviado. Autorize o envio do resumo fiscal para habilitar a análise da IA.';
       } catch (erro) {
+        if (sequenciaDestaLeitura !== sequenciaLeituraXml) return;
         documentoNFeAtual = null;
         if (arquivoXmlStatus) {
           arquivoXmlStatus.textContent = erro instanceof Error
@@ -987,6 +992,7 @@ const iaEndpoint =
       controladorAtual?.abort();
       if (campo) campo.value = '';
       if (arquivoXmlInput) arquivoXmlInput.value = '';
+      sequenciaLeituraXml += 1;
       documentoNFeAtual = null;
       documentoNFeDoTurno = null;
       if (arquivoXmlAutorizacao) arquivoXmlAutorizacao.checked = false;
