@@ -282,8 +282,17 @@ function normalizarSaidaIA(valor) {
     normalizado.limitacoes = [normalizado.limitacoes];
   }
 
-  if (normalizado.tipo === 'tecnico') {
-    normalizado.tipo = 'guia';
+  const tiposAlternativos = {
+    tecnico: 'guia',
+    diferenca_conceitual: 'guia',
+    diferenca_normativa: 'analise_juridica',
+    analise_normativa: 'analise_juridica',
+    parecer: 'analise_juridica',
+    plano_acao: 'plano',
+    noticia: 'radar',
+  };
+  if (typeof normalizado.tipo === 'string' && tiposAlternativos[normalizado.tipo]) {
+    normalizado.tipo = tiposAlternativos[normalizado.tipo];
   }
 
   return normalizado;
