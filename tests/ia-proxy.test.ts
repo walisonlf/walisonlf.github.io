@@ -257,7 +257,9 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(corpoEnviado.max_tokens, 2800);
   assert.equal(corpoEnviado.messages.length, 2);
   assert.equal(corpoEnviado.messages[0].role, 'system');
-  assert.equal(corpoEnviado.temperature, 1);\n  assert.equal(corpoEnviado.top_p, 0.95);\n  assert.equal(corpoEnviado.chat_template_kwargs.enable_thinking, true);
+  assert.equal(corpoEnviado.temperature, 1);
+  assert.equal(corpoEnviado.top_p, 0.95);
+  assert.equal(corpoEnviado.chat_template_kwargs.enable_thinking, true);
 });
 
 test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de configuração', async () => {
