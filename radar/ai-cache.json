@@ -1,7 +1,34 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-16T19:21:54.307Z",
+  "atualizadoEm": "2026-12-17T09:53:05.306Z",
   "entradas": {
+    "f2e89b2d0ee70d960de28657": {
+      "iaVerificacao": "confirmada",
+      "verificado": true,
+      "confianca": "alta",
+      "problemas": [],
+      "trechoApoio": "Ao substituir cinco tributos sobre o consumo (PIS, Cofins, IPI, ICMS e ISS) pelo Imposto sobre Valor Agregado (IVA) Dual — composto pela Contribuição sobre Bens",
+      "modelo": "moonshotai/kimi-k3.1-pro",
+      "verificadoEm": "2026-12-17T09:53:05.306Z"
+    },
+    "efcc2b8183f33be5cc70fe6a": {
+      "iaVerificacao": "confirmada",
+      "verificado": true,
+      "confianca": "alta",
+      "problemas": [],
+      "trechoApoio": "Contribuintes poderão continuar acessando o sistema de Opção pelo Regime Regular do IBS e da CBS por meio do Portal do Simples Nacional e do Portal de Serviços da Receita Federal.",
+      "modelo": "moonshotai/kimi-k3.1-pro",
+      "verificadoEm": "2026-12-17T09:51:27.902Z"
+    },
+    "b930244779d30abe40bae550": {
+      "iaVerificacao": "confirmada",
+      "verificado": true,
+      "confianca": "alta",
+      "problemas": [],
+      "trechoApoio": "Empresas que ingressarão no Simples Nacional em janeiro de 2027 devem verificar os dados de receita bruta e folha de salários para assegurar o cálculo correto dos tributos.",
+      "modelo": "moonshotai/kimi-k3.1-pro",
+      "verificadoEm": "2026-12-17T09:49:38.578Z"
+    },
     "392df7a1b39cb2ef92348fa0": {
       "iaVerificacao": "parcial",
       "verificado": false,

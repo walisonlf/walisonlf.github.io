@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-16T22:38:09.339Z",
+  "atualizadoEm": "2026-12-17T09:48:06.601Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -721,6 +721,56 @@
       "publicadoEm": "2026-12-16T19:56:52.000Z",
       "primeiraColeta": "2026-12-16T22:38:09.339Z",
       "arquivo": "src/content/news/2026-12-16-receita-e-comite-gestor-permitem-recolhimento-de-cbs-ibs-por-estimat-01efce2e.md"
+    },
+    "2026-12-16-simples-nacional-2027-prazo-para-conferir-e-informar-receitas-anteri-31b19304": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/simples-nacional-2027-prazo-para-conferir-e-informar-receitas-anteriores-termina-em-20-de-dezembro",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/simples-nacional-2027-prazo-para-conferir-e-informar-receitas-anteriores-termina-em-20-de-dezembro",
+      "chaveTitulo": "simples nacional 2027 prazo para conferir e informar receitas anteriores termina em 20 de dezembro",
+      "titulo": "Simples Nacional 2027: prazo para conferir e informar receitas anteriores termina em 20 de dezembro",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-16T19:08:09.000Z",
+      "primeiraColeta": "2026-12-17T09:48:06.601Z",
+      "arquivo": "src/content/news/2026-12-16-simples-nacional-2027-prazo-para-conferir-e-informar-receitas-anteri-31b19304.md"
+    },
+    "2026-12-16-portal-tributacao-sobre-o-consumo-fica-temporariamente-indisponivel-671f97c0": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/portal-tributacao-sobre-o-consumo-fica-temporariamente-indisponivel-mas-acesso-ao-sistema-de-opcao-pelo-regime-regular-permanece-disponivel",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/portal-tributacao-sobre-o-consumo-fica-temporariamente-indisponivel-mas-acesso-ao-sistema-de-opcao-pelo-regime-regular-permanece-disponivel",
+      "chaveTitulo": "portal tributacao sobre o consumo fica temporariamente indisponivel mas acesso ao sistema de opcao pelo regime regular permanece disponivel",
+      "titulo": "Portal Tributação sobre o Consumo fica temporariamente indisponível, mas acesso ao sistema de opção pelo regime regular permanece disponível",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-16T17:49:56.000Z",
+      "primeiraColeta": "2026-12-17T09:48:06.601Z",
+      "arquivo": "src/content/news/2026-12-16-portal-tributacao-sobre-o-consumo-fica-temporariamente-indisponivel-671f97c0.md"
+    },
+    "2026-12-17-reforma-tributaria-e-futuro-do-fomento-local-como-preservar-as-leis-96b1928d": {
+      "url": "https://conjur.com.br/2026-dez-17/reforma-tributaria-e-o-futuro-do-fomento-local-como-preservar-as-leis-estaduais-e-municipais-de-incentivo-a-cultura/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-17/reforma-tributaria-e-o-futuro-do-fomento-local-como-preservar-as-leis-estaduais-e-municipais-de-incentivo-a-cultura",
+      "chaveTitulo": "reforma tributaria e futuro do fomento local como preservar as leis estaduais e municipais de incentivo a cultura",
+      "titulo": "Reforma tributária e futuro do fomento local: como preservar as leis estaduais e municipais de incentivo à cultura",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-17T09:33:54.000Z",
+      "primeiraColeta": "2026-12-17T09:48:06.601Z",
+      "arquivo": "src/content/news/2026-12-17-reforma-tributaria-e-futuro-do-fomento-local-como-preservar-as-leis-96b1928d.md"
+    },
+    "2026-12-17-privilegios-do-estado-devedor-e-a-democracia-fragilizada-bb667308": {
+      "url": "https://conjur.com.br/2026-dez-17/privilegios-do-estado-devedor-e-a-democracia-fragilizada/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-17/privilegios-do-estado-devedor-e-a-democracia-fragilizada",
+      "chaveTitulo": "privilegios do estado devedor e a democracia fragilizada",
+      "titulo": "Privilégios do Estado devedor e a democracia fragilizada",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-17T09:03:11.000Z",
+      "primeiraColeta": "2026-12-17T09:48:06.601Z",
+      "arquivo": "src/content/news/2026-12-17-privilegios-do-estado-devedor-e-a-democracia-fragilizada-bb667308.md"
+    },
+    "2026-12-17-ec-n-143-de-2026-a-constitucionalizacao-do-pay-as-you-go-e2869627": {
+      "url": "https://conjur.com.br/2026-dez-16/ec-no-143-de-2026-a-constitucionalizacao-do-pay-as-you-go/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-16/ec-no-143-de-2026-a-constitucionalizacao-do-pay-as-you-go",
+      "chaveTitulo": "ec n 143 de 2026 a constitucionalizacao do pay as you go",
+      "titulo": "EC nº 143, de 2026: a constitucionalização do pay as you go",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-17T00:24:19.000Z",
+      "primeiraColeta": "2026-12-17T09:48:06.601Z",
+      "arquivo": "src/content/news/2026-12-17-ec-n-143-de-2026-a-constitucionalizacao-do-pay-as-you-go-e2869627.md"
     }
   }
 }
