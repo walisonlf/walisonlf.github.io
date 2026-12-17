@@ -23,7 +23,7 @@ async function consultar(nome, payload) {
     throw new Error(`${nome}: HTTP ${response.status}; resposta não JSON: ${texto.slice(0, 1000)}`);
   }
   if (!response.ok) {
-    throw new Error(`${nome}: HTTP ${response.status}; erro=${dados.erro ?? 'desconhecido'}; detalhe=${dados.detalhe ?? ''}; statusProvedor=${dados.status ?? ''}; finish=${dados.finishReason ?? ''}; tokensEntrada=${dados.tokensEntrada ?? ''}; tokensSaida=${dados.tokensSaida ?? ''}; maxTokens=${dados.maxTokens ?? ''}; diagnostico=${JSON.stringify(dados.diagnostico ?? null)}`);
+    throw new Error(`${nome}: HTTP ${response.status}; erro=${dados.erro ?? 'desconhecido'}; detalhe=${dados.detalhe ?? ''}; statusProvedor=${dados.status ?? ''}; finish=${dados.finishReason ?? ''}; tokensEntrada=${dados.tokensEntrada ?? ''}; tokensSaida=${dados.tokensSaida ?? ''}; maxTokens=${dados.maxTokens ?? ''}; motivoValidacao=${dados.motivoValidacao ?? ''}; diagnostico=${JSON.stringify(dados.diagnostico ?? null)}`);
   }
   assert.ok(dados.resposta && typeof dados.resposta === 'object', `${nome}: resposta estruturada ausente`);
   assert.ok(typeof dados.resposta.resposta === 'string' && dados.resposta.resposta.trim().length >= 40, `${nome}: conclusão executiva vazia`);
