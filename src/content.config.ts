@@ -10,7 +10,10 @@ const noticias = defineCollection({
     fonte: z.string(),
     fonteId: z.string(),
     orgao: z.string(),
-    url: z.url(),
+    url: z.url().refine(
+      (valor) => /^https?:\/\//i.test(valor),
+      'A URL da publicação deve usar HTTP ou HTTPS.',
+    ),
     publicadoEm: z.string().nullable(),
     coletadoEm: z.string(),
     categoria: z.string(),
