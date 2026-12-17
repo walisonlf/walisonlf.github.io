@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { criarHandler } from '../ia-proxy/handler.mjs';
 
-test('pesquisa externa recebe espaço mesmo quando a base WLF envia seis trechos', async () => {
+test('pesquisa externa prioriza fontes oficiais e também inclui publicações técnicas confiáveis', async () => {
   const locais = Array.from({ length: 6 }, (_, i) => ({
     id: `wlf-fonte-${i + 1}`,
     titulo: `Conteúdo WLF ${i + 1}`,
@@ -25,13 +25,17 @@ test('pesquisa externa recebe espaço mesmo quando a base WLF envia seis trechos
         <div class="result">
           <a class="result__a" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.gov.br%2Freceitafederal%2Fpt-br%2Fassuntos%2Freforma-tributaria">Receita Federal — Reforma Tributária</a>
           <a class="result__snippet">Orientações oficiais sobre a implantação da reforma tributária e as obrigações dos contribuintes.</a>
+        </div>
+        <div class="result">
+          <a class="result__a" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.contabeis.com.br%2Fartigos%2Freforma-tributaria">Portal Contábeis — análise da Reforma Tributária</a>
+          <a class="result__snippet">Análise técnica para profissionais contábeis sobre impactos operacionais e fiscais da reforma tributária.</a>
         </div>`);
     }
     corpoEnviado = JSON.parse(String(init?.body));
     return new Response(JSON.stringify({
       choices: [{ message: { content: JSON.stringify({
         resposta: 'A implantação deve ser avaliada conforme as regras oficiais e a situação da empresa. A fonte externa localizada deve ser conferida integralmente antes de qualquer parametrização.',
-        fontes: ['web-1'],
+        fontes: ['web-1', 'web-2'],
         tipo: 'regulamentacao',
         certeza: 'media',
         limitacoes: ['O resultado de busca é um resumo; consulte o ato oficial completo.'],
@@ -61,10 +65,10 @@ test('pesquisa externa recebe espaço mesmo quando a base WLF envia seis trechos
   assert.equal(response.status, 200);
   assert.equal(corpoEnviado.messages[1].content.includes('Receita Federal — Reforma Tributária'), true);
   const trechos = JSON.parse(corpoEnviado.messages[1].content.match(/\{[\s\S]*\}/)?.[0] ?? '{}').trechos;
-  assert.equal(trechos.length, 4);
+  assert.equal(trechos.length, 5);
   assert.equal(trechos.filter((item: any) => item.id.startsWith('wlf-')).length, 3);
-  assert.equal(trechos.some((item: any) => item.id === 'web-1'), true);
+  assert.equal(trechos.some((item: any) => item.id === 'web-1' && item.tipo === 'legislacao'), true);\n  assert.equal(trechos.some((item: any) => item.id === 'web-2' && item.tipo === 'guia'), true);
   const json = await response.json();
   assert.equal(json.pesquisaExterna, true);
-  assert.equal(json.fontesExternas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');
+  assert.equal(json.fontesExternas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');\n  assert.equal(json.fontesExternas[1].url, 'https://www.contabeis.com.br/artigos/reforma-tributaria');
 });
