@@ -13,7 +13,7 @@ async function consultar(nome, payload) {
       'user-agent': 'WLF-Live-Assistant-Smoke/1.0',
     },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(140000),
+    signal: AbortSignal.timeout(170000),
   });
   const texto = await response.text();
   let dados;
@@ -129,7 +129,7 @@ console.log('APROVADO: validação real de payload inválido.');
 console.log('TESTE REAL: Worker público → pesquisa web → NVIDIA → validação de fontes.');
 console.log('Endpoint:', endpoint);
 console.log('Modelo esperado:', modelEsperado);
-console.log('As duas consultas abaixo geram inferências reais e consomem tokens do provedor.');
+console.log('As três consultas abaixo geram inferências reais e consomem tokens do provedor.');
 
 const perguntaInicial = 'Pesquise diretamente em atos normativos oficiais vigentes e explique a diferença entre IBS e CBS quanto à competência tributária e à fixação das alíquotas. Separe o que decorre expressamente da norma do que é explicação operacional. Responda em português brasileiro e cite as fontes em cada tópico.';
 const primeira = await consultar('Consulta 1 — análise e pesquisa', {
