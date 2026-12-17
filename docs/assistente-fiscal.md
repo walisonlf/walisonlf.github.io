@@ -118,9 +118,13 @@ O endpoint do Worker é público, mas aceita somente os métodos e origens confi
 
 ## Segurança, privacidade e limites
 
-- **LGPD:** no modo local, nenhuma pergunta ou dado sai do navegador. No modo IA, só são
-  enviados a pergunta digitada e trechos públicos da base; a página orienta a não digitar
-  dados pessoais ou confidenciais. Não há upload de arquivos, XML ou SPED.
+- **Privacidade do XML NF-e:** o arquivo de até 1 MB é lido no navegador. O XML original,
+  CNPJ/CPF, nomes, endereços, chave de acesso e códigos internos de produto não são enviados.
+  Somente o resumo fiscal estruturado (UFs, natureza, NCM, CFOP, CST/CSOSN, cClassTrib,
+  alíquotas e valores agregados por grupo tributário) é transmitido após autorização expressa.
+  O resumo é processado pelo Worker Cloudflare e pelo provedor NVIDIA; não é salvo pelo site.
+  Documentos de terceiros só devem ser enviados com autorização legítima. Esta etapa não
+  implementa upload de EFD ICMS/IPI ou EFD-Contribuições.
 - **Sem armazenamento:** o assistente não usa `localStorage` nem cookies. O `?q=` fica na
   URL apenas quando o visitante chega por link contextual; a página não reescreve a URL
   ao consultar.
@@ -173,3 +177,24 @@ O endpoint do Worker é público, mas aceita somente os métodos e origens confi
   Radar forem atualizados.
 - GSC/GA e número de registro CRC continuam pendentes de dados reais fornecidos pelo
   responsável.
+
+## Análise local de XML de NF-e (modelo 55)
+
+A página aceita um XML por vez, limitado a 1 MB. A leitura é feita no navegador com
+`fast-xml-parser`, rejeita DTD/ENTITY e XML malformado, identifica `infNFe`, exige modelo
+55 e extrai somente dados fiscais selecionados. O arquivo original não é transmitido.
+
+O resumo enviado após autorização inclui data de emissão, tipo de operação, UFs, CRT,
+indicador de IE do destinatário, totais declarados e grupos tributários agregados por
+NCM/CEST/CFOP/origem/CST/CSOSN/cClassTrib e alíquotas. Não inclui CNPJ, CPF, razão social,
+nomes, endereços, chave de acesso, código interno ou descrição individual do produto.
+Quando há mais de 30 combinações tributárias, são enviados os 30 grupos de maior valor e a
+quantidade/valor dos grupos omitidos é sinalizada; a análise não pode ser tratada como
+cobertura integral dos grupos omitidos.
+
+A leitura compara a soma dos valores de produtos extraídos dos itens com o total
+`ICMSTot/vProd`, e sinaliza ausência de NCM/CFOP ou grupo ICMS não reconhecido. Esses
+sinais são verificações estruturais, não conclusões de irregularidade. O leitor não valida
+assinatura, protocolo de autorização, schema oficial completo ou status da NF-e na SEFAZ.
+O resumo somente é enviado ao Worker Cloudflare e ao provedor de IA depois que o usuário
+marca a autorização no formulário. O serviço não recebe o arquivo original.
