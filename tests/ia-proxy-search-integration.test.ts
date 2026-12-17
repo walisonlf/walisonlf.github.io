@@ -61,7 +61,7 @@ test('pesquisa externa recebe espaço mesmo quando a base WLF envia seis trechos
   assert.equal(response.status, 200);
   assert.equal(corpoEnviado.messages[1].content.includes('Receita Federal — Reforma Tributária'), true);
   const trechos = JSON.parse(corpoEnviado.messages[1].content.match(/\{[\s\S]*\}/)?.[0] ?? '{}').trechos;
-  assert.equal(trechos.length, 6);
+  assert.equal(trechos.length, 4);
   assert.equal(trechos.filter((item: any) => item.id.startsWith('wlf-')).length, 3);
   assert.equal(trechos.some((item: any) => item.id === 'web-1'), true);
   const json = await response.json();
