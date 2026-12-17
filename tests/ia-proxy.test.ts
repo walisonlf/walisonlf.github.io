@@ -151,7 +151,8 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
   assert.match(system, /não invente leis, artigos, alíquotas, prazos, valores/);
   assert.match(system, /fundamentacao/);
   assert.match(system, /validacaoHumana/);
-  assert.match(user, /CONTEXTO DA CONSULTA/);\n  assert.match(user, /historicoAnterior/);
+  assert.match(user, /CONTEXTO DA CONSULTA/);
+  assert.match(user, /historicoAnterior/);
   assert.ok(user.includes('O que é o IBS?'));
   assert.ok(user.includes('reforma-tributo-ibs'));
   assert.ok(user.includes('Imposto sobre Bens e Serviços'));
