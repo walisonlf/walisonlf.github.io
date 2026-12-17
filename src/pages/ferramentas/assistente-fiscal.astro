@@ -566,9 +566,13 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         const link = criarLink(entrada.href, `Fonte: ${entrada.titulo}`, false);
         if (link) fontesBox.append(link);
       });
-      if (fontesBox.childElementCount > 0) {
-        iaResultado.append(fontesBox);
-      }
+      const externas = Array.isArray((dados as any).fontesExternas) ? (dados as any).fontesExternas : [];
+      externas.forEach((fonte: any) => {
+        if (typeof fonte.url !== 'string' || !/^https:\/\//.test(fonte.url)) return;
+        const link = criarLink(fonte.url, `Pesquisa externa: ${String(fonte.nome ?? fonte.titulo ?? 'Fonte oficial')}`, true);
+        if (link) fontesBox.append(link);
+      });
+      if (fontesBox.childElementCount > 0) iaResultado.append(fontesBox);
 
       const limitacoes = [...(saida.limitacoes ?? [])];
       if (limitacoes.length > 0) {
@@ -638,7 +642,8 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         }
         const ids = payload.trechos.map((trecho) => trecho.id);
         const urls = payload.trechos.map((trecho) => trecho.fonteUrl);
-        const fontesExternas = Array.isArray((dados as any).fontesExternas) ? (dados as any).fontesExternas.filter((fonte: any) => fonte && typeof fonte.id === 'string' && typeof fonte.url === 'string' && /^https:\/\//.test(fonte.url)) : [];\n        const validada = validarRespostaIA(dados.resposta, { ids, urls, fontesExternas });
+        const fontesExternas = Array.isArray((dados as any).fontesExternas) ? (dados as any).fontesExternas.filter((fonte: any) => fonte && typeof fonte.id === 'string' && typeof fonte.url === 'string' && /^https:\/\//.test(fonte.url)) : [];
+        const validada = validarRespostaIA(dados.resposta, { ids, urls, fontesExternas });
         if (!validada) throw new Error('saída inválida');
 
         renderizarRespostaIA(validada, dados as Record<string, unknown>);
