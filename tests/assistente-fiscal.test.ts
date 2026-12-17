@@ -343,6 +343,7 @@ test('assistente: validação da resposta de IA rejeita fonte ausente, URL exter
     { ...valida, fontes: ['id-inexistente'] },
     { ...valida, fontes: ['https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm'] },
     { ...valida, resposta: 'curta' },
+    { ...valida, fundamentacao: [{ ...valida.fundamentacao[0], fontes: [] }] },
     { ...valida, resposta: 'x'.repeat(4201) },
     { ...valida, resposta: `${valida.resposta} Veja https://site-malicioso.example/regra` },
     { ...valida, resposta: `${valida.resposta} <script>alert(1)</script>` },
