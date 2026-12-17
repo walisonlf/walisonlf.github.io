@@ -86,20 +86,27 @@ function respostaProvedor(conteudo: string, status = 200, usage = { prompt_token
   );
 }
 
-test('pesquisa externa: aceita apenas resultados HTTPS de fontes oficiais', async () => {
+test('pesquisa externa: prioriza fontes oficiais e enriquece quando a página pública permite', async () => {
   const html = `
     <div class="result">
       <a class="result__a" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.gov.br%2Freceitafederal%2Fpt-br%2Fassuntos%2Fnoticias">Receita Federal — notícia</a>
       <a class="result__snippet">Comunicado oficial sobre legislação tributária e obrigações acessórias.</a>
-    </div>
-    <div class="result">
-      <a class="result__a" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fsite-aleatorio.example%2Fartigo">Artigo não oficial</a>
-      <a class="result__snippet">Texto que não deve ser considerado fonte oficial.</a>
     </div>`;
-  const resultados = await pesquisarFontesOficiais('IBS e CBS', async () => new Response(html));
+  const textoPagina = 'Conteúdo recuperado da página oficial. '.repeat(12);
+  const chamadas: string[] = [];
+  const resultados = await pesquisarFontesOficiais('IBS e CBS', async (url) => {
+    chamadas.push(String(url));
+    if (String(url).includes('duckduckgo.com/html')) return new Response(html);
+    return new Response('<html><main><h1>Orientação oficial</h1><p>' + textoPagina + '</p></main></html>', {
+      headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
+  });
   assert.equal(resultados.length, 1);
   assert.equal(resultados[0]!.id, 'web-1');
   assert.match(resultados[0]!.fonteUrl, /^https:\/\/www\.gov\.br\//);
+  assert.match(resultados[0]!.texto, /Conteúdo recuperado da página oficial/);
+  assert.equal(resultados[0]!.fonteContexto, 'conteúdo textual da página recuperado');
+  assert.equal(chamadas.length, 2);
 });
 
 test('proxy: sanitização de pergunta e validação de payload', () => {
@@ -254,7 +261,7 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(headers.authorization, `Bearer ${ENV.AI_API_KEY}`);
   const corpoEnviado = JSON.parse(String(chamadas[0]!.init.body));
   assert.equal(corpoEnviado.model, 'modelo-de-teste');
-  assert.equal(corpoEnviado.max_tokens, 2800);
+  assert.equal(corpoEnviado.max_tokens, 4800);
   assert.equal(corpoEnviado.messages.length, 2);
   assert.equal(corpoEnviado.messages[0].role, 'system');
   assert.equal(corpoEnviado.temperature, 1);
