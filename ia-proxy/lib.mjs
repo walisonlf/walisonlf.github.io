@@ -95,6 +95,14 @@ function textoLimitado(valor, min, max) {
   return limpo;
 }
 
+// Bloqueio conservador de sequências que aparentam CPF ou CNPJ em textos livres.
+function contemIdentificadorPessoal(valor) {
+  if (typeof valor !== 'string') return false;
+  const cpf = /(?<!\d)(?:\d{3}\.\d{3}\.\d{3}-\d{2}|\d{11})(?!\d)/;
+  const cnpj = /(?<!\d)(?:\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}|\d{14})(?!\d)/;
+  return cpf.test(valor) || cnpj.test(valor);
+}
+
 function urlHttps(valor) {
   if (typeof valor !== 'string' || valor.length > 500) return null;
   try {
@@ -107,7 +115,7 @@ function urlHttps(valor) {
 }
 
 const CAMPOS_DOCUMENTO_NFE = [
-  'tipo', 'versao', 'modelo', 'emissao', 'naturezaOperacao', 'finalidade',
+  'tipo', 'versao', 'modelo', 'emissao', 'finalidade',
   'tipoOperacao', 'ufOrigem', 'ufDestino', 'regimeEmitente',
   'indicadorIEdestinatario', 'quantidadeItens', 'gruposTributarios',
   'gruposTributariosOmitidos', 'valorProdutosGruposOmitidos', 'totais', 'alertas',
@@ -155,7 +163,6 @@ function validarDocumentoNFe(valor) {
   if (!chavesPermitidas(valor, CAMPOS_DOCUMENTO_NFE)) return null;
   if (valor.tipo !== 'NFE_XML' || valor.versao !== 1 || valor.modelo !== '55') return null;
   if (valor.emissao !== null && (typeof valor.emissao !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor.emissao))) return null;
-  if (!textoNFe(valor.naturezaOperacao, 80)) return null;
   if (valor.finalidade !== null && !['normal', 'complementar', 'ajuste', 'devolucao', 'nao_identificada'].includes(valor.finalidade)) return null;
   if (!['entrada', 'saida', 'indefinida'].includes(valor.tipoOperacao)) return null;
   for (const uf of ['ufOrigem', 'ufDestino']) {
@@ -192,7 +199,6 @@ function validarDocumentoNFe(valor) {
     versao: valor.versao,
     modelo: valor.modelo,
     emissao: valor.emissao,
-    naturezaOperacao: valor.naturezaOperacao,
     finalidade: valor.finalidade,
     tipoOperacao: valor.tipoOperacao,
     ufOrigem: valor.ufOrigem,
@@ -224,6 +230,9 @@ export function validarPayload(body) {
   }
   const pergunta = sanitizarPergunta(body.pergunta);
   if (!pergunta) return { ok: false, erro: 'pergunta_invalida' };
+  if (contemIdentificadorPessoal(pergunta)) {
+    return { ok: false, erro: 'texto_com_identificador_pessoal' };
+  }
 
   const historicoBruto = body.historico === undefined ? [] : body.historico;
   if (!Array.isArray(historicoBruto) || historicoBruto.length > LIMITE_HISTORICO) {
@@ -239,6 +248,9 @@ export function validarPayload(body) {
     }
     const content = textoLimitado(mensagem.content, 1, 1600);
     if (!content) return { ok: false, erro: 'conteudo_historico_invalido' };
+    if (contemIdentificadorPessoal(content)) {
+      return { ok: false, erro: 'historico_com_identificador_pessoal' };
+    }
     historico.push({ role: mensagem.role, content });
   }
 
