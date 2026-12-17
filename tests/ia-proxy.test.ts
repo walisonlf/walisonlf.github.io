@@ -269,6 +269,7 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(corpoEnviado.stream, true);
   assert.equal(corpoEnviado.stream_options.include_usage, true);
   assert.equal(corpoEnviado.reasoning_effort, 'low');
+  assert.deepEqual(corpoEnviado.response_format, { type: 'json_object' });
 });
 
 
@@ -281,7 +282,7 @@ test('proxy: consome SSE realista em fluxo, acumula JSON e contabiliza tokens', 
     })),
     { choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 155, completion_tokens: 245 } },
   ];
-  const corpo = eventos.map((evento) => 'data: ' + JSON.stringify(evento) + '\\n\\n').join('')
+  const corpo = eventos.map((evento) => 'data: ' + JSON.stringify(evento) + '\n\n').join('')
     + 'data: [DONE]\\n\\n';
   const handler = criarHandler({
     fetchImpl: async () => new Response(corpo, {
