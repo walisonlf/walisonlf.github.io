@@ -215,9 +215,9 @@ export const ferramentas: Ferramenta[] = [
     nomeCurto: 'Assistente fiscal',
     tituloSeo: 'Assistente fiscal com fontes e limites',
     resumo:
-      'Pergunte sobre IBS, CBS, split payment, cadastro fiscal e planos. A resposta local usa só trechos versionados da WLF, com fonte, data e tipo de informação.',
+      'Faça uma pergunta fiscal e receba uma resposta apoiada na base WLF e em pesquisa externa, com referências identificadas quando disponíveis.',
     descricao:
-      'Busca determinística na base de conteúdo da WLF — Reforma, guias, glossário, Central, casos demonstrativos, planos e Radar — com resposta, fontes, data, limitações e tipo de informação. Sem cadastro e sem armazenar perguntas. O modo IA assistida é opcional e só aparece quando um proxy próprio está configurado.',
+      'Consulta em uma única etapa: o Assistente compara a pergunta com o conteúdo público da WLF e, quando o serviço estiver disponível, pesquisa fontes oficiais e técnicas na web. A resposta apresenta referências e limitações; sem cadastro e sem armazenar histórico de perguntas.',
     icone: 'assistente',
     categoria: 'Referência',
     tempo: 'Consulta livre',
