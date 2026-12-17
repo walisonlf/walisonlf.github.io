@@ -532,6 +532,10 @@ const iaEndpoint =
       saida.fundamentacao.forEach((item) => partes.push(item.titulo + ': ' + item.descricao));
       saida.aplicacaoPratica.forEach((item) => partes.push(item.acao + ': ' + item.detalhe));
       saida.pontosAtencao.forEach((item) => partes.push('Ponto de atenção: ' + item.descricao));
+      const titulosFontes = saida.fontes.map((id) =>
+        ultimoPayload?.trechos.find((trecho) => trecho.id === id)?.titulo ?? id,
+      );
+      if (titulosFontes.length > 0) partes.push('Fontes utilizadas: ' + titulosFontes.join('; '));
       return partes.join('\n').slice(0, 1500);
     }
 
