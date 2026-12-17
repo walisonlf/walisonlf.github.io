@@ -288,6 +288,9 @@ function normalizarSaidaIA(valor) {
     diferenca_normativa: 'analise_juridica',
     analise_normativa: 'analise_juridica',
     parecer: 'analise_juridica',
+    interpretacao_legal: 'analise_juridica',
+    interpretacao_normativa: 'analise_juridica',
+    fundamentacao_legal: 'analise_juridica',
     plano_acao: 'plano',
     noticia: 'radar',
   };
