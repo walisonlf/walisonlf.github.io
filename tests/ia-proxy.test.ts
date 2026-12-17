@@ -226,6 +226,34 @@ test('proxy: limitador por chave e global respeita a janela', () => {
   assert.deepEqual(limitador.tamanho(), { chaves: 1, total: 1 });
 });
 
+
+test('proxy: normaliza variações de nomes da saída sem enfraquecer validação de fontes', () => {
+  const alternativo = {
+    ...SAIDA,
+    fundamentacao: undefined,
+    fundamento: SAIDA.fundamentacao,
+    aplicacaoPratica: SAIDA.aplicacaoPratica.map((item) => ({
+      titulo: item.acao,
+      descricao: item.detalhe,
+      fontes: item.fontes,
+    })),
+    tipo: 'tecnico',
+    limitacoes: SAIDA.limitacoes.join(' '),
+  };
+  const normalizada = validarSaidaIA(alternativo, PAYLOAD);
+  assert.ok(normalizada);
+  assert.equal(normalizada.tipo, 'guia');
+  assert.equal(normalizada.limitacoes.length, 1);
+  assert.equal(normalizada.fundamentacao[0]?.titulo, SAIDA.fundamentacao[0]?.titulo);
+  assert.equal(normalizada.aplicacaoPratica[0]?.acao, SAIDA.aplicacaoPratica[0]?.acao);
+
+  const fonteInventada = {
+    ...alternativo,
+    fontes: ['fonte-inventada'],
+  };
+  assert.equal(validarSaidaIA(fonteInventada, PAYLOAD), null);
+});
+
 test('proxy: handler responde com saída validada e não expõe a chave', async () => {
   const chamadas: Array<{ url: string; init: RequestInit }> = [];
   const fetchSimulado = async (url: string, init: RequestInit) => {
@@ -270,11 +298,7 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(corpoEnviado.stream, true);
   assert.equal(corpoEnviado.stream_options.include_usage, true);
   assert.equal(corpoEnviado.reasoning_effort, 'none');
-  assert.equal(corpoEnviado.response_format.type, 'json_schema');
-  assert.equal(corpoEnviado.response_format.json_schema.name, 'wlf_analise_fiscal');
-  assert.equal(corpoEnviado.response_format.json_schema.strict, true);
-  assert.ok(corpoEnviado.response_format.json_schema.schema.required.includes('fundamentacao'));
-  assert.equal(corpoEnviado.response_format.json_schema.schema.additionalProperties, false);
+  assert.deepEqual(corpoEnviado.response_format, { type: 'json_object' });
 });
 
 
