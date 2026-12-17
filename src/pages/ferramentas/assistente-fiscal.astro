@@ -37,8 +37,9 @@ const baseJson = JSON.stringify(base)
   .replace(/\u2029/g, '\\u2029');
 
 const endpointBruto = import.meta.env.PUBLIC_IA_ENDPOINT ?? '';
+const iaPublicaHabilitada = import.meta.env.PUBLIC_IA_ENABLED === 'true';
 const iaEndpoint =
-  typeof endpointBruto === 'string' && /^https:\/\/[^\s]+$/i.test(endpointBruto.trim())
+  iaPublicaHabilitada && typeof endpointBruto === 'string' && /^https:\/\/[^\s]+$/i.test(endpointBruto.trim())
     ? endpointBruto.trim()
     : '';
 ---
@@ -96,6 +97,10 @@ const iaEndpoint =
             : ' esta publicação está em modo de consulta local. Sua pergunta permanece no navegador e não é enviada a um serviço de IA.'}
         </p>
       </div>
+      <div class="assistente-privacidade assistente-privacidade--alerta" role="status">
+        <Icon name="shield-alert" size={16} />
+        <p><strong>Modo protegido temporário:</strong> a IA externa e a análise de XML estão suspensas. A consulta local à base pública da WLF continua disponível, sem envio da pergunta a provedores externos.</p>
+      </div>
 
       <form id="form-assistente" class="assistente-form" novalidate>
         <div class="field">
@@ -120,38 +125,17 @@ const iaEndpoint =
           </div>
         </div>
 
-        <section class="assistente-upload" aria-labelledby="assistente-xml-titulo">
+        <section class="assistente-upload assistente-upload--indisponivel" aria-labelledby="assistente-xml-titulo">
           <div class="assistente-upload__cabecalho">
-            <span class="assistente-upload__icone"><Icon name="file-search" size={19} /></span>
+            <span class="assistente-upload__icone"><Icon name="shield-alert" size={19} /></span>
             <div>
-              <h3 id="assistente-xml-titulo">Analisar XML de NF-e <span>Opcional</span></h3>
-              <p>Leitura local de NF-e modelo 55. O XML original não é enviado; somente um resumo fiscal é preparado para análise.</p>
+              <h3 id="assistente-xml-titulo">Análise de XML de NF-e temporariamente suspensa</h3>
+              <p>O envio e a seleção de XML estão desativados até a conclusão das verificações de privacidade, contratação do provedor e aprovação formal de produção.</p>
             </div>
           </div>
-          <label class="assistente-upload__rotulo" for="assistente-xml">Selecionar arquivo XML</label>
-          <input
-            id="assistente-xml"
-            class="input assistente-upload__arquivo"
-            type="file"
-            accept=".xml,application/xml,text/xml"
-            data-assistente-xml
-          />
-          <p class="assistente-upload__status" data-assistente-xml-status role="status" aria-live="polite">
-            Limite de 1 MB por arquivo. Nesta versão, é aceita uma NF-e por análise.
+          <p class="assistente-upload__status" role="status">
+            Não envie NF-e de clientes nesta etapa. Os testes de leitura continuam restritos aos arquivos sintéticos versionados no projeto.
           </p>
-          <div class="assistente-upload__previa" data-assistente-xml-previa hidden>
-            <strong data-assistente-xml-resumo></strong>
-            <ul data-assistente-xml-alertas></ul>
-          </div>
-          <label class="assistente-upload__consentimento" data-assistente-xml-consentimento hidden>
-            <input type="checkbox" data-assistente-xml-autorizacao />
-            <span>
-              <strong>Autorizo o envio do resumo fiscal extraído para análise pela WLF (Cloudflare/NVIDIA).</strong>
-              O resumo inclui UFs, NCM, CFOP, CST/cClassTrib e valores, mas exclui CNPJ/CPF, nomes,
-              endereço, chave de acesso e o XML original. Só autorize documentos que você tem permissão
-              para compartilhar.
-            </span>
-          </label>
         </section>
 
         <div class="assistente-exemplos-bloco">
@@ -266,7 +250,6 @@ const iaEndpoint =
     type ResultadoConsulta,
   } from '../../lib/assistente-fiscal';
   import { urlWhatsAppComTexto } from '../../lib/whatsapp';
-  import { extrairResumoNFe, type DocumentoNFeIA } from '../../lib/nfe-xml';
 
   const raiz = document.querySelector<HTMLElement>('[data-assistente]');
 
@@ -286,13 +269,6 @@ const iaEndpoint =
     const conversaEl = raiz.querySelector<HTMLElement>('[data-assistente-historico]');
     const whatsappEl = raiz.querySelector<HTMLAnchorElement>('[data-assistente-whatsapp]');
     const imprimirBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-imprimir]');
-    const arquivoXmlInput = raiz.querySelector<HTMLInputElement>('[data-assistente-xml]');
-    const arquivoXmlStatus = raiz.querySelector<HTMLElement>('[data-assistente-xml-status]');
-    const arquivoXmlPreview = raiz.querySelector<HTMLElement>('[data-assistente-xml-previa]');
-    const arquivoXmlResumo = raiz.querySelector<HTMLElement>('[data-assistente-xml-resumo]');
-    const arquivoXmlAlertas = raiz.querySelector<HTMLUListElement>('[data-assistente-xml-alertas]');
-    const arquivoXmlConsentimento = raiz.querySelector<HTMLElement>('[data-assistente-xml-consentimento]');
-    const arquivoXmlAutorizacao = raiz.querySelector<HTMLInputElement>('[data-assistente-xml-autorizacao]');
     const limparBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-limpar]');
     const iaCaixa = raiz.querySelector<HTMLElement>('[data-assistente-ia]');
     const iaBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-ia-btn]');
@@ -316,9 +292,6 @@ const iaEndpoint =
       base = [];
     }
 
-    let documentoNFeAtual: DocumentoNFeIA | null = null;
-    let documentoNFeDoTurno: DocumentoNFeIA | null = null;
-    let sequenciaLeituraXml = 0;
     let ultimoResultado: ResultadoConsulta | null = null;
     let ultimoPayload: ReturnType<typeof montarPayloadIA> = null;
     let controladorAtual: AbortController | null = null;
@@ -663,12 +636,7 @@ const iaEndpoint =
       if (!ultimoResultado || !iaEndpoint || !/^https:\/\//i.test(iaEndpoint)) return;
       const perguntaComFoco = (FOCOS_ASSISTENTE[modoAtual] ?? FOCOS_ASSISTENTE.pesquisa)
         + '\nPergunta: ' + ultimoResultado.pergunta;
-      const payload = montarPayloadIA(
-        perguntaComFoco,
-        ultimoResultado.entradas,
-        contextoDoTurno,
-        documentoNFeDoTurno ?? undefined,
-      );
+      const payload = montarPayloadIA(perguntaComFoco, ultimoResultado.entradas, contextoDoTurno);
       if (!payload) return;
       ultimoPayload = payload;
 
@@ -679,9 +647,7 @@ const iaEndpoint =
 
       if (iaCaixa) iaCaixa.hidden = false;
       if (iaStatus) {
-        iaStatus.textContent = documentoNFeDoTurno
-          ? 'Analisando o resumo fiscal da NF-e, consultando a base WLF e pesquisando fontes externas…'
-          : 'Analisando o contexto, consultando a base WLF e pesquisando fontes externas…';
+        iaStatus.textContent = 'Analisando o contexto, consultando a base WLF e pesquisando fontes externas…';
         iaStatus.classList.remove('assistente-ia__status--erro', 'assistente-ia__status--ok');
         iaStatus.setAttribute('aria-busy', 'true');
       }
@@ -903,104 +869,14 @@ const iaEndpoint =
       });
     });
 
-    arquivoXmlInput?.addEventListener('change', async () => {
-      const sequenciaDestaLeitura = ++sequenciaLeituraXml;
-      documentoNFeAtual = null;
-      documentoNFeDoTurno = null;
-      if (arquivoXmlAutorizacao) arquivoXmlAutorizacao.checked = false;
-      if (arquivoXmlPreview) arquivoXmlPreview.hidden = true;
-      if (arquivoXmlConsentimento) arquivoXmlConsentimento.hidden = true;
-      if (arquivoXmlAlertas) arquivoXmlAlertas.replaceChildren();
-      if (arquivoXmlResumo) arquivoXmlResumo.textContent = '';
-
-      const arquivo = arquivoXmlInput.files?.[0];
-      if (!arquivo) {
-        if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'Nenhum XML selecionado.';
-        return;
-      }
-      if (!/\.xml$/i.test(arquivo.name) || arquivo.size === 0 || arquivo.size > 1_000_000) {
-        if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'Selecione um arquivo .xml não vazio de até 1 MB.';
-        arquivoXmlInput.value = '';
-        return;
-      }
-
-      if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'Lendo e validando a estrutura do XML neste navegador…';
-      try {
-        const conteudo = await arquivo.text();
-        const resumoLido = extrairResumoNFe(conteudo);
-        if (sequenciaDestaLeitura !== sequenciaLeituraXml) return;
-        documentoNFeAtual = resumoLido;
-        if (arquivoXmlResumo) {
-          const valor = documentoNFeAtual.totais.valorDocumento;
-          const moeda = valor === null ? 'não informado' : new Intl.NumberFormat('pt-BR', {
-            style: 'currency', currency: 'BRL',
-          }).format(valor);
-          arquivoXmlResumo.textContent = [
-            'NF-e modelo 55',
-            documentoNFeAtual.emissao ? 'Emissão: ' + documentoNFeAtual.emissao : '',
-            'Operação: ' + documentoNFeAtual.tipoOperacao,
-            'UF: ' + (documentoNFeAtual.ufOrigem ?? '—') + ' → ' + (documentoNFeAtual.ufDestino ?? '—'),
-            documentoNFeAtual.quantidadeItens + ' item(ns)',
-            documentoNFeAtual.gruposTributarios.length + ' grupo(s) tributário(s)',
-            'Valor da NF-e: ' + moeda,
-          ].filter(Boolean).join(' · ');
-        }
-        if (arquivoXmlAlertas) {
-          documentoNFeAtual.alertas.forEach((alerta) => {
-            const item = document.createElement('li');
-            item.textContent = alerta;
-            arquivoXmlAlertas.append(item);
-          });
-        }
-        if (arquivoXmlPreview) arquivoXmlPreview.hidden = false;
-        if (arquivoXmlConsentimento) arquivoXmlConsentimento.hidden = false;
-        if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'XML lido localmente. O arquivo original não foi enviado. Autorize o envio do resumo fiscal para habilitar a análise da IA.';
-      } catch (erro) {
-        if (sequenciaDestaLeitura !== sequenciaLeituraXml) return;
-        documentoNFeAtual = null;
-        if (arquivoXmlStatus) {
-          arquivoXmlStatus.textContent = erro instanceof Error
-            ? erro.message
-            : 'Não foi possível ler este XML.';
-        }
-        arquivoXmlInput.value = '';
-      }
-    });
-
     form?.addEventListener('submit', (evento) => {
       evento.preventDefault();
-      if (documentoNFeAtual && !arquivoXmlAutorizacao?.checked) {
-        mostrarErro('Para analisar o XML com a IA, marque a autorização de envio do resumo fiscal. O arquivo original permanece no navegador.');
-        arquivoXmlAutorizacao?.focus();
-        return;
-      }
-      if (documentoNFeAtual && !iaEndpoint) {
-        mostrarErro('A leitura do XML foi feita localmente, mas o serviço de IA não está configurado para concluir a análise.');
-        return;
-      }
-      documentoNFeDoTurno = documentoNFeAtual && arquivoXmlAutorizacao?.checked
-        ? documentoNFeAtual
-        : null;
-      if (documentoNFeDoTurno && !campo?.value.trim()) {
-        if (campo) campo.value = 'Analise o resumo desta NF-e: confira consistência dos totais, tributação por grupo, NCM, CFOP, CST e cClassTrib. Separe dados extraídos, alertas estruturais, pontos que dependem de legislação e informações necessárias para uma conclusão.';
-        atualizarContador();
-      }
       consultar(campo?.value ?? '', true, true);
     });
 
     limparBtn?.addEventListener('click', () => {
       controladorAtual?.abort();
       if (campo) campo.value = '';
-      if (arquivoXmlInput) arquivoXmlInput.value = '';
-      sequenciaLeituraXml += 1;
-      documentoNFeAtual = null;
-      documentoNFeDoTurno = null;
-      if (arquivoXmlAutorizacao) arquivoXmlAutorizacao.checked = false;
-      if (arquivoXmlConsentimento) arquivoXmlConsentimento.hidden = true;
-      if (arquivoXmlPreview) arquivoXmlPreview.hidden = true;
-      if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'Limite de 1 MB por arquivo. Nesta versão, é aceita uma NF-e por análise.';
-      if (arquivoXmlResumo) arquivoXmlResumo.textContent = '';
-      arquivoXmlAlertas?.replaceChildren();
       atualizarContador();
       limparErro();
       ultimoResultado = null;
