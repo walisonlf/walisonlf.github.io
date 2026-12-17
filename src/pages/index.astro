@@ -98,6 +98,33 @@ const faqJsonLd = {
         </div>
 
       </div>
+
+      <aside class="home-hero__painel" aria-label="Etapas do trabalho fiscal da WLF">
+        <div class="home-hero__painel-topo">
+          <span class="home-hero__painel-selo"><span aria-hidden="true"></span> Método WLF</span>
+          <span class="home-hero__painel-legenda">Da regra à operação</span>
+        </div>
+        <div class="home-hero__fluxo" aria-label="Documento, regra, sistema e decisão">
+          <div class="home-hero__fluxo-item">
+            <span class="home-hero__fluxo-num">01</span>
+            <span><strong>Documento</strong><small>NF-e, XML e SPED</small></span>
+          </div>
+          <span class="home-hero__fluxo-linha" aria-hidden="true"></span>
+          <div class="home-hero__fluxo-item">
+            <span class="home-hero__fluxo-num">02</span>
+            <span><strong>Regra fiscal</strong><small>Legislação e enquadramento</small></span>
+          </div>
+          <span class="home-hero__fluxo-linha" aria-hidden="true"></span>
+          <div class="home-hero__fluxo-item">
+            <span class="home-hero__fluxo-num">03</span>
+            <span><strong>Sistema e processo</strong><small>Cadastro e parametrização</small></span>
+          </div>
+        </div>
+        <div class="home-hero__painel-rodape">
+          <span class="home-hero__painel-icone" aria-hidden="true">↗</span>
+          <p><strong>Decisão com fundamento.</strong><br />Achados priorizados, escopo claro e próximos passos definidos.</p>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -630,41 +657,198 @@ const faqJsonLd = {
 
   .home-hero__grade {
     position: relative;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(310px, 0.88fr);
     align-items: center;
-    text-align: center;
+    gap: clamp(2.5rem, 6vw, 5.5rem);
   }
 
   .home-hero__texto {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     width: 100%;
+    text-align: left;
   }
 
   .home-hero__marca {
     display: block;
-    width: clamp(96px, 14vw, 116px);
-    height: auto;
+    width: 72px;
+    height: 72px;
     aspect-ratio: 1 / 1;
-    border-radius: 20px;
-    margin-bottom: 1.15rem;
-    box-shadow: 0 18px 36px -20px rgba(10, 28, 54, 0.55);
+    object-fit: contain;
+    border-radius: 16px;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 14px 30px -20px rgba(10, 28, 54, 0.5);
   }
 
   .home-hero .eyebrow {
-    margin-bottom: 1.15rem;
+    margin-bottom: 1.05rem;
   }
 
   .home-hero h1 {
     color: var(--navy-950);
     width: 100%;
-    font-size: clamp(2.15rem, 4.7vw, 3.9rem);
-    line-height: 1.05;
-    letter-spacing: -0.034em;
-    max-width: 72rem;
+    font-size: clamp(2.2rem, 4.1vw, 3.65rem);
+    line-height: 1.06;
+    letter-spacing: -0.038em;
+    max-width: 15ch;
     margin: 0;
+  }
+
+  .home-hero__lead {
+    max-width: 58ch;
+    margin-top: 1.35rem;
+    font-size: clamp(1rem, 1vw, 1.08rem);
+    line-height: 1.72;
+  }
+
+  .home-hero__acoes {
+    justify-content: flex-start;
+    margin-top: 1.7rem;
+  }
+
+  .home-hero__painel {
+    position: relative;
+    padding: clamp(1.35rem, 2.4vw, 2rem);
+    border: 1px solid rgba(201, 165, 72, 0.35);
+    border-radius: 24px;
+    background:
+      radial-gradient(380px 240px at 100% 0%, rgba(201, 165, 72, 0.13), transparent 70%),
+      linear-gradient(145deg, #102b4d 0%, #091b33 100%);
+    color: #e7edf5;
+    box-shadow: 0 24px 55px -34px rgba(10, 28, 54, 0.65);
+    overflow: hidden;
+  }
+
+  .home-hero__painel::after {
+    content: '';
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    right: -105px;
+    bottom: -115px;
+    border: 1px solid rgba(201, 165, 72, 0.22);
+    border-radius: 50%;
+    box-shadow: 0 0 0 22px rgba(201, 165, 72, 0.035), 0 0 0 46px rgba(201, 165, 72, 0.025);
+    pointer-events: none;
+  }
+
+  .home-hero__painel-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .home-hero__painel-selo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--gold-300);
+    font-size: 0.76rem;
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .home-hero__painel-selo span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold-400);
+    box-shadow: 0 0 0 4px rgba(201, 165, 72, 0.13);
+  }
+
+  .home-hero__painel-legenda {
+    color: #a9bacf;
+    font-size: 0.78rem;
+  }
+
+  .home-hero__fluxo {
+    display: grid;
+    gap: 0;
+    padding-block: 1.2rem;
+  }
+
+  .home-hero__fluxo-item {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .home-hero__fluxo-num {
+    display: grid;
+    place-items: center;
+    width: 2.45rem;
+    height: 2.45rem;
+    flex: none;
+    border: 1px solid rgba(201, 165, 72, 0.42);
+    border-radius: 12px;
+    color: var(--gold-300);
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.045);
+  }
+
+  .home-hero__fluxo-item strong,
+  .home-hero__fluxo-item small {
+    display: block;
+  }
+
+  .home-hero__fluxo-item strong {
+    color: #fff;
+    font-size: 0.98rem;
+    line-height: 1.35;
+  }
+
+  .home-hero__fluxo-item small {
+    margin-top: 0.16rem;
+    color: #a9bacf;
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+
+  .home-hero__fluxo-linha {
+    width: 1px;
+    height: 18px;
+    margin: 0.12rem 0 0.12rem 1.2rem;
+    background: linear-gradient(var(--gold-400), rgba(201, 165, 72, 0.12));
+  }
+
+  .home-hero__painel-rodape {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding-top: 1.15rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .home-hero__painel-icone {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: 50%;
+    background: rgba(201, 165, 72, 0.16);
+    color: var(--gold-300);
+    font-size: 1.1rem;
+  }
+
+  .home-hero__painel-rodape p {
+    margin: 0;
+    color: #b8c7d8;
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .home-hero__painel-rodape strong {
+    color: #fff;
   }
 
   .home-hero__destaque {
@@ -1190,13 +1374,54 @@ const faqJsonLd = {
     }
   }
 
+  @media (max-width: 899px) {
+    .home-hero__grade {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.25rem;
+    }
+
+    .home-hero__texto {
+      max-width: 760px;
+      margin-inline: auto;
+    }
+
+    .home-hero__painel {
+      width: 100%;
+      max-width: 680px;
+      margin-inline: auto;
+    }
+  }
+
   @media (max-width: 559px) {
+    .home-hero {
+      padding-block: 2.5rem 2.25rem;
+    }
+
+    .home-hero__marca {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 1rem;
+    }
+
+    .home-hero h1 {
+      font-size: clamp(2.05rem, 9vw, 2.65rem);
+      max-width: 17ch;
+    }
+
+    .home-hero__acoes {
+      width: 100%;
+    }
+
     .home-hero__acoes .btn {
       width: 100%;
     }
 
     .home-hero__local {
       display: none;
+    }
+
+    .home-hero__painel {
+      border-radius: 18px;
     }
   }
 </style>
