@@ -382,8 +382,8 @@ test('proxy: normaliza variações de nomes da saída sem enfraquecer validaçã
 test('proxy: handler encaminha resumo fiscal de NF-e e retorna metadados seguros', async () => {
   let corpoEnviado: any = null;
   const handler = criarHandler({
-    fetchImpl: async (_url: string, init: RequestInit) => {
-      corpoEnviado = JSON.parse(String(init.body));
+    fetchImpl: async (_url: RequestInfo | URL, init?: RequestInit) => {
+      corpoEnviado = JSON.parse(String(init?.body));
       return respostaProvedor(JSON.stringify(SAIDA));
     },
     env: ENV,
