@@ -81,6 +81,56 @@ function resumoHistorico(resposta) {
   ].join('\n').slice(0, 1500);
 }
 
+const origem = 'https://wlfsolucoesfiscais.online';
+const pagina = await fetch(origem + '/ferramentas/assistente-fiscal', {
+  headers: { 'user-agent': 'WLF-Live-Assistant-Smoke/1.0' },
+  signal: AbortSignal.timeout(20000),
+});
+assert.equal(pagina.status, 200, 'A página pública do Assistente não respondeu HTTP 200.');
+const htmlPagina = await pagina.text();
+assert.ok(htmlPagina.includes('data-assistente-historico'), 'A página pública não contém a área de conversa atualizada.');
+assert.ok(htmlPagina.includes('Enviar pergunta'), 'A página pública não contém o formulário atualizado.');
+console.log('APROVADO: página pública do Assistente respondeu HTTP 200.');
+
+const preflight = await fetch(endpoint, {
+  method: 'OPTIONS',
+  headers: {
+    origin: origem,
+    'access-control-request-method': 'POST',
+    'access-control-request-headers': 'content-type',
+  },
+  signal: AbortSignal.timeout(15000),
+});
+assert.equal(preflight.status, 204, 'CORS preflight falhou.');
+assert.equal(preflight.headers.get('access-control-allow-origin'), origem, 'CORS não autorizou o domínio público.');
+console.log('APROVADO: CORS preflight real.');
+
+const metodo = await fetch(endpoint, {
+  method: 'GET',
+  headers: { origin: origem },
+  signal: AbortSignal.timeout(15000),
+});
+assert.equal(metodo.status, 405, 'O Worker não rejeitou GET como esperado.');
+console.log('APROVADO: método HTTP não permitido rejeitado.');
+
+const origemBloqueada = await fetch(endpoint, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', origin: 'https://origin-nao-autorizada.example' },
+  body: '{}',
+  signal: AbortSignal.timeout(15000),
+});
+assert.equal(origemBloqueada.status, 403, 'O Worker aceitou uma origem não autorizada.');
+console.log('APROVADO: origem não autorizada rejeitada.');
+
+const payloadInvalido = await fetch(endpoint, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', origin: origem },
+  body: JSON.stringify({ locale: 'pt-BR', schemaVersao: 1, pergunta: 'xx', trechos: [] }),
+  signal: AbortSignal.timeout(15000),
+});
+assert.equal(payloadInvalido.status, 400, 'O Worker não rejeitou um payload incompleto.');
+console.log('APROVADO: validação real de payload inválido.');
+
 console.log('TESTE REAL: Worker público → pesquisa web → NVIDIA → validação de fontes.');
 console.log('Endpoint:', endpoint);
 console.log('Modelo esperado:', modelEsperado);
