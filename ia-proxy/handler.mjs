@@ -424,10 +424,14 @@ export function criarHandler({
         }, cors.headers);
       }
       const parseado = extrairJson(conteudo);
-      const saida = validarSaidaIA(parseado, payloadComPesquisa);
+      let motivoValidacao = null;
+      const saida = validarSaidaIA(parseado, payloadComPesquisa, (motivo) => {
+        motivoValidacao = motivo;
+      });
       if (!saida) {
         return responder(422, {
           erro: 'saida_invalida',
+          motivoValidacao,
           diagnostico: diagnosticarEstruturaSaida(parseado, conteudo),
         }, cors.headers);
       }
