@@ -151,3 +151,23 @@ test('payload aceita trechos de análise jurídica complementar da base WLF', as
   }));
   assert.equal(response.status, 200);
 });
+
+test('fallback de pesquisa recupera texto de atos primários oficiais quando o índice não retorna resultados', async () => {
+  const { pesquisarFontesOficiais } = await import('../ia-proxy/search.mjs');
+  const chamadas: string[] = [];
+  const fetchRealista = async (url: string | URL | Request) => {
+    const destino = String(url);
+    chamadas.push(destino);
+    if (destino.includes('duckduckgo.com/html')) {
+      return new Response('<html><body>sem resultados</body></html>', { status: 200, headers: { 'content-type': 'text/html' } });
+    }
+    return new Response('<html><body><main><h1>Lei Complementar nº 214/2025</h1><p>Art. 1º Ficam instituídos o IBS e a CBS, nos termos da Constituição Federal e desta Lei Complementar. Texto normativo oficial para recuperação e consulta pública.</p></main></body></html>', {
+      status: 200, headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
+  };
+  const fontes = await pesquisarFontesOficiais('Diferenças entre IBS e CBS na Reforma Tributária', fetchRealista as typeof fetch);
+  assert.ok(fontes.length >= 1);
+  assert.ok(fontes.some((fonte) => fonte.id === 'web-normativa-lc214'));
+  assert.ok(fontes.every((fonte) => fonte.fonteContexto === 'conteúdo textual da página recuperado'));
+  assert.ok(chamadas.some((url) => url.includes('lcp214compilado.htm')));
+});
