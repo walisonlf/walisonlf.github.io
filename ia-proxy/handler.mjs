@@ -152,17 +152,6 @@ async function lerRespostaProvedor(resposta) {
   return { conteudo, finishReason, usage };
 }
 
-/**
- * Cria o handler com dependências injetáveis para teste.
- * @param {{
- *   fetchImpl?: typeof fetch,
- *   env?: Record<string, string | undefined>,
- *   agora?: () => number,
- *   limitador?: { permitir: (chave: string) => boolean },
- *   timeoutMs?: number,
- * }} [deps]
- * @returns {(request: Request) => Promise<Response>}
- */
 function diagnosticarEstruturaSaida(valor, conteudo) {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) {
     return {
@@ -172,18 +161,6 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
     };
   }
 
-  const campos = [
-    'resposta',
-    'fundamentacao',
-    'aplicacaoPratica',
-    'pontosAtencao',
-    'informacoesPendentes',
-    'fontes',
-    'tipo',
-    'certeza',
-    'limitacoes',
-    'validacaoHumana',
-  ];
   const primeiro = (lista) => Array.isArray(lista) && lista.length
     ? {
         chaves: Object.keys(lista[0] ?? {}),
@@ -233,6 +210,17 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
   };
 }
 
+/**
+ * Cria o handler com dependências injetáveis para teste.
+ * @param {{
+ *   fetchImpl?: typeof fetch,
+ *   env?: Record<string, string | undefined>,
+ *   agora?: () => number,
+ *   limitador?: { permitir: (chave: string) => boolean },
+ *   timeoutMs?: number,
+ * }} [deps]
+ * @returns {(request: Request) => Promise<Response>}
+ */
 export function criarHandler({
   fetchImpl = globalThis.fetch,
   env = typeof process !== 'undefined' ? process.env : {},
