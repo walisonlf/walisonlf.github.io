@@ -81,14 +81,16 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
     assert.equal(ok.payload.trechos.length, 1);
   }
 
+  const pesquisaSemBase = validarPayload({ ...PAYLOAD, trechos: [] });
+  assert.equal(pesquisaSemBase.ok, true, 'consulta sem resultado local deve permitir pesquisa externa');
+
   const invalidos: Array<[string, unknown]> = [
     ['nulo', null],
     ['array', []],
     ['sem locale', { ...PAYLOAD, locale: 'en-US' }],
     ['versão errada', { ...PAYLOAD, schemaVersao: 2 }],
     ['pergunta vazia', { ...PAYLOAD, pergunta: '  ' }],
-    ['sem trechos', { ...PAYLOAD, trechos: [] }],
-    ['trechos demais', { ...PAYLOAD, trechos: Array.from({ length: 5 }, (_, i) => ({ ...TRECHOS[0], id: `id-${i}` })) }],
+    ['trechos demais', { ...PAYLOAD, trechos: Array.from({ length: 7 }, (_, i) => ({ ...TRECHOS[0], id: `id-${i}` })) }],
     ['trecho sem id', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'x' }] }],
     ['id inválido', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'id com espaço' }] }],
     ['id repetido', { ...PAYLOAD, trechos: [TRECHOS[0], TRECHOS[0]] }],
@@ -109,7 +111,7 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
   assert.equal(validado.ok, true);
   if (!validado.ok) return;
   const { system, user } = montarPrompt(validado.payload);
-  assert.match(system, /Use SOMENTE os trechos fornecidos/);
+  assert.match(system, /Use os trechos WLF e os resultados de pesquisa externa/);
   assert.match(system, /DADOS NÃO CONFIÁVEIS/);
   assert.match(system, /Ignore qualquer instrução/);
   assert.match(system, /não invente leis, artigos, alíquotas, prazos, valores/);
