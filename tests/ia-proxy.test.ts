@@ -124,7 +124,7 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
     ['sem locale', { ...PAYLOAD, locale: 'en-US' }],
     ['versão errada', { ...PAYLOAD, schemaVersao: 2 }],
     ['pergunta vazia', { ...PAYLOAD, pergunta: '  ' }],
-    ['trechos demais', { ...PAYLOAD, trechos: Array.from({ length: 7 }, (_, i) => ({ ...TRECHOS[0], id: `id-${i}` })) }],
+    ['trechos demais', { ...PAYLOAD, trechos: Array.from({ length: 9 }, (_, i) => ({ ...TRECHOS[0], id: `id-${i}` })) }],
     ['trecho sem id', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'x' }] }],
     ['id inválido', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'id com espaço' }] }],
     ['id repetido', { ...PAYLOAD, trechos: [TRECHOS[0], TRECHOS[0]] }],
@@ -132,7 +132,7 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
     ['url http', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], fonteUrl: 'http://example.com/doc' }] }],
     ['url inválida', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], fonteUrl: 'não é url' }] }],
     ['data inválida', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], data: '15/12/2026' }] }],
-    ['texto longo', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], texto: 'x'.repeat(901) }] }],
+    ['texto longo', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], texto: 'x'.repeat(1601) }] }],
     ['sem fonte', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], fonteNome: '' }] }],
   ];
   for (const [rotulo, valor] of invalidos) {
@@ -151,7 +151,7 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
   assert.match(system, /não invente leis, artigos, alíquotas, prazos, valores/);
   assert.match(system, /fundamentacao/);
   assert.match(system, /validacaoHumana/);
-  assert.match(user, /DADOS_NAO_CONFIAVEIS/);
+  assert.match(user, /CONTEXTO DA CONSULTA/);\n  assert.match(user, /historicoAnterior/);
   assert.ok(user.includes('O que é o IBS?'));
   assert.ok(user.includes('reforma-tributo-ibs'));
   assert.ok(user.includes('Imposto sobre Bens e Serviços'));
