@@ -11,65 +11,55 @@ export type GrupoNavegacao = {
 };
 
 export const navegacaoPrincipal: GrupoNavegacao[] = [
-  { rotulo: 'Início', href: '/' },
+  { rotulo: 'Consultoria', href: '/consultoria-fiscal' },
+  { rotulo: 'Reforma Tributária', href: '/reforma-tributaria' },
   {
-    rotulo: 'Serviços',
+    rotulo: 'Ferramentas',
     itens: [
-      {
-        rotulo: 'Consultoria Fiscal',
-        href: '/consultoria-fiscal',
-        descricao: 'Diagnóstico, riscos e organização fiscal da operação.',
-      },
-      {
-        rotulo: 'Serviços e Planos',
-        href: '/servicos-e-planos',
-        descricao: 'Escopo, prazos e condições dos diagnósticos.',
-      },
-      {
-        rotulo: 'Reforma Tributária',
-        href: '/reforma-tributaria',
-        descricao: 'O que muda, quando muda e o que avaliar.',
-      },
-      {
-        rotulo: 'Precificação 2027',
-        href: '/precificacao-2027',
-        descricao: 'Margem, preço e efeito do Split Payment.',
-      },
-      {
-        rotulo: 'Método WLF',
-        href: '/metodo-wlf',
-        descricao: 'Levantar, priorizar, decidir e agir.',
-      },
-      {
-        rotulo: 'Segmentos',
-        href: '/segmentos',
-        descricao: 'Indústria, comércio e serviços.',
-      },
-    ],
-  },
-  { rotulo: 'Ferramentas', href: '/ferramentas' },
-  {
-    rotulo: 'Inteligência Fiscal',
-    itens: [
-      {
-        rotulo: 'Central de Inteligência Fiscal',
-        href: '/central-inteligencia-fiscal',
-        descricao: 'Materiais por departamento, com fontes, impactos e checklists.',
-      },
       {
         rotulo: 'Assistente Fiscal',
         href: '/ferramentas/assistente-fiscal',
-        descricao: 'Perguntas sobre o acervo WLF com fontes, data e limites.',
+        descricao: 'Faça uma pergunta e consulte referências WLF e externas.',
       },
       {
-        rotulo: 'Casos práticos demonstrativos',
-        href: '/casos-praticos',
-        descricao: 'Sete situações fictícias para treinar o raciocínio fiscal.',
+        rotulo: 'Todas as ferramentas',
+        href: '/ferramentas',
+        descricao: 'Checklists, simuladores e organizadores gratuitos.',
       },
+      {
+        rotulo: 'Diagnóstico guiado',
+        href: '/ferramentas/diagnostico-guiado',
+        descricao: 'Um primeiro mapa de exposição da operação.',
+      },
+      {
+        rotulo: 'Checklist Reforma 2027',
+        href: '/ferramentas/checklist-reforma-2027',
+        descricao: 'Organize os pontos de preparação.',
+      },
+      {
+        rotulo: 'Calculadora Split Payment',
+        href: '/ferramentas/calculadora-split-payment',
+        descricao: 'Simule o possível efeito no capital de giro.',
+      },
+    ],
+  },
+  {
+    rotulo: 'Conteúdo',
+    itens: [
       {
         rotulo: 'Radar Tributário',
         href: '/radar-tributario',
-        descricao: 'Publicações oficiais filtradas e classificadas.',
+        descricao: 'Publicações oficiais e análises identificadas separadamente.',
+      },
+      {
+        rotulo: 'Central de Inteligência Fiscal',
+        href: '/central-inteligencia-fiscal',
+        descricao: 'Materiais organizados por departamento.',
+      },
+      {
+        rotulo: 'Guias abertos',
+        href: '/guias',
+        descricao: 'Conteúdo prático, sem cadastro.',
       },
       {
         rotulo: 'Calendário Tributário',
@@ -77,29 +67,18 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Datas e marcos da transição.',
       },
       {
-        rotulo: 'Diagnóstico guiado',
-        href: '/ferramentas/diagnostico-guiado',
-        descricao: 'Mapa de exposição em sete dimensões e relatório executivo.',
-      },
-      {
-        rotulo: 'Guias abertos',
-        href: '/guias',
-        descricao: 'Materiais práticos e imprimíveis, sem cadastro.',
-      },
-      {
-        rotulo: 'Hubs temáticos',
-        href: '/hubs',
-        descricao: 'Reforma, Split Payment, NFS-e e cadastro fiscal reunidos.',
+        rotulo: 'Casos práticos',
+        href: '/casos-praticos',
+        descricao: 'Situações fictícias para estudo.',
       },
       {
         rotulo: 'Glossário fiscal',
         href: '/ferramentas/glossario',
-        descricao: 'Vocabulário para ler normas e documentos fiscais.',
+        descricao: 'Termos e conceitos fiscais.',
       },
     ],
   },
   { rotulo: 'Sobre', href: '/sobre' },
-  { rotulo: 'Contato', href: '/contato' },
 ];
 
 export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
