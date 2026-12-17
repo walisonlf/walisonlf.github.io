@@ -476,7 +476,9 @@ export function validarRespostaIA(
     typeof item === 'string'
     && item.trim().length > 0
     && item.trim().length <= max
-    && !/<script|javascript:|onerror\s*=|onload\s*=/i.test(item);
+    && !/<script|javascript:|onerror\s*=|onload\s*=/i.test(item)
+    && !/<[^>]+>/.test(item)
+    && !/https?:\/\/\S+/i.test(item);
 
   if (!textoValido(bruto.resposta, LIMITE_RESPOSTA_IA)) return null;
   const idsPermitidos = new Set([...permitidos.ids, ...(permitidos.fontesExternas ?? []).map((fonte) => fonte.id)]);
