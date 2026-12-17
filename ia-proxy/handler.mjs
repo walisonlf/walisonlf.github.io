@@ -223,7 +223,7 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
     ? valor.aplicacaoPratica.slice(0, 4).map((item, indice) => ({
         item: indice + 1,
         chaves: item && typeof item === 'object' ? Object.keys(item).slice(0, 10) : [],
-        acao: resumoCampoTexto(item?.acao ?? item?.titulo, 140),
+        acao: resumoCampoTexto(item?.acao ?? item?.titulo, 180),
         detalhe: resumoCampoTexto(item?.detalhe ?? item?.descricao, 800),
       }))
     : null;
