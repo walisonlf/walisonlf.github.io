@@ -92,7 +92,7 @@ const iaEndpoint =
         <p>
           <strong>Privacidade:</strong>
           {iaEndpoint
-            ? ' ao enviar, sua pergunta, o contexto desta conversa e referências públicas relacionadas poderão ser enviados ao serviço de IA e pesquisa. O histórico fica apenas nesta sessão do navegador. Não informe dados pessoais, arquivos de clientes ou informações confidenciais.'
+            ? ' ao enviar, sua pergunta, o contexto desta conversa e referências públicas poderão ser enviados ao serviço de IA. O histórico fica apenas nesta sessão. O XML original de NF-e é lido no navegador; apenas um resumo fiscal reduzido é enviado após autorização expressa. Não compartilhe documentos de terceiros sem permissão.'
             : ' esta publicação está em modo de consulta local. Sua pergunta permanece no navegador e não é enviada a um serviço de IA.'}
         </p>
       </div>
@@ -146,7 +146,7 @@ const iaEndpoint =
           <label class="assistente-upload__consentimento" data-assistente-xml-consentimento hidden>
             <input type="checkbox" data-assistente-xml-autorizacao />
             <span>
-              **Autorizo o envio do resumo fiscal extraído para análise pela WLF (Cloudflare/NVIDIA).**
+              <strong>Autorizo o envio do resumo fiscal extraído para análise pela WLF (Cloudflare/NVIDIA).</strong>
               O resumo inclui UFs, NCM, CFOP, CST/cClassTrib e valores, mas exclui CNPJ/CPF, nomes,
               endereço, chave de acesso e o XML original. Só autorize documentos que você tem permissão
               para compartilhar.
