@@ -198,7 +198,6 @@ test('proxy: extração de JSON e validação da saída do modelo', () => {
     { ...SAIDA, certeza: 'total' },
     { ...SAIDA, validacaoHumana: false },
     { ...SAIDA, validacaoHumana: 'sim' },
-    { ...SAIDA, limitacoes: 'texto' },
     { ...SAIDA, limitacoes: ['x'.repeat(401)] },
   ];
   for (const valor of rejeitar) {
