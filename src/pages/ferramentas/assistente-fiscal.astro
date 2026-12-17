@@ -924,4 +924,164 @@ const iaEndpoint =
     .assistente-nota-final, .assistente-form, .assistente-privacidade,
     .assistente-exemplos-bloco, .assistente-tentar { display: none !important; }
   }
+  .assistente-historico {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1rem 1.25rem;
+  }
+  .assistente-chat-mensagem {
+    width: min(100%, 860px);
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--ice-200);
+    border-radius: 16px;
+    background: #fff;
+  }
+  .assistente-chat-mensagem--user {
+    justify-self: end;
+    width: min(88%, 700px);
+    border-color: rgba(19, 47, 86, .18);
+    background: var(--ice-50);
+  }
+  .assistente-chat-mensagem__rotulo {
+    display: block;
+    margin-bottom: .4rem;
+    color: var(--navy-800);
+    font-size: .76rem;
+    font-weight: 800;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+  }
+  .assistente-chat-mensagem__texto {
+    margin: 0;
+    color: var(--ink-700);
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .assistente-chat-mensagem--assistant {
+    border-top: 3px solid var(--gold-500);
+    box-shadow: 0 10px 28px -24px rgba(6,18,38,.42);
+  }
+  .assistente-relatorio {
+    display: grid;
+    gap: 1.05rem;
+  }
+  .assistente-relatorio__cabecalho {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  .assistente-relatorio__resposta {
+    padding: 1rem 1.1rem;
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 12px 12px 0;
+    background: var(--ice-50);
+  }
+  .assistente-relatorio__resposta p {
+    margin: 0;
+    color: var(--navy-950);
+    font-size: 1rem;
+    line-height: 1.78;
+    white-space: pre-wrap;
+  }
+  .assistente-relatorio__secao {
+    display: grid;
+    gap: .7rem;
+  }
+  .assistente-relatorio__secao .assistente-bloco-titulo {
+    margin: 0;
+    color: var(--navy-900);
+    font-size: 1.02rem;
+  }
+  .assistente-relatorio__corpo {
+    display: grid;
+    gap: .65rem;
+  }
+  .assistente-relatorio__item,
+  .assistente-relatorio__risco {
+    padding: .85rem 1rem;
+    border: 1px solid var(--ice-200);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .assistente-relatorio__item h4 {
+    margin: 0 0 .35rem;
+    color: var(--navy-800);
+    font-size: .92rem;
+  }
+  .assistente-relatorio__item p,
+  .assistente-relatorio__risco p {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: .9rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+  .assistente-relatorio__corpo ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: var(--ink-700);
+    line-height: 1.65;
+  }
+  .assistente-relatorio__risco {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    gap: .65rem;
+    align-items: start;
+  }
+  .assistente-relatorio__nivel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 76px;
+    padding: .25rem .5rem;
+    border-radius: 999px;
+    background: var(--ice-100);
+    color: var(--navy-800);
+    font-size: .7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .assistente-relatorio__nivel--alto {
+    background: #fff0ed;
+    color: #a43724;
+  }
+  .assistente-relatorio__nivel--medio {
+    background: #fff8e5;
+    color: #795b12;
+  }
+  .assistente-relatorio__nivel--baixo {
+    background: #edf6f1;
+    color: #236344;
+  }
+  .assistente-relatorio__rodape {
+    display: grid;
+    gap: .35rem;
+    padding-top: .85rem;
+    border-top: 1px solid var(--ice-200);
+    color: var(--ink-500);
+    font-size: .78rem;
+    line-height: 1.55;
+  }
+  .assistente-relatorio__rodape p { margin: 0; }
+  .assistente-relatorio__rodape > :last-child {
+    color: var(--ink-600);
+  }
+  .assistente-ia__fontes a {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+  }
+  @media (max-width: 600px) {
+    .assistente-chat-mensagem--user { width: 94%; }
+    .assistente-chat-mensagem { padding: .85rem; }
+    .assistente-relatorio__risco { grid-template-columns: minmax(0,1fr); }
+    .assistente-relatorio__resposta { padding: .85rem; }
+  }
+  @media print {
+    .assistente-chat-mensagem--user { display: none !important; }
+    .assistente-ia__status { display: none !important; }
+  }
+
 </style>
