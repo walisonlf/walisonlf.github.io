@@ -9,6 +9,8 @@
  * encaminhar a requisição para `criarHandler()`.
  */
 
+import { pesquisarFontesOficiais } from './search.mjs';
+
 import {
   criarLimitador,
   extrairJson,
@@ -222,6 +224,8 @@ export function criarHandler({
         200,
         {
           resposta: saida,
+          fontesExternas: fontesExternas.filter((fonte) => saida.fontes.includes(fonte.id)).map(({ id, titulo, fonteNome, fonteUrl, data }) => ({ id, titulo, nome: fonteNome, url: fonteUrl, data })),
+          pesquisaExterna: fontesExternas.length > 0,
           modelo,
           uso: {
             tokensEntrada: dados?.usage?.prompt_tokens ?? null,
