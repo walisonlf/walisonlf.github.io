@@ -242,6 +242,7 @@ test('proxy: normaliza variações de nomes da saída sem enfraquecer validaçã
   const normalizada = validarSaidaIA(alternativo, PAYLOAD);
   assert.ok(normalizada);
   assert.equal(normalizada.tipo, 'guia');
+  assert.equal(validarSaidaIA({ ...alternativo, tipo: 'diferenca_conceitual' }, PAYLOAD)?.tipo, 'guia');
   assert.equal(normalizada.limitacoes.length, 1);
   assert.equal(normalizada.fundamentacao[0]?.titulo, SAIDA.fundamentacao[0]?.titulo);
   assert.equal(normalizada.aplicacaoPratica[0]?.acao, SAIDA.aplicacaoPratica[0]?.acao);
