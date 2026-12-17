@@ -407,7 +407,9 @@ export function montarPayloadIA(
     tipo: entrada.tipo,
     data: entrada.data,
     fonteNome: entrada.fonteNome.slice(0, 120),
-    fonteUrl: entrada.fonteOficial?.url ?? entrada.fonteUrl,
+    // O proxy exige HTTPS: entradas internas da WLF usam caminhos relativos.
+    // Converta esses caminhos para URLs públicas absolutas antes do envio.
+    fonteUrl: entrada.fonteOficial?.url ?? new URL(entrada.fonteUrl, 'https://wlfsolucoesfiscais.online').toString(),
   }));
 
   return { pergunta: perguntaLimpa, trechos, locale: 'pt-BR', schemaVersao: 1 };
