@@ -266,7 +266,35 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(corpoEnviado.messages[0].role, 'system');
   assert.equal(corpoEnviado.temperature, 1);
   assert.equal(corpoEnviado.top_p, 0.95);
-  assert.equal(corpoEnviado.chat_template_kwargs.enable_thinking, true);
+  assert.equal(corpoEnviado.stream, true);
+  assert.equal(corpoEnviado.stream_options.include_usage, true);
+  assert.equal(corpoEnviado.reasoning_effort, 'low');
+});
+
+
+test('proxy: consome SSE realista em fluxo, acumula JSON e contabiliza tokens', async () => {
+  const json = JSON.stringify(SAIDA);
+  const partes = [json.slice(0, 140), json.slice(140, 360), json.slice(360)];
+  const eventos = [
+    ...partes.map((content) => ({
+      choices: [{ delta: { content }, finish_reason: null }],
+    })),
+    { choices: [{ delta: {}, finish_reason: 'stop' }], usage: { prompt_tokens: 155, completion_tokens: 245 } },
+  ];
+  const corpo = eventos.map((evento) => 'data: ' + JSON.stringify(evento) + '\\n\\n').join('')
+    + 'data: [DONE]\\n\\n';
+  const handler = criarHandler({
+    fetchImpl: async () => new Response(corpo, {
+      status: 200,
+      headers: { 'content-type': 'text/event-stream; charset=utf-8' },
+    }),
+    env: ENV,
+  });
+  const response = await handler(requisicao(PAYLOAD, { origins: 'https://wlfsolucoesfiscais.online' }));
+  assert.equal(response.status, 200);
+  const saida = await response.json();
+  assert.deepEqual(saida.resposta, SAIDA);
+  assert.deepEqual(saida.uso, { tokensEntrada: 155, tokensSaida: 245 });
 });
 
 test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de configuração', async () => {
