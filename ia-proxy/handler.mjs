@@ -362,7 +362,15 @@ export function criarHandler({
           .slice(-2)
           .map((mensagem) => mensagem.content)
           .join(' ');
-        const consultaPesquisa = [contextoPesquisa, validacao.payload.pergunta].filter(Boolean).join(' ').slice(0, 1800);
+        const documentoPesquisa = validacao.payload.documento
+          ? validacao.payload.documento.gruposTributarios
+              .slice(0, 8)
+              .map((grupo) => [grupo.ncm, grupo.cfop, grupo.cClassTrib].filter(Boolean).join(' '))
+              .filter(Boolean)
+              .join(' ')
+          : '';
+        const consultaPesquisa = [contextoPesquisa, validacao.payload.pergunta, documentoPesquisa]
+          .filter(Boolean).join(' ').slice(0, 1800);
         fontesExternas = await pesquisarFontesOficiais(consultaPesquisa, fetchImpl);
         const idsExistentes = new Set(validacao.payload.trechos.map((item) => item.id));
         const externas = fontesExternas.filter((item) => !idsExistentes.has(item.id));
@@ -460,6 +468,13 @@ export function criarHandler({
           fontesExternas: fontesExternas.filter((fonte) => saida.fontes.includes(fonte.id)).map(({ id, titulo, fonteNome, fonteUrl, data, fonteContexto }) => ({ id, titulo, nome: fonteNome, url: fonteUrl, data, fonteContexto })),
           fontesExternasEncontradas: fontesExternas.map(({ id, titulo, fonteNome, fonteUrl, data, fonteContexto }) => ({ id, titulo, nome: fonteNome, url: fonteUrl, data, fonteContexto })),
           pesquisaExterna: fontesExternas.length > 0,
+          documentoRecebido: payloadComPesquisa.documento ? {
+            tipo: 'NFE_XML',
+            modelo: '55',
+            quantidadeItens: payloadComPesquisa.documento.quantidadeItens,
+            gruposTributariosEnviados: payloadComPesquisa.documento.gruposTributarios.length,
+            gruposTributariosOmitidos: payloadComPesquisa.documento.gruposTributariosOmitidos,
+          } : null,
           modelo,
           uso: {
             tokensEntrada: dados?.usage?.prompt_tokens ?? null,
