@@ -34,8 +34,10 @@ jobs:
       - name: Verificar tipos
         run: npm run check
 
-      - name: Verificar sintaxe do teste de produção real
-        run: node --check tests/live-assistant-smoke.mjs
+      - name: Verificar sintaxe dos testes de produção e privacidade
+        run: |
+          node --check tests/live-assistant-smoke.mjs
+          node --check tests/worker-privacy-smoke.mjs
 
       - name: Executar testes
         run: npm run test
