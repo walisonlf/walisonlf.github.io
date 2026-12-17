@@ -1,9 +1,8 @@
 /**
- * WLF — funções puras do proxy de referência do Assistente Fiscal.
+ * WLF — funções puras do proxy do Assistente Fiscal.
  *
- * Este arquivo NÃO é publicado no site estático. Ele existe como referência
- * testável para quando houver hospedagem serverless e segredo próprios
- * aprovados pelo responsável. Nenhuma chave é lida no navegador.
+ * Executado exclusivamente no Cloudflare Worker. Nenhuma chave é lida
+ * ou enviada ao navegador.
  */
 
 export const LIMITE_PERGUNTA = 280;
