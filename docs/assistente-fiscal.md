@@ -1,7 +1,7 @@
 # Assistente Fiscal Fundamentado — Etapa 4
 
 Ferramenta pública: `/ferramentas/assistente-fiscal`  
-Revisão desta documentação: 17 de dezembro de 2026
+Revisão desta documentação: 17 de dezembro de 2026 — revisão de contenção e privacidade
 
 ## O que foi entregue
 
@@ -22,7 +22,7 @@ texto livre, não há backend e nenhuma pergunta sai do navegador.
   aplicação ao caso concreto exige validação humana.
 - **Privacidade:** a pergunta não é salva em `localStorage` nem em histórico pela página.
   O parâmetro `?q=` apenas preenche o campo e executa a busca local (usado pelo Radar).
-- **Modo IA assistida:** o site é compilado com `PUBLIC_IA_ENDPOINT` apontando para o Worker Cloudflare da WLF. O Worker está publicado e usa a chave NVIDIA guardada como segredo no ambiente Cloudflare; a chave nunca é enviada ao navegador. A chamada real de ponta a ponta ainda precisa ser confirmada após a correção de URLs relativas descrita neste documento.
+- **Modo IA assistida:** a integração continua implantada, mas está temporariamente desabilitada para tráfego público. O build de produção usa `PUBLIC_IA_ENABLED=false`, e o Worker exige `AI_PUBLIC_ENABLED=true` para aceitar POST. A configuração de produção mantém a flag em `false`; a chave NVIDIA não é removida, mas não é utilizada pelo Worker enquanto o bloqueio estiver ativo.
 
 ## Arquitetura
 
@@ -85,13 +85,7 @@ Fluxo previsto:
 }
 ```
 
-3. O Worker valida origem, tamanho do corpo (12 KB), pergunta, até 6 trechos com ids
-   únicos e URLs `https`, aplica limite em memória (8/min por cliente e 40/min por
-   instância por padrão), pesquisa fontes externas quando `WEB_SEARCH_ENABLED=true`,
-   monta o prompt tratando pergunta e trechos como dados não confiáveis e chama
-   `${AI_BASE_URL}/chat/completions` com `AI_API_KEY`, `AI_MODEL`, `max_tokens` até 800
-   e timeout configurado em 20 s. Caminhos internos são convertidos para URLs HTTPS
-   absolutas antes de o navegador enviar o payload.
+3. Quando habilitado em ambiente controlado, o Worker valida origem, corpo até 48 KB, pergunta, histórico de até 8 mensagens, até 8 trechos e resumo fiscal até 18 KB. O documento admite no máximo 30 grupos tributários. O contrato rejeita campos fora da allowlist e texto livre de natureza da operação. A configuração de produção atual não chega à pesquisa nem à NVIDIA: `AI_PUBLIC_ENABLED=false` responde HTTP 503 antes da leitura do corpo.
 4. O modelo deve responder apenas um JSON com `resposta`, `fontes` (ids dos trechos
    enviados), `tipo`, `certeza`, `limitacoes` e `validacaoHumana: true`.
 5. O proxy valida a saída: rejeita fonte fora dos ids enviados, URL não constante dos
@@ -108,26 +102,18 @@ ao navegador, registrada em log ou incluída em resposta de erro.
 ## Configuração de produção
 
 - Worker: `https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev`.
-- Provedor e modelo configurados: NVIDIA API, `nvidia/nemotron-3.5-bolt-e4b`.
+- Provedor configurado, mas suspenso para chamadas públicas: NVIDIA API, `nvidia/nemotron-3.5-super-vl-120b-a12b`.
 - `AI_API_KEY` é segredo do Worker Cloudflare; `AI_BASE_URL`, `AI_MODEL`, `ALLOWED_ORIGIN`, `AI_TIMEOUT_MS`, `AI_MAX_TOKENS` e `WEB_SEARCH_ENABLED` são configurações do ambiente.
 - Pesquisa externa: DuckDuckGo HTML com allowlist de domínios oficiais e técnicos, sem chave adicional.
-- O site é compilado com `PUBLIC_IA_ENDPOINT` apontando para o Worker. A chamada é feita por POST e a chave permanece no servidor.
+- O site é compilado com `PUBLIC_IA_ENABLED=false`, portanto não chama o Worker. O Worker permanece publicado, mas com `AI_PUBLIC_ENABLED=false` e rejeita POST com HTTP 503 antes de ler o corpo. A chave permanece somente como segredo do ambiente e não é usada enquanto o bloqueio estiver ativo.
 - A publicação do Worker foi confirmada. A validação do PR #17 passou em tipos, testes, build, links internos e SEO. A execução de publicação do Pages para o commit de integração deve ser conferida separadamente; também é necessário um teste real de pergunta para validar NVIDIA e busca externa ao vivo.
 
 O endpoint do Worker é público, mas aceita somente os métodos e origens configurados. O modo local continua disponível caso a chamada assistida falhe.
 
 ## Segurança, privacidade e limites
 
-- **Privacidade do XML NF-e:** o arquivo de até 1 MB é lido no navegador. O XML original,
-  CNPJ/CPF, nomes, endereços, chave de acesso e códigos internos de produto não são enviados.
-  Somente o resumo fiscal estruturado (UFs, natureza, NCM, CFOP, CST/CSOSN, cClassTrib,
-  alíquotas e valores agregados por grupo tributário) é transmitido após autorização expressa.
-  O resumo é processado pelo Worker Cloudflare e pelo provedor NVIDIA; não é salvo pelo site.
-  Documentos de terceiros só devem ser enviados com autorização legítima. Esta etapa não
-  implementa upload de EFD ICMS/IPI ou EFD-Contribuições.
-- **Sem armazenamento:** o assistente não usa `localStorage` nem cookies. O `?q=` fica na
-  URL apenas quando o visitante chega por link contextual; a página não reescreve a URL
-  ao consultar.
+- **Privacidade do XML NF-e:** o controle de upload foi removido da interface pública. A página informa a suspensão temporária e não permite selecionar ou enviar XML. O parser continua coberto por fixture sintética e testes automatizados, mas não está disponível ao visitante. Nenhum XML real deve ser usado antes do aceite formal.
+- **Sem armazenamento:** o assistente local não usa `localStorage` nem cookies. O `?q=` fica na URL apenas quando o visitante chega por link contextual. Com `PUBLIC_IA_ENABLED=false`, perguntas e histórico permanecem no navegador e não são transmitidos pelo assistente público.
 - **Injeção de prompt:** a pergunta e os trechos são serializados como dados não
   confiáveis no prompt; o sistema proíbe mudança de papel, uso de conhecimento externo e
   invenção de regras. A validação de saída exige fontes permitidas e `validacaoHumana`.
@@ -137,12 +123,12 @@ O endpoint do Worker é público, mas aceita somente os métodos e origens confi
 - **Sem promessa tributária:** a resposta local reproduz trechos versionados da base; o modo IA é
   interpretação educativa validada por schema e não converte hipótese em obrigação.
 
-## O que não está ativo / o que não foi medido
+## Estado operacional e itens não habilitados
 
-- A existência do Worker e a compilação do site com o endpoint não substituem o teste real de ponta a ponta com uma pergunta. Até esse teste, não declarar a resposta NVIDIA ou a pesquisa externa ao vivo como validadas.
-- Não há medição real de tokens, latência ou custo do Assistente Fiscal em modo IA nesta
-  etapa. Os testes do proxy usam `fetch` simulado e verificam apenas contrato e
-  comportamentos de erro; os números exibidos em testes são fictícios.
+- A consulta local determinística permanece ativa e não transmite perguntas ao Worker.
+- O Worker está implantado, mas `AI_PUBLIC_ENABLED=false` bloqueia POST com HTTP 503 antes de ler o corpo. O build público usa `PUBLIC_IA_ENABLED=false` e não injeta o endpoint.
+- Não executar `tests/live-assistant-smoke.mjs` até a modalidade contratual da NVIDIA e a aprovação de uso em produção estarem confirmadas. O teste exige `ALLOW_LIVE_NVIDIA_TESTS=true` e consome tokens reais.
+- O smoke de deploy atual é `tests/worker-privacy-smoke.mjs`; ele confere a consulta local, ausência de upload XML e bloqueio público do Worker sem chamar o provedor.
 - O Radar continua sendo o único consumidor real da IA (GitHub Actions, secret
   `AI_API_KEY`), com medições registradas no painel de transparência do próprio Radar
   (execução real anterior: Nemotron em ~47 s e Kimi em ~57 s; tokens e custo ficam
@@ -178,16 +164,11 @@ O endpoint do Worker é público, mas aceita somente os métodos e origens confi
 - GSC/GA e número de registro CRC continuam pendentes de dados reais fornecidos pelo
   responsável.
 
-## Análise local de XML de NF-e (modelo 55)
+## Análise de XML de NF-e (modelo 55) — suspensa na interface pública
 
-A página aceita um XML por vez, limitado a 1 MB. A leitura é feita no navegador com
-`fast-xml-parser`, rejeita DTD/ENTITY e XML malformado, identifica `infNFe`, exige modelo
-55 e extrai somente dados fiscais selecionados. O arquivo original não é transmitido.
+O upload foi retirado da página pública até o fechamento dos P0 e o aceite formal. O parser `fast-xml-parser` e a fixture sintética continuam versionados e cobertos por testes; não há envio de XML ou resumo ao Worker na configuração de produção. O fluxo não está liberado para documentos de clientes.
 
-O resumo enviado após autorização inclui data de emissão, tipo de operação, UFs, CRT,
-indicador de IE do destinatário, totais declarados e grupos tributários agregados por
-NCM/CEST/CFOP/origem/CST/CSOSN/cClassTrib e alíquotas. Não inclui CNPJ, CPF, razão social,
-nomes, endereços, chave de acesso, código interno ou descrição individual do produto.
+O contrato futuro de resumo minimizado não inclui `naturezaOperacao` nem texto livre de participantes/produtos. A versão de produção está bloqueada e não transmite esse resumo.
 Quando há mais de 30 combinações tributárias, são enviados os 30 grupos de maior valor e a
 quantidade/valor dos grupos omitidos é sinalizada; a análise não pode ser tratada como
 cobertura integral dos grupos omitidos.
@@ -196,5 +177,4 @@ A leitura compara a soma dos valores de produtos extraídos dos itens com o tota
 `ICMSTot/vProd`, e sinaliza ausência de NCM/CFOP ou grupo ICMS não reconhecido. Esses
 sinais são verificações estruturais, não conclusões de irregularidade. O leitor não valida
 assinatura, protocolo de autorização, schema oficial completo ou status da NF-e na SEFAZ.
-O resumo somente é enviado ao Worker Cloudflare e ao provedor de IA depois que o usuário
-marca a autorização no formulário. O serviço não recebe o arquivo original.
+A autorização anterior era apenas um checkbox local e não gerava trilha auditável; por isso o formulário foi removido. Uma futura liberação exigirá registro de consentimento versionado e controlado, sem guardar o XML original.
