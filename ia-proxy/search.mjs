@@ -142,18 +142,30 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
       prioridadeOficial: classificado.oficial,
     });
   }
-  if (resultados.length === 0) {
-    // Se o índice de busca não retornar resultados, consulta atos primários
-    // conhecidos e só os aceita após baixar e extrair seu texto oficial.
-    return pesquisarNormasPrimarias(pergunta, fetchImpl);
+  // Consulta atos primários mesmo quando o índice trouxe resultados. Assim,
+  // uma busca secundária não ocupa o lugar da norma oficial nem deixa o modelo
+  // trabalhar apenas com título/resumo quando o texto normativo está acessível.
+  const normasPrimarias = await pesquisarNormasPrimarias(pergunta, fetchImpl);
+  for (const norma of normasPrimarias) {
+    const existente = resultados.findIndex((item) => item.fonteUrl === norma.fonteUrl);
+    if (existente >= 0) {
+      resultados[existente] = { ...resultados[existente], ...norma, prioridadeOficial: true };
+    } else {
+      resultados.push({ ...norma, prioridadeOficial: true });
+    }
   }
   // Legislação e orientação oficial sempre vêm antes de comentários técnicos.
-  resultados.sort((a, b) => Number(b.prioridadeOficial) - Number(a.prioridadeOficial));
+  resultados.sort((a, b) => Number(b.fonteNome.startsWith('Planalto')) - Number(a.fonteNome.startsWith('Planalto')) || Number(b.prioridadeOficial) - Number(a.prioridadeOficial));
   const selecionados = await Promise.all(
-    resultados.slice(0, 4).map((item) => enriquecerComConteudo(item, fetchImpl)),
+    resultados.slice(0, 4).map((item) =>
+      item.fonteContexto ? item : enriquecerComConteudo(item, fetchImpl),
+    ),
   );
   return selecionados.map(({ prioridadeOficial, conteudoPagina, ...item }) => ({
     ...item,
-    fonteContexto: conteudoPagina ? 'conteúdo textual da página recuperado' : 'título e resumo do índice de busca',
+    // Preserva o nível de recuperação já confirmado para os atos primários.
+    fonteContexto: item.fonteContexto ?? (conteudoPagina
+      ? 'conteúdo textual da página recuperado'
+      : 'título e resumo do índice de busca'),
   }));
 }
