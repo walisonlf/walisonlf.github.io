@@ -42,7 +42,9 @@ async function enriquecerComConteudo(item, fetchImpl) {
       headers: { 'user-agent': 'Mozilla/5.0 (compatible; WLFAssistenteFiscal/1.0)' },
       // Atos do Planalto podem ser páginas longas; conceda mais tempo para
       // recuperar o texto integral antes de classificar a fonte como indisponível.
-      signal: AbortSignal.timeout(item.fonteUrl.includes('planalto.gov.br') ? 12000 : 4500),
+      signal: AbortSignal.timeout(
+        item.fonteUrl.includes('planalto.gov.br') || item.fonteUrl.includes('www.gov.br') ? 12000 : 4500,
+      ),
     });
     const tipo = resposta.headers.get('content-type') ?? '';
     if (!resposta.ok || !/text\/html|application\/xhtml\+xml/i.test(tipo)) return item;
@@ -104,6 +106,38 @@ async function pesquisarNormasPrimarias(pergunta, fetchImpl) {
   }));
 }
 
+const ORIENTACOES_REFORMA_RECEITA = [
+  {
+    id: 'web-rfb-orientacoes-reforma',
+    titulo: 'Receita Federal — Reforma Tributária: orientações oficiais sobre IBS e CBS',
+    tipo: 'guia',
+    data: new Date().toISOString().slice(0, 10),
+    fonteNome: 'Receita Federal do Brasil — orientações da Reforma Tributária',
+    fonteUrl: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/orientacoes-da-reforma-tributaria',
+  },
+];
+
+async function pesquisarOrientacoesOficiaisReforma(pergunta, fetchImpl) {
+  if (!/\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo)\b/i.test(pergunta)) return [];
+  const selecionadas = await Promise.all(ORIENTACOES_REFORMA_RECEITA.map(async (fonte) => {
+    const item = await enriquecerComConteudo({ ...fonte, texto: '' }, fetchImpl);
+    return item.conteudoPagina ? item : null;
+  }));
+  return selecionadas.filter(Boolean).map(({ conteudoPagina, ...item }) => ({
+    ...item,
+    prioridadeOficial: true,
+    fonteContexto: 'conteúdo textual da página recuperado',
+  }));
+}
+
+async function pesquisarFontesDiretasReforma(pergunta, fetchImpl) {
+  const [normas, orientacoes] = await Promise.all([
+    pesquisarNormasPrimarias(pergunta, fetchImpl),
+    pesquisarOrientacoesOficiaisReforma(pergunta, fetchImpl),
+  ]);
+  return [...normas, ...orientacoes];
+}
+
 export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   const dominios = [...DOMINIOS_OFICIAIS, ...DOMINIOS_TECNICOS];
   const filtro = dominios.map((d) => 'site:' + d).join(' OR ');
@@ -117,9 +151,9 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
       signal: AbortSignal.timeout(8500),
     });
   } catch {
-    return pesquisarNormasPrimarias(pergunta, fetchImpl);
+    return pesquisarFontesDiretasReforma(pergunta, fetchImpl);
   }
-  if (!resposta.ok) return pesquisarNormasPrimarias(pergunta, fetchImpl);
+  if (!resposta.ok) return pesquisarFontesDiretasReforma(pergunta, fetchImpl);
   const html = await resposta.text();
   const resultados = [];
   const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
@@ -145,19 +179,34 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   // Consulta atos primários mesmo quando o índice trouxe resultados. Assim,
   // uma busca secundária não ocupa o lugar da norma oficial nem deixa o modelo
   // trabalhar apenas com título/resumo quando o texto normativo está acessível.
-  const normasPrimarias = await pesquisarNormasPrimarias(pergunta, fetchImpl);
-  for (const norma of normasPrimarias) {
-    const existente = resultados.findIndex((item) => item.fonteUrl === norma.fonteUrl);
+  const fontesDiretas = await pesquisarFontesDiretasReforma(pergunta, fetchImpl);
+  for (const fonte of fontesDiretas) {
+    const existente = resultados.findIndex((item) => item.fonteUrl === fonte.fonteUrl);
     if (existente >= 0) {
-      resultados[existente] = { ...resultados[existente], ...norma, prioridadeOficial: true };
+      resultados[existente] = { ...resultados[existente], ...fonte, prioridadeOficial: true };
     } else {
-      resultados.push({ ...norma, prioridadeOficial: true });
+      resultados.push({ ...fonte, prioridadeOficial: true });
     }
   }
-  // Legislação e orientação oficial sempre vêm antes de comentários técnicos.
-  resultados.sort((a, b) => Number(b.fonteNome.startsWith('Planalto')) - Number(a.fonteNome.startsWith('Planalto')) || Number(b.prioridadeOficial) - Number(a.prioridadeOficial));
+  // Preserva um conjunto balanceado: atos primários primeiro, uma orientação
+  // oficial aplicável e uma referência técnica complementar quando disponível.
+  resultados.sort((a, b) =>
+    Number(b.fonteNome.startsWith('Planalto')) - Number(a.fonteNome.startsWith('Planalto'))
+    || Number(b.id === 'web-rfb-orientacoes-reforma') - Number(a.id === 'web-rfb-orientacoes-reforma')
+    || Number(b.prioridadeOficial) - Number(a.prioridadeOficial),
+  );
+  const atosPrimarios = resultados.filter((item) => item.fonteNome.startsWith('Planalto'));
+  const orientacoesPrimarias = resultados.filter((item) => item.prioridadeOficial && !item.fonteNome.startsWith('Planalto'));
+  const complementares = resultados.filter((item) => !item.prioridadeOficial);
+  const filaSelecionada = [
+    ...atosPrimarios,
+    ...orientacoesPrimarias.slice(0, 1),
+    ...complementares.slice(0, 1),
+    ...orientacoesPrimarias.slice(1),
+    ...complementares.slice(1),
+  ].slice(0, 4);
   const selecionados = await Promise.all(
-    resultados.slice(0, 4).map((item) =>
+    filaSelecionada.map((item) =>
       item.fonteContexto ? item : enriquecerComConteudo(item, fetchImpl),
     ),
   );

@@ -43,10 +43,15 @@ async function consultar(nome, payload) {
   const encontradas = Array.isArray(dados.fontesExternasEncontradas) ? dados.fontesExternasEncontradas : [];
   assert.equal(dados.pesquisaExterna, true, `${nome}: pesquisa externa não retornou resultado`);
   assert.ok(encontradas.length > 0, `${nome}: a busca externa real não recuperou fontes`);
+  const resumoFontesEncontradas = encontradas.map((fonte) => ({
+    nome: fonte.nome,
+    host: new URL(fonte.url).hostname,
+    recuperacao: fonte.fonteContexto,
+  }));
   assert.ok(
     encontradas.some((fonte) => /(^|\\.)gov\\.br$/i.test(new URL(fonte.url).hostname)
       && fonte.fonteContexto === 'conteúdo textual da página recuperado'),
-    `${nome}: nenhuma fonte oficial teve o texto da página recuperado`,
+    `${nome}: nenhuma fonte oficial teve o texto da página recuperado. Fontes: ${JSON.stringify(resumoFontesEncontradas)}`,
   );
   for (const fonte of encontradas) {
     assert.ok(/^https:\/\//.test(fonte.url), `${nome}: fonte externa sem HTTPS`);
