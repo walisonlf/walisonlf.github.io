@@ -182,7 +182,7 @@ for (const file of files) {
 
   // Ícones e manifest referenciados no head.
   for (const href of ['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/site.webmanifest']) {
-    if ($(`link[href="${href}"]`).length === 0) {
+    if ($(`link[href^="${href}"]`).length === 0) {
       erros.push(`${pagina.route}: head sem link para ${href}`);
     }
   }

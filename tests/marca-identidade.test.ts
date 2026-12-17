@@ -48,11 +48,12 @@ test('marca: manifest referencia apenas arquivos públicos existentes', () => {
   assert.equal(manifest.lang, 'pt-BR');
   assert.equal(manifest.display, 'standalone');
   const fontes = manifest.icons.map((icone: { src: string }) => icone.src);
+  const fontesSemVersao = fontes.map((src: string) => src.split('?')[0]);
   for (const esperado of ['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png']) {
-    assert.ok(fontes.includes(esperado), `manifest sem ${esperado}`);
+    assert.ok(fontesSemVersao.includes(esperado), `manifest sem ${esperado}`);
   }
   for (const src of fontes) {
-    assert.ok(fs.existsSync(path.join(publico, src.replace(/^\//, ''))), `ícone ausente: ${src}`);
+    assert.ok(fs.existsSync(path.join(publico, src.replace(/^\//, '').split('?')[0])), `ícone ausente: ${src}`);
   }
 });
 
@@ -67,7 +68,7 @@ test('marca: SEO, cabeçalho, rodapé, home e contato usam a arte oficial', () =
   assert.match(seo, /og:url/);
   assert.match(seo, /twitter:card" content="summary_large_image"/);
   for (const href of ['/favicon.ico', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/site.webmanifest']) {
-    assert.ok(seo.includes(`"${href}"`), `SEO sem link para ${href}`);
+    assert.ok(seo.includes(`${href}?v=`), `SEO sem link versionado para ${href}`);
   }
 
   const layout = ler('src/layouts/BaseLayout.astro');

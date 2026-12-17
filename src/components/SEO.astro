@@ -1,6 +1,9 @@
 ---
 import { site } from '../config/site';
 
+/** Versão dos ícones: muda a URL para forçar o navegador a trocar o favicon em cache. */
+const VERSAO_ICONES = '2026-12-17';
+
 interface Props {
   titulo: string;
   descricao: string;
@@ -73,12 +76,12 @@ const temFeedRadar = Astro.url.pathname.startsWith('/radar-tributario');
 <meta name="twitter:image" content={imagemAbsoluta} />
 <meta name="twitter:image:alt" content={imagemAlt} />
 
-<!-- Icons -->
-<link rel="icon" href="/favicon.ico" sizes="32x32" />
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-<link rel="manifest" href="/site.webmanifest" />
+<!-- Icons (com ?v= para invalidar o cache de favicons do navegador) -->
+<link rel="icon" href={`/favicon.ico?v=${VERSAO_ICONES}`} sizes="32x32" />
+<link rel="icon" href={`/favicon.svg?v=${VERSAO_ICONES}`} type="image/svg+xml" />
+<link rel="icon" href={`/favicon-32.png?v=${VERSAO_ICONES}`} type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href={`/apple-touch-icon.png?v=${VERSAO_ICONES}`} sizes="180x180" />
+<link rel="manifest" href={`/site.webmanifest?v=${VERSAO_ICONES}`} />
 {temFeedRadar && (
   <link
     rel="alternate"
