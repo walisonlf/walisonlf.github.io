@@ -40,7 +40,9 @@ async function enriquecerComConteudo(item, fetchImpl) {
   try {
     const resposta = await fetchImpl(item.fonteUrl, {
       headers: { 'user-agent': 'Mozilla/5.0 (compatible; WLFAssistenteFiscal/1.0)' },
-      signal: AbortSignal.timeout(4500),
+      // Atos do Planalto podem ser páginas longas; conceda mais tempo para
+      // recuperar o texto integral antes de classificar a fonte como indisponível.
+      signal: AbortSignal.timeout(item.fonteUrl.includes('planalto.gov.br') ? 12000 : 4500),
     });
     const tipo = resposta.headers.get('content-type') ?? '';
     if (!resposta.ok || !/text\/html|application\/xhtml\+xml/i.test(tipo)) return item;
