@@ -19,7 +19,7 @@ const faqJsonLd = {
       name: 'As ferramentas fiscais da WLF são gratuitas?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Sim. As quatorze ferramentas são gratuitas, não exigem cadastro e rodam no próprio navegador — o Assistente Fiscal consulta uma base local e só usa IA assistida se um proxy próprio estiver configurado. Os resultados são estimativas educativas e não substituem apuração oficial ou orientação profissional.',
+        text: 'Sim. As quatorze ferramentas são gratuitas e não exigem cadastro. O processamento é feito no navegador; se a IA assistida do Assistente Fiscal estiver habilitada por proxy próprio, a pergunta e trechos públicos só são enviados após clique explícito. Os resultados são educativos e não substituem apuração oficial ou orientação profissional.',
       },
     },
     {
@@ -27,7 +27,7 @@ const faqJsonLd = {
       name: 'As ferramentas salvam os dados que eu digito?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Os valores calculados não são enviados para servidores da WLF. Organizador de Documentos, Checklist de ERP, Diagnóstico guiado e Meu Plano de Preparação podem salvar marcações, respostas ou status no armazenamento local do navegador; o Analisador fiscal salva um resumo agregado apenas se você pedir, sem nomes nem conteúdo de arquivos. O Assistente Fiscal não armazena perguntas: a consulta local roda no navegador e só envia pergunta e trechos públicos se o modo IA assistida estiver ativo e você clicar para usá-lo. Tudo pode ser apagado a qualquer momento.',
+        text: 'Os valores calculados não são enviados para servidores da WLF. Organizador de Documentos, Checklist de ERP, Diagnóstico guiado e Meu Plano de Preparação podem salvar marcações, respostas ou status no armazenamento local do navegador; o Analisador Fiscal salva um resumo agregado apenas se você pedir, sem nomes nem conteúdo de arquivos. O Assistente Fiscal não armazena perguntas. Se a IA assistida estiver habilitada, a pergunta e trechos públicos só são enviados ao proxy após clique explícito. Os dados locais podem ser apagados pelo usuário.',
       },
     },
   ],
@@ -43,7 +43,7 @@ const faqJsonLd = {
   <PageHero
     eyebrow="Ferramentas gratuitas"
     titulo="Diagnóstico começa com a pergunta certa — e com um cálculo honesto."
-    lead="Quatorze ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, diagnóstico guiado, plano de preparação, análise local de XML/CSV, relatório executivo, assistente fiscal com fontes, documentos, ERP e vocabulário fiscal. Sem cadastro, sem envio de dados e sem promessa de resultado."
+    lead="Quatorze ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, diagnóstico guiado, plano de preparação, análise local de XML/CSV, relatório executivo, assistente fiscal com fontes, documentos, ERP e vocabulário fiscal. Sem cadastro, com processamento local e sem promessa de resultado. A IA assistida, se habilitada, exige clique explícito para enviar pergunta e trechos públicos."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Ferramentas' }]}
     meta={[
@@ -153,12 +153,12 @@ const faqJsonLd = {
         <span class="icon-tile icon-tile--sm"><Icon name="lock" size={20} /></span>
         <h2>Privacidade por padrão</h2>
         <p>
-          As ferramentas rodam no navegador. Os valores digitados não são enviados para servidores da
-          WLF. Organizador de Documentos, Checklist de ERP, Diagnóstico guiado e Meu Plano de
-          Preparação podem guardar marcações, respostas ou status no armazenamento local do
-          navegador; o Analisador fiscal guarda apenas um resumo agregado se você pedir, sem nomes
-          nem conteúdo de arquivos. O Assistente Fiscal não armazena perguntas — nunca em um banco
-          de dados da WLF.
+          As ferramentas processam dados no navegador e não exigem cadastro. Organizador de
+          Documentos, Checklist de ERP, Diagnóstico guiado e Meu Plano de Preparação podem guardar
+          marcações, respostas ou status no armazenamento local; o Analisador Fiscal guarda apenas
+          um resumo agregado se você pedir, sem nomes nem conteúdo de arquivos. O Assistente Fiscal
+          não armazena perguntas. Se a IA assistida estiver habilitada, a pergunta e trechos públicos
+          só são enviados ao proxy após clique explícito no recurso.
         </p>
         <p class="small muted">
           Evite digitar dados pessoais, nomes de clientes ou informações sensíveis nos campos.
