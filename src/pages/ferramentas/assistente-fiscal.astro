@@ -50,7 +50,7 @@ const iaEndpoint =
     'A pergunta é comparada com os conteúdos públicos da WLF e, quando o serviço de IA está disponível, também é pesquisada em fontes oficiais e técnicas permitidas.',
     'As referências utilizadas são apresentadas para conferência. A legislação e os atos oficiais prevalecem sobre comentários e análises secundárias.',
     'Quando a pesquisa não encontra sustentação suficiente, o assistente informa a limitação em vez de inventar uma regra.',
-    'A pergunta não é armazenada no site nem mantida em histórico de conversas.',
+    'O histórico fica apenas na memória desta aba durante a sessão; não é salvo no site nem sincronizado entre dispositivos.',
   ]}
   limitacoes={LIMITACOES_ASSISTENTE}
   revisao="2026-12-16"
@@ -553,7 +553,8 @@ const iaEndpoint =
       }
       if (iaStatus) {
         iaStatus.textContent = '';
-        iaStatus.classList.remove('assistente-ia__status--erro');
+        iaStatus.classList.remove('assistente-ia__status--erro', 'assistente-ia__status--ok');
+        iaStatus.setAttribute('aria-busy', 'false');
       }
       if (iaCaixa) iaCaixa.hidden = true;
     }
@@ -576,7 +577,8 @@ const iaEndpoint =
       if (iaCaixa) iaCaixa.hidden = false;
       if (iaStatus) {
         iaStatus.textContent = 'Analisando o contexto, consultando a base WLF e pesquisando fontes externas…';
-        iaStatus.classList.remove('assistente-ia__status--erro');
+        iaStatus.classList.remove('assistente-ia__status--erro', 'assistente-ia__status--ok');
+        iaStatus.setAttribute('aria-busy', 'true');
       }
       if (iaBtn) {
         iaBtn.hidden = true;
@@ -628,11 +630,17 @@ const iaEndpoint =
           iaStatus.textContent = obj.pesquisaExterna
             ? 'Análise concluída. As fontes utilizadas estão identificadas no relatório.'
             : 'Análise concluída com as referências disponíveis na base WLF.';
+          iaStatus.classList.remove('assistente-ia__status--erro');
+          iaStatus.classList.add('assistente-ia__status--ok');
+          iaStatus.setAttribute('aria-busy', 'false');
         }
         if (respostaEl) respostaEl.hidden = true;
         if (fallbackTitulo) fallbackTitulo.hidden = true;
         if (iaBtn) iaBtn.hidden = true;
       } catch (erro) {
+        // Uma consulta cancelada foi substituída por outra ou a conversa foi limpa.
+        // Não deixe a falha antiga sobrescrever o estado da consulta atual.
+        if (controlador.signal.aborted || controladorAtual !== controlador) return;
         const motivo = erro instanceof Error ? erro.message : 'falha';
         const mensagens: Record<string, string> = {
           pesquisa_externa_indisponivel: 'A pesquisa externa não encontrou fontes suficientes nesta consulta.',
@@ -662,7 +670,9 @@ const iaEndpoint =
         };
         if (iaStatus) {
           iaStatus.textContent = mensagens[motivo] ?? detalhesPayload[detalhe] ?? 'A IA não conseguiu concluir a análise.';
+          iaStatus.classList.remove('assistente-ia__status--ok');
           iaStatus.classList.add('assistente-ia__status--erro');
+          iaStatus.setAttribute('aria-busy', 'false');
         }
 
         if (respostaEl && ultimoResultado) {
@@ -855,7 +865,7 @@ const iaEndpoint =
     font-size: .9rem;
     line-height: 1.5;
   }
-  .assistente-ia__status:not(.assistente-ia__status--erro)::before {
+  .assistente-ia__status:not(.assistente-ia__status--erro):not(.assistente-ia__status--ok)::before {
     content: '';
     width: 15px;
     height: 15px;
@@ -866,6 +876,19 @@ const iaEndpoint =
     animation: assistente-giro .8s linear infinite;
   }
   .assistente-ia__status--erro { color: var(--bad-700); }
+  .assistente-ia__status--ok { color: var(--navy-700); }
+  .assistente-ia__status--ok::before {
+    content: '✓';
+    display: inline-grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    flex: none;
+    border-radius: 50%;
+    color: var(--gold-700);
+    font-size: .85rem;
+    font-weight: 800;
+  }
   @keyframes assistente-giro { to { transform: rotate(360deg); } }
   .assistente-ia__resultado { display: grid; gap: .8rem; }
   .assistente-ia__resultado[hidden] { display: none; }
