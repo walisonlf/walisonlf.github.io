@@ -13,6 +13,7 @@ import {
   derivarStatusVerificacao,
 } from '../radar/lib/status.mjs';
 import { montarFrontmatter } from '../radar/lib/store.mjs';
+import { limparRodapeWordPress } from '../radar/lib/util.mjs';
 
 const FIXTURE = readFileSync(new URL('./fixtures/conjur-tributario.xml', import.meta.url), 'utf8');
 const FONTE_CONJUR = fontes.find((fonte) => fonte.id === 'conjur-tributario')!;
@@ -389,25 +390,42 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
     assert.ok(schema.includes(campo), `schema sem campo ${campo}`);
   }
 });
-test('conjur: itens publicados têm resumoOficial sem rodapé automático do WordPress', () => {
+test('conjur: rodapé WordPress é removido sem alterar o resumo útil', () => {
+  assert.equal(
+    limparRodapeWordPress('Resumo útil. O post Título da matéria apareceu primeiro em Consultor Jurídico .'),
+    'Resumo útil.',
+  );
+  assert.equal(limparRodapeWordPress('Resumo útil. apareceu primeiro em Consultor Jurídico.'), 'Resumo útil.');
+  assert.equal(limparRodapeWordPress('Resumo sem rodapé.'), 'Resumo sem rodapé.');
+  assert.equal(limparRodapeWordPress('Uma menção a O post no meio do texto permanece.'), 'Uma menção a O post no meio do texto permanece.');
+  const coletor = readFileSync(new URL('../radar/collect.mjs', import.meta.url), 'utf8');
+  assert.ok(coletor.includes("limparRodapeWordPress(base.resumoOriginal)"));
+});
+
+test('conjur: acervo-base é preservado e novas análises podem ser acrescentadas', () => {
   const dir = new URL('../src/content/news/', import.meta.url);
   const arquivos = readdirSync(dir).filter((nome) => nome.endsWith('.md'));
-  assert.equal(arquivos.length, 61, 'acervo publicado preservado com 61 itens');
+  const baseline = JSON.parse(readFileSync(new URL('./fixtures/radar-acervo-baseline.json', import.meta.url), 'utf8'));
+  assert.equal(baseline.arquivos.length, 61, 'baseline inicial documenta os 61 itens publicados');
+  assert.equal(baseline.conjur.length, 10, 'baseline documenta as 10 análises ConJur originais');
+  assert.equal(new Set(arquivos).size, arquivos.length, 'não deve haver nomes de arquivo duplicados');
+  for (const nome of baseline.arquivos) assert.ok(arquivos.includes(nome), `item do acervo-base removido: ${nome}`);
+
   const analises = arquivos.filter((nome) => {
     const texto = readFileSync(new URL(nome, dir), 'utf8');
     return /^naturezaFonte: "analise_juridica"$/m.test(texto);
   });
-  assert.equal(analises.length, 10, '10 análises ConJur preservadas');
+  for (const nome of baseline.conjur) assert.ok(analises.includes(nome), `análise ConJur original removida: ${nome}`);
+  assert.ok(analises.length >= baseline.conjur.length, 'novas análises podem ser adicionadas sem quebrar o teste');
+
   for (const nome of analises) {
     const texto = readFileSync(new URL(nome, dir), 'utf8');
     const corte = texto.indexOf('\n---\n', 4);
     assert.ok(corte > 0, `${nome}: frontmatter inválido`);
     const frontmatter = texto.slice(0, corte);
     const corpo = texto.slice(corte);
-    assert.ok(
-      !/apareceu primeiro em|O post /i.test(frontmatter),
-      `${nome}: frontmatter ainda tem rodapé automático do WordPress`,
-    );
+    assert.doesNotMatch(frontmatter, /O post\s+.+?apareceu primeiro em\s+Consultor Jurídico\s*\.?/i,
+      `${nome}: frontmatter ainda tem rodapé automático do WordPress`);
     assert.ok(frontmatter.includes('resumoOficial: "'), `${nome}: resumoOficial ausente`);
     assert.ok(corpo.includes('**Fonte da análise:**'), `${nome}: corpo original preservado`);
   }

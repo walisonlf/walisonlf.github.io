@@ -63,6 +63,18 @@ export function limparTexto(valor) {
   return texto.replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Remove apenas o rodapé automático acrescentado ao resumo do RSS da ConJur.
+ * Preserva a sinopse original e não remove menções legítimas no meio do texto.
+ */
+export function limparRodapeWordPress(valor) {
+  const texto = limparTexto(valor);
+  return texto
+    .replace(/\\s*O post\\s+.+?\\s+apareceu primeiro em\\s+Consultor Jurídico\\s*\\.?\\s*$/i, '')
+    .replace(/\\s*apareceu primeiro em\\s+Consultor Jurídico\\s*\\.?\\s*$/i, '')
+    .trim();
+}
+
 export function truncar(texto, max = 480) {
   const limpo = String(texto ?? '').trim();
   if (limpo.length <= max) return limpo;

@@ -44,6 +44,7 @@ import {
   chaveTitulo,
   esperar,
   limparTexto,
+  limparRodapeWordPress,
   mesmoItem,
   truncar,
   urlSegura,
@@ -271,7 +272,12 @@ for (const fonte of fontesAtivas) {
         categoria: conteudo.categoria,
         relevancia: conteudo.relevancia,
         motivoRelevancia: conteudo.motivoRelevancia,
-        resumoOficial: truncar(base.resumoOriginal, 1500),
+        resumoOficial: truncar(
+          fonte.id === 'conjur-tributario'
+            ? limparRodapeWordPress(base.resumoOriginal)
+            : base.resumoOriginal,
+          1500,
+        ),
         resumo: conteudo.resumo,
         analiseWlf: conteudo.analiseWlf,
         origemResumo: conteudo.origemResumo,
