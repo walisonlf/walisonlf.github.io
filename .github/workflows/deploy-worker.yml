@@ -20,6 +20,7 @@ jobs:
   deploy:
     name: Publicar Worker na Cloudflare
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
