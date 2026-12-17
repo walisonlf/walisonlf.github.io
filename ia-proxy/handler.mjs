@@ -1,8 +1,8 @@
 /**
  * WLF — handler serverless de referência para o modo IA assistida.
  *
- * Não está publicado nem conectado ao site. Use apenas em hospedagem com
- * segredo próprio (`AI_API_KEY`). O navegador nunca recebe a chave.
+ * Publicado como Cloudflare Worker. O segredo `AI_API_KEY` é lido apenas no
+ * ambiente do Worker; o navegador nunca recebe a chave.
  *
  * Compatível com ambientes que expõem Request/Response (Netlify Functions,
  * Vercel Edge, Cloudflare Workers, Node 22+). O adaptador do provedor deve
@@ -67,9 +67,11 @@ function verificarOrigem(origem, request, env) {
 }
 
 function chaveDoCliente(request) {
-  const encaminhado = request.headers.get('x-forwarded-for');
-  const primeiro = encaminhado ? encaminhado.split(',')[0]?.trim() : '';
-  const ip = primeiro || request.headers.get('x-real-ip') || request.headers.get('cf-connecting-ip');
+  // Em Cloudflare, cf-connecting-ip é preenchido pela borda e deve prevalecer
+  // sobre X-Forwarded-For, que pode conter valores enviados pelo próprio cliente.
+  const ip = request.headers.get('cf-connecting-ip')
+    || request.headers.get('x-real-ip')
+    || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   return (ip || 'anon').slice(0, 80);
 }
 
