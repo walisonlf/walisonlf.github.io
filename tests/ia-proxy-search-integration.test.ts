@@ -72,6 +72,7 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
     fetchImpl: fetchSimulado as unknown as typeof fetch,
     env: {
       AI_API_KEY: 'chave-teste',
+      AI_PUBLIC_ENABLED: 'true',
       AI_BASE_URL: 'https://integrate.api.nvidia.com/v1',
       AI_MODEL: 'modelo-teste',
       ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
@@ -135,6 +136,7 @@ test('payload aceita trechos de análise jurídica complementar da base WLF', as
     }), { status: 200, headers: { 'content-type': 'application/json' } }),
     env: {
       AI_API_KEY: 'chave-teste',
+      AI_PUBLIC_ENABLED: 'true',
       AI_BASE_URL: 'https://integrate.api.nvidia.com/v1',
       AI_MODEL: 'modelo-teste',
       ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
