@@ -237,14 +237,24 @@ test('assistente: payload da IA usa só os trechos recuperados e sanitizados', (
 test('assistente: converte fontes internas relativas para HTTPS no payload da IA', () => {
   const resultado = buscarNaBase('O que é o IBS?', base);
   assert.ok(resultado.encontrou);
-  const entradaInterna = {
-    ...resultado.entradas[0],
-    fonteOficial: undefined,
+  const entradaBase = resultado.entradas[0];
+  assert.ok(entradaBase);
+  const entradaInterna: EntradaAssistente = {
+    id: entradaBase.id,
+    titulo: entradaBase.titulo,
+    texto: entradaBase.texto,
+    href: entradaBase.href,
+    fonteNome: entradaBase.fonteNome,
     fonteUrl: '/servicos-e-planos',
+    tipo: entradaBase.tipo,
+    data: entradaBase.data,
+    termos: entradaBase.termos,
   };
   const payload = montarPayloadIA('O que é o IBS?', [entradaInterna]);
   assert.ok(payload);
-  assert.equal(payload.trechos[0].fonteUrl, 'https://wlfsolucoesfiscais.online/servicos-e-planos');
+  const trecho = payload.trechos[0];
+  assert.ok(trecho);
+  assert.equal(trecho.fonteUrl, 'https://wlfsolucoesfiscais.online/servicos-e-planos');
 });
 
 test('assistente: validação da resposta de IA rejeita fonte ausente, URL externa e HTML', () => {
