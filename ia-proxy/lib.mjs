@@ -249,7 +249,9 @@ export function validarSaidaIA(valor, payload) {
     typeof item === 'string'
     && item.trim().length > 0
     && item.trim().length <= maximo
-    && !/<script|javascript:|onerror\s*=|onload\s*=/i.test(item);
+    && !/<script|javascript:|onerror\s*=|onload\s*=/i.test(item)
+    && !/<[^>]+>/.test(item)
+    && !/https?:\/\/\S+/i.test(item);
 
   if (!textoSeguro(valor.resposta, LIMITE_RESPOSTA)) return null;
 
