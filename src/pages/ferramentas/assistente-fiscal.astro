@@ -63,8 +63,8 @@ const iaEndpoint =
         <div>
           <h2 class="tool-box__titulo">Qual é a sua dúvida fiscal?</h2>
           <p class="tool-box__desc">
-            Escreva a pergunta do seu jeito. O assistente procura referências na base WLF e,
-            quando disponível, pesquisa também fontes externas oficiais e técnicas.
+            Converse sobre o cenário fiscal da empresa. O assistente organiza a fundamentação,
+            explica impactos, aponta riscos e propõe próximos passos com referências identificadas.
           </p>
         </div>
       </div>
@@ -74,7 +74,7 @@ const iaEndpoint =
         <p>
           <strong>Privacidade:</strong>
           {iaEndpoint
-            ? ' ao clicar em “Perguntar ao assistente”, sua pergunta e referências públicas relacionadas poderão ser enviadas ao serviço de IA e pesquisa. Não informe dados de clientes, documentos confidenciais ou informações pessoais.'
+            ? ' ao enviar, sua pergunta, o contexto desta conversa e referências públicas relacionadas poderão ser enviados ao serviço de IA e pesquisa. O histórico fica apenas nesta sessão do navegador. Não informe dados pessoais, arquivos de clientes ou informações confidenciais.'
             : ' esta publicação está em modo de consulta local. Sua pergunta permanece no navegador e não é enviada a um serviço de IA.'}
         </p>
       </div>
@@ -94,7 +94,7 @@ const iaEndpoint =
             data-assistente-campo></textarea>
           <div class="assistente-form__rodape">
             <span class="small muted" id="assistente-dica">
-              Explique o assunto e, quando relevante, informe o tributo, a operação e o período.
+              Você pode fazer perguntas complementares sem repetir todo o contexto. Para uma análise empresarial, informe regime, operação, período e objetivo.
             </span>
             <span class="assistente-contador" data-assistente-contador aria-live="polite">
               0/{LIMITE_PERGUNTA}
@@ -116,13 +116,13 @@ const iaEndpoint =
         <div class="tool-acoes assistente-form__acoes">
           <button type="submit" class="btn btn--primary btn--lg">
             <Icon name="arrow-right" size={17} />
-            Perguntar ao assistente
+            Enviar pergunta
           </button>
           <button type="button" class="btn btn--ghost" data-assistente-limpar>
             Limpar
           </button>
           <span class="tool-acoes__nota">
-            {iaEndpoint ? 'Uma consulta · referências identificadas' : 'Consulta local · sem envio de dados'}
+            {iaEndpoint ? 'Análise técnica · continuidade nesta sessão' : 'Consulta local · sem envio de dados'}
           </span>
         </div>
       </form>
@@ -141,6 +141,7 @@ const iaEndpoint =
         <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
       </div>
       <p class="assistente-eco" data-assistente-eco></p>
+      <div class="assistente-historico" data-assistente-historico aria-live="polite"></div>
 
       <div class="assistente-ia" data-assistente-ia hidden>
         <p class="assistente-ia__status" data-assistente-ia-status role="status" aria-live="polite">
@@ -185,14 +186,14 @@ const iaEndpoint =
         </a>
         <button type="button" class="btn btn--ghost" data-assistente-imprimir>
           <Icon name="printer" size={16} />
-          Imprimir resposta
+          Imprimir análise
         </button>
       </div>
     </section>
 
     <div class="assistente-nota-final">
       <Icon name="shield" size={18} />
-      <p>Use a resposta como ponto de partida. Antes de alterar cadastro, apuração, preço ou processo, confirme a regra aplicável e as fontes indicadas.</p>
+      <p>O assistente apoia a análise técnica, mas não emite parecer nem substitui a validação da legislação vigente e dos documentos da operação. Confirme os pontos de aplicação antes de implementar qualquer decisão.</p>
     </div>
   </div>
 
