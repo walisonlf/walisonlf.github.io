@@ -328,7 +328,12 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(corpoEnviado.stream, true);
   assert.equal(corpoEnviado.stream_options.include_usage, true);
   assert.equal(corpoEnviado.reasoning_effort, 'none');
-  assert.deepEqual(corpoEnviado.response_format, { type: 'json_object' });
+  assert.equal(corpoEnviado.response_format.type, 'json_schema');
+  assert.equal(corpoEnviado.response_format.json_schema.strict, true);
+  assert.deepEqual(corpoEnviado.response_format.json_schema.schema.required, [
+    'resposta', 'fundamentacao', 'aplicacaoPratica', 'pontosAtencao',
+    'informacoesPendentes', 'fontes', 'tipo', 'certeza', 'limitacoes', 'validacaoHumana',
+  ]);
 });
 
 
