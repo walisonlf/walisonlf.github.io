@@ -199,13 +199,13 @@ test('proxy: extração de JSON e validação da saída do modelo', () => {
     { ...SAIDA, validacaoHumana: false },
     { ...SAIDA, validacaoHumana: 'sim' },
     { ...SAIDA, limitacoes: 'texto' },
-    { ...SAIDA, limitacoes: ['x'.repeat(241)] },
+    { ...SAIDA, limitacoes: ['x'.repeat(401)] },
   ];
   for (const valor of rejeitar) {
     assert.equal(validarSaidaIA(valor, payload), null, `deveria rejeitar: ${JSON.stringify(valor)?.slice(0, 100)}`);
   }
-  // URL exatamente igual a uma fonte enviada é aceita.
-  assert.ok(validarSaidaIA({ ...SAIDA, resposta: `${SAIDA.resposta} Fonte: ${TRECHOS[0]!.fonteUrl}` }, payload));
+  // URLs devem ser apresentadas como links separados e não dentro do texto gerado.
+  assert.equal(validarSaidaIA({ ...SAIDA, resposta: `${SAIDA.resposta} Fonte: ${TRECHOS[0]!.fonteUrl}` }, payload), null);
 });
 
 test('proxy: limitador por chave e global respeita a janela', () => {
