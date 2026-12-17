@@ -183,7 +183,11 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   }
   // Preserva um conjunto balanceado: atos primários primeiro, uma orientação
   // oficial aplicável e uma referência técnica complementar quando disponível.
-  resultados.sort((a, b) => Number(b.fonteNome.startsWith('Planalto')) - Number(a.fonteNome.startsWith('Planalto')) || Number(b.prioridadeOficial) - Number(a.prioridadeOficial));
+  resultados.sort((a, b) =>
+    Number(b.fonteNome.startsWith('Planalto')) - Number(a.fonteNome.startsWith('Planalto'))
+    || Number(b.id === 'web-rfb-orientacoes-reforma') - Number(a.id === 'web-rfb-orientacoes-reforma')
+    || Number(b.prioridadeOficial) - Number(a.prioridadeOficial),
+  );
   const atosPrimarios = resultados.filter((item) => item.fonteNome.startsWith('Planalto'));
   const orientacoesPrimarias = resultados.filter((item) => item.prioridadeOficial && !item.fonteNome.startsWith('Planalto'));
   const complementares = resultados.filter((item) => !item.prioridadeOficial);
