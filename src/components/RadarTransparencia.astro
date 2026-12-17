@@ -23,6 +23,14 @@ const comApoioIA = noticias.filter((noticia) => noticia.data.origemResumo === 'i
 const verificadasIA = noticias.filter(
   (noticia) => noticia.data.origemResumo === 'ia' && noticia.data.verificado,
 ).length;
+const parciais = noticias.filter((noticia) => noticia.data.iaVerificacao === 'parcial').length;
+const naoConfirmadas = noticias.filter(
+  (noticia) =>
+    noticia.data.origemResumo === 'ia' &&
+    !noticia.data.verificado &&
+    noticia.data.iaVerificacao !== 'parcial',
+).length;
+const semAnaliseIA = total - comApoioIA;
 const revisados = noticias.filter((noticia) => noticia.data.revisado).length;
 const analises = noticias.filter(
   (noticia) => (noticia.data.naturezaFonte ?? 'oficial') !== 'oficial',
@@ -108,15 +116,26 @@ const percentual = comApoioIA > 0 ? Math.round((verificadasIA / comApoioIA) * 10
       ))}
     </ul>
     <p class="small muted">
-      <strong>Como interpretar:</strong> a conferência automática compara o resumo ao texto
-      disponível da fonte e procura um trecho de apoio. Uma verificação parcial ou não concluída
-      exige leitura cuidadosa do original. Em análises complementares, a conferência se refere ao
-      conteúdo do veículo, não à confirmação de uma obrigação tributária.
+      <strong>Verificação parcial:</strong> {parciais} item(ns) têm ressalvas, omissões ou trecho
+      de apoio não localizado. Leia o original com atenção.
+    </p>
+    <p class="small muted">
+      <strong>Verificação não confirmada:</strong> {naoConfirmadas} item(ns) ainda não têm
+      conferência de fidelidade concluída.
+    </p>
+    <p class="small muted">
+      <strong>Não analisado por IA:</strong> {semAnaliseIA} item(ns) foram classificados sem apoio
+      de IA. A ausência de análise por IA não indica erro nem reprovação.
+    </p>
+    <p class="small muted">
+      A conferência automática compara o resumo ao texto disponível da fonte. Em análises
+      complementares, a conferência se refere ao conteúdo do veículo, não à confirmação de uma
+      obrigação tributária. Conferência automática não é revisão humana nem validação jurídica.
     </p>
     <p class="small muted">
       {revisados === 0
-        ? 'Nenhum item foi revisado por uma pessoa até o momento.'
-        : revisados + (revisados === 1 ? ' item foi revisado por uma pessoa.' : ' itens foram revisados por uma pessoa.')}
+        ? 'Nenhum item passou por revisão humana até o momento.'
+        : revisados + (revisados === 1 ? ' item passou por revisão humana.' : ' itens passaram por revisão humana.')}
       A revisão humana é identificada apenas quando efetivamente realizada.
     </p>
   </details>
