@@ -70,8 +70,8 @@ export function limparTexto(valor) {
 export function limparRodapeWordPress(valor) {
   const texto = limparTexto(valor);
   return texto
-    .replace(/\\s*O post\\s+.+?\\s+apareceu primeiro em\\s+Consultor Jurídico\\s*\\.?\\s*$/i, '')
-    .replace(/\\s*apareceu primeiro em\\s+Consultor Jurídico\\s*\\.?\\s*$/i, '')
+    .replace(/\s*O post\s+.+?\s+apareceu primeiro em\s+Consultor Jurídico\s*\.?\s*$/i, '')
+    .replace(/\s*apareceu primeiro em\s+Consultor Jurídico\s*\.?\s*$/i, '')
     .trim();
 }
 
