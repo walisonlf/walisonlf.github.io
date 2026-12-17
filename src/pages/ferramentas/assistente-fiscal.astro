@@ -627,7 +627,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       }
 
       const controlador = new AbortController();
-      const temporizador = window.setTimeout(() => controlador.abort(), 20000);
+      const temporizador = window.setTimeout(() => controlador.abort(), 35000);
 
       try {
         const resposta = await fetch(iaEndpoint, {
@@ -647,7 +647,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         if (!validada) throw new Error('saída inválida');
 
         renderizarRespostaIA(validada, dados as Record<string, unknown>);
-        if (iaStatus) iaStatus.textContent = 'Resposta gerada com IA. Confira as fontes oficiais apresentadas antes de aplicar.';
+        if (iaStatus) iaStatus.textContent = (dados as any).pesquisaExterna ? 'Pesquisa externa concluída. Confira as fontes oficiais apresentadas antes de aplicar.' : 'A pesquisa externa não retornou fontes nesta consulta; resposta baseada apenas nos materiais disponíveis.';
         if (iaBtn) {
           iaBtn.disabled = true;
           iaBtn.textContent = 'Resposta assistida exibida';
