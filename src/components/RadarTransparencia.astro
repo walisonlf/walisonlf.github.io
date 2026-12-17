@@ -5,7 +5,6 @@ import {
   descricaoStatusVerificacao,
   rotuloStatusVerificacao,
   statusRadar,
-  statusVerificacaoDaNoticia,
   type StatusVerificacaoRadar,
 } from '../data/radar';
 import { formatarDataHora } from '../lib/format';
@@ -24,7 +23,6 @@ const comApoioIA = noticias.filter((noticia) => noticia.data.origemResumo === 'i
 const verificadasIA = noticias.filter(
   (noticia) => noticia.data.origemResumo === 'ia' && noticia.data.verificado,
 ).length;
-const verificadas = noticias.filter((noticia) => noticia.data.verificado).length;
 const parciais = noticias.filter((noticia) => noticia.data.iaVerificacao === 'parcial').length;
 const naoConfirmadas = noticias.filter(
   (noticia) =>
@@ -37,9 +35,6 @@ const revisados = noticias.filter((noticia) => noticia.data.revisado).length;
 const analises = noticias.filter(
   (noticia) => (noticia.data.naturezaFonte ?? 'oficial') !== 'oficial',
 ).length;
-const aguardandoConfirmacao = noticias.filter(
-  (noticia) => statusVerificacaoDaNoticia(noticia.data) === 'aguardando_confirmacao',
-).length;
 const statusRadarOrdem: StatusVerificacaoRadar[] = [
   'fonte_original_localizada',
   'confirmada_fonte_oficial',
@@ -47,44 +42,29 @@ const statusRadarOrdem: StatusVerificacaoRadar[] = [
   'interpretacao_preliminar',
   'aguardando_confirmacao',
 ];
-const ia = statusRadar.ia;
 const ultimaExecucao = statusRadar.ultimaExecucaoOk
   ? formatarDataHora(statusRadar.ultimaExecucaoOk)
   : null;
-const modelos = ia?.modelos?.length ? ia.modelos : [];
-const habilitada = ia?.habilitada ?? statusRadar.iaUtilizada;
 const percentual = comApoioIA > 0 ? Math.round((verificadasIA / comApoioIA) * 100) : 0;
-const custo = ia?.custoEstimadoUsd ?? null;
-const custoTexto =
-  custo === null
-    ? null
-    : custo === 0
-      ? 'US$ 0,00'
-      : custo < 0.0001
-        ? 'menos de US$ 0,0001'
-        : `US$ ${custo.toFixed(4).replace('.', ',')}`;
-const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
 ---
 
 <section class="transparencia" id="transparencia" aria-labelledby="transparencia-titulo">
   <header class="transparencia__cabecalho">
     <span class="icon-tile icon-tile--sm"><Icon name="shield" size={20} /></span>
     <div>
-      <h3 id="transparencia-titulo">Painel de transparência da IA</h3>
+      <h3 id="transparencia-titulo">Como o Radar verifica as informações</h3>
       <p class="small muted">
-        Itens com apoio de IA são submetidos a uma segunda conferência contra o texto da fonte
-        quando há modelo e orçamento disponíveis. Sem trecho de apoio localizado, o item não recebe
-        o selo de fidelidade conferida e fica marcado como não verificado. O status de verificação
-        é aditivo e separa fonte original localizada, confirmação em fonte oficial, análise
-        jornalística/jurídica complementar (ConJur), interpretação preliminar e aguardo de
-        confirmação oficial.
+        Alguns resumos passam por uma segunda conferência automática contra o texto da fonte.
+        Quando essa conferência não localiza um trecho de apoio, o item permanece sinalizado para
+        leitura cuidadosa. O painel também diferencia publicações oficiais, análises externas e
+        itens que ainda aguardam confirmação.
       </p>
     </div>
   </header>
 
   <dl class="transparencia__numeros">
     <div>
-      <dt>Publicações no acervo</dt>
+      <dt>Itens no acervo</dt>
       <dd>{total}</dd>
     </div>
     <div>
@@ -92,32 +72,8 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
       <dd>{oficiais}</dd>
     </div>
     <div>
-      <dt>Com apoio de IA</dt>
-      <dd>{comApoioIA}</dd>
-    </div>
-    <div>
-      <dt>Fidelidade conferida</dt>
-      <dd>{verificadas}</dd>
-    </div>
-    <div>
-      <dt>Verificação parcial</dt>
-      <dd>{parciais}</dd>
-    </div>
-    <div>
-      <dt>Verificação não confirmada</dt>
-      <dd>{naoConfirmadas}</dd>
-    </div>
-    <div>
-      <dt>Não analisado por IA</dt>
-      <dd>{semAnaliseIA}</dd>
-    </div>
-    <div>
       <dt>Análises complementares</dt>
       <dd>{analises}</dd>
-    </div>
-    <div>
-      <dt>Aguardando confirmação oficial</dt>
-      <dd>{aguardandoConfirmacao}</dd>
     </div>
     <div>
       <dt>Revisados por humanos</dt>
@@ -126,74 +82,19 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
   </dl>
 
   <p class="transparencia__taxa">
-    <strong>{percentual}%</strong> dos itens com resumo apoiado por IA têm trecho de apoio
-    localizado no texto da fonte. Itens sem conferência ficam marcados como “Não verificado”.
-    A ausência de análise por IA não indica erro nem reprovação. Conferência automática não é
-    revisão humana nem validação jurídica.
-    {revisados === 0
-      ? ' Nenhum item passou por revisão humana até o momento.'
-      : ` ${revisados} ${revisados === 1 ? 'item passou' : 'itens passaram'} por revisão humana.`}
+    <strong>Conferência automática:</strong>
+    {verificadasIA} de {comApoioIA} itens com resumo apoiado por IA tiveram um trecho de apoio
+    localizado no texto da fonte ({percentual}%). Os demais permanecem sinalizados conforme o
+    status de verificação; isso não significa, por si só, que o conteúdo esteja incorreto.
+    A conferência automática não substitui revisão humana nem validação jurídica.
   </p>
 
-  <ul class="transparencia__meta">
-    <li>
-      <Icon name={habilitada ? 'check-circle' : 'info'} size={16} />
-      <span>
-        <strong>IA na coleta:</strong>
-        {habilitada ? 'ativa' : 'inativa — resumos pelo classificador por regras'}
-      </span>
-    </li>
-    {ia && (
-      <li>
-        <Icon name="sparkles" size={16} />
-        <span>
-          <strong>Última execução:</strong>
-          {ia.itensAnalisados} resumo(s) e {ia.itensVerificados} conferência(s)
-          {ia.verificacoesEmCache > 0 ? ` (${ia.verificacoesEmCache} em cache)` : ''}.
-        </span>
-      </li>
-    )}
-    {ia && (ia.fallbacks ?? 0) > 0 && (
-      <li>
-        <Icon name="refresh" size={16} />
-        <span>
-          <strong>Fallback de modelo:</strong>
-          {ia.fallbacks} troca(s) de modelo em {ia.tentativas ?? 0} chamada(s) nesta execução.
-        </span>
-      </li>
-    )}
-    {ia?.latenciaMediaMs != null && (
-      <li>
-        <Icon name="clock" size={16} />
-        <span><strong>Latência média:</strong> {(ia.latenciaMediaMs / 1000).toFixed(1)}s por chamada de IA.</span>
-      </li>
-    )}
-    {ia && tokensTotais > 0 && (
-      <li>
-        <Icon name="database" size={16} />
-        <span>
-          <strong>Uso de tokens:</strong>
-          {ia.tokensEntrada ?? 0} de entrada e {ia.tokensSaida ?? 0} de saída
-          {custoTexto ? ` — custo estimado ${custoTexto}` : ' — preços não configurados para estimar custo'}.
-        </span>
-      </li>
-    )}
-    {modelos.length > 0 && (
-      <li>
-        <Icon name="database" size={16} />
-        <span>
-          <strong>Modelos usados:</strong>
-          {modelos.map((modelo) => <code class="transparencia__modelo">{modelo}</code>)}
-        </span>
-      </li>
-    )}
-    {ultimaExecucao && (
-      <li>
-        <Icon name="refresh" size={16} />
-        <span><strong>Última coleta bem-sucedida:</strong> {ultimaExecucao}.</span>
-      </li>
-    )}
-  </ul>
+  {ultimaExecucao && (
+    <p class="transparencia__ultima">
+      <Icon name="refresh" size={16} />
+      <span><strong>Última coleta concluída:</strong> {ultimaExecucao}.</span>
+    </p>
+  )}
 
   <p class="transparencia__assistente">
     <Icon name="sparkles" size={15} />
@@ -205,7 +106,7 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
   </p>
 
   <details class="transparencia__regras">
-    <summary>O que cada status de verificação significa</summary>
+    <summary>Entenda os status de verificação</summary>
     <ul>
       {statusRadarOrdem.map((status) => (
         <li>
@@ -215,16 +116,27 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
       ))}
     </ul>
     <p class="small muted">
-      <strong>Fidelidade do resumo (camada de IA):</strong> “Fidelidade conferida” indica que um
-      segundo modelo comparou o resumo ao texto da fonte e localizou o trecho de apoio; “verificação
-      parcial” indica ressalva, omissão ou trecho não localizado; “não verificado” indica conferência
-      não concluída. A análise jurídica complementar (ConJur) nunca confirma obrigação tributária
-      por si só e deve ser confrontada com a fonte oficial.
+      <strong>Verificação parcial:</strong> {parciais} item(ns) têm ressalvas, omissões ou trecho
+      de apoio não localizado. Leia o original com atenção.
     </p>
     <p class="small muted">
-      A conferência automática reduz risco, mas não substitui revisão humana nem constitui
-      validação jurídica. A revisão humana é opcional, só é sinalizada no próprio item quando
-      efetivamente realizada (<code>revisado: true</code>) e, até o momento, {revisados === 0 ? 'nenhum item foi revisado por humano.' : `${revisados} ${revisados === 1 ? 'item foi revisado' : 'itens foram revisados'} por humano.`}
+      <strong>Verificação não confirmada:</strong> {naoConfirmadas} item(ns) ainda não têm
+      conferência de fidelidade concluída.
+    </p>
+    <p class="small muted">
+      <strong>Não analisado por IA:</strong> {semAnaliseIA} item(ns) foram classificados sem apoio
+      de IA. A ausência de análise por IA não indica erro nem reprovação.
+    </p>
+    <p class="small muted">
+      A conferência automática compara o resumo ao texto disponível da fonte. Em análises
+      complementares, a conferência se refere ao conteúdo do veículo, não à confirmação de uma
+      obrigação tributária. Conferência automática não é revisão humana nem validação jurídica.
+    </p>
+    <p class="small muted">
+      {revisados === 0
+        ? 'Nenhum item passou por revisão humana até o momento.'
+        : revisados + (revisados === 1 ? ' item passou por revisão humana.' : ' itens passaram por revisão humana.')}
+      A revisão humana é identificada apenas quando efetivamente realizada.
     </p>
   </details>
 </section>
@@ -256,7 +168,7 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
 
   .transparencia__numeros {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
     gap: 0.75rem;
     margin: 1.25rem 0 0.85rem;
   }
@@ -291,37 +203,20 @@ const tokensTotais = (ia?.tokensEntrada ?? 0) + (ia?.tokensSaida ?? 0);
     margin: 0 0 1rem;
   }
 
-  .transparencia__meta {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.55rem;
-    font-size: 0.84rem;
-    color: var(--ink-600);
-  }
-
-  .transparencia__meta li {
+  .transparencia__ultima {
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
-    margin: 0;
+    margin: 0 0 1rem;
+    color: var(--ink-600);
+    font-size: 0.84rem;
+    line-height: 1.5;
   }
 
-  .transparencia__meta svg {
+  .transparencia__ultima svg {
     flex: none;
     margin-top: 0.1rem;
     color: var(--gold-700);
-  }
-
-  .transparencia__modelo {
-    display: inline-block;
-    margin: 0 0.35rem 0.2rem 0;
-    padding: 0.1rem 0.4rem;
-    border-radius: 6px;
-    background: var(--ice-100, #eef3f9);
-    font-size: 0.74rem;
-    word-break: break-all;
   }
 
   .transparencia__assistente {
