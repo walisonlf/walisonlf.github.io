@@ -189,9 +189,9 @@ export function criarHandler({
     const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
       3600,
-      Math.max(1200, Number(env.AI_MAX_TOKENS ?? 2800) || 2800),
+      Math.max(2000, Number(env.AI_MAX_TOKENS ?? 4800) || 4800),
     );
-    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 30000) || 30000);
+    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 45000) || 45000);
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), limiteTempo);
     const inicio = agora();
@@ -245,7 +245,7 @@ export function criarHandler({
         200,
         {
           resposta: saida,
-          fontesExternas: fontesExternas.filter((fonte) => saida.fontes.includes(fonte.id)).map(({ id, titulo, fonteNome, fonteUrl, data }) => ({ id, titulo, nome: fonteNome, url: fonteUrl, data })),
+          fontesExternas: fontesExternas.filter((fonte) => saida.fontes.includes(fonte.id)).map(({ id, titulo, fonteNome, fonteUrl, data, fonteContexto }) => ({ id, titulo, nome: fonteNome, url: fonteUrl, data, fonteContexto })),
           pesquisaExterna: fontesExternas.length > 0,
           modelo,
           uso: {
