@@ -424,8 +424,8 @@ export function montarPayloadIA(
     .map((mensagem) => ({
       role: mensagem.role,
       content: mensagem.content
-        .replace(/[\\u0000-\\u001f\\u007f]/g, ' ')
-        .replace(/\\s+/g, ' ')
+        .replace(/[\u0000-\u001f\u007f]/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 1600),
     }))
@@ -517,7 +517,7 @@ export function validarRespostaIA(
     if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
     const obj = item as Record<string, unknown>;
     if (!textoValido(obj.acao, 140) || !textoValido(obj.detalhe, 800)) return null;
-    const ids = validarFontes(obj.fontes ?? []);
+    const ids = validarFontes(obj.fontes, true);
     if (!ids || ids.some((id) => !fontes.includes(id))) return null;
     aplicacaoPratica.push({ acao: obj.acao.trim(), detalhe: obj.detalhe.trim(), fontes: ids });
   }
