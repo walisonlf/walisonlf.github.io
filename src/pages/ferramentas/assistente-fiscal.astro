@@ -532,7 +532,7 @@ const iaEndpoint =
       saida.fundamentacao.forEach((item) => partes.push(item.titulo + ': ' + item.descricao));
       saida.aplicacaoPratica.forEach((item) => partes.push(item.acao + ': ' + item.detalhe));
       saida.pontosAtencao.forEach((item) => partes.push('Ponto de atenção: ' + item.descricao));
-      return partes.join('\\n').slice(0, 1500);
+      return partes.join('\n').slice(0, 1500);
     }
 
     function resetarResultadoIA(): void {
