@@ -523,7 +523,6 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       }
       const resultado = buscarNaBase(perguntaLimpa, base);
       renderizarResultado(resultado, rolar);
-      if (iaEndpoint) void solicitarIA();
     }
 
     function renderizarRespostaIA(saida: RespostaIA, dados: Record<string, unknown>): void {
@@ -635,7 +634,16 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         });
         const dados = await resposta.json().catch(() => null);
         if (!resposta.ok || !dados || typeof dados !== 'object') {
-          throw new Error(`HTTP ${resposta.status}`);
+          const erroServidor = dados && typeof dados === 'object'
+            ? String((dados as Record<string, unknown>).erro ?? '')
+            : '';
+          const detalheServidor = dados && typeof dados === 'object'
+            ? String((dados as Record<string, unknown>).detalhe ?? '')
+            : '';
+          const codigo = erroServidor === 'payload_invalido' && detalheServidor
+            ? `payload_invalido:${detalheServidor}`
+            : erroServidor || `HTTP ${resposta.status}`;
+          throw new Error(codigo);
         }
         const ids = payload.trechos.map((trecho) => trecho.id);
         const urls = payload.trechos.map((trecho) => trecho.fonteUrl);
@@ -652,9 +660,24 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       } catch (erro) {
         const motivo = erro instanceof Error ? erro.message : 'falha';
         if (iaStatus) {
+          const explicacoes: Record<string, string> = {
+            pergunta_invalida: 'a pergunta não passou pela validação do serviço',
+            trechos_invalidos: 'a quantidade de referências enviadas não é aceita',
+            trecho_invalido: 'uma referência enviada está incompleta ou inválida',
+            id_invalido: 'uma referência contém identificador inválido',
+            id_repetido: 'foram enviadas referências duplicadas',
+            tipo_invalido: 'uma referência contém tipo não reconhecido',
+            data_invalida: 'uma referência contém data inválida',
+            versao_ou_locale_invalido: 'a versão do formato enviado não é compatível',
+          };
+          const detalhe = motivo.startsWith('payload_invalido:')
+            ? motivo.slice('payload_invalido:'.length)
+            : '';
+          const explicacao = explicacoes[detalhe] ?? '';
           iaStatus.textContent =
             `Não foi possível obter a resposta assistida (${motivo}). ` +
-            'A resposta local permanece disponível; tente novamente em instantes.';
+            (explicacao ? `${explicacao}. ` : '') +
+            'A resposta local permanece disponível. Você pode corrigir a consulta ou tentar novamente.';
           iaStatus.classList.add('assistente-ia__status--erro');
         }
         if (iaBtn) {
