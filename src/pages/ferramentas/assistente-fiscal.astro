@@ -6,7 +6,6 @@ import { getCollection } from 'astro:content';
 import { montarBaseAssistente } from '../../lib/assistente-base';
 import {
   LIMITE_PERGUNTA,
-  PERGUNTAS_EXEMPLO,
   LIMITACOES_ASSISTENTE,
 } from '../../lib/assistente-fiscal';
 import '../../styles/assistente.css';
@@ -61,12 +60,31 @@ const iaEndpoint =
       <div class="assistente-boas-vindas">
         <span class="assistente-boas-vindas__icone"><Icon name="sparkles" size={22} /></span>
         <div>
-          <h2 class="tool-box__titulo">Qual é a sua dúvida fiscal?</h2>
+          <span class="assistente-eyebrow">WLF · CENTRAL DE INTELIGÊNCIA FISCAL</span>
+          <h2 class="tool-box__titulo">O que você precisa resolver?</h2>
           <p class="tool-box__desc">
-            Converse sobre o cenário fiscal da empresa. O assistente organiza a fundamentação,
-            explica impactos, aponta riscos e propõe próximos passos com referências identificadas.
+            Escolha o tipo de trabalho. A análise muda conforme o objetivo — da pesquisa normativa
+            à avaliação de uma operação ou dos impactos da Reforma Tributária.
           </p>
         </div>
+      </div>
+
+      <div class="assistente-modos" role="group" aria-label="Objetivo da consulta">
+        <button type="button" class="assistente-modo is-active" data-assistente-modo="pesquisa" aria-pressed="true">
+          <span class="assistente-modo__numero">01 · PESQUISA NORMATIVA</span>
+          <strong>Encontrar a regra aplicável</strong>
+          <span>Legislação, vigência, prazos, obrigações e fontes oficiais.</span>
+        </button>
+        <button type="button" class="assistente-modo" data-assistente-modo="operacao" aria-pressed="false">
+          <span class="assistente-modo__numero">02 · ANÁLISE DE OPERAÇÃO</span>
+          <strong>Entender um cenário fiscal</strong>
+          <span>Tributação, documentos, créditos, riscos e tratamento fiscal.</span>
+        </button>
+        <button type="button" class="assistente-modo" data-assistente-modo="reforma" aria-pressed="false">
+          <span class="assistente-modo__numero">03 · REFORMA TRIBUTÁRIA</span>
+          <strong>Mapear impactos no negócio</strong>
+          <span>Preço, margem, caixa, contratos, cadastros, ERP e transição.</span>
+        </button>
       </div>
 
       <div class="assistente-privacidade">
@@ -81,48 +99,46 @@ const iaEndpoint =
 
       <form id="form-assistente" class="assistente-form" novalidate>
         <div class="field">
-          <label for="assistente-pergunta">Sua pergunta</label>
+          <label for="assistente-pergunta">Descreva o que precisa analisar</label>
           <textarea
             id="assistente-pergunta"
             name="pergunta"
             class="input assistente-pergunta"
             rows="4"
-            maxlength={LIMITE_PERGUNTA}
-            placeholder="Ex.: Como o IBS e a CBS podem afetar o preço e o caixa da minha empresa?"
+            maxlength={LIMITE_PERGUNTA - 180}
+            placeholder="Descreva a dúvida, a operação ou a situação da empresa. Inclua os dados que já conhece."
             aria-describedby="assistente-dica"
             required
             data-assistente-campo></textarea>
           <div class="assistente-form__rodape">
             <span class="small muted" id="assistente-dica">
-              Você pode fazer perguntas complementares sem repetir todo o contexto. Para uma análise empresarial, informe regime, operação, período e objetivo.
+              Informe apenas o contexto relevante: regime tributário, UF, operação, período, produto ou documento, quando aplicável. Não inclua dados pessoais ou confidenciais.
             </span>
             <span class="assistente-contador" data-assistente-contador aria-live="polite">
-              0/{LIMITE_PERGUNTA}
+              0/{LIMITE_PERGUNTA - 180}
             </span>
           </div>
         </div>
 
         <div class="assistente-exemplos-bloco">
-          <span class="small muted">Pode começar por uma destas perguntas:</span>
+          <span class="small muted">Exemplos para começar:</span>
           <div class="assistente-exemplos" role="group" aria-label="Sugestões de perguntas">
-            {PERGUNTAS_EXEMPLO.map((pergunta) => (
-              <button type="button" class="chip" data-assistente-exemplo={pergunta}>
-                {pergunta}
-              </button>
-            ))}
+            <button type="button" class="chip" data-assistente-exemplo="Qual é a regra vigente para [tema] e qual dispositivo oficial fundamenta essa orientação?">Localizar regra e fundamento legal</button>
+            <button type="button" class="chip" data-assistente-exemplo="Como deve ser tratada fiscalmente esta operação: [descreva origem, destino, produto ou serviço e finalidade]?">Analisar uma operação real</button>
+            <button type="button" class="chip" data-assistente-exemplo="Quais impactos da transição IBS e CBS devo mapear em preço, margem, caixa, contratos, cadastros e ERP?">Mapear impactos da Reforma</button>
           </div>
         </div>
 
         <div class="tool-acoes assistente-form__acoes">
           <button type="submit" class="btn btn--primary btn--lg">
             <Icon name="arrow-right" size={17} />
-            Enviar pergunta
+            Iniciar análise
           </button>
           <button type="button" class="btn btn--ghost" data-assistente-limpar>
             Limpar
           </button>
           <span class="tool-acoes__nota">
-            {iaEndpoint ? 'Análise técnica · continuidade nesta sessão' : 'Consulta local · sem envio de dados'}
+            {iaEndpoint ? 'Pesquisa assistida · fontes identificadas' : 'Consulta local · sem envio de dados'}
           </span>
         </div>
       </form>
@@ -137,7 +153,7 @@ const iaEndpoint =
       hidden
     >
       <div class="resultado-topo">
-        <span class="resultado-topo__rotulo" data-assistente-rotulo>Resposta do Assistente Fiscal</span>
+        <span class="resultado-topo__rotulo" data-assistente-rotulo>Resultado da análise</span>
         <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
       </div>
       <p class="assistente-eco" data-assistente-eco></p>
@@ -241,6 +257,13 @@ const iaEndpoint =
     const iaStatus = raiz.querySelector<HTMLElement>('[data-assistente-ia-status]');
     const iaResultado = raiz.querySelector<HTMLElement>('[data-assistente-ia-resultado]');
     const iaEndpoint = raiz.dataset.iaEndpoint ?? '';
+    const LIMITE_TEXTO_USUARIO = LIMITE_PERGUNTA - 180;
+    const FOCOS_ASSISTENTE: Record<string, string> = {
+      pesquisa: 'FOCO: pesquisa normativa. Priorize norma primária, dispositivo, vigência, âmbito e exceções.',
+      operacao: 'FOCO: análise de operação. Examine fatos, regime, origem, destino, documento, crédito e riscos; não presuma dados ausentes.',
+      reforma: 'FOCO: impactos da Reforma Tributária. Avalie preço, margem, caixa, compras, vendas, contratos, cadastros e ERP; não invente alíquotas ou prazos.',
+    };
+    let modoAtual = 'pesquisa';
 
     let base: EntradaAssistente[] = [];
     try {
@@ -278,7 +301,7 @@ const iaEndpoint =
     }
 
     function atualizarContador(): void {
-      if (contador) contador.textContent = (campo?.value.length ?? 0) + '/' + LIMITE_PERGUNTA;
+      if (contador) contador.textContent = (campo?.value.length ?? 0) + '/' + LIMITE_TEXTO_USUARIO;
     }
 
     function mostrarErro(mensagem: string): void {
@@ -417,113 +440,145 @@ const iaEndpoint =
       }
 
       const cartao = document.createElement('article');
-      cartao.className = 'assistente-relatorio';
+      cartao.className = 'assistente-relatorio assistente-resposta-profissional';
 
       const cabecalho = document.createElement('div');
       cabecalho.className = 'assistente-relatorio__cabecalho';
       const selo = document.createElement('span');
       selo.className = 'assistente-selo assistente-selo--gold';
-      selo.textContent = 'Análise técnica assistida por IA';
+      selo.textContent = 'Análise assistida';
       const tipo = document.createElement('span');
       tipo.className = 'assistente-selo assistente-selo--neutral';
       tipo.textContent = ROTULOS_TIPO_ASSISTENTE[saida.tipo] ?? 'Análise fiscal';
       cabecalho.append(selo, tipo);
       cartao.append(cabecalho);
 
-      const direta = document.createElement('div');
-      direta.className = 'assistente-relatorio__resposta';
+      const direta = document.createElement('section');
+      direta.className = 'assistente-resposta-direta';
       const tituloDireto = document.createElement('h3');
-      tituloDireto.className = 'assistente-bloco-titulo';
-      tituloDireto.textContent = 'Conclusão executiva';
+      tituloDireto.textContent = 'Resposta';
       const textoDireto = document.createElement('p');
       textoDireto.textContent = saida.resposta;
       direta.append(tituloDireto, textoDireto);
       cartao.append(direta);
 
-      if (saida.fundamentacao.length > 0) {
-        const { secao, corpo } = criarSecao('Fundamentação e enquadramento');
-        saida.fundamentacao.forEach((item) => {
-          const bloco = document.createElement('article');
-          bloco.className = 'assistente-relatorio__item';
-          const h4 = document.createElement('h4');
-          h4.textContent = item.titulo;
-          const p = document.createElement('p');
-          p.textContent = item.descricao;
-          bloco.append(h4, p);
-          fontesPorIds(item.fontes, dados, bloco);
-          corpo.append(bloco);
-        });
-        cartao.append(secao);
+      const proximaAcao = saida.aplicacaoPratica[0];
+      if (proximaAcao) {
+        const acao = document.createElement('section');
+        acao.className = 'assistente-proxima-acao';
+        const rotuloAcao = document.createElement('span');
+        rotuloAcao.className = 'assistente-eyebrow';
+        rotuloAcao.textContent = 'PRÓXIMO PASSO RECOMENDADO';
+        const tituloAcao = document.createElement('h3');
+        tituloAcao.textContent = proximaAcao.acao;
+        const detalheAcao = document.createElement('p');
+        detalheAcao.textContent = proximaAcao.detalhe;
+        acao.append(rotuloAcao, tituloAcao, detalheAcao);
+        fontesPorIds(proximaAcao.fontes, dados, acao);
+        cartao.append(acao);
       }
 
-      if (saida.aplicacaoPratica.length > 0) {
-        const { secao, corpo } = criarSecao('Aplicação prática na operação');
-        saida.aplicacaoPratica.forEach((item, indice) => {
-          const bloco = document.createElement('article');
-          bloco.className = 'assistente-relatorio__item';
-          const h4 = document.createElement('h4');
-          h4.textContent = String(indice + 1).padStart(2, '0') + ' · ' + item.acao;
-          const p = document.createElement('p');
-          p.textContent = item.detalhe;
-          bloco.append(h4, p);
-          fontesPorIds(item.fontes, dados, bloco);
-          corpo.append(bloco);
-        });
-        cartao.append(secao);
+      const temDetalhes = saida.fundamentacao.length > 0
+        || saida.aplicacaoPratica.length > 1
+        || saida.pontosAtencao.length > 0
+        || saida.informacoesPendentes.length > 0;
+
+      if (temDetalhes) {
+        const detalhes = document.createElement('details');
+        detalhes.className = 'assistente-detalhamento';
+        const resumo = document.createElement('summary');
+        resumo.textContent = 'Ver análise técnica detalhada';
+        const corpoDetalhes = document.createElement('div');
+        corpoDetalhes.className = 'assistente-detalhamento__corpo';
+
+        if (saida.fundamentacao.length > 0) {
+          const { secao, corpo } = criarSecao('Fundamentação');
+          saida.fundamentacao.forEach((item) => {
+            const bloco = document.createElement('article');
+            bloco.className = 'assistente-relatorio__item';
+            const h4 = document.createElement('h4');
+            h4.textContent = item.titulo;
+            const p = document.createElement('p');
+            p.textContent = item.descricao;
+            bloco.append(h4, p);
+            fontesPorIds(item.fontes, dados, bloco);
+            corpo.append(bloco);
+          });
+          corpoDetalhes.append(secao);
+        }
+
+        if (saida.aplicacaoPratica.length > 1) {
+          const { secao, corpo } = criarSecao('Demais ações práticas');
+          saida.aplicacaoPratica.slice(1).forEach((item) => {
+            const bloco = document.createElement('article');
+            bloco.className = 'assistente-relatorio__item';
+            const h4 = document.createElement('h4');
+            h4.textContent = item.acao;
+            const p = document.createElement('p');
+            p.textContent = item.detalhe;
+            bloco.append(h4, p);
+            fontesPorIds(item.fontes, dados, bloco);
+            corpo.append(bloco);
+          });
+          corpoDetalhes.append(secao);
+        }
+
+        if (saida.pontosAtencao.length > 0) {
+          const { secao, corpo } = criarSecao('Riscos e pontos de atenção');
+          saida.pontosAtencao.forEach((item) => {
+            const bloco = document.createElement('article');
+            bloco.className = 'assistente-relatorio__risco';
+            const nivel = document.createElement('span');
+            nivel.className = 'assistente-relatorio__nivel assistente-relatorio__nivel--' + item.nivel;
+            nivel.textContent = item.nivel === 'medio' ? 'Médio'
+              : item.nivel === 'alto' ? 'Alto'
+              : item.nivel === 'baixo' ? 'Baixo' : 'Atenção';
+            const p = document.createElement('p');
+            p.textContent = item.descricao;
+            bloco.append(nivel, p);
+            fontesPorIds(item.fontes, dados, bloco);
+            corpo.append(bloco);
+          });
+          corpoDetalhes.append(secao);
+        }
+
+        if (saida.informacoesPendentes.length > 0) {
+          const { secao, corpo } = criarSecao('Informações necessárias para concluir');
+          const lista = document.createElement('ul');
+          saida.informacoesPendentes.forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = item;
+            lista.append(li);
+          });
+          corpo.append(lista);
+          corpoDetalhes.append(secao);
+        }
+
+        detalhes.append(resumo, corpoDetalhes);
+        cartao.append(detalhes);
       }
 
-      if (saida.pontosAtencao.length > 0) {
-        const { secao, corpo } = criarSecao('Riscos e pontos de atenção');
-        saida.pontosAtencao.forEach((item) => {
-          const bloco = document.createElement('article');
-          bloco.className = 'assistente-relatorio__risco';
-          const nivel = document.createElement('span');
-          nivel.className = 'assistente-relatorio__nivel assistente-relatorio__nivel--' + item.nivel;
-          nivel.textContent = item.nivel === 'medio' ? 'Médio'
-            : item.nivel === 'alto' ? 'Alto'
-            : item.nivel === 'baixo' ? 'Baixo' : 'Atenção';
-          const p = document.createElement('p');
-          p.textContent = item.descricao;
-          bloco.append(nivel, p);
-          fontesPorIds(item.fontes, dados, bloco);
-          corpo.append(bloco);
-        });
-        cartao.append(secao);
+      const fontes = document.createElement('details');
+      fontes.className = 'assistente-detalhamento assistente-fontes-detalhe';
+      const resumoFontes = document.createElement('summary');
+      resumoFontes.textContent = 'Conferir fontes consultadas (' + saida.fontes.length + ')';
+      const corpoFontes = document.createElement('div');
+      corpoFontes.className = 'assistente-detalhamento__corpo';
+      fontesPorIds(saida.fontes, dados, corpoFontes);
+      if (corpoFontes.querySelector('a')) {
+        fontes.append(resumoFontes, corpoFontes);
+        cartao.append(fontes);
       }
-
-      if (saida.informacoesPendentes.length > 0) {
-        const { secao, corpo } = criarSecao('Dados que faltam para concluir');
-        const lista = document.createElement('ul');
-        saida.informacoesPendentes.forEach((item) => {
-          const li = document.createElement('li');
-          li.textContent = item;
-          lista.append(li);
-        });
-        corpo.append(lista);
-        cartao.append(secao);
-      }
-
-      const fontesUsadas = document.createElement('section');
-      fontesUsadas.className = 'assistente-relatorio__secao';
-      const hFontes = document.createElement('h3');
-      hFontes.className = 'assistente-bloco-titulo';
-      hFontes.textContent = 'Fontes utilizadas';
-      fontesUsadas.append(hFontes);
-      fontesPorIds(saida.fontes, dados, fontesUsadas);
-      if (fontesUsadas.querySelector('a')) cartao.append(fontesUsadas);
 
       const rodape = document.createElement('div');
       rodape.className = 'assistente-relatorio__rodape';
-      const confianca = document.createElement('span');
-      confianca.textContent = 'Sustentação documental declarada: '
-        + (saida.certeza === 'alta' ? 'alto' : saida.certeza === 'media' ? 'moderado' : 'limitado');
-      rodape.append(confianca);
-      if (saida.limitacoes.length > 0) {
-        const notas = document.createElement('p');
-        notas.textContent = saida.limitacoes.join(' ');
-        rodape.append(notas);
-      }
-      rodape.append(document.createTextNode('A validação humana permanece necessária antes de decidir ou parametrizar.'));
+      const nota = document.createElement('p');
+      nota.textContent = saida.limitacoes.length > 0
+        ? saida.limitacoes.join(' ')
+        : 'A análise depende da conferência da legislação vigente e dos dados completos da operação.';
+      const validacao = document.createElement('p');
+      validacao.textContent = 'Antes de implementar uma decisão ou parametrização, valide os fatos e a aplicação da regra ao caso concreto.';
+      rodape.append(nota, validacao);
       cartao.append(rodape);
 
       conversaEl.append(cartao);
@@ -561,8 +616,10 @@ const iaEndpoint =
 
     async function solicitarIA(): Promise<void> {
       if (!ultimoResultado || !iaEndpoint || !/^https:\/\//i.test(iaEndpoint)) return;
+      const perguntaComFoco = (FOCOS_ASSISTENTE[modoAtual] ?? FOCOS_ASSISTENTE.pesquisa)
+        + '\\nPergunta: ' + ultimoResultado.pergunta;
       const payload = montarPayloadIA(
-        ultimoResultado.pergunta,
+        perguntaComFoco,
         ultimoResultado.entradas,
         contextoDoTurno,
       );
@@ -769,9 +826,29 @@ const iaEndpoint =
     }
 
     campo?.addEventListener('input', atualizarContador);
+
+    const placeholders: Record<string, string> = {
+      pesquisa: 'Ex.: Qual regra se aplica, desde quando, a quem e onde está o fundamento oficial?',
+      operacao: 'Ex.: Descreva a operação, origem e destino, produto/serviço, regime tributário e documento envolvido.',
+      reforma: 'Ex.: Como IBS e CBS podem afetar preço, margem, caixa, contratos, cadastros e ERP da empresa?',
+    };
+    raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-modo]').forEach((botao) => {
+      botao.addEventListener('click', () => {
+        const modo = botao.dataset.assistenteModo ?? 'pesquisa';
+        if (!FOCOS_ASSISTENTE[modo]) return;
+        modoAtual = modo;
+        raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-modo]').forEach((item) => {
+          const ativo = item === botao;
+          item.classList.toggle('is-active', ativo);
+          item.setAttribute('aria-pressed', String(ativo));
+        });
+        if (campo) campo.placeholder = placeholders[modo] ?? placeholders.pesquisa;
+      });
+    });
+
     raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-exemplo]').forEach((botao) => {
       botao.addEventListener('click', () => {
-        if (campo) campo.value = (botao.dataset.assistenteExemplo ?? '').slice(0, LIMITE_PERGUNTA);
+        if (campo) campo.value = (botao.dataset.assistenteExemplo ?? '').slice(0, LIMITE_TEXTO_USUARIO);
         atualizarContador();
         limparErro();
         campo?.focus();
@@ -834,6 +911,117 @@ const iaEndpoint =
     display: none;
   }
   .assistente-principal { padding: clamp(1rem, 3vw, 1.65rem); }
+  .assistente-eyebrow {
+    display: inline-block;
+    margin-bottom: .3rem;
+    color: var(--gold-700);
+    font-size: .68rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+  }
+  .assistente-modos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .7rem;
+    margin: 1.15rem 0 1.3rem;
+  }
+  .assistente-modo {
+    display: grid;
+    gap: .5rem;
+    min-height: 142px;
+    padding: .95rem;
+    border: 1px solid var(--ice-300);
+    border-radius: 13px;
+    background: #fff;
+    color: var(--ink-700);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
+  }
+  .assistente-modo:hover { border-color: var(--gold-500); }
+  .assistente-modo.is-active {
+    border-color: var(--navy-700);
+    background: var(--ice-50);
+    box-shadow: inset 0 0 0 1px var(--navy-700);
+  }
+  .assistente-modo__numero {
+    color: var(--gold-700);
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .055em;
+  }
+  .assistente-modo strong {
+    color: var(--navy-900);
+    font-size: .93rem;
+    line-height: 1.3;
+  }
+  .assistente-modo > span:last-child {
+    color: var(--ink-600);
+    font-size: .79rem;
+    line-height: 1.45;
+  }
+  .assistente-resposta-direta {
+    padding: 1.05rem 1.15rem;
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 12px 12px 0;
+    background: var(--ice-50);
+  }
+  .assistente-resposta-direta h3 {
+    margin: 0 0 .45rem;
+    color: var(--navy-900);
+    font-size: .92rem;
+  }
+  .assistente-resposta-direta p {
+    margin: 0;
+    color: var(--ink-800);
+    font-size: 1rem;
+    line-height: 1.78;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .assistente-proxima-acao {
+    display: grid;
+    gap: .35rem;
+    padding: .9rem 1rem;
+    border: 1px solid var(--ice-200);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .assistente-proxima-acao h3 {
+    margin: 0;
+    color: var(--navy-900);
+    font-size: .94rem;
+  }
+  .assistente-proxima-acao > p {
+    margin: 0;
+    color: var(--ink-700);
+    font-size: .88rem;
+    line-height: 1.6;
+  }
+  .assistente-detalhamento {
+    padding: .85rem 1rem;
+    border: 1px solid var(--ice-200);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .assistente-detalhamento summary {
+    color: var(--navy-800);
+    font-size: .88rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .assistente-detalhamento__corpo {
+    display: grid;
+    gap: .85rem;
+    margin-top: .9rem;
+  }
+  .assistente-detalhamento__corpo .assistente-relatorio__secao {
+    margin: 0;
+  }
+  .assistente-resposta-profissional { gap: .85rem; }
+  .assistente-resposta-profissional .assistente-relatorio__rodape {
+    margin-top: .1rem;
+  }
   .assistente-boas-vindas {
     display: flex;
     align-items: flex-start;
@@ -935,6 +1123,10 @@ const iaEndpoint =
   .assistente-fallback h3[hidden],
   .assistente-fallback .assistente-resposta[hidden] { display: none; }
   .assistente-tentar { margin-top: .2rem; }
+  @media (max-width: 760px) {
+    .assistente-modos { grid-template-columns: 1fr; }
+    .assistente-modo { min-height: 0; }
+  }
   @media (max-width: 600px) {
     .assistente-boas-vindas { gap: .65rem; }
     .assistente-boas-vindas__icone { flex-basis: 38px; width: 38px; height: 38px; }
