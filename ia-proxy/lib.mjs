@@ -249,8 +249,19 @@ function normalizarSaidaIA(valor) {
   // O modelo pode devolver nomes equivalentes mesmo em modo JSON. Estas
   // equivalências são apenas de forma: os IDs de fonte e todos os conteúdos
   // continuam sujeitos às mesmas validações abaixo.
+  const normalizarItemFundamentacao = (item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+    return {
+      ...item,
+      titulo: item.titulo ?? item.title ?? item.assunto,
+      descricao: item.descricao ?? item.texto ?? item.explicacao,
+    };
+  };
+
   if (!Array.isArray(normalizado.fundamentacao) && Array.isArray(normalizado.fundamento)) {
-    normalizado.fundamentacao = normalizado.fundamento;
+    normalizado.fundamentacao = normalizado.fundamento.map(normalizarItemFundamentacao);
+  } else if (Array.isArray(normalizado.fundamentacao)) {
+    normalizado.fundamentacao = normalizado.fundamentacao.map(normalizarItemFundamentacao);
   }
 
   if (Array.isArray(normalizado.aplicacaoPratica)) {
@@ -258,8 +269,8 @@ function normalizarSaidaIA(valor) {
       if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
       return {
         ...item,
-        acao: item.acao ?? item.titulo,
-        detalhe: item.detalhe ?? item.descricao,
+        acao: item.acao ?? item.titulo ?? item.title,
+        detalhe: item.detalhe ?? item.descricao ?? item.texto,
       };
     });
   }
@@ -268,7 +279,7 @@ function normalizarSaidaIA(valor) {
     normalizado.limitacoes = [normalizado.limitacoes];
   }
 
-  if (normalizado.tipo === 'tecnico') {
+  if (['tecnico', 'diferenca_conceitual', 'resposta_informativa'].includes(normalizado.tipo)) {
     normalizado.tipo = 'guia';
   }
 
