@@ -270,7 +270,11 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(corpoEnviado.stream, true);
   assert.equal(corpoEnviado.stream_options.include_usage, true);
   assert.equal(corpoEnviado.reasoning_effort, 'none');
-  assert.deepEqual(corpoEnviado.response_format, { type: 'json_object' });
+  assert.equal(corpoEnviado.response_format.type, 'json_schema');
+  assert.equal(corpoEnviado.response_format.json_schema.name, 'wlf_analise_fiscal');
+  assert.equal(corpoEnviado.response_format.json_schema.strict, true);
+  assert.ok(corpoEnviado.response_format.json_schema.schema.required.includes('fundamentacao'));
+  assert.equal(corpoEnviado.response_format.json_schema.schema.additionalProperties, false);
 });
 
 
