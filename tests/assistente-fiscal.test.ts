@@ -264,13 +264,13 @@ test('assistente: histórico da conversa é limitado, sanitizado e mantém as ú
   const resultado = buscarNaBase('O que é o IBS?', base);
   const mensagens = Array.from({ length: 10 }, (_, indice) => ({
     role: indice % 2 === 0 ? 'user' as const : 'assistant' as const,
-    content: 'Mensagem ' + indice + '\\u0000 com contexto',
+    content: 'Mensagem ' + indice + String.fromCharCode(0) + ' com contexto',
   }));
   const payload = montarPayloadIA('E como isso afeta o caixa?', resultado.entradas, mensagens);
   assert.ok(payload);
   assert.equal(payload.historico.length, 8);
   assert.match(payload.historico[0]!.content, /Mensagem 2/);
-  assert.doesNotMatch(payload.historico[0]!.content, /\\u0000/);
+  assert.equal(payload.historico[0]!.content.includes(String.fromCharCode(0)), false);
   assert.equal(payload.historico[7]!.role, 'assistant');
 });
 
