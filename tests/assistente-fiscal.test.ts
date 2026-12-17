@@ -326,7 +326,13 @@ test('assistente: validação da resposta de IA rejeita fonte ausente, URL exter
   assert.equal(aceita.validacaoHumana, true);
   assert.deepEqual(aceita.fontes, [ids[0]]);
   const fonteWeb = { id: 'web-1', url: 'https://www.gov.br/receitafederal/pt-br' };
-  const respostaWeb = { ...valida, fontes: ['web-1'] };
+  const respostaWeb = {
+    ...valida,
+    fontes: ['web-1'],
+    fundamentacao: valida.fundamentacao.map((item) => ({ ...item, fontes: ['web-1'] })),
+    aplicacaoPratica: valida.aplicacaoPratica.map((item) => ({ ...item, fontes: ['web-1'] })),
+    pontosAtencao: valida.pontosAtencao.map((item) => ({ ...item, fontes: ['web-1'] })),
+  };
   assert.ok(validarRespostaIA(respostaWeb, { ids, urls, fontesExternas: [fonteWeb] }));
   assert.equal(validarRespostaIA(respostaWeb, { ids, urls }), null);
 
@@ -350,10 +356,9 @@ test('assistente: validação da resposta de IA rejeita fonte ausente, URL exter
     assert.equal(validarRespostaIA(valor, { ids, urls }), null, `deveria rejeitar: ${JSON.stringify(valor)?.slice(0, 120)}`);
   }
 
-  // URL oficial presente nos trechos é aceita (o prompt orienta não usar URLs, mas a validação é por lista).
+  // URLs são apresentadas como links separados, nunca embutidas no texto gerado.
   const comUrlPermitida = { ...valida, resposta: `${valida.resposta} Fonte: ${urls[0]}` };
-  assert.ok(validarRespostaIA(comUrlPermitida, { ids, urls }));
-  assert.equal(validarRespostaIA(comUrlPermitida, { ids, urls: [] }), null);
+  assert.equal(validarRespostaIA(comUrlPermitida, { ids, urls }), null);
 });
 
 test('assistente: mensagem de WhatsApp contextual e limitada', () => {
