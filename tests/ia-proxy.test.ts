@@ -227,7 +227,7 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
     assert.match(promptDocumento.user, /documentoFiscal/);
     assert.match(promptDocumento.user, /NFE_XML/);
     assert.match(promptDocumento.system, /resumo estruturado extraído localmente/);
-    assert.match(promptDocumento.system, /não valida.*crédito/i);
+    assert.match(promptDocumento.system, /não declare irregularidade, crédito/i);
   }
   assert.ok(user.includes('O que é o IBS?'));
   assert.ok(user.includes('reforma-tributo-ibs'));
