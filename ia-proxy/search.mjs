@@ -43,14 +43,14 @@ async function enriquecerComConteudo(item, fetchImpl) {
       signal: AbortSignal.timeout(4500),
     });
     const tipo = resposta.headers.get('content-type') ?? '';
-    if (!resposta.ok || !/text\\/html|application\\/xhtml\\+xml/i.test(tipo)) return item;
+    if (!resposta.ok || !/text\/html|application\/xhtml\+xml/i.test(tipo)) return item;
 
     const html = await resposta.text();
     const corpo = html
-      .replace(/<!--[\\s\\S]*?-->/g, ' ')
-      .replace(/<(script|style|noscript|svg|header|footer|nav|aside|form|iframe)[^>]*>[\\s\\S]*?<\\/\\1>/gi, ' ')
-      .replace(/<br\\s*\\/?>(?=.)/gi, ' ')
-      .replace(/<\\/(p|div|li|h[1-6]|article|section|tr)>/gi, '. ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<(script|style|noscript|svg|header|footer|nav|aside|form|iframe)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<br\s*\/?>(?=.)/gi, ' ')
+      .replace(/<\/(p|div|li|h[1-6]|article|section|tr)>/gi, '. ')
       .replace(/<[^>]+>/g, ' ');
     const texto = textoLimpo(corpo);
     if (texto.length < 180) return item;
@@ -58,7 +58,7 @@ async function enriquecerComConteudo(item, fetchImpl) {
     const combinado = [item.texto, texto]
       .filter(Boolean)
       .join(' ')
-      .replace(/\\s+/g, ' ')
+      .replace(/\s+/g, ' ')
       .trim()
       .slice(0, 1550);
     return { ...item, texto: combinado, conteudoPagina: true };
