@@ -550,7 +550,7 @@ test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de 
 
   const semChave = criarHandler({
     fetchImpl: fetchSimulado as unknown as typeof fetch,
-    env: { AI_BASE_URL: ENV.AI_BASE_URL, AI_MODEL: ENV.AI_MODEL, ALLOWED_ORIGIN: ENV.ALLOWED_ORIGIN },
+    env: { AI_PUBLIC_ENABLED: 'true', AI_BASE_URL: ENV.AI_BASE_URL, AI_MODEL: ENV.AI_MODEL, ALLOWED_ORIGIN: ENV.ALLOWED_ORIGIN },
     agora: () => 1000,
   });
   const naoConfigurado = await semChave(requisicao(PAYLOAD, { origins: 'https://wlfsolucoesfiscais.online' }));
