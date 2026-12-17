@@ -7,7 +7,7 @@ workers_dev = true
 AI_BASE_URL = "https://integrate.api.nvidia.com/v1"
 AI_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
-AI_TIMEOUT_MS = "120000"
+AI_TIMEOUT_MS = "150000"
 AI_MAX_TOKENS = "6000"
 
 WEB_SEARCH_ENABLED = "true"

@@ -13,7 +13,7 @@ async function consultar(nome, payload) {
       'user-agent': 'WLF-Live-Assistant-Smoke/1.0',
     },
     body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(140000),
+    signal: AbortSignal.timeout(170000),
   });
   const texto = await response.text();
   let dados;
