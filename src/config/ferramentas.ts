@@ -215,9 +215,9 @@ export const ferramentas: Ferramenta[] = [
     nomeCurto: 'Assistente fiscal',
     tituloSeo: 'Assistente Fiscal com IA e fontes',
     resumo:
-      'Faça uma pergunta fiscal e receba uma resposta apoiada na base WLF e em pesquisa externa, com referências identificadas quando disponíveis.',
+      'Converse sobre uma questão fiscal e receba análise estruturada, fundamentação, impactos operacionais, riscos e referências verificáveis.',
     descricao:
-      'Consulta em uma única etapa: o Assistente compara a pergunta com o conteúdo público da WLF e, quando o serviço estiver disponível, pesquisa fontes oficiais e técnicas na web. A resposta apresenta referências e limitações; sem cadastro e sem armazenar histórico de perguntas.',
+      'Assistente de inteligência fiscal com continuidade de conversa na sessão. Combina referências públicas da WLF e pesquisa de fontes oficiais e técnicas quando disponíveis, organizando a resposta em conclusão executiva, fundamentação, aplicação prática, pontos de atenção e informações pendentes. Não recebe documentos confidenciais e não guarda histórico após encerrar a sessão.',
     icone: 'assistente',
     categoria: 'Referência',
     tempo: 'Consulta livre',
