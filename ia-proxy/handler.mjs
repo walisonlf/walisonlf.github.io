@@ -265,10 +265,10 @@ export function criarHandler({
     }
     const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
-      3600,
-      Math.max(1600, Number(env.AI_MAX_TOKENS ?? 3000) || 3000),
+      7000,
+      Math.max(3000, Number(env.AI_MAX_TOKENS ?? 6000) || 6000),
     );
-    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 90000) || 90000);
+    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 120000) || 120000);
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), limiteTempo);
     const inicio = agora();
@@ -312,7 +312,14 @@ export function criarHandler({
 
       const conteudo = dados.conteudo;
       if (dados.finishReason === 'length') {
-        return responder(502, { erro: 'resposta_truncada' }, cors.headers);
+        return responder(502, {
+          erro: 'resposta_truncada',
+          detalhe: 'O provedor atingiu o limite de tokens antes de finalizar a resposta.',
+          finishReason: dados.finishReason,
+          tokensEntrada: dados.usage?.prompt_tokens ?? null,
+          tokensSaida: dados.usage?.completion_tokens ?? null,
+          maxTokens,
+        }, cors.headers);
       }
       const parseado = extrairJson(conteudo);
       const saida = validarSaidaIA(parseado, payloadComPesquisa);
