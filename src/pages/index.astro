@@ -29,6 +29,14 @@ const faqJsonLd = {
   <section class="home-hero-clean">
     <div class="container home-hero-clean__grid">
       <div class="home-hero-clean__texto">
+        <img
+          class="home-hero-clean__marca"
+          src="/marca/wlf-logo-completo-2026-12.webp"
+          width="80"
+          height="80"
+          alt="Logotipo WLF Soluções Fiscais"
+          decoding="async"
+        />
         <span class="eyebrow">WLF Soluções Fiscais · Minas Gerais e Brasil</span>
         <h1>Consultoria fiscal para transformar complexidade em <span>decisões mais seguras.</span></h1>
         <p class="home-hero-clean__lead">
@@ -65,7 +73,7 @@ const faqJsonLd = {
     <div class="container home-trust__grid">
       <div><strong>15+ anos</strong><span>de experiência fiscal</span></div>
       <div><strong>CRC ativo</strong><span>responsabilidade técnica</span></div>
-      <div><strong>Contagem · BH · Betim</strong><span>atendimento mediante agendamento</span></div>
+      <div><strong>Contagem · BH · Betim</strong><span>Atendimento presencial na região, mediante agendamento</span></div>
       <div><strong>Todo o Brasil</strong><span>atendimento remoto</span></div>
     </div>
   </section>
@@ -218,6 +226,15 @@ const faqJsonLd = {
     gap: clamp(2rem, 5vw, 5rem);
   }
   .home-hero-clean__texto { min-width: 0; }
+  .home-hero-clean__marca {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 1.15rem;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 12px 28px -18px rgba(0,0,0,.65);
+  }
   .home-hero-clean .eyebrow { color: #e4c875; }
   .home-hero-clean h1 {
     max-width: 16ch;
