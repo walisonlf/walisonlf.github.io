@@ -7,7 +7,7 @@ import { montarBaseAssistente } from '../../lib/assistente-base';
 import {
   LIMITE_PERGUNTA,
   PERGUNTAS_EXEMPLO,
-  ROTULOS_TIPO_ASSISTENTE,
+  LIMITACOES_ASSISTENTE,
 } from '../../lib/assistente-fiscal';
 import '../../styles/assistente.css';
 
@@ -42,52 +42,40 @@ const iaEndpoint =
   typeof endpointBruto === 'string' && /^https:\/\/[^\s]+$/i.test(endpointBruto.trim())
     ? endpointBruto.trim()
     : '';
-
-const totalFontesOficiais = new Set(
-  base.flatMap((entrada) => (entrada.fonteOficial ? [entrada.fonteOficial.url] : [])),
-).size;
-const totalRadar = base.filter((entrada) => entrada.tipo === 'radar').length;
-const totalAnalisesRadar = base.filter((entrada) => entrada.tipo === 'analise_juridica').length;
-const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =>
-  base.some((entrada) => entrada.tipo === tipo),
-);
 ---
 
 <FerramentaLayout
   ferramenta={ferramenta}
   premissas={[
-    'A resposta local é montada por busca determinística em trechos literais versionados do site: Reforma Tributária, guias, glossário, Central de Inteligência Fiscal, casos demonstrativos, planos, publicações oficiais do Radar e análises jurídicas complementares de fonte externa.',
-    'Cada trecho mantém tipo de informação, data de revisão ou publicação, página interna e link para a fonte oficial quando houver; análises jurídicas complementares são identificadas como fonte externa e não são tratadas como ato oficial.',
-    'Quando nenhum trecho atinge pontuação mínima e cobertura suficiente, o assistente recusa explicitamente em vez de completar a resposta.',
-    'A pergunta não é armazenada no navegador nem enviada a servidores no modo local; o parâmetro ?q= apenas preenche o campo.',
+    'A pergunta é comparada com os conteúdos públicos da WLF e, quando o serviço de IA está disponível, também é pesquisada em fontes oficiais e técnicas permitidas.',
+    'As referências utilizadas são apresentadas para conferência. A legislação e os atos oficiais prevalecem sobre comentários e análises secundárias.',
+    'Quando a pesquisa não encontra sustentação suficiente, o assistente informa a limitação em vez de inventar uma regra.',
+    'A pergunta não é armazenada no site nem mantida em histórico de conversas.',
   ]}
-  limitacoes={[
-    'Não é parecer tributário nem orientação para caso concreto; a resposta é educativa e exige validação humana.',
-    'Não acessa documentos, XML, SPED, cadastros ou dados internos da empresa.',
-    'Regras, prazos, alíquotas e entendimentos podem mudar; confira sempre a redação vigente na fonte oficial indicada.',
-    'O modo IA assistida é opcional, depende de proxy próprio e, quando ativado, não transforma hipótese em obrigação confirmada.',
-  ]}
+  limitacoes={LIMITACOES_ASSISTENTE}
   revisao="2026-12-16"
   relacionados={['glossario', 'diagnostico-guiado', 'gerar-relatorio']}
 >
-  <div class="wlf-tool" data-assistente data-ia-endpoint={iaEndpoint}>
-    <div class="tool-box">
-      <div class="tool-box__cabecalho">
+  <div class="wlf-tool assistente-foco" data-assistente data-ia-endpoint={iaEndpoint}>
+    <section class="tool-box assistente-principal">
+      <div class="assistente-boas-vindas">
+        <span class="assistente-boas-vindas__icone"><Icon name="sparkles" size={22} /></span>
         <div>
-          <h2 class="tool-box__titulo">Inteligência fiscal para suas dúvidas do dia a dia</h2>
+          <h2 class="tool-box__titulo">Qual é a sua dúvida fiscal?</h2>
           <p class="tool-box__desc">
-            Consulte conteúdos fiscais organizados pela WLF sobre IBS, CBS, split payment, cadastro fiscal,
-            documentos e obrigações. Primeiro, a busca localiza referências relevantes; quando o modo
-            IA estiver disponível, você poderá solicitar uma análise assistida com pesquisa externa.
+            Escreva a pergunta do seu jeito. O assistente procura referências na base WLF e,
+            quando disponível, pesquisa também fontes externas oficiais e técnicas.
           </p>
         </div>
-        <span class="tool-box__contador">{base.length} trechos na base</span>
       </div>
 
       <div class="assistente-privacidade">
         <Icon name="lock" size={16} />
         <p>
-          <strong>Privacidade:</strong> a consulta à base local acontece no navegador. Somente ao solicitar a análise assistida, a pergunta e os trechos públicos selecionados são enviados ao serviço de IA e pesquisa. Não informe dados pessoais, nomes de clientes ou informações confidenciais.
+          <strong>Privacidade:</strong>
+          {iaEndpoint
+            ? ' ao clicar em “Perguntar ao assistente”, sua pergunta e referências públicas relacionadas poderão ser enviadas ao serviço de IA e pesquisa. Não informe dados de clientes, documentos confidenciais ou informações pessoais.'
+            : ' esta publicação está em modo de consulta local. Sua pergunta permanece no navegador e não é enviada a um serviço de IA.'}
         </p>
       </div>
 
@@ -98,15 +86,15 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
             id="assistente-pergunta"
             name="pergunta"
             class="input assistente-pergunta"
-            rows="3"
+            rows="4"
             maxlength={LIMITE_PERGUNTA}
-            placeholder="Ex.: O que é o IBS e o que ele substitui?"
+            placeholder="Ex.: Como o IBS e a CBS podem afetar o preço e o caixa da minha empresa?"
             aria-describedby="assistente-dica"
             required
             data-assistente-campo></textarea>
           <div class="assistente-form__rodape">
             <span class="small muted" id="assistente-dica">
-              Até {LIMITE_PERGUNTA} caracteres. Informe o tributo, a operação e o período para encontrar referências mais relevantes.
+              Explique o assunto e, quando relevante, informe o tributo, a operação e o período.
             </span>
             <span class="assistente-contador" data-assistente-contador aria-live="polite">
               0/{LIMITE_PERGUNTA}
@@ -114,9 +102,9 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
           </div>
         </div>
 
-        <div>
-          <span class="small muted">Perguntas de exemplo</span>
-          <div class="assistente-exemplos" role="group" aria-label="Perguntas de exemplo">
+        <div class="assistente-exemplos-bloco">
+          <span class="small muted">Pode começar por uma destas perguntas:</span>
+          <div class="assistente-exemplos" role="group" aria-label="Sugestões de perguntas">
             {PERGUNTAS_EXEMPLO.map((pergunta) => (
               <button type="button" class="chip" data-assistente-exemplo={pergunta}>
                 {pergunta}
@@ -125,20 +113,22 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
           </div>
         </div>
 
-        <div class="tool-acoes">
-          <button type="submit" class="btn btn--primary">
-            <Icon name="search" size={17} />
-            Consultar referências fiscais
+        <div class="tool-acoes assistente-form__acoes">
+          <button type="submit" class="btn btn--primary btn--lg">
+            <Icon name="arrow-right" size={17} />
+            Perguntar ao assistente
           </button>
           <button type="button" class="btn btn--ghost" data-assistente-limpar>
-            Limpar consulta
+            Limpar
           </button>
-          <span class="tool-acoes__nota">Base WLF · referências e fontes identificadas</span>
+          <span class="tool-acoes__nota">
+            {iaEndpoint ? 'Uma consulta · referências identificadas' : 'Consulta local · sem envio de dados'}
+          </span>
         </div>
       </form>
 
       <p class="assistente-erro" data-assistente-erro role="alert" hidden></p>
-    </div>
+    </section>
 
     <section
       class="tool-resultado assistente-resultado"
@@ -147,66 +137,50 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       hidden
     >
       <div class="resultado-topo">
-        <span class="resultado-topo__rotulo" data-assistente-rotulo>Referências encontradas na base WLF</span>
+        <span class="resultado-topo__rotulo" data-assistente-rotulo>Resposta do Assistente Fiscal</span>
         <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
       </div>
-
       <p class="assistente-eco" data-assistente-eco></p>
-      <div class="assistente-resposta" data-assistente-resposta></div>
+
+      <div class="assistente-ia" data-assistente-ia hidden>
+        <p class="assistente-ia__status" data-assistente-ia-status role="status" aria-live="polite">
+          Consultando referências...
+        </p>
+        <div class="assistente-ia__resultado" data-assistente-ia-resultado hidden></div>
+        <button type="button" class="btn btn--outline btn--sm assistente-tentar" data-assistente-ia-btn hidden>
+          <Icon name="refresh" size={15} />
+          Tentar novamente
+        </button>
+      </div>
+
+      <div class="assistente-fallback">
+        <h3 class="assistente-bloco-titulo" data-assistente-fallback-titulo>Referência da base WLF</h3>
+        <div class="assistente-resposta" data-assistente-resposta hidden></div>
+      </div>
 
       <div class="assistente-entradas" data-assistente-entradas hidden>
-        <h3 class="assistente-bloco-titulo">Conteúdos e fontes relacionados</h3>
-        <div class="assistente-entradas" data-assistente-lista></div>
+        <h3 class="assistente-bloco-titulo">Referências da base WLF</h3>
+        <div class="assistente-entradas__lista" data-assistente-lista></div>
       </div>
 
-      <div class="assistente-validacao">
-        <Icon name="shield" size={17} />
-        <p data-assistente-validacao></p>
-      </div>
-
-      <div>
-        <h3 class="assistente-bloco-titulo">Limitações desta resposta</h3>
-        <ul class="assistente-limitacoes" data-assistente-limitacoes></ul>
-      </div>
-
-      {iaEndpoint && (
-        <div class="assistente-ia" data-assistente-ia hidden>
-          <div class="assistente-ia__topo">
-            <span class="assistente-selo assistente-selo--gold">
-              <Icon name="sparkles" size={13} />
-              Assistente IA com pesquisa externa
-            </span>
-            <span class="assistente-selo assistente-selo--neutral">WLF + fontes oficiais e técnicas</span>
-          </div>
-          <p class="small muted">
-            Envia apenas a pergunta e os trechos públicos recuperados para um proxy próprio. A
-            resposta do modelo passa por validação de schema e de fontes; se falhar, a resposta
-            local acima permanece como única exibida.
-          </p>
-          <div>
-            <button type="button" class="btn btn--outline btn--sm" data-assistente-ia-btn>
-              <Icon name="sparkles" size={15} />
-              Gerar análise assistida com IA
-            </button>
-          </div>
-          <p class="assistente-ia__status small" data-assistente-ia-status role="status" aria-live="polite"></p>
-          <div class="assistente-ia__resultado" data-assistente-ia-resultado hidden></div>
-        </div>
-      )}
+      <details class="assistente-detalhes">
+        <summary>Como interpretar esta resposta e quais são os limites</summary>
+        <p>
+          O assistente apoia a pesquisa e a organização das informações, mas não substitui
+          conferência da legislação vigente nem análise profissional do caso concreto.
+        </p>
+        <ul class="assistente-limitacoes">
+          {LIMITACOES_ASSISTENTE.map((item) => <li>{item}</li>)}
+        </ul>
+      </details>
 
       <div class="assistente-acoes no-print">
-        <a
-          class="btn btn--gold"
-          data-assistente-whatsapp
-          href="/contato"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a class="btn btn--gold" data-assistente-whatsapp href="/contato" target="_blank" rel="noopener noreferrer">
           <Icon name="whatsapp" size={17} />
-          Validar na minha empresa
+          Conversar com a WLF sobre este tema
         </a>
         <a class="btn btn--outline" href="/servicos-e-planos">
-          Ver planos e escopo
+          Conhecer os diagnósticos
           <Icon name="arrow-right" size={15} />
         </a>
         <button type="button" class="btn btn--ghost" data-assistente-imprimir>
@@ -216,73 +190,9 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       </div>
     </section>
 
-    <div class="tool-box no-print">
-      <h2 class="tool-box__titulo">Como o Assistente Fiscal trabalha</h2>
-      <p class="tool-box__desc">
-        O assistente separa o que é recuperação literal da base do que seria interpretação
-        assistida por IA. As três camadas têm limites declarados.
-      </p>
-
-      <div class="assistente-info-grid">
-        <article class="assistente-info-card">
-          <h3><Icon name="database" size={17} /> 1. Base local determinística</h3>
-          <p>
-            A consulta é comparada com {base.length} trechos versionados. Os resultados relevantes exibem
-            título, tipo, data, link interno e fonte oficial quando houver; análises jurídicas
-            complementares são identificadas como fonte externa.
-          </p>
-        </article>
-        <article class="assistente-info-card">
-          <h3><Icon name="sparkles" size={17} /> 2. Modo IA assistida (opcional)</h3>
-          <p>
-            {iaEndpoint
-              ? 'Disponível após a resposta local, por botão explícito. A resposta do modelo é validada contra o schema e os trechos enviados; falha ou saída inválida mantém a resposta local.'
-              : 'O modo IA assistida não está ativado nesta publicação: o proxy próprio não está configurado. Nenhuma pergunta sai do navegador e o modo local é a única forma de consulta.'}
-          </p>
-        </article>
-        <article class="assistente-info-card">
-          <h3><Icon name="alert" size={17} /> 3. Recusa explícita</h3>
-          <p>
-            Quando o assunto não está coberto pela base, o assistente responde que não encontrou
-            base suficiente e não preenche lacunas com lei, alíquota, prazo ou obrigação inventados.
-          </p>
-        </article>
-      </div>
-
-      <div class="assistente-metricas">
-        <div class="assistente-metrica">
-          <strong>{base.length}</strong>
-          <span>trechos versionados na base</span>
-        </div>
-        <div class="assistente-metrica">
-          <strong>{totalFontesOficiais}</strong>
-          <span>fontes oficiais linkadas</span>
-        </div>
-        <div class="assistente-metrica">
-          <strong>{totalRadar}</strong>
-          <span>publicações oficiais do Radar incluídas</span>
-        </div>
-        <div class="assistente-metrica">
-          <strong>{totalAnalisesRadar}</strong>
-          <span>análises jurídicas complementares (fonte externa)</span>
-        </div>
-        <div class="assistente-metrica">
-          <strong>{tiposPresentes.length}</strong>
-          <span>tipos de informação sinalizados</span>
-        </div>
-      </div>
-
-      <ul class="assistente-tipos" aria-label="Tipos de informação presentes na base">
-        {tiposPresentes.map(([, rotulo]) => (
-          <li>{rotulo}</li>
-        ))}
-      </ul>
-
-      <p class="small muted" style="margin-top: 1rem;">
-        Revisão da base: 16 de dezembro de 2026. As publicações oficiais e as análises jurídicas
-        complementares do Radar incluídas são atualizadas a cada nova coleta publicada; análises
-        externas não são atos oficiais. Casos demonstrativos são fictícios e estão marcados como tal.
-      </p>
+    <div class="assistente-nota-final">
+      <Icon name="shield" size={18} />
+      <p>Use a resposta como ponto de partida. Antes de alterar cadastro, apuração, preço ou processo, confirme a regra aplicável e as fontes indicadas.</p>
     </div>
   </div>
 
@@ -316,13 +226,12 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
     const rotuloAuxEl = raiz.querySelector<HTMLElement>('[data-assistente-rotulo-aux]');
     const ecoEl = raiz.querySelector<HTMLElement>('[data-assistente-eco]');
     const respostaEl = raiz.querySelector<HTMLElement>('[data-assistente-resposta]');
+    const fallbackTitulo = raiz.querySelector<HTMLElement>('[data-assistente-fallback-titulo]');
     const entradasEl = raiz.querySelector<HTMLElement>('[data-assistente-entradas]');
     const listaEl = raiz.querySelector<HTMLElement>('[data-assistente-lista]');
-    const validacaoEl = raiz.querySelector<HTMLElement>('[data-assistente-validacao]');
-    const limitacoesEl = raiz.querySelector<HTMLElement>('[data-assistente-limitacoes]');
     const whatsappEl = raiz.querySelector<HTMLAnchorElement>('[data-assistente-whatsapp]');
     const imprimirBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-imprimir]');
-    const limiteBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-limpar]');
+    const limparBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-limpar]');
     const iaCaixa = raiz.querySelector<HTMLElement>('[data-assistente-ia]');
     const iaBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-ia-btn]');
     const iaStatus = raiz.querySelector<HTMLElement>('[data-assistente-ia-status]');
@@ -332,19 +241,14 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
     let base: EntradaAssistente[] = [];
     try {
       const bruto = document.getElementById('assistente-base')?.textContent ?? '[]';
-      const valor = JSON.parse(bruto);
+      const valor: unknown = JSON.parse(bruto);
       if (Array.isArray(valor)) base = valor as EntradaAssistente[];
     } catch {
       base = [];
     }
 
     let ultimoResultado: ResultadoConsulta | null = null;
-
-    function formatarData(valor: string): string {
-      const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
-      if (!partes) return valor;
-      return `${partes[3]}/${partes[2]}/${partes[1]}`;
-    }
+    let controladorAtual: AbortController | null = null;
 
     function linkSeguro(href: string): string | null {
       if (/^\/(?!\/)[a-z0-9\-/?#=&._~]*$/i.test(href)) return href;
@@ -355,22 +259,19 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
     function criarLink(href: string, texto: string, externo: boolean): HTMLAnchorElement | null {
       const seguro = linkSeguro(href);
       if (!seguro) return null;
-      const a = document.createElement('a');
-      a.href = seguro;
-      a.textContent = externo ? `${texto} ↗` : `${texto} →`;
+      const link = document.createElement('a');
+      link.href = seguro;
+      link.textContent = texto;
       if (externo) {
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
       }
-      return a;
+      return link;
     }
 
     function atualizarContador(): void {
       const tamanho = campo?.value.length ?? 0;
-      if (contador) {
-        contador.textContent = `${tamanho}/${LIMITE_PERGUNTA}`;
-        contador.classList.toggle('assistente-contador--limite', tamanho >= LIMITE_PERGUNTA);
-      }
+      if (contador) contador.textContent = tamanho + '/' + LIMITE_PERGUNTA;
     }
 
     function mostrarErro(mensagem: string): void {
@@ -385,43 +286,28 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       erroEl.hidden = true;
     }
 
-    function resetarIA(): void {
-      if (!iaCaixa) return;
-      iaCaixa.hidden = true;
-      if (iaBtn) {
-        iaBtn.disabled = false;
-        iaBtn.hidden = false;
-        iaBtn.textContent = 'Complementar com IA assistida';
-      }
-      if (iaStatus) {
-        iaStatus.textContent = '';
-        iaStatus.classList.remove('assistente-ia__status--erro');
-      }
-      if (iaResultado) {
-        iaResultado.hidden = true;
-        iaResultado.replaceChildren();
-      }
+    function formatarData(valor: string): string {
+      const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
+      return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : valor;
     }
 
     function renderizarEntradas(entradas: ResultadoConsulta['entradas']): void {
       if (!listaEl) return;
       listaEl.replaceChildren();
-
       entradas.forEach((entrada) => {
         const artigo = document.createElement('article');
         artigo.className = 'assistente-entrada';
 
         const topo = document.createElement('div');
         topo.className = 'assistente-entrada__topo';
-
-        const selo = document.createElement('span');
-        selo.className = 'assistente-selo assistente-selo--neutral';
-        selo.textContent = ROTULOS_TIPO_ASSISTENTE[entrada.tipo] ?? 'Conteúdo WLF';
-        topo.append(selo);
+        const tipo = document.createElement('span');
+        tipo.className = 'assistente-selo assistente-selo--neutral';
+        tipo.textContent = ROTULOS_TIPO_ASSISTENTE[entrada.tipo] ?? 'Conteúdo WLF';
+        topo.append(tipo);
 
         const data = document.createElement('span');
         data.className = 'assistente-entrada__data';
-        data.textContent = `Revisão/publicação: ${formatarData(entrada.data)}`;
+        data.textContent = 'Revisão/publicação: ' + formatarData(entrada.data);
         topo.append(data);
 
         const titulo = document.createElement('h4');
@@ -434,95 +320,18 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
 
         const links = document.createElement('div');
         links.className = 'assistente-entrada__links';
-
-        const interno = criarLink(entrada.href, 'Ler na WLF', false);
+        const interno = criarLink(entrada.href, 'Ler conteúdo na WLF', false);
         if (interno) links.append(interno);
 
-        const fonteExterna = entrada.fonteOficial?.url ?? (/^https:\/\//.test(entrada.fonteUrl) ? entrada.fonteUrl : null);
-        if (fonteExterna) {
-          const externo = criarLink(
-            fonteExterna,
-            entrada.fonteOficial?.nome ?? entrada.fonteNome,
-            true,
-          );
+        const urlFonte = entrada.fonteOficial?.url
+          ?? (/^https:\/\//.test(entrada.fonteUrl) ? entrada.fonteUrl : null);
+        if (urlFonte) {
+          const externo = criarLink(urlFonte, entrada.fonteOficial?.nome ?? entrada.fonteNome, true);
           if (externo) links.append(externo);
         }
-
         artigo.append(topo, titulo, texto, links);
         listaEl.append(artigo);
       });
-    }
-
-    function renderizarResultado(resultado: ResultadoConsulta, rolar: boolean): void {
-      ultimoResultado = resultado;
-      if (!resultadoEl || !respostaEl) return;
-
-      resultadoEl.hidden = false;
-
-      if (rotuloEl) {
-        rotuloEl.textContent = resultado.encontrou
-          ? 'Resposta da base local WLF'
-          : 'Sem base suficiente na WLF';
-      }
-      if (rotuloAuxEl) {
-        rotuloAuxEl.textContent = resultado.encontrou
-          ? `${resultado.entradas.length} trecho(s) ${resultado.entradas.length === 1 ? 'recuperado' : 'recuperados'}`
-          : 'Recusa explícita · nenhum trecho compatível';
-      }
-
-      if (ecoEl) {
-        ecoEl.replaceChildren();
-        const forte = document.createElement('strong');
-        forte.textContent = 'Pergunta: ';
-        ecoEl.append(forte, document.createTextNode(resultado.pergunta));
-      }
-
-      respostaEl.textContent = resultado.resposta;
-      respostaEl.classList.toggle('assistente-resposta--recusa', !resultado.encontrou);
-
-      if (entradasEl) entradasEl.hidden = !resultado.encontrou || resultado.entradas.length === 0;
-      if (resultado.encontrou) renderizarEntradas(resultado.entradas);
-      else if (listaEl) listaEl.replaceChildren();
-
-      if (validacaoEl) validacaoEl.textContent = resultado.validacaoHumana;
-
-      if (limitacoesEl) {
-        limitacoesEl.replaceChildren();
-        resultado.limitacoes.forEach((item) => {
-          const li = document.createElement('li');
-          li.textContent = item;
-          limitacoesEl.append(li);
-        });
-      }
-
-      if (whatsappEl) {
-        whatsappEl.href = urlWhatsAppComTexto(
-          montarMensagemWhatsAppAssistente(resultado.pergunta, resultado.encontrou),
-        );
-      }
-
-      resetarIA();
-      if (iaCaixa && iaEndpoint) iaCaixa.hidden = false;
-
-      if (rolar) {
-        resultadoEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-
-    function consultar(pergunta: string, rolar: boolean): void {
-      const perguntaLimpa = sanitizarPergunta(pergunta);
-      if (!perguntaLimpa) {
-        mostrarErro('Digite uma pergunta com pelo menos 3 caracteres para consultar a base.');
-        campo?.focus();
-        return;
-      }
-      limparErro();
-      if (base.length === 0) {
-        mostrarErro('A base do assistente não pôde ser carregada nesta página. Recarregue e tente novamente.');
-        return;
-      }
-      const resultado = buscarNaBase(perguntaLimpa, base);
-      renderizarResultado(resultado, rolar);
     }
 
     function renderizarRespostaIA(saida: RespostaIA, dados: Record<string, unknown>): void {
@@ -534,96 +343,93 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       topo.className = 'assistente-entrada__topo';
       const selo = document.createElement('span');
       selo.className = 'assistente-selo assistente-selo--gold';
-      selo.textContent = 'IA assistida · interpretação';
+      selo.textContent = 'Resposta com IA e pesquisa';
       topo.append(selo);
 
       const tipo = document.createElement('span');
       tipo.className = 'assistente-selo assistente-selo--neutral';
-      tipo.textContent = ROTULOS_TIPO_ASSISTENTE[saida.tipo];
+      tipo.textContent = ROTULOS_TIPO_ASSISTENTE[saida.tipo] ?? 'Conteúdo fiscal';
       topo.append(tipo);
-
-      const certeza = document.createElement('span');
-      certeza.className = 'assistente-entrada__data';
-      certeza.textContent = `Certeza declarada: ${saida.certeza}`;
-      topo.append(certeza);
       iaResultado.append(topo);
 
-      const resposta = document.createElement('p');
-      resposta.className = 'assistente-resposta';
+      const resposta = document.createElement('div');
+      resposta.className = 'assistente-resposta assistente-resposta--ia';
       resposta.textContent = saida.resposta;
       iaResultado.append(resposta);
 
       const entradas = ultimoResultado?.entradas ?? [];
       const fontesBox = document.createElement('div');
-      fontesBox.className = 'assistente-entrada__links';
+      fontesBox.className = 'assistente-ia__fontes';
+      const fontesExternas = Array.isArray(dados.fontesExternas)
+        ? dados.fontesExternas as Array<Record<string, unknown>>
+        : [];
+
       saida.fontes.forEach((id) => {
-        const entrada = entradas.find((item) => item.id === id);
-        if (!entrada) return;
-        const link = criarLink(entrada.href, `Fonte: ${entrada.titulo}`, false);
-        if (link) fontesBox.append(link);
+        const local = entradas.find((entrada) => entrada.id === id);
+        if (local) {
+          const link = criarLink(local.href, 'WLF: ' + local.titulo, false);
+          if (link) fontesBox.append(link);
+          return;
+        }
+        const externa = fontesExternas.find((fonte) => fonte.id === id);
+        if (externa && typeof externa.url === 'string' && /^https:\/\//.test(externa.url)) {
+          const nome = typeof externa.nome === 'string' ? externa.nome : 'Fonte externa consultada';
+          const tituloFonte = typeof externa.titulo === 'string' ? externa.titulo : nome;
+          const link = criarLink(externa.url, nome + ': ' + tituloFonte, true);
+          if (link) fontesBox.append(link);
+        }
       });
-      const externas = Array.isArray((dados as any).fontesExternas) ? (dados as any).fontesExternas : [];
-      externas.forEach((fonte: any) => {
-        if (typeof fonte.url !== 'string' || !/^https:\/\//.test(fonte.url)) return;
-        const link = criarLink(fonte.url, `Pesquisa externa: ${String(fonte.nome ?? fonte.titulo ?? 'Fonte consultada')}`, true);
-        if (link) fontesBox.append(link);
-      });
-      if (fontesBox.childElementCount > 0) iaResultado.append(fontesBox);
 
-      const limitacoes = [...(saida.limitacoes ?? [])];
-      if (limitacoes.length > 0) {
-        const ul = document.createElement('ul');
-        ul.className = 'assistente-limitacoes';
-        limitacoes.forEach((item) => {
-          const li = document.createElement('li');
-          li.textContent = item;
-          ul.append(li);
-        });
-        iaResultado.append(ul);
+      if (fontesBox.childElementCount > 0) {
+        const tituloFontes = document.createElement('h3');
+        tituloFontes.className = 'assistente-bloco-titulo';
+        tituloFontes.textContent = 'Fontes utilizadas';
+        iaResultado.append(tituloFontes, fontesBox);
       }
 
-      const validacao = document.createElement('p');
-      validacao.className = 'small muted';
-      validacao.textContent = ultimoResultado?.validacaoHumana ?? '';
-      validacao.style.margin = '0';
-      iaResultado.append(validacao);
-
-      const metaPartes: string[] = [];
-      if (typeof dados.modelo === 'string' && dados.modelo) metaPartes.push(`Modelo: ${dados.modelo}`);
-      const uso = dados.uso as { tokensEntrada?: unknown; tokensSaida?: unknown } | undefined;
-      if (typeof uso?.tokensEntrada === 'number' || typeof uso?.tokensSaida === 'number') {
-        metaPartes.push(
-          `Tokens: ${uso?.tokensEntrada ?? '—'} entrada / ${uso?.tokensSaida ?? '—'} saída`,
-        );
-      }
-      if (typeof dados.duracaoMs === 'number') {
-        metaPartes.push(`Latência medida: ${Math.round(dados.duracaoMs)} ms`);
-      }
-      if (metaPartes.length > 0) {
-        const meta = document.createElement('p');
-        meta.className = 'assistente-ia__meta';
-        meta.textContent = metaPartes.join(' · ');
-        iaResultado.append(meta);
+      if (saida.limitacoes.length > 0) {
+        const notas = document.createElement('p');
+        notas.className = 'assistente-ia__nota';
+        notas.textContent = saida.limitacoes.join(' ');
+        iaResultado.append(notas);
       }
     }
 
+    function resetarResultadoIA(): void {
+      if (iaResultado) {
+        iaResultado.replaceChildren();
+        iaResultado.hidden = true;
+      }
+      if (iaBtn) {
+        iaBtn.hidden = true;
+        iaBtn.disabled = false;
+      }
+      if (iaStatus) {
+        iaStatus.textContent = '';
+        iaStatus.classList.remove('assistente-ia__status--erro');
+      }
+      if (iaCaixa) iaCaixa.hidden = true;
+    }
+
     async function solicitarIA(): Promise<void> {
-      if (!ultimoResultado || !iaEndpoint) return;
-      if (!/^https:\/\//i.test(iaEndpoint)) return;
+      if (!ultimoResultado || !iaEndpoint || !/^https:\/\//i.test(iaEndpoint)) return;
       const payload = montarPayloadIA(ultimoResultado.pergunta, ultimoResultado.entradas);
       if (!payload) return;
 
-      if (iaBtn) {
-        iaBtn.disabled = true;
-        iaBtn.textContent = 'Consultando IA assistida…';
-      }
+      controladorAtual?.abort();
+      const controlador = new AbortController();
+      controladorAtual = controlador;
+      const temporizador = window.setTimeout(() => controlador.abort(), 30000);
+
+      if (iaCaixa) iaCaixa.hidden = false;
       if (iaStatus) {
-        iaStatus.textContent = 'Pesquisando fontes oficiais e técnicas e preparando a análise…';
+        iaStatus.textContent = 'Consultando a base WLF e pesquisando fontes oficiais e técnicas…';
         iaStatus.classList.remove('assistente-ia__status--erro');
       }
-
-      const controlador = new AbortController();
-      const temporizador = window.setTimeout(() => controlador.abort(), 35000);
+      if (iaBtn) {
+        iaBtn.hidden = true;
+        iaBtn.disabled = true;
+      }
 
       try {
         const resposta = await fetch(iaEndpoint, {
@@ -632,107 +438,310 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
           body: JSON.stringify(payload),
           signal: controlador.signal,
         });
-        const dados = await resposta.json().catch(() => null);
+        const dados: unknown = await resposta.json().catch(() => null);
         if (!resposta.ok || !dados || typeof dados !== 'object') {
-          const erroServidor = dados && typeof dados === 'object'
-            ? String((dados as Record<string, unknown>).erro ?? '')
-            : '';
-          const detalheServidor = dados && typeof dados === 'object'
-            ? String((dados as Record<string, unknown>).detalhe ?? '')
-            : '';
-          const codigo = erroServidor === 'payload_invalido' && detalheServidor
-            ? `payload_invalido:${detalheServidor}`
-            : erroServidor || `HTTP ${resposta.status}`;
-          throw new Error(codigo);
+          const obj = dados && typeof dados === 'object' ? dados as Record<string, unknown> : {};
+          const erro = typeof obj.erro === 'string' ? obj.erro : 'HTTP ' + resposta.status;
+          const detalhe = typeof obj.detalhe === 'string' ? obj.detalhe : '';
+          throw new Error(erro === 'payload_invalido' && detalhe ? 'payload_invalido:' + detalhe : erro);
         }
+
+        const obj = dados as Record<string, unknown>;
         const ids = payload.trechos.map((trecho) => trecho.id);
         const urls = payload.trechos.map((trecho) => trecho.fonteUrl);
-        const fontesExternas = Array.isArray((dados as any).fontesExternas) ? (dados as any).fontesExternas.filter((fonte: any) => fonte && typeof fonte.id === 'string' && typeof fonte.url === 'string' && /^https:\/\//.test(fonte.url)) : [];
-        const validada = validarRespostaIA(dados.resposta, { ids, urls, fontesExternas });
-        if (!validada) throw new Error('saída inválida');
+        const fontesExternas = Array.isArray(obj.fontesExternas)
+          ? obj.fontesExternas.filter((fonte): fonte is { id: string; url: string } =>
+              Boolean(fonte && typeof fonte === 'object'
+                && typeof (fonte as Record<string, unknown>).id === 'string'
+                && typeof (fonte as Record<string, unknown>).url === 'string'
+                && /^https:\/\//.test((fonte as Record<string, unknown>).url as string)),
+            )
+          : [];
+        const validada = validarRespostaIA(obj.resposta, { ids, urls, fontesExternas });
+        if (!validada) throw new Error('resposta_nao_validada');
 
-        renderizarRespostaIA(validada, dados as Record<string, unknown>);
-        if (iaStatus) iaStatus.textContent = (dados as any).pesquisaExterna ? 'Pesquisa externa concluída. Confira as fontes oficiais e técnicas apresentadas; a legislação oficial prevalece.' : 'A pesquisa externa não retornou fontes nesta consulta; resposta baseada apenas nos materiais disponíveis.';
-        if (iaBtn) {
-          iaBtn.disabled = true;
-          iaBtn.textContent = 'Resposta assistida exibida';
+        renderizarRespostaIA(validada, obj);
+        if (rotuloEl) rotuloEl.textContent = 'Resposta do Assistente Fiscal';
+        if (rotuloAuxEl) {
+          rotuloAuxEl.textContent = obj.pesquisaExterna
+            ? 'Pesquisa externa e referências WLF'
+            : 'Referências disponíveis na base WLF';
         }
+        if (iaStatus) {
+          iaStatus.textContent = obj.pesquisaExterna
+            ? 'Pesquisa concluída. Confira as fontes indicadas na resposta.'
+            : 'Resposta baseada nas referências WLF disponíveis; a pesquisa externa não retornou fontes nesta consulta.';
+        }
+        if (respostaEl) respostaEl.hidden = true;
+        if (fallbackTitulo) fallbackTitulo.hidden = true;
+        if (iaBtn) iaBtn.hidden = true;
       } catch (erro) {
         const motivo = erro instanceof Error ? erro.message : 'falha';
+        const mensagens: Record<string, string> = {
+          pesquisa_externa_indisponivel: 'A pesquisa externa não encontrou fontes suficientes nesta consulta.',
+          falha_provedor: 'O serviço de IA não conseguiu concluir a consulta.',
+          tempo_excedido: 'A pesquisa demorou mais que o limite disponível.',
+          falha_rede: 'Não foi possível conectar ao serviço de IA.',
+          saida_invalida: 'A resposta recebida não passou pela validação de fontes.',
+          resposta_nao_validada: 'A resposta recebida não passou pela validação de fontes.',
+          nao_configurado: 'O serviço de IA não está configurado no momento.',
+          limite_excedido: 'O limite temporário de consultas foi atingido.',
+        };
+        const detalhe = motivo.startsWith('payload_invalido:') ? motivo.slice('payload_invalido:'.length) : '';
+        const detalhesPayload: Record<string, string> = {
+          pergunta_invalida: 'A pergunta não passou pela validação.',
+          trechos_invalidos: 'A quantidade de referências enviadas não é aceita.',
+          trecho_invalido: 'Uma referência está incompleta.',
+          id_invalido: 'Uma referência contém identificador inválido.',
+          id_repetido: 'Foram enviadas referências duplicadas.',
+          tipo_invalido: 'Uma referência contém tipo não reconhecido.',
+          data_invalida: 'Uma referência contém data inválida.',
+          versao_ou_locale_invalido: 'O formato enviado não é compatível.',
+        };
         if (iaStatus) {
-          const explicacoes: Record<string, string> = {
-            pergunta_invalida: 'a pergunta não passou pela validação do serviço',
-            trechos_invalidos: 'a quantidade de referências enviadas não é aceita',
-            trecho_invalido: 'uma referência enviada está incompleta ou inválida',
-            id_invalido: 'uma referência contém identificador inválido',
-            id_repetido: 'foram enviadas referências duplicadas',
-            tipo_invalido: 'uma referência contém tipo não reconhecido',
-            data_invalida: 'uma referência contém data inválida',
-            versao_ou_locale_invalido: 'a versão do formato enviado não é compatível',
-          };
-          const detalhe = motivo.startsWith('payload_invalido:')
-            ? motivo.slice('payload_invalido:'.length)
-            : '';
-          const explicacao = explicacoes[detalhe] ?? '';
-          iaStatus.textContent =
-            `Não foi possível obter a resposta assistida (${motivo}). ` +
-            (explicacao ? `${explicacao}. ` : '') +
-            'A resposta local permanece disponível. Você pode corrigir a consulta ou tentar novamente.';
+          iaStatus.textContent = mensagens[motivo] ?? detalhesPayload[detalhe] ?? 'A IA não conseguiu concluir a consulta.';
           iaStatus.classList.add('assistente-ia__status--erro');
         }
+
+        if (respostaEl && ultimoResultado) {
+          respostaEl.hidden = false;
+          respostaEl.textContent = ultimoResultado.resposta;
+          respostaEl.classList.toggle('assistente-resposta--recusa', !ultimoResultado.encontrou);
+        }
+        if (fallbackTitulo) {
+          fallbackTitulo.hidden = false;
+          fallbackTitulo.textContent = ultimoResultado?.encontrou
+            ? 'Referência local disponível como alternativa'
+            : 'Não encontrei referência suficiente na base WLF';
+        }
+        if (rotuloEl) rotuloEl.textContent = 'Resposta local de apoio';
+        if (rotuloAuxEl) rotuloAuxEl.textContent = 'A pesquisa com IA não foi concluída';
         if (iaBtn) {
+          iaBtn.hidden = false;
           iaBtn.disabled = false;
-          iaBtn.textContent = 'Tentar novamente';
         }
       } finally {
         window.clearTimeout(temporizador);
+        if (controladorAtual === controlador) controladorAtual = null;
       }
     }
 
-    campo?.addEventListener('input', atualizarContador);
+    function consultar(pergunta: string, rolar: boolean, acionarIA = true): void {
+      const perguntaLimpa = sanitizarPergunta(pergunta);
+      if (!perguntaLimpa) {
+        mostrarErro('Escreva uma pergunta com pelo menos 3 caracteres.');
+        campo?.focus();
+        return;
+      }
+      limparErro();
+      if (base.length === 0) {
+        mostrarErro('Não foi possível carregar as referências desta página. Recarregue e tente novamente.');
+        return;
+      }
 
+      const resultado = buscarNaBase(perguntaLimpa, base);
+      ultimoResultado = resultado;
+      if (resultadoEl) resultadoEl.hidden = false;
+      if (ecoEl) ecoEl.textContent = 'Sua pergunta: ' + resultado.pergunta;
+      if (respostaEl) {
+        respostaEl.hidden = Boolean(iaEndpoint && acionarIA);
+        respostaEl.textContent = resultado.resposta;
+        respostaEl.classList.toggle('assistente-resposta--recusa', !resultado.encontrou);
+      }
+      if (fallbackTitulo) {
+        fallbackTitulo.hidden = Boolean(iaEndpoint && acionarIA);
+        fallbackTitulo.textContent = resultado.encontrou
+          ? 'Referência local disponível como alternativa'
+          : 'Não encontrei referência suficiente na base WLF';
+      }
+      if (rotuloEl) {
+        rotuloEl.textContent = iaEndpoint && acionarIA
+          ? 'Analisando sua pergunta'
+          : resultado.encontrou ? 'Resposta da base WLF' : 'Não encontrei referência suficiente';
+      }
+      if (rotuloAuxEl) {
+        rotuloAuxEl.textContent = iaEndpoint && acionarIA
+          ? 'WLF + pesquisa externa'
+          : resultado.encontrou ? resultado.entradas.length + ' referência(s) local(is)' : 'Consulta local';
+      }
+
+      if (entradasEl) entradasEl.hidden = !resultado.encontrou || resultado.entradas.length === 0;
+      if (resultado.encontrou) renderizarEntradas(resultado.entradas);
+      else if (listaEl) listaEl.replaceChildren();
+
+      if (whatsappEl) {
+        whatsappEl.href = urlWhatsAppComTexto(
+          montarMensagemWhatsAppAssistente(resultado.pergunta, resultado.encontrou),
+        );
+      }
+
+      controladorAtual?.abort();
+      resetarResultadoIA();
+      if (iaEndpoint && acionarIA) {
+        if (iaCaixa) iaCaixa.hidden = false;
+        if (iaStatus) iaStatus.textContent = 'Consultando a base WLF e pesquisando fontes oficiais e técnicas…';
+        void solicitarIA();
+      }
+
+      if (rolar) resultadoEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    campo?.addEventListener('input', atualizarContador);
     raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-exemplo]').forEach((botao) => {
       botao.addEventListener('click', () => {
-        const pergunta = botao.dataset.assistenteExemplo ?? '';
-        if (campo) campo.value = pergunta.slice(0, LIMITE_PERGUNTA);
+        if (campo) campo.value = (botao.dataset.assistenteExemplo ?? '').slice(0, LIMITE_PERGUNTA);
         atualizarContador();
-        consultar(pergunta, true);
+        limparErro();
+        campo?.focus();
       });
     });
 
     form?.addEventListener('submit', (evento) => {
       evento.preventDefault();
-      consultar(campo?.value ?? '', true);
+      consultar(campo?.value ?? '', true, true);
     });
 
-    limiteBtn?.addEventListener('click', () => {
+    limparBtn?.addEventListener('click', () => {
+      controladorAtual?.abort();
       if (campo) campo.value = '';
       atualizarContador();
       limparErro();
       ultimoResultado = null;
       if (resultadoEl) resultadoEl.hidden = true;
-      resetarIA();
+      resetarResultadoIA();
+      if (respostaEl) respostaEl.hidden = true;
+      if (fallbackTitulo) fallbackTitulo.hidden = true;
       campo?.focus();
     });
 
     imprimirBtn?.addEventListener('click', () => window.print());
-    iaBtn?.addEventListener('click', () => {
-      void solicitarIA();
-    });
+    iaBtn?.addEventListener('click', () => { void solicitarIA(); });
 
     atualizarContador();
 
-    // Suporte a link contextual (?q=...). A pergunta não é gravada no histórico nem no armazenamento local.
+    // Parâmetro contextual preenche o campo, mas nunca dispara uma consulta sozinho.
     try {
       const inicial = new URLSearchParams(window.location.search).get('q');
       const limpa = inicial ? sanitizarPergunta(inicial) : null;
-      if (limpa) {
-        if (campo) campo.value = limpa;
+      if (limpa && campo) {
+        campo.value = limpa;
         atualizarContador();
-        consultar(limpa, false);
       }
     } catch {
-      // URL inválida: a página segue no estado inicial.
+      // A página continua utilizável mesmo com query string inválida.
     }
   }
 </script>
+
+<style>
+  .ferramenta-grid:has(.assistente-foco) {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 900px;
+    margin-inline: auto;
+  }
+  .ferramenta-grid:has(.assistente-foco) .ferramenta-lateral,
+  .ferramenta-grid:has(.assistente-foco) .proximo-passo {
+    display: none;
+  }
+  .assistente-principal { padding: clamp(1rem, 3vw, 1.65rem); }
+  .assistente-boas-vindas {
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    margin-bottom: 1.1rem;
+  }
+  .assistente-boas-vindas__icone {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    color: var(--gold-600);
+    background: var(--gold-100);
+  }
+  .assistente-boas-vindas h2 { margin: 0 0 .3rem; }
+  .assistente-boas-vindas .tool-box__desc { margin: 0; }
+  .assistente-exemplos-bloco { display: grid; gap: .5rem; }
+  .assistente-form__acoes { align-items: center; }
+  .assistente-form__acoes .btn--lg { min-height: 48px; }
+  .assistente-resultado { max-width: 100%; }
+  .assistente-ia__status {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    margin: 0;
+    color: var(--navy-700);
+    font-size: .9rem;
+    line-height: 1.5;
+  }
+  .assistente-ia__status:not(.assistente-ia__status--erro)::before {
+    content: '';
+    width: 15px;
+    height: 15px;
+    flex: none;
+    border: 2px solid var(--ice-300);
+    border-top-color: var(--gold-600);
+    border-radius: 50%;
+    animation: assistente-giro .8s linear infinite;
+  }
+  .assistente-ia__status--erro { color: var(--bad-700); }
+  @keyframes assistente-giro { to { transform: rotate(360deg); } }
+  .assistente-ia__resultado { display: grid; gap: .8rem; }
+  .assistente-ia__resultado[hidden] { display: none; }
+  .assistente-ia__fontes { display: grid; gap: .45rem; }
+  .assistente-ia__fontes a {
+    display: block;
+    padding: .65rem .8rem;
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-sm);
+    color: var(--navy-700);
+    background: #fff;
+    font-size: .86rem;
+    line-height: 1.45;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .assistente-ia__fontes a:hover { border-color: var(--gold-500); text-decoration: underline; }
+  .assistente-ia__nota { margin: 0; color: var(--ink-500); font-size: .82rem; line-height: 1.55; }
+  .assistente-resposta--ia { font-size: 1rem; line-height: 1.75; }
+  .assistente-detalhes {
+    padding: .9rem 1rem;
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-md);
+    background: var(--ice-50);
+  }
+  .assistente-detalhes summary {
+    color: var(--navy-800);
+    cursor: pointer;
+    font-weight: 700;
+  }
+  .assistente-detalhes p { margin: .7rem 0 .4rem; color: var(--ink-600); font-size: .86rem; line-height: 1.6; }
+  .assistente-nota-final {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    margin-top: 1rem;
+    padding: .9rem 1rem;
+    border-radius: var(--radius-md);
+    background: var(--ice-50);
+    color: var(--ink-600);
+  }
+  .assistente-nota-final svg { flex: none; color: var(--gold-600); }
+  .assistente-nota-final p { margin: 0; font-size: .84rem; line-height: 1.55; }
+  .assistente-fallback h3[hidden],
+  .assistente-fallback .assistente-resposta[hidden] { display: none; }
+  .assistente-tentar { margin-top: .2rem; }
+  @media (max-width: 600px) {
+    .assistente-boas-vindas { gap: .65rem; }
+    .assistente-boas-vindas__icone { flex-basis: 38px; width: 38px; height: 38px; }
+    .assistente-resultado .assistente-acoes .btn { width: 100%; justify-content: center; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .assistente-ia__status:not(.assistente-ia__status--erro)::before { animation: none; }
+  }
+  @media print {
+    .assistente-nota-final, .assistente-form, .assistente-privacidade,
+    .assistente-exemplos-bloco, .assistente-tentar { display: none !important; }
+  }
+</style>
