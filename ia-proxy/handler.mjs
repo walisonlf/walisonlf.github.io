@@ -161,13 +161,19 @@ export function criarHandler({
     let payloadComPesquisa = validacao.payload;
     if (String(env.WEB_SEARCH_ENABLED ?? '').toLowerCase() === 'true') {
       try {
-        fontesExternas = await pesquisarFontesOficiais(validacao.payload.pergunta, fetchImpl);
+        const contextoPesquisa = validacao.payload.historico
+          .filter((mensagem) => mensagem.role === 'user')
+          .slice(-2)
+          .map((mensagem) => mensagem.content)
+          .join(' ');
+        const consultaPesquisa = [contextoPesquisa, validacao.payload.pergunta].filter(Boolean).join(' ').slice(0, 1800);
+        fontesExternas = await pesquisarFontesOficiais(consultaPesquisa, fetchImpl);
         const idsExistentes = new Set(validacao.payload.trechos.map((item) => item.id));
         const externas = fontesExternas.filter((item) => !idsExistentes.has(item.id));
-        // Reserva espaço para a pesquisa externa: a base local nunca pode
-        // ocupar sozinha os seis lugares e impedir que a web seja consultada.
-        const locaisPrioritarios = validacao.payload.trechos.slice(0, 3);
-        const vagasExternas = Math.max(0, 6 - locaisPrioritarios.length);
+        // Mantém espaço para os dois tipos de evidência sem deixar o acervo local
+        // ocupar todas as posições da pesquisa.
+        const locaisPrioritarios = validacao.payload.trechos.slice(0, 4);
+        const vagasExternas = Math.max(0, 8 - locaisPrioritarios.length);
         payloadComPesquisa = {
           ...validacao.payload,
           trechos: [...locaisPrioritarios, ...externas.slice(0, vagasExternas)],
@@ -182,10 +188,10 @@ export function criarHandler({
     }
     const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
-      2000,
-      Math.max(200, Number(env.AI_MAX_TOKENS ?? 800) || 800),
+      6000,
+      Math.max(2000, Number(env.AI_MAX_TOKENS ?? 4800) || 4800),
     );
-    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 15000) || 15000);
+    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 45000) || 45000);
     const controlador = new AbortController();
     const temporizador = setTimeout(() => controlador.abort(), limiteTempo);
     const inicio = agora();
@@ -203,9 +209,12 @@ export function criarHandler({
             { role: 'system', content: system },
             { role: 'user', content: user },
           ],
-          temperature: 0.2,
+          temperature: 1.0,
+          top_p: 0.95,
           max_tokens: maxTokens,
           stream: false,
+          skip_special_tokens: false,
+          chat_template_kwargs: { enable_thinking: true },
         }),
         signal: controlador.signal,
       });
@@ -221,7 +230,11 @@ export function criarHandler({
         return responder(502, { erro: 'resposta_provedor_invalida' }, cors.headers);
       }
 
-      const conteudo = dados?.choices?.[0]?.message?.content;
+      const escolha = dados?.choices?.[0];
+      const conteudo = escolha?.message?.content;
+      if (escolha?.finish_reason === 'length') {
+        return responder(502, { erro: 'resposta_truncada' }, cors.headers);
+      }
       const parseado = extrairJson(conteudo);
       const saida = validarSaidaIA(parseado, payloadComPesquisa);
       if (!saida) {
@@ -232,7 +245,7 @@ export function criarHandler({
         200,
         {
           resposta: saida,
-          fontesExternas: fontesExternas.filter((fonte) => saida.fontes.includes(fonte.id)).map(({ id, titulo, fonteNome, fonteUrl, data }) => ({ id, titulo, nome: fonteNome, url: fonteUrl, data })),
+          fontesExternas: fontesExternas.filter((fonte) => saida.fontes.includes(fonte.id)).map(({ id, titulo, fonteNome, fonteUrl, data, fonteContexto }) => ({ id, titulo, nome: fonteNome, url: fonteUrl, data, fonteContexto })),
           pesquisaExterna: fontesExternas.length > 0,
           modelo,
           uso: {

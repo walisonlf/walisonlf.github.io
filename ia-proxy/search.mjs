@@ -36,6 +36,38 @@ function classificarUrl(href) {
     return null;
   } catch { return null; }
 }
+async function enriquecerComConteudo(item, fetchImpl) {
+  try {
+    const resposta = await fetchImpl(item.fonteUrl, {
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; WLFAssistenteFiscal/1.0)' },
+      signal: AbortSignal.timeout(4500),
+    });
+    const tipo = resposta.headers.get('content-type') ?? '';
+    if (!resposta.ok || !/text\/html|application\/xhtml\+xml/i.test(tipo)) return item;
+
+    const html = await resposta.text();
+    const corpo = html
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<(script|style|noscript|svg|header|footer|nav|aside|form|iframe)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<br\s*\/?>(?=.)/gi, ' ')
+      .replace(/<\/(p|div|li|h[1-6]|article|section|tr)>/gi, '. ')
+      .replace(/<[^>]+>/g, ' ');
+    const texto = textoLimpo(corpo);
+    if (texto.length < 180) return item;
+
+    const combinado = [item.texto, texto]
+      .filter(Boolean)
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 1550);
+    return { ...item, texto: combinado, conteudoPagina: true };
+  } catch {
+    // Se a página bloquear acesso, a pesquisa continua usando título e resumo do índice.
+    return item;
+  }
+}
+
 export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   const dominios = [...DOMINIOS_OFICIAIS, ...DOMINIOS_TECNICOS];
   const filtro = dominios.map((d) => 'site:' + d).join(' OR ');
@@ -71,5 +103,11 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   }
   // Legislação e orientação oficial sempre vêm antes de comentários técnicos.
   resultados.sort((a, b) => Number(b.prioridadeOficial) - Number(a.prioridadeOficial));
-  return resultados.slice(0, 4).map(({ prioridadeOficial, ...item }) => item);
+  const selecionados = await Promise.all(
+    resultados.slice(0, 4).map((item) => enriquecerComConteudo(item, fetchImpl)),
+  );
+  return selecionados.map(({ prioridadeOficial, conteudoPagina, ...item }) => ({
+    ...item,
+    fonteContexto: conteudoPagina ? 'conteúdo textual da página recuperado' : 'título e resumo do índice de busca',
+  }));
 }

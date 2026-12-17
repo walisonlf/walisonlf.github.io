@@ -5,9 +5,9 @@ workers_dev = true
 
 [vars]
 AI_BASE_URL = "https://integrate.api.nvidia.com/v1"
-AI_MODEL = "nvidia/nemotron-3.5-bolt-e4b"
+AI_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
-AI_TIMEOUT_MS = "20000"
-AI_MAX_TOKENS = "800"
+AI_TIMEOUT_MS = "45000"
+AI_MAX_TOKENS = "4800"
 
 WEB_SEARCH_ENABLED = "true"

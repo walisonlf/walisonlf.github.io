@@ -7,10 +7,11 @@
  * geração de texto livre no modo local e nenhuma resposta é montada sem
  * trecho de apoio.
  *
- * O modo IA assistida é opcional. Quando existir um proxy configurado, o
- * navegador envia apenas a pergunta e os trechos públicos recuperados; a
- * resposta do modelo precisa passar por `validarRespostaIA` e, em qualquer
- * falha, a resposta local continua sendo a única exibida.
+ * O modo IA usa o proxy configurado para encaminhar a pergunta atual,
+ * referências públicas recuperadas e até oito mensagens anteriores mantidas
+ * apenas em memória durante a sessão. A resposta precisa passar por validação
+ * estrutural e por referência; em qualquer falha, a base local permanece como
+ * alternativa. Nenhum arquivo ou dado confidencial é enviado.
  */
 
 export type TipoEntradaAssistente =
@@ -53,10 +54,11 @@ export const ROTULOS_TIPO_ASSISTENTE: Record<TipoEntradaAssistente, string> = {
   central: 'Central de Inteligência Fiscal',
 };
 
-export const LIMITE_PERGUNTA = 280;
-export const LIMITE_TRECHOS_IA = 4;
-export const LIMITE_TEXTO_TRECHO_IA = 900;
-export const LIMITE_RESPOSTA_IA = 1800;
+export const LIMITE_PERGUNTA = 1200;
+export const LIMITE_TRECHOS_IA = 6;
+export const LIMITE_TEXTO_TRECHO_IA = 1600;
+export const LIMITE_RESPOSTA_IA = 4200;
+export const LIMITE_HISTORICO_ASSISTENTE = 8;
 export const PONTUACAO_MINIMA_BUSCA = 5;
 export const LIMITE_ENTRADAS_BUSCA = 3;
 
@@ -385,9 +387,15 @@ export type TrechoIA = {
   fonteUrl: string;
 };
 
+export type MensagemAssistente = {
+  role: 'user' | 'assistant';
+  content: string;
+};
+
 export type PayloadIA = {
   pergunta: string;
   trechos: TrechoIA[];
+  historico: MensagemAssistente[];
   locale: 'pt-BR';
   schemaVersao: 1;
 };
@@ -396,6 +404,7 @@ export type PayloadIA = {
 export function montarPayloadIA(
   pergunta: string,
   entradas: EntradaAssistente[],
+  historico: MensagemAssistente[] = [],
 ): PayloadIA | null {
   const perguntaLimpa = sanitizarPergunta(pergunta);
   if (!perguntaLimpa) return null;
@@ -407,16 +416,37 @@ export function montarPayloadIA(
     tipo: entrada.tipo,
     data: entrada.data,
     fonteNome: entrada.fonteNome.slice(0, 120),
-    // O proxy exige HTTPS: entradas internas da WLF usam caminhos relativos.
-    // Converta esses caminhos para URLs públicas absolutas antes do envio.
     fonteUrl: entrada.fonteOficial?.url ?? new URL(entrada.fonteUrl, 'https://wlfsolucoesfiscais.online').toString(),
   }));
 
-  return { pergunta: perguntaLimpa, trechos, locale: 'pt-BR', schemaVersao: 1 };
+  const contexto = historico
+    .filter((mensagem) => mensagem && ['user', 'assistant'].includes(mensagem.role))
+    .slice(-LIMITE_HISTORICO_ASSISTENTE)
+    .map((mensagem) => ({
+      role: mensagem.role,
+      content: mensagem.content
+        .replace(/[\u0000-\u001f\u007f]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 1600),
+    }))
+    .filter((mensagem) => mensagem.content.length > 0);
+
+  return {
+    pergunta: perguntaLimpa,
+    trechos,
+    historico: contexto,
+    locale: 'pt-BR',
+    schemaVersao: 1,
+  };
 }
 
 export type RespostaIA = {
   resposta: string;
+  fundamentacao: { titulo: string; descricao: string; fontes: string[] }[];
+  aplicacaoPratica: { acao: string; detalhe: string; fontes: string[] }[];
+  pontosAtencao: { nivel: 'alto' | 'medio' | 'baixo' | 'informativo'; descricao: string; fontes: string[] }[];
+  informacoesPendentes: string[];
   fontes: string[];
   tipo: TipoEntradaAssistente;
   certeza: 'alta' | 'media' | 'baixa';
@@ -443,46 +473,97 @@ export function validarRespostaIA(
 ): RespostaIA | null {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return null;
   const bruto = valor as Record<string, unknown>;
+  const textoValido = (item: unknown, max: number): item is string =>
+    typeof item === 'string'
+    && item.trim().length > 0
+    && item.trim().length <= max
+    && !/<script|javascript:|onerror\s*=|onload\s*=/i.test(item)
+    && !/<[^>]+>/.test(item)
+    && !/https?:\/\/\S+/i.test(item);
 
-  if (typeof bruto.resposta !== 'string') return null;
-  const resposta = bruto.resposta.trim();
-  if (resposta.length < 20 || resposta.length > LIMITE_RESPOSTA_IA) return null;
-  if (/<script|javascript:|onerror\s*=|onload\s*=/i.test(resposta)) return null;
-
-  if (!Array.isArray(bruto.fontes) || bruto.fontes.length < 1 || bruto.fontes.length > 6) {
-    return null;
-  }
+  if (!textoValido(bruto.resposta, LIMITE_RESPOSTA_IA) || bruto.resposta.trim().length < 20) return null;
   const idsPermitidos = new Set([...permitidos.ids, ...(permitidos.fontesExternas ?? []).map((fonte) => fonte.id)]);
-  const fontes: string[] = [];
-  for (const fonte of bruto.fontes) {
-    if (typeof fonte !== 'string' || !idsPermitidos.has(fonte)) return null;
-    if (!fontes.includes(fonte)) fontes.push(fonte);
-  }
-  if (fontes.length === 0) return null;
 
-  if (typeof bruto.tipo !== 'string' || !TIPOS_VALIDOS.has(bruto.tipo as TipoEntradaAssistente)) {
-    return null;
-  }
-  if (typeof bruto.certeza !== 'string' || !CERTEZAS_VALIDAS.has(bruto.certeza)) return null;
-
-  const limitacoes: string[] = [];
-  if (bruto.limitacoes !== undefined) {
-    if (!Array.isArray(bruto.limitacoes) || bruto.limitacoes.length > 6) return null;
-    for (const item of bruto.limitacoes) {
-      if (typeof item !== 'string' || item.trim().length === 0 || item.length > 240) return null;
-      limitacoes.push(item.trim());
+  const validarFontes = (lista: unknown, obrigatoria = false): string[] | null => {
+    if (!Array.isArray(lista) || lista.length > 8 || (obrigatoria && lista.length === 0)) return null;
+    const unicos: string[] = [];
+    for (const id of lista) {
+      if (typeof id !== 'string' || !idsPermitidos.has(id)) return null;
+      if (!unicos.includes(id)) unicos.push(id);
     }
+    return unicos;
+  };
+
+  const fontes = validarFontes(bruto.fontes, true);
+  if (!fontes) return null;
+
+  if (!Array.isArray(bruto.fundamentacao) || bruto.fundamentacao.length > 4) return null;
+  if (!Array.isArray(bruto.aplicacaoPratica) || bruto.aplicacaoPratica.length > 4) return null;
+  if (!Array.isArray(bruto.pontosAtencao) || bruto.pontosAtencao.length > 4) return null;
+  if (!Array.isArray(bruto.informacoesPendentes) || bruto.informacoesPendentes.length > 5) return null;
+  if (bruto.fundamentacao.length + bruto.aplicacaoPratica.length + bruto.pontosAtencao.length === 0) return null;
+
+  const fundamentacao: RespostaIA['fundamentacao'] = [];
+  for (const item of bruto.fundamentacao) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const obj = item as Record<string, unknown>;
+    if (!textoValido(obj.titulo, 120) || !textoValido(obj.descricao, 1000)) return null;
+    const ids = validarFontes(obj.fontes, true);
+    if (!ids || ids.some((id) => !fontes.includes(id))) return null;
+    fundamentacao.push({ titulo: obj.titulo.trim(), descricao: obj.descricao.trim(), fontes: ids });
   }
 
+  const aplicacaoPratica: RespostaIA['aplicacaoPratica'] = [];
+  for (const item of bruto.aplicacaoPratica) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const obj = item as Record<string, unknown>;
+    if (!textoValido(obj.acao, 140) || !textoValido(obj.detalhe, 800)) return null;
+    const ids = validarFontes(obj.fontes, true);
+    if (!ids || ids.some((id) => !fontes.includes(id))) return null;
+    aplicacaoPratica.push({ acao: obj.acao.trim(), detalhe: obj.detalhe.trim(), fontes: ids });
+  }
+
+  const niveis = new Set(['alto', 'medio', 'baixo', 'informativo']);
+  const pontosAtencao: RespostaIA['pontosAtencao'] = [];
+  for (const item of bruto.pontosAtencao) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
+    const obj = item as Record<string, unknown>;
+    if (typeof obj.nivel !== 'string' || !niveis.has(obj.nivel) || !textoValido(obj.descricao, 800)) return null;
+    const ids = validarFontes(obj.fontes, true);
+    if (!ids || ids.some((id) => !fontes.includes(id))) return null;
+    pontosAtencao.push({
+      nivel: obj.nivel as RespostaIA['pontosAtencao'][number]['nivel'],
+      descricao: obj.descricao.trim(),
+      fontes: ids,
+    });
+  }
+
+  const informacoesPendentes: string[] = [];
+  for (const item of bruto.informacoesPendentes) {
+    if (!textoValido(item, 400)) return null;
+    informacoesPendentes.push(item.trim());
+  }
+
+  if (typeof bruto.tipo !== 'string' || !TIPOS_VALIDOS.has(bruto.tipo as TipoEntradaAssistente)) return null;
+  if (typeof bruto.certeza !== 'string' || !CERTEZAS_VALIDAS.has(bruto.certeza)) return null;
+  if (!Array.isArray(bruto.limitacoes) || bruto.limitacoes.length > 5) return null;
+  const limitacoes: string[] = [];
+  for (const item of bruto.limitacoes) {
+    if (!textoValido(item, 400)) return null;
+    limitacoes.push(item.trim());
+  }
   if (bruto.validacaoHumana !== true) return null;
 
-  const urlsPermitidas = new Set(permitidos.urls ?? []);
-  for (const url of extrairUrls(resposta)) {
-    if (!urlsPermitidas.has(url)) return null;
+  for (const url of extrairUrls(bruto.resposta)) {
+    if (!(permitidos.urls ?? []).includes(url)) return null;
   }
 
   return {
-    resposta,
+    resposta: bruto.resposta.trim(),
+    fundamentacao,
+    aplicacaoPratica,
+    pontosAtencao,
+    informacoesPendentes,
     fontes,
     tipo: bruto.tipo as TipoEntradaAssistente,
     certeza: bruto.certeza as RespostaIA['certeza'],
@@ -496,7 +577,8 @@ export function montarMensagemWhatsAppAssistente(
   pergunta: string,
   encontrou: boolean,
 ): string {
-  const perguntaLimpa = sanitizarPergunta(pergunta) ?? 'uma dúvida fiscal';
+  const perguntaCompleta = sanitizarPergunta(pergunta) ?? 'uma dúvida fiscal';
+  const perguntaLimpa = perguntaCompleta.length > 180 ? perguntaCompleta.slice(0, 177) + '…' : perguntaCompleta;
   if (encontrou) {
     return `Olá! Consultei o Assistente Fiscal da WLF sobre "${perguntaLimpa}" e gostaria de validar a aplicação na minha empresa.`;
   }

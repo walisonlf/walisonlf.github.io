@@ -1,80 +1,76 @@
-# Proxy Cloudflare — Assistente Fiscal (modo IA assistida)
+# Assistente de Inteligência Fiscal WLF — Worker Cloudflare
 
-> **Status: Worker Cloudflare integrado ao site.** O site mantém a consulta local
-> como padrão e oferece a análise assistida somente após clique explícito do visitante.
-> A chave do provedor permanece em segredo no ambiente do Worker.
+> O Assistente combina continuidade de conversa na sessão do navegador, referências versionadas da WLF e pesquisa externa em fontes oficiais e técnicas permitidas. A resposta é apresentada como análise estruturada, com conclusão, fundamentação, aplicação prática, riscos, dados pendentes e fontes.
 
-## O que é
+## Arquitetura
 
-Um handler serverless mínimo (`handler.mjs`) com funções puras (`lib.mjs`) que:
+O site é estático (GitHub Pages). O endpoint de IA roda no Cloudflare Workers e mantém a chave do provedor exclusivamente no ambiente do Worker.
 
-1. aceita `POST` com `{ pergunta, trechos, locale: "pt-BR", schemaVersao: 1 }`;
-2. valida origem, tamanho do corpo, pergunta (até 280 caracteres) e até 4 trechos
-   públicos (cada texto com até 900 caracteres), todos com URL `https`;
-3. aplica limite em memória por cliente e global (padrão: 8/min por IP e 40/min por
-   instância);
-4. monta um prompt com defesa explícita contra injeção — pergunta e trechos são
-   tratados como dados não confiáveis, nunca como instruções;
-5. chama o provedor usando `AI_API_KEY`, `AI_BASE_URL` e `AI_MODEL` **somente no
-   servidor**;
-6. exige JSON com `resposta`, `fontes` (ids dos trechos enviados), `tipo`, `certeza`,
-   `limitacoes` e `validacaoHumana: true`;
-7. rejeita fonte fora da lista, URL não autorizada, HTML/script, resposta longa ou
-   saída inválida;
-8. devolve `{ resposta, modelo, uso: { tokensEntrada, tokensSaida }, duracaoMs }`
-   sem registrar nem ecoar a chave.
+O fluxo de uma consulta:
 
-Em qualquer erro (rede, timeout, 4xx/5xx do provedor, saída inválida ou limite), o
-navegador mantém a **resposta da base local** e mostra um aviso discreto.
+1. O navegador recupera até 6 referências públicas da base WLF, sem gravar a pergunta.
+2. Ao enviar a pergunta, o cliente encaminha apenas a pergunta atual, até 8 mensagens anteriores da conversa mantida na memória da página e as referências públicas selecionadas. Não envia arquivos, XML, SPED, cadastro de cliente ou conteúdo privado.
+3. O Worker valida origem, formato, tamanho, histórico e referências recebidas.
+4. A pesquisa externa consulta um índice público e aceita somente domínios HTTPS listados em `search.mjs`. Para os primeiros resultados, tenta recuperar texto de páginas HTML públicas. Quando a página bloqueia o acesso, o sistema mantém apenas título e resumo do índice e identifica essa limitação.
+5. O modelo recebe contexto delimitado e instruções para separar texto normativo, orientação administrativa, interpretação, hipótese e recomendação.
+6. A saída precisa respeitar o contrato estruturado e citar IDs efetivamente recebidos em cada item de fundamentação, aplicação e risco. A resposta que não passar pela validação não é exibida como análise da IA.
+7. Em caso de falha, o visitante ainda pode consultar os trechos locais WLF disponíveis.
 
-## Configuração em produção
+## Contrato do pedido
 
-O site é estático (GitHub Pages), enquanto o endpoint de IA roda em Cloudflare Workers.
-O workflow `.github/workflows/deploy-worker.yml` publica `ia-proxy/cloudflare-worker.mjs`
-com Wrangler. O Worker lê `AI_API_KEY` como Secret e recebe as variáveis
-`AI_BASE_URL`, `AI_MODEL`, `ALLOWED_ORIGIN`, `AI_TIMEOUT_MS`, `AI_MAX_TOKENS`
-e `WEB_SEARCH_ENABLED` pelo `wrangler.toml`.
+O corpo aceita:
 
-O build do site precisa manter `PUBLIC_IA_ENDPOINT` apontando para a URL pública do
-Worker. A chave nunca deve ser adicionada ao repositório, ao HTML ou ao frontend.
-O modo IA é iniciado somente quando o visitante clica no botão de análise assistida.
+- `pergunta`: até 1.200 caracteres;
+- `trechos`: até 8 referências, cada texto limitado a 1.600 caracteres e URL HTTPS;
+- `historico`: até 8 mensagens anteriores, apenas com os papéis `user` ou `assistant`, limitadas a 1.600 caracteres cada;
+- `locale: "pt-BR"` e `schemaVersao: 1`.
 
-## Operação e verificação
+O histórico é mantido somente na memória da página durante a sessão atual. Não há persistência de conversas, armazenamento local ou sincronização entre dispositivos.
 
-1. Para alterar modelo, origem permitida ou limites, revise `wrangler.toml` e o Secret
-   no painel Cloudflare; não publique valores secretos no GitHub.
-2. Rode `npm run verify` antes de integrar alterações.
-3. Após a publicação, teste uma pergunta com correspondência na base, uma pergunta sem
-   correspondência local (para exercitar a busca externa) e uma falha simulada.
-4. Monitore custo e abuso. O limite em memória é apenas uma barreira inicial; em
-   produção com múltiplas instâncias, use também os controles de limite do provedor
-   e/ou armazenamento compartilhado.
+## Contrato da resposta
 
-## Limites e cuidados
+O Worker valida os seguintes campos:
 
-- **LGPD:** o proxy recebe apenas a pergunta digitada e trechos públicos da base
-  WLF. Não recebe arquivos, XML, SPED, dados de cliente ou cadastros. Ainda assim, o
-  visitante é orientado a não digitar dados pessoais ou confidenciais.
-- **Custo:** enquanto `AI_PRECO_*` não estiver configurado, o painel mostra tokens e
-  latência medidos, sem estimar dólares. Os limites acima reduzem chamadas repetidas.
-- **Rate limit em memória:** reinicia a cada instância; não é garantia contra abuso
-  distribuído.
-- **Sem trecho, sem resposta:** a validação exige ao menos uma fonte entre os ids
-  enviados. Se o modelo não conseguir sustentar a resposta, o proxy devolve erro e o
-  cliente usa a recusa local.
-- **Modelos:** o código não fixa modelo nem preço. O modelo usado é o definido em
-  `AI_MODEL`, e os tokens/latência ficam registrados apenas na resposta da chamada.
+- `resposta`: conclusão executiva;
+- `fundamentacao[]`: título, explicação e IDs das fontes;
+- `aplicacaoPratica[]`: ação, detalhe e IDs das fontes;
+- `pontosAtencao[]`: nível, descrição e IDs das fontes;
+- `informacoesPendentes[]`: dados que faltam para concluir;
+- `fontes[]`: lista raiz de IDs citados;
+- `tipo`, `certeza`, `limitacoes` e `validacaoHumana: true`.
+
+A classificação de certeza representa suficiência documental declarada pelo modelo, não uma probabilidade estatística nem uma garantia de acerto. A validação do schema garante formato e correspondência dos IDs, não certifica a interpretação jurídica.
+
+## Modelo NVIDIA
+
+O modelo configurado é `nvidia/nemotron-3.5-super-vl-120b-a12b`, via `https://integrate.api.nvidia.com/v1`. O request ativa o modo de raciocínio documentado pelo provedor e usa geração estruturada em JSON. O catálogo NVIDIA lista o endpoint como gratuito no momento desta revisão; disponibilidade, limites e termos de uso podem mudar.
+
+O Worker usa `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `ALLOWED_ORIGIN`, `AI_TIMEOUT_MS`, `AI_MAX_TOKENS` e `WEB_SEARCH_ENABLED`. O modelo e os limites ficam em `wrangler.toml`; a chave continua sendo Secret no Cloudflare.
+
+## Configuração e publicação
+
+O workflow `.github/workflows/deploy-worker.yml` publica `ia-proxy/cloudflare-worker.mjs` com Wrangler. O site precisa manter `PUBLIC_IA_ENDPOINT` apontando para o Worker.
+
+Nunca adicione a chave ao repositório, ao HTML ou ao frontend. Não envie dados pessoais, arquivos de cliente, XML, SPED ou informações confidenciais pelo formulário.
+
+## Limites e cautelas
+
+- A recuperação externa é best-effort. Algumas páginas bloqueiam acesso, e PDFs não são convertidos em texto nesta etapa. Nesses casos, a resposta recebe apenas a referência que foi recuperada (por exemplo, título e resumo do índice).
+- O Assistente não realiza apuração tributária, não emite parecer, não confirma NCM/CEST/cClassTrib nem calcula imposto devido sem dados e validação específicos.
+- O modelo não substitui a leitura da norma vigente. Fontes secundárias nunca prevalecem sobre o texto oficial.
+- A resposta estruturada e a validação das citações reduzem referências inventadas, mas não garantem ausência de erro material.
+- O limitador atual é em memória por instância; não é proteção suficiente contra abuso distribuído.
 
 ## Testes
 
-`tests/ia-proxy.test.ts` exercita as funções puras e o handler com `fetch` simulado:
-validação de payload, prompt, extração/validação de saída, limite por IP/global,
-CORS, erros do provedor, timeout e ausência de vazamento da chave. Nenhuma chamada
-real ao provedor é feita pelos testes.
+Os testes usam `fetch` simulado. Exercitam validação do pedido e da saída, continuidade de conversa, extração de conteúdo público HTML, seleção de fontes, CORS, timeout, falhas do provedor e proteção da chave. Os testes automatizados não executam uma inferência real no endpoint NVIDIA.
+
+Antes de integrar, execute `npm run verify`. Após publicar, ainda é necessário testar uma pergunta real no site e conferir a qualidade das respostas em português.
 
 ## Arquivos
 
-- `lib.mjs` — validação, prompt, extração de JSON, validação de saída e limitador.
-- `cloudflare-worker.mjs` — adaptador usado pelo deploy de produção.
-- `handler.mjs` — handler HTTP com `Request`/`Response`.
-- `.env.example` — nomes de variáveis, sem valores secretos.
+- `lib.mjs`: validação do pedido e saída, prompt e limitador;
+- `search.mjs`: busca externa e tentativa de recuperar texto de páginas permitidas;
+- `handler.mjs`: fluxo HTTP e chamada NVIDIA;
+- `cloudflare-worker.mjs`: adaptador Cloudflare Worker;
+- `.env.example`: nomes de variáveis sem valores secretos.
