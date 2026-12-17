@@ -119,7 +119,7 @@ test('payload aceita trechos de análise jurídica complementar da base WLF', as
         certeza: 'media',
         limitacoes: ['Confirme a fonte normativa vigente.'],
         validacaoHumana: true,
-      } } }],
+      }) } }],
     }), { status: 200, headers: { 'content-type': 'application/json' } }),
     env: {
       AI_API_KEY: 'chave-teste',
