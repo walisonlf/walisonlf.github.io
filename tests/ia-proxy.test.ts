@@ -215,7 +215,7 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
   assert.match(system, /REGRA OBRIGATÓRIA DE CITAÇÃO/);
   assert.match(system, /remova o item inteiro/);
   assert.match(system, /no máximo 3 ações concretas/);
-  assert.match(system, /até 140 caracteres/);
+  assert.match(system, /até 180 caracteres/);
   assert.match(system, /até 800 caracteres/);
   assert.match(system, /exclusivamente na lista fontes/);
   assert.match(user, /CONTEXTO DA CONSULTA/);
@@ -271,7 +271,7 @@ test('proxy: extração de JSON e validação da saída do modelo', () => {
     ...SAIDA,
     aplicacaoPratica: [{
       ...SAIDA.aplicacaoPratica[0]!,
-      acao: 'x'.repeat(141),
+      acao: 'x'.repeat(181),
     }],
   };
   assert.equal(validarSaidaIA(aplicacaoAcaoLonga, payload, (motivo: string) => {
