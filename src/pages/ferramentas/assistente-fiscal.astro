@@ -386,18 +386,19 @@ const iaEndpoint =
         const local = ultimoPayload?.trechos.find((item) => item.id === id);
         const entrada = ultimoResultado?.entradas.find((item) => item.id === id);
         if (local) {
-          const destino = entrada?.href ?? local.fonteUrl;
-          const rotulo = entrada?.fonteOficial?.nome ?? local.fonteNome;
-          const link = criarLink(destino, rotulo + ': ' + local.titulo, /^https:\/\//.test(destino));
-          if (link) links.append(link);
+          const fonteDireta = criarLink(local.fonteUrl, 'Fonte: ' + local.fonteNome, true);
+          if (fonteDireta) links.append(fonteDireta);
+          if (entrada) {
+            const paginaWlf = criarLink(entrada.href, 'Contexto na WLF: ' + entrada.titulo, false);
+            if (paginaWlf) links.append(paginaWlf);
+          }
           return;
         }
         const externa = externas.find((fonte) => fonte.id === id);
         if (externa && typeof externa.url === 'string' && /^https:\/\//.test(externa.url)) {
           const nome = typeof externa.nome === 'string' ? externa.nome : 'Fonte externa';
           const titulo = typeof externa.titulo === 'string' ? externa.titulo : nome;
-          const data = typeof externa.data === 'string' ? ' · ' + formatarData(externa.data) : '';
-          const link = criarLink(externa.url, nome + ': ' + titulo + data, true);
+          const link = criarLink(externa.url, nome + ': ' + titulo, true);
           if (link) links.append(link);
         }
       });
@@ -406,9 +407,11 @@ const iaEndpoint =
     }
 
     function renderizarRespostaIA(saida: RespostaIA, dados: Record<string, unknown>): void {
-      if (!iaResultado) return;
-      iaResultado.replaceChildren();
-      iaResultado.hidden = false;
+      if (!conversaEl) return;
+      if (iaResultado) {
+        iaResultado.replaceChildren();
+        iaResultado.hidden = true;
+      }
 
       const cartao = document.createElement('article');
       cartao.className = 'assistente-relatorio';
@@ -520,9 +523,8 @@ const iaEndpoint =
       rodape.append(document.createTextNode('A validação humana permanece necessária antes de decidir ou parametrizar.'));
       cartao.append(rodape);
 
-      iaResultado.append(cartao);
-      if (conversaEl) conversaEl.append(cartao.cloneNode(true));
-      if (conversaEl) conversaEl.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      conversaEl.append(cartao);
+      conversaEl.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function resumoParaHistorico(saida: RespostaIA): string {
@@ -669,15 +671,6 @@ const iaEndpoint =
         }
         if (rotuloEl) rotuloEl.textContent = 'Referência local de apoio';
         if (rotuloAuxEl) rotuloAuxEl.textContent = 'A IA não concluiu a análise';
-        if (!turnoAssistenteRegistrado && ultimoResultado) {
-          const textoFallback = ultimoResultado.encontrou
-            ? 'A análise assistida não foi concluída. Como apoio, seguem os trechos localizados na base WLF: ' + ultimoResultado.resposta
-            : 'A análise assistida não foi concluída e a base WLF não encontrou referências suficientes para esta pergunta.';
-          adicionarMensagem('assistant', textoFallback);
-          historicoConversa.push({ role: 'assistant', content: textoFallback });
-          historicoConversa = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
-          turnoAssistenteRegistrado = true;
-        }
         if (iaBtn) {
           iaBtn.hidden = false;
           iaBtn.disabled = false;
