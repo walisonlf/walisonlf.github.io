@@ -101,12 +101,14 @@ test('pesquisa externa: prioriza fontes oficiais e enriquece quando a página p�
       headers: { 'content-type': 'text/html; charset=utf-8' },
     });
   });
-  assert.equal(resultados.length, 1);
-  assert.equal(resultados[0]!.id, 'web-1');
-  assert.match(resultados[0]!.fonteUrl, /^https:\/\/www\.gov\.br\//);
+  assert.equal(resultados.length, 3);
+  assert.equal(resultados[0]!.id, 'web-normativa-lc214');
+  assert.equal(resultados[0]!.fonteUrl, 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm');
   assert.match(resultados[0]!.texto, /Conteúdo recuperado da página oficial/);
   assert.equal(resultados[0]!.fonteContexto, 'conteúdo textual da página recuperado');
-  assert.equal(chamadas.length, 2);
+  assert.ok(resultados.some((item) => item.id === 'web-1'), 'deve preservar resultados externos recuperados');
+  assert.ok(resultados.every((item) => item.fonteContexto === 'conteúdo textual da página recuperado'));
+  assert.equal(chamadas.length, 4);
 });
 
 test('proxy: sanitização de pergunta e validação de payload', () => {
