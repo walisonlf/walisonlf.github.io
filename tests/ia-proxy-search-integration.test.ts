@@ -74,3 +74,45 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
   assert.equal(json.fontesExternas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');
   assert.equal(json.fontesExternas[1].url, 'https://www.contabeis.com.br/artigos/reforma-tributaria');
 });
+
+
+test('payload aceita trechos de análise jurídica complementar da base WLF', async () => {
+  const handler = criarHandler({
+    fetchImpl: async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({
+        resposta: 'A análise jurídica complementar deve ser conferida com a legislação oficial aplicável ao caso concreto.',
+        fontes: ['wlf-analise-1'],
+        tipo: 'guia',
+        certeza: 'media',
+        limitacoes: ['Confirme a fonte normativa vigente.'],
+        validacaoHumana: true,
+      }) } }],
+    }), { status: 200, headers: { 'content-type': 'application/json' } }),
+    env: {
+      AI_API_KEY: 'chave-teste',
+      AI_BASE_URL: 'https://integrate.api.nvidia.com/v1',
+      AI_MODEL: 'modelo-teste',
+      ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
+      WEB_SEARCH_ENABLED: 'false',
+    },
+  });
+  const response = await handler(new Request('https://worker.example/assistente', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://wlfsolucoesfiscais.online' },
+    body: JSON.stringify({
+      pergunta: 'Como interpretar esta análise jurídica tributária?',
+      trechos: [{
+        id: 'wlf-analise-1',
+        titulo: 'Análise jurídica complementar',
+        texto: 'Análise jurídica complementar para contextualização tributária.',
+        tipo: 'analise_juridica',
+        data: '2026-12-17',
+        fonteNome: 'WLF Soluções Fiscais',
+        fonteUrl: 'https://wlfsolucoesfiscais.online/analises/tributaria',
+      }],
+      locale: 'pt-BR',
+      schemaVersao: 1,
+    }),
+  }));
+  assert.equal(response.status, 200);
+});
