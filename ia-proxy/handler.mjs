@@ -278,6 +278,7 @@ export function criarHandler({
         method: 'POST',
         headers: {
           'content-type': 'application/json',
+          accept: 'text/event-stream',
           authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
