@@ -163,6 +163,9 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   );
   return selecionados.map(({ prioridadeOficial, conteudoPagina, ...item }) => ({
     ...item,
-    fonteContexto: conteudoPagina ? 'conteúdo textual da página recuperado' : 'título e resumo do índice de busca',
+    // Preserva o nível de recuperação já confirmado para os atos primários.
+    fonteContexto: item.fonteContexto ?? (conteudoPagina
+      ? 'conteúdo textual da página recuperado'
+      : 'título e resumo do índice de busca'),
   }));
 }
