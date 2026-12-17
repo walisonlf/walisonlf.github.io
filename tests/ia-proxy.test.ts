@@ -160,6 +160,10 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
   assert.match(system, /Nunca invente lei, artigo, alíquota/);
   assert.match(system, /fundamentacao/);
   assert.match(system, /validacaoHumana/);
+  assert.match(system, /explicação natural de um consultor experiente/);
+  assert.match(system, /profundidade deve ser proporcional à pergunta/);
+  assert.match(system, /Não repita a mesma informação/);
+  assert.match(system, /não trate esse resumo como texto legal/);
   assert.match(user, /CONTEXTO DA CONSULTA/);
   assert.match(user, /historicoAnterior/);
   assert.ok(user.includes('O que é o IBS?'));
