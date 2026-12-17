@@ -842,7 +842,7 @@ const iaEndpoint =
           item.classList.toggle('is-active', ativo);
           item.setAttribute('aria-pressed', String(ativo));
         });
-        if (campo) campo.placeholder = placeholders[modo] ?? placeholders.pesquisa;
+        if (campo) campo.placeholder = placeholders[modo] ?? 'Descreva a dúvida, a operação ou os impactos que deseja avaliar.';
       });
     });
 
