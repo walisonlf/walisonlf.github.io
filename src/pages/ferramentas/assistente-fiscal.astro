@@ -131,12 +131,12 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         <div class="tool-acoes">
           <button type="submit" class="btn btn--primary">
             <Icon name="search" size={17} />
-            Consultar base WLF
+            Perguntar ao Assistente Fiscal
           </button>
           <button type="button" class="btn btn--ghost" data-assistente-limpar>
             Limpar consulta
           </button>
-          <span class="tool-acoes__nota">Sem cadastro · resposta local determinística</span>
+          <span class="tool-acoes__nota">IA + pesquisa externa + conhecimento WLF</span>
         </div>
       </form>
 
@@ -220,7 +220,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
     </section>
 
     <div class="tool-box no-print">
-      <h2 class="tool-box__titulo">Como esta resposta é construída</h2>
+      <h2 class="tool-box__titulo">Como o Assistente Fiscal trabalha</h2>
       <p class="tool-box__desc">
         O assistente separa o que é recuperação literal da base do que seria interpretação
         assistida por IA. As três camadas têm limites declarados.
@@ -526,7 +526,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         return;
       }
       const resultado = buscarNaBase(perguntaLimpa, base);
-      renderizarResultado(resultado, rolar);
+      renderizarResultado(resultado, rolar);\n      if (iaEndpoint) void solicitarIA();
     }
 
     function renderizarRespostaIA(saida: RespostaIA, dados: Record<string, unknown>): void {
