@@ -80,7 +80,7 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
   }));
   assert.equal(response.status, 200);
   assert.equal(corpoEnviado.messages[1].content.includes('Receita Federal — Reforma Tributária'), true);
-  const trechos = JSON.parse(corpoEnviado.messages[1].content.match(/\{[\s\S]*\}/)?.[0] ?? '{}').trechos;
+  const trechos = JSON.parse(corpoEnviado.messages[1].content.match(/\{[\s\S]*\}/)?.[0] ?? '{}').fontesDisponiveis;
   assert.equal(trechos.length, 6);
   assert.equal(trechos.filter((item: any) => item.id.startsWith('wlf-')).length, 4);
   assert.equal(trechos.some((item: any) => item.id === 'web-1' && item.tipo === 'legislacao'), true);
