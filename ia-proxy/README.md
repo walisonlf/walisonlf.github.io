@@ -65,7 +65,7 @@ Nunca adicione a chave ao repositório, ao HTML ou ao frontend. Não envie dados
 
 Os testes usam `fetch` simulado. Exercitam validação do pedido e da saída, continuidade de conversa, extração de conteúdo público HTML, seleção de fontes, CORS, timeout, falhas do provedor e proteção da chave. Os testes automatizados não executam uma inferência real no endpoint NVIDIA.
 
-Antes de integrar, execute `npm run verify`. Após publicar, ainda é necessário testar uma pergunta real no site e conferir a qualidade das respostas em português.
+Após cada publicação do Worker, o workflow executa `tests/live-assistant-smoke.mjs` em ambiente externo: GET da página pública, preflight CORS, rejeição de método e origem, payload inválido e duas chamadas HTTP reais ao endpoint (uma pergunta nova e uma continuação com histórico). As consultas verificam modelo, tokens retornados pela NVIDIA, pesquisa externa, fontes e conteúdo em português, consumindo inferências reais. A suíte Node ainda usa mocks em testes unitários isolados; ela não é usada como prova de disponibilidade do provedor.
 
 ## Arquivos
 

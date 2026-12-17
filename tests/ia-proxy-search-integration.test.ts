@@ -87,6 +87,8 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
   assert.equal(trechos.some((item: any) => item.id === 'web-2' && item.tipo === 'guia'), true);
   const json = await response.json();
   assert.equal(json.pesquisaExterna, true);
+  assert.equal(json.fontesExternasEncontradas.length, 2);
+  assert.equal(json.fontesExternasEncontradas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');
   assert.equal(json.fontesExternas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');
   assert.equal(json.fontesExternas[1].url, 'https://www.contabeis.com.br/artigos/reforma-tributaria');
   assert.equal(json.fontesExternas[0].fonteContexto, 'título e resumo do índice de busca');
