@@ -152,6 +152,64 @@ async function lerRespostaProvedor(resposta) {
   return { conteudo, finishReason, usage };
 }
 
+function diagnosticarEstruturaSaida(valor, conteudo) {
+  if (!valor || typeof valor !== 'object' || Array.isArray(valor)) {
+    return {
+      jsonParseado: false,
+      conteudoCaracteres: typeof conteudo === 'string' ? conteudo.length : 0,
+      conteudoInicio: typeof conteudo === 'string' ? conteudo.slice(0, 240) : '',
+    };
+  }
+
+  const primeiro = (lista) => Array.isArray(lista) && lista.length
+    ? {
+        chaves: Object.keys(lista[0] ?? {}),
+        fontesTipo: Array.isArray(lista[0]?.fontes) ? 'array' : typeof lista[0]?.fontes,
+        fontesPrimeiras: Array.isArray(lista[0]?.fontes) ? lista[0].fontes.slice(0, 3) : null,
+      }
+    : null;
+
+  return {
+    jsonParseado: true,
+    chavesRecebidas: Object.keys(valor).slice(0, 30),
+    resposta: {
+      tipo: typeof valor.resposta,
+      caracteres: typeof valor.resposta === 'string' ? valor.resposta.length : null,
+    },
+    fundamentacao: {
+      tipo: Array.isArray(valor.fundamentacao) ? 'array' : typeof valor.fundamentacao,
+      quantidade: Array.isArray(valor.fundamentacao) ? valor.fundamentacao.length : null,
+      primeiroItem: primeiro(valor.fundamentacao),
+    },
+    aplicacaoPratica: {
+      tipo: Array.isArray(valor.aplicacaoPratica) ? 'array' : typeof valor.aplicacaoPratica,
+      quantidade: Array.isArray(valor.aplicacaoPratica) ? valor.aplicacaoPratica.length : null,
+      primeiroItem: primeiro(valor.aplicacaoPratica),
+    },
+    pontosAtencao: {
+      tipo: Array.isArray(valor.pontosAtencao) ? 'array' : typeof valor.pontosAtencao,
+      quantidade: Array.isArray(valor.pontosAtencao) ? valor.pontosAtencao.length : null,
+      primeiroItem: primeiro(valor.pontosAtencao),
+    },
+    informacoesPendentes: {
+      tipo: Array.isArray(valor.informacoesPendentes) ? 'array' : typeof valor.informacoesPendentes,
+      quantidade: Array.isArray(valor.informacoesPendentes) ? valor.informacoesPendentes.length : null,
+    },
+    fontes: {
+      tipo: Array.isArray(valor.fontes) ? 'array' : typeof valor.fontes,
+      quantidade: Array.isArray(valor.fontes) ? valor.fontes.length : null,
+      primeiras: Array.isArray(valor.fontes) ? valor.fontes.slice(0, 8) : null,
+    },
+    tipoValor: valor.tipo,
+    certezaValor: valor.certeza,
+    limitacoes: {
+      tipo: Array.isArray(valor.limitacoes) ? 'array' : typeof valor.limitacoes,
+      quantidade: Array.isArray(valor.limitacoes) ? valor.limitacoes.length : null,
+    },
+    validacaoHumana: valor.validacaoHumana,
+  };
+}
+
 /**
  * Cria o handler com dependências injetáveis para teste.
  * @param {{
@@ -324,7 +382,10 @@ export function criarHandler({
       const parseado = extrairJson(conteudo);
       const saida = validarSaidaIA(parseado, payloadComPesquisa);
       if (!saida) {
-        return responder(422, { erro: 'saida_invalida' }, cors.headers);
+        return responder(422, {
+          erro: 'saida_invalida',
+          diagnostico: diagnosticarEstruturaSaida(parseado, conteudo),
+        }, cors.headers);
       }
 
       return responder(
