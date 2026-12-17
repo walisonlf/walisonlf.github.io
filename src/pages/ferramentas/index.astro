@@ -104,6 +104,20 @@ const faqJsonLd = {
         </p>
       </header>
 
+      <div class="catalogo-ferramentas__busca field">
+        <label for="busca-ferramentas">Encontrar uma ferramenta</label>
+        <input
+          class="input"
+          id="busca-ferramentas"
+          type="search"
+          placeholder="Ex.: split payment, XML, margem, Reforma 2027..."
+          autocomplete="off"
+          aria-describedby="dica-busca-ferramentas"
+          data-busca-ferramentas
+        />
+        <span class="small muted" id="dica-busca-ferramentas">Pesquise pelo nome, assunto ou categoria. Você também pode combinar a busca com os filtros abaixo.</span>
+      </div>
+
       <div class="glossario-filtros" role="group" aria-label="Filtrar ferramentas por categoria">
         <button type="button" class="chip" data-filtro-categoria="todas" aria-pressed="true">
           Todas
@@ -141,8 +155,8 @@ const faqJsonLd = {
       </div>
 
       <div class="radar-vazio" data-vazio-ferramentas hidden>
-        <strong>Nenhuma ferramenta nesta categoria.</strong>
-        <p>Escolha outra categoria ou volte para “Todas”.</p>
+        <strong>Nenhuma ferramenta encontrada.</strong>
+        <p>Experimente outro termo ou selecione “Todas” para limpar o filtro de categoria.</p>
       </div>
     </div>
   </section>
@@ -194,6 +208,22 @@ const faqJsonLd = {
 </BaseLayout>
 
 <style>
+  .catalogo-ferramentas__busca {
+    max-width: 680px;
+    margin: 0 0 1.1rem;
+  }
+
+  .catalogo-ferramentas__busca .input {
+    min-height: 48px;
+    background: var(--white);
+  }
+
+  .catalogo-ferramentas__busca .small {
+    display: block;
+    margin-top: 0.4rem;
+    line-height: 1.5;
+  }
+
   .destaque-ferramenta {
     display: grid;
     gap: 1.5rem;
@@ -237,25 +267,47 @@ const faqJsonLd = {
   const cards = document.querySelectorAll<HTMLElement>('[data-categoria-card]');
   const contador = document.querySelector<HTMLElement>('[data-contador-ferramentas]');
   const vazio = document.querySelector<HTMLElement>('[data-vazio-ferramentas]');
+  const busca = document.querySelector<HTMLInputElement>('[data-busca-ferramentas]');
+  let categoriaAtiva = 'todas';
 
-  function filtrar(categoria: string): void {
+  function normalizarBusca(valor: string): string {
+    return valor
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('pt-BR')
+      .trim();
+  }
+
+  function filtrar(): void {
+    const termo = normalizarBusca(busca?.value ?? '');
     let visiveis = 0;
+
     cards.forEach((card) => {
-      const combina = categoria === 'todas' || card.dataset.categoriaCard === categoria;
-      card.hidden = !combina;
-      if (combina) visiveis += 1;
+      const combinaCategoria =
+        categoriaAtiva === 'todas' || card.dataset.categoriaCard === categoriaAtiva;
+      const combinaTexto = !termo || normalizarBusca(card.textContent ?? '').includes(termo);
+      const mostrar = combinaCategoria && combinaTexto;
+      card.hidden = !mostrar;
+      if (mostrar) visiveis += 1;
     });
+
     chips.forEach((chip) => {
-      chip.setAttribute('aria-pressed', String(chip.dataset.filtroCategoria === categoria));
+      chip.setAttribute('aria-pressed', String(chip.dataset.filtroCategoria === categoriaAtiva));
     });
+
     if (contador) {
       contador.textContent =
-        visiveis === 1 ? '1 ferramenta disponível.' : `${visiveis} ferramentas disponíveis.`;
+        visiveis === 1 ? '1 ferramenta encontrada.' : `${visiveis} ferramentas encontradas.`;
     }
     if (vazio) vazio.hidden = visiveis > 0;
   }
 
   chips.forEach((chip) => {
-    chip.addEventListener('click', () => filtrar(chip.dataset.filtroCategoria ?? 'todas'));
+    chip.addEventListener('click', () => {
+      categoriaAtiva = chip.dataset.filtroCategoria ?? 'todas';
+      filtrar();
+    });
   });
+
+  busca?.addEventListener('input', filtrar);
 </script>
