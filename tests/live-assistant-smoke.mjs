@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extrairResumoNFe } from '../src/lib/nfe-xml.ts';
 
+if (process.env.ALLOW_LIVE_NVIDIA_TESTS !== 'true') {
+  throw new Error('Teste com inferências reais bloqueado. Execute somente após validar os termos do provedor e definir ALLOW_LIVE_NVIDIA_TESTS=true.');
+}
+
 const endpoint = process.env.ASSISTANT_ENDPOINT
   ?? 'https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev';
 const modelEsperado = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
@@ -235,7 +239,7 @@ const criteriosEmpresariais = [
   /contrat/,
 ];
 const criteriosAtendidos = criteriosEmpresariais.filter((criterio) => criterio.test(conteudoEmpresarial)).length;
-assert.ok(criteriosAtendidos >= 3, 'Consulta 3: análise não abordou ao menos três dimensões empresariais solicitadas.');
+assert.equal(criteriosAtendidos, 6, 'Consulta 3: a análise deve atender aos seis critérios empresariais obrigatórios.');
 assert.ok(terceira.dados.resposta.informacoesPendentes.length > 0, 'Consulta 3: não identificou dados empresariais necessários para concluir.');
 console.log('APROVADA — consulta real de cenário empresarial complexo.');
 console.log('Critérios empresariais atendidos:', criteriosAtendidos, '/', criteriosEmpresariais.length);
