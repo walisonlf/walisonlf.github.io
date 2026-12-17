@@ -353,7 +353,8 @@ export function extrairResumoNFe(xml: string): DocumentoNFeIA {
   if (gruposTributariosOmitidos > 0) {
     alertas.push('O XML possui ' + todosGrupos.length + ' combinações tributárias distintas. Foram incluídos os ' + gruposTributarios.length + ' grupos de maior valor; os demais somam R$ ' + valorProdutosGruposOmitidos.toFixed(2) + '. A análise por grupo será parcial.');
   }
-  alertas.push('Leitura estrutural do XML: não equivale à validação fiscal da NF-e, à conferência do XML autorizado nem à confirmação de incidência, crédito ou classificação tributária.');
+  alertas.push('Este leitor não valida a assinatura digital, o protocolo de autorização, o schema oficial completo nem o status da NF-e na SEFAZ.');
+  alertas.push('Leitura estrutural do XML: não equivale à validação fiscal da NF-e nem à confirmação de incidência, crédito ou classificação tributária.');
 
   const emissaoBruta = campoTexto(ide, 'dhEmi', 40) ?? campoTexto(ide, 'dEmi', 40);
   const emissao = emissaoBruta ? emissaoBruta.slice(0, 10) : null;
