@@ -3,16 +3,6 @@ import assert from 'node:assert/strict';
 const endpoint = process.env.ASSISTANT_ENDPOINT
   ?? 'https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev';
 const modelEsperado = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
-const fonteLegal = {
-  id: 'lc214-2025-ibs-cbs',
-  titulo: 'Lei Complementar nº 214/2025 — texto compilado',
-  texto: 'Art. 1º, inciso I: fica instituído o IBS, de competência compartilhada entre Estados, Municípios e Distrito Federal, nos termos do art. 156-A da Constituição Federal. Art. 14: a União fixa a alíquota da CBS; cada Estado e cada Município fixa sua alíquota do IBS; o Distrito Federal exerce as competências estadual e municipal.',
-  tipo: 'legislacao',
-  data: '2025-01-16',
-  fonteNome: 'Planalto — Lei Complementar nº 214/2025 (texto compilado)',
-  fonteUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm',
-};
-
 async function consultar(nome, payload) {
   const inicio = Date.now();
   const response = await fetch(endpoint, {
@@ -53,6 +43,11 @@ async function consultar(nome, payload) {
   const encontradas = Array.isArray(dados.fontesExternasEncontradas) ? dados.fontesExternasEncontradas : [];
   assert.equal(dados.pesquisaExterna, true, `${nome}: pesquisa externa não retornou resultado`);
   assert.ok(encontradas.length > 0, `${nome}: a busca externa real não recuperou fontes`);
+  assert.ok(
+    encontradas.some((fonte) => /(^|\\.)gov\\.br$/i.test(new URL(fonte.url).hostname)
+      && fonte.fonteContexto === 'conteúdo textual da página recuperado'),
+    `${nome}: nenhuma fonte oficial teve o texto da página recuperado`,
+  );
   for (const fonte of encontradas) {
     assert.ok(/^https:\/\//.test(fonte.url), `${nome}: fonte externa sem HTTPS`);
     assert.ok(
@@ -61,7 +56,7 @@ async function consultar(nome, payload) {
     );
   }
 
-  const idsRecebidos = new Set([fonteLegal.id, ...externas.map((fonte) => fonte.id)]);
+  const idsRecebidos = new Set(externas.map((fonte) => fonte.id));
   assert.ok(dados.resposta.fontes.every((id) => idsRecebidos.has(id)), `${nome}: fonte citada não foi recebida`);
   for (const grupo of ['fundamentacao', 'aplicacaoPratica', 'pontosAtencao']) {
     for (const item of dados.resposta[grupo]) {
@@ -136,10 +131,10 @@ console.log('Endpoint:', endpoint);
 console.log('Modelo esperado:', modelEsperado);
 console.log('As duas consultas abaixo geram inferências reais e consomem tokens do provedor.');
 
-const perguntaInicial = 'Com base no texto legal indicado e na legislação compilada vigente, explique a diferença entre IBS e CBS quanto à competência tributária e à fixação das alíquotas. Separe o que decorre expressamente da lei do que é explicação operacional. Responda em português brasileiro e cite as fontes em cada tópico.';
+const perguntaInicial = 'Pesquise diretamente em atos normativos oficiais vigentes e explique a diferença entre IBS e CBS quanto à competência tributária e à fixação das alíquotas. Separe o que decorre expressamente da norma do que é explicação operacional. Responda em português brasileiro e cite as fontes em cada tópico.';
 const primeira = await consultar('Consulta 1 — análise e pesquisa', {
   pergunta: perguntaInicial,
-  trechos: [fonteLegal],
+  trechos: [],
   historico: [],
   locale: 'pt-BR',
   schemaVersao: 1,
@@ -156,7 +151,7 @@ console.log('Conclusão:', primeira.dados.resposta.resposta.slice(0, 700));
 const perguntaComplementar = 'Considerando a diferença entre IBS e CBS explicada anteriormente, como funciona a fixação das alíquotas estaduais e municipais do IBS e qual é o papel do Distrito Federal?';
 const segunda = await consultar('Consulta 2 — continuidade', {
   pergunta: perguntaComplementar,
-  trechos: [fonteLegal],
+  trechos: [],
   historico: [
     { role: 'user', content: perguntaInicial },
     { role: 'assistant', content: resumoHistorico(primeira.dados.resposta) },
@@ -173,4 +168,41 @@ console.log('Tokens reportados pelo provedor:', JSON.stringify(segunda.dados.uso
 console.log('Inferência no Worker:', segunda.dados.duracaoMs, 'ms; ida e volta:', segunda.totalMs, 'ms');
 console.log('Fontes externas reais:', segunda.dados.fontesExternasEncontradas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
 console.log('Conclusão:', segunda.dados.resposta.resposta.slice(0, 700));
-console.log('RESULTADO: DUAS INFERÊNCIAS REAIS APROVADAS.');
+const perguntaEmpresarial = 'Analise os impactos da Reforma Tributária em 2027 para uma distribuidora no Lucro Real. Separe o que está confirmado na legislação do que depende de dados da empresa. Aborde créditos, formação de preço e margem, fluxo de caixa, contratos, cadastro fiscal, NCM/cClassTrib e parametrização do ERP. Termine com um plano de validação prático. Não invente alíquotas, créditos ou economias.';
+const terceira = await consultar('Consulta 3 — cenário empresarial complexo', {
+  pergunta: perguntaEmpresarial,
+  trechos: [],
+  historico: [
+    { role: 'user', content: perguntaInicial },
+    { role: 'assistant', content: resumoHistorico(primeira.dados.resposta) },
+    { role: 'user', content: perguntaComplementar },
+    { role: 'assistant', content: resumoHistorico(segunda.dados.resposta) },
+  ],
+  locale: 'pt-BR',
+  schemaVersao: 1,
+});
+const conteudoEmpresarial = [
+  terceira.dados.resposta.resposta,
+  ...terceira.dados.resposta.fundamentacao.map((item) => item.descricao),
+  ...terceira.dados.resposta.aplicacaoPratica.map((item) => item.acao + ' ' + item.detalhe),
+  ...terceira.dados.resposta.pontosAtencao.map((item) => item.descricao),
+  ...terceira.dados.resposta.informacoesPendentes,
+].join(' ').toLowerCase();
+const criteriosEmpresariais = [
+  /distribuidora|distribui/,
+  /cr[eé]dit/,
+  /pre[cç]o|margem/,
+  /caixa|capital de giro/,
+  /erp|cadastro|cclasstrib|ncm/,
+  /contrat/,
+];
+const criteriosAtendidos = criteriosEmpresariais.filter((criterio) => criterio.test(conteudoEmpresarial)).length;
+assert.ok(criteriosAtendidos >= 3, 'Consulta 3: análise não abordou ao menos três dimensões empresariais solicitadas.');
+assert.ok(terceira.dados.resposta.informacoesPendentes.length > 0, 'Consulta 3: não identificou dados empresariais necessários para concluir.');
+console.log('APROVADA — consulta real de cenário empresarial complexo.');
+console.log('Critérios empresariais atendidos:', criteriosAtendidos, '/', criteriosEmpresariais.length);
+console.log('Tokens reportados pelo provedor:', JSON.stringify(terceira.dados.uso));
+console.log('Inferência no Worker:', terceira.dados.duracaoMs, 'ms; ida e volta:', terceira.totalMs, 'ms');
+console.log('Fontes oficiais recuperadas:', terceira.dados.fontesExternasEncontradas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
+console.log('Conclusão:', terceira.dados.resposta.resposta.slice(0, 700));
+console.log('RESULTADO: TRÊS INFERÊNCIAS REAIS APROVADAS.
