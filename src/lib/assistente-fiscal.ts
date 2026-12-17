@@ -7,10 +7,11 @@
  * geração de texto livre no modo local e nenhuma resposta é montada sem
  * trecho de apoio.
  *
- * O modo IA assistida é opcional. Quando existir um proxy configurado, o
- * navegador envia apenas a pergunta e os trechos públicos recuperados; a
- * resposta do modelo precisa passar por `validarRespostaIA` e, em qualquer
- * falha, a resposta local continua sendo a única exibida.
+ * O modo IA usa o proxy configurado para encaminhar a pergunta atual,
+ * referências públicas recuperadas e até oito mensagens anteriores mantidas
+ * apenas em memória durante a sessão. A resposta precisa passar por validação
+ * estrutural e por referência; em qualquer falha, a base local permanece como
+ * alternativa. Nenhum arquivo ou dado confidencial é enviado.
  */
 
 export type TipoEntradaAssistente =
