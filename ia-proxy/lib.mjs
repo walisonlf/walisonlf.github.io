@@ -254,7 +254,7 @@ export function validarSaidaIA(valor, payload) {
     && !/<[^>]+>/.test(item)
     && !/https?:\/\/\S+/i.test(item);
 
-  if (!textoSeguro(valor.resposta, LIMITE_RESPOSTA)) return null;
+  if (!textoSeguro(valor.resposta, LIMITE_RESPOSTA) || valor.resposta.trim().length < 20) return null;
 
   const idsPermitidos = new Set(payload.trechos.map((trecho) => trecho.id));
   const validarIds = (lista, obrigatorio = false) => {
