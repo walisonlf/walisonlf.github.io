@@ -84,21 +84,46 @@ function resumoHistorico(resposta) {
 }
 
 const origem = 'https://wlfsolucoesfiscais.online';
-const pagina = await fetch(origem + '/ferramentas/assistente-fiscal', {
-  headers: { 'user-agent': 'WLF-Live-Assistant-Smoke/1.0' },
-  signal: AbortSignal.timeout(20000),
-});
-assert.equal(pagina.status, 200, 'A página pública do Assistente não respondeu HTTP 200.');
-const htmlPagina = await pagina.text();
-assert.ok(htmlPagina.includes('data-assistente-historico'), 'A página pública não contém a área de conversa atualizada.');
-assert.ok(htmlPagina.includes('O que você precisa resolver?'), 'A página pública não contém o novo seletor de objetivo.');
-for (const modo of ['pesquisa', 'operacao', 'reforma']) {
-  assert.ok(htmlPagina.includes('data-assistente-modo="' + modo + '"'), 'A página pública não contém o modo ' + modo + '.');
+const marcadoresPagina = [
+  'data-assistente-historico',
+  'O que você precisa resolver?',
+  'data-assistente-modo="pesquisa"',
+  'data-assistente-modo="operacao"',
+  'data-assistente-modo="reforma"',
+  'Iniciar análise',
+  'data-assistente-xml',
+  'data-assistente-xml-autorizacao',
+];
+let pagina = null;
+let htmlPagina = '';
+let ultimoErroPagina = '';
+for (let tentativa = 1; tentativa <= 12; tentativa += 1) {
+  try {
+    pagina = await fetch(origem + '/ferramentas/assistente-fiscal', {
+      headers: {
+        'user-agent': 'WLF-Live-Assistant-Smoke/1.0',
+        'cache-control': 'no-cache',
+      },
+      signal: AbortSignal.timeout(20000),
+    });
+    htmlPagina = await pagina.text();
+    const publicada = pagina.status === 200
+      && marcadoresPagina.every((marcador) => htmlPagina.includes(marcador));
+    if (publicada) break;
+    ultimoErroPagina = 'HTTP ' + pagina.status + '; versão publicada ainda sem todos os marcadores da nova interface.';
+  } catch (erro) {
+    ultimoErroPagina = erro instanceof Error ? erro.message : 'falha de rede';
+  }
+  if (tentativa < 12) {
+    console.log('Aguardando propagação do GitHub Pages: tentativa ' + tentativa + '/12.');
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
 }
-assert.ok(htmlPagina.includes('Iniciar análise'), 'A página pública não contém a ação principal do novo formulário.');
-assert.ok(htmlPagina.includes('data-assistente-xml'), 'A página pública não contém o leitor local de XML NF-e.');
-assert.ok(htmlPagina.includes('data-assistente-xml-autorizacao'), 'A página pública não contém autorização explícita para envio do resumo.');
-console.log('APROVADO: página pública do Assistente respondeu HTTP 200.');
+assert.ok(pagina && pagina.status === 200, 'A página pública do Assistente não respondeu HTTP 200. ' + ultimoErroPagina);
+for (const marcador of marcadoresPagina) {
+  assert.ok(htmlPagina.includes(marcador), 'A página pública ainda não contém o marcador: ' + marcador + '. ' + ultimoErroPagina);
+}
+console.log('APROVADO: página pública do Assistente respondeu HTTP 200 com a versão e os controles de XML publicados.');
 
 const preflight = await fetch(endpoint, {
   method: 'OPTIONS',
