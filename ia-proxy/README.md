@@ -45,7 +45,7 @@ A classificação de certeza representa suficiência documental declarada pelo m
 
 O modelo configurado é `nvidia/nemotron-3.5-super-vl-120b-a12b`, via `https://integrate.api.nvidia.com/v1`. O request ativa o modo de raciocínio documentado pelo provedor e usa geração estruturada em JSON. O catálogo NVIDIA lista o endpoint como gratuito no momento desta revisão; disponibilidade, limites e termos de uso podem mudar.
 
-O Worker usa `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `ALLOWED_ORIGIN`, `AI_TIMEOUT_MS`, `AI_MAX_TOKENS` e `WEB_SEARCH_ENABLED`. O modelo e os limites ficam em `wrangler.toml`; a chave continua sendo Secret no Cloudflare.
+O Worker usa `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `ALLOWED_ORIGIN`, `AI_TIMEOUT_MS`, `AI_MAX_TOKENS` e `WEB_SEARCH_ENABLED`. A resposta NVIDIA é consumida por SSE (`stream: true`) e só é devolvida após acumular e validar o JSON final. O pedido ativa `reasoning_effort: low` e `stream_options.include_usage` para manter a conexão ativa durante o raciocínio e receber métricas de tokens. O modelo e os limites ficam em `wrangler.toml`; a chave continua sendo Secret no Cloudflare.
 
 ## Configuração e publicação
 
