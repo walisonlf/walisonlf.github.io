@@ -1,7 +1,7 @@
 # Assistente Fiscal Fundamentado — Etapa 4
 
 Ferramenta pública: `/ferramentas/assistente-fiscal`  
-Revisão desta documentação: 16 de dezembro de 2026
+Revisão desta documentação: 17 de dezembro de 2026
 
 ## O que foi entregue
 
@@ -22,9 +22,7 @@ texto livre, não há backend e nenhuma pergunta sai do navegador.
   aplicação ao caso concreto exige validação humana.
 - **Privacidade:** a pergunta não é salva em `localStorage` nem em histórico pela página.
   O parâmetro `?q=` apenas preenche o campo e executa a busca local (usado pelo Radar).
-- **Modo IA assistida opcional:** só aparece quando `PUBLIC_IA_ENDPOINT` é definido no
-  build com uma URL `https://`. Hoje **não está ativado** porque não há proxy publicado
-  nem hospedagem serverless configurada.
+- **Modo IA assistida:** o site é compilado com `PUBLIC_IA_ENDPOINT` apontando para o Worker Cloudflare da WLF. O Worker está publicado e usa a chave NVIDIA guardada como segredo no ambiente Cloudflare; a chave nunca é enviada ao navegador. A chamada real de ponta a ponta ainda precisa ser confirmada após a correção de URLs relativas descrita neste documento.
 
 ## Arquitetura
 
@@ -36,8 +34,9 @@ texto livre, não há backend e nenhuma pergunta sai do navegador.
 | `src/styles/assistente.css` | Estilos da página, do painel de IA e da impressão. |
 | `src/config/ferramentas.ts` e `src/config/fontes-ferramentas.ts` | Registro no catálogo (14 ferramentas) e fontes oficiais da ferramenta. |
 | `ia-proxy/lib.mjs` | Funções puras do proxy de referência (validação, prompt, extração de JSON, validação de saída, limitador em memória). |
-| `ia-proxy/handler.mjs` | Handler serverless de referência com `Request`/`Response`. **Não publicado e não conectado ao site.** |
-| `ia-proxy/README.md` e `ia-proxy/.env.example` | Contrato, passos de ativação e nomes de variáveis, sem segredos. |
+| `ia-proxy/handler.mjs` | Handler executado pelo Worker Cloudflare; valida origem, payload, limite de uso, chama a NVIDIA e valida a resposta. |
+| `ia-proxy/cloudflare-worker.mjs` | Adaptador de produção do handler para Cloudflare Workers. |
+| `wrangler.toml` e `.github/workflows/deploy-worker.yml` | Configuração pública do Worker e publicação automática; a chave NVIDIA é mantida apenas como segredo `AI_API_KEY` no Worker. |
 | `tests/assistente-fiscal.test.ts` | Testes da base, busca, recusa, payload, validação de saída, sanitização e WhatsApp. |
 | `tests/ia-proxy.test.ts` | Testes das funções puras e do handler com `fetch` simulado. |
 
@@ -63,7 +62,7 @@ interno. A base não inclui dados de clientes, arquivos ou conteúdo não public
 
 Fluxo previsto:
 
-1. A busca local recupera os trechos. Se não houver trecho, o modo IA **não** é oferecido.
+1. A página envia a pergunta e até 4 trechos públicos recuperados localmente. Quando não há trecho local suficiente, o Worker ainda pode tentar a pesquisa externa configurada.
 2. Ao clicar em “Complementar com IA assistida”, o navegador envia `POST` ao endpoint
    configurado com:
 
@@ -86,11 +85,13 @@ Fluxo previsto:
 }
 ```
 
-3. O proxy valida origem, tamanho do corpo (12 KB), pergunta, até 4 trechos com ids
+3. O Worker valida origem, tamanho do corpo (12 KB), pergunta, até 6 trechos com ids
    únicos e URLs `https`, aplica limite em memória (8/min por cliente e 40/min por
-   instância por padrão), monta prompt com dados delimitados como não confiáveis e chama
-   `${AI_BASE_URL}/chat/completions` com `AI_API_KEY`, `AI_MODEL`, `max_tokens` padrão
-   800 e timeout padrão de 15 s.
+   instância por padrão), pesquisa fontes externas quando `WEB_SEARCH_ENABLED=true`,
+   monta o prompt tratando pergunta e trechos como dados não confiáveis e chama
+   `${AI_BASE_URL}/chat/completions` com `AI_API_KEY`, `AI_MODEL`, `max_tokens` até 800
+   e timeout configurado em 20 s. Caminhos internos são convertidos para URLs HTTPS
+   absolutas antes de o navegador enviar o payload.
 4. O modelo deve responder apenas um JSON com `resposta`, `fontes` (ids dos trechos
    enviados), `tipo`, `certeza`, `limitacoes` e `validacaoHumana: true`.
 5. O proxy valida a saída: rejeita fonte fora dos ids enviados, URL não constante dos
@@ -104,22 +105,16 @@ O proxy responde `{ resposta, modelo, uso: { tokensEntrada, tokensSaida }, durac
 Esses valores são exibidos apenas quando a chamada real acontece. Nenhuma chave é enviada
 ao navegador, registrada em log ou incluída em resposta de erro.
 
-## Como ativar (quando houver hospedagem e segredo próprios aprovados)
+## Configuração de produção
 
-1. Publicar `ia-proxy/handler.mjs` em provedor serverless com adaptador para
-   `Request`/`Response` (Netlify Functions, Vercel Edge, Cloudflare Workers ou Node 22+).
-2. Configurar no provedor: `AI_API_KEY` (segredo), `AI_BASE_URL`, `AI_MODEL`,
-   `ALLOWED_ORIGIN=https://wlfsolucoesfiscais.online`, e opcionalmente `AI_TIMEOUT_MS` e
-   `AI_MAX_TOKENS`.
-3. Definir `PUBLIC_IA_ENDPOINT=https://<proxy>/...` no ambiente de build do site.
-4. Rodar `npm run verify`, publicar e testar: pergunta com base, pergunta sem base,
-   bloqueio de origem, limite de taxa, falha simulada do provedor e confirmação de que a
-   resposta local permanece quando o proxy falha.
-5. Acompanhar uso e abuso. O limitador em memória é a primeira barreira; em produção com
-   várias instâncias, usar limite do provedor e/ou armazenamento compartilhado.
+- Worker: `https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev`.
+- Provedor e modelo configurados: NVIDIA API, `nvidia/nemotron-3.5-bolt-e4b`.
+- `AI_API_KEY` é segredo do Worker Cloudflare; `AI_BASE_URL`, `AI_MODEL`, `ALLOWED_ORIGIN`, `AI_TIMEOUT_MS`, `AI_MAX_TOKENS` e `WEB_SEARCH_ENABLED` são configurações do ambiente.
+- Pesquisa externa: DuckDuckGo HTML com allowlist de domínios oficiais e técnicos, sem chave adicional.
+- O site é compilado com `PUBLIC_IA_ENDPOINT` apontando para o Worker. A chamada é feita por POST e a chave permanece no servidor.
+- A publicação do Worker foi confirmada. A validação do PR #17 passou em tipos, testes, build, links internos e SEO. A execução de publicação do Pages para o commit de integração deve ser conferida separadamente; também é necessário um teste real de pergunta para validar NVIDIA e busca externa ao vivo.
 
-Sem `PUBLIC_IA_ENDPOINT`, o bloco de IA nem é renderizado na página e o site continua
-100% estático e local.
+O endpoint do Worker é público, mas aceita somente os métodos e origens configurados. O modo local continua disponível caso a chamada assistida falhe.
 
 ## Segurança, privacidade e limites
 
@@ -140,8 +135,7 @@ Sem `PUBLIC_IA_ENDPOINT`, o bloco de IA nem é renderizado na página e o site c
 
 ## O que não está ativo / o que não foi medido
 
-- O proxy `ia-proxy/` **não foi publicado** e o site não faz chamadas reais de IA para o
-  assistente. Não há `PUBLIC_IA_ENDPOINT` configurado.
+- A existência do Worker e a compilação do site com o endpoint não substituem o teste real de ponta a ponta com uma pergunta. Até esse teste, não declarar a resposta NVIDIA ou a pesquisa externa ao vivo como validadas.
 - Não há medição real de tokens, latência ou custo do Assistente Fiscal em modo IA nesta
   etapa. Os testes do proxy usam `fetch` simulado e verificam apenas contrato e
   comportamentos de erro; os números exibidos em testes são fictícios.
@@ -173,9 +167,8 @@ Sem `PUBLIC_IA_ENDPOINT`, o bloco de IA nem é renderizado na página e o site c
 
 ## Pendências e próximos passos
 
-- Aprovar hospedagem serverless e segredo próprio se o modo IA assistida for ativado.
-- Definir limites de custo/uso e um teste real supervisionado antes de tornar o proxy
-  público.
+- Executar teste real supervisionado no Assistente Fiscal, confirmando resposta NVIDIA, pesquisa externa e links das fontes.
+- Monitorar limites de uso e custo do Worker e do provedor; manter validação humana nas respostas.
 - Revisar periodicamente a base quando guias, glossário, planos, casos ou notícias do
   Radar forem atualizados.
 - GSC/GA e número de registro CRC continuam pendentes de dados reais fornecidos pelo
