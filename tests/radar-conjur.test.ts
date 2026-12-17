@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { basename } from 'node:path';
 
 import { fontes, CATEGORIAS, RELEVANCIAS } from '../radar/sources.config.mjs';
+import { limparRodapeWordPress } from '../radar/lib/limpeza-fonte.mjs';
 import { parseFeed } from '../radar/lib/parse.mjs';
 import { classificarItem, sugerirSegmentos } from '../radar/lib/classify.mjs';
 import { SEGMENTOS_AFETADOS } from '../radar/lib/ai.mjs';
@@ -16,6 +18,35 @@ import { montarFrontmatter } from '../radar/lib/store.mjs';
 
 const FIXTURE = readFileSync(new URL('./fixtures/conjur-tributario.xml', import.meta.url), 'utf8');
 const FONTE_CONJUR = fontes.find((fonte) => fonte.id === 'conjur-tributario')!;
+
+function lerNoticiaPublicada(nome: string, dir: URL) {
+  const texto = readFileSync(new URL(nome, dir), 'utf8');
+  const corte = texto.indexOf('\n---\n', 4);
+  assert.ok(corte > 0, `${nome}: frontmatter inválido`);
+  const bloco = texto.slice(0, corte);
+  const campos: Record<string, unknown> = {};
+  for (const linha of bloco.split(/\r?\n/)) {
+    const match = linha.match(/^([a-zA-Z0-9_]+):\s*(.*)$/);
+    if (!match) continue;
+    const bruto = match[2]!.trim();
+    let valor: unknown = bruto;
+    if (bruto.startsWith('"') && bruto.endsWith('"')) {
+      try {
+        valor = JSON.parse(bruto);
+      } catch {
+        valor = bruto.slice(1, -1);
+      }
+    } else if (bruto === 'true') {
+      valor = true;
+    } else if (bruto === 'false') {
+      valor = false;
+    } else if (bruto === 'null') {
+      valor = null;
+    }
+    campos[match[1]!] = valor;
+  }
+  return { nome, texto, bloco, corpo: texto.slice(corte), campos };
+}
 
 const ORIGINAIS = [
   'rfb-noticias',
@@ -389,26 +420,151 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
     assert.ok(schema.includes(campo), `schema sem campo ${campo}`);
   }
 });
+test('conjur: acervo publicado é íntegro, sem duplicações e preserva a classificação editorial', () => {
+  const dir = new URL('../src/content/news/', import.meta.url);
+  const arquivos = readdirSync(dir).filter((nome) => nome.endsWith('.md')).sort();
+  assert.ok(arquivos.length > 0, 'deve existir acervo publicado');
+
+  const noticias = arquivos.map((nome) => lerNoticiaPublicada(nome, dir));
+  const analises = noticias.filter((noticia) => noticia.campos.naturezaFonte === 'analise_juridica');
+  const oficiais = noticias.filter(
+    (noticia) => !noticia.campos.naturezaFonte || noticia.campos.naturezaFonte === 'oficial',
+  );
+  assert.ok(oficiais.length > 0, 'deve haver publicações oficiais');
+  assert.ok(analises.length > 0, 'deve haver análises complementares');
+  assert.equal(
+    oficiais.length + analises.length,
+    noticias.length,
+    'toda publicação deve ser classificada como oficial ou análise complementar',
+  );
+
+  for (const noticia of noticias) {
+    const { campos, nome } = noticia;
+    assert.equal(campos.id, nome.replace(/\.md$/, ''), `${nome}: id deve coincidir com o arquivo`);
+    for (const campo of ['titulo', 'fonte', 'fonteId', 'url', 'publicadoEm']) {
+      assert.ok(String(campos[campo] ?? '').trim(), `${nome}: campo obrigatório ausente: ${campo}`);
+    }
+    assert.match(String(campos.url), /^https?:\/\//, `${nome}: URL inválida`);
+    assert.ok(!Number.isNaN(Date.parse(String(campos.publicadoEm))), `${nome}: data de publicação inválida`);
+
+    if (campos.naturezaFonte !== undefined) {
+      assert.ok(
+        NATUREZAS_FONTE.includes(String(campos.naturezaFonte)),
+        `${nome}: natureza de fonte inválida`,
+      );
+    }
+    if (campos.statusVerificacao !== undefined) {
+      assert.ok(
+        STATUS_VERIFICACAO.includes(String(campos.statusVerificacao)),
+        `${nome}: status de verificação inválido`,
+      );
+    }
+    if (campos.fonteId === 'conjur-tributario') {
+      assert.equal(campos.naturezaFonte, 'analise_juridica', `${nome}: ConJur deve ser análise complementar`);
+      assert.notEqual(
+        campos.statusVerificacao,
+        'confirmada_fonte_oficial',
+        `${nome}: análise não pode ser promovida a confirmação oficial`,
+      );
+    }
+    if (campos.naturezaFonte === 'analise_juridica') {
+      assert.equal(campos.fonteId, 'conjur-tributario', `${nome}: análise complementar deve vir da ConJur`);
+      assert.ok(
+        STATUS_VERIFICACAO.includes(String(campos.statusVerificacao)),
+        `${nome}: análise sem status de verificação válido`,
+      );
+      assert.notEqual(
+        campos.statusVerificacao,
+        'confirmada_fonte_oficial',
+        `${nome}: análise não pode ser promovida a confirmação oficial`,
+      );
+    }
+  }
+
+  const urls = new Map<string, string>();
+  const titulos = new Map<string, string>();
+  for (const noticia of noticias) {
+    const url = new URL(String(noticia.campos.url));
+    url.hash = '';
+    url.search = '';
+    const chaveUrl = `${url.protocol}//${url.host}${url.pathname.replace(/\/+$/, '')}`.toLowerCase();
+    assert.equal(urls.has(chaveUrl), false, `${noticia.nome}: URL duplicada de ${urls.get(chaveUrl)}`);
+    urls.set(chaveUrl, noticia.nome);
+
+    const chaveTitulo = String(noticia.campos.titulo)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+    assert.equal(
+      titulos.has(chaveTitulo),
+      false,
+      `${noticia.nome}: título duplicado de ${titulos.get(chaveTitulo)}`,
+    );
+    titulos.set(chaveTitulo, noticia.nome);
+  }
+
+  const estado = JSON.parse(
+    readFileSync(new URL('../radar/state.json', import.meta.url), 'utf8'),
+  ) as { itens?: Record<string, { arquivo?: string }> };
+  const itensEstado = Object.entries(estado.itens ?? {});
+  assert.ok(
+    itensEstado.length >= noticias.length,
+    'state.json deve conter o acervo publicado e o histórico de deduplicação',
+  );
+  const arquivados = new Set(
+    readdirSync(new URL('../radar/arquivo/noticias/', import.meta.url))
+      .filter((nome) => nome.endsWith('.md')),
+  );
+
+  for (const noticia of noticias) {
+    const registro = estado.itens?.[String(noticia.campos.id)];
+    assert.ok(registro, `${noticia.nome}: publicação sem registro no state.json`);
+    assert.equal(
+      basename(String(registro.arquivo ?? '')),
+      noticia.nome,
+      `${noticia.nome}: state.json aponta para outro arquivo`,
+    );
+  }
+  for (const [id, registro] of itensEstado) {
+    const nome = basename(String(registro.arquivo ?? ''));
+    if (!nome) continue;
+    assert.ok(
+      arquivos.includes(nome) || arquivados.has(nome),
+      `state.json: item ${id} sem arquivo publicado ou arquivado (${nome})`,
+    );
+  }
+});
+
 test('conjur: itens publicados têm resumoOficial sem rodapé automático do WordPress', () => {
   const dir = new URL('../src/content/news/', import.meta.url);
   const arquivos = readdirSync(dir).filter((nome) => nome.endsWith('.md'));
-  assert.equal(arquivos.length, 61, 'acervo publicado preservado com 61 itens');
-  const analises = arquivos.filter((nome) => {
-    const texto = readFileSync(new URL(nome, dir), 'utf8');
-    return /^naturezaFonte: "analise_juridica"$/m.test(texto);
-  });
-  assert.equal(analises.length, 10, '10 análises ConJur preservadas');
-  for (const nome of analises) {
-    const texto = readFileSync(new URL(nome, dir), 'utf8');
-    const corte = texto.indexOf('\n---\n', 4);
-    assert.ok(corte > 0, `${nome}: frontmatter inválido`);
-    const frontmatter = texto.slice(0, corte);
-    const corpo = texto.slice(corte);
+  assert.ok(arquivos.length > 0, 'deve existir acervo publicado');
+
+  const analises: string[] = [];
+  for (const nome of arquivos) {
+    const { bloco, corpo, campos } = lerNoticiaPublicada(nome, dir);
     assert.ok(
-      !/apareceu primeiro em|O post /i.test(frontmatter),
+      !/apareceu primeiro em|O post /i.test(bloco),
       `${nome}: frontmatter ainda tem rodapé automático do WordPress`,
     );
-    assert.ok(frontmatter.includes('resumoOficial: "'), `${nome}: resumoOficial ausente`);
-    assert.ok(corpo.includes('**Fonte da análise:**'), `${nome}: corpo original preservado`);
+    assert.ok(bloco.includes('resumoOficial: "'), `${nome}: resumoOficial ausente`);
+    if (campos.naturezaFonte === 'analise_juridica') {
+      analises.push(nome);
+      assert.ok(String(campos.resumoOficial ?? '').trim(), `${nome}: resumoOficial vazio`);
+      assert.ok(corpo.includes('**Fonte da análise:**'), `${nome}: corpo original preservado`);
+    }
   }
+  assert.ok(analises.length > 0, 'deve haver análises complementares publicadas');
+});
+
+test('conjur: limpeza de rodapé WordPress preserva o texto útil da sinopse', () => {
+  assert.equal(
+    limparRodapeWordPress('Trecho útil da matéria. O post Título apareceu primeiro em Consultor Jurídico .'),
+    'Trecho útil da matéria.',
+  );
+  assert.equal(limparRodapeWordPress('The post Title appeared first on Example.'), '');
+  assert.equal(limparRodapeWordPress('  Texto sem rodapé.  '), 'Texto sem rodapé.');
+  assert.equal(limparRodapeWordPress(null), '');
 });
