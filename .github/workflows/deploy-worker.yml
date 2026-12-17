@@ -34,3 +34,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Testar chamadas reais ao Worker, pesquisa e NVIDIA
+        run: node tests/live-assistant-smoke.mjs
+        env:
+          ASSISTANT_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev
