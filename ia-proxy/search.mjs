@@ -111,7 +111,7 @@ const ORIENTACOES_REFORMA_RECEITA = [
     id: 'web-rfb-orientacoes-reforma',
     titulo: 'Receita Federal — Reforma Tributária: orientações oficiais sobre IBS e CBS',
     tipo: 'guia',
-    data: '2026-12-17',
+    data: new Date().toISOString().slice(0, 10),
     fonteNome: 'Receita Federal do Brasil — orientações da Reforma Tributária',
     fonteUrl: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/orientacoes-da-reforma-tributaria',
   },
@@ -130,6 +130,14 @@ async function pesquisarOrientacoesOficiaisReforma(pergunta, fetchImpl) {
   }));
 }
 
+async function pesquisarFontesDiretasReforma(pergunta, fetchImpl) {
+  const [normas, orientacoes] = await Promise.all([
+    pesquisarNormasPrimarias(pergunta, fetchImpl),
+    pesquisarOrientacoesOficiaisReforma(pergunta, fetchImpl),
+  ]);
+  return [...normas, ...orientacoes];
+}
+
 export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   const dominios = [...DOMINIOS_OFICIAIS, ...DOMINIOS_TECNICOS];
   const filtro = dominios.map((d) => 'site:' + d).join(' OR ');
@@ -143,7 +151,7 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
       signal: AbortSignal.timeout(8500),
     });
   } catch {
-    return pesquisarNormasPrimarias(pergunta, fetchImpl);
+    return pesquisarFontesDiretasReforma(pergunta, fetchImpl);
   }
   if (!resposta.ok) return pesquisarNormasPrimarias(pergunta, fetchImpl);
   const html = await resposta.text();
@@ -171,9 +179,8 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   // Consulta atos primários mesmo quando o índice trouxe resultados. Assim,
   // uma busca secundária não ocupa o lugar da norma oficial nem deixa o modelo
   // trabalhar apenas com título/resumo quando o texto normativo está acessível.
-  const normasPrimarias = await pesquisarNormasPrimarias(pergunta, fetchImpl);
-  const orientacoesOficiais = await pesquisarOrientacoesOficiaisReforma(pergunta, fetchImpl);
-  for (const fonte of [...normasPrimarias, ...orientacoesOficiais]) {
+  const fontesDiretas = await pesquisarFontesDiretasReforma(pergunta, fetchImpl);
+  for (const fonte of fontesDiretas) {
     const existente = resultados.findIndex((item) => item.fonteUrl === fonte.fonteUrl);
     if (existente >= 0) {
       resultados[existente] = { ...resultados[existente], ...fonte, prioridadeOficial: true };
