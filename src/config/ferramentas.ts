@@ -213,7 +213,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'assistente-fiscal',
     nome: 'Assistente Fiscal Fundamentado',
     nomeCurto: 'Assistente fiscal',
-    tituloSeo: 'Assistente fiscal com fontes e limites',
+    tituloSeo: 'Assistente Fiscal com IA e fontes',
     resumo:
       'Faça uma pergunta fiscal e receba uma resposta apoiada na base WLF e em pesquisa externa, com referências identificadas quando disponíveis.',
     descricao:
