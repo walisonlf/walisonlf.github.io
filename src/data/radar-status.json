@@ -1,25 +1,24 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-17T09:48:06.601Z",
-  "ultimaExecucaoOk": "2026-12-17T09:48:06.601Z",
-  "itensDeduplicados": 77,
+  "ultimaTentativa": "2026-12-17T19:45:25.612Z",
+  "ultimaExecucaoOk": "2026-12-17T19:45:25.612Z",
+  "itensDeduplicados": 82,
   "totalNovos": 5,
   "iaUtilizada": true,
   "ia": {
     "habilitada": true,
     "verificacaoAtiva": true,
-    "itensAnalisados": 4,
-    "itensVerificados": 3,
+    "itensAnalisados": 1,
+    "itensVerificados": 0,
     "verificacoesEmCache": 0,
     "modelos": [
-      "nvidia/nemotron-3.5-super-vl-120b-a12b",
-      "moonshotai/kimi-k3.1-pro"
+      "nvidia/nemotron-3.5-super-vl-120b-a12b"
     ],
-    "tentativas": 7,
+    "tentativas": 1,
     "fallbacks": 0,
-    "latenciaMediaMs": 47882,
-    "tokensEntrada": 8977,
-    "tokensSaida": 16492,
+    "latenciaMediaMs": 64468,
+    "tokensEntrada": 1297,
+    "tokensSaida": 5071,
     "custoEstimadoUsd": null,
     "orcamentoEsgotado": true
   },
@@ -28,12 +27,12 @@
       "id": "rfb-noticias",
       "nome": "Receita Federal — Últimas notícias",
       "tipo": "rss",
-      "ok": true,
-      "itensLidos": 4,
-      "itensNovos": 2,
-      "duracaoMs": 201294,
-      "erro": null,
-      "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
+      "ok": false,
+      "itensLidos": 0,
+      "itensNovos": 0,
+      "duracaoMs": 2872,
+      "erro": "fetch failed",
+      "observacao": null
     },
     {
       "id": "cgibs-noticias",
@@ -42,7 +41,7 @@
       "ok": true,
       "itensLidos": 8,
       "itensNovos": 0,
-      "duracaoMs": 940,
+      "duracaoMs": 1498,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -51,9 +50,9 @@
       "nome": "CGIBS — Atos Conjuntos",
       "tipo": "html",
       "ok": true,
-      "itensLidos": 15,
+      "itensLidos": 18,
       "itensNovos": 0,
-      "duracaoMs": 890,
+      "duracaoMs": 1040,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -64,7 +63,7 @@
       "ok": true,
       "itensLidos": 15,
       "itensNovos": 0,
-      "duracaoMs": 158,
+      "duracaoMs": 1363,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -75,7 +74,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 1023,
+      "duracaoMs": 223,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -86,7 +85,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 146,
+      "duracaoMs": 213,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -94,12 +93,12 @@
       "id": "nfse-noticias",
       "nome": "Portal Nacional da NFS-e — Notícias",
       "tipo": "json",
-      "ok": true,
-      "itensLidos": 14,
+      "ok": false,
+      "itensLidos": 0,
       "itensNovos": 0,
-      "duracaoMs": 620,
-      "erro": null,
-      "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
+      "duracaoMs": 3112,
+      "erro": "fetch failed",
+      "observacao": null
     },
     {
       "id": "conjur-tributario",
@@ -107,11 +106,11 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 10,
-      "itensNovos": 3,
-      "duracaoMs": 150622,
+      "itensNovos": 5,
+      "duracaoMs": 360823,
       "erro": null,
       "observacao": "Feed RSS oficial da seção Tributário (análise jurídica complementar; sem coleta da página do artigo e sem reprodução do texto integral)."
     }
   ],
-  "aviso": null
+  "aviso": "2 de 8 fonte(s) falharam nesta execução: rfb-noticias, nfse-noticias. O conteúdo anterior foi preservado."
 }

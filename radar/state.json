@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-17T09:48:06.601Z",
+  "atualizadoEm": "2026-12-17T19:45:25.612Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -771,6 +771,56 @@
       "publicadoEm": "2026-12-17T00:24:19.000Z",
       "primeiraColeta": "2026-12-17T09:48:06.601Z",
       "arquivo": "src/content/news/2026-12-17-ec-n-143-de-2026-a-constitucionalizacao-do-pay-as-you-go-e2869627.md"
+    },
+    "2026-12-17-receita-veda-uso-de-creditos-judiciais-de-pis-e-cofins-para-quitar-c-bb8095f9": {
+      "url": "https://conjur.com.br/2026-dez-17/receita-veda-uso-de-creditos-judiciais-de-pis-e-cofins-para-quitar-cbs/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-17/receita-veda-uso-de-creditos-judiciais-de-pis-e-cofins-para-quitar-cbs",
+      "chaveTitulo": "receita veda uso de creditos judiciais de pis e cofins para quitar cbs",
+      "titulo": "Receita veda uso de créditos judiciais de PIS e Cofins para quitar CBS",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-17T17:34:39.000Z",
+      "primeiraColeta": "2026-12-17T19:45:25.612Z",
+      "arquivo": "src/content/news/2026-12-17-receita-veda-uso-de-creditos-judiciais-de-pis-e-cofins-para-quitar-c-bb8095f9.md"
+    },
+    "2026-12-17-retencao-de-4-8-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-ant-2e10bb7e": {
+      "url": "https://conjur.com.br/2026-dez-17/retencao-de-48-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-antecipacao-tributaria/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-17/retencao-de-48-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-antecipacao-tributaria",
+      "chaveTitulo": "retencao de 4 8 de ir na terceirizacao de mao de obra limites da antecipacao",
+      "titulo": "Retenção de 4,8% de IR na terceirização de mão de obra: limites da antecipação",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-17T16:19:27.000Z",
+      "primeiraColeta": "2026-12-17T19:45:25.612Z",
+      "arquivo": "src/content/news/2026-12-17-retencao-de-4-8-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-ant-2e10bb7e.md"
+    },
+    "2026-12-17-stf-julga-decisao-que-negou-adiamento-da-reforma-tributaria-9efdb9fc": {
+      "url": "https://conjur.com.br/2026-dez-17/embargado-ate-11h-stf-comeca-a-analisar-decisao-que-negou-adiamento-da-reforma-tributaria/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-17/embargado-ate-11h-stf-comeca-a-analisar-decisao-que-negou-adiamento-da-reforma-tributaria",
+      "chaveTitulo": "stf julga decisao que negou adiamento da reforma tributaria",
+      "titulo": "STF julga decisão que negou adiamento da reforma tributária",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-17T13:13:57.000Z",
+      "primeiraColeta": "2026-12-17T19:45:25.612Z",
+      "arquivo": "src/content/news/2026-12-17-stf-julga-decisao-que-negou-adiamento-da-reforma-tributaria-9efdb9fc.md"
+    },
+    "2026-12-17-nao-ha-acao-contra-quem-nao-resiste-a-pretensao-nem-tem-poderes-para-de2ce1f1": {
+      "url": "https://conjur.com.br/2026-dez-17/nao-ha-acao-contra-quem-nao-resiste-a-pretensao-nem-tem-poderes-para-adimpli-la/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-17/nao-ha-acao-contra-quem-nao-resiste-a-pretensao-nem-tem-poderes-para-adimpli-la",
+      "chaveTitulo": "nao ha acao contra quem nao resiste a pretensao nem tem poderes para cumprir",
+      "titulo": "Não há ação contra quem não resiste à pretensão nem tem poderes para cumprir",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-17T12:18:33.000Z",
+      "primeiraColeta": "2026-12-17T19:45:25.612Z",
+      "arquivo": "src/content/news/2026-12-17-nao-ha-acao-contra-quem-nao-resiste-a-pretensao-nem-tem-poderes-para-de2ce1f1.md"
+    },
+    "2026-12-17-contribuicao-previdenciaria-incide-sobre-horas-extras-do-setor-priva-e8366fd8": {
+      "url": "https://conjur.com.br/2026-dez-17/contribuicao-previdenciaria-ainda-incide-sobre-horas-extras-para-empresas-privadas/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-17/contribuicao-previdenciaria-ainda-incide-sobre-horas-extras-para-empresas-privadas",
+      "chaveTitulo": "contribuicao previdenciaria incide sobre horas extras do setor privado",
+      "titulo": "Contribuição previdenciária incide sobre horas extras do setor privado",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-17T11:54:59.000Z",
+      "primeiraColeta": "2026-12-17T19:45:25.612Z",
+      "arquivo": "src/content/news/2026-12-17-contribuicao-previdenciaria-incide-sobre-horas-extras-do-setor-priva-e8366fd8.md"
     }
   }
 }
