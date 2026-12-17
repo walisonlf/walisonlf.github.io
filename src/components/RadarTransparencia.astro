@@ -5,7 +5,6 @@ import {
   descricaoStatusVerificacao,
   rotuloStatusVerificacao,
   statusRadar,
-  statusVerificacaoDaNoticia,
   type StatusVerificacaoRadar,
 } from '../data/radar';
 import { formatarDataHora } from '../lib/format';
@@ -24,21 +23,9 @@ const comApoioIA = noticias.filter((noticia) => noticia.data.origemResumo === 'i
 const verificadasIA = noticias.filter(
   (noticia) => noticia.data.origemResumo === 'ia' && noticia.data.verificado,
 ).length;
-const verificadas = noticias.filter((noticia) => noticia.data.verificado).length;
-const parciais = noticias.filter((noticia) => noticia.data.iaVerificacao === 'parcial').length;
-const naoConfirmadas = noticias.filter(
-  (noticia) =>
-    noticia.data.origemResumo === 'ia' &&
-    !noticia.data.verificado &&
-    noticia.data.iaVerificacao !== 'parcial',
-).length;
-const semAnaliseIA = total - comApoioIA;
 const revisados = noticias.filter((noticia) => noticia.data.revisado).length;
 const analises = noticias.filter(
   (noticia) => (noticia.data.naturezaFonte ?? 'oficial') !== 'oficial',
-).length;
-const aguardandoConfirmacao = noticias.filter(
-  (noticia) => statusVerificacaoDaNoticia(noticia.data) === 'aguardando_confirmacao',
 ).length;
 const statusRadarOrdem: StatusVerificacaoRadar[] = [
   'fonte_original_localizada',
@@ -47,7 +34,6 @@ const statusRadarOrdem: StatusVerificacaoRadar[] = [
   'interpretacao_preliminar',
   'aguardando_confirmacao',
 ];
-const ia = statusRadar.ia;
 const ultimaExecucao = statusRadar.ultimaExecucaoOk
   ? formatarDataHora(statusRadar.ultimaExecucaoOk)
   : null;
@@ -60,12 +46,10 @@ const percentual = comApoioIA > 0 ? Math.round((verificadasIA / comApoioIA) * 10
     <div>
       <h3 id="transparencia-titulo">Painel de transparência da IA</h3>
       <p class="small muted">
-        Itens com apoio de IA são submetidos a uma segunda conferência contra o texto da fonte
-        quando há modelo e orçamento disponíveis. Sem trecho de apoio localizado, o item não recebe
-        o selo de fidelidade conferida e fica marcado como não verificado. O status de verificação
-        é aditivo e separa fonte original localizada, confirmação em fonte oficial, análise
-        jornalística/jurídica complementar (ConJur), interpretação preliminar e aguardo de
-        confirmação oficial.
+        Alguns resumos passam por uma segunda conferência automática contra o texto da fonte.
+        Quando essa conferência não localiza um trecho de apoio, o item permanece sinalizado para
+        leitura cuidadosa. O painel também diferencia publicações oficiais, análises externas e
+        itens que ainda aguardam confirmação.
       </p>
     </div>
   </header>
