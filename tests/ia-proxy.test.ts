@@ -278,6 +278,10 @@ test('proxy: normaliza variações de nomes da saída sem enfraquecer validaçã
   const tipoConceitual = validarSaidaIA({ ...SAIDA, tipo: 'diferenca_conceitual' }, PAYLOAD);
   assert.ok(tipoConceitual);
   assert.equal(tipoConceitual.tipo, 'guia');
+
+  const tipoInterpretacao = validarSaidaIA({ ...SAIDA, tipo: 'interpretacao_legal' }, PAYLOAD);
+  assert.ok(tipoInterpretacao);
+  assert.equal(tipoInterpretacao.tipo, 'analise_juridica');
 });
 
 test('proxy: handler responde com saída validada e não expõe a chave', async () => {
