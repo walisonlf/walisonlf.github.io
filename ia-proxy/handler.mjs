@@ -211,6 +211,22 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
         fontesPrimeiras: Array.isArray(lista[0]?.fontes) ? lista[0].fontes.slice(0, 3) : null,
       }
     : null;
+  const resumoCampoTexto = (campo, limite) => ({
+    tipo: typeof campo,
+    caracteres: typeof campo === 'string' ? campo.trim().length : null,
+    excedeLimite: typeof campo === 'string' ? campo.trim().length > limite : null,
+    vazio: typeof campo === 'string' ? campo.trim().length === 0 : null,
+    contemUrl: typeof campo === 'string' ? /https?:\\/\\/\\S+/i.test(campo) : null,
+    contemHtml: typeof campo === 'string' ? /<[^>]+>/.test(campo) : null,
+  });
+  const resumoAplicacoes = Array.isArray(valor.aplicacaoPratica)
+    ? valor.aplicacaoPratica.slice(0, 4).map((item, indice) => ({
+        item: indice + 1,
+        chaves: item && typeof item === 'object' ? Object.keys(item).slice(0, 10) : [],
+        acao: resumoCampoTexto(item?.acao ?? item?.titulo, 140),
+        detalhe: resumoCampoTexto(item?.detalhe ?? item?.descricao, 800),
+      }))
+    : null;
 
   return {
     jsonParseado: true,
@@ -228,6 +244,7 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
       tipo: Array.isArray(valor.aplicacaoPratica) ? 'array' : typeof valor.aplicacaoPratica,
       quantidade: Array.isArray(valor.aplicacaoPratica) ? valor.aplicacaoPratica.length : null,
       primeiroItem: primeiro(valor.aplicacaoPratica),
+      itens: resumoAplicacoes,
     },
     pontosAtencao: {
       tipo: Array.isArray(valor.pontosAtencao) ? 'array' : typeof valor.pontosAtencao,
