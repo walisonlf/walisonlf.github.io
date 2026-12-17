@@ -17,9 +17,9 @@ function decodificarHtml(valor) {
     .replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&nbsp;/g, ' ');
 }
-function textoLimpo(valor) {
+function textoLimpo(valor, limite = 1100) {
   return decodificarHtml(String(valor ?? '').replace(/<[^>]*>/g, ' '))
-    .replace(/\s+/g, ' ').trim().slice(0, 1100);
+    .replace(/\s+/g, ' ').trim().slice(0, limite);
 }
 function classificarUrl(href) {
   try {
@@ -48,13 +48,16 @@ async function enriquecerComConteudo(item, fetchImpl) {
     if (!resposta.ok || !/text\/html|application\/xhtml\+xml/i.test(tipo)) return item;
 
     const html = await resposta.text();
-    const corpo = html
+    // Prioriza o corpo semântico do documento para reduzir menus e elementos
+    // de navegação misturados ao texto normativo recuperado.
+    const principal = html.match(/<(main|article)\b[^>]*>([\s\S]*?)<\/\1>/i)?.[2] ?? html;
+    const corpo = principal
       .replace(/<!--[\s\S]*?-->/g, ' ')
       .replace(/<(script|style|noscript|svg|header|footer|nav|aside|form|iframe)[^>]*>[\s\S]*?<\/\1>/gi, ' ')
       .replace(/<br\s*\/?>(?=.)/gi, ' ')
       .replace(/<\/(p|div|li|h[1-6]|article|section|tr)>/gi, '. ')
       .replace(/<[^>]+>/g, ' ');
-    const texto = textoLimpo(corpo);
+    const texto = textoLimpo(corpo, 1500);
     if (texto.length < 180) return item;
 
     const combinado = [item.texto, texto]
