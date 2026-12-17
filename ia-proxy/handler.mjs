@@ -20,6 +20,49 @@ import {
   LIMITE_CORPO,
 } from './lib.mjs';
 
+const SCHEMA_RESPOSTA_FISCAL = {
+  type: 'json_schema',
+  json_schema: {
+    name: 'wlf_resposta_fiscal',
+    strict: true,
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        resposta: { type: 'string' },
+        fundamentacao: {
+          type: 'array', maxItems: 4,
+          items: { type: 'object', additionalProperties: false, properties: {
+            titulo: { type: 'string' }, descricao: { type: 'string' },
+            fontes: { type: 'array', items: { type: 'string' } },
+          }, required: ['titulo', 'descricao', 'fontes'] },
+        },
+        aplicacaoPratica: {
+          type: 'array', maxItems: 4,
+          items: { type: 'object', additionalProperties: false, properties: {
+            acao: { type: 'string' }, detalhe: { type: 'string' },
+            fontes: { type: 'array', items: { type: 'string' } },
+          }, required: ['acao', 'detalhe', 'fontes'] },
+        },
+        pontosAtencao: {
+          type: 'array', maxItems: 4,
+          items: { type: 'object', additionalProperties: false, properties: {
+            nivel: { type: 'string', enum: ['alto', 'medio', 'baixo', 'informativo'] },
+            descricao: { type: 'string' }, fontes: { type: 'array', items: { type: 'string' } },
+          }, required: ['nivel', 'descricao', 'fontes'] },
+        },
+        informacoesPendentes: { type: 'array', maxItems: 5, items: { type: 'string' } },
+        fontes: { type: 'array', items: { type: 'string' } },
+        tipo: { type: 'string', enum: ['legislacao', 'regulamentacao', 'guia', 'glossario', 'analise_juridica', 'radar', 'caso', 'plano', 'central'] },
+        certeza: { type: 'string', enum: ['alta', 'media', 'baixa'] },
+        limitacoes: { type: 'array', maxItems: 5, items: { type: 'string' } },
+        validacaoHumana: { type: 'boolean', enum: [true] },
+      },
+      required: ['resposta', 'fundamentacao', 'aplicacaoPratica', 'pontosAtencao', 'informacoesPendentes', 'fontes', 'tipo', 'certeza', 'limitacoes', 'validacaoHumana'],
+    },
+  },
+};
+
 function cabecalhosBase() {
   return {
     'content-type': 'application/json; charset=utf-8',
@@ -352,7 +395,7 @@ export function criarHandler({
           stream: true,
           stream_options: { include_usage: true },
           reasoning_effort: 'none',
-          response_format: { type: 'json_object' },
+          response_format: SCHEMA_RESPOSTA_FISCAL,
           skip_special_tokens: false,
         }),
         signal: controlador.signal,
