@@ -476,7 +476,7 @@ export function validarRespostaIA(
     typeof item === 'string'
     && item.trim().length > 0
     && item.trim().length <= max
-    && !/<script|javascript:|onerror\\s*=|onload\\s*=/i.test(item);
+    && !/<script|javascript:|onerror\s*=|onload\s*=/i.test(item);
 
   if (!textoValido(bruto.resposta, LIMITE_RESPOSTA_IA)) return null;
   const idsPermitidos = new Set([...permitidos.ids, ...(permitidos.fontesExternas ?? []).map((fonte) => fonte.id)]);
@@ -505,7 +505,7 @@ export function validarRespostaIA(
     if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
     const obj = item as Record<string, unknown>;
     if (!textoValido(obj.titulo, 120) || !textoValido(obj.descricao, 1000)) return null;
-    const ids = validarFontes(obj.fontes ?? []);
+    const ids = validarFontes(obj.fontes, true);
     if (!ids || ids.some((id) => !fontes.includes(id))) return null;
     fundamentacao.push({ titulo: obj.titulo.trim(), descricao: obj.descricao.trim(), fontes: ids });
   }
