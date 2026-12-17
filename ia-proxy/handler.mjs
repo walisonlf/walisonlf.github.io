@@ -210,6 +210,86 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
   };
 }
 
+
+function schemaRespostaFiscal() {
+  const fontes = {
+    type: 'array',
+    minItems: 1,
+    maxItems: 8,
+    items: { type: 'string' },
+  };
+  const texto = { type: 'string' };
+  const itemFundamentacao = {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      titulo: texto,
+      descricao: texto,
+      fontes,
+    },
+    required: ['titulo', 'descricao', 'fontes'],
+  };
+  const itemAplicacao = {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      acao: texto,
+      detalhe: texto,
+      fontes,
+    },
+    required: ['acao', 'detalhe', 'fontes'],
+  };
+  const itemAtencao = {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      nivel: { type: 'string', enum: ['alto', 'medio', 'baixo', 'informativo'] },
+      descricao: texto,
+      fontes,
+    },
+    required: ['nivel', 'descricao', 'fontes'],
+  };
+
+  return {
+    type: 'json_schema',
+    json_schema: {
+      name: 'wlf_analise_fiscal',
+      strict: true,
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          resposta: { type: 'string' },
+          fundamentacao: { type: 'array', minItems: 1, maxItems: 4, items: itemFundamentacao },
+          aplicacaoPratica: { type: 'array', minItems: 1, maxItems: 4, items: itemAplicacao },
+          pontosAtencao: { type: 'array', minItems: 1, maxItems: 4, items: itemAtencao },
+          informacoesPendentes: { type: 'array', maxItems: 5, items: { type: 'string' } },
+          fontes,
+          tipo: {
+            type: 'string',
+            enum: ['legislacao', 'regulamentacao', 'guia', 'glossario', 'analise_juridica', 'radar', 'caso', 'plano', 'central'],
+          },
+          certeza: { type: 'string', enum: ['alta', 'media', 'baixa'] },
+          limitacoes: { type: 'array', minItems: 1, maxItems: 5, items: { type: 'string' } },
+          validacaoHumana: { type: 'boolean', enum: [true] },
+        },
+        required: [
+          'resposta',
+          'fundamentacao',
+          'aplicacaoPratica',
+          'pontosAtencao',
+          'informacoesPendentes',
+          'fontes',
+          'tipo',
+          'certeza',
+          'limitacoes',
+          'validacaoHumana',
+        ],
+      },
+    },
+  };
+}
+
 /**
  * Cria o handler com dependências injetáveis para teste.
  * @param {{
@@ -351,7 +431,7 @@ export function criarHandler({
           stream: true,
           stream_options: { include_usage: true },
           reasoning_effort: 'none',
-          response_format: { type: 'json_object' },
+          response_format: schemaRespostaFiscal(),
           skip_special_tokens: false,
         }),
         signal: controlador.signal,
