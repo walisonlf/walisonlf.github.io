@@ -58,7 +58,7 @@ test('NF-e XML: avisa quando o total de produtos diverge da soma dos itens', () 
 });
 
 test('NF-e XML: rejeita XML malformado, DTD/ENTITY, NFC-e e conteúdo acima do limite', () => {
-  assert.throws(() => extrairResumoNFe('<NFe><infNFe>'), /XML bem-formado/i);
+  assert.throws(() => extrairResumoNFe('<NFe><infNFe><ide></NFe>'), /XML bem-formado/i);
   assert.throws(
     () => extrairResumoNFe('<!DOCTYPE foo [<!ENTITY x "bar">]><NFe></NFe>'),
     /DTD\/ENTITY/i,
