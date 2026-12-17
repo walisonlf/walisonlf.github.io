@@ -157,17 +157,19 @@ export function criarHandler({
 
     let fontesExternas = [];
     let payloadComPesquisa = validacao.payload;
-    try {
-      fontesExternas = await pesquisarFontesOficiais(validacao.payload.pergunta, fetchImpl);
-      const idsExistentes = new Set(validacao.payload.trechos.map((item) => item.id));
-      const externas = fontesExternas.filter((item) => !idsExistentes.has(item.id));
-      payloadComPesquisa = {
-        ...validacao.payload,
-        trechos: [...validacao.payload.trechos, ...externas].slice(0, 6),
-      };
-    } catch {
-      // A IA ainda pode responder com a base WLF, mas nunca afirma ter pesquisado.
-      fontesExternas = [];
+    if (String(env.WEB_SEARCH_ENABLED ?? '').toLowerCase() === 'true') {
+      try {
+        fontesExternas = await pesquisarFontesOficiais(validacao.payload.pergunta, fetchImpl);
+        const idsExistentes = new Set(validacao.payload.trechos.map((item) => item.id));
+        const externas = fontesExternas.filter((item) => !idsExistentes.has(item.id));
+        payloadComPesquisa = {
+          ...validacao.payload,
+          trechos: [...validacao.payload.trechos, ...externas].slice(0, 6),
+        };
+      } catch {
+        // A IA ainda pode responder com a base WLF, mas nunca afirma ter pesquisado.
+        fontesExternas = [];
+      }
     }
     if (payloadComPesquisa.trechos.length === 0) {
       return responder(503, { erro: 'pesquisa_externa_indisponivel', detalhe: 'Não foi possível localizar fontes oficiais e a base WLF não trouxe trechos.' }, cors.headers);
