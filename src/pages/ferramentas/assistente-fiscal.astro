@@ -74,11 +74,11 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
     <div class="tool-box">
       <div class="tool-box__cabecalho">
         <div>
-          <h2 class="tool-box__titulo">Pergunte à base de conteúdo da WLF</h2>
+          <h2 class="tool-box__titulo">Inteligência fiscal para suas dúvidas do dia a dia</h2>
           <p class="tool-box__desc">
-            Digite uma dúvida sobre IBS, CBS, split payment, cadastro fiscal, documentos,
-            diagnóstico ou planos. A resposta reúne trechos literais da base, com fonte, data e
-            tipo de informação — sem gerar texto livre no modo local.
+            Consulte conteúdos fiscais organizados pela WLF sobre IBS, CBS, split payment, cadastro fiscal,
+            documentos e obrigações. Primeiro, a busca localiza referências relevantes; quando o modo
+            IA estiver disponível, você poderá solicitar uma análise assistida com pesquisa externa.
           </p>
         </div>
         <span class="tool-box__contador">{base.length} trechos na base</span>
@@ -87,7 +87,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       <div class="assistente-privacidade">
         <Icon name="lock" size={16} />
         <p>
-          <strong>Privacidade:</strong> a pergunta é enviada ao Worker da WLF, ao serviço de pesquisa externa e à NVIDIA para gerar a resposta. Evite dados pessoais, nomes de clientes ou informações confidenciais.
+          <strong>Privacidade:</strong> a consulta à base local acontece no navegador. Somente ao solicitar a análise assistida, a pergunta e os trechos públicos selecionados são enviados ao serviço de IA e pesquisa. Não informe dados pessoais, nomes de clientes ou informações confidenciais.
         </p>
       </div>
 
@@ -106,8 +106,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
             data-assistente-campo></textarea>
           <div class="assistente-form__rodape">
             <span class="small muted" id="assistente-dica">
-              Até {LIMITE_PERGUNTA} caracteres. Use termos fiscais específicos para melhorar a
-              busca.
+              Até {LIMITE_PERGUNTA} caracteres. Informe o tributo, a operação e o período para encontrar referências mais relevantes.
             </span>
             <span class="assistente-contador" data-assistente-contador aria-live="polite">
               0/{LIMITE_PERGUNTA}
@@ -129,12 +128,12 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         <div class="tool-acoes">
           <button type="submit" class="btn btn--primary">
             <Icon name="search" size={17} />
-            Perguntar ao Assistente Fiscal
+            Consultar referências fiscais
           </button>
           <button type="button" class="btn btn--ghost" data-assistente-limpar>
             Limpar consulta
           </button>
-          <span class="tool-acoes__nota">IA + pesquisa externa + conhecimento WLF</span>
+          <span class="tool-acoes__nota">Base WLF · referências e fontes identificadas</span>
         </div>
       </form>
 
@@ -148,7 +147,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       hidden
     >
       <div class="resultado-topo">
-        <span class="resultado-topo__rotulo" data-assistente-rotulo>Resposta da base local WLF</span>
+        <span class="resultado-topo__rotulo" data-assistente-rotulo>Referências encontradas na base WLF</span>
         <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
       </div>
 
@@ -156,7 +155,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       <div class="assistente-resposta" data-assistente-resposta></div>
 
       <div class="assistente-entradas" data-assistente-entradas hidden>
-        <h3 class="assistente-bloco-titulo">Trechos consultados</h3>
+        <h3 class="assistente-bloco-titulo">Conteúdos e fontes relacionados</h3>
         <div class="assistente-entradas" data-assistente-lista></div>
       </div>
 
@@ -187,7 +186,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
           <div>
             <button type="button" class="btn btn--outline btn--sm" data-assistente-ia-btn>
               <Icon name="sparkles" size={15} />
-              Pesquisar na internet e responder com IA
+              Gerar análise assistida com IA
             </button>
           </div>
           <p class="assistente-ia__status small" data-assistente-ia-status role="status" aria-live="polite"></p>
@@ -228,10 +227,9 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         <article class="assistente-info-card">
           <h3><Icon name="database" size={17} /> 1. Base local determinística</h3>
           <p>
-            A pergunta é normalizada e comparada com {base.length} trechos versionados. Só entram
-            resultados com pontuação mínima e cobertura de termos suficiente. Cada trecho exibe
+            A consulta é comparada com {base.length} trechos versionados. Os resultados relevantes exibem
             título, tipo, data, link interno e fonte oficial quando houver; análises jurídicas
-            complementares aparecem identificadas como fonte externa.
+            complementares são identificadas como fonte externa.
           </p>
         </article>
         <article class="assistente-info-card">
