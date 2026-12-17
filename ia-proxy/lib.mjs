@@ -17,6 +17,7 @@ export const TIPOS_VALIDOS = new Set([
   'regulamentacao',
   'guia',
   'glossario',
+  'analise_juridica',
   'radar',
   'caso',
   'plano',
