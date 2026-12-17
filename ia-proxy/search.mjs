@@ -153,7 +153,7 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   } catch {
     return pesquisarFontesDiretasReforma(pergunta, fetchImpl);
   }
-  if (!resposta.ok) return pesquisarNormasPrimarias(pergunta, fetchImpl);
+  if (!resposta.ok) return pesquisarFontesDiretasReforma(pergunta, fetchImpl);
   const html = await resposta.text();
   const resultados = [];
   const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
