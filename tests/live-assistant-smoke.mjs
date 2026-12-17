@@ -50,9 +50,10 @@ async function consultar(nome, payload) {
   assert.ok(Number(dados.duracaoMs) > 0, `${nome}: duração de inferência ausente`);
 
   const externas = Array.isArray(dados.fontesExternas) ? dados.fontesExternas : [];
+  const encontradas = Array.isArray(dados.fontesExternasEncontradas) ? dados.fontesExternasEncontradas : [];
   assert.equal(dados.pesquisaExterna, true, `${nome}: pesquisa externa não retornou resultado`);
-  assert.ok(externas.length > 0, `${nome}: nenhuma fonte externa real foi retornada`);
-  for (const fonte of externas) {
+  assert.ok(encontradas.length > 0, `${nome}: a busca externa real não recuperou fontes`);
+  for (const fonte of encontradas) {
     assert.ok(/^https:\/\//.test(fonte.url), `${nome}: fonte externa sem HTTPS`);
     assert.ok(
       ['conteúdo textual da página recuperado', 'título e resumo do índice de busca'].includes(fonte.fonteContexto),
@@ -99,7 +100,7 @@ console.log('APROVADA — consulta real inicial.');
 console.log('Modelo:', primeira.dados.modelo);
 console.log('Tokens reportados pelo provedor:', JSON.stringify(primeira.dados.uso));
 console.log('Inferência no Worker:', primeira.dados.duracaoMs, 'ms; ida e volta:', primeira.totalMs, 'ms');
-console.log('Fontes externas reais:', primeira.dados.fontesExternas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
+console.log('Fontes externas reais:', primeira.dados.fontesExternasEncontradas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
 console.log('Conclusão:', primeira.dados.resposta.resposta.slice(0, 700));
 
 const perguntaComplementar = 'Considerando a diferença entre IBS e CBS explicada anteriormente, como funciona a fixação das alíquotas estaduais e municipais do IBS e qual é o papel do Distrito Federal?';
@@ -120,6 +121,6 @@ console.log('APROVADA — consulta real de continuidade com histórico enviado.'
 console.log('Modelo:', segunda.dados.modelo);
 console.log('Tokens reportados pelo provedor:', JSON.stringify(segunda.dados.uso));
 console.log('Inferência no Worker:', segunda.dados.duracaoMs, 'ms; ida e volta:', segunda.totalMs, 'ms');
-console.log('Fontes externas reais:', segunda.dados.fontesExternas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
+console.log('Fontes externas reais:', segunda.dados.fontesExternasEncontradas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
 console.log('Conclusão:', segunda.dados.resposta.resposta.slice(0, 700));
 console.log('RESULTADO: DUAS INFERÊNCIAS REAIS APROVADAS.');
