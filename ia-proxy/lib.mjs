@@ -307,8 +307,12 @@ function normalizarSaidaIA(valor) {
   return normalizado;
 }
 
-export function validarSaidaIA(valor, payload) {
-  if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return null;
+export function validarSaidaIA(valor, payload, onValidationFailure) {
+  const rejeitar = (motivo) => {
+    if (typeof onValidationFailure === 'function') onValidationFailure(motivo);
+    return null;
+  };
+  if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return rejeitar('objeto_resposta_invalido');
   valor = normalizarSaidaIA(valor);
 
   const textoSeguro = (item, maximo) =>
@@ -319,89 +323,89 @@ export function validarSaidaIA(valor, payload) {
     && !/<[^>]+>/.test(item)
     && !/https?:\/\/\S+/i.test(item);
 
-  if (!textoSeguro(valor.resposta, LIMITE_RESPOSTA) || valor.resposta.trim().length < 20) return null;
+  if (!textoSeguro(valor.resposta, LIMITE_RESPOSTA) || valor.resposta.trim().length < 20) return rejeitar('resposta_texto_invalido');
 
   const idsPermitidos = new Set(payload.trechos.map((trecho) => trecho.id));
   const validarIds = (lista, obrigatorio = false) => {
-    if (!Array.isArray(lista) || lista.length > LIMITE_TRECHOS) return null;
-    if (obrigatorio && lista.length === 0) return null;
+    if (!Array.isArray(lista) || lista.length > LIMITE_TRECHOS) return rejeitar('lista_fontes_excede_limite');
+    if (obrigatorio && lista.length === 0) return rejeitar('lista_fontes_obrigatoria_vazia');
     const unicos = [];
     for (const id of lista) {
-      if (typeof id !== 'string' || !idsPermitidos.has(id)) return null;
+      if (typeof id !== 'string' || !idsPermitidos.has(id)) return rejeitar('id_fonte_nao_enviado');
       if (!unicos.includes(id)) unicos.push(id);
     }
     return unicos;
   };
 
   const fontes = validarIds(valor.fontes, true);
-  if (!fontes) return null;
+  if (!fontes) return rejeitar('fontes_raiz_invalidas');
 
   const fundamentacaoBruta = valor.fundamentacao;
   const aplicacaoBruta = valor.aplicacaoPratica;
   const atencaoBruta = valor.pontosAtencao;
   const pendenciasBrutas = valor.informacoesPendentes;
-  if (!Array.isArray(fundamentacaoBruta) || fundamentacaoBruta.length > 4) return null;
-  if (!Array.isArray(aplicacaoBruta) || aplicacaoBruta.length > 4) return null;
-  if (!Array.isArray(atencaoBruta) || atencaoBruta.length > 4) return null;
-  if (!Array.isArray(pendenciasBrutas) || pendenciasBrutas.length > 5) return null;
-  if (fundamentacaoBruta.length + aplicacaoBruta.length + atencaoBruta.length === 0) return null;
+  if (!Array.isArray(fundamentacaoBruta) || fundamentacaoBruta.length > 4) return rejeitar('fundamentacao_lista_invalida');
+  if (!Array.isArray(aplicacaoBruta) || aplicacaoBruta.length > 4) return rejeitar('aplicacao_lista_invalida');
+  if (!Array.isArray(atencaoBruta) || atencaoBruta.length > 4) return rejeitar('pontos_atencao_lista_invalida');
+  if (!Array.isArray(pendenciasBrutas) || pendenciasBrutas.length > 5) return rejeitar('pendencias_lista_invalida');
+  if (fundamentacaoBruta.length + aplicacaoBruta.length + atencaoBruta.length === 0) return rejeitar('todas_secoes_vazias');
 
   const fundamentacao = [];
   for (const item of fundamentacaoBruta) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
-    if (!textoSeguro(item.titulo, 120) || !textoSeguro(item.descricao, 1000)) return null;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return rejeitar('fundamentacao_item_invalido');
+    if (!textoSeguro(item.titulo, 120) || !textoSeguro(item.descricao, 1000)) return rejeitar('fundamentacao_texto_invalido');
     const ids = validarIds(item.fontes, true);
-    if (!ids) return null;
+    if (!ids) return rejeitar('fundamentacao_fontes_invalidas');
     fundamentacao.push({ titulo: item.titulo.trim(), descricao: item.descricao.trim(), fontes: ids });
   }
 
   const aplicacaoPratica = [];
   for (const item of aplicacaoBruta) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
-    if (!textoSeguro(item.acao, 140) || !textoSeguro(item.detalhe, 800)) return null;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return rejeitar('aplicacao_item_invalido');
+    if (!textoSeguro(item.acao, 140) || !textoSeguro(item.detalhe, 800)) return rejeitar('aplicacao_texto_invalido');
     const ids = validarIds(item.fontes, true);
-    if (!ids) return null;
+    if (!ids) return rejeitar('aplicacao_fontes_invalidas');
     aplicacaoPratica.push({ acao: item.acao.trim(), detalhe: item.detalhe.trim(), fontes: ids });
   }
 
   const niveis = new Set(['alto', 'medio', 'baixo', 'informativo']);
   const pontosAtencao = [];
   for (const item of atencaoBruta) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
-    if (!niveis.has(item.nivel) || !textoSeguro(item.descricao, 800)) return null;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return rejeitar('ponto_atencao_item_invalido');
+    if (!niveis.has(item.nivel) || !textoSeguro(item.descricao, 800)) return rejeitar('ponto_atencao_nivel_ou_texto_invalido');
     const ids = validarIds(item.fontes, true);
-    if (!ids) return null;
+    if (!ids) return rejeitar('ponto_atencao_fontes_invalidas');
     pontosAtencao.push({ nivel: item.nivel, descricao: item.descricao.trim(), fontes: ids });
   }
 
   const informacoesPendentes = [];
   for (const item of pendenciasBrutas) {
-    if (!textoSeguro(item, 400)) return null;
+    if (!textoSeguro(item, 400)) return rejeitar('pendencia_texto_invalido');
     informacoesPendentes.push(item.trim());
   }
 
-  if (!TIPOS_VALIDOS.has(valor.tipo)) return null;
-  if (!CERTEZAS_VALIDAS.has(valor.certeza)) return null;
+  if (!TIPOS_VALIDOS.has(valor.tipo)) return rejeitar('tipo_nao_permitido');
+  if (!CERTEZAS_VALIDAS.has(valor.certeza)) return rejeitar('certeza_nao_permitida');
 
   const limitacoes = [];
-  if (!Array.isArray(valor.limitacoes) || valor.limitacoes.length > 5) return null;
+  if (!Array.isArray(valor.limitacoes) || valor.limitacoes.length > 5) return rejeitar('limitacoes_lista_invalida');
   for (const item of valor.limitacoes) {
-    if (!textoSeguro(item, 400)) return null;
+    if (!textoSeguro(item, 400)) return rejeitar('limitacao_texto_invalido');
     limitacoes.push(item.trim());
   }
 
-  if (valor.validacaoHumana !== true) return null;
+  if (valor.validacaoHumana !== true) return rejeitar('validacao_humana_ausente');
 
   const todosIds = [
     ...fundamentacao.flatMap((item) => item.fontes),
     ...aplicacaoPratica.flatMap((item) => item.fontes),
     ...pontosAtencao.flatMap((item) => item.fontes),
   ];
-  if (todosIds.some((id) => !fontes.includes(id))) return null;
+  if (todosIds.some((id) => !fontes.includes(id))) return rejeitar('fonte_de_secao_ausente_na_lista_raiz');
 
   for (const url of extrairUrls(valor.resposta)) {
     const permitidas = new Set(payload.trechos.map((trecho) => trecho.fonteUrl));
-    if (!permitidas.has(url)) return null;
+    if (!permitidas.has(url)) return rejeitar('url_sem_fonte_correspondente');
   }
 
   return {

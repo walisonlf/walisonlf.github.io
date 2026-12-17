@@ -452,6 +452,7 @@ test('proxy: handler aplica limite, propaga falha do provedor e rejeita saída i
   assert.equal(respLixo.status, 422);
   const erroLixo = await respLixo.json();
   assert.equal(erroLixo.erro, 'saida_invalida');
+  assert.equal(erroLixo.motivoValidacao, 'resposta_texto_invalido');
   assert.ok(erroLixo.diagnostico && typeof erroLixo.diagnostico === 'object');
 
   const fetchAbortado = async () => {
