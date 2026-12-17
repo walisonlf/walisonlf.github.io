@@ -312,6 +312,13 @@ export function criarHandler({
       return responder(405, { erro: 'metodo_nao_permitido' }, { ...cors.headers, allow: 'POST, OPTIONS' });
     }
 
+    if (String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
+      return responder(503, {
+        erro: 'ia_temporariamente_desativada',
+        mensagem: 'O atendimento assistido externo está temporariamente suspenso durante a validação de privacidade e governança.',
+      }, cors.headers);
+    }
+
     const tamanhoDeclarado = Number(request.headers.get('content-length') ?? '0');
     if (Number.isFinite(tamanhoDeclarado) && tamanhoDeclarado > LIMITE_CORPO) {
       return responder(413, { erro: 'corpo_muito_grande' }, cors.headers);
