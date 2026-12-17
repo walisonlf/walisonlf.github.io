@@ -205,4 +205,4 @@ console.log('Tokens reportados pelo provedor:', JSON.stringify(terceira.dados.us
 console.log('Inferência no Worker:', terceira.dados.duracaoMs, 'ms; ida e volta:', terceira.totalMs, 'ms');
 console.log('Fontes oficiais recuperadas:', terceira.dados.fontesExternasEncontradas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
 console.log('Conclusão:', terceira.dados.resposta.resposta.slice(0, 700));
-console.log('RESULTADO: TRÊS INFERÊNCIAS REAIS APROVADAS.
+console.log('RESULTADO: TRÊS INFERÊNCIAS REAIS APROVADAS.');
