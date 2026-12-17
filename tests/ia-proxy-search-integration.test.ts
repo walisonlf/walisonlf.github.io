@@ -31,30 +31,38 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
           <a class="result__snippet">Análise técnica para profissionais contábeis sobre impactos operacionais e fiscais da reforma tributária.</a>
         </div>`);
     }
-    corpoEnviado = JSON.parse(String(init?.body));
+    if (!init?.body) {
+      return new Response('<html><main><h1>Orientações oficiais da Reforma Tributária</h1><p>' +
+        'Conteúdo oficial de apoio sobre IBS e CBS, alíquotas de referência, atribuições institucionais e etapas previstas na legislação complementar. ' +
+        'A página explica o processo de definição das alíquotas de referência e remete à Lei Complementar nº 214/2025. ' +
+        'Texto de referência suficiente para comprovar a recuperação do conteúdo da publicação oficial.</p></main></html>', {
+        status: 200, headers: { 'content-type': 'text/html; charset=utf-8' },
+      });
+    }
+    corpoEnviado = JSON.parse(String(init.body));
     return new Response(JSON.stringify({
       choices: [{ message: { content: JSON.stringify({
         resposta: 'A implantação deve ser avaliada conforme as regras oficiais e a situação da empresa. A aplicação depende dos documentos, da operação e do período.',
         fundamentacao: [{
           titulo: 'Regra e enquadramento',
-          descricao: 'As regras oficiais precisam ser avaliadas conforme a hipótese concreta e o período aplicável.',
-          fontes: ['web-1'],
+          descricao: 'A Receita Federal apresenta orientação institucional sobre a definição das alíquotas de referência; a competência e a regra legal devem ser conferidas nos atos primários.',
+          fontes: ['web-rfb-orientacoes-reforma'],
         }],
         aplicacaoPratica: [{
           acao: 'Conferir os documentos fiscais',
           detalhe: 'Mapeie os documentos e cadastros para comparar o cenário atual com a regra aplicável.',
-          fontes: ['web-1'],
+          fontes: ['web-rfb-orientacoes-reforma'],
         }],
         pontosAtencao: [{
           nivel: 'medio',
-          descricao: 'O resumo de busca não substitui a leitura integral da fonte oficial.',
-          fontes: ['web-1'],
+          descricao: 'A orientação administrativa complementa, mas não substitui, a leitura dos atos normativos primários.',
+          fontes: ['web-2'],
         }],
         informacoesPendentes: ['Regime e tipo de operação da empresa.'],
-        fontes: ['web-1', 'web-2'],
+        fontes: ['web-rfb-orientacoes-reforma', 'web-2'],
         tipo: 'regulamentacao',
         certeza: 'media',
-        limitacoes: ['O resultado de busca é um resumo; consulte o ato oficial completo.'],
+        limitacoes: ['A aplicação da orientação depende da conferência da operação e da norma vigente.'],
         validacaoHumana: true,
       }) } }],
       usage: { prompt_tokens: 200, completion_tokens: 100 },
@@ -81,17 +89,19 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
   assert.equal(response.status, 200);
   assert.equal(corpoEnviado.messages[1].content.includes('Receita Federal — Reforma Tributária'), true);
   const trechos = JSON.parse(corpoEnviado.messages[1].content.match(/\{[\s\S]*\}/)?.[0] ?? '{}').fontesDisponiveis;
-  assert.equal(trechos.length, 6);
+  assert.equal(trechos.length, 8);
   assert.equal(trechos.filter((item: any) => item.id.startsWith('wlf-')).length, 4);
-  assert.equal(trechos.some((item: any) => item.id === 'web-1' && item.tipo === 'legislacao'), true);
+  assert.equal(trechos.some((item: any) => item.id === 'web-rfb-orientacoes-reforma' && item.tipo === 'guia'), true);
   assert.equal(trechos.some((item: any) => item.id === 'web-2' && item.tipo === 'guia'), true);
   const json = await response.json();
   assert.equal(json.pesquisaExterna, true);
-  assert.equal(json.fontesExternasEncontradas.length, 2);
-  assert.equal(json.fontesExternasEncontradas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');
-  assert.equal(json.fontesExternas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');
+  assert.equal(json.fontesExternasEncontradas.length, 4);
+  const fonteRfb = json.fontesExternasEncontradas.find((fonte: any) => fonte.id === 'web-rfb-orientacoes-reforma');
+  assert.equal(fonteRfb.url, 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/orientacoes-da-reforma-tributaria');
+  assert.equal(fonteRfb.fonteContexto, 'conteúdo textual da página recuperado');
+  assert.equal(json.fontesExternas[0].url, fonteRfb.url);
   assert.equal(json.fontesExternas[1].url, 'https://www.contabeis.com.br/artigos/reforma-tributaria');
-  assert.equal(json.fontesExternas[0].fonteContexto, 'título e resumo do índice de busca');
+  assert.equal(json.fontesExternas[0].fonteContexto, 'conteúdo textual da página recuperado');
 });
 
 
