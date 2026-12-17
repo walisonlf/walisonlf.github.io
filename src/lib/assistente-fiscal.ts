@@ -398,7 +398,7 @@ export function montarPayloadIA(
   entradas: EntradaAssistente[],
 ): PayloadIA | null {
   const perguntaLimpa = sanitizarPergunta(pergunta);
-  if (!perguntaLimpa || entradas.length === 0) return null;
+  if (!perguntaLimpa) return null;
 
   const trechos = entradas.slice(0, LIMITE_TRECHOS_IA).map((entrada) => ({
     id: entrada.id,
@@ -437,7 +437,7 @@ function extrairUrls(texto: string): string[] {
  */
 export function validarRespostaIA(
   valor: unknown,
-  permitidos: { ids: string[]; urls?: string[] },
+  permitidos: { ids: string[]; urls?: string[]; fontesExternas?: { id: string; url: string }[] },
 ): RespostaIA | null {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return null;
   const bruto = valor as Record<string, unknown>;
@@ -450,7 +450,7 @@ export function validarRespostaIA(
   if (!Array.isArray(bruto.fontes) || bruto.fontes.length < 1 || bruto.fontes.length > 6) {
     return null;
   }
-  const idsPermitidos = new Set(permitidos.ids);
+  const idsPermitidos = new Set([...permitidos.ids, ...(permitidos.fontesExternas ?? []).map((fonte) => fonte.id)]);
   const fontes: string[] = [];
   for (const fonte of bruto.fontes) {
     if (typeof fonte !== 'string' || !idsPermitidos.has(fonte)) return null;
