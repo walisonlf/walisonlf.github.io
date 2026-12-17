@@ -52,7 +52,7 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
     </ul>
     {compacto && plano.inclui.length > lista.length && (
       <p class="plano__mais">
-        + {plano.inclui.length - lista.length}
+        + {plano.inclui.length - lista.length}{' '}
         {plano.inclui.length - lista.length === 1 ? 'item' : 'itens'} no escopo completo
       </p>
     )}
@@ -233,10 +233,19 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
   }
 
   .plano__mais {
-    font-size: 0.85rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.25rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
     color: var(--navy-700);
     font-weight: 600;
-    margin-bottom: 0.9rem;
+    background: var(--ice-50, #f7f9fc);
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.65rem 0.75rem;
+    margin: 0.25rem 0 0.9rem;
   }
 
   .plano__prazo {
@@ -318,5 +327,24 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
 
   .plano__rodape {
     padding: 0 1.65rem 1.65rem;
+  }
+
+  @media (max-width: 640px) {
+    .plano__cabecalho {
+      padding: 1.35rem 1.15rem 1.1rem;
+    }
+
+    .plano__corpo {
+      padding: 1.1rem 1.15rem;
+    }
+
+    .plano__rodape {
+      padding: 0 1.15rem 1.25rem;
+    }
+
+    .plano__valor {
+      font-size: clamp(1.55rem, 7vw, 1.85rem);
+      overflow-wrap: anywhere;
+    }
   }
 </style>
