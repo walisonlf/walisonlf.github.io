@@ -319,7 +319,7 @@ export function extrairResumoNFe(xml: string): DocumentoNFeIA {
         const valorAtual = existente[campo];
         const valorNovo = grupo[campo];
         if (typeof valorAtual === 'number' && typeof valorNovo === 'number') {
-          (existente[campo] as number) = arredondar(valorAtual + valorNovo);
+          existente[campo] = arredondar(valorAtual + valorNovo);
         }
       }
     }
@@ -361,9 +361,10 @@ export function extrairResumoNFe(xml: string): DocumentoNFeIA {
   const tipoNf = campoTexto(ide, 'tpNF', 1);
   const tipoOperacao = tipoNf === '0' ? 'entrada' : tipoNf === '1' ? 'saida' : 'indefinida';
   const finalidadeCodigo = campoTexto(ide, 'finNFe', 1);
-  const finalidade = finalidadeCodigo
-    ? ({ '1': 'normal', '2': 'complementar', '3': 'ajuste', '4': 'devolucao' }[finalidadeCodigo] ?? 'nao_identificada')
-    : null;
+  const finalidades: Record<string, string> = {
+    '1': 'normal', '2': 'complementar', '3': 'ajuste', '4': 'devolucao',
+  };
+  const finalidade = finalidadeCodigo ? (finalidades[finalidadeCodigo] ?? 'nao_identificada') : null;
   const ufOrigem = campoTexto(filho(emitente, 'enderEmit'), 'UF', 2)?.toUpperCase() ?? null;
   const ufDestino = campoTexto(filho(destinatario, 'enderDest'), 'UF', 2)?.toUpperCase() ?? null;
   const regimeEmitente = campoTexto(emitente, 'CRT', 1);
