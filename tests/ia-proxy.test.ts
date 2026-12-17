@@ -202,7 +202,7 @@ test('proxy: extração de JSON e validação da saída do modelo', () => {
       fontes: ['id-nao-enviado'],
     }],
   };
-  assert.equal(validarSaidaIA(aplicacaoSemFonte, payload, (motivo) => {
+  assert.equal(validarSaidaIA(aplicacaoSemFonte, payload, (motivo: string) => {
     motivoDetalhado ??= motivo;
   }), null);
   assert.equal(motivoDetalhado, 'id_fonte_nao_enviado');
