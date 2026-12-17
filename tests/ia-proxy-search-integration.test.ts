@@ -67,8 +67,10 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
   const trechos = JSON.parse(corpoEnviado.messages[1].content.match(/\{[\s\S]*\}/)?.[0] ?? '{}').trechos;
   assert.equal(trechos.length, 5);
   assert.equal(trechos.filter((item: any) => item.id.startsWith('wlf-')).length, 3);
-  assert.equal(trechos.some((item: any) => item.id === 'web-1' && item.tipo === 'legislacao'), true);\n  assert.equal(trechos.some((item: any) => item.id === 'web-2' && item.tipo === 'guia'), true);
+  assert.equal(trechos.some((item: any) => item.id === 'web-1' && item.tipo === 'legislacao'), true);
+  assert.equal(trechos.some((item: any) => item.id === 'web-2' && item.tipo === 'guia'), true);
   const json = await response.json();
   assert.equal(json.pesquisaExterna, true);
-  assert.equal(json.fontesExternas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');\n  assert.equal(json.fontesExternas[1].url, 'https://www.contabeis.com.br/artigos/reforma-tributaria');
+  assert.equal(json.fontesExternas[0].url, 'https://www.gov.br/receitafederal/pt-br/assuntos/reforma-tributaria');
+  assert.equal(json.fontesExternas[1].url, 'https://www.contabeis.com.br/artigos/reforma-tributaria');
 });
