@@ -68,6 +68,37 @@ async function enriquecerComConteudo(item, fetchImpl) {
   }
 }
 
+const FONTES_NORMATIVAS_REFORMA = [
+  {
+    id: 'web-normativa-lc214',
+    titulo: 'Lei Complementar nº 214/2025 — texto compilado',
+    tipo: 'legislacao',
+    data: '2025-01-16',
+    fonteNome: 'Planalto — Lei Complementar nº 214/2025',
+    fonteUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214compilado.htm',
+  },
+  {
+    id: 'web-normativa-ec132',
+    titulo: 'Emenda Constitucional nº 132/2023',
+    tipo: 'legislacao',
+    data: '2023-12-20',
+    fonteNome: 'Planalto — Emenda Constitucional nº 132/2023',
+    fonteUrl: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm',
+  },
+];
+
+async function pesquisarNormasPrimarias(pergunta, fetchImpl) {
+  if (!/\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo)\b/i.test(pergunta)) return [];
+  const selecionadas = await Promise.all(FONTES_NORMATIVAS_REFORMA.map(async (fonte) => {
+    const item = await enriquecerComConteudo({ ...fonte, texto: '' }, fetchImpl);
+    return item.conteudoPagina ? item : null;
+  }));
+  return selecionadas.filter(Boolean).map(({ conteudoPagina, ...item }) => ({
+    ...item,
+    fonteContexto: 'conteúdo textual da página recuperado',
+  }));
+}
+
 export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   const dominios = [...DOMINIOS_OFICIAIS, ...DOMINIOS_TECNICOS];
   const filtro = dominios.map((d) => 'site:' + d).join(' OR ');
@@ -100,6 +131,11 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
       fonteUrl: classificado.url,
       prioridadeOficial: classificado.oficial,
     });
+  }
+  if (resultados.length === 0) {
+    // Se o índice de busca não retornar resultados, consulta atos primários
+    // conhecidos e só os aceita após baixar e extrair seu texto oficial.
+    return pesquisarNormasPrimarias(pergunta, fetchImpl);
   }
   // Legislação e orientação oficial sempre vêm antes de comentários técnicos.
   resultados.sort((a, b) => Number(b.prioridadeOficial) - Number(a.prioridadeOficial));
