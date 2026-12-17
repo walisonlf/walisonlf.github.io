@@ -153,7 +153,24 @@ export function criarHandler({
       return responder(503, { erro: 'configuracao_invalida' }, cors.headers);
     }
 
-    const { system, user } = montarPrompt(validacao.payload);
+    let fontesExternas = [];
+    let payloadComPesquisa = validacao.payload;
+    try {
+      fontesExternas = await pesquisarFontesOficiais(validacao.payload.pergunta, fetchImpl);
+      const idsExistentes = new Set(validacao.payload.trechos.map((item) => item.id));
+      const externas = fontesExternas.filter((item) => !idsExistentes.has(item.id));
+      payloadComPesquisa = {
+        ...validacao.payload,
+        trechos: [...validacao.payload.trechos, ...externas].slice(0, 6),
+      };
+    } catch {
+      // A IA ainda pode responder com a base WLF, mas nunca afirma ter pesquisado.
+      fontesExternas = [];
+    }
+    if (payloadComPesquisa.trechos.length === 0) {
+      return responder(503, { erro: 'pesquisa_externa_indisponivel', detalhe: 'Não foi possível localizar fontes oficiais e a base WLF não trouxe trechos.' }, cors.headers);
+    }
+    const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
       2000,
       Math.max(200, Number(env.AI_MAX_TOKENS ?? 800) || 800),
@@ -196,7 +213,7 @@ export function criarHandler({
 
       const conteudo = dados?.choices?.[0]?.message?.content;
       const parseado = extrairJson(conteudo);
-      const saida = validarSaidaIA(parseado, validacao.payload);
+      const saida = validarSaidaIA(parseado, payloadComPesquisa);
       if (!saida) {
         return responder(422, { erro: 'saida_invalida' }, cors.headers);
       }
