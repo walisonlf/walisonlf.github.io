@@ -251,6 +251,25 @@ test('proxy: normaliza variações de nomes da saída sem enfraquecer validaçã
     fontes: ['fonte-inventada'],
   };
   assert.equal(validarSaidaIA(fonteInventada, PAYLOAD), null);
+
+  const fundamentoObjeto = {
+    ...SAIDA,
+    fundamentacao: undefined,
+    fundamento: SAIDA.fundamentacao[0],
+  };
+  const normalizadaObjeto = validarSaidaIA(fundamentoObjeto, PAYLOAD);
+  assert.ok(normalizadaObjeto);
+  assert.equal(normalizadaObjeto.fundamentacao.length, 1);
+  assert.equal(normalizadaObjeto.fundamentacao[0]?.titulo, SAIDA.fundamentacao[0]?.titulo);
+
+  const fundamentoTexto = {
+    ...SAIDA,
+    fundamentacao: undefined,
+    fundamento: 'A competência do IBS é compartilhada entre Estados, Municípios e Distrito Federal.',
+  };
+  const normalizadaTexto = validarSaidaIA(fundamentoTexto, PAYLOAD);
+  assert.ok(normalizadaTexto);
+  assert.equal(normalizadaTexto.fundamentacao[0]?.fontes[0], PAYLOAD.trechos[0]?.id);
 });
 
 test('proxy: handler responde com saída validada e não expõe a chave', async () => {
