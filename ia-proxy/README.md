@@ -1,9 +1,8 @@
 # Proxy de referência — Assistente Fiscal (modo IA assistida)
 
-> **Status: não publicado e não ativado.** O site funciona em modo base local, sem
-> backend. Este diretório existe para documentar e testar o contrato do modo IA
-> assistida quando houver hospedagem serverless e segredo próprios aprovados pelo
-> responsável.
+> **Status: Worker Cloudflare integrado ao site.** O site mantém a consulta local
+> como padrão e oferece a análise assistida somente após clique explícito do visitante.
+> A chave do provedor permanece em segredo no ambiente do Worker.
 
 ## O que é
 
@@ -46,11 +45,10 @@ exposta ao frontend.
    - `AI_MODEL` — modelo de chat escolhido e testado pelo responsável;
    - `ALLOWED_ORIGIN` — `https://wlfsolucoesfiscais.online` (lista separada por vírgula);
    - opcionais: `AI_TIMEOUT_MS` (padrão 15000), `AI_MAX_TOKENS` (padrão 800, faixa 200–2000).
-3. Definir `PUBLIC_IA_ENDPOINT` no ambiente de build do site com a URL pública do
-   proxy. Sem essa variável, o botão de IA não aparece e o modo local permanece.
-4. Rodar `npm run verify`, publicar e testar com perguntas da base e perguntas fora
+2. Manter `PUBLIC_IA_ENDPOINT` no ambiente de build do site apontando para o Worker.
+3. Rodar `npm run verify`, publicar e testar com perguntas da base e perguntas fora
    da base. Confirmar que falha do proxy mantém a resposta local.
-5. Monitorar custo e abuso. O limite em memória é apenas a primeira barreira; em
+4. Monitorar custo e abuso. O limite em memória é apenas a primeira barreira; em
    produção com várias instâncias, usar também o limite do provedor e/ou um
    armazenamento compartilhado.
 
@@ -79,5 +77,6 @@ real ao provedor é feita pelos testes.
 ## Arquivos
 
 - `lib.mjs` — validação, prompt, extração de JSON, validação de saída e limitador.
+- `cloudflare-worker.mjs` — adaptador usado pelo deploy de produção.
 - `handler.mjs` — handler HTTP com `Request`/`Response`.
 - `.env.example` — nomes de variáveis, sem valores secretos.
