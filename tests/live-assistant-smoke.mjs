@@ -84,7 +84,11 @@ const pagina = await fetch(origem + '/ferramentas/assistente-fiscal', {
 assert.equal(pagina.status, 200, 'A página pública do Assistente não respondeu HTTP 200.');
 const htmlPagina = await pagina.text();
 assert.ok(htmlPagina.includes('data-assistente-historico'), 'A página pública não contém a área de conversa atualizada.');
-assert.ok(htmlPagina.includes('Enviar pergunta'), 'A página pública não contém o formulário atualizado.');
+assert.ok(htmlPagina.includes('O que você precisa resolver?'), 'A página pública não contém o novo seletor de objetivo.');
+for (const modo of ['pesquisa', 'operacao', 'reforma']) {
+  assert.ok(htmlPagina.includes('data-assistente-modo="' + modo + '"'), 'A página pública não contém o modo ' + modo + '.');
+}
+assert.ok(htmlPagina.includes('Iniciar análise'), 'A página pública não contém a ação principal do novo formulário.');
 console.log('APROVADO: página pública do Assistente respondeu HTTP 200.');
 
 const preflight = await fetch(endpoint, {
