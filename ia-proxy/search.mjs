@@ -157,7 +157,9 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   // Legislação e orientação oficial sempre vêm antes de comentários técnicos.
   resultados.sort((a, b) => Number(b.fonteNome.startsWith('Planalto')) - Number(a.fonteNome.startsWith('Planalto')) || Number(b.prioridadeOficial) - Number(a.prioridadeOficial));
   const selecionados = await Promise.all(
-    resultados.slice(0, 4).map((item) => enriquecerComConteudo(item, fetchImpl)),
+    resultados.slice(0, 4).map((item) =>
+      item.fonteContexto ? item : enriquecerComConteudo(item, fetchImpl),
+    ),
   );
   return selecionados.map(({ prioridadeOficial, conteudoPagina, ...item }) => ({
     ...item,
