@@ -180,6 +180,8 @@ export function montarPrompt(payload) {
     'REGRA OBRIGATÓRIA DE CITAÇÃO: cada objeto de fundamentacao, aplicacaoPratica e pontosAtencao deve conter a propriedade fontes como uma lista não vazia de IDs que existam exatamente em fontesDisponiveis. A lista raiz fontes deve incluir todos os IDs usados nas seções.',
     'Antes de finalizar o JSON, revise um por um todos os itens de aplicacaoPratica. Se não conseguir associar um ID disponível que realmente sustente aquele item, remova o item inteiro. Nunca omita fontes, retorne lista vazia, use null ou invente ID.',
     'Em aplicacaoPratica, prefira no máximo 3 ações concretas, priorizadas. Não crie itens genéricos só para preencher a lista. Recomendações operacionais também devem citar a fonte disponível que sustenta o contexto fiscal da recomendação; não atribua a uma norma uma exigência operacional que ela não contém.',
+    'Cada item de aplicacaoPratica deve ter acao em texto simples de até 140 caracteres e detalhe em texto simples de até 800 caracteres. Não inclua URLs, links, HTML, tags ou instruções de formatação nesses campos; as referências ficam exclusivamente na lista fontes.',
+    'Antes de devolver o JSON, confira se acao e detalhe são strings preenchidas e respeitam esses limites. Se não conseguir escrever dentro do limite, resuma sem perder o conteúdo técnico ou remova a ação.',
     'Se a base for insuficiente, não preencha lacunas com suposições. Diga exatamente o que está confirmado, o que depende de validação e quais dados faltam.',
     'A profundidade deve acompanhar a pergunta: dúvida conceitual recebe resposta objetiva; situação empresarial recebe análise, impactos, riscos, premissas e plano de ação. O campo certeza representa suficiência documental da resposta (alta, média ou baixa), não uma probabilidade estatística nem uma garantia.',
     'Não revele raciocínio interno passo a passo. Apresente conclusões, critérios verificáveis, premissas e justificativas úteis ao usuário.',
@@ -363,9 +365,11 @@ export function validarSaidaIA(valor, payload, onValidationFailure) {
   }
 
   const aplicacaoPratica = [];
-  for (const item of aplicacaoBruta) {
+  for (const [indice, item] of aplicacaoBruta.entries()) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) return rejeitar('aplicacao_item_invalido');
-    if (!textoSeguro(item.acao, 140) || !textoSeguro(item.detalhe, 800)) return rejeitar('aplicacao_texto_invalido');
+    if (!textoSeguro(item.acao, 140) || !textoSeguro(item.detalhe, 800)) {
+      return rejeitar('aplicacao_texto_invalido_item_' + (indice + 1));
+    }
     const ids = validarIds(item.fontes, true);
     if (!ids) return rejeitar('aplicacao_fontes_invalidas');
     aplicacaoPratica.push({ acao: item.acao.trim(), detalhe: item.detalhe.trim(), fontes: ids });
