@@ -40,10 +40,24 @@ export const CERTEZAS_VALIDAS = new Set(['alta', 'media', 'baixa']);
  */
 
 /**
+ * @typedef {Object} GrupoTributarioNFeValidado
+ * @property {string|null} ncm
+ * @property {string|null} cfop
+ * @property {string|null} cClassTrib
+ */
+/**
+ * @typedef {Object} DocumentoNFeValidado
+ * @property {'NFE_XML'} tipo
+ * @property {1} versao
+ * @property {'55'} modelo
+ * @property {number} quantidadeItens
+ * @property {GrupoTributarioNFeValidado[]} gruposTributarios
+ */
+/**
  * @typedef {Object} PayloadValido
  * @property {string} pergunta
  * @property {TrechoValidado[]} trechos
- * @property {Record<string, unknown>=} documento
+ * @property {DocumentoNFeValidado=} documento
  * @property {'pt-BR'} locale
  * @property {1} schemaVersao
  */
