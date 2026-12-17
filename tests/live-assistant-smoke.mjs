@@ -96,6 +96,8 @@ for (const modo of ['pesquisa', 'operacao', 'reforma']) {
   assert.ok(htmlPagina.includes('data-assistente-modo="' + modo + '"'), 'A página pública não contém o modo ' + modo + '.');
 }
 assert.ok(htmlPagina.includes('Iniciar análise'), 'A página pública não contém a ação principal do novo formulário.');
+assert.ok(htmlPagina.includes('data-assistente-xml'), 'A página pública não contém o leitor local de XML NF-e.');
+assert.ok(htmlPagina.includes('data-assistente-xml-autorizacao'), 'A página pública não contém autorização explícita para envio do resumo.');
 console.log('APROVADO: página pública do Assistente respondeu HTTP 200.');
 
 const preflight = await fetch(endpoint, {
