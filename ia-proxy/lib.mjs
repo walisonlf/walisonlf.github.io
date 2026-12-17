@@ -249,8 +249,22 @@ function normalizarSaidaIA(valor) {
   // O modelo pode devolver nomes equivalentes mesmo em modo JSON. Estas
   // equivalências são apenas de forma: os IDs de fonte e todos os conteúdos
   // continuam sujeitos às mesmas validações abaixo.
-  if (!Array.isArray(normalizado.fundamentacao) && Array.isArray(normalizado.fundamento)) {
-    normalizado.fundamentacao = normalizado.fundamento;
+  if (!Array.isArray(normalizado.fundamentacao)) {
+    const alternativo = normalizado.fundamento;
+    if (Array.isArray(alternativo)) {
+      normalizado.fundamentacao = alternativo;
+    } else if (alternativo && typeof alternativo === 'object' && !Array.isArray(alternativo)) {
+      // Alguns modelos estruturados retornam um único objeto em vez de uma lista.
+      normalizado.fundamentacao = [alternativo];
+    } else if (typeof alternativo === 'string' && alternativo.trim()) {
+      // Preserva a fundamentação textual quando o modelo colapsa a lista.
+      // A citação raiz continua obrigatória e será validada contra as fontes recebidas.
+      normalizado.fundamentacao = [{
+        titulo: 'Fundamentação técnica',
+        descricao: alternativo.trim(),
+        fontes: normalizado.fontes,
+      }];
+    }
   }
 
   if (Array.isArray(normalizado.aplicacaoPratica)) {
