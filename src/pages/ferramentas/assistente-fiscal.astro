@@ -87,9 +87,7 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
       <div class="assistente-privacidade">
         <Icon name="lock" size={16} />
         <p>
-          <strong>Privacidade:</strong> a consulta local acontece no seu navegador. A pergunta não é
-          salva no armazenamento local. Evite digitar dados pessoais, nomes de clientes ou
-          informações confidenciais.
+          <strong>Privacidade:</strong> a pergunta é enviada ao Worker da WLF, ao serviço de pesquisa externa e à NVIDIA para gerar a resposta. Evite dados pessoais, nomes de clientes ou informações confidenciais.
         </p>
       </div>
 
@@ -526,7 +524,8 @@ const tiposPresentes = Object.entries(ROTULOS_TIPO_ASSISTENTE).filter(([tipo]) =
         return;
       }
       const resultado = buscarNaBase(perguntaLimpa, base);
-      renderizarResultado(resultado, rolar);\n      if (iaEndpoint) void solicitarIA();
+      renderizarResultado(resultado, rolar);
+      if (iaEndpoint) void solicitarIA();
     }
 
     function renderizarRespostaIA(saida: RespostaIA, dados: Record<string, unknown>): void {
