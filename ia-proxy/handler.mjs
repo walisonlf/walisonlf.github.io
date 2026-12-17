@@ -292,7 +292,7 @@ export function criarHandler({
           max_tokens: maxTokens,
           stream: true,
           stream_options: { include_usage: true },
-          reasoning_effort: 'low',
+          reasoning_effort: 'none',
           response_format: { type: 'json_object' },
           skip_special_tokens: false,
         }),
