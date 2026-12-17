@@ -13,7 +13,8 @@ import type { DocumentoNFeIA } from './nfe-xml';
  * referências públicas recuperadas e até oito mensagens anteriores mantidas
  * apenas em memória durante a sessão. A resposta precisa passar por validação
  * estrutural e por referência; em qualquer falha, a base local permanece como
- * alternativa. Nenhum arquivo ou dado confidencial é enviado.
+ * alternativa. O XML original nunca é enviado; o resumo fiscal reduzido só é
+ * transmitido após autorização explícita na tela.
  */
 
 export type TipoEntradaAssistente =
