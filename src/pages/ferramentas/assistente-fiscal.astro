@@ -398,7 +398,10 @@ const iaEndpoint =
         if (externa && typeof externa.url === 'string' && /^https:\/\//.test(externa.url)) {
           const nome = typeof externa.nome === 'string' ? externa.nome : 'Fonte externa';
           const titulo = typeof externa.titulo === 'string' ? externa.titulo : nome;
-          const link = criarLink(externa.url, nome + ': ' + titulo, true);
+          const contextoFonte = typeof externa.fonteContexto === 'string'
+            ? externa.fonteContexto
+            : 'contexto externo não informado';
+          const link = criarLink(externa.url, nome + ': ' + titulo + ' · ' + contextoFonte, true);
           if (link) links.append(link);
         }
       });
