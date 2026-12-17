@@ -19,7 +19,7 @@ function decodificarHtml(valor) {
 }
 function textoLimpo(valor) {
   return decodificarHtml(String(valor ?? '').replace(/<[^>]*>/g, ' '))
-    .replace(/\\s+/g, ' ').trim().slice(0, 1100);
+    .replace(/\s+/g, ' ').trim().slice(0, 1100);
 }
 function classificarUrl(href) {
   try {
@@ -49,12 +49,12 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   if (!resposta.ok) throw new Error('busca_indisponivel');
   const html = await resposta.text();
   const resultados = [];
-  const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>/gi)];
+  const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
   for (const match of anchors) {
     const classificado = classificarUrl(match[1]);
     if (!classificado || resultados.some((item) => item.fonteUrl === classificado.url)) continue;
     const trecho = html.slice(match.index, match.index + 2600);
-    const snippetMatch = trecho.match(/class="result__snippet"[^>]*>([\\s\\S]*?)<\\/[^>]+>/i);
+    const snippetMatch = trecho.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/[^>]+>/i);
     const titulo = textoLimpo(match[2]);
     const resumo = textoLimpo(snippetMatch?.[1] ?? '');
     if (!titulo || resumo.length < 35) continue;
