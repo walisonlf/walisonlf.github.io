@@ -177,9 +177,9 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
       caracteres: typeof valor.resposta === 'string' ? valor.resposta.length : null,
     },
     fundamentacao: {
-      tipo: Array.isArray(valor.fundamentacao) ? 'array' : typeof valor.fundamentacao,
-      quantidade: Array.isArray(valor.fundamentacao) ? valor.fundamentacao.length : null,
-      primeiroItem: primeiro(valor.fundamentacao),
+      tipo: Array.isArray(valor.fundamentacao ?? valor.fundamento) ? 'array' : typeof (valor.fundamentacao ?? valor.fundamento),
+      quantidade: Array.isArray(valor.fundamentacao ?? valor.fundamento) ? (valor.fundamentacao ?? valor.fundamento).length : null,
+      primeiroItem: primeiro(valor.fundamentacao ?? valor.fundamento),
     },
     aplicacaoPratica: {
       tipo: Array.isArray(valor.aplicacaoPratica) ? 'array' : typeof valor.aplicacaoPratica,
