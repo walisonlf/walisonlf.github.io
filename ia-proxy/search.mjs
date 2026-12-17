@@ -26,7 +26,7 @@ function urlOficial(href) {
   } catch { return null; }
 }
 export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
-  const consulta = pergunta + ' legislação tributária Brasil Receita Federal IBS CBS';
+  const consulta = pergunta + ' legislação tributária Receita Federal IBS CBS (site:gov.br OR site:planalto.gov.br OR site:confaz.fazenda.gov.br OR site:sped.rfb.gov.br OR site:in.gov.br)';
   const url = new URL('https://html.duckduckgo.com/html/');
   url.searchParams.set('q', consulta);
   const resposta = await fetchImpl(url.href, {
