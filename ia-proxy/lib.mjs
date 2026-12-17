@@ -243,8 +243,41 @@ function extrairUrls(texto) {
  * @param {PayloadValido} payload
  * @returns {SaidaIA | null}
  */
+function normalizarSaidaIA(valor) {
+  const normalizado = { ...valor };
+
+  // O modelo pode devolver nomes equivalentes mesmo em modo JSON. Estas
+  // equivalências são apenas de forma: os IDs de fonte e todos os conteúdos
+  // continuam sujeitos às mesmas validações abaixo.
+  if (!Array.isArray(normalizado.fundamentacao) && Array.isArray(normalizado.fundamento)) {
+    normalizado.fundamentacao = normalizado.fundamento;
+  }
+
+  if (Array.isArray(normalizado.aplicacaoPratica)) {
+    normalizado.aplicacaoPratica = normalizado.aplicacaoPratica.map((item) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return item;
+      return {
+        ...item,
+        acao: item.acao ?? item.titulo,
+        detalhe: item.detalhe ?? item.descricao,
+      };
+    });
+  }
+
+  if (typeof normalizado.limitacoes === 'string') {
+    normalizado.limitacoes = [normalizado.limitacoes];
+  }
+
+  if (normalizado.tipo === 'tecnico') {
+    normalizado.tipo = 'guia';
+  }
+
+  return normalizado;
+}
+
 export function validarSaidaIA(valor, payload) {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return null;
+  valor = normalizarSaidaIA(valor);
 
   const textoSeguro = (item, maximo) =>
     typeof item === 'string'
