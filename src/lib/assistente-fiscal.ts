@@ -481,7 +481,7 @@ export function validarRespostaIA(
     && !/<[^>]+>/.test(item)
     && !/https?:\/\/\S+/i.test(item);
 
-  if (!textoValido(bruto.resposta, LIMITE_RESPOSTA_IA)) return null;
+  if (!textoValido(bruto.resposta, LIMITE_RESPOSTA_IA) || bruto.resposta.trim().length < 20) return null;
   const idsPermitidos = new Set([...permitidos.ids, ...(permitidos.fontesExternas ?? []).map((fonte) => fonte.id)]);
 
   const validarFontes = (lista: unknown, obrigatoria = false): string[] | null => {
