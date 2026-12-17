@@ -446,3 +446,108 @@
     content: '';
   }
 }
+
+/* Leitura local e envio consentido do resumo de NF-e */
+.assistente-upload {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 0 1.15rem;
+  padding: 1rem;
+  border: 1px solid var(--ice-300);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--ice-50, #f7f9fc);
+}
+.assistente-upload__cabecalho {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+.assistente-upload__icone {
+  display: inline-grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  flex: none;
+  color: var(--navy-800);
+  background: var(--white);
+  border: 1px solid var(--ice-200);
+  border-radius: 0.7rem;
+}
+.assistente-upload__cabecalho h3 {
+  margin: 0 0 0.2rem;
+  color: var(--navy-900);
+  font-size: 0.95rem;
+}
+.assistente-upload__cabecalho h3 span {
+  display: inline-block;
+  margin-left: 0.3rem;
+  color: var(--ink-500);
+  font-size: 0.69rem;
+  font-weight: 600;
+}
+.assistente-upload__cabecalho p,
+.assistente-upload__status {
+  margin: 0;
+  color: var(--ink-600);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.assistente-upload__rotulo {
+  margin-top: 0.2rem;
+  color: var(--navy-900);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.assistente-upload__arquivo {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem;
+  background: var(--white);
+}
+.assistente-upload__previa {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--ice-200);
+  border-radius: 0.7rem;
+  background: var(--white);
+}
+.assistente-upload__previa strong {
+  color: var(--navy-900);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+.assistente-upload__previa ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--ink-600);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+.assistente-upload__consentimento {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--gold-500);
+  border-radius: 0.7rem;
+  background: var(--white);
+  color: var(--ink-700);
+  font-size: 0.79rem;
+  line-height: 1.55;
+}
+.assistente-upload__consentimento input {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  margin-top: 0.16rem;
+  accent-color: var(--navy-800);
+}
+.assistente-upload__consentimento strong {
+  color: var(--navy-900);
+}
+.assistente-upload [hidden] {
+  display: none !important;
+}

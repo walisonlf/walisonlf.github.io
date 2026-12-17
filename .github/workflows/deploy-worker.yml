@@ -5,7 +5,11 @@ on:
     branches: [main]
     paths:
       - "ia-proxy/**"
+      - "src/lib/nfe-xml.ts"
+      - "tests/fixtures/nfe-ficticia-55.xml"
       - "tests/live-assistant-smoke.mjs"
+      - "package.json"
+      - "package-lock.json"
       - "wrangler.toml"
       - ".github/workflows/deploy-worker.yml"
   workflow_dispatch:
@@ -21,7 +25,7 @@ jobs:
   deploy:
     name: Publicar Worker na Cloudflare
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 14
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -30,6 +34,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
 
       - name: Publicar Worker
         run: npx --yes wrangler@4 deploy --config wrangler.toml

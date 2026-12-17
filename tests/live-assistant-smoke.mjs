@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { extrairResumoNFe } from '../src/lib/nfe-xml.ts';
 
 const endpoint = process.env.ASSISTANT_ENDPOINT
   ?? 'https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev';
@@ -94,6 +96,8 @@ for (const modo of ['pesquisa', 'operacao', 'reforma']) {
   assert.ok(htmlPagina.includes('data-assistente-modo="' + modo + '"'), 'A página pública não contém o modo ' + modo + '.');
 }
 assert.ok(htmlPagina.includes('Iniciar análise'), 'A página pública não contém a ação principal do novo formulário.');
+assert.ok(htmlPagina.includes('data-assistente-xml'), 'A página pública não contém o leitor local de XML NF-e.');
+assert.ok(htmlPagina.includes('data-assistente-xml-autorizacao'), 'A página pública não contém autorização explícita para envio do resumo.');
 console.log('APROVADO: página pública do Assistente respondeu HTTP 200.');
 
 const preflight = await fetch(endpoint, {
@@ -138,7 +142,7 @@ console.log('APROVADO: validação real de payload inválido.');
 console.log('TESTE REAL: Worker público → pesquisa web → NVIDIA → validação de fontes.');
 console.log('Endpoint:', endpoint);
 console.log('Modelo esperado:', modelEsperado);
-console.log('As duas consultas abaixo geram inferências reais e consomem tokens do provedor.');
+console.log('Quatro consultas abaixo geram inferências reais e consomem tokens do provedor, incluindo análise de XML de teste.');
 
 const perguntaInicial = 'Pesquise diretamente em atos normativos oficiais vigentes e explique a diferença entre IBS e CBS quanto à competência tributária e à fixação das alíquotas. Separe o que decorre expressamente da norma do que é explicação operacional. Responda em português brasileiro e cite as fontes em cada tópico.';
 const primeira = await consultar('Consulta 1 — análise e pesquisa', {
@@ -214,4 +218,38 @@ console.log('Tokens reportados pelo provedor:', JSON.stringify(terceira.dados.us
 console.log('Inferência no Worker:', terceira.dados.duracaoMs, 'ms; ida e volta:', terceira.totalMs, 'ms');
 console.log('Fontes oficiais recuperadas:', terceira.dados.fontesExternasEncontradas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
 console.log('Conclusão:', terceira.dados.resposta.resposta.slice(0, 700));
-console.log('RESULTADO: TRÊS INFERÊNCIAS REAIS APROVADAS.');
+
+const xmlTeste = await readFile(new URL('./fixtures/nfe-ficticia-55.xml', import.meta.url), 'utf8');
+const documentoNFeTeste = extrairResumoNFe(xmlTeste);
+assert.equal(documentoNFeTeste.modelo, '55');
+assert.equal(documentoNFeTeste.quantidadeItens, 2);
+assert.equal(documentoNFeTeste.gruposTributarios.length, 1);
+const perguntaNFe = 'Analise o resumo extraído desta NF-e modelo 55. Identifique os dados efetivamente lidos, confira a consistência entre a soma dos itens e o total de produtos, examine NCM, CFOP, CST/cClassTrib e os valores de ICMS, PIS, COFINS, IPI, IBS e CBS que estiverem presentes. Separe leitura estrutural de validação legal; não conclua crédito ou irregularidade sem fundamento e dados suficientes. Informe o que o fiscal deve conferir.';
+const quarta = await consultar('Consulta 4 — análise real de resumo XML NF-e', {
+  pergunta: perguntaNFe,
+  trechos: [],
+  historico: [],
+  documento: documentoNFeTeste,
+  locale: 'pt-BR',
+  schemaVersao: 1,
+});
+assert.equal(quarta.dados.documentoRecebido?.tipo, 'NFE_XML');
+assert.equal(quarta.dados.documentoRecebido?.modelo, '55');
+assert.equal(quarta.dados.documentoRecebido?.quantidadeItens, 2);
+assert.equal(quarta.dados.documentoRecebido?.gruposTributariosEnviados, 1);
+const conteudoNFe = [
+  quarta.dados.resposta.resposta,
+  ...quarta.dados.resposta.fundamentacao.map((item) => item.descricao),
+  ...quarta.dados.resposta.aplicacaoPratica.map((item) => item.acao + ' ' + item.detalhe),
+  ...quarta.dados.resposta.pontosAtencao.map((item) => item.descricao),
+  ...quarta.dados.resposta.informacoesPendentes,
+].join(' ').toLowerCase();
+assert.ok(/ncm|cfop|icms|xml|nf-e/.test(conteudoNFe), 'Consulta 4: não analisou os dados fiscais extraídos da NF-e.');
+assert.ok(/valida|confer|revis|document|xml/.test(conteudoNFe), 'Consulta 4: não indicou validação documental.');
+console.log('APROVADA — inferência real com resumo estruturado de XML NF-e.');
+console.log('Metadados recebidos pelo Worker:', quarta.dados.documentoRecebido);
+console.log('Tokens reportados pelo provedor:', JSON.stringify(quarta.dados.uso));
+console.log('Inferência no Worker:', quarta.dados.duracaoMs, 'ms; ida e volta:', quarta.totalMs, 'ms');
+console.log('Fontes oficiais recuperadas:', quarta.dados.fontesExternasEncontradas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
+console.log('Conclusão:', quarta.dados.resposta.resposta.slice(0, 700));
+console.log('RESULTADO: QUATRO INFERÊNCIAS REAIS APROVADAS, INCLUINDO XML NF-e.');

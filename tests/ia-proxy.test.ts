@@ -33,6 +33,40 @@ const PAYLOAD = {
   schemaVersao: 1,
 };
 
+const DOCUMENTO_NFE = {
+  tipo: 'NFE_XML',
+  versao: 1,
+  modelo: '55',
+  emissao: '2026-12-17',
+  naturezaOperacao: 'VENDA DE MERCADORIA',
+  finalidade: 'normal',
+  tipoOperacao: 'saida',
+  ufOrigem: 'MG',
+  ufDestino: 'SP',
+  regimeEmitente: '3',
+  indicadorIEdestinatario: '1',
+  quantidadeItens: 2,
+  gruposTributarios: [{
+    ncm: '12345678', cest: '1234567', cfop: '5102', origem: '0',
+    cstIcms: '00', csosn: null, aliquotaIcms: 18,
+    cstPis: '01', cstCofins: '01', cstIpi: '50',
+    cstIbsCbs: '000', cClassTrib: '000001',
+    aliquotaIbsUf: 0.1, aliquotaIbsMunicipio: 0, aliquotaCbs: 0.9,
+    quantidadeItens: 2, valorProdutos: 150, baseIcms: 150, valorIcms: 27,
+    baseIcmsSt: 0, valorIcmsSt: 0, valorIpi: 7.5, valorPis: 2.03,
+    valorCofins: 9.35, baseIbsCbs: 150, valorIbsUf: 0.15,
+    valorIbsMunicipio: 0, valorCbs: 1.35,
+  }],
+  gruposTributariosOmitidos: 0,
+  valorProdutosGruposOmitidos: 0,
+  totais: {
+    valorProdutos: 150, valorFrete: 0, valorDesconto: 0, valorIcms: 27,
+    valorIcmsSt: 0, valorIpi: 7.5, valorPis: 2.03, valorCofins: 9.35,
+    valorDocumento: 157.5,
+  },
+  alertas: ['Leitura estrutural do XML; valide a aplicação tributária.'],
+};
+
 const SAIDA = {
   resposta: 'O IBS é o Imposto sobre Bens e Serviços, tributo de competência compartilhada entre estados, Distrito Federal e municípios. A aplicação concreta depende da operação e da legislação vigente.',
   fundamentacao: [{
@@ -128,6 +162,19 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
   const pesquisaSemBase = validarPayload({ ...PAYLOAD, trechos: [] });
   assert.equal(pesquisaSemBase.ok, true, 'consulta sem resultado local deve permitir pesquisa externa');
 
+  const comDocumento = validarPayload({ ...PAYLOAD, documento: DOCUMENTO_NFE });
+  assert.equal(comDocumento.ok, true, 'resumo fiscal minimizado de NF-e deve ser aceito');
+  if (comDocumento.ok) {
+    assert.equal(comDocumento.payload.documento?.modelo, '55');
+    assert.equal(comDocumento.payload.documento?.quantidadeItens, 2);
+    assert.equal(JSON.stringify(comDocumento.payload.documento).includes('CNPJ'), false);
+  }
+  const documentoComIdentificador = validarPayload({
+    ...PAYLOAD,
+    documento: { ...DOCUMENTO_NFE, cnpj: '00000000000000' },
+  });
+  assert.equal(documentoComIdentificador.ok, false, 'o contrato não deve aceitar identificadores extras no resumo');
+
   const invalidos: Array<[string, unknown]> = [
     ['nulo', null],
     ['array', []],
@@ -173,6 +220,15 @@ test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () =>
   assert.match(system, /exclusivamente na lista fontes/);
   assert.match(user, /CONTEXTO DA CONSULTA/);
   assert.match(user, /historicoAnterior/);
+  const payloadComDocumento = validarPayload({ ...PAYLOAD, documento: DOCUMENTO_NFE });
+  assert.equal(payloadComDocumento.ok, true);
+  if (payloadComDocumento.ok) {
+    const promptDocumento = montarPrompt(payloadComDocumento.payload);
+    assert.match(promptDocumento.user, /documentoFiscal/);
+    assert.match(promptDocumento.user, /NFE_XML/);
+    assert.match(promptDocumento.system, /resumo estruturado extraído localmente/);
+    assert.match(promptDocumento.system, /não declare irregularidade, crédito/i);
+  }
   assert.ok(user.includes('O que é o IBS?'));
   assert.ok(user.includes('reforma-tributo-ibs'));
   assert.ok(user.includes('Imposto sobre Bens e Serviços'));
@@ -321,6 +377,34 @@ test('proxy: normaliza variações de nomes da saída sem enfraquecer validaçã
   const tipoInterpretacao = validarSaidaIA({ ...SAIDA, tipo: 'interpretacao_legal' }, PAYLOAD);
   assert.ok(tipoInterpretacao);
   assert.equal(tipoInterpretacao.tipo, 'analise_juridica');
+});
+
+test('proxy: handler encaminha resumo fiscal de NF-e e retorna metadados seguros', async () => {
+  let corpoEnviado: any = null;
+  const handler = criarHandler({
+    fetchImpl: async (_url: RequestInfo | URL, init?: RequestInit) => {
+      corpoEnviado = JSON.parse(String(init?.body));
+      return respostaProvedor(JSON.stringify(SAIDA));
+    },
+    env: ENV,
+    agora: () => 5000,
+  });
+  const resposta = await handler(requisicao(
+    { ...PAYLOAD, documento: DOCUMENTO_NFE },
+    { origins: 'https://wlfsolucoesfiscais.online' },
+  ));
+  assert.equal(resposta.status, 200);
+  assert.ok(corpoEnviado.messages[1].content.includes('documentoFiscal'));
+  assert.ok(corpoEnviado.messages[1].content.includes('12345678'));
+  assert.ok(!corpoEnviado.messages[1].content.includes('00000000000000'));
+  const json = await resposta.json();
+  assert.deepEqual(json.documentoRecebido, {
+    tipo: 'NFE_XML',
+    modelo: '55',
+    quantidadeItens: 2,
+    gruposTributariosEnviados: 1,
+    gruposTributariosOmitidos: 0,
+  });
 });
 
 test('proxy: handler responde com saída validada e não expõe a chave', async () => {

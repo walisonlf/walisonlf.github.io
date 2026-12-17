@@ -1,3 +1,5 @@
+import type { DocumentoNFeIA } from './nfe-xml';
+
 /**
  * WLF — Assistente Fiscal fundamentado.
  *
@@ -11,7 +13,8 @@
  * referências públicas recuperadas e até oito mensagens anteriores mantidas
  * apenas em memória durante a sessão. A resposta precisa passar por validação
  * estrutural e por referência; em qualquer falha, a base local permanece como
- * alternativa. Nenhum arquivo ou dado confidencial é enviado.
+ * alternativa. O XML original nunca é enviado; o resumo fiscal reduzido só é
+ * transmitido após autorização explícita na tela.
  */
 
 export type TipoEntradaAssistente =
@@ -396,15 +399,17 @@ export type PayloadIA = {
   pergunta: string;
   trechos: TrechoIA[];
   historico: MensagemAssistente[];
+  documento?: DocumentoNFeIA;
   locale: 'pt-BR';
   schemaVersao: 1;
 };
 
-/** Monta o payload mínimo enviado ao proxy opcional. Nunca inclui arquivos. */
+/** Monta o payload mínimo. O XML original nunca é incluído; somente o resumo fiscal extraído localmente. */
 export function montarPayloadIA(
   pergunta: string,
   entradas: EntradaAssistente[],
   historico: MensagemAssistente[] = [],
+  documento?: DocumentoNFeIA,
 ): PayloadIA | null {
   const perguntaLimpa = sanitizarPergunta(pergunta);
   if (!perguntaLimpa) return null;
@@ -436,6 +441,7 @@ export function montarPayloadIA(
     pergunta: perguntaLimpa,
     trechos,
     historico: contexto,
+    ...(documento ? { documento } : {}),
     locale: 'pt-BR',
     schemaVersao: 1,
   };
