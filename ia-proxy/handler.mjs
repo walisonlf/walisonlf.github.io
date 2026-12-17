@@ -216,7 +216,7 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
     caracteres: typeof campo === 'string' ? campo.trim().length : null,
     excedeLimite: typeof campo === 'string' ? campo.trim().length > limite : null,
     vazio: typeof campo === 'string' ? campo.trim().length === 0 : null,
-    contemUrl: typeof campo === 'string' ? /https?:\\/\\/\\S+/i.test(campo) : null,
+    contemUrl: typeof campo === 'string' ? /https?:\/\/\S+/i.test(campo) : null,
     contemHtml: typeof campo === 'string' ? /<[^>]+>/.test(campo) : null,
   });
   const resumoAplicacoes = Array.isArray(valor.aplicacaoPratica)
