@@ -119,7 +119,7 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
           Sensibilidade à retenção
         </h3>
         <div class="tabela-scroll">
-          <table class="tabela-resultado">
+          <table class="tabela-resultado tabela-resultado--cards-mobile">
             <thead>
               <tr>
                 <th scope="col">Retenção</th>
@@ -321,10 +321,10 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
         .map(
           (linha) => `
             <tr>
-              <td>${formatarPercentual(linha.retencao)}</td>
-              <td>${formatarMoeda(linha.retidoMes)}</td>
-              <td>${formatarMoeda(linha.capitalComprometido)}</td>
-              <td>${linha.variacaoCapital === 0 ? 'Base' : `${linha.variacaoCapital > 0 ? '+' : ''}${formatarMoeda(linha.variacaoCapital)}`}</td>
+              <td data-label="Retenção">${formatarPercentual(linha.retencao)}</td>
+              <td data-label="Retido no mês">${formatarMoeda(linha.retidoMes)}</td>
+              <td data-label="Capital comprometido">${formatarMoeda(linha.capitalComprometido)}</td>
+              <td data-label="Variação vs. base">${linha.variacaoCapital === 0 ? 'Base' : `${linha.variacaoCapital > 0 ? '+' : ''}${formatarMoeda(linha.variacaoCapital)}`}</td>
             </tr>
           `,
         )
