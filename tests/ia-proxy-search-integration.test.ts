@@ -78,7 +78,7 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
 
 test('payload aceita trechos de análise jurídica complementar da base WLF', async () => {
   const handler = criarHandler({
-    fetchImpl: async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({
+    fetchImpl: async (_url: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
       choices: [{ message: { content: JSON.stringify({
         resposta: 'A análise jurídica complementar deve ser conferida com a legislação oficial aplicável ao caso concreto.',
         fontes: ['wlf-analise-1'],
