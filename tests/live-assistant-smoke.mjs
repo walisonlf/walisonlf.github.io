@@ -49,7 +49,7 @@ async function consultar(nome, payload) {
     recuperacao: fonte.fonteContexto,
   }));
   assert.ok(
-    encontradas.some((fonte) => /(^|\\.)gov\\.br$/i.test(new URL(fonte.url).hostname)
+    encontradas.some((fonte) => /(^|\.)gov\.br$/i.test(new URL(fonte.url).hostname)
       && fonte.fonteContexto === 'conteúdo textual da página recuperado'),
     `${nome}: nenhuma fonte oficial teve o texto da página recuperado. Fontes: ${JSON.stringify(resumoFontesEncontradas)}`,
   );
