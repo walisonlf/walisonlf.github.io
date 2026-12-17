@@ -292,6 +292,7 @@ export function criarHandler({
           stream: true,
           stream_options: { include_usage: true },
           reasoning_effort: 'low',
+          response_format: { type: 'json_object' },
           skip_special_tokens: false,
         }),
         signal: controlador.signal,
