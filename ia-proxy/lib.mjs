@@ -249,7 +249,7 @@ export function validarSaidaIA(valor, payload) {
     typeof item === 'string'
     && item.trim().length > 0
     && item.trim().length <= maximo
-    && !/<script|javascript:|onerror\\s*=|onload\\s*=/i.test(item);
+    && !/<script|javascript:|onerror\s*=|onload\s*=/i.test(item);
 
   if (!textoSeguro(valor.resposta, LIMITE_RESPOSTA)) return null;
 
@@ -282,7 +282,7 @@ export function validarSaidaIA(valor, payload) {
   for (const item of fundamentacaoBruta) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) return null;
     if (!textoSeguro(item.titulo, 120) || !textoSeguro(item.descricao, 1000)) return null;
-    const ids = validarIds(item.fontes ?? []);
+    const ids = validarIds(item.fontes, true);
     if (!ids) return null;
     fundamentacao.push({ titulo: item.titulo.trim(), descricao: item.descricao.trim(), fontes: ids });
   }
