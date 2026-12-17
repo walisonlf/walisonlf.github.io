@@ -76,6 +76,83 @@ function chaveDoCliente(request) {
 }
 
 /**
+ * Lê a resposta do endpoint NVIDIA em JSON tradicional ou Server-Sent Events.
+ * O fluxo incremental mantém a conexão ativa durante o raciocínio; o conteúdo
+ * completo só é validado e devolvido ao navegador ao final.
+ */
+async function lerRespostaProvedor(resposta) {
+  const tipo = resposta.headers.get('content-type') ?? '';
+
+  if (tipo.includes('application/json')) {
+    const dados = await resposta.json();
+    const escolha = dados?.choices?.[0];
+    return {
+      conteudo: escolha?.message?.content ?? '',
+      finishReason: escolha?.finish_reason ?? null,
+      usage: dados?.usage ?? null,
+    };
+  }
+
+  if (!resposta.body) throw new Error('resposta_provedor_sem_corpo');
+
+  const leitor = resposta.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let conteudo = '';
+  let finishReason = null;
+  let usage = null;
+  let finalizado = false;
+
+  function processarEvento(evento) {
+    for (const linha of evento.split(/\r?\n/)) {
+      if (!linha.startsWith('data:')) continue;
+      const bruto = linha.slice(5).trim();
+      if (bruto === '[DONE]') {
+        finalizado = true;
+        continue;
+      }
+      if (!bruto) continue;
+
+      let dado;
+      try {
+        dado = JSON.parse(bruto);
+      } catch {
+        continue;
+      }
+
+      if (dado?.usage) usage = dado.usage;
+      const escolha = dado?.choices?.[0];
+      if (!escolha) continue;
+      if (escolha.finish_reason) finishReason = escolha.finish_reason;
+
+      const fragmento = escolha?.delta?.content
+        ?? escolha?.message?.content
+        ?? '';
+      if (typeof fragmento === 'string') conteudo += fragmento;
+    }
+  }
+
+  while (!finalizado) {
+    const { value, done } = await leitor.read();
+    if (value) buffer += decoder.decode(value, { stream: !done });
+    if (done) {
+      if (buffer.trim()) processarEvento(buffer);
+      break;
+    }
+
+    const eventos = buffer.split(/\r?\n\r?\n/);
+    buffer = eventos.pop() ?? '';
+    for (const evento of eventos) {
+      processarEvento(evento);
+      if (finalizado) break;
+    }
+  }
+
+  try { await leitor.cancel(); } catch { /* fluxo já encerrado */ }
+  return { conteudo, finishReason, usage };
+}
+
+/**
  * Cria o handler com dependências injetáveis para teste.
  * @param {{
  *   fetchImpl?: typeof fetch,
@@ -212,9 +289,10 @@ export function criarHandler({
           temperature: 1.0,
           top_p: 0.95,
           max_tokens: maxTokens,
-          stream: false,
+          stream: true,
+          stream_options: { include_usage: true },
+          reasoning_effort: 'low',
           skip_special_tokens: false,
-          chat_template_kwargs: { enable_thinking: true },
         }),
         signal: controlador.signal,
       });
@@ -225,14 +303,13 @@ export function criarHandler({
 
       let dados;
       try {
-        dados = await resposta.json();
+        dados = await lerRespostaProvedor(resposta);
       } catch {
         return responder(502, { erro: 'resposta_provedor_invalida' }, cors.headers);
       }
 
-      const escolha = dados?.choices?.[0];
-      const conteudo = escolha?.message?.content;
-      if (escolha?.finish_reason === 'length') {
+      const conteudo = dados.conteudo;
+      if (dados.finishReason === 'length') {
         return responder(502, { erro: 'resposta_truncada' }, cors.headers);
       }
       const parseado = extrairJson(conteudo);
