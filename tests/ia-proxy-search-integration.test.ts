@@ -34,7 +34,23 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
     corpoEnviado = JSON.parse(String(init?.body));
     return new Response(JSON.stringify({
       choices: [{ message: { content: JSON.stringify({
-        resposta: 'A implantação deve ser avaliada conforme as regras oficiais e a situação da empresa. A fonte externa localizada deve ser conferida integralmente antes de qualquer parametrização.',
+        resposta: 'A implantação deve ser avaliada conforme as regras oficiais e a situação da empresa. A aplicação depende dos documentos, da operação e do período.',
+        fundamentacao: [{
+          titulo: 'Regra e enquadramento',
+          descricao: 'As regras oficiais precisam ser avaliadas conforme a hipótese concreta e o período aplicável.',
+          fontes: ['web-1'],
+        }],
+        aplicacaoPratica: [{
+          acao: 'Conferir os documentos fiscais',
+          detalhe: 'Mapeie os documentos e cadastros para comparar o cenário atual com a regra aplicável.',
+          fontes: ['web-1'],
+        }],
+        pontosAtencao: [{
+          nivel: 'medio',
+          descricao: 'O resumo de busca não substitui a leitura integral da fonte oficial.',
+          fontes: ['web-1'],
+        }],
+        informacoesPendentes: ['Regime e tipo de operação da empresa.'],
         fontes: ['web-1', 'web-2'],
         tipo: 'regulamentacao',
         certeza: 'media',
@@ -65,8 +81,8 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
   assert.equal(response.status, 200);
   assert.equal(corpoEnviado.messages[1].content.includes('Receita Federal — Reforma Tributária'), true);
   const trechos = JSON.parse(corpoEnviado.messages[1].content.match(/\{[\s\S]*\}/)?.[0] ?? '{}').trechos;
-  assert.equal(trechos.length, 5);
-  assert.equal(trechos.filter((item: any) => item.id.startsWith('wlf-')).length, 3);
+  assert.equal(trechos.length, 6);
+  assert.equal(trechos.filter((item: any) => item.id.startsWith('wlf-')).length, 4);
   assert.equal(trechos.some((item: any) => item.id === 'web-1' && item.tipo === 'legislacao'), true);
   assert.equal(trechos.some((item: any) => item.id === 'web-2' && item.tipo === 'guia'), true);
   const json = await response.json();
@@ -81,12 +97,28 @@ test('payload aceita trechos de análise jurídica complementar da base WLF', as
     fetchImpl: async (_url: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({
       choices: [{ message: { content: JSON.stringify({
         resposta: 'A análise jurídica complementar deve ser conferida com a legislação oficial aplicável ao caso concreto.',
+        fundamentacao: [{
+          titulo: 'Natureza da fonte',
+          descricao: 'O texto é análise jurídica complementar e não substitui o ato normativo oficial.',
+          fontes: ['wlf-analise-1'],
+        }],
+        aplicacaoPratica: [{
+          acao: 'Conferir a norma primária',
+          detalhe: 'Localize o ato legal citado e confirme vigência e aplicação.',
+          fontes: ['wlf-analise-1'],
+        }],
+        pontosAtencao: [{
+          nivel: 'medio',
+          descricao: 'Não tratar análise de fonte secundária como publicação oficial.',
+          fontes: ['wlf-analise-1'],
+        }],
+        informacoesPendentes: [],
         fontes: ['wlf-analise-1'],
         tipo: 'guia',
         certeza: 'media',
         limitacoes: ['Confirme a fonte normativa vigente.'],
         validacaoHumana: true,
-      }) } }],
+      } } }],
     }), { status: 200, headers: { 'content-type': 'application/json' } }),
     env: {
       AI_API_KEY: 'chave-teste',
