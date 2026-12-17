@@ -105,11 +105,16 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   const consulta = pergunta + ' legislação tributária IBS CBS ICMS Reforma Tributária (' + filtro + ')';
   const url = new URL('https://html.duckduckgo.com/html/');
   url.searchParams.set('q', consulta);
-  const resposta = await fetchImpl(url.href, {
-    headers: { 'user-agent': 'Mozilla/5.0 (compatible; WLFAssistenteFiscal/1.0)' },
-    signal: AbortSignal.timeout(8500),
-  });
-  if (!resposta.ok) throw new Error('busca_indisponivel');
+  let resposta;
+  try {
+    resposta = await fetchImpl(url.href, {
+      headers: { 'user-agent': 'Mozilla/5.0 (compatible; WLFAssistenteFiscal/1.0)' },
+      signal: AbortSignal.timeout(8500),
+    });
+  } catch {
+    return pesquisarNormasPrimarias(pergunta, fetchImpl);
+  }
+  if (!resposta.ok) return pesquisarNormasPrimarias(pergunta, fetchImpl);
   const html = await resposta.text();
   const resultados = [];
   const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
