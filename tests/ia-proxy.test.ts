@@ -262,7 +262,7 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(headers.accept, 'text/event-stream');
   const corpoEnviado = JSON.parse(String(chamadas[0]!.init.body));
   assert.equal(corpoEnviado.model, 'modelo-de-teste');
-  assert.equal(corpoEnviado.max_tokens, 3000);
+  assert.equal(corpoEnviado.max_tokens, 6000);
   assert.equal(corpoEnviado.messages.length, 2);
   assert.equal(corpoEnviado.messages[0].role, 'system');
   assert.equal(corpoEnviado.temperature, 1);
