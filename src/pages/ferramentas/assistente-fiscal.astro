@@ -617,7 +617,7 @@ const iaEndpoint =
     async function solicitarIA(): Promise<void> {
       if (!ultimoResultado || !iaEndpoint || !/^https:\/\//i.test(iaEndpoint)) return;
       const perguntaComFoco = (FOCOS_ASSISTENTE[modoAtual] ?? FOCOS_ASSISTENTE.pesquisa)
-        + '\\nPergunta: ' + ultimoResultado.pergunta;
+        + '\nPergunta: ' + ultimoResultado.pergunta;
       const payload = montarPayloadIA(
         perguntaComFoco,
         ultimoResultado.entradas,
