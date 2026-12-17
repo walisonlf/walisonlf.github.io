@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { validarPayload as validarPayloadProxy } from '../ia-proxy/lib.mjs';
 
 import { montarBaseAssistente, type NoticiaBaseAssistente } from '../src/lib/assistente-base.ts';
 import {
@@ -255,6 +256,22 @@ test('assistente: converte fontes internas relativas para HTTPS no payload da IA
   const trecho = payload.trechos[0];
   assert.ok(trecho);
   assert.equal(trecho.fonteUrl, 'https://wlfsolucoesfiscais.online/servicos-e-planos');
+});
+
+test('assistente: payload real da base WLF atende ao contrato do Worker e ao limite HTTP', () => {
+  for (const pergunta of PERGUNTAS_EXEMPLO) {
+    const resultado = buscarNaBase(pergunta, base);
+    const payload = montarPayloadIA(pergunta, resultado.entradas);
+    assert.ok(payload, `payload não foi montado para: ${pergunta}`);
+    const validacao = validarPayloadProxy(payload);
+    assert.equal(
+      validacao.ok,
+      true,
+      `Worker rejeitaria a pergunta "${pergunta}": ${validacao.ok ? '' : validacao.erro}`,
+    );
+    assert.ok(payload.trechos.length <= 4);
+    assert.ok(new TextEncoder().encode(JSON.stringify(payload)).length <= 12000);
+  }
 });
 
 test('assistente: validação da resposta de IA rejeita fonte ausente, URL externa e HTML', () => {
