@@ -891,7 +891,10 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
     url: 'https://proxy.wlf.example/pesquisar',
     ip: '203.0.113.10',
   }));
-  for (let i = 0; i < 4; i += 1) assert.equal((await pedir()).status, 200);
+  for (let i = 0; i < 4; i += 1) {
+    const response = await pedir();
+    assert.equal(response.status, 200, JSON.stringify(await response.clone().json()));
+  }
   const bloqueada = await pedir();
   assert.equal(bloqueada.status, 429);
   assert.equal(bloqueada.headers.get('retry-after'), '60');
