@@ -1,21 +1,13 @@
 import type { DocumentoNFeIA } from './nfe-xml';
 
 /**
- * WLF — Assistente Fiscal fundamentado.
+ * WLF — Pesquisa Tributária.
  *
- * Núcleo puro, executado no navegador e testado em Node. A busca é
- * determinística: percorre uma base versionada de trechos do site e
- * devolve os mais relevantes com fonte, data e tipo de informação. Não há
- * geração de texto livre no modo local e nenhuma resposta é montada sem
- * trecho de apoio.
- *
- * O modo IA usa o proxy configurado para encaminhar a pergunta atual,
- * referências públicas recuperadas e até oito mensagens anteriores mantidas
- * apenas em memória durante a sessão. A resposta precisa passar por validação
- * estrutural e por referência; em qualquer falha, a base local permanece como
- * alternativa. A leitura de XML de NF-e é local; enquanto a IA externa estiver
- * suspensa, nem o arquivo original nem qualquer resumo são transmitidos. Uma
- * futura reativação exigirá novo fluxo de consentimento e aprovação formal.
+ * Núcleo determinístico executado no navegador: pesquisa por correspondência
+ * na base versionada e apresenta somente trechos existentes, com fonte, data,
+ * tipo e termos correspondentes. Não gera texto livre nem interpreta a norma.
+ * A pesquisa pública externa é um fluxo separado, opcional e consentido na
+ * interface; o conteúdo de arquivos permanece no navegador.
  */
 
 export type TipoEntradaAssistente =
@@ -76,7 +68,7 @@ export const PERGUNTAS_EXEMPLO = [
 export const LIMITACOES_ASSISTENTE = [
   'A resposta reúne trechos da base WLF; não é parecer nem orientação para caso concreto.',
   'Regras, prazos e alíquotas podem mudar; confira a redação vigente na fonte oficial indicada.',
-  'A consulta local usa a base WLF. A pesquisa pública externa só ocorre mediante autorização específica para cada busca e envia apenas a pergunta atual; histórico, XML, CSV e SPED não são enviados. A IA generativa permanece suspensa.',
+  'A consulta local usa a base WLF. A pesquisa pública externa é separada, opcional e só ocorre mediante autorização específica para cada busca; envia apenas a pergunta atual, nunca histórico, XML, CSV ou SPED.',
   'Classificação fiscal, créditos e obrigações exigem validação humana com o contexto completo.',
 ];
 
