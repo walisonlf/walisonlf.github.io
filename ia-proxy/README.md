@@ -1,11 +1,12 @@
 # Assistente Fiscal WLF — Worker Cloudflare (modo protegido)
 
 > **Estado atual:** IA generativa **suspensa** por `AI_PUBLIC_ENABLED = "false"`. A rota
-> `POST /` responde HTTP 503 antes de ler o corpo ou chamar a NVIDIA. A pesquisa pública é
-> independente e pode operar em `POST /pesquisar` quando
-> `WEB_SEARCH_ENABLED = "true"`: envia somente a pergunta atual após autorização de uma
-> consulta e retorna fontes HTTPS permitidas, sem modelo generativo. XML, CSV e SPED seguem
-> locais. O site não embute endpoint de IA; embute somente o endpoint dedicado de pesquisa.
+> `POST /` responde HTTP 503 antes de ler o corpo ou chamar qualquer modelo. O Worker está
+> preparado para Cloudflare Workers AI com `@cf/google/gemma-4-26b-a4b-it`, mas o binding
+> não libera a funcionalidade enquanto o kill switch estiver desligado. A pesquisa pública
+> é independente, opera em `POST /pesquisar` e exige autorização específica por consulta.
+> Ela envia somente o texto atual (até 400 caracteres), sem histórico ou arquivos. XML,
+> CSV e SPED continuam locais; o site público não inclui endpoint generativo.
 >
 > Reativação: somente após cumprir os 20 itens de
 > [`docs/plano-reativacao-ia.md`](../docs/plano-reativacao-ia.md), com aprovação formal.
@@ -16,28 +17,29 @@
 
 O site é estático (GitHub Pages). O Worker Cloudflare expõe duas rotas independentes. A
 consulta à base WLF e a análise de arquivos continuam locais por padrão. A pesquisa
-externa só é acionada com autorização explícita e transmite apenas a pergunta atual.
+externa só é acionada por `POST /pesquisar`, depois da autorização não pré-marcada na
+interface; a rota generativa não inicia pesquisa web nem reaproveita histórico ou dados de
+documento para criar uma consulta externa.
 
 Fluxo generativo **quando reativado** (atualmente bloqueado por `AI_PUBLIC_ENABLED=false`):
 
-1. O navegador recupera até 6 referências públicas da base WLF, sem gravar a pergunta.
-2. Com consentimento granular explícito, o cliente encaminharia apenas a pergunta atual,
-   até 8 mensagens anteriores da conversa mantida na memória da página e os trechos
-   públicos selecionados. Não envia XML, arquivos, SPED, cadastro de cliente ou conteúdo
-   privado; o resumo de XML foi removido do fluxo e `naturezaOperacao` não existe mais no
-   contrato.
-3. O Worker valida origem (fail-closed), método, formato, tamanho, histórico, referências e
-   PII reconhecível recebida.
-4. A pesquisa externa consultaria um índice público e aceitaria somente domínios HTTPS
-   listados em `search.mjs`. Para os primeiros resultados, tentaria recuperar texto de
-   páginas HTML públicas; quando a página bloqueia o acesso, mantém apenas título e resumo
-   do índice e identifica essa limitação.
-5. O modelo receberia contexto delimitado e instruções para separar texto normativo,
-   orientação administrativa, interpretação, hipótese e recomendação.
-6. A saída precisaria respeitar o contrato estruturado e citar IDs efetivamente recebidos
-   em cada item de fundamentação, aplicação e risco. Resposta que não passar pela validação
-   não é exibida como análise da IA.
-7. Em caso de falha, o visitante continua com os trechos locais WLF disponíveis.
+1. O navegador recupera até 6 referências públicas da base WLF e prepara a pergunta e o
+   contexto de sessão. A autorização específica para enviar esses dados ao modelo ainda
+   precisa ser implementada antes de qualquer liberação pública.
+2. O Worker valida origem (fail-closed), método, kill switch, formato, tamanho, referências
+   e PII reconhecível recebida.
+3. O Worker chama o binding `env.AI.run()` com o modelo configurado. Nenhuma chave de
+   provedor é enviada ao navegador.
+4. A rota generativa usa exclusivamente as referências locais já recebidas. Ela não chama
+   `pesquisarFontesOficiais`, não reutiliza histórico para formar consulta externa e não
+   envia códigos resumidos de documentos a um mecanismo de busca.
+5. O conteúdo gerado passa pelo parser e pelo validador WLF de schema, citações e IDs. O
+   modelo não está autorizado a criar fontes. Resposta que não passar pela validação não é
+   exibida como análise da IA.
+6. A pesquisa pública continua isolada em `POST /pesquisar`, requer consentimento próprio
+   por busca, envia somente `{consulta}` e devolve links/trechos para conferência; não
+   interpreta a legislação nem gera resposta por modelo.
+7. Em caso de falha, o visitante continua com a consulta e os módulos locais WLF.
 
 ## Contrato do pedido generativo (modo reativado)
 
@@ -80,11 +82,15 @@ persistência de conversas, armazenamento local ou sincronização entre disposi
   por memória do isolate, não durável nem global.
 - **Métodos:** `OPTIONS` permitido → 204 com cabeçalhos CORS; `GET`/outros → 405 com
   `Allow: POST, OPTIONS`; apenas `POST` chega ao processamento (quando habilitado).
-- **Limite da rota generativa:** `Map` por isolate, padrão 8/min por cliente e 40/min por
-  isolate.
-- **Limite da pesquisa-only:** `Map` independente por isolate, 4/min por cliente e 30/min
-  por isolate. Ambos priorizam `cf-connecting-ip`; **não são duráveis nem globais** e não
-  protegem contra abuso distribuído.
+- **Rate limit durável:** binding `WLF_RATE_LIMITER` para Durable Objects com SQLite.
+  Pesquisa: 4/min por cliente e 30/min global; generativa: 8/min por cliente e 40/min
+  global. A chave do cliente é um SHA-256 do identificador de origem; não é persistido IP
+  em claro. O armazenamento guarda apenas rota, início da janela e contador — nunca
+  pergunta, histórico, documentos ou conteúdo fiscal.
+- **Falha fechada:** com `REQUIRE_DURABLE_RATE_LIMITER=true`, ausência do binding ou erro
+  no Durable Object resulta em HTTP 503. Não há downgrade silencioso para Map em memória
+  em produção. Os testes automatizados usam um namespace simulado; o smoke no Worker
+  publicado ainda precisa comprovar a integração real.
 - **PII:** `PADROES_DADO_PESSOAL` (10 padrões: CPF, CNPJ, e-mail, telefone com DDD,
   telefone com rótulo, CEP com rótulo, CEP pontuado, chave de acesso de 44 dígitos,
   sequência numérica de 10+ dígitos e rótulo CPF/CNPJ) rejeita dados em
@@ -112,26 +118,35 @@ A classificação de certeza representa suficiência documental declarada pelo m
 probabilidade estatística nem garantia de acerto. A validação do schema garante formato e
 correspondência dos IDs, não certifica interpretação jurídica.
 
-## Modelo NVIDIA e governança
+## Provedor e governança
 
-Modelo configurado em `wrangler.toml`: `nvidia/nemotron-3.5-super-vl-120b-a12b`, via
-`https://integrate.api.nvidia.com/v1`. O request ativa o modo de raciocínio documentado
-pelo provedor e usa geração estruturada em JSON. O catálogo NVIDIA listava o endpoint como
-gratuito no momento da revisão; disponibilidade, limites, retenção e termos podem mudar e
-**não foram contratados nem auditados nesta fase**.
+Configuração preparada: Cloudflare Workers AI pelo binding `AI`, modelo
+`@cf/google/gemma-4-26b-a4b-it`. O adaptador chama `env.AI.run()` sem chave externa e
+define `store: false`. O parser/validador WLF aplica o schema de saída e rejeita citações
+não correspondentes. A documentação de JSON Mode da Cloudflare não lista Gemma 4 entre os
+modelos suportados; por isso esta integração não envia `response_format` nem presume
+conformidade estruturada do modelo. O teste de saída usa apenas binding simulado — não
+houve inferência real nem avaliação da qualidade fiscal do Gemma 4.
 
-O Worker usa `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `ALLOWED_ORIGIN`, `AI_TIMEOUT_MS`
-(150000), `AI_MAX_TOKENS` (6000), `WEB_SEARCH_ENABLED` e `AI_PUBLIC_ENABLED`. A resposta
-NVIDIA é consumida por SSE (`stream: true`) e só é devolvida após acumular e validar o JSON
-final. O pedido ativa `reasoning_effort: none` e `stream_options.include_usage` para manter
-a conexão ativa durante o raciocínio e receber métricas de tokens. A chave continua sendo
-Secret no Cloudflare; nunca a adicione ao repositório, ao HTML ou ao frontend.
+A página oficial do modelo indica 256 mil tokens de contexto, zero data retention e preços
+por milhão de tokens. A política da Cloudflare para Workers AI informa que, em inferência
+padrão sem recursos stateful, entradas e saídas não são retidas após o processamento e
+não são usadas para treinar modelos; há exceções legais e metadados operacionais podem
+ser mantidos. Isso **não equivale a aprovação LGPD, DPA revisado ou garantia de que a
+conta não armazene dados por outras configurações**. Durable Objects desta implementação
+armazenam somente contadores de rate limit, não conteúdo de cliente.
 
-**Pendências de governança (ver `docs/seguranca-assistente-fiscal.md`):** DPA/termos da
-NVIDIA e Cloudflare, retenção/descarte, base legal LGPD, custos oficiais, Turnstile
-server-side, rate limit durável/global, quotas diárias/mensais, orçamento de tokens,
-monitoramento sem PII e testes reais supervisionados. Nenhum desses itens deve ser
-considerado cumprido sem evidência externa.
+O caminho legado NVIDIA só é aceito pelo handler quando
+`AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED=true`. Essa flag não está definida em
+`wrangler.toml`; uma API key de avaliação não autoriza atendimento público. Não armazene
+chaves no repositório, HTML ou frontend.
+
+**Pendências de governança (ver `docs/seguranca-assistente-fiscal.md`):** DPA/termos e
+papéis LGPD, revisão de transferência internacional, confirmação de retenção e logs da
+conta, custos/teto de gasto, Turnstile server-side, quotas diárias/mensais, orçamento
+agregado de tokens, monitoramento sem PII, consentimento granular específico para IA,
+timeout medido e testes reais supervisionados. Nenhum item deve ser marcado como
+concluído sem evidência externa.
 
 ## Configuração e publicação
 
@@ -179,11 +194,11 @@ considerado cumprido sem evidência externa.
 
 ## Arquivos
 
-- `lib.mjs`: validação do pedido e saída, bloqueio de PII, prompt, limite de ID 160 e
-  limitador em memória;
-- `search.mjs`: busca externa e tentativa de recuperar texto de páginas permitidas;
-- `handler.mjs`: fluxo HTTP, origem fail-closed, kill switch e chamada NVIDIA;
-- `cloudflare-worker.mjs`: adaptador Cloudflare Worker;
+- `lib.mjs`: validação do pedido/saída, bloqueio de PII, prompt e limite de IDs;
+- `search.mjs`: pesquisa pública separada e recuperação de páginas permitidas;
+- `handler.mjs`: rotas separadas, origem fail-closed, kill switch, providers e rate limit;
+- `rate-limiter.mjs`: armazenamento SQLite do Durable Object (contadores sem conteúdo);
+- `cloudflare-worker.mjs`: entrypoint, binding e exportação da classe Durable Object;
 - `wrangler.toml` (raiz): variáveis do Worker, `AI_PUBLIC_ENABLED = "false"` e
   observabilidade desativada;
 - `.env.example`: nomes de variáveis sem valores secretos.
