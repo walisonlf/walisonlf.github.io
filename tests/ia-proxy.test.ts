@@ -855,8 +855,8 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
     },
     get(id: string) {
       return {
-        fetch: async (request: Request) => {
-          const body = await request.json();
+        fetch: async (_url: string, init?: RequestInit) => {
+          const body = JSON.parse(String(init?.body ?? '{}'));
           const inicio = Math.floor(body.now / body.windowMs) * body.windowMs;
           const chave = id + ':' + body.route + ':' + inicio;
           const count = contadores.get(chave) ?? 0;
