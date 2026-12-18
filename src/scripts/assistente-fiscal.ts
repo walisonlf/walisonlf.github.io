@@ -422,6 +422,9 @@ function iniciarAssistente(): void {
       artigo.append(topo);
       artigo.append(elemento('h4', 'assistente-entrada__titulo', entrada.titulo));
       artigo.append(elemento('p', 'assistente-entrada__texto', entrada.texto));
+      if (entrada.correspondencias.length > 0) {
+        artigo.append(elemento('p', 'assistente-entrada__correspondencias', 'Termos correspondentes: ' + entrada.correspondencias.join(' · ')));
+      }
       const links = elemento('div', 'assistente-entrada__links');
       const interno = criarLink(entrada.href, 'Ler conteúdo na WLF', false);
       if (interno) links.append(interno);
