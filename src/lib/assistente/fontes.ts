@@ -6,6 +6,7 @@ import {
 } from '../assistente-fiscal.ts';
 import { normalizarTexto } from '../assistente-fiscal.ts';
 import { FONTES_TABELAS_OFICIAIS } from './tabelas-oficiais.ts';
+import { validarGovernancaFonte, validarGovernancaFontes, type ResultadoGovernancaFontes } from './governanca-fontes.ts';
 import type { FonteRastreavel, StatusFonte } from './tipos.ts';
 
 function statusDaEntrada(entrada: EntradaAssistente): StatusFonte {
@@ -85,7 +86,9 @@ export const FONTES_REFERENCIA: FonteRastreavel[] = [
     orgao: 'Congresso Nacional · Planalto',
     documento: 'Emenda Constitucional 132/2023',
     data: '2023-12-20',
-    vigencia: 'Publicada; efeitos conforme o cronograma constitucional',
+    dataPublicacao: '2023-12-20',
+    dataConsulta: '2026-12-18',
+    vigencia: 'Publicada em 20/12/2023; efeitos conforme o cronograma constitucional',
     url: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm',
     parteRelevante: 'Altera o Sistema Tributário Nacional e institui IBS, CBS e Imposto Seletivo.',
     relacao: 'Norma constitucional da Reforma Tributária',
@@ -98,7 +101,9 @@ export const FONTES_REFERENCIA: FonteRastreavel[] = [
     orgao: 'Congresso Nacional · Planalto',
     documento: 'Lei Complementar 214/2025',
     data: '2025-01-16',
-    vigencia: 'Publicada; regulamentação e cronograma em evolução',
+    dataPublicacao: '2025-01-16',
+    dataConsulta: '2026-12-18',
+    vigencia: 'Publicada em 16/01/2025; regulamentação e cronograma em evolução',
     url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
     parteRelevante: 'Disciplina IBS, CBS, Imposto Seletivo, regimes diferenciados e transição.',
     relacao: 'Lei complementar de regulamentação da Reforma Tributária',
@@ -110,21 +115,23 @@ export const FONTES_REFERENCIA: FonteRastreavel[] = [
     id: 'ref-rfb-reforma',
     orgao: 'Receita Federal do Brasil',
     documento: 'Reforma Tributária do Consumo — página oficial',
-    data: '2026-01-01',
-    vigencia: 'Conteúdo oficial atualizado periodicamente',
+    data: '2026-12-18',
+    dataConsulta: '2026-12-18',
+    vigencia: 'Página oficial atualizada periodicamente; consultada em 18/12/2026',
     url: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/entenda',
     parteRelevante: 'Orientações oficiais sobre IBS, CBS, transição e obrigações.',
     relacao: 'Fonte oficial de consulta e atualização',
     status: 'vigente',
-    tipo: 'legislacao',
+    tipo: 'regulamentacao',
     externo: true,
   },
   {
     id: 'ref-cgibs',
     orgao: 'Comitê Gestor do IBS',
     documento: 'Portal oficial do CGIBS',
-    data: '2026-01-01',
-    vigencia: 'Atos e orientações publicados pelo Comitê',
+    data: '2026-12-18',
+    dataConsulta: '2026-12-18',
+    vigencia: 'Atos e orientações publicados pelo Comitê; página consultada em 18/12/2026',
     url: 'https://www.cgibs.gov.br/',
     parteRelevante: 'Regulamentação e operacionalização do IBS.',
     relacao: 'Fonte oficial do tributo estadual/municipal',
@@ -136,8 +143,9 @@ export const FONTES_REFERENCIA: FonteRastreavel[] = [
     id: 'ref-nfe',
     orgao: 'Portal Nacional da NF-e',
     documento: 'Nota Fiscal Eletrônica — portal oficial',
-    data: '2026-01-01',
-    vigencia: 'Layouts e notas técnicas publicados pelo portal',
+    data: '2026-12-18',
+    dataConsulta: '2026-12-18',
+    vigencia: 'Layouts e notas técnicas publicados pelo portal; página consultada em 18/12/2026',
     url: 'https://www.nfe.fazenda.gov.br/',
     parteRelevante: 'Layout, regras de validação e notas técnicas da NF-e.',
     relacao: 'Fonte oficial do documento fiscal',
@@ -149,8 +157,9 @@ export const FONTES_REFERENCIA: FonteRastreavel[] = [
     id: 'ref-nfse',
     orgao: 'Portal Nacional da NFS-e',
     documento: 'NFS-e — portal oficial',
-    data: '2026-01-01',
-    vigencia: 'Atos e cronogramas publicados pelos entes',
+    data: '2026-12-18',
+    dataConsulta: '2026-12-18',
+    vigencia: 'Atos e cronogramas publicados pelos entes; página consultada em 18/12/2026',
     url: 'https://www.gov.br/nfse/pt-br',
     parteRelevante: 'Emissão de NFS-e e cronograma para IBS e CBS.',
     relacao: 'Fonte oficial do documento de serviços',
@@ -162,8 +171,9 @@ export const FONTES_REFERENCIA: FonteRastreavel[] = [
     id: 'ref-confaz',
     orgao: 'CONFAZ',
     documento: 'Conselho Nacional de Política Fazendária',
-    data: '2026-01-01',
-    vigencia: 'Convênios e ajustes publicados pelo Conselho',
+    data: '2026-12-18',
+    dataConsulta: '2026-12-18',
+    vigencia: 'Convênios e ajustes publicados pelo Conselho; página consultada em 18/12/2026',
     url: 'https://www.confaz.fazenda.gov.br/',
     parteRelevante: 'Convênios e regras de ICMS, inclusive substituição tributária e DIFAL.',
     relacao: 'Fonte oficial do ICMS',
@@ -176,9 +186,17 @@ export const FONTES_REFERENCIA: FonteRastreavel[] = [
 ];
 
 /** Retorna fontes oficiais gerais relacionadas aos termos do tema. */
+/** Audita as fontes de referência contra as regras de governança. */
+export function auditarFontesReferencia(hoje?: string): ResultadoGovernancaFontes {
+  return validarGovernancaFontes(FONTES_REFERENCIA, { hoje, exigirDominioOficial: true });
+}
+
 export function fontesDeReferencia(tema: string, limite = 3): FonteRastreavel[] {
   const normalizado = normalizarTexto(tema);
-  const pontuadas = FONTES_REFERENCIA.map((fonte) => {
+  const fontesAprovadas = FONTES_REFERENCIA.filter(
+    (fonte) => validarGovernancaFonte(fonte, { exigirDominioOficial: true }).every((p) => p.severidade !== 'critico'),
+  );
+  const pontuadas = fontesAprovadas.map((fonte) => {
     const texto = normalizarTexto(fonte.documento + ' ' + fonte.parteRelevante + ' ' + fonte.orgao);
     let pontos = 0;
     for (const termo of normalizado.split(' ').filter((item) => item.length >= 3)) {
