@@ -379,3 +379,5 @@ Commits:
 - `c0ffbde` — testa as condições de segurança dos workflows.
 
 **Importante:** nenhuma ação de deploy foi disparada por esta revisão. Os jobs de produção continuam configurados para atuar somente na branch `main`; o PR de desenvolvimento permanece em rascunho.
+
+**Validação GitHub Actions — run 104 (`50352181816`), commit `1787e719338c5995f2df6fadbd8aa4ead6b41307`:** sucesso. Foram aprovados `astro check`, **278 testes**, integridade SHA-256 das duas tabelas, build com 157 páginas, Wrangler `--dry-run`, 7.576 referências internas e SEO (154 indexáveis, 3 noindex). A configuração confirmou `AI_PUBLIC_ENABLED=false`. Nenhum deploy ocorreu.
