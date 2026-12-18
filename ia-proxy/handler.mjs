@@ -285,6 +285,73 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
  * }} [deps]
  * @returns {(request: Request) => Promise<Response>}
  */
+async function sha256Hex(texto) {
+  const bytes = new TextEncoder().encode(texto);
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function consumirNoDurableObject(namespace, nome, dados) {
+  const id = namespace.idFromName(nome);
+  const stub = namespace.get(id);
+  const resposta = await stub.fetch('https://wlf-rate-limit.internal/consume', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(dados),
+  });
+  if (!resposta.ok) throw new Error('durable_rate_limiter_unavailable');
+  const resultado = await resposta.json();
+  if (!resultado || typeof resultado.allowed !== 'boolean') {
+    throw new Error('durable_rate_limiter_invalid_response');
+  }
+  return resultado;
+}
+
+async function verificarLimiteRota({
+  env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal,
+}) {
+  const namespace = env.WLF_RATE_LIMITER;
+  const obrigatorio = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
+
+  if (!namespace || typeof namespace.idFromName !== 'function' || typeof namespace.get !== 'function') {
+    if (obrigatorio) return { permitido: false, indisponivel: true };
+    return {
+      permitido: limiteLocal.permitir(chaveDoCliente(request)),
+      retryAfter: 60,
+      indisponivel: false,
+      duravel: false,
+    };
+  }
+
+  try {
+    const chaveCliente = await sha256Hex(chaveDoCliente(request));
+    const janela = 60000;
+    const cliente = await consumirNoDurableObject(
+      namespace,
+      'v1:' + rota + ':cliente:' + chaveCliente,
+      { route: rota, now: agora, windowMs: janela, limit: limitePorCliente },
+    );
+    if (!cliente.allowed) {
+      return { permitido: false, retryAfter: cliente.retryAfter ?? 60, indisponivel: false, duravel: true };
+    }
+
+    const global = await consumirNoDurableObject(
+      namespace,
+      'v1:' + rota + ':global',
+      { route: rota, now: agora, windowMs: janela, limit: limiteGlobal },
+    );
+    if (!global.allowed) {
+      return { permitido: false, retryAfter: global.retryAfter ?? 60, indisponivel: false, duravel: true };
+    }
+
+    return { permitido: true, retryAfter: 60, indisponivel: false, duravel: true };
+  } catch {
+    // Fail closed: if durable storage is configured but unavailable, do not
+    // silently downgrade public traffic to the per-isolate Map limiter.
+    return { permitido: false, indisponivel: true };
+  }
+}
+
 export function criarHandler({
   fetchImpl = globalThis.fetch,
   env = typeof process !== 'undefined' ? process.env : {},
