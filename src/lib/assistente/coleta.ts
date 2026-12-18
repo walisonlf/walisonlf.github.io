@@ -204,11 +204,42 @@ export function somenteDigitos(valor: string): string {
   return valor.replace(/\D+/g, '');
 }
 
+const UFS_BRASILEIRAS = new Set([
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
+  'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
+  'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+]);
+
 export function validarUF(valor: string): string | null {
   const uf = valor.trim().toUpperCase();
-  return /^[A-Z]{2}$/.test(uf) ? uf : null;
+  return UFS_BRASILEIRAS.has(uf) ? uf : null;
 }
 
+export function validarDataISO(valor: string): string | null {
+  const texto = valor.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+  if (!match) return null;
+  const ano = Number(match[1]);
+  const mes = Number(match[2]);
+  const dia = Number(match[3]);
+  const data = new Date(Date.UTC(ano, mes - 1, dia));
+  if (data.getUTCFullYear() !== ano || data.getUTCMonth() !== mes - 1 || data.getUTCDate() !== dia) {
+    return null;
+  }
+  return texto;
+}
+
+function contemDadoPessoalReconhecivel(texto: string): boolean {
+  const padroes = [
+    /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/,
+    /\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/,
+    /[\w.+-]+@[\w-]+\.[\w.]+/,
+    /\(?\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/,
+    /\b\d{5}-?\d{3}\b/,
+    /\b\d{44}\b/,
+  ];
+  return padroes.some((padrao) => padrao.test(texto));
+}
 export type ResultadoColeta = {
   ok: boolean;
   erros: string[];
@@ -253,8 +284,8 @@ export function validarColeta(atividade: AtividadeId, entrada: DadosColetados): 
         if (campo.obrigatorio) ausentes.push(campo.rotulo);
         continue;
       }
-      if (/(\d{3}\.?\d{3}\.?\d{3}-?\d{2})|(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})|([\w.+-]+@[\w-]+\.[\w.]+)/.test(texto)) {
-        alertasPii.push('O campo "' + campo.rotulo + '" contém possível CPF, CNPJ ou e-mail. Remova dados pessoais antes de continuar.');
+      if (contemDadoPessoalReconhecivel(texto)) {
+        alertasPii.push('O campo "' + campo.rotulo + '" contém possível CPF, CNPJ, e-mail, telefone, CEP ou chave de acesso. Remova dados pessoais antes de continuar.');
         // O valor bruto não é armazenado: a resposta pendente não deve ecoar o dado pessoal.
         continue;
       }
@@ -283,8 +314,8 @@ export function validarColeta(atividade: AtividadeId, entrada: DadosColetados): 
 
     if (campo.tipo === 'moeda' || campo.tipo === 'percentual' || campo.tipo === 'numero' || campo.tipo === 'data') {
       if (campo.tipo === 'data') {
-        const texto = String(bruto).trim();
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) erros.push(campo.rotulo + ' deve usar o formato AAAA-MM-DD.');
+        const texto = validarDataISO(String(bruto));
+        if (!texto) erros.push(campo.rotulo + ' deve conter uma data real no formato AAAA-MM-DD.');
         else dados[campo.id] = texto;
         continue;
       }
