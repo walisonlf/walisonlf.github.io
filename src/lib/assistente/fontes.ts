@@ -274,18 +274,22 @@ export function fontesDeReferencia(tema: string, limite = 3): FonteRastreavel[] 
   const pontuadas = fontesAprovadas.map((fonte) => {
     const texto = normalizarTexto(fonte.documento + ' ' + fonte.parteRelevante + ' ' + fonte.orgao);
     let pontos = 0;
-    for (const termo of normalizado.split(' ').filter((item) => item.length >= 3)) {
-      if (texto.includes(termo)) pontos += 1;
+    const termosConsulta = normalizado.split(' ').filter((item) => item.length >= 3);
+    const palavrasFonte = new Set(texto.split(' ').filter(Boolean));
+    for (const termo of termosConsulta) {
+      if (palavrasFonte.has(termo)) pontos += 1;
     }
-    if (/(ibs|cbs|reforma|transicao|imposto seletivo)/.test(normalizado) && /reforma|ibs|cbs|seletivo/i.test(fonte.parteRelevante + fonte.documento)) pontos += 2;
-    if (/(icms|st|difal|confaz)/.test(normalizado) && /confaz|icms/i.test(fonte.parteRelevante + fonte.documento + fonte.orgao)) pontos += 2;
+    const contem = (padrao: RegExp) => padrao.test(' ' + normalizado + ' ');
+    const textoFonte = normalizarTexto(fonte.parteRelevante + ' ' + fonte.documento + ' ' + fonte.orgao);
+    if (contem(/ (ibs|cbs|reforma|transicao|imposto seletivo) /) && /reforma|ibs|cbs|seletivo/.test(textoFonte)) pontos += 2;
+    if (contem(/ (icms|st|difal|confaz) /) && /confaz|icms/.test(textoFonte)) pontos += 2;
     // Mantém a LC 214/2025 como fundamento transversal nas análises de operação,
     // sem permitir que novas fontes específicas de CFOP/SPED a expulsem do conjunto.
-    if (/(operacao|icms|st|difal)/.test(normalizado) && /214\/2025/.test(fonte.documento)) pontos += 3;
-    if (/(xml|nfe)/.test(normalizado) && /nfe/i.test(fonte.documento)) pontos += 2;
-    if (/(nfse|servico|iss)/.test(normalizado) && /nfse/i.test(fonte.documento + fonte.parteRelevante)) pontos += 2;
-    if (/(ncm|classificacao|cadastro|produto)/.test(normalizado) && /ncm/i.test(fonte.documento + fonte.id)) pontos += 2;
-    if (/(cclasstrib|classtrib|cst|csosn|ibs|cbs|reforma)/.test(normalizado) && /classificacao tributaria/i.test(fonte.documento + fonte.id)) pontos += 2;
+    if (contem(/ (operacao|icms|st|difal) /) && /214\/2025/.test(fonte.documento)) pontos += 3;
+    if (contem(/ (xml|nfe) /) && /nfe/.test(normalizarTexto(fonte.documento))) pontos += 2;
+    if (contem(/ (nfse|servico|iss) /) && /nfse/.test(normalizarTexto(fonte.documento + ' ' + fonte.parteRelevante))) pontos += 2;
+    if (contem(/ (ncm|classificacao|cadastro|produto) /) && /ncm/.test(normalizarTexto(fonte.documento + ' ' + fonte.id))) pontos += 2;
+    if (contem(/ (cclasstrib|classtrib|cst|csosn|ibs|cbs|reforma) /) && /classificacao tributaria/.test(normalizarTexto(fonte.documento + ' ' + fonte.id))) pontos += 2;
     return { fonte, pontos };
   }).filter((item) => item.pontos > 0);
   pontuadas.sort((a, b) => b.pontos - a.pontos);
