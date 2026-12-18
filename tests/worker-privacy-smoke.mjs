@@ -113,14 +113,21 @@ if (verificarSiteCompleto) {
     .filter((url) => url.origin === siteOrigin)
     .map((url) => url.pathname)
     .filter((path, index, paths) => paths.indexOf(path) === index);
-  const verificacoesLinks = await Promise.all(linksInternos.map(async (path) => {
-    const response = await fetch(new URL(path, siteOrigin), {
-      headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
-      signal: AbortSignal.timeout(15000),
-    });
-    assert.equal(response.status, 200, 'Link interno da Central Fiscal indisponível: ' + path);
-    return path;
-  }));
+  const verificacoesLinks = [];
+  for (const path of linksInternos) {
+    let response = null;
+    for (let tentativa = 1; tentativa <= 3; tentativa += 1) {
+      response = await fetch(new URL(path, siteOrigin), {
+        headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
+        signal: AbortSignal.timeout(15000),
+      });
+      if (response.status === 200) break;
+      if (tentativa < 3) await new Promise((resolve) => setTimeout(resolve, tentativa * 1200));
+    }
+    assert.equal(response?.status, 200,
+      'Link interno da Central Fiscal indisponível após 3 tentativas: ' + path + ' (HTTP ' + response?.status + ')');
+    verificacoesLinks.push(path);
+  }
   console.log('APROVADO: ' + verificacoesLinks.length + ' destinos internos da Central Fiscal responderam HTTP 200.');
 }
 if (verificarSiteCompleto) {
