@@ -144,8 +144,10 @@ function iniciarDossie(): void {
       const link = document.createElement('a');
       link.href = url;
       link.download = 'wlf-dossie-pesquisa-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.append(link);
       link.click();
-      URL.revokeObjectURL(url);
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       mostrarStatus('Cópia JSON exportada. O arquivo contém somente as referências selecionadas.');
     } catch {
       mostrarStatus('Não foi possível exportar o dossiê neste navegador.');
