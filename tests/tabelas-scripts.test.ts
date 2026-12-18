@@ -278,6 +278,7 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
   assert.ok(FONTES_MONITORADAS.length >= 5);
   assert.ok(fonteMonitorada('cfop'));
   assert.ok(fonteMonitorada('cfop-ajuste-39-25'));
+  assert.equal(fonteMonitorada('sped')?.accept, 'text/html', 'SPED deve solicitar a página HTML de visualização do PDF, não o binário');
   assert.equal(fonteMonitorada('inexistente'), null);
   const ncm = avaliarRespostaFonte('ncm', {
     status: 200,
