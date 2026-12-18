@@ -105,22 +105,6 @@ const pesquisaEndpoint = (() => {
               : ' sua pergunta, o histórico e os arquivos XML/CSV permanecem neste navegador. Não há envio a serviço externo nesta publicação.'}
         </p>
       </div>
-      {iaEndpoint && (
-        <div class="assistente-pesquisa-publica__autorizacao assistente-ia__autorizacao">
-          <input
-            id="assistente-ia-consentimento"
-            type="checkbox"
-            aria-describedby="assistente-ia-consentimento-nota"
-            data-assistente-ia-consentimento
-          />
-          <label for="assistente-ia-consentimento">
-            Autorizo enviar, somente para esta análise, a pergunta atual, até 8 mensagens desta sessão e até 6 trechos públicos da base WLF ao serviço Cloudflare Workers AI para gerar uma resposta. XML, CSV, SPED e o conteúdo dos arquivos não são enviados. Esta autorização não libera pesquisa externa, que possui consentimento separado.
-          </label>
-          <p class="assistente-pesquisa-publica__nota" id="assistente-ia-consentimento-nota">
-            A autorização vale para uma única chamada ao modelo. Será solicitada novamente para cada nova pergunta ou tentativa. A análise local funciona mesmo sem esta autorização.
-          </p>
-        </div>
-      )}
       {!iaEndpoint && (
         <div class="assistente-privacidade assistente-privacidade--alerta" role="status">
           <Icon name="shield" size={17} />
@@ -339,6 +323,22 @@ const pesquisaEndpoint = (() => {
           </div>
         </div>
 
+      {iaEndpoint && (
+        <div class="assistente-pesquisa-publica__autorizacao assistente-ia__autorizacao">
+          <input
+            id="assistente-ia-consentimento"
+            type="checkbox"
+            aria-describedby="assistente-ia-consentimento-nota"
+            data-assistente-ia-consentimento
+          />
+          <label for="assistente-ia-consentimento">
+            Autorizo enviar, somente para esta análise, a pergunta atual, até 8 mensagens desta sessão e até 6 trechos públicos da base WLF ao serviço Cloudflare Workers AI para gerar uma resposta. XML, CSV, SPED e o conteúdo dos arquivos não são enviados. Esta autorização não libera pesquisa externa, que possui consentimento separado.
+          </label>
+          <p class="assistente-pesquisa-publica__nota" id="assistente-ia-consentimento-nota">
+            A autorização vale para uma única chamada ao modelo. Será solicitada novamente para cada nova pergunta ou tentativa. A análise local funciona mesmo sem esta autorização.
+          </p>
+        </div>
+      )}
         <div class="tool-acoes assistente-form__acoes">
           <button type="submit" class="btn btn--primary btn--lg">
             <Icon name="arrow-right" size={17} />
