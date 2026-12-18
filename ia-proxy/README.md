@@ -1,11 +1,11 @@
 # Assistente Fiscal WLF — Worker Cloudflare (modo protegido)
 
-> **Estado atual:** a análise externa por IA está **suspensa por padrão**. O Worker sobe
-> com `AI_PUBLIC_ENABLED = "false"` no `wrangler.toml` e responde **HTTP 503**
-> `ia_temporariamente_desativada` a qualquer POST antes de ler o corpo, pesquisar fontes ou
-> chamar a NVIDIA. O site é compilado com `PUBLIC_IA_ENABLED=false` e sem endpoint; a
-> consulta local à base WLF e a leitura local de XML de NF-e continuam funcionando no
-> navegador, sem envio de dados. Nada foi publicado a partir deste branch.
+> **Estado atual:** IA generativa **suspensa** por `AI_PUBLIC_ENABLED = "false"`. A rota
+> `POST /` responde HTTP 503 antes de ler o corpo ou chamar a NVIDIA. A pesquisa pública é
+> independente e pode operar em `POST /pesquisar` quando
+> `WEB_SEARCH_ENABLED = "true"`: envia somente a pergunta atual após autorização de uma
+> consulta e retorna fontes HTTPS permitidas, sem modelo generativo. XML, CSV e SPED seguem
+> locais. O site não embute endpoint de IA; embute somente o endpoint dedicado de pesquisa.
 >
 > Reativação: somente após cumprir os 20 itens de
 > [`docs/plano-reativacao-ia.md`](../docs/plano-reativacao-ia.md), com aprovação formal.
@@ -14,11 +14,11 @@
 
 ## Arquitetura
 
-O site é estático (GitHub Pages). O endpoint de IA roda no Cloudflare Workers e mantém a
-chave do provedor exclusivamente no ambiente do Worker. No **modo protegido atual**, a
-página não chama o Worker: usa apenas a base versionada local e a leitura local de XML.
+O site é estático (GitHub Pages). O Worker Cloudflare expõe duas rotas independentes. A
+consulta à base WLF e a análise de arquivos continuam locais por padrão. A pesquisa
+externa só é acionada com autorização explícita e transmite apenas a pergunta atual.
 
-Fluxo **quando reativado** (hoje bloqueado pelo kill switch):
+Fluxo generativo **quando reativado** (atualmente bloqueado por `AI_PUBLIC_ENABLED=false`):
 
 1. O navegador recupera até 6 referências públicas da base WLF, sem gravar a pergunta.
 2. Com consentimento granular explícito, o cliente encaminharia apenas a pergunta atual,
@@ -39,7 +39,7 @@ Fluxo **quando reativado** (hoje bloqueado pelo kill switch):
    não é exibida como análise da IA.
 7. Em caso de falha, o visitante continua com os trechos locais WLF disponíveis.
 
-## Contrato do pedido (modo reativado)
+## Contrato do pedido generativo (modo reativado)
 
 O corpo aceita:
 
@@ -69,15 +69,22 @@ persistência de conversas, armazenamento local ou sincronização entre disposi
   `ALLOWED_ORIGIN` (ou a mesma origem do Worker quando a lista está vazia); ausência ou
   origem estranha → **403** `origem_nao_permitida` antes de ler o corpo. `Origin`/CORS não
   é autenticação.
-- **Kill switch:** `String(env.AI_PUBLIC_ENABLED ?? "false").toLowerCase() !== "true"` →
-  **503** `ia_temporariamente_desativada` antes de corpo, pesquisa, limite de uso ou
-  provedor. Não há fallback silencioso para outro provedor. Em `wrangler.toml` o valor é
-  `"false"`; um site público só deve apontar para o Worker após aprovação formal.
+- **Kill switch generativo:** `String(env.AI_PUBLIC_ENABLED ?? "false").toLowerCase() !== "true"` →
+  **503** `ia_temporariamente_desativada` na rota `POST /` antes de corpo, pesquisa de
+  contexto, limite ou modelo. Não há fallback silencioso. Em `wrangler.toml` o valor é
+  `"false"`.
+- **Pesquisa-only:** `POST /pesquisar` tem kill switch independente
+  `WEB_SEARCH_ENABLED`, aceita somente o objeto `{consulta}` (até 400 caracteres), recusa
+  PII reconhecível, limita 4/min por cliente e 30/min por isolate e devolve até quatro
+  fontes HTTPS da allowlist. Não recebe histórico/arquivos e não chama IA. O limitador é
+  por memória do isolate, não durável nem global.
 - **Métodos:** `OPTIONS` permitido → 204 com cabeçalhos CORS; `GET`/outros → 405 com
   `Allow: POST, OPTIONS`; apenas `POST` chega ao processamento (quando habilitado).
-- **Limite em memória:** `criarLimitador` usa `Map` por isolate (padrão 8/min por cliente,
-  priorizando `cf-connecting-ip`, e 40/min por instância). **Não é durável nem global**;
-  não é apresentado como proteção contra abuso distribuído.
+- **Limite da rota generativa:** `Map` por isolate, padrão 8/min por cliente e 40/min por
+  isolate.
+- **Limite da pesquisa-only:** `Map` independente por isolate, 4/min por cliente e 30/min
+  por isolate. Ambos priorizam `cf-connecting-ip`; **não são duráveis nem globais** e não
+  protegem contra abuso distribuído.
 - **PII:** `PADROES_DADO_PESSOAL` (10 padrões: CPF, CNPJ, e-mail, telefone com DDD,
   telefone com rótulo, CEP com rótulo, CEP pontuado, chave de acesso de 44 dígitos,
   sequência numérica de 10+ dígitos e rótulo CPF/CNPJ) rejeita dados em
@@ -132,11 +139,11 @@ considerado cumprido sem evidência externa.
   Wrangler e executa `tests/worker-privacy-smoke.mjs` (sem chamar o provedor).
 - `.github/workflows/verify-pr.yml` valida tipos, `node --check` dos dois smokes, testes,
   build, `wrangler deploy --dry-run`, links e SEO.
-- `.github/workflows/deploy.yml` compila o site com `PUBLIC_IA_ENABLED: 'false'` e sem
-  `PUBLIC_IA_ENDPOINT`; o endpoint do Worker não é embutido.
-- O deploy do Worker e do site está bloqueado até aprovação formal (ver
-  `docs/roteiro-publicacao.md`). Não envie dados pessoais, arquivos de cliente, XML, SPED
-  ou informações confidenciais pelo formulário.
+- `.github/workflows/deploy.yml` compila o site com `PUBLIC_IA_ENABLED: 'false'`, sem
+  `PUBLIC_IA_ENDPOINT` e com somente `PUBLIC_PESQUISA_ENDPOINT` para `/pesquisar`.
+- Após autorização de publicação e checks verdes, os workflows de Pages e Worker
+  implantam automaticamente. Não envie nomes, dados pessoais, documentos de cliente,
+  XML, CSV, SPED ou informações confidenciais na pesquisa pública.
 
 ## Limites e cautelas
 
@@ -161,9 +168,9 @@ considerado cumprido sem evidência externa.
   alertas, `naturezaOperacao` rejeitada, payload real da base, kill switch (ausente, false
   ou arbitrário → 503 sem provedor), origem ausente → 403, CORS, métodos, timeout, falhas
   do provedor e proteção da chave. Usam `fetch` simulado; não executam inferência real.
-- `tests/worker-privacy-smoke.mjs`: smoke **sem chamada ao provedor**, executado pelo
-  workflow de deploy do Worker. Verifica a página pública com modo protegido e XML local
-  sem consentimento/endpoint, `OPTIONS` 204, `GET` 405 e `POST` 503 sem eco de sentinela.
+- `tests/worker-privacy-smoke.mjs`: smoke do deploy. Verifica consulta local/XML local,
+  autorização explícita no HTML, pesquisa externa **real** por fonte HTTPS permitida e
+  bloqueio da IA generativa na rota `POST /` (503 sem eco de sentinela). Não chama NVIDIA.
 - `tests/live-assistant-smoke.mjs`: único teste real com NVIDIA. Exige
   `ALLOW_LIVE_NVIDIA_TESTS=true`, não é executado por `npm test` nem pelos workflows atuais
   e só deve rodar após aprovação formal e cumprimento do plano de reativação. Inclui a
