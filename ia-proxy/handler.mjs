@@ -367,11 +367,21 @@ export function criarHandler({
           mensagem: 'Remova CPF, CNPJ, e-mail, telefone, chave ou identificador antes de pesquisar.',
         }, cors.headers);
       }
-      if (!limitePesquisa.permitir(chaveDoCliente(request))) {
+        const controleLimite = await verificarLimiteRota({
+        env, request, rota: 'pesquisa', agora: agora(),
+        limiteLocal: limitePesquisa, limitePorCliente: 4, limiteGlobal: 30,
+      });
+      if (controleLimite.indisponivel) {
+        return responder(503, {
+          erro: 'limitador_indisponivel',
+          mensagem: 'A pesquisa externa está temporariamente indisponível por segurança.',
+        }, cors.headers);
+      }
+      if (!controleLimite.permitido) {
         return responder(429, {
           erro: 'limite_pesquisa_excedido',
-          mensagem: 'Aguarde um minuto antes de fazer outra pesquisa.',
-        }, { ...cors.headers, 'retry-after': '60' });
+          mensagem: 'Aguarde antes de fazer outra pesquisa.',
+        }, { ...cors.headers, 'retry-after': String(controleLimite.retryAfter ?? 60) });
       }
 
       let fontes;
@@ -453,56 +463,58 @@ export function criarHandler({
       return responder(400, { erro: 'payload_invalido', detalhe: validacao.erro }, cors.headers);
     }
 
-    if (!limite.permitir(chaveDoCliente(request))) {
-      return responder(429, { erro: 'limite_excedido' }, { ...cors.headers, 'retry-after': '60' });
+    const controleLimite = await verificarLimiteRota({
+      env, request, rota: 'generativa', agora: agora(),
+      limiteLocal: limite, limitePorCliente: 8, limiteGlobal: 40,
+    });
+    if (controleLimite.indisponivel) {
+      return responder(503, {
+        erro: 'limitador_indisponivel',
+        mensagem: 'A análise assistida está temporariamente indisponível por segurança.',
+      }, cors.headers);
+    }
+    if (!controleLimite.permitido) {
+      return responder(429, { erro: 'limite_excedido' }, {
+        ...cors.headers, 'retry-after': String(controleLimite.retryAfter ?? 60),
+      });
     }
 
-    const apiKey = String(env.AI_API_KEY ?? '');
-    const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\/+$/, '');
+    const provedor = String(env.AI_PROVIDER ?? '');
     const modelo = String(env.AI_MODEL ?? '');
-    if (!apiKey || !baseUrl || !modelo) {
-      return responder(503, { erro: 'nao_configurado' }, cors.headers);
+    if (provedor !== 'cloudflare' && provedor !== 'nvidia') {
+      return responder(503, { erro: 'provedor_nao_configurado' }, cors.headers);
     }
-    if (!/^https:\/\//.test(baseUrl)) {
-      return responder(503, { erro: 'configuracao_invalida' }, cors.headers);
+    if (provedor === 'cloudflare' && (!env.AI || typeof env.AI.run !== 'function')) {
+      return responder(503, { erro: 'provedor_nao_configurado' }, cors.headers);
     }
-
-    let fontesExternas = [];
-    let payloadComPesquisa = validacao.payload;
-    if (String(env.WEB_SEARCH_ENABLED ?? '').toLowerCase() === 'true') {
-      try {
-        const contextoPesquisa = validacao.payload.historico
-          .filter((mensagem) => mensagem.role === 'user')
-          .slice(-2)
-          .map((mensagem) => mensagem.content)
-          .join(' ');
-        const documentoPesquisa = validacao.payload.documento
-          ? validacao.payload.documento.gruposTributarios
-              .slice(0, 8)
-              .map((grupo) => [grupo.ncm, grupo.cfop, grupo.cClassTrib].filter(Boolean).join(' '))
-              .filter(Boolean)
-              .join(' ')
-          : '';
-        const consultaPesquisa = [contextoPesquisa, validacao.payload.pergunta, documentoPesquisa]
-          .filter(Boolean).join(' ').slice(0, 1800);
-        fontesExternas = await pesquisarFontesOficiais(consultaPesquisa, fetchImpl);
-        const idsExistentes = new Set(validacao.payload.trechos.map((item) => item.id));
-        const externas = fontesExternas.filter((item) => !idsExistentes.has(item.id));
-        // Mantém espaço para os dois tipos de evidência sem deixar o acervo local
-        // ocupar todas as posições da pesquisa.
-        const locaisPrioritarios = validacao.payload.trechos.slice(0, 4);
-        const vagasExternas = Math.max(0, 8 - locaisPrioritarios.length);
-        payloadComPesquisa = {
-          ...validacao.payload,
-          trechos: [...locaisPrioritarios, ...externas.slice(0, vagasExternas)],
-        };
-      } catch {
-        // A IA ainda pode responder com a base WLF, mas nunca afirma ter pesquisado.
-        fontesExternas = [];
+    if (provedor === 'nvidia') {
+      if (String(env.AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED ?? '').toLowerCase() !== 'true') {
+        return responder(503, {
+          erro: 'provedor_nao_autorizado_para_producao',
+          mensagem: 'O uso do endpoint de avaliação NVIDIA não está autorizado para atendimento público.',
+        }, cors.headers);
+      }
+      const apiKey = String(env.AI_API_KEY ?? '');
+      const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\/+$/, '');
+      if (!apiKey || !baseUrl || !modelo) {
+        return responder(503, { erro: 'nao_configurado' }, cors.headers);
+      }
+      if (!/^https:\/\//.test(baseUrl)) {
+        return responder(503, { erro: 'configuracao_invalida' }, cors.headers);
       }
     }
+    if (!modelo) return responder(503, { erro: 'modelo_nao_configurado' }, cors.headers);
+
+    // A rota generativa usa somente as fontes locais enviadas no próprio pedido.
+    // Pesquisa pública exige ação e consentimento em POST /pesquisar; jamais
+    // reutiliza histórico, dados de documentos ou contexto de conversas para busca.
+    const fontesExternas = [];
+    const payloadComPesquisa = validacao.payload;
     if (payloadComPesquisa.trechos.length === 0) {
-      return responder(503, { erro: 'pesquisa_externa_indisponivel', detalhe: 'Não foi possível localizar fontes oficiais e a base WLF não trouxe trechos.' }, cors.headers);
+      return responder(503, {
+        erro: 'fontes_locais_insuficientes',
+        detalhe: 'A consulta generativa exige referências da base WLF; use a pesquisa pública separada para localizar fontes.',
+      }, cors.headers);
     }
     const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
