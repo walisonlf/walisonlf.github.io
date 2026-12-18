@@ -352,16 +352,19 @@ const pesquisaEndpoint = (() => {
             <input
               id="assistente-pesquisa-consentimento"
               type="checkbox"
+              aria-describedby="assistente-pesquisa-publica-nota"
               data-assistente-pesquisa-consentimento
             />
             <label for="assistente-pesquisa-consentimento">
               Autorizo enviar somente o texto desta pergunta ao serviço de pesquisa pública para localizar fontes externas.
             </label>
           </div>
-          <p class="assistente-pesquisa-publica__nota">
-            Ao clicar em pesquisar, o texto vai ao Worker da WLF e ao índice público DuckDuckGo; páginas dos domínios
-            permitidos podem ser consultadas para recuperar trechos. Histórico, XML, CSV e SPED não são enviados.
-            Não informe dados pessoais, identificadores ou informações confidenciais de clientes.
+          <p class="assistente-pesquisa-publica__nota" id="assistente-pesquisa-publica-nota">
+            Ao clicar em pesquisar, somente o texto atual vai ao Worker da WLF e ao índice público DuckDuckGo;
+            páginas dos domínios permitidos podem ser consultadas para recuperar trechos. Histórico, XML, CSV e
+            SPED não são enviados. Use apenas perguntas gerais sobre legislação. Não informe nomes de empresas,
+            valores internos, CPF/CNPJ, dados pessoais ou informações confidenciais de clientes. A detecção
+            automática não identifica todos os dados sensíveis.
           </p>
           <div class="tool-acoes">
             <button type="button" class="btn btn--outline" data-assistente-pesquisar-externo disabled>
