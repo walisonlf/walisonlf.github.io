@@ -1,8 +1,11 @@
 /**
  * Adaptador Cloudflare Workers para o handler seguro do Assistente Fiscal WLF.
- * A chave NVIDIA é lida exclusivamente de env.AI_API_KEY (Secret do Worker).
+ * O modelo Workers AI usa o binding env.AI; o rate limit usa Durable Objects.
  */
 import { criarHandler } from './handler.mjs';
+import { WlfRateLimiter } from './rate-limiter.mjs';
+
+export { WlfRateLimiter };
 
 export default {
   fetch(request, env) {
