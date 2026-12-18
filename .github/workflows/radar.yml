@@ -16,6 +16,11 @@ on:
         required: false
         type: boolean
         default: false
+      dry_run:
+        description: 'Executar a coleta em dry-run, sem detectar alterações nem abrir PR'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -46,8 +51,8 @@ jobs:
 
       - name: Coletar notícias
         if: ${{ inputs.diagnostico_ia != true }}
-        run: npm run radar:collect
         env: &env-ia
+          DRY_RUN: ${{ inputs.dry_run }}
           # IA é opcional: sem o secret, o Radar usa apenas as regras locais.
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           AI_BASE_URL: ${{ vars.AI_BASE_URL }}
@@ -64,6 +69,12 @@ jobs:
           AI_VERIFICAR: ${{ vars.AI_VERIFICAR }}
           AI_PRECO_ENTRADA_USD_MILHAO: ${{ vars.AI_PRECO_ENTRADA_USD_MILHAO }}
           AI_PRECO_SAIDA_USD_MILHAO: ${{ vars.AI_PRECO_SAIDA_USD_MILHAO }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            npm run radar:collect -- --dry-run
+          else
+            npm run radar:collect
+          fi
 
       - name: Diagnosticar integração de IA
         if: ${{ inputs.diagnostico_ia == true }}
@@ -72,13 +83,19 @@ jobs:
 
       - name: Detectar alterações do Radar
         id: commit
-        if: inputs.diagnostico_ia != true
+        if: inputs.diagnostico_ia != true && inputs.dry_run != true
         run: |
           if git status --short | grep -q .; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Validar tipos e testes antes de propor PR
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          npm run check
+          npm run test
 
       - name: Verificar token de automação de PR
         id: pr-token

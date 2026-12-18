@@ -13,6 +13,8 @@ export const NCM_OFICIAL = {
   fonteNome: "Portal Único Siscomex — Nomenclatura Comum do Mercosul (NCM)",
   fonteUrl: "https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/classificacao-fiscal-de-mercadorias/download-ncm-nomenclatura-comum-do-mercosul",
   totalCodigos: 10516,
+  hashConteudo: "d47660e0406dc11e",
+  consultadoEm: "2026-12-18",
 } as const;
 
 /** Códigos NCM de 8 dígitos separados por quebra de linha. */

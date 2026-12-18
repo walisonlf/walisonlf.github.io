@@ -1,0 +1,50 @@
+name: Fontes oficiais · NFS-e (Portal Nacional)
+
+# Monitoramento somente leitura do Portal Nacional da NFS-e. Não há coleta estruturada automática nem gravação de dados.
+# Agendado semanalmente e por execução manual, sempre em dry-run (somente leitura).
+# Se a fonte falhar ou mudar de formato, o job falha visivelmente sem alterar dados.
+
+on:
+  schedule:
+    - cron: '37 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fontes-nfse
+  cancel-in-progress: false
+
+jobs:
+  monitorar:
+    name: Monitorar fonte nfse
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Monitorar fonte (dry-run, somente leitura)
+        run: |
+          set -o pipefail
+          npm run fontes:monitorar -- --fonte=nfse --dry-run --json | tee relatorio-fontes-nfse.json
+
+      - name: Salvar relatório do monitoramento
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-fontes-nfse
+          path: relatorio-fontes-nfse.json
+          if-no-files-found: ignore

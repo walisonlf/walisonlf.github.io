@@ -14,6 +14,8 @@ export const CLASSIFICACAO_TRIBUTARIA_OFICIAL = {
   fonteUrl: "https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria",
   totalCst: 18,
   totalCClassTrib: 173,
+  hashConteudo: "37a0d8215d80aa99",
+  consultadoEm: "2026-12-18",
 } as const;
 
 /** CST do IBS/CBS: [código, descrição]. */

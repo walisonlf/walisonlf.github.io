@@ -1,0 +1,114 @@
+name: Dados oficiais · NCM
+
+# Coleta controlada da tabela oficial de NCM (Portal Único Siscomex).
+# Agendada mensal em dry-run: detecta e relata alterações sem gravar dados.
+# A gravação (aplicar=true) só ocorre por execução manual, roda npm run verify
+# antes de qualquer PR e nunca faz push direto em main.
+
+on:
+  schedule:
+    - cron: '23 4 1 * *'
+  workflow_dispatch:
+    inputs:
+      aplicar:
+        description: 'Gravar alterações no workspace e propor PR após npm run verify (padrão: dry-run)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dados-ncm
+  cancel-in-progress: false
+
+jobs:
+  ncm:
+    name: Coletar e validar NCM oficial
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar integridade das tabelas versionadas
+        run: npm run tabelas:verificar
+
+      - name: Coletar NCM (dry-run por padrão)
+        id: coleta
+        env:
+          APLICAR: ${{ inputs.aplicar }}
+        run: |
+          set -o pipefail
+          if [ "$APLICAR" = "true" ]; then
+            npm run tabelas:atualizar-ncm -- --apply | tee relatorio-ncm.txt
+          else
+            npm run tabelas:atualizar-ncm -- --dry-run | tee relatorio-ncm.txt
+          fi
+
+      - name: Detectar alterações no workspace
+        id: diff
+        run: |
+          if git status --short | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validar site, tabelas e testes antes de publicar PR
+        if: steps.diff.outputs.changed == 'true'
+        run: npm run verify
+
+      - name: Verificar token de automação
+        id: token
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          PR_TOKEN: ${{ secrets.RADAR_PR_TOKEN }}
+        run: |
+          if [ -n "$PR_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::RADAR_PR_TOKEN não configurado. A atualização da NCM fica no relatório do job; nenhum push será feito em main."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Abrir ou atualizar PR da NCM
+        if: steps.diff.outputs.changed == 'true' && steps.token.outputs.available == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.RADAR_PR_TOKEN }}
+          branch: automation/tabela-ncm
+          base: main
+          delete-branch: false
+          commit-message: "dados(ncm): atualizar tabela oficial de NCM"
+          title: "Dados oficiais: atualização da tabela NCM"
+          body: |
+            Atualização controlada da tabela oficial de NCM a partir do Portal Único Siscomex.
+
+            - Fonte: JSON oficial do Portal Único Siscomex.
+            - Validações executadas: contagem, formato de 8 dígitos, duplicidades, ordenação, hash e npm run verify.
+            - Revise o relatório do workflow antes do merge; a existência do código não confirma a classificação fiscal do produto.
+          add-paths: |
+            src/data/tabelas/ncm-oficial.ts
+
+      - name: Salvar relatório da coleta
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-ncm
+          path: relatorio-ncm.txt
+          if-no-files-found: ignore

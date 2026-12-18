@@ -4,6 +4,7 @@ import {
   CST_IBSCBS,
 } from '../../data/tabelas/classificacao-tributaria-oficial.ts';
 import { NCM_CODIGOS_BRUTO, NCM_OFICIAL } from '../../data/tabelas/ncm-oficial.ts';
+import { REGISTRO_TABELAS_OFICIAIS } from './registro-tabelas.ts';
 import type { FonteRastreavel } from './tipos.ts';
 
 export type InfoNcmOficial = { codigo: string; valido: boolean };
@@ -55,6 +56,9 @@ export function versaoClassificacaoOficial(): string {
   return CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao;
 }
 
+const REGISTRO_NCM = REGISTRO_TABELAS_OFICIAIS.find((item) => item.id === 'ncm-siscomex');
+const REGISTRO_CLASSIFICACAO = REGISTRO_TABELAS_OFICIAIS.find((item) => item.id === 'classificacao-tributaria-rt');
+
 export const FONTES_TABELAS_OFICIAIS: Record<'ncm' | 'classificacao', FonteRastreavel> = {
   ncm: {
     id: 'tabela-ncm-siscomex',
@@ -68,6 +72,13 @@ export const FONTES_TABELAS_OFICIAIS: Record<'ncm' | 'classificacao', FonteRastr
     status: 'vigente',
     tipo: 'regulamentacao',
     externo: true,
+    versao: REGISTRO_NCM?.versao,
+    dataPublicacao: REGISTRO_NCM?.publicadoEm ?? undefined,
+    dataConsulta: REGISTRO_NCM?.consultadoEm,
+    dataAtualizacao: REGISTRO_NCM?.atualizadoEm ?? undefined,
+    metodoColeta: REGISTRO_NCM?.metodoColeta,
+    evidencia: REGISTRO_NCM?.evidencia,
+    hashConteudo: REGISTRO_NCM?.hashRegistrado,
   },
   classificacao: {
     id: 'tabela-classificacao-tributaria-rt',
@@ -81,9 +92,18 @@ export const FONTES_TABELAS_OFICIAIS: Record<'ncm' | 'classificacao', FonteRastr
     status: 'vigente',
     tipo: 'regulamentacao',
     externo: true,
+    versao: REGISTRO_CLASSIFICACAO?.versao,
+    dataPublicacao: REGISTRO_CLASSIFICACAO?.publicadoEm ?? undefined,
+    dataConsulta: REGISTRO_CLASSIFICACAO?.consultadoEm,
+    dataAtualizacao: REGISTRO_CLASSIFICACAO?.atualizadoEm ?? undefined,
+    metodoColeta: REGISTRO_CLASSIFICACAO?.metodoColeta,
+    evidencia: REGISTRO_CLASSIFICACAO?.evidencia,
+    hashConteudo: REGISTRO_CLASSIFICACAO?.hashRegistrado,
   },
 };
 
 export function fontesTabelasOficiais(tipos: Array<'ncm' | 'classificacao'> = ['ncm', 'classificacao']): FonteRastreavel[] {
   return tipos.map((tipo) => ({ ...FONTES_TABELAS_OFICIAIS[tipo] }));
 }
+
+export { verificarIntegridadeTabelas as verificarIntegridadeTabelasOficiais } from './registro-tabelas.ts';

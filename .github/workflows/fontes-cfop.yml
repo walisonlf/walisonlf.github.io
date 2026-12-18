@@ -1,0 +1,50 @@
+name: Fontes oficiais · CFOP (CONFAZ)
+
+# Monitoramento somente leitura da página oficial de CFOP do CONFAZ. Não há coleta estruturada automática nem gravação de dados.
+# Agendado semanalmente e por execução manual, sempre em dry-run (somente leitura).
+# Se a fonte falhar ou mudar de formato, o job falha visivelmente sem alterar dados.
+
+on:
+  schedule:
+    - cron: '37 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fontes-cfop
+  cancel-in-progress: false
+
+jobs:
+  monitorar:
+    name: Monitorar fonte cfop
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Monitorar fonte (dry-run, somente leitura)
+        run: |
+          set -o pipefail
+          npm run fontes:monitorar -- --fonte=cfop --dry-run --json | tee relatorio-fontes-cfop.json
+
+      - name: Salvar relatório do monitoramento
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-fontes-cfop
+          path: relatorio-fontes-cfop.json
+          if-no-files-found: ignore
