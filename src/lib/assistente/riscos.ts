@@ -1,4 +1,4 @@
-import type { Achado, NivelRisco, SeveridadeAchado } from './tipos.ts';
+import type { Achado, NivelRisco, SeveridadeAchado, TipoAchado } from './tipos.ts';
 
 export type CriterioRisco = {
   nivel: NivelRisco;
@@ -78,7 +78,34 @@ export type EntradaAchado = {
   baseNormativa?: string;
   critico?: boolean;
   nivel?: NivelRisco;
+  tipoAchado?: TipoAchado;
 };
+
+/** Inferência conservadora quando o chamador não informa a natureza do achado. */
+export function inferirTipoAchado(entrada: Pick<EntradaAchado, 'categoria' | 'severidade' | 'motivo'>): TipoAchado {
+  if (entrada.severidade === 'informacao' || entrada.severidade === 'limitacao') return 'analise-complementar';
+  const motivo = entrada.motivo.toLowerCase();
+  if (motivo.includes('não consta da tabela')) return 'codigo-inexistente';
+  if (motivo.includes('fora de contexto')) return 'codigo-fora-de-contexto';
+  if (
+    motivo.includes('vinculado ao cst') ||
+    motivo.includes('simultaneamente') ||
+    motivo.includes('difere do total') ||
+    motivo.includes('sem base de cálculo') ||
+    motivo.includes('sem cst') ||
+    motivo.includes('repetido') ||
+    motivo.includes('duplicad')
+  ) return 'divergencia-relacionamento';
+  if (
+    motivo.includes('fora do formato') ||
+    motivo.includes('não possui') ||
+    motivo.includes('vazio') ||
+    motivo.includes('não foi localizado') ||
+    motivo.includes('não informa') ||
+    motivo.includes('inválido')
+  ) return 'erro-estrutural';
+  return 'risco';
+}
 
 export function criarAchado(entrada: EntradaAchado): Achado {
   const campos: Achado = {
@@ -86,6 +113,7 @@ export function criarAchado(entrada: EntradaAchado): Achado {
     categoria: entrada.categoria,
     severidade: entrada.severidade,
     nivelRisco: entrada.nivel ?? nivelPorSeveridade(entrada.severidade, entrada.critico),
+    tipoAchado: entrada.tipoAchado ?? inferirTipoAchado(entrada),
     motivo: entrada.motivo,
     consequencia: entrada.consequencia,
     providencia: entrada.providencia,

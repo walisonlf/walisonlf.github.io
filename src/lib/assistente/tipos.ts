@@ -61,6 +61,18 @@ export type NivelRisco = 'critico' | 'alto' | 'medio' | 'baixo' | 'informacao-in
 
 export type SeveridadeAchado = 'inconsistencia' | 'atencao' | 'informacao' | 'limitacao';
 
+/**
+ * Natureza do achado, para separar erro estrutural de código inexistente,
+ * código fora de contexto, divergência de relacionamento, risco e análise complementar.
+ */
+export type TipoAchado =
+  | 'erro-estrutural'
+  | 'codigo-inexistente'
+  | 'codigo-fora-de-contexto'
+  | 'divergencia-relacionamento'
+  | 'risco'
+  | 'analise-complementar';
+
 export type DadosColetados = Record<string, string | number | boolean | undefined>;
 
 export type FonteRastreavel = {
@@ -76,6 +88,20 @@ export type FonteRastreavel = {
   tipo: string;
   href?: string;
   externo: boolean;
+  /** Versão ou ato de referência, quando aplicável. */
+  versao?: string;
+  /** Data do ato ou da publicação oficial, separada da data de consulta. */
+  dataPublicacao?: string;
+  /** Data em que a fonte foi consultada/conferida pela última vez. */
+  dataConsulta?: string;
+  /** Data da última atualização informada pela fonte. */
+  dataAtualizacao?: string;
+  /** Como o conteúdo foi obtido. */
+  metodoColeta?: string;
+  /** Evidência resumida da conferência da fonte. */
+  evidencia?: string;
+  /** Hash de integridade do conteúdo versionado, quando houver. */
+  hashConteudo?: string;
 };
 
 export type Achado = {
@@ -83,6 +109,7 @@ export type Achado = {
   categoria: string;
   severidade: SeveridadeAchado;
   nivelRisco: NivelRisco;
+  tipoAchado: TipoAchado;
   campo?: string;
   valor?: string;
   motivo: string;
@@ -165,6 +192,15 @@ export const ROTULOS_INTENCAO: Record<IntencaoId, string> = {
   'obrigacao-acessoria': 'Obrigação acessória',
   'auditoria-cadastro': 'Auditoria de cadastro',
   'pesquisa-legislacao': 'Pesquisa de legislação',
+};
+
+export const ROTULOS_TIPO_ACHADO: Record<TipoAchado, string> = {
+  'erro-estrutural': 'Erro estrutural',
+  'codigo-inexistente': 'Código inexistente na tabela oficial',
+  'codigo-fora-de-contexto': 'Código fora de contexto',
+  'divergencia-relacionamento': 'Divergência de relacionamento',
+  risco: 'Risco',
+  'analise-complementar': 'Análise complementar',
 };
 
 export const ROTULOS_RISCO: Record<NivelRisco, string> = {

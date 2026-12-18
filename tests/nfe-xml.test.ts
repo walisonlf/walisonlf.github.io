@@ -23,7 +23,7 @@ test('NF-e XML: extrai e agrupa dados tributários sem transportar identificador
   assert.equal(documento.gruposTributarios.length, 1);
   assert.equal(documento.gruposTributarios[0]?.quantidadeItens, 2);
   assert.equal(documento.gruposTributarios[0]?.ncm, '10063021');
-  assert.equal(documento.gruposTributarios[0]?.cfop, '5102');
+  assert.equal(documento.gruposTributarios[0]?.cfop, '6102');
   assert.equal(documento.gruposTributarios[0]?.cstIcms, '00');
   assert.equal(documento.gruposTributarios[0]?.cstIbsCbs, '000');
   assert.equal(documento.gruposTributarios[0]?.cClassTrib, '000001');

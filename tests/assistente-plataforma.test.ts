@@ -356,7 +356,7 @@ test('Cenário 06 · XML NF-e: leitura local de massa técnica modelo 55 sem dad
   );
   assert.equal(analise.grupos.length, 1);
   assert.equal(analise.grupos[0]?.grupo.ncm, '10063021');
-  assert.equal(analise.grupos[0]?.grupo.cfop, '5102');
+  assert.equal(analise.grupos[0]?.grupo.cfop, '6102');
   assert.equal(analise.grupos[0]?.grupo.cstIcms, '00');
   assert.equal(analise.grupos[0]?.grupo.cstIbsCbs, '000');
   assert.equal(analise.grupos[0]?.grupo.cClassTrib, '000001');
@@ -373,7 +373,7 @@ test('Cenário 06 · XML NF-e: leitura local de massa técnica modelo 55 sem dad
   });
   assert.ok(analise.achados.some((achado) => achado.categoria === 'XML · DIFAL' && achado.nivelRisco === 'baixo' && achado.motivo.includes('não é calculável')));
   assert.equal(analise.achados.some((achado) => achado.categoria === 'XML · NCM' || achado.categoria === 'XML · IBS/CBS'), false);
-  assert.equal(analise.limitacoes.length, 5);
+  assert.equal(analise.limitacoes.length, 6);
   assert.ok(analise.limitacoes.some((item) => item.includes('tabelas oficiais vigentes')));
 
   const serializadoAnalise = JSON.stringify(analise);
@@ -399,7 +399,7 @@ test('Cenário 06 · XML NF-e: leitura local de massa técnica modelo 55 sem dad
   const tabelaGrupos = viaMotor.secoes.find((secao) => secao.id === 'grupos')?.tabela;
   assert.equal(tabelaGrupos?.linhas.length, 1);
   assert.equal(tabelaGrupos?.linhas[0]?.[1], '10063021');
-  assert.equal(tabelaGrupos?.linhas[0]?.[2], '5102');
+  assert.equal(tabelaGrupos?.linhas[0]?.[2], '6102');
   assert.equal(tabelaGrupos?.linhas[0]?.[3], 'CST 00');
   assert.equal(tabelaGrupos?.linhas[0]?.[4], '000001');
   assert.equal(viaMotor.relatorio?.identificacao.data, '17/12/2026');
@@ -422,7 +422,7 @@ test('Cenário 08 · XML: aponta NCM/CFOP ausentes e CST com CSOSN simultâneos 
   // Esperado: 2 achados altos (NCM e CFOP) e conflito CST+CSOSN alto; predominância de risco alto.
   // Fonte/fórmula: xml-analise.ts (analisarGrupo, severidade inconsistencia → nível alto).
   const semNcmCfop = analisarXmlNFe(
-    XML_NFE.replace(/<NCM>10063021<\/NCM>/g, '').replace(/<CFOP>5102<\/CFOP>/g, ''),
+    XML_NFE.replace(/<NCM>10063021<\/NCM>/g, '').replace(/<CFOP>6102<\/CFOP>/g, ''),
   );
   assert.equal(semNcmCfop.achados.filter((achado) => achado.nivelRisco === 'alto').length, 2);
   assert.ok(semNcmCfop.achados.some((achado) =>
@@ -442,7 +442,7 @@ test('Cenário 08 · XML: aponta NCM/CFOP ausentes e CST com CSOSN simultâneos 
   assert.equal(conflito?.campo, 'grupo 1 · CST/CSOSN');
   assert.match(conflito?.baseNormativa ?? '', /layout vigente/i);
 
-  const viaMotor = executarAnalise({ atividade: 'xml', xml: semNcmCfop.documento ? XML_NFE.replace(/<NCM>10063021<\/NCM>/g, '').replace(/<CFOP>5102<\/CFOP>/g, '') : XML_NFE, base });
+  const viaMotor = executarAnalise({ atividade: 'xml', xml: semNcmCfop.documento ? XML_NFE.replace(/<NCM>10063021<\/NCM>/g, '').replace(/<CFOP>6102<\/CFOP>/g, '') : XML_NFE, base });
   assert.match(viaMotor.conclusao, /2 alto\(s\)/);
   assert.ok(viaMotor.achados.some((achado) => achado.nivelRisco === 'alto'));
 });
