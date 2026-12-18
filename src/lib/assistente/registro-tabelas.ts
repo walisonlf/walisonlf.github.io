@@ -116,7 +116,7 @@ export function hashIntegridade(texto: string): string {
     for (let indice = 0; indice < 64; indice += 1) {
       const sigma1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
       const escolha = (e & f) ^ (~e & g);
-      const t1 = (h + sigma1 + escolha + constantes[indice] + (palavras[indice] ?? 0)) >>> 0;
+      const t1 = (h + sigma1 + escolha + (constantes[indice] ?? 0) + (palavras[indice] ?? 0)) >>> 0;
       const sigma0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
       const maioria = (a & b) ^ (a & c) ^ (b & c);
       const t2 = (sigma0 + maioria) >>> 0;
