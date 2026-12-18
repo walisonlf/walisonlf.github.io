@@ -20,7 +20,16 @@ function elemento<K extends keyof HTMLElementTagNameMap>(
 function linkSeguro(fonte: FonteDossiePesquisa): HTMLAnchorElement | null {
   const destino = fonte.urlFonte ?? fonte.hrefWlf;
   if (!destino) return null;
-  if (!/^https:\/\/[^\s]+$/i.test(destino) && !/^\/(?!\/)[a-z0-9\-/?#=&._~]*$/i.test(destino)) return null;
+  const interno = destino.startsWith('/') && !destino.startsWith('//')
+    && !destino.includes('\\') && !/\s/.test(destino);
+  let externo = false;
+  try {
+    const url = new URL(destino);
+    externo = url.protocol === 'https:' && Boolean(url.hostname) && !url.username && !url.password;
+  } catch {
+    externo = false;
+  }
+  if (!interno && !externo) return null;
   const link = document.createElement('a');
   link.href = destino;
   link.textContent = fonte.urlFonte ? 'Abrir fonte original' : 'Abrir conteúdo na WLF';
