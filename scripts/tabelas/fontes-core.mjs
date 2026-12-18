@@ -27,10 +27,15 @@ export const FONTES_MONITORADAS = [
     id: 'cfop',
     nome: 'Anexo II do Convênio SINIEF — CFOP (redação do Ajuste SINIEF 03/2024)',
     orgao: 'CONFAZ — Conselho Nacional de Política Fazendária',
-    urls: ['https://www.confaz.fazenda.gov.br/legislacao/ajustes/sinief/cfop_cvsn_1-6.24'],
+    urls: [
+      'https://www.confaz.fazenda.gov.br/legislacao/ajustes/sinief/cfop_cvsn_1-6.24',
+      'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=%2FNJarYc9nus%3D',
+    ],
     tipo: 'html-consolidado',
     marcadores: ['CFOP_CVSN_1.6.24', 'Ajuste SINIEF 03/24', 'efeitos a partir de 01.06.24'],
-    observacao: 'Página oficial do Anexo II com a redação do Ajuste SINIEF 03/2024, com efeitos desde 01/06/2024. A alteração específica do CFOP 7.667 pelo Ajuste SINIEF 39/2025 é monitorada separadamente; a tabela completa ainda não está integrada como base local.',
+    marcadoresAlternativos: [['Tabela de CFOP', 'Publicada em 04/09/2026']],
+    marcadoresProibidos: ['Revogado pelo Ajuste SINIEF 03/22', 'Revogado, a partir de 01.06.22'],
+    observacao: 'Fonte primária: Anexo II do CONFAZ na redação do Ajuste SINIEF 03/2024. Se o portal CONFAZ estiver indisponível, usa como fallback a página oficial do Portal Nacional da NF-e que lista a tabela publicada em 04/09/2026. A alteração específica do CFOP 7.667 pelo Ajuste SINIEF 39/2025 é monitorada separadamente; a tabela completa ainda não está integrada como base local.',
   },
   {
     id: 'cfop-ajuste-39-25',
@@ -116,9 +121,21 @@ export function avaliarRespostaFonte(id, { status, texto, contentType = '', url 
     }
   }
   const minusculo = corpo.toLowerCase();
-  const faltando = config.marcadores.filter((marcador) => !minusculo.includes(marcador.toLowerCase()));
-  if (faltando.length > 0) {
-    return { ...base, ok: false, status, bytes: Buffer.byteLength(corpo), contentType, detalhe: 'Conteúdo sem os marcadores esperados: ' + faltando.join(', ') + '.' };
+  const gruposMarcadores = [
+    config.marcadores ?? [],
+    ...(config.marcadoresAlternativos ?? []),
+  ].filter((grupo) => grupo.length > 0);
+  const grupoEncontrado = gruposMarcadores.find((grupo) =>
+    grupo.every((marcador) => minusculo.includes(marcador.toLowerCase())),
+  );
+  if (!grupoEncontrado) {
+    const exigidos = gruposMarcadores.map((grupo) => '[' + grupo.join(' + ') + ']').join(' ou ');
+    return { ...base, ok: false, status, bytes: Buffer.byteLength(corpo), contentType, detalhe: 'Conteúdo sem um conjunto completo de marcadores esperados: ' + exigidos + '.' };
+  }
+  const proibidosEncontrados = (config.marcadoresProibidos ?? [])
+    .filter((marcador) => minusculo.includes(marcador.toLowerCase()));
+  if (proibidosEncontrados.length > 0) {
+    return { ...base, ok: false, status, bytes: Buffer.byteLength(corpo), contentType, detalhe: 'Conteúdo contém marcador de referência histórica/revogada: ' + proibidosEncontrados.join(', ') + '.' };
   }
   const extra = id === 'classificacao'
     ? ' Bloco dadosOriginais presente; CST encontrados no HTML: ' + contarOcorrencias(corpo, '"Cst":') + '.'
