@@ -1,0 +1,41 @@
+name: Monitorar site e Assistente Fiscal em produção
+
+'on':
+  workflow_run:
+    workflows:
+      - Publicar site
+      - Publicar Worker do Assistente Fiscal
+    types:
+      - completed
+    branches:
+      - main
+  schedule:
+    - cron: '30 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitoramento-publico-wlf
+  cancel-in-progress: false
+
+jobs:
+  smoke-publico:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7.0.1
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - name: Testar site e Assistente publicados
+        env:
+          ASSISTANT_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev
+          ASSISTANT_PAGE: https://wlfsolucoesfiscais.online/ferramentas/assistente-fiscal
+        run: node tests/worker-privacy-smoke.mjs
