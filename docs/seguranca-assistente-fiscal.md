@@ -19,8 +19,8 @@ absoluta nem disponibilidade de serviços externos.
 | Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
 | XML de NF-e enviado a terceiros | Leitura exclusivamente local no navegador, sem consentimento/envio; limpeza manual | Implementado e testado | Não substitui validação fiscal/assinatura/SEFAZ |
 | Logs com payload/PII | `[observability]` desativado no `wrangler.toml`; código sem `console.log` de payload | Configurado no repositório | Logs de borda da conta Cloudflare não são auditáveis sem acesso ao painel |
-| Abuso / força bruta / custo | Rate limit preparado com Durable Object SQLite: pesquisa 4/min por cliente + 30/min global; geração 8/min por cliente + 40/min global; contador guarda rota/janela/quantidade; chave do cliente usa SHA-256 | Implementado no PR de preparação; aguardando deploy e smoke real no Worker | Turnstile, quotas diárias/mensais, teto global de tokens/custo e monitoramento continuam pendentes |
-| Rate limit durável | Classe SQLite e binding `WLF_RATE_LIMITER` implementados; configuração exige binding e falha fechada quando ausente/indisponível | Aguardando implantação e evidência em produção | O teste atual usa namespace SQL simulado; precisa comprovar comportamento no Cloudflare entre isolates |
+| Abuso / força bruta / custo | Rate limit com Durable Object SQLite: pesquisa 4/min por cliente + 30/min global; geração 8/min por cliente + 40/min global; contador guarda rota/janela/quantidade; chave do cliente usa SHA-256 | Binding implantado; primeira verificação real falhou com HTTP 503 e o PR de correção migra para RPC nativo | Turnstile, quotas diárias/mensais, teto global de tokens/custo, smoke positivo e monitoramento continuam pendentes |
+| Rate limit durável | Classe SQLite e binding `WLF_RATE_LIMITER`; RPC nativo `consume()` e alarm de limpeza preparados; configuração exige binding e falha fechada quando ausente/indisponível | Implantado inicialmente, mas a pesquisa pública retornou 503; novo RPC aguarda CI, publicação e smoke | Testes SQL e mock RPC não substituem prova no Cloudflare entre isolates; nenhuma liberação pública da IA |
 | Retenção/DPA/LGPD | Não auditados | Pendente | Depende de Cloudflare/NVIDIA e revisão jurídica |
 | Pesquisa externa e fontes | Rota `POST /pesquisar` consulta DuckDuckGo e fontes HTTPS allowlisted; valida domínio no retorno, limita 4 resultados e distingue texto da página de título/resumo do índice | Implementado no modo pesquisa-only | Dependência de disponibilidade do índice/páginas, datas de publicação podem não estar disponíveis, retenção do terceiro não auditada |
 
@@ -56,11 +56,13 @@ absoluta nem disponibilidade de serviços externos.
   locais WLF; ela não chama pesquisa externa nem usa histórico/documento para formar
   consultas de busca. O binding Cloudflare Workers AI está preparado para Gemma 4, sem
   chave NVIDIA no frontend.
-- **Fluxo generativo futuro (somente após reativação aprovada):** o navegador poderá
-  encaminhar pergunta, histórico e trechos públicos para o Worker/NVIDIA com consentimento
-  granular, após cumprir os 20 itens do plano. A rota generativa segue bloqueada; a
-  pesquisa pública já disponível é um serviço separado de localização de fontes, sem
-  resposta gerada por modelo. Nenhum fluxo transmite XML, CSV ou SPED.
+- **Fluxo generativo futuro (somente após reativação aprovada):** a interface preparada
+  mostra checkbox específico e não pré-marcado para cada chamada, com a descrição da
+  pergunta atual, até 8 mensagens da sessão e até 6 trechos públicos WLF. O aceite é
+  consumido ao iniciar a chamada e é invalidado ao editar a pergunta; uma nova tentativa
+  exige nova marcação. XML, CSV, SPED e conteúdos de arquivos não são transmitidos. O
+  aceite é um controle de interface, ainda sem registro auditável/versionamento jurídico.
+  A rota generativa segue bloqueada; a pesquisa pública continua separada, sem modelo.
 
 ## 3. Kill switch server-side (fail-closed)
 
@@ -204,11 +206,11 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
 | Modelo | `@cf/google/gemma-4-26b-a4b-it` configurado no binding `AI` do PR de preparação; IA pública continua bloqueada | Confirmar disponibilidade, limites, qualidade fiscal e termos/licença |
 | Endpoint | Binding interno `env.AI.run()`; sem URL externa e sem chave NVIDIA | Validar comportamento, disponibilidade e limites na conta |
 | Autenticação | Binding Cloudflare Workers AI; caminho NVIDIA legado exige confirmação explícita de assinatura de produção | Confirmar permissões mínimas e impedir uso de chave de avaliação em produção |
-| Dados que seriam enviados | Pergunta sanitizada, até 8 mensagens de histórico e até 6 trechos públicos locais; nenhum XML/CSV/SPED; a geração não inicia pesquisa externa | Consentimento generativo próprio, minimização, base legal e revisão do conteúdo antes do primeiro envio |
+| Dados que seriam enviados | Pergunta sanitizada, até 8 mensagens de histórico e até 6 trechos públicos locais; nenhum XML/CSV/SPED; a geração não inicia pesquisa externa | Checkbox por chamada preparado na interface; falta revisão LGPD, registro/versionamento do aceite e validação antes do primeiro envio |
 | Tokens / timeout | `AI_MAX_TOKENS = "6000"`; `AI.run()` ainda não tem timeout/cancelamento validado; corpo limitado a 48.000 bytes | Medir uso e latência; definir timeout, orçamentos por chamada/dia/mês e comportamento de cancelamento |
 | Custos | Modelo possui preço público por token; nenhum consumo real foi medido nem teto configurado | Confirmar preço no painel, definir teto e alertas; não prometer custo zero |
 | Retenção / logs | Cloudflare documenta zero data retention para inferência padrão não stateful e não uso de conteúdo para treinamento, com exceções e metadados operacionais; configuração local desativa observabilidade | Revisar contrato/DPA, exceções, logs externos da conta e retenção; confirmar no painel |
-| DPA / LGPD | Não revisado; nenhuma conformidade jurídica declarada | Revisão jurídica de base legal, consentimento granular e transferência internacional |
+| DPA / LGPD | Não revisado; nenhuma conformidade jurídica declarada. A interface já contém consentimento específico por chamada, mas sem trilha auditável versionada | Revisão jurídica de base legal, texto/registro do consentimento e transferência internacional |
 | Pesquisa externa | DuckDuckGo HTML + allowlist de domínios HTTPS (`ia-proxy/search.mjs`) | Revisar rastreabilidade, avisos de bloqueio e conformidade |
 
 ## 10. Riscos residuais e limitações conhecidas
@@ -216,8 +218,9 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
 - Sem acesso ao painel Cloudflare/DNS/Workers, não é possível auditar logs externos,
   alterar WAF/Turnstile nem verificar se a configuração publicada corresponde ao
   repositório até o deploy autorizado.
-- O Durable Object SQLite foi adicionado ao PR de preparação. Até deploy e smoke real,
-  não há evidência de que o namespace esteja operacional na conta Cloudflare. Mesmo após
+- O Durable Object SQLite foi implantado, mas a primeira execução de smoke em produção
+  recebeu HTTP 503 na pesquisa externa. O código está sendo corrigido para usar RPC nativo
+  e terá de passar por novo smoke antes de considerar o limitador operacional. Mesmo após
   isso, Turnstile, quotas diárias/mensais, orçamento agregado e alertas continuam necessários.
 - O bloqueio de PII é heurístico e cobre formatos reconhecíveis; não cobre nomes,
   endereços ou texto livre sem padrão. A minimização do contrato é parte do controle.

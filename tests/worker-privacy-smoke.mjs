@@ -152,8 +152,9 @@ const searchResponse = await fetch(endpointPesquisa, {
   body: JSON.stringify({ consulta: 'Lei Complementar 214/2025 IBS CBS texto oficial' }),
   signal: AbortSignal.timeout(45000),
 });
-assert.equal(searchResponse.status, 200, 'A pesquisa pública não respondeu HTTP 200.');
-const searchData = await searchResponse.json();
+const searchBody = await searchResponse.text();
+assert.equal(searchResponse.status, 200, 'A pesquisa pública não respondeu HTTP 200: ' + searchBody.slice(0, 600));
+const searchData = JSON.parse(searchBody);
 assert.equal(searchData.pesquisaExecutada, true);
 assert.ok(Array.isArray(searchData.resultados), 'Resposta de pesquisa sem lista de resultados.');
 assert.ok(searchData.resultados.length > 0, 'A pesquisa real não localizou nenhuma fonte externa.');

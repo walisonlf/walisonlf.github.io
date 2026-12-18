@@ -24,8 +24,10 @@ documento para criar uma consulta externa.
 Fluxo generativo **quando reativado** (atualmente bloqueado por `AI_PUBLIC_ENABLED=false`):
 
 1. O navegador recupera até 6 referências públicas da base WLF e prepara a pergunta e o
-   contexto de sessão. A autorização específica para enviar esses dados ao modelo ainda
-   precisa ser implementada antes de qualquer liberação pública.
+   contexto de sessão. A interface apresenta checkbox exclusivo, não pré-marcado, que
+   autoriza uma única chamada com pergunta atual, até 8 mensagens de sessão e até 6
+   trechos WLF. Alterar a pergunta ou tentar novamente exige nova marcação. Essa
+   autorização não libera pesquisa externa.
 2. O Worker valida origem (fail-closed), método, kill switch, formato, tamanho, referências
    e PII reconhecível recebida.
 3. O Worker chama o binding `env.AI.run()` com o modelo configurado. Nenhuma chave de
@@ -144,8 +146,8 @@ chaves no repositório, HTML ou frontend.
 **Pendências de governança (ver `docs/seguranca-assistente-fiscal.md`):** DPA/termos e
 papéis LGPD, revisão de transferência internacional, confirmação de retenção e logs da
 conta, custos/teto de gasto, Turnstile server-side, quotas diárias/mensais, orçamento
-agregado de tokens, monitoramento sem PII, consentimento granular específico para IA,
-timeout medido e testes reais supervisionados. Nenhum item deve ser marcado como
+agregado de tokens, monitoramento sem PII, registro/auditoria da versão do consentimento,
+timeout medido, avaliação fiscal supervisionada e smoke real do Durable Object. Nenhum item deve ser marcado como
 concluído sem evidência externa.
 
 ## Configuração e publicação
