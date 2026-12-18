@@ -191,7 +191,7 @@ const CAMPOS_NUMERICOS = new Set(['prazoMedioDias']);
 function numeroDeTexto(valor: unknown): number | null {
   if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
   if (typeof valor !== 'string') return null;
-  const limpo = valor.trim().replace(/^R\\$\\s*/i, '').replace(/\\s/g, '');
+  const limpo = valor.trim().replace(/^R\$\s*/i, '').replace(/\s/g, '');
   if (!limpo || !/^-?[0-9.,]+$/.test(limpo)) return null;
 
   let normalizado = limpo;
@@ -199,7 +199,7 @@ function numeroDeTexto(valor: unknown): number | null {
   const ultimoPonto = limpo.lastIndexOf('.');
   if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
     normalizado = ultimaVirgula > ultimoPonto
-      ? limpo.replace(/\\./g, '').replace(',', '.')
+      ? limpo.replace(/\./g, '').replace(',', '.')
       : limpo.replace(/,/g, '');
   } else if (ultimaVirgula >= 0) {
     if ((limpo.match(/,/g) ?? []).length !== 1) return null;
@@ -207,8 +207,7 @@ function numeroDeTexto(valor: unknown): number | null {
   }
   const numero = Number(normalizado);
   return Number.isFinite(numero) ? numero : null;
-}
-export function somenteDigitos(valor: string): string {
+}export function somenteDigitos(valor: string): string {
   return valor.replace(/\D+/g, '');
 }
 
@@ -243,7 +242,7 @@ function contemDadoPessoalReconhecivel(texto: string): boolean {
     /\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/,
     /[\w.+-]+@[\w-]+\.[\w.]+/,
     /\(?\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/,
-    /\\b\\d{5}-\\d{3}\\b|\\bCEP\\s*[:=]?\\s*\\d{8}\\b/i,
+    /\b\d{5}-\d{3}\b|\bCEP\s*[:=]?\s*\d{8}\b/i,
     /\b\d{44}\b/,
   ];
   return padroes.some((padrao) => padrao.test(texto));
