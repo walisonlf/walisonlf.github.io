@@ -581,6 +581,7 @@ function iniciarAssistente(): void {
   }
 
 
+  function consultar(pergunta: string, rolar: boolean): void {
     const perguntaLimpa = sanitizarPergunta(pergunta);
     if (!perguntaLimpa) {
       mostrarErro('Escreva uma pergunta com pelo menos 3 caracteres.');
