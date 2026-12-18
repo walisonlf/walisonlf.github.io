@@ -363,6 +363,11 @@ function iniciarAssistente(): void {
   const iaStatus = raiz.querySelector<HTMLElement>('[data-assistente-ia-status]');
   const iaResultado = raiz.querySelector<HTMLElement>('[data-assistente-ia-resultado]');
   const iaEndpoint = raiz.dataset.iaEndpoint ?? '';
+  const pesquisaEndpoint = raiz.dataset.assistentePesquisaEndpoint ?? '';
+  const pesquisaConsentimento = raiz.querySelector<HTMLInputElement>('[data-assistente-pesquisa-consentimento]');
+  const pesquisaBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-pesquisar-externo]');
+  const pesquisaStatus = raiz.querySelector<HTMLElement>('[data-assistente-pesquisa-status]');
+  const pesquisaResultados = raiz.querySelector<HTMLElement>('[data-assistente-pesquisa-resultados]');
 
   const arquivoXmlInput = raiz.querySelector<HTMLInputElement>('[data-assistente-xml]');
   const arquivoXmlStatus = raiz.querySelector<HTMLElement>('[data-assistente-xml-status]');
@@ -399,6 +404,7 @@ function iniciarAssistente(): void {
   let sequenciaLeituraSped = 0;
   let ultimoResultado: ResultadoConsulta | null = null;
   let controladorAtual: AbortController | null = null;
+  let controladorPesquisa: AbortController | null = null;
   let historicoConversa: MensagemAssistente[] = [];
   let contextoDoTurno: MensagemAssistente[] = [];
 
@@ -440,6 +446,119 @@ function iniciarAssistente(): void {
       artigo.append(links);
       listaEl.append(artigo);
     });
+  }
+
+  function renderizarFontesPesquisa(fontes: unknown[]): number {
+    if (!pesquisaResultados) return 0;
+    pesquisaResultados.replaceChildren();
+    const lista = elemento('div', 'assistente-pesquisa-publica__lista');
+    let quantidade = 0;
+    for (const valor of fontes.slice(0, 4)) {
+      if (!valor || typeof valor !== 'object') continue;
+      const fonte = valor as Record<string, unknown>;
+      const titulo = typeof fonte.titulo === 'string' ? fonte.titulo : '';
+      const resumo = typeof fonte.resumo === 'string' ? fonte.resumo : '';
+      const nome = typeof fonte.nome === 'string' ? fonte.nome : '';
+      const url = typeof fonte.url === 'string' ? fonte.url : '';
+      if (!titulo || !resumo || !nome || !/^https:\/\//i.test(url)) continue;
+
+      const artigo = elemento('article', 'assistente-pesquisa-fonte');
+      const topo = elemento('div', 'assistente-pesquisa-fonte__topo');
+      topo.append(elemento('span', 'assistente-selo assistente-selo--neutral',
+        fonte.categoria === 'oficial' ? 'Fonte oficial' : 'Fonte técnica complementar'));
+      artigo.append(topo);
+      artigo.append(elemento('h4', 'assistente-pesquisa-fonte__titulo', titulo));
+      artigo.append(elemento('p', 'assistente-pesquisa-fonte__origem', nome));
+      artigo.append(elemento('p', 'assistente-pesquisa-fonte__resumo', resumo));
+      if (typeof fonte.recuperacao === 'string') {
+        artigo.append(elemento('p', 'assistente-pesquisa-fonte__recuperacao', fonte.recuperacao));
+      }
+      const link = criarLink(url, 'Abrir fonte original', true);
+      if (link) artigo.append(link);
+      lista.append(artigo);
+      quantidade += 1;
+    }
+    if (quantidade > 0) pesquisaResultados.append(lista);
+    pesquisaResultados.hidden = quantidade === 0;
+    return quantidade;
+  }
+
+  function atualizarBotaoPesquisa(): void {
+    if (!pesquisaBtn) return;
+    const consulta = sanitizarPergunta(campo?.value ?? '');
+    pesquisaBtn.disabled = !pesquisaEndpoint
+      || !pesquisaConsentimento?.checked
+      || !consulta
+      || consulta.length > 400;
+  }
+
+  async function pesquisarFontesPublicas(): Promise<void> {
+    const consulta = sanitizarPergunta(campo?.value ?? '');
+    if (!pesquisaEndpoint || !pesquisaConsentimento?.checked || !consulta) return;
+    if (consulta.length > 400) {
+      if (pesquisaStatus) {
+        pesquisaStatus.textContent = 'Para a pesquisa externa, reduza a consulta para até 400 caracteres.';
+        pesquisaStatus.hidden = false;
+      }
+      return;
+    }
+
+    controladorPesquisa?.abort();
+    const controlador = new AbortController();
+    controladorPesquisa = controlador;
+    const temporizador = window.setTimeout(() => controlador.abort(), 40000);
+    if (pesquisaBtn) pesquisaBtn.disabled = true;
+    if (pesquisaResultados) {
+      pesquisaResultados.replaceChildren();
+      pesquisaResultados.hidden = true;
+    }
+    if (pesquisaStatus) {
+      pesquisaStatus.textContent = 'Consultando o índice público e verificando fontes permitidas…';
+      pesquisaStatus.hidden = false;
+      pesquisaStatus.setAttribute('aria-busy', 'true');
+    }
+
+    try {
+      const resposta = await fetch(pesquisaEndpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ consulta }),
+        signal: controlador.signal,
+      });
+      const dados: unknown = await resposta.json().catch(() => null);
+      if (!dados || typeof dados !== 'object') throw new Error('resposta_invalida');
+      const objeto = dados as Record<string, unknown>;
+      if (!resposta.ok || objeto.pesquisaExecutada !== true || !Array.isArray(objeto.resultados)) {
+        const mensagem = typeof objeto.mensagem === 'string' ? objeto.mensagem : '';
+        throw new Error(mensagem || 'Não foi possível concluir a pesquisa externa. Tente novamente mais tarde.');
+      }
+
+      const quantidade = renderizarFontesPesquisa(objeto.resultados);
+      const consultadoEm = typeof objeto.consultadoEm === 'string'
+        ? new Date(objeto.consultadoEm).toLocaleString('pt-BR')
+        : 'agora';
+      if (pesquisaStatus) {
+        pesquisaStatus.textContent = quantidade > 0
+          ? `Pesquisa concluída em ${consultadoEm}. ${quantidade} fonte(s) encontrada(s). A data é da consulta, não da publicação.`
+          : (typeof objeto.mensagem === 'string' ? objeto.mensagem : 'Nenhuma fonte permitida foi encontrada.');
+        pesquisaStatus.classList.toggle('assistente-pesquisa-publica__status--ok', quantidade > 0);
+        pesquisaStatus.classList.remove('assistente-pesquisa-publica__status--erro');
+      }
+    } catch (erro) {
+      const mensagem = erro instanceof Error && erro.name !== 'AbortError'
+        ? erro.message
+        : 'A pesquisa foi interrompida ou excedeu o tempo limite. Tente novamente.';
+      if (pesquisaStatus) {
+        pesquisaStatus.textContent = mensagem;
+        pesquisaStatus.classList.add('assistente-pesquisa-publica__status--erro');
+        pesquisaStatus.classList.remove('assistente-pesquisa-publica__status--ok');
+      }
+    } finally {
+      window.clearTimeout(temporizador);
+      if (controladorPesquisa === controlador) controladorPesquisa = null;
+      if (pesquisaStatus) pesquisaStatus.setAttribute('aria-busy', 'false');
+      atualizarBotaoPesquisa();
+    }
   }
 
   function resetarResultadoIA(): void {
