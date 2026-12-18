@@ -1356,6 +1356,19 @@
   cursor: default;
 }
 
+.assistente-dossie-link {
+  margin: 0.7rem 0;
+  color: var(--ink-600);
+  font-size: 0.8rem;
+}
+
+.assistente-dossie-link a {
+  color: var(--navy-800);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .assistente-dossie-status {
   margin: 0.75rem 0;
   color: var(--ink-700);
