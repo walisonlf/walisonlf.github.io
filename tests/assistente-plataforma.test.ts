@@ -102,10 +102,10 @@ test('Segurança · pesquisa pública é separada e a IA generativa não existe 
   assert.notEqual(inicio, -1, 'Consentimento da pesquisa pública não encontrado.');
   const trechoPesquisa = PAGINA_ASSISTENTE.slice(inicio - 180, inicio + 620);
   assert.match(trechoPesquisa, /type="checkbox"/);
-  assert.doesNotMatch(trechoPesquisa, /\\bchecked(?:=|\\s|\\/|>)/i, 'A pesquisa externa não pode vir pré-autorizada.');
+  assert.equal(trechoPesquisa.includes('checked'), false, 'A pesquisa externa não pode vir pré-autorizada.');
   assert.match(trechoPesquisa, /somente o texto desta pergunta/i);
-  assert.match(SCRIPT_ASSISTENTE, /body: JSON.stringify\\(\\{ consulta \\}\\)/);
-  assert.match(SCRIPT_ASSISTENTE, /pesquisaConsentimento\\?\\.checked/);
+  assert.ok(SCRIPT_ASSISTENTE.includes('body: JSON.stringify({ consulta })'));
+  assert.ok(SCRIPT_ASSISTENTE.includes('pesquisaConsentimento?.checked'));
 });
 
 test('Cenário 01 · Intenção: classifica as 11 categorias e mantém 14 atividades em 3 trilhas', () => {
