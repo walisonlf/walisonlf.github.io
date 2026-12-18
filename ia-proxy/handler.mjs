@@ -274,10 +274,12 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
 
 /**
  * @param {string} texto
+ * @param {Crypto} cryptoImpl
  */
-async function sha256Hex(texto) {
+async function sha256Hex(texto, cryptoImpl = globalThis.crypto) {
+  if (!cryptoImpl?.subtle?.digest) throw new Error('webcrypto_unavailable');
   const bytes = new TextEncoder().encode(texto);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  const digest = await cryptoImpl.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
@@ -310,11 +312,12 @@ async function consumirNoDurableObject(namespace, nome, dados) {
  *   agora: number,
  *   limiteLocal: { permitir: (chave: string) => boolean },
  *   limitePorCliente: number,
- *   limiteGlobal: number
+ *   limiteGlobal: number,
+ *   cryptoImpl: Crypto
  * }} parametros
  */
 async function verificarLimiteRota({
-  env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal,
+  env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal, cryptoImpl,
 }) {
   const namespace = env.WLF_RATE_LIMITER;
   const obrigatorio = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
@@ -330,7 +333,7 @@ async function verificarLimiteRota({
   }
 
   try {
-    const chaveCliente = await sha256Hex(chaveDoCliente(request));
+    const chaveCliente = await sha256Hex(chaveDoCliente(request), cryptoImpl);
     const janela = 60000;
     const cliente = await consumirNoDurableObject(
       namespace,
@@ -368,6 +371,7 @@ async function verificarLimiteRota({
  *   limitadorPesquisa?: { permitir: (chave: string) => boolean },
  *   pesquisarImpl?: (consulta: string, fetchImpl: typeof fetch) => Promise<unknown[]>,
  *   timeoutMs?: number,
+ *   cryptoImpl?: Crypto,
  * }} [deps]
  * @returns {(request: Request) => Promise<Response>}
  */
@@ -377,6 +381,7 @@ export function criarHandler({
   agora = Date.now,
   limitador,
   limitadorPesquisa,
+  cryptoImpl = globalThis.crypto,
   pesquisarImpl = pesquisarFontesOficiais,
   timeoutMs,
 } = {}) {
@@ -455,7 +460,7 @@ export function criarHandler({
       }
         const controleLimite = await verificarLimiteRota({
         env, request, rota: 'pesquisa', agora: agora(),
-        limiteLocal: limitePesquisa, limitePorCliente: 4, limiteGlobal: 30,
+        limiteLocal: limitePesquisa, limitePorCliente: 4, limiteGlobal: 30, cryptoImpl,
       });
       if (controleLimite.indisponivel) {
         return responder(503, {
@@ -551,7 +556,7 @@ export function criarHandler({
 
     const controleLimite = await verificarLimiteRota({
       env, request, rota: 'generativa', agora: agora(),
-      limiteLocal: limite, limitePorCliente: 8, limiteGlobal: 40,
+      limiteLocal: limite, limitePorCliente: 8, limiteGlobal: 40, cryptoImpl,
     });
     if (controleLimite.indisponivel) {
       return responder(503, {
