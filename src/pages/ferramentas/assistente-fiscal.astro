@@ -375,6 +375,16 @@ const pesquisaEndpoint = (() => {
 
         <div class="assistente-entradas" data-assistente-entradas hidden>
           <h3 class="assistente-bloco-titulo">Referências da base WLF</h3>
+          <div class="assistente-filtros assistente-resultados-filtros" role="group" aria-label="Filtrar referências por tipo">
+            <button type="button" class="chip is-active" data-assistente-resultado-filtro="todas" aria-pressed="true">Todas</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="legislacao" aria-pressed="false">Legislação</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="regulamentacao" aria-pressed="false">Regulamentação</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="guia" aria-pressed="false">Guias WLF</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="glossario" aria-pressed="false">Glossário</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="radar" aria-pressed="false">Radar</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="outros" aria-pressed="false">Outros</button>
+          </div>
+          <p class="assistente-resultados-filtros__status" data-assistente-resultado-filtro-status role="status" aria-live="polite" hidden></p>
           <div class="assistente-entradas__lista" data-assistente-lista></div>
         </div>
 

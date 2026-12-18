@@ -1325,6 +1325,17 @@
   line-height: 1.45;
 }
 
+.assistente-resultados-filtros {
+  margin: 0.65rem 0 0.9rem;
+}
+
+.assistente-resultados-filtros__status {
+  margin: 0 0 0.75rem;
+  color: var(--ink-600);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 .assistente-entrada__links {
   display: flex;
   flex-wrap: wrap;

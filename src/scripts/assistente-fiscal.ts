@@ -351,6 +351,7 @@ function iniciarAssistente(): void {
   const fallbackTitulo = raiz.querySelector<HTMLElement>('[data-assistente-fallback-titulo]');
   const entradasEl = raiz.querySelector<HTMLElement>('[data-assistente-entradas]');
   const listaEl = raiz.querySelector<HTMLElement>('[data-assistente-lista]');
+  const resultadoFiltroStatus = raiz.querySelector<HTMLElement>('[data-assistente-resultado-filtro-status]');
   const whatsappEl = raiz.querySelector<HTMLAnchorElement>('[data-assistente-whatsapp]');
   const imprimirBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-imprimir]');
   const limparBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-limpar]');
@@ -416,6 +417,7 @@ function iniciarAssistente(): void {
     listaEl.replaceChildren();
     entradas.forEach((entrada) => {
       const artigo = elemento('article', 'assistente-entrada');
+      artigo.dataset.assistenteResultadoTipo = entrada.tipo;
       const topo = elemento('div', 'assistente-entrada__topo');
       topo.append(elemento('span', 'assistente-selo assistente-selo--neutral', ROTULOS_TIPO_ASSISTENTE[entrada.tipo] ?? 'Conteúdo fiscal'));
       topo.append(elemento('span', 'assistente-entrada__data', 'Revisão/publicação: ' + formatarData(entrada.data)));
@@ -436,6 +438,31 @@ function iniciarAssistente(): void {
       artigo.append(links);
       listaEl.append(artigo);
     });
+  }
+
+  function aplicarFiltroResultados(filtro: string): void {
+    const cartoes = Array.from(raiz.querySelectorAll<HTMLElement>('[data-assistente-resultado-tipo]'));
+    raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-resultado-filtro]').forEach((botao) => {
+      const ativo = botao.dataset.assistenteResultadoFiltro === filtro;
+      botao.classList.toggle('is-active', ativo);
+      botao.setAttribute('aria-pressed', String(ativo));
+    });
+    let visiveis = 0;
+    for (const cartao of cartoes) {
+      const tipo = cartao.dataset.assistenteResultadoTipo ?? '';
+      const outro = !['legislacao', 'regulamentacao', 'guia', 'glossario', 'radar'].includes(tipo);
+      const corresponde = filtro === 'todas'
+        || tipo === filtro
+        || (filtro === 'outros' && outro);
+      cartao.hidden = !corresponde;
+      if (corresponde) visiveis += 1;
+    }
+    if (resultadoFiltroStatus) {
+      resultadoFiltroStatus.hidden = filtro === 'todas' || visiveis > 0;
+      resultadoFiltroStatus.textContent = visiveis === 0
+        ? 'Nenhuma referência deste tipo foi encontrada nesta consulta. Tente outro filtro ou amplie os termos.'
+        : '';
+    }
   }
 
   function renderizarFontesPesquisa(fontes: unknown[]): number {
@@ -594,7 +621,7 @@ function iniciarAssistente(): void {
       return;
     }
 
-    const resultado = buscarNaBase(perguntaLimpa, base);
+    const resultado = buscarNaBase(perguntaLimpa, base, { limite: 6 });
     if (resultadoEl) resultadoEl.hidden = false;
     if (ecoEl) ecoEl.textContent = 'Pergunta atual: ' + resultado.pergunta;
     if (respostaEl) {
@@ -609,8 +636,10 @@ function iniciarAssistente(): void {
     if (rotuloEl) rotuloEl.textContent = resultado.encontrou ? 'Referências da base WLF' : 'Nenhuma referência local suficiente';
     if (rotuloAuxEl) rotuloAuxEl.textContent = resultado.encontrou ? resultado.entradas.length + ' referência(s) local(is)' : 'Consulta local';
     if (entradasEl) entradasEl.hidden = !resultado.encontrou;
-    if (resultado.encontrou) renderizarEntradas(resultado.entradas);
-    else if (listaEl) listaEl.replaceChildren();
+    if (resultado.encontrou) {
+      renderizarEntradas(resultado.entradas);
+      aplicarFiltroResultados('todas');
+    } else if (listaEl) listaEl.replaceChildren();
 
     if (whatsappEl) {
       whatsappEl.href = urlWhatsAppComTexto(montarMensagemWhatsAppAssistente(resultado.pergunta, resultado.encontrou));
@@ -1300,6 +1329,9 @@ function iniciarAssistente(): void {
   });
   pesquisaConsentimento?.addEventListener('change', atualizarBotaoPesquisa);
   pesquisaBtn?.addEventListener('click', () => { void pesquisarFontesPublicas(); });
+  raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-resultado-filtro]').forEach((botao) => {
+    botao.addEventListener('click', () => aplicarFiltroResultados(botao.dataset.assistenteResultadoFiltro ?? 'todas'));
+  });
 
   raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-filtro]').forEach((botao) => {
     botao.addEventListener('click', () => {
