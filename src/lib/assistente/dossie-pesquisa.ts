@@ -12,12 +12,14 @@ export type FonteDossiePesquisa = {
   trecho: string;
   correspondencias: string[];
   recuperacao: string | null;
+  consultadoEm: string | null;
   categoria: 'base-wlf' | 'externa';
   adicionadaEm: string;
 };
 
-export type EntradaDossiePesquisa = Omit<FonteDossiePesquisa, 'chave' | 'adicionadaEm'> & {
+export type EntradaDossiePesquisa = Omit<FonteDossiePesquisa, 'chave' | 'adicionadaEm' | 'consultadoEm'> & {
   adicionadaEm?: string;
+  consultadoEm?: string | null;
 };
 
 export type StorageDossie = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -78,6 +80,9 @@ export function normalizarFonteDossie(
       .slice(0, 10)
     : [];
   const recuperacao = textoSeguro(valor.recuperacao, 140) || null;
+  const consultaBruta = textoSeguro(valor.consultadoEm, 40);
+  const consultaTimestamp = consultaBruta ? Date.parse(consultaBruta) : Number.NaN;
+  const consultadoEm = Number.isNaN(consultaTimestamp) ? null : new Date(consultaTimestamp).toISOString();
   const data = textoSeguro(adicionadaEm, 40) || new Date().toISOString();
   const semChave: Omit<FonteDossiePesquisa, 'chave'> = {
     id,
@@ -89,6 +94,7 @@ export function normalizarFonteDossie(
     trecho,
     correspondencias,
     recuperacao,
+    consultadoEm,
     categoria,
     adicionadaEm: data,
   };
