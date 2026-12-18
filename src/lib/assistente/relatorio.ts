@@ -53,7 +53,7 @@ export type EntradaRelatorio = {
 
 const METODOLOGIA_PADRAO = [
   'Coleta e validação dos dados informados, com separação entre fato, hipótese e informação pendente.',
-  'Pesquisa na base pública local da WLF e nas fontes oficiais de referência, sem envio externo de dados.',
+  'Registro das fontes efetivamente associadas à análise; quando nenhuma fonte for localizada, a conclusão permanece limitada e isso deve ser explicitado.',
   'Análise determinística por regras documentadas, com cálculo explícito quando aplicável.',
   'Classificação de achados por severidade e risco, com providência sugerida e limite declarado.',
 ];
@@ -180,7 +180,7 @@ export function textoRelatorio(relatorio: RelatorioAssistente): string {
   }
   titulo('Limitações');
   for (const limitacao of relatorio.limitacoes) linhas.push('- ' + limitacao);
-  linhas.push('', 'Gerado localmente no Assistente Fiscal WLF. Nenhum dado foi enviado a provedor externo.');
+  linhas.push('', 'Relatório montado localmente no Assistente Fiscal WLF. A geração deste documento não realiza novo envio de dados a serviços externos. Pesquisas externas eventualmente autorizadas são independentes e devem ser consideradas conforme o aviso de privacidade exibido no momento da consulta.');
   return linhas.join('\n');
 }
 
@@ -241,6 +241,7 @@ export function htmlRelatorio(relatorio: RelatorioAssistente): string {
     '<h2>Fontes</h2>' + fontes +
     '<h2>Limitações</h2>' + listaHtml(relatorio.limitacoes) +
     '<p class="aviso">' + escaparHtml(AVISO_RELATORIO) + '</p>' +
+    '<p class="meta">Relatório montado localmente. A geração do documento não realiza novo envio de dados a serviços externos; pesquisas externas eventualmente autorizadas são independentes e seguem o aviso de privacidade da consulta.</p>' +
     '</body></html>';
 }
 
