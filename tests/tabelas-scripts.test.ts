@@ -303,12 +303,18 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
     contentType: 'text/html',
   });
   assert.equal(cfopAtual.ok, true);
-  const cfopFallback = avaliarRespostaFonte('cfop', {
+  const cfopFallbackSefazPB = avaliarRespostaFonte('cfop', {
+    status: 200,
+    texto: '<html><h1>DECRETO Nº 45.126 DE 31 DE MAIO DE 2024</h1><p>Ajuste SINIEF 03/24</p><p>ANEXO 07 - Código Fiscal de Operações e de Prestações - CFOP</p></html>',
+    url: 'https://www.sefaz.pb.gov.br/legislacao/35-decretos-estaduais/59-icms/361-icms-2024/14898-decreto-n-45-126-de-31-de-maio-de-2024',
+  });
+  assert.equal(cfopFallbackSefazPB.ok, true, 'reprodução oficial da SEFAZ-PB deve ser aceita');
+  const cfopFallbackNfe = avaliarRespostaFonte('cfop', {
     status: 200,
     texto: '<html><h1>Diversos</h1><p>Tabela de CFOP - Publicada em 04/09/2026</p></html>',
     url: 'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=%2FNJarYc9nus%3D',
   });
-  assert.equal(cfopFallback.ok, true, 'fallback oficial da NF-e deve ser aceito');
+  assert.equal(cfopFallbackNfe.ok, true, 'fallback oficial da NF-e deve ser aceito');
   const cfopHistorico = avaliarRespostaFonte('cfop', {
     status: 200,
     texto: '<html><h1>cfop_cvsn_70_vigente</h1><p>CFOP. Revogado pelo Ajuste SINIEF 03/22</p></html>',
@@ -325,6 +331,13 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
     texto: '<html><h1>AJUSTE SINIEF 38/25</h1><p>CFOP - 7.667</p></html>',
   });
   assert.equal(cfopAjusteIncorreto.ok, false);
+  const cfopAjusteSefazMT = avaliarRespostaFonte('cfop-ajuste-39-25', {
+    status: 200,
+    texto: '<html><h1>AJUSTE SINIEF Nº 39, DE 5 DE DEZEMBRO DE 2025</h1><p>CFOP - 7.667</p></html>',
+    url: 'https://app1.sefaz.mt.gov.br/Sistema/Legislacao/legislacaotribut.nsf/173e6c0d2202fdcb03258b1700659f1e/16ffcd0ce4b8221003258d5b004bb6b2',
+  });
+  assert.equal(cfopAjusteSefazMT.ok, true, 'base oficial da SEFAZ-MT deve ser aceita como alternativa');
+
   const spedAtual = avaliarRespostaFonte('sped', {
     status: 200,
     texto: '<html><h1>Guia Prático EFD ICMS IPI versão 3.2.5</h1><p>Publicado em 11/12/2026</p></html>',
