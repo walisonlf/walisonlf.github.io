@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { WlfRateLimiter } from '../ia-proxy/rate-limiter.mjs';
 
 function criarEstadoSqlFake() {
-  const linhas = new Map();
+  const linhas = new Map<string, { route: string; windowStart: number; count: number }>();
   return {
     linhas,
     storage: {
       sql: {
-        exec(query, ...bindings) {
+        exec(query: string, ...bindings: unknown[]) {
           const sql = query.replace(/\s+/g, ' ').trim().toUpperCase();
 
           if (sql.startsWith('CREATE TABLE')) {
@@ -17,7 +17,8 @@ function criarEstadoSqlFake() {
           }
 
           if (sql.startsWith('DELETE FROM RATE_WINDOWS')) {
-            const [rota, antesDe] = bindings;
+            const rota = String(bindings[0]);
+            const antesDe = Number(bindings[1]);
             for (const [key, row] of linhas) {
               if (row.route === rota && row.windowStart < antesDe) linhas.delete(key);
             }
@@ -25,7 +26,8 @@ function criarEstadoSqlFake() {
           }
 
           if (sql.startsWith('SELECT COUNT FROM RATE_WINDOWS')) {
-            const [rota, inicio] = bindings;
+            const rota = String(bindings[0]);
+            const inicio = Number(bindings[1]);
             const row = linhas.get(rota + ':' + inicio);
             return { toArray: () => row ? [{ count: row.count }] : [] };
           }
@@ -45,7 +47,10 @@ function criarEstadoSqlFake() {
   };
 }
 
-async function consumir(limiter, payload) {
+async function consumir(
+  limiter: WlfRateLimiter,
+  payload: { route: string; now: number; windowMs: number; limit: number },
+): Promise<Response> {
   return limiter.fetch(new Request('https://rate-limit.test/consume', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
