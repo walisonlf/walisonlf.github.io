@@ -44,6 +44,17 @@ test('dossiê local: adiciona, lista, remove e limpa referências', () => {
   assert.equal(storage.getItem(CHAVE_DOSSIE_PESQUISA), null);
 });
 
+test('dossiê local: preserva data da consulta externa sem confundir com data de publicação', () => {
+  const storage = new MemoriaStorage();
+  const consultadoEm = '2026-12-18T10:30:00.000Z';
+  adicionarFonteDossie(storage, {
+    ...fonte('fonte-externa'),
+    categoria: 'externa',
+    consultadoEm,
+  });
+  assert.equal(lerDossiePesquisa(storage)[0]?.consultadoEm, consultadoEm);
+});
+
 test('dossiê local: não duplica a mesma referência', () => {
   const storage = new MemoriaStorage();
   adicionarFonteDossie(storage, fonte('lc-214'));
