@@ -46,6 +46,18 @@ const iaEndpoint =
   iaPublicaHabilitada && typeof endpointBruto === 'string' && /^https:\/\/[^\s]+$/i.test(endpointBruto.trim())
     ? endpointBruto.trim()
     : '';
+const pesquisaEndpointBruto = import.meta.env.PUBLIC_PESQUISA_ENDPOINT ?? '';
+const pesquisaEndpoint = (() => {
+  if (typeof pesquisaEndpointBruto !== 'string') return '';
+  try {
+    const url = new URL(pesquisaEndpointBruto.trim());
+    return url.protocol === 'https:' && url.pathname.replace(/\/+$/, '') === '/pesquisar'
+      ? url.href
+      : '';
+  } catch {
+    return '';
+  }
+})();
 ---
 
 <FerramentaLayout
@@ -53,7 +65,9 @@ const iaEndpoint =
   premissas={[
     iaEndpoint
       ? 'A análise combina a base pública da WLF com o serviço de IA autorizado. O envio externo depende de consentimento e dos controles documentados.'
-      : 'A análise é executada apenas neste navegador, com a base pública da WLF, as ferramentas locais e o calendário editorial. Nenhum dado é enviado a provedor externo enquanto a IA estiver suspensa.',
+      : pesquisaEndpoint
+        ? 'A consulta e as análises de arquivos são locais. A pesquisa pública externa é separada, opcional e só envia o texto da pergunta após autorização explícita; não usa IA generativa.'
+        : 'A análise é executada neste navegador, com a base pública da WLF e as ferramentas locais. Nenhuma pergunta ou arquivo é enviado enquanto os recursos externos estiverem desabilitados.',
     'Quando faltam dados, o assistente informa a pendência e não presume fato, alíquota, prazo, enquadramento ou direito a crédito.',
     'XML, CSV e arquivos SPED são lidos exclusivamente no navegador. Os arquivos não são armazenados nem transmitidos.',
     'Os resultados são educativos, com fonte e limitação declaradas, e exigem validação profissional e conferência da legislação vigente.',
@@ -62,7 +76,7 @@ const iaEndpoint =
   revisao="2026-12-18"
   relacionados={['glossario', 'diagnostico-guiado', 'gerar-relatorio']}
 >
-  <div class="wlf-tool assistente-plataforma" data-assistente data-ia-endpoint={iaEndpoint}>
+  <div class="wlf-tool assistente-plataforma" data-assistente data-ia-endpoint={iaEndpoint} data-assistente-pesquisa-endpoint={pesquisaEndpoint}>
     <section class="assistente-hero" aria-labelledby="assistente-titulo">
       <span class="assistente-eyebrow">O que você precisa resolver?</span>
       <h2 class="assistente-hero__titulo" id="assistente-titulo">
@@ -74,7 +88,7 @@ const iaEndpoint =
         o que é hipótese e o que ainda precisa ser confirmado.
       </p>
       <ul class="assistente-hero__garantias" aria-label="Como a plataforma trabalha">
-        <li><Icon name="lock" size={16} /> Processamento local</li>
+        <li><Icon name="lock" size={16} /> Arquivos locais</li>
         <li><Icon name="book" size={16} /> Fontes rastreáveis</li>
         <li><Icon name="layers" size={16} /> Etapas revisáveis</li>
         <li><Icon name="printer" size={16} /> Relatório imprimível</li>
@@ -86,16 +100,16 @@ const iaEndpoint =
           <strong>Privacidade:</strong>
           {iaEndpoint
             ? ' a consulta pode ser encaminhada ao serviço de IA autorizado, com os controles e o consentimento aplicáveis. XML e CSV continuam locais.'
-            : ' sua pergunta, o histórico e os arquivos XML/CSV permanecem neste navegador. Não há envio a serviço de IA nesta publicação.'}
+            : pesquisaEndpoint
+              ? ' sua consulta e os arquivos permanecem locais por padrão. Se você autorizar a pesquisa pública, somente o texto da pergunta seguirá ao Worker WLF, ao DuckDuckGo e às páginas públicas permitidas; histórico e arquivos nunca são enviados. Não há IA generativa nesta publicação.'
+              : ' sua pergunta, o histórico e os arquivos XML/CSV permanecem neste navegador. Não há envio a serviço externo nesta publicação.'}
         </p>
       </div>
       {!iaEndpoint && (
         <div class="assistente-privacidade assistente-privacidade--alerta" role="status">
           <Icon name="shield" size={17} />
           <p>
-            <strong>Modo protegido temporário:</strong> a análise generativa externa está suspensa e o envio
-            externo está desabilitado. A base pública da WLF, as calculadoras, a leitura local de XML e a
-            auditoria de CSV continuam disponíveis neste navegador.
+            <strong>Modo protegido:</strong> a análise generativa por IA permanece suspensa. A pesquisa pública de fontes externas é um recurso separado e opcional, acionado somente com autorização explícita; ela envia apenas o texto da pergunta, nunca histórico ou arquivos. A base local, as calculadoras, a leitura de XML e a auditoria de CSV continuam disponíveis.
           </p>
         </div>
       )}
