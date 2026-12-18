@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { WlfRateLimiter } from '../ia-proxy/rate-limiter.mjs';
+import { criarControladorRateLimit, limparContadoresRateLimit } from '../ia-proxy/rate-limiter.mjs';
 
 function criarEstadoSqlFake() {
   const linhas = new Map<string, { route: string; windowStart: number; count: number }>();
@@ -56,29 +56,24 @@ function criarEstadoSqlFake() {
 }
 
 async function consumir(
-  limiter: WlfRateLimiter,
+  consumirRateLimit: (payload: { route: string; now: number; windowMs: number; limit: number }) => Promise<{ allowed: boolean; count?: number; retryAfter?: number }>,
   payload: { route: string; now: number; windowMs: number; limit: number },
-): Promise<Response> {
-  return limiter.fetch(new Request('https://rate-limit.test/consume', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(payload),
-  }));
+) {
+  return consumirRateLimit(payload);
 }
 
 test('Durable Object: limita contagem por janela e informa Retry-After', async () => {
   const estado = criarEstadoSqlFake();
-  const limiter = new WlfRateLimiter(estado);
+  const consumirRateLimit = criarControladorRateLimit(estado.storage);
   const payload = { route: 'pesquisa', now: 120000, windowMs: 60000, limit: 2 };
 
-  const primeira = await consumir(limiter, payload);
+  const primeira = await consumir(consumirRateLimit, payload);
   const segunda = await consumir(limiter, payload);
   const terceira = await consumir(limiter, payload);
 
-  assert.equal(primeira.status, 200);
-  assert.deepEqual(await primeira.json(), { allowed: true, count: 1 });
-  assert.deepEqual(await segunda.json(), { allowed: true, count: 2 });
-  assert.deepEqual(await terceira.json(), { allowed: false, retryAfter: 60 });
+  assert.deepEqual(primeira, { allowed: true, count: 1 });
+  assert.deepEqual(segunda, { allowed: true, count: 2 });
+  assert.deepEqual(terceira, { allowed: false, retryAfter: 60 });
   assert.equal(estado.linhas.get('pesquisa:120000')?.count, 2);
   assert.ok(typeof estado.alarmAt === 'number');
   assert.ok(estado.alarmAt > Date.now());
@@ -90,11 +85,11 @@ test('Durable Object: inicia nova janela sem apagar indevidamente outra rota', a
 
   await consumir(limiter, { route: 'pesquisa', now: 120000, windowMs: 60000, limit: 1 });
   await consumir(limiter, { route: 'generativa', now: 120000, windowMs: 60000, limit: 1 });
-  const novaJanela = await consumir(limiter, {
+  const novaJanela = await consumir(consumirRateLimit, {
     route: 'pesquisa', now: 180000, windowMs: 60000, limit: 1,
   });
 
-  assert.deepEqual(await novaJanela.json(), { allowed: true, count: 1 });
+  assert.deepEqual(novaJanela, { allowed: true, count: 1 });
   assert.equal(estado.linhas.get('pesquisa:180000')?.count, 1);
   assert.equal(estado.linhas.get('generativa:120000')?.count, 1);
 });
@@ -106,25 +101,22 @@ test('Durable Object: limpa contadores após três minutos sem atividade', async
   await consumir(limiter, { route: 'pesquisa', now: 120000, windowMs: 60000, limit: 2 });
   assert.equal(estado.linhas.size, 1);
 
-  await limiter.alarm();
+  limparContadoresRateLimit(estado.storage);
 
   assert.equal(estado.linhas.size, 0);
 });
 
-test('Durable Object: valida método, rota, janela e limites', async () => {
-  const limiter = new WlfRateLimiter(criarEstadoSqlFake());
+test('Durable Object: valida rota, janela e limites antes de executar SQL', async () => {
+  const estado = criarEstadoSqlFake();
+  const consumirRateLimit = criarControladorRateLimit(estado.storage);
 
-  const get = await limiter.fetch(new Request('https://rate-limit.test/consume'));
-  assert.equal(get.status, 405);
-
-  const invalid = await consumir(limiter, {
+  await assert.rejects(() => consumirRateLimit({
     route: 'unknown', now: 120000, windowMs: 60000, limit: 1,
-  });
-  assert.equal(invalid.status, 400);
-  assert.deepEqual(await invalid.json(), { error: 'invalid_request' });
-
-  const invalidWindow = await consumir(limiter, {
+  }), /invalid_rate_limit_request/);
+  await assert.rejects(() => consumirRateLimit({
     route: 'pesquisa', now: 120000, windowMs: 0, limit: 1,
-  });
-  assert.equal(invalidWindow.status, 400);
+  }), /invalid_rate_limit_request/);
+  await assert.rejects(() => consumirRateLimit({
+    route: 'pesquisa', now: 120000, windowMs: 60000, limit: 0,
+  }), /invalid_rate_limit_request/);
 });
