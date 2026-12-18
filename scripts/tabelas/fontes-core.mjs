@@ -59,6 +59,7 @@ export const FONTES_MONITORADAS = [
     nome: 'Guia Prático EFD ICMS IPI — versão 3.2.5',
     orgao: 'Receita Federal — SPED',
     urls: ['https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-icms-ipi/manuais-e-documentos-tecnicos/guia-pratico-efd-versao-3-2-5.pdf'],
+    accept: 'text/html',
     tipo: 'pagina-oficial-html',
     marcadores: ['Guia Prático EFD ICMS IPI versão 3.2.5', '11/12/2026'],
     observacao: 'Página oficial da Receita Federal registra o Guia Prático EFD ICMS/IPI versão 3.2.5, publicado em 11/12/2026. O monitoramento confirma a publicação; o validador local ainda não reproduz o PVA nem todos os registros.',
