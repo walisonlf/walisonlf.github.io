@@ -294,3 +294,31 @@
 ## 27. Confirmação de ausência de push, merge e deploy
 
 Confirmado: **nenhum** `git push`, merge, deploy, `wrangler deploy`, publicação do site, alteração de produção/Cloudflare/DNS/secrets, ativação de IA externa/NVIDIA ou contratação de serviço pago foi realizado. `origin/main` e `main` permanecem em `81c0d71`. Todas as alterações são commits exclusivamente locais na branch `auditoria-integral-wlf`.
+
+---
+
+## 28. Revisão complementar na branch remota — 18/12/2026
+
+Após a publicação da branch `auditoria-integral-wlf` no GitHub, foi realizada uma revisão complementar diretamente no repositório. As alterações abaixo foram feitas somente nesta branch e não foram mescladas na `main`.
+
+- A comparação de classificação IBS/CBS passou a retornar cada diferença de descrição individualmente, distinguindo CST e cClassTrib, com código, redação anterior e redação encontrada. O script de atualização imprime até 30 diferenças para revisão humana; diferenças continuam sem gravação automática.
+- O checksum de integridade das tabelas foi migrado de FNV-1a 64 bits para SHA-256. Os metadados das tabelas NCM e classificação foram recalculados e os testes passaram a exigir 64 caracteres e vetores conhecidos de SHA-256.
+- A página de transparência esclarece que SHA-256 ajuda a detectar alteração do conteúdo versionado, mas não comprova sozinho a origem do arquivo nem substitui assinatura digital.
+- Os testes foram atualizados para cobrir diferenças individuais de redação em cClassTrib e CST.
+
+Hashes SHA-256 registrados nesta revisão:
+- NCM (10.516 códigos): `61c843070a533f973b29ebdd73b847a5781cbdc77e08fd2e567677eb70e08706`.
+- Classificação (18 CST + 173 cClassTrib): `fcab64cead3a385a1198af01b276d4979b6043a65d4f2891f9723f36d49adc15`.
+
+Commits complementares:
+- `950476c` — detalha diferenças de descrição da classificação.
+- `f56a3f2` — exibe diferenças no script de atualização.
+- `948c4fb` — adiciona testes para as diferenças individuais.
+- `394ab8d` — migra a função de checksum para SHA-256.
+- `b53a8c9` — atualiza checksum da tabela NCM.
+- `0da2a0b` — atualiza checksum da classificação.
+- `e63d7e8` — atualiza testes com vetores SHA-256.
+- `b6d4709` — ajusta testes dos scripts para hashes de 64 caracteres.
+- `70c56e8` — atualiza a explicação pública de integridade.
+
+**Validação pendente desta revisão complementar:** os vetores SHA-256 vazia/“abc” foram conferidos durante a preparação das alterações, mas `npm run verify`, build e testes completos ainda precisam ser executados em ambiente de projeto ou por GitHub Actions. Nenhum resultado de CI é declarado nesta seção.
