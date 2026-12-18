@@ -224,3 +224,8 @@ test('Governança: status informado como vigente não é apresentado como vigên
   assert.match(ROTULOS_STATUS_FONTE.vigente, /indicada como vigente/i);
   assert.match(ROTULOS_STATUS_FONTE.vigente, /confirmar ato e alterações/i);
 });
+
+
+test('Pesquisa de fontes: termos parciais não selecionam normas por substring', () => {
+  assert.deepEqual(fontesDeReferencia('icm', 8), []);
+});
