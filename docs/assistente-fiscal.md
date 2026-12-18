@@ -1,40 +1,38 @@
-# Assistente Fiscal Fundamentado
+# Pesquisa Tributária WLF e módulos de análise
 
 - Ferramenta pública: `/ferramentas/assistente-fiscal`
 - Revisão desta documentação: 18 de dezembro de 2026
 - Responsável técnico: Walison Leopoldino Ferreira
 
-## Estado atual: modo protegido
+## Estado atual: pesquisa sem IA generativa
 
-O Assistente Fiscal está **publicado no site público** e opera em **modo protegido**. A publicação do site e do Worker foi concluída em 18/12/2026 (merge `445120dfa745094bab1b03602acadf387348b816`; PR #57). O smoke test pós-deploy acessou a página pública, confirmou a consulta local e a leitura local de XML e verificou que o Worker rejeita POST sem chamar o provedor. A análise generativa externa por IA continua **temporariamente suspensa** por padrão:
+A ferramenta foi reposicionada como **Pesquisa Tributária WLF**. A interface pública não
+inclui endpoint generativo, checkbox de consentimento para modelo, histórico enviado ou
+chamadas ao provedor. O código cliente executa busca determinística na base versionada,
+exibe trechos e termos correspondentes e mantém os módulos fiscais locais.
 
-- **Worker — IA generativa:** `AI_PUBLIC_ENABLED = "false"` no `wrangler.toml`. A rota
-  generativa `POST /` responde HTTP **503** `ia_temporariamente_desativada` antes de ler
-  o corpo, consultar fontes ou chamar o modelo. Não há fallback silencioso.
-- **Worker — pesquisa pública:** a rota separada `POST /pesquisar` pode pesquisar fontes
-  externas quando `WEB_SEARCH_ENABLED = "true"`. Ela aceita somente `{consulta}` com
-  até 400 caracteres, bloqueia padrões reconhecíveis de PII, aplica limite local de
-  4 consultas/minuto por cliente e 30/minuto por isolate e devolve até quatro fontes
-  HTTPS permitidas. Não chama modelo generativo.
-- **Site:** compilado com `PUBLIC_IA_ENABLED=false` e sem `PUBLIC_IA_ENDPOINT`. O build
-  embute apenas `PUBLIC_PESQUISA_ENDPOINT`, apontando para a rota dedicada
-  `/pesquisar`; não expõe endpoint generativo. A busca externa tem caixa de autorização
-  não pré-marcada e exige novo aceite a cada consulta.
-- **Preservado e ampliado:** consulta local determinística à base versionada (122
-  entradas no build atual), trechos com fonte e data, recusa honesta quando não há base
-  suficiente, leitura e conferência **local** de XML de NF-e e de cadastro CSV, 14
-  atividades de análise em 3 trilhas, validação de códigos contra tabelas oficiais reais
-  (NCM, CST de IBS/CBS e cClassTrib), limpeza do workspace e do formulário, CTA de
-  WhatsApp e relatório imprimível.
-- **IA generativa suspensa:** pergunta, histórico e trechos não são enviados a NVIDIA ou
-  outro modelo. **Pesquisa pública opcional ativa:** somente a pergunta atual, após
-  autorização específica, vai ao Worker e ao DuckDuckGo; o Worker pode consultar páginas
-  HTTPS dos domínios permitidos. Histórico, XML, CSV e SPED nunca são enviados. O aceite
-  vale para uma consulta. O checkbox de envio de XML permanece removido.
+- **Busca local:** consulta por palavras-chave na base WLF, com pontuação, cobertura mínima,
+  trechos, tipo de conteúdo, data, termos correspondentes e links de referência. Quando a
+  base não contém evidência suficiente, a ferramenta recusa concluir.
+- **Pesquisa pública opcional:** rota independente `POST /pesquisar`, habilitada apenas
+  após autorização não pré-marcada por consulta. Envia somente a pergunta atual (até 400
+  caracteres), nunca histórico ou arquivos; apresenta links e excertos sem interpretar a
+  legislação nem gerar parecer.
+- **Rota generativa legada:** `POST /` permanece bloqueada por
+  `AI_PUBLIC_ENABLED=false`, respondendo HTTP 503 antes de ler o corpo ou chamar modelo.
+  Não existe chamada a essa rota na interface ou no cliente.
+- **Arquivos:** XML de NF-e, CSV e SPED são lidos e analisados no navegador. Nenhum arquivo
+  é transmitido pela pesquisa pública.
+- **Módulos preservados:** 14 atividades em 3 trilhas, diagnóstico guiado, Reforma,
+  conferências estruturais, cálculos, fontes rastreáveis e relatório imprimível.
 
-Documentos relacionados: [`docs/seguranca-assistente-fiscal.md`](seguranca-assistente-fiscal.md)
-(controles, PII, logs, rate limit e governança), [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md)
-(20 itens e critérios para reativar) e [`docs/roteiro-publicacao.md`](roteiro-publicacao.md).
+A pesquisa externa depende da disponibilidade do índice e das páginas consultadas. Datas
+de publicação podem não estar disponíveis e a retenção dos terceiros não foi auditada.
+Nenhuma conformidade jurídica ou anonimização total é declarada.
+
+Documentos relacionados: [segurança e privacidade](seguranca-assistente-fiscal.md),
+[registro arquivado da IA generativa](plano-reativacao-ia.md) e
+[roteiro de publicação](roteiro-publicacao.md).
 
 ## O que foi entregue
 
@@ -71,16 +69,13 @@ fictício de casos demonstrativos foi removido da base do Assistente.
   serviços externos rege eventual retenção do lado deles.
 - **Leitura local de XML de NF-e:** opcional, 100% no navegador; o arquivo original e o
   resumo extraído não são enviados enquanto a análise externa estiver suspensa.
-- **Modo IA assistida (quando reativado após aprovação formal):** o site compilado poderá
-  apontar `PUBLIC_IA_ENDPOINT` para o Worker Cloudflare, mantendo `AI_API_KEY` como secret
-  do Worker e fora do navegador. O contrato e os limites estão descritos abaixo; a
-  reativação exige cumprir [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md).
+- **IA generativa:** não integra o produto público. A rota legada do Worker permanece bloqueada e qualquer reconsideração exigirá nova decisão formal, revisão de segurança, privacidade e custo.
 
 ## Arquitetura
 
 | Arquivo | Papel |
 |---|---|
-| `src/lib/assistente-fiscal.ts` | Núcleo puro: normalização, tokenização, busca, recusa, payload IA (sem `naturezaOperacao`), validação da resposta, mensagem de WhatsApp. Executado no navegador e nos testes. |
+| `src/lib/assistente-fiscal.ts` | Núcleo puro: normalização, tokenização, busca, recusa, sanitização da pergunta e busca determinística, mensagem de WhatsApp. Executado no navegador e nos testes. |
 | `src/lib/assistente-base.ts` | Monta a base a partir de conteúdo já existente: Reforma Tributária, guias, glossário, Central de Inteligência Fiscal, planos, organizador de documentos e notícias do Radar (sem casos demonstrativos). Gera IDs ASCII com `slugId()` (todos válidos no contrato de até 160 caracteres). |
 | `src/lib/assistente/*.ts` | Módulos puros da plataforma (sem DOM, rede ou storage): `tipos`, `atividades`, `intencao`, `coleta`, `fontes`, `riscos`, `xml-analise`, `cadastro`, `calculos`, `diagnostico`, `calendario-ponte`, `obrigacoes`, `reforma`, `relatorio`, `workspace`, `motor`, `tabelas-oficiais`, `registro-tabelas`, `codigos-fiscais`, `sped` e `governanca-fontes`. |
 | `src/lib/assistente/registro-tabelas.ts` | Registro central das tabelas oficiais: proveniência, versão, ato, datas separadas, vigência, status, hash SHA-256, histórico, método de coleta, evidência, limitações, verificação de integridade e fontes ainda não integradas. |
@@ -93,7 +88,7 @@ fictício de casos demonstrativos foi removido da base do Assistente.
 | `src/data/tabelas/ncm-oficial.ts` | Tabela oficial de NCM de 8 dígitos (10.516 códigos, Portal Único Siscomex, vigente em 18/12/2026, Resolução Gecex nº 948/2026), gerada a partir do download oficial. |
 | `src/data/tabelas/classificacao-tributaria-oficial.ts` | Tabela oficial de classificação tributária do IBS/CBS (IT 2025.002 v1.71, Ato Técnico Conjunto RFB/SUFIS/CGIBS/Diretoria-Executiva nº 10 de 29/10/2026): 18 CST e 173 cClassTrib com vínculo de CST. |
 | `src/lib/nfe-xml.ts` | Extração local do resumo de NF-e (modelo 55), limites, rejeição de DTD/ENTITY, sem `naturezaOperacao` nem identificadores pessoais. |
-| `src/pages/ferramentas/assistente-fiscal.astro` | Página da ferramenta: hero, 14 atividades, filtros de trilha, workspace por etapas, formulário de consulta, pesquisa pública opcional com autorização explícita, renderização segura via DOM/`textContent`, leitura de `?q=`, leitura local de XML/CSV, painel generativo condicional, CTA de WhatsApp e impressão. |
+| `src/pages/ferramentas/assistente-fiscal.astro` | Página da ferramenta: hero, 14 atividades, filtros de trilha, workspace por etapas, formulário de consulta, pesquisa pública opcional com autorização explícita, renderização segura via DOM/`textContent`, leitura de `?q=`, leitura local de XML/CSV, CTA de WhatsApp e impressão; sem painel ou chamada generativa. |
 | `src/scripts/assistente-fiscal.ts` | Controller client-side: estado em memória, coleta/validação, motor local, consulta externa autorizada por pergunta isolada, renderização segura de fontes, upload local XML/CSV, relatório imprimível, limpeza e integração com a base. |
 | `src/styles/assistente.css` | Estilos da página (azul-marinho, dourado, branco e neutros), responsividade mobile e `@media print`. |
 | `src/config/ferramentas.ts` e `src/config/fontes-ferramentas.ts` | Registro no catálogo (14 ferramentas) e fontes oficiais da ferramenta. |

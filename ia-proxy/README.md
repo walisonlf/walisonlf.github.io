@@ -1,47 +1,22 @@
-# Assistente Fiscal WLF — Worker Cloudflare (modo protegido)
+# Pesquisa Tributária WLF — Worker Cloudflare
 
-> **Estado atual:** IA generativa **suspensa** por `AI_PUBLIC_ENABLED = "false"`. A rota
-> `POST /` responde HTTP 503 antes de ler o corpo ou chamar qualquer modelo. O Worker está
-> preparado para Cloudflare Workers AI com `@cf/google/gemma-4-26b-a4b-it`, mas o binding
-> não libera a funcionalidade enquanto o kill switch estiver desligado. A pesquisa pública
-> é independente, opera em `POST /pesquisar` e exige autorização específica por consulta.
-> Ela envia somente o texto atual (até 400 caracteres), sem histórico ou arquivos. XML,
-> CSV e SPED continuam locais; o site público não inclui endpoint generativo.
+ > **Produto público atual:** Pesquisa Tributária sem IA generativa. A interface e o cliente não possuem endpoint, consentimento ou chamada a modelo. A pesquisa pública independente opera em `POST /pesquisar`, exige autorização específica por consulta e envia somente o texto atual (até 400 caracteres), sem histórico ou arquivos. XML, CSV e SPED continuam locais.
 >
-> Reativação: somente após cumprir os 20 itens de
-> [`docs/plano-reativacao-ia.md`](../docs/plano-reativacao-ia.md), com aprovação formal.
+> **Rota generativa legada:** `POST /` permanece bloqueada com HTTP 503 por `AI_PUBLIC_ENABLED=false`, antes de ler o corpo ou chamar qualquer modelo. O binding Workers AI está preparado, mas não é utilizado pelo produto. Este README mantém o contrato técnico da rota apenas para segurança/manutenção; não constitui plano de reativação.
 > Controles e limitações: [`docs/seguranca-assistente-fiscal.md`](../docs/seguranca-assistente-fiscal.md).
 > Publicação/rollback: [`docs/roteiro-publicacao.md`](../docs/roteiro-publicacao.md).
 
 ## Arquitetura
 
-O site é estático (GitHub Pages). O Worker Cloudflare expõe duas rotas independentes. A
-consulta à base WLF e a análise de arquivos continuam locais por padrão. A pesquisa
-externa só é acionada por `POST /pesquisar`, depois da autorização não pré-marcada na
-interface; a rota generativa não inicia pesquisa web nem reaproveita histórico ou dados de
-documento para criar uma consulta externa.
+O site é estático (GitHub Pages). A consulta à base WLF e a análise de arquivos continuam locais. A pesquisa externa só é acionada por `POST /pesquisar`, depois da autorização não pré-marcada na interface. A rota generativa legada não está ligada à interface e permanece bloqueada por `AI_PUBLIC_ENABLED=false`.
 
-Fluxo generativo **quando reativado** (atualmente bloqueado por `AI_PUBLIC_ENABLED=false`):
+## Rota generativa legada (bloqueada; não faz parte do produto público)
 
-1. O navegador recupera até 6 referências públicas da base WLF e prepara a pergunta e o
-   contexto de sessão. A interface apresenta checkbox exclusivo, não pré-marcado, que
-   autoriza uma única chamada com pergunta atual, até 8 mensagens de sessão e até 6
-   trechos WLF. Alterar a pergunta ou tentar novamente exige nova marcação. Essa
-   autorização não libera pesquisa externa.
-2. O Worker valida origem (fail-closed), método, kill switch, formato, tamanho, referências
-   e PII reconhecível recebida.
-3. O Worker chama o binding `env.AI.run()` com o modelo configurado. Nenhuma chave de
-   provedor é enviada ao navegador.
-4. A rota generativa usa exclusivamente as referências locais já recebidas. Ela não chama
-   `pesquisarFontesOficiais`, não reutiliza histórico para formar consulta externa e não
-   envia códigos resumidos de documentos a um mecanismo de busca.
-5. O conteúdo gerado passa pelo parser e pelo validador WLF de schema, citações e IDs. O
-   modelo não está autorizado a criar fontes. Resposta que não passar pela validação não é
-   exibida como análise da IA.
-6. A pesquisa pública continua isolada em `POST /pesquisar`, requer consentimento próprio
-   por busca, envia somente `{consulta}` e devolve links/trechos para conferência; não
-   interpreta a legislação nem gera resposta por modelo.
-7. Em caso de falha, o visitante continua com a consulta e os módulos locais WLF.
+A rota não possui cliente no site público. Nenhuma página inclui o endpoint, o
+consentimento, o histórico de sessão ou uma chamada a modelo. O kill switch é verificado
+no Worker antes da leitura do corpo e mantém qualquer chamada direta em HTTP 503. Os
+parágrafos seguintes documentam o contrato legado para manutenção e testes de segurança;
+não descrevem uma funcionalidade disponível ao visitante.
 
 ## Contrato do pedido generativo (modo reativado)
 

@@ -1,17 +1,15 @@
-# Plano de reativação da IA pública do Assistente Fiscal
+# Registro arquivado: reativação da IA generativa pública
 
 - **Data:** 17/12/2026 (atualizado em 18/12/2026 após a plataforma local de análise tributária)
 - **Responsável técnico:** Walison Leopoldino Ferreira
-- **Status:** PLANO NÃO EXECUTADO — IA externa suspensa por padrão
+- **Status:** ARQUIVADO — IA generativa retirada do produto público; não há plano ativo de reativação
 - **Documentos relacionados:** [`docs/seguranca-assistente-fiscal.md`](seguranca-assistente-fiscal.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`ia-proxy/README.md`](../ia-proxy/README.md), [`wrangler.toml`](../wrangler.toml)
 
 > Este documento trata exclusivamente da **IA generativa pública**, separada da pesquisa
 > pública de fontes. O provider preparado no Worker é Cloudflare Workers AI (Gemma 4); a
 > rota continua bloqueada e ainda não houve inferência real. A pesquisa-only é independente: recebe
 > apenas a pergunta atual após autorização específica e não gera resposta por modelo.
-> Nenhuma IA generativa foi reativada. A reativação da análise generativa exige **aprovação
-> formal do responsável** e o cumprimento integral dos 20 itens abaixo. Até lá, o estado
-> padrão do modelo continua bloqueado por `AI_PUBLIC_ENABLED=false`.
+ > **Decisão de produto em 18/12/2026:** a IA generativa foi retirada da interface e do cliente público. Este documento fica arquivado como histórico técnico dos controles do Worker legado; não autoriza nem representa um plano ativo de reativação. Qualquer reconsideração exige nova decisão formal, reavaliação integral de segurança, privacidade, custo e implementação.
 
 ## 1. Estado atual (modo protegido)
 
@@ -23,21 +21,15 @@
   `WEB_SEARCH_ENABLED=true`. Aceita apenas `{consulta}` até 400 caracteres, rejeita PII
   reconhecível e devolve até quatro fontes HTTPS permitidas sem chamar IA. O PR de
   preparação inclui Durable Object SQLite com rate limit de 4/min por cliente e 30/min
-  global para pesquisa e 8/min por cliente e 40/min global para geração. A evidência de
-  implantação e smoke no Cloudflare ainda é necessária antes de marcar esse controle como
-  operacional em produção.
-- **Site:** compilado com `PUBLIC_IA_ENABLED=false` e sem `PUBLIC_IA_ENDPOINT`; embute
-  apenas `PUBLIC_PESQUISA_ENDPOINT` para `/pesquisar`. A pesquisa é opcional e exige
-  autorização não pré-marcada por consulta. A consulta local usa base versionada (122
-  entradas no build atual) e a plataforma de análise (14 atividades, diagnóstico guiado,
-  Central da Reforma, XML/CSV, cálculos e relatórios). Arquivos permanecem locais e não
-  são transmitidos.
+  global para pesquisa e 8/min por cliente e 40/min global para a rota legada. O deploy e o
+  smoke real de 18/12/2026 confirmaram a pesquisa externa e o bloqueio da rota generativa.
+- **Site:** a interface pública não inclui endpoint, consentimento, histórico ou chamadas generativas. Embute apenas `PUBLIC_PESQUISA_ENDPOINT` para `/pesquisar`. A pesquisa externa é opcional e exige autorização não pré-marcada por consulta. A busca local usa base versionada; atividades, XML/CSV, cálculos e relatórios permanecem no navegador.
 - **Origem:** `POST` e `OPTIONS` sem cabeçalho `Origin` ou com origem fora de
   `ALLOWED_ORIGIN` recebem **403** antes de qualquer leitura de corpo.
 - **Observabilidade:** bloco `[observability]` do `wrangler.toml` desativado
   (`enabled = false`, logs/traces/issues com `persist = false`). O código do proxy não
   registra payload/PII.
-- **O que permanece funcionando:** página do Assistente Fiscal em modo local como
+- **O que permanece funcionando:** página Pesquisa Tributária em modo local como
   plataforma de análise (14 atividades em 3 trilhas, diagnóstico guiado, Central da
   Reforma, leitura/validação local de XML com prévia, alertas e limpeza, auditoria local
   de CSV, conferência de NCM/CST/cClassTrib contra tabelas oficiais reais, calculadora e
@@ -68,7 +60,7 @@ pendência — não é presumida nem contratada por este plano.
 | 10 | **Retenção e descarte** | Pendente quanto a Cloudflare/NVIDIA. O site não persiste perguntas (histórico apenas em memória da aba); a leitura de XML é local e pode ser limpa. | Obter e documentar prazos de retenção/descarte de logs e dados de inferência da Cloudflare e da NVIDIA, ou configurar retenção mínima/zero; definir prazo de descarte e procedimento de exclusão sob solicitação. Sem acesso ao painel, manter como pendência bloqueante. |
 | 11 | **Política de logs** | Parcial. `[observability]` desativado no `wrangler.toml` (`enabled = false`, `persist = false`, `redact_query_string = true`); o código não registra payload/PII; logs externos da conta Cloudflare não são auditáveis sem acesso ao painel. | Confirmar no painel Cloudflare que logs/traces/issues estão desativados para o Worker; definir se haverá logs operacionais mínimos (sem PII), quem acessa, retenção e auditoria; documentar que logs de borda da conta só podem ser verificados pelo responsável. |
 | 12 | **DPA e governança de fornecedores** | Pendente. Nenhum contrato/DPA foi revisado nesta fase; nenhuma conformidade jurídica é declarada. | Obter/revisar DPA e termos da NVIDIA e da Cloudflare, base legal LGPD, transferência internacional, papéis de controlador/operador e canal de contato; anexar parecer/revisão jurídica ao registro de aprovação. |
-| 13 | **Consentimento granular da IA generativa** | Implementado na interface em PR de preparação: checkbox exclusivo não pré-marcado, consumido por uma única chamada; nova pergunta, edição e retry exigem nova marcação. Explica pergunta, até 8 mensagens, até 6 trechos WLF, exclusão de arquivos e separação da pesquisa pública. A função continua desativada no site público. | Validar texto jurídico/LGPD, versionar e registrar evidência mínima do aceite sem guardar conteúdo sensível, testar recusa e fluxo no navegador publicado antes de habilitar `PUBLIC_IA_ENABLED`. |
+| 13 | **Consentimento granular da IA generativa** | Retirado da interface pública junto com o fluxo generativo. Não existe checkbox, cliente de modelo ou chamada generativa no produto atual. | Qualquer reintrodução exige nova decisão formal e implementação integralmente revisada; este registro não autoriza ativação. |
 | 14 | **Pesquisa rastreável da IA generativa** | Parcial. A rota generativa não inicia pesquisa externa nem reutiliza histórico/documento para pesquisar. `POST /pesquisar` continua separado e com checkbox próprio. | Manter a separação; eventual envio de fontes externas ao modelo dependerá de nova autorização específica e envio apenas de resultados já obtidos por pesquisa consentida. |
 | 15 | **Validação de fontes** | Parcial. Saída validada por schema e por IDs/URLs enviados; `validacaoHumana: true` obrigatório; HTML/script proibidos. | Manter validação estrita de IDs e URLs HTTPS, rejeitar citações fora do conjunto enviado, tratar páginas bloqueadas/PDF sem inventar conteúdo, revisar modelo/prompt e incluir aviso de que a validação estrutural não certifica interpretação jurídica. |
 | 16 | **Timeout** | Parcial. O caminho legado NVIDIA possui `AbortController`; a chamada pelo binding Workers AI ainda precisa de estratégia de timeout validada, pois não foi demonstrado que a inferência possa ser cancelada pelo mesmo sinal. | Definir timeout mensurável para o binding, testar comportamento do navegador/Worker, e não declarar cancelamento da inferência se a plataforma não confirmar cancelamento efetivo. |
@@ -146,10 +138,7 @@ sistema permanece em modo protegido.
 - O HTTP 400 por ID longo está corrigido no código e coberto por testes, mas só poderá ser
   confirmado em produção após reativação autorizada; enquanto o kill switch estiver
   ativo, o POST retorna 503 antes da validação de IDs.
-- **Decisão pendente:** manter a IA generativa suspensa até completar a sequência de
-  segurança, consentimento, termos, custo e teste real supervisionado. A interface agora
-  tem aceite por chamada, mas isso não equivale a revisão jurídica, registro auditável ou
-  autorização de produção. A preparação de provider e Durable Object não altera o kill switch.
+- **Decisão vigente:** a IA generativa não faz parte do produto público. A rota legada permanece bloqueada por `AI_PUBLIC_ENABLED=false`; a interface e o cliente não oferecem caminho de ativação. Este documento é referência histórica e não substitui uma nova aprovação de produto.
 
 ## 7. Registro de aprovação
 

@@ -18,18 +18,18 @@ for (let attempt = 1; attempt <= 12; attempt += 1) {
   });
   html = await pageResponse.text();
   if (pageResponse.status === 200
-    && html.includes('Modo protegido:')
+    && html.includes('Pesquisa protegida:')
     && html.includes('data-assistente-xml')) break;
   if (attempt < 12) await new Promise((resolve) => setTimeout(resolve, 5000));
 }
 assert.equal(pageResponse?.status, 200, 'A página pública do Assistente não respondeu HTTP 200.');
 for (const marker of [
-  'O que você precisa resolver?',
+  'PESQUISA E ANÁLISE FISCAL',
   'data-assistente-modo="pesquisa"',
   'data-assistente-modo="operacao"',
   'data-assistente-modo="reforma"',
-  'Iniciar análise',
-  'Modo protegido:',
+  'Pesquisar na base WLF',
+  'Pesquisa protegida:',
   'Análise local de XML de NF-e',
   'data-assistente-xml',
 ]) assert.ok(html.includes(marker), 'Marcador ausente na página pública: ' + marker);
@@ -48,7 +48,7 @@ assert.equal(
 );
 assert.ok(html.includes(endpointPesquisa), 'A página deve expor apenas a rota dedicada de pesquisa pública.');
 assert.ok(html.includes('data-assistente-pesquisa-consentimento'), 'A pesquisa pública precisa de autorização explícita.');
-assert.ok(html.includes('Histórico, XML, CSV e SPED não são enviados.'), 'A interface deve declarar o limite de dados enviados.');
+assert.ok(html.includes('histórico e arquivos nunca são enviados.'), 'A interface deve declarar que histórico e arquivos não são enviados.');
 console.log('APROVADO: consulta local e leitura local de XML estão disponíveis; pesquisa externa exige autorização explícita.');
 
 // Smoke das páginas públicas de maior circulação: evita que um deploy seja
@@ -111,11 +111,11 @@ const assistantResponse = await fetch(new URL('/ferramentas/assistente-fiscal', 
 });
 assert.equal(assistantResponse.status, 200, 'Assistente Fiscal indisponível.');
 const assistantHtml = await assistantResponse.text();
-assert.match(assistantHtml, /Modo protegido/i, 'Aviso de modo protegido ausente no Assistente.');
-assert.match(assistantHtml, /pesquisa pública externa/i, 'Pesquisa externa opcional não está descrita no Assistente.');
-assert.match(assistantHtml, /XML.{0,30}CSV.{0,30}SPED não são enviados/i, 'Limite de envio de arquivos não está explícito no Assistente.');
-assert.doesNotMatch(assistantHtml, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|API_KEY\s*[:=]|sk-[A-Za-z0-9]{20,}/i, 'Configuração interna ou possível segredo vazou no HTML público.');
-console.log('APROVADO: Assistente publica avisos de privacidade e não expõe nomes de configuração/segredos.');
+assert.match(assistantHtml, /Pesquisa protegida/i, 'Aviso de pesquisa protegida ausente na Pesquisa Tributária.');
+assert.match(assistantHtml, /pesquisa pública externa/i, 'Pesquisa externa opcional não está descrita na Pesquisa Tributária.');
+assert.match(assistantHtml, /XML, CSV e arquivos SPED são lidos exclusivamente no navegador/i, 'Processamento local de arquivos não está explícito na Pesquisa Tributária.');
+assert.doesNotMatch(assistantHtml, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|data-assistente-ia|Workers AI|API_KEY\s*[:=]|sk-[A-Za-z0-9]{20,}/i, 'Integração generativa, configuração interna ou possível segredo apareceu no HTML público.');
+console.log('APROVADO: Pesquisa Tributária publica controles de privacidade, não oferece IA generativa e não expõe configurações/segredos.');
 
 
 const preflight = await fetch(endpoint, {

@@ -104,7 +104,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
       { rotulo: 'Central de Inteligência Fiscal', href: '/central-inteligencia-fiscal' },
       { rotulo: 'Casos práticos demonstrativos', href: '/casos-praticos' },
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
-      { rotulo: 'Assistente Fiscal', href: '/ferramentas/assistente-fiscal' },
+      { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal' },
       { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado' },
       { rotulo: 'Guias abertos', href: '/guias' },
       { rotulo: 'Hubs temáticos', href: '/hubs' },
