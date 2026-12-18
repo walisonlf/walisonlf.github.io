@@ -1317,6 +1317,14 @@
   line-height: 1.5;
 }
 
+.assistente-entrada__correspondencias {
+  margin: 0.45rem 0 0;
+  color: var(--tech-700, #315b7c);
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
 .assistente-entrada__links {
   display: flex;
   flex-wrap: wrap;
