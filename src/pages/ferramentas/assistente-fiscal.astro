@@ -55,7 +55,7 @@ const iaEndpoint =
       ? 'A análise combina a base pública da WLF com o serviço de IA autorizado. O envio externo depende de consentimento e dos controles documentados.'
       : 'A análise é executada apenas neste navegador, com a base pública da WLF, as ferramentas locais e o calendário editorial. Nenhum dado é enviado a provedor externo enquanto a IA estiver suspensa.',
     'Quando faltam dados, o assistente informa a pendência e não presume fato, alíquota, prazo, enquadramento ou direito a crédito.',
-    'XML e CSV são lidos exclusivamente no navegador. Os arquivos não são armazenados nem transmitidos.',
+    'XML, CSV e arquivos SPED são lidos exclusivamente no navegador. Os arquivos não são armazenados nem transmitidos.',
     'Os resultados são educativos, com fonte e limitação declaradas, e exigem validação profissional e conferência da legislação vigente.',
   ]}
   limitacoes={LIMITACOES_ASSISTENTE}
@@ -217,6 +217,50 @@ const iaEndpoint =
       <p class="assistente-upload__nota">
         A leitura não valida assinatura digital, protocolo de autorização, schema oficial completo ou
         status da NF-e na SEFAZ. Os achados são pontos de conferência, não conclusão automática de erro.
+        Consulte também o <a href="/fontes-e-tabelas">registro de fontes e tabelas oficiais</a>.
+      </p>
+    </section>
+
+    <section class="assistente-upload" aria-labelledby="assistente-sped-titulo">
+      <div class="assistente-upload__cabecalho">
+        <span class="assistente-upload__icone"><Icon name="database" size={20} /></span>
+        <div>
+          <span class="assistente-eyebrow">Conferência estrutural</span>
+          <h2 id="assistente-sped-titulo">Validação estrutural local de SPED</h2>
+          <p>
+            Leitura estrutural de arquivos EFD ICMS/IPI e EFD-Contribuições (.txt ou .sped): identificação do
+            tipo, registro 0000/9999, quantidade de linhas, datas do período, relação C100/C170, formato de
+            CFOP com contexto de entrada/saída e formato de CST. Não é o PVA oficial e não transmite arquivo.
+          </p>
+        </div>
+      </div>
+      <div class="assistente-upload__controles">
+        <label class="assistente-upload__rotulo" for="assistente-sped">Selecionar arquivo SPED</label>
+        <input
+          id="assistente-sped"
+          class="input assistente-upload__arquivo"
+          type="file"
+          accept=".txt,.sped,text/plain"
+          data-assistente-sped
+        />
+        <span class="assistente-upload__limite">Até 5 MB · leitura local · sem transmissão</span>
+      </div>
+      <p class="assistente-upload__status" data-assistente-sped-status role="status" aria-live="polite">
+        Limite de 5 MB por arquivo. Validação estrutural local; o arquivo não é transmitido nem armazenado.
+      </p>
+      <div class="assistente-upload__previa" data-assistente-sped-previa hidden>
+        <strong data-assistente-sped-resumo></strong>
+        <div data-assistente-sped-resultado></div>
+        <div class="assistente-upload__acoes">
+          <button type="button" class="btn btn--ghost btn--sm" data-assistente-sped-limpar>
+            Limpar leitura do SPED
+          </button>
+        </div>
+      </div>
+      <p class="assistente-upload__nota">
+        A validação cobre apenas regras estruturais documentadas e não confirma existência de CFOP, CST ou
+        crédito, nem substitui o PVA oficial. CNPJ, CPF, nome e IE não são reproduzidos nos achados. Consulte
+        o <a href="/fontes-e-tabelas">registro de fontes e tabelas oficiais</a>.
       </p>
     </section>
 

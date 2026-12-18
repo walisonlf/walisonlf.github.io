@@ -28,6 +28,7 @@ import {
 import { camposDaEtapa, type CampoColeta } from '../lib/assistente/coleta';
 import { executarAnalise } from '../lib/assistente/motor';
 import { analisarXmlNFe } from '../lib/assistente/xml-analise';
+import { analisarArquivoSped, LIMITE_ARQUIVO_SPED_BYTES } from '../lib/assistente/sped';
 import { htmlRelatorio } from '../lib/assistente/relatorio';
 import { LIMITE_CSV_CARACTERES } from '../lib/assistente/cadastro';
 import {
@@ -35,6 +36,7 @@ import {
   ROTULOS_INTENCAO,
   ROTULOS_RISCO,
   ROTULOS_STATUS_FONTE,
+  ROTULOS_TIPO_ACHADO,
   type Achado,
   type DadosColetados,
   type FonteRastreavel,
@@ -152,8 +154,18 @@ function renderizarFontes(fontes: FonteRastreavel[], titulo = 'Fontes rastreáve
     artigo.append(elemento('p', 'assistente-fonte__documento', fonte.documento));
     artigo.append(elemento('p', 'assistente-fonte__meta',
       'Data: ' + formatarData(fonte.data) + ' · Vigência: ' + fonte.vigencia));
+    if (fonte.versao || fonte.dataPublicacao || fonte.dataConsulta || fonte.dataAtualizacao || fonte.hashConteudo) {
+      const detalhesFonte: string[] = [];
+      if (fonte.versao) detalhesFonte.push('Versão: ' + fonte.versao);
+      if (fonte.dataPublicacao) detalhesFonte.push('Publicação: ' + formatarData(fonte.dataPublicacao));
+      if (fonte.dataAtualizacao) detalhesFonte.push('Atualização da fonte: ' + formatarData(fonte.dataAtualizacao));
+      if (fonte.dataConsulta) detalhesFonte.push('Consulta: ' + formatarData(fonte.dataConsulta));
+      if (fonte.hashConteudo) detalhesFonte.push('Hash: ' + fonte.hashConteudo);
+      artigo.append(elemento('p', 'assistente-fonte__versao', detalhesFonte.join(' · ')));
+    }
     artigo.append(elemento('p', 'assistente-fonte__trecho', fonte.parteRelevante));
     artigo.append(elemento('p', 'assistente-fonte__relacao', 'Relação com a análise: ' + fonte.relacao));
+    if (fonte.evidencia) artigo.append(elemento('p', 'assistente-fonte__evidencia', 'Evidência: ' + fonte.evidencia));
     const link = criarLink(fonte.url, fonte.externo ? 'Abrir fonte oficial' : 'Abrir referência', fonte.externo);
     if (link) artigo.append(link);
     lista.append(artigo);
@@ -171,6 +183,7 @@ function renderizarAchados(achados: Achado[], titulo = 'Riscos e pontos de aten�
     const topo = elemento('div', 'assistente-achado__topo');
     topo.append(elemento('span', 'assistente-risco assistente-risco--' + achado.nivelRisco, ROTULOS_RISCO[achado.nivelRisco]));
     topo.append(elemento('span', 'assistente-severidade', ROTULOS_SEVERIDADE[achado.severidade] ?? achado.severidade));
+    topo.append(elemento('span', 'assistente-achado__tipo', ROTULOS_TIPO_ACHADO[achado.tipoAchado] ?? achado.tipoAchado));
     topo.append(elemento('span', 'assistente-achado__categoria', achado.categoria));
     artigo.append(topo);
     artigo.append(elemento('p', 'assistente-achado__motivo', achado.motivo));
@@ -359,6 +372,13 @@ function iniciarAssistente(): void {
   const arquivoXmlLimparBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-xml-limpar]');
   const arquivoXmlWorkspaceBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-xml-workspace]');
 
+  const arquivoSpedInput = raiz.querySelector<HTMLInputElement>('[data-assistente-sped]');
+  const arquivoSpedStatus = raiz.querySelector<HTMLElement>('[data-assistente-sped-status]');
+  const arquivoSpedPreview = raiz.querySelector<HTMLElement>('[data-assistente-sped-previa]');
+  const arquivoSpedResumo = raiz.querySelector<HTMLElement>('[data-assistente-sped-resumo]');
+  const arquivoSpedResultado = raiz.querySelector<HTMLElement>('[data-assistente-sped-resultado]');
+  const arquivoSpedLimparBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-sped-limpar]');
+
   const workspaceEl = raiz.querySelector<HTMLElement>('[data-workspace]');
   const workspaceTitulo = raiz.querySelector<HTMLElement>('[data-workspace-titulo]');
   const workspaceDescricao = raiz.querySelector<HTMLElement>('[data-workspace-descricao]');
@@ -366,6 +386,7 @@ function iniciarAssistente(): void {
   const workspaceLimparBtn = raiz.querySelector<HTMLButtonElement>('[data-workspace-limpar]');
 
   const statusXmlPadrao = 'Limite de 1 MB por arquivo. Nesta versão, é aceita uma NF-e por análise. Nenhum dado é enviado.';
+  const statusSpedPadrao = 'Limite de 5 MB por arquivo. Validação estrutural local; o arquivo não é transmitido nem armazenado.';
 
   let workspace: EstadoWorkspace = criarWorkspace();
   let blocoForm = 1;
@@ -375,6 +396,7 @@ function iniciarAssistente(): void {
   let csvNome = '';
   let sequenciaLeituraXml = 0;
   let sequenciaLeituraCsv = 0;
+  let sequenciaLeituraSped = 0;
   let ultimoResultado: ResultadoConsulta | null = null;
   let controladorAtual: AbortController | null = null;
   let historicoConversa: MensagemAssistente[] = [];
@@ -1185,6 +1207,59 @@ function iniciarAssistente(): void {
     }
   }
 
+  function limparLeituraSped(): void {
+    sequenciaLeituraSped += 1;
+    if (arquivoSpedInput) arquivoSpedInput.value = '';
+    if (arquivoSpedPreview) arquivoSpedPreview.hidden = true;
+    if (arquivoSpedResumo) arquivoSpedResumo.textContent = '';
+    arquivoSpedResultado?.replaceChildren();
+    if (arquivoSpedStatus) arquivoSpedStatus.textContent = statusSpedPadrao;
+  }
+
+  async function carregarSped(arquivo: File): Promise<void> {
+    const sequencia = ++sequenciaLeituraSped;
+    if (arquivoSpedPreview) arquivoSpedPreview.hidden = true;
+    if (arquivoSpedResumo) arquivoSpedResumo.textContent = '';
+    arquivoSpedResultado?.replaceChildren();
+    if (!/\.(txt|sped)$/i.test(arquivo.name) || arquivo.size === 0 || arquivo.size > LIMITE_ARQUIVO_SPED_BYTES) {
+      if (arquivoSpedStatus) arquivoSpedStatus.textContent = 'Selecione um arquivo .txt ou .sped não vazio de até 5 MB.';
+      if (arquivoSpedInput) arquivoSpedInput.value = '';
+      return;
+    }
+    if (arquivoSpedStatus) arquivoSpedStatus.textContent = 'Lendo e conferindo a estrutura do arquivo SPED neste navegador…';
+    try {
+      const conteudo = await arquivo.text();
+      if (sequencia !== sequenciaLeituraSped) return;
+      const resultado = analisarArquivoSped(conteudo);
+      const periodo = resultado.periodo ? ' · período ' + resultado.periodo.inicio + ' a ' + resultado.periodo.fim : '';
+      const resumo = resultado.nomeTipo + ' · ' + resultado.totalRegistros.toLocaleString('pt-BR') + ' registro(s)' + periodo +
+        ' · achados: ' + resultado.achados.length;
+      if (arquivoSpedResumo) arquivoSpedResumo.textContent = resumo;
+      if (arquivoSpedResultado) {
+        if (resultado.achados.length > 0) arquivoSpedResultado.append(renderizarAchados(resultado.achados, 'Achados estruturais do SPED'));
+        else {
+          const semAchados = elemento('p', 'assistente-aviso assistente-aviso--ok',
+            'Nenhum achado nas regras estruturais conferidas. Isso não confirma a validade fiscal nem substitui o PVA oficial.');
+          arquivoSpedResultado.append(semAchados);
+        }
+        const limites = elemento('section', 'assistente-limitacoes-bloco');
+        limites.append(elemento('h4', 'assistente-bloco-titulo', 'Limitações desta validação'));
+        const lista = elemento('ul', 'assistente-lista');
+        for (const item of resultado.limitacoes) lista.append(elemento('li', '', item));
+        limites.append(lista);
+        arquivoSpedResultado.append(limites);
+      }
+      if (arquivoSpedPreview) arquivoSpedPreview.hidden = false;
+      if (arquivoSpedStatus) {
+        arquivoSpedStatus.textContent = 'Arquivo SPED lido localmente neste navegador. O conteúdo não foi enviado nem armazenado. Confira os achados e as limitações.';
+      }
+    } catch {
+      if (sequencia !== sequenciaLeituraSped) return;
+      limparLeituraSped();
+      if (arquivoSpedStatus) arquivoSpedStatus.textContent = 'Não foi possível ler o arquivo SPED. Verifique se é um arquivo de texto do SPED.';
+    }
+  }
+
   campo?.addEventListener('input', atualizarContador);
 
   raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-filtro]').forEach((botao) => {
@@ -1239,6 +1314,20 @@ function iniciarAssistente(): void {
     blocoForm = 1;
     renderizarWorkspace();
     workspaceEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  arquivoSpedInput?.addEventListener('change', async () => {
+    const arquivo = arquivoSpedInput.files?.[0];
+    if (!arquivo) {
+      if (arquivoSpedStatus) arquivoSpedStatus.textContent = 'Nenhum arquivo SPED selecionado.';
+      return;
+    }
+    await carregarSped(arquivo);
+  });
+
+  arquivoSpedLimparBtn?.addEventListener('click', () => {
+    limparLeituraSped();
+    arquivoSpedInput?.focus();
   });
 
   atualizarContador();
