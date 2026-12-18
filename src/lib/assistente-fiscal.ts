@@ -76,7 +76,7 @@ export const PERGUNTAS_EXEMPLO = [
 export const LIMITACOES_ASSISTENTE = [
   'A resposta reúne trechos da base WLF; não é parecer nem orientação para caso concreto.',
   'Regras, prazos e alíquotas podem mudar; confira a redação vigente na fonte oficial indicada.',
-  'A consulta local usa apenas trechos da base WLF; XML de NF-e é lido no navegador e não é transmitido enquanto a IA externa estiver suspensa.',
+  'A consulta local usa a base WLF. A pesquisa pública externa só ocorre mediante autorização específica para cada busca e envia apenas a pergunta atual; histórico, XML, CSV e SPED não são enviados. A IA generativa permanece suspensa.',
   'Classificação fiscal, créditos e obrigações exigem validação humana com o contexto completo.',
 ];
 

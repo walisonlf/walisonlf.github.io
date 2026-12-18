@@ -8,22 +8,29 @@
 
 O Assistente Fiscal está **publicado no site público** e opera em **modo protegido**. A publicação do site e do Worker foi concluída em 18/12/2026 (merge `445120dfa745094bab1b03602acadf387348b816`; PR #57). O smoke test pós-deploy acessou a página pública, confirmou a consulta local e a leitura local de XML e verificou que o Worker rejeita POST sem chamar o provedor. A análise generativa externa por IA continua **temporariamente suspensa** por padrão:
 
-- **Worker:** `AI_PUBLIC_ENABLED = "false"` no `wrangler.toml`. Sem `"true"` explícito, o
-  handler responde HTTP **503** `ia_temporariamente_desativada` antes de ler o corpo,
-  aplicar limite de uso, pesquisar fontes externas ou chamar o provedor. Não há fallback
-  silencioso para outro provedor.
-- **Site:** compilado com `PUBLIC_IA_ENABLED=false` no workflow `deploy.yml`, sem
-  `PUBLIC_IA_ENDPOINT`. A página não embute o endpoint do Worker e exibe o aviso “Modo
-  protegido temporário”.
+- **Worker — IA generativa:** `AI_PUBLIC_ENABLED = "false"` no `wrangler.toml`. A rota
+  generativa `POST /` responde HTTP **503** `ia_temporariamente_desativada` antes de ler
+  o corpo, consultar fontes ou chamar o modelo. Não há fallback silencioso.
+- **Worker — pesquisa pública:** a rota separada `POST /pesquisar` pode pesquisar fontes
+  externas quando `WEB_SEARCH_ENABLED = "true"`. Ela aceita somente `{consulta}` com
+  até 400 caracteres, bloqueia padrões reconhecíveis de PII, aplica limite local de
+  4 consultas/minuto por cliente e 30/minuto por isolate e devolve até quatro fontes
+  HTTPS permitidas. Não chama modelo generativo.
+- **Site:** compilado com `PUBLIC_IA_ENABLED=false` e sem `PUBLIC_IA_ENDPOINT`. O build
+  embute apenas `PUBLIC_PESQUISA_ENDPOINT`, apontando para a rota dedicada
+  `/pesquisar`; não expõe endpoint generativo. A busca externa tem caixa de autorização
+  não pré-marcada e exige novo aceite a cada consulta.
 - **Preservado e ampliado:** consulta local determinística à base versionada (122
   entradas no build atual), trechos com fonte e data, recusa honesta quando não há base
   suficiente, leitura e conferência **local** de XML de NF-e e de cadastro CSV, 14
   atividades de análise em 3 trilhas, validação de códigos contra tabelas oficiais reais
   (NCM, CST de IBS/CBS e cClassTrib), limpeza do workspace e do formulário, CTA de
   WhatsApp e relatório imprimível.
-- **Suspenso:** envio de pergunta/histórico/trechos a Worker/NVIDIA, pesquisa externa e
-  qualquer envio de resumo de XML. O checkbox de consentimento de envio de XML foi
-  removido, porque a leitura do XML é exclusivamente local e nada é transmitido.
+- **IA generativa suspensa:** pergunta, histórico e trechos não são enviados a NVIDIA ou
+  outro modelo. **Pesquisa pública opcional ativa:** somente a pergunta atual, após
+  autorização específica, vai ao Worker e ao DuckDuckGo; o Worker pode consultar páginas
+  HTTPS dos domínios permitidos. Histórico, XML, CSV e SPED nunca são enviados. O aceite
+  vale para uma consulta. O checkbox de envio de XML permanece removido.
 
 Documentos relacionados: [`docs/seguranca-assistente-fiscal.md`](seguranca-assistente-fiscal.md)
 (controles, PII, logs, rate limit e governança), [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md)
@@ -31,20 +38,20 @@ Documentos relacionados: [`docs/seguranca-assistente-fiscal.md`](seguranca-assis
 
 ## O que foi entregue
 
-A página passou a operar como **plataforma de inteligência e análise tributária em modo
-local**, sem IA externa e sem backend: tela inicial “O que você precisa resolver na área
-fiscal?” com 14 atividades, diagnóstico guiado, Central da Reforma, leitura local de XML
-de NF-e, auditoria local de cadastro CSV, calculadora/comparador de margem e split payment
-(reutilizando as funções puras já existentes), riscos classificados, respostas adaptativas,
-fontes rastreáveis com status de vigência, relatório executivo imprimível, workspace por
-etapas com limpeza total (estado apenas em memória) e base local. As tabelas oficiais
+A página opera como **plataforma local de inteligência e análise tributária**, com 14
+atividades, diagnóstico guiado, Central da Reforma, leitura local de XML de NF-e, auditoria
+local de cadastro CSV, calculadora/comparador de margem e split payment, riscos classificados,
+respostas adaptativas, fontes rastreáveis, relatório executivo imprimível e workspace por
+etapas. Há também uma **rota independente de pesquisa pública externa**, opcional e consentida,
+que retorna links e trechos; ela não gera parecer nem usa IA generativa. As tabelas oficiais
 usadas na conferência de códigos são versionadas no repositório e descritas abaixo.
 
 A consulta rápida continua respondendo perguntas em português do Brasil usando a base
 versionada de trechos do próprio site (conteúdo próprio e publicações do Radar
-identificadas por natureza). No modo atual não há geração de texto livre, não há backend
-chamado pela página e nenhuma pergunta sai do navegador. Conteúdo fictício de casos
-demonstrativos foi removido da base do Assistente.
+identificadas por natureza). Não há geração de texto livre. Por padrão a pergunta é
+consultada localmente; somente quando o usuário marca a autorização e aciona a pesquisa
+externa, o texto da pergunta atual sai do navegador para o Worker/DuckDuckGo. Conteúdo
+fictício de casos demonstrativos foi removido da base do Assistente.
 
 - **Busca determinística:** normalização (sem acentos, minúsculas, sem pontuação),
   remoção de palavras de ligação, sinônimos simples (`custa`/`valor` → `preco`),
@@ -57,9 +64,11 @@ demonstrativos foi removido da base do Assistente.
   suficiente e não preenche lacunas com lei, alíquota, prazo, crédito ou obrigação.
 - **Validação humana declarada:** toda resposta carrega limitações e o aviso de que a
   aplicação ao caso concreto exige validação humana.
-- **Privacidade:** a pergunta não é salva em `localStorage` nem em histórico pela página.
-  O parâmetro `?q=` apenas preenche o campo e executa a busca local (usado pelo Radar).
-  O histórico do modo IA, quando existir no futuro, fica somente na memória da aba.
+- **Privacidade:** a pergunta não é gravada em `localStorage` nem persistida pela página.
+  O parâmetro `?q=` executa somente a busca local. Na pesquisa pública, o checkbox não
+  vem marcado, a autorização é consumida em uma consulta e apenas o texto atual (máximo
+  400 caracteres) é enviado. Não são enviados histórico nem arquivos. A política dos
+  serviços externos rege eventual retenção do lado deles.
 - **Leitura local de XML de NF-e:** opcional, 100% no navegador; o arquivo original e o
   resumo extraído não são enviados enquanto a análise externa estiver suspensa.
 - **Modo IA assistida (quando reativado após aprovação formal):** o site compilado poderá
@@ -84,20 +93,20 @@ demonstrativos foi removido da base do Assistente.
 | `src/data/tabelas/ncm-oficial.ts` | Tabela oficial de NCM de 8 dígitos (10.516 códigos, Portal Único Siscomex, vigente em 18/12/2026, Resolução Gecex nº 948/2026), gerada a partir do download oficial. |
 | `src/data/tabelas/classificacao-tributaria-oficial.ts` | Tabela oficial de classificação tributária do IBS/CBS (IT 2025.002 v1.71, Ato Técnico Conjunto RFB/SUFIS/CGIBS/Diretoria-Executiva nº 10 de 29/10/2026): 18 CST e 173 cClassTrib com vínculo de CST. |
 | `src/lib/nfe-xml.ts` | Extração local do resumo de NF-e (modelo 55), limites, rejeição de DTD/ENTITY, sem `naturezaOperacao` nem identificadores pessoais. |
-| `src/pages/ferramentas/assistente-fiscal.astro` | Página da ferramenta: hero, 14 atividades, filtros de trilha, workspace por etapas, formulário de consulta, renderização segura via DOM/`textContent`, leitura de `?q=`, leitura local de XML com prévia/alertas/limpeza, seção de auditoria CSV, painel IA condicional, CTA de WhatsApp e impressão. |
-| `src/scripts/assistente-fiscal.ts` | Controller client-side da plataforma: estado em memória, coleta/validação, motor local, upload XML/CSV via `FileReader`, gráficos/tabelas, relatório imprimível, limpeza e integração com a consulta da base. |
+| `src/pages/ferramentas/assistente-fiscal.astro` | Página da ferramenta: hero, 14 atividades, filtros de trilha, workspace por etapas, formulário de consulta, pesquisa pública opcional com autorização explícita, renderização segura via DOM/`textContent`, leitura de `?q=`, leitura local de XML/CSV, painel generativo condicional, CTA de WhatsApp e impressão. |
+| `src/scripts/assistente-fiscal.ts` | Controller client-side: estado em memória, coleta/validação, motor local, consulta externa autorizada por pergunta isolada, renderização segura de fontes, upload local XML/CSV, relatório imprimível, limpeza e integração com a base. |
 | `src/styles/assistente.css` | Estilos da página (azul-marinho, dourado, branco e neutros), responsividade mobile e `@media print`. |
 | `src/config/ferramentas.ts` e `src/config/fontes-ferramentas.ts` | Registro no catálogo (14 ferramentas) e fontes oficiais da ferramenta. |
 | `ia-proxy/lib.mjs` | Funções puras do proxy: validação de payload, bloqueio de PII, prompt, extração de JSON, validação de saída, limitador em memória. |
-| `ia-proxy/handler.mjs` | Handler do Worker: origem fail-closed, kill switch 503, CORS, leitura/validação do corpo, limite em memória, pesquisa externa opcional, chamada NVIDIA e validação da resposta. |
+| `ia-proxy/handler.mjs` | Handler do Worker: `POST /pesquisar` executa pesquisa externa de fontes permitidas sem IA; `POST /` permanece como rota generativa com kill switch, PII, validação, NVIDIA e resposta estruturada. |
 | `ia-proxy/cloudflare-worker.mjs` | Adaptador de produção do handler para Cloudflare Workers. |
-| `wrangler.toml` | Configuração do Worker: `AI_PUBLIC_ENABLED = "false"`, `[observability]` desativada, modelo/limites e `WEB_SEARCH_ENABLED = "true"` (só relevante se reativado). |
+| `wrangler.toml` | Configuração do Worker: `AI_PUBLIC_ENABLED = "false"` mantém IA generativa suspensa; `WEB_SEARCH_ENABLED = "true"` habilita somente a rota independente de pesquisa pública; observabilidade continua desativada. |
 | `.github/workflows/deploy-worker.yml` | Publica o Worker e executa `tests/worker-privacy-smoke.mjs` (sem chamar o provedor). |
 | `.github/workflows/verify-pr.yml` | Valida tipos, sintaxe dos smokes, testes, build, `wrangler deploy --dry-run`, links e SEO. |
 | `tests/assistente-fiscal.test.ts` | Base sem casos fictícios, IDs válidos/únicos, busca, recusa, payload, resumo XML sem `naturezaOperacao`/PII, validação de saída e WhatsApp. |
 | `tests/assistente-plataforma.test.ts` | 20 cenários puros da plataforma: 11 intenções, 14 atividades/3 trilhas, coleta e PII, operação interestadual, fontes, XML local com validação oficial, CSV, margem/split/cenários, riscos, Reforma, obrigações, relatório, workspace e limpeza. Usa massas técnicas sintéticas sem PII e códigos oficiais reais. |
 | `tests/ia-proxy.test.ts` e `tests/ia-proxy-search-integration.test.ts` | Contrato (ID 160, PII, `naturezaOperacao` rejeitada, payload real da base), kill switch, origem fail-closed, CORS, limites, provedor/busca simulados. |
-| `tests/worker-privacy-smoke.mjs` | Smoke de privacidade sem provedor: página pública sem consentimento/envio e Worker bloqueando POST com 503. |
+| `tests/worker-privacy-smoke.mjs` | Smoke de produção: consulta local e XML sem envio, pesquisa externa real com autorização de teste e somente domínios permitidos, IA generativa ainda bloqueada em `POST /`. |
 | `tests/live-assistant-smoke.mjs` | Único teste real com NVIDIA; bloqueado por `ALLOW_LIVE_NVIDIA_TESTS=true` e não executado sem autorização. |
 
 ### Base do assistente
@@ -348,29 +357,29 @@ real.
 
 ## Configuração atual
 
-- `wrangler.toml`: `AI_PUBLIC_ENABLED = "false"`, `[observability]` desativada,
-  `AI_BASE_URL = "https://integrate.api.nvidia.com/v1"`, `AI_MODEL =
-  "nvidia/nemotron-3.5-super-vl-120b-a12b"`, `ALLOWED_ORIGIN =
-  "https://wlfsolucoesfiscais.online"`, `AI_TIMEOUT_MS = "150000"`,
-  `AI_MAX_TOKENS = "6000"`, `WEB_SEARCH_ENABLED = "true"` (inócuo enquanto o kill switch
-  estiver ativo), `workers_dev = true`.
-- Site: `deploy.yml` define `PUBLIC_IA_ENABLED: 'false'` e não define
-  `PUBLIC_IA_ENDPOINT`. `.env.example` documenta que não se deve ativar sem cumprir o
-  plano de reativação.
-- Worker publicado (versão antiga em produção, ainda sem este branch): endpoint
-  `https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev`. A chave NVIDIA, quando
-  configurada, é secret do Cloudflare; nenhum valor é versionado. O deploy do Worker com
-  este branch está bloqueado até aprovação formal.
+- `wrangler.toml`: `AI_PUBLIC_ENABLED = "false"` mantém a rota generativa bloqueada;
+  `WEB_SEARCH_ENABLED = "true"` habilita exclusivamente `POST /pesquisar`, com pesquisa
+  sem modelo; `[observability]` permanece desativada. O endpoint de NVIDIA e a chave
+  (quando configurada) pertencem somente à rota generativa e ao secret do Worker.
+- Site: `deploy.yml` define `PUBLIC_IA_ENABLED: 'false'`, não define `PUBLIC_IA_ENDPOINT`
+  e inclui somente `PUBLIC_PESQUISA_ENDPOINT` para a rota `/pesquisar`. O `.env.example`
+  mantém a IA generativa desativada até o cumprimento do plano.
+- Worker publicado no endpoint
+  `https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev`. A rota `/pesquisar` atende
+  pesquisa pública sem IA; `POST /` continua bloqueado pelo kill switch. A chave NVIDIA,
+  quando configurada, é secret do Cloudflare e nunca é versionada.
 - O Radar Tributário é independente: sem `AI_API_KEY` funciona com classificador por
   regras; `radar.yml` propõe atualizações via PR com `RADAR_PR_TOKEN` (sem push direto em
   `main`; sem o secret emite aviso e não publica).
 
 ## O que não está ativo / o que não foi medido nesta fase
 
-- A análise externa por IA está suspensa; não há chamada real a NVIDIA ou pesquisa externa
-  sendo feita pelo Assistente Fiscal neste branch.
-- Não foram medidos tokens, latência ou custo reais do Assistente nesta fase; testes do
-  proxy usam `fetch` simulado.
+- A IA generativa está suspensa e não há chamada real a NVIDIA. A pesquisa externa de fontes
+  está disponível apenas pela rota `/pesquisar`, após consentimento, sem geração de texto.
+- O smoke pós-deploy faz uma consulta real ao serviço de busca e às fontes permitidas; isso
+  valida a disponibilidade no momento do teste, não garante continuidade do terceiro.
+- Não há métricas longitudinais de latência, disponibilidade ou custo da pesquisa pública;
+  ela não usa modelo generativo nem orçamento de tokens.
 - `tests/live-assistant-smoke.mjs` não é executado sem `ALLOW_LIVE_NVIDIA_TESTS=true` e
   autorização formal; a confirmação do HTTP 200 com ID longo e do HTTP 400 original em
   produção só ocorrerá após reativação autorizada (no modo protegido o POST retorna 503).

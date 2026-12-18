@@ -21,7 +21,7 @@ function textoLimpo(valor, limite = 1100) {
   return decodificarHtml(String(valor ?? '').replace(/<[^>]*>/g, ' '))
     .replace(/\s+/g, ' ').trim().slice(0, limite);
 }
-function classificarUrl(href) {
+export function classificarUrl(href) {
   try {
     const url = new URL(decodificarHtml(href), 'https://duckduckgo.com');
     const final = new URL(url.searchParams.get('uddg') || url.href);
@@ -39,6 +39,8 @@ function classificarUrl(href) {
 async function enriquecerComConteudo(item, fetchImpl) {
   try {
     const resposta = await fetchImpl(item.fonteUrl, {
+      // Não seguir redirecionamentos para fora da allowlist validada.
+      redirect: 'manual',
       headers: { 'user-agent': 'Mozilla/5.0 (compatible; WLFAssistenteFiscal/1.0)' },
       // Atos do Planalto podem ser páginas longas; conceda mais tempo para
       // recuperar o texto integral antes de classificar a fonte como indisponível.

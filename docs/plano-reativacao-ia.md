@@ -5,26 +5,28 @@
 - **Status:** PLANO NÃO EXECUTADO — IA externa suspensa por padrão
 - **Documentos relacionados:** [`docs/seguranca-assistente-fiscal.md`](seguranca-assistente-fiscal.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`ia-proxy/README.md`](../ia-proxy/README.md), [`wrangler.toml`](../wrangler.toml)
 
-> Este documento é uma especificação de trabalho e critérios de liberação. Nada aqui foi
-> contratado, configurado, habilitado ou publicado. Nenhuma credencial, ID de serviço,
-> conta, plano pago ou configuração externa foi criada. A reativação da análise externa
-> por IA exige **aprovação formal do responsável** e o cumprimento integral dos 20 itens
-> abaixo. Até lá, o estado padrão é **modo protegido**: nenhuma pergunta, histórico,
-> trecho ou resumo de XML sai do navegador.
+> Este documento trata exclusivamente da **IA generativa pública** (modelo NVIDIA), não da
+> função de pesquisa pública de fontes. A pesquisa-only é um recurso independente: recebe
+> apenas a pergunta atual após autorização específica e não gera resposta por modelo.
+> Nenhuma IA generativa foi reativada. A reativação da análise generativa exige **aprovação
+> formal do responsável** e o cumprimento integral dos 20 itens abaixo. Até lá, o estado
+> padrão do modelo continua bloqueado por `AI_PUBLIC_ENABLED=false`.
 
 ## 1. Estado atual (modo protegido)
 
-- **Worker:** `AI_PUBLIC_ENABLED = "false"` em `wrangler.toml`. Sem `"true"` explícito
-  (comparação case-insensitive), o handler responde HTTP **503** `ia_temporariamente_desativada`
-  antes de ler o corpo, pesquisar fontes externas ou chamar o provedor. Não há fallback
-  silencioso para outro provedor.
-- **Site:** compilado com `PUBLIC_IA_ENABLED=false` no workflow `deploy.yml` e sem
-  `PUBLIC_IA_ENDPOINT`; a página não embute o endpoint do Worker. A consulta usa a base
-  local versionada (122 entradas no build atual, sem os antigos casos fictícios) e a
-  plataforma local de análise (14 atividades, diagnóstico guiado, Central da Reforma,
-  leitura de XML e auditoria de CSV, cálculos e relatórios). A leitura de XML/CSV e a
-  conferência contra as tabelas oficiais de NCM e de classificação tributária do IBS/CBS
-  são exclusivamente locais, sem envio do arquivo ou do resumo.
+- **Worker — IA generativa:** `AI_PUBLIC_ENABLED = "false"` em `wrangler.toml`. A rota
+  `POST /` responde **503** `ia_temporariamente_desativada` antes de ler o corpo, pesquisar
+  contexto ou chamar o modelo. Não há fallback silencioso.
+- **Worker — pesquisa-only:** `POST /pesquisar` é separado e controlado por
+  `WEB_SEARCH_ENABLED=true`. Aceita apenas `{consulta}` até 400 caracteres, rejeita PII
+  reconhecível, tem limitador em memória de 4/min por cliente e 30/min por isolate e
+  devolve até quatro fontes HTTPS permitidas sem chamar modelo generativo.
+- **Site:** compilado com `PUBLIC_IA_ENABLED=false` e sem `PUBLIC_IA_ENDPOINT`; embute
+  apenas `PUBLIC_PESQUISA_ENDPOINT` para `/pesquisar`. A pesquisa é opcional e exige
+  autorização não pré-marcada por consulta. A consulta local usa base versionada (122
+  entradas no build atual) e a plataforma de análise (14 atividades, diagnóstico guiado,
+  Central da Reforma, XML/CSV, cálculos e relatórios). Arquivos permanecem locais e não
+  são transmitidos.
 - **Origem:** `POST` e `OPTIONS` sem cabeçalho `Origin` ou com origem fora de
   `ALLOWED_ORIGIN` recebem **403** antes de qualquer leitura de corpo.
 - **Observabilidade:** bloco `[observability]` do `wrangler.toml` desativado
@@ -42,8 +44,10 @@
 ## 2. Os 20 itens obrigatórios antes de reativar
 
 Cada item só pode ser marcado como **Concluído** com evidência anexada ao registro de
-aprovação (seção 7). Quando houver dependência externa (Cloudflare/NVIDIA/advocacia), ela
-é explicitamente listada como pendência — não é presumida nem contratada por este plano.
+aprovação (seção 7). Esses 20 itens são critérios da IA generativa; a pesquisa-only
+independente tem seus próprios limites documentados e não equivale à liberação do modelo.
+Quando houver dependência externa (Cloudflare/NVIDIA/advocacia), ela é listada como
+pendência — não é presumida nem contratada por este plano.
 
 | Nº | Item | Estado atual (17/12/2026) | Critério de aceite / evidência exigida |
 |---|---|---|---|
@@ -53,14 +57,14 @@ aprovação (seção 7). Quando houver dependência externa (Cloudflare/NVIDIA/a
 | 4 | **Quotas diárias e mensais (e teto global)** | Pendente. | Quotas diárias e mensais por IP/sessão e teto global de requisições, com bloqueio automático ao atingir e alerta ao responsável. Definir valores iniciais conservadores em documento aprovado. |
 | 5 | **Orçamento de tokens** | Parcial. Existe `AI_MAX_TOKENS = "6000"` por chamada e limite de tokens de entrada/saída no contrato; não há orçamento agregado. | Orçamento máximo de tokens de entrada e saída por requisição, por dia e por mês, com corte fail-closed ao estourar, registro agregado sem conteúdo de conversa e teste de estouro. |
 | 6 | **Custos NVIDIA** | Pendente. O endpoint/modelo atuais constam como gratuitos no catálogo no momento da revisão, sem garantia de continuidade; nenhum custo foi contratado ou estimado como fixo. | Confirmar com a NVIDIA termos, disponibilidade, limites e eventual tarifa; documentar custo por milhão de tokens apenas com valores oficiais vigentes, definir teto de gasto e procedimento de desligamento se houver cobrança inesperada. |
-| 7 | **Kill switch** | Implementado no código e testado: `AI_PUBLIC_ENABLED = "false"` → 503 antes de corpo/pesquisa/provedor. | Manter `AI_PUBLIC_ENABLED = "false"` como padrão; documentar quem pode acionar, onde (Cloudflare vars/secrets e/ou workflow), tempo de propagação, teste periódico do bloqueio e registro de incidentes. Reativar apenas por alteração explícita e aprovada. |
+| 7 | **Kill switch da IA generativa** | Implementado e testado na rota `POST /`: `AI_PUBLIC_ENABLED = "false"` → 503 antes de corpo/pesquisa de contexto/provedor. A pesquisa-only tem chave distinta `WEB_SEARCH_ENABLED`. | Manter `AI_PUBLIC_ENABLED = "false"` como padrão; documentar quem pode acionar, onde (Cloudflare vars/secrets e/ou workflow), tempo de propagação, teste periódico do bloqueio e registro de incidentes. Reativar apenas por alteração explícita e aprovada. |
 | 8 | **Bloqueio PII** | Parcialmente implementado no código: 10 padrões (CPF, CNPJ, e-mail, telefone com DDD, telefone com rótulo, CEP com rótulo/pontuado, chave de acesso/sequência longa, sequência numérica de 10+ dígitos e rótulo CPF/CNPJ) em pergunta, histórico, trechos e alertas. | Manter rejeição HTTP 400 para PII reconhecível; ampliar apenas com testes que cubram falsos positivos e negativos; documentar que nomes próprios, endereços e texto livre sem padrão não são detectáveis por regex. Nunca declarar remoção total de PII. |
 | 9 | **Minimização** | Parcial. Contrato aceita apenas campos permitidos; `naturezaOperacao` foi removida do cliente, do Worker e do payload; o XML não é enviado no modo atual. | Revisar o contrato antes de reativar: manter somente pergunta, histórico máximo de 8 mensagens, até 6 trechos públicos (1.600 caracteres cada), limites de tamanho e IDs até 160 caracteres; não reintroduzir texto livre de XML sem aprovação e análise de PII. |
 | 10 | **Retenção e descarte** | Pendente quanto a Cloudflare/NVIDIA. O site não persiste perguntas (histórico apenas em memória da aba); a leitura de XML é local e pode ser limpa. | Obter e documentar prazos de retenção/descarte de logs e dados de inferência da Cloudflare e da NVIDIA, ou configurar retenção mínima/zero; definir prazo de descarte e procedimento de exclusão sob solicitação. Sem acesso ao painel, manter como pendência bloqueante. |
 | 11 | **Política de logs** | Parcial. `[observability]` desativado no `wrangler.toml` (`enabled = false`, `persist = false`, `redact_query_string = true`); o código não registra payload/PII; logs externos da conta Cloudflare não são auditáveis sem acesso ao painel. | Confirmar no painel Cloudflare que logs/traces/issues estão desativados para o Worker; definir se haverá logs operacionais mínimos (sem PII), quem acessa, retenção e auditoria; documentar que logs de borda da conta só podem ser verificados pelo responsável. |
 | 12 | **DPA e governança de fornecedores** | Pendente. Nenhum contrato/DPA foi revisado nesta fase; nenhuma conformidade jurídica é declarada. | Obter/revisar DPA e termos da NVIDIA e da Cloudflare, base legal LGPD, transferência internacional, papéis de controlador/operador e canal de contato; anexar parecer/revisão jurídica ao registro de aprovação. |
-| 13 | **Consentimento granular** | Pendente para a reativação. O checkbox de envio de XML foi removido (não há envio de XML). | Ao reativar, exibir consentimento explícito e não pré-marcado separando: (a) envio de pergunta/histórico/trechos públicos ao Worker/NVIDIA; (b) pesquisa externa; (c) qualquer uso futuro de documento — só com aprovação específica. Registrar versão do texto e permitir recusa sem bloquear a busca local. |
-| 14 | **Pesquisa rastreável** | Parcial. `ia-proxy/search.mjs` usa índice público (DuckDuckGo HTML) com allowlist de domínios HTTPS; resultados indicam limitações quando a página bloqueia acesso. | Exibir/registrar fontes externas efetivamente usadas, com URL HTTPS e trecho limitado; separar claramente fonte local WLF, fonte oficial recuperada e resumo de índice; não afirmar pesquisa externa quando ela não ocorreu. |
+| 13 | **Consentimento granular da IA generativa** | Pendente. A função de pesquisa-only tem autorização própria, não pré-marcada e consumida por consulta, enviando apenas `{consulta}`. Isso não autoriza envio ao modelo. | Ao reativar o modelo, exibir consentimento explícito e não pré-marcado separado para pergunta/histórico/trechos ao Worker/NVIDIA. Qualquer documento exigirá autorização própria. Registrar a versão do texto e permitir recusa sem bloquear busca local ou pesquisa-only. |
+| 14 | **Pesquisa rastreável da IA generativa** | Parcial. A rota pública `POST /pesquisar` implementa pesquisa-only e retorna fontes HTTPS permitidas, sem IA. | Exibir/registrar fontes externas efetivamente usadas, com URL HTTPS e trecho limitado; separar claramente fonte local WLF, fonte oficial recuperada e resumo de índice; não afirmar pesquisa externa quando ela não ocorreu. |
 | 15 | **Validação de fontes** | Parcial. Saída validada por schema e por IDs/URLs enviados; `validacaoHumana: true` obrigatório; HTML/script proibidos. | Manter validação estrita de IDs e URLs HTTPS, rejeitar citações fora do conjunto enviado, tratar páginas bloqueadas/PDF sem inventar conteúdo, revisar modelo/prompt e incluir aviso de que a validação estrutural não certifica interpretação jurídica. |
 | 16 | **Timeout** | Implementado no código: `AI_TIMEOUT_MS = "150000"` no `wrangler.toml`, `AbortController` no handler e límites de leitura de busca. | Revisar o valor com base em medições reais após aprovação, garantir aborto e resposta de erro em tempo hábil, testar timeout do provedor e da pesquisa externa sem travar a página. |
 | 17 | **Tratamento de erros** | Implementado no código: erros como `ia_temporariamente_desativada`, `origem_nao_permitida`, `limite_excedido`, `payload_invalido` (incluindo erros de PII), `pesquisa_externa_indisponivel`, `falha_provedor`, `tempo_excedido`; mensagens amigáveis na página; fallback local. | Revisar mensagens para não vazar segredo, stack ou payload; manter fallback local; testar todos os códigos HTTP (400/403/405/413/429/500/503) e garantir que o navegador nunca exiba conteúdo não validado. |
@@ -95,8 +99,10 @@ sistema permanece em modo protegido.
 
 ## 4. O que permanece válido durante a suspensão
 
-- Nenhuma pergunta, histórico, trecho ou resumo de XML é enviado a Worker, NVIDIA ou
-  pesquisa externa; o endpoint do Worker não é embutido na página pública.
+- Por padrão, a consulta local não envia dados. Se o usuário marcar a autorização e clicar
+  em pesquisar, somente a pergunta atual (até 400 caracteres) é enviada ao Worker e ao
+  DuckDuckGo; a rota não envia histórico ou arquivos. A IA generativa não recebe dados,
+  e seu endpoint não é embutido na página.
 - A consulta local à base WLF, a recusa honesta, as fontes e os trechos continuam
   disponíveis sem cadastro e sem backend, junto com as 14 atividades da plataforma local.
 - A leitura de XML de NF-e é local (limite de 1 MB, uma NF-e por vez, rejeição de

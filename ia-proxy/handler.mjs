@@ -9,15 +9,17 @@
  * encaminhar a requisição para `criarHandler()`.
  */
 
-import { pesquisarFontesOficiais } from './search.mjs';
+import { classificarUrl, pesquisarFontesOficiais } from './search.mjs';
 
 import {
   criarLimitador,
+  contemDadoPessoal,
   extrairJson,
   montarPrompt,
   validarPayload,
   validarSaidaIA,
   LIMITE_CORPO,
+  sanitizarPergunta,
 } from './lib.mjs';
 
 const SCHEMA_RESPOSTA_FISCAL = {
@@ -277,6 +279,8 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
  *   env?: Record<string, string | undefined>,
  *   agora?: () => number,
  *   limitador?: { permitir: (chave: string) => boolean },
+ *   limitadorPesquisa?: { permitir: (chave: string) => boolean },
+ *   pesquisarImpl?: (consulta: string, fetchImpl: typeof fetch) => Promise<unknown[]>,
  *   timeoutMs?: number,
  * }} [deps]
  * @returns {(request: Request) => Promise<Response>}
@@ -286,11 +290,21 @@ export function criarHandler({
   env = typeof process !== 'undefined' ? process.env : {},
   agora = Date.now,
   limitador,
+  limitadorPesquisa,
+  pesquisarImpl = pesquisarFontesOficiais,
   timeoutMs,
 } = {}) {
   const limite = limitador ?? criarLimitador({ agora });
+  const limitePesquisa = limitadorPesquisa ?? criarLimitador({
+    limitePorChave: 4,
+    limiteGlobal: 30,
+    janelaMs: 60000,
+    agora,
+  });
 
   return async function handler(request) {
+    const pathname = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
+    const rotaPesquisa = pathname === '/pesquisar';
     const origem = request.headers.get('origin') ?? '';
     const cors = verificarOrigem(origem, request, env);
     if (!cors.ok) return responder(403, { erro: 'origem_nao_permitida' });
@@ -311,8 +325,100 @@ export function criarHandler({
       return responder(405, { erro: 'metodo_nao_permitido' }, { ...cors.headers, allow: 'POST, OPTIONS' });
     }
 
-    // Kill switch server-side fail-closed: sem AI_PUBLIC_ENABLED=true explícito,
-    // nenhum POST lê corpo, pesquisa fontes externas ou chama o provedor.
+    // Endpoint separado para pesquisa pública: não chama IA generativa.
+    if (rotaPesquisa) {
+      if (String(env.WEB_SEARCH_ENABLED ?? 'false').toLowerCase() !== 'true') {
+        return responder(503, { erro: 'pesquisa_externa_desativada' }, cors.headers);
+      }
+
+      const tamanhoDeclarado = Number(request.headers.get('content-length') ?? '0');
+      if (Number.isFinite(tamanhoDeclarado) && tamanhoDeclarado > 2048) {
+        return responder(413, { erro: 'consulta_muito_grande' }, cors.headers);
+      }
+
+      let textoBusca;
+      try {
+        textoBusca = await request.text();
+      } catch {
+        return responder(400, { erro: 'corpo_ilegivel' }, cors.headers);
+      }
+      if (new TextEncoder().encode(textoBusca).byteLength > 2048) {
+        return responder(413, { erro: 'consulta_muito_grande' }, cors.headers);
+      }
+
+      let corpoBusca;
+      try {
+        corpoBusca = JSON.parse(textoBusca);
+      } catch {
+        return responder(400, { erro: 'json_invalido' }, cors.headers);
+      }
+      if (!corpoBusca || typeof corpoBusca !== 'object' || Array.isArray(corpoBusca)
+        || Object.keys(corpoBusca).length !== 1 || !Object.hasOwn(corpoBusca, 'consulta')) {
+        return responder(400, { erro: 'consulta_invalida' }, cors.headers);
+      }
+
+      const consulta = sanitizarPergunta(corpoBusca.consulta);
+      if (!consulta || consulta.length > 400) {
+        return responder(400, { erro: 'consulta_invalida', detalhe: 'Use uma pergunta com até 400 caracteres.' }, cors.headers);
+      }
+      if (contemDadoPessoal(consulta)) {
+        return responder(400, {
+          erro: 'consulta_com_dado_pessoal',
+          mensagem: 'Remova CPF, CNPJ, e-mail, telefone, chave ou identificador antes de pesquisar.',
+        }, cors.headers);
+      }
+      if (!limitePesquisa.permitir(chaveDoCliente(request))) {
+        return responder(429, {
+          erro: 'limite_pesquisa_excedido',
+          mensagem: 'Aguarde um minuto antes de fazer outra pesquisa.',
+        }, { ...cors.headers, 'retry-after': '60' });
+      }
+
+      let fontes;
+      try {
+        fontes = await pesquisarImpl(consulta, fetchImpl);
+      } catch {
+        return responder(502, { erro: 'pesquisa_externa_indisponivel' }, cors.headers);
+      }
+
+      const resultados = [];
+      const urlsVistas = new Set();
+      for (const item of (Array.isArray(fontes) ? fontes : []).slice(0, 8)) {
+        const classificacao = classificarUrl(item?.fonteUrl);
+        if (!classificacao || classificacao.url !== item.fonteUrl || urlsVistas.has(classificacao.url)) continue;
+        const titulo = String(item.titulo ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+        const resumo = String(item.texto ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 1100);
+        const nome = String(item.fonteNome ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+        if (!titulo || !nome || !resumo) continue;
+        urlsVistas.add(classificacao.url);
+        resultados.push({
+          id: 'fonte-' + (resultados.length + 1),
+          titulo,
+          resumo,
+          nome,
+          url: classificacao.url,
+          categoria: classificacao.oficial ? 'oficial' : 'complementar',
+          recuperacao: item.fonteContexto === 'conteúdo textual da página recuperado'
+            ? 'Texto da página consultado'
+            : 'Título e resumo do índice de pesquisa',
+        });
+        if (resultados.length >= 4) break;
+      }
+
+      return responder(200, {
+        pesquisaExecutada: true,
+        consultadoEm: new Date(agora()).toISOString(),
+        total: resultados.length,
+        resultados,
+        mensagem: resultados.length
+          ? 'Resultados de pesquisa pública. Confira a data de publicação, vigência e texto integral na fonte original antes de aplicar.'
+          : 'Nenhuma fonte permitida foi localizada para esta consulta. Tente reformular o tema ou consulte os portais oficiais diretamente.',
+      }, cors.headers);
+    }
+
+    // Kill switch server-side fail-closed da rota generativa POST /:
+    // sem AI_PUBLIC_ENABLED=true explícito, não lê corpo, não pesquisa nem chama o modelo.
+    // A rota independente POST /pesquisar é controlada por WEB_SEARCH_ENABLED.
     if (String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
       return responder(503, {
         erro: 'ia_temporariamente_desativada',
