@@ -393,7 +393,6 @@ function iniciarAssistente(): void {
   let sequenciaLeituraXml = 0;
   let sequenciaLeituraCsv = 0;
   let sequenciaLeituraSped = 0;
-  let ultimoResultado: ResultadoConsulta | null = null;
   let controladorPesquisa: AbortController | null = null;
 
   function atualizarContador(): void {
@@ -592,7 +591,6 @@ function iniciarAssistente(): void {
     }
 
     const resultado = buscarNaBase(perguntaLimpa, base);
-    ultimoResultado = resultado;
     if (resultadoEl) resultadoEl.hidden = false;
     if (ecoEl) ecoEl.textContent = 'Pergunta atual: ' + resultado.pergunta;
     if (respostaEl) {
@@ -1168,7 +1166,6 @@ function iniciarAssistente(): void {
     sequenciaLeituraCsv += 1;
     workspace = limparWorkspace();
     blocoForm = 1;
-    ultimoResultado = null;
     if (resultadoEl) resultadoEl.hidden = true;
     if (respostaEl) respostaEl.hidden = true;
     if (fallbackTitulo) fallbackTitulo.hidden = true;
