@@ -873,7 +873,6 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
     },
   };
   let pesquisas = 0;
-  let erroRateLimit = '';
   const handler = criarHandler({
     env: {
       ...ENV,
@@ -882,7 +881,6 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
       WLF_RATE_LIMITER: namespace,
     },
     cryptoImpl: webcrypto as unknown as Crypto,
-    onRateLimitError: (erro: unknown) => { erroRateLimit = erro instanceof Error ? erro.message : String(erro); },
     agora: () => 120000,
     pesquisarImpl: async () => {
       pesquisas += 1;
@@ -897,7 +895,7 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
   }));
   for (let i = 0; i < 4; i += 1) {
     const response = await pedir();
-    assert.equal(response.status, 200, JSON.stringify(await response.clone().json()) + ' · ' + erroRateLimit);
+    assert.equal(response.status, 200, JSON.stringify(await response.clone().json()));
   }
   const bloqueada = await pedir();
   assert.equal(bloqueada.status, 429);
