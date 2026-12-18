@@ -6,9 +6,7 @@
 
 ## Estado atual: modo protegido
 
-O Assistente Fiscal está em **modo protegido** no branch local de conciliação (não
-publicado). A análise generativa externa por IA está **temporariamente suspensa** por
-padrão:
+O Assistente Fiscal está **publicado no site público** e opera em **modo protegido**. A publicação do site e do Worker foi concluída em 18/12/2026 (merge `445120dfa745094bab1b03602acadf387348b816`; PR #57). O smoke test pós-deploy acessou a página pública, confirmou a consulta local e a leitura local de XML e verificou que o Worker rejeita POST sem chamar o provedor. A análise generativa externa por IA continua **temporariamente suspensa** por padrão:
 
 - **Worker:** `AI_PUBLIC_ENABLED = "false"` no `wrangler.toml`. Sem `"true"` explícito, o
   handler responde HTTP **503** `ia_temporariamente_desativada` antes de ler o corpo,

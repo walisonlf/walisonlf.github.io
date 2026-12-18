@@ -36,12 +36,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -112,7 +112,7 @@ jobs:
 
       - name: Abrir ou atualizar PR do Radar
         if: steps.commit.outputs.changed == 'true' && steps.pr-token.outputs.available == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8.1.4
         with:
           token: ${{ secrets.RADAR_PR_TOKEN }}
           branch: automation/radar-update
