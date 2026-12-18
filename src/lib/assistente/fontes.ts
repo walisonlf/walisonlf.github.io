@@ -264,6 +264,9 @@ export function fontesDeReferencia(tema: string, limite = 3): FonteRastreavel[] 
     }
     if (/(ibs|cbs|reforma|transicao|imposto seletivo)/.test(normalizado) && /reforma|ibs|cbs|seletivo/i.test(fonte.parteRelevante + fonte.documento)) pontos += 2;
     if (/(icms|st|difal|confaz)/.test(normalizado) && /confaz|icms/i.test(fonte.parteRelevante + fonte.documento + fonte.orgao)) pontos += 2;
+    // Mantém a LC 214/2025 como fundamento transversal nas análises de operação,
+    // sem permitir que novas fontes específicas de CFOP/SPED a expulsem do conjunto.
+    if (/(operacao|icms|st|difal)/.test(normalizado) && /214\/2025/.test(fonte.documento)) pontos += 3;
     if (/(xml|nfe)/.test(normalizado) && /nfe/i.test(fonte.documento)) pontos += 2;
     if (/(nfse|servico|iss)/.test(normalizado) && /nfse/i.test(fonte.documento + fonte.parteRelevante)) pontos += 2;
     if (/(ncm|classificacao|cadastro|produto)/.test(normalizado) && /ncm/i.test(fonte.documento + fonte.id)) pontos += 2;
