@@ -63,6 +63,8 @@ import type { IntencaoId } from '../src/lib/assistente/tipos.ts';
  */
 
 const XML_NFE = readFileSync(new URL('./fixtures/nfe-tecnica-55.xml', import.meta.url), 'utf8');
+const PAGINA_ASSISTENTE = readFileSync(new URL('../src/pages/ferramentas/assistente-fiscal.astro', import.meta.url), 'utf8');
+const SCRIPT_ASSISTENTE = readFileSync(new URL('../src/scripts/assistente-fiscal.ts', import.meta.url), 'utf8');
 const base = montarBaseAssistente();
 
 function normalizarMoeda(texto: string): string {
@@ -90,6 +92,26 @@ function respostasReformaCompletas(): Record<string, string> {
   });
   return dados;
 }
+
+test('Segurança · IA generativa exige consentimento individual e nunca envia automaticamente', () => {
+  const inicio = PAGINA_ASSISTENTE.indexOf('data-assistente-ia-consentimento');
+  assert.notEqual(inicio, -1, 'Checkbox de consentimento para IA não encontrado.');
+  const trechoCampo = PAGINA_ASSISTENTE.slice(inicio - 220, inicio + 520);
+  assert.match(trechoCampo, /type="checkbox"/);
+  assert.doesNotMatch(trechoCampo, /\bchecked(?:=|\s|\/|>)/i, 'O aceite da IA não pode vir pré-marcado.');
+  assert.match(trechoCampo, /somente para esta análise/i);
+  assert.match(trechoCampo, /até 8 mensagens desta sessão/i);
+  assert.match(trechoCampo, /até 6 trechos públicos da base WLF/i);
+  assert.match(trechoCampo, /XML, CSV, SPED e o conteúdo dos arquivos não são enviados/i);
+  assert.match(trechoCampo, /pesquisa externa.*consentimento separado/i);
+
+  assert.match(SCRIPT_ASSISTENTE, /\[data-assistente-ia-consentimento\]/);
+  assert.match(SCRIPT_ASSISTENTE, /if \(!iaConsentimento\?\.checked\)/);
+  assert.match(SCRIPT_ASSISTENTE, /iaConsentimento\.checked = false/);
+  assert.match(SCRIPT_ASSISTENTE, /limparConsentimentoIAAoEditar\(\)/);
+  assert.match(SCRIPT_ASSISTENTE, /nova tentativa exige outra autorização/i);
+  assert.match(SCRIPT_ASSISTENTE, /A IA não foi acionada/i);
+});
 
 test('Cenário 01 · Intenção: classifica as 11 categorias e mantém 14 atividades em 3 trilhas', () => {
   // Massa técnica: frases curtas de dúvidas fiscais.
