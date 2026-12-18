@@ -18,7 +18,7 @@ test('Central Fiscal oferece dossiê local real, com escopo de privacidade expl�
   assert.ok(ferramentasPorSlug.has('dossie-pesquisa'));
   assert.match(PAGINA, /Montar dossiê de pesquisa/);
   assert.match(PAGINA, /href: '\/ferramentas\/dossie-pesquisa'/);
-  assert.match(PAGINA_DOSSIE, /armazenamento local\\s+deste navegador/);
+  assert.match(PAGINA_DOSSIE, /armazenamento local\s+deste navegador/);
   assert.match(PAGINA_DOSSIE, /não armazena perguntas, histórico/i);
   assert.match(PAGINA_DOSSIE, /Imprimir ou salvar PDF/);
 });
