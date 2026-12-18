@@ -2,7 +2,7 @@
 
 - **Data:** 18/12/2026 (atualizado após a missão da plataforma local de análise tributária)
 - **Responsável técnico:** Walison Leopoldino Ferreira
-- **Status:** documento técnico do estado atual (nada publicado, nada mesclado, IA externa suspensa)
+- **Status:** documento técnico do estado publicado em 18/12/2026 (site e Worker implantados; smoke test pós-deploy aprovado; IA externa suspensa)
 - **Documentos relacionados:** [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`docs/assistente-fiscal.md`](assistente-fiscal.md)
 
 Este documento registra os controles efetivamente implementados no repositório e as
@@ -13,7 +13,7 @@ absoluta nem disponibilidade de serviços externos.
 
 | Risco / requisito | Controle atual | Estado | Pendência / limite |
 |---|---|---|---|
-| Chamada externa indesejada com IA suspensa | `AI_PUBLIC_ENABLED = "false"` no Worker (503 antes de corpo/pesquisa/provedor) + site compilado com `PUBLIC_IA_ENABLED=false` e sem endpoint | Implementado e testado | Deploy do Worker/site só após aprovação formal |
+| Publicação e chamada externa indesejada com IA suspensa | Site publicado no GitHub Pages e Worker implantado em 18/12/2026; smoke test pós-deploy confirmou consulta local/XML local e bloqueio do POST antes do provedor; `AI_PUBLIC_ENABLED = "false"` e `PUBLIC_IA_ENABLED=false` | Publicado e validado no pipeline | Auditoria manual de navegação/telemetria de campo permanece; IA externa segue desativada até cumprir o plano de reativação |
 | Abuso por origem arbitrária | `Origin` obrigatória em POST/OPTIONS; allowlist `ALLOWED_ORIGIN`; 403 sem Origin permitida | Implementado e testado (fail-closed) | `Origin`/CORS não é autenticação nem rate limit |
 | Dados pessoais em texto livre | 10 padrões de PII rejeitados no Worker em pergunta, histórico, trechos e alertas; erro 400 específico | Implementado e testado | Regex não detecta nomes/endereços/texto livre sem padrão; não declarar remoção total |
 | Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
