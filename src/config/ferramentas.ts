@@ -211,14 +211,14 @@ export const ferramentas: Ferramenta[] = [
   },
   {
     slug: 'assistente-fiscal',
-    nome: 'Assistente Fiscal Fundamentado',
-    nomeCurto: 'Assistente fiscal',
-    tituloSeo: 'Assistente Fiscal: base WLF e modo local',
+    nome: 'Pesquisa Tributária WLF',
+    nomeCurto: 'Pesquisa tributária',
+    tituloSeo: 'Pesquisa Tributária WLF: base fiscal e fontes públicas',
     resumo:
-      'Consulte a base pública da WLF sobre Reforma Tributária, IBS, CBS e rotina fiscal, com trechos, fontes, data e limites.',
+      'Localize referências tributárias na base WLF e, opcionalmente, pesquise fontes públicas com autorização por consulta.',
     descricao:
-      'Consulta local à base pública da WLF com trechos versionados, fontes, data e limites. Em modo protegido, a análise externa por IA está temporariamente suspensa e a pergunta, o histórico e a leitura de XML de NF-e permanecem no navegador. Quando a IA externa for reativada após aprovação formal, a pesquisa de fontes oficiais e técnicas dependerá de consentimento explícito. Não recebe documentos confidenciais e não guarda histórico após encerrar a sessão.',
-    icone: 'assistente',
+      'Pesquisa por palavras-chave na base pública versionada da WLF, com trechos, referências, datas e limitações. A pesquisa externa é um recurso separado, opcional e consentido a cada consulta; apresenta links e excertos encontrados, sem interpretar normas ou emitir parecer. XML, CSV e SPED são processados localmente e não são enviados.',
+    icone: 'analisador',
     categoria: 'Referência',
     tempo: 'Consulta livre',
   },
