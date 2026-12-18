@@ -301,6 +301,29 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
   const cfopSemMarcador = avaliarRespostaFonte('cfop', { status: 200, texto: '<html>Página em manutenção</html>' });
   assert.equal(cfopSemMarcador.ok, false);
   assert.match(cfopSemMarcador.detalhe, /marcadores/);
+  const spedAtual = avaliarRespostaFonte('sped', {
+    status: 200,
+    texto: '<html><h1>Guia Prático EFD ICMS IPI versão 3.2.5</h1><p>Publicado em 11/12/2026</p></html>',
+    contentType: 'text/html',
+  });
+  assert.equal(spedAtual.ok, true);
+  assert.match(spedAtual.detalhe, /marcador/);
+  const spedAntigo = avaliarRespostaFonte('sped', {
+    status: 200,
+    texto: '<html><h1>Guia Prático EFD ICMS IPI versão 3.2.4</h1><p>Publicado em 10/09/2026</p></html>',
+  });
+  assert.equal(spedAntigo.ok, false, 'monitor não deve aceitar guia antigo como se fosse 3.2.5');
+  const nfseAtual = avaliarRespostaFonte('nfse', {
+    status: 200,
+    texto: '<html><h1>Documentação Atual (Produção)</h1><p>Ambientes v1.01 e v1.02</p></html>',
+    contentType: 'text/html',
+  });
+  assert.equal(nfseAtual.ok, true);
+  const nfseSemVersoes = avaliarRespostaFonte('nfse', {
+    status: 200,
+    texto: '<html><h1>Documentação técnica antiga</h1><p>NFS-e</p></html>',
+  });
+  assert.equal(nfseSemVersoes.ok, false);
   const erro500 = avaliarRespostaFonte('nfse', { status: 500, texto: 'erro' });
   assert.equal(erro500.ok, false);
   assert.match(erro500.detalhe, /HTTP/);
