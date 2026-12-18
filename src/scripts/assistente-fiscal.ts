@@ -492,6 +492,26 @@ function iniciarAssistente(): void {
       || consulta.length > 400;
   }
 
+  function limparPesquisaAoEditar(): void {
+    // Resultados pertencem à pergunta exata que foi enviada. Ao editar o texto,
+    // cancelar qualquer requisição anterior e exigir novo aceite explícito.
+    controladorPesquisa?.abort();
+    controladorPesquisa = null;
+    if (pesquisaConsentimento) pesquisaConsentimento.checked = false;
+    pesquisaResultados?.replaceChildren();
+    if (pesquisaResultados) pesquisaResultados.hidden = true;
+    if (pesquisaStatus) {
+      pesquisaStatus.textContent = '';
+      pesquisaStatus.hidden = true;
+      pesquisaStatus.setAttribute('aria-busy', 'false');
+      pesquisaStatus.classList.remove(
+        'assistente-pesquisa-publica__status--ok',
+        'assistente-pesquisa-publica__status--erro',
+      );
+    }
+    atualizarBotaoPesquisa();
+  }
+
   async function pesquisarFontesPublicas(): Promise<void> {
     const consulta = sanitizarPergunta(campo?.value ?? '');
     if (!pesquisaEndpoint || !pesquisaConsentimento?.checked || !consulta) return;
@@ -548,6 +568,9 @@ function iniciarAssistente(): void {
         pesquisaStatus.classList.remove('assistente-pesquisa-publica__status--erro');
       }
     } catch (erro) {
+      // Se o texto foi editado ou uma nova busca começou, não mostre erro
+      // nem resultado da requisição anterior no contexto da pergunta nova.
+      if (controladorPesquisa !== controlador) return;
       const mensagem = erro instanceof Error && erro.name !== 'AbortError'
         ? erro.message
         : 'A pesquisa foi interrompida ou excedeu o tempo limite. Tente novamente.';
@@ -558,9 +581,12 @@ function iniciarAssistente(): void {
       }
     } finally {
       window.clearTimeout(temporizador);
-      if (controladorPesquisa === controlador) controladorPesquisa = null;
-      if (pesquisaStatus) pesquisaStatus.setAttribute('aria-busy', 'false');
-      atualizarBotaoPesquisa();
+      // Uma resposta antiga não deve alterar o estado visual de uma busca nova.
+      if (controladorPesquisa === controlador) {
+        controladorPesquisa = null;
+        if (pesquisaStatus) pesquisaStatus.setAttribute('aria-busy', 'false');
+        atualizarBotaoPesquisa();
+      }
     }
   }
 
@@ -1395,7 +1421,7 @@ function iniciarAssistente(): void {
 
   campo?.addEventListener('input', () => {
     atualizarContador();
-    atualizarBotaoPesquisa();
+    limparPesquisaAoEditar();
   });
   pesquisaConsentimento?.addEventListener('change', atualizarBotaoPesquisa);
   pesquisaBtn?.addEventListener('click', () => { void pesquisarFontesPublicas(); });
