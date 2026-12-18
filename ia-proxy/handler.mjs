@@ -588,50 +588,97 @@ export function criarHandler({
       7000,
       Math.max(3000, Number(env.AI_MAX_TOKENS ?? 6000) || 6000),
     );
-    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 120000) || 120000);
-    const controlador = new AbortController();
-    const temporizador = setTimeout(() => controlador.abort(), limiteTempo);
     const inicio = agora();
+    let dados;
+    let temporizador;
 
     try {
-      const resposta = await fetchImpl(`${baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'text/event-stream',
-          authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: modelo,
+      if (provedor === 'cloudflare') {
+        // Workers AI is called through the Worker binding. Gemma 4 is not in
+        // Cloudflare's currently documented JSON Mode support list, so the
+        // output is parsed and validated by WLF's own strict schema instead.
+        const resultado = await env.AI.run(modelo, {
           messages: [
             { role: 'system', content: system },
             { role: 'user', content: user },
           ],
           temperature: 0.2,
           top_p: 0.9,
-          max_tokens: maxTokens,
-          stream: true,
-          stream_options: { include_usage: true },
-          reasoning_effort: 'none',
-          response_format: SCHEMA_RESPOSTA_FISCAL,
-          skip_special_tokens: false,
-        }),
-        signal: controlador.signal,
-      });
+          max_completion_tokens: maxTokens,
+          stream: false,
+          store: false,
+        });
 
-      if (!resposta.ok) {
-        return responder(502, { erro: 'falha_provedor', status: resposta.status }, cors.headers);
-      }
+        const conteudoBruto = typeof resultado === 'string'
+          ? resultado
+          : resultado?.response ?? resultado?.choices?.[0]?.message?.content ?? null;
+        const conteudo = typeof conteudoBruto === 'string'
+          ? conteudoBruto
+          : conteudoBruto && typeof conteudoBruto === 'object'
+            ? JSON.stringify(conteudoBruto)
+            : '';
 
-      let dados;
-      try {
-        dados = await lerRespostaProvedor(resposta);
-      } catch {
-        return responder(502, { erro: 'resposta_provedor_invalida' }, cors.headers);
+        if (!conteudo) {
+          return responder(502, { erro: 'resposta_provedor_invalida' }, cors.headers);
+        }
+
+        const uso = resultado?.usage ?? null;
+        dados = {
+          conteudo,
+          finishReason: resultado?.finish_reason ?? resultado?.finishReason ?? null,
+          usage: uso ? {
+            prompt_tokens: uso.prompt_tokens ?? uso.input_tokens ?? null,
+            completion_tokens: uso.completion_tokens ?? uso.output_tokens ?? null,
+          } : null,
+        };
+      } else {
+        const apiKey = String(env.AI_API_KEY ?? '');
+        const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\\/+$/, '');
+        if (!apiKey || !baseUrl || !/^https:\\/\\//.test(baseUrl)) {
+          return responder(503, { erro: 'nao_configurado' }, cors.headers);
+        }
+
+        const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 120000) || 120000);
+        const controlador = new AbortController();
+        temporizador = setTimeout(() => controlador.abort(), limiteTempo);
+        const resposta = await fetchImpl(`${baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            accept: 'text/event-stream',
+            authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: modelo,
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: user },
+            ],
+            temperature: 0.2,
+            top_p: 0.9,
+            max_tokens: maxTokens,
+            stream: true,
+            stream_options: { include_usage: true },
+            reasoning_effort: 'none',
+            response_format: SCHEMA_RESPOSTA_FISCAL,
+            skip_special_tokens: false,
+          }),
+          signal: controlador.signal,
+        });
+
+        if (!resposta.ok) {
+          return responder(502, { erro: 'falha_provedor', status: resposta.status }, cors.headers);
+        }
+
+        try {
+          dados = await lerRespostaProvedor(resposta);
+        } catch {
+          return responder(502, { erro: 'resposta_provedor_invalida' }, cors.headers);
+        }
       }
 
       const conteudo = dados.conteudo;
-      if (dados.finishReason === 'length') {
+      if (dados.finishReason === 'length' || dados.finishReason === 'max_tokens') {
         return responder(502, {
           erro: 'resposta_truncada',
           detalhe: 'O provedor atingiu o limite de tokens antes de finalizar a resposta.',
