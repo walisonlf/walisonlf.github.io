@@ -39,12 +39,17 @@ assert.equal(html.includes('data-assistente-xml-consentimento'), false, 'A pági
 assert.equal(html.includes('data-assistente-xml-autorizacao'), false, 'A página ainda expõe autorização de envio de XML.');
 assert.equal(html.includes('Autorizo o envio'), false, 'A página ainda promete envio do resumo fiscal.');
 assert.equal(html.includes('Cloudflare/NVIDIA'), false, 'A página ainda associa XML a envio Cloudflare/NVIDIA.');
+const endpointPesquisa = endpoint.replace(/\/+$/, '') + '/pesquisar';
+const htmlSemRotaPesquisa = html.replaceAll(endpointPesquisa, '');
 assert.equal(
-  html.includes('wlf-assistente-fiscal.walisonl-ferreira.workers.dev'),
+  htmlSemRotaPesquisa.includes(endpoint),
   false,
-  'A página em modo protegido não deve embutir o endpoint do Worker.',
+  'A página não deve embutir o endpoint generativo do Worker.',
 );
-console.log('APROVADO: consulta local e leitura local de XML estão disponíveis sem consentimento de envio.');
+assert.ok(html.includes(endpointPesquisa), 'A página deve expor apenas a rota dedicada de pesquisa pública.');
+assert.ok(html.includes('data-assistente-pesquisa-consentimento'), 'A pesquisa pública precisa de autorização explícita.');
+assert.ok(html.includes('Histórico, XML, CSV e SPED não são enviados.'), 'A interface deve declarar o limite de dados enviados.');
+console.log('APROVADO: consulta local e leitura local de XML estão disponíveis; pesquisa externa exige autorização explícita.');
 
 const preflight = await fetch(endpoint, {
   method: 'OPTIONS',
@@ -73,5 +78,39 @@ for (const payload of [
   assert.ok(body.includes('ia_temporariamente_desativada'));
   assert.equal(body.includes('SENTINELA_CONFIDENCIAL_TESTE'), false);
 }
+
+const searchResponse = await fetch(endpointPesquisa, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', origin },
+  body: JSON.stringify({ consulta: 'Lei Complementar 214/2025 IBS CBS texto oficial' }),
+  signal: AbortSignal.timeout(45000),
+});
+assert.equal(searchResponse.status, 200, 'A pesquisa pública não respondeu HTTP 200.');
+const searchData = await searchResponse.json();
+assert.equal(searchData.pesquisaExecutada, true);
+assert.ok(Array.isArray(searchData.resultados), 'Resposta de pesquisa sem lista de resultados.');
+assert.ok(searchData.resultados.length > 0, 'A pesquisa real não localizou nenhuma fonte externa.');
+assert.ok(searchData.resultados.length <= 4, 'A pesquisa excedeu o limite de quatro fontes.');
+const dominiosPermitidos = [
+  'gov.br', 'planalto.gov.br', 'confaz.fazenda.gov.br', 'sped.rfb.gov.br',
+  'in.gov.br', 'www8.receita.fazenda.gov.br', 'contabeis.com.br',
+  'conjur.com.br', 'jota.info', 'migalhas.com.br', 'econeteditora.com.br',
+  'iob.com.br', 'taxgroup.com.br', 'portaltributario.com.br',
+];
+for (const fonte of searchData.resultados) {
+  const url = new URL(fonte.url);
+  assert.equal(url.protocol, 'https:');
+  assert.ok(
+    dominiosPermitidos.some((dominio) => url.hostname === dominio || url.hostname.endsWith('.' + dominio)),
+    'A pesquisa retornou domínio não autorizado: ' + url.hostname,
+  );
+  assert.ok(['oficial', 'complementar'].includes(fonte.categoria));
+  assert.ok(typeof fonte.titulo === 'string' && fonte.titulo.length > 0);
+  assert.ok(typeof fonte.resumo === 'string' && fonte.resumo.length > 0);
+}
+assert.equal('modelo' in searchData, false, 'A pesquisa de fontes não deve invocar modelo generativo.');
+assert.equal('uso' in searchData, false, 'A pesquisa de fontes não deve transmitir métricas de tokens de IA.');
+console.log('APROVADO: pesquisa externa real retornou fontes HTTPS permitidas, sem chamada ao modelo generativo.');
+
 console.log('APROVADO: Worker rejeita POST sem chamar o provedor.');
-console.log('RESULTADO: CONSULTA LOCAL OPERACIONAL; XML LOCAL SEM ENVIO; IA EXTERNA BLOQUEADA.');
+console.log('RESULTADO: CONSULTA LOCAL OPERACIONAL; XML LOCAL SEM ENVIO; PESQUISA PÚBLICA EXTERNA OPERACIONAL; IA GENERATIVA BLOQUEADA.');
