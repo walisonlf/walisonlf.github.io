@@ -1,12 +1,23 @@
 name: Dados oficiais · Classificação IBS/CBS
 
 # Coleta controlada da tabela oficial de CST e cClassTrib (IT 2025.002) no
-# Portal DF-e SVRS. Agendada em dry-run; a gravação só ocorre por execução
+# Portal DF-e SVRS. Agendada semanalmente em dry-run; a gravação só ocorre por execução
 # manual, com npm run verify antes de qualquer PR. Nunca faz push direto em main.
 
 on:
+  # Reconfere semanalmente a base IBS/CBS, pois a classificação pode evoluir
+  # durante a transição da Reforma Tributária.
   schedule:
-    - cron: '41 4 1 * *'
+    - cron: '47 5 * * 1'
+  # Também revalida quando a lógica ou a própria tabela versionada mudar.
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/dados-classificacao.yml'
+      - 'scripts/tabelas/classificacao-core.mjs'
+      - 'scripts/tabelas/atualizar-classificacao.mjs'
+      - 'scripts/tabelas/verificar-tabelas.mjs'
+      - 'src/data/tabelas/classificacao-tributaria-oficial.ts'
   workflow_dispatch:
     inputs:
       aplicar:
