@@ -19,8 +19,8 @@ absoluta nem disponibilidade de serviços externos.
 | Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
 | XML de NF-e enviado a terceiros | Leitura exclusivamente local no navegador, sem consentimento/envio; limpeza manual | Implementado e testado | Não substitui validação fiscal/assinatura/SEFAZ |
 | Logs com payload/PII | `[observability]` desativado no `wrangler.toml`; código sem `console.log` de payload | Configurado no repositório | Logs de borda da conta Cloudflare não são auditáveis sem acesso ao painel |
-| Abuso / força bruta / custo | Rate limit com Durable Object SQLite: pesquisa 4/min por cliente + 30/min global; geração 8/min por cliente + 40/min global; contador guarda rota/janela/quantidade; chave do cliente usa SHA-256 | Binding implantado; primeira verificação real falhou com HTTP 503 e o PR de correção migra para RPC nativo | Turnstile, quotas diárias/mensais, teto global de tokens/custo, smoke positivo e monitoramento continuam pendentes |
-| Rate limit durável | Classe SQLite e binding `WLF_RATE_LIMITER`; RPC nativo `consume()` e alarm de limpeza preparados; configuração exige binding e falha fechada quando ausente/indisponível | Implantado inicialmente, mas a pesquisa pública retornou 503; novo RPC aguarda CI, publicação e smoke | Testes SQL e mock RPC não substituem prova no Cloudflare entre isolates; nenhuma liberação pública da IA |
+| Abuso / força bruta / custo | Rate limit Durable Object SQLite: pesquisa 4/min por cliente + 30/min global; geração 8/min por cliente + 40/min global; chave do cliente usa SHA-256; apenas rota/janela/contador são persistidos | Operacional no Worker publicado; smoke real de 18/12/2026 aprovou pesquisa e bloqueio da rota generativa; monitoramento pós-deploy aprovado | Turnstile, quotas diárias/mensais, teto global de tokens/custo e alertas continuam pendentes |
+| Rate limit durável | Classe nativa `WlfRateLimiter`, SQLite, binding `WLF_RATE_LIMITER`, RPC `consume()` e limpeza de contadores por alarm; exige binding e falha fechada quando ausente/indisponível | Implantado e validado por smoke real no Cloudflare em 18/12/2026; pesquisa pública operacional e rota generativa bloqueada | Teste de produção confirma o caminho implantado; ainda faltam Turnstile, quotas diárias/mensais, orçamento agregado e alertas; IA generativa segue suspensa |
 | Retenção/DPA/LGPD | Não auditados | Pendente | Depende de Cloudflare/NVIDIA e revisão jurídica |
 | Pesquisa externa e fontes | Rota `POST /pesquisar` consulta DuckDuckGo e fontes HTTPS allowlisted; valida domínio no retorno, limita 4 resultados e distingue texto da página de título/resumo do índice | Implementado no modo pesquisa-only | Dependência de disponibilidade do índice/páginas, datas de publicação podem não estar disponíveis, retenção do terceiro não auditada |
 
@@ -182,22 +182,18 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
 
 ## 8. Rate limit, Turnstile e abuso
 
-- **Atual:** `criarLimitador` em `ia-proxy/lib.mjs` usa `Map` em memória por isolate
-  (padrão 8 requisições/minuto por cliente — priorizando `cf-connecting-ip` — e 40/minuto
-  por instância). Funciona contra rajadas simples, mas **não é durável nem global**: reinícios
-  de isolate, múltiplas instâncias/regiões ou requisições distribuídas contornam o limite.
-  Não apresentar esse mecanismo como proteção durável.
-- **Especificação para reativação (não implementada):**
-  - Turnstile server-side validado no Worker antes de qualquer leitura de payload ou
-    chamada ao provedor, com secret no Cloudflare e falha fechada.
-  - Rate limit durável/global por IP, sessão e instância (ex.: Durable Objects, KV ou WAF
-    Rate Limiting da Cloudflare — decisão e custo dependem de autorização do responsável).
-  - Quotas diárias e mensais, teto global, orçamento de tokens de entrada/saída e corte
-    automático ao exceder.
-  - Alertas de pico de uso, 429 e custo; kill switch operacional com procedimento e
-    responsável definidos.
-  - Nenhuma credencial, ID de conta, valor de tarifa ou serviço pago foi criado/inventado
-    nesta fase. O passo a passo está em [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md).
+- **Rate limit operacional:** `WLF_RATE_LIMITER` usa Durable Object SQLite e RPC nativo.
+  Pesquisa: 4 requisições/minuto por cliente e 30/minuto global; geração: 8/minuto por
+  cliente e 40/minuto global. A chave por cliente deriva de `cf-connecting-ip` e é
+  transformada em SHA-256; o IP em claro não é persistido. O SQLite guarda somente rota,
+  início da janela e contador. O smoke real do deploy de 18/12/2026 confirmou pesquisa
+  pública funcional e bloqueio da rota generativa; falha do binding/RPC/SQLite responde
+  503 (fail-closed), sem downgrade silencioso para `Map`.
+- **Pendências para IA generativa:** Turnstile server-side, quotas diárias e mensais,
+  limite global de tokens/custo, alertas de pico e custo, identidade de sessão (caso
+  necessária) e aprovação formal. Nenhuma credencial, ID de conta, tarifa ou serviço pago
+  foi criado/inventado nesta fase. O passo a passo está em
+  [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md).
 
 ## 9. Governança Cloudflare Workers AI e fornecedores (pendências externas)
 
@@ -218,10 +214,10 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
 - Sem acesso ao painel Cloudflare/DNS/Workers, não é possível auditar logs externos,
   alterar WAF/Turnstile nem verificar se a configuração publicada corresponde ao
   repositório até o deploy autorizado.
-- O Durable Object SQLite foi implantado, mas a primeira execução de smoke em produção
-  recebeu HTTP 503 na pesquisa externa. O código está sendo corrigido para usar RPC nativo
-  e terá de passar por novo smoke antes de considerar o limitador operacional. Mesmo após
-  isso, Turnstile, quotas diárias/mensais, orçamento agregado e alertas continuam necessários.
+- O Durable Object SQLite com RPC nativo foi implantado e o smoke real de 18/12/2026
+  confirmou pesquisa externa operacional e bloqueio da rota generativa. O monitoramento
+  pós-deploy também passou. Turnstile, quotas diárias/mensais, orçamento agregado e alertas
+  continuam necessários antes de habilitar IA generativa.
 - O bloqueio de PII é heurístico e cobre formatos reconhecíveis; não cobre nomes,
   endereços ou texto livre sem padrão. A minimização do contrato é parte do controle.
 - A validação estrutural da saída reduz respostas inventadas, mas não certifica correção
