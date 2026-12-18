@@ -160,3 +160,89 @@ export function limparDossiePesquisa(storage: StorageDossie): boolean {
     return false;
   }
 }
+
+
+export const LIMITE_ARQUIVO_DOSSIE = 250_000;
+
+export type ResultadoImportacaoDossie = {
+  ok: boolean;
+  importadas: number;
+  ignoradas: number;
+  total: number;
+  limiteAtingido: boolean;
+  motivo?: 'arquivo_grande' | 'json_invalido' | 'formato_invalido' | 'armazenamento_indisponivel';
+};
+
+export function exportarDossiePesquisa(
+  storage: StorageDossie,
+  exportadoEm = new Date().toISOString(),
+): string {
+  const pacote = {
+    formato: 'wlf-dossie-pesquisa',
+    versao: 1,
+    exportadoEm,
+    fontes: lerDossiePesquisa(storage),
+  };
+  return JSON.stringify(pacote, null, 2);
+}
+
+export function importarDossiePesquisa(
+  storage: StorageDossie,
+  conteudo: string,
+  agora = new Date().toISOString(),
+): ResultadoImportacaoDossie {
+  const atuais = lerDossiePesquisa(storage);
+  if (conteudo.length > LIMITE_ARQUIVO_DOSSIE) {
+    return { ok: false, importadas: 0, ignoradas: 0, total: atuais.length, limiteAtingido: false, motivo: 'arquivo_grande' };
+  }
+
+  let pacote: unknown;
+  try {
+    pacote = JSON.parse(conteudo);
+  } catch {
+    return { ok: false, importadas: 0, ignoradas: 0, total: atuais.length, limiteAtingido: false, motivo: 'json_invalido' };
+  }
+  if (!pacote || typeof pacote !== 'object' || Array.isArray(pacote)) {
+    return { ok: false, importadas: 0, ignoradas: 0, total: atuais.length, limiteAtingido: false, motivo: 'formato_invalido' };
+  }
+  const objeto = pacote as Record<string, unknown>;
+  if (objeto.formato !== 'wlf-dossie-pesquisa' || objeto.versao !== 1 || !Array.isArray(objeto.fontes)) {
+    return { ok: false, importadas: 0, ignoradas: 0, total: atuais.length, limiteAtingido: false, motivo: 'formato_invalido' };
+  }
+
+  const mapa = new Map(atuais.map((fonte) => [fonte.chave, fonte]));
+  let importadas = 0;
+  let ignoradas = Math.max(0, objeto.fontes.length - 500);
+  let limiteAtingido = false;
+  for (const item of objeto.fontes.slice(0, 500)) {
+    if (mapa.size >= LIMITE_FONTES_DOSSIE) {
+      ignoradas += 1;
+      limiteAtingido = true;
+      continue;
+    }
+    const registro = item && typeof item === 'object' ? item as Record<string, unknown> : {};
+    const normalizada = normalizarFonteDossie(
+      item,
+      typeof registro.adicionadaEm === 'string' ? registro.adicionadaEm : agora,
+    );
+    if (!normalizada || mapa.has(normalizada.chave)) {
+      ignoradas += 1;
+      continue;
+    }
+    mapa.set(normalizada.chave, normalizada);
+    importadas += 1;
+  }
+
+  const atualizadas = [...mapa.values()].slice(0, LIMITE_FONTES_DOSSIE);
+  if (importadas > 0 && !gravar(storage, atualizadas)) {
+    return {
+      ok: false,
+      importadas: 0,
+      ignoradas,
+      total: atuais.length,
+      limiteAtingido,
+      motivo: 'armazenamento_indisponivel',
+    };
+  }
+  return { ok: true, importadas, ignoradas, total: atualizadas.length, limiteAtingido };
+}
