@@ -221,14 +221,15 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
   endereços ou texto livre sem padrão. A minimização do contrato é parte do controle.
 - A validação estrutural da saída reduz respostas inventadas, mas não certifica correção
   jurídica nem substitui validação humana.
-- O Worker continua com `workers_dev = true` e endpoint público no domínio
-  `workers.dev`; enquanto `AI_PUBLIC_ENABLED=false`, o pior caso de POST é 503 sem custo
-  de provedor, mas o endpoint permanece descobrível.
+- O Worker continua com `workers_dev = true` e endpoint público em `workers.dev`.
+  `POST /` segue em 503 sem chamar provedor enquanto `AI_PUBLIC_ENABLED=false`, porém
+  `POST /pesquisar` faz chamadas externas ao índice e às páginas permitidas quando
+  `WEB_SEARCH_ENABLED=true`; o limitador em memória não impede abuso distribuído.
 - O segredo do Radar (`RADAR_PR_TOKEN`) não está configurado neste ambiente; sem ele o
   workflow do Radar não publica PRs (apenas aviso), e nenhum push direto em `main` ocorre.
-- O HTTP 400 por ID longo está corrigido e testado localmente, mas só pode ser confirmado
-  em produção após reativação autorizada (antes disso o Worker responde 503 pelo kill
-  switch).
+- A regressão de ID longo pertence ao contrato generativo e só poderá ser confirmada
+  contra NVIDIA após reativação autorizada; isso não afeta o endpoint independente de
+  pesquisa-only.
 
 ## 11. Evidências de verificação (locais, sem push)
 
