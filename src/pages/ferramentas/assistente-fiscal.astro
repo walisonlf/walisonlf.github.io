@@ -99,7 +99,7 @@ const pesquisaEndpoint = (() => {
         <p>
           <strong>Privacidade:</strong>
           {iaEndpoint
-            ? ' a consulta pode ser encaminhada ao serviço de IA autorizado, com os controles e o consentimento aplicáveis. XML e CSV continuam locais.'
+            ? ' a IA só é acionada após autorização específica e não pré-marcada por análise; o envio inclui a pergunta atual, até 8 mensagens da sessão e até 6 trechos públicos da base WLF. XML, CSV e SPED não são enviados. A pesquisa externa exige autorização separada.'
             : pesquisaEndpoint
               ? ' sua consulta e os arquivos permanecem locais por padrão. Se você autorizar a pesquisa pública, somente o texto da pergunta seguirá ao Worker WLF, ao DuckDuckGo e às páginas públicas permitidas; histórico e arquivos nunca são enviados. Não há IA generativa nesta publicação.'
               : ' sua pergunta, o histórico e os arquivos XML/CSV permanecem neste navegador. Não há envio a serviço externo nesta publicação.'}
