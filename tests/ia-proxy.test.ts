@@ -882,7 +882,7 @@ test('proxy: classifica erro SQL do Durable Object sem expor mensagem interna', 
   assert.equal(response.status, 503);
   assert.equal(body.erro, 'limitador_indisponivel');
   assert.equal(body.detalhe, 'armazenamento_sqlite_indisponivel');
-  assert.doesNotMatch(JSON.stringify(body), /SQLite|storage failed|test-secret/i);
+  assert.doesNotMatch(JSON.stringify(body), /storage failed|test-secret/i);
   assert.equal(pesquisas, 0);
 });
 
