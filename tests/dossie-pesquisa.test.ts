@@ -6,6 +6,7 @@ import {
   LIMITE_FONTES_DOSSIE,
   adicionarFonteDossie,
   exportarDossiePesquisa,
+  formatarCitacaoDossie,
   importarDossiePesquisa,
   limparDossiePesquisa,
   lerDossiePesquisa,
@@ -120,6 +121,27 @@ test('dossiê local: exporta somente referências permitidas em pacote versionad
   assert.equal(pacote.fontes.length, 1);
   assert.equal('consulta' in pacote.fontes[0], false);
   assert.equal('xml' in pacote.fontes[0], false);
+});
+
+test('dossiê local: gera citação copiável com data da consulta e link original', () => {
+  const storage = new MemoriaStorage();
+  adicionarFonteDossie(storage, {
+    ...fonte('citacao'),
+    categoria: 'externa',
+    consultadoEm: '2026-12-18T10:30:00.000Z',
+  });
+  const item = lerDossiePesquisa(storage)[0]!;
+  const citacao = formatarCitacaoDossie(item, 'https://www.planalto.gov.br/fonte');
+  assert.match(citacao, /Lei Complementar de referência citacao/);
+  assert.match(citacao, /Planalto — legislacao/);
+  assert.match(citacao, /data da consulta, não da publicação/);
+  assert.match(citacao, /https:\/\/www\.planalto\.gov\.br\/fonte/);
+});
+
+test('dossiê local: oferece cópia manual da citação sem enviar dados', () => {
+  const script = readFileSync(new URL('../src/scripts/dossie-pesquisa.ts', import.meta.url), 'utf8');
+  assert.match(script, /Copiar referência/);
+  assert.match(script, /navigator\.clipboard\?\.writeText/);
 });
 
 test('dossiê local: importa, valida, mescla e preserva data de consulta', () => {
