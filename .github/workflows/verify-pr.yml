@@ -42,6 +42,9 @@ jobs:
       - name: Executar testes
         run: npm run test
 
+      - name: Verificar integridade das tabelas oficiais
+        run: npm run tabelas:verificar
+
       - name: Gerar build de produção
         run: npm run build
         env:
