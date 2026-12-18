@@ -24,19 +24,23 @@ function selecionadas() {
 
 async function verificarFonte(config) {
   let ultimoErro = '';
+  let ultimoResultado = null;
   for (const url of config.urls) {
     try {
       const resposta = await buscarTexto(url, { timeoutMs, tentativas: 1, accept: '*/*' });
-      return avaliarRespostaFonte(config.id, {
+      const resultado = avaliarRespostaFonte(config.id, {
         status: resposta.status,
         texto: resposta.texto,
         contentType: resposta.contentType,
         url: resposta.urlFinal,
       });
+      if (resultado.ok) return resultado;
+      ultimoResultado = resultado;
     } catch (erro) {
       ultimoErro = erro instanceof Error ? erro.message : String(erro);
     }
   }
+  if (ultimoResultado) return ultimoResultado;
   return {
     id: config.id,
     nome: config.nome,
@@ -49,7 +53,7 @@ async function verificarFonte(config) {
     status: null,
     bytes: 0,
     contentType: '',
-    detalhe: ultimoErro || 'Falha de acesso.',
+    detalhe: ultimoErro || 'Falha de acesso em todas as fontes alternativas.',
   };
 }
 
