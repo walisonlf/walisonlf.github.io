@@ -360,3 +360,22 @@ Commits desta etapa:
 - IA externa: `AI_PUBLIC_ENABLED=false`.
 
 O PR #57 continua em rascunho, aberto, não mesclado e sem deploy. Na consulta final, o GitHub indicava `mergeable=true`; a branch tinha 38 commits à frente e 2 commits atrás de `main`, portanto o estado de comparação era divergente e deve ser reavaliado antes de qualquer merge.
+---
+
+## 30. Proteção dos fluxos de publicação — 18/12/2026
+
+Uma revisão dos workflows de produção identificou dois pontos a corrigir: o gatilho do Worker ainda apontava para a fixture antiga `nfe-ficticia-55.xml`, já substituída por `nfe-tecnica-55.xml`, e os workflows permitiam `workflow_dispatch` em refs diferentes de `main` sem uma condição explícita no job.
+
+Correções realizadas:
+- O deploy do GitHub Pages agora exige `github.ref == 'refs/heads/main'` nos jobs de build e publicação.
+- O deploy do Worker agora exige `github.ref == 'refs/heads/main'` e só executa após `npm run check`, `npm run test`, `npm run tabelas:verificar` e `node --check` do smoke de privacidade.
+- O gatilho do Worker foi corrigido para observar `tests/fixtures/nfe-tecnica-55.xml`.
+- O deploy do Pages também verifica a integridade das tabelas antes do build.
+- Foram criados testes estáticos em `tests/deploy-workflows.test.ts` para proteger essas condições contra regressões.
+
+Commits:
+- `f3c3260` — restringe o deploy do Pages à main e valida tabelas.
+- `88b3ee2` — restringe o deploy do Worker à main, acrescenta validações e corrige o gatilho da fixture.
+- `c0ffbde` — testa as condições de segurança dos workflows.
+
+**Importante:** nenhuma ação de deploy foi disparada por esta revisão. Os jobs de produção continuam configurados para atuar somente na branch `main`; o PR de desenvolvimento permanece em rascunho.
