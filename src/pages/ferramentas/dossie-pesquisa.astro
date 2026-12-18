@@ -58,6 +58,13 @@ const ferramenta = ferramentasPorSlug.get('dossie-pesquisa')!;
           <button type="button" class="btn btn--primary" data-dossie-imprimir disabled>
             <Icon name="printer" size={16} /> Imprimir ou salvar PDF
           </button>
+          <button type="button" class="btn btn--outline" data-dossie-exportar disabled>
+            <Icon name="download" size={16} /> Exportar JSON
+          </button>
+          <button type="button" class="btn btn--outline" data-dossie-importar>
+            <Icon name="upload" size={16} /> Importar JSON
+          </button>
+          <input type="file" data-dossie-arquivo accept=".json,application/json" hidden />
           <button type="button" class="btn btn--outline" data-dossie-limpar disabled>
             Limpar dossiê
           </button>
