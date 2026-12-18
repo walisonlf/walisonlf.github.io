@@ -26,9 +26,11 @@ O Assistente Fiscal está **publicado no site público** e opera em **modo prote
   atividades de análise em 3 trilhas, validação de códigos contra tabelas oficiais reais
   (NCM, CST de IBS/CBS e cClassTrib), limpeza do workspace e do formulário, CTA de
   WhatsApp e relatório imprimível.
-- **Suspenso:** envio de pergunta/histórico/trechos a Worker/NVIDIA, pesquisa externa e
-  qualquer envio de resumo de XML. O checkbox de consentimento de envio de XML foi
-  removido, porque a leitura do XML é exclusivamente local e nada é transmitido.
+- **IA generativa suspensa:** pergunta, histórico e trechos não são enviados a NVIDIA ou
+  outro modelo. **Pesquisa pública opcional ativa:** somente a pergunta atual, após
+  autorização específica, vai ao Worker e ao DuckDuckGo; o Worker pode consultar páginas
+  HTTPS dos domínios permitidos. Histórico, XML, CSV e SPED nunca são enviados. O aceite
+  vale para uma consulta. O checkbox de envio de XML permanece removido.
 
 Documentos relacionados: [`docs/seguranca-assistente-fiscal.md`](seguranca-assistente-fiscal.md)
 (controles, PII, logs, rate limit e governança), [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md)
