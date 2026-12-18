@@ -210,6 +210,19 @@ export const ferramentas: Ferramenta[] = [
     tempo: '2 a 4 minutos',
   },
   {
+    slug: 'dossie-pesquisa',
+    nome: 'Dossiê de Pesquisa Fiscal',
+    nomeCurto: 'Dossiê de pesquisa',
+    tituloSeo: 'Dossiê de Pesquisa Fiscal WLF',
+    resumo:
+      'Reúna referências públicas da Pesquisa Tributária em um dossiê local, organizado e pronto para impressão.',
+    descricao:
+      'Guarda somente títulos, trechos públicos, origem, links e termos correspondentes escolhidos por você. O dossiê fica neste navegador, não recebe perguntas, arquivos ou dados de clientes e pode ser impresso ou limpo a qualquer momento.',
+    icone: 'documentos',
+    categoria: 'Organização',
+    tempo: 'Consulta livre',
+  },
+  {
     slug: 'assistente-fiscal',
     nome: 'Pesquisa Tributária WLF',
     nomeCurto: 'Pesquisa tributária',
