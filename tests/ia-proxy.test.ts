@@ -757,7 +757,7 @@ test('proxy: kill switch bloqueia POST sem ler corpo, pesquisar ou chamar o prov
 
 
 test('proxy: Workers AI usa binding sem chave externa e nunca dispara pesquisa pública automática', async () => {
-  const chamadasIA = [];
+  const chamadasIA: Array<{ modelo: string; opcoes: Record<string, any> }> = [];
   let chamadasPesquisa = 0;
   const env = {
     ...ENV,
@@ -845,16 +845,16 @@ test('proxy: falha fechada quando o rate limit durável é obrigatório e o bind
 });
 
 test('proxy: pesquisa pública usa o limitador durável por cliente sem persistir IP em claro', async () => {
-  const nomes = [];
+  const nomes: string[] = [];
   const contadores = new Map();
   const namespace = {
-    idFromName(nome) {
+    idFromName(nome: string) {
       nomes.push(nome);
       return nome;
     },
-    get(id) {
+    get(id: string) {
       return {
-        fetch: async (request) => {
+        fetch: async (request: Request) => {
           const body = await request.json();
           const inicio = Math.floor(body.now / body.windowMs) * body.windowMs;
           const chave = id + ':' + body.route + ':' + inicio;
