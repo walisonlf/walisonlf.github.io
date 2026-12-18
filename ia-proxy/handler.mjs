@@ -291,19 +291,12 @@ async function sha256Hex(texto, cryptoImpl = globalThis.crypto) {
 async function consumirNoDurableObject(namespace, nome, dados) {
   const id = namespace.idFromName(nome);
   const stub = namespace.get(id);
-  const resposta = await stub.fetch('https://wlf-rate-limit.internal/consume', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(dados),
-  });
-  if (!resposta.ok) throw new Error('durable_rate_limiter_unavailable');
-  const resultado = await resposta.json();
+  const resultado = await stub.consume(dados);
   if (!resultado || typeof resultado.allowed !== 'boolean') {
     throw new Error('durable_rate_limiter_invalid_response');
   }
   return resultado;
 }
-
 /**
  * @param {{
  *   env: Record<string, any>,
