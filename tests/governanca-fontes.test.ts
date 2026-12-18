@@ -189,6 +189,20 @@ test('Governança: validação em lote aponta ids críticos e alertas sem altera
   assert.equal(fontes[0]?.url, 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm');
 });
 
+test('Assistente: CFOP, SPED e NFS-e priorizam documentos técnicos oficiais específicos', () => {
+  const cfop = fontesDeReferencia('CFOP 7.667 tabela Anexo II', 8);
+  assert.ok(cfop.some((fonte) => fonte.id === 'ref-cfop-anexo-ii'));
+  assert.ok(cfop.some((fonte) => fonte.id === 'ref-ajuste-sinief-39-25'));
+  const sped = fontesDeReferencia('SPED EFD ICMS IPI Guia Prático', 8);
+  assert.ok(sped.some((fonte) => fonte.id === 'ref-sped-efd-icms-ipi'));
+  const nfse = fontesDeReferencia('NFS-e nacional documentação técnica leiaute de produção', 8);
+  assert.ok(nfse.some((fonte) => fonte.id === 'ref-nfse'));
+  for (const fonte of [...cfop, ...sped, ...nfse]) {
+    assert.equal(dominioOficial(fonte.url), true);
+    assert.deepEqual(validarGovernancaFonte(fonte, { hoje: HOJE, exigirDominioOficial: true }), []);
+  }
+});
+
 test('Governança: fontesDeReferencia continua selecionando fontes oficiais do tema', () => {
   const reforma = fontesDeReferencia('reforma tributaria ibs cbs', 3);
   assert.ok(reforma.length >= 2);
@@ -196,4 +210,7 @@ test('Governança: fontesDeReferencia continua selecionando fontes oficiais do t
     assert.equal(dominioOficial(fonte.url), true);
     assert.equal(validarGovernancaFonte(fonte, { hoje: HOJE, exigirDominioOficial: true }).length, 0);
   }
+  const operacao = fontesDeReferencia('Analisar uma operação venda de mercadoria com ICMS-ST', 5);
+  assert.ok(operacao.some((fonte) => fonte.id === 'ref-lc-214-2025'), 'LC 214/2025 deve permanecer como fundamento transversal em análise operacional');
+  assert.ok(operacao.some((fonte) => fonte.id === 'ref-confaz' || fonte.id === 'ref-cfop-anexo-ii'));
 });
