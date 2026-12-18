@@ -110,7 +110,7 @@ function iniciarDossie(): void {
       }
     });
     acoes.append(copiar);
-    const remover = elemento('button', '', 'Remover do dossiê');
+    const remover = elemento('button', 'dossie-fonte__remover', 'Remover do dossiê');
     remover.type = 'button';
     remover.addEventListener('click', () => {
       const storage = obterStorage();
