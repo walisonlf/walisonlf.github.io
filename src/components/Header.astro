@@ -676,6 +676,40 @@ function ativo(href: string): boolean {
     }
   }
 
+  @media (max-width: 380px) {
+    .header__inner {
+      gap: 0.5rem;
+      padding-inline: 1rem;
+      min-height: 64px;
+    }
+
+    .marca {
+      gap: 0.45rem;
+    }
+
+    .marca__logo {
+      width: 40px;
+      height: 40px;
+    }
+
+    .marca__descritor {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+    }
+
+    .header__acoes {
+      gap: 0.3rem;
+    }
+
+    .header-home-mobile,
+    .header-zap,
+    .menu-botao {
+      width: 40px;
+      height: 40px;
+      flex-basis: 40px;
+    }
+  }
+
   @media (max-width: 1023px) {
     .site-header.menu-aberto .marca {
       color: var(--white);
