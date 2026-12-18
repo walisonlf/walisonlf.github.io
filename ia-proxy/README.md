@@ -1,27 +1,16 @@
-# Assistente Fiscal WLF — Worker Cloudflare (modo protegido)
+# Pesquisa Tributária WLF — Worker Cloudflare
 
-> **Estado atual:** IA generativa **suspensa** por `AI_PUBLIC_ENABLED = "false"`. A rota
-> `POST /` responde HTTP 503 antes de ler o corpo ou chamar qualquer modelo. O Worker está
-> preparado para Cloudflare Workers AI com `@cf/google/gemma-4-26b-a4b-it`, mas o binding
-> não libera a funcionalidade enquanto o kill switch estiver desligado. A pesquisa pública
-> é independente, opera em `POST /pesquisar` e exige autorização específica por consulta.
-> Ela envia somente o texto atual (até 400 caracteres), sem histórico ou arquivos. XML,
-> CSV e SPED continuam locais; o site público não inclui endpoint generativo.
+ > **Produto público atual:** Pesquisa Tributária sem IA generativa. A interface e o cliente não possuem endpoint, consentimento ou chamada a modelo. A pesquisa pública independente opera em `POST /pesquisar`, exige autorização específica por consulta e envia somente o texto atual (até 400 caracteres), sem histórico ou arquivos. XML, CSV e SPED continuam locais.
 >
-> Reativação: somente após cumprir os 20 itens de
-> [`docs/plano-reativacao-ia.md`](../docs/plano-reativacao-ia.md), com aprovação formal.
+> **Rota generativa legada:** `POST /` permanece bloqueada com HTTP 503 por `AI_PUBLIC_ENABLED=false`, antes de ler o corpo ou chamar qualquer modelo. O binding Workers AI está preparado, mas não é utilizado pelo produto. Este README mantém o contrato técnico da rota apenas para segurança/manutenção; não constitui plano de reativação.
 > Controles e limitações: [`docs/seguranca-assistente-fiscal.md`](../docs/seguranca-assistente-fiscal.md).
 > Publicação/rollback: [`docs/roteiro-publicacao.md`](../docs/roteiro-publicacao.md).
 
 ## Arquitetura
 
-O site é estático (GitHub Pages). O Worker Cloudflare expõe duas rotas independentes. A
-consulta à base WLF e a análise de arquivos continuam locais por padrão. A pesquisa
-externa só é acionada por `POST /pesquisar`, depois da autorização não pré-marcada na
-interface; a rota generativa não inicia pesquisa web nem reaproveita histórico ou dados de
-documento para criar uma consulta externa.
+O site é estático (GitHub Pages). A consulta à base WLF e a análise de arquivos continuam locais. A pesquisa externa só é acionada por `POST /pesquisar`, depois da autorização não pré-marcada na interface. A rota generativa legada não está ligada à interface e permanece bloqueada por `AI_PUBLIC_ENABLED=false`.
 
-Fluxo generativo **quando reativado** (atualmente bloqueado por `AI_PUBLIC_ENABLED=false`):
+## Rota generativa legada (bloqueada; não faz parte do produto público)
 
 1. O navegador recupera até 6 referências públicas da base WLF e prepara a pergunta e o
    contexto de sessão. A interface apresenta checkbox exclusivo, não pré-marcado, que
