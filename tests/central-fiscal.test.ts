@@ -21,4 +21,6 @@ test('Central Fiscal oferece dossiê local real, com escopo de privacidade expl�
   assert.match(PAGINA_DOSSIE, /armazenamento\s+local deste navegador/);
   assert.match(PAGINA_DOSSIE, /não armazena perguntas, histórico/i);
   assert.match(PAGINA_DOSSIE, /Imprimir ou salvar PDF/);
+  assert.match(PAGINA_DOSSIE, /Exportar JSON/);
+  assert.match(PAGINA_DOSSIE, /Importar JSON/);
 });
