@@ -46,7 +46,6 @@ const pesquisaEndpoint = (() => {
     return url.protocol === 'https:' && url.pathname.replace(/\/+$/, '') === '/pesquisar' ? url.href : '';
   } catch { return ''; }
 })();
-})();
 ---
 
 <FerramentaLayout
@@ -85,13 +84,13 @@ const pesquisaEndpoint = (() => {
         <Icon name="lock" size={17} />
         <p>
           <strong>Privacidade:</strong>
-          ' sua pergunta e os arquivos permanecem locais por padrão. Se você autorizar a pesquisa pública, somente o texto da pergunta seguirá ao serviço de pesquisa; histórico e arquivos nunca são enviados.'
+          Sua pergunta e os arquivos permanecem locais por padrão. Se você autorizar a pesquisa pública, somente o texto da pergunta seguirá ao serviço de pesquisa; histórico e arquivos nunca são enviados.
         </p>
       </div>
       <div class="assistente-privacidade assistente-privacidade--alerta" role="status">
         <Icon name="shield" size={17} />
         <p><strong>Pesquisa protegida:</strong> a consulta na base WLF é local. A pesquisa pública externa é independente, opcional e exige autorização explícita para cada busca. Nenhum histórico ou arquivo é enviado.</p>
-      </div>      )}
+      </div>
     </section>
 
     <section class="assistente-atividades" aria-labelledby="assistente-atividades-titulo">
@@ -369,8 +368,6 @@ const pesquisaEndpoint = (() => {
           <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
         </div>
         <p class="assistente-eco" data-assistente-eco></p>
-        <div class="assistente-historico" data-assistente-historico aria-live="polite"></div>
-
         <div class="assistente-fallback">
           <h3 class="assistente-bloco-titulo" data-assistente-fallback-titulo>Referência da base WLF</h3>
           <div class="assistente-resposta" data-assistente-resposta hidden></div>
