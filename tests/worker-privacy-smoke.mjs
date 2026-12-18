@@ -64,6 +64,7 @@ const publicRoutes = [
   { path: '/servicos-e-planos', label: 'serviços e planos' },
   { path: '/contato', label: 'contato' },
   { path: '/ferramentas', label: 'ferramentas' },
+  { path: '/central-fiscal', label: 'Central Fiscal' },
   { path: '/ferramentas/dossie-pesquisa', label: 'dossiê de pesquisa' },
   { path: '/fontes-e-tabelas', label: 'fontes e tabelas' },
   { path: '/radar-tributario', label: 'Radar Tributário' },
