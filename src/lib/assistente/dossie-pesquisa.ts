@@ -37,14 +37,14 @@ function urlExternaSegura(valor: unknown): string | null {
   if (typeof valor !== 'string') return null;
   try {
     const url = new URL(valor);
-    return url.protocol === 'https:' ? url.href : null;
+    return url.protocol === 'https:' && Boolean(url.hostname) && !url.username && !url.password ? url.href : null;
   } catch {
     return null;
   }
 }
 
 function caminhoWlfSeguro(valor: unknown): string | null {
-  if (typeof valor !== 'string' || !valor.startsWith('/') || valor.startsWith('//') || valor.includes('\\')) {
+  if (typeof valor !== 'string' || !valor.startsWith('/') || valor.startsWith('//') || valor.includes('\\') || /\\s/.test(valor)) {
     return null;
   }
   return valor.slice(0, 500);
