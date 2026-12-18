@@ -111,6 +111,15 @@ if (verificarSiteCompleto) {
   assert.match(dossieHtml, /armazenamento local deste navegador/i);
   assert.match(dossieHtml, /Exportar JSON/i);
   assert.match(dossieHtml, /Importar JSON/i);
+  const scriptsDossie = [...dossieHtml.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)].map((match) => match[1]);
+  const bundlesDossie = await Promise.all(scriptsDossie.map(async (src) => {
+    const url = new URL(src, siteOrigin);
+    if (url.origin !== siteOrigin) return '';
+    const response = await fetch(url, { headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(15000) });
+    return response.ok ? response.text() : '';
+  }));
+  assert.ok(bundlesDossie.some((bundle) => bundle.includes('Copiar referência')),
+    'A ação Copiar referência não foi encontrada nos scripts publicados do Dossiê.');
   
 }
 
