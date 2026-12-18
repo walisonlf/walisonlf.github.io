@@ -50,6 +50,7 @@ jobs:
           npm run fontes:monitorar -- --fonte=cfop --dry-run --json | tee relatorio-fontes-cfop.json
 
       - name: Monitorar Ajuste SINIEF 39/2025 (dry-run, somente leitura)
+        if: always()
         run: |
           set -o pipefail
           npm run fontes:monitorar -- --fonte=cfop-ajuste-39-25 --dry-run --json | tee relatorio-fontes-cfop-ajuste-39-25.json
