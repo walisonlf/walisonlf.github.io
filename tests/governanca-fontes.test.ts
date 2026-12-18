@@ -210,4 +210,7 @@ test('Governança: fontesDeReferencia continua selecionando fontes oficiais do t
     assert.equal(dominioOficial(fonte.url), true);
     assert.equal(validarGovernancaFonte(fonte, { hoje: HOJE, exigirDominioOficial: true }).length, 0);
   }
+  const operacao = fontesDeReferencia('Analisar uma operação venda de mercadoria com ICMS-ST', 5);
+  assert.ok(operacao.some((fonte) => fonte.id === 'ref-lc-214-2025'), 'LC 214/2025 deve permanecer como fundamento transversal em análise operacional');
+  assert.ok(operacao.some((fonte) => fonte.id === 'ref-confaz' || fonte.id === 'ref-cfop-anexo-ii'));
 });
