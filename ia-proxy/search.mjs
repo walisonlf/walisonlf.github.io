@@ -238,8 +238,8 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
     });
   }
   // Consulta atos primários mesmo quando o índice trouxe resultados. Assim,
-  // uma busca secundária não ocupa o lugar da norma oficial nem deixa o modelo
-  // trabalhar apenas com título/resumo quando o texto normativo está acessível.
+  // uma busca secundária não ocupa o lugar da norma oficial nem deixa a pesquisa
+  // depender apenas de título/resumo quando o texto normativo está acessível.
   const fontesDiretas = await pesquisarFontesDiretasReforma(pergunta, fetchImpl);
   for (const fonte of fontesDiretas) {
     const existente = resultados.findIndex((item) => item.fonteUrl === fonte.fonteUrl);
