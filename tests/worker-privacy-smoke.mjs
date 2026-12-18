@@ -108,6 +108,8 @@ if (verificarSiteCompleto) {
   assert.match(dossieHtml, /Dossiê de Pesquisa Fiscal/i);
   assert.match(dossieHtml, /não armazena perguntas, histórico,\s*XML, CSV, SPED, dados pessoais/i);
   assert.match(dossieHtml, /armazenamento local deste navegador/i);
+  assert.match(dossieHtml, /Exportar JSON/i);
+  assert.match(dossieHtml, /Importar JSON/i);
   
 }
 
