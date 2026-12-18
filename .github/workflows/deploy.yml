@@ -21,6 +21,7 @@ concurrency:
 jobs:
   build:
     name: Verificar e construir
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +41,9 @@ jobs:
 
       - name: Rodar testes
         run: npm run test
+
+      - name: Verificar integridade das tabelas oficiais
+        run: npm run tabelas:verificar
 
       - name: Build
         run: npm run build
@@ -64,6 +68,7 @@ jobs:
   deploy:
     name: Publicar no Pages
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
