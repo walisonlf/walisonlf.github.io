@@ -9,10 +9,10 @@ const DOMINIOS_OFICIAIS = [
 ];
 const TEMAS_BUSCA = [
   {
-    id: 'reforma',
-    padrao: /\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo|lc 214|ec 132)\b/i,
-    termos: 'IBS CBS LC 214/2025 EC 132/2023 Imposto Seletivo',
-    dominios: ['planalto.gov.br', 'gov.br', 'confaz.fazenda.gov.br', 'in.gov.br', 'sped.rfb.gov.br'],
+    id: 'classificacao',
+    padrao: /\b(ncm|cest|cfop|cclasstrib|cst|classifica[cç][aã]o fiscal)\b/i,
+    termos: 'NCM CEST CFOP cClassTrib CST tabela oficial classificação fiscal',
+    dominios: ['gov.br', 'confaz.fazenda.gov.br', 'sped.rfb.gov.br', 'nfe.fazenda.gov.br', 'siscomex.gov.br'],
   },
   {
     id: 'difal',
@@ -24,12 +24,6 @@ const TEMAS_BUSCA = [
     id: 'icms-st',
     padrao: /\b(icms.?st|substitui[cç][aã]o tribut[aá]ria|mva|margem de valor agregado|conv[eê]nio icms|protocolo icms)\b/i,
     termos: 'ICMS ST substituição tributária Convênio ICMS Protocolo ICMS CEST',
-    dominios: ['confaz.fazenda.gov.br', 'gov.br', 'planalto.gov.br', 'in.gov.br'],
-  },
-  {
-    id: 'icms',
-    padrao: /\bicms\b/i,
-    termos: 'ICMS legislação estadual regulamento convênio ajuste SINIEF',
     dominios: ['confaz.fazenda.gov.br', 'gov.br', 'planalto.gov.br', 'in.gov.br'],
   },
   {
@@ -45,10 +39,16 @@ const TEMAS_BUSCA = [
     dominios: ['sped.rfb.gov.br', 'gov.br', 'in.gov.br', 'planalto.gov.br'],
   },
   {
-    id: 'classificacao',
-    padrao: /\b(ncm|cest|cfop|cclasstrib|cst|classifica[cç][aã]o fiscal)\b/i,
-    termos: 'NCM CEST CFOP cClassTrib CST tabela oficial classificação fiscal',
-    dominios: ['gov.br', 'confaz.fazenda.gov.br', 'sped.rfb.gov.br', 'nfe.fazenda.gov.br'],
+    id: 'reforma',
+    padrao: /\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo|lc 214|ec 132)\b/i,
+    termos: 'IBS CBS LC 214/2025 EC 132/2023 Imposto Seletivo',
+    dominios: ['planalto.gov.br', 'gov.br', 'confaz.fazenda.gov.br', 'in.gov.br', 'sped.rfb.gov.br'],
+  },
+  {
+    id: 'icms',
+    padrao: /\bicms\b/i,
+    termos: 'ICMS legislação estadual regulamento convênio ajuste SINIEF',
+    dominios: ['confaz.fazenda.gov.br', 'gov.br', 'planalto.gov.br', 'in.gov.br'],
   },
 ];
 
