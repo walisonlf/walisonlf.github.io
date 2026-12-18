@@ -215,11 +215,6 @@ export function importarDossiePesquisa(
   let ignoradas = Math.max(0, objeto.fontes.length - 500);
   let limiteAtingido = false;
   for (const item of objeto.fontes.slice(0, 500)) {
-    if (mapa.size >= LIMITE_FONTES_DOSSIE) {
-      ignoradas += 1;
-      limiteAtingido = true;
-      continue;
-    }
     const registro = item && typeof item === 'object' ? item as Record<string, unknown> : {};
     const normalizada = normalizarFonteDossie(
       item,
@@ -227,6 +222,11 @@ export function importarDossiePesquisa(
     );
     if (!normalizada || mapa.has(normalizada.chave)) {
       ignoradas += 1;
+      continue;
+    }
+    if (mapa.size >= LIMITE_FONTES_DOSSIE) {
+      ignoradas += 1;
+      limiteAtingido = true;
       continue;
     }
     mapa.set(normalizada.chave, normalizada);
