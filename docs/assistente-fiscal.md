@@ -8,10 +8,14 @@
 
 O Assistente Fiscal está **publicado no site público** e opera em **modo protegido**. A publicação do site e do Worker foi concluída em 18/12/2026 (merge `445120dfa745094bab1b03602acadf387348b816`; PR #57). O smoke test pós-deploy acessou a página pública, confirmou a consulta local e a leitura local de XML e verificou que o Worker rejeita POST sem chamar o provedor. A análise generativa externa por IA continua **temporariamente suspensa** por padrão:
 
-- **Worker:** `AI_PUBLIC_ENABLED = "false"` no `wrangler.toml`. Sem `"true"` explícito, o
-  handler responde HTTP **503** `ia_temporariamente_desativada` antes de ler o corpo,
-  aplicar limite de uso, pesquisar fontes externas ou chamar o provedor. Não há fallback
-  silencioso para outro provedor.
+- **Worker — IA generativa:** `AI_PUBLIC_ENABLED = "false"` no `wrangler.toml`. A rota
+  generativa `POST /` responde HTTP **503** `ia_temporariamente_desativada` antes de ler
+  o corpo, consultar fontes ou chamar o modelo. Não há fallback silencioso.
+- **Worker — pesquisa pública:** a rota separada `POST /pesquisar` pode pesquisar fontes
+  externas quando `WEB_SEARCH_ENABLED = "true"`. Ela aceita somente `{consulta}` com
+  até 400 caracteres, bloqueia padrões reconhecíveis de PII, aplica limite local de
+  4 consultas/minuto por cliente e 30/minuto por isolate e devolve até quatro fontes
+  HTTPS permitidas. Não chama modelo generativo.
 - **Site:** compilado com `PUBLIC_IA_ENABLED=false` no workflow `deploy.yml`, sem
   `PUBLIC_IA_ENDPOINT`. A página não embute o endpoint do Worker e exibe o aviso “Modo
   protegido temporário”.
