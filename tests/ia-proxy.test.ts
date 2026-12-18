@@ -860,13 +860,13 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
           const chave = id + ':' + body.route + ':' + inicio;
           const count = contadores.get(chave) ?? 0;
           if (count >= body.limit) {
-            return Response.json({
+            return {
               allowed: false,
               retryAfter: Math.ceil((inicio + body.windowMs - body.now) / 1000),
-            });
+            };
           }
           contadores.set(chave, count + 1);
-          return Response.json({ allowed: true, count: count + 1 });
+          return { allowed: true, count: count + 1 };
         },
       };
     },
