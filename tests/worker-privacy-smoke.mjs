@@ -100,6 +100,30 @@ const paginasPublicas = await Promise.all(rotasParaVerificar.map(async ({ path, 
 }));
 console.log('APROVADO: ' + paginasPublicas.length + ' páginas públicas responderam HTTP 200 com idioma, SEO, canonical, navegação, conteúdo principal e rodapé.');
 if (verificarSiteCompleto) {
+  const centralResponse = await fetch(new URL('/central-fiscal', siteOrigin), {
+    headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
+    signal: AbortSignal.timeout(20000),
+  });
+  assert.equal(centralResponse.status, 200, 'Central Fiscal indisponível.');
+  const centralHtml = await centralResponse.text();
+  const linksInternos = [...centralHtml.matchAll(/href=["']([^"']+)["']/gi)]
+    .map((match) => match[1])
+    .filter((href) => href.startsWith('/') && !href.startsWith('//'))
+    .map((href) => new URL(href, siteOrigin))
+    .filter((url) => url.origin === siteOrigin)
+    .map((url) => url.pathname)
+    .filter((path, index, paths) => paths.indexOf(path) === index);
+  const verificacoesLinks = await Promise.all(linksInternos.map(async (path) => {
+    const response = await fetch(new URL(path, siteOrigin), {
+      headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
+      signal: AbortSignal.timeout(15000),
+    });
+    assert.equal(response.status, 200, 'Link interno da Central Fiscal indisponível: ' + path);
+    return path;
+  }));
+  console.log('APROVADO: ' + verificacoesLinks.length + ' destinos internos da Central Fiscal responderam HTTP 200.');
+}
+if (verificarSiteCompleto) {
   const dossieResponse = await fetch(new URL('/ferramentas/dossie-pesquisa', siteOrigin), {
     headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
     signal: AbortSignal.timeout(20000),
