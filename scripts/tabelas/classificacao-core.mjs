@@ -107,12 +107,19 @@ export function compararClassificacao(atual, nova) {
   const adicionados = [...novaCls.keys()].filter((codigo) => !atualCls.has(codigo)).sort();
   const removidos = [...atualCls.keys()].filter((codigo) => !novaCls.has(codigo)).sort();
   const vinculosAlterados = [];
-  let descricoesDiferentes = 0;
+  const descricoesAlteradas = [];
   for (const [codigo, novo] of novaCls) {
     const anterior = atualCls.get(codigo);
     if (!anterior) continue;
     if (anterior.cst !== novo.cst) vinculosAlterados.push({ codigo, de: anterior.cst, para: novo.cst });
-    if (anterior.nome !== novo.nome) descricoesDiferentes += 1;
+    if (anterior.nome !== novo.nome) {
+      descricoesAlteradas.push({
+        tipo: 'cClassTrib',
+        codigo,
+        de: anterior.nome,
+        para: novo.nome,
+      });
+    }
   }
   const atualCst = new Map((atual.cst ?? []).map(([codigo, descricao]) => [codigo, descricao]));
   const novoCst = new Map((nova.cst ?? []).map(([codigo, descricao]) => [codigo, descricao]));
@@ -120,8 +127,16 @@ export function compararClassificacao(atual, nova) {
   const cstRemovidos = [...atualCst.keys()].filter((codigo) => !novoCst.has(codigo)).sort();
   for (const [codigo, descricao] of novoCst) {
     const anterior = atualCst.get(codigo);
-    if (anterior !== undefined && anterior !== descricao) descricoesDiferentes += 1;
+    if (anterior !== undefined && anterior !== descricao) {
+      descricoesAlteradas.push({
+        tipo: 'CST',
+        codigo,
+        de: anterior,
+        para: descricao,
+      });
+    }
   }
+  descricoesAlteradas.sort((a, b) => a.tipo.localeCompare(b.tipo) || a.codigo.localeCompare(b.codigo));
   const estruturalMudou = adicionados.length > 0 || removidos.length > 0 || vinculosAlterados.length > 0 ||
     cstAdicionados.length > 0 || cstRemovidos.length > 0;
   return {
@@ -130,7 +145,8 @@ export function compararClassificacao(atual, nova) {
     vinculosAlterados,
     cstAdicionados,
     cstRemovidos,
-    descricoesDiferentes,
+    descricoesAlteradas,
+    descricoesDiferentes: descricoesAlteradas.length,
     estruturalMudou,
   };
 }
