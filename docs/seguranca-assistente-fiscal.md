@@ -13,14 +13,14 @@ absoluta nem disponibilidade de serviços externos.
 
 | Risco / requisito | Controle atual | Estado | Pendência / limite |
 |---|---|---|---|
-| Publicação com pesquisa pública separada | Site e Worker publicados; `POST /pesquisar` é independente, habilitado por `WEB_SEARCH_ENABLED=true`, exige checkbox não pré-marcado e envia somente a pergunta atual (até 400 caracteres); `POST /` permanece bloqueado por `AI_PUBLIC_ENABLED=false` | Implementado; smoke de pesquisa externa real incluído no deploy | Rate limit é por isolate, não durável/global; retenção de DuckDuckGo/sites de destino não auditada; IA generativa continua suspensa |
+| Publicação com pesquisa pública separada | `POST /pesquisar` é independente, exige checkbox não pré-marcado e envia somente a pergunta atual (até 400 caracteres); `POST /` permanece bloqueado por `AI_PUBLIC_ENABLED=false` | Implementado; smoke de pesquisa externa real incluído no deploy | Retenção de DuckDuckGo/sites de destino não auditada; IA generativa continua suspensa |
 | Abuso por origem arbitrária | `Origin` obrigatória em POST/OPTIONS; allowlist `ALLOWED_ORIGIN`; 403 sem Origin permitida | Implementado e testado (fail-closed) | `Origin`/CORS não é autenticação nem rate limit |
 | Dados pessoais em texto livre | 10 padrões de PII rejeitados no Worker em pergunta, histórico, trechos e alertas; erro 400 específico | Implementado e testado | Regex não detecta nomes/endereços/texto livre sem padrão; não declarar remoção total |
 | Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
 | XML de NF-e enviado a terceiros | Leitura exclusivamente local no navegador, sem consentimento/envio; limpeza manual | Implementado e testado | Não substitui validação fiscal/assinatura/SEFAZ |
 | Logs com payload/PII | `[observability]` desativado no `wrangler.toml`; código sem `console.log` de payload | Configurado no repositório | Logs de borda da conta Cloudflare não são auditáveis sem acesso ao painel |
-| Abuso / força bruta / custo | Pesquisa pública: 4/min por cliente e 30/min por isolate; rota generativa: 8/min cliente e 40/min isolate (ambos em memória) | Parcial | Não é durável nem global; distribuição de requisições pode contornar; Turnstile/quotas globais pendentes para IA generativa |
-| Rate limit durável | Nenhum | Pendente | Especificado no plano de reativação; não habilitar serviço pago sem autorização |
+| Abuso / força bruta / custo | Rate limit preparado com Durable Object SQLite: pesquisa 4/min por cliente + 30/min global; geração 8/min por cliente + 40/min global; contador guarda rota/janela/quantidade; chave do cliente usa SHA-256 | Implementado no PR de preparação; aguardando deploy e smoke real no Worker | Turnstile, quotas diárias/mensais, teto global de tokens/custo e monitoramento continuam pendentes |
+| Rate limit durável | Classe SQLite e binding `WLF_RATE_LIMITER` implementados; configuração exige binding e falha fechada quando ausente/indisponível | Aguardando implantação e evidência em produção | O teste atual usa namespace SQL simulado; precisa comprovar comportamento no Cloudflare entre isolates |
 | Retenção/DPA/LGPD | Não auditados | Pendente | Depende de Cloudflare/NVIDIA e revisão jurídica |
 | Pesquisa externa e fontes | Rota `POST /pesquisar` consulta DuckDuckGo e fontes HTTPS allowlisted; valida domínio no retorno, limita 4 resultados e distingue texto da página de título/resumo do índice | Implementado no modo pesquisa-only | Dependência de disponibilidade do índice/páginas, datas de publicação podem não estar disponíveis, retenção do terceiro não auditada |
 
@@ -48,13 +48,14 @@ absoluta nem disponibilidade de serviços externos.
   pessoais são ignorados e não aparecem no resultado; NCM e cClassTrib são conferidos
   contra as mesmas tabelas oficiais, além de formato, duplicidade e CST/CSOSN simultâneos.
 - **Worker Cloudflare (duas rotas independentes):** origem `Origin` é validada antes de
-  qualquer corpo; `OPTIONS` permitido responde 204. `POST /pesquisar` é controlado por
-  `WEB_SEARCH_ENABLED=true`, aceita apenas `{consulta}` (até 400 caracteres), recusa PII
-  reconhecível, limita 4/min por cliente e 30/min por isolate, consulta o índice público e
+  qualquer corpo; `OPTIONS` permitido responde 204. `POST /pesquisar` aceita apenas
+  `{consulta}` (até 400 caracteres), recusa PII reconhecível, usa pesquisa externa e
   devolve até quatro resultados HTTPS da allowlist sem chamar IA. `POST /` é a rota
   generativa e continua respondendo 503 quando `AI_PUBLIC_ENABLED=false`, antes de ler
-  corpo, pesquisar contexto ou chamar NVIDIA. A chave `AI_API_KEY`, quando existir, fica
-  como secret e nunca vai ao navegador.
+  corpo, chamar Workers AI ou qualquer provedor. A rota generativa recebe somente fontes
+  locais WLF; ela não chama pesquisa externa nem usa histórico/documento para formar
+  consultas de busca. O binding Cloudflare Workers AI está preparado para Gemma 4, sem
+  chave NVIDIA no frontend.
 - **Fluxo generativo futuro (somente após reativação aprovada):** o navegador poderá
   encaminhar pergunta, histórico e trechos públicos para o Worker/NVIDIA com consentimento
   granular, após cumprir os 20 itens do plano. A rota generativa segue bloqueada; a
@@ -196,17 +197,17 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
   - Nenhuma credencial, ID de conta, valor de tarifa ou serviço pago foi criado/inventado
     nesta fase. O passo a passo está em [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md).
 
-## 9. Governança NVIDIA e Cloudflare (pendências externas)
+## 9. Governança Cloudflare Workers AI e fornecedores (pendências externas)
 
 | Item | Situação atual | Necessário antes de reativar |
 |---|---|---|
-| Modelo | `nvidia/nemotron-3.5-super-vl-120b-a12b` (configurado em `wrangler.toml`; lista em `AI_MODEL` permite fallback) | Confirmar disponibilidade, versão, limites e termos vigentes |
-| Endpoint | `https://integrate.api.nvidia.com/v1` (chat/completions em streaming SSE) | Revisar contrato/termos e eventuais mudanças de endpoint |
-| Autenticação | `AI_API_KEY` como secret no Worker Cloudflare; nunca no navegador | Confirmar rotação, escopo e acesso mínimo |
-| Dados que seriam enviados | Pergunta sanitizada, até 8 mensagens de histórico da sessão, até 6 trechos públicos e resultados de pesquisa externa (sem XML no modo atual) | Revisar base legal e necessidade; não reintroduzir XML |
-| Tokens / timeout | `AI_MAX_TOKENS = "6000"`, `AI_TIMEOUT_MS = "150000"`, orçamento de busca e limite de corpo 48.000 bytes | Medir consumo real e definir orçamentos mensais/diários |
-| Custos | Catálogo indicava modelo gratuito na revisão, sem garantia; nenhum valor estimado | Confirmar tarifas oficiais e definir teto/alerta de gasto |
-| Retenção / logs | Não informada/auditada; `[observability]` desativado no repositório | Obter política de retenção/descarte e DPA; confirmar no painel |
+| Modelo | `@cf/google/gemma-4-26b-a4b-it` configurado no binding `AI` do PR de preparação; IA pública continua bloqueada | Confirmar disponibilidade, limites, qualidade fiscal e termos/licença |
+| Endpoint | Binding interno `env.AI.run()`; sem URL externa e sem chave NVIDIA | Validar comportamento, disponibilidade e limites na conta |
+| Autenticação | Binding Cloudflare Workers AI; caminho NVIDIA legado exige confirmação explícita de assinatura de produção | Confirmar permissões mínimas e impedir uso de chave de avaliação em produção |
+| Dados que seriam enviados | Pergunta sanitizada, até 8 mensagens de histórico e até 6 trechos públicos locais; nenhum XML/CSV/SPED; a geração não inicia pesquisa externa | Consentimento generativo próprio, minimização, base legal e revisão do conteúdo antes do primeiro envio |
+| Tokens / timeout | `AI_MAX_TOKENS = "6000"`; `AI.run()` ainda não tem timeout/cancelamento validado; corpo limitado a 48.000 bytes | Medir uso e latência; definir timeout, orçamentos por chamada/dia/mês e comportamento de cancelamento |
+| Custos | Modelo possui preço público por token; nenhum consumo real foi medido nem teto configurado | Confirmar preço no painel, definir teto e alertas; não prometer custo zero |
+| Retenção / logs | Cloudflare documenta zero data retention para inferência padrão não stateful e não uso de conteúdo para treinamento, com exceções e metadados operacionais; configuração local desativa observabilidade | Revisar contrato/DPA, exceções, logs externos da conta e retenção; confirmar no painel |
 | DPA / LGPD | Não revisado; nenhuma conformidade jurídica declarada | Revisão jurídica de base legal, consentimento granular e transferência internacional |
 | Pesquisa externa | DuckDuckGo HTML + allowlist de domínios HTTPS (`ia-proxy/search.mjs`) | Revisar rastreabilidade, avisos de bloqueio e conformidade |
 
@@ -215,16 +216,18 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
 - Sem acesso ao painel Cloudflare/DNS/Workers, não é possível auditar logs externos,
   alterar WAF/Turnstile nem verificar se a configuração publicada corresponde ao
   repositório até o deploy autorizado.
-- O rate limit em memória não protege contra abuso distribuído; sem Turnstile/quotas, a
-  reativação pública não deve ocorrer.
+- O Durable Object SQLite foi adicionado ao PR de preparação. Até deploy e smoke real,
+  não há evidência de que o namespace esteja operacional na conta Cloudflare. Mesmo após
+  isso, Turnstile, quotas diárias/mensais, orçamento agregado e alertas continuam necessários.
 - O bloqueio de PII é heurístico e cobre formatos reconhecíveis; não cobre nomes,
   endereços ou texto livre sem padrão. A minimização do contrato é parte do controle.
 - A validação estrutural da saída reduz respostas inventadas, mas não certifica correção
   jurídica nem substitui validação humana.
 - O Worker continua com `workers_dev = true` e endpoint público em `workers.dev`.
-  `POST /` segue em 503 sem chamar provedor enquanto `AI_PUBLIC_ENABLED=false`, porém
+  `POST /` segue em 503 sem chamar modelo enquanto `AI_PUBLIC_ENABLED=false`.
   `POST /pesquisar` faz chamadas externas ao índice e às páginas permitidas quando
-  `WEB_SEARCH_ENABLED=true`; o limitador em memória não impede abuso distribuído.
+  `WEB_SEARCH_ENABLED=true`; o rate limit durável está em preparação e ainda precisa de
+  prova de deploy/funcionamento na conta.
 - O segredo do Radar (`RADAR_PR_TOKEN`) não está configurado neste ambiente; sem ele o
   workflow do Radar não publica PRs (apenas aviso), e nenhum push direto em `main` ocorre.
 - A regressão de ID longo pertence ao contrato generativo e só poderá ser confirmada
