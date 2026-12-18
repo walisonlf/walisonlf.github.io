@@ -20,6 +20,7 @@ O módulo guarda somente os campos abaixo:
 - trecho público exibido na pesquisa (até 1.100 caracteres);
 - termos correspondentes (até 10);
 - contexto de recuperação, quando disponível;
+- data/hora da consulta externa, quando fornecida pelo serviço (identificada como data da consulta, não de publicação);
 - categoria (base WLF ou pesquisa pública);
 - data/hora em que a referência foi adicionada.
 
