@@ -21,6 +21,7 @@ test('cabeçalho: página inicial tem acesso direto em telas móveis e desktop',
   assert.match(header, /\.navegacao__item--inicio\s*\{[\s\S]*?display: none/);
   assert.match(header, /@media \(min-width: 1024px\)[\s\S]*?\.header-home-mobile\s*\{[\s\S]*?display: none/);
   assert.match(header, /@media \(min-width: 1024px\)[\s\S]*?\.navegacao__item--inicio\s*\{[\s\S]*?display: block/);
+  assert.match(header, /@media \\(max-width: 380px\\)[\\s\\S]*?padding-inline: 1rem[\\s\\S]*?header-home-mobile/);
   assert.match(icon, /home: '<path/);
 });
 
