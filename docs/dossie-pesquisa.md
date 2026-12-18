@@ -33,6 +33,7 @@ adicionais recebidas não são gravadas.
 
 - Armazenamento: `localStorage` do navegador e perfil/dispositivo atual.
 - Limite: 50 referências por dossiê.
+- Importação: arquivos JSON de até 250 KB; itens inválidos, duplicados ou além do limite são ignorados.
 - Não há sincronização automática entre dispositivos, conta de usuário, API ou envio à WLF.
 - Exportação/importação JSON é manual, iniciada pelo usuário; o arquivo é criado/lido localmente e nunca enviado a servidor.
 - Os dados permanecem até o visitante removê-los, limpar o dossiê ou apagar os dados
