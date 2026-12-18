@@ -404,6 +404,27 @@ export type PayloadIA = {
   schemaVersao: 1;
 };
 
+/**
+ * Remove padrões óbvios de dado pessoal da natureza da operação antes de
+ * qualquer envio. O campo é texto livre do XML e pode conter nome, CPF/CNPJ
+ * ou e-mail por decisão do emitente; os demais campos do resumo são códigos,
+ * UFs, alíquotas e valores agregados.
+ */
+export function sanitizarNaturezaOperacao(texto: string | null): string | null {
+  if (typeof texto !== 'string') return null;
+  const limpo = texto
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/gi, '[email]')
+    .replace(/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, '[documento]')
+    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[documento]')
+    .replace(/\b\d{6,}\b/g, '[numero]')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80)
+    .trim();
+  return limpo.length >= 2 ? limpo : null;
+}
+
 /** Monta o payload mínimo. O XML original nunca é incluído; somente o resumo fiscal extraído localmente. */
 export function montarPayloadIA(
   pergunta: string,
@@ -437,11 +458,15 @@ export function montarPayloadIA(
     }))
     .filter((mensagem) => mensagem.content.length > 0);
 
+  const documentoSeguro = documento
+    ? { ...documento, naturezaOperacao: sanitizarNaturezaOperacao(documento.naturezaOperacao) }
+    : null;
+
   return {
     pergunta: perguntaLimpa,
     trechos,
     historico: contexto,
-    ...(documento ? { documento } : {}),
+    ...(documentoSeguro ? { documento: documentoSeguro } : {}),
     locale: 'pt-BR',
     schemaVersao: 1,
   };

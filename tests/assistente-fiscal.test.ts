@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { validarPayload as validarPayloadProxy } from '../ia-proxy/lib.mjs';
 
 import { montarBaseAssistente, type NoticiaBaseAssistente } from '../src/lib/assistente-base.ts';
+import { extrairResumoNFe } from '../src/lib/nfe-xml.ts';
 import {
   LIMITE_PERGUNTA,
   LIMITACOES_ASSISTENTE,
@@ -18,6 +20,8 @@ import {
   type EntradaAssistente,
   type TipoEntradaAssistente,
 } from '../src/lib/assistente-fiscal.ts';
+
+const XML_NFE = readFileSync(new URL('./fixtures/nfe-ficticia-55.xml', import.meta.url), 'utf8');
 
 const NOTICIAS_FIXTURE: NoticiaBaseAssistente[] = [
   {
@@ -288,6 +292,45 @@ test('assistente: payload real da base WLF atende ao contrato do Worker e ao lim
     assert.ok(payload.trechos.length <= 6);
     assert.ok(new TextEncoder().encode(JSON.stringify(payload)).length <= 24000);
   }
+});
+
+test('assistente: ids longos de publicações do Radar são aceitos pelo contrato do Worker', () => {
+  const idNoticia = '2026-12-17-retencao-de-4-8-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-ant-2e10bb7e';
+  const noticia = {
+    ...NOTICIAS_FIXTURE[0]!,
+    id: idNoticia,
+    titulo: 'Retenção de IR na terceirização de mão de obra',
+  };
+  const baseComIdLongo = montarBaseAssistente({ noticias: [noticia] });
+  const entrada = baseComIdLongo.find((item) => item.id === `radar-${idNoticia}`);
+  assert.ok(entrada, 'entrada do Radar com id longo deve existir');
+  const payload = montarPayloadIA('Retenção de IR na terceirização', [entrada]);
+  assert.ok(payload);
+  assert.ok(payload.trechos[0]!.id.length > 80, 'o caso de regressão precisa de id acima de 80');
+  const validacao = validarPayloadProxy(payload);
+  assert.equal(
+    validacao.ok,
+    true,
+    validacao.ok ? '' : 'Worker rejeitou id longo do Radar: ' + validacao.erro,
+  );
+});
+
+test('assistente: resumo XML não envia CPF, CNPJ, e-mail ou número longo na natureza da operação', () => {
+  const xmlComDadosPessoais = XML_NFE.replace(
+    'VENDA DE MERCADORIA',
+    'VENDA MARIA CPF 123.456.789-09 CNPJ 12.345.678/0001-99 a@b.com PED 123456789',
+  );
+  const documento = extrairResumoNFe(xmlComDadosPessoais);
+  const payload = montarPayloadIA('Analise o XML', [], [], documento);
+  assert.ok(payload?.documento);
+  const natureza = payload.documento.naturezaOperacao ?? '';
+  assert.match(natureza, /VENDA MARIA/);
+  assert.equal(natureza.includes('123.456.789-09'), false, 'CPF não deve sair no resumo');
+  assert.equal(natureza.includes('12.345.678/0001-99'), false, 'CNPJ não deve sair no resumo');
+  assert.equal(natureza.includes('a@b.com'), false, 'e-mail não deve sair no resumo');
+  assert.equal(natureza.includes('123456789'), false, 'número longo não deve sair no resumo');
+  const validacao = validarPayloadProxy(payload);
+  assert.equal(validacao.ok, true, validacao.ok ? '' : validacao.erro);
 });
 
 test('assistente: validação da resposta de IA rejeita fonte ausente, URL externa e HTML', () => {

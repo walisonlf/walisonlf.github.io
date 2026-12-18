@@ -159,6 +159,15 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
     assert.equal(ok.payload.trechos.length, 1);
   }
 
+  const idLongoDoRadar = 'radar-2026-12-17-retencao-de-4-8-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-ant-2e10bb7e';
+  assert.ok(idLongoDoRadar.length > 80);
+  const comIdLongo = validarPayload({
+    ...PAYLOAD,
+    trechos: [{ ...TRECHOS[0], id: idLongoDoRadar }],
+  });
+  assert.equal(comIdLongo.ok, true, 'ids reais do Radar com mais de 80 caracteres devem ser aceitos');
+  if (comIdLongo.ok) assert.equal(comIdLongo.payload.trechos[0]?.id, idLongoDoRadar);
+
   const pesquisaSemBase = validarPayload({ ...PAYLOAD, trechos: [] });
   assert.equal(pesquisaSemBase.ok, true, 'consulta sem resultado local deve permitir pesquisa externa');
 
@@ -184,6 +193,7 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
     ['trechos demais', { ...PAYLOAD, trechos: Array.from({ length: 9 }, (_, i) => ({ ...TRECHOS[0], id: `id-${i}` })) }],
     ['trecho sem id', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'x' }] }],
     ['id inválido', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'id com espaço' }] }],
+    ['id longo demais', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], id: 'a'.repeat(161) }] }],
     ['id repetido', { ...PAYLOAD, trechos: [TRECHOS[0], TRECHOS[0]] }],
     ['tipo inválido', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], tipo: 'qualquer' }] }],
     ['url http', { ...PAYLOAD, trechos: [{ ...TRECHOS[0], fonteUrl: 'http://example.com/doc' }] }],

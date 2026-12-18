@@ -252,7 +252,10 @@ export function validarPayload(body) {
     if (!item || typeof item !== 'object' || Array.isArray(item)) {
       return { ok: false, erro: 'trecho_invalido' };
     }
-    if (typeof item.id !== 'string' || !/^[a-z0-9][a-z0-9_-]{1,79}$/i.test(item.id)) {
+    // IDs da base incluem slugs do Radar que passam de 80 caracteres. O
+    // limite de 160 mantém compatibilidade com páginas já publicadas e evita
+    // rejeitar todo o payload por causa de um único identificador longo.
+    if (typeof item.id !== 'string' || !/^[a-z0-9][a-z0-9_-]{1,159}$/i.test(item.id)) {
       return { ok: false, erro: 'id_invalido' };
     }
     if (ids.has(item.id)) return { ok: false, erro: 'id_repetido' };
