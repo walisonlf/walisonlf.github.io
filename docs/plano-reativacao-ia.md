@@ -5,26 +5,28 @@
 - **Status:** PLANO NÃO EXECUTADO — IA externa suspensa por padrão
 - **Documentos relacionados:** [`docs/seguranca-assistente-fiscal.md`](seguranca-assistente-fiscal.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`ia-proxy/README.md`](../ia-proxy/README.md), [`wrangler.toml`](../wrangler.toml)
 
-> Este documento é uma especificação de trabalho e critérios de liberação. Nada aqui foi
-> contratado, configurado, habilitado ou publicado. Nenhuma credencial, ID de serviço,
-> conta, plano pago ou configuração externa foi criada. A reativação da análise externa
-> por IA exige **aprovação formal do responsável** e o cumprimento integral dos 20 itens
-> abaixo. Até lá, o estado padrão é **modo protegido**: nenhuma pergunta, histórico,
-> trecho ou resumo de XML sai do navegador.
+> Este documento trata exclusivamente da **IA generativa pública** (modelo NVIDIA), não da
+> função de pesquisa pública de fontes. A pesquisa-only é um recurso independente: recebe
+> apenas a pergunta atual após autorização específica e não gera resposta por modelo.
+> Nenhuma IA generativa foi reativada. A reativação da análise generativa exige **aprovação
+> formal do responsável** e o cumprimento integral dos 20 itens abaixo. Até lá, o estado
+> padrão do modelo continua bloqueado por `AI_PUBLIC_ENABLED=false`.
 
 ## 1. Estado atual (modo protegido)
 
-- **Worker:** `AI_PUBLIC_ENABLED = "false"` em `wrangler.toml`. Sem `"true"` explícito
-  (comparação case-insensitive), o handler responde HTTP **503** `ia_temporariamente_desativada`
-  antes de ler o corpo, pesquisar fontes externas ou chamar o provedor. Não há fallback
-  silencioso para outro provedor.
-- **Site:** compilado com `PUBLIC_IA_ENABLED=false` no workflow `deploy.yml` e sem
-  `PUBLIC_IA_ENDPOINT`; a página não embute o endpoint do Worker. A consulta usa a base
-  local versionada (122 entradas no build atual, sem os antigos casos fictícios) e a
-  plataforma local de análise (14 atividades, diagnóstico guiado, Central da Reforma,
-  leitura de XML e auditoria de CSV, cálculos e relatórios). A leitura de XML/CSV e a
-  conferência contra as tabelas oficiais de NCM e de classificação tributária do IBS/CBS
-  são exclusivamente locais, sem envio do arquivo ou do resumo.
+- **Worker — IA generativa:** `AI_PUBLIC_ENABLED = "false"` em `wrangler.toml`. A rota
+  `POST /` responde **503** `ia_temporariamente_desativada` antes de ler o corpo, pesquisar
+  contexto ou chamar o modelo. Não há fallback silencioso.
+- **Worker — pesquisa-only:** `POST /pesquisar` é separado e controlado por
+  `WEB_SEARCH_ENABLED=true`. Aceita apenas `{consulta}` até 400 caracteres, rejeita PII
+  reconhecível, tem limitador em memória de 4/min por cliente e 30/min por isolate e
+  devolve até quatro fontes HTTPS permitidas sem chamar modelo generativo.
+- **Site:** compilado com `PUBLIC_IA_ENABLED=false` e sem `PUBLIC_IA_ENDPOINT`; embute
+  apenas `PUBLIC_PESQUISA_ENDPOINT` para `/pesquisar`. A pesquisa é opcional e exige
+  autorização não pré-marcada por consulta. A consulta local usa base versionada (122
+  entradas no build atual) e a plataforma de análise (14 atividades, diagnóstico guiado,
+  Central da Reforma, XML/CSV, cálculos e relatórios). Arquivos permanecem locais e não
+  são transmitidos.
 - **Origem:** `POST` e `OPTIONS` sem cabeçalho `Origin` ou com origem fora de
   `ALLOWED_ORIGIN` recebem **403** antes de qualquer leitura de corpo.
 - **Observabilidade:** bloco `[observability]` do `wrangler.toml` desativado
@@ -42,8 +44,10 @@
 ## 2. Os 20 itens obrigatórios antes de reativar
 
 Cada item só pode ser marcado como **Concluído** com evidência anexada ao registro de
-aprovação (seção 7). Quando houver dependência externa (Cloudflare/NVIDIA/advocacia), ela
-é explicitamente listada como pendência — não é presumida nem contratada por este plano.
+aprovação (seção 7). Esses 20 itens são critérios da IA generativa; a pesquisa-only
+independente tem seus próprios limites documentados e não equivale à liberação do modelo.
+Quando houver dependência externa (Cloudflare/NVIDIA/advocacia), ela é listada como
+pendência — não é presumida nem contratada por este plano.
 
 | Nº | Item | Estado atual (17/12/2026) | Critério de aceite / evidência exigida |
 |---|---|---|---|
@@ -95,8 +99,10 @@ sistema permanece em modo protegido.
 
 ## 4. O que permanece válido durante a suspensão
 
-- Nenhuma pergunta, histórico, trecho ou resumo de XML é enviado a Worker, NVIDIA ou
-  pesquisa externa; o endpoint do Worker não é embutido na página pública.
+- Por padrão, a consulta local não envia dados. Se o usuário marcar a autorização e clicar
+  em pesquisar, somente a pergunta atual (até 400 caracteres) é enviada ao Worker e ao
+  DuckDuckGo; a rota não envia histórico ou arquivos. A IA generativa não recebe dados,
+  e seu endpoint não é embutido na página.
 - A consulta local à base WLF, a recusa honesta, as fontes e os trechos continuam
   disponíveis sem cadastro e sem backend, junto com as 14 atividades da plataforma local.
 - A leitura de XML de NF-e é local (limite de 1 MB, uma NF-e por vez, rejeição de
