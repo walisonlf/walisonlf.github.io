@@ -13,7 +13,7 @@ import {
   validarSaidaIA,
 } from '../ia-proxy/lib.mjs';
 import { criarHandler } from '../ia-proxy/handler.mjs';
-import { pesquisarFontesOficiais } from '../ia-proxy/search.mjs';
+import { classificarUrl, montarConsultaBusca, pesquisarFontesOficiais } from '../ia-proxy/search.mjs';
 import { montarBaseAssistente } from '../src/lib/assistente-base.ts';
 
 const TRECHOS = [
@@ -126,6 +126,31 @@ function respostaProvedor(conteudo: string, status = 200, usage = { prompt_token
     { status, headers: { 'content-type': 'application/json' } },
   );
 }
+
+test('pesquisa externa: classifica os novos portais fiscais oficiais na allowlist', () => {
+  assert.equal(classificarUrl('https://portalunico.siscomex.gov.br/classif/#/nomenclatura')?.oficial, true);
+  assert.equal(classificarUrl('https://www.nfe.fazenda.gov.br/portal/principal.aspx')?.oficial, true);
+  assert.equal(classificarUrl('https://siscomex.gov.br.exemplo-invalido.test/') , null);
+});
+
+test('pesquisa externa: escolhe domínios e termos conforme o assunto tributário', () => {
+  const casos = [
+    ['Qual o DIFAL na operação interestadual?', 'difal', 'LC 190/2022', 'site:planalto.gov.br'],
+    ['ICMS-ST e MVA na substituição tributária', 'icms-st', 'Convênio ICMS', 'site:confaz.fazenda.gov.br'],
+    ['Créditos de PIS e COFINS', 'pis-cofins', 'Lei 10.833/2003', 'site:in.gov.br'],
+    ['Como entregar EFD ICMS/IPI no SPED?', 'sped', 'Guia Prático Receita Federal', 'site:sped.rfb.gov.br'],
+    ['Validar NCM e cClassTrib', 'classificacao', 'tabela oficial classificação fiscal', 'site:siscomex.gov.br'],
+    ['IBS e CBS na Reforma Tributária', 'reforma', 'LC 214/2025 EC 132/2023', 'site:planalto.gov.br'],
+    ['Obrigações fiscais gerais para empresa', 'geral', 'legislação tributária norma oficial', 'site:gov.br'],
+  ] as const;
+
+  for (const [pergunta, tema, termo, dominio] of casos) {
+    const plano = montarConsultaBusca(pergunta);
+    assert.equal(plano.tema, tema, 'Tema incorreto para: ' + pergunta);
+    assert.ok(plano.consulta.includes(termo), 'Termos de busca ausentes para: ' + pergunta);
+    assert.ok(plano.consulta.includes(dominio), 'Domínio oficial ausente para: ' + pergunta);
+  }
+});
 
 test('pesquisa externa: prioriza fontes oficiais e enriquece quando a página pública permite', async () => {
   const html = `

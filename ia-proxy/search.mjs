@@ -5,8 +5,68 @@
  */
 const DOMINIOS_OFICIAIS = [
   'gov.br', 'planalto.gov.br', 'confaz.fazenda.gov.br',
-  'sped.rfb.gov.br', 'in.gov.br', 'www8.receita.fazenda.gov.br',
+  'sped.rfb.gov.br', 'in.gov.br', 'www8.receita.fazenda.gov.br', 'nfe.fazenda.gov.br', 'siscomex.gov.br',
 ];
+const TEMAS_BUSCA = [
+  {
+    id: 'classificacao',
+    padrao: /\b(ncm|cest|cfop|cclasstrib|cst|classifica[cç][aã]o fiscal)\b/i,
+    termos: 'NCM CEST CFOP cClassTrib CST tabela oficial classificação fiscal',
+    dominios: ['gov.br', 'confaz.fazenda.gov.br', 'sped.rfb.gov.br', 'nfe.fazenda.gov.br', 'siscomex.gov.br'],
+  },
+  {
+    id: 'difal',
+    padrao: /\b(difal|diferencial de al[ií]quota|lc 190)\b/i,
+    termos: 'DIFAL diferencial de alíquota LC 190/2022 EC 87/2015',
+    dominios: ['planalto.gov.br', 'confaz.fazenda.gov.br', 'gov.br', 'in.gov.br'],
+  },
+  {
+    id: 'icms-st',
+    padrao: /\b(icms.?st|substitui[cç][aã]o tribut[aá]ria|mva|margem de valor agregado|conv[eê]nio icms|protocolo icms)\b/i,
+    termos: 'ICMS ST substituição tributária Convênio ICMS Protocolo ICMS CEST',
+    dominios: ['confaz.fazenda.gov.br', 'gov.br', 'planalto.gov.br', 'in.gov.br'],
+  },
+  {
+    id: 'pis-cofins',
+    padrao: /\b(pis|cofins|contribui[cç][oõ]es sociais)\b/i,
+    termos: 'PIS COFINS Lei 10.637/2002 Lei 10.833/2003 IN RFB 2.121/2022',
+    dominios: ['planalto.gov.br', 'gov.br', 'in.gov.br', 'sped.rfb.gov.br'],
+  },
+  {
+    id: 'sped',
+    padrao: /\b(sped|efd|ecd|ecf|dctf|e\-fd|escritura[cç][aã]o digital)\b/i,
+    termos: 'SPED EFD ECD ECF DCTF Guia Prático Receita Federal',
+    dominios: ['sped.rfb.gov.br', 'gov.br', 'in.gov.br', 'planalto.gov.br'],
+  },
+  {
+    id: 'reforma',
+    padrao: /\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo|lc 214|ec 132)\b/i,
+    termos: 'IBS CBS LC 214/2025 EC 132/2023 Imposto Seletivo',
+    dominios: ['planalto.gov.br', 'gov.br', 'confaz.fazenda.gov.br', 'in.gov.br', 'sped.rfb.gov.br'],
+  },
+  {
+    id: 'icms',
+    padrao: /\bicms\b/i,
+    termos: 'ICMS legislação estadual regulamento convênio ajuste SINIEF',
+    dominios: ['confaz.fazenda.gov.br', 'gov.br', 'planalto.gov.br', 'in.gov.br'],
+  },
+];
+
+export function montarConsultaBusca(pergunta) {
+  const tema = TEMAS_BUSCA.find((item) => item.padrao.test(pergunta)) ?? {
+    id: 'geral',
+    termos: 'legislação tributária norma oficial orientação fiscal',
+    dominios: [...DOMINIOS_OFICIAIS, ...DOMINIOS_TECNICOS],
+  };
+  const dominios = [...new Set([...tema.dominios, ...DOMINIOS_TECNICOS])];
+  const filtro = dominios.map((dominio) => 'site:' + dominio).join(' OR ');
+  return {
+    tema: tema.id,
+    dominios,
+    consulta: pergunta + ' ' + tema.termos + ' (' + filtro + ')',
+  };
+}
+
 const DOMINIOS_TECNICOS = [
   'contabeis.com.br', 'conjur.com.br', 'jota.info', 'migalhas.com.br',
   'econeteditora.com.br', 'iob.com.br', 'taxgroup.com.br',
@@ -141,9 +201,8 @@ async function pesquisarFontesDiretasReforma(pergunta, fetchImpl) {
 }
 
 export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
-  const dominios = [...DOMINIOS_OFICIAIS, ...DOMINIOS_TECNICOS];
-  const filtro = dominios.map((d) => 'site:' + d).join(' OR ');
-  const consulta = pergunta + ' legislação tributária IBS CBS ICMS Reforma Tributária (' + filtro + ')';
+  const plano = montarConsultaBusca(pergunta);
+  const consulta = plano.consulta;
   const url = new URL('https://html.duckduckgo.com/html/');
   url.searchParams.set('q', consulta);
   let resposta;
@@ -179,8 +238,8 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
     });
   }
   // Consulta atos primários mesmo quando o índice trouxe resultados. Assim,
-  // uma busca secundária não ocupa o lugar da norma oficial nem deixa o modelo
-  // trabalhar apenas com título/resumo quando o texto normativo está acessível.
+  // uma busca secundária não ocupa o lugar da norma oficial nem deixa a pesquisa
+  // depender apenas de título/resumo quando o texto normativo está acessível.
   const fontesDiretas = await pesquisarFontesDiretasReforma(pergunta, fetchImpl);
   for (const fonte of fontesDiretas) {
     const existente = resultados.findIndex((item) => item.fonteUrl === fonte.fonteUrl);
