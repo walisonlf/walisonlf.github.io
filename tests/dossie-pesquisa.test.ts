@@ -27,6 +27,7 @@ function fonte(id: string) {
     trecho: 'Trecho público da referência normativa para consulta e conferência.',
     correspondencias: ['IBS', 'CBS'],
     recuperacao: null,
+    consultadoEm: null,
     categoria: 'base-wlf' as const,
   };
 }
