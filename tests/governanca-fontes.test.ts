@@ -195,6 +195,7 @@ test('Assistente: CFOP, SPED e NFS-e priorizam documentos técnicos oficiais esp
   const cfop = fontesDeReferencia('CFOP 7.667 tabela Anexo II', 8);
   assert.ok(cfop.some((fonte) => fonte.id === 'ref-cfop-anexo-ii'));
   assert.ok(cfop.some((fonte) => fonte.id === 'ref-ajuste-sinief-39-25'));
+  assert.ok(cfop.some((fonte) => fonte.id === 'ref-ajuste-sinief-39-25-pb'));
   const sped = fontesDeReferencia('SPED EFD ICMS IPI Guia Prático', 8);
   assert.ok(sped.some((fonte) => fonte.id === 'ref-sped-efd-icms-ipi'));
   const nfse = fontesDeReferencia('NFS-e nacional documentação técnica leiaute de produção', 8);

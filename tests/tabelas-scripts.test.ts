@@ -279,6 +279,8 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
   assert.ok(fonteMonitorada('cfop'));
   assert.ok(fonteMonitorada('cfop-ajuste-39-25'));
   assert.equal(fonteMonitorada('sped')?.accept, 'text/html', 'SPED deve solicitar a página HTML de visualização do PDF, não o binário');
+  assert.equal(fonteMonitorada('sped')?.timeoutMs, 60000, 'SPED precisa de janela maior para resposta oficial');
+  assert.equal(fonteMonitorada('sped')?.tentativas, 2, 'SPED deve repetir uma vez em falha transitória');
   assert.equal(fonteMonitorada('inexistente'), null);
   const ncm = avaliarRespostaFonte('ncm', {
     status: 200,
@@ -332,12 +334,12 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
     texto: '<html><h1>AJUSTE SINIEF 38/25</h1><p>CFOP - 7.667</p></html>',
   });
   assert.equal(cfopAjusteIncorreto.ok, false);
-  const cfopAjusteSefazMT = avaliarRespostaFonte('cfop-ajuste-39-25', {
+  const cfopAjusteSefazPB = avaliarRespostaFonte('cfop-ajuste-39-25', {
     status: 200,
-    texto: '<html><h1>AJUSTE SINIEF N&ordm; 39, DE 5 DE DEZEMBRO DE 2025</h1><p>CFOP 7.667</p></html>',
-    url: 'https://app1.sefaz.mt.gov.br/Sistema/Legislacao/legislacaotribut.nsf/173e6c0d2202fdcb03258b1700659f1e/16ffcd0ce4b8221003258d5b004bb6b2',
+    texto: '<html><h1>DECRETO Nº 47.809 DE 29 DE JANEIRO DE 2026</h1><p>CFOP - 7.667 do Anexo 07 (Ajuste SINIEF 39/25)</p><p>Efeitos a partir de 1º de fevereiro de 2026.</p></html>',
+    url: 'https://www.sefaz.pb.gov.br/legislacao/397-decretos-estaduais/icms/icms-2026/17247-decreto-n-47-809-de-29-de-janeiro-de-2026',
   });
-  assert.equal(cfopAjusteSefazMT.ok, true, 'base oficial da SEFAZ-MT deve ser aceita como alternativa');
+  assert.equal(cfopAjusteSefazPB.ok, true, 'decreto oficial da SEFAZ-PB deve ser aceito como alternativa');
 
   const spedAtual = avaliarRespostaFonte('sped', {
     status: 200,
