@@ -168,7 +168,7 @@ considerado cumprido sem evidência externa.
   `ALLOW_LIVE_NVIDIA_TESTS=true`, não é executado por `npm test` nem pelos workflows atuais
   e só deve rodar após aprovação formal e cumprimento do plano de reativação. Inclui a
   pergunta de regressão de ID longo (HTTP 400 histórico).
-- `npm run verify`: check, **210 testes**, build (152 páginas), 7.194 links e SEO.
+- `npm run verify`: check, **230 testes**, build (152 páginas), 7.194 links e SEO.
 
 ## Arquivos
 

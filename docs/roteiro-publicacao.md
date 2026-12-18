@@ -34,7 +34,7 @@ aprovação registrada, o estado correto é permanecer local e em modo protegido
       (`git log --oneline main..HEAD`).
 - [ ] `main` local/origin ainda em `81c0d71` ou divergência conhecida e aprovada.
 - [ ] `npm ci` sem erros.
-- [ ] `npm run verify` **EXIT 0** (check + 210 testes + build + links + SEO).
+- [ ] `npm run verify` **EXIT 0** (check + 230 testes + build + links + SEO).
 - [ ] `npm audit --omit=dev` sem vulnerabilidades altas/críticas (idealmente 0).
 - [ ] `node --check tests/live-assistant-smoke.mjs` e
       `node --check tests/worker-privacy-smoke.mjs` OK.
@@ -75,7 +75,7 @@ git diff --check
 git status --short
 ```
 
-Resultado esperado: `verify` EXIT 0, 210 testes, 152 páginas, 7.194 links, SEO OK, zero
+Resultado esperado: `verify` EXIT 0, 230 testes, 152 páginas, 7.194 links, SEO OK, zero
 segredos. Salvar a saída em evidência local (ex.: `verify-final.log`).
 
 ### Etapa B — Envio da branch e revisão (após autorização)

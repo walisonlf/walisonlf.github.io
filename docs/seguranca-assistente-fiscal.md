@@ -1,6 +1,6 @@
 # Segurança e privacidade do Assistente Fiscal — modo protegido
 
-- **Data:** 17/12/2026
+- **Data:** 18/12/2026 (atualizado após a missão da plataforma local de análise tributária)
 - **Responsável técnico:** Walison Leopoldino Ferreira
 - **Status:** documento técnico do estado atual (nada publicado, nada mesclado, IA externa suspensa)
 - **Documentos relacionados:** [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`docs/assistente-fiscal.md`](assistente-fiscal.md)
@@ -27,14 +27,26 @@ absoluta nem disponibilidade de serviços externos.
 ## 2. Arquitetura no modo protegido
 
 - **Site estático (GitHub Pages):** a página `/ferramentas/assistente-fiscal` recebe a base
-  versionada (129 entradas no build atual, cada uma com fonte, data, tipo e link) e roda a
-  busca determinística no navegador. O formulário não usa `localStorage` para perguntas e
-  o histórico fica apenas na memória da aba.
+  versionada (122 entradas no build atual, cada uma com fonte, data, tipo e link) e roda a
+  plataforma local (14 atividades, 16 módulos puros, workspace por etapas e consulta
+  determinística) no navegador. O formulário não usa `localStorage`/`sessionStorage` nem
+  cookies; o estado do workspace e o histórico ficam apenas na memória da aba e são
+  apagados por “Limpar” ou ao recarregar a página.
+- **Tabelas oficiais reais:** a conferência de NCM, CST de IBS/CBS e cClassTrib usa duas
+  tabelas públicas oficiais versionadas em `src/data/tabelas/` (Siscomex: 10.516 NCMs;
+  IT 2025.002 v1.71: 18 CST e 173 cClassTrib com vínculo de CST). São dados públicos, sem
+  PII de terceiros, consultados apenas localmente; a existência do código não confirma a
+  classificação correta do produto.
 - **Leitura local de XML:** o arquivo (até 1 MB, uma NF-e por análise) é lido com
   `fast-xml-parser` no navegador; DTD/ENTITY são rejeitados, o XML precisa ser bem-formado
-  e do modelo 55. A prévia mostra totais e grupos agregados e alertas estruturais; o
-  arquivo e o resumo nunca são enviados enquanto a IA externa estiver suspensa. Botões
+  e do modelo 55. A prévia mostra totais e grupos agregados e alertas estruturais, e a
+  análise da atividade confere NCM, CST de IBS/CBS e cClassTrib contra as tabelas oficiais;
+  o arquivo e o resumo nunca são enviados enquanto a IA externa estiver suspensa. Botões
   “Limpar leitura do XML” e “Limpar” apagam a leitura da tela e o estado em memória.
+- **Auditoria local de CSV:** um arquivo por vez (até 1 MB e 2.000 linhas), lido no
+  navegador, sem armazenamento nem envio. Colunas não reconhecidas e possíveis dados
+  pessoais são ignorados e não aparecem no resultado; NCM e cClassTrib são conferidos
+  contra as mesmas tabelas oficiais, além de formato, duplicidade e CST/CSOSN simultâneos.
 - **Worker Cloudflare (em modo de bloqueio):** o handler valida origem, responde 204 a
   `OPTIONS` permitido, 405 a métodos diferentes de POST/OPTIONS e, sem
   `AI_PUBLIC_ENABLED="true"`, responde 503 a qualquer POST antes de ler o corpo. Nenhuma
@@ -139,10 +151,14 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
   oferece “Limpar leitura do XML” e “Limpar” (que também restauram o formulário).
 - O leitor é estrutural: não valida assinatura digital, protocolo de autorização, schema
   oficial completo nem status da NF-e na SEFAZ, e não equivale a validação fiscal.
-- Teste funcional local com `tests/fixtures/nfe-ficticia-55.xml` e variante com CPF, CNPJ,
-  e-mail e número de pedido em texto livre: prévia exibida corretamente, PII não exibida
-  nos campos da prévia/alertas e **0 requisições de rede**; limpeza por botão específico e
-  pelo botão global “Limpar” confirmada.
+- A análise confere NCM, CST de IBS/CBS e cClassTrib contra as tabelas oficiais reais
+  (existência e vínculo CST × cClassTrib), além de formatos e campos ausentes; divergências
+  viram achados com fonte e versão da tabela, sem concluir o enquadramento correto.
+- Teste funcional local com `tests/fixtures/nfe-tecnica-55.xml` (massa técnica com códigos
+  oficiais `10063021` e `000001`/`000`) e variante com CPF, CNPJ, e-mail e número de pedido
+  sintéticos em texto livre: prévia exibida corretamente, PII não exibida nos campos da
+  prévia/alertas e **0 requisições de rede**; limpeza por botão específico e pelo botão
+  global “Limpar” confirmada.
 
 ## 7. Logs e observabilidade
 
@@ -214,24 +230,31 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
 
 ## 11. Evidências de verificação (locais, sem push)
 
-- `npm run verify` → EXIT 0: check, **210 testes**, build (152 páginas), 7.194 links e SEO.
+- `npm run verify` → EXIT 0: check, **230 testes** (230 pass, 0 fail), build (152
+  páginas), 7.194 links e SEO (149 indexáveis, 3 noindex).
 - `npm audit --omit=dev` → 0 vulnerabilidades; `git diff --check` sem erros.
 - `tests/ia-proxy.test.ts`: contrato (IDs até 160, rejeição acima, PII em pergunta,
   histórico, trechos e alertas, `naturezaOperacao` rejeitada, payload real da base),
   handler (503 com `AI_PUBLIC_ENABLED` ausente/false/arbitrário antes do provedor e antes
   de corpo grande, 403 sem Origin, 204 OPTIONS, 405 GET, 429 em memória quando habilitado).
-- `tests/assistente-fiscal.test.ts`: base sem IDs duplicados/inválidos (129 entradas no
-  build, IDs ASCII), resumo XML sem `naturezaOperacao`, defesa contra campo legado,
-  busca/recusa, validação de saída e payload.
+- `tests/assistente-fiscal.test.ts`: base sem casos fictícios e sem IDs
+  duplicados/inválidos (122 entradas no build, IDs ASCII), resumo XML sem
+  `naturezaOperacao`, defesa contra campo legado, busca/recusa, validação de saída e
+  payload.
+- `tests/assistente-plataforma.test.ts`: 20/20 cenários puros, incluindo bloqueio de PII
+  sem eco, validação oficial de NCM/CST/cClassTrib (códigos oficiais reais e vínculo
+  CST × cClassTrib), CSV local, relatório sem PII e limpeza do workspace.
 - `tests/worker-privacy-smoke.mjs`: smoke sem provedor (página pública com modo protegido e
   XML local sem consentimento/endpoint; OPTIONS 204, GET 405, POST 503 sem eco de sentinela).
+  Executado localmente contra o build + handler real do Worker: aprovado, com 0 chamadas ao
+  provedor.
 - `tests/live-assistant-smoke.mjs`: bloqueado por `ALLOW_LIVE_NVIDIA_TESTS=true`; não
   executado.
 - Teste funcional local com Edge headless/CDP (`funcional-modo-protegido-report.json` em
   `C:/Users/tatit/AppData/Local/Temp/opencode/audit/`): 13/13 critérios aprovados, 49
-  combinações de layout (360–1440 px) sem overflow, 655 requisições locais e **0 hosts
-  externos**, Worker local bloqueando 503 sem chamar provedor, XML local com PII fictícia
-  sem exposição e com 0 requisições.
+  combinações de layout (360–1440 px) sem overflow, 695 requisições locais e **0 hosts
+  externos**, Worker local bloqueando 503 sem chamar provedor, XML local com variante
+  técnica de PII sintética sem exposição e com 0 requisições.
 - Build inspecionado: “Modo protegido temporário” e “Análise local de XML de NF-e”
   presentes; ausentes `data-assistente-xml-autorizacao`, `data-assistente-xml-consentimento`,
   “Autorizo o envio”, “Cloudflare/NVIDIA” e o host do Worker.

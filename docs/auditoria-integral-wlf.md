@@ -453,6 +453,12 @@ O passo a passo detalhado, critérios de veto e rollback estão em **`docs/rotei
 
 ## 26. Conciliação com o PR #56 — modo protegido (atualização final)
 
+> **Nota de atualização (18/12/2026):** os números desta seção (129 entradas de base, 210
+testes, fixture `nfe-ficticia-55.xml`) descrevem o estado da conciliação. A missão seguinte
+da plataforma local reduziu a base a 122 entradas (7 casos fictícios removidos do
+Assistente), renomeou o fixture para `nfe-tecnica-55.xml` e levou a suíte a 230 testes — ver
+seção 27.
+
 ### O que foi preservado do branch
 
 - Correção do limite de ID do Worker (80 → 160) e testes de regressão; correção do bug latente de IDs com acento em `src/lib/assistente-base.ts` (`slugId` ASCII), garantindo que todas as 129 entradas da base cumpram o contrato.
@@ -483,6 +489,113 @@ O passo a passo detalhado, critérios de veto e rollback estão em **`docs/rotei
 - Nada foi publicado, mesclado ou enviado; deploy do Worker e do site aguardam aprovação formal.
 - Sem acesso ao painel Cloudflare, não foi possível verificar logs/observabilidade externos da conta, configurar Turnstile/rate limit durável ou confirmar DPA.
 - A reativação da IA externa depende dos 20 itens do plano e de revisão jurídica/LGPD; o HTTP 400 só será comprovado em produção após essa reativação autorizada.
+
+---
+
+## 27. Plataforma de Inteligência e Análise Tributária — dados reais, modo local (18/12/2026)
+
+### Escopo executado localmente (sem push, merge ou deploy)
+
+- Branch local `auditoria-integral-wlf`; `main` e `origin/main` preservadas em `81c0d71`;
+  commits anteriores (`f1ddc40`, `8b03cbb`, `0934a89`, `8b0da05`, `542aaf8`, `4fd4423`)
+  intactos; nenhum push, merge, deploy, alteração de produção/Cloudflare/DNS/secrets ou
+  ativação de IA externa/NVIDIA.
+- IA externa permanece suspensa: `AI_PUBLIC_ENABLED = "false"` / `PUBLIC_IA_ENABLED=false`,
+  sem endpoint embutido no HTML; o Worker segue fail-closed (POST 503 antes de ler corpo,
+  pesquisar ou chamar provedor).
+
+### O que foi construído
+
+- **Plataforma local em `/ferramentas/assistente-fiscal`:** tela inicial “O que você precisa
+  resolver na área fiscal?” com **14 atividades** em 3 trilhas (pesquisa, operação e
+  Reforma), **11 categorias de intenção**, diagnóstico guiado, Central da Reforma,
+  calculadora/comparador de margem e split payment reutilizando funções puras existentes,
+  análise de riscos em níveis com critérios documentados, respostas adaptativas, fontes
+  rastreáveis com status, relatório executivo imprimível e workspace por etapas com
+  limpeza total (estado apenas em memória, sem `localStorage`/`sessionStorage`/cookies).
+- **16 módulos puros em `src/lib/assistente/`:** `tipos`, `atividades`, `intencao`,
+  `coleta`, `fontes`, `riscos`, `xml-analise`, `cadastro`, `calculos`, `diagnostico`,
+  `calendario-ponte`, `obrigacoes`, `reforma`, `relatorio`, `workspace`, `motor`, mais
+  `tabelas-oficiais`. Controller em `src/scripts/assistente-fiscal.ts`; página e estilos
+  reescritos (`src/pages/ferramentas/assistente-fiscal.astro`,
+  `src/styles/assistente.css`), com layout móvel e `@media print`.
+- **Tabelas oficiais reais versionadas:**
+  - `src/data/tabelas/ncm-oficial.ts` — 10.516 códigos NCM de 8 dígitos do Portal Único
+    Siscomex, vigentes em 18/12/2026 (Resolução Gecex nº 948/2026), gerada a partir do
+    download oficial JSON.
+  - `src/data/tabelas/classificacao-tributaria-oficial.ts` — IT 2025.002 v1.71, Ato Técnico
+    Conjunto RFB/SUFIS/CGIBS/Diretoria-Executiva nº 10 de 29/10/2026 (publicado em
+    30/10/2026): 18 CST de IBS/CBS e 173 cClassTrib com vínculo de CST, extraída da planilha
+    oficial do Portal DF-e SVRS.
+  - `src/lib/assistente/tabelas-oficiais.ts` — consulta local de existência e vínculo
+    oficial; fontes rastreáveis com status `vigente` (`tabela-ncm-siscomex` e
+    `tabela-classificacao-tributaria-rt`) anexadas às respostas de XML, CSV e códigos.
+- **Validação oficial integrada:** XML local (`xml-analise.ts`), auditoria CSV
+  (`cadastro.ts`) e conferência manual de códigos (`diagnostico.ts`/`motor.ts`) validam
+  formato e existência de NCM, CST de IBS/CBS e cClassTrib, e apontam divergência entre o
+  CST informado e o CST vinculado ao cClassTrib na tabela oficial. O assistente declara que
+  a existência do código não confirma a classificação correta do produto/operação.
+- **Remoção de conteúdo fictício do Assistente:** removidos os 7 casos demonstrativos da
+  base (`assistente-base.ts`), o tipo/rótulo/prioridade `caso`
+  (`assistente-fiscal.ts`, `fontes.ts`), o `exemploCsvCadastro` fictício, placeholders e
+  textos “fictícios”, e renomeado o fixture para `tests/fixtures/nfe-tecnica-55.xml` com
+  códigos oficiais reais (`10063021`/`10063021`/`000`/`000001`). Rótulos de UI passaram a
+  “Aplicação típica” e “Sugestões de consulta”.
+- **Base do Assistente:** 122 entradas no build (82 sem notícias + 40 notícias do Radar);
+  tipos sem `caso`. A base continua sem dados de clientes e todos os IDs seguem válidos no
+  contrato do Worker (até 160 caracteres).
+
+### Dados reais e fronteira editorial
+
+- Não há PII real de terceiros no repositório (LGPD): os testes usam massas técnicas
+  sintéticas, sem dados pessoais reais, combinadas com códigos fiscais oficiais válidos
+  (`10063021`, `84713012`, `09012100`, CST `000`/`010`, cClassTrib `000001`/`000002`);
+  `12345678` e `999999` são usados como códigos inválidos para provar a rejeição.
+- “Dados reais” na plataforma = tabelas e fontes oficiais públicas reais + arquivos e
+  informações fornecidos pelo usuário em tempo de uso, processados só no navegador.
+- **Fronteira mantida:** páginas editoriais pré-existentes com casos fictícios rotulados
+  (`/casos-praticos`, `central-inteligencia.ts`, blocos “Exemplo fictício” em páginas de
+  serviços/planos e entregáveis, textos de WhatsApp/relacionados) **não** foram alteradas
+  nesta missão e **não** alimentam mais a base nem o motor do Assistente. Elas permanecem
+  explicitamente rotuladas como conteúdo de estudo, fora do escopo do Assistente.
+
+### Evidências de verificação (locais)
+
+| Verificação | Resultado |
+|---|---|
+| `npm run verify` | EXIT 0 — `astro check` sem erros; **230 testes** (230 pass, 0 fail); build 152 páginas; `check:links` 7.194 referências OK; `check:seo` 152 páginas (149 indexáveis, 3 noindex) OK. |
+| `tests/assistente-plataforma.test.ts` | 20/20 cenários aprovados, incluindo tabelas oficiais (NCM existente/inexistente, cClassTrib existente/inexistente, CST × cClassTrib divergente), PII sem eco, CSV local, relatório e limpeza. |
+| `tests/assistente-fiscal.test.ts` / `tests/nfe-xml.test.ts` | Base sem `tipo === 'caso'` e sem fictícios; fixture técnica com códigos oficiais; payload sem `naturezaOperacao`; PII sintética não propagada. |
+| `tests/worker-privacy-smoke.mjs` | Aprovado contra build local + handler real do Worker: marcadores do modo protegido presentes, sem consentimento/envio de XML, endpoint do Worker ausente do HTML, OPTIONS 204, GET 405, POST sem Origin 403, POST 503 `ia_temporariamente_desativada` sem eco de sentinela e **0 chamadas ao provedor**. |
+| Edge headless/CDP (`funcional-modo-protegido.mjs`) | `aprovado: true` em 13 critérios; 49 combinações de layout (7 páginas × 7 larguras, 360–1440 px) sem overflow nem erros; 695 requisições locais e **0 hosts externos**; 14 rotas de ferramentas 200; Radar e calendário locais OK; XML técnico lido com 0 requisições e PII sintética não exibida; limpeza específica e global OK; Worker local 503 sem chamar provedor (0 chamadas). |
+| `tests/live-assistant-smoke.mjs` | Bloqueado por `ALLOW_LIVE_NVIDIA_TESTS` (não executado); nenhuma chamada à NVIDIA foi feita. |
+| Build `dist/ferramentas/assistente-fiscal/index.html` | Presentes marcadores exigidos: hero, 3 `data-assistente-modo` (`pesquisa`, `operacao`, `reforma`), 14 `data-assistente-atividade`, `.assistente-upload`, `#form-assistente`, `data-assistente-historico` e `[data-assistente-xml-previa]`; ausentes `data-assistente-xml-autorizacao`, checkbox de consentimento, “Autorizo o envio”, “Cloudflare/NVIDIA” e host do Worker. |
+
+### Arquivos criados/alterados nesta missão (locais)
+
+- Novos: `src/lib/assistente/*.ts` (16 módulos + `tabelas-oficiais.ts`),
+  `src/data/tabelas/ncm-oficial.ts`, `src/data/tabelas/classificacao-tributaria-oficial.ts`,
+  `src/scripts/assistente-fiscal.ts`, `tests/assistente-plataforma.test.ts`,
+  `tests/fixtures/nfe-tecnica-55.xml` (substitui `nfe-ficticia-55.xml`).
+- Alterados: `src/pages/ferramentas/assistente-fiscal.astro`, `src/styles/assistente.css`,
+  `src/lib/assistente-base.ts`, `src/lib/assistente-fiscal.ts`,
+  `src/config/ferramentas.ts`, `tests/assistente-fiscal.test.ts`, `tests/nfe-xml.test.ts`,
+  `tests/live-assistant-smoke.mjs`, `README.md`, `ia-proxy/README.md`, `docs/assistente-fiscal.md`,
+  `docs/seguranca-assistente-fiscal.md`, `docs/plano-reativacao-ia.md`,
+  `docs/roteiro-publicacao.md` e este relatório.
+- Sem alteração em `main` nem em produção.
+
+### Pendências e próximas evoluções para IA avançada
+
+- Aprovação formal para publicar o branch/site/Worker em modo protegido (nada foi enviado).
+- Atualização periódica das tabelas oficiais (`src/data/tabelas/`) a cada novo ato/versão
+  (Siscomex e IT da classificação tributária), com nova geração e testes.
+- Para reativar IA avançada: cumprir os 20 itens de `docs/plano-reativacao-ia.md`
+  (Turnstile server-side, rate limit durável/global, quotas, orçamento de tokens, custos
+  NVIDIA, DPA/retenção/LGPD, consentimento granular, logs, monitoramento, testes reais
+  supervisionados e rollback) e manter a arquitetura de fatos/regras determinística como
+  camada de validação. A pesquisa externa e o envio de dados continuam vedados enquanto
+  `AI_PUBLIC_ENABLED=false` e `PUBLIC_IA_ENABLED=false`.
 
 ---
 

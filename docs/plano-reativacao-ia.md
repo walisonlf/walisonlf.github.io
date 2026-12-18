@@ -1,6 +1,6 @@
 # Plano de reativação da IA pública do Assistente Fiscal
 
-- **Data:** 17/12/2026
+- **Data:** 17/12/2026 (atualizado em 18/12/2026 após a plataforma local de análise tributária)
 - **Responsável técnico:** Walison Leopoldino Ferreira
 - **Status:** PLANO NÃO EXECUTADO — IA externa suspensa por padrão
 - **Documentos relacionados:** [`docs/seguranca-assistente-fiscal.md`](seguranca-assistente-fiscal.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`ia-proxy/README.md`](../ia-proxy/README.md), [`wrangler.toml`](../wrangler.toml)
@@ -20,16 +20,23 @@
   silencioso para outro provedor.
 - **Site:** compilado com `PUBLIC_IA_ENABLED=false` no workflow `deploy.yml` e sem
   `PUBLIC_IA_ENDPOINT`; a página não embute o endpoint do Worker. A consulta usa a base
-  local versionada (129 entradas no build atual) e a leitura de XML de NF-e é
-  exclusivamente local, sem envio do arquivo ou do resumo.
+  local versionada (122 entradas no build atual, sem os antigos casos fictícios) e a
+  plataforma local de análise (14 atividades, diagnóstico guiado, Central da Reforma,
+  leitura de XML e auditoria de CSV, cálculos e relatórios). A leitura de XML/CSV e a
+  conferência contra as tabelas oficiais de NCM e de classificação tributária do IBS/CBS
+  são exclusivamente locais, sem envio do arquivo ou do resumo.
 - **Origem:** `POST` e `OPTIONS` sem cabeçalho `Origin` ou com origem fora de
   `ALLOWED_ORIGIN` recebem **403** antes de qualquer leitura de corpo.
 - **Observabilidade:** bloco `[observability]` do `wrangler.toml` desativado
   (`enabled = false`, logs/traces/issues com `persist = false`). O código do proxy não
   registra payload/PII.
-- **O que permanece funcionando:** página do Assistente Fiscal em modo local, busca e
-  recusa honesta, fontes e trechos, leitura/validação estrutural local de XML com prévia,
-  alertas e limpeza, Radar Tributário, calendário, RSS/`.ics`, 14 rotas de ferramentas,
+- **O que permanece funcionando:** página do Assistente Fiscal em modo local como
+  plataforma de análise (14 atividades em 3 trilhas, diagnóstico guiado, Central da
+  Reforma, leitura/validação local de XML com prévia, alertas e limpeza, auditoria local
+  de CSV, conferência de NCM/CST/cClassTrib contra tabelas oficiais reais, calculadora e
+  comparador reutilizando as funções das ferramentas, riscos com critérios, relatório
+  executivo imprimível e workspace por etapas), busca determinística com recusa honesta,
+  fontes e trechos, Radar Tributário, calendário, RSS/`.ics`, 14 rotas de ferramentas,
   conteúdo institucional, SEO e preços.
 
 ## 2. Os 20 itens obrigatórios antes de reativar
@@ -91,10 +98,13 @@ sistema permanece em modo protegido.
 - Nenhuma pergunta, histórico, trecho ou resumo de XML é enviado a Worker, NVIDIA ou
   pesquisa externa; o endpoint do Worker não é embutido na página pública.
 - A consulta local à base WLF, a recusa honesta, as fontes e os trechos continuam
-  disponíveis sem cadastro e sem backend.
+  disponíveis sem cadastro e sem backend, junto com as 14 atividades da plataforma local.
 - A leitura de XML de NF-e é local (limite de 1 MB, uma NF-e por vez, rejeição de
-  DTD/ENTITY, prévia e alertas estruturais, botões de limpeza); não equivale a validação
+  DTD/ENTITY, prévia e alertas estruturais, botões de limpeza) e confere NCM, CST de
+  IBS/CBS e cClassTrib contra tabelas oficiais versionadas; não equivale a validação
   fiscal, de assinatura ou de situação na SEFAZ.
+- A auditoria de CSV é local (até 1 MB e 2.000 linhas, sem armazenamento nem envio) e usa
+  as mesmas tabelas oficiais; nenhum dado de cliente é incluído no repositório.
 - O Radar Tributário, o calendário, os feeds RSS/`.ics`, as 14 rotas de ferramentas, o
   conteúdo institucional, o SEO e os preços permanecem funcionando sem depender da IA.
 - `docs/seguranca-assistente-fiscal.md` descreve os controles atuais e as limitações

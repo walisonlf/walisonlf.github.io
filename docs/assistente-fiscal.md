@@ -1,7 +1,7 @@
 # Assistente Fiscal Fundamentado
 
 - Ferramenta pública: `/ferramentas/assistente-fiscal`
-- Revisão desta documentação: 17 de dezembro de 2026
+- Revisão desta documentação: 18 de dezembro de 2026
 - Responsável técnico: Walison Leopoldino Ferreira
 
 ## Estado atual: modo protegido
@@ -17,10 +17,12 @@ padrão:
 - **Site:** compilado com `PUBLIC_IA_ENABLED=false` no workflow `deploy.yml`, sem
   `PUBLIC_IA_ENDPOINT`. A página não embute o endpoint do Worker e exibe o aviso “Modo
   protegido temporário”.
-- **Preservado:** consulta local determinística à base versionada (129 entradas no build
-  atual), trechos com fonte e data, recusa honesta quando não há base suficiente, leitura e
-  conferência estrutural **local** de XML de NF-e (prévia, alertas e limpeza), exemplos,
-  limpeza do formulário, CTA de WhatsApp e impressão.
+- **Preservado e ampliado:** consulta local determinística à base versionada (122
+  entradas no build atual), trechos com fonte e data, recusa honesta quando não há base
+  suficiente, leitura e conferência **local** de XML de NF-e e de cadastro CSV, 14
+  atividades de análise em 3 trilhas, validação de códigos contra tabelas oficiais reais
+  (NCM, CST de IBS/CBS e cClassTrib), limpeza do workspace e do formulário, CTA de
+  WhatsApp e relatório imprimível.
 - **Suspenso:** envio de pergunta/histórico/trechos a Worker/NVIDIA, pesquisa externa e
   qualquer envio de resumo de XML. O checkbox de consentimento de envio de XML foi
   removido, porque a leitura do XML é exclusivamente local e nada é transmitido.
@@ -31,10 +33,20 @@ Documentos relacionados: [`docs/seguranca-assistente-fiscal.md`](seguranca-assis
 
 ## O que foi entregue
 
-Responde perguntas em português do Brasil usando uma base versionada de trechos do próprio
-site (conteúdo próprio e publicações do Radar identificadas por natureza). No modo atual
-não há geração de texto livre, não há backend chamado pela página e nenhuma pergunta sai do
-navegador.
+A página passou a operar como **plataforma de inteligência e análise tributária em modo
+local**, sem IA externa e sem backend: tela inicial “O que você precisa resolver na área
+fiscal?” com 14 atividades, diagnóstico guiado, Central da Reforma, leitura local de XML
+de NF-e, auditoria local de cadastro CSV, calculadora/comparador de margem e split payment
+(reutilizando as funções puras já existentes), riscos classificados, respostas adaptativas,
+fontes rastreáveis com status de vigência, relatório executivo imprimível, workspace por
+etapas com limpeza total (estado apenas em memória) e base local. As tabelas oficiais
+usadas na conferência de códigos são versionadas no repositório e descritas abaixo.
+
+A consulta rápida continua respondendo perguntas em português do Brasil usando a base
+versionada de trechos do próprio site (conteúdo próprio e publicações do Radar
+identificadas por natureza). No modo atual não há geração de texto livre, não há backend
+chamado pela página e nenhuma pergunta sai do navegador. Conteúdo fictício de casos
+demonstrativos foi removido da base do Assistente.
 
 - **Busca determinística:** normalização (sem acentos, minúsculas, sem pontuação),
   remoção de palavras de ligação, sinônimos simples (`custa`/`valor` → `preco`),
@@ -62,10 +74,15 @@ navegador.
 | Arquivo | Papel |
 |---|---|
 | `src/lib/assistente-fiscal.ts` | Núcleo puro: normalização, tokenização, busca, recusa, payload IA (sem `naturezaOperacao`), validação da resposta, mensagem de WhatsApp. Executado no navegador e nos testes. |
-| `src/lib/assistente-base.ts` | Monta a base a partir de conteúdo já existente: Reforma Tributária, guias, glossário, Central de Inteligência Fiscal, casos demonstrativos, planos, organizador de documentos e notícias do Radar. Gera IDs ASCII com `slugId()` (todos válidos no contrato de até 160 caracteres). |
+| `src/lib/assistente-base.ts` | Monta a base a partir de conteúdo já existente: Reforma Tributária, guias, glossário, Central de Inteligência Fiscal, planos, organizador de documentos e notícias do Radar (sem casos demonstrativos). Gera IDs ASCII com `slugId()` (todos válidos no contrato de até 160 caracteres). |
+| `src/lib/assistente/*.ts` | 16 módulos puros da plataforma (sem DOM, rede ou storage): `tipos`, `atividades`, `intencao`, `coleta`, `fontes`, `riscos`, `xml-analise`, `cadastro`, `calculos`, `diagnostico`, `calendario-ponte`, `obrigacoes`, `reforma`, `relatorio`, `workspace`, `motor`, além de `tabelas-oficiais`. |
+| `src/lib/assistente/tabelas-oficiais.ts` | Consulta às tabelas oficiais reais: existência de NCM (Siscomex), existência de CST de IBS/CBS e cClassTrib (IT 2025.002 v1.71) e vínculo oficial entre CST e cClassTrib; expõe fontes rastreáveis com status `vigente`. |
+| `src/data/tabelas/ncm-oficial.ts` | Tabela oficial de NCM de 8 dígitos (10.516 códigos, Portal Único Siscomex, vigente em 18/12/2026, Resolução Gecex nº 948/2026), gerada a partir do download oficial. |
+| `src/data/tabelas/classificacao-tributaria-oficial.ts` | Tabela oficial de classificação tributária do IBS/CBS (IT 2025.002 v1.71, Ato Técnico Conjunto RFB/SUFIS/CGIBS/Diretoria-Executiva nº 10 de 29/10/2026): 18 CST e 173 cClassTrib com vínculo de CST. |
 | `src/lib/nfe-xml.ts` | Extração local do resumo de NF-e (modelo 55), limites, rejeição de DTD/ENTITY, sem `naturezaOperacao` nem identificadores pessoais. |
-| `src/pages/ferramentas/assistente-fiscal.astro` | Página da ferramenta: formulário, exemplos, renderização segura via DOM/`textContent`, leitura de `?q=`, leitura local de XML com prévia/alertas/limpeza, painel IA condicional, CTA de WhatsApp e impressão. |
-| `src/styles/assistente.css` | Estilos da página, do painel de IA, do aviso de privacidade/estado protegido e da impressão. |
+| `src/pages/ferramentas/assistente-fiscal.astro` | Página da ferramenta: hero, 14 atividades, filtros de trilha, workspace por etapas, formulário de consulta, renderização segura via DOM/`textContent`, leitura de `?q=`, leitura local de XML com prévia/alertas/limpeza, seção de auditoria CSV, painel IA condicional, CTA de WhatsApp e impressão. |
+| `src/scripts/assistente-fiscal.ts` | Controller client-side da plataforma: estado em memória, coleta/validação, motor local, upload XML/CSV via `FileReader`, gráficos/tabelas, relatório imprimível, limpeza e integração com a consulta da base. |
+| `src/styles/assistente.css` | Estilos da página (azul-marinho, dourado, branco e neutros), responsividade mobile e `@media print`. |
 | `src/config/ferramentas.ts` e `src/config/fontes-ferramentas.ts` | Registro no catálogo (14 ferramentas) e fontes oficiais da ferramenta. |
 | `ia-proxy/lib.mjs` | Funções puras do proxy: validação de payload, bloqueio de PII, prompt, extração de JSON, validação de saída, limitador em memória. |
 | `ia-proxy/handler.mjs` | Handler do Worker: origem fail-closed, kill switch 503, CORS, leitura/validação do corpo, limite em memória, pesquisa externa opcional, chamada NVIDIA e validação da resposta. |
@@ -73,7 +90,8 @@ navegador.
 | `wrangler.toml` | Configuração do Worker: `AI_PUBLIC_ENABLED = "false"`, `[observability]` desativada, modelo/limites e `WEB_SEARCH_ENABLED = "true"` (só relevante se reativado). |
 | `.github/workflows/deploy-worker.yml` | Publica o Worker e executa `tests/worker-privacy-smoke.mjs` (sem chamar o provedor). |
 | `.github/workflows/verify-pr.yml` | Valida tipos, sintaxe dos smokes, testes, build, `wrangler deploy --dry-run`, links e SEO. |
-| `tests/assistente-fiscal.test.ts` | Base, IDs válidos/únicos, busca, recusa, payload, resumo XML sem `naturezaOperacao`/PII, validação de saída e WhatsApp. |
+| `tests/assistente-fiscal.test.ts` | Base sem casos fictícios, IDs válidos/únicos, busca, recusa, payload, resumo XML sem `naturezaOperacao`/PII, validação de saída e WhatsApp. |
+| `tests/assistente-plataforma.test.ts` | 20 cenários puros da plataforma: 11 intenções, 14 atividades/3 trilhas, coleta e PII, operação interestadual, fontes, XML local com validação oficial, CSV, margem/split/cenários, riscos, Reforma, obrigações, relatório, workspace e limpeza. Usa massas técnicas sintéticas sem PII e códigos oficiais reais. |
 | `tests/ia-proxy.test.ts` e `tests/ia-proxy-search-integration.test.ts` | Contrato (ID 160, PII, `naturezaOperacao` rejeitada, payload real da base), kill switch, origem fail-closed, CORS, limites, provedor/busca simulados. |
 | `tests/worker-privacy-smoke.mjs` | Smoke de privacidade sem provedor: página pública sem consentimento/envio e Worker bloqueando POST com 503. |
 | `tests/live-assistant-smoke.mjs` | Único teste real com NVIDIA; bloqueado por `ALLOW_LIVE_NVIDIA_TESTS=true` e não executado sem autorização. |
@@ -81,24 +99,28 @@ navegador.
 ### Base do assistente
 
 A base é montada no build e serializada em `<script type="application/json">` com escape de
-`<`. No build atual ela contém **129 entradas** com trechos de:
+`<`. No build atual ela contém **122 entradas** (82 sem notícias nos testes + até 40
+publicações do Radar no build) com trechos de:
 
 - Reforma Tributária (visão geral, tributos, cronograma, impactos e perguntas frequentes);
 - guias abertos (visão geral e seções);
 - glossário fiscal (um trecho por termo);
 - Central de Inteligência Fiscal (um trecho por departamento);
-- casos demonstrativos fictícios (sempre rotulados como fictícios);
 - planos e escopos publicados (Diagnóstico Essencial, Completo Reforma 2027 e
   Completo + Correção Assistida);
 - organizador de documentos;
 - publicações do Radar recebidas no build (mais recentes primeiro, limite padrão de 40).
 
+Os antigos 7 casos demonstrativos fictícios foram removidos da base do Assistente, assim
+como o tipo `caso`, seus rótulos e os textos de exemplo fictícios. As páginas editoriais
+pré-existentes de casos práticos continuam fora do Assistente e explicitamente rotuladas
+como conteúdo de estudo.
+
 Cada trecho é um resumo literal limitado a 640 caracteres, com data ISO, tipo e href
 interno. A base não inclui dados de clientes, arquivos ou conteúdo não publicado. Todos
 os IDs (máximo 94 caracteres) atendem ao contrato do Worker
 (`^[a-z0-9][a-z0-9_-]{1,159}$`); o bug de ID com acento em impacto/cronograma foi corrigido
-com `slugId()` ASCII. A base montada nos testes sem notícias é menor, mas o build público
-tem 129 entradas.
+com `slugId()` ASCII.
 
 ## Contrato do modo IA assistida (previsto, atualmente suspenso)
 
@@ -119,7 +141,7 @@ tem 129 entradas.
       "id": "reforma-tributo-ibs",
       "titulo": "até 160 caracteres",
       "texto": "até 1600 caracteres",
-      "tipo": "legislacao|regulamentacao|guia|glossario|analise_juridica|radar|caso|plano|central",
+      "tipo": "legislacao|regulamentacao|guia|glossario|analise_juridica|radar|plano|central",
       "data": "AAAA-MM-DD",
       "fonteNome": "até 120 caracteres",
       "fonteUrl": "https://..."
@@ -199,12 +221,44 @@ irregularidade. A página oferece “Limpar leitura do XML” e “Limpar” (ge
 leitura da tela e o estado em memória; o teste funcional local confirmou 0 requisições de
 rede ao selecionar, ler ou limpar o XML.
 
+### Validação contra tabelas oficiais reais
+
+A partir da missão de plataforma (18/12/2026), a análise local de XML e a auditoria de CSV
+conferem os códigos contra tabelas oficiais públicas versionadas no repositório:
+
+- **NCM:** 10.516 códigos de 8 dígitos do Portal Único Siscomex, vigentes em 18/12/2026
+  (Resolução Gecex nº 948/2026). O código é normalizado para dígitos e conferido quanto ao
+  formato e à existência na tabela oficial.
+- **CST de IBS/CBS e cClassTrib:** IT 2025.002 v1.71, Ato Técnico Conjunto
+  RFB/SUFIS/CGIBS/Diretoria-Executiva nº 10 de 29/10/2026, com 18 CST e 173 cClassTrib.
+  Além do formato e da existência, o assistente verifica o **vínculo oficial** entre o
+  cClassTrib e o CST de IBS/CBS informado; divergência gera achado de inconsistência.
+- **Limite declarado:** a existência do código na tabela oficial não confirma que ele é a
+  classificação correta do produto ou da operação; essa confirmação continua dependendo de
+  análise humana e da legislação vigente. As fontes das tabelas entram na lista de fontes
+  rastreáveis com status `vigente` e são anexadas às respostas de XML, CSV e códigos.
+
+## Auditoria local de cadastro CSV e conferência de códigos
+
+- A página aceita um CSV por vez (até 1 MB e 2.000 linhas de dados), lido no navegador com
+  `FileReader`; o arquivo não é armazenado nem enviado.
+- Colunas reconhecidas: `codigo`, `descricao`, `ncm`, `cfop`, `cst`, `csosn`,
+  `cstIbsCbs`, `cClassTrib`, `unidade` e `preco` (com aliases de cabeçalho). Colunas não
+  reconhecidas e possíveis dados pessoais são ignorados e não aparecem no resultado.
+- Achados conferem formato, preenchimento, duplicidade, CST/CSOSN simultâneos, existência
+  de NCM, existência de CST de IBS/CBS e cClassTrib e vínculo oficial entre CST e
+  cClassTrib, com severidade e providência. A atividade `codigos` aplica as mesmas
+  validações a códigos informados manualmente (incluindo o campo `cstIbsCbs`).
+- O resultado é educativo e não define NCM correto, CST aplicável, alíquota, crédito ou
+  regime.
+
 ## Privacidade, segurança e limites
 
-- **Sem armazenamento de perguntas:** o assistente não usa `localStorage` nem cookies para
-  perguntas; o `?q=` fica na URL apenas quando o visitante chega por link contextual e a
-  página não reescreve a URL ao consultar. O histórico do modo IA (quando existir) fica em
-  memória na aba.
+- **Sem armazenamento de perguntas ou análises:** o assistente não usa `localStorage`,
+  `sessionStorage` nem cookies; o estado do workspace por etapas (atividades, respostas,
+  XML/CSV lidos, resultado) fica apenas em memória na aba e é apagado por “Limpar” ou ao
+  recarregar a página. O `?q=` fica na URL apenas quando o visitante chega por link
+  contextual e a página não reescreve a URL ao consultar.
 - **Injeção de prompt:** pergunta e trechos são serializados como dados não confiáveis no
   prompt; o sistema proíbe mudança de papel, uso de conhecimento externo e invenção de
   regras. A validação de saída exige fontes permitidas e `validacaoHumana`.
@@ -242,7 +296,7 @@ rede ao selecionar, ler ou limpar o XML.
 - A análise externa por IA está suspensa; não há chamada real a NVIDIA ou pesquisa externa
   sendo feita pelo Assistente Fiscal neste branch.
 - Não foram medidos tokens, latência ou custo reais do Assistente nesta fase; testes do
-  proxy usam `fetch` simulado. Números de testes são fictícios.
+  proxy usam `fetch` simulado.
 - `tests/live-assistant-smoke.mjs` não é executado sem `ALLOW_LIVE_NVIDIA_TESTS=true` e
   autorização formal; a confirmação do HTTP 200 com ID longo e do HTTP 400 original em
   produção só ocorrerá após reativação autorizada (no modo protegido o POST retorna 503).
@@ -254,10 +308,16 @@ rede ao selecionar, ler ou limpar o XML.
 
 ## Evidências de validação
 
-- `npm run verify` → EXIT 0: **210 testes**, 152 páginas, 7.194 links internos, SEO OK.
-- `tests/assistente-fiscal.test.ts`: base sem IDs duplicados/inválidos, metadados
-  completos, limites, casos golden, recusa explícita, injeção, payload sem
-  `naturezaOperacao`, defesa contra campo legado, validação de saída e WhatsApp.
+- `npm run verify` → EXIT 0: **230 testes** (230 pass, 0 fail), 152 páginas, 7.194 links
+  internos, SEO OK (149 indexáveis, 3 noindex).
+- `tests/assistente-plataforma.test.ts`: 20/20 cenários aprovados, incluindo validação de
+  NCM oficial (`10063021` existe; `12345678` não existe), cClassTrib oficial com vínculo
+  de CST (`000001` → CST `000`; `999999` inexistente; divergência CST × cClassTrib) e
+  presença das fontes oficiais nas respostas.
+- `tests/assistente-fiscal.test.ts`: base sem casos fictícios, sem IDs
+  duplicados/inválidos, metadados completos, limites, casos golden, recusa explícita,
+  injeção, payload sem `naturezaOperacao`, defesa contra campo legado, validação de saída
+  e WhatsApp.
 - `tests/ia-proxy.test.ts` e `tests/ia-proxy-search-integration.test.ts`: validação de
   payload, ID de 160 (aceita) e 161 (rejeitada), payload real da base, PII em pergunta,
   histórico, trechos e alertas, `naturezaOperacao` rejeitada, prompt resistente, extração
@@ -265,9 +325,18 @@ rede ao selecionar, ler ou limpar o XML.
   switch 503 (ausente/false/arbitrário) sem provedor, CORS, métodos, timeout e proteção da
   chave.
 - `tests/worker-privacy-smoke.mjs`: smoke sem chamada ao provedor.
-- Teste funcional local em Edge headless/CDP (build + Worker real local): 13/13 critérios,
-  49 combinações de layout sem overflow, 0 hosts externos, Worker 503 sem chamada ao
-  provedor, XML local com PII fictícia sem exposição e 0 requisições, limpeza OK.
+- Teste funcional local em Edge headless/CDP (build + Worker real local;
+  `funcional-modo-protegido.mjs` atualizado para o fixture `nfe-tecnica-55.xml`): 13/13
+  critérios, 49 combinações de layout sem overflow, 695 requisições registradas e 0 hosts
+  externos, Worker local bloqueando POST com 503 sem chamada ao provedor, XML local (com
+  variante técnica contendo dados pessoais sintéticos) sem exposição de PII e com 0
+  requisições, limpeza específica e global OK.
+- `tests/worker-privacy-smoke.mjs` executado contra build local + handler real do Worker:
+  página com marcadores do modo protegido e sem consentimento/envio; OPTIONS 204, GET 405,
+  POST sem `Origin` 403 e POST protegido 503 sem eco de sentinela, com 0 chamadas ao
+  provedor.
+- `tests/live-assistant-smoke.mjs`: permanece bloqueado por `ALLOW_LIVE_NVIDIA_TESTS=true`
+  (não executado); a IA externa não foi ativada.
 - QA de navegador anterior (baseline): consulta local, exemplos, `?q=`, recusa, limpeza,
   ausência do painel IA sem endpoint, fallback local com endpoint simulado, impressão e
   largura móvel.
@@ -281,7 +350,11 @@ rede ao selecionar, ler ou limpar o XML.
   kill switch operacional, bloqueio PII, minimização, retenção/descarte, política de logs,
   DPA, consentimento granular, pesquisa rastreável, validação de fontes, timeout, erros,
   monitoramento, testes reais supervisionados e rollback.
-- Revisar a base periodicamente quando guias, glossário, planos, casos ou notícias do
-  Radar forem atualizados.
+- Revisar a base periodicamente quando guias, glossário, planos ou notícias do Radar forem
+  atualizados, e atualizar as tabelas oficiais (`src/data/tabelas/`) quando houver novo ato
+  ou versão publicada (NCM/Siscomex e IT da classificação tributária), rerodando os testes.
+- Manter fora do Assistente, como conteúdo editorial pré-existente e explicitamente
+  rotulado, as páginas de casos práticos e blocos demonstrativos de outras páginas; elas
+  não alimentam mais a base, o diagnóstico nem as respostas do Assistente.
 - GSC/GA, CRC e secrets de automação (`RADAR_PR_TOKEN`, `CLOUDFLARE_*`) pendentes de
   configuração pelo responsável com dados reais.
