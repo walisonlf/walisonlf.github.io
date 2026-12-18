@@ -1,7 +1,16 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-17T09:53:05.306Z",
+  "atualizadoEm": "2026-12-18T00:36:18.449Z",
   "entradas": {
+    "6b88b1d115cf3d0183ddfc7f": {
+      "iaVerificacao": "confirmada",
+      "verificado": true,
+      "confianca": "alta",
+      "problemas": [],
+      "trechoApoio": "O Plenário do Supremo Tribunal Federal formou maioria nesta quinta-feira (17/12) para referendar a decisão do ministro Dias Toffoli que negou os pedidos de liminar para adiar a implementação da reforma tributária em 2027.",
+      "modelo": "moonshotai/kimi-k3.1-pro",
+      "verificadoEm": "2026-12-18T00:36:18.449Z"
+    },
     "f2e89b2d0ee70d960de28657": {
       "iaVerificacao": "confirmada",
       "verificado": true,

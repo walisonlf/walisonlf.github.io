@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-17T19:45:25.612Z",
+  "atualizadoEm": "2026-12-18T00:34:49.457Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -821,6 +821,16 @@
       "publicadoEm": "2026-12-17T11:54:59.000Z",
       "primeiraColeta": "2026-12-17T19:45:25.612Z",
       "arquivo": "src/content/news/2026-12-17-contribuicao-previdenciaria-incide-sobre-horas-extras-do-setor-priva-e8366fd8.md"
+    },
+    "2026-12-17-stf-forma-maioria-para-manter-o-cronograma-de-implementacao-da-refor-81699236": {
+      "url": "https://conjur.com.br/2026-dez-17/stf-forma-maioria-para-manter-o-cronograma-de-implementacao-da-reforma-tributaria/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-17/stf-forma-maioria-para-manter-o-cronograma-de-implementacao-da-reforma-tributaria",
+      "chaveTitulo": "stf forma maioria para manter o cronograma de implementacao da reforma tributaria",
+      "titulo": "STF forma maioria para manter o cronograma de implementação da reforma tributária",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-17T23:47:22.000Z",
+      "primeiraColeta": "2026-12-18T00:34:49.457Z",
+      "arquivo": "src/content/news/2026-12-17-stf-forma-maioria-para-manter-o-cronograma-de-implementacao-da-refor-81699236.md"
     }
   }
 }
