@@ -6,8 +6,8 @@ on:
     paths:
       - "ia-proxy/**"
       - "src/lib/nfe-xml.ts"
-      - "tests/fixtures/nfe-ficticia-55.xml"
-      - "tests/live-assistant-smoke.mjs"
+      - "tests/fixtures/nfe-tecnica-55.xml"
+      - "tests/worker-privacy-smoke.mjs"
       - "package.json"
       - "package-lock.json"
       - "wrangler.toml"
@@ -24,6 +24,7 @@ concurrency:
 jobs:
   deploy:
     name: Publicar Worker na Cloudflare
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
@@ -39,13 +40,26 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      - name: Verificar tipos
+        run: npm run check
+
+      - name: Executar testes automatizados
+        run: npm run test
+
+      - name: Verificar integridade das tabelas oficiais
+        run: npm run tabelas:verificar
+
+      - name: Verificar sintaxe do smoke de privacidade
+        run: node --check tests/worker-privacy-smoke.mjs
+
       - name: Publicar Worker
         run: npx --yes wrangler@4 deploy --config wrangler.toml
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Testar chamadas reais ao Worker, pesquisa e NVIDIA
-        run: node tests/live-assistant-smoke.mjs
+      - name: Verificar bloqueio seguro do Worker e interface pública
+        run: node tests/worker-privacy-smoke.mjs
         env:
           ASSISTANT_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev
+          ASSISTANT_PAGE: https://wlfsolucoesfiscais.online/ferramentas/assistente-fiscal

@@ -2,13 +2,12 @@
  * WLF — Montagem da base de conhecimento do Assistente Fiscal.
  *
  * Reaproveita conteúdo versionado do site (Reforma, guias, glossário,
- * Central, casos demonstrativos, planos e Radar) em vez de duplicar textos.
+ * Central, planos e Radar) em vez de duplicar textos.
  * A saída é uma lista de trechos literais e limitados, cada um com página
  * interna, fonte, data e tipo de informação.
  */
 
 import { planos } from '../config/planos.ts';
-import { casosPraticos } from '../data/casos-praticos.ts';
 import { departamentosCentral } from '../data/central-inteligencia.ts';
 import { guias } from '../data/guias.ts';
 import { conteudoGuias } from '../data/guias-conteudo.ts';
@@ -97,6 +96,16 @@ function dataIso(valor: string | null | undefined): string {
   return valor.slice(0, 10);
 }
 
+/** Slug ASCII para IDs do payload: o contrato do Worker aceita apenas [a-z0-9_-]. */
+function slugId(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase();
+}
+
 /** Monta a base completa, incluindo as publicações do Radar recebidas. */
 export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): EntradaAssistente[] {
   const base: EntradaAssistente[] = [];
@@ -134,7 +143,7 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
 
   for (const marco of cronogramaReforma) {
     base.push({
-      id: `reforma-cronograma-${marco.periodo.replace(/\s+/g, '-').toLowerCase()}`,
+      id: `reforma-cronograma-${slugId(marco.periodo)}`,
       titulo: `Cronograma da Reforma — ${marco.periodo}: ${marco.titulo}`,
       texto: limitarTexto(`${marco.descricao} Marcos: ${marco.marcos.join(' ')}`),
       href: '/reforma-tributaria',
@@ -149,7 +158,7 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
 
   for (const impacto of impactosReforma) {
     base.push({
-      id: `reforma-impacto-${impacto.titulo.replace(/\s+/g, '-').toLowerCase()}`,
+      id: `reforma-impacto-${slugId(impacto.titulo)}`,
       titulo: `Impacto da Reforma — ${impacto.titulo}`,
       texto: limitarTexto(`${impacto.descricao} O que fazer: ${impacto.acoes.join(' ')}`),
       href: '/reforma-tributaria',
@@ -279,25 +288,6 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
       tipo: 'central',
       data: departamento.revisao,
       termos: [departamento.nome, departamento.publico, 'departamento', 'rotina fiscal'],
-    });
-  }
-
-  // Casos demonstrativos — sempre marcados como fictícios.
-  for (const caso of casosPraticos) {
-    base.push({
-      id: `caso-${caso.slug}`,
-      titulo: `Caso demonstrativo fictício — ${caso.titulo}`,
-      texto: limitarTexto(
-        `Cenário fictício para explicar um método de análise. ${caso.resumo} ` +
-          `Problema: ${caso.problema} Recomendações: ${caso.recomendacao.slice(0, 2).join(' ')}`,
-      ),
-      href: `/casos-praticos/${caso.slug}`,
-      fonteNome: 'WLF — Caso demonstrativo fictício',
-      fonteUrl: `/casos-praticos/${caso.slug}`,
-      fonteOficial: fonteOficial(caso.fontes[0]?.url),
-      tipo: 'caso',
-      data: caso.revisao,
-      termos: [caso.tema, caso.segmento, 'caso', 'exemplo', 'demonstrativo'],
     });
   }
 

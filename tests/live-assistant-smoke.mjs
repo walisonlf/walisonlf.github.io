@@ -2,6 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { extrairResumoNFe } from '../src/lib/nfe-xml.ts';
 
+// Teste real com o provedor externo: só roda quando houver autorização e
+// contrato de tratamento de dados aprovados. Nunca é executado por npm test.
+if (process.env.ALLOW_LIVE_NVIDIA_TESTS !== 'true') {
+  throw new Error(
+    'Teste real da NVIDIA desabilitado. Defina ALLOW_LIVE_NVIDIA_TESTS=true somente após aprovação formal e revisão do plano de reativação (docs/plano-reativacao-ia.md).',
+  );
+}
+
 const endpoint = process.env.ASSISTANT_ENDPOINT
   ?? 'https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev';
 const modelEsperado = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
@@ -92,7 +100,6 @@ const marcadoresPagina = [
   'data-assistente-modo="reforma"',
   'Iniciar análise',
   'data-assistente-xml',
-  'data-assistente-xml-autorizacao',
 ];
 let pagina = null;
 let htmlPagina = '';
@@ -244,7 +251,7 @@ console.log('Inferência no Worker:', terceira.dados.duracaoMs, 'ms; ida e volta
 console.log('Fontes oficiais recuperadas:', terceira.dados.fontesExternasEncontradas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
 console.log('Conclusão:', terceira.dados.resposta.resposta.slice(0, 700));
 
-const xmlTeste = await readFile(new URL('./fixtures/nfe-ficticia-55.xml', import.meta.url), 'utf8');
+const xmlTeste = await readFile(new URL('./fixtures/nfe-tecnica-55.xml', import.meta.url), 'utf8');
 const documentoNFeTeste = extrairResumoNFe(xmlTeste);
 assert.equal(documentoNFeTeste.modelo, '55');
 assert.equal(documentoNFeTeste.quantidadeItens, 2);

@@ -1,0 +1,138 @@
+name: Dados oficiais · Classificação IBS/CBS
+
+# Coleta controlada da tabela oficial de CST e cClassTrib (IT 2025.002) no
+# Portal DF-e SVRS. Agendada em dry-run; a gravação só ocorre por execução
+# manual, com npm run verify antes de qualquer PR. Nunca faz push direto em main.
+
+on:
+  schedule:
+    - cron: '41 4 1 * *'
+  workflow_dispatch:
+    inputs:
+      aplicar:
+        description: 'Gravar alterações no workspace e propor PR após npm run verify (padrão: dry-run)'
+        required: false
+        type: boolean
+        default: false
+      versao:
+        description: 'Nova versão da tabela (ex.: IT 2025.002 v1.72), se aplicável'
+        required: false
+        type: string
+        default: ''
+      ato:
+        description: 'Ato oficial de aprovação, se aplicável'
+        required: false
+        type: string
+        default: ''
+      publicado_em:
+        description: 'Data de publicação do ato (AAAA-MM-DD), se aplicável'
+        required: false
+        type: string
+        default: ''
+      incluir_descricoes:
+        description: 'Aplicar também diferenças de redação das descrições'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dados-classificacao
+  cancel-in-progress: false
+
+jobs:
+  classificacao:
+    name: Coletar e validar classificação IBS/CBS
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar integridade das tabelas versionadas
+        run: npm run tabelas:verificar
+
+      - name: Coletar classificação (dry-run por padrão)
+        id: coleta
+        env:
+          APLICAR: ${{ inputs.aplicar }}
+          VERSAO: ${{ inputs.versao }}
+          ATO: ${{ inputs.ato }}
+          PUBLICADO_EM: ${{ inputs.publicado_em }}
+          INCLUIR_DESCRICOES: ${{ inputs.incluir_descricoes }}
+        run: |
+          set -o pipefail
+          args=(--dry-run)
+          if [ "$APLICAR" = "true" ]; then args=(--apply); fi
+          if [ -n "$VERSAO" ]; then args+=(--versao="$VERSAO"); fi
+          if [ -n "$ATO" ]; then args+=(--ato="$ATO"); fi
+          if [ -n "$PUBLICADO_EM" ]; then args+=(--publicado-em="$PUBLICADO_EM"); fi
+          if [ "$INCLUIR_DESCRICOES" = "true" ]; then args+=(--incluir-descricoes); fi
+          npm run tabelas:atualizar-classificacao -- "${args[@]}" | tee relatorio-classificacao.txt
+
+      - name: Detectar alterações no workspace
+        id: diff
+        run: |
+          if git status --short | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validar site, tabelas e testes antes de publicar PR
+        if: steps.diff.outputs.changed == 'true'
+        run: npm run verify
+
+      - name: Verificar token de automação
+        id: token
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          PR_TOKEN: ${{ secrets.RADAR_PR_TOKEN }}
+        run: |
+          if [ -n "$PR_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::RADAR_PR_TOKEN não configurado. A atualização da classificação fica no relatório do job; nenhum push será feito em main."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Abrir ou atualizar PR da classificação
+        if: steps.diff.outputs.changed == 'true' && steps.token.outputs.available == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.RADAR_PR_TOKEN }}
+          branch: automation/tabela-classificacao
+          base: main
+          delete-branch: false
+          commit-message: "dados(classificacao): atualizar tabela oficial IBS/CBS"
+          title: "Dados oficiais: atualização da classificação IBS/CBS"
+          body: |
+            Atualização controlada da tabela oficial de CST e cClassTrib (Portal DF-e SVRS).
+
+            - Validações executadas: formato de CST/cClassTrib, vínculo oficial CST x cClassTrib, duplicidades, hash e npm run verify.
+            - Revise o relatório e confira versão, ato e data de publicação antes do merge. A existência do código não confirma o enquadramento tributário da operação.
+          add-paths: |
+            src/data/tabelas/classificacao-tributaria-oficial.ts
+
+      - name: Salvar relatório da coleta
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-classificacao
+          path: relatorio-classificacao.txt
+          if-no-files-found: ignore

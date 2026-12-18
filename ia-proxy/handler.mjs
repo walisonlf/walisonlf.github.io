@@ -86,25 +86,24 @@ function origensPermitidas(env) {
 }
 
 function verificarOrigem(origem, request, env) {
+  // Fail-closed: POST/OPTIONS precisam trazer Origin permitida. CORS/Origin
+  // reduz abuso de navegador, mas não substitui autenticação nem rate limit.
+  if (!origem) return { ok: false, headers: {} };
   const permitidas = origensPermitidas(env);
-  if (permitidas.length === 0) {
-    if (!origem) return { ok: true, headers: {} };
-    try {
-      if (new URL(request.url).origin === origem) return { ok: true, headers: {} };
-    } catch {
-      // URL inválida cai no bloqueio abaixo.
-    }
-    return { ok: false, headers: {} };
-  }
-  if (!origem) return { ok: true, headers: {} };
-  if (permitidas.includes('*')) {
-    return { ok: true, headers: { 'access-control-allow-origin': '*', vary: 'Origin' } };
-  }
   if (permitidas.includes(origem)) {
     return {
       ok: true,
       headers: { 'access-control-allow-origin': origem, vary: 'Origin' },
     };
+  }
+  if (permitidas.length === 0) {
+    try {
+      if (new URL(request.url).origin === origem) {
+        return { ok: true, headers: { vary: 'Origin' } };
+      }
+    } catch {
+      // URL inválida cai no bloqueio abaixo.
+    }
   }
   return { ok: false, headers: {} };
 }
@@ -310,6 +309,15 @@ export function criarHandler({
 
     if (request.method !== 'POST') {
       return responder(405, { erro: 'metodo_nao_permitido' }, { ...cors.headers, allow: 'POST, OPTIONS' });
+    }
+
+    // Kill switch server-side fail-closed: sem AI_PUBLIC_ENABLED=true explícito,
+    // nenhum POST lê corpo, pesquisa fontes externas ou chama o provedor.
+    if (String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
+      return responder(503, {
+        erro: 'ia_temporariamente_desativada',
+        mensagem: 'A análise externa assistida está temporariamente suspensa. A consulta local à base WLF continua disponível.',
+      }, cors.headers);
     }
 
     const tamanhoDeclarado = Number(request.headers.get('content-length') ?? '0');

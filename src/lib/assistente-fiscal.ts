@@ -13,8 +13,9 @@ import type { DocumentoNFeIA } from './nfe-xml';
  * referências públicas recuperadas e até oito mensagens anteriores mantidas
  * apenas em memória durante a sessão. A resposta precisa passar por validação
  * estrutural e por referência; em qualquer falha, a base local permanece como
- * alternativa. O XML original nunca é enviado; o resumo fiscal reduzido só é
- * transmitido após autorização explícita na tela.
+ * alternativa. A leitura de XML de NF-e é local; enquanto a IA externa estiver
+ * suspensa, nem o arquivo original nem qualquer resumo são transmitidos. Uma
+ * futura reativação exigirá novo fluxo de consentimento e aprovação formal.
  */
 
 export type TipoEntradaAssistente =
@@ -24,7 +25,6 @@ export type TipoEntradaAssistente =
   | 'glossario'
   | 'radar'
   | 'analise_juridica'
-  | 'caso'
   | 'plano'
   | 'central';
 
@@ -52,7 +52,6 @@ export const ROTULOS_TIPO_ASSISTENTE: Record<TipoEntradaAssistente, string> = {
   glossario: 'Glossário WLF',
   radar: 'Publicação oficial monitorada',
   analise_juridica: 'Análise jurídica complementar (fonte externa)',
-  caso: 'Caso demonstrativo fictício',
   plano: 'Plano e escopo WLF',
   central: 'Central de Inteligência Fiscal',
 };
@@ -77,7 +76,7 @@ export const PERGUNTAS_EXEMPLO = [
 export const LIMITACOES_ASSISTENTE = [
   'A resposta reúne trechos da base WLF; não é parecer nem orientação para caso concreto.',
   'Regras, prazos e alíquotas podem mudar; confira a redação vigente na fonte oficial indicada.',
-  'A base não acessa documentos, cadastros, XML, SPED ou dados internos da sua empresa.',
+  'A consulta local usa apenas trechos da base WLF; XML de NF-e é lido no navegador e não é transmitido enquanto a IA externa estiver suspensa.',
   'Classificação fiscal, créditos e obrigações exigem validação humana com o contexto completo.',
 ];
 
@@ -195,7 +194,6 @@ const PRIORIDADE_TIPO: Record<TipoEntradaAssistente, number> = {
   plano: 4,
   radar: 5,
   analise_juridica: 5,
-  caso: 6,
 };
 
 function camposDaEntrada(entrada: EntradaAssistente) {
@@ -404,7 +402,11 @@ export type PayloadIA = {
   schemaVersao: 1;
 };
 
-/** Monta o payload mínimo. O XML original nunca é incluído; somente o resumo fiscal extraído localmente. */
+/**
+ * Monta o payload mínimo. O XML original nunca é incluído. O campo de texto
+ * livre naturezaOperacao foi removido do contrato e do resumo extraído; a
+ * página pública atual não envia documento algum enquanto a IA estiver suspensa.
+ */
 export function montarPayloadIA(
   pergunta: string,
   entradas: EntradaAssistente[],
@@ -437,11 +439,21 @@ export function montarPayloadIA(
     }))
     .filter((mensagem) => mensagem.content.length > 0);
 
+  // Remove também eventual campo legado recebido em tempo de execução: o
+  // contrato não aceita naturezaOperacao (texto livre) nem no resumo local.
+  const documentoSeguro = documento
+    ? (() => {
+        const copia = { ...documento } as DocumentoNFeIA & { naturezaOperacao?: unknown };
+        delete copia.naturezaOperacao;
+        return copia;
+      })()
+    : null;
+
   return {
     pergunta: perguntaLimpa,
     trechos,
     historico: contexto,
-    ...(documento ? { documento } : {}),
+    ...(documentoSeguro ? { documento: documentoSeguro } : {}),
     locale: 'pt-BR',
     schemaVersao: 1,
   };

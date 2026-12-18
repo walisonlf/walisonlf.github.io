@@ -70,10 +70,16 @@ import { urlWhatsApp } from '../lib/whatsapp';
             enviados para servidores da WLF.
           </li>
           <li>
-            <strong>Consulta opcional com IA assistida:</strong> se esse recurso estiver habilitado
-            na publicação, somente após o clique no botão específico, a pergunta digitada e até
-            quatro trechos públicos recuperados da base são enviados ao endpoint de proxy configurado
-            pela WLF. Arquivos, XML, SPED, cadastros e dados salvos localmente não integram esse envio.
+            <strong>Assistente Fiscal em modo local e IA externa suspensa:</strong> atualmente a
+            consulta compara a pergunta apenas com os trechos públicos da base WLF no próprio
+            navegador. A pergunta, o histórico e os trechos não são enviados a Worker, provedor de
+            IA ou serviço de pesquisa externa. A leitura de XML de NF-e é exclusivamente local: o
+            arquivo e o resumo extraído (UFs, tipo de operação, NCM, CFOP, CST/CSOSN, cClassTrib,
+            alíquotas e valores agregados) ficam em memória no navegador, não são transmitidos e
+            são descartados ao limpar ou recarregar a página. A análise externa assistida está
+            temporariamente suspensa por configuração do site e do Worker; qualquer reativação
+            dependerá de aprovação formal, revisão desta política e novo consentimento granular no
+            formulário.
           </li>
         </ul>
         <p>
@@ -110,9 +116,10 @@ import { urlWhatsApp } from '../lib/whatsapp';
           <li>WhatsApp/Meta, quando você escolhe esse canal de contato.</li>
           <li>LinkedIn, quando você acessa o perfil profissional.</li>
           <li>
-            Infraestrutura de proxy e provedor de modelo de IA, somente se a IA assistida estiver
-            habilitada e você acionar voluntariamente o recurso. O tratamento realizado por esses
-            terceiros segue também suas próprias políticas.
+            Infraestrutura de proxy e provedor de modelo de IA: atualmente a IA externa está
+            suspensa e não recebe dados pelo Assistente Fiscal. Se for reativada após aprovação
+            formal e atualização desta política, o compartilhamento ocorrerá somente se você
+            acionar voluntariamente o recurso, observadas também as políticas desses terceiros.
           </li>
           <li>Prestadores necessários à execução de um serviço contratado, sempre com dever de confidencialidade.</li>
           <li>Autoridades públicas, quando houver obrigação legal.</li>
@@ -132,13 +139,14 @@ import { urlWhatsApp } from '../lib/whatsapp';
           qualquer momento; isso não afeta o acesso ao site.
         </p>
         <p>
-          Na consulta local do Assistente Fiscal, a pergunta permanece no navegador. Se a IA assistida
-          estiver habilitada, o envio só ocorre depois de você clicar em “Complementar com IA
-          assistida”: são enviados a pergunta e os trechos públicos recuperados, não arquivos ou
-          informações armazenadas pelas outras ferramentas. A publicação atual mantém esse modo
-          desativado. Não inclua nomes de clientes, dados pessoais ou informações fiscais
-          confidenciais. Antes de habilitar o recurso, devem ser verificadas as condições do proxy
-          e do provedor de IA utilizado.
+          Na consulta do Assistente Fiscal, a busca ocorre no navegador e o histórico fica apenas na
+          memória da aba. Enquanto a IA externa estiver suspensa, nenhuma pergunta, mensagem do
+          histórico, trecho de referência ou resumo de XML sai do dispositivo pelo formulário. O
+          Worker de IA permanece com bloqueio fail-closed: sem a variável de ativação explícita, ele
+          rejeita requisições POST antes de ler o corpo. A leitura de XML de NF-e também é local e
+          pode ser limpa no botão “Limpar leitura do XML” ou em “Limpar”. Ainda assim, evite digitar
+          dados pessoais, nomes de clientes ou informações confidenciais nos campos de texto livre.
+          A WLF revisará esta política antes de qualquer reativação da IA.
         </p>
         <p>
           Se o provedor de hospedagem ou algum serviço incorporado utilizar cookies técnicos, isso

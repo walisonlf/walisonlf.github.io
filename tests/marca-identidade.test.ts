@@ -19,6 +19,7 @@ test('marca: arte-mestra e derivados oficiais existem com as dimensões corretas
     ['public/marca/wlf-logo-completo-2026-12.png', 800, 800],
     ['public/marca/wlf-logo-completo-2026-12.webp', 800, 800],
     ['public/marca/falcao-wlf-2026-12.png', 512, 512],
+    ['public/marca/falcao-wlf-2026-12.webp', 128, 128],
     ['public/favicon-32.png', 32, 32],
     ['public/apple-touch-icon.png', 180, 180],
     ['public/icon-192.png', 192, 192],
@@ -76,7 +77,8 @@ test('marca: SEO, cabeçalho, rodapé, home e contato usam a arte oficial', () =
   assert.ok(layout.includes('ImageObject'));
 
   const header = ler('src/components/Header.astro');
-  assert.ok(header.includes('/marca/falcao-wlf-2026-12.png'));
+  assert.ok(header.includes('/marca/falcao-wlf-2026-12.png'), 'fallback PNG do cabeçalho');
+  assert.ok(header.includes('/marca/falcao-wlf-2026-12.webp'), 'versão WebP leve do cabeçalho');
   assert.ok(header.includes('marca__nome') && header.includes('Soluções Fiscais'));
   assert.ok(!header.includes('Monograma'));
 

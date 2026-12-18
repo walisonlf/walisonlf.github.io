@@ -8,6 +8,8 @@ import {
   LIMITE_PERGUNTA,
   LIMITACOES_ASSISTENTE,
 } from '../../lib/assistente-fiscal';
+import { atividades, trilhas } from '../../lib/assistente/atividades';
+import { ETAPAS_WORKSPACE } from '../../lib/assistente/workspace';
 import '../../styles/assistente.css';
 
 const ferramenta = ferramentasPorSlug.get('assistente-fiscal')!;
@@ -36,9 +38,12 @@ const baseJson = JSON.stringify(base)
   .replace(/\u2028/g, '\\u2028')
   .replace(/\u2029/g, '\\u2029');
 
+// A IA externa só é ativada com PUBLIC_IA_ENABLED === 'true'. O padrão seguro
+// é o modo local protegido: sem endpoint no HTML e sem chamada ao Worker.
+const iaPublicaHabilitada = import.meta.env.PUBLIC_IA_ENABLED === 'true';
 const endpointBruto = import.meta.env.PUBLIC_IA_ENDPOINT ?? '';
 const iaEndpoint =
-  typeof endpointBruto === 'string' && /^https:\/\/[^\s]+$/i.test(endpointBruto.trim())
+  iaPublicaHabilitada && typeof endpointBruto === 'string' && /^https:\/\/[^\s]+$/i.test(endpointBruto.trim())
     ? endpointBruto.trim()
     : '';
 ---
@@ -46,55 +51,229 @@ const iaEndpoint =
 <FerramentaLayout
   ferramenta={ferramenta}
   premissas={[
-    'A pergunta é comparada com os conteúdos públicos da WLF e, quando o serviço de IA está disponível, também é pesquisada em fontes oficiais e técnicas permitidas.',
-    'As referências utilizadas são apresentadas para conferência. A legislação e os atos oficiais prevalecem sobre comentários e análises secundárias.',
-    'Quando a pesquisa não encontra sustentação suficiente, o assistente informa a limitação em vez de inventar uma regra.',
-    'O histórico fica apenas na memória desta aba durante a sessão; não é salvo no site nem sincronizado entre dispositivos.',
+    iaEndpoint
+      ? 'A análise combina a base pública da WLF com o serviço de IA autorizado. O envio externo depende de consentimento e dos controles documentados.'
+      : 'A análise é executada apenas neste navegador, com a base pública da WLF, as ferramentas locais e o calendário editorial. Nenhum dado é enviado a provedor externo enquanto a IA estiver suspensa.',
+    'Quando faltam dados, o assistente informa a pendência e não presume fato, alíquota, prazo, enquadramento ou direito a crédito.',
+    'XML, CSV e arquivos SPED são lidos exclusivamente no navegador. Os arquivos não são armazenados nem transmitidos.',
+    'Os resultados são educativos, com fonte e limitação declaradas, e exigem validação profissional e conferência da legislação vigente.',
   ]}
   limitacoes={LIMITACOES_ASSISTENTE}
-  revisao="2026-12-16"
+  revisao="2026-12-18"
   relacionados={['glossario', 'diagnostico-guiado', 'gerar-relatorio']}
 >
-  <div class="wlf-tool assistente-foco" data-assistente data-ia-endpoint={iaEndpoint}>
-    <section class="tool-box assistente-principal">
-      <div class="assistente-boas-vindas">
-        <span class="assistente-boas-vindas__icone"><Icon name="sparkles" size={22} /></span>
-        <div>
-          <span class="assistente-eyebrow">WLF · CENTRAL DE INTELIGÊNCIA FISCAL</span>
-          <h2 class="tool-box__titulo">O que você precisa resolver?</h2>
-          <p class="tool-box__desc">
-            Escolha o tipo de trabalho. A análise muda conforme o objetivo — da pesquisa normativa
-            à avaliação de uma operação ou dos impactos da Reforma Tributária.
-          </p>
-        </div>
-      </div>
-
-      <div class="assistente-modos" role="group" aria-label="Objetivo da consulta">
-        <button type="button" class="assistente-modo is-active" data-assistente-modo="pesquisa" aria-pressed="true">
-          <span class="assistente-modo__numero">01 · PESQUISA NORMATIVA</span>
-          <strong>Encontrar a regra aplicável</strong>
-          <span>Legislação, vigência, prazos, obrigações e fontes oficiais.</span>
-        </button>
-        <button type="button" class="assistente-modo" data-assistente-modo="operacao" aria-pressed="false">
-          <span class="assistente-modo__numero">02 · ANÁLISE DE OPERAÇÃO</span>
-          <strong>Entender um cenário fiscal</strong>
-          <span>Tributação, documentos, créditos, riscos e tratamento fiscal.</span>
-        </button>
-        <button type="button" class="assistente-modo" data-assistente-modo="reforma" aria-pressed="false">
-          <span class="assistente-modo__numero">03 · REFORMA TRIBUTÁRIA</span>
-          <strong>Mapear impactos no negócio</strong>
-          <span>Preço, margem, caixa, contratos, cadastros, ERP e transição.</span>
-        </button>
-      </div>
+  <div class="wlf-tool assistente-plataforma" data-assistente data-ia-endpoint={iaEndpoint}>
+    <section class="assistente-hero" aria-labelledby="assistente-titulo">
+      <span class="assistente-eyebrow">O que você precisa resolver?</span>
+      <h2 class="assistente-hero__titulo" id="assistente-titulo">
+        O que você precisa resolver na área fiscal?
+      </h2>
+      <p class="assistente-hero__lead">
+        Escolha uma atividade, informe apenas os dados necessários e conduza a análise por etapas:
+        coleta, validação, fontes, riscos, resposta e relatório. O resultado mostra o que está documentado,
+        o que é hipótese e o que ainda precisa ser confirmado.
+      </p>
+      <ul class="assistente-hero__garantias" aria-label="Como a plataforma trabalha">
+        <li><Icon name="lock" size={16} /> Processamento local</li>
+        <li><Icon name="book" size={16} /> Fontes rastreáveis</li>
+        <li><Icon name="layers" size={16} /> Etapas revisáveis</li>
+        <li><Icon name="printer" size={16} /> Relatório imprimível</li>
+      </ul>
 
       <div class="assistente-privacidade">
-        <Icon name="lock" size={16} />
+        <Icon name="lock" size={17} />
         <p>
           <strong>Privacidade:</strong>
           {iaEndpoint
-            ? ' ao enviar, sua pergunta, o contexto desta conversa e referências públicas poderão ser enviados ao serviço de IA. O histórico fica apenas nesta sessão. O XML original de NF-e é lido no navegador; apenas um resumo fiscal reduzido é enviado após autorização expressa. Não compartilhe documentos de terceiros sem permissão.'
-            : ' esta publicação está em modo de consulta local. Sua pergunta permanece no navegador e não é enviada a um serviço de IA.'}
+            ? ' a consulta pode ser encaminhada ao serviço de IA autorizado, com os controles e o consentimento aplicáveis. XML e CSV continuam locais.'
+            : ' sua pergunta, o histórico e os arquivos XML/CSV permanecem neste navegador. Não há envio a serviço de IA nesta publicação.'}
         </p>
+      </div>
+      {!iaEndpoint && (
+        <div class="assistente-privacidade assistente-privacidade--alerta" role="status">
+          <Icon name="shield" size={17} />
+          <p>
+            <strong>Modo protegido temporário:</strong> a análise generativa externa está suspensa e o envio
+            externo está desabilitado. A base pública da WLF, as calculadoras, a leitura local de XML e a
+            auditoria de CSV continuam disponíveis neste navegador.
+          </p>
+        </div>
+      )}
+    </section>
+
+    <section class="assistente-atividades" aria-labelledby="assistente-atividades-titulo">
+      <div class="assistente-secao-topo">
+        <div>
+          <span class="assistente-eyebrow">14 atividades funcionais</span>
+          <h2 id="assistente-atividades-titulo">Escolha por onde começar</h2>
+          <p>Filtre pela trilha de trabalho ou abra diretamente a atividade que resolve o seu problema.</p>
+        </div>
+        <div class="assistente-filtros" role="group" aria-label="Filtrar atividades por trilha">
+          <button type="button" class="chip is-active" data-assistente-filtro="todas" aria-pressed="true">
+            Todas
+          </button>
+          {trilhas.map((trilha) => (
+            <button
+              type="button"
+              class="chip"
+              data-assistente-modo={trilha.id}
+              data-assistente-filtro={trilha.id}
+              aria-pressed="false"
+              title={trilha.descricao}
+            >
+              {trilha.nome}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div class="assistente-atividades__grade">
+        {atividades.map((atividade) => (
+          <button
+            type="button"
+            class="assistente-atividade"
+            data-assistente-atividade={atividade.id}
+            data-trilha={atividade.trilha}
+            aria-pressed="false"
+          >
+            <span class="assistente-atividade__icone"><Icon name={atividade.icone} size={20} /></span>
+            <span class="assistente-atividade__corpo">
+              <strong>{atividade.titulo}</strong>
+              <span>{atividade.descricao}</span>
+            </span>
+            <span class="assistente-atividade__seta" aria-hidden="true">→</span>
+          </button>
+        ))}
+      </div>
+    </section>
+
+    <section class="assistente-workspace" data-workspace hidden aria-labelledby="assistente-workspace-titulo">
+      <div class="assistente-workspace__topo">
+        <div>
+          <span class="assistente-eyebrow">Área de trabalho</span>
+          <h2 id="assistente-workspace-titulo" data-workspace-titulo>Análise por etapas</h2>
+          <p data-workspace-descricao>Escolha uma atividade para iniciar.</p>
+        </div>
+        <button type="button" class="btn btn--ghost btn--sm" data-workspace-limpar>
+          <Icon name="refresh" size={15} />
+          Limpar análise
+        </button>
+      </div>
+
+      <ol class="assistente-etapas" data-workspace-etapas aria-label="Etapas da análise">
+        {ETAPAS_WORKSPACE.map((etapa, indice) => (
+          <li data-workspace-etapa={etapa.id}>
+            <span class="assistente-etapas__numero">{indice + 1}</span>
+            <span class="assistente-etapas__texto">
+              <strong>{etapa.rotulo}</strong>
+              <small>{etapa.descricao}</small>
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <div class="assistente-workspace__corpo" data-workspace-corpo></div>
+    </section>
+
+    <section class="assistente-upload" aria-labelledby="assistente-xml-titulo">
+      <div class="assistente-upload__cabecalho">
+        <span class="assistente-upload__icone"><Icon name="database" size={20} /></span>
+        <div>
+          <span class="assistente-eyebrow">Conferência local</span>
+          <h2 id="assistente-xml-titulo">Análise local de XML de NF-e</h2>
+          <p>
+            Leitura estrutural de NF-e modelo 55: identificação do documento, itens, grupos tributários,
+            ICMS, ICMS-ST, IPI, PIS, COFINS, IBS/CBS e alertas de conferência. O arquivo e o resumo não
+            saem deste navegador.
+          </p>
+        </div>
+      </div>
+      <div class="assistente-upload__controles">
+        <label class="assistente-upload__rotulo" for="assistente-xml">Selecionar arquivo XML</label>
+        <input
+          id="assistente-xml"
+          class="input assistente-upload__arquivo"
+          type="file"
+          accept=".xml,application/xml,text/xml"
+          data-assistente-xml
+        />
+        <span class="assistente-upload__limite">Até 1 MB · uma NF-e por leitura · sem transmissão</span>
+      </div>
+      <p class="assistente-upload__status" data-assistente-xml-status role="status" aria-live="polite">
+        Limite de 1 MB por arquivo. Nesta versão, é aceita uma NF-e por análise. Nenhum dado é enviado.
+      </p>
+      <div class="assistente-upload__previa" data-assistente-xml-previa hidden>
+        <strong data-assistente-xml-resumo></strong>
+        <ul data-assistente-xml-alertas></ul>
+        <div class="assistente-upload__acoes">
+          <button type="button" class="btn btn--outline btn--sm" data-assistente-xml-workspace>
+            Abrir atividade de conferência de XML
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-assistente-xml-limpar>
+            Limpar leitura do XML
+          </button>
+        </div>
+      </div>
+      <p class="assistente-upload__nota">
+        A leitura não valida assinatura digital, protocolo de autorização, schema oficial completo ou
+        status da NF-e na SEFAZ. Os achados são pontos de conferência, não conclusão automática de erro.
+        Consulte também o <a href="/fontes-e-tabelas">registro de fontes e tabelas oficiais</a>.
+      </p>
+    </section>
+
+    <section class="assistente-upload" aria-labelledby="assistente-sped-titulo">
+      <div class="assistente-upload__cabecalho">
+        <span class="assistente-upload__icone"><Icon name="database" size={20} /></span>
+        <div>
+          <span class="assistente-eyebrow">Conferência estrutural</span>
+          <h2 id="assistente-sped-titulo">Validação estrutural local de SPED</h2>
+          <p>
+            Leitura estrutural de arquivos EFD ICMS/IPI e EFD-Contribuições (.txt ou .sped): identificação do
+            tipo, registro 0000/9999, quantidade de linhas, datas do período, relação C100/C170, formato de
+            CFOP com contexto de entrada/saída e formato de CST. Não é o PVA oficial e não transmite arquivo.
+          </p>
+        </div>
+      </div>
+      <div class="assistente-upload__controles">
+        <label class="assistente-upload__rotulo" for="assistente-sped">Selecionar arquivo SPED</label>
+        <input
+          id="assistente-sped"
+          class="input assistente-upload__arquivo"
+          type="file"
+          accept=".txt,.sped,text/plain"
+          data-assistente-sped
+        />
+        <span class="assistente-upload__limite">Até 5 MB · leitura local · sem transmissão</span>
+      </div>
+      <p class="assistente-upload__status" data-assistente-sped-status role="status" aria-live="polite">
+        Limite de 5 MB por arquivo. Validação estrutural local; o arquivo não é transmitido nem armazenado.
+      </p>
+      <div class="assistente-upload__previa" data-assistente-sped-previa hidden>
+        <strong data-assistente-sped-resumo></strong>
+        <div data-assistente-sped-resultado></div>
+        <div class="assistente-upload__acoes">
+          <button type="button" class="btn btn--ghost btn--sm" data-assistente-sped-limpar>
+            Limpar leitura do SPED
+          </button>
+        </div>
+      </div>
+      <p class="assistente-upload__nota">
+        A validação cobre apenas regras estruturais documentadas e não confirma existência de CFOP, CST ou
+        crédito, nem substitui o PVA oficial. CNPJ, CPF, nome e IE não são reproduzidos nos achados. Consulte
+        o <a href="/fontes-e-tabelas">registro de fontes e tabelas oficiais</a>.
+      </p>
+    </section>
+
+    <section class="assistente-consulta" aria-labelledby="assistente-consulta-titulo">
+      <div class="assistente-secao-topo">
+        <div>
+          <span class="assistente-eyebrow">Consulta rápida</span>
+          <h2 id="assistente-consulta-titulo">Pesquise na base pública da WLF</h2>
+          <p>
+            Faça uma pergunta direta para localizar trechos, fontes, datas e limites na base versionada.
+            A resposta não substitui a análise por atividade quando o caso exige dados da operação.
+          </p>
+        </div>
       </div>
 
       <form id="form-assistente" class="assistente-form" novalidate>
@@ -106,13 +285,14 @@ const iaEndpoint =
             class="input assistente-pergunta"
             rows="4"
             maxlength={LIMITE_PERGUNTA - 180}
-            placeholder="Descreva a dúvida, a operação ou a situação da empresa. Inclua os dados que já conhece."
+            placeholder="Ex.: Qual regra vigente fundamenta o tratamento de IBS e CBS nesta operação?"
             aria-describedby="assistente-dica"
             required
             data-assistente-campo></textarea>
           <div class="assistente-form__rodape">
             <span class="small muted" id="assistente-dica">
-              Informe apenas o contexto relevante: regime tributário, UF, operação, período, produto ou documento, quando aplicável. Não inclua dados pessoais ou confidenciais.
+              Informe apenas o contexto relevante: tema, regime, UF, operação ou documento. Não inclua CPF,
+              CNPJ, e-mail, telefone ou dados de terceiros.
             </span>
             <span class="assistente-contador" data-assistente-contador aria-live="polite">
               0/{LIMITE_PERGUNTA - 180}
@@ -120,46 +300,12 @@ const iaEndpoint =
           </div>
         </div>
 
-        <section class="assistente-upload" aria-labelledby="assistente-xml-titulo">
-          <div class="assistente-upload__cabecalho">
-            <span class="assistente-upload__icone"><Icon name="file-search" size={19} /></span>
-            <div>
-              <h3 id="assistente-xml-titulo">Analisar XML de NF-e <span>Opcional</span></h3>
-              <p>Leitura local de NF-e modelo 55. O XML original não é enviado; somente um resumo fiscal é preparado para análise.</p>
-            </div>
-          </div>
-          <label class="assistente-upload__rotulo" for="assistente-xml">Selecionar arquivo XML</label>
-          <input
-            id="assistente-xml"
-            class="input assistente-upload__arquivo"
-            type="file"
-            accept=".xml,application/xml,text/xml"
-            data-assistente-xml
-          />
-          <p class="assistente-upload__status" data-assistente-xml-status role="status" aria-live="polite">
-            Limite de 1 MB por arquivo. Nesta versão, é aceita uma NF-e por análise.
-          </p>
-          <div class="assistente-upload__previa" data-assistente-xml-previa hidden>
-            <strong data-assistente-xml-resumo></strong>
-            <ul data-assistente-xml-alertas></ul>
-          </div>
-          <label class="assistente-upload__consentimento" data-assistente-xml-consentimento hidden>
-            <input type="checkbox" data-assistente-xml-autorizacao />
-            <span>
-              <strong>Autorizo o envio do resumo fiscal extraído para análise pela WLF (Cloudflare/NVIDIA).</strong>
-              O resumo inclui UFs, NCM, CFOP, CST/cClassTrib e valores, mas exclui CNPJ/CPF, nomes,
-              endereço, chave de acesso e o XML original. Só autorize documentos que você tem permissão
-              para compartilhar.
-            </span>
-          </label>
-        </section>
-
         <div class="assistente-exemplos-bloco">
-          <span class="small muted">Exemplos para começar:</span>
+          <span class="small muted">Sugestões de consulta:</span>
           <div class="assistente-exemplos" role="group" aria-label="Sugestões de perguntas">
-            <button type="button" class="chip" data-assistente-exemplo="Qual é a regra vigente para [tema] e qual dispositivo oficial fundamenta essa orientação?">Localizar regra e fundamento legal</button>
-            <button type="button" class="chip" data-assistente-exemplo="Como deve ser tratada fiscalmente esta operação: [descreva origem, destino, produto ou serviço e finalidade]?">Analisar uma operação real</button>
-            <button type="button" class="chip" data-assistente-exemplo="Quais impactos da transição IBS e CBS devo mapear em preço, margem, caixa, contratos, cadastros e ERP?">Mapear impactos da Reforma</button>
+            <button type="button" class="chip" data-assistente-exemplo="O que é o IBS e o que a LC 214/2025 disciplina?">O que é o IBS?</button>
+            <button type="button" class="chip" data-assistente-exemplo="Como conferir CST, CSOSN e cClassTrib no cadastro fiscal?">Conferir códigos fiscais</button>
+            <button type="button" class="chip" data-assistente-exemplo="Quais impactos da transição de IBS e CBS devo mapear em preço, margem, caixa e ERP?">Mapear impactos da Reforma</button>
           </div>
         </div>
 
@@ -172,1269 +318,88 @@ const iaEndpoint =
             Limpar
           </button>
           <span class="tool-acoes__nota">
-            {iaEndpoint ? 'Pesquisa assistida · fontes identificadas' : 'Consulta local · sem envio de dados'}
+            {iaEndpoint ? 'Consulta com base local e serviço autorizado' : 'Consulta local · sem envio de dados'}
           </span>
         </div>
       </form>
 
       <p class="assistente-erro" data-assistente-erro role="alert" hidden></p>
-    </section>
 
-    <section
-      class="tool-resultado assistente-resultado"
-      data-assistente-resultado
-      aria-live="polite"
-      hidden
-    >
-      <div class="resultado-topo">
-        <span class="resultado-topo__rotulo" data-assistente-rotulo>Resultado da análise</span>
-        <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
-      </div>
-      <p class="assistente-eco" data-assistente-eco></p>
-      <div class="assistente-historico" data-assistente-historico aria-live="polite"></div>
+      <section
+        class="tool-resultado assistente-resultado"
+        data-assistente-resultado
+        aria-live="polite"
+        hidden
+      >
+        <div class="resultado-topo">
+          <span class="resultado-topo__rotulo" data-assistente-rotulo>Resultado da análise</span>
+          <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
+        </div>
+        <p class="assistente-eco" data-assistente-eco></p>
+        <div class="assistente-historico" data-assistente-historico aria-live="polite"></div>
 
-      <div class="assistente-ia" data-assistente-ia hidden>
-        <p class="assistente-ia__status" data-assistente-ia-status role="status" aria-live="polite">
-          Consultando referências...
-        </p>
-        <div class="assistente-ia__resultado" data-assistente-ia-resultado hidden></div>
-        <button type="button" class="btn btn--outline btn--sm assistente-tentar" data-assistente-ia-btn hidden>
-          <Icon name="refresh" size={15} />
-          Tentar novamente
-        </button>
-      </div>
+        <div class="assistente-ia" data-assistente-ia hidden>
+          <p class="assistente-ia__status" data-assistente-ia-status role="status" aria-live="polite">
+            Consultando referências...
+          </p>
+          <div class="assistente-ia__resultado" data-assistente-ia-resultado hidden></div>
+          <button type="button" class="btn btn--outline btn--sm assistente-tentar" data-assistente-ia-btn hidden>
+            <Icon name="refresh" size={15} />
+            Tentar novamente
+          </button>
+        </div>
 
-      <div class="assistente-fallback">
-        <h3 class="assistente-bloco-titulo" data-assistente-fallback-titulo>Referência da base WLF</h3>
-        <div class="assistente-resposta" data-assistente-resposta hidden></div>
-      </div>
+        <div class="assistente-fallback">
+          <h3 class="assistente-bloco-titulo" data-assistente-fallback-titulo>Referência da base WLF</h3>
+          <div class="assistente-resposta" data-assistente-resposta hidden></div>
+        </div>
 
-      <div class="assistente-entradas" data-assistente-entradas hidden>
-        <h3 class="assistente-bloco-titulo">Referências da base WLF</h3>
-        <div class="assistente-entradas__lista" data-assistente-lista></div>
-      </div>
+        <div class="assistente-entradas" data-assistente-entradas hidden>
+          <h3 class="assistente-bloco-titulo">Referências da base WLF</h3>
+          <div class="assistente-entradas__lista" data-assistente-lista></div>
+        </div>
 
-      <details class="assistente-detalhes">
-        <summary>Como interpretar esta resposta e quais são os limites</summary>
-        <p>
-          O assistente apoia a pesquisa e a organização das informações, mas não substitui
-          conferência da legislação vigente nem análise profissional do caso concreto.
-        </p>
-        <ul class="assistente-limitacoes">
-          {LIMITACOES_ASSISTENTE.map((item) => <li>{item}</li>)}
-        </ul>
-      </details>
+        <details class="assistente-detalhes">
+          <summary>Como interpretar esta resposta e quais são os limites</summary>
+          <p>
+            A consulta local recupera trechos da base pública e apresenta as fontes para conferência.
+            Ela não emite parecer nem substitui a análise dos documentos e da legislação vigente.
+          </p>
+          <ul class="assistente-limitacoes">
+            {LIMITACOES_ASSISTENTE.map((item) => <li>{item}</li>)}
+          </ul>
+        </details>
 
-      <div class="assistente-acoes no-print">
-        <a class="btn btn--gold" data-assistente-whatsapp href="/contato" target="_blank" rel="noopener noreferrer">
-          <Icon name="whatsapp" size={17} />
-          Conversar com a WLF sobre este tema
-        </a>
-        <a class="btn btn--outline" href="/servicos-e-planos">
-          Conhecer os diagnósticos
-          <Icon name="arrow-right" size={15} />
-        </a>
-        <button type="button" class="btn btn--ghost" data-assistente-imprimir>
-          <Icon name="printer" size={16} />
-          Imprimir análise
-        </button>
-      </div>
+        <div class="assistente-acoes no-print">
+          <a class="btn btn--gold" data-assistente-whatsapp href="/contato" target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={17} />
+            Conversar com a WLF sobre este tema
+          </a>
+          <a class="btn btn--outline" href="/servicos-e-planos">
+            Conhecer os diagnósticos
+            <Icon name="arrow-right" size={15} />
+          </a>
+          <button type="button" class="btn btn--ghost" data-assistente-imprimir>
+            <Icon name="printer" size={16} />
+            Imprimir análise
+          </button>
+        </div>
+      </section>
     </section>
 
     <div class="assistente-nota-final">
       <Icon name="shield" size={18} />
-      <p>O assistente apoia a análise técnica, mas não emite parecer nem substitui a validação da legislação vigente e dos documentos da operação. Confirme os pontos de aplicação antes de implementar qualquer decisão.</p>
+      <p>
+        A plataforma organiza dados, fontes e cálculos para apoiar a decisão. Não emite parecer, não
+        substitui a apuração oficial e não dispensa a validação do responsável fiscal nem a conferência
+        da legislação vigente.
+      </p>
     </div>
   </div>
 
   <script type="application/json" id="assistente-base" is:inline set:html={baseJson}></script>
+  <script>
+    import { iniciarAssistente } from '../../scripts/assistente-fiscal';
+    iniciarAssistente();
+  </script>
 </FerramentaLayout>
-
-<script>
-  import {
-    LIMITE_PERGUNTA,
-    LIMITE_HISTORICO_ASSISTENTE,
-    ROTULOS_TIPO_ASSISTENTE,
-    buscarNaBase,
-    montarMensagemWhatsAppAssistente,
-    montarPayloadIA,
-    sanitizarPergunta,
-    validarRespostaIA,
-    type EntradaAssistente,
-    type MensagemAssistente,
-    type RespostaIA,
-    type ResultadoConsulta,
-  } from '../../lib/assistente-fiscal';
-  import { urlWhatsAppComTexto } from '../../lib/whatsapp';
-  import { extrairResumoNFe, type DocumentoNFeIA } from '../../lib/nfe-xml';
-
-  const raiz = document.querySelector<HTMLElement>('[data-assistente]');
-
-  if (raiz) {
-    const campo = raiz.querySelector<HTMLTextAreaElement>('[data-assistente-campo]');
-    const form = raiz.querySelector<HTMLFormElement>('#form-assistente');
-    const contador = raiz.querySelector<HTMLElement>('[data-assistente-contador]');
-    const erroEl = raiz.querySelector<HTMLElement>('[data-assistente-erro]');
-    const resultadoEl = raiz.querySelector<HTMLElement>('[data-assistente-resultado]');
-    const rotuloEl = raiz.querySelector<HTMLElement>('[data-assistente-rotulo]');
-    const rotuloAuxEl = raiz.querySelector<HTMLElement>('[data-assistente-rotulo-aux]');
-    const ecoEl = raiz.querySelector<HTMLElement>('[data-assistente-eco]');
-    const respostaEl = raiz.querySelector<HTMLElement>('[data-assistente-resposta]');
-    const fallbackTitulo = raiz.querySelector<HTMLElement>('[data-assistente-fallback-titulo]');
-    const entradasEl = raiz.querySelector<HTMLElement>('[data-assistente-entradas]');
-    const listaEl = raiz.querySelector<HTMLElement>('[data-assistente-lista]');
-    const conversaEl = raiz.querySelector<HTMLElement>('[data-assistente-historico]');
-    const whatsappEl = raiz.querySelector<HTMLAnchorElement>('[data-assistente-whatsapp]');
-    const imprimirBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-imprimir]');
-    const arquivoXmlInput = raiz.querySelector<HTMLInputElement>('[data-assistente-xml]');
-    const arquivoXmlStatus = raiz.querySelector<HTMLElement>('[data-assistente-xml-status]');
-    const arquivoXmlPreview = raiz.querySelector<HTMLElement>('[data-assistente-xml-previa]');
-    const arquivoXmlResumo = raiz.querySelector<HTMLElement>('[data-assistente-xml-resumo]');
-    const arquivoXmlAlertas = raiz.querySelector<HTMLUListElement>('[data-assistente-xml-alertas]');
-    const arquivoXmlConsentimento = raiz.querySelector<HTMLElement>('[data-assistente-xml-consentimento]');
-    const arquivoXmlAutorizacao = raiz.querySelector<HTMLInputElement>('[data-assistente-xml-autorizacao]');
-    const limparBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-limpar]');
-    const iaCaixa = raiz.querySelector<HTMLElement>('[data-assistente-ia]');
-    const iaBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-ia-btn]');
-    const iaStatus = raiz.querySelector<HTMLElement>('[data-assistente-ia-status]');
-    const iaResultado = raiz.querySelector<HTMLElement>('[data-assistente-ia-resultado]');
-    const iaEndpoint = raiz.dataset.iaEndpoint ?? '';
-    const LIMITE_TEXTO_USUARIO = LIMITE_PERGUNTA - 180;
-    const FOCOS_ASSISTENTE: Record<string, string> = {
-      pesquisa: 'FOCO: pesquisa normativa. Priorize norma primária, dispositivo, vigência, âmbito e exceções.',
-      operacao: 'FOCO: análise de operação. Examine fatos, regime, origem, destino, documento, crédito e riscos; não presuma dados ausentes.',
-      reforma: 'FOCO: impactos da Reforma Tributária. Avalie preço, margem, caixa, compras, vendas, contratos, cadastros e ERP; não invente alíquotas ou prazos.',
-    };
-    let modoAtual = 'pesquisa';
-
-    let base: EntradaAssistente[] = [];
-    try {
-      const bruto = document.getElementById('assistente-base')?.textContent ?? '[]';
-      const valor: unknown = JSON.parse(bruto);
-      if (Array.isArray(valor)) base = valor as EntradaAssistente[];
-    } catch {
-      base = [];
-    }
-
-    let documentoNFeAtual: DocumentoNFeIA | null = null;
-    let documentoNFeDoTurno: DocumentoNFeIA | null = null;
-    let sequenciaLeituraXml = 0;
-    let ultimoResultado: ResultadoConsulta | null = null;
-    let ultimoPayload: ReturnType<typeof montarPayloadIA> = null;
-    let controladorAtual: AbortController | null = null;
-    let historicoConversa: MensagemAssistente[] = [];
-    let contextoDoTurno: MensagemAssistente[] = [];
-    let turnoAssistenteRegistrado = false;
-
-    function linkSeguro(href: string): string | null {
-      if (/^\/(?!\/)[a-z0-9\-/?#=&._~]*$/i.test(href)) return href;
-      if (/^https:\/\/[^\s]+$/i.test(href)) return href;
-      return null;
-    }
-
-    function criarLink(href: string, texto: string, externo: boolean): HTMLAnchorElement | null {
-      const seguro = linkSeguro(href);
-      if (!seguro) return null;
-      const link = document.createElement('a');
-      link.href = seguro;
-      link.textContent = texto;
-      if (externo) {
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-      }
-      return link;
-    }
-
-    function atualizarContador(): void {
-      if (contador) contador.textContent = (campo?.value.length ?? 0) + '/' + LIMITE_TEXTO_USUARIO;
-    }
-
-    function mostrarErro(mensagem: string): void {
-      if (!erroEl) return;
-      erroEl.textContent = mensagem;
-      erroEl.hidden = false;
-    }
-
-    function limparErro(): void {
-      if (!erroEl) return;
-      erroEl.textContent = '';
-      erroEl.hidden = true;
-    }
-
-    function formatarData(valor: string): string {
-      const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
-      return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : valor;
-    }
-
-    function adicionarMensagem(role: 'user' | 'assistant', texto: string): void {
-      if (!conversaEl || !texto.trim()) return;
-      const cartao = document.createElement('article');
-      cartao.className = role === 'user'
-        ? 'assistente-chat-mensagem assistente-chat-mensagem--user'
-        : 'assistente-chat-mensagem assistente-chat-mensagem--assistant';
-
-      const rotulo = document.createElement('span');
-      rotulo.className = 'assistente-chat-mensagem__rotulo';
-      rotulo.textContent = role === 'user' ? 'Você' : 'Assistente de Inteligência Fiscal WLF';
-
-      const corpo = document.createElement('p');
-      corpo.className = 'assistente-chat-mensagem__texto';
-      corpo.textContent = texto;
-
-      cartao.append(rotulo, corpo);
-      conversaEl.append(cartao);
-    }
-
-    function renderizarEntradas(entradas: ResultadoConsulta['entradas']): void {
-      if (!listaEl) return;
-      listaEl.replaceChildren();
-      entradas.forEach((entrada) => {
-        const artigo = document.createElement('article');
-        artigo.className = 'assistente-entrada';
-
-        const topo = document.createElement('div');
-        topo.className = 'assistente-entrada__topo';
-        const tipo = document.createElement('span');
-        tipo.className = 'assistente-selo assistente-selo--neutral';
-        tipo.textContent = ROTULOS_TIPO_ASSISTENTE[entrada.tipo] ?? 'Conteúdo fiscal';
-        topo.append(tipo);
-
-        const data = document.createElement('span');
-        data.className = 'assistente-entrada__data';
-        data.textContent = 'Revisão/publicação: ' + formatarData(entrada.data);
-        topo.append(data);
-
-        const titulo = document.createElement('h4');
-        titulo.className = 'assistente-entrada__titulo';
-        titulo.textContent = entrada.titulo;
-
-        const texto = document.createElement('p');
-        texto.className = 'assistente-entrada__texto';
-        texto.textContent = entrada.texto;
-
-        const links = document.createElement('div');
-        links.className = 'assistente-entrada__links';
-        const interno = criarLink(entrada.href, 'Ler conteúdo na WLF', false);
-        if (interno) links.append(interno);
-        const urlFonte = entrada.fonteOficial?.url
-          ?? (/^https:\/\//.test(entrada.fonteUrl) ? entrada.fonteUrl : null);
-        if (urlFonte) {
-          const externo = criarLink(urlFonte, entrada.fonteOficial?.nome ?? entrada.fonteNome, true);
-          if (externo) links.append(externo);
-        }
-        artigo.append(topo, titulo, texto, links);
-        listaEl.append(artigo);
-      });
-    }
-
-    function criarSecao(titulo: string, classe = ''): { secao: HTMLElement; corpo: HTMLElement } {
-      const secao = document.createElement('section');
-      secao.className = 'assistente-relatorio__secao ' + classe;
-      const h3 = document.createElement('h3');
-      h3.className = 'assistente-bloco-titulo';
-      h3.textContent = titulo;
-      const corpo = document.createElement('div');
-      corpo.className = 'assistente-relatorio__corpo';
-      secao.append(h3, corpo);
-      return { secao, corpo };
-    }
-
-    function fontesPorIds(
-      ids: string[],
-      dados: Record<string, unknown>,
-      pai: HTMLElement,
-    ): void {
-      const links = document.createElement('div');
-      links.className = 'assistente-ia__fontes';
-      const externas = Array.isArray(dados.fontesExternas)
-        ? dados.fontesExternas as Array<Record<string, unknown>>
-        : [];
-
-      ids.forEach((id) => {
-        const local = ultimoPayload?.trechos.find((item) => item.id === id);
-        const entrada = ultimoResultado?.entradas.find((item) => item.id === id);
-        if (local) {
-          const fonteDireta = criarLink(local.fonteUrl, 'Fonte: ' + local.fonteNome, true);
-          if (fonteDireta) links.append(fonteDireta);
-          if (entrada) {
-            const paginaWlf = criarLink(entrada.href, 'Contexto na WLF: ' + entrada.titulo, false);
-            if (paginaWlf) links.append(paginaWlf);
-          }
-          return;
-        }
-        const externa = externas.find((fonte) => fonte.id === id);
-        if (externa && typeof externa.url === 'string' && /^https:\/\//.test(externa.url)) {
-          const nome = typeof externa.nome === 'string' ? externa.nome : 'Fonte externa';
-          const titulo = typeof externa.titulo === 'string' ? externa.titulo : nome;
-          const contextoFonte = typeof externa.fonteContexto === 'string'
-            ? externa.fonteContexto
-            : 'contexto externo não informado';
-          const link = criarLink(externa.url, nome + ': ' + titulo + ' · ' + contextoFonte, true);
-          if (link) links.append(link);
-        }
-      });
-
-      if (links.childElementCount > 0) pai.append(links);
-    }
-
-    function renderizarRespostaIA(saida: RespostaIA, dados: Record<string, unknown>): void {
-      if (!conversaEl) return;
-      if (iaResultado) {
-        iaResultado.replaceChildren();
-        iaResultado.hidden = true;
-      }
-
-      const cartao = document.createElement('article');
-      cartao.className = 'assistente-relatorio assistente-resposta-profissional';
-
-      const cabecalho = document.createElement('div');
-      cabecalho.className = 'assistente-relatorio__cabecalho';
-      const selo = document.createElement('span');
-      selo.className = 'assistente-selo assistente-selo--gold';
-      selo.textContent = 'Análise assistida';
-      const tipo = document.createElement('span');
-      tipo.className = 'assistente-selo assistente-selo--neutral';
-      tipo.textContent = ROTULOS_TIPO_ASSISTENTE[saida.tipo] ?? 'Análise fiscal';
-      cabecalho.append(selo, tipo);
-      cartao.append(cabecalho);
-
-      const direta = document.createElement('section');
-      direta.className = 'assistente-resposta-direta';
-      const tituloDireto = document.createElement('h3');
-      tituloDireto.textContent = 'Resposta';
-      const textoDireto = document.createElement('p');
-      textoDireto.textContent = saida.resposta;
-      direta.append(tituloDireto, textoDireto);
-      cartao.append(direta);
-
-      const proximaAcao = saida.aplicacaoPratica[0];
-      if (proximaAcao) {
-        const acao = document.createElement('section');
-        acao.className = 'assistente-proxima-acao';
-        const rotuloAcao = document.createElement('span');
-        rotuloAcao.className = 'assistente-eyebrow';
-        rotuloAcao.textContent = 'PRÓXIMO PASSO RECOMENDADO';
-        const tituloAcao = document.createElement('h3');
-        tituloAcao.textContent = proximaAcao.acao;
-        const detalheAcao = document.createElement('p');
-        detalheAcao.textContent = proximaAcao.detalhe;
-        acao.append(rotuloAcao, tituloAcao, detalheAcao);
-        fontesPorIds(proximaAcao.fontes, dados, acao);
-        cartao.append(acao);
-      }
-
-      const temDetalhes = saida.fundamentacao.length > 0
-        || saida.aplicacaoPratica.length > 1
-        || saida.pontosAtencao.length > 0
-        || saida.informacoesPendentes.length > 0;
-
-      if (temDetalhes) {
-        const detalhes = document.createElement('details');
-        detalhes.className = 'assistente-detalhamento';
-        const resumo = document.createElement('summary');
-        resumo.textContent = 'Ver análise técnica detalhada';
-        const corpoDetalhes = document.createElement('div');
-        corpoDetalhes.className = 'assistente-detalhamento__corpo';
-
-        if (saida.fundamentacao.length > 0) {
-          const { secao, corpo } = criarSecao('Fundamentação');
-          saida.fundamentacao.forEach((item) => {
-            const bloco = document.createElement('article');
-            bloco.className = 'assistente-relatorio__item';
-            const h4 = document.createElement('h4');
-            h4.textContent = item.titulo;
-            const p = document.createElement('p');
-            p.textContent = item.descricao;
-            bloco.append(h4, p);
-            fontesPorIds(item.fontes, dados, bloco);
-            corpo.append(bloco);
-          });
-          corpoDetalhes.append(secao);
-        }
-
-        if (saida.aplicacaoPratica.length > 1) {
-          const { secao, corpo } = criarSecao('Demais ações práticas');
-          saida.aplicacaoPratica.slice(1).forEach((item) => {
-            const bloco = document.createElement('article');
-            bloco.className = 'assistente-relatorio__item';
-            const h4 = document.createElement('h4');
-            h4.textContent = item.acao;
-            const p = document.createElement('p');
-            p.textContent = item.detalhe;
-            bloco.append(h4, p);
-            fontesPorIds(item.fontes, dados, bloco);
-            corpo.append(bloco);
-          });
-          corpoDetalhes.append(secao);
-        }
-
-        if (saida.pontosAtencao.length > 0) {
-          const { secao, corpo } = criarSecao('Riscos e pontos de atenção');
-          saida.pontosAtencao.forEach((item) => {
-            const bloco = document.createElement('article');
-            bloco.className = 'assistente-relatorio__risco';
-            const nivel = document.createElement('span');
-            nivel.className = 'assistente-relatorio__nivel assistente-relatorio__nivel--' + item.nivel;
-            nivel.textContent = item.nivel === 'medio' ? 'Médio'
-              : item.nivel === 'alto' ? 'Alto'
-              : item.nivel === 'baixo' ? 'Baixo' : 'Atenção';
-            const p = document.createElement('p');
-            p.textContent = item.descricao;
-            bloco.append(nivel, p);
-            fontesPorIds(item.fontes, dados, bloco);
-            corpo.append(bloco);
-          });
-          corpoDetalhes.append(secao);
-        }
-
-        if (saida.informacoesPendentes.length > 0) {
-          const { secao, corpo } = criarSecao('Informações necessárias para concluir');
-          const lista = document.createElement('ul');
-          saida.informacoesPendentes.forEach((item) => {
-            const li = document.createElement('li');
-            li.textContent = item;
-            lista.append(li);
-          });
-          corpo.append(lista);
-          corpoDetalhes.append(secao);
-        }
-
-        detalhes.append(resumo, corpoDetalhes);
-        cartao.append(detalhes);
-      }
-
-      const fontes = document.createElement('details');
-      fontes.className = 'assistente-detalhamento assistente-fontes-detalhe';
-      const resumoFontes = document.createElement('summary');
-      resumoFontes.textContent = 'Conferir fontes consultadas (' + saida.fontes.length + ')';
-      const corpoFontes = document.createElement('div');
-      corpoFontes.className = 'assistente-detalhamento__corpo';
-      fontesPorIds(saida.fontes, dados, corpoFontes);
-      if (corpoFontes.querySelector('a')) {
-        fontes.append(resumoFontes, corpoFontes);
-        cartao.append(fontes);
-      }
-
-      const rodape = document.createElement('div');
-      rodape.className = 'assistente-relatorio__rodape';
-      const nota = document.createElement('p');
-      nota.textContent = saida.limitacoes.length > 0
-        ? saida.limitacoes.join(' ')
-        : 'A análise depende da conferência da legislação vigente e dos dados completos da operação.';
-      const validacao = document.createElement('p');
-      validacao.textContent = 'Antes de implementar uma decisão ou parametrização, valide os fatos e a aplicação da regra ao caso concreto.';
-      rodape.append(nota, validacao);
-      cartao.append(rodape);
-
-      conversaEl.append(cartao);
-      conversaEl.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function resumoParaHistorico(saida: RespostaIA): string {
-      const partes = [saida.resposta];
-      saida.fundamentacao.forEach((item) => partes.push(item.titulo + ': ' + item.descricao));
-      saida.aplicacaoPratica.forEach((item) => partes.push(item.acao + ': ' + item.detalhe));
-      saida.pontosAtencao.forEach((item) => partes.push('Ponto de atenção: ' + item.descricao));
-      const titulosFontes = saida.fontes.map((id) =>
-        ultimoPayload?.trechos.find((trecho) => trecho.id === id)?.titulo ?? id,
-      );
-      if (titulosFontes.length > 0) partes.push('Fontes utilizadas: ' + titulosFontes.join('; '));
-      return partes.join('\n').slice(0, 1500);
-    }
-
-    function resetarResultadoIA(): void {
-      if (iaResultado) {
-        iaResultado.replaceChildren();
-        iaResultado.hidden = true;
-      }
-      if (iaBtn) {
-        iaBtn.hidden = true;
-        iaBtn.disabled = false;
-      }
-      if (iaStatus) {
-        iaStatus.textContent = '';
-        iaStatus.classList.remove('assistente-ia__status--erro', 'assistente-ia__status--ok');
-        iaStatus.setAttribute('aria-busy', 'false');
-      }
-      if (iaCaixa) iaCaixa.hidden = true;
-    }
-
-    async function solicitarIA(): Promise<void> {
-      if (!ultimoResultado || !iaEndpoint || !/^https:\/\//i.test(iaEndpoint)) return;
-      const perguntaComFoco = (FOCOS_ASSISTENTE[modoAtual] ?? FOCOS_ASSISTENTE.pesquisa)
-        + '\nPergunta: ' + ultimoResultado.pergunta;
-      const payload = montarPayloadIA(
-        perguntaComFoco,
-        ultimoResultado.entradas,
-        contextoDoTurno,
-        documentoNFeDoTurno ?? undefined,
-      );
-      if (!payload) return;
-      ultimoPayload = payload;
-
-      controladorAtual?.abort();
-      const controlador = new AbortController();
-      controladorAtual = controlador;
-      const temporizador = window.setTimeout(() => controlador.abort(), 165000);
-
-      if (iaCaixa) iaCaixa.hidden = false;
-      if (iaStatus) {
-        iaStatus.textContent = documentoNFeDoTurno
-          ? 'Analisando o resumo fiscal da NF-e, consultando a base WLF e pesquisando fontes externas…'
-          : 'Analisando o contexto, consultando a base WLF e pesquisando fontes externas…';
-        iaStatus.classList.remove('assistente-ia__status--erro', 'assistente-ia__status--ok');
-        iaStatus.setAttribute('aria-busy', 'true');
-      }
-      if (iaBtn) {
-        iaBtn.hidden = true;
-        iaBtn.disabled = true;
-      }
-
-      try {
-        const resposta = await fetch(iaEndpoint, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(payload),
-          signal: controlador.signal,
-        });
-        const dados: unknown = await resposta.json().catch(() => null);
-        if (!resposta.ok || !dados || typeof dados !== 'object') {
-          const obj = dados && typeof dados === 'object' ? dados as Record<string, unknown> : {};
-          const erro = typeof obj.erro === 'string' ? obj.erro : 'HTTP ' + resposta.status;
-          const detalhe = typeof obj.detalhe === 'string' ? obj.detalhe : '';
-          throw new Error(erro === 'payload_invalido' && detalhe ? 'payload_invalido:' + detalhe : erro);
-        }
-
-        const obj = dados as Record<string, unknown>;
-        const ids = payload.trechos.map((trecho) => trecho.id);
-        const urls = payload.trechos.map((trecho) => trecho.fonteUrl);
-        const fontesExternas = Array.isArray(obj.fontesExternas)
-          ? obj.fontesExternas.filter((fonte): fonte is { id: string; url: string } =>
-              Boolean(fonte && typeof fonte === 'object'
-                && typeof (fonte as Record<string, unknown>).id === 'string'
-                && typeof (fonte as Record<string, unknown>).url === 'string'
-                && /^https:\/\//.test((fonte as Record<string, unknown>).url as string)),
-            )
-          : [];
-        const validada = validarRespostaIA(obj.resposta, { ids, urls, fontesExternas });
-        if (!validada) throw new Error('resposta_nao_validada');
-
-        renderizarRespostaIA(validada, obj);
-        if (!turnoAssistenteRegistrado) {
-          historicoConversa.push({ role: 'assistant', content: resumoParaHistorico(validada) });
-          historicoConversa = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
-          turnoAssistenteRegistrado = true;
-        }
-        if (rotuloEl) rotuloEl.textContent = 'Análise do Assistente Fiscal';
-        if (rotuloAuxEl) {
-          rotuloAuxEl.textContent = obj.pesquisaExterna
-            ? 'Pesquisa externa + referências da WLF'
-            : 'Referências disponíveis na base WLF';
-        }
-        if (iaStatus) {
-          iaStatus.textContent = obj.pesquisaExterna
-            ? 'Análise concluída. As fontes utilizadas estão identificadas no relatório.'
-            : 'Análise concluída com as referências disponíveis na base WLF.';
-          iaStatus.classList.remove('assistente-ia__status--erro');
-          iaStatus.classList.add('assistente-ia__status--ok');
-          iaStatus.setAttribute('aria-busy', 'false');
-        }
-        if (respostaEl) respostaEl.hidden = true;
-        if (fallbackTitulo) fallbackTitulo.hidden = true;
-        if (iaBtn) iaBtn.hidden = true;
-      } catch (erro) {
-        // Uma consulta cancelada foi substituída por outra ou a conversa foi limpa.
-        // Não deixe a falha antiga sobrescrever o estado da consulta atual.
-        if (controlador.signal.aborted || controladorAtual !== controlador) return;
-        const motivo = erro instanceof Error ? erro.message : 'falha';
-        const mensagens: Record<string, string> = {
-          pesquisa_externa_indisponivel: 'A pesquisa externa não encontrou fontes suficientes nesta consulta.',
-          falha_provedor: 'O serviço de IA não conseguiu concluir a consulta.',
-          tempo_excedido: 'A análise demorou mais que o limite disponível.',
-          falha_rede: 'Não foi possível conectar ao serviço de IA.',
-          saida_invalida: 'A resposta recebida não passou pela validação de estrutura e fontes.',
-          resposta_nao_validada: 'A resposta recebida não passou pela validação de estrutura e fontes.',
-          resposta_truncada: 'A resposta excedeu o limite de geração. Tente dividir a pergunta em partes.',
-          nao_configurado: 'O serviço de IA não está configurado no momento.',
-          limite_excedido: 'O limite temporário de consultas foi atingido.',
-        };
-        const detalhe = motivo.startsWith('payload_invalido:') ? motivo.slice('payload_invalido:'.length) : '';
-        const detalhesPayload: Record<string, string> = {
-          pergunta_invalida: 'A pergunta não passou pela validação.',
-          trechos_invalidos: 'A quantidade de referências enviadas não é aceita.',
-          trecho_invalido: 'Uma referência está incompleta.',
-          id_invalido: 'Uma referência contém identificador inválido.',
-          id_repetido: 'Foram enviadas referências duplicadas.',
-          tipo_invalido: 'Uma referência contém tipo não reconhecido.',
-          data_invalida: 'Uma referência contém data inválida.',
-          versao_ou_locale_invalido: 'O formato enviado não é compatível.',
-          historico_invalido: 'O histórico desta conversa ultrapassou o limite permitido.',
-          mensagem_historico_invalida: 'Uma mensagem anterior não está em formato válido.',
-          papel_historico_invalido: 'Uma mensagem anterior possui tipo inválido.',
-          conteudo_historico_invalido: 'Uma mensagem anterior está vazia ou longa demais.',
-        };
-        if (iaStatus) {
-          iaStatus.textContent = mensagens[motivo] ?? detalhesPayload[detalhe] ?? 'A IA não conseguiu concluir a análise.';
-          iaStatus.classList.remove('assistente-ia__status--ok');
-          iaStatus.classList.add('assistente-ia__status--erro');
-          iaStatus.setAttribute('aria-busy', 'false');
-        }
-
-        if (respostaEl && ultimoResultado) {
-          respostaEl.hidden = false;
-          respostaEl.textContent = ultimoResultado.resposta;
-          respostaEl.classList.toggle('assistente-resposta--recusa', !ultimoResultado.encontrou);
-        }
-        if (fallbackTitulo) {
-          fallbackTitulo.hidden = false;
-          fallbackTitulo.textContent = ultimoResultado?.encontrou
-            ? 'Referências locais disponíveis como alternativa'
-            : 'Não encontrei referência local suficiente; a pesquisa assistida não foi concluída';
-        }
-        if (rotuloEl) rotuloEl.textContent = 'Referência local de apoio';
-        if (rotuloAuxEl) rotuloAuxEl.textContent = 'A IA não concluiu a análise';
-        if (iaBtn) {
-          iaBtn.hidden = false;
-          iaBtn.disabled = false;
-        }
-      } finally {
-        window.clearTimeout(temporizador);
-        if (controladorAtual === controlador) controladorAtual = null;
-      }
-    }
-
-    function consultar(pergunta: string, rolar: boolean, acionarIA = true): void {
-      const perguntaLimpa = sanitizarPergunta(pergunta);
-      if (!perguntaLimpa) {
-        mostrarErro('Escreva uma pergunta com pelo menos 3 caracteres.');
-        campo?.focus();
-        return;
-      }
-      limparErro();
-      if (base.length === 0) {
-        mostrarErro('Não foi possível carregar as referências desta página. Recarregue e tente novamente.');
-        return;
-      }
-
-      contextoDoTurno = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
-      historicoConversa.push({ role: 'user', content: perguntaLimpa });
-      historicoConversa = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
-      turnoAssistenteRegistrado = false;
-      adicionarMensagem('user', perguntaLimpa);
-
-      const resultado = buscarNaBase(perguntaLimpa, base);
-      ultimoResultado = resultado;
-      if (resultadoEl) resultadoEl.hidden = false;
-      if (ecoEl) ecoEl.textContent = 'Pergunta atual: ' + resultado.pergunta;
-      if (respostaEl) {
-        respostaEl.hidden = Boolean(iaEndpoint && acionarIA);
-        respostaEl.textContent = resultado.resposta;
-        respostaEl.classList.toggle('assistente-resposta--recusa', !resultado.encontrou);
-      }
-      if (fallbackTitulo) {
-        fallbackTitulo.hidden = Boolean(iaEndpoint && acionarIA);
-        fallbackTitulo.textContent = resultado.encontrou
-          ? 'Referência local disponível como alternativa'
-          : 'Aguardando pesquisa contextual do assistente';
-      }
-      if (rotuloEl) {
-        rotuloEl.textContent = iaEndpoint && acionarIA
-          ? 'Analisando sua pergunta'
-          : resultado.encontrou ? 'Referências da base WLF' : 'Nenhuma referência local suficiente';
-      }
-      if (rotuloAuxEl) {
-        rotuloAuxEl.textContent = iaEndpoint && acionarIA
-          ? 'Análise fiscal contextual + pesquisa externa'
-          : resultado.encontrou ? resultado.entradas.length + ' referência(s) local(is)' : 'Consulta local';
-      }
-
-      if (entradasEl) entradasEl.hidden = Boolean(iaEndpoint && acionarIA) || !resultado.encontrou;
-      if (!iaEndpoint && resultado.encontrou) renderizarEntradas(resultado.entradas);
-      else if (listaEl) listaEl.replaceChildren();
-
-      if (whatsappEl) {
-        whatsappEl.href = urlWhatsAppComTexto(
-          montarMensagemWhatsAppAssistente(resultado.pergunta, resultado.encontrou),
-        );
-      }
-
-      controladorAtual?.abort();
-      resetarResultadoIA();
-      if (iaEndpoint && acionarIA) {
-        if (iaCaixa) iaCaixa.hidden = false;
-        if (iaStatus) iaStatus.textContent = 'Analisando o contexto e verificando fontes…';
-        void solicitarIA();
-      } else if (resultado.encontrou) {
-        adicionarMensagem('assistant', resultado.resposta);
-        historicoConversa.push({ role: 'assistant', content: resultado.resposta });
-        historicoConversa = historicoConversa.slice(-LIMITE_HISTORICO_ASSISTENTE);
-      }
-
-      if (rolar) resultadoEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    campo?.addEventListener('input', atualizarContador);
-
-    const placeholders: Record<string, string> = {
-      pesquisa: 'Ex.: Qual regra se aplica, desde quando, a quem e onde está o fundamento oficial?',
-      operacao: 'Ex.: Descreva a operação, origem e destino, produto/serviço, regime tributário e documento envolvido.',
-      reforma: 'Ex.: Como IBS e CBS podem afetar preço, margem, caixa, contratos, cadastros e ERP da empresa?',
-    };
-    raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-modo]').forEach((botao) => {
-      botao.addEventListener('click', () => {
-        const modo = botao.dataset.assistenteModo ?? 'pesquisa';
-        if (!FOCOS_ASSISTENTE[modo]) return;
-        modoAtual = modo;
-        raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-modo]').forEach((item) => {
-          const ativo = item === botao;
-          item.classList.toggle('is-active', ativo);
-          item.setAttribute('aria-pressed', String(ativo));
-        });
-        if (campo) campo.placeholder = placeholders[modo] ?? 'Descreva a dúvida, a operação ou os impactos que deseja avaliar.';
-      });
-    });
-
-    raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-exemplo]').forEach((botao) => {
-      botao.addEventListener('click', () => {
-        if (campo) campo.value = (botao.dataset.assistenteExemplo ?? '').slice(0, LIMITE_TEXTO_USUARIO);
-        atualizarContador();
-        limparErro();
-        campo?.focus();
-      });
-    });
-
-    arquivoXmlInput?.addEventListener('change', async () => {
-      const sequenciaDestaLeitura = ++sequenciaLeituraXml;
-      documentoNFeAtual = null;
-      documentoNFeDoTurno = null;
-      if (arquivoXmlAutorizacao) arquivoXmlAutorizacao.checked = false;
-      if (arquivoXmlPreview) arquivoXmlPreview.hidden = true;
-      if (arquivoXmlConsentimento) arquivoXmlConsentimento.hidden = true;
-      if (arquivoXmlAlertas) arquivoXmlAlertas.replaceChildren();
-      if (arquivoXmlResumo) arquivoXmlResumo.textContent = '';
-
-      const arquivo = arquivoXmlInput.files?.[0];
-      if (!arquivo) {
-        if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'Nenhum XML selecionado.';
-        return;
-      }
-      if (!/\.xml$/i.test(arquivo.name) || arquivo.size === 0 || arquivo.size > 1_000_000) {
-        if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'Selecione um arquivo .xml não vazio de até 1 MB.';
-        arquivoXmlInput.value = '';
-        return;
-      }
-
-      if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'Lendo e validando a estrutura do XML neste navegador…';
-      try {
-        const conteudo = await arquivo.text();
-        const resumoLido = extrairResumoNFe(conteudo);
-        if (sequenciaDestaLeitura !== sequenciaLeituraXml) return;
-        documentoNFeAtual = resumoLido;
-        if (arquivoXmlResumo) {
-          const valor = documentoNFeAtual.totais.valorDocumento;
-          const moeda = valor === null ? 'não informado' : new Intl.NumberFormat('pt-BR', {
-            style: 'currency', currency: 'BRL',
-          }).format(valor);
-          arquivoXmlResumo.textContent = [
-            'NF-e modelo 55',
-            documentoNFeAtual.emissao ? 'Emissão: ' + documentoNFeAtual.emissao : '',
-            'Operação: ' + documentoNFeAtual.tipoOperacao,
-            'UF: ' + (documentoNFeAtual.ufOrigem ?? '—') + ' → ' + (documentoNFeAtual.ufDestino ?? '—'),
-            documentoNFeAtual.quantidadeItens + ' item(ns)',
-            documentoNFeAtual.gruposTributarios.length + ' grupo(s) tributário(s)',
-            'Valor da NF-e: ' + moeda,
-          ].filter(Boolean).join(' · ');
-        }
-        if (arquivoXmlAlertas) {
-          documentoNFeAtual.alertas.forEach((alerta) => {
-            const item = document.createElement('li');
-            item.textContent = alerta;
-            arquivoXmlAlertas.append(item);
-          });
-        }
-        if (arquivoXmlPreview) arquivoXmlPreview.hidden = false;
-        if (arquivoXmlConsentimento) arquivoXmlConsentimento.hidden = false;
-        if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'XML lido localmente. O arquivo original não foi enviado. Autorize o envio do resumo fiscal para habilitar a análise da IA.';
-      } catch (erro) {
-        if (sequenciaDestaLeitura !== sequenciaLeituraXml) return;
-        documentoNFeAtual = null;
-        if (arquivoXmlStatus) {
-          arquivoXmlStatus.textContent = erro instanceof Error
-            ? erro.message
-            : 'Não foi possível ler este XML.';
-        }
-        arquivoXmlInput.value = '';
-      }
-    });
-
-    form?.addEventListener('submit', (evento) => {
-      evento.preventDefault();
-      if (documentoNFeAtual && !arquivoXmlAutorizacao?.checked) {
-        mostrarErro('Para analisar o XML com a IA, marque a autorização de envio do resumo fiscal. O arquivo original permanece no navegador.');
-        arquivoXmlAutorizacao?.focus();
-        return;
-      }
-      if (documentoNFeAtual && !iaEndpoint) {
-        mostrarErro('A leitura do XML foi feita localmente, mas o serviço de IA não está configurado para concluir a análise.');
-        return;
-      }
-      documentoNFeDoTurno = documentoNFeAtual && arquivoXmlAutorizacao?.checked
-        ? documentoNFeAtual
-        : null;
-      if (documentoNFeDoTurno && !campo?.value.trim()) {
-        if (campo) campo.value = 'Analise o resumo desta NF-e: confira consistência dos totais, tributação por grupo, NCM, CFOP, CST e cClassTrib. Separe dados extraídos, alertas estruturais, pontos que dependem de legislação e informações necessárias para uma conclusão.';
-        atualizarContador();
-      }
-      consultar(campo?.value ?? '', true, true);
-    });
-
-    limparBtn?.addEventListener('click', () => {
-      controladorAtual?.abort();
-      if (campo) campo.value = '';
-      if (arquivoXmlInput) arquivoXmlInput.value = '';
-      sequenciaLeituraXml += 1;
-      documentoNFeAtual = null;
-      documentoNFeDoTurno = null;
-      if (arquivoXmlAutorizacao) arquivoXmlAutorizacao.checked = false;
-      if (arquivoXmlConsentimento) arquivoXmlConsentimento.hidden = true;
-      if (arquivoXmlPreview) arquivoXmlPreview.hidden = true;
-      if (arquivoXmlStatus) arquivoXmlStatus.textContent = 'Limite de 1 MB por arquivo. Nesta versão, é aceita uma NF-e por análise.';
-      if (arquivoXmlResumo) arquivoXmlResumo.textContent = '';
-      arquivoXmlAlertas?.replaceChildren();
-      atualizarContador();
-      limparErro();
-      ultimoResultado = null;
-      ultimoPayload = null;
-      historicoConversa = [];
-      contextoDoTurno = [];
-      turnoAssistenteRegistrado = false;
-      conversaEl?.replaceChildren();
-      if (resultadoEl) resultadoEl.hidden = true;
-      resetarResultadoIA();
-      if (respostaEl) respostaEl.hidden = true;
-      if (fallbackTitulo) fallbackTitulo.hidden = true;
-      campo?.focus();
-    });
-
-    imprimirBtn?.addEventListener('click', () => window.print());
-    iaBtn?.addEventListener('click', () => {
-      turnoAssistenteRegistrado = false;
-      void solicitarIA();
-    });
-
-    atualizarContador();
-
-    // Preenche uma pergunta contextual sem disparar envio automático.
-    try {
-      const inicial = new URLSearchParams(window.location.search).get('q');
-      const limpa = inicial ? sanitizarPergunta(inicial) : null;
-      if (limpa && campo) {
-        campo.value = limpa;
-        atualizarContador();
-      }
-    } catch {
-      // A página permanece utilizável mesmo com query string inválida.
-    }
-  }
-</script>
-
-<style>
-  .ferramenta-grid:has(.assistente-foco) {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 900px;
-    margin-inline: auto;
-  }
-  .ferramenta-grid:has(.assistente-foco) .ferramenta-lateral,
-  .ferramenta-grid:has(.assistente-foco) .proximo-passo {
-    display: none;
-  }
-  .assistente-principal { padding: clamp(1rem, 3vw, 1.65rem); }
-  .assistente-eyebrow {
-    display: inline-block;
-    margin-bottom: .3rem;
-    color: var(--gold-700);
-    font-size: .68rem;
-    font-weight: 800;
-    letter-spacing: .09em;
-  }
-  .assistente-modos {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .7rem;
-    margin: 1.15rem 0 1.3rem;
-  }
-  .assistente-modo {
-    display: grid;
-    gap: .5rem;
-    min-height: 142px;
-    padding: .95rem;
-    border: 1px solid var(--ice-300);
-    border-radius: 13px;
-    background: #fff;
-    color: var(--ink-700);
-    text-align: left;
-    cursor: pointer;
-    transition: border-color .18s ease, background .18s ease, box-shadow .18s ease;
-  }
-  .assistente-modo:hover { border-color: var(--gold-500); }
-  .assistente-modo.is-active {
-    border-color: var(--navy-700);
-    background: var(--ice-50);
-    box-shadow: inset 0 0 0 1px var(--navy-700);
-  }
-  .assistente-modo__numero {
-    color: var(--gold-700);
-    font-size: .65rem;
-    font-weight: 800;
-    letter-spacing: .055em;
-  }
-  .assistente-modo strong {
-    color: var(--navy-900);
-    font-size: .93rem;
-    line-height: 1.3;
-  }
-  .assistente-modo > span:last-child {
-    color: var(--ink-600);
-    font-size: .79rem;
-    line-height: 1.45;
-  }
-  .assistente-resposta-direta {
-    padding: 1.05rem 1.15rem;
-    border-left: 3px solid var(--gold-500);
-    border-radius: 0 12px 12px 0;
-    background: var(--ice-50);
-  }
-  .assistente-resposta-direta h3 {
-    margin: 0 0 .45rem;
-    color: var(--navy-900);
-    font-size: .92rem;
-  }
-  .assistente-resposta-direta p {
-    margin: 0;
-    color: var(--ink-800);
-    font-size: 1rem;
-    line-height: 1.78;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .assistente-proxima-acao {
-    display: grid;
-    gap: .35rem;
-    padding: .9rem 1rem;
-    border: 1px solid var(--ice-200);
-    border-radius: 12px;
-    background: #fff;
-  }
-  .assistente-proxima-acao h3 {
-    margin: 0;
-    color: var(--navy-900);
-    font-size: .94rem;
-  }
-  .assistente-proxima-acao > p {
-    margin: 0;
-    color: var(--ink-700);
-    font-size: .88rem;
-    line-height: 1.6;
-  }
-  .assistente-detalhamento {
-    padding: .85rem 1rem;
-    border: 1px solid var(--ice-200);
-    border-radius: 12px;
-    background: #fff;
-  }
-  .assistente-detalhamento summary {
-    color: var(--navy-800);
-    font-size: .88rem;
-    font-weight: 750;
-    cursor: pointer;
-  }
-  .assistente-detalhamento__corpo {
-    display: grid;
-    gap: .85rem;
-    margin-top: .9rem;
-  }
-  .assistente-detalhamento__corpo .assistente-relatorio__secao {
-    margin: 0;
-  }
-  .assistente-resposta-profissional { gap: .85rem; }
-  .assistente-resposta-profissional .assistente-relatorio__rodape {
-    margin-top: .1rem;
-  }
-  .assistente-boas-vindas {
-    display: flex;
-    align-items: flex-start;
-    gap: .85rem;
-    margin-bottom: 1.1rem;
-  }
-  .assistente-boas-vindas__icone {
-    display: grid;
-    place-items: center;
-    flex: 0 0 44px;
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    color: var(--gold-600);
-    background: var(--gold-100);
-  }
-  .assistente-boas-vindas h2 { margin: 0 0 .3rem; }
-  .assistente-boas-vindas .tool-box__desc { margin: 0; }
-  .assistente-exemplos-bloco { display: grid; gap: .5rem; }
-  .assistente-form__acoes { align-items: center; }
-  .assistente-form__acoes .btn--lg { min-height: 48px; }
-  .assistente-resultado { max-width: 100%; }
-  .assistente-ia__status {
-    display: flex;
-    align-items: center;
-    gap: .65rem;
-    margin: 0;
-    color: var(--navy-700);
-    font-size: .9rem;
-    line-height: 1.5;
-  }
-  .assistente-ia__status:not(.assistente-ia__status--erro):not(.assistente-ia__status--ok)::before {
-    content: '';
-    width: 15px;
-    height: 15px;
-    flex: none;
-    border: 2px solid var(--ice-300);
-    border-top-color: var(--gold-600);
-    border-radius: 50%;
-    animation: assistente-giro .8s linear infinite;
-  }
-  .assistente-ia__status--erro { color: var(--bad-700); }
-  .assistente-ia__status--ok { color: var(--navy-700); }
-  .assistente-ia__status--ok::before {
-    content: '✓';
-    display: inline-grid;
-    place-items: center;
-    width: 15px;
-    height: 15px;
-    flex: none;
-    border-radius: 50%;
-    color: var(--gold-700);
-    font-size: .85rem;
-    font-weight: 800;
-  }
-  @keyframes assistente-giro { to { transform: rotate(360deg); } }
-  .assistente-ia__resultado { display: grid; gap: .8rem; }
-  .assistente-ia__resultado[hidden] { display: none; }
-  .assistente-ia__fontes { display: grid; gap: .45rem; }
-  .assistente-ia__fontes a {
-    display: block;
-    padding: .65rem .8rem;
-    border: 1px solid var(--ice-200);
-    border-radius: var(--radius-sm);
-    color: var(--navy-700);
-    background: #fff;
-    font-size: .86rem;
-    line-height: 1.45;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-  .assistente-ia__fontes a:hover { border-color: var(--gold-500); text-decoration: underline; }
-  .assistente-ia__nota { margin: 0; color: var(--ink-500); font-size: .82rem; line-height: 1.55; }
-  .assistente-resposta--ia { font-size: 1rem; line-height: 1.75; }
-  .assistente-detalhes {
-    padding: .9rem 1rem;
-    border: 1px solid var(--ice-200);
-    border-radius: var(--radius-md);
-    background: var(--ice-50);
-  }
-  .assistente-detalhes summary {
-    color: var(--navy-800);
-    cursor: pointer;
-    font-weight: 700;
-  }
-  .assistente-detalhes p { margin: .7rem 0 .4rem; color: var(--ink-600); font-size: .86rem; line-height: 1.6; }
-  .assistente-nota-final {
-    display: flex;
-    align-items: flex-start;
-    gap: .65rem;
-    margin-top: 1rem;
-    padding: .9rem 1rem;
-    border-radius: var(--radius-md);
-    background: var(--ice-50);
-    color: var(--ink-600);
-  }
-  .assistente-nota-final svg { flex: none; color: var(--gold-600); }
-  .assistente-nota-final p { margin: 0; font-size: .84rem; line-height: 1.55; }
-  .assistente-fallback h3[hidden],
-  .assistente-fallback .assistente-resposta[hidden] { display: none; }
-  .assistente-tentar { margin-top: .2rem; }
-  @media (max-width: 760px) {
-    .assistente-modos { grid-template-columns: 1fr; }
-    .assistente-modo { min-height: 0; }
-  }
-  @media (max-width: 600px) {
-    .assistente-boas-vindas { gap: .65rem; }
-    .assistente-boas-vindas__icone { flex-basis: 38px; width: 38px; height: 38px; }
-    .assistente-resultado .assistente-acoes .btn { width: 100%; justify-content: center; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .assistente-ia__status:not(.assistente-ia__status--erro)::before { animation: none; }
-  }
-  @media print {
-    .assistente-nota-final, .assistente-form, .assistente-privacidade,
-    .assistente-exemplos-bloco, .assistente-tentar { display: none !important; }
-  }
-  .assistente-historico {
-    display: grid;
-    gap: 1rem;
-    margin-block: 1rem 1.25rem;
-  }
-  .assistente-chat-mensagem {
-    width: min(100%, 860px);
-    padding: 1rem 1.1rem;
-    border: 1px solid var(--ice-200);
-    border-radius: 16px;
-    background: #fff;
-  }
-  .assistente-chat-mensagem--user {
-    justify-self: end;
-    width: min(88%, 700px);
-    border-color: rgba(19, 47, 86, .18);
-    background: var(--ice-50);
-  }
-  .assistente-chat-mensagem__rotulo {
-    display: block;
-    margin-bottom: .4rem;
-    color: var(--navy-800);
-    font-size: .76rem;
-    font-weight: 800;
-    letter-spacing: .045em;
-    text-transform: uppercase;
-  }
-  .assistente-chat-mensagem__texto {
-    margin: 0;
-    color: var(--ink-700);
-    line-height: 1.65;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .assistente-chat-mensagem--assistant {
-    border-top: 3px solid var(--gold-500);
-    box-shadow: 0 10px 28px -24px rgba(6,18,38,.42);
-  }
-  .assistente-relatorio {
-    display: grid;
-    gap: 1.05rem;
-  }
-  .assistente-relatorio__cabecalho {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .5rem;
-  }
-  .assistente-relatorio__resposta {
-    padding: 1rem 1.1rem;
-    border-left: 3px solid var(--gold-500);
-    border-radius: 0 12px 12px 0;
-    background: var(--ice-50);
-  }
-  .assistente-relatorio__resposta p {
-    margin: 0;
-    color: var(--navy-950);
-    font-size: 1rem;
-    line-height: 1.78;
-    white-space: pre-wrap;
-  }
-  .assistente-relatorio__secao {
-    display: grid;
-    gap: .7rem;
-  }
-  .assistente-relatorio__secao .assistente-bloco-titulo {
-    margin: 0;
-    color: var(--navy-900);
-    font-size: 1.02rem;
-  }
-  .assistente-relatorio__corpo {
-    display: grid;
-    gap: .65rem;
-  }
-  .assistente-relatorio__item,
-  .assistente-relatorio__risco {
-    padding: .85rem 1rem;
-    border: 1px solid var(--ice-200);
-    border-radius: 12px;
-    background: #fff;
-  }
-  .assistente-relatorio__item h4 {
-    margin: 0 0 .35rem;
-    color: var(--navy-800);
-    font-size: .92rem;
-  }
-  .assistente-relatorio__item p,
-  .assistente-relatorio__risco p {
-    margin: 0;
-    color: var(--ink-700);
-    font-size: .9rem;
-    line-height: 1.65;
-    white-space: pre-wrap;
-  }
-  .assistente-relatorio__corpo ul {
-    margin: 0;
-    padding-left: 1.2rem;
-    color: var(--ink-700);
-    line-height: 1.65;
-  }
-  .assistente-relatorio__risco {
-    display: grid;
-    grid-template-columns: auto minmax(0,1fr);
-    gap: .65rem;
-    align-items: start;
-  }
-  .assistente-relatorio__nivel {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 76px;
-    padding: .25rem .5rem;
-    border-radius: 999px;
-    background: var(--ice-100);
-    color: var(--navy-800);
-    font-size: .7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-  }
-  .assistente-relatorio__nivel--alto {
-    background: #fff0ed;
-    color: #a43724;
-  }
-  .assistente-relatorio__nivel--medio {
-    background: #fff8e5;
-    color: #795b12;
-  }
-  .assistente-relatorio__nivel--baixo {
-    background: #edf6f1;
-    color: #236344;
-  }
-  .assistente-relatorio__rodape {
-    display: grid;
-    gap: .35rem;
-    padding-top: .85rem;
-    border-top: 1px solid var(--ice-200);
-    color: var(--ink-500);
-    font-size: .78rem;
-    line-height: 1.55;
-  }
-  .assistente-relatorio__rodape p { margin: 0; }
-  .assistente-relatorio__rodape > :last-child {
-    color: var(--ink-600);
-  }
-  .assistente-ia__fontes a {
-    min-height: 42px;
-    display: flex;
-    align-items: center;
-  }
-  @media (max-width: 600px) {
-    .assistente-chat-mensagem--user { width: 94%; }
-    .assistente-chat-mensagem { padding: .85rem; }
-    .assistente-relatorio__risco { grid-template-columns: minmax(0,1fr); }
-    .assistente-relatorio__resposta { padding: .85rem; }
-  }
-  @media print {
-    .assistente-chat-mensagem--user { display: none !important; }
-    .assistente-ia__status { display: none !important; }
-  }
-
-</style>

@@ -4,7 +4,7 @@ name: Radar Tributário
 # 4 execuções por dia, a cada 6 horas. O minuto 17 evita o pico de
 # agendamentos do GitHub (topo da hora costuma atrasar).
 # UTC 03, 09, 15 e 21 = Brasília 00, 06, 12 e 18.
-# As notícias novas entram como commit, o que dispara a publicação do site.
+# As notícias novas são propostas por Pull Request; o workflow nunca grava diretamente em main.
 
 on:
   schedule:
@@ -16,12 +16,15 @@ on:
         required: false
         type: boolean
         default: false
+      dry_run:
+        description: 'Executar a coleta em dry-run, sem detectar alterações nem abrir PR'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
-  # necessário para disparar o deploy: pushes feitos com GITHUB_TOKEN
-  # não acionam outros workflows (proteção contra loops do GitHub).
-  actions: write
+  pull-requests: write
 
 concurrency:
   group: radar
@@ -35,8 +38,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # garante histórico para o commit de volta
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -48,8 +51,8 @@ jobs:
 
       - name: Coletar notícias
         if: ${{ inputs.diagnostico_ia != true }}
-        run: npm run radar:collect
         env: &env-ia
+          DRY_RUN: ${{ inputs.dry_run }}
           # IA é opcional: sem o secret, o Radar usa apenas as regras locais.
           AI_API_KEY: ${{ secrets.AI_API_KEY }}
           AI_BASE_URL: ${{ vars.AI_BASE_URL }}
@@ -66,39 +69,64 @@ jobs:
           AI_VERIFICAR: ${{ vars.AI_VERIFICAR }}
           AI_PRECO_ENTRADA_USD_MILHAO: ${{ vars.AI_PRECO_ENTRADA_USD_MILHAO }}
           AI_PRECO_SAIDA_USD_MILHAO: ${{ vars.AI_PRECO_SAIDA_USD_MILHAO }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            npm run radar:collect -- --dry-run
+          else
+            npm run radar:collect
+          fi
 
       - name: Diagnosticar integração de IA
         if: ${{ inputs.diagnostico_ia == true }}
         run: npm run radar:test-ai -- --fluxo
         env: *env-ia
 
-      - name: Commitar notícias novas
+      - name: Detectar alterações do Radar
         id: commit
-        if: ${{ inputs.diagnostico_ia != true }}
+        if: inputs.diagnostico_ia != true && inputs.dry_run != true
         run: |
-          set -euo pipefail
-          if git diff --quiet && git diff --cached --quiet; then
-            echo "Nenhuma novidade nesta execução."
+          if git status --short | grep -q .; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            exit 0
           fi
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Validar tipos e testes antes de propor PR
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          npm run check
+          npm run test
 
-          git add src/content/news radar/state.json src/data/radar-status.json
-          # cache de verificação é opcional; não falha se ainda não existir
-          if [ -f radar/ai-cache.json ]; then git add radar/ai-cache.json; fi
-          git commit -m "radar: coleta automatica $(date -u +%Y-%m-%dT%H:%MZ)"
-
-          # evita conflito se alguém publicou algo na main durante a coleta
-          git pull --rebase --autostash origin main
-          git push
-
-          echo "changed=true" >> "$GITHUB_OUTPUT"
-
-      - name: Publicar site atualizado
+      - name: Verificar token de automação de PR
+        id: pr-token
         if: steps.commit.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run deploy.yml --ref main
+          RADAR_PR_TOKEN: ${{ secrets.RADAR_PR_TOKEN }}
+        run: |
+          if [ -n "$RADAR_PR_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::RADAR_PR_TOKEN não configurado. As alterações do Radar não serão publicadas automaticamente; nenhum push será feito em main."
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Abrir ou atualizar PR do Radar
+        if: steps.commit.outputs.changed == 'true' && steps.pr-token.outputs.available == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.RADAR_PR_TOKEN }}
+          branch: automation/radar-update
+          base: main
+          delete-branch: false
+          commit-message: "radar: atualizar notícias e status"
+          title: "Radar Tributário: atualização automática"
+          body: |
+            Atualização automática do Radar Tributário.
+
+            Revise fontes, datas, natureza, status de verificação e resumos antes do merge.
+            Itens parciais ou não verificados não devem ser tratados como confirmação normativa.
+          add-paths: |
+            src/content/news/**
+            radar/state.json
+            src/data/radar-status.json
+            radar/ai-cache.json

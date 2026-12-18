@@ -52,6 +52,11 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Publicações oficiais e análises identificadas separadamente.',
       },
       {
+        rotulo: 'Fontes e tabelas oficiais',
+        href: '/fontes-e-tabelas',
+        descricao: 'Proveniência, versão, hash e limitações das tabelas fiscais usadas.',
+      },
+      {
         rotulo: 'Central de Inteligência Fiscal',
         href: '/central-inteligencia-fiscal',
         descricao: 'Materiais organizados por departamento.',
@@ -104,6 +109,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
       { rotulo: 'Hubs temáticos', href: '/hubs' },
       { rotulo: 'Segmentos', href: '/segmentos' },
       { rotulo: 'Radar Tributário', href: '/radar-tributario' },
+      { rotulo: 'Fontes e tabelas oficiais', href: '/fontes-e-tabelas' },
       { rotulo: 'Calendário tributário', href: '/calendario-tributario' },
       { rotulo: 'Glossário fiscal', href: '/ferramentas/glossario' },
       { rotulo: 'Checklist Reforma 2027', href: '/ferramentas/checklist-reforma-2027' },

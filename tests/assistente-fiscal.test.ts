@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { validarPayload as validarPayloadProxy } from '../ia-proxy/lib.mjs';
 
 import { montarBaseAssistente, type NoticiaBaseAssistente } from '../src/lib/assistente-base.ts';
+import { extrairResumoNFe } from '../src/lib/nfe-xml.ts';
 import {
   LIMITE_PERGUNTA,
   LIMITACOES_ASSISTENTE,
@@ -18,6 +20,8 @@ import {
   type EntradaAssistente,
   type TipoEntradaAssistente,
 } from '../src/lib/assistente-fiscal.ts';
+
+const XML_NFE = readFileSync(new URL('./fixtures/nfe-tecnica-55.xml', import.meta.url), 'utf8');
 
 const NOTICIAS_FIXTURE: NoticiaBaseAssistente[] = [
   {
@@ -85,7 +89,7 @@ test('assistente: base reaproveita conteúdo versionado e mantém metadados comp
   }
 
   const tipos = new Set(base.map((entrada) => entrada.tipo));
-  for (const tipo of ['legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'analise_juridica', 'caso', 'plano', 'central'] as TipoEntradaAssistente[]) {
+  for (const tipo of ['legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'analise_juridica', 'plano', 'central'] as TipoEntradaAssistente[]) {
     assert.ok(tipos.has(tipo), `tipo ausente na base: ${tipo}`);
   }
 
@@ -96,11 +100,8 @@ test('assistente: base reaproveita conteúdo versionado e mantém metadados comp
   assert.ok(texto.includes('cClassTrib'));
   assert.ok(texto.includes('split payment') || texto.includes('Split Payment'));
 
-  const casos = base.filter((entrada) => entrada.tipo === 'caso');
-  assert.ok(casos.length >= 7);
-  for (const caso of casos) {
-    assert.match(`${caso.titulo} ${caso.texto}`, /fict[íi]cio/i);
-  }
+  const casos = base.filter((entrada) => (entrada.tipo as string) === 'caso');
+  assert.equal(casos.length, 0, 'a base do assistente não deve conter casos demonstrativos fictícios');
 
   const radar = base.find((entrada) => entrada.id === 'radar-2026-12-09-ato-conjunto-exemplo');
   assert.ok(radar);
@@ -275,6 +276,11 @@ test('assistente: histórico da conversa é limitado, sanitizado e mantém as ú
 });
 
 test('assistente: payload real da base WLF atende ao contrato do Worker e ao limite HTTP', () => {
+  const idsBase = base.map((entrada) => entrada.id);
+  assert.equal(new Set(idsBase).size, idsBase.length, 'ids da base devem ser únicos');
+  for (const id of idsBase) {
+    assert.match(id, /^[a-z0-9][a-z0-9_-]{1,159}$/i, `id da base fora do contrato do Worker: ${id}`);
+  }
   for (const pergunta of PERGUNTAS_EXEMPLO) {
     const resultado = buscarNaBase(pergunta, base);
     const payload = montarPayloadIA(pergunta, resultado.entradas);
@@ -288,6 +294,59 @@ test('assistente: payload real da base WLF atende ao contrato do Worker e ao lim
     assert.ok(payload.trechos.length <= 6);
     assert.ok(new TextEncoder().encode(JSON.stringify(payload)).length <= 24000);
   }
+});
+
+test('assistente: ids longos de publicações do Radar são aceitos pelo contrato do Worker', () => {
+  const idNoticia = '2026-12-17-retencao-de-4-8-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-ant-2e10bb7e';
+  const noticia = {
+    ...NOTICIAS_FIXTURE[0]!,
+    id: idNoticia,
+    titulo: 'Retenção de IR na terceirização de mão de obra',
+  };
+  const baseComIdLongo = montarBaseAssistente({ noticias: [noticia] });
+  const entrada = baseComIdLongo.find((item) => item.id === `radar-${idNoticia}`);
+  assert.ok(entrada, 'entrada do Radar com id longo deve existir');
+  const payload = montarPayloadIA('Retenção de IR na terceirização', [entrada]);
+  assert.ok(payload);
+  assert.ok(payload.trechos[0]!.id.length > 80, 'o caso de regressão precisa de id acima de 80');
+  const validacao = validarPayloadProxy(payload);
+  assert.equal(
+    validacao.ok,
+    true,
+    validacao.ok ? '' : 'Worker rejeitou id longo do Radar: ' + validacao.erro,
+  );
+});
+
+test('assistente: resumo XML não inclui natureza da operação nem propaga dados pessoais do natOp', () => {
+  const xmlComDadosPessoais = XML_NFE.replace(
+    'VENDA DE MERCADORIA',
+    'VENDA MARIA CPF 123.456.789-09 CNPJ 12.345.678/0001-99 a@b.com PED 123456789',
+  );
+  const documento = extrairResumoNFe(xmlComDadosPessoais);
+  const bruto = JSON.stringify(documento);
+  assert.equal('naturezaOperacao' in documento, false, 'campo de texto livre não deve integrar o resumo');
+  assert.equal(bruto.includes('naturezaOperacao'), false);
+  assert.equal(bruto.includes('MARIA'), false, 'texto do natOp não deve sair no resumo');
+  assert.equal(bruto.includes('123.456.789-09'), false, 'CPF não deve sair no resumo');
+  assert.equal(bruto.includes('12.345.678/0001-99'), false, 'CNPJ não deve sair no resumo');
+  assert.equal(bruto.includes('a@b.com'), false, 'e-mail não deve sair no resumo');
+  assert.equal(documento.modelo, '55');
+  assert.ok(documento.gruposTributarios.length >= 1);
+
+  const payload = montarPayloadIA('Analise o XML', [], [], documento);
+  assert.ok(payload?.documento);
+  assert.equal(JSON.stringify(payload.documento).includes('naturezaOperacao'), false);
+  const validacao = validarPayloadProxy(payload);
+  assert.equal(validacao.ok, true, validacao.ok ? '' : validacao.erro);
+
+  // Defesa em profundidade: mesmo um objeto legado com naturezaOperacao é limpo
+  // antes de montar o payload e continua aceito pelo contrato do Worker.
+  const legado = { ...documento, naturezaOperacao: 'texto livre legado' } as typeof documento & { naturezaOperacao?: string };
+  const payloadLegado = montarPayloadIA('Analise o XML', [], [], legado);
+  assert.ok(payloadLegado?.documento);
+  assert.equal('naturezaOperacao' in payloadLegado.documento, false);
+  const validacaoLegado = validarPayloadProxy(payloadLegado);
+  assert.equal(validacaoLegado.ok, true, validacaoLegado.ok ? '' : validacaoLegado.erro);
 });
 
 test('assistente: validação da resposta de IA rejeita fonte ausente, URL externa e HTML', () => {

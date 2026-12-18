@@ -29,6 +29,10 @@ npm run dev        # http://localhost:4321
 | `npm run check:links` | valida todos os links internos do build |
 | `npm run check:seo` | valida SEO técnico, metadados e sitemap do build |
 | `npm run verify` | check + test + build + links + SEO (use antes de publicar) |
+| `npm run tabelas:verificar` | confere integridade e hashes das tabelas oficiais versionadas |
+| `npm run tabelas:atualizar-ncm` | compara/atualiza a NCM oficial (dry-run por padrão; grava com `--gravar`) |
+| `npm run tabelas:atualizar-classificacao` | compara/atualiza a classificação IBS/CBS oficial (dry-run por padrão) |
+| `npm run fontes:monitorar` | testa disponibilidade das fontes oficiais (somente leitura) |
 | `npm run radar:collect` | coleta notícias do Radar |
 | `npm run radar:doctor` | diagnostica as fontes do Radar |
 | `npm run radar:resumo-semanal` | gera rascunho Markdown do resumo semanal em `radar/rascunhos/` |
@@ -49,11 +53,23 @@ Copie `.env.example` para `.env`:
 - `AI_PRECO_ENTRADA_USD_MILHAO` e `AI_PRECO_SAIDA_USD_MILHAO` — opcionais, apenas
   para estimar custo no painel de transparência; sem eles o painel exibe tokens.
 
+- `PUBLIC_IA_ENABLED` e `PUBLIC_IA_ENDPOINT` — controlam o Assistente Fiscal. Em
+  produção permanecem desligados (`PUBLIC_IA_ENABLED=false` e endpoint vazio) no modo
+  protegido; não ativar sem cumprir `docs/plano-reativacao-ia.md` e a aprovação formal.
+  No Worker, `AI_PUBLIC_ENABLED` também inicia como `"false"`.
+
 Nunca versione o `.env`.
 
 ## Ferramentas fiscais e documentos
 
-As quatorze ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` usa busca determinística em uma base versionada de conteúdo próprio e itens do Radar identificados por natureza; o modo IA assistida é opcional e depende de um proxy próprio ainda não publicado (ver [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md)).
+As quatorze ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` opera em **modo protegido** como plataforma local de inteligência e análise tributária: 14 atividades em 3 trilhas, diagnóstico guiado, Central da Reforma, busca determinística na base versionada (122 entradas no build atual, com conteúdo próprio e itens do Radar identificados por natureza), leitura local de XML de NF-e, auditoria local de CSV, cálculos e relatórios, e conferência de NCM/CST de IBS/CBS/cClassTrib contra tabelas oficiais reais (Siscomex e IT 2025.002 v1.71), sem enviar pergunta, histórico, trechos, XML ou CSV. A análise externa por IA está suspensa por padrão no servidor (`AI_PUBLIC_ENABLED="false"`) e no site (`PUBLIC_IA_ENABLED=false`); qualquer reativação depende dos 20 itens de [`docs/plano-reativacao-ia.md`](docs/plano-reativacao-ia.md) e de aprovação formal. Ver também [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md), [`docs/seguranca-assistente-fiscal.md`](docs/seguranca-assistente-fiscal.md) e [`docs/roteiro-publicacao.md`](docs/roteiro-publicacao.md).
+O Assistente também valida arquivos **SPED** (`.txt`/`.sped`, EFD ICMS/IPI e
+EFD-Contribuições) estruturalmente no navegador, com limites declarados; o registro
+completo de tabelas, hashes, integridade, governança de fontes e fontes ainda não
+integradas fica em [`/fontes-e-tabelas`](src/pages/fontes-e-tabelas.astro). A integração
+com a API de Apuração da CBS está preparada em contratos locais e permanece **bloqueada
+por credencial** ([`docs/api-cbs.md`](docs/api-cbs.md)).
+
 Cada página exibe premissas, limitações e fontes oficiais na lateral e inclui um bloco
 de metodologia que entra apenas na impressão. O botão **Imprimir ou salvar em PDF** usa a
 impressão do navegador (destino "Salvar como PDF") e leva resultado, metodologia,

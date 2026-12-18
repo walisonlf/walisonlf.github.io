@@ -34,16 +34,24 @@ jobs:
       - name: Verificar tipos
         run: npm run check
 
-      - name: Verificar sintaxe do teste de produção real
-        run: node --check tests/live-assistant-smoke.mjs
+      - name: Verificar sintaxe dos testes de produção e privacidade
+        run: |
+          node --check tests/live-assistant-smoke.mjs
+          node --check tests/worker-privacy-smoke.mjs
 
       - name: Executar testes
         run: npm run test
+
+      - name: Verificar integridade das tabelas oficiais
+        run: npm run tabelas:verificar
 
       - name: Gerar build de produção
         run: npm run build
         env:
           SITE_URL: https://wlfsolucoesfiscais.online
+
+      - name: Validar configuração e bundle do Worker sem publicar
+        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
 
       - name: Verificar links internos
         run: npm run check:links

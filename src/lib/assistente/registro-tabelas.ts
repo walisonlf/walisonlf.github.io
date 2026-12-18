@@ -1,0 +1,353 @@
+/**
+ * Registro central das tabelas oficiais usadas pela plataforma WLF.
+ * Guarda metadados de proveniência, vigência, hash de integridade e histórico.
+ * O SHA-256 detecta alterações no conteúdo versionado; não substitui assinatura
+ * digital, cadeia de custódia nem confirmação independente da origem do arquivo.
+ */
+import {
+  CLASSIFICACAO_TRIBUTARIA_OFICIAL,
+  CCLASS_TRIB,
+  CST_IBSCBS,
+} from '../../data/tabelas/classificacao-tributaria-oficial.ts';
+import { NCM_CODIGOS_BRUTO, NCM_OFICIAL } from '../../data/tabelas/ncm-oficial.ts';
+
+export type StatusTabelaOficial = 'vigente' | 'parcial' | 'desatualizada' | 'bloqueada';
+
+export type EntradaHistoricoTabela = {
+  versao: string;
+  data: string;
+  hash: string;
+  observacao: string;
+};
+
+export type RegistroTabelaOficial = {
+  id: 'ncm-siscomex' | 'classificacao-tributaria-rt';
+  nome: string;
+  orgao: string;
+  url: string;
+  versao: string;
+  ato: string;
+  publicadoEm: string | null;
+  atualizadoEm: string | null;
+  consultadoEm: string;
+  vigencia: string;
+  status: StatusTabelaOficial;
+  totalRegistros: number;
+  unidade: string;
+  hashRegistrado: string;
+  algoritmoHash: string;
+  metodoColeta: string;
+  evidencia: string;
+  historico: EntradaHistoricoTabela[];
+  limitacoes: string[];
+};
+
+export type FonteOficialPendente = {
+  id: string;
+  nome: string;
+  orgao: string;
+  url: string;
+  situacao: 'nao-integrada' | 'estrutural';
+  motivo: string;
+  usoAtual: string;
+  verificadoEm: string;
+};
+
+export const ALGORITMO_HASH_TABELAS = 'SHA-256 (hash criptográfico; não é assinatura digital)';
+
+/** SHA-256 síncrono sobre a representação UTF-8, compatível com navegador e Node. */
+export function hashIntegridade(texto: string): string {
+  const bytes = new TextEncoder().encode(texto);
+  const constantes = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  const estado: [number, number, number, number, number, number, number, number] = [
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+  ];
+  const comprimentoBits = bytes.length * 8;
+  const tamanhoPadded = Math.ceil((bytes.length + 9) / 64) * 64;
+  const padded = new Uint8Array(tamanhoPadded);
+  padded.set(bytes);
+  padded[bytes.length] = 0x80;
+  const parteAlta = Math.floor(comprimentoBits / 0x100000000);
+  const parteBaixa = comprimentoBits >>> 0;
+  const cauda = tamanhoPadded - 8;
+  padded[cauda] = (parteAlta >>> 24) & 0xff;
+  padded[cauda + 1] = (parteAlta >>> 16) & 0xff;
+  padded[cauda + 2] = (parteAlta >>> 8) & 0xff;
+  padded[cauda + 3] = parteAlta & 0xff;
+  padded[cauda + 4] = (parteBaixa >>> 24) & 0xff;
+  padded[cauda + 5] = (parteBaixa >>> 16) & 0xff;
+  padded[cauda + 6] = (parteBaixa >>> 8) & 0xff;
+  padded[cauda + 7] = parteBaixa & 0xff;
+
+  const rotr = (valor: number, bits: number) => (valor >>> bits) | (valor << (32 - bits));
+  const palavras = new Uint32Array(64);
+  for (let deslocamento = 0; deslocamento < tamanhoPadded; deslocamento += 64) {
+    for (let indice = 0; indice < 16; indice += 1) {
+      const posicao = deslocamento + indice * 4;
+      palavras[indice] = (
+        ((padded[posicao] ?? 0) << 24) |
+        ((padded[posicao + 1] ?? 0) << 16) |
+        ((padded[posicao + 2] ?? 0) << 8) |
+        (padded[posicao + 3] ?? 0)
+      ) >>> 0;
+    }
+    for (let indice = 16; indice < 64; indice += 1) {
+      const x = palavras[indice - 15] ?? 0;
+      const y = palavras[indice - 2] ?? 0;
+      const sigma0 = rotr(x, 7) ^ rotr(x, 18) ^ (x >>> 3);
+      const sigma1 = rotr(y, 17) ^ rotr(y, 19) ^ (y >>> 10);
+      palavras[indice] = (
+        (palavras[indice - 16] ?? 0) + sigma0 +
+        (palavras[indice - 7] ?? 0) + sigma1
+      ) >>> 0;
+    }
+
+    let [a, b, c, d, e, f, g, h] = estado;
+    for (let indice = 0; indice < 64; indice += 1) {
+      const sigma1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const escolha = (e & f) ^ (~e & g);
+      const t1 = (h + sigma1 + escolha + (constantes[indice] ?? 0) + (palavras[indice] ?? 0)) >>> 0;
+      const sigma0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maioria = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (sigma0 + maioria) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    estado[0] = ((estado[0] ?? 0) + a) >>> 0;
+    estado[1] = ((estado[1] ?? 0) + b) >>> 0;
+    estado[2] = ((estado[2] ?? 0) + c) >>> 0;
+    estado[3] = ((estado[3] ?? 0) + d) >>> 0;
+    estado[4] = ((estado[4] ?? 0) + e) >>> 0;
+    estado[5] = ((estado[5] ?? 0) + f) >>> 0;
+    estado[6] = ((estado[6] ?? 0) + g) >>> 0;
+    estado[7] = ((estado[7] ?? 0) + h) >>> 0;
+  }
+  return estado.map((valor) => valor.toString(16).padStart(8, '0')).join('');
+}
+
+export function conteudoHashNcm(): string {
+  return NCM_CODIGOS_BRUTO.split('\n')
+    .map((linha) => linha.trim())
+    .filter((linha) => linha.length > 0)
+    .join('\n');
+}
+
+export function conteudoHashClassificacao(): string {
+  return JSON.stringify({
+    cst: CST_IBSCBS.map(([codigo, descricao]) => [codigo, descricao]),
+    cclass: CCLASS_TRIB.map(([codigo, cst, nome]) => [codigo, cst, nome]),
+  });
+}
+
+export function hashNcmCalculado(): string {
+  return hashIntegridade(conteudoHashNcm());
+}
+
+export function hashClassificacaoCalculado(): string {
+  return hashIntegridade(conteudoHashClassificacao());
+}
+
+const HASH_NCM_REGISTRADO = NCM_OFICIAL.hashConteudo;
+const HASH_CLASSIFICACAO_REGISTRADO = CLASSIFICACAO_TRIBUTARIA_OFICIAL.hashConteudo;
+
+export const REGISTRO_TABELAS_OFICIAIS: RegistroTabelaOficial[] = [
+  {
+    id: 'ncm-siscomex',
+    nome: 'Nomenclatura Comum do Mercosul (NCM)',
+    orgao: 'Receita Federal — Portal Único Siscomex',
+    url: NCM_OFICIAL.fonteUrl,
+    versao: NCM_OFICIAL.vigenciaTexto,
+    ato: NCM_OFICIAL.ato,
+    publicadoEm: null,
+    atualizadoEm: NCM_OFICIAL.atualizadoEm,
+    consultadoEm: NCM_OFICIAL.consultadoEm,
+    vigencia: NCM_OFICIAL.vigenciaTexto,
+    status: 'vigente',
+    totalRegistros: NCM_OFICIAL.totalCodigos,
+    unidade: 'códigos NCM de 8 dígitos',
+    hashRegistrado: HASH_NCM_REGISTRADO,
+    algoritmoHash: ALGORITMO_HASH_TABELAS,
+    metodoColeta: 'Download HTTPS do JSON oficial do Portal Único Siscomex; extração dos códigos de 8 dígitos do campo Nomenclaturas; atualização controlada por scripts/tabelas/atualizar-ncm.mjs (dry-run por padrão).',
+    evidencia: 'Resposta JSON oficial com Ato = Resolução Gecex nº 948/2026 e Data_Ultima_Atualizacao_NCM = Vigente em 18/12/2026; 10.516 códigos de 8 dígitos no formato 0000.00.00.',
+    historico: [
+      {
+        versao: 'Vigente em 18/12/2026',
+        data: '2026-12-18',
+        hash: HASH_NCM_REGISTRADO,
+        observacao: 'Primeira versão registrada no repositório; snapshots anteriores não foram arquivados.',
+      },
+    ],
+    limitacoes: [
+      'A existência do NCM na tabela oficial não confirma a classificação fiscal correta do produto.',
+      'A tabela não inclui descrições nem tratamento tributário por NCM; apenas a lista de códigos vigentes.',
+    ],
+  },
+  {
+    id: 'classificacao-tributaria-rt',
+    nome: 'Tabela de Classificação Tributária IBS/CBS (CST e cClassTrib)',
+    orgao: 'Receita Federal e CGIBS — Portal DF-e SVRS',
+    url: CLASSIFICACAO_TRIBUTARIA_OFICIAL.fonteUrl,
+    versao: CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao,
+    ato: CLASSIFICACAO_TRIBUTARIA_OFICIAL.ato,
+    publicadoEm: CLASSIFICACAO_TRIBUTARIA_OFICIAL.publicadoEm,
+    atualizadoEm: '2026-10-30',
+    consultadoEm: CLASSIFICACAO_TRIBUTARIA_OFICIAL.consultadoEm,
+    vigencia: 'Tabela oficial vigente; conferir cronograma e ato vigente antes de aplicar.',
+    status: 'vigente',
+    totalRegistros: CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCst + CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCClassTrib,
+    unidade: '18 CST e 173 cClassTrib',
+    hashRegistrado: HASH_CLASSIFICACAO_REGISTRADO,
+    algoritmoHash: ALGORITMO_HASH_TABELAS,
+    metodoColeta: 'Leitura do JSON embutido (dadosOriginais) na página oficial do Portal DF-e SVRS; extração de CST, cClassTrib e vínculo CST; atualização controlada por scripts/tabelas/atualizar-classificacao.mjs (dry-run por padrão).',
+    evidencia: 'Página oficial do Portal DF-e SVRS com 18 CST e 173 cClassTrib; maior data de atualização dos registros = 30/10/2026; vínculo CST validado em todos os cClassTrib.',
+    historico: [
+      {
+        versao: CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao,
+        data: CLASSIFICACAO_TRIBUTARIA_OFICIAL.publicadoEm,
+        hash: HASH_CLASSIFICACAO_REGISTRADO,
+        observacao: 'Versão IT 2025.002 v1.71 extraída da planilha oficial; snapshots anteriores não foram arquivados.',
+      },
+    ],
+    limitacoes: [
+      'A existência do CST ou cClassTrib não confirma o enquadramento correto da operação.',
+      'Alíquotas, reduções e regras de crédito não fazem parte desta tabela local.',
+    ],
+  },
+];
+
+export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
+  {
+    id: 'cfop',
+    nome: 'Tabela de CFOP (Código Fiscal de Operações e Prestações)',
+    orgao: 'CONFAZ — Conselho Nacional de Política Fazendária',
+    url: 'https://www.confaz.fazenda.gov.br/legislacao/ajustes/sinief/cfop_cvsn_70_vigente',
+    situacao: 'nao-integrada',
+    motivo: 'A página oficial do CONFAZ apresenta o histórico de redações em HTML, sem tabela estruturada estável. A tabela completa ainda não foi integrada como base local.',
+    usoAtual: 'A plataforma confere formato, tipo de operação (entrada/saída) e abrangência (interna, interestadual ou exterior) do CFOP, sem afirmar existência do código.',
+    verificadoEm: '2026-12-18',
+  },
+  {
+    id: 'sped',
+    nome: 'Leiautes da EFD ICMS/IPI e da EFD-Contribuições',
+    orgao: 'Receita Federal — SPED',
+    url: 'http://sped.rfb.gov.br/',
+    situacao: 'estrutural',
+    motivo: 'O portal oficial do SPED usa HTTP e publica os leiautes em páginas e guias próprios. O validador local cobre apenas regras estruturais documentadas, sem reproduzir o PVA oficial.',
+    usoAtual: 'Validação estrutural local de arquivos SPED (0000/9999, campos, datas, CFOP/CST em C170 e registros de crédito), sem transmissão e sem consulta ao ambiente SPED.',
+    verificadoEm: '2026-12-18',
+  },
+  {
+    id: 'nfse',
+    nome: 'Leiaute nacional da NFS-e (incluindo IBS/CBS)',
+    orgao: 'Ministério da Fazenda — Portal NFS-e',
+    url: 'https://www.gov.br/nfse/pt-br',
+    situacao: 'nao-integrada',
+    motivo: 'O portal oficial está disponível, mas o leiaute nacional da NFS-e e os campos de IBS/CBS exigem validação específica ainda não implementada.',
+    usoAtual: 'A leitura local atual cobre XML de NF-e modelo 55; NFS-e não é validada nesta versão.',
+    verificadoEm: '2026-12-18',
+  },
+];
+
+export type ResultadoVerificacaoTabela = {
+  id: RegistroTabelaOficial['id'];
+  ok: boolean;
+  hashRegistrado: string;
+  hashCalculado: string;
+  totalEncontrado: number;
+  erros: string[];
+};
+
+export type ResultadoIntegridadeTabelas = {
+  ok: boolean;
+  itens: ResultadoVerificacaoTabela[];
+};
+
+function dataIsoValida(valor: string | null): boolean {
+  if (!valor) return true;
+  return /^\d{4}-\d{2}-\d{2}$/.test(valor) && !Number.isNaN(Date.parse(valor + 'T12:00:00Z'));
+}
+
+export function verificarIntegridadeTabelas(): ResultadoIntegridadeTabelas {
+  const errosNcm: string[] = [];
+  const codigos = conteudoHashNcm().split('\n');
+  const unicos = new Set(codigos);
+  if (codigos.length !== NCM_OFICIAL.totalCodigos) {
+    errosNcm.push('Total de NCM diferente do metadado: ' + codigos.length + ' ≠ ' + NCM_OFICIAL.totalCodigos + '.');
+  }
+  if (unicos.size !== codigos.length) errosNcm.push('Há códigos NCM duplicados.');
+  if (codigos.some((codigo) => !/^\d{8}$/.test(codigo))) errosNcm.push('Há NCM fora do formato de 8 dígitos.');
+  for (let i = 1; i < codigos.length; i += 1) {
+    const anterior = codigos[i - 1] ?? '';
+    const atual = codigos[i] ?? '';
+    if (anterior >= atual) {
+      errosNcm.push('Ordem não estritamente crescente próxima ao índice ' + i + '.');
+      break;
+    }
+  }
+  const hashNcm = hashNcmCalculado();
+  if (hashNcm !== HASH_NCM_REGISTRADO) {
+    errosNcm.push('Hash do conteúdo NCM difere do hash registrado (' + hashNcm + ' ≠ ' + HASH_NCM_REGISTRADO + ').');
+  }
+  if (!dataIsoValida(NCM_OFICIAL.atualizadoEm)) errosNcm.push('Data de atualização da NCM inválida.');
+  if (!/^https:\/\//.test(NCM_OFICIAL.fonteUrl)) errosNcm.push('URL da NCM não usa HTTPS.');
+
+  const errosClassificacao: string[] = [];
+  const cstPorCodigo = new Map<string, string>();
+  for (const [codigo, descricao] of CST_IBSCBS) {
+    if (!/^\d{3}$/.test(codigo)) errosClassificacao.push('CST fora do formato de 3 dígitos: ' + codigo + '.');
+    if (cstPorCodigo.has(codigo)) errosClassificacao.push('CST duplicado: ' + codigo + '.');
+    if (!descricao.trim()) errosClassificacao.push('CST sem descrição: ' + codigo + '.');
+    cstPorCodigo.set(codigo, descricao);
+  }
+  const cclassVistos = new Set<string>();
+  for (const [codigo, cst, nome] of CCLASS_TRIB) {
+    if (!/^\d{6}$/.test(codigo)) errosClassificacao.push('cClassTrib fora do formato de 6 dígitos: ' + codigo + '.');
+    if (cclassVistos.has(codigo)) errosClassificacao.push('cClassTrib duplicado: ' + codigo + '.');
+    cclassVistos.add(codigo);
+    if (!cstPorCodigo.has(cst)) errosClassificacao.push('cClassTrib ' + codigo + ' vinculado a CST inexistente: ' + cst + '.');
+    if (!codigo.startsWith(cst)) errosClassificacao.push('Prefixo do cClassTrib ' + codigo + ' difere do CST vinculado ' + cst + '.');
+    if (!nome.trim()) errosClassificacao.push('cClassTrib sem nome: ' + codigo + '.');
+  }
+  if (CST_IBSCBS.length !== CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCst) {
+    errosClassificacao.push('Total de CST diferente do metadado: ' + CST_IBSCBS.length + ' ≠ ' + CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCst + '.');
+  }
+  if (CCLASS_TRIB.length !== CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCClassTrib) {
+    errosClassificacao.push('Total de cClassTrib diferente do metadado: ' + CCLASS_TRIB.length + ' ≠ ' + CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCClassTrib + '.');
+  }
+  const hashClassificacao = hashClassificacaoCalculado();
+  if (hashClassificacao !== HASH_CLASSIFICACAO_REGISTRADO) {
+    errosClassificacao.push('Hash do conteúdo de classificação difere do hash registrado (' + hashClassificacao + ' ≠ ' + HASH_CLASSIFICACAO_REGISTRADO + ').');
+  }
+  if (!dataIsoValida(CLASSIFICACAO_TRIBUTARIA_OFICIAL.publicadoEm)) errosClassificacao.push('Data de publicação da classificação inválida.');
+  if (!/^https:\/\//.test(CLASSIFICACAO_TRIBUTARIA_OFICIAL.fonteUrl)) errosClassificacao.push('URL da classificação não usa HTTPS.');
+
+  const itens: ResultadoVerificacaoTabela[] = [
+    {
+      id: 'ncm-siscomex',
+      ok: errosNcm.length === 0,
+      hashRegistrado: HASH_NCM_REGISTRADO,
+      hashCalculado: hashNcm,
+      totalEncontrado: codigos.length,
+      erros: errosNcm,
+    },
+    {
+      id: 'classificacao-tributaria-rt',
+      ok: errosClassificacao.length === 0,
+      hashRegistrado: HASH_CLASSIFICACAO_REGISTRADO,
+      hashCalculado: hashClassificacao,
+      totalEncontrado: CST_IBSCBS.length + CCLASS_TRIB.length,
+      erros: errosClassificacao,
+    },
+  ];
+  return { ok: itens.every((item) => item.ok), itens };
+}

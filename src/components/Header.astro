@@ -35,14 +35,17 @@ function ativo(href: string): boolean {
 <header class="site-header" id="topo">
   <div class="header__inner">
     <a class="marca" href="/" aria-label="WLF Soluções Fiscais — página inicial">
-      <img
-        class="marca__logo"
-        src="/marca/falcao-wlf-2026-12.png"
-        width="44"
-        height="44"
-        alt=""
-        decoding="async"
-      />
+      <picture>
+        <source srcset="/marca/falcao-wlf-2026-12.webp" type="image/webp" />
+        <img
+          class="marca__logo"
+          src="/marca/falcao-wlf-2026-12.png"
+          width="44"
+          height="44"
+          alt=""
+          decoding="async"
+        />
+      </picture>
       <span class="marca__texto">
         <span class="marca__nome">WLF</span>
         <span class="marca__descritor">Soluções Fiscais</span>
@@ -50,6 +53,14 @@ function ativo(href: string): boolean {
     </a>
 
     <div class="header__acoes">
+      <a
+        class="header-home-mobile"
+        href="/"
+        aria-label="Ir para a página inicial"
+        aria-current={caminhoAtual === '/' ? 'page' : undefined}
+      >
+        <Icon name="home" size={20} />
+      </a>
       <a
         class="header-zap"
         href={urlWhatsApp('geral')}
@@ -75,6 +86,16 @@ function ativo(href: string): boolean {
 
     <nav class="navegacao" id="menu-principal" aria-label="Navegação principal" data-menu>
       <ul class="navegacao__lista">
+        <li class="navegacao__item navegacao__item--inicio">
+          <a
+            class:list={['navegacao__link', 'navegacao__link--inicio', { 'is-ativo': caminhoAtual === '/' }]}
+            href="/"
+            aria-current={caminhoAtual === '/' ? 'page' : undefined}
+          >
+            <Icon name="home" size={17} />
+            <span>Início</span>
+          </a>
+        </li>
         {navegacaoPrincipal.map((grupo) =>
           grupo.itens ? (
             <li class="navegacao__item navegacao__item--sub">
@@ -285,7 +306,7 @@ function ativo(href: string): boolean {
 
   .marca__descritor {
     font-family: var(--font-display);
-    font-size: 0.63rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;
@@ -297,6 +318,44 @@ function ativo(href: string): boolean {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .header-home-mobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-sm);
+    color: var(--gold-300);
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .header-home-mobile:hover,
+  .header-home-mobile[aria-current='page'] {
+    color: var(--gold-300);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--gold-500);
+  }
+
+  .header-home-mobile:focus-visible {
+    outline: 3px solid var(--gold-400, #e8c25c);
+    outline-offset: 2px;
+  }
+
+  .navegacao__item--inicio {
+    display: none;
+  }
+
+  .navegacao__link--inicio {
+    gap: 0.45rem;
+  }
+
+  .navegacao__link--inicio svg {
+    flex: 0 0 auto;
   }
 
   .header-zap {
@@ -467,6 +526,14 @@ function ativo(href: string): boolean {
   }
 
   @media (min-width: 1024px) {
+    .header-home-mobile {
+      display: none;
+    }
+
+    .navegacao__item--inicio {
+      display: block;
+    }
+
     .header__acoes {
       display: none;
     }
@@ -606,6 +673,40 @@ function ativo(href: string): boolean {
       padding-inline: 0.8rem;
       font-size: 0.82rem;
       white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .header__inner {
+      gap: 0.5rem;
+      padding-inline: 1rem;
+      min-height: 64px;
+    }
+
+    .marca {
+      gap: 0.45rem;
+    }
+
+    .marca__logo {
+      width: 40px;
+      height: 40px;
+    }
+
+    .marca__descritor {
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+    }
+
+    .header__acoes {
+      gap: 0.3rem;
+    }
+
+    .header-home-mobile,
+    .header-zap,
+    .menu-botao {
+      width: 40px;
+      height: 40px;
+      flex-basis: 40px;
     }
   }
 

@@ -108,6 +108,12 @@ await sharp(falcaoMaster)
   .png({ compressionLevel: 9 })
   .toFile(path.join(marcaDir, `falcao-wlf-${versao}.png`));
 
+// Versão leve para o cabeçalho (44 px, 2x = 88 px; usamos 128 px).
+await sharp(falcaoMaster)
+  .resize(128, 128, { kernel: 'lanczos3' })
+  .webp({ quality: 90, alphaQuality: 100 })
+  .toFile(path.join(marcaDir, `falcao-wlf-${versao}.webp`));
+
 const icone = (tamanho) => sharp(falcaoMaster).resize(tamanho, tamanho, { kernel: 'lanczos3' }).png({ compressionLevel: 9 });
 
 await icone(32).toFile(path.join(publico, 'favicon-32.png'));
@@ -198,7 +204,7 @@ await sharp(Buffer.from(fundoOg))
 
 console.log('Ativos de marca gerados a partir da arte oficial:');
 console.log(`- public/marca/wlf-logo-completo-${versao}.png|webp`);
-console.log(`- public/marca/falcao-wlf-${versao}.png`);
+console.log(`- public/marca/falcao-wlf-${versao}.png|webp`);
 console.log('- public/favicon.ico, favicon-32.png, favicon.svg, apple-touch-icon.png');
 console.log('- public/icon-192.png, icon-512.png');
 console.log(`- public/og-wlf-${versao}.png`);

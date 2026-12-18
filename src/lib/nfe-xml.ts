@@ -39,7 +39,6 @@ export type DocumentoNFeIA = {
   versao: 1;
   modelo: '55';
   emissao: string | null;
-  naturezaOperacao: string | null;
   finalidade: string | null;
   tipoOperacao: 'entrada' | 'saida' | 'indefinida';
   ufOrigem: string | null;
@@ -376,7 +375,8 @@ export function extrairResumoNFe(xml: string): DocumentoNFeIA {
     versao: 1,
     modelo: '55',
     emissao,
-    naturezaOperacao: campoTexto(ide, 'natOp', 80),
+    // natOp (natureza da operação) é texto livre do emitente e podia conter
+    // nomes, CPF/CNPJ ou e-mail; não integra o resumo estruturado nem o payload.
     finalidade,
     tipoOperacao,
     ufOrigem,

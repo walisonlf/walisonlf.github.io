@@ -1,0 +1,217 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import {
+  ALGORITMO_HASH_TABELAS,
+  FONTES_OFICIAIS_PENDENTES,
+  REGISTRO_TABELAS_OFICIAIS,
+  verificarIntegridadeTabelas,
+} from '../lib/assistente/registro-tabelas';
+import { FONTES_TABELAS_OFICIAIS } from '../lib/assistente/tabelas-oficiais';
+import { auditarFontesReferencia } from '../lib/assistente/fontes';
+
+const integridade = verificarIntegridadeTabelas();
+const governanca = auditarFontesReferencia();
+const itensPorId = new Map(integridade.itens.map((item) => [item.id, item]));
+const fontesPorId: Record<string, string | undefined> = {
+  'ncm-siscomex': FONTES_TABELAS_OFICIAIS.ncm.url,
+  'classificacao-tributaria-rt': FONTES_TABELAS_OFICIAIS.classificacao.url,
+};
+
+function formatarData(valor: string | null): string {
+  if (!valor) return 'não informada';
+  const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
+  return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : valor;
+}
+
+const dataConsultaMaisRecente = REGISTRO_TABELAS_OFICIAIS
+  .map((item) => item.consultadoEm)
+  .sort()
+  .at(-1) ?? '2026-12-18';
+---
+
+<BaseLayout
+  titulo="Fontes e Tabelas Oficiais"
+  descricao="Registro de transparência das tabelas oficiais da WLF: origem, ato, vigência, datas de consulta, hash, limitações e fontes ainda não integradas."
+  palavrasChave={['fontes oficiais', 'tabelas fiscais', 'NCM', 'CST', 'cClassTrib', 'transparência', 'WLF Soluções Fiscais']}
+  atualizadoEm={dataConsultaMaisRecente}
+>
+  <PageHero
+    eyebrow="Transparência de dados"
+    titulo="Fontes e tabelas oficiais"
+    lead="Toda conferência automática da plataforma usa uma base rastreável. Esta página mostra o que foi integrado, de onde veio, quando foi consultado, qual é o hash de integridade e o que ainda não está disponível como base estruturada."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Fontes e tabelas oficiais' }]}
+    meta={[
+      { icone: 'database', texto: `${REGISTRO_TABELAS_OFICIAIS.length} tabelas oficiais versionadas` },
+      { icone: 'shield', texto: integridade.ok ? 'Integridade verificada no build' : 'Divergência de integridade detectada' },
+      { icone: 'refresh', texto: `Consulta mais recente: ${formatarData(dataConsultaMaisRecente)}` },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <article class="legal">
+        <h2>Como interpretar este registro</h2>
+        <p>
+          As tabelas abaixo são versionadas no próprio repositório e conferidas automaticamente a cada
+          build. A existência de um código na tabela oficial comprova apenas que ele está publicado pela
+          fonte naquela data; não confirma classificação fiscal de produto, enquadramento tributário,
+          direito a crédito ou incidência em uma operação concreta.
+        </p>
+        <ul>
+          <li>As datas de publicação, atualização e consulta são exibidas separadamente.</li>
+          <li>
+            O hash de integridade usa {ALGORITMO_HASH_TABELAS}; ele permite conferir se o conteúdo
+            versionado mudou, mas não comprova sozinho a origem do arquivo nem substitui assinatura digital.
+          </li>
+          <li>Snapshots anteriores não foram arquivados; o histórico registra a versão inicial conhecida.</li>
+          <li>
+            A coleta e a atualização são feitas por scripts com modo dry-run por padrão
+            (<code>scripts/tabelas/</code>) e nunca sobrescrevem dados sem validação prévia.
+          </li>
+        </ul>
+      </article>
+
+      <div class="grid grid-2" style="margin-top: 1.5rem">
+        {REGISTRO_TABELAS_OFICIAIS.map((tabela) => {
+          const verif = itensPorId.get(tabela.id);
+          const urlOficial = fontesPorId[tabela.id] ?? tabela.url;
+          return (
+            <article class="card card--bordered" aria-labelledby={`tabela-${tabela.id}`}>
+              <span class="card__kicker">{tabela.orgao}</span>
+              <h2 id={`tabela-${tabela.id}`} style="font-size: 1.15rem; margin-top: 0.35rem">{tabela.nome}</h2>
+              <dl style="margin-top: 0.75rem; display: grid; gap: 0.35rem">
+                <dt><strong>Versão / vigência</strong></dt>
+                <dd>{tabela.versao}</dd>
+                <dt><strong>Ato de referência</strong></dt>
+                <dd>{tabela.ato}</dd>
+                <dt><strong>Publicação</strong></dt>
+                <dd>{formatarData(tabela.publicadoEm)}</dd>
+                <dt><strong>Atualização da fonte</strong></dt>
+                <dd>{formatarData(tabela.atualizadoEm)}</dd>
+                <dt><strong>Consulta</strong></dt>
+                <dd>{formatarData(tabela.consultadoEm)}</dd>
+                <dt><strong>Conteúdo</strong></dt>
+                <dd>{tabela.totalRegistros.toLocaleString('pt-BR')} registros ({tabela.unidade})</dd>
+                <dt><strong>Hash de integridade</strong></dt>
+                <dd>
+                  <code>{tabela.hashRegistrado}</code>{' '}
+                  {verif?.ok ? (
+                    <span>(confere com o conteúdo versionado)</span>
+                  ) : (
+                    <strong>(divergente)</strong>
+                  )}
+                </dd>
+                <dt><strong>Método de coleta</strong></dt>
+                <dd>{tabela.metodoColeta}</dd>
+                <dt><strong>Evidência</strong></dt>
+                <dd>{tabela.evidencia}</dd>
+              </dl>
+              <h3 style="font-size: 1rem; margin-top: 1rem">Histórico registrado</h3>
+              <ul>
+                {tabela.historico.map((entrada) => (
+                  <li>
+                    {formatarData(entrada.data)} · {entrada.versao} · hash <code>{entrada.hash}</code> — {entrada.observacao}
+                  </li>
+                ))}
+              </ul>
+              <h3 style="font-size: 1rem; margin-top: 1rem">Limitações</h3>
+              <ul>
+                {tabela.limitacoes.map((item) => <li>{item}</li>)}
+              </ul>
+              <p style="margin-top: 1rem">
+                <a href={urlOficial} target="_blank" rel="noopener noreferrer">
+                  Abrir fonte oficial <Icon name="link" size={14} />
+                </a>
+              </p>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0">
+    <div class="container">
+      <div class="card card--gold-top">
+        <span class="card__kicker">Fontes ainda não integradas como base estruturada</span>
+        <h2>O que a plataforma ainda não confere automaticamente</h2>
+        <p>
+          Transparência também significa dizer o que não está disponível. As fontes abaixo são oficiais e
+          foram verificadas em {formatarData(FONTES_OFICIAIS_PENDENTES[0]?.verificadoEm ?? null)}, mas ainda
+          não sustentam uma tabela local completa. Por isso, a plataforma não afirma existência de código
+          nessas bases nem substitui os validadores oficiais.
+        </p>
+        <div class="grid" style="margin-top: 1rem; gap: 1rem">
+          {FONTES_OFICIAIS_PENDENTES.map((fonte) => (
+            <article class="card card--flat">
+              <h3 style="font-size: 1.05rem">{fonte.nome}</h3>
+              <p class="small muted">{fonte.orgao}</p>
+              <p>{fonte.motivo}</p>
+              <p><strong>Uso atual:</strong> {fonte.usoAtual}</p>
+              <p class="small muted">Última verificação: {formatarData(fonte.verificadoEm)}</p>
+              <p>
+                <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                  Abrir fonte oficial <Icon name="link" size={14} />
+                </a>
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <article class="legal" style="margin-top: 1.5rem">
+        <h2>Governança das fontes de referência</h2>
+        <p>
+          As <strong>{governanca.total} fontes oficiais de referência</strong> do Assistente (legislação,
+          portais oficiais e tabelas versionadas) passam por auditoria automática no build: domínio
+          oficial, HTTPS, datas separadas de publicação/atualização/consulta, vigência preenchida,
+          coerência temporal e ausência de prova social ou promessa inventada.
+        </p>
+        <p>
+          Resultado: <strong>{governanca.ok ? 'nenhum problema crítico encontrado' : 'problemas críticos encontrados'}</strong>
+          {governanca.problemas.length === 0 ? ' · nenhum alerta' : ' · ' + governanca.problemas.length + ' apontamento(s)'}.
+          Fontes de terceiros não oficiais não são tratadas como norma; interpretações e notícias
+          aparecem identificadas como tais.
+        </p>
+        <h2>Conferência de integridade</h2>
+        <p>
+          Resultado da verificação executada na geração deste site:{' '}
+          <strong>{integridade.ok ? 'integridade confirmada' : 'divergência encontrada'}</strong>.
+          A verificação confere contagem, formato, duplicidades, ordenação, vínculo entre CST e cClassTrib,
+          hash e datas.
+        </p>
+        <ul>
+          {integridade.itens.map((item) => (
+            <li>
+              {item.id}: {item.ok ? 'OK' : 'FALHA'} · {item.totalEncontrado.toLocaleString('pt-BR')} registros ·
+              hash <code>{item.hashCalculado}</code>
+              {item.erros.length > 0 ? ' — ' + item.erros.join(' ') : ''}
+            </li>
+          ))}
+        </ul>
+        <h2>Como os dados são atualizados</h2>
+        <ul>
+          <li><strong>NCM:</strong> coleta do JSON oficial do Portal Único Siscomex em dry-run; gravação apenas após revisão e com verificação de integridade.</li>
+          <li><strong>Classificação IBS/CBS:</strong> extração do bloco JSON da página oficial do Portal DF-e SVRS; diferenças de redação não são gravadas sem confirmação expressa.</li>
+          <li><strong>CFOP, SPED e NFS-e:</strong> monitoramento somente leitura das páginas oficiais, sem coleta estruturada automática.</li>
+          <li><strong>Radar Tributário:</strong> coleta de notícias em modo separado, com revisão editorial antes de publicar.</li>
+        </ul>
+        <h2>Onde essas tabelas são usadas</h2>
+        <p>
+          As conferências aparecem na análise local de XML de NF-e, na auditoria de CSV de cadastro e no
+          diagnóstico guiado. Em cada resultado, as fontes e as limitações específicas são exibidas junto
+          dos achados.
+        </p>
+        <p>
+          <a class="btn btn--primary" href="/ferramentas/assistente-fiscal">
+            <Icon name="assistente" size={16} />
+            Abrir o Assistente Fiscal
+          </a>
+        </p>
+      </article>
+    </div>
+  </section>
+</BaseLayout>
