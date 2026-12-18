@@ -10,6 +10,18 @@
 
 O site é estático (GitHub Pages). A consulta à base WLF e a análise de arquivos continuam locais. A pesquisa externa só é acionada por `POST /pesquisar`, depois da autorização não pré-marcada na interface. A rota generativa legada não está ligada à interface e permanece bloqueada por `AI_PUBLIC_ENABLED=false`.
 
+## Planejamento da pesquisa externa
+
+`ia-proxy/search.mjs` escolhe termos e domínios de busca conforme o assunto
+identificado na pergunta: classificação fiscal (NCM/CEST/CFOP/cClassTrib), DIFAL,
+ICMS-ST, PIS/COFINS, SPED, Reforma Tributária ou ICMS geral. O plano direciona a
+consulta aos portais oficiais pertinentes e inclui fontes técnicas reconhecidas
+como complemento, nunca como substitutas da norma primária.
+
+Todo resultado continua passando pela validação HTTPS e pela allowlist de domínios
+no retorno. O planejador não cria conteúdo, não interpreta a legislação e não chama
+modelo generativo. A busca continua limitada ao texto atual autorizado pelo visitante.
+
 ## Rota generativa legada (bloqueada; não faz parte do produto público)
 
 A rota não possui cliente no site público. Nenhuma página inclui o endpoint, o
