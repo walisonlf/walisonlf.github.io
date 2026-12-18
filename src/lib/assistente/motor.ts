@@ -5,7 +5,7 @@ import {
 } from '../assistente-fiscal.ts';
 import { formatarMoeda } from '../format.ts';
 import { atividadePorId, type Atividade } from './atividades.ts';
-import { camposPorAtividade, validarColeta } from './coleta.ts';
+import { camposPorAtividade, validarColeta, validarDataISO } from './coleta.ts';
 import { classificarIntencao, type ResultadoIntencao } from './intencao.ts';
 import { combinarFontes, fontesDeReferencia, selecionarFontes } from './fontes.ts';
 import { fontesTabelasOficiais } from './tabelas-oficiais.ts';
@@ -121,6 +121,14 @@ function dadosRotulados(atividade: AtividadeId, dados: DadosColetados): Array<{ 
 function resumirCenario(atividade: AtividadeId, dados: DadosColetados): string {
   const itens = dadosRotulados(atividade, dados).slice(0, 4).map((item) => item.rotulo + ': ' + item.valor);
   return itens.length > 0 ? itens.join('; ') : 'Cenário descrito na atividade.';
+}
+
+function dataAtualLocalISO(): string {
+  const agora = new Date();
+  const ano = String(agora.getFullYear()).padStart(4, '0');
+  const mes = String(agora.getMonth() + 1).padStart(2, '0');
+  const dia = String(agora.getDate()).padStart(2, '0');
+  return ano + '-' + mes + '-' + dia;
 }
 
 function dataFormatadaCurta(iso: string): string {
@@ -861,7 +869,7 @@ export function executarAnalise(entrada: EntradaAnalise): RespostaAssistente {
   const buscaBase = selecionarFontes(textoConsulta, entrada.base, 4);
   const fontesRef = fontesDeReferencia(textoConsulta + ' ' + atividade.titulo, 3);
   const fontesIniciais = combinarFontes(buscaBase.fontes, fontesRef);
-  const data = entrada.data ?? '2026-12-17';
+  const data = validarDataISO(entrada.data ?? '') ?? dataAtualLocalISO();
   const pendenciasIniciais: string[] = [];
 
   if (atividade.id === 'xml' && (!entrada.xml || !entrada.xml.trim())) {

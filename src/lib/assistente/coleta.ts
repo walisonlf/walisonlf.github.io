@@ -191,11 +191,20 @@ const CAMPOS_NUMERICOS = new Set(['prazoMedioDias']);
 function numeroDeTexto(valor: unknown): number | null {
   if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
   if (typeof valor !== 'string') return null;
-  const limpo = valor.trim();
-  if (!limpo) return null;
-  const normalizado = limpo.includes(',')
-    ? limpo.replace(/\./g, '').replace(',', '.')
-    : limpo.replace(/[^0-9.\-]/g, '');
+  const limpo = valor.trim().replace(/^R\$\s*/i, '').replace(/\s/g, '');
+  if (!limpo || !/^-?[0-9.,]+$/.test(limpo)) return null;
+
+  let normalizado = limpo;
+  const ultimaVirgula = limpo.lastIndexOf(',');
+  const ultimoPonto = limpo.lastIndexOf('.');
+  if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
+    normalizado = ultimaVirgula > ultimoPonto
+      ? limpo.replace(/\./g, '').replace(',', '.')
+      : limpo.replace(/,/g, '');
+  } else if (ultimaVirgula >= 0) {
+    if ((limpo.match(/,/g) ?? []).length !== 1) return null;
+    normalizado = limpo.replace(',', '.');
+  }
   const numero = Number(normalizado);
   return Number.isFinite(numero) ? numero : null;
 }
@@ -204,11 +213,42 @@ export function somenteDigitos(valor: string): string {
   return valor.replace(/\D+/g, '');
 }
 
+const UFS_BRASILEIRAS = new Set([
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA',
+  'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN',
+  'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+]);
+
 export function validarUF(valor: string): string | null {
   const uf = valor.trim().toUpperCase();
-  return /^[A-Z]{2}$/.test(uf) ? uf : null;
+  return UFS_BRASILEIRAS.has(uf) ? uf : null;
 }
 
+export function validarDataISO(valor: string): string | null {
+  const texto = valor.trim();
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+  if (!match) return null;
+  const ano = Number(match[1]);
+  const mes = Number(match[2]);
+  const dia = Number(match[3]);
+  const data = new Date(Date.UTC(ano, mes - 1, dia));
+  if (data.getUTCFullYear() !== ano || data.getUTCMonth() !== mes - 1 || data.getUTCDate() !== dia) {
+    return null;
+  }
+  return texto;
+}
+
+function contemDadoPessoalReconhecivel(texto: string): boolean {
+  const padroes = [
+    /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/,
+    /\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/,
+    /[\w.+-]+@[\w-]+\.[\w.]+/,
+    /\(?\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/,
+    /\b\d{5}-\d{3}\b|\bCEP\s*[:=]?\s*\d{8}\b/i,
+    /\b\d{44}\b/,
+  ];
+  return padroes.some((padrao) => padrao.test(texto));
+}
 export type ResultadoColeta = {
   ok: boolean;
   erros: string[];
@@ -253,8 +293,8 @@ export function validarColeta(atividade: AtividadeId, entrada: DadosColetados): 
         if (campo.obrigatorio) ausentes.push(campo.rotulo);
         continue;
       }
-      if (/(\d{3}\.?\d{3}\.?\d{3}-?\d{2})|(\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2})|([\w.+-]+@[\w-]+\.[\w.]+)/.test(texto)) {
-        alertasPii.push('O campo "' + campo.rotulo + '" contém possível CPF, CNPJ ou e-mail. Remova dados pessoais antes de continuar.');
+      if (contemDadoPessoalReconhecivel(texto)) {
+        alertasPii.push('O campo "' + campo.rotulo + '" contém possível CPF, CNPJ ou e-mail, telefone, CEP ou chave de acesso. Remova dados pessoais antes de continuar.');
         // O valor bruto não é armazenado: a resposta pendente não deve ecoar o dado pessoal.
         continue;
       }
@@ -283,8 +323,8 @@ export function validarColeta(atividade: AtividadeId, entrada: DadosColetados): 
 
     if (campo.tipo === 'moeda' || campo.tipo === 'percentual' || campo.tipo === 'numero' || campo.tipo === 'data') {
       if (campo.tipo === 'data') {
-        const texto = String(bruto).trim();
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) erros.push(campo.rotulo + ' deve usar o formato AAAA-MM-DD.');
+        const texto = validarDataISO(String(bruto));
+        if (!texto) erros.push(campo.rotulo + ' deve conter uma data real no formato AAAA-MM-DD.');
         else dados[campo.id] = texto;
         continue;
       }
