@@ -108,6 +108,15 @@ test('Segurança · pesquisa pública é separada e a IA generativa não existe 
   assert.ok(SCRIPT_ASSISTENTE.includes('pesquisaConsentimento?.checked'));
 });
 
+test('Pesquisa Tributária · amplia resultados e filtra referências por natureza', () => {
+  for (const tipo of ['todas', 'legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'outros']) {
+    assert.ok(PAGINA_ASSISTENTE.includes('data-assistente-resultado-filtro="' + tipo + '"'), 'Filtro ausente: ' + tipo);
+  }
+  assert.match(SCRIPT_ASSISTENTE, /buscarNaBase\(perguntaLimpa, base, \{ limite: 6 \}\)/);
+  assert.match(SCRIPT_ASSISTENTE, /function aplicarFiltroResultados\(filtro: string\)/);
+  assert.match(SCRIPT_ASSISTENTE, /data-assistente-resultado-tipo/);
+});
+
 test('Cenário 01 · Intenção: classifica as 11 categorias e mantém 14 atividades em 3 trilhas', () => {
   // Massa técnica: frases curtas de dúvidas fiscais.
   // Esperado: 11 intenções distintas classificadas e 14 atividades em 3 trilhas.
