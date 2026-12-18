@@ -33,7 +33,8 @@ function criarEstadoSqlFake() {
           }
 
           if (sql.startsWith('INSERT INTO RATE_WINDOWS')) {
-            const [rota, inicio] = bindings;
+            const rota = String(bindings[0]);
+            const inicio = Number(bindings[1]);
             const key = rota + ':' + inicio;
             const row = linhas.get(key);
             linhas.set(key, { route: rota, windowStart: inicio, count: (row?.count ?? 0) + 1 });
