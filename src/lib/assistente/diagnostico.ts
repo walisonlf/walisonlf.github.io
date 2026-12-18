@@ -400,7 +400,15 @@ export type DiagnosticoTributario = {
   plano: { nome: string; preco: string; justificativa: string; href: string };
 };
 
-export function diagnosticarTributario(dados: DadosColetados, data = '2026-12-17'): DiagnosticoTributario {
+function dataAtualLocalISO(): string {
+  const agora = new Date();
+  const ano = String(agora.getFullYear()).padStart(4, '0');
+  const mes = String(agora.getMonth() + 1).padStart(2, '0');
+  const dia = String(agora.getDate()).padStart(2, '0');
+  return ano + '-' + mes + '-' + dia;
+}
+
+export function diagnosticarTributario(dados: DadosColetados, data = dataAtualLocalISO()): DiagnosticoTributario {
   const respostas: RespostasDiagnostico = {};
   for (const chave of ['margem', 'caixa', 'preco', 'contratos', 'sistemas', 'dados', 'governanca'] as const) {
     const bruto = dados[chave];
