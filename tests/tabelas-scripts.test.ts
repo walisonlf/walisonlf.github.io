@@ -303,9 +303,15 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
     contentType: 'text/html',
   });
   assert.equal(cfopAtual.ok, true);
+  const cfopFallback = avaliarRespostaFonte('cfop', {
+    status: 200,
+    texto: '<html><h1>Diversos</h1><p>Tabela de CFOP - Publicada em 04/09/2026</p></html>',
+    url: 'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=%2FNJarYc9nus%3D',
+  });
+  assert.equal(cfopFallback.ok, true, 'fallback oficial da NF-e deve ser aceito');
   const cfopHistorico = avaliarRespostaFonte('cfop', {
     status: 200,
-    texto: '<html><h1>cfop_cvsn_70_vigente</h1><p>Revogado pelo Ajuste SINIEF 03/22</p></html>',
+    texto: '<html><h1>cfop_cvsn_70_vigente</h1><p>CFOP. Revogado pelo Ajuste SINIEF 03/22</p></html>',
   });
   assert.equal(cfopHistorico.ok, false, 'monitor não deve aceitar página histórica revogada como atual');
   const cfopAjuste = avaliarRespostaFonte('cfop-ajuste-39-25', {
