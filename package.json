@@ -16,7 +16,7 @@
     "check:links": "node scripts/check-links.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "assets": "node scripts/generate-assets.mjs",
-    "verify": "npm run check && npm run test && npm run build && npm run check:links && npm run check:seo",
+    "verify": "npm run check && npm run test && npm run build && npm run check:links && npm run check:seo && npm run tabelas:verificar",
     "radar:collect": "node radar/collect.mjs",
     "radar:doctor": "node radar/doctor.mjs",
     "radar:test-ai": "node radar/test-ai.mjs",
