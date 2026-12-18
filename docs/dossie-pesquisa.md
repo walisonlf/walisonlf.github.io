@@ -54,7 +54,7 @@ adicionais recebidas não são gravadas.
 
 1. Pesquise uma referência na Pesquisa Tributária.
 2. Selecione “Adicionar ao dossiê” no cartão desejado.
-3. Abra o Dossiê de Pesquisa para revisar, remover itens ou imprimir/salvar em PDF.
+3. Abra o Dossiê de Pesquisa para revisar, copiar a citação de uma fonte, remover itens ou imprimir/salvar em PDF.
 4. Use Exportar JSON para criar uma cópia local ou Importar JSON para mesclar referências de outra cópia; itens inválidos e duplicados são ignorados e o limite de 50 continua valendo.
 5. Confira sempre o texto integral, a versão e a vigência na fonte original antes de
    aplicar qualquer conclusão fiscal.
