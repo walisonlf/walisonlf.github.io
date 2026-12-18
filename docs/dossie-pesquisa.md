@@ -33,7 +33,9 @@ adicionais recebidas não são gravadas.
 
 - Armazenamento: `localStorage` do navegador e perfil/dispositivo atual.
 - Limite: 50 referências por dossiê.
-- Não há sincronização entre dispositivos, conta de usuário, API ou envio à WLF.
+- Importação: arquivos JSON de até 250 KB; itens inválidos, duplicados ou além do limite são ignorados.
+- Não há sincronização automática entre dispositivos, conta de usuário, API ou envio à WLF.
+- Exportação/importação JSON é manual, iniciada pelo usuário; o arquivo é criado/lido localmente e nunca enviado a servidor.
 - Os dados permanecem até o visitante removê-los, limpar o dossiê ou apagar os dados
   locais do navegador.
 - Em computador compartilhado, outras pessoas com acesso ao mesmo perfil do navegador
@@ -53,7 +55,8 @@ adicionais recebidas não são gravadas.
 1. Pesquise uma referência na Pesquisa Tributária.
 2. Selecione “Adicionar ao dossiê” no cartão desejado.
 3. Abra o Dossiê de Pesquisa para revisar, remover itens ou imprimir/salvar em PDF.
-4. Confira sempre o texto integral, a versão e a vigência na fonte original antes de
+4. Use Exportar JSON para criar uma cópia local ou Importar JSON para mesclar referências de outra cópia; itens inválidos e duplicados são ignorados e o limite de 50 continua valendo.
+5. Confira sempre o texto integral, a versão e a vigência na fonte original antes de
    aplicar qualquer conclusão fiscal.
 
 O documento impresso é um conjunto de referências e trechos de apoio. Não substitui

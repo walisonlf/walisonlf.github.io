@@ -44,8 +44,9 @@ const ferramenta = ferramentasPorSlug.get('dossie-pesquisa')!;
           <strong>Privacidade:</strong> o dossiê guarda somente títulos, trechos públicos, origem,
           links e termos correspondentes escolhidos por você. Não armazena perguntas, histórico,
           XML, CSV, SPED, dados pessoais ou informações de clientes. Tudo fica no armazenamento
-          local deste navegador; nada é enviado à WLF. Evite inserir informações sigilosas em
-          qualquer campo de consulta.
+          local deste navegador; nada é enviado à WLF. Exportar e importar JSON é uma ação manual:
+          o arquivo é criado ou lido localmente e nunca é enviado a servidor. Evite inserir
+          informações sigilosas em qualquer campo de consulta.
         </p>
       </div>
 
@@ -58,6 +59,13 @@ const ferramenta = ferramentasPorSlug.get('dossie-pesquisa')!;
           <button type="button" class="btn btn--primary" data-dossie-imprimir disabled>
             <Icon name="printer" size={16} /> Imprimir ou salvar PDF
           </button>
+          <button type="button" class="btn btn--outline" data-dossie-exportar disabled>
+            <Icon name="download" size={16} /> Exportar JSON
+          </button>
+          <button type="button" class="btn btn--outline" data-dossie-importar>
+            <Icon name="upload" size={16} /> Importar JSON
+          </button>
+          <input type="file" data-dossie-arquivo accept=".json,application/json" hidden />
           <button type="button" class="btn btn--outline" data-dossie-limpar disabled>
             Limpar dossiê
           </button>
