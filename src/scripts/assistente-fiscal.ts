@@ -535,7 +535,7 @@ function iniciarAssistente(): void {
       artigo.append(elemento('h4', 'assistente-pesquisa-fonte__titulo', titulo));
       artigo.append(elemento('p', 'assistente-pesquisa-fonte__origem', nome));
       artigo.append(elemento('p', 'assistente-pesquisa-fonte__data', consultadoEm
-        ? 'Consultado em ' + formatarData(consultadoEm) + ' (data da consulta, não da publicação).'
+        ? 'Consultado em ' + formatarDataHora(consultadoEm) + ' (data da consulta, não da publicação).'
         : 'Data da consulta não informada.'));
       artigo.append(elemento('p', 'assistente-pesquisa-fonte__resumo', resumo));
       if (typeof fonte.recuperacao === 'string') {
