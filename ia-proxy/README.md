@@ -12,25 +12,11 @@ O site é estático (GitHub Pages). A consulta à base WLF e a análise de arqui
 
 ## Rota generativa legada (bloqueada; não faz parte do produto público)
 
-1. O navegador recupera até 6 referências públicas da base WLF e prepara a pergunta e o
-   contexto de sessão. A interface apresenta checkbox exclusivo, não pré-marcado, que
-   autoriza uma única chamada com pergunta atual, até 8 mensagens de sessão e até 6
-   trechos WLF. Alterar a pergunta ou tentar novamente exige nova marcação. Essa
-   autorização não libera pesquisa externa.
-2. O Worker valida origem (fail-closed), método, kill switch, formato, tamanho, referências
-   e PII reconhecível recebida.
-3. O Worker chama o binding `env.AI.run()` com o modelo configurado. Nenhuma chave de
-   provedor é enviada ao navegador.
-4. A rota generativa usa exclusivamente as referências locais já recebidas. Ela não chama
-   `pesquisarFontesOficiais`, não reutiliza histórico para formar consulta externa e não
-   envia códigos resumidos de documentos a um mecanismo de busca.
-5. O conteúdo gerado passa pelo parser e pelo validador WLF de schema, citações e IDs. O
-   modelo não está autorizado a criar fontes. Resposta que não passar pela validação não é
-   exibida como análise da IA.
-6. A pesquisa pública continua isolada em `POST /pesquisar`, requer consentimento próprio
-   por busca, envia somente `{consulta}` e devolve links/trechos para conferência; não
-   interpreta a legislação nem gera resposta por modelo.
-7. Em caso de falha, o visitante continua com a consulta e os módulos locais WLF.
+A rota não possui cliente no site público. Nenhuma página inclui o endpoint, o
+consentimento, o histórico de sessão ou uma chamada a modelo. O kill switch é verificado
+no Worker antes da leitura do corpo e mantém qualquer chamada direta em HTTP 503. Os
+parágrafos seguintes documentam o contrato legado para manutenção e testes de segurança;
+não descrevem uma funcionalidade disponível ao visitante.
 
 ## Contrato do pedido generativo (modo reativado)
 
