@@ -36,6 +36,8 @@ test('Governança: domínios oficiais e datas ISO são reconhecidos com rigor', 
   assert.equal(dominioOficial('https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm'), true);
   assert.equal(dominioOficial('https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria'), true);
   assert.equal(dominioOficial('https://portalunico.siscomex.gov.br/classif/'), true);
+  assert.equal(dominioOficial('https://www.sefaz.pb.gov.br/legislacao/'), true);
+  assert.equal(dominioOficial('https://app1.sefaz.mt.gov.br/Sistema/Legislacao/'), true);
   assert.equal(dominioOficial('http://sped.rfb.gov.br/'), true);
   // sufixo falso não passa
   assert.equal(dominioOficial('https://gov.br.evil.example/pagina'), false);
