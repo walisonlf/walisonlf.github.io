@@ -503,6 +503,8 @@ function iniciarAssistente(): void {
       return;
     }
 
+    // A autorização vale para uma pesquisa; uma nova consulta exige nova marcação.
+    if (pesquisaConsentimento) pesquisaConsentimento.checked = false;
     controladorPesquisa?.abort();
     const controlador = new AbortController();
     controladorPesquisa = controlador;
@@ -515,6 +517,7 @@ function iniciarAssistente(): void {
     if (pesquisaStatus) {
       pesquisaStatus.textContent = 'Consultando o índice público e verificando fontes permitidas…';
       pesquisaStatus.hidden = false;
+      pesquisaStatus.classList.remove('assistente-pesquisa-publica__status--ok', 'assistente-pesquisa-publica__status--erro');
       pesquisaStatus.setAttribute('aria-busy', 'true');
     }
 
