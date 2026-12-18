@@ -582,3 +582,40 @@ test('pesquisa pública respeita kill switch próprio, limite de uso e CORS', as
   }));
   assert.equal(origemInvalida.status, 403);
 });
+
+
+test('assistente: siglas e termos curtos exigem correspondência por palavra inteira', () => {
+  const entradaParecida: EntradaAssistente = {
+    id: 'termo-parecido',
+    titulo: 'MICMS especial',
+    texto: 'Conteúdo técnico sobre MICMS e piso industrial.',
+    href: '/fontes-e-tabelas',
+    fonteNome: 'Fonte de teste',
+    fonteUrl: 'https://example.com/fonte',
+    tipo: 'guia',
+    data: '2026-12-18',
+    termos: ['MICMS', 'piso'],
+  };
+  for (const pergunta of ['ICMS', 'PIS']) {
+    const resultado = buscarNaBase(pergunta, [entradaParecida]);
+    assert.equal(resultado.encontrou, false, 'não deve confundir sigla com parte de outra palavra: ' + pergunta);
+    assert.equal(resultado.entradas.length, 0);
+  }
+});
+
+test('assistente: correspondência exata continua encontrando siglas fiscais', () => {
+  const entradaExata: EntradaAssistente = {
+    id: 'termo-exato',
+    titulo: 'ICMS — regras gerais',
+    texto: 'Referência sobre ICMS e obrigações fiscais.',
+    href: '/fontes-e-tabelas',
+    fonteNome: 'Fonte de teste',
+    fonteUrl: 'https://example.com/fonte',
+    tipo: 'legislacao',
+    data: '2026-12-18',
+    termos: ['ICMS'],
+  };
+  const resultado = buscarNaBase('ICMS', [entradaExata]);
+  assert.equal(resultado.encontrou, true);
+  assert.equal(resultado.entradas[0]?.id, 'termo-exato');
+});
