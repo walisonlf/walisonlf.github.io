@@ -34,3 +34,35 @@ test('Relatório: informa corretamente que a geração local não faz novo envio
   assert.match(html, /não realiza novo envio de dados a serviços externos/i);
   assert.match(html, /aviso de privacidade da consulta/i);
 });
+
+test('Relatório: exibe publicação, atualização, consulta, vigência e evidência da fonte', () => {
+  const fonte = {
+    id: 'fonte-teste',
+    orgao: 'Receita Federal',
+    documento: 'Manual técnico de teste',
+    data: '2026-12-10',
+    dataPublicacao: '2026-12-10',
+    dataAtualizacao: '2026-12-15',
+    dataConsulta: '2026-12-18',
+    versao: '3.2.5',
+    vigencia: 'Aplicável conforme cronograma oficial.',
+    url: 'https://www.gov.br/receitafederal',
+    parteRelevante: 'Trecho sintético usado apenas para teste.',
+    relacao: 'Fundamento técnico',
+    status: 'vigente' as const,
+    tipo: 'regulamentacao',
+    externo: true,
+    metodoColeta: 'Leitura manual da publicação oficial',
+    evidencia: 'Página e versão identificadas.',
+  };
+  const relatorio = montarRelatorio({ ...entrada, fontes: [fonte] });
+  const texto = textoRelatorio(relatorio);
+  const html = htmlRelatorio(relatorio);
+
+  for (const termo of ['Versão: 3.2.5', 'Publicação: 2026-12-10', 'Atualização informada pela fonte: 2026-12-15', 'Consulta registrada: 2026-12-18', 'Vigência: Aplicável conforme cronograma oficial.', 'Método de obtenção: Leitura manual da publicação oficial', 'Evidência da conferência: Página e versão identificadas.']) {
+    assert.ok(texto.includes(termo), termo);
+  }
+  for (const termo of ['3.2.5', '2026-12-15', '2026-12-18', 'Vigência:', 'Método:', 'Evidência:']) {
+    assert.ok(html.includes(termo), termo);
+  }
+});
