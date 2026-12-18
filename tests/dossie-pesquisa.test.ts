@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   CHAVE_DOSSIE_PESQUISA,
   LIMITE_ARQUIVO_DOSSIE,
