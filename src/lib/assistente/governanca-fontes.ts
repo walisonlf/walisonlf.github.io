@@ -27,6 +27,8 @@ export const DOMINIOS_OFICIAIS: readonly string[] = [
   'svrs.rs.gov.br',
   'in.gov.br',
   'leg.br',
+  'pb.gov.br',
+  'mt.gov.br',
 ];
 
 export type CodigoProblemaFonte =
