@@ -230,10 +230,10 @@ export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
     id: 'cfop',
     nome: 'Tabela de CFOP (Código Fiscal de Operações e Prestações)',
     orgao: 'CONFAZ — Conselho Nacional de Política Fazendária',
-    url: 'https://www.confaz.fazenda.gov.br/legislacao/ajustes/sinief/cfop_cvsn_70_vigente',
+    url: 'https://www.confaz.fazenda.gov.br/legislacao/ajustes/sinief/cfop_cvsn_1-6.24',
     situacao: 'nao-integrada',
-    motivo: 'A página oficial do CONFAZ apresenta o histórico de redações em HTML, sem tabela estruturada estável. A tabela completa ainda não foi integrada como base local.',
-    usoAtual: 'A plataforma confere formato, tipo de operação (entrada/saída) e abrangência (interna, interestadual ou exterior) do CFOP, sem afirmar existência do código.',
+    motivo: 'A referência principal foi atualizada para o Anexo II na redação do Ajuste SINIEF 03/2024 (efeitos desde 01/06/2024). O Ajuste SINIEF 39/2025 alterou especificamente o CFOP 7.667, com efeitos desde 01/02/2026, e é monitorado separadamente. A tabela completa, com datas de início/fim e indicadores por documento, ainda não está integrada como base local.',
+    usoAtual: 'A plataforma confere formato, tipo de operação (entrada/saída) e abrangência (interna, interestadual ou exterior) do CFOP, sem afirmar existência, vigência histórica ou adequação do código à operação.',
     verificadoEm: '2026-12-18',
   },
   {
