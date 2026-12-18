@@ -50,12 +50,19 @@ test('dossiê local: não duplica a mesma referência', () => {
   assert.deepEqual(duplicada, { ok: true, adicionada: false, total: 1 });
 });
 
-test('dossiê local: aceita somente links HTTPS ou caminhos internos WLF', () => {
+test('dossiê local: aceita somente links HTTPS sem credenciais ou caminhos internos WLF', () => {
   const storage = new MemoriaStorage();
-  const insegura = { ...fonte('insegura'), urlFonte: 'javascript:alert(1)', hrefWlf: null };
-  const resultado = adicionarFonteDossie(storage, insegura);
-  assert.equal(resultado.ok, false);
-  assert.equal(resultado.motivo, 'entrada_invalida');
+  const casosInseguros = [
+    { ...fonte('javascript'), urlFonte: 'javascript:alert(1)', hrefWlf: null },
+    { ...fonte('credenciais'), urlFonte: 'https://usuario:senha@example.com/fonte', hrefWlf: null },
+    { ...fonte('externo'), urlFonte: null, hrefWlf: '//site-externo.test/fonte' },
+    { ...fonte('espacos'), urlFonte: null, hrefWlf: '/caminho com espaços' },
+  ];
+  for (const entrada of casosInseguros) {
+    const resultado = adicionarFonteDossie(storage, entrada);
+    assert.equal(resultado.ok, false);
+    assert.equal(resultado.motivo, 'entrada_invalida');
+  }
   assert.equal(lerDossiePesquisa(storage).length, 0);
 });
 
