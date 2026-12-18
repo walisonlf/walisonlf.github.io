@@ -70,10 +70,17 @@ import { urlWhatsApp } from '../lib/whatsapp';
             enviados para servidores da WLF.
           </li>
           <li>
-            <strong>Consulta opcional com IA assistida:</strong> se esse recurso estiver habilitado
-            na publicação, somente após o clique no botão específico, a pergunta digitada e até
-            quatro trechos públicos recuperados da base são enviados ao endpoint de proxy configurado
-            pela WLF. Arquivos, XML, SPED, cadastros e dados salvos localmente não integram esse envio.
+            <strong>Consulta opcional com IA assistida:</strong> quando o recurso está disponível
+            na publicação, o envio só ocorre depois da confirmação no formulário da ferramenta.
+            São enviados a pergunta, o contexto da conversa e até seis trechos públicos recuperados
+            da base ao endpoint de proxy configurado pela WLF, que pode encaminhá-los ao provedor
+            do modelo de IA. Se o envio de XML de NF-e estiver disponível e você anexar um arquivo,
+            marcar a autorização expressa e confirmar a consulta, é enviado também um resumo fiscal
+            reduzido extraído localmente (UFs, natureza da operação, NCM, CFOP, CST/CSOSN,
+            cClassTrib, alíquotas e valores agregados), sem CNPJ/CPF, nomes, endereço, chave de
+            acesso ou o arquivo XML original. Como a natureza da operação é texto livre do XML, não
+            a use para dados pessoais. SPED, cadastros e dados salvos localmente pelas demais
+            ferramentas não integram esse envio.
           </li>
         </ul>
         <p>
@@ -132,13 +139,15 @@ import { urlWhatsApp } from '../lib/whatsapp';
           qualquer momento; isso não afeta o acesso ao site.
         </p>
         <p>
-          Na consulta local do Assistente Fiscal, a pergunta permanece no navegador. Se a IA assistida
-          estiver habilitada, o envio só ocorre depois de você clicar em “Complementar com IA
-          assistida”: são enviados a pergunta e os trechos públicos recuperados, não arquivos ou
-          informações armazenadas pelas outras ferramentas. A publicação atual mantém esse modo
-          desativado. Não inclua nomes de clientes, dados pessoais ou informações fiscais
-          confidenciais. Antes de habilitar o recurso, devem ser verificadas as condições do proxy
-          e do provedor de IA utilizado.
+          Na consulta do Assistente Fiscal, a busca local ocorre no navegador. Quando a IA assistida
+          está disponível na publicação, o envio só ocorre depois de você confirmar a consulta no
+          formulário (“Iniciar análise”): são enviados a pergunta, o contexto da conversa, os
+          trechos públicos recuperados e, se houver XML autorizado, o resumo fiscal reduzido. O
+          recurso é opcional e depende da configuração da publicação; sem ele, a consulta permanece
+          local. Não inclua nomes de clientes, dados pessoais ou informações fiscais confidenciais
+          nos campos de texto livre, inclusive na natureza da operação de um XML. A WLF mantém o
+          proxy e o provedor de IA sob configuração própria e revisa esta política antes de alterar
+          o recurso.
         </p>
         <p>
           Se o provedor de hospedagem ou algum serviço incorporado utilizar cookies técnicos, isso

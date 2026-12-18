@@ -57,10 +57,12 @@ import { urlWhatsApp } from '../lib/whatsapp';
         <p>
           As ferramentas disponibilizadas no site são educativas, gratuitas e calculam no próprio
           navegador. Elas não exigem cadastro e não enviam os valores digitados para servidores da
-          WLF. A exceção é a IA assistida opcional do Assistente Fiscal: se estiver habilitada, a
-          pergunta e até quatro trechos públicos são enviados ao proxy configurado pela WLF somente
-          após clique específico do usuário. Arquivos e dados de outras ferramentas não são enviados
-          por esse recurso. Ao usá-las, você entende que:
+          WLF. A exceção é a IA assistida opcional do Assistente Fiscal: quando disponível na
+          publicação, a pergunta, o contexto da conversa e até seis trechos públicos são enviados
+          ao proxy configurado pela WLF somente após a confirmação no formulário. Se o envio de
+          XML estiver disponível e for autorizado, um resumo fiscal reduzido também é enviado. O
+          recurso pode encaminhar esses dados ao provedor do modelo de IA. Dados de outras
+          ferramentas não são enviados por esse recurso. Ao usá-las, você entende que:
         </p>
         <ul>
           <li>os resultados são estimativas baseadas nas premissas informadas por você;</li>
@@ -73,8 +75,9 @@ import { urlWhatsApp } from '../lib/whatsapp';
           Algumas ferramentas podem salvar marcações no armazenamento local do navegador. Esses dados
           permanecem no seu dispositivo e podem ser apagados por você a qualquer momento. O Analisador
           Fiscal lê os arquivos selecionados localmente no navegador, sem enviá-los ao servidor da WLF.
-          Se a IA assistida estiver habilitada, a pergunta e trechos públicos só saem do navegador
-          após o clique voluntário no botão próprio; não inclua informações pessoais ou confidenciais.
+          Quando a IA assistida estiver disponível, a pergunta, o contexto e trechos públicos só
+          saem do navegador após a confirmação no formulário; não inclua informações pessoais ou
+          confidenciais nos campos de texto livre.
         </p>
 
         <h2>4. Radar Tributário</h2>

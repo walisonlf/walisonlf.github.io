@@ -147,9 +147,10 @@ const iaEndpoint =
             <input type="checkbox" data-assistente-xml-autorizacao />
             <span>
               <strong>Autorizo o envio do resumo fiscal extraído para análise pela WLF (Cloudflare/NVIDIA).</strong>
-              O resumo inclui UFs, NCM, CFOP, CST/cClassTrib e valores, mas exclui CNPJ/CPF, nomes,
-              endereço, chave de acesso e o XML original. Só autorize documentos que você tem permissão
-              para compartilhar.
+              O resumo inclui UFs, natureza da operação (texto livre do XML), NCM, CFOP,
+              CST/cClassTrib e valores, mas exclui CNPJ/CPF, endereço, chave de acesso e o XML
+              original. Se a natureza da operação contiver nomes ou dados pessoais, não autorize o
+              envio. Só autorize documentos que você tem permissão para compartilhar.
             </span>
           </label>
         </section>
@@ -938,7 +939,7 @@ const iaEndpoint =
           arquivoXmlResumo.textContent = [
             'NF-e modelo 55',
             documentoNFeAtual.emissao ? 'Emissão: ' + documentoNFeAtual.emissao : '',
-            'Operação: ' + documentoNFeAtual.tipoOperacao,
+            'Operação: ' + ({ entrada: 'entrada', saida: 'saída', indefinida: 'indefinida' })[documentoNFeAtual.tipoOperacao],
             'UF: ' + (documentoNFeAtual.ufOrigem ?? '—') + ' → ' + (documentoNFeAtual.ufDestino ?? '—'),
             documentoNFeAtual.quantidadeItens + ' item(ns)',
             documentoNFeAtual.gruposTributarios.length + ' grupo(s) tributário(s)',
