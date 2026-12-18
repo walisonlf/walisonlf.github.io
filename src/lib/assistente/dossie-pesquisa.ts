@@ -44,7 +44,7 @@ function urlExternaSegura(valor: unknown): string | null {
 }
 
 function caminhoWlfSeguro(valor: unknown): string | null {
-  if (typeof valor !== 'string' || !valor.startsWith('/') || valor.startsWith('//') || valor.includes('\\') || /\\s/.test(valor)) {
+  if (typeof valor !== 'string' || !valor.startsWith('/') || valor.startsWith('//') || valor.includes('\\') || /\s/.test(valor)) {
     return null;
   }
   return valor.slice(0, 500);
