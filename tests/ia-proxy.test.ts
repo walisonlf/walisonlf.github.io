@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { webcrypto } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 import {
@@ -879,6 +880,7 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
       REQUIRE_DURABLE_RATE_LIMITER: 'true',
       WLF_RATE_LIMITER: namespace,
     },
+    cryptoImpl: webcrypto,
     agora: () => 120000,
     pesquisarImpl: async () => {
       pesquisas += 1;
