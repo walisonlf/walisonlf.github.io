@@ -5,9 +5,12 @@ import { WlfRateLimiter } from '../ia-proxy/rate-limiter.mjs';
 
 function criarEstadoSqlFake() {
   const linhas = new Map<string, { route: string; windowStart: number; count: number }>();
+  let alarmAt: number | null = null;
   return {
     linhas,
+    get alarmAt() { return alarmAt; },
     storage: {
+      setAlarm: async (timestamp: number) => { alarmAt = timestamp; },
       sql: {
         exec(query: string, ...bindings: unknown[]) {
           const sql = query.replace(/\s+/g, ' ').trim().toUpperCase();
@@ -17,6 +20,10 @@ function criarEstadoSqlFake() {
           }
 
           if (sql.startsWith('DELETE FROM RATE_WINDOWS')) {
+            if (bindings.length === 0) {
+              linhas.clear();
+              return { toArray: () => [] };
+            }
             const rota = String(bindings[0]);
             const antesDe = Number(bindings[1]);
             for (const [key, row] of linhas) {
@@ -73,6 +80,8 @@ test('Durable Object: limita contagem por janela e informa Retry-After', async (
   assert.deepEqual(await segunda.json(), { allowed: true, count: 2 });
   assert.deepEqual(await terceira.json(), { allowed: false, retryAfter: 60 });
   assert.equal(estado.linhas.get('pesquisa:120000')?.count, 2);
+  assert.ok(typeof estado.alarmAt === 'number');
+  assert.ok(estado.alarmAt > Date.now());
 });
 
 test('Durable Object: inicia nova janela sem apagar indevidamente outra rota', async () => {
@@ -88,6 +97,18 @@ test('Durable Object: inicia nova janela sem apagar indevidamente outra rota', a
   assert.deepEqual(await novaJanela.json(), { allowed: true, count: 1 });
   assert.equal(estado.linhas.get('pesquisa:180000')?.count, 1);
   assert.equal(estado.linhas.get('generativa:120000')?.count, 1);
+});
+
+
+test('Durable Object: limpa contadores após três minutos sem atividade', async () => {
+  const estado = criarEstadoSqlFake();
+  const limiter = new WlfRateLimiter(estado);
+  await consumir(limiter, { route: 'pesquisa', now: 120000, windowMs: 60000, limit: 2 });
+  assert.equal(estado.linhas.size, 1);
+
+  await limiter.alarm();
+
+  assert.equal(estado.linhas.size, 0);
 });
 
 test('Durable Object: valida método, rota, janela e limites', async () => {
