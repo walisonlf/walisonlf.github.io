@@ -1244,6 +1244,16 @@ function iniciarAssistente(): void {
 
   function limparTudo(): void {
     controladorAtual?.abort();
+    controladorPesquisa?.abort();
+    if (pesquisaConsentimento) pesquisaConsentimento.checked = false;
+    pesquisaResultados?.replaceChildren();
+    if (pesquisaResultados) pesquisaResultados.hidden = true;
+    if (pesquisaStatus) {
+      pesquisaStatus.textContent = '';
+      pesquisaStatus.hidden = true;
+      pesquisaStatus.setAttribute('aria-busy', 'false');
+      pesquisaStatus.classList.remove('assistente-pesquisa-publica__status--ok', 'assistente-pesquisa-publica__status--erro');
+    }
     if (campo) campo.value = '';
     limparLeituraXml();
     csvConteudo = '';
@@ -1262,6 +1272,7 @@ function iniciarAssistente(): void {
     if (entradasEl) entradasEl.hidden = true;
     resetarResultadoIA();
     atualizarContador();
+    atualizarBotaoPesquisa();
     limparErro();
     renderizarWorkspace();
     campo?.focus();
@@ -1379,7 +1390,12 @@ function iniciarAssistente(): void {
     }
   }
 
-  campo?.addEventListener('input', atualizarContador);
+  campo?.addEventListener('input', () => {
+    atualizarContador();
+    atualizarBotaoPesquisa();
+  });
+  pesquisaConsentimento?.addEventListener('change', atualizarBotaoPesquisa);
+  pesquisaBtn?.addEventListener('click', () => { void pesquisarFontesPublicas(); });
 
   raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-filtro]').forEach((botao) => {
     botao.addEventListener('click', () => {
@@ -1450,6 +1466,7 @@ function iniciarAssistente(): void {
   });
 
   atualizarContador();
+  atualizarBotaoPesquisa();
   renderizarWorkspace();
 
   try {
