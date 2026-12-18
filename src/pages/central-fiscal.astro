@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../config/site';
+
+const atalhos = [
+  { titulo: 'Pesquisar legislação', descricao: 'Localize normas, trechos e referências na base WLF e, se desejar, em fontes públicas externas.', href: '/ferramentas/assistente-fiscal#assistente-consulta-titulo', icone: 'search', tag: 'Pesquisa' },
+  { titulo: 'Investigar uma norma', descricao: 'Consulte publicações, datas, órgãos emissores e links para conferência da fonte original.', href: '/fontes-e-tabelas', icone: 'file-search', tag: 'Evidências' },
+  { titulo: 'Auditar documentos', descricao: 'Acesse a leitura local de XML NF-e e as validações estruturais de arquivos fiscais.', href: '/ferramentas/assistente-fiscal#assistente-xml-titulo', icone: 'file-check', tag: 'Documentos' },
+  { titulo: 'Executar cálculos', descricao: 'Use simuladores e calculadoras com premissas explícitas e memória de cálculo.', href: '/ferramentas', icone: 'calculator', tag: 'Cálculos' },
+  { titulo: 'Acompanhar mudanças', descricao: 'Veja notícias tributárias, publicações recentes e atualizações do Radar WLF.', href: '/radar-tributario', icone: 'radar', tag: 'Monitoramento' },
+  { titulo: 'Criar um dossiê', descricao: 'Organize fontes, resultados e documentos de apoio para revisão e encaminhamento técnico.', href: '/ferramentas/gerador-relatorio', icone: 'folder-check', tag: 'Relatórios' },
+];
+
+const areas = [
+  { nome: 'Reforma Tributária', detalhe: 'IBS, CBS, IS, transição e documentos fiscais', href: '/reforma-tributaria' },
+  { nome: 'ICMS e operações', detalhe: 'ICMS, ICMS-ST, DIFAL e operações interestaduais', href: '/central-inteligencia-fiscal' },
+  { nome: 'Obrigações acessórias', detalhe: 'SPED, EFD, escriturações e conformidade', href: '/ferramentas/assistente-fiscal' },
+  { nome: 'Cadastro e classificação', detalhe: 'NCM, CFOP, CST e classificação tributária', href: '/fontes-e-tabelas' },
+];
+---
+
+<BaseLayout
+  titulo="Central Fiscal WLF"
+  descricao="Ambiente de pesquisa tributária, auditoria de documentos, cálculos e acompanhamento de mudanças fiscais."
+  palavrasChave={['central fiscal', 'pesquisa tributária', 'auditoria fiscal', 'ferramentas fiscais', 'WLF']}
+  bodyClass="central-fiscal-page"
+>
+  <section class="cf-hero">
+    <div class="cf-container">
+      <div class="cf-topline"><span>WLF SOLUÇÕES FISCAIS</span><span class="cf-status"><i></i> Ambiente de trabalho</span></div>
+      <p class="cf-kicker">INTELIGÊNCIA TRIBUTÁRIA APLICADA</p>
+      <h1>Central Fiscal</h1>
+      <p class="cf-lead">Menos respostas genéricas. Mais pesquisa, evidências, validações e ferramentas para resolver questões fiscais do dia a dia.</p>
+      <div class="cf-hero-actions">
+        <a class="cf-button cf-button--gold" href="/ferramentas/assistente-fiscal#assistente-consulta-titulo"><Icon name="search" size={17}/> Pesquisar legislação</a>
+        <a class="cf-button cf-button--light" href="/ferramentas">Explorar ferramentas <Icon name="arrow-right" size={16}/></a>
+      </div>
+      <div class="cf-principles">
+        <span><Icon name="shield-check" size={16}/> IA generativa fora do fluxo</span>
+        <span><Icon name="file-check" size={16}/> Fontes rastreáveis</span>
+        <span><Icon name="lock" size={16}/> Arquivos processados localmente</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="cf-main cf-container">
+    <div class="cf-section-heading">
+      <div><p class="cf-kicker">COMECE PELO QUE PRECISA RESOLVER</p><h2>O que você precisa fazer?</h2><p>Escolha uma atividade. Cada módulo abre uma ferramenta existente da plataforma.</p></div>
+      <a href="/ferramentas" class="cf-text-link">Ver todas as ferramentas <Icon name="arrow-up-right" size={15}/></a>
+    </div>
+
+    <div class="cf-grid">
+      {atalhos.map((item, i) => (
+        <a class="cf-card" href={item.href}>
+          <span class="cf-card-icon"><Icon name={item.icone} size={21}/></span>
+          <span class="cf-card-tag">{item.tag}</span>
+          <h3>{item.titulo}</h3>
+          <p>{item.descricao}</p>
+          <span class="cf-card-link">Abrir módulo <Icon name="arrow-right" size={15}/></span>
+        </a>
+      ))}
+    </div>
+
+    <div class="cf-two-col">
+      <section class="cf-panel">
+        <div class="cf-panel-heading"><div><p class="cf-kicker">NAVEGAÇÃO POR ASSUNTO</p><h2>Áreas fiscais</h2></div><Icon name="layers" size={22}/></div>
+        <div class="cf-area-list">
+          {areas.map((area) => <a href={area.href}><span><strong>{area.nome}</strong><small>{area.detalhe}</small></span><Icon name="chevron-right" size={17}/></a>)}
+        </div>
+      </section>
+      <section class="cf-panel cf-panel--dark">
+        <p class="cf-kicker">CONFIANÇA E RASTREABILIDADE</p>
+        <h2>Uma análise precisa mostrar como chegou ao resultado.</h2>
+        <p>A Central prioriza documentos originais, referências verificáveis, premissas explícitas e limitações visíveis. Quando a informação não está confirmada, isso precisa ficar claro.</p>
+        <a href="/fontes-e-tabelas" class="cf-dark-link">Conhecer as fontes e tabelas oficiais <Icon name="arrow-up-right" size={16}/></a>
+      </section>
+    </div>
+
+    <section class="cf-bottom">
+      <div><p class="cf-kicker">ACOMPANHAMENTO CONTÍNUO</p><h2>O que mudou na legislação?</h2><p>Acompanhe publicações recentes e consulte o conteúdo de origem antes de tomar decisões.</p></div>
+      <a class="cf-button cf-button--navy" href="/radar-tributario">Abrir Radar Tributário <Icon name="arrow-right" size={16}/></a>
+    </section>
+    <p class="cf-disclaimer"><Icon name="info" size={16}/> A Central organiza pesquisas, documentos e cálculos para apoio profissional. Não emite parecer jurídico ou fiscal e não substitui a conferência da legislação vigente nem a validação do responsável técnico.</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .cf-container{width:min(1160px,calc(100% - 2.5rem));margin-inline:auto}
+  .cf-hero{background:radial-gradient(circle at 85% 15%,rgba(197,164,88,.2),transparent 27%),linear-gradient(125deg,#101e35,#172d4b 65%,#203b5b);color:#fff;padding:clamp(2.4rem,6vw,5.2rem) 0 3rem}
+  .cf-topline{display:flex;justify-content:space-between;gap:1rem;align-items:center;color:#d5deea;font-size:.72rem;font-weight:800;letter-spacing:.12em}
+  .cf-status{display:inline-flex;align-items:center;gap:.5rem;letter-spacing:0;font-weight:600}.cf-status i{width:8px;height:8px;border-radius:50%;background:#68c49b;box-shadow:0 0 0 4px #68c49b24}
+  .cf-kicker{margin:0 0 .55rem;color:#a8873d;font-size:.7rem;font-weight:850;letter-spacing:.14em}
+  .cf-hero .cf-kicker{margin-top:3rem;color:#e0c47b}
+  .cf-hero h1{margin:0;font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.02;letter-spacing:-.045em;color:#fff}
+  .cf-lead{max-width:680px;margin:1rem 0 1.5rem;color:#dce5ef;font-size:clamp(1rem,2vw,1.2rem);line-height:1.7}
+  .cf-hero-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+  .cf-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.85rem 1.1rem;border-radius:9px;text-decoration:none;font-size:.88rem;font-weight:800;transition:transform .18s ease,filter .18s ease}
+  .cf-button:hover,.cf-card:hover{transform:translateY(-2px)}
+  .cf-button--gold{background:#d5b45e;color:#17243a}.cf-button--light{border:1px solid #ffffff55;color:#fff}
+  .cf-principles{display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;margin-top:2rem;color:#d6e0eb;font-size:.78rem}
+  .cf-principles span{display:inline-flex;align-items:center;gap:.4rem}
+  .cf-main{padding-top:3.2rem;padding-bottom:3rem}
+  .cf-section-heading{display:flex;justify-content:space-between;align-items:end;gap:1rem;margin-bottom:1.25rem}
+  .cf-section-heading h2,.cf-panel h2,.cf-bottom h2{margin:.15rem 0 .45rem;color:#15243b;font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.025em}
+  .cf-section-heading p,.cf-bottom p{margin:0;color:#64748b;line-height:1.6}
+  .cf-text-link{display:inline-flex;align-items:center;gap:.35rem;color:#243d5d;font-size:.82rem;font-weight:800;text-decoration:none;white-space:nowrap}
+  .cf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .cf-card{position:relative;display:flex;min-height:220px;flex-direction:column;padding:1.25rem;border:1px solid #e1e7ef;border-radius:14px;background:#fff;text-decoration:none;box-shadow:0 4px 18px #162b4508;transition:transform .18s ease,box-shadow .18s ease}
+  .cf-card:hover{box-shadow:0 12px 28px #162b4512}
+  .cf-card-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:11px;background:#f0f3f7;color:#203b5b}
+  .cf-card-tag{position:absolute;top:1.45rem;right:1.2rem;color:#8a6b2c;font-size:.65rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+  .cf-card h3{margin:1rem 0 .4rem;color:#172a43;font-size:1.08rem}
+  .cf-card p{margin:0;color:#637187;font-size:.86rem;line-height:1.55}
+  .cf-card-link{display:inline-flex;align-items:center;gap:.4rem;margin-top:auto;padding-top:1rem;color:#284768;font-size:.78rem;font-weight:850}
+  .cf-two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:1rem;margin-top:1.2rem}
+  .cf-panel{padding:1.35rem;border:1px solid #e1e7ef;border-radius:14px;background:#fff}
+  .cf-panel-heading{display:flex;justify-content:space-between;align-items:center;color:#8b7139}
+  .cf-area-list{display:grid;margin-top:.8rem}
+  .cf-area-list a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0;border-top:1px solid #edf0f4;color:#263b55;text-decoration:none}
+  .cf-area-list a span{display:grid;gap:.2rem}.cf-area-list strong{font-size:.88rem}.cf-area-list small{color:#6b7789;font-size:.76rem}
+  .cf-panel--dark{background:#172b46;border-color:#172b46;color:#dbe4ef}
+  .cf-panel--dark .cf-kicker{color:#e0c47b}.cf-panel--dark h2{max-width:18ch;color:#fff}.cf-panel--dark p:not(.cf-kicker){color:#c6d2df;font-size:.88rem;line-height:1.65}
+  .cf-dark-link{display:inline-flex;align-items:center;gap:.4rem;margin-top:.5rem;color:#f0d58e;font-size:.82rem;font-weight:800;text-decoration:none}
+  .cf-bottom{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin-top:1.25rem;padding:1.5rem;border:1px solid #e1e7ef;border-radius:14px;background:#f7f9fc}
+  .cf-bottom h2{font-size:1.4rem}.cf-bottom p{max-width:650px;font-size:.86rem}
+  .cf-button--navy{flex:none;background:#1b3453;color:#fff}
+  .cf-disclaimer{display:flex;gap:.55rem;align-items:flex-start;margin:1.4rem 0 0;color:#6b7789;font-size:.77rem;line-height:1.55}.cf-disclaimer svg{flex:none;margin-top:.1rem}
+  @media(max-width:800px){.cf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cf-two-col{grid-template-columns:1fr}}
+  @media(max-width:560px){.cf-container{width:min(100% - 1.5rem,1160px)}.cf-topline{font-size:.62rem}.cf-status{font-size:.68rem}.cf-hero .cf-kicker{margin-top:2.3rem}.cf-grid{grid-template-columns:1fr}.cf-card{min-height:190px}.cf-section-heading{align-items:flex-start;flex-direction:column}.cf-bottom{align-items:flex-start;flex-direction:column}.cf-button{width:100%}.cf-principles{display:grid;gap:.6rem}}
+</style>
