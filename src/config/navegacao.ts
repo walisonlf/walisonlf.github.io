@@ -11,7 +11,7 @@ export type GrupoNavegacao = {
 };
 
 export const navegacaoPrincipal: GrupoNavegacao[] = [
-  { rotulo: 'Central Fiscal', href: '/central-fiscal', descricao: 'Pesquisa, auditoria, cálculos e inteligência tributária.' },
+  { rotulo: 'Central Fiscal', href: '/central-fiscal' },
   { rotulo: 'Consultoria', href: '/consultoria-fiscal' },
   { rotulo: 'Reforma Tributária', href: '/reforma-tributaria' },
   {
