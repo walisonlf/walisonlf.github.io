@@ -70,16 +70,18 @@ import { urlWhatsApp } from '../lib/whatsapp';
             enviados para servidores da WLF.
           </li>
           <li>
-            <strong>Assistente Fiscal em modo local e IA externa suspensa:</strong> atualmente a
-            consulta compara a pergunta apenas com os trechos públicos da base WLF no próprio
-            navegador. A pergunta, o histórico e os trechos não são enviados a Worker, provedor de
-            IA ou serviço de pesquisa externa. A leitura de XML de NF-e é exclusivamente local: o
-            arquivo e o resumo extraído (UFs, tipo de operação, NCM, CFOP, CST/CSOSN, cClassTrib,
-            alíquotas e valores agregados) ficam em memória no navegador, não são transmitidos e
-            são descartados ao limpar ou recarregar a página. A análise externa assistida está
-            temporariamente suspensa por configuração do site e do Worker; qualquer reativação
-            dependerá de aprovação formal, revisão desta política e novo consentimento granular no
-            formulário.
+            <strong>Assistente Fiscal — consulta local, pesquisa pública opcional e IA generativa suspensa:</strong>
+            a consulta rápida compara a pergunta com os trechos públicos da base WLF no próprio
+            navegador. Separadamente, você pode marcar uma autorização e clicar em “Pesquisar fontes
+            externas”. Nesse caso, somente o texto da pergunta atual (até 400 caracteres) é enviado
+            ao Worker da WLF e ao índice público DuckDuckGo; o Worker pode consultar páginas HTTPS
+            dos domínios oficiais e técnicos previamente permitidos e devolver links e trechos.
+            Histórico, XML, CSV, SPED e outros arquivos não são enviados por esse recurso. A busca
+            rejeita padrões reconhecíveis de dados pessoais, mas isso não identifica todo nome,
+            endereço ou texto confidencial: não inclua dados de clientes. A autorização vale para
+            uma pesquisa e precisa ser marcada novamente na seguinte. A IA generativa permanece
+            suspensa e não recebe dados. XML e arquivos continuam exclusivamente locais, em memória,
+            e são descartados ao limpar ou recarregar a página.
           </li>
         </ul>
         <p>
