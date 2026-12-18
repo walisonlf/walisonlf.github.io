@@ -9,15 +9,17 @@
  * encaminhar a requisição para `criarHandler()`.
  */
 
-import { pesquisarFontesOficiais } from './search.mjs';
+import { classificarUrl, pesquisarFontesOficiais } from './search.mjs';
 
 import {
   criarLimitador,
+  contemDadoPessoal,
   extrairJson,
   montarPrompt,
   validarPayload,
   validarSaidaIA,
   LIMITE_CORPO,
+  sanitizarPergunta,
 } from './lib.mjs';
 
 const SCHEMA_RESPOSTA_FISCAL = {
@@ -286,11 +288,21 @@ export function criarHandler({
   env = typeof process !== 'undefined' ? process.env : {},
   agora = Date.now,
   limitador,
+  limitadorPesquisa,
+  pesquisarImpl = pesquisarFontesOficiais,
   timeoutMs,
 } = {}) {
   const limite = limitador ?? criarLimitador({ agora });
+  const limitePesquisa = limitadorPesquisa ?? criarLimitador({
+    limitePorChave: 4,
+    limiteGlobal: 30,
+    janelaMs: 60000,
+    agora,
+  });
 
   return async function handler(request) {
+    const pathname = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
+    const rotaPesquisa = pathname === '/pesquisar';
     const origem = request.headers.get('origin') ?? '';
     const cors = verificarOrigem(origem, request, env);
     if (!cors.ok) return responder(403, { erro: 'origem_nao_permitida' });
