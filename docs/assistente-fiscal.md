@@ -93,20 +93,20 @@ fictício de casos demonstrativos foi removido da base do Assistente.
 | `src/data/tabelas/ncm-oficial.ts` | Tabela oficial de NCM de 8 dígitos (10.516 códigos, Portal Único Siscomex, vigente em 18/12/2026, Resolução Gecex nº 948/2026), gerada a partir do download oficial. |
 | `src/data/tabelas/classificacao-tributaria-oficial.ts` | Tabela oficial de classificação tributária do IBS/CBS (IT 2025.002 v1.71, Ato Técnico Conjunto RFB/SUFIS/CGIBS/Diretoria-Executiva nº 10 de 29/10/2026): 18 CST e 173 cClassTrib com vínculo de CST. |
 | `src/lib/nfe-xml.ts` | Extração local do resumo de NF-e (modelo 55), limites, rejeição de DTD/ENTITY, sem `naturezaOperacao` nem identificadores pessoais. |
-| `src/pages/ferramentas/assistente-fiscal.astro` | Página da ferramenta: hero, 14 atividades, filtros de trilha, workspace por etapas, formulário de consulta, renderização segura via DOM/`textContent`, leitura de `?q=`, leitura local de XML com prévia/alertas/limpeza, seção de auditoria CSV, painel IA condicional, CTA de WhatsApp e impressão. |
-| `src/scripts/assistente-fiscal.ts` | Controller client-side da plataforma: estado em memória, coleta/validação, motor local, upload XML/CSV via `FileReader`, gráficos/tabelas, relatório imprimível, limpeza e integração com a consulta da base. |
+| `src/pages/ferramentas/assistente-fiscal.astro` | Página da ferramenta: hero, 14 atividades, filtros de trilha, workspace por etapas, formulário de consulta, pesquisa pública opcional com autorização explícita, renderização segura via DOM/`textContent`, leitura de `?q=`, leitura local de XML/CSV, painel generativo condicional, CTA de WhatsApp e impressão. |
+| `src/scripts/assistente-fiscal.ts` | Controller client-side: estado em memória, coleta/validação, motor local, consulta externa autorizada por pergunta isolada, renderização segura de fontes, upload local XML/CSV, relatório imprimível, limpeza e integração com a base. |
 | `src/styles/assistente.css` | Estilos da página (azul-marinho, dourado, branco e neutros), responsividade mobile e `@media print`. |
 | `src/config/ferramentas.ts` e `src/config/fontes-ferramentas.ts` | Registro no catálogo (14 ferramentas) e fontes oficiais da ferramenta. |
 | `ia-proxy/lib.mjs` | Funções puras do proxy: validação de payload, bloqueio de PII, prompt, extração de JSON, validação de saída, limitador em memória. |
-| `ia-proxy/handler.mjs` | Handler do Worker: origem fail-closed, kill switch 503, CORS, leitura/validação do corpo, limite em memória, pesquisa externa opcional, chamada NVIDIA e validação da resposta. |
+| `ia-proxy/handler.mjs` | Handler do Worker: `POST /pesquisar` executa pesquisa externa de fontes permitidas sem IA; `POST /` permanece como rota generativa com kill switch, PII, validação, NVIDIA e resposta estruturada. |
 | `ia-proxy/cloudflare-worker.mjs` | Adaptador de produção do handler para Cloudflare Workers. |
-| `wrangler.toml` | Configuração do Worker: `AI_PUBLIC_ENABLED = "false"`, `[observability]` desativada, modelo/limites e `WEB_SEARCH_ENABLED = "true"` (só relevante se reativado). |
+| `wrangler.toml` | Configuração do Worker: `AI_PUBLIC_ENABLED = "false"` mantém IA generativa suspensa; `WEB_SEARCH_ENABLED = "true"` habilita somente a rota independente de pesquisa pública; observabilidade continua desativada. |
 | `.github/workflows/deploy-worker.yml` | Publica o Worker e executa `tests/worker-privacy-smoke.mjs` (sem chamar o provedor). |
 | `.github/workflows/verify-pr.yml` | Valida tipos, sintaxe dos smokes, testes, build, `wrangler deploy --dry-run`, links e SEO. |
 | `tests/assistente-fiscal.test.ts` | Base sem casos fictícios, IDs válidos/únicos, busca, recusa, payload, resumo XML sem `naturezaOperacao`/PII, validação de saída e WhatsApp. |
 | `tests/assistente-plataforma.test.ts` | 20 cenários puros da plataforma: 11 intenções, 14 atividades/3 trilhas, coleta e PII, operação interestadual, fontes, XML local com validação oficial, CSV, margem/split/cenários, riscos, Reforma, obrigações, relatório, workspace e limpeza. Usa massas técnicas sintéticas sem PII e códigos oficiais reais. |
 | `tests/ia-proxy.test.ts` e `tests/ia-proxy-search-integration.test.ts` | Contrato (ID 160, PII, `naturezaOperacao` rejeitada, payload real da base), kill switch, origem fail-closed, CORS, limites, provedor/busca simulados. |
-| `tests/worker-privacy-smoke.mjs` | Smoke de privacidade sem provedor: página pública sem consentimento/envio e Worker bloqueando POST com 503. |
+| `tests/worker-privacy-smoke.mjs` | Smoke de produção: consulta local e XML sem envio, pesquisa externa real com autorização de teste e somente domínios permitidos, IA generativa ainda bloqueada em `POST /`. |
 | `tests/live-assistant-smoke.mjs` | Único teste real com NVIDIA; bloqueado por `ALLOW_LIVE_NVIDIA_TESTS=true` e não executado sem autorização. |
 
 ### Base do assistente
