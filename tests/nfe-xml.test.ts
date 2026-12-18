@@ -7,7 +7,7 @@ import {
   extrairResumoNFe,
 } from '../src/lib/nfe-xml.ts';
 
-const XML_NFE = readFileSync(new URL('./fixtures/nfe-ficticia-55.xml', import.meta.url), 'utf8');
+const XML_NFE = readFileSync(new URL('./fixtures/nfe-tecnica-55.xml', import.meta.url), 'utf8');
 
 test('NF-e XML: extrai e agrupa dados tributários sem transportar identificadores', () => {
   const documento = extrairResumoNFe(XML_NFE);
@@ -22,7 +22,7 @@ test('NF-e XML: extrai e agrupa dados tributários sem transportar identificador
   assert.equal(documento.quantidadeItens, 2);
   assert.equal(documento.gruposTributarios.length, 1);
   assert.equal(documento.gruposTributarios[0]?.quantidadeItens, 2);
-  assert.equal(documento.gruposTributarios[0]?.ncm, '12345678');
+  assert.equal(documento.gruposTributarios[0]?.ncm, '10063021');
   assert.equal(documento.gruposTributarios[0]?.cfop, '5102');
   assert.equal(documento.gruposTributarios[0]?.cstIcms, '00');
   assert.equal(documento.gruposTributarios[0]?.cstIbsCbs, '000');
@@ -39,10 +39,10 @@ test('NF-e XML: extrai e agrupa dados tributários sem transportar identificador
   for (const dadoQueNaoDeveSair of [
     '00000000000000',
     '11111111111111',
-    'EMPRESA TESTE SEM DADOS REAIS',
-    'DESTINATARIO FICTICIO',
-    'INTERNO-001',
-    'PRODUTO FICTICIO',
+    'EMITENTE HOMOLOGACAO',
+    'DESTINATARIO HOMOLOGACAO',
+    'HOM-001',
+    'ARROZ SEMIBRANQUEADO',
     '31261200000000000000550010000001231000001234',
     'enderEmit',
     'enderDest',

@@ -100,7 +100,6 @@ const marcadoresPagina = [
   'data-assistente-modo="reforma"',
   'Iniciar análise',
   'data-assistente-xml',
-  'data-assistente-xml-autorizacao',
 ];
 let pagina = null;
 let htmlPagina = '';
@@ -252,7 +251,7 @@ console.log('Inferência no Worker:', terceira.dados.duracaoMs, 'ms; ida e volta
 console.log('Fontes oficiais recuperadas:', terceira.dados.fontesExternasEncontradas.map((f) => ({ nome: f.nome, url: f.url, recuperacao: f.fonteContexto })));
 console.log('Conclusão:', terceira.dados.resposta.resposta.slice(0, 700));
 
-const xmlTeste = await readFile(new URL('./fixtures/nfe-ficticia-55.xml', import.meta.url), 'utf8');
+const xmlTeste = await readFile(new URL('./fixtures/nfe-tecnica-55.xml', import.meta.url), 'utf8');
 const documentoNFeTeste = extrairResumoNFe(xmlTeste);
 assert.equal(documentoNFeTeste.modelo, '55');
 assert.equal(documentoNFeTeste.quantidadeItens, 2);

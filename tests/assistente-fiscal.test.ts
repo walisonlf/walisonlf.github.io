@@ -21,7 +21,7 @@ import {
   type TipoEntradaAssistente,
 } from '../src/lib/assistente-fiscal.ts';
 
-const XML_NFE = readFileSync(new URL('./fixtures/nfe-ficticia-55.xml', import.meta.url), 'utf8');
+const XML_NFE = readFileSync(new URL('./fixtures/nfe-tecnica-55.xml', import.meta.url), 'utf8');
 
 const NOTICIAS_FIXTURE: NoticiaBaseAssistente[] = [
   {
@@ -89,7 +89,7 @@ test('assistente: base reaproveita conteúdo versionado e mantém metadados comp
   }
 
   const tipos = new Set(base.map((entrada) => entrada.tipo));
-  for (const tipo of ['legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'analise_juridica', 'caso', 'plano', 'central'] as TipoEntradaAssistente[]) {
+  for (const tipo of ['legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'analise_juridica', 'plano', 'central'] as TipoEntradaAssistente[]) {
     assert.ok(tipos.has(tipo), `tipo ausente na base: ${tipo}`);
   }
 
@@ -100,11 +100,8 @@ test('assistente: base reaproveita conteúdo versionado e mantém metadados comp
   assert.ok(texto.includes('cClassTrib'));
   assert.ok(texto.includes('split payment') || texto.includes('Split Payment'));
 
-  const casos = base.filter((entrada) => entrada.tipo === 'caso');
-  assert.ok(casos.length >= 7);
-  for (const caso of casos) {
-    assert.match(`${caso.titulo} ${caso.texto}`, /fict[íi]cio/i);
-  }
+  const casos = base.filter((entrada) => (entrada.tipo as string) === 'caso');
+  assert.equal(casos.length, 0, 'a base do assistente não deve conter casos demonstrativos fictícios');
 
   const radar = base.find((entrada) => entrada.id === 'radar-2026-12-09-ato-conjunto-exemplo');
   assert.ok(radar);
