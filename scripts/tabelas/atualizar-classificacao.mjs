@@ -95,8 +95,17 @@ async function main() {
   if (comparacao.adicionados.length > 0) console.log('[Classificação] Adicionados (até 20): ' + comparacao.adicionados.slice(0, 20).join(', '));
   if (comparacao.removidos.length > 0) console.log('[Classificação] Removidos (até 20): ' + comparacao.removidos.slice(0, 20).join(', '));
   if (comparacao.vinculosAlterados.length > 0) console.log('[Classificação] Vínculos alterados: ' + comparacao.vinculosAlterados.slice(0, 10).map((item) => item.codigo + ' ' + item.de + '→' + item.para).join('; '));
+  if (comparacao.descricoesAlteradas.length > 0) {
+    console.log('[Classificação] Diferenças individuais de redação (até 30):');
+    for (const item of comparacao.descricoesAlteradas.slice(0, 30)) {
+      console.log('  - ' + item.tipo + ' ' + item.codigo + ': "' + item.de + '" → "' + item.para + '"');
+    }
+    if (comparacao.descricoesAlteradas.length > 30) {
+      console.log('  ... ' + (comparacao.descricoesAlteradas.length - 30) + ' diferença(s) adicional(is) não exibidas.');
+    }
+  }
   if (comparacao.descricoesDiferentes > 0 && !incluirDescricoes) {
-    console.log('[Classificação] Aviso: há ' + comparacao.descricoesDiferentes + ' diferença(s) de redação entre a página HTML e a base versionada. Elas não são gravadas sem --incluir-descricoes.');
+    console.log('[Classificação] Aviso: as diferenças acima não serão gravadas sem --incluir-descricoes e revisão humana.');
   }
   if (!plano.mudou && !comparacao.estruturalMudou) {
     console.log('[Classificação] Sem alteração estrutural ou de metadados em relação à base versionada.');
