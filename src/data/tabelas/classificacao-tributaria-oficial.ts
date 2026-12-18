@@ -14,7 +14,7 @@ export const CLASSIFICACAO_TRIBUTARIA_OFICIAL = {
   fonteUrl: "https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria",
   totalCst: 18,
   totalCClassTrib: 173,
-  hashConteudo: "37a0d8215d80aa99",
+  hashConteudo: "fcab64cead3a385a1198af01b276d4979b6043a65d4f2891f9723f36d49adc15",
   consultadoEm: "2026-12-18",
 } as const;
 
