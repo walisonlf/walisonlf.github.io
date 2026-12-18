@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
-// Smoke de privacidade do modo protegido. Não chama o provedor de IA: apenas
-// confere que a página pública mantém a consulta local e a leitura local de
-// XML sem consentimento de envio e que o Worker rejeita POST (fail-closed).
+// Smoke de privacidade e pesquisa pública. Não chama o provedor generativo:
+// confere consulta local/XML local, pesquisa pública consentida e o bloqueio
+// fail-closed da rota generativa POST /.
 const endpoint = process.env.ASSISTANT_ENDPOINT
   ?? 'https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev';
 const pageUrl = process.env.ASSISTANT_PAGE
@@ -18,7 +18,7 @@ for (let attempt = 1; attempt <= 12; attempt += 1) {
   });
   html = await pageResponse.text();
   if (pageResponse.status === 200
-    && html.includes('Modo protegido temporário')
+    && html.includes('Modo protegido:')
     && html.includes('data-assistente-xml')) break;
   if (attempt < 12) await new Promise((resolve) => setTimeout(resolve, 5000));
 }
@@ -29,7 +29,7 @@ for (const marker of [
   'data-assistente-modo="operacao"',
   'data-assistente-modo="reforma"',
   'Iniciar análise',
-  'Modo protegido temporário',
+  'Modo protegido:',
   'Análise local de XML de NF-e',
   'data-assistente-xml',
 ]) assert.ok(html.includes(marker), 'Marcador ausente na página pública: ' + marker);
