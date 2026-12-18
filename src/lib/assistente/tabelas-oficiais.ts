@@ -1,0 +1,89 @@
+import {
+  CLASSIFICACAO_TRIBUTARIA_OFICIAL,
+  CCLASS_TRIB,
+  CST_IBSCBS,
+} from '../../data/tabelas/classificacao-tributaria-oficial.ts';
+import { NCM_CODIGOS_BRUTO, NCM_OFICIAL } from '../../data/tabelas/ncm-oficial.ts';
+import type { FonteRastreavel } from './tipos.ts';
+
+export type InfoNcmOficial = { codigo: string; valido: boolean };
+export type InfoCstIbsCbsOficial = { codigo: string; descricao: string };
+export type InfoCClassTribOficial = { codigo: string; cst: string; nome: string };
+
+const NCM_VALIDOS = new Set(
+  NCM_CODIGOS_BRUTO.split('\n').map((item) => item.trim()).filter((item) => item.length > 0),
+);
+const CST_POR_CODIGO = new Map(CST_IBSCBS.map(([codigo, descricao]) => [codigo, descricao] as const));
+const CCLASS_POR_CODIGO = new Map(
+  CCLASS_TRIB.map(([codigo, cst, nome]) => [codigo, { codigo, cst, nome }] as const),
+);
+
+export function normalizarCodigoFiscal(valor: string): string {
+  return valor.replace(/\D+/g, '');
+}
+
+export function consultarNcmOficial(valor: string): InfoNcmOficial {
+  const codigo = normalizarCodigoFiscal(valor);
+  return { codigo, valido: codigo.length === 8 && NCM_VALIDOS.has(codigo) };
+}
+
+export function consultarCstIbsCbsOficial(valor: string): InfoCstIbsCbsOficial | null {
+  const codigo = normalizarCodigoFiscal(valor);
+  const descricao = CST_POR_CODIGO.get(codigo);
+  return descricao ? { codigo, descricao } : null;
+}
+
+export function consultarCClassTribOficial(valor: string): InfoCClassTribOficial | null {
+  const codigo = normalizarCodigoFiscal(valor);
+  return CCLASS_POR_CODIGO.get(codigo) ?? null;
+}
+
+export const DADOS_TABELAS_OFICIAIS = {
+  ncm: NCM_OFICIAL,
+  classificacaoTributaria: CLASSIFICACAO_TRIBUTARIA_OFICIAL,
+} as const;
+
+export function resumoNcmOficial(): string {
+  return `${NCM_OFICIAL.vigenciaTexto} · ${NCM_OFICIAL.ato} · ${NCM_OFICIAL.totalCodigos} códigos`;
+}
+
+export function resumoClassificacaoOficial(): string {
+  return `${CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao} · ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.ato} · ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCst} CST e ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCClassTrib} cClassTrib`;
+}
+
+export function versaoClassificacaoOficial(): string {
+  return CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao;
+}
+
+export const FONTES_TABELAS_OFICIAIS: Record<'ncm' | 'classificacao', FonteRastreavel> = {
+  ncm: {
+    id: 'tabela-ncm-siscomex',
+    orgao: 'Receita Federal · Portal Único Siscomex',
+    documento: `Tabela oficial de NCM (${NCM_OFICIAL.totalCodigos} códigos)`,
+    data: NCM_OFICIAL.atualizadoEm,
+    vigencia: `${NCM_OFICIAL.vigenciaTexto}; ${NCM_OFICIAL.ato}`,
+    url: NCM_OFICIAL.fonteUrl,
+    parteRelevante: `Códigos NCM de 8 dígitos vigentes no Portal Único Siscomex (${NCM_OFICIAL.vigenciaTexto}).`,
+    relacao: 'Tabela oficial usada para conferir a existência do NCM informado',
+    status: 'vigente',
+    tipo: 'regulamentacao',
+    externo: true,
+  },
+  classificacao: {
+    id: 'tabela-classificacao-tributaria-rt',
+    orgao: 'Receita Federal e CGIBS · Portal DF-e SVRS',
+    documento: `Tabela de Classificação Tributária IBS/CBS — ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao}`,
+    data: CLASSIFICACAO_TRIBUTARIA_OFICIAL.publicadoEm,
+    vigencia: `Tabela oficial vigente; ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.ato}`,
+    url: CLASSIFICACAO_TRIBUTARIA_OFICIAL.fonteUrl,
+    parteRelevante: `${CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCst} CST de IBS/CBS e ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCClassTrib} códigos cClassTrib com o CST vinculado.`,
+    relacao: 'Tabela oficial usada para conferir CST de IBS/CBS, cClassTrib e o vínculo entre eles',
+    status: 'vigente',
+    tipo: 'regulamentacao',
+    externo: true,
+  },
+};
+
+export function fontesTabelasOficiais(tipos: Array<'ncm' | 'classificacao'> = ['ncm', 'classificacao']): FonteRastreavel[] {
+  return tipos.map((tipo) => ({ ...FONTES_TABELAS_OFICIAIS[tipo] }));
+}
