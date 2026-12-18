@@ -13,8 +13,9 @@ import type { DocumentoNFeIA } from './nfe-xml';
  * referências públicas recuperadas e até oito mensagens anteriores mantidas
  * apenas em memória durante a sessão. A resposta precisa passar por validação
  * estrutural e por referência; em qualquer falha, a base local permanece como
- * alternativa. O XML original nunca é enviado; o resumo fiscal reduzido só é
- * transmitido após autorização explícita na tela.
+ * alternativa. A leitura de XML de NF-e é local; enquanto a IA externa estiver
+ * suspensa, nem o arquivo original nem qualquer resumo são transmitidos. Uma
+ * futura reativação exigirá novo fluxo de consentimento e aprovação formal.
  */
 
 export type TipoEntradaAssistente =
@@ -77,7 +78,7 @@ export const PERGUNTAS_EXEMPLO = [
 export const LIMITACOES_ASSISTENTE = [
   'A resposta reúne trechos da base WLF; não é parecer nem orientação para caso concreto.',
   'Regras, prazos e alíquotas podem mudar; confira a redação vigente na fonte oficial indicada.',
-  'A base não acessa documentos, cadastros, XML, SPED ou dados internos da sua empresa.',
+  'A consulta local usa apenas trechos da base WLF; XML de NF-e é lido no navegador e não é transmitido enquanto a IA externa estiver suspensa.',
   'Classificação fiscal, créditos e obrigações exigem validação humana com o contexto completo.',
 ];
 
@@ -405,27 +406,10 @@ export type PayloadIA = {
 };
 
 /**
- * Remove padrões óbvios de dado pessoal da natureza da operação antes de
- * qualquer envio. O campo é texto livre do XML e pode conter nome, CPF/CNPJ
- * ou e-mail por decisão do emitente; os demais campos do resumo são códigos,
- * UFs, alíquotas e valores agregados.
+ * Monta o payload mínimo. O XML original nunca é incluído. O campo de texto
+ * livre naturezaOperacao foi removido do contrato e do resumo extraído; a
+ * página pública atual não envia documento algum enquanto a IA estiver suspensa.
  */
-export function sanitizarNaturezaOperacao(texto: string | null): string | null {
-  if (typeof texto !== 'string') return null;
-  const limpo = texto
-    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/gi, '[email]')
-    .replace(/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, '[documento]')
-    .replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[documento]')
-    .replace(/\b\d{6,}\b/g, '[numero]')
-    .replace(/[\u0000-\u001f\u007f]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 80)
-    .trim();
-  return limpo.length >= 2 ? limpo : null;
-}
-
-/** Monta o payload mínimo. O XML original nunca é incluído; somente o resumo fiscal extraído localmente. */
 export function montarPayloadIA(
   pergunta: string,
   entradas: EntradaAssistente[],
@@ -458,8 +442,14 @@ export function montarPayloadIA(
     }))
     .filter((mensagem) => mensagem.content.length > 0);
 
+  // Remove também eventual campo legado recebido em tempo de execução: o
+  // contrato não aceita naturezaOperacao (texto livre) nem no resumo local.
   const documentoSeguro = documento
-    ? { ...documento, naturezaOperacao: sanitizarNaturezaOperacao(documento.naturezaOperacao) }
+    ? (() => {
+        const copia = { ...documento } as DocumentoNFeIA & { naturezaOperacao?: unknown };
+        delete copia.naturezaOperacao;
+        return copia;
+      })()
     : null;
 
   return {

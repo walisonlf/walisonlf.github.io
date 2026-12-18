@@ -76,6 +76,7 @@ test('pesquisa externa prioriza fontes oficiais e também inclui publicações t
       AI_MODEL: 'modelo-teste',
       ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
       WEB_SEARCH_ENABLED: 'true',
+      AI_PUBLIC_ENABLED: 'true',
     },
   });
   const response = await handler(new Request('https://worker.example/assistente', {
@@ -139,6 +140,7 @@ test('payload aceita trechos de análise jurídica complementar da base WLF', as
       AI_MODEL: 'modelo-teste',
       ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
       WEB_SEARCH_ENABLED: 'false',
+      AI_PUBLIC_ENABLED: 'true',
     },
   });
   const response = await handler(new Request('https://worker.example/assistente', {
@@ -160,6 +162,33 @@ test('payload aceita trechos de análise jurídica complementar da base WLF', as
     }),
   }));
   assert.equal(response.status, 200);
+});
+
+test('kill switch impede pesquisa externa e chamada ao provedor mesmo com WEB_SEARCH_ENABLED=true', async () => {
+  let chamadas = 0;
+  const fetchProibido = async () => {
+    chamadas += 1;
+    throw new Error('nenhuma chamada externa deveria ocorrer com a IA suspensa');
+  };
+  const handler = criarHandler({
+    fetchImpl: fetchProibido as unknown as typeof fetch,
+    env: {
+      AI_API_KEY: 'chave-teste',
+      AI_BASE_URL: 'https://integrate.api.nvidia.com/v1',
+      AI_MODEL: 'modelo-teste',
+      ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
+      WEB_SEARCH_ENABLED: 'true',
+      AI_PUBLIC_ENABLED: 'false',
+    },
+  });
+  const response = await handler(new Request('https://worker.example/assistente', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://wlfsolucoesfiscais.online' },
+    body: JSON.stringify({ pergunta: 'Reforma Tributária', trechos: [], locale: 'pt-BR', schemaVersao: 1 }),
+  }));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).erro, 'ia_temporariamente_desativada');
+  assert.equal(chamadas, 0);
 });
 
 test('fallback de pesquisa recupera texto de atos primários oficiais quando o índice não retorna resultados', async () => {

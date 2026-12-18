@@ -13,6 +13,9 @@ export const LIMITE_DOCUMENTO_NFE = 18000;
 export const LIMITE_GRUPOS_NFE = 30;
 export const LIMITE_RESPOSTA = 4200;
 export const LIMITE_HISTORICO = 8;
+// IDs de publicações do Radar podem passar de 80 caracteres. O limite de 160
+// mantém compatibilidade com as páginas já publicadas sem abrir mão da validação.
+export const LIMITE_ID_TRECHO = 160;
 
 export const TIPOS_VALIDOS = new Set([
   'legislacao',
@@ -95,6 +98,43 @@ function textoLimitado(valor, min, max) {
   return limpo;
 }
 
+// Padrões reconhecíveis de dados pessoais/identificadores em texto livre.
+// A lista é conservadora: cobre formatos com e sem pontuação/espaços, mas não
+// substitui classificação de nomes próprios, endereços ou conteúdo confidencial.
+const PADROES_DADO_PESSOAL = [
+  // CPF com ou sem pontuação/espaços.
+  /(?<!\d)\d{3}[\s.-]?\d{3}[\s.-]?\d{3}[\s.-]?\d{2}(?!\d)/,
+  // CNPJ com ou sem pontuação/espaços.
+  /(?<!\d)\d{2}[\s.-]?\d{3}[\s.-]?\d{3}[\s/-]?\d{4}[\s-]?\d{2}(?!\d)/,
+  // E-mail.
+  /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/i,
+  // Telefone brasileiro com DDD (formatos comuns).
+  /(?<!\d)(?:\+?55[\s.-]?)?(?:\(\d{2}\)\s?|\d{2}[\s.-]?)9?\d{4}[\s.-]?\d{4}(?!\d)/,
+  // Telefone com rótulo explícito, mesmo sem DDD ou com separadores.
+  /\b(?:telefone|tel|celular|whatsapp|fone)\b[\s:.-]*(?:\+?55[\s.-]?)?(?:\(?\d{2}\)?[\s.-]?)?\d{4,5}[\s.-]?\d{4}\b/i,
+  // CEP identificado por rótulo ou pontuação.
+  /\bCEP[\s:.-]*\d{5}[\s.-]?\d{3}\b/i,
+  /\b\d{5}-\d{3}\b/,
+  // Chave de acesso de DF-e (44 dígitos, com ou sem separadores).
+  /(?:\d[\s.-]?){43}\d/,
+  // Sequência numérica longa (CPF/CNPJ/protocolo/identificador sem pontuação).
+  /(?<!\d)\d{10,}(?!\d)/,
+  // Rótulo explícito de documento seguido de dígitos.
+  /\b(?:CPF|CNPJ)\b[\s:.-]*\d[\d.\s/-]{5,}\d/i,
+];
+
+/**
+ * Indica se o texto contém padrão reconhecível de dado pessoal/identificador.
+ * Nomes próprios e texto livre sem padrão numérico/documental não são
+ * detectáveis por regex; a minimização do contrato evita campos livres.
+ * @param {unknown} valor
+ * @returns {boolean}
+ */
+export function contemDadoPessoal(valor) {
+  if (typeof valor !== 'string' || !valor.trim()) return false;
+  return PADROES_DADO_PESSOAL.some((padrao) => padrao.test(valor));
+}
+
 function urlHttps(valor) {
   if (typeof valor !== 'string' || valor.length > 500) return null;
   try {
@@ -107,7 +147,7 @@ function urlHttps(valor) {
 }
 
 const CAMPOS_DOCUMENTO_NFE = [
-  'tipo', 'versao', 'modelo', 'emissao', 'naturezaOperacao', 'finalidade',
+  'tipo', 'versao', 'modelo', 'emissao', 'finalidade',
   'tipoOperacao', 'ufOrigem', 'ufDestino', 'regimeEmitente',
   'indicadorIEdestinatario', 'quantidadeItens', 'gruposTributarios',
   'gruposTributariosOmitidos', 'valorProdutosGruposOmitidos', 'totais', 'alertas',
@@ -155,7 +195,8 @@ function validarDocumentoNFe(valor) {
   if (!chavesPermitidas(valor, CAMPOS_DOCUMENTO_NFE)) return null;
   if (valor.tipo !== 'NFE_XML' || valor.versao !== 1 || valor.modelo !== '55') return null;
   if (valor.emissao !== null && (typeof valor.emissao !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor.emissao))) return null;
-  if (!textoNFe(valor.naturezaOperacao, 80)) return null;
+  // O contrato não aceita natureza da operação nem outro texto livre: o campo
+  // podia carregar nome, CPF/CNPJ ou e-mail do emitente/destinatário.
   if (valor.finalidade !== null && !['normal', 'complementar', 'ajuste', 'devolucao', 'nao_identificada'].includes(valor.finalidade)) return null;
   if (!['entrada', 'saida', 'indefinida'].includes(valor.tipoOperacao)) return null;
   for (const uf of ['ufOrigem', 'ufDestino']) {
@@ -186,13 +227,12 @@ function validarDocumentoNFe(valor) {
     })) return null;
   }
   if (!Array.isArray(valor.alertas) || valor.alertas.length > 12
-    || valor.alertas.some((item) => !textoNFe(item, 280))) return null;
+    || valor.alertas.some((item) => !textoNFe(item, 280) || contemDadoPessoal(item))) return null;
   const documento = {
     tipo: valor.tipo,
     versao: valor.versao,
     modelo: valor.modelo,
     emissao: valor.emissao,
-    naturezaOperacao: valor.naturezaOperacao,
     finalidade: valor.finalidade,
     tipoOperacao: valor.tipoOperacao,
     ufOrigem: valor.ufOrigem,
@@ -224,6 +264,7 @@ export function validarPayload(body) {
   }
   const pergunta = sanitizarPergunta(body.pergunta);
   if (!pergunta) return { ok: false, erro: 'pergunta_invalida' };
+  if (contemDadoPessoal(pergunta)) return { ok: false, erro: 'pergunta_com_dado_pessoal' };
 
   const historicoBruto = body.historico === undefined ? [] : body.historico;
   if (!Array.isArray(historicoBruto) || historicoBruto.length > LIMITE_HISTORICO) {
@@ -239,6 +280,7 @@ export function validarPayload(body) {
     }
     const content = textoLimitado(mensagem.content, 1, 1600);
     if (!content) return { ok: false, erro: 'conteudo_historico_invalido' };
+    if (contemDadoPessoal(content)) return { ok: false, erro: 'historico_com_dado_pessoal' };
     historico.push({ role: mensagem.role, content });
   }
 
@@ -255,7 +297,8 @@ export function validarPayload(body) {
     // IDs da base incluem slugs do Radar que passam de 80 caracteres. O
     // limite de 160 mantém compatibilidade com páginas já publicadas e evita
     // rejeitar todo o payload por causa de um único identificador longo.
-    if (typeof item.id !== 'string' || !/^[a-z0-9][a-z0-9_-]{1,159}$/i.test(item.id)) {
+    const idRegex = new RegExp('^[a-z0-9][a-z0-9_-]{1,' + (LIMITE_ID_TRECHO - 1) + '}$', 'i');
+    if (typeof item.id !== 'string' || !idRegex.test(item.id)) {
       return { ok: false, erro: 'id_invalido' };
     }
     if (ids.has(item.id)) return { ok: false, erro: 'id_repetido' };
@@ -267,6 +310,9 @@ export function validarPayload(body) {
     const fonteUrl = urlHttps(item.fonteUrl);
     if (!titulo || !texto || !fonteNome || !fonteUrl) {
       return { ok: false, erro: 'trecho_invalido' };
+    }
+    if (contemDadoPessoal(titulo) || contemDadoPessoal(texto) || contemDadoPessoal(fonteNome)) {
+      return { ok: false, erro: 'trecho_com_dado_pessoal' };
     }
     if (!TIPOS_VALIDOS.has(item.tipo)) return { ok: false, erro: 'tipo_invalido' };
     if (typeof item.data !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.data)) {

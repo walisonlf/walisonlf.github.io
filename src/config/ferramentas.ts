@@ -213,11 +213,11 @@ export const ferramentas: Ferramenta[] = [
     slug: 'assistente-fiscal',
     nome: 'Assistente Fiscal Fundamentado',
     nomeCurto: 'Assistente fiscal',
-    tituloSeo: 'Assistente Fiscal com IA e fontes',
+    tituloSeo: 'Assistente Fiscal: base WLF, fontes e modo local',
     resumo:
-      'Converse sobre uma questão fiscal e receba análise estruturada, fundamentação, impactos operacionais, riscos e referências verificáveis.',
+      'Consulte a base pública da WLF sobre Reforma Tributária, IBS, CBS e rotina fiscal, com trechos, fontes, data e limites.',
     descricao:
-      'Assistente de inteligência fiscal com continuidade de conversa na sessão. Combina referências públicas da WLF e pesquisa de fontes oficiais e técnicas quando disponíveis, organizando a resposta em conclusão executiva, fundamentação, aplicação prática, pontos de atenção e informações pendentes. Não recebe documentos confidenciais e não guarda histórico após encerrar a sessão.',
+      'Consulta local à base pública da WLF com trechos versionados, fontes, data e limites. Em modo protegido, a análise externa por IA está temporariamente suspensa e a pergunta, o histórico e a leitura de XML de NF-e permanecem no navegador. Quando a IA externa for reativada após aprovação formal, a pesquisa de fontes oficiais e técnicas dependerá de consentimento explícito. Não recebe documentos confidenciais e não guarda histórico após encerrar a sessão.',
     icone: 'assistente',
     categoria: 'Referência',
     tempo: 'Consulta livre',

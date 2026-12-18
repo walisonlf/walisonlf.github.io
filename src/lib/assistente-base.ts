@@ -97,6 +97,16 @@ function dataIso(valor: string | null | undefined): string {
   return valor.slice(0, 10);
 }
 
+/** Slug ASCII para IDs do payload: o contrato do Worker aceita apenas [a-z0-9_-]. */
+function slugId(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase();
+}
+
 /** Monta a base completa, incluindo as publicações do Radar recebidas. */
 export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): EntradaAssistente[] {
   const base: EntradaAssistente[] = [];
@@ -134,7 +144,7 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
 
   for (const marco of cronogramaReforma) {
     base.push({
-      id: `reforma-cronograma-${marco.periodo.replace(/\s+/g, '-').toLowerCase()}`,
+      id: `reforma-cronograma-${slugId(marco.periodo)}`,
       titulo: `Cronograma da Reforma — ${marco.periodo}: ${marco.titulo}`,
       texto: limitarTexto(`${marco.descricao} Marcos: ${marco.marcos.join(' ')}`),
       href: '/reforma-tributaria',
@@ -149,7 +159,7 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
 
   for (const impacto of impactosReforma) {
     base.push({
-      id: `reforma-impacto-${impacto.titulo.replace(/\s+/g, '-').toLowerCase()}`,
+      id: `reforma-impacto-${slugId(impacto.titulo)}`,
       titulo: `Impacto da Reforma — ${impacto.titulo}`,
       texto: limitarTexto(`${impacto.descricao} O que fazer: ${impacto.acoes.join(' ')}`),
       href: '/reforma-tributaria',

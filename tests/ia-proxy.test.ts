@@ -13,6 +13,7 @@ import {
 } from '../ia-proxy/lib.mjs';
 import { criarHandler } from '../ia-proxy/handler.mjs';
 import { pesquisarFontesOficiais } from '../ia-proxy/search.mjs';
+import { montarBaseAssistente } from '../src/lib/assistente-base.ts';
 
 const TRECHOS = [
   {
@@ -38,7 +39,6 @@ const DOCUMENTO_NFE = {
   versao: 1,
   modelo: '55',
   emissao: '2026-12-17',
-  naturezaOperacao: 'VENDA DE MERCADORIA',
   finalidade: 'normal',
   tipoOperacao: 'saida',
   ufOrigem: 'MG',
@@ -97,6 +97,9 @@ const ENV = {
   AI_BASE_URL: 'https://integrate.api.nvidia.com/v1',
   AI_MODEL: 'modelo-de-teste',
   ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
+  // A maioria dos testes cobre o fluxo habilitado em ambiente isolado; os
+  // testes de contenção sobrescrevem ou removem esta flag.
+  AI_PUBLIC_ENABLED: 'true',
 };
 
 function requisicao(corpo: unknown, extras: { origins?: string; method?: string; url?: string } = {}) {
@@ -177,12 +180,26 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
     assert.equal(comDocumento.payload.documento?.modelo, '55');
     assert.equal(comDocumento.payload.documento?.quantidadeItens, 2);
     assert.equal(JSON.stringify(comDocumento.payload.documento).includes('CNPJ'), false);
+    assert.equal('naturezaOperacao' in (comDocumento.payload.documento ?? {}), false);
+  }
+  const documentoComNaturezaLivre = validarPayload({
+    ...PAYLOAD,
+    documento: { ...DOCUMENTO_NFE, naturezaOperacao: 'VENDA PARA CLIENTE JOAO' },
+  });
+  assert.equal(documentoComNaturezaLivre.ok, false, 'o contrato não deve aceitar texto livre de natureza da operação');
+  if (!documentoComNaturezaLivre.ok) {
+    assert.equal(documentoComNaturezaLivre.erro, 'documento_nfe_invalido');
   }
   const documentoComIdentificador = validarPayload({
     ...PAYLOAD,
     documento: { ...DOCUMENTO_NFE, cnpj: '00000000000000' },
   });
   assert.equal(documentoComIdentificador.ok, false, 'o contrato não deve aceitar identificadores extras no resumo');
+  const documentoComAlertaPessoal = validarPayload({
+    ...PAYLOAD,
+    documento: { ...DOCUMENTO_NFE, alertas: ['Contato cliente@empresa.com.br'] },
+  });
+  assert.equal(documentoComAlertaPessoal.ok, false, 'alertas do resumo também não devem carregar dado pessoal');
 
   const invalidos: Array<[string, unknown]> = [
     ['nulo', null],
@@ -205,6 +222,134 @@ test('proxy: sanitização de pergunta e validação de payload', () => {
   for (const [rotulo, valor] of invalidos) {
     assert.equal(validarPayload(valor).ok, false, `deveria rejeitar: ${rotulo}`);
   }
+});
+
+test('proxy: contrato de IDs cobre curto, Radar longo, exatamente 160, 161, vazio, duplicado, espaços, inválidos e múltiplos trechos', () => {
+  const idRadar = 'radar-2026-12-17-retencao-de-4-8-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-ant-2e10bb7e';
+  assert.ok(idRadar.length > 80);
+  const id160 = 'a'.repeat(160);
+  const aceitos = ['ab', idRadar, id160, 'abc_123-XYZ'];
+  for (const id of aceitos) {
+    const r = validarPayload({ ...PAYLOAD, trechos: [{ ...TRECHOS[0], id }] });
+    assert.equal(r.ok, true, `id deveria ser aceito (${id.length}): ${id.slice(0, 30)}`);
+    if (r.ok) assert.equal(r.payload.trechos[0]?.id, id);
+  }
+  const varios = validarPayload({
+    ...PAYLOAD,
+    trechos: aceitos.map((id, i) => ({ ...TRECHOS[0], id, titulo: 'Referência ' + i })),
+  });
+  assert.equal(varios.ok, true);
+  if (varios.ok) assert.equal(varios.payload.trechos.length, aceitos.length);
+
+  const rejeitados: Array<[string, unknown]> = [
+    ['vazio', ''],
+    ['um caractere', 'a'],
+    ['161 caracteres', 'a'.repeat(161)],
+    ['com espaço', 'id com espaço'],
+    ['caractere inválido', 'id@invalido'],
+    ['inicia com hífen', '-abc'],
+    ['duplicado', null],
+  ];
+  for (const [rotulo, id] of rejeitados) {
+    const trechos = id === null
+      ? [{ ...TRECHOS[0], id: 'abc' }, { ...TRECHOS[0], id: 'abc' }]
+      : [{ ...TRECHOS[0], id }];
+    const r = validarPayload({ ...PAYLOAD, trechos });
+    assert.equal(r.ok, false, `deveria rejeitar id: ${rotulo}`);
+    if (!r.ok) assert.equal(r.erro, id === null ? 'id_repetido' : 'id_invalido');
+  }
+});
+
+test('proxy: payload real da base WLF (incluindo Radar longo) é aceito pelo contrato', () => {
+  const noticia = {
+    id: '2026-12-17-retencao-de-4-8-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-ant-2e10bb7e',
+    titulo: 'Retenção de IR na terceirização de mão de obra',
+    fonte: 'Receita Federal',
+    orgao: 'Receita Federal',
+    url: 'https://www.gov.br/receitafederal/exemplo',
+    publicadoEm: '2026-12-17T12:00:00.000Z',
+    coletadoEm: '2026-12-17T12:30:00.000Z',
+    categoria: 'Tributos federais',
+    resumoOficial: 'Publicação oficial sobre retenção de IR na terceirização.',
+    resumo: 'Resumo.',
+    quemAfetado: ['Serviços'],
+  };
+  const base = montarBaseAssistente({ noticias: [noticia] });
+  assert.ok(base.length >= 70);
+  assert.ok(base.some((entrada) => entrada.id.length > 80), 'base deve conter id real de Radar com mais de 80 caracteres');
+  const trechosBase = base.map((entrada) => ({
+    id: entrada.id,
+    titulo: entrada.titulo,
+    texto: entrada.texto,
+    tipo: entrada.tipo,
+    data: entrada.data,
+    fonteNome: entrada.fonteNome,
+    fonteUrl: /^https:\/\//.test(entrada.fonteUrl)
+      ? entrada.fonteUrl
+      : new URL(entrada.fonteUrl, 'https://wlfsolucoesfiscais.online').toString(),
+  }));
+  for (let i = 0; i < trechosBase.length; i += 6) {
+    const trechos = trechosBase.slice(i, i + 6);
+    const resultado = validarPayload({ ...PAYLOAD, trechos });
+    assert.equal(
+      resultado.ok,
+      true,
+      resultado.ok ? '' : `base da WLF rejeitada: ${resultado.erro} em ${trechos.map((t) => t.id).join(', ')}`,
+    );
+  }
+});
+
+test('proxy: bloqueia CPF, CNPJ, e-mail, telefone, CEP, chave fiscal e sequências longas normalizadas', () => {
+  const casos: Array<[string, string]> = [
+    ['CPF formatado', '123.456.789-09'],
+    ['CPF sem pontuação', '12345678909'],
+    ['CPF com espaços', '123 456 789 09'],
+    ['CNPJ formatado', '12.345.678/0001-95'],
+    ['CNPJ sem pontuação', '12345678000195'],
+    ['CNPJ com espaços', '12 345 678 0001 95'],
+    ['e-mail', 'cliente@empresa.com.br'],
+    ['telefone com DDD', '(11) 98765-4321'],
+    ['telefone sem máscara', '11987654321'],
+    ['telefone com rótulo', 'telefone 98765-4321'],
+    ['CEP com rótulo', 'CEP 01310-100'],
+    ['CEP pontuado', '01310-100'],
+    ['chave fiscal de 44 dígitos', '12345678901234567890123456789012345678901234'],
+    ['chave fiscal com espaços', '1234 5678 9012 3456 7890 1234 5678 9012 3456 7890 1234'],
+    ['sequência numérica longa', 'protocolo 1234567890123'],
+  ];
+  for (const [rotulo, valor] of casos) {
+    const pergunta = validarPayload({ ...PAYLOAD, pergunta: 'Analise o cadastro ' + valor + ' por favor' });
+    assert.equal(pergunta.ok, false, `pergunta deveria bloquear ${rotulo}`);
+    if (!pergunta.ok) {
+      assert.equal(pergunta.erro, 'pergunta_com_dado_pessoal');
+      assert.equal(JSON.stringify(pergunta).includes(valor), false, 'erro não deve ecoar o dado pessoal');
+    }
+    const historico = validarPayload({
+      ...PAYLOAD,
+      historico: [{ role: 'user', content: 'Dado informado: ' + valor }],
+    });
+    assert.equal(historico.ok, false, `histórico deveria bloquear ${rotulo}`);
+    if (!historico.ok) assert.equal(historico.erro, 'historico_com_dado_pessoal');
+    for (const campo of ['titulo', 'texto', 'fonteNome'] as const) {
+      const trecho = validarPayload({
+        ...PAYLOAD,
+        trechos: [{ ...TRECHOS[0], [campo]: 'Referência ' + valor }],
+      });
+      assert.equal(trecho.ok, false, `trecho.${campo} deveria bloquear ${rotulo}`);
+      if (!trecho.ok) assert.equal(trecho.erro, 'trecho_com_dado_pessoal');
+    }
+    const documento = validarPayload({
+      ...PAYLOAD,
+      documento: { ...DOCUMENTO_NFE, alertas: ['Alerta ' + valor] },
+    });
+    assert.equal(documento.ok, false, `alerta do documento deveria bloquear ${rotulo}`);
+    if (!documento.ok) assert.equal(documento.erro, 'documento_nfe_invalido');
+  }
+  const textoComum = validarPayload({
+    ...PAYLOAD,
+    pergunta: 'Qual o preço do Diagnóstico Essencial de R$ 990 e o prazo em 2026?',
+  });
+  assert.equal(textoComum.ok, true, 'valores e datas comuns não devem ser confundidos com dado pessoal');
 });
 
 test('proxy: prompt delimita dados não confiáveis e proíbe invenção', () => {
@@ -514,6 +659,12 @@ test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de 
   const origemBloqueada = await handler(requisicao(PAYLOAD, { origins: 'https://site-estranho.example' }));
   assert.equal(origemBloqueada.status, 403);
 
+  const semOrigem = await handler(requisicao(PAYLOAD));
+  assert.equal(semOrigem.status, 403, 'POST sem Origin deve ser bloqueado (fail-closed)');
+  assert.equal((await semOrigem.json()).erro, 'origem_nao_permitida');
+  const optionsSemOrigem = await handler(requisicao({}, { method: 'OPTIONS' }));
+  assert.equal(optionsSemOrigem.status, 403, 'preflight sem Origin deve ser bloqueado');
+
   const invalido = await handler(requisicao({ ...PAYLOAD, pergunta: '' }, { origins: 'https://wlfsolucoesfiscais.online' }));
   assert.equal(invalido.status, 400);
   const corpoInvalido = await invalido.json();
@@ -524,7 +675,12 @@ test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de 
 
   const semChave = criarHandler({
     fetchImpl: fetchSimulado as unknown as typeof fetch,
-    env: { AI_BASE_URL: ENV.AI_BASE_URL, AI_MODEL: ENV.AI_MODEL, ALLOWED_ORIGIN: ENV.ALLOWED_ORIGIN },
+    env: {
+      AI_PUBLIC_ENABLED: 'true',
+      AI_BASE_URL: ENV.AI_BASE_URL,
+      AI_MODEL: ENV.AI_MODEL,
+      ALLOWED_ORIGIN: ENV.ALLOWED_ORIGIN,
+    },
     agora: () => 1000,
   });
   const naoConfigurado = await semChave(requisicao(PAYLOAD, { origins: 'https://wlfsolucoesfiscais.online' }));
@@ -537,6 +693,61 @@ test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de 
     agora: () => 1000,
   });
   assert.equal((await baseHttp(requisicao(PAYLOAD, { origins: 'https://wlfsolucoesfiscais.online' }))).status, 503);
+});
+
+test('proxy: kill switch bloqueia POST sem ler corpo, pesquisar ou chamar o provedor', async () => {
+  const variantes: Array<[string, Record<string, string | undefined>]> = [
+    ['ausente', { ...ENV, AI_PUBLIC_ENABLED: undefined }],
+    ['false', { ...ENV, AI_PUBLIC_ENABLED: 'false' }],
+    ['texto arbitrario', { ...ENV, AI_PUBLIC_ENABLED: 'sim' }],
+    ['string vazia', { ...ENV, AI_PUBLIC_ENABLED: '' }],
+  ];
+  for (const [rotulo, env] of variantes) {
+    let chamadasProvedor = 0;
+    const handler = criarHandler({
+      fetchImpl: async () => {
+        chamadasProvedor += 1;
+        throw new Error('provedor não deveria ser chamado no modo protegido');
+      },
+      env,
+      agora: () => 1000,
+    });
+    const resposta = await handler(requisicao({
+      pergunta: 'SENTINELA_CONFIDENCIAL_TESTE com CPF 123.456.789-09',
+      trechos: [],
+      locale: 'pt-BR',
+      schemaVersao: 1,
+    }, { origins: 'https://wlfsolucoesfiscais.online' }));
+    assert.equal(resposta.status, 503, `flag ${rotulo} deveria desativar o POST`);
+    const json = await resposta.json();
+    assert.equal(json.erro, 'ia_temporariamente_desativada');
+    assert.equal(JSON.stringify(json).includes('SENTINELA_CONFIDENCIAL_TESTE'), false);
+    assert.equal(JSON.stringify(json).includes('123.456.789-09'), false);
+    assert.equal(chamadasProvedor, 0);
+  }
+
+  // A verificação do kill switch vem antes do limite de corpo e do parse: um
+  // corpo enorme recebe 503, não 413/400, sem ser lido.
+  const chamadas: number[] = [];
+  const handlerBloqueado = criarHandler({
+    fetchImpl: async () => {
+      chamadas.push(1);
+      return respostaProvedor(JSON.stringify(SAIDA));
+    },
+    env: { ...ENV, AI_PUBLIC_ENABLED: 'false' },
+    agora: () => 1000,
+  });
+  const grande = await handlerBloqueado(requisicao(
+    { ...PAYLOAD, pergunta: 'a'.repeat(LIMITE_CORPO + 10) },
+    { origins: 'https://wlfsolucoesfiscais.online' },
+  ));
+  assert.equal(grande.status, 503);
+  assert.equal((await grande.json()).erro, 'ia_temporariamente_desativada');
+  const preflight = await handlerBloqueado(requisicao({}, { method: 'OPTIONS', origins: 'https://wlfsolucoesfiscais.online' }));
+  assert.equal(preflight.status, 204, 'preflight continua respondendo mesmo com a IA suspensa');
+  const get = await handlerBloqueado(requisicao(PAYLOAD, { method: 'GET', origins: 'https://wlfsolucoesfiscais.online' }));
+  assert.equal(get.status, 405);
+  assert.equal(chamadas.length, 0);
 });
 
 test('proxy: handler aplica limite, propaga falha do provedor e rejeita saída inválida', async () => {

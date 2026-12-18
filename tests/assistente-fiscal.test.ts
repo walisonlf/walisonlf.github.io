@@ -279,6 +279,11 @@ test('assistente: histórico da conversa é limitado, sanitizado e mantém as ú
 });
 
 test('assistente: payload real da base WLF atende ao contrato do Worker e ao limite HTTP', () => {
+  const idsBase = base.map((entrada) => entrada.id);
+  assert.equal(new Set(idsBase).size, idsBase.length, 'ids da base devem ser únicos');
+  for (const id of idsBase) {
+    assert.match(id, /^[a-z0-9][a-z0-9_-]{1,159}$/i, `id da base fora do contrato do Worker: ${id}`);
+  }
   for (const pergunta of PERGUNTAS_EXEMPLO) {
     const resultado = buscarNaBase(pergunta, base);
     const payload = montarPayloadIA(pergunta, resultado.entradas);
@@ -315,22 +320,36 @@ test('assistente: ids longos de publicações do Radar são aceitos pelo contrat
   );
 });
 
-test('assistente: resumo XML não envia CPF, CNPJ, e-mail ou número longo na natureza da operação', () => {
+test('assistente: resumo XML não inclui natureza da operação nem propaga dados pessoais do natOp', () => {
   const xmlComDadosPessoais = XML_NFE.replace(
     'VENDA DE MERCADORIA',
     'VENDA MARIA CPF 123.456.789-09 CNPJ 12.345.678/0001-99 a@b.com PED 123456789',
   );
   const documento = extrairResumoNFe(xmlComDadosPessoais);
+  const bruto = JSON.stringify(documento);
+  assert.equal('naturezaOperacao' in documento, false, 'campo de texto livre não deve integrar o resumo');
+  assert.equal(bruto.includes('naturezaOperacao'), false);
+  assert.equal(bruto.includes('MARIA'), false, 'texto do natOp não deve sair no resumo');
+  assert.equal(bruto.includes('123.456.789-09'), false, 'CPF não deve sair no resumo');
+  assert.equal(bruto.includes('12.345.678/0001-99'), false, 'CNPJ não deve sair no resumo');
+  assert.equal(bruto.includes('a@b.com'), false, 'e-mail não deve sair no resumo');
+  assert.equal(documento.modelo, '55');
+  assert.ok(documento.gruposTributarios.length >= 1);
+
   const payload = montarPayloadIA('Analise o XML', [], [], documento);
   assert.ok(payload?.documento);
-  const natureza = payload.documento.naturezaOperacao ?? '';
-  assert.match(natureza, /VENDA MARIA/);
-  assert.equal(natureza.includes('123.456.789-09'), false, 'CPF não deve sair no resumo');
-  assert.equal(natureza.includes('12.345.678/0001-99'), false, 'CNPJ não deve sair no resumo');
-  assert.equal(natureza.includes('a@b.com'), false, 'e-mail não deve sair no resumo');
-  assert.equal(natureza.includes('123456789'), false, 'número longo não deve sair no resumo');
+  assert.equal(JSON.stringify(payload.documento).includes('naturezaOperacao'), false);
   const validacao = validarPayloadProxy(payload);
   assert.equal(validacao.ok, true, validacao.ok ? '' : validacao.erro);
+
+  // Defesa em profundidade: mesmo um objeto legado com naturezaOperacao é limpo
+  // antes de montar o payload e continua aceito pelo contrato do Worker.
+  const legado = { ...documento, naturezaOperacao: 'texto livre legado' } as typeof documento & { naturezaOperacao?: string };
+  const payloadLegado = montarPayloadIA('Analise o XML', [], [], legado);
+  assert.ok(payloadLegado?.documento);
+  assert.equal('naturezaOperacao' in payloadLegado.documento, false);
+  const validacaoLegado = validarPayloadProxy(payloadLegado);
+  assert.equal(validacaoLegado.ok, true, validacaoLegado.ok ? '' : validacaoLegado.erro);
 });
 
 test('assistente: validação da resposta de IA rejeita fonte ausente, URL externa e HTML', () => {

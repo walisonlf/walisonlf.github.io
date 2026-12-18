@@ -45,7 +45,9 @@ jobs:
         run: npm run build
         env:
           SITE_URL: https://wlfsolucoesfiscais.online
-          PUBLIC_IA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev
+          # Modo protegido: o build público não ativa a IA externa nem embute o
+          # endpoint do Worker. A reativação exige aprovação formal.
+          PUBLIC_IA_ENABLED: 'false'
 
       - name: Verificar links internos
         run: npm run check:links
