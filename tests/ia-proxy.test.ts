@@ -841,8 +841,49 @@ test('proxy: falha fechada quando o rate limit durável é obrigatório e o bind
     origins: 'https://wlfsolucoesfiscais.online',
   }));
   assert.equal(response.status, 503);
-  assert.equal((await response.json()).erro, 'limitador_indisponivel');
+  const body = await response.json();
+  assert.equal(body.erro, 'limitador_indisponivel');
+  assert.equal(body.detalhe, 'binding_duravel_ausente');
   assert.equal(chamadas, 0);
+});
+
+test('proxy: classifica erro SQL do Durable Object sem expor mensagem interna', async () => {
+  let pesquisas = 0;
+  const namespace = {
+    idFromName: () => 'test-object',
+    get: () => ({
+      consume: async () => {
+        throw new Error('SQLite storage failed for internal test-secret');
+      },
+    }),
+  };
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      WEB_SEARCH_ENABLED: 'true',
+      REQUIRE_DURABLE_RATE_LIMITER: 'true',
+      WLF_RATE_LIMITER: namespace,
+    },
+    cryptoImpl: webcrypto as unknown as Crypto,
+    agora: () => 120000,
+    pesquisarImpl: async () => {
+      pesquisas += 1;
+      return [];
+    },
+  });
+
+  const response = await handler(requisicao({ consulta: 'IBS e CBS' }, {
+    origins: 'https://wlfsolucoesfiscais.online',
+    url: 'https://proxy.wlf.example/pesquisar',
+    ip: '203.0.113.11',
+  }));
+  const body = await response.json();
+
+  assert.equal(response.status, 503);
+  assert.equal(body.erro, 'limitador_indisponivel');
+  assert.equal(body.detalhe, 'armazenamento_sqlite_indisponivel');
+  assert.doesNotMatch(JSON.stringify(body), /storage failed|test-secret/i);
+  assert.equal(pesquisas, 0);
 });
 
 test('proxy: pesquisa pública usa o limitador durável por cliente sem persistir IP em claro', async () => {
