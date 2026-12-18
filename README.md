@@ -49,11 +49,16 @@ Copie `.env.example` para `.env`:
 - `AI_PRECO_ENTRADA_USD_MILHAO` e `AI_PRECO_SAIDA_USD_MILHAO` — opcionais, apenas
   para estimar custo no painel de transparência; sem eles o painel exibe tokens.
 
+- `PUBLIC_IA_ENABLED` e `PUBLIC_IA_ENDPOINT` — controlam o Assistente Fiscal. Em
+  produção permanecem desligados (`PUBLIC_IA_ENABLED=false` e endpoint vazio) no modo
+  protegido; não ativar sem cumprir `docs/plano-reativacao-ia.md` e a aprovação formal.
+  No Worker, `AI_PUBLIC_ENABLED` também inicia como `"false"`.
+
 Nunca versione o `.env`.
 
 ## Ferramentas fiscais e documentos
 
-As quatorze ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` usa busca determinística em uma base versionada de conteúdo próprio e itens do Radar identificados por natureza; o modo IA assistida é opcional e depende de um proxy próprio ainda não publicado (ver [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md)).
+As quatorze ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` opera em **modo protegido**: usa busca determinística na base versionada (129 entradas no build atual, com conteúdo próprio e itens do Radar identificados por natureza) e leitura local de XML de NF-e, sem enviar pergunta, histórico, trechos ou XML. A análise externa por IA está suspensa por padrão no servidor (`AI_PUBLIC_ENABLED="false"`) e no site (`PUBLIC_IA_ENABLED=false`); qualquer reativação depende dos 20 itens de [`docs/plano-reativacao-ia.md`](docs/plano-reativacao-ia.md) e de aprovação formal. Ver também [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md), [`docs/seguranca-assistente-fiscal.md`](docs/seguranca-assistente-fiscal.md) e [`docs/roteiro-publicacao.md`](docs/roteiro-publicacao.md).
 Cada página exibe premissas, limitações e fontes oficiais na lateral e inclui um bloco
 de metodologia que entra apenas na impressão. O botão **Imprimir ou salvar em PDF** usa a
 impressão do navegador (destino "Salvar como PDF") e leva resultado, metodologia,

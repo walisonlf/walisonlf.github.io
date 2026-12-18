@@ -1,0 +1,247 @@
+# Segurança e privacidade do Assistente Fiscal — modo protegido
+
+- **Data:** 17/12/2026
+- **Responsável técnico:** Walison Leopoldino Ferreira
+- **Status:** documento técnico do estado atual (nada publicado, nada mesclado, IA externa suspensa)
+- **Documentos relacionados:** [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`docs/assistente-fiscal.md`](assistente-fiscal.md)
+
+Este documento registra os controles efetivamente implementados no repositório e as
+lacunas conhecidas. Não declara conformidade jurídica, anonimização total, segurança
+absoluta nem disponibilidade de serviços externos.
+
+## 1. Resumo de controles e lacunas
+
+| Risco / requisito | Controle atual | Estado | Pendência / limite |
+|---|---|---|---|
+| Chamada externa indesejada com IA suspensa | `AI_PUBLIC_ENABLED = "false"` no Worker (503 antes de corpo/pesquisa/provedor) + site compilado com `PUBLIC_IA_ENABLED=false` e sem endpoint | Implementado e testado | Deploy do Worker/site só após aprovação formal |
+| Abuso por origem arbitrária | `Origin` obrigatória em POST/OPTIONS; allowlist `ALLOWED_ORIGIN`; 403 sem Origin permitida | Implementado e testado (fail-closed) | `Origin`/CORS não é autenticação nem rate limit |
+| Dados pessoais em texto livre | 10 padrões de PII rejeitados no Worker em pergunta, histórico, trechos e alertas; erro 400 específico | Implementado e testado | Regex não detecta nomes/endereços/texto livre sem padrão; não declarar remoção total |
+| Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
+| XML de NF-e enviado a terceiros | Leitura exclusivamente local no navegador, sem consentimento/envio; limpeza manual | Implementado e testado | Não substitui validação fiscal/assinatura/SEFAZ |
+| Logs com payload/PII | `[observability]` desativado no `wrangler.toml`; código sem `console.log` de payload | Configurado no repositório | Logs de borda da conta Cloudflare não são auditáveis sem acesso ao painel |
+| Abuso / força bruta / custo | Limitador em memória por isolate (8/min cliente; 40/min instância) | Parcial | Não é durável nem global; Turnstile, quotas e orçamento pendentes |
+| Rate limit durável | Nenhum | Pendente | Especificado no plano de reativação; não habilitar serviço pago sem autorização |
+| Retenção/DPA/LGPD | Não auditados | Pendente | Depende de Cloudflare/NVIDIA e revisão jurídica |
+| Pesquisa externa e fontes | Allowlist HTTPS em `ia-proxy/search.mjs`; validação de saída | Parcial | Só relevante se a IA for reativada; manter rastreabilidade e avisos |
+
+## 2. Arquitetura no modo protegido
+
+- **Site estático (GitHub Pages):** a página `/ferramentas/assistente-fiscal` recebe a base
+  versionada (129 entradas no build atual, cada uma com fonte, data, tipo e link) e roda a
+  busca determinística no navegador. O formulário não usa `localStorage` para perguntas e
+  o histórico fica apenas na memória da aba.
+- **Leitura local de XML:** o arquivo (até 1 MB, uma NF-e por análise) é lido com
+  `fast-xml-parser` no navegador; DTD/ENTITY são rejeitados, o XML precisa ser bem-formado
+  e do modelo 55. A prévia mostra totais e grupos agregados e alertas estruturais; o
+  arquivo e o resumo nunca são enviados enquanto a IA externa estiver suspensa. Botões
+  “Limpar leitura do XML” e “Limpar” apagam a leitura da tela e o estado em memória.
+- **Worker Cloudflare (em modo de bloqueio):** o handler valida origem, responde 204 a
+  `OPTIONS` permitido, 405 a métodos diferentes de POST/OPTIONS e, sem
+  `AI_PUBLIC_ENABLED="true"`, responde 503 a qualquer POST antes de ler o corpo. Nenhuma
+  pesquisa externa ou chamada ao provedor ocorre. A chave `AI_API_KEY`, quando existir no
+  ambiente Cloudflare, é secret do Worker e nunca vai ao navegador.
+- **Fluxo futuro (somente após reativação aprovada):** o navegador recuperaria trechos
+  públicos localmente e, com consentimento granular explícito, enviaria pergunta, até 8
+  mensagens de histórico e até 6 trechos públicos (cada um até 1.600 caracteres) ao Worker,
+  sem XML. O Worker validaria origem, contrato, PII, limite em memória, faria pesquisa
+  externa opcional (allowlist HTTPS), chamaria a NVIDIA e validaria rigidamente a saída
+  antes de devolvê-la. Esse fluxo não está ativo.
+
+## 3. Kill switch server-side (fail-closed)
+
+Implementação em `ia-proxy/handler.mjs`:
+
+```js
+if (String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
+  return responder(503, {
+    erro: 'ia_temporariamente_desativada',
+    mensagem: 'A análise externa assistida está temporariamente suspensa. A consulta local à base WLF continua disponível.',
+  }, cors.headers);
+}
+```
+
+- A verificação ocorre **depois** de validar origem/método (`OPTIONS`/`GET` preservados) e
+  **antes** de ler o corpo, aplicar limite de uso, pesquisar fontes externas ou chamar o
+  provedor.
+- Valores ausentes, `"false"`, `"0"`, `"FALSE"`, espaços ou qualquer outro valor diferente
+  de `"true"` (case-insensitive) mantêm o bloqueio. Não há fallback silencioso para outro
+  provedor.
+- `wrangler.toml` fixa `AI_PUBLIC_ENABLED = "false"`. O site é compilado com
+  `PUBLIC_IA_ENABLED=false` no `.github/workflows/deploy.yml`, e o endpoint do Worker não é
+  embutido na página pública; quando `PUBLIC_IA_ENABLED` não é `"true"`, a página não exibe
+  formulário de envio e mostra o aviso “Modo protegido temporário”.
+- Evidência local: POST direto ao handler real com `AI_PUBLIC_ENABLED="false"`,
+  `WEB_SEARCH_ENABLED="true"` e `fetchImpl` sentinela retornou 503
+  `ia_temporariamente_desativada`, sem eco de sentinela e com **0 chamadas ao provedor**;
+  POST sem `Origin` retornou 403; `GET` 405; `OPTIONS` com origem permitida 204.
+
+## 4. Origem e CORS (fail-closed, sem confundir com autenticação)
+
+- `ALLOWED_ORIGIN` aceita uma ou mais origens separadas por vírgula (padrão
+  `https://wlfsolucoesfiscais.online`).
+- `POST` e `OPTIONS` exigem cabeçalho `Origin` presente e permitido; ausência de `Origin`
+  ou origem estranha recebe **403** `{ "erro": "origem_nao_permitida" }` antes de ler o
+  corpo. Se `ALLOWED_ORIGIN` estiver vazio, só é aceita a mesma origem da URL do Worker
+  (útil em desenvolvimento local); qualquer outro caso é bloqueado.
+- Respostas permitidas incluem `Access-Control-Allow-Origin` apenas para a origem
+  autorizada e `Vary: Origin`; preflight permitido responde 204 com métodos
+  `POST, OPTIONS` e cabeçalho `content-type`.
+- **Limite:** `Origin` é um cabeçalho controlado pelo cliente fora de navegadores e não
+  autentica usuários. CORS/Origin reduz abuso casual por páginas de terceiros, mas não
+  substitui Turnstile, rate limit durável, quotas ou autenticação.
+
+## 5. Contrato e minimização de dados
+
+Limites atuais em `ia-proxy/lib.mjs` (contrato) e `src/lib/assistente-fiscal.ts`
+(cliente):
+
+| Campo | Limite no contrato | Observação |
+|---|---|---|
+| `pergunta` | 1.200 caracteres | Sanitizada (controles removidos, espaços compactados); PII reconhecível rejeitada |
+| `trechos` | 8 no Worker / 6 pelo cliente | ID `^[a-z0-9][a-z0-9_-]{1,159}$` (até 160); título 160, texto 1.600, `fonteNome` 120; `fonteUrl` HTTPS; `tipo` e `data` validados; PII rejeitada em título/texto/fonteNome |
+| `historico` | 8 mensagens | Papéis apenas `user`/`assistant`; conteúdo 1.600 caracteres; PII rejeitada |
+| `documento` (XML) | Não enviado no modo atual | Contrato ainda prevê schema NFE_XML mínimo, sem `naturezaOperacao`; `montarPayloadIA` nem inclui documento e remove `naturezaOperacao` legada por defesa |
+| Corpo HTTP | 48.000 bytes | `content-length` ou leitura acima disso → 413 |
+| `locale` / `schemaVersao` | `pt-BR` / `1` | Valores exatos |
+| Saída | resposta até 4.200 caracteres, até 8 fontes | Validada estruturalmente e por IDs/URLs enviados; `validacaoHumana: true` obrigatório |
+
+**Controles de PII no Worker (`contemDadoPessoal`):** padrões para CPF e CNPJ (com ou sem
+pontuação/espaços), e-mail, telefone com DDD, telefone com rótulo, CEP com rótulo ou
+hífen, chave de acesso/sequência de 44 dígitos, sequência numérica de 10+ dígitos e rótulo
+explícito `CPF`/`CNPJ` seguido de dígitos. A rejeição retorna HTTP 400 com detalhe
+`pergunta_com_dado_pessoal`, `historico_com_dado_pessoal`, `trecho_com_dado_pessoal` ou
+`documento_nfe_invalido` (alertas). O cliente exibe mensagem específica orientando a
+remover os dados.
+
+**Limitações:** a detecção é baseada em padrões e não é um classificador de PII. Nomes
+próprios, endereços, dados de saúde, números sem formato reconhecível ou dados em texto
+livre podem passar; também pode haver falso positivo em números longos legítimos (ex.:
+identificador de norma). Por isso a minimização do contrato (não pedir campos livres,
+não enviar XML, avisos na interface) continua essencial. **Não há promessa de remoção
+total de PII nem de anonimização.**
+
+**Remoção de `naturezaOperacao`:** o campo de texto livre do XML era o principal vetor de
+PII no resumo. Foi removido de `DocumentoNFeIA` e de `extrairResumoNFe`
+(`src/lib/nfe-xml.ts`), de `montarPayloadIA` (que também apaga o campo legado, se
+presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
+`sanitizarNaturezaOperacao` foi removida; a proteção passou a ser a eliminação do campo.
+
+## 6. XML de NF-e: leitura local sem envio
+
+- O arquivo original nunca é transmitido nem armazenado no servidor; a leitura ocorre no
+  navegador (limite de 1 MB, um arquivo por análise, rejeição de DTD/ENTITY, XML
+  bem-formado, modelo 55).
+- A prévia local mostra: modelo, emissão, tipo de operação (entrada/saída/indefinida), UF
+  de origem/destino, quantidade de itens, grupos tributários e valor da NF-e, além de
+  alertas estruturais. Não exibe CNPJ/CPF, nomes, endereços, chave de acesso nem o XML.
+- Não existe checkbox de consentimento de envio de XML, autorização ou promessa de
+  tratamento por Cloudflare/NVIDIA na página; a seção explica que a leitura é local e
+  oferece “Limpar leitura do XML” e “Limpar” (que também restauram o formulário).
+- O leitor é estrutural: não valida assinatura digital, protocolo de autorização, schema
+  oficial completo nem status da NF-e na SEFAZ, e não equivale a validação fiscal.
+- Teste funcional local com `tests/fixtures/nfe-ficticia-55.xml` e variante com CPF, CNPJ,
+  e-mail e número de pedido em texto livre: prévia exibida corretamente, PII não exibida
+  nos campos da prévia/alertas e **0 requisições de rede**; limpeza por botão específico e
+  pelo botão global “Limpar” confirmada.
+
+## 7. Logs e observabilidade
+
+- `wrangler.toml`: `[observability]` com `enabled = false` e
+  `redact_query_string = true`; `[observability.logs]` com `enabled = false`,
+  `invocation_logs = false` e `persist = false`; `[observability.traces]` e
+  `[observability.issues]` com `enabled/persist = false`.
+- O código de `ia-proxy/` não contém chamadas de `console.log/error/warn/info` que
+  registrem payload, pergunta ou PII; erros retornados ao cliente são genéricos e não
+  incluem a chave.
+- **Limitação importante:** logs de borda/analytics da conta Cloudflare não são
+  auditáveis sem acesso ao painel do responsável. A configuração do repositório reduz a
+  coleta no Worker, mas não permite afirmar que a conta não gera registros externos
+  (faturamento, segurança ou borda). Confirmar no painel e revisar DPA/política de
+  retenção antes de reativar.
+
+## 8. Rate limit, Turnstile e abuso
+
+- **Atual:** `criarLimitador` em `ia-proxy/lib.mjs` usa `Map` em memória por isolate
+  (padrão 8 requisições/minuto por cliente — priorizando `cf-connecting-ip` — e 40/minuto
+  por instância). Funciona contra rajadas simples, mas **não é durável nem global**: reinícios
+  de isolate, múltiplas instâncias/regiões ou requisições distribuídas contornam o limite.
+  Não apresentar esse mecanismo como proteção durável.
+- **Especificação para reativação (não implementada):**
+  - Turnstile server-side validado no Worker antes de qualquer leitura de payload ou
+    chamada ao provedor, com secret no Cloudflare e falha fechada.
+  - Rate limit durável/global por IP, sessão e instância (ex.: Durable Objects, KV ou WAF
+    Rate Limiting da Cloudflare — decisão e custo dependem de autorização do responsável).
+  - Quotas diárias e mensais, teto global, orçamento de tokens de entrada/saída e corte
+    automático ao exceder.
+  - Alertas de pico de uso, 429 e custo; kill switch operacional com procedimento e
+    responsável definidos.
+  - Nenhuma credencial, ID de conta, valor de tarifa ou serviço pago foi criado/inventado
+    nesta fase. O passo a passo está em [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md).
+
+## 9. Governança NVIDIA e Cloudflare (pendências externas)
+
+| Item | Situação atual | Necessário antes de reativar |
+|---|---|---|
+| Modelo | `nvidia/nemotron-3.5-super-vl-120b-a12b` (configurado em `wrangler.toml`; lista em `AI_MODEL` permite fallback) | Confirmar disponibilidade, versão, limites e termos vigentes |
+| Endpoint | `https://integrate.api.nvidia.com/v1` (chat/completions em streaming SSE) | Revisar contrato/termos e eventuais mudanças de endpoint |
+| Autenticação | `AI_API_KEY` como secret no Worker Cloudflare; nunca no navegador | Confirmar rotação, escopo e acesso mínimo |
+| Dados que seriam enviados | Pergunta sanitizada, até 8 mensagens de histórico da sessão, até 6 trechos públicos e resultados de pesquisa externa (sem XML no modo atual) | Revisar base legal e necessidade; não reintroduzir XML |
+| Tokens / timeout | `AI_MAX_TOKENS = "6000"`, `AI_TIMEOUT_MS = "150000"`, orçamento de busca e limite de corpo 48.000 bytes | Medir consumo real e definir orçamentos mensais/diários |
+| Custos | Catálogo indicava modelo gratuito na revisão, sem garantia; nenhum valor estimado | Confirmar tarifas oficiais e definir teto/alerta de gasto |
+| Retenção / logs | Não informada/auditada; `[observability]` desativado no repositório | Obter política de retenção/descarte e DPA; confirmar no painel |
+| DPA / LGPD | Não revisado; nenhuma conformidade jurídica declarada | Revisão jurídica de base legal, consentimento granular e transferência internacional |
+| Pesquisa externa | DuckDuckGo HTML + allowlist de domínios HTTPS (`ia-proxy/search.mjs`) | Revisar rastreabilidade, avisos de bloqueio e conformidade |
+
+## 10. Riscos residuais e limitações conhecidas
+
+- Sem acesso ao painel Cloudflare/DNS/Workers, não é possível auditar logs externos,
+  alterar WAF/Turnstile nem verificar se a configuração publicada corresponde ao
+  repositório até o deploy autorizado.
+- O rate limit em memória não protege contra abuso distribuído; sem Turnstile/quotas, a
+  reativação pública não deve ocorrer.
+- O bloqueio de PII é heurístico e cobre formatos reconhecíveis; não cobre nomes,
+  endereços ou texto livre sem padrão. A minimização do contrato é parte do controle.
+- A validação estrutural da saída reduz respostas inventadas, mas não certifica correção
+  jurídica nem substitui validação humana.
+- O Worker continua com `workers_dev = true` e endpoint público no domínio
+  `workers.dev`; enquanto `AI_PUBLIC_ENABLED=false`, o pior caso de POST é 503 sem custo
+  de provedor, mas o endpoint permanece descobrível.
+- O segredo do Radar (`RADAR_PR_TOKEN`) não está configurado neste ambiente; sem ele o
+  workflow do Radar não publica PRs (apenas aviso), e nenhum push direto em `main` ocorre.
+- O HTTP 400 por ID longo está corrigido e testado localmente, mas só pode ser confirmado
+  em produção após reativação autorizada (antes disso o Worker responde 503 pelo kill
+  switch).
+
+## 11. Evidências de verificação (locais, sem push)
+
+- `npm run verify` → EXIT 0: check, **210 testes**, build (152 páginas), 7.194 links e SEO.
+- `npm audit --omit=dev` → 0 vulnerabilidades; `git diff --check` sem erros.
+- `tests/ia-proxy.test.ts`: contrato (IDs até 160, rejeição acima, PII em pergunta,
+  histórico, trechos e alertas, `naturezaOperacao` rejeitada, payload real da base),
+  handler (503 com `AI_PUBLIC_ENABLED` ausente/false/arbitrário antes do provedor e antes
+  de corpo grande, 403 sem Origin, 204 OPTIONS, 405 GET, 429 em memória quando habilitado).
+- `tests/assistente-fiscal.test.ts`: base sem IDs duplicados/inválidos (129 entradas no
+  build, IDs ASCII), resumo XML sem `naturezaOperacao`, defesa contra campo legado,
+  busca/recusa, validação de saída e payload.
+- `tests/worker-privacy-smoke.mjs`: smoke sem provedor (página pública com modo protegido e
+  XML local sem consentimento/endpoint; OPTIONS 204, GET 405, POST 503 sem eco de sentinela).
+- `tests/live-assistant-smoke.mjs`: bloqueado por `ALLOW_LIVE_NVIDIA_TESTS=true`; não
+  executado.
+- Teste funcional local com Edge headless/CDP (`funcional-modo-protegido-report.json` em
+  `C:/Users/tatit/AppData/Local/Temp/opencode/audit/`): 13/13 critérios aprovados, 49
+  combinações de layout (360–1440 px) sem overflow, 655 requisições locais e **0 hosts
+  externos**, Worker local bloqueando 503 sem chamar provedor, XML local com PII fictícia
+  sem exposição e com 0 requisições.
+- Build inspecionado: “Modo protegido temporário” e “Análise local de XML de NF-e”
+  presentes; ausentes `data-assistente-xml-autorizacao`, `data-assistente-xml-consentimento`,
+  “Autorizo o envio”, “Cloudflare/NVIDIA” e o host do Worker.
+
+## 12. Referências
+
+- [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md) — 20 itens e critérios de liberação.
+- [`docs/roteiro-publicacao.md`](roteiro-publicacao.md) — publicação e rollback após aprovação.
+- [`docs/assistente-fiscal.md`](assistente-fiscal.md) — arquitetura e contrato do Assistente.
+- [`docs/auditoria-integral-wlf.md`](auditoria-integral-wlf.md) — auditoria e conciliação com o PR #56.
+- [`ia-proxy/README.md`](../ia-proxy/README.md) — Worker, modelo, testes e limites.
+- [`politica-de-privacidade`](../src/pages/politica-de-privacidade.astro) e
+  [`termos-de-uso`](../src/pages/termos-de-uso.astro) — textos públicos atuais.
