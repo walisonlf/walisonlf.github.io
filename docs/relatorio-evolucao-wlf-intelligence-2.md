@@ -320,5 +320,6 @@ Commits complementares:
 - `e63d7e8` — atualiza testes com vetores SHA-256.
 - `b6d4709` — ajusta testes dos scripts para hashes de 64 caracteres.
 - `70c56e8` — atualiza a explicação pública de integridade.
+- `d5252a2` — reforça a tipagem e a leitura segura das constantes SHA-256.
 
 **Validação pendente desta revisão complementar:** os vetores SHA-256 vazia/“abc” foram conferidos durante a preparação das alterações, mas `npm run verify`, build e testes completos ainda precisam ser executados em ambiente de projeto ou por GitHub Actions. Nenhum resultado de CI é declarado nesta seção.
