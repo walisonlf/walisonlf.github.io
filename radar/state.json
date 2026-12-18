@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-18T00:34:49.457Z",
+  "atualizadoEm": "2026-12-18T09:34:46.268Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -831,6 +831,36 @@
       "publicadoEm": "2026-12-17T23:47:22.000Z",
       "primeiraColeta": "2026-12-18T00:34:49.457Z",
       "arquivo": "src/content/news/2026-12-17-stf-forma-maioria-para-manter-o-cronograma-de-implementacao-da-refor-81699236.md"
+    },
+    "2026-12-17-receita-federal-amplia-lista-de-beneficios-tributarios-da-dirbi-760916a0": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-amplia-lista-de-beneficios-tributarios-da-dirbi",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-amplia-lista-de-beneficios-tributarios-da-dirbi",
+      "chaveTitulo": "receita federal amplia lista de beneficios tributarios da dirbi",
+      "titulo": "Receita Federal amplia lista de benefícios tributários da Dirbi",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-17T21:37:06.000Z",
+      "primeiraColeta": "2026-12-18T09:34:46.268Z",
+      "arquivo": "src/content/news/2026-12-17-receita-federal-amplia-lista-de-beneficios-tributarios-da-dirbi-760916a0.md"
+    },
+    "2026-12-17-receita-federal-comenta-nesta-sexta-feira-18-12-a-arrecadacao-do-mes-8fbb039a": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-comenta-nesta-sexta-feira-18-12-a-arrecadacao-do-mes-de-novembro",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-comenta-nesta-sexta-feira-18-12-a-arrecadacao-do-mes-de-novembro",
+      "chaveTitulo": "receita federal comenta nesta sexta feira 18 12 a arrecadacao do mes de novembro",
+      "titulo": "Receita Federal comenta nesta sexta-feira (18/12) a arrecadação do mês de novembro",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-17T15:27:56.000Z",
+      "primeiraColeta": "2026-12-18T09:34:46.268Z",
+      "arquivo": "src/content/news/2026-12-17-receita-federal-comenta-nesta-sexta-feira-18-12-a-arrecadacao-do-mes-8fbb039a.md"
+    },
+    "2026-12-17-receita-federal-viabiliza-transacoes-tributarias-de-aproximadamente-510f5524": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-viabiliza-transacoes-tributarias-de-aproximadamente-r-30-bilhoes-com-os-grupos-americanas-e-raizen",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-viabiliza-transacoes-tributarias-de-aproximadamente-r-30-bilhoes-com-os-grupos-americanas-e-raizen",
+      "chaveTitulo": "receita federal viabiliza transacoes tributarias de aproximadamente r 30 bilhoes com os grupos americanas e raizen",
+      "titulo": "Receita Federal viabiliza transações tributárias de aproximadamente R$ 30 bilhões com os Grupos Americanas e Raízen",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-17T15:11:00.000Z",
+      "primeiraColeta": "2026-12-18T09:34:46.268Z",
+      "arquivo": "src/content/news/2026-12-17-receita-federal-viabiliza-transacoes-tributarias-de-aproximadamente-510f5524.md"
     }
   }
 }

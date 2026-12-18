@@ -1,7 +1,36 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-18T00:36:18.449Z",
+  "atualizadoEm": "2026-12-18T09:39:06.953Z",
   "entradas": {
+    "104abe467adda0f22fe56245": {
+      "iaVerificacao": "confirmada",
+      "verificado": true,
+      "confianca": "alta",
+      "problemas": [],
+      "trechoApoio": "Acordos promovem recuperação de créditos tributários, encerramento de milhares de processos e fortalecimento da conformidade fiscal.",
+      "modelo": "moonshotai/kimi-k3.1-pro",
+      "verificadoEm": "2026-12-18T09:39:06.953Z"
+    },
+    "1405b0d6745b38fb43767046": {
+      "iaVerificacao": "confirmada",
+      "verificado": true,
+      "confianca": "alta",
+      "problemas": [],
+      "trechoApoio": "Receita Federal comenta nesta sexta-feira (18/12) a arrecadação do mês de novembro Coletiva será realizada, às 11h, com transmissão ao vivo pelo YouTube.",
+      "modelo": "moonshotai/kimi-k3.1-pro",
+      "verificadoEm": "2026-12-18T09:37:30.459Z"
+    },
+    "de82cd67d16aa538b525d1e3": {
+      "iaVerificacao": "parcial",
+      "verificado": false,
+      "confianca": "alta",
+      "problemas": [
+        "A ficha indica \"Serviços\" como público afetado, mas o texto oficial não especifica quem está obrigado ou quais setores são abrangidos."
+      ],
+      "trechoApoio": "Atualização inclui 38 novos itens na declaração, contempla a Contribuição sobre Bens e Serviços (CBS) e estabelece novas obrigações a partir de janeiro de 2027.",
+      "modelo": "moonshotai/kimi-k3.1-pro",
+      "verificadoEm": "2026-12-18T09:35:47.273Z"
+    },
     "6b88b1d115cf3d0183ddfc7f": {
       "iaVerificacao": "confirmada",
       "verificado": true,
