@@ -79,20 +79,21 @@ persistência de conversas, armazenamento local ou sincronização entre disposi
   `"false"`.
 - **Pesquisa-only:** `POST /pesquisar` tem kill switch independente
   `WEB_SEARCH_ENABLED`, aceita somente o objeto `{consulta}` (até 400 caracteres), recusa
-  PII reconhecível, limita 4/min por cliente e 30/min por isolate e devolve até quatro
-  fontes HTTPS da allowlist. Não recebe histórico/arquivos e não chama IA. O limitador é
-  por memória do isolate, não durável nem global.
+  PII reconhecível, limita 4/min por cliente e 30/min global via Durable Object SQLite e
+  devolve até quatro fontes HTTPS da allowlist. Não recebe histórico/arquivos e não chama IA.
+  Smoke real de 18/12/2026 confirmou pesquisa externa operacional.
 - **Métodos:** `OPTIONS` permitido → 204 com cabeçalhos CORS; `GET`/outros → 405 com
   `Allow: POST, OPTIONS`; apenas `POST` chega ao processamento (quando habilitado).
 - **Rate limit durável:** binding `WLF_RATE_LIMITER` para Durable Objects com SQLite.
   Pesquisa: 4/min por cliente e 30/min global; generativa: 8/min por cliente e 40/min
   global. A chave do cliente é um SHA-256 do identificador de origem; não é persistido IP
   em claro. O armazenamento guarda apenas rota, início da janela e contador — nunca
-  pergunta, histórico, documentos ou conteúdo fiscal.
+  pergunta, histórico, documentos ou conteúdo fiscal. A classe usa RPC `consume()` e
+  SQLite; um alarm remove contadores após inatividade.
 - **Falha fechada:** com `REQUIRE_DURABLE_RATE_LIMITER=true`, ausência do binding ou erro
   no Durable Object resulta em HTTP 503. Não há downgrade silencioso para Map em memória
-  em produção. Os testes automatizados usam um namespace simulado; o smoke no Worker
-  publicado ainda precisa comprovar a integração real.
+  em produção. Além dos testes automatizados, o smoke publicado em 18/12/2026 aprovou
+  pesquisa HTTPS permitida e bloqueio generativo sem chamar modelo.
 - **PII:** `PADROES_DADO_PESSOAL` (10 padrões: CPF, CNPJ, e-mail, telefone com DDD,
   telefone com rótulo, CEP com rótulo, CEP pontuado, chave de acesso de 44 dígitos,
   sequência numérica de 10+ dígitos e rótulo CPF/CNPJ) rejeita dados em
@@ -185,9 +186,10 @@ concluído sem evidência externa.
   alertas, `naturezaOperacao` rejeitada, payload real da base, kill switch (ausente, false
   ou arbitrário → 503 sem provedor), origem ausente → 403, CORS, métodos, timeout, falhas
   do provedor e proteção da chave. Usam `fetch` simulado; não executam inferência real.
-- `tests/worker-privacy-smoke.mjs`: smoke do deploy. Verifica consulta local/XML local,
+- `tests/worker-privacy-smoke.mjs`: smoke real do deploy. Verifica consulta local/XML local,
   autorização explícita no HTML, pesquisa externa **real** por fonte HTTPS permitida e
-  bloqueio da IA generativa na rota `POST /` (503 sem eco de sentinela). Não chama NVIDIA.
+  bloqueio da IA generativa na rota `POST /` (503 sem eco de sentinela). O deploy de
+  18/12/2026 foi aprovado: pesquisa externa respondeu corretamente e nenhum modelo foi chamado.
 - `tests/live-assistant-smoke.mjs`: único teste real com NVIDIA. Exige
   `ALLOW_LIVE_NVIDIA_TESTS=true`, não é executado por `npm test` nem pelos workflows atuais
   e só deve rodar após aprovação formal e cumprimento do plano de reativação. Inclui a
