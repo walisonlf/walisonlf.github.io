@@ -96,16 +96,19 @@ const ENV = {
   AI_API_KEY: 'chave-de-teste-nao-real',
   AI_BASE_URL: 'https://integrate.api.nvidia.com/v1',
   AI_MODEL: 'modelo-de-teste',
+  AI_PROVIDER: 'nvidia',
+  AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED: 'true',
   ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
   // A maioria dos testes cobre o fluxo habilitado em ambiente isolado; os
   // testes de contenção sobrescrevem ou removem esta flag.
   AI_PUBLIC_ENABLED: 'true',
 };
 
-function requisicao(corpo: unknown, extras: { origins?: string; method?: string; url?: string } = {}) {
+function requisicao(corpo: unknown, extras: { origins?: string; method?: string; url?: string; ip?: string } = {}) {
   const method = extras.method ?? 'POST';
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   if (extras.origins) headers.origin = extras.origins;
+  if (extras.ip) headers['cf-connecting-ip'] = extras.ip;
   return new Request(extras.url ?? 'https://proxy.wlf.example/api/assistente', {
     method,
     headers,
@@ -677,6 +680,8 @@ test('proxy: handler trata métodos, CORS, payload, corpo grande e ausência de 
     fetchImpl: fetchSimulado as unknown as typeof fetch,
     env: {
       AI_PUBLIC_ENABLED: 'true',
+      AI_PROVIDER: 'nvidia',
+      AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED: 'true',
       AI_BASE_URL: ENV.AI_BASE_URL,
       AI_MODEL: ENV.AI_MODEL,
       ALLOWED_ORIGIN: ENV.ALLOWED_ORIGIN,
@@ -748,6 +753,152 @@ test('proxy: kill switch bloqueia POST sem ler corpo, pesquisar ou chamar o prov
   const get = await handlerBloqueado(requisicao(PAYLOAD, { method: 'GET', origins: 'https://wlfsolucoesfiscais.online' }));
   assert.equal(get.status, 405);
   assert.equal(chamadas.length, 0);
+});
+
+
+test('proxy: Workers AI usa binding sem chave externa e nunca dispara pesquisa pública automática', async () => {
+  const chamadasIA = [];
+  let chamadasPesquisa = 0;
+  const env = {
+    ...ENV,
+    AI_PROVIDER: 'cloudflare',
+    AI_MODEL: '@cf/google/gemma-4-26b-a4b-it',
+    AI_API_KEY: undefined,
+    AI_BASE_URL: undefined,
+    AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED: undefined,
+    WEB_SEARCH_ENABLED: 'true',
+    AI: {
+      run: async (modelo, opcoes) => {
+        chamadasIA.push({ modelo, opcoes });
+        return {
+          response: JSON.stringify(SAIDA),
+          usage: { input_tokens: 210, output_tokens: 90 },
+        };
+      },
+    },
+  };
+  const handler = criarHandler({
+    env,
+    pesquisarImpl: async () => {
+      chamadasPesquisa += 1;
+      throw new Error('A rota generativa não pode consultar a web.');
+    },
+    agora: () => 8000,
+  });
+
+  const response = await handler(requisicao(PAYLOAD, {
+    origins: 'https://wlfsolucoesfiscais.online',
+  }));
+  assert.equal(response.status, 200);
+  const json = await response.json();
+  assert.deepEqual(json.resposta, SAIDA);
+  assert.equal(json.modelo, '@cf/google/gemma-4-26b-a4b-it');
+  assert.deepEqual(json.uso, { tokensEntrada: 210, tokensSaida: 90 });
+  assert.deepEqual(json.fontesExternas, []);
+  assert.deepEqual(json.fontesExternasEncontradas, []);
+  assert.equal(json.pesquisaExterna, false);
+  assert.equal(chamadasPesquisa, 0);
+  assert.equal(chamadasIA.length, 1);
+  assert.equal(chamadasIA[0]?.modelo, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(chamadasIA[0]?.opcoes.stream, false);
+  assert.equal(chamadasIA[0]?.opcoes.store, false);
+  assert.equal(chamadasIA[0]?.opcoes.max_completion_tokens, 6000);
+  assert.equal('response_format' in (chamadasIA[0]?.opcoes ?? {}), false);
+});
+
+test('proxy: bloqueia provedor NVIDIA sem confirmação de assinatura de produção', async () => {
+  let chamadas = 0;
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED: undefined,
+    },
+    fetchImpl: async () => {
+      chamadas += 1;
+      return respostaProvedor(JSON.stringify(SAIDA));
+    },
+  });
+
+  const response = await handler(requisicao(PAYLOAD, {
+    origins: 'https://wlfsolucoesfiscais.online',
+  }));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).erro, 'provedor_nao_autorizado_para_producao');
+  assert.equal(chamadas, 0);
+});
+
+test('proxy: falha fechada quando o rate limit durável é obrigatório e o binding está ausente', async () => {
+  let chamadas = 0;
+  const handler = criarHandler({
+    env: { ...ENV, REQUIRE_DURABLE_RATE_LIMITER: 'true' },
+    fetchImpl: async () => {
+      chamadas += 1;
+      return respostaProvedor(JSON.stringify(SAIDA));
+    },
+  });
+  const response = await handler(requisicao(PAYLOAD, {
+    origins: 'https://wlfsolucoesfiscais.online',
+  }));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).erro, 'limitador_indisponivel');
+  assert.equal(chamadas, 0);
+});
+
+test('proxy: pesquisa pública usa o limitador durável por cliente sem persistir IP em claro', async () => {
+  const nomes = [];
+  const contadores = new Map();
+  const namespace = {
+    idFromName(nome) {
+      nomes.push(nome);
+      return nome;
+    },
+    get(id) {
+      return {
+        fetch: async (request) => {
+          const body = await request.json();
+          const inicio = Math.floor(body.now / body.windowMs) * body.windowMs;
+          const chave = id + ':' + body.route + ':' + inicio;
+          const count = contadores.get(chave) ?? 0;
+          if (count >= body.limit) {
+            return Response.json({
+              allowed: false,
+              retryAfter: Math.ceil((inicio + body.windowMs - body.now) / 1000),
+            });
+          }
+          contadores.set(chave, count + 1);
+          return Response.json({ allowed: true, count: count + 1 });
+        },
+      };
+    },
+  };
+  let pesquisas = 0;
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      WEB_SEARCH_ENABLED: 'true',
+      REQUIRE_DURABLE_RATE_LIMITER: 'true',
+      WLF_RATE_LIMITER: namespace,
+    },
+    agora: () => 120000,
+    pesquisarImpl: async () => {
+      pesquisas += 1;
+      return [];
+    },
+  });
+
+  const pedir = () => handler(requisicao({ consulta: 'IBS e CBS' }, {
+    origins: 'https://wlfsolucoesfiscais.online',
+    url: 'https://proxy.wlf.example/pesquisar',
+    ip: '203.0.113.10',
+  }));
+  for (let i = 0; i < 4; i += 1) assert.equal((await pedir()).status, 200);
+  const bloqueada = await pedir();
+  assert.equal(bloqueada.status, 429);
+  assert.equal(bloqueada.headers.get('retry-after'), '60');
+  assert.equal(pesquisas, 4);
+  assert.ok(nomes.every((nome) => !nome.includes('203.0.113.10')));
+  assert.ok(nomes.some((nome) => /cliente:[a-f0-9]{64}$/.test(nome)));
+  assert.ok(nomes.some((nome) => /pesquisa:global$/.test(nome)));
 });
 
 test('proxy: handler aplica limite, propaga falha do provedor e rejeita saída inválida', async () => {
