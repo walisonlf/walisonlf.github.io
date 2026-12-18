@@ -189,6 +189,22 @@ test('Scripts · Classificação: compara versões e diferença redação de est
   const cmpRedacao = compararClassificacao(atual, redacao);
   assert.equal(cmpRedacao.estruturalMudou, false);
   assert.equal(cmpRedacao.descricoesDiferentes, 1);
+  assert.deepEqual(cmpRedacao.descricoesAlteradas, [{
+    tipo: 'cClassTrib',
+    codigo: '000001',
+    de: 'Integral',
+    para: 'Integral (redação nova)',
+  }]);
+
+  const gruposCstRedacao = JSON.parse(JSON.stringify(GRUPOS_BASE));
+  gruposCstRedacao[0].NomeCst = 'CST com redação atualizada';
+  const cmpCstRedacao = compararClassificacao(
+    atual,
+    extrairClassificacaoHtml(htmlClassificacao(gruposCstRedacao)),
+  );
+  assert.equal(cmpCstRedacao.descricoesDiferentes, 1);
+  assert.equal(cmpCstRedacao.descricoesAlteradas[0]?.tipo, 'CST');
+  assert.equal(cmpCstRedacao.descricoesAlteradas[0]?.codigo, '000');
 
   const gruposNovos = JSON.parse(JSON.stringify(GRUPOS_BASE));
   gruposNovos[0].ClassificacoesTributarias.push({ CodClassTrib: '000003', Cst: '000', NomeReduzido: 'Novo código' });
