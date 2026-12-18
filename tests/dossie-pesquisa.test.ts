@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CHAVE_DOSSIE_PESQUISA,
+  LIMITE_ARQUIVO_DOSSIE,
   LIMITE_FONTES_DOSSIE,
   adicionarFonteDossie,
+  exportarDossiePesquisa,
+  importarDossiePesquisa,
   limparDossiePesquisa,
   lerDossiePesquisa,
   removerFonteDossie,
@@ -102,6 +105,66 @@ test('dossiê local: limita a 50 referências e rejeita a 51ª', () => {
   assert.equal(excedente.ok, false);
   assert.equal(excedente.motivo, 'limite_atingido');
   assert.equal(lerDossiePesquisa(storage).length, LIMITE_FONTES_DOSSIE);
+});
+
+test('dossiê local: exporta somente referências permitidas em pacote versionado', () => {
+  const storage = new MemoriaStorage();
+  adicionarFonteDossie(storage, {
+    ...fonte('exportada'),
+    consulta: 'pergunta privada',
+    xml: '<NFe>não exportar</NFe>',
+  });
+  const pacote = JSON.parse(exportarDossiePesquisa(storage, '2026-12-18T12:00:00.000Z'));
+  assert.equal(pacote.formato, 'wlf-dossie-pesquisa');
+  assert.equal(pacote.versao, 1);
+  assert.equal(pacote.fontes.length, 1);
+  assert.equal('consulta' in pacote.fontes[0], false);
+  assert.equal('xml' in pacote.fontes[0], false);
+});
+
+test('dossiê local: importa, valida, mescla e preserva data de consulta', () => {
+  const storage = new MemoriaStorage();
+  const consultadoEm = '2026-12-18T10:30:00.000Z';
+  const pacote = {
+    formato: 'wlf-dossie-pesquisa',
+    versao: 1,
+    exportadoEm: '2026-12-18T11:00:00.000Z',
+    fontes: [
+      { ...fonte('importada'), categoria: 'externa', consultadoEm, dadosPrivados: 'não gravar' },
+      { ...fonte('importada'), categoria: 'externa', consultadoEm },
+      { ...fonte('url-invalida'), urlFonte: 'javascript:alert(1)', hrefWlf: null },
+    ],
+  };
+  const resultado = importarDossiePesquisa(storage, JSON.stringify(pacote));
+  assert.equal(resultado.ok, true);
+  assert.equal(resultado.importadas, 1);
+  assert.equal(resultado.ignoradas, 2);
+  assert.equal(lerDossiePesquisa(storage)[0]?.consultadoEm, consultadoEm);
+  const bruto = storage.getItem(CHAVE_DOSSIE_PESQUISA) ?? '';
+  assert.equal(bruto.includes('dadosPrivados'), false);
+});
+
+test('dossiê local: rejeita arquivos grandes, JSON inválido e formatos desconhecidos', () => {
+  const storage = new MemoriaStorage();
+  assert.equal(importarDossiePesquisa(storage, '{invalido').motivo, 'json_invalido');
+  assert.equal(importarDossiePesquisa(storage, JSON.stringify({ fontes: [] })).motivo, 'formato_invalido');
+  assert.equal(importarDossiePesquisa(storage, 'x'.repeat(LIMITE_ARQUIVO_DOSSIE + 1)).motivo, 'arquivo_grande');
+});
+
+test('dossiê local: importa somente até o limite de 50 referências', () => {
+  const storage = new MemoriaStorage();
+  for (let i = 0; i < 48; i += 1) adicionarFonteDossie(storage, fonte('existente-' + i));
+  const pacote = {
+    formato: 'wlf-dossie-pesquisa',
+    versao: 1,
+    exportadoEm: '2026-12-18T12:00:00.000Z',
+    fontes: Array.from({ length: 5 }, (_, i) => fonte('nova-' + i)),
+  };
+  const resultado = importarDossiePesquisa(storage, JSON.stringify(pacote));
+  assert.equal(resultado.importadas, 2);
+  assert.equal(resultado.ignoradas, 3);
+  assert.equal(resultado.limiteAtingido, true);
+  assert.equal(resultado.total, LIMITE_FONTES_DOSSIE);
 });
 
 test('dossiê local: trata armazenamento corrompido ou indisponível sem quebrar a página', () => {
