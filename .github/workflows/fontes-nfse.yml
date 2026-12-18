@@ -5,6 +5,14 @@ name: Fontes oficiais · NFS-e (Portal Nacional)
 # Se a fonte falhar ou mudar de formato, o job falha visivelmente sem alterar dados.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/fontes-cfop.yml'
+      - '.github/workflows/fontes-sped.yml'
+      - '.github/workflows/fontes-nfse.yml'
+      - 'scripts/tabelas/fontes-core.mjs'
+      - 'scripts/tabelas/monitorar-fontes.mjs'
   schedule:
     - cron: '37 5 * * 1'
   workflow_dispatch:
