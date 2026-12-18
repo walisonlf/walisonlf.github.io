@@ -25,7 +25,6 @@ export type TipoEntradaAssistente =
   | 'glossario'
   | 'radar'
   | 'analise_juridica'
-  | 'caso'
   | 'plano'
   | 'central';
 
@@ -53,7 +52,6 @@ export const ROTULOS_TIPO_ASSISTENTE: Record<TipoEntradaAssistente, string> = {
   glossario: 'Glossário WLF',
   radar: 'Publicação oficial monitorada',
   analise_juridica: 'Análise jurídica complementar (fonte externa)',
-  caso: 'Caso demonstrativo fictício',
   plano: 'Plano e escopo WLF',
   central: 'Central de Inteligência Fiscal',
 };
@@ -196,7 +194,6 @@ const PRIORIDADE_TIPO: Record<TipoEntradaAssistente, number> = {
   plano: 4,
   radar: 5,
   analise_juridica: 5,
-  caso: 6,
 };
 
 function camposDaEntrada(entrada: EntradaAssistente) {

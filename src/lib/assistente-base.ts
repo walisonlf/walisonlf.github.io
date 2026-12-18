@@ -2,13 +2,12 @@
  * WLF — Montagem da base de conhecimento do Assistente Fiscal.
  *
  * Reaproveita conteúdo versionado do site (Reforma, guias, glossário,
- * Central, casos demonstrativos, planos e Radar) em vez de duplicar textos.
+ * Central, planos e Radar) em vez de duplicar textos.
  * A saída é uma lista de trechos literais e limitados, cada um com página
  * interna, fonte, data e tipo de informação.
  */
 
 import { planos } from '../config/planos.ts';
-import { casosPraticos } from '../data/casos-praticos.ts';
 import { departamentosCentral } from '../data/central-inteligencia.ts';
 import { guias } from '../data/guias.ts';
 import { conteudoGuias } from '../data/guias-conteudo.ts';
@@ -289,25 +288,6 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
       tipo: 'central',
       data: departamento.revisao,
       termos: [departamento.nome, departamento.publico, 'departamento', 'rotina fiscal'],
-    });
-  }
-
-  // Casos demonstrativos — sempre marcados como fictícios.
-  for (const caso of casosPraticos) {
-    base.push({
-      id: `caso-${caso.slug}`,
-      titulo: `Caso demonstrativo fictício — ${caso.titulo}`,
-      texto: limitarTexto(
-        `Cenário fictício para explicar um método de análise. ${caso.resumo} ` +
-          `Problema: ${caso.problema} Recomendações: ${caso.recomendacao.slice(0, 2).join(' ')}`,
-      ),
-      href: `/casos-praticos/${caso.slug}`,
-      fonteNome: 'WLF — Caso demonstrativo fictício',
-      fonteUrl: `/casos-praticos/${caso.slug}`,
-      fonteOficial: fonteOficial(caso.fontes[0]?.url),
-      tipo: 'caso',
-      data: caso.revisao,
-      termos: [caso.tema, caso.segmento, 'caso', 'exemplo', 'demonstrativo'],
     });
   }
 
