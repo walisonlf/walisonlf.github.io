@@ -768,7 +768,7 @@ test('proxy: Workers AI usa binding sem chave externa e nunca dispara pesquisa p
     AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED: undefined,
     WEB_SEARCH_ENABLED: 'true',
     AI: {
-      run: async (modelo, opcoes) => {
+      run: async (modelo: string, opcoes: Record<string, any>) => {
         chamadasIA.push({ modelo, opcoes });
         return {
           response: JSON.stringify(SAIDA),
