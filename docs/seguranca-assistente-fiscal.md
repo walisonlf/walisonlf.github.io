@@ -1,8 +1,8 @@
-# Segurança e privacidade do Assistente Fiscal — modo protegido
+# Segurança e privacidade da Pesquisa Tributária WLF
 
 - **Data:** 18/12/2026 (atualizado após a missão da plataforma local de análise tributária)
 - **Responsável técnico:** Walison Leopoldino Ferreira
-- **Status:** documento técnico do estado publicado em 18/12/2026 (site e Worker implantados; smoke test pós-deploy aprovado; IA externa suspensa)
+- **Status:** documento técnico do estado publicado em 18/12/2026 (site e Worker implantados; pesquisa pública real validada; cliente sem integração generativa)
 - **Documentos relacionados:** [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`docs/assistente-fiscal.md`](assistente-fiscal.md)
 
 Este documento registra os controles efetivamente implementados no repositório e as
@@ -13,7 +13,7 @@ absoluta nem disponibilidade de serviços externos.
 
 | Risco / requisito | Controle atual | Estado | Pendência / limite |
 |---|---|---|---|
-| Publicação com pesquisa pública separada | `POST /pesquisar` é independente, exige checkbox não pré-marcado e envia somente a pergunta atual (até 400 caracteres); `POST /` permanece bloqueado por `AI_PUBLIC_ENABLED=false` | Implementado; smoke de pesquisa externa real incluído no deploy | Retenção de DuckDuckGo/sites de destino não auditada; IA generativa continua suspensa |
+| Publicação com pesquisa pública separada | `POST /pesquisar` é independente, exige checkbox não pré-marcado e envia somente a pergunta atual (até 400 caracteres); a interface não possui cliente generativo e `POST /` permanece bloqueado por `AI_PUBLIC_ENABLED=false` | Implementado; smoke de pesquisa externa real incluído no deploy | Retenção de DuckDuckGo/sites de destino não auditada; IA generativa continua suspensa |
 | Abuso por origem arbitrária | `Origin` obrigatória em POST/OPTIONS; allowlist `ALLOWED_ORIGIN`; 403 sem Origin permitida | Implementado e testado (fail-closed) | `Origin`/CORS não é autenticação nem rate limit |
 | Dados pessoais em texto livre | 10 padrões de PII rejeitados no Worker em pergunta, histórico, trechos e alertas; erro 400 específico | Implementado e testado | Regex não detecta nomes/endereços/texto livre sem padrão; não declarar remoção total |
 | Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
@@ -41,7 +41,7 @@ absoluta nem disponibilidade de serviços externos.
   `fast-xml-parser` no navegador; DTD/ENTITY são rejeitados, o XML precisa ser bem-formado
   e do modelo 55. A prévia mostra totais e grupos agregados e alertas estruturais, e a
   análise da atividade confere NCM, CST de IBS/CBS e cClassTrib contra as tabelas oficiais;
-  o arquivo e o resumo nunca são enviados enquanto a IA externa estiver suspensa. Botões
+  o arquivo e o resumo são processados exclusivamente no navegador; não há fluxo generativo no cliente. Botões
   “Limpar leitura do XML” e “Limpar” apagam a leitura da tela e o estado em memória.
 - **Auditoria local de CSV:** um arquivo por vez (até 1 MB e 2.000 linhas), lido no
   navegador, sem armazenamento nem envio. Colunas não reconhecidas e possíveis dados
@@ -202,11 +202,11 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
 | Modelo | `@cf/google/gemma-4-26b-a4b-it` configurado no binding `AI` do PR de preparação; IA pública continua bloqueada | Confirmar disponibilidade, limites, qualidade fiscal e termos/licença |
 | Endpoint | Binding interno `env.AI.run()`; sem URL externa e sem chave NVIDIA | Validar comportamento, disponibilidade e limites na conta |
 | Autenticação | Binding Cloudflare Workers AI; caminho NVIDIA legado exige confirmação explícita de assinatura de produção | Confirmar permissões mínimas e impedir uso de chave de avaliação em produção |
-| Dados que seriam enviados | Pergunta sanitizada, até 8 mensagens de histórico e até 6 trechos públicos locais; nenhum XML/CSV/SPED; a geração não inicia pesquisa externa | Checkbox por chamada preparado na interface; falta revisão LGPD, registro/versionamento do aceite e validação antes do primeiro envio |
+| Dados que seriam enviados | Pergunta sanitizada, até 8 mensagens de histórico e até 6 trechos públicos locais; nenhum XML/CSV/SPED; a geração não inicia pesquisa externa | Não existe consentimento generativo nem cliente de modelo na interface pública; qualquer reintrodução exigiria nova decisão e revisão completa |
 | Tokens / timeout | `AI_MAX_TOKENS = "6000"`; `AI.run()` ainda não tem timeout/cancelamento validado; corpo limitado a 48.000 bytes | Medir uso e latência; definir timeout, orçamentos por chamada/dia/mês e comportamento de cancelamento |
 | Custos | Modelo possui preço público por token; nenhum consumo real foi medido nem teto configurado | Confirmar preço no painel, definir teto e alertas; não prometer custo zero |
 | Retenção / logs | Cloudflare documenta zero data retention para inferência padrão não stateful e não uso de conteúdo para treinamento, com exceções e metadados operacionais; configuração local desativa observabilidade | Revisar contrato/DPA, exceções, logs externos da conta e retenção; confirmar no painel |
-| DPA / LGPD | Não revisado; nenhuma conformidade jurídica declarada. A interface já contém consentimento específico por chamada, mas sem trilha auditável versionada | Revisão jurídica de base legal, texto/registro do consentimento e transferência internacional |
+| DPA / LGPD | Não revisado; nenhuma conformidade jurídica declarada. A interface pública não oferece IA generativa nem coleta consentimento para envio a modelo | Revisão jurídica de base legal, texto/registro do consentimento e transferência internacional |
 | Pesquisa externa | DuckDuckGo HTML + allowlist de domínios HTTPS (`ia-proxy/search.mjs`) | Revisar rastreabilidade, avisos de bloqueio e conformidade |
 
 ## 10. Riscos residuais e limitações conhecidas
