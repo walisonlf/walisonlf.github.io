@@ -1,4 +1,7 @@
 import {
+  LIMITE_ARQUIVO_DOSSIE,
+  exportarDossiePesquisa,
+  importarDossiePesquisa,
   limparDossiePesquisa,
   lerDossiePesquisa,
   removerFonteDossie,
@@ -49,6 +52,9 @@ function iniciarDossie(): void {
   const contador = raiz.querySelector<HTMLElement>('[data-dossie-contador]');
   const status = raiz.querySelector<HTMLElement>('[data-dossie-status]');
   const imprimir = raiz.querySelector<HTMLButtonElement>('[data-dossie-imprimir]');
+  const exportar = raiz.querySelector<HTMLButtonElement>('[data-dossie-exportar]');
+  const importar = raiz.querySelector<HTMLButtonElement>('[data-dossie-importar]');
+  const arquivo = raiz.querySelector<HTMLInputElement>('[data-dossie-arquivo]');
   const limpar = raiz.querySelector<HTMLButtonElement>('[data-dossie-limpar]');
 
   function obterStorage(): StorageDossie | null {
@@ -106,13 +112,14 @@ function iniciarDossie(): void {
   }
 
   function atualizar(): void {
-    if (!lista || !vazio || !contador || !imprimir || !limpar) return;
+    if (!lista || !vazio || !contador || !imprimir || !exportar || !limpar) return;
     const storage = obterStorage();
     if (!storage) {
       lista.replaceChildren();
       vazio.hidden = false;
       contador.textContent = 'Armazenamento local indisponível.';
       imprimir.disabled = true;
+      exportar.disabled = true;
       limpar.disabled = true;
       mostrarStatus('Este navegador bloqueou o armazenamento local. Verifique as permissões de privacidade.');
       return;
@@ -123,8 +130,67 @@ function iniciarDossie(): void {
     vazio.hidden = fontes.length > 0;
     contador.textContent = fontes.length + (fontes.length === 1 ? ' referência salva neste navegador.' : ' referências salvas neste navegador.');
     imprimir.disabled = fontes.length === 0;
+    exportar.disabled = fontes.length === 0;
     limpar.disabled = fontes.length === 0;
   }
+
+  exportar?.addEventListener('click', () => {
+    const storage = obterStorage();
+    if (!storage) return mostrarStatus('O armazenamento local está indisponível neste navegador.');
+    try {
+      const conteudo = exportarDossiePesquisa(storage);
+      const arquivoJson = new Blob([conteudo], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(arquivoJson);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'wlf-dossie-pesquisa-' + new Date().toISOString().slice(0, 10) + '.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      mostrarStatus('Cópia JSON exportada. O arquivo contém somente as referências selecionadas.');
+    } catch {
+      mostrarStatus('Não foi possível exportar o dossiê neste navegador.');
+    }
+  });
+
+  importar?.addEventListener('click', () => arquivo?.click());
+
+  arquivo?.addEventListener('change', async () => {
+    const selecionado = arquivo.files?.[0];
+    if (!selecionado) return;
+    const storage = obterStorage();
+    if (!storage) {
+      mostrarStatus('O armazenamento local está indisponível neste navegador.');
+      arquivo.value = '';
+      return;
+    }
+    if (selecionado.size > LIMITE_ARQUIVO_DOSSIE) {
+      mostrarStatus('O arquivo ultrapassa o limite de 250 KB.');
+      arquivo.value = '';
+      return;
+    }
+    try {
+      const conteudo = await selecionado.text();
+      const resultado = importarDossiePesquisa(storage, conteudo);
+      if (!resultado.ok) {
+        const mensagens = {
+          arquivo_grande: 'O arquivo ultrapassa o limite de 250 KB.',
+          json_invalido: 'O arquivo não contém um JSON válido.',
+          formato_invalido: 'O arquivo não é um Dossiê de Pesquisa WLF compatível.',
+          armazenamento_indisponivel: 'Não foi possível gravar as referências neste navegador.',
+        };
+        mostrarStatus(mensagens[resultado.motivo ?? 'formato_invalido']);
+        return;
+      }
+      atualizar();
+      mostrarStatus(resultado.importadas + ' referência(s) importada(s); '
+        + resultado.ignoradas + ' ignorada(s) por duplicidade, formato ou limite.'
+        + (resultado.limiteAtingido ? ' O limite de 50 referências foi atingido.' : ''));
+    } catch {
+      mostrarStatus('Não foi possível ler o arquivo selecionado.');
+    } finally {
+      arquivo.value = '';
+    }
+  });
 
   imprimir?.addEventListener('click', () => {
     const storage = obterStorage();
