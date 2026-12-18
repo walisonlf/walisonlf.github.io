@@ -111,11 +111,11 @@ const assistantResponse = await fetch(new URL('/ferramentas/assistente-fiscal', 
 });
 assert.equal(assistantResponse.status, 200, 'Assistente Fiscal indisponível.');
 const assistantHtml = await assistantResponse.text();
-assert.match(assistantHtml, /Modo protegido/i, 'Aviso de modo protegido ausente no Assistente.');
-assert.match(assistantHtml, /pesquisa pública externa/i, 'Pesquisa externa opcional não está descrita no Assistente.');
-assert.match(assistantHtml, /XML.{0,30}CSV.{0,30}SPED não são enviados/i, 'Limite de envio de arquivos não está explícito no Assistente.');
-assert.doesNotMatch(assistantHtml, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|API_KEY\s*[:=]|sk-[A-Za-z0-9]{20,}/i, 'Configuração interna ou possível segredo vazou no HTML público.');
-console.log('APROVADO: Assistente publica avisos de privacidade e não expõe nomes de configuração/segredos.');
+assert.match(assistantHtml, /Pesquisa protegida/i, 'Aviso de pesquisa protegida ausente na Pesquisa Tributária.');
+assert.match(assistantHtml, /pesquisa pública externa/i, 'Pesquisa externa opcional não está descrita na Pesquisa Tributária.');
+assert.match(assistantHtml, /XML, CSV e arquivos SPED são lidos exclusivamente no navegador/i, 'Processamento local de arquivos não está explícito na Pesquisa Tributária.');
+assert.doesNotMatch(assistantHtml, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|data-assistente-ia|Workers AI|API_KEY\s*[:=]|sk-[A-Za-z0-9]{20,}/i, 'Integração generativa, configuração interna ou possível segredo apareceu no HTML público.');
+console.log('APROVADO: Pesquisa Tributária publica controles de privacidade, não oferece IA generativa e não expõe configurações/segredos.');
 
 
 const preflight = await fetch(endpoint, {
