@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validarPayload as validarPayloadProxy } from '../ia-proxy/lib.mjs';
+import { criarHandler } from '../ia-proxy/handler.mjs';
 
 import { montarBaseAssistente, type NoticiaBaseAssistente } from '../src/lib/assistente-base.ts';
 import { extrairResumoNFe } from '../src/lib/nfe-xml.ts';
@@ -442,4 +443,142 @@ test('assistente: toda entrada da base tem origem verificável e não há duplic
   assert.equal(resultado.encontrou, true);
   assert.ok(resultado.entradas.length <= 3);
   assert.ok(resultado.resposta.includes(resultado.entradas[0]!.titulo));
+});
+
+test('pesquisa pública externa funciona separada da IA generativa e retorna apenas fontes permitidas', async () => {
+  let consultaRecebida = '';
+  const handler = criarHandler({
+    env: {
+      ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
+      WEB_SEARCH_ENABLED: 'true',
+      AI_PUBLIC_ENABLED: 'false',
+    },
+    agora: () => Date.UTC(2026, 11, 18, 15, 0, 0),
+    pesquisarImpl: async (consulta: string) => {
+      consultaRecebida = consulta;
+      return [
+        {
+          titulo: 'Receita Federal — Reforma Tributária',
+          texto: 'Orientações oficiais sobre IBS e CBS disponíveis para consulta.',
+          fonteNome: 'Receita Federal',
+          fonteUrl: 'https://www.gov.br/receitafederal/reforma-tributaria',
+          fonteContexto: 'conteúdo textual da página recuperado',
+        },
+        {
+          titulo: 'Análise técnica sobre IBS e CBS',
+          texto: 'Material complementar para contextualização técnica do tema.',
+          fonteNome: 'ConJur',
+          fonteUrl: 'https://www.conjur.com.br/analise-ibs-cbs',
+          fonteContexto: 'título e resumo do índice de busca',
+        },
+        {
+          titulo: 'Domínio não permitido',
+          texto: 'Este resultado deve ser descartado pelo Worker.',
+          fonteNome: 'Site desconhecido',
+          fonteUrl: 'https://example.com/resultado',
+        },
+      ];
+    },
+  });
+
+  const resposta = await handler(new Request('https://worker.example/pesquisar', {
+    method: 'POST',
+    headers: {
+      origin: 'https://wlfsolucoesfiscais.online',
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({ consulta: '  Quais orientações oficiais sobre IBS e CBS?  ' }),
+  }));
+  assert.equal(resposta.status, 200);
+  assert.equal(consultaRecebida, 'Quais orientações oficiais sobre IBS e CBS?');
+  const dados = await resposta.json() as {
+    pesquisaExecutada: boolean;
+    consultadoEm: string;
+    total: number;
+    resultados: Array<{ categoria: string; url: string; recuperacao: string; data?: string }>;
+  };
+  assert.equal(dados.pesquisaExecutada, true);
+  assert.equal(dados.consultadoEm, '2026-12-18T15:00:00.000Z');
+  assert.equal(dados.total, 2);
+  assert.equal(dados.resultados[0]?.categoria, 'oficial');
+  assert.equal(dados.resultados[1]?.categoria, 'complementar');
+  assert.equal(dados.resultados[0]?.recuperacao, 'Texto da página consultado');
+  assert.equal(dados.resultados[1]?.recuperacao, 'Título e resumo do índice de pesquisa');
+  assert.equal(dados.resultados.some((item) => item.url.includes('example.com')), false);
+  assert.equal('data' in (dados.resultados[0] ?? {}), false, 'a data da consulta não pode ser apresentada como data de publicação');
+});
+
+test('pesquisa pública bloqueia PII e payloads com histórico/arquivos', async () => {
+  let chamadas = 0;
+  const handler = criarHandler({
+    env: {
+      ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
+      WEB_SEARCH_ENABLED: 'true',
+      AI_PUBLIC_ENABLED: 'false',
+    },
+    pesquisarImpl: async () => { chamadas += 1; return []; },
+  });
+  const headers = {
+    origin: 'https://wlfsolucoesfiscais.online',
+    'content-type': 'application/json',
+  };
+
+  const pessoal = await handler(new Request('https://worker.example/pesquisar', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ consulta: 'Consultar empresa CNPJ 12.345.678/0001-90' }),
+  }));
+  assert.equal(pessoal.status, 400);
+  assert.equal((await pessoal.json() as { erro: string }).erro, 'consulta_com_dado_pessoal');
+
+  const comHistorico = await handler(new Request('https://worker.example/pesquisar', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ consulta: 'regra do IBS', historico: [{ role: 'user', content: 'texto anterior' }] }),
+  }));
+  assert.equal(comHistorico.status, 400);
+  assert.equal((await comHistorico.json() as { erro: string }).erro, 'consulta_invalida');
+  assert.equal(chamadas, 0);
+});
+
+test('pesquisa pública respeita kill switch próprio, limite de uso e CORS', async () => {
+  let chamadas = 0;
+  const base = {
+    ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
+    WEB_SEARCH_ENABLED: 'true',
+    AI_PUBLIC_ENABLED: 'false',
+  };
+  const headers = {
+    origin: 'https://wlfsolucoesfiscais.online',
+    'content-type': 'application/json',
+  };
+  const corpo = JSON.stringify({ consulta: 'Como funciona o DIFAL?' });
+
+  const desativada = criarHandler({
+    env: { ...base, WEB_SEARCH_ENABLED: 'false' },
+    pesquisarImpl: async () => { chamadas += 1; return []; },
+  });
+  const bloqueada = await desativada(new Request('https://worker.example/pesquisar', {
+    method: 'POST', headers, body: corpo,
+  }));
+  assert.equal(bloqueada.status, 503);
+  assert.equal((await bloqueada.json() as { erro: string }).erro, 'pesquisa_externa_desativada');
+
+  const limitada = criarHandler({
+    env: base,
+    limitadorPesquisa: { permitir: () => false },
+    pesquisarImpl: async () => { chamadas += 1; return []; },
+  });
+  const excesso = await limitada(new Request('https://worker.example/pesquisar', {
+    method: 'POST', headers, body: corpo,
+  }));
+  assert.equal(excesso.status, 429);
+  assert.equal(chamadas, 0);
+
+  const origemInvalida = await limitada(new Request('https://worker.example/pesquisar', {
+    method: 'POST',
+    headers: { ...headers, origin: 'https://origem-nao-autorizada.example' },
+    body: corpo,
+  }));
+  assert.equal(origemInvalida.status, 403);
 });
