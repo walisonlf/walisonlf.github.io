@@ -21,16 +21,15 @@
   `WEB_SEARCH_ENABLED=true`. Aceita apenas `{consulta}` até 400 caracteres, rejeita PII
   reconhecível e devolve até quatro fontes HTTPS permitidas sem chamar IA. O PR de
   preparação inclui Durable Object SQLite com rate limit de 4/min por cliente e 30/min
-  global para pesquisa e 8/min por cliente e 40/min global para geração. A evidência de
-  implantação e smoke no Cloudflare ainda é necessária antes de marcar esse controle como
-  operacional em produção.
+  global para pesquisa e 8/min por cliente e 40/min global para a rota legada. O deploy e o
+  smoke real de 18/12/2026 confirmaram a pesquisa externa e o bloqueio da rota generativa.
 - **Site:** a interface pública não inclui endpoint, consentimento, histórico ou chamadas generativas. Embute apenas `PUBLIC_PESQUISA_ENDPOINT` para `/pesquisar`. A pesquisa externa é opcional e exige autorização não pré-marcada por consulta. A busca local usa base versionada; atividades, XML/CSV, cálculos e relatórios permanecem no navegador.
 - **Origem:** `POST` e `OPTIONS` sem cabeçalho `Origin` ou com origem fora de
   `ALLOWED_ORIGIN` recebem **403** antes de qualquer leitura de corpo.
 - **Observabilidade:** bloco `[observability]` do `wrangler.toml` desativado
   (`enabled = false`, logs/traces/issues com `persist = false`). O código do proxy não
   registra payload/PII.
-- **O que permanece funcionando:** página do Assistente Fiscal em modo local como
+- **O que permanece funcionando:** página Pesquisa Tributária em modo local como
   plataforma de análise (14 atividades em 3 trilhas, diagnóstico guiado, Central da
   Reforma, leitura/validação local de XML com prévia, alertas e limpeza, auditoria local
   de CSV, conferência de NCM/CST/cClassTrib contra tabelas oficiais reais, calculadora e
