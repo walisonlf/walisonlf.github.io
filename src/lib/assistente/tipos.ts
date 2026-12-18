@@ -212,7 +212,7 @@ export const ROTULOS_RISCO: Record<NivelRisco, string> = {
 };
 
 export const ROTULOS_STATUS_FONTE: Record<StatusFonte, string> = {
-  vigente: 'Legislação vigente',
+  vigente: 'Indicada como vigente · confirmar ato e alterações',
   futura: 'Legislação futura / transição',
   proposta: 'Proposta em discussão',
   interpretacao: 'Interpretação ou análise',
