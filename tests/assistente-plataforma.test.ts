@@ -114,6 +114,9 @@ test('Pesquisa Tributária · permite guardar referências públicas no dossiê 
   assert.match(SCRIPT_ASSISTENTE, /Adicionar ao dossiê/);
   assert.match(SCRIPT_ASSISTENTE, /categoria: 'base-wlf'/);
   assert.match(SCRIPT_ASSISTENTE, /categoria: 'externa'/);
+  assert.match(SCRIPT_ASSISTENTE, /Consultado em/);
+  assert.match(SCRIPT_ASSISTENTE, /consultadoEmIso/);
+  assert.match(SCRIPT_ASSISTENTE, /data da consulta, não da publicação/);
 });
 
 test('Pesquisa Tributária · amplia resultados e filtra referências por natureza', () => {

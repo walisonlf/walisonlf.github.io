@@ -1115,6 +1115,13 @@
   line-height: 1.4;
 }
 
+.assistente-pesquisa-fonte__data {
+  margin: 0.25rem 0 0.55rem;
+  color: var(--ink-600);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
 .assistente-pesquisa-fonte__origem {
   margin: 0;
   color: var(--ink-500);

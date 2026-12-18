@@ -74,6 +74,9 @@ function iniciarDossie(): void {
     artigo.append(topo);
     artigo.append(elemento('h3', '', fonte.titulo));
     artigo.append(elemento('p', 'dossie-fonte__meta', fonte.origem + ' · ' + fonte.tipo));
+    if (fonte.consultadoEm) {
+      artigo.append(elemento('p', 'dossie-fonte__meta', 'Consultada em ' + formatarData(fonte.consultadoEm) + ' (data da consulta, não da publicação).'));
+    }
     artigo.append(elemento('p', '', fonte.trecho));
 
     if (fonte.correspondencias.length > 0) {

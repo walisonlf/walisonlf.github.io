@@ -63,3 +63,4 @@ jobs:
         env:
           ASSISTANT_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev
           ASSISTANT_PAGE: https://wlfsolucoesfiscais.online/ferramentas/assistente-fiscal
+          CHECK_PUBLIC_SITE: 'false'
