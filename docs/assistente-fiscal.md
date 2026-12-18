@@ -38,13 +38,12 @@ Documentos relacionados: [`docs/seguranca-assistente-fiscal.md`](seguranca-assis
 
 ## O que foi entregue
 
-A página passou a operar como **plataforma de inteligência e análise tributária em modo
-local**, sem IA externa e sem backend: tela inicial “O que você precisa resolver na área
-fiscal?” com 14 atividades, diagnóstico guiado, Central da Reforma, leitura local de XML
-de NF-e, auditoria local de cadastro CSV, calculadora/comparador de margem e split payment
-(reutilizando as funções puras já existentes), riscos classificados, respostas adaptativas,
-fontes rastreáveis com status de vigência, relatório executivo imprimível, workspace por
-etapas com limpeza total (estado apenas em memória) e base local. As tabelas oficiais
+A página opera como **plataforma local de inteligência e análise tributária**, com 14
+atividades, diagnóstico guiado, Central da Reforma, leitura local de XML de NF-e, auditoria
+local de cadastro CSV, calculadora/comparador de margem e split payment, riscos classificados,
+respostas adaptativas, fontes rastreáveis, relatório executivo imprimível e workspace por
+etapas. Há também uma **rota independente de pesquisa pública externa**, opcional e consentida,
+que retorna links e trechos; ela não gera parecer nem usa IA generativa. As tabelas oficiais
 usadas na conferência de códigos são versionadas no repositório e descritas abaixo.
 
 A consulta rápida continua respondendo perguntas em português do Brasil usando a base
