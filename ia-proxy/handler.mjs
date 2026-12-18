@@ -279,6 +279,8 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
  *   env?: Record<string, string | undefined>,
  *   agora?: () => number,
  *   limitador?: { permitir: (chave: string) => boolean },
+ *   limitadorPesquisa?: { permitir: (chave: string) => boolean },
+ *   pesquisarImpl?: (consulta: string, fetchImpl: typeof fetch) => Promise<unknown[]>,
  *   timeoutMs?: number,
  * }} [deps]
  * @returns {(request: Request) => Promise<Response>}
@@ -414,8 +416,9 @@ export function criarHandler({
       }, cors.headers);
     }
 
-    // Kill switch server-side fail-closed: sem AI_PUBLIC_ENABLED=true explícito,
-    // nenhum POST lê corpo, pesquisa fontes externas ou chama o provedor.
+    // Kill switch server-side fail-closed da rota generativa POST /:
+    // sem AI_PUBLIC_ENABLED=true explícito, não lê corpo, não pesquisa nem chama o modelo.
+    // A rota independente POST /pesquisar é controlada por WEB_SEARCH_ENABLED.
     if (String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
       return responder(503, {
         erro: 'ia_temporariamente_desativada',
