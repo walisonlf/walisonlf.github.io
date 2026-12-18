@@ -6,7 +6,7 @@ on:
     paths:
       - "ia-proxy/**"
       - "src/lib/nfe-xml.ts"
-      - "tests/fixtures/nfe-ficticia-55.xml"
+      - "tests/fixtures/nfe-tecnica-55.xml"
       - "tests/worker-privacy-smoke.mjs"
       - "package.json"
       - "package-lock.json"
@@ -24,6 +24,7 @@ concurrency:
 jobs:
   deploy:
     name: Publicar Worker na Cloudflare
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
@@ -38,6 +39,18 @@ jobs:
 
       - name: Instalar dependências
         run: npm ci
+
+      - name: Verificar tipos
+        run: npm run check
+
+      - name: Executar testes automatizados
+        run: npm run test
+
+      - name: Verificar integridade das tabelas oficiais
+        run: npm run tabelas:verificar
+
+      - name: Verificar sintaxe do smoke de privacidade
+        run: node --check tests/worker-privacy-smoke.mjs
 
       - name: Publicar Worker
         run: npx --yes wrangler@4 deploy --config wrangler.toml
