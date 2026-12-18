@@ -101,7 +101,7 @@ const dossieResponse = await fetch(new URL('/ferramentas/dossie-pesquisa', siteO
 assert.equal(dossieResponse.status, 200, 'Dossiê de Pesquisa Fiscal indisponível.');
 const dossieHtml = await dossieResponse.text();
 assert.match(dossieHtml, /Dossiê de Pesquisa Fiscal/i);
-assert.match(dossieHtml, /não armazena perguntas, histórico, XML, CSV, SPED, dados pessoais/i);
+assert.match(dossieHtml, /não armazena perguntas, histórico,\\s*XML, CSV, SPED, dados pessoais/i);
 assert.match(dossieHtml, /armazenamento local deste navegador/i);
 
 
