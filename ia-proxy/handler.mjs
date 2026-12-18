@@ -309,6 +309,23 @@ async function consumirNoDurableObject(namespace, nome, dados) {
  *   cryptoImpl: Crypto
  * }} parametros
  */
+function classificarFalhaRateLimit(erro) {
+  const mensagem = String(erro?.message ?? erro ?? '').toLowerCase();
+  const nome = String(erro?.name ?? '').toLowerCase();
+  if (mensagem.includes('webcrypto_unavailable')) return 'crypto_indisponivel';
+  if (mensagem.includes('invalid_response')) return 'resposta_durable_invalida';
+  if (mensagem.includes('sqlite') || mensagem.includes('sql') || mensagem.includes('storage')) {
+    return 'armazenamento_sqlite_indisponivel';
+  }
+  if (mensagem.includes('consume') || mensagem.includes('rpc') || nome.includes('rpc')) {
+    return 'metodo_rpc_indisponivel';
+  }
+  if (mensagem.includes('durable object') || mensagem.includes('class') || mensagem.includes('namespace')) {
+    return 'classe_durable_indisponivel';
+  }
+  return 'rpc_durable_indisponivel';
+}
+
 async function verificarLimiteRota({
   env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal, cryptoImpl,
 }) {
@@ -316,7 +333,7 @@ async function verificarLimiteRota({
   const obrigatorio = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
 
   if (!namespace || typeof namespace.idFromName !== 'function' || typeof namespace.get !== 'function') {
-    if (obrigatorio) return { permitido: false, indisponivel: true };
+    if (obrigatorio) return { permitido: false, indisponivel: true, motivo: 'binding_duravel_ausente' };
     return {
       permitido: limiteLocal.permitir(chaveDoCliente(request)),
       retryAfter: 60,
@@ -347,10 +364,10 @@ async function verificarLimiteRota({
     }
 
     return { permitido: true, retryAfter: 60, indisponivel: false, duravel: true };
-  } catch {
-    // Fail closed: if durable storage is configured but unavailable, do not
-    // silently downgrade public traffic to the per-isolate Map limiter.
-    return { permitido: false, indisponivel: true };
+  } catch (erro) {
+    // Apenas uma categoria técnica controlada é devolvida; nunca inclui URL,
+    // IP, pergunta, payload, stack trace ou texto do erro do runtime.
+    return { permitido: false, indisponivel: true, motivo: classificarFalhaRateLimit(erro) };
   }
 }
 
@@ -458,6 +475,7 @@ export function criarHandler({
       if (controleLimite.indisponivel) {
         return responder(503, {
           erro: 'limitador_indisponivel',
+          detalhe: controleLimite.motivo ?? 'falha_duravel',
           mensagem: 'A pesquisa externa está temporariamente indisponível por segurança.',
         }, cors.headers);
       }
@@ -554,6 +572,7 @@ export function criarHandler({
     if (controleLimite.indisponivel) {
       return responder(503, {
         erro: 'limitador_indisponivel',
+        detalhe: controleLimite.motivo ?? 'falha_duravel',
         mensagem: 'A análise assistida está temporariamente indisponível por segurança.',
       }, cors.headers);
     }
