@@ -38,5 +38,5 @@ jobs:
         env:
           ASSISTANT_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev
           ASSISTANT_PAGE: https://wlfsolucoesfiscais.online/ferramentas/assistente-fiscal
-          CHECK_PUBLIC_SITE: 'true'
+          CHECK_PUBLIC_SITE: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site' }}
         run: node tests/worker-privacy-smoke.mjs
