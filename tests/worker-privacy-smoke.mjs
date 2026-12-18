@@ -18,18 +18,18 @@ for (let attempt = 1; attempt <= 12; attempt += 1) {
   });
   html = await pageResponse.text();
   if (pageResponse.status === 200
-    && html.includes('Modo protegido:')
+    && html.includes('Pesquisa protegida:')
     && html.includes('data-assistente-xml')) break;
   if (attempt < 12) await new Promise((resolve) => setTimeout(resolve, 5000));
 }
 assert.equal(pageResponse?.status, 200, 'A página pública do Assistente não respondeu HTTP 200.');
 for (const marker of [
-  'O que você precisa resolver?',
+  'PESQUISA E ANÁLISE FISCAL',
   'data-assistente-modo="pesquisa"',
   'data-assistente-modo="operacao"',
   'data-assistente-modo="reforma"',
-  'Iniciar análise',
-  'Modo protegido:',
+  'Pesquisar na base WLF',
+  'Pesquisa protegida:',
   'Análise local de XML de NF-e',
   'data-assistente-xml',
 ]) assert.ok(html.includes(marker), 'Marcador ausente na página pública: ' + marker);
@@ -48,7 +48,7 @@ assert.equal(
 );
 assert.ok(html.includes(endpointPesquisa), 'A página deve expor apenas a rota dedicada de pesquisa pública.');
 assert.ok(html.includes('data-assistente-pesquisa-consentimento'), 'A pesquisa pública precisa de autorização explícita.');
-assert.ok(html.includes('Histórico, XML, CSV e SPED não são enviados.'), 'A interface deve declarar o limite de dados enviados.');
+assert.ok(html.includes('histórico e arquivos nunca são enviados.'), 'A interface deve declarar que histórico e arquivos não são enviados.');
 console.log('APROVADO: consulta local e leitura local de XML estão disponíveis; pesquisa externa exige autorização explícita.');
 
 // Smoke das páginas públicas de maior circulação: evita que um deploy seja
