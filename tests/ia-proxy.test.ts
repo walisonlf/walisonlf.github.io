@@ -13,7 +13,7 @@ import {
   validarSaidaIA,
 } from '../ia-proxy/lib.mjs';
 import { criarHandler } from '../ia-proxy/handler.mjs';
-import { montarConsultaBusca, pesquisarFontesOficiais } from '../ia-proxy/search.mjs';
+import { classificarUrl, montarConsultaBusca, pesquisarFontesOficiais } from '../ia-proxy/search.mjs';
 import { montarBaseAssistente } from '../src/lib/assistente-base.ts';
 
 const TRECHOS = [
@@ -126,6 +126,12 @@ function respostaProvedor(conteudo: string, status = 200, usage = { prompt_token
     { status, headers: { 'content-type': 'application/json' } },
   );
 }
+
+test('pesquisa externa: classifica os novos portais fiscais oficiais na allowlist', () => {
+  assert.equal(classificarUrl('https://portalunico.siscomex.gov.br/classif/#/nomenclatura')?.oficial, true);
+  assert.equal(classificarUrl('https://www.nfe.fazenda.gov.br/portal/principal.aspx')?.oficial, true);
+  assert.equal(classificarUrl('https://siscomex.gov.br.exemplo-invalido.test/') , null);
+});
 
 test('pesquisa externa: escolhe domínios e termos conforme o assunto tributário', () => {
   const casos = [
