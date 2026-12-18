@@ -6,12 +6,12 @@ Guia para agentes que editam este repositório. Leia antes de alterar código ou
 
 Site institucional e ferramentas fiscais da **WLF Soluções Fiscais**, responsável
 **Walison Leopoldino Ferreira** (nunca usar outro nome ou apelido em conteúdo, autor,
-configuração do git ou metadados). Stack: **Astro 5 + TypeScript**, saída estática,
+configuração do git ou metadados). Stack: **Astro 7 + TypeScript** (versão fixada em `package.json`), saída estática,
 publicação em **GitHub Pages** no repositório `walisonlf/walisonlf.github.io`, branch `main`.
 
 ## Meta de trabalho
 
-- Alterações vão direto para `main` no repositório do site (clone local → `verify` → commit → push).
+- Alterações de comportamento, layout ou conteúdo amplo devem seguir por branch e Pull Request para `main`; correções pequenas podem usar o fluxo direto apenas quando autorizado. Em qualquer fluxo, validar antes da publicação.
 - Todo push na `main` dispara `.github/workflows/deploy.yml`.
 - **Sempre** rode `npm run verify` antes de qualquer push.
 - Nunca commite `.env`, chaves, tokens ou segredos. `.env` é ignorado pelo git.
@@ -28,7 +28,7 @@ publicação em **GitHub Pages** no repositório `walisonlf/walisonlf.github.io`
 | `npm run test` | testes `node:test` |
 | `npm run build` | build estático em `dist/` |
 | `npm run check:links` | valida links internos do build |
-| `npm run verify` | check + test + build + check:links |
+| `npm run verify` | check + test + build + check:links + check:seo + tabelas:verificar |
 | `npm run radar:doctor` | diagnostica fontes do Radar |
 | `npm run radar:collect -- --dry-run` | simula coleta sem gravar |
 
