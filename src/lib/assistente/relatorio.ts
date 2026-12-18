@@ -174,6 +174,13 @@ export function textoRelatorio(relatorio: RelatorioAssistente): string {
     titulo('Fontes');
     for (const fonte of relatorio.fontes) {
       linhas.push('- ' + fonte.orgao + ' · ' + fonte.documento + ' (' + fonte.data + ') · ' + fonte.status);
+      if (fonte.versao) linhas.push('  Versão: ' + fonte.versao);
+      if (fonte.dataPublicacao) linhas.push('  Publicação: ' + fonte.dataPublicacao);
+      if (fonte.dataAtualizacao) linhas.push('  Atualização informada pela fonte: ' + fonte.dataAtualizacao);
+      if (fonte.dataConsulta) linhas.push('  Consulta registrada: ' + fonte.dataConsulta);
+      linhas.push('  Vigência: ' + fonte.vigencia);
+      if (fonte.metodoColeta) linhas.push('  Método de obtenção: ' + fonte.metodoColeta);
+      if (fonte.evidencia) linhas.push('  Evidência da conferência: ' + fonte.evidencia);
       linhas.push('  ' + fonte.url);
       linhas.push('  Trecho/relação: ' + fonte.parteRelevante.slice(0, 200));
     }
@@ -212,10 +219,21 @@ export function htmlRelatorio(relatorio: RelatorioAssistente): string {
       '</td><td>' + escaparHtml(risco.motivo) + '</td><td>' + escaparHtml(risco.consequencia) + '</td><td>' + escaparHtml(risco.providencia) + '</td></tr>').join('') + '</tbody></table>';
   const plano = relatorio.plano.length === 0 ? '' : '<h2>Plano de ação</h2><table><thead><tr><th>Prazo</th><th>Ação</th></tr></thead><tbody>' +
     relatorio.plano.map((item) => '<tr><td>' + escaparHtml(item.prazo) + '</td><td>' + escaparHtml(item.acao) + '</td></tr>').join('') + '</tbody></table>';
-  const fontes = relatorio.fontes.length === 0 ? '<p>Nenhuma fonte localizada.</p>' : '<ol>' + relatorio.fontes.map((fonte) =>
-    '<li><strong>' + escaparHtml(fonte.orgao) + '</strong> — ' + escaparHtml(fonte.documento) + ' (' + escaparHtml(fonte.data) +
-    ', ' + escaparHtml(fonte.status) + ')<br>' + escaparHtml(fonte.parteRelevante) + '<br><a href="' + escaparHtml(fonte.url) +
-    '" target="_blank" rel="noopener noreferrer">' + escaparHtml(fonte.url) + '</a></li>').join('') + '</ol>';
+  const fontes = relatorio.fontes.length === 0 ? '<p>Nenhuma fonte localizada.</p>' : '<ol>' + relatorio.fontes.map((fonte) => {
+    const metadados = [
+      fonte.versao ? 'Versão: ' + fonte.versao : '',
+      fonte.dataPublicacao ? 'Publicação: ' + fonte.dataPublicacao : '',
+      fonte.dataAtualizacao ? 'Atualização informada: ' + fonte.dataAtualizacao : '',
+      fonte.dataConsulta ? 'Consulta registrada: ' + fonte.dataConsulta : '',
+      'Vigência: ' + fonte.vigencia,
+      fonte.metodoColeta ? 'Método: ' + fonte.metodoColeta : '',
+      fonte.evidencia ? 'Evidência: ' + fonte.evidencia : '',
+    ].filter(Boolean);
+    return '<li><strong>' + escaparHtml(fonte.orgao) + '</strong> — ' + escaparHtml(fonte.documento) + ' (' + escaparHtml(fonte.data) +
+      ', ' + escaparHtml(fonte.status) + ')<p class="meta">' + metadados.map(escaparHtml).join(' · ') +
+      '</p>' + escaparHtml(fonte.parteRelevante) + '<br><a href="' + escaparHtml(fonte.url) +
+      '" target="_blank" rel="noopener noreferrer">' + escaparHtml(fonte.url) + '</a></li>';
+  }).join('') + '</ol>';
 
   return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' +
     escaparHtml(relatorio.identificacao.titulo) + ' · WLF</title><style>' +
