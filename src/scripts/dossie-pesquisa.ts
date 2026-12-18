@@ -58,7 +58,7 @@ function iniciarDossie(): void {
   function renderizarFonte(fonte: FonteDossiePesquisa): HTMLElement {
     const artigo = elemento('article', 'dossie-fonte');
     const topo = elemento('div', 'dossie-fonte__topo');
-    const selo = elemento('span', 'assistente-selo assistente-selo--neutral',
+    const selo = elemento('span', 'dossie-fonte__selo',
       fonte.categoria === 'externa' ? 'Pesquisa pública' : 'Base WLF');
     const data = elemento('span', 'dossie-fonte__meta', 'Adicionada em ' + formatarData(fonte.adicionadaEm));
     topo.append(selo, data);
@@ -115,9 +115,9 @@ function iniciarDossie(): void {
   }
 
   imprimir?.addEventListener('click', () => {
-    if (lerDossiePesquisa(obterStorage() ?? { getItem: () => null, setItem: () => undefined, removeItem: () => undefined }).length > 0) {
-      window.print();
-    }
+    const storage = obterStorage();
+    if (!storage) return mostrarStatus('O armazenamento local está indisponível neste navegador.');
+    if (lerDossiePesquisa(storage).length > 0) window.print();
   });
 
   limpar?.addEventListener('click', () => {
