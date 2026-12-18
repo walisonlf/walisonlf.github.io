@@ -556,7 +556,7 @@ export function criarHandler({
 
     const controleLimite = await verificarLimiteRota({
       env, request, rota: 'generativa', agora: agora(),
-      limiteLocal: limite, limitePorCliente: 8, limiteGlobal: 40, cryptoImpl, onError: onRateLimitError,
+      limiteLocal: limite, limitePorCliente: 8, limiteGlobal: 40, cryptoImpl,
     });
     if (controleLimite.indisponivel) {
       return responder(503, {
