@@ -48,6 +48,9 @@ assert.equal(
 );
 assert.ok(html.includes(endpointPesquisa), 'A página deve expor apenas a rota dedicada de pesquisa pública.');
 assert.ok(html.includes('data-assistente-pesquisa-consentimento'), 'A pesquisa pública precisa de autorização explícita.');
+for (const tipo of ['todas', 'legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'outros']) {
+  assert.ok(html.includes('data-assistente-resultado-filtro="' + tipo + '"'), 'Filtro de referência ausente: ' + tipo);
+}
 assert.ok(html.includes('histórico e arquivos nunca são enviados.'), 'A interface deve declarar que histórico e arquivos não são enviados.');
 console.log('APROVADO: consulta local e leitura local de XML estão disponíveis; pesquisa externa exige autorização explícita.');
 
