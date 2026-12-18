@@ -334,7 +334,7 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
   assert.equal(cfopAjusteIncorreto.ok, false);
   const cfopAjusteSefazMT = avaliarRespostaFonte('cfop-ajuste-39-25', {
     status: 200,
-    texto: '<html><h1>AJUSTE SINIEF Nº 39, DE 5 DE DEZEMBRO DE 2025</h1><p>CFOP - 7.667</p></html>',
+    texto: '<html><h1>AJUSTE SINIEF N&ordm; 39, DE 5 DE DEZEMBRO DE 2025</h1><p>CFOP 7.667</p></html>',
     url: 'https://app1.sefaz.mt.gov.br/Sistema/Legislacao/legislacaotribut.nsf/173e6c0d2202fdcb03258b1700659f1e/16ffcd0ce4b8221003258d5b004bb6b2',
   });
   assert.equal(cfopAjusteSefazMT.ok, true, 'base oficial da SEFAZ-MT deve ser aceita como alternativa');
