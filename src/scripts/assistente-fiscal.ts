@@ -480,8 +480,8 @@ function iniciarAssistente(): void {
   }
 
   function limparPesquisaAoEditar(): void {
-    // Resultados pertencem à pergunta exata que foi enviada. Ao editar o texto,
-    // cancelar qualquer requisição anterior e exigir novo aceite explícito.
+    // Resultados pertencem à pergunta exata pesquisada. Ao editar o texto,
+    // cancelar qualquer requisição anterior e exigir novo aceite explícito para nova busca externa.
     controladorPesquisa?.abort();
     controladorPesquisa = null;
     if (pesquisaConsentimento) pesquisaConsentimento.checked = false;
@@ -1321,7 +1321,7 @@ function iniciarAssistente(): void {
 
   form?.addEventListener('submit', (evento) => {
     evento.preventDefault();
-    consultar(campo?.value ?? '', true, true);
+    consultar(campo?.value ?? '', true);
   });
 
   limparBtn?.addEventListener('click', limparTudo);
