@@ -51,7 +51,8 @@ export const FONTES_MONITORADAS = [
     ],
     tipo: 'ato-html',
     marcadores: ['AJUSTE SINIEF 39/25', 'CFOP - 7.667'],
-    marcadoresAlternativos: [['AJUSTE SINIEF Nº 39', 'CFOP - 7.667']],
+    // A base estadual pode apresentar o texto sem pontuação ou com entidade HTML.
+    marcadoresAlternativos: [['AJUSTE', '39', '7.667']],
     observacao: 'Ajuste publicado no DOU de 09/12/2025; altera a redação do CFOP 7.667, com efeitos a partir de 01/02/2026. Se a página do CONFAZ estiver indisponível, usa a base oficial de legislação tributária da SEFAZ-MT como alternativa. Não altera a tabela inteira.',
   },
   {
@@ -59,6 +60,7 @@ export const FONTES_MONITORADAS = [
     nome: 'Guia Prático EFD ICMS IPI — versão 3.2.5',
     orgao: 'Receita Federal — SPED',
     urls: ['https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-icms-ipi/manuais-e-documentos-tecnicos/guia-pratico-efd-versao-3-2-5.pdf'],
+    accept: 'text/html',
     tipo: 'pagina-oficial-html',
     marcadores: ['Guia Prático EFD ICMS IPI versão 3.2.5', '11/12/2026'],
     observacao: 'Página oficial da Receita Federal registra o Guia Prático EFD ICMS/IPI versão 3.2.5, publicado em 11/12/2026. O monitoramento confirma a publicação; o validador local ainda não reproduz o PVA nem todos os registros.',

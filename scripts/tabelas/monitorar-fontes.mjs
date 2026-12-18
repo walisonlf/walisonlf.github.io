@@ -27,7 +27,7 @@ async function verificarFonte(config) {
   let ultimoResultado = null;
   for (const url of config.urls) {
     try {
-      const resposta = await buscarTexto(url, { timeoutMs, tentativas: 1, accept: '*/*' });
+      const resposta = await buscarTexto(url, { timeoutMs, tentativas: 1, accept: config.accept ?? '*/*' });
       const resultado = avaliarRespostaFonte(config.id, {
         status: resposta.status,
         texto: resposta.texto,
