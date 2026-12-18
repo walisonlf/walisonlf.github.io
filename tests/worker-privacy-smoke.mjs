@@ -91,6 +91,33 @@ const paginasPublicas = await Promise.all(publicRoutes.map(async ({ path, label 
 }));
 console.log('APROVADO: ' + paginasPublicas.length + ' páginas públicas responderam HTTP 200 com idioma, SEO, canonical, navegação, conteúdo principal e rodapé.');
 
+const fontesResponse = await fetch(new URL('/fontes-e-tabelas', siteOrigin), {
+  headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
+  signal: AbortSignal.timeout(20000),
+});
+assert.equal(fontesResponse.status, 200, 'Página de fontes e tabelas indisponível.');
+const fontesHtml = await fontesResponse.text();
+assert.match(fontesHtml, /Ajuste SINIEF 39\/2025/i, 'Ajuste SINIEF 39/2025 não aparece na página pública de fontes.');
+assert.match(fontesHtml, /Decreto.{0,20}47\.809\/2026/i, 'Decreto SEFAZ-PB 47.809/2026 não aparece no registro público.');
+assert.match(fontesHtml, /Guia Prático EFD ICMS\/IPI/i, 'Referência atual do SPED não aparece no registro público.');
+assert.match(fontesHtml, /NFS-e/i, 'Referência da NFS-e não aparece no registro público.');
+assert.match(fontesHtml, /não integrada|não está integrada/i, 'Limitação de integração das tabelas não está explícita.');
+assert.match(fontesHtml, /sefaz\.pb\.gov\.br/i, 'Link oficial estadual do CFOP não aparece no registro público.');
+console.log('APROVADO: página de fontes publica CFOP, SPED e NFS-e com limitações explícitas.');
+
+const assistantResponse = await fetch(new URL('/ferramentas/assistente-fiscal', siteOrigin), {
+  headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
+  signal: AbortSignal.timeout(20000),
+});
+assert.equal(assistantResponse.status, 200, 'Assistente Fiscal indisponível.');
+const assistantHtml = await assistantResponse.text();
+assert.match(assistantHtml, /Modo protegido/i, 'Aviso de modo protegido ausente no Assistente.');
+assert.match(assistantHtml, /pesquisa pública externa/i, 'Pesquisa externa opcional não está descrita no Assistente.');
+assert.match(assistantHtml, /XML.{0,30}CSV.{0,30}SPED não são enviados/i, 'Limite de envio de arquivos não está explícito no Assistente.');
+assert.doesNotMatch(assistantHtml, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|API_KEY\s*[:=]|sk-[A-Za-z0-9]{20,}/i, 'Configuração interna ou possível segredo vazou no HTML público.');
+console.log('APROVADO: Assistente publica avisos de privacidade e não expõe nomes de configuração/segredos.');
+
+
 const preflight = await fetch(endpoint, {
   method: 'OPTIONS',
   headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' },
