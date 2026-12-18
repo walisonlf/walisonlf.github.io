@@ -272,26 +272,13 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
 }
 
 
-/**
- * Cria o handler com dependências injetáveis para teste.
- * @param {{
- *   fetchImpl?: typeof fetch,
- *   env?: Record<string, string | undefined>,
- *   agora?: () => number,
- *   limitador?: { permitir: (chave: string) => boolean },
- *   limitadorPesquisa?: { permitir: (chave: string) => boolean },
- *   pesquisarImpl?: (consulta: string, fetchImpl: typeof fetch) => Promise<unknown[]>,
- *   timeoutMs?: number,
- * }} [deps]
- * @returns {(request: Request) => Promise<Response>}
- */
-async function sha256Hex(texto) {
+async function sha256Hex(texto: string) {
   const bytes = new TextEncoder().encode(texto);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-async function consumirNoDurableObject(namespace, nome, dados) {
+async function consumirNoDurableObject(\n  namespace: any,\n  nome: string,\n  dados: { route: string; now: number; windowMs: number; limit: number },\n) {
   const id = namespace.idFromName(nome);
   const stub = namespace.get(id);
   const resposta = await stub.fetch('https://wlf-rate-limit.internal/consume', {
@@ -352,6 +339,19 @@ async function verificarLimiteRota({
   }
 }
 
+/**
+ * Cria o handler com dependências injetáveis para teste.
+ * @param {{
+ *   fetchImpl?: typeof fetch,
+ *   env?: Record<string, any>,
+ *   agora?: () => number,
+ *   limitador?: { permitir: (chave: string) => boolean },
+ *   limitadorPesquisa?: { permitir: (chave: string) => boolean },
+ *   pesquisarImpl?: (consulta: string, fetchImpl: typeof fetch) => Promise<unknown[]>,
+ *   timeoutMs?: number,
+ * }} [deps]
+ * @returns {(request: Request) => Promise<Response>}
+ */
 export function criarHandler({
   fetchImpl = globalThis.fetch,
   env = typeof process !== 'undefined' ? process.env : {},
