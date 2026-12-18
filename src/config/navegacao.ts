@@ -11,15 +11,16 @@ export type GrupoNavegacao = {
 };
 
 export const navegacaoPrincipal: GrupoNavegacao[] = [
+  { rotulo: 'Central Fiscal', href: '/central-fiscal' },
   { rotulo: 'Consultoria', href: '/consultoria-fiscal' },
   { rotulo: 'Reforma Tributária', href: '/reforma-tributaria' },
   {
     rotulo: 'Ferramentas',
     itens: [
       {
-        rotulo: 'Assistente Fiscal',
+        rotulo: 'Pesquisa e análise fiscal',
         href: '/ferramentas/assistente-fiscal',
-        descricao: 'Faça uma pergunta e consulte referências WLF e externas.',
+        descricao: 'Consulte a base WLF e localize referências públicas com autorização.'
       },
       {
         rotulo: 'Todas as ferramentas',
