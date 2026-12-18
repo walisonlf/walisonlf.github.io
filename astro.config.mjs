@@ -26,8 +26,9 @@ export default defineConfig({
         !['/404', '/ferramentas/diagnostico-guiado/relatorio', '/radar-tributario/reuniao'].some(
           (rota) => page.includes(rota),
         ),
+      // Não declarar lastmod global: sem data de alteração significativa por rota,
+      // é mais correto omitir o campo do que marcar todas as páginas a cada deploy.
       changefreq: 'weekly',
-      lastmod: new Date(),
     }),
   ],
   build: {
