@@ -21,7 +21,7 @@ function textoLimpo(valor, limite = 1100) {
   return decodificarHtml(String(valor ?? '').replace(/<[^>]*>/g, ' '))
     .replace(/\s+/g, ' ').trim().slice(0, limite);
 }
-function classificarUrl(href) {
+export function classificarUrl(href) {
   try {
     const url = new URL(decodificarHtml(href), 'https://duckduckgo.com');
     const final = new URL(url.searchParams.get('uddg') || url.href);
