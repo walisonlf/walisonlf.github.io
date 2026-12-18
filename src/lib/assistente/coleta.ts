@@ -207,7 +207,9 @@ function numeroDeTexto(valor: unknown): number | null {
   }
   const numero = Number(normalizado);
   return Number.isFinite(numero) ? numero : null;
-}export function somenteDigitos(valor: string): string {
+}
+
+export function somenteDigitos(valor: string): string {
   return valor.replace(/\D+/g, '');
 }
 
