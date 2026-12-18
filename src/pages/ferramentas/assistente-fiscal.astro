@@ -337,6 +337,43 @@ const pesquisaEndpoint = (() => {
         </div>
       </form>
 
+      {pesquisaEndpoint && (
+        <section class="assistente-pesquisa-publica" aria-labelledby="assistente-pesquisa-publica-titulo" data-assistente-pesquisa-publica>
+          <div>
+            <span class="assistente-eyebrow">Pesquisa externa opcional</span>
+            <h3 id="assistente-pesquisa-publica-titulo">Consultar fontes públicas fora da base WLF</h3>
+            <p>
+              Busque referências em portais oficiais e publicações técnicas autorizadas. A ferramenta mostra
+              links e trechos encontrados; ela não interpreta a legislação nem gera parecer.
+            </p>
+          </div>
+
+          <div class="assistente-pesquisa-publica__autorizacao">
+            <input
+              id="assistente-pesquisa-consentimento"
+              type="checkbox"
+              data-assistente-pesquisa-consentimento
+            />
+            <label for="assistente-pesquisa-consentimento">
+              Autorizo enviar somente o texto desta pergunta ao serviço de pesquisa pública para localizar fontes externas.
+            </label>
+          </div>
+          <p class="assistente-pesquisa-publica__nota">
+            Ao clicar em pesquisar, o texto vai ao Worker da WLF e ao índice público DuckDuckGo; páginas dos domínios
+            permitidos podem ser consultadas para recuperar trechos. Histórico, XML, CSV e SPED não são enviados.
+            Não informe dados pessoais, identificadores ou informações confidenciais de clientes.
+          </p>
+          <div class="tool-acoes">
+            <button type="button" class="btn btn--outline" data-assistente-pesquisar-externo disabled>
+              <Icon name="globe" size={17} />
+              Pesquisar fontes externas
+            </button>
+          </div>
+          <p class="assistente-pesquisa-publica__status" data-assistente-pesquisa-status role="status" aria-live="polite" hidden></p>
+          <div class="assistente-pesquisa-publica__resultados" data-assistente-pesquisa-resultados hidden></div>
+        </section>
+      )}
+
       <p class="assistente-erro" data-assistente-erro role="alert" hidden></p>
 
       <section
