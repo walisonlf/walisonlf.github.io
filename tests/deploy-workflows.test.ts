@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
+
+test('deploy do Pages: somente main pode publicar e tabelas são verificadas antes do build', () => {
+  const workflow = ler('.github/workflows/deploy.yml');
+  assert.match(workflow, /build:[\s\S]*?if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /deploy:[\s\S]*?if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /name: Verificar integridade das tabelas oficiais[\s\S]*?run: npm run tabelas:verificar/);
+  assert.match(workflow, /branches: \[main\]/);
+});
+
+test('deploy do Worker: somente main pode publicar e validações precedem wrangler deploy', () => {
+  const workflow = ler('.github/workflows/deploy-worker.yml');
+  assert.match(workflow, /deploy:[\s\S]*?if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /run: npm run check[\s\S]*?run: npm run test[\s\S]*?run: npm run tabelas:verificar[\s\S]*?wrangler@4 deploy/);
+  assert.match(workflow, /tests\/fixtures\/nfe-tecnica-55\.xml/);
+  assert.doesNotMatch(workflow, /nfe-ficticia-55\.xml/);
+  assert.match(workflow, /tests\/worker-privacy-smoke\.mjs/);
+});
+
+test('verificação completa inclui integridade das tabelas oficiais', () => {
+  const pkg = JSON.parse(ler('package.json')) as { scripts: Record<string, string> };
+  assert.match(pkg.scripts.verify ?? '', /npm run tabelas:verificar/);
+});
