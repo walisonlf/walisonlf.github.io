@@ -13,16 +13,16 @@ absoluta nem disponibilidade de serviços externos.
 
 | Risco / requisito | Controle atual | Estado | Pendência / limite |
 |---|---|---|---|
-| Publicação e chamada externa indesejada com IA suspensa | Site publicado no GitHub Pages e Worker implantado em 18/12/2026; smoke test pós-deploy confirmou consulta local/XML local e bloqueio do POST antes do provedor; `AI_PUBLIC_ENABLED = "false"` e `PUBLIC_IA_ENABLED=false` | Publicado e validado no pipeline | Auditoria manual de navegação/telemetria de campo permanece; IA externa segue desativada até cumprir o plano de reativação |
+| Publicação com pesquisa pública separada | Site e Worker publicados; `POST /pesquisar` é independente, habilitado por `WEB_SEARCH_ENABLED=true`, exige checkbox não pré-marcado e envia somente a pergunta atual (até 400 caracteres); `POST /` permanece bloqueado por `AI_PUBLIC_ENABLED=false` | Implementado; smoke de pesquisa externa real incluído no deploy | Rate limit é por isolate, não durável/global; retenção de DuckDuckGo/sites de destino não auditada; IA generativa continua suspensa |
 | Abuso por origem arbitrária | `Origin` obrigatória em POST/OPTIONS; allowlist `ALLOWED_ORIGIN`; 403 sem Origin permitida | Implementado e testado (fail-closed) | `Origin`/CORS não é autenticação nem rate limit |
 | Dados pessoais em texto livre | 10 padrões de PII rejeitados no Worker em pergunta, histórico, trechos e alertas; erro 400 específico | Implementado e testado | Regex não detecta nomes/endereços/texto livre sem padrão; não declarar remoção total |
 | Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
 | XML de NF-e enviado a terceiros | Leitura exclusivamente local no navegador, sem consentimento/envio; limpeza manual | Implementado e testado | Não substitui validação fiscal/assinatura/SEFAZ |
 | Logs com payload/PII | `[observability]` desativado no `wrangler.toml`; código sem `console.log` de payload | Configurado no repositório | Logs de borda da conta Cloudflare não são auditáveis sem acesso ao painel |
-| Abuso / força bruta / custo | Limitador em memória por isolate (8/min cliente; 40/min instância) | Parcial | Não é durável nem global; Turnstile, quotas e orçamento pendentes |
+| Abuso / força bruta / custo | Pesquisa pública: 4/min por cliente e 30/min por isolate; rota generativa: 8/min cliente e 40/min isolate (ambos em memória) | Parcial | Não é durável nem global; distribuição de requisições pode contornar; Turnstile/quotas globais pendentes para IA generativa |
 | Rate limit durável | Nenhum | Pendente | Especificado no plano de reativação; não habilitar serviço pago sem autorização |
 | Retenção/DPA/LGPD | Não auditados | Pendente | Depende de Cloudflare/NVIDIA e revisão jurídica |
-| Pesquisa externa e fontes | Allowlist HTTPS em `ia-proxy/search.mjs`; validação de saída | Parcial | Só relevante se a IA for reativada; manter rastreabilidade e avisos |
+| Pesquisa externa e fontes | Rota `POST /pesquisar` consulta DuckDuckGo e fontes HTTPS allowlisted; valida domínio no retorno, limita 4 resultados e distingue texto da página de título/resumo do índice | Implementado no modo pesquisa-only | Dependência de disponibilidade do índice/páginas, datas de publicação podem não estar disponíveis, retenção do terceiro não auditada |
 
 ## 2. Arquitetura no modo protegido
 
@@ -47,17 +47,19 @@ absoluta nem disponibilidade de serviços externos.
   navegador, sem armazenamento nem envio. Colunas não reconhecidas e possíveis dados
   pessoais são ignorados e não aparecem no resultado; NCM e cClassTrib são conferidos
   contra as mesmas tabelas oficiais, além de formato, duplicidade e CST/CSOSN simultâneos.
-- **Worker Cloudflare (em modo de bloqueio):** o handler valida origem, responde 204 a
-  `OPTIONS` permitido, 405 a métodos diferentes de POST/OPTIONS e, sem
-  `AI_PUBLIC_ENABLED="true"`, responde 503 a qualquer POST antes de ler o corpo. Nenhuma
-  pesquisa externa ou chamada ao provedor ocorre. A chave `AI_API_KEY`, quando existir no
-  ambiente Cloudflare, é secret do Worker e nunca vai ao navegador.
-- **Fluxo futuro (somente após reativação aprovada):** o navegador recuperaria trechos
-  públicos localmente e, com consentimento granular explícito, enviaria pergunta, até 8
-  mensagens de histórico e até 6 trechos públicos (cada um até 1.600 caracteres) ao Worker,
-  sem XML. O Worker validaria origem, contrato, PII, limite em memória, faria pesquisa
-  externa opcional (allowlist HTTPS), chamaria a NVIDIA e validaria rigidamente a saída
-  antes de devolvê-la. Esse fluxo não está ativo.
+- **Worker Cloudflare (duas rotas independentes):** origem `Origin` é validada antes de
+  qualquer corpo; `OPTIONS` permitido responde 204. `POST /pesquisar` é controlado por
+  `WEB_SEARCH_ENABLED=true`, aceita apenas `{consulta}` (até 400 caracteres), recusa PII
+  reconhecível, limita 4/min por cliente e 30/min por isolate, consulta o índice público e
+  devolve até quatro resultados HTTPS da allowlist sem chamar IA. `POST /` é a rota
+  generativa e continua respondendo 503 quando `AI_PUBLIC_ENABLED=false`, antes de ler
+  corpo, pesquisar contexto ou chamar NVIDIA. A chave `AI_API_KEY`, quando existir, fica
+  como secret e nunca vai ao navegador.
+- **Fluxo generativo futuro (somente após reativação aprovada):** o navegador poderá
+  encaminhar pergunta, histórico e trechos públicos para o Worker/NVIDIA com consentimento
+  granular, após cumprir os 20 itens do plano. A rota generativa segue bloqueada; a
+  pesquisa pública já disponível é um serviço separado de localização de fontes, sem
+  resposta gerada por modelo. Nenhum fluxo transmite XML, CSV ou SPED.
 
 ## 3. Kill switch server-side (fail-closed)
 
@@ -72,16 +74,16 @@ if (String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
 }
 ```
 
-- A verificação ocorre **depois** de validar origem/método (`OPTIONS`/`GET` preservados) e
-  **antes** de ler o corpo, aplicar limite de uso, pesquisar fontes externas ou chamar o
-  provedor.
+- A verificação da rota generativa ocorre **depois** de validar origem/método e **antes**
+  de ler o corpo, aplicar limite, pesquisar contexto ou chamar o modelo. A rota separada
+  `/pesquisar` usa `WEB_SEARCH_ENABLED` e seu próprio limitador.
 - Valores ausentes, `"false"`, `"0"`, `"FALSE"`, espaços ou qualquer outro valor diferente
   de `"true"` (case-insensitive) mantêm o bloqueio. Não há fallback silencioso para outro
   provedor.
-- `wrangler.toml` fixa `AI_PUBLIC_ENABLED = "false"`. O site é compilado com
-  `PUBLIC_IA_ENABLED=false` no `.github/workflows/deploy.yml`, e o endpoint do Worker não é
-  embutido na página pública; quando `PUBLIC_IA_ENABLED` não é `"true"`, a página não exibe
-  formulário de envio e mostra o aviso “Modo protegido temporário”.
+- `wrangler.toml` fixa `AI_PUBLIC_ENABLED = "false"` e `WEB_SEARCH_ENABLED = "true"`.
+  O site é compilado com `PUBLIC_IA_ENABLED=false` e sem `PUBLIC_IA_ENDPOINT`, mas inclui
+  somente `PUBLIC_PESQUISA_ENDPOINT` para a rota `/pesquisar`. A pesquisa externa exige
+  checkbox não pré-marcado e autorização por consulta.
 - Evidência local: POST direto ao handler real com `AI_PUBLIC_ENABLED="false"`,
   `WEB_SEARCH_ENABLED="true"` e `fetchImpl` sentinela retornou 503
   `ia_temporariamente_desativada`, sem eco de sentinela e com **0 chamadas ao provedor**;
