@@ -3,6 +3,7 @@ name: Monitorar site e Assistente Fiscal em produção
 'on':
   workflow_run:
     workflows:
+      - Publicar site
       - Publicar Worker do Assistente Fiscal
     types:
       - completed
