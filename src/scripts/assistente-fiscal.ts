@@ -362,6 +362,7 @@ function iniciarAssistente(): void {
   const iaBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-ia-btn]');
   const iaStatus = raiz.querySelector<HTMLElement>('[data-assistente-ia-status]');
   const iaResultado = raiz.querySelector<HTMLElement>('[data-assistente-ia-resultado]');
+  const iaConsentimento = raiz.querySelector<HTMLInputElement>('[data-assistente-ia-consentimento]');
   const iaEndpoint = raiz.dataset.iaEndpoint ?? '';
   const pesquisaEndpoint = raiz.dataset.assistentePesquisaEndpoint ?? '';
   const pesquisaConsentimento = raiz.querySelector<HTMLInputElement>('[data-assistente-pesquisa-consentimento]');
@@ -498,6 +499,7 @@ function iniciarAssistente(): void {
     controladorPesquisa?.abort();
     controladorPesquisa = null;
     if (pesquisaConsentimento) pesquisaConsentimento.checked = false;
+    limparConsentimentoIAAoEditar();
     pesquisaResultados?.replaceChildren();
     if (pesquisaResultados) pesquisaResultados.hidden = true;
     if (pesquisaStatus) {
@@ -510,6 +512,11 @@ function iniciarAssistente(): void {
       );
     }
     atualizarBotaoPesquisa();
+  }
+
+  function limparConsentimentoIAAoEditar(): void {
+    // A autorização é vinculada à pergunta exata; qualquer edição a invalida.
+    if (iaConsentimento) iaConsentimento.checked = false;
   }
 
   async function pesquisarFontesPublicas(): Promise<void> {
@@ -609,9 +616,23 @@ function iniciarAssistente(): void {
 
   async function solicitarIA(): Promise<void> {
     if (!ultimoResultado || !iaEndpoint || !/^https:\/\//i.test(iaEndpoint)) return;
+    if (!iaConsentimento?.checked) {
+      if (iaCaixa) iaCaixa.hidden = false;
+      if (iaStatus) {
+        iaStatus.textContent = 'A consulta local está disponível. Para enviar a pergunta, o histórico limitado e as referências WLF ao modelo, marque a autorização específica desta análise.';
+        iaStatus.classList.remove('assistente-ia__status--erro', 'assistente-ia__status--ok');
+        iaStatus.setAttribute('aria-busy', 'false');
+      }
+      return;
+    }
     const payload = montarPayloadIA(ultimoResultado.pergunta, ultimoResultado.entradas, contextoDoTurno);
-    if (!payload) return;
+    if (!payload) {
+      iaConsentimento.checked = false;
+      return;
+    }
 
+    // Um aceite autoriza apenas esta chamada; retry e nova pergunta exigem novo aceite.
+    iaConsentimento.checked = false;
     controladorAtual?.abort();
     const controlador = new AbortController();
     controladorAtual = controlador;
@@ -619,7 +640,7 @@ function iniciarAssistente(): void {
 
     if (iaCaixa) iaCaixa.hidden = false;
     if (iaStatus) {
-      iaStatus.textContent = 'Analisando o contexto e consultando as fontes permitidas…';
+      iaStatus.textContent = 'Enviando a pergunta e as referências locais WLF ao serviço de IA, conforme sua autorização…';
       iaStatus.classList.remove('assistente-ia__status--erro', 'assistente-ia__status--ok');
       iaStatus.setAttribute('aria-busy', 'true');
     }
@@ -665,14 +686,14 @@ function iniciarAssistente(): void {
         iaResultado.hidden = false;
       }
       if (iaStatus) {
-        iaStatus.textContent = 'Análise externa concluída. Confira as fontes antes de aplicar.';
+        iaStatus.textContent = 'Análise da IA concluída. Confira os trechos WLF citados antes de aplicar.';
         iaStatus.classList.add('assistente-ia__status--ok');
         iaStatus.setAttribute('aria-busy', 'false');
       }
     } catch {
       if (controlador.signal.aborted || controladorAtual !== controlador) return;
       if (iaStatus) {
-        iaStatus.textContent = 'A análise externa não foi concluída. A referência local permanece disponível.';
+        iaStatus.textContent = 'A análise com IA não foi concluída. A resposta local permanece disponível; uma nova tentativa exige outra autorização.';
         iaStatus.classList.add('assistente-ia__status--erro');
         iaStatus.setAttribute('aria-busy', 'false');
       }
@@ -731,9 +752,15 @@ function iniciarAssistente(): void {
 
     resetarResultadoIA();
     if (iaEndpoint && acionarIA) {
-      if (iaCaixa) iaCaixa.hidden = false;
-      if (iaStatus) iaStatus.textContent = 'Analisando o contexto e verificando fontes…';
-      void solicitarIA();
+      if (iaConsentimento?.checked) {
+        void solicitarIA();
+      } else {
+        if (iaCaixa) iaCaixa.hidden = false;
+        if (iaStatus) {
+          iaStatus.textContent = 'Consulta local concluída. A IA não foi acionada. Marque a autorização específica acima e inicie novamente para enviar esta pergunta e as referências WLF ao modelo.';
+          iaStatus.setAttribute('aria-busy', 'false');
+        }
+      }
     }
     if (rolar) resultadoEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -1422,6 +1449,7 @@ function iniciarAssistente(): void {
   campo?.addEventListener('input', () => {
     atualizarContador();
     limparPesquisaAoEditar();
+    limparConsentimentoIAAoEditar();
   });
   pesquisaConsentimento?.addEventListener('change', atualizarBotaoPesquisa);
   pesquisaBtn?.addEventListener('click', () => { void pesquisarFontesPublicas(); });
@@ -1442,6 +1470,8 @@ function iniciarAssistente(): void {
     botao.addEventListener('click', () => {
       if (campo) campo.value = (botao.dataset.assistenteExemplo ?? '').slice(0, LIMITE_TEXTO_USUARIO);
       atualizarContador();
+      limparPesquisaAoEditar();
+      limparConsentimentoIAAoEditar();
       limparErro();
       campo?.focus();
     });
