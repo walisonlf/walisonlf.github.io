@@ -170,6 +170,7 @@ const searchBody = await searchResponse.text();
 assert.equal(searchResponse.status, 200, 'A pesquisa pública não respondeu HTTP 200: ' + searchBody.slice(0, 600));
 const searchData = JSON.parse(searchBody);
 assert.equal(searchData.pesquisaExecutada, true);
+assert.ok(typeof searchData.consultadoEm === 'string' && !Number.isNaN(Date.parse(searchData.consultadoEm)), 'A pesquisa deve informar quando a consulta foi executada.');
 assert.ok(Array.isArray(searchData.resultados), 'Resposta de pesquisa sem lista de resultados.');
 assert.ok(searchData.resultados.length > 0, 'A pesquisa real não localizou nenhuma fonte externa.');
 assert.ok(searchData.resultados.length <= 4, 'A pesquisa excedeu o limite de quatro fontes.');
