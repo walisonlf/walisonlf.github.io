@@ -24,8 +24,7 @@ export type IconeNome =
   | 'diagnostico'
   | 'plano'
   | 'analisador'
-  | 'relatorio'
-  | 'assistente';
+  | 'relatorio';
 
 /** Mapeia o ícone simbólico do catálogo para um glifo disponível em Icon.astro. */
 export const iconeGlifo: Record<IconeNome, string> = {
@@ -42,7 +41,6 @@ export const iconeGlifo: Record<IconeNome, string> = {
   plano: 'layers',
   analisador: 'search',
   relatorio: 'printer',
-  assistente: 'sparkles',
 };
 
 export const ferramentas: Ferramenta[] = [
