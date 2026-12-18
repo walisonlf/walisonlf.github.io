@@ -1133,10 +1133,60 @@
 
   .grafico-legendas > * {
     flex: 1 1 30%;
+    min-width: 0;
     font-size: 0.68rem;
+  }
+
+  .grafico,
+  .grafico-legendas,
+  .tabela-resultado--cards-mobile,
+  .tabela-resultado--cards-mobile tbody,
+  .tabela-resultado--cards-mobile tbody tr,
+  .tabela-resultado--cards-mobile tbody td {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .tool-acoes__nota {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .tabela-resultado--cards-mobile tbody td::before {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 
+
+/* Ajustes para telas estreitas, a partir de 320 px. */
+@media (max-width: 380px) {
+  .tool-box,
+  .tool-resultado {
+    padding: 1rem;
+  }
+
+  .tool-acoes .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .resultado-numero {
+    font-size: clamp(1.45rem, 8vw, 1.9rem);
+  }
+
+  .grafico {
+    gap: 0.25rem;
+    padding-right: 0.15rem;
+    padding-left: 0.15rem;
+  }
+
+  .grafico__valor {
+    font-size: 0.58rem;
+  }
+}
 
 /* Tabela de sensibilidade do split payment em cartões no mobile. */
 @media (max-width: 560px) {
