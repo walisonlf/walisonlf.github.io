@@ -58,10 +58,11 @@ export function montarConsultaBusca(pergunta) {
     termos: 'legislação tributária norma oficial orientação fiscal',
     dominios: [...DOMINIOS_OFICIAIS, ...DOMINIOS_TECNICOS],
   };
-  const filtro = tema.dominios.map((dominio) => 'site:' + dominio).join(' OR ');
+  const dominios = [...new Set([...tema.dominios, ...DOMINIOS_TECNICOS])];
+  const filtro = dominios.map((dominio) => 'site:' + dominio).join(' OR ');
   return {
     tema: tema.id,
-    dominios: [...tema.dominios],
+    dominios,
     consulta: pergunta + ' ' + tema.termos + ' (' + filtro + ')',
   };
 }
