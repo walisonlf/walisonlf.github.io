@@ -246,3 +246,14 @@ export function importarDossiePesquisa(
   }
   return { ok: true, importadas, ignoradas, total: atualizadas.length, limiteAtingido };
 }
+
+
+export function formatarCitacaoDossie(fonte: FonteDossiePesquisa, destinoCompleto?: string): string {
+  const origem = [fonte.origem, fonte.tipo].filter(Boolean).join(' — ');
+  const timestamp = fonte.consultadoEm ? new Date(fonte.consultadoEm) : null;
+  const dataConsulta = timestamp && !Number.isNaN(timestamp.getTime())
+    ? ' Consulta realizada em ' + timestamp.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' (data da consulta, não da publicação).'
+    : '';
+  const destino = destinoCompleto || fonte.urlFonte || fonte.hrefWlf || '';
+  return fonte.titulo + '. ' + origem + '.' + dataConsulta + (destino ? ' Disponível em: ' + destino + '.' : '');
+}
