@@ -49,6 +49,7 @@ jobs:
         run: npm run build
         env:
           SITE_URL: https://wlfsolucoesfiscais.online
+          PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
 
       - name: Validar configuração e bundle do Worker sem publicar
         run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
