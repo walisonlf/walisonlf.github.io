@@ -191,15 +191,23 @@ const CAMPOS_NUMERICOS = new Set(['prazoMedioDias']);
 function numeroDeTexto(valor: unknown): number | null {
   if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
   if (typeof valor !== 'string') return null;
-  const limpo = valor.trim();
-  if (!limpo) return null;
-  const normalizado = limpo.includes(',')
-    ? limpo.replace(/\./g, '').replace(',', '.')
-    : limpo.replace(/[^0-9.\-]/g, '');
+  const limpo = valor.trim().replace(/^R\\$\\s*/i, '').replace(/\\s/g, '');
+  if (!limpo || !/^-?[0-9.,]+$/.test(limpo)) return null;
+
+  let normalizado = limpo;
+  const ultimaVirgula = limpo.lastIndexOf(',');
+  const ultimoPonto = limpo.lastIndexOf('.');
+  if (ultimaVirgula >= 0 && ultimoPonto >= 0) {
+    normalizado = ultimaVirgula > ultimoPonto
+      ? limpo.replace(/\\./g, '').replace(',', '.')
+      : limpo.replace(/,/g, '');
+  } else if (ultimaVirgula >= 0) {
+    if ((limpo.match(/,/g) ?? []).length !== 1) return null;
+    normalizado = limpo.replace(',', '.');
+  }
   const numero = Number(normalizado);
   return Number.isFinite(numero) ? numero : null;
 }
-
 export function somenteDigitos(valor: string): string {
   return valor.replace(/\D+/g, '');
 }
@@ -235,7 +243,7 @@ function contemDadoPessoalReconhecivel(texto: string): boolean {
     /\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/,
     /[\w.+-]+@[\w-]+\.[\w.]+/,
     /\(?\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/,
-    /\b\d{5}-?\d{3}\b/,
+    /\\b\\d{5}-\\d{3}\\b|\\bCEP\\s*[:=]?\\s*\\d{8}\\b/i,
     /\b\d{44}\b/,
   ];
   return padroes.some((padrao) => padrao.test(texto));
@@ -285,7 +293,7 @@ export function validarColeta(atividade: AtividadeId, entrada: DadosColetados): 
         continue;
       }
       if (contemDadoPessoalReconhecivel(texto)) {
-        alertasPii.push('O campo "' + campo.rotulo + '" contém possível CPF, CNPJ, e-mail, telefone, CEP ou chave de acesso. Remova dados pessoais antes de continuar.');
+        alertasPii.push('O campo "' + campo.rotulo + '" contém possível CPF, CNPJ ou e-mail, telefone, CEP ou chave de acesso. Remova dados pessoais antes de continuar.');
         // O valor bruto não é armazenado: a resposta pendente não deve ecoar o dado pessoal.
         continue;
       }
