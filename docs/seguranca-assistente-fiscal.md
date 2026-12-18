@@ -13,7 +13,7 @@ absoluta nem disponibilidade de serviços externos.
 
 | Risco / requisito | Controle atual | Estado | Pendência / limite |
 |---|---|---|---|
-| Publicação com pesquisa pública separada | `POST /pesquisar` é independente, exige checkbox não pré-marcado e envia somente a pergunta atual (até 400 caracteres); a interface não possui cliente generativo e `POST /` permanece bloqueado por `AI_PUBLIC_ENABLED=false` | Implementado; smoke de pesquisa externa real incluído no deploy | Retenção de DuckDuckGo/sites de destino não auditada; IA generativa continua suspensa |
+| Publicação com pesquisa pública separada | `POST /pesquisar` é independente, exige checkbox não pré-marcado e envia somente a pergunta atual (até 400 caracteres); a interface não possui cliente generativo e `POST /` permanece bloqueado por `AI_PUBLIC_ENABLED=false` | Implementado; smoke de pesquisa externa real incluído no deploy | Retenção de DuckDuckGo/sites de destino não auditada; rota generativa legada bloqueada |
 | Abuso por origem arbitrária | `Origin` obrigatória em POST/OPTIONS; allowlist `ALLOWED_ORIGIN`; 403 sem Origin permitida | Implementado e testado (fail-closed) | `Origin`/CORS não é autenticação nem rate limit |
 | Dados pessoais em texto livre | 10 padrões de PII rejeitados no Worker em pergunta, histórico, trechos e alertas; erro 400 específico | Implementado e testado | Regex não detecta nomes/endereços/texto livre sem padrão; não declarar remoção total |
 | Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
@@ -21,7 +21,7 @@ absoluta nem disponibilidade de serviços externos.
 | Logs com payload/PII | `[observability]` desativado no `wrangler.toml`; código sem `console.log` de payload | Configurado no repositório | Logs de borda da conta Cloudflare não são auditáveis sem acesso ao painel |
 | Abuso / força bruta / custo | Rate limit Durable Object SQLite: pesquisa 4/min por cliente + 30/min global; geração 8/min por cliente + 40/min global; chave do cliente usa SHA-256; apenas rota/janela/contador são persistidos | Operacional no Worker publicado; smoke real de 18/12/2026 aprovou pesquisa e bloqueio da rota generativa; monitoramento pós-deploy aprovado | Turnstile, quotas diárias/mensais, teto global de tokens/custo e alertas continuam pendentes |
 | Rate limit durável | Classe nativa `WlfRateLimiter`, SQLite, binding `WLF_RATE_LIMITER`, RPC `consume()` e limpeza de contadores por alarm; exige binding e falha fechada quando ausente/indisponível | Implantado e validado por smoke real no Cloudflare em 18/12/2026; pesquisa pública operacional e rota generativa bloqueada | Teste de produção confirma o caminho implantado; ainda faltam Turnstile, quotas diárias/mensais, orçamento agregado e alertas; IA generativa segue suspensa |
-| Retenção/DPA/LGPD | Não auditados | Pendente | Depende de Cloudflare/NVIDIA e revisão jurídica |
+| Retenção/DPA/LGPD | Não auditados para os serviços de pesquisa externos | Pendente | Depende de DuckDuckGo/sites de destino e revisão jurídica |
 | Pesquisa externa e fontes | Rota `POST /pesquisar` consulta DuckDuckGo e fontes HTTPS allowlisted; valida domínio no retorno, limita 4 resultados e distingue texto da página de título/resumo do índice | Implementado no modo pesquisa-only | Dependência de disponibilidade do índice/páginas, datas de publicação podem não estar disponíveis, retenção do terceiro não auditada |
 
 ## 2. Arquitetura no modo protegido
@@ -47,22 +47,16 @@ absoluta nem disponibilidade de serviços externos.
   navegador, sem armazenamento nem envio. Colunas não reconhecidas e possíveis dados
   pessoais são ignorados e não aparecem no resultado; NCM e cClassTrib são conferidos
   contra as mesmas tabelas oficiais, além de formato, duplicidade e CST/CSOSN simultâneos.
-- **Worker Cloudflare (duas rotas independentes):** origem `Origin` é validada antes de
-  qualquer corpo; `OPTIONS` permitido responde 204. `POST /pesquisar` aceita apenas
-  `{consulta}` (até 400 caracteres), recusa PII reconhecível, usa pesquisa externa e
-  devolve até quatro resultados HTTPS da allowlist sem chamar IA. `POST /` é a rota
-  generativa e continua respondendo 503 quando `AI_PUBLIC_ENABLED=false`, antes de ler
-  corpo, chamar Workers AI ou qualquer provedor. A rota generativa recebe somente fontes
-  locais WLF; ela não chama pesquisa externa nem usa histórico/documento para formar
-  consultas de busca. O binding Cloudflare Workers AI está preparado para Gemma 4, sem
-  chave NVIDIA no frontend.
-- **Fluxo generativo futuro (somente após reativação aprovada):** a interface preparada
-  mostra checkbox específico e não pré-marcado para cada chamada, com a descrição da
-  pergunta atual, até 8 mensagens da sessão e até 6 trechos públicos WLF. O aceite é
-  consumido ao iniciar a chamada e é invalidado ao editar a pergunta; uma nova tentativa
-  exige nova marcação. XML, CSV, SPED e conteúdos de arquivos não são transmitidos. O
-  aceite é um controle de interface, ainda sem registro auditável/versionamento jurídico.
-  A rota generativa segue bloqueada; a pesquisa pública continua separada, sem modelo.
+- **Worker Cloudflare:** origem `Origin` é validada antes de qualquer corpo;
+  `OPTIONS` permitido responde 204. `POST /pesquisar` aceita apenas `{consulta}` (até
+  400 caracteres), recusa PII reconhecível, usa pesquisa externa e devolve até quatro
+  resultados HTTPS da allowlist. A rota legada `POST /` permanece bloqueada com 503 por
+  `AI_PUBLIC_ENABLED=false`, antes de ler corpo ou chamar Workers AI.
+- **Decisão de produto:** a interface e o cliente públicos não oferecem IA generativa.
+  Foram removidos endpoint, consentimento, histórico enviado, painel e chamadas ao modelo.
+  A consulta local determinística e a pesquisa pública consentida são os únicos caminhos
+  de pesquisa. Qualquer reconsideração exigirá nova decisão formal, revisão de segurança,
+  privacidade, custo e implementação separada.
 
 ## 3. Kill switch server-side (fail-closed)
 
