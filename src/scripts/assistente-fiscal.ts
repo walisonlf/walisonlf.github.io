@@ -513,7 +513,7 @@ function iniciarAssistente(): void {
     }
   }
 
-  function renderizarFontesPesquisa(fontes: unknown[]): number {
+  function renderizarFontesPesquisa(fontes: unknown[], consultadoEm: string | null = null): number {
     if (!pesquisaResultados) return 0;
     pesquisaResultados.replaceChildren();
     const lista = elemento('div', 'assistente-pesquisa-publica__lista');
@@ -534,6 +534,9 @@ function iniciarAssistente(): void {
       artigo.append(topo);
       artigo.append(elemento('h4', 'assistente-pesquisa-fonte__titulo', titulo));
       artigo.append(elemento('p', 'assistente-pesquisa-fonte__origem', nome));
+      artigo.append(elemento('p', 'assistente-pesquisa-fonte__data', consultadoEm
+        ? 'Consultado em ' + formatarData(consultadoEm) + ' (data da consulta, não da publicação).'
+        : 'Data da consulta não informada.'));
       artigo.append(elemento('p', 'assistente-pesquisa-fonte__resumo', resumo));
       if (typeof fonte.recuperacao === 'string') {
         artigo.append(elemento('p', 'assistente-pesquisa-fonte__recuperacao', fonte.recuperacao));
@@ -550,6 +553,7 @@ function iniciarAssistente(): void {
         trecho: resumo,
         correspondencias: [],
         recuperacao: typeof fonte.recuperacao === 'string' ? fonte.recuperacao : null,
+        consultadoEm,
         categoria: 'externa',
       }));
       lista.append(artigo);
@@ -633,10 +637,13 @@ function iniciarAssistente(): void {
         throw new Error(mensagem || 'Não foi possível concluir a pesquisa externa. Tente novamente mais tarde.');
       }
 
-      const quantidade = renderizarFontesPesquisa(objeto.resultados);
-      const consultadoEm = typeof objeto.consultadoEm === 'string'
-        ? new Date(objeto.consultadoEm).toLocaleString('pt-BR')
-        : 'agora';
+      const consultadoEmIso = typeof objeto.consultadoEm === 'string' && !Number.isNaN(Date.parse(objeto.consultadoEm))
+        ? new Date(objeto.consultadoEm).toISOString()
+        : null;
+      const quantidade = renderizarFontesPesquisa(objeto.resultados, consultadoEmIso);
+      const consultadoEm = consultadoEmIso
+        ? new Date(consultadoEmIso).toLocaleString('pt-BR')
+        : 'data não informada';
       if (pesquisaStatus) {
         pesquisaStatus.textContent = quantidade > 0
           ? `Pesquisa concluída em ${consultadoEm}. ${quantidade} fonte(s) encontrada(s). A data é da consulta, não da publicação.`
