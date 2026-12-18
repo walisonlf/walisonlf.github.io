@@ -31,7 +31,7 @@ de publicação podem não estar disponíveis e a retenção dos terceiros não 
 Nenhuma conformidade jurídica ou anonimização total é declarada.
 
 Documentos relacionados: [segurança e privacidade](seguranca-assistente-fiscal.md),
-[registro arquivado da IA generativa](plano-reativacao-ia.md) e
+[registro arquivado da IA generativa](plano-reativacao-ia.md), [Dossiê de Pesquisa local](dossie-pesquisa.md) e
 [roteiro de publicação](roteiro-publicacao.md).
 
 ## O que foi entregue
