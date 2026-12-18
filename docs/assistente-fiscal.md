@@ -75,7 +75,13 @@ demonstrativos foi removido da base do Assistente.
 |---|---|
 | `src/lib/assistente-fiscal.ts` | Núcleo puro: normalização, tokenização, busca, recusa, payload IA (sem `naturezaOperacao`), validação da resposta, mensagem de WhatsApp. Executado no navegador e nos testes. |
 | `src/lib/assistente-base.ts` | Monta a base a partir de conteúdo já existente: Reforma Tributária, guias, glossário, Central de Inteligência Fiscal, planos, organizador de documentos e notícias do Radar (sem casos demonstrativos). Gera IDs ASCII com `slugId()` (todos válidos no contrato de até 160 caracteres). |
-| `src/lib/assistente/*.ts` | 16 módulos puros da plataforma (sem DOM, rede ou storage): `tipos`, `atividades`, `intencao`, `coleta`, `fontes`, `riscos`, `xml-analise`, `cadastro`, `calculos`, `diagnostico`, `calendario-ponte`, `obrigacoes`, `reforma`, `relatorio`, `workspace`, `motor`, além de `tabelas-oficiais`. |
+| `src/lib/assistente/*.ts` | Módulos puros da plataforma (sem DOM, rede ou storage): `tipos`, `atividades`, `intencao`, `coleta`, `fontes`, `riscos`, `xml-analise`, `cadastro`, `calculos`, `diagnostico`, `calendario-ponte`, `obrigacoes`, `reforma`, `relatorio`, `workspace`, `motor`, `tabelas-oficiais`, `registro-tabelas`, `codigos-fiscais`, `sped` e `governanca-fontes`. |
+| `src/lib/assistente/registro-tabelas.ts` | Registro central das tabelas oficiais: proveniência, versão, ato, datas separadas, vigência, status, hash FNV-1a 64 bits (não criptográfico), histórico, método de coleta, evidência, limitações, verificação de integridade e fontes ainda não integradas. |
+| `src/lib/assistente/codigos-fiscais.ts` | Validação de formato e contexto de CFOP (4 dígitos; entrada/saída; interna/interestadual/exterior) e CEST (7 dígitos), sem afirmar existência do código em tabela completa. |
+| `src/lib/assistente/sped.ts` | Validador estrutural local de arquivos SPED (EFD ICMS/IPI e EFD-Contribuições), sem rede e sem reproduzir PII nos achados. |
+| `src/lib/assistente/governanca-fontes.ts` | Governança de fontes: domínios oficiais, HTTPS, datas separadas e coerentes, vigência/status e bloqueio de prova social ou promessa inventada. |
+| `src/lib/cbs/contratos.ts` | Contratos e cliente fail-closed de preparação para a API de Apuração da CBS; bloqueado por credencial, sem rede. |
+| `src/pages/fontes-e-tabelas.astro` | Tela de transparência das tabelas oficiais, integridade, governança das fontes de referência, pendências e método de atualização. |
 | `src/lib/assistente/tabelas-oficiais.ts` | Consulta às tabelas oficiais reais: existência de NCM (Siscomex), existência de CST de IBS/CBS e cClassTrib (IT 2025.002 v1.71) e vínculo oficial entre CST e cClassTrib; expõe fontes rastreáveis com status `vigente`. |
 | `src/data/tabelas/ncm-oficial.ts` | Tabela oficial de NCM de 8 dígitos (10.516 códigos, Portal Único Siscomex, vigente em 18/12/2026, Resolução Gecex nº 948/2026), gerada a partir do download oficial. |
 | `src/data/tabelas/classificacao-tributaria-oficial.ts` | Tabela oficial de classificação tributária do IBS/CBS (IT 2025.002 v1.71, Ato Técnico Conjunto RFB/SUFIS/CGIBS/Diretoria-Executiva nº 10 de 29/10/2026): 18 CST e 173 cClassTrib com vínculo de CST. |
@@ -221,6 +227,15 @@ irregularidade. A página oferece “Limpar leitura do XML” e “Limpar” (ge
 leitura da tela e o estado em memória; o teste funcional local confirmou 0 requisições de
 rede ao selecionar, ler ou limpar o XML.
 
+Cada achado recebe um `tipoAchado` explícito para separar naturezas diferentes:
+`erro-estrutural`, `codigo-inexistente`, `codigo-fora-de-contexto`,
+`divergencia-relacionamento`, `risco` e `analise-complementar`. O CFOP é conferido no
+formato de 4 dígitos e no contexto da operação (entrada/saída, UF interna,
+interestadual ou exterior) — por exemplo, CFOP interestadual em operação interna ou
+CFOP de saída em documento de entrada gera `codigo-fora-de-contexto`, sem afirmar que o
+código não existe. O CEST é conferido no formato de 7 dígitos. A plataforma não confirma
+autorização da NF-e na SEFAZ.
+
 ### Validação contra tabelas oficiais reais
 
 A partir da missão de plataforma (18/12/2026), a análise local de XML e a auditoria de CSV
@@ -242,15 +257,76 @@ conferem os códigos contra tabelas oficiais públicas versionadas no repositór
 
 - A página aceita um CSV por vez (até 1 MB e 2.000 linhas de dados), lido no navegador com
   `FileReader`; o arquivo não é armazenado nem enviado.
-- Colunas reconhecidas: `codigo`, `descricao`, `ncm`, `cfop`, `cst`, `csosn`,
-  `cstIbsCbs`, `cClassTrib`, `unidade` e `preco` (com aliases de cabeçalho). Colunas não
-  reconhecidas e possíveis dados pessoais são ignorados e não aparecem no resultado.
+- Colunas reconhecidas: `codigo`, `descricao`, `ncm`, `cest`, `cfop`, `tipoOperacao`,
+  `ufOrigem`, `ufDestino`, `cst`, `csosn`, `cstIbsCbs`, `cClassTrib`, `unidade` e
+  `preco` (com aliases de cabeçalho). Colunas não reconhecidas e possíveis dados pessoais
+  são ignorados e não aparecem no resultado.
 - Achados conferem formato, preenchimento, duplicidade, CST/CSOSN simultâneos, existência
-  de NCM, existência de CST de IBS/CBS e cClassTrib e vínculo oficial entre CST e
-  cClassTrib, com severidade e providência. A atividade `codigos` aplica as mesmas
-  validações a códigos informados manualmente (incluindo o campo `cstIbsCbs`).
-- O resultado é educativo e não define NCM correto, CST aplicável, alíquota, crédito ou
-  regime.
+  de NCM, existência de CST de IBS/CBS e cClassTrib, vínculo oficial entre CST e
+  cClassTrib, formato de CEST e formato/contexto de CFOP (tipo de operação e UFs de origem
+  e destino, quando informados), com severidade, `tipoAchado` e providência. A atividade
+  `codigos` aplica as mesmas validações a códigos informados manualmente (incluindo o
+  campo `cstIbsCbs`).
+- O resultado é educativo e não define NCM correto, CFOP aplicável, CST aplicável,
+  alíquota, crédito ou regime.
+
+## Validação estrutural local de SPED
+
+- A página do Assistente aceita um arquivo `.txt` ou `.sped` de até **5 MB**, lido
+  exclusivamente no navegador; nenhum conteúdo é transmitido ou armazenado.
+- O validador `src/lib/assistente/sped.ts` identifica o tipo de arquivo pelo registro
+  `0000`: **EFD ICMS/IPI** ou **EFD-Contribuições** (quando reconhecível), sem presumir
+  regras de versões não documentadas.
+- **Regras estruturais cobertas nesta versão:** presença dos registros `0000` e `9999`,
+  delimitador `|`, campo `REG` preenchido, contagem de linhas (`QTD_LIN`) quando
+  informada, datas do período (`DT_INI`/`DT_FIN`) válidas e ordenadas, existência de
+  CNPJ/UF sem reproduzir os valores, relação entre `C100` e `C170`, formato de CFOP com
+  contexto de entrada/saída (`IND_OPER`) em `C170` e formato de CST de ICMS (3 dígitos)
+  ou de PIS/COFINS (2 dígitos) conforme o tipo de arquivo.
+- **PII:** CNPJ, CPF, nome, IE e demais identificadores não são reproduzidos nos achados
+  nem no resumo; os testes usam apenas fixture técnica sintética.
+- **Limitação declarada:** é um validador estrutural gradual. Não reproduz o PVA oficial,
+  não confere todos os registros/blocos dos leiautes, não valida assinatura, transmissão
+  ou recibo e não promete auditoria fiscal completa. Novas regras só devem ser
+  incorporadas com fonte oficial documentada.
+
+## Fontes, governança e transparência
+
+- **Registro central:** `src/lib/assistente/registro-tabelas.ts` mantém identificador,
+  nome, órgão, URL, versão, ato, datas de publicação/atualização/consulta, vigência,
+  status, hash, histórico, método de coleta, evidência e limitações das tabelas
+  versionadas (`ncm-siscomex` e `classificacao-tributaria-rt`).
+- **Integridade:** `verificarIntegridadeTabelas()` confere contagem, formato,
+  duplicidades, ordenação, vínculo CST × cClassTrib, hash FNV-1a 64 bits (impressão de
+  integridade, não criptográfica) e datas. A verificação roda nos testes e no build.
+- **Governança de fontes:** `governanca-fontes.ts` valida domínio oficial, HTTPS, datas
+  ISO separadas e coerentes (documento, publicação, atualização e consulta), vigência,
+  status e ausência de prova social/promessa inventada nas fontes de referência. As
+  fontes dinâmicas de portais registram a data de consulta explicitamente, sem fingir data
+  de publicação; leis mantêm a data do ato/publicação.
+- **Transparência:** a página pública `/fontes-e-tabelas` exibe tabelas, versões, datas,
+  hash, histórico, limitações, fontes ainda não integradas (CFOP, SPED, NFS-e),
+  resultado da integridade e da auditoria de governança.
+- **Coleta e atualização controlada:** `scripts/tabelas/` contém
+  `verificar-tabelas.mjs`, `atualizar-ncm.mjs`, `atualizar-classificacao.mjs` e
+  `monitorar-fontes.mjs`. O padrão é **dry-run**; a gravação exige `--gravar`, usa
+  escrita atômica, verifica a integridade após gravar e restaura o arquivo anterior em
+  caso de falha. Divergências de redação da classificação não são gravadas sem
+  `--incluir-descricoes`. O monitoramento de CFOP/SPED/NFS-e é somente leitura.
+- **GitHub Actions:** workflows separados `dados-ncm.yml`, `dados-classificacao.yml`,
+  `fontes-cfop.yml`, `fontes-sped.yml`, `fontes-nfse.yml` e `radar.yml` (com input
+  `dry_run`) permitem execução manual/agendada, teste de disponibilidade, registro de
+  falhas, comparação de versões e gate de `check`/`test` antes de abrir PR. Eles nunca
+  gravam em `main`; sem `RADAR_PR_TOKEN` apenas registram aviso.
+
+## API de Apuração da CBS (bloqueada por credencial)
+
+A integração com a API de Apuração da CBS está documentada em
+[`docs/api-cbs.md`](api-cbs.md). O módulo `src/lib/cbs/contratos.ts` é puro, sem rede,
+com kill switch `CBS_API_ENABLED`, validação HTTPS, token nunca exposto e cliente
+fail-closed que não realiza chamadas. Status: **BLOQUEADO POR CREDENCIAL** — não há
+transporte oficial, contrato oficial presumido nem simulação apresentada como consulta
+real.
 
 ## Privacidade, segurança e limites
 
@@ -308,8 +384,22 @@ conferem os códigos contra tabelas oficiais públicas versionadas no repositór
 
 ## Evidências de validação
 
-- `npm run verify` → EXIT 0: **230 testes** (230 pass, 0 fail), 152 páginas, 7.194 links
-  internos, SEO OK (149 indexáveis, 3 noindex).
+- `npm run verify` (rodada WLF Intelligence 2.0, 18/12/2026) → EXIT 0: **273 testes**
+  (273 pass, 0 fail), **153 páginas**, **7.383 links** internos, SEO OK (150 indexáveis,
+  3 noindex), `astro check` com 0 erros.
+- Novos testes: `tests/tabelas-oficiais.test.ts` (6), `tests/codigos-fiscais.test.ts`
+  (3), `tests/tabelas-scripts.test.ts` (7), `tests/sped.test.ts` (8),
+  `tests/validacao-contextual.test.ts` (7), `tests/governanca-fontes.test.ts` (8) e
+  `tests/cbs-contratos.test.ts` (4).
+- Scripts reais: `npm run tabelas:verificar` OK (2 tabelas, hashes conferem, 10.516 NCM
+  e 191 registros de classificação); `tabelas:atualizar-ncm` e
+  `tabelas:atualizar-classificacao` em dry-run sem alteração (10 diferenças de redação
+  não gravadas); `fontes:monitorar` 5/5 fontes acessíveis.
+- Smoke local do Worker (`run-worker-smoke-local.mjs` + `tests/worker-privacy-smoke.mjs`):
+  aprovado, POST 503 sem provedor, `providerCalls=0`; teste funcional CDP local
+  (`funcional-modo-protegido.mjs`): `aprovado: true`, 695 requisições locais, 0 hosts
+  externos, 0 erros de console; build contém o painel SPED e o link para
+  `/fontes-e-tabelas`; endpoint do Worker ausente do HTML.
 - `tests/assistente-plataforma.test.ts`: 20/20 cenários aprovados, incluindo validação de
   NCM oficial (`10063021` existe; `12345678` não existe), cClassTrib oficial com vínculo
   de CST (`000001` → CST `000`; `999999` inexistente; divergência CST × cClassTrib) e

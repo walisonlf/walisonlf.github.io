@@ -625,4 +625,81 @@ npm run radar:doctor
 npm audit --omit=dev
 ```
 
+## 28. Evolução WLF Intelligence 2.0 — dados oficiais, validação contextual, SPED e governança (18/12/2026, local)
+
+### Escopo e preservação
+
+- Branch local `auditoria-integral-wlf`; `main` e `origin/main` preservadas em
+  `81c0d71`. Nenhum push, merge, deploy ou alteração de produção/Cloudflare/secrets.
+- IA externa mantida desligada (`AI_PUBLIC_ENABLED="false"`, `PUBLIC_IA_ENABLED=false`,
+  endpoint ausente do HTML, Worker fail-closed). `ALLOW_LIVE_NVIDIA_TESTS` não foi
+  definido.
+- 14 atividades, 11 intenções, 3 trilhas, workspace, limpeza, relatórios e design
+  preservados.
+
+### O que foi acrescentado nesta etapa
+
+- **Registro central de tabelas:** metadados completos (id, nome, órgão, URL, versão, ato,
+  datas de publicação/atualização/consulta, vigência, status, hash, histórico, método de
+  coleta, evidência, limitações), verificação de integridade e fontes pendentes (CFOP,
+  SPED, NFS-e).
+- **Coleta/atualização controlada:** `scripts/tabelas/` (`verificar-tabelas`,
+  `atualizar-ncm`, `atualizar-classificacao`, `monitorar-fontes`) com dry-run padrão,
+  escrita atômica, validação pós-gravação e restauração em falha.
+- **Workflows separados:** `dados-ncm.yml`, `dados-classificacao.yml`,
+  `fontes-cfop.yml`, `fontes-sped.yml`, `fontes-nfse.yml` e `radar.yml` com input
+  `dry_run`, gate de `check`/`test` e PR (nunca gravação direta em `main`).
+- **Transparência:** página `/fontes-e-tabelas` com tabelas, integridade, governança das
+  fontes de referência, fontes não integradas, método e limitações.
+- **Validação contextual:** `codigos-fiscais.ts` confere formato/contexto de CFOP e
+  formato de CEST; XML e CSV classificam cada achado com `tipoAchado` (erro estrutural,
+  código inexistente, código fora de contexto, divergência de relacionamento, risco,
+  análise complementar); novas colunas CSV `cest`, `tipoOperacao`, `ufOrigem`,
+  `ufDestino`; fixture técnica ajustada para CFOP `6102` (MG→SP).
+- **SPED estrutural local:** `src/lib/assistente/sped.ts` e painel de upload no
+  Assistente para EFD ICMS/IPI e EFD-Contribuições, sem rede, sem PII nos achados e com
+  limitações explícitas (não é o PVA).
+- **Governança de fontes:** `governanca-fontes.ts` valida domínio oficial, HTTPS, datas
+  separadas/coerentes, vigência/status e ausência de prova social; `FONTES_REFERENCIA`
+  ganhou `dataPublicacao` para leis e `dataConsulta` explícita para portais.
+- **API CBS:** `src/lib/cbs/contratos.ts` + `tests/cbs-contratos.test.ts` +
+  `docs/api-cbs.md`; integração mantida **BLOQUEADO POR CREDENCIAL**, sem rede.
+
+### Evidências locais (18/12/2026)
+
+| Verificação | Resultado |
+|---|---|
+| `npm run verify` | EXIT 0 — `astro check` 0 erros; **273 testes** (273 pass, 0 fail); build **153 páginas**; `check:links` **7.383 referências** OK; `check:seo` 153 páginas (150 indexáveis, 3 noindex) sem avisos. |
+| `npm run tabelas:verificar` | OK — `ncm-siscomex` 10.516 registros, hash `d47660e0406dc11e`; `classificacao-tributaria-rt` 191 registros, hash `37a0d8215d80aa99`. |
+| `npm run tabelas:atualizar-ncm` (dry-run) | Sem alterações: 10.516 códigos, hash igual, ato Resolução Gecex nº 948/2026. |
+| `npm run tabelas:atualizar-classificacao` (dry-run) | Sem alteração estrutural ou de metadados: 18 CST, 173 cClassTrib, 10 diferenças de redação não gravadas. |
+| `npm run fontes:monitorar` | 5/5 fontes acessíveis (NCM, classificação, CFOP, SPED, NFS-e), somente leitura. |
+| `tests/worker-privacy-smoke.mjs` (local) | Aprovado contra build local + handler real do Worker; POST 503; `providerCalls=0`. |
+| CDP local (`funcional-modo-protegido.mjs`) | `aprovado: true`; 695 requisições locais; 0 hosts externos; 0 erros de console; build com painel SPED, link `/fontes-e-tabelas` e 14 atividades; endpoint do Worker ausente. |
+| `tests/live-assistant-smoke.mjs` | Bloqueado por `ALLOW_LIVE_NVIDIA_TESTS` (não executado). |
+
+### Novos testes (todos passando)
+
+- `tests/tabelas-oficiais.test.ts` (6), `tests/codigos-fiscais.test.ts` (3),
+  `tests/tabelas-scripts.test.ts` (7), `tests/sped.test.ts` (8),
+  `tests/validacao-contextual.test.ts` (7), `tests/governanca-fontes.test.ts` (8) e
+  `tests/cbs-contratos.test.ts` (4).
+
+### Pendências e bloqueios mantidos
+
+- Publicação/merge/deploy dependem de autorização formal; comportamento real do Worker em
+  produção só será comprovado após deploy autorizado.
+- Credenciais da API de Apuração da CBS inexistentes: **BLOQUEADO POR CREDENCIAL**.
+- CFOP sem tabela estruturada estável no CONFAZ, SPED sem leiaute estruturado completo e
+  NFS-e sem validação de leiaute nacional: monitorados, porém não integrados como base
+  local completa (**BLOQUEADO POR FONTE** para integração estruturada).
+- Enriquecimento do diagnóstico por dados abertos da Receita/dados.gov.br: portais
+  acessíveis (HTTP 200), mas a integração não foi implementada nesta rodada por exigir
+  definição de fonte oficial de CNPJ, tratamento LGPD e validação sem PII de terceiros
+  (**PENDENTE**).
+- Relatório detalhado com os 27 itens obrigatórios:
+  [`docs/relatorio-evolucao-wlf-intelligence-2.md`](relatorio-evolucao-wlf-intelligence-2.md).
+
+---
+
 Fim do relatório.

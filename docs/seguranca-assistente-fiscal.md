@@ -268,3 +268,35 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
 - [`ia-proxy/README.md`](../ia-proxy/README.md) — Worker, modelo, testes e limites.
 - [`politica-de-privacidade`](../src/pages/politica-de-privacidade.astro) e
   [`termos-de-uso`](../src/pages/termos-de-uso.astro) — textos públicos atuais.
+
+## 13. Atualizações da missão WLF Intelligence 2.0 (18/12/2026, local)
+
+- **IA externa permanece desligada:** `AI_PUBLIC_ENABLED="false"` no Worker e
+  `PUBLIC_IA_ENABLED=false` no site, sem endpoint no HTML. Nenhum secret ou variável da
+  Cloudflare foi alterado; `ALLOW_LIVE_NVIDIA_TESTS` não foi definido.
+- **Novos processamentos locais:** arquivos SPED (`.txt`/`.sped`, até 5 MB) são lidos
+  apenas no navegador pelo validador estrutural `src/lib/assistente/sped.ts`; nenhum
+  conteúdo é transmitido ou armazenado, e CNPJ/CPF/nome/IE não são reproduzidos nos
+  achados. A página também valida XML (até 1 MB) e CSV (até 1 MB/2.000 linhas)
+  localmente, sem envio.
+- **CBS sem rede:** `src/lib/cbs/contratos.ts` não faz chamadas, não lê segredos do
+  ambiente e mantém a integração bloqueada por credencial; token jamais aparece em
+  configuração, estado ou teste.
+- **Governança de fontes:** `src/lib/assistente/governanca-fontes.ts` bloqueia domínio
+  não oficial (quando exigido), HTTP sem TLS, datas inválidas/futuras/incoerentes,
+  vigência ausente e conteúdo com prova social ou promessa inventada. A página
+  `/fontes-e-tabelas` publica a auditoria (0 problemas críticos) e o registro de
+  integridade das tabelas.
+- **Scripts e workflows:** coleta/atualização de tabelas em `scripts/tabelas/` com
+  dry-run padrão, escrita atômica, verificação pós-gravação e restauração em falha;
+  workflows `dados-ncm.yml`, `dados-classificacao.yml`, `fontes-cfop.yml`,
+  `fontes-sped.yml`, `fontes-nfse.yml` e `radar.yml` (com `dry_run`) usam PR e nunca
+  gravam em `main`; sem `RADAR_PR_TOKEN` apenas avisam.
+- **Evidências desta rodada:** `npm run verify` EXIT 0 (273 testes, 0 falhas; 153
+  páginas; 7.383 links; SEO OK com 150 indexáveis e 3 noindex; `astro check` 0 erros);
+  `git diff --check` sem erros; `npm run tabelas:verificar` OK; atualização NCM e
+  classificação em dry-run sem alterações; `fontes:monitorar` 5/5 fontes acessíveis;
+  smoke local do Worker (`tests/worker-privacy-smoke.mjs` + handler real local)
+  aprovado com `providerCalls=0`; teste funcional CDP local `aprovado: true`, 695
+  requisições locais, 0 hosts externos e 0 erros de console. Nenhum push, merge ou
+  deploy foi realizado.
