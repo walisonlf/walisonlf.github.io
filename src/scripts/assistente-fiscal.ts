@@ -628,6 +628,12 @@ function iniciarAssistente(): void {
     const payload = montarPayloadIA(ultimoResultado.pergunta, ultimoResultado.entradas, contextoDoTurno);
     if (!payload) {
       iaConsentimento.checked = false;
+      if (iaCaixa) iaCaixa.hidden = false;
+      if (iaStatus) {
+        iaStatus.textContent = 'A base WLF não encontrou referências suficientes para esta pergunta. Nenhum dado foi enviado ao modelo; use a consulta local ou a pesquisa pública separada, com autorização própria.';
+        iaStatus.classList.add('assistente-ia__status--erro');
+        iaStatus.setAttribute('aria-busy', 'false');
+      }
       return;
     }
 
@@ -1449,7 +1455,6 @@ function iniciarAssistente(): void {
   campo?.addEventListener('input', () => {
     atualizarContador();
     limparPesquisaAoEditar();
-    limparConsentimentoIAAoEditar();
   });
   pesquisaConsentimento?.addEventListener('change', atualizarBotaoPesquisa);
   pesquisaBtn?.addEventListener('click', () => { void pesquisarFontesPublicas(); });
