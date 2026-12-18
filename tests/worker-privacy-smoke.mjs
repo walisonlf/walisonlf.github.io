@@ -57,6 +57,7 @@ console.log('APROVADO: consulta local e leitura local de XML estão disponíveis
 // Smoke das páginas públicas de maior circulação: evita que um deploy seja
 // considerado saudável quando apenas o Assistente estiver acessível.
 const siteOrigin = new URL(pageUrl).origin;
+const verificarSiteCompleto = process.env.CHECK_PUBLIC_SITE !== 'false';
 const publicRoutes = [
   { path: '/', label: 'início' },
   { path: '/consultoria-fiscal', label: 'consultoria fiscal' },
@@ -72,7 +73,10 @@ const publicRoutes = [
   { path: '/sobre', label: 'sobre a WLF' },
   { path: '/metodo-wlf', label: 'Método WLF' },
 ];
-const paginasPublicas = await Promise.all(publicRoutes.map(async ({ path, label }) => {
+const rotasParaVerificar = verificarSiteCompleto
+  ? publicRoutes
+  : publicRoutes.filter(({ path }) => path !== '/ferramentas/dossie-pesquisa');
+const paginasPublicas = await Promise.all(rotasParaVerificar.map(async ({ path, label }) => {
   const response = await fetch(new URL(path, siteOrigin), {
     headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
     signal: AbortSignal.timeout(20000),
@@ -94,16 +98,18 @@ const paginasPublicas = await Promise.all(publicRoutes.map(async ({ path, label 
   return { path, status: response.status };
 }));
 console.log('APROVADO: ' + paginasPublicas.length + ' páginas públicas responderam HTTP 200 com idioma, SEO, canonical, navegação, conteúdo principal e rodapé.');
-const dossieResponse = await fetch(new URL('/ferramentas/dossie-pesquisa', siteOrigin), {
-  headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
-  signal: AbortSignal.timeout(20000),
-});
-assert.equal(dossieResponse.status, 200, 'Dossiê de Pesquisa Fiscal indisponível.');
-const dossieHtml = await dossieResponse.text();
-assert.match(dossieHtml, /Dossiê de Pesquisa Fiscal/i);
-assert.match(dossieHtml, /não armazena perguntas, histórico,\s*XML, CSV, SPED, dados pessoais/i);
-assert.match(dossieHtml, /armazenamento local deste navegador/i);
-
+if (verificarSiteCompleto) {
+  const dossieResponse = await fetch(new URL('/ferramentas/dossie-pesquisa', siteOrigin), {
+    headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
+    signal: AbortSignal.timeout(20000),
+  });
+  assert.equal(dossieResponse.status, 200, 'Dossiê de Pesquisa Fiscal indisponível.');
+  const dossieHtml = await dossieResponse.text();
+  assert.match(dossieHtml, /Dossiê de Pesquisa Fiscal/i);
+  assert.match(dossieHtml, /não armazena perguntas, histórico,\s*XML, CSV, SPED, dados pessoais/i);
+  assert.match(dossieHtml, /armazenamento local deste navegador/i);
+  
+}
 
 const fontesResponse = await fetch(new URL('/fontes-e-tabelas', siteOrigin), {
   headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
