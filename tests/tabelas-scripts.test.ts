@@ -50,7 +50,7 @@ test('Scripts · NCM: extrai códigos folha de 8 dígitos e rejeita fonte invál
   assert.deepEqual(dados.codigos, ['01012100', '10063021', '99999999']);
   assert.equal(dados.totalCodigos, 3);
   assert.equal(dados.hashConteudo, hashIntegridade('01012100\n10063021\n99999999'));
-  assert.match(dados.hashConteudo, /^[0-9a-f]{16}$/);
+  assert.match(dados.hashConteudo, /^[0-9a-f]{64}$/);
 
   assert.throws(() => extrairNcmDoJsonSiscomex({}), /Nomenclaturas/);
   assert.throws(() => extrairNcmDoJsonSiscomex({ Nomenclaturas: [{ Codigo: '01012100' }] }), /Data_Ultima_Atualizacao_NCM/);
@@ -232,7 +232,7 @@ test('Scripts · Classificação: gera arquivo com metadados e hash e respeita d
   const gerado = gerarArquivoClassificacao(dados, meta);
   assert.equal(gerado.hashConteudo, hashClassificacaoDados(dados));
   assert.match(gerado.conteudo, /IT 2025\.002 v1\.71/);
-  assert.match(gerado.conteudo, /hashConteudo: "[0-9a-f]{16}"/);
+  assert.match(gerado.conteudo, /hashConteudo: "[0-9a-f]{64}"/);
   assert.match(gerado.conteudo, /\["000001", "000", "Integral"\]/);
   assert.match(gerado.conteudo, /totalCClassTrib: 3/);
 
