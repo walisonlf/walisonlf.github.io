@@ -111,7 +111,7 @@ if (verificarSiteCompleto) {
   assert.match(dossieHtml, /armazenamento local deste navegador/i);
   assert.match(dossieHtml, /Exportar JSON/i);
   assert.match(dossieHtml, /Importar JSON/i);
-  const scriptsDossie = [...dossieHtml.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/gi)].map((match) => match[1]);
+  const scriptsDossie = [...dossieHtml.matchAll(/src=["']([^"']+\.js)["']/gi)].map((match) => match[1]);
   const bundlesDossie = await Promise.all(scriptsDossie.map(async (src) => {
     const url = new URL(src, siteOrigin);
     if (url.origin !== siteOrigin) return '';
