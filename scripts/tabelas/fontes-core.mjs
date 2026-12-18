@@ -51,7 +51,8 @@ export const FONTES_MONITORADAS = [
     ],
     tipo: 'ato-html',
     marcadores: ['AJUSTE SINIEF 39/25', 'CFOP - 7.667'],
-    marcadoresAlternativos: [['AJUSTE SINIEF Nº 39', 'CFOP - 7.667']],
+    // A base estadual pode apresentar o texto sem pontuação ou com entidade HTML.
+    marcadoresAlternativos: [['AJUSTE', '39', '7.667']],
     observacao: 'Ajuste publicado no DOU de 09/12/2025; altera a redação do CFOP 7.667, com efeitos a partir de 01/02/2026. Se a página do CONFAZ estiver indisponível, usa a base oficial de legislação tributária da SEFAZ-MT como alternativa. Não altera a tabela inteira.',
   },
   {
