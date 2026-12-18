@@ -322,4 +322,41 @@ Commits complementares:
 - `70c56e8` — atualiza a explicação pública de integridade.
 - `d5252a2` — reforça a tipagem e a leitura segura das constantes SHA-256.
 
-**Validação pendente desta revisão complementar:** os vetores SHA-256 vazia/“abc” foram conferidos durante a preparação das alterações, mas `npm run verify`, build e testes completos ainda precisam ser executados em ambiente de projeto ou por GitHub Actions. Nenhum resultado de CI é declarado nesta seção.
+**Validação desta revisão complementar:** GitHub Actions run `50350515976` concluiu com sucesso no commit `007dd142290c0cdc903f6f66db186fb581c37b7b`: `astro check`, 273 testes, build, dry-run do Worker, 7.576 referências internas e SEO em 157 páginas. Nenhum deploy foi executado.
+---
+
+## 29. Navegação do cabeçalho e reforço da validação contínua — 18/12/2026
+
+Na revisão seguinte, foi identificado que o cabeçalho não oferecia um controle explícito de retorno à página inicial, apesar de a marca ser clicável. Foram implementados:
+
+- Atalho **Início** com ícone de casa, permanentemente visível no cabeçalho em telas móveis.
+- Link **Início** com ícone e rótulo no menu principal desktop.
+- Estado de página atual com `aria-current`, nome acessível para o atalho móvel e foco visível.
+- Ajustes de espaçamento, marca e controles para telas de até 380 px.
+- Testes de regressão em `tests/header-navigation.test.ts`, cobrindo presença dos links, estados acessíveis, breakpoints e fechamento do menu com Escape.
+
+Também foi reforçada a rotina de integridade:
+- `npm run verify` agora inclui `npm run tabelas:verificar`.
+- O workflow `verify-pr.yml` executa a verificação das tabelas como etapa própria, antes do build.
+
+Commits desta etapa:
+- `8a0aa0b` — adiciona ícone de início ao componente Icon.
+- `0e930ee` — adiciona atalho Home ao cabeçalho em mobile e desktop.
+- `bd920b7` — cria testes de regressão para navegação do cabeçalho.
+- `d1c6381` — inclui integridade das tabelas no comando verify.
+- `94bd122` — adiciona verificação de tabelas ao GitHub Actions.
+- `ee331db` — ajusta cabeçalho para telas estreitas.
+- `d60057e` e `bbaaff0` — refinam os testes responsivos.
+
+**Validação GitHub Actions — run 100 (`50351726123`), commit `bbaaff01849612314205e48477da4929a34eabff`:**
+- TypeScript e sintaxe dos smokes: aprovados.
+- Testes: **275 aprovados, 0 falhas**.
+- Integridade NCM: 10.516 códigos, SHA-256 confere.
+- Integridade classificação IBS/CBS: 191 registros, SHA-256 confere.
+- Build: **157 páginas**.
+- Worker Wrangler: validação `--dry-run` aprovada, sem publicação.
+- Links internos: **7.576 referências verificadas**.
+- SEO: **157 páginas**, 154 indexáveis e 3 noindex, sem avisos.
+- IA externa: `AI_PUBLIC_ENABLED=false`.
+
+O PR #57 continua em rascunho, aberto, não mesclado e sem deploy. Na consulta final, o GitHub indicava `mergeable=true`; a branch tinha 38 commits à frente e 2 commits atrás de `main`, portanto o estado de comparação era divergente e deve ser reavaliado antes de qualquer merge.
