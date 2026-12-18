@@ -63,6 +63,7 @@ const publicRoutes = [
   { path: '/servicos-e-planos', label: 'serviços e planos' },
   { path: '/contato', label: 'contato' },
   { path: '/ferramentas', label: 'ferramentas' },
+  { path: '/ferramentas/dossie-pesquisa', label: 'dossiê de pesquisa' },
   { path: '/fontes-e-tabelas', label: 'fontes e tabelas' },
   { path: '/radar-tributario', label: 'Radar Tributário' },
   { path: '/reforma-tributaria', label: 'Reforma Tributária' },
@@ -93,6 +94,16 @@ const paginasPublicas = await Promise.all(publicRoutes.map(async ({ path, label 
   return { path, status: response.status };
 }));
 console.log('APROVADO: ' + paginasPublicas.length + ' páginas públicas responderam HTTP 200 com idioma, SEO, canonical, navegação, conteúdo principal e rodapé.');
+const dossieResponse = await fetch(new URL('/ferramentas/dossie-pesquisa', siteOrigin), {
+  headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
+  signal: AbortSignal.timeout(20000),
+});
+assert.equal(dossieResponse.status, 200, 'Dossiê de Pesquisa Fiscal indisponível.');
+const dossieHtml = await dossieResponse.text();
+assert.match(dossieHtml, /Dossiê de Pesquisa Fiscal/i);
+assert.match(dossieHtml, /não armazena perguntas, histórico,\s*XML, CSV, SPED, dados pessoais/i);
+assert.match(dossieHtml, /armazenamento local deste navegador/i);
+
 
 const fontesResponse = await fetch(new URL('/fontes-e-tabelas', siteOrigin), {
   headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },

@@ -8,6 +8,7 @@ import {
   type ResultadoConsulta,
 } from '../lib/assistente-fiscal';
 import { urlWhatsAppComTexto } from '../lib/whatsapp';
+import { adicionarFonteDossie, type EntradaDossiePesquisa } from '../lib/assistente/dossie-pesquisa';
 import { atividadePorId } from '../lib/assistente/atividades';
 import {
   ETAPAS_WORKSPACE,
@@ -352,6 +353,7 @@ function iniciarAssistente(): void {
   const entradasEl = raiz.querySelector<HTMLElement>('[data-assistente-entradas]');
   const listaEl = raiz.querySelector<HTMLElement>('[data-assistente-lista]');
   const resultadoFiltroStatus = raiz.querySelector<HTMLElement>('[data-assistente-resultado-filtro-status]');
+  const dossieStatusEl = raiz.querySelector<HTMLElement>('[data-assistente-dossie-status]');
   const whatsappEl = raiz.querySelector<HTMLAnchorElement>('[data-assistente-whatsapp]');
   const imprimirBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-imprimir]');
   const limparBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-limpar]');
@@ -412,6 +414,39 @@ function iniciarAssistente(): void {
     erroEl.hidden = true;
   }
 
+  function criarBotaoDossie(fonte: EntradaDossiePesquisa): HTMLButtonElement {
+    const botao = elemento('button', 'assistente-entrada__dossie', 'Adicionar ao dossiê');
+    botao.type = 'button';
+    botao.addEventListener('click', () => {
+      let storage: Storage;
+      try {
+        storage = window.localStorage;
+      } catch {
+        if (dossieStatusEl) dossieStatusEl.textContent = 'O armazenamento local está indisponível neste navegador.';
+        return;
+      }
+      const resultado = adicionarFonteDossie(storage, fonte);
+      if (!resultado.ok) {
+        if (dossieStatusEl) {
+          dossieStatusEl.textContent = resultado.motivo === 'limite_atingido'
+            ? 'O dossiê atingiu o limite de 50 referências. Remova uma fonte antes de adicionar outra.'
+            : 'Não foi possível salvar a referência neste navegador.';
+        }
+        return;
+      }
+      botao.textContent = resultado.adicionada ? 'Adicionado ao dossiê' : 'Já está no dossiê';
+      botao.disabled = true;
+      if (dossieStatusEl) {
+        dossieStatusEl.replaceChildren(document.createTextNode(
+          resultado.adicionada ? 'Referência adicionada ao dossiê local. ' : 'Esta referência já está no dossiê. ',
+        ));
+        const link = criarLink('/ferramentas/dossie-pesquisa', 'Abrir dossiê', false);
+        if (link) dossieStatusEl.append(link);
+      }
+    });
+    return botao;
+  }
+
   function renderizarEntradas(entradas: ResultadoConsulta['entradas']): void {
     if (!listaEl) return;
     listaEl.replaceChildren();
@@ -436,6 +471,19 @@ function iniciarAssistente(): void {
         if (externo) links.append(externo);
       }
       artigo.append(links);
+      const urlFonteDossie = entrada.fonteOficial?.url ?? (/^https:\/\//.test(entrada.fonteUrl) ? entrada.fonteUrl : null);
+      artigo.append(criarBotaoDossie({
+        id: entrada.id,
+        titulo: entrada.titulo,
+        origem: entrada.fonteOficial?.nome ?? entrada.fonteNome,
+        urlFonte: urlFonteDossie,
+        hrefWlf: entrada.href,
+        tipo: ROTULOS_TIPO_ASSISTENTE[entrada.tipo] ?? entrada.tipo,
+        trecho: entrada.texto,
+        correspondencias: entrada.correspondencias,
+        recuperacao: 'Trecho da base pública WLF',
+        categoria: 'base-wlf',
+      }));
       listaEl.append(artigo);
     });
   }
@@ -492,6 +540,18 @@ function iniciarAssistente(): void {
       }
       const link = criarLink(url, 'Abrir fonte original', true);
       if (link) artigo.append(link);
+      artigo.append(criarBotaoDossie({
+        id: url,
+        titulo,
+        origem: nome,
+        urlFonte: url,
+        hrefWlf: null,
+        tipo: fonte.categoria === 'oficial' ? 'Fonte oficial' : 'Fonte técnica complementar',
+        trecho: resumo,
+        correspondencias: [],
+        recuperacao: typeof fonte.recuperacao === 'string' ? fonte.recuperacao : null,
+        categoria: 'externa',
+      }));
       lista.append(artigo);
       quantidade += 1;
     }

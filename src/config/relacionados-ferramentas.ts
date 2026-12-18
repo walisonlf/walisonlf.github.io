@@ -273,6 +273,26 @@ export const relacionadosPorFerramenta: Record<
       },
     ],
   },
+  'dossie-pesquisa': {
+    titulo: 'Para conferir as referências reunidas',
+    links: [
+      {
+        rotulo: 'Pesquisa Tributária WLF',
+        href: '/ferramentas/assistente-fiscal',
+        descricao: 'Localize novas referências e acrescente fontes públicas ao dossiê.',
+      },
+      {
+        rotulo: 'Fontes e tabelas oficiais',
+        href: '/fontes-e-tabelas',
+        descricao: 'Confira origem, versão, hash e limitações das tabelas integradas.',
+      },
+      {
+        rotulo: 'Reforma Tributária',
+        href: '/reforma-tributaria',
+        descricao: 'Consulte o contexto e os marcos da transição tributária.',
+      },
+    ],
+  },
   'assistente-fiscal': {
     titulo: 'Para continuar a pesquisa',
     links: [

@@ -68,6 +68,8 @@ export const mensagensPorFerramenta: Record<string, string> = {
     'Olá! Usei a Calculadora de Retrabalho Fiscal da WLF e gostaria de conversar sobre retrabalho e controles internos da minha empresa.',
   'organizador-documentos':
     'Olá! Usei o Organizador de Documentos da WLF e gostaria de conversar sobre a preparação dos arquivos para um diagnóstico.',
+  'dossie-pesquisa':
+    'Olá! Reuni referências públicas no Dossiê de Pesquisa Fiscal da WLF e gostaria de conversar sobre a conferência técnica dessas fontes para minha empresa.',
   'radar-complexidade-operacional':
     'Olá! Usei o Radar de Complexidade Operacional da WLF e gostaria de conversar sobre os fatores de complexidade da minha operação.',
   glossario:

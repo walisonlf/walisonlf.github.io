@@ -23,6 +23,11 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Consulte a base WLF e localize referências públicas com autorização.'
       },
       {
+        rotulo: 'Dossiê de pesquisa',
+        href: '/ferramentas/dossie-pesquisa',
+        descricao: 'Reúna fontes públicas e trechos selecionados em um documento local.'
+      },
+      {
         rotulo: 'Todas as ferramentas',
         href: '/ferramentas',
         descricao: 'Checklists, simuladores e organizadores gratuitos.',
@@ -105,6 +110,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
       { rotulo: 'Casos práticos demonstrativos', href: '/casos-praticos' },
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
       { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal' },
+      { rotulo: 'Dossiê de Pesquisa', href: '/ferramentas/dossie-pesquisa' },
       { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado' },
       { rotulo: 'Guias abertos', href: '/guias' },
       { rotulo: 'Hubs temáticos', href: '/hubs' },

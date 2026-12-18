@@ -1336,6 +1336,50 @@
   line-height: 1.45;
 }
 
+.assistente-entrada__dossie {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--navy-300);
+  border-radius: 0.45rem;
+  background: var(--surface);
+  color: var(--navy-800);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.assistente-entrada__dossie:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.assistente-dossie-link {
+  margin: 0.7rem 0;
+  color: var(--ink-600);
+  font-size: 0.8rem;
+}
+
+.assistente-dossie-link a {
+  color: var(--navy-800);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.assistente-dossie-status {
+  margin: 0.75rem 0;
+  color: var(--ink-700);
+  font-size: 0.82rem;
+}
+
+.assistente-dossie-status a {
+  margin-left: 0.35rem;
+  font-weight: 700;
+}
+
 .assistente-entrada__links {
   display: flex;
   flex-wrap: wrap;

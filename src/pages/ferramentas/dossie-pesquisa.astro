@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+
+const ferramenta = ferramentasPorSlug.get('dossie-pesquisa')!;
+---
+
+<BaseLayout
+  titulo={ferramenta.tituloSeo ?? ferramenta.nome}
+  descricao={ferramenta.resumo}
+  palavrasChave={['dossiê de pesquisa fiscal', 'fontes tributárias', 'evidências fiscais', 'WLF Soluções Fiscais']}
+  bodyClass="pagina-dossie-pesquisa"
+>
+  <PageHero
+    eyebrow="Ferramenta local · Pesquisa Tributária"
+    titulo="Dossiê de Pesquisa Fiscal"
+    lead="Reúna referências públicas e trechos da base WLF em um documento organizado para conferência e impressão."
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Central Fiscal', href: '/central-fiscal' },
+      { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal' },
+      { rotulo: 'Dossiê de pesquisa' },
+    ]}
+    meta={[
+      { icone: 'lock', texto: 'Armazenado apenas neste navegador' },
+      { icone: 'file-check', texto: 'Até 50 referências públicas' },
+      { icone: 'printer', texto: 'Impressão ou PDF' },
+    ]}
+  >
+    <div class="btn-row no-print">
+      <a class="btn btn--gold" href="/ferramentas/assistente-fiscal">Pesquisar referências</a>
+      <a class="btn btn--ghost" href="/central-fiscal">Voltar à Central Fiscal</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container" data-dossie-pesquisa>
+      <div class="aviso aviso--neutral no-print" role="note">
+        <Icon name="shield-check" size={20} />
+        <p>
+          <strong>Privacidade:</strong> o dossiê guarda somente títulos, trechos públicos, origem,
+          links e termos correspondentes escolhidos por você. Não armazena perguntas, histórico,
+          XML, CSV, SPED, dados pessoais ou informações de clientes. Tudo fica no armazenamento
+          local deste navegador; nada é enviado à WLF. Evite inserir informações sigilosas em
+          qualquer campo de consulta.
+        </p>
+      </div>
+
+      <div class="dossie-toolbar no-print">
+        <div>
+          <h2>Referências selecionadas</h2>
+          <p data-dossie-contador>Carregando dossiê local…</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--primary" data-dossie-imprimir disabled>
+            <Icon name="printer" size={16} /> Imprimir ou salvar PDF
+          </button>
+          <button type="button" class="btn btn--outline" data-dossie-limpar disabled>
+            Limpar dossiê
+          </button>
+        </div>
+      </div>
+
+      <p class="dossie-status" data-dossie-status role="status" aria-live="polite"></p>
+
+      <div class="dossie-vazio" data-dossie-vazio>
+        <Icon name="folder-open" size={30} />
+        <h2>Seu dossiê ainda está vazio</h2>
+        <p>Volte à Pesquisa Tributária e use “Adicionar ao dossiê” nas referências que deseja reunir.</p>
+        <a class="btn btn--gold" href="/ferramentas/assistente-fiscal">Abrir Pesquisa Tributária</a>
+      </div>
+
+      <div class="dossie-lista" data-dossie-lista></div>
+
+      <p class="dossie-nota">
+        O dossiê é um organizador de referências, não um parecer fiscal. Confira a versão, a vigência
+        e o texto integral de cada norma na fonte original antes de aplicar.
+      </p>
+    </div>
+  </section>
+  <script>
+    import '../../scripts/dossie-pesquisa';
+  </script>
+  <style>
+    .pagina-dossie-pesquisa .dossie-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin:1.5rem 0 1rem; flex-wrap:wrap; }
+    .pagina-dossie-pesquisa .dossie-toolbar h2 { margin:0 0 .25rem; font-size:1.2rem; }
+    .pagina-dossie-pesquisa .dossie-toolbar p { margin:0; color:var(--ink-600); font-size:.85rem; }
+    .pagina-dossie-pesquisa .dossie-vazio { padding:2.5rem 1.5rem; border:1px dashed var(--border-strong); border-radius:1rem; text-align:center; display:grid; justify-items:center; gap:.75rem; }
+    .pagina-dossie-pesquisa .dossie-vazio[hidden] { display:none; }
+    .pagina-dossie-pesquisa .dossie-vazio h2, .pagina-dossie-pesquisa .dossie-vazio p { margin:0; }
+    .pagina-dossie-pesquisa .dossie-lista { display:grid; gap:1rem; }
+    .pagina-dossie-pesquisa .dossie-fonte { padding:1.2rem; border:1px solid var(--border); border-radius:.85rem; background:var(--surface); }
+    .pagina-dossie-pesquisa .dossie-fonte__selo { display:inline-flex; padding:.2rem .55rem; border:1px solid var(--border-strong); border-radius:999px; font-size:.72rem; font-weight:700; color:var(--navy-800); }
+    .pagina-dossie-pesquisa .dossie-status { margin:.75rem 0; color:var(--ink-700); font-size:.84rem; }
+    .pagina-dossie-pesquisa .dossie-fonte__topo { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.6rem; }
+    .pagina-dossie-pesquisa .dossie-fonte h3 { margin:.25rem 0 .5rem; font-size:1.02rem; }
+    .pagina-dossie-pesquisa .dossie-fonte p { margin:.35rem 0; color:var(--ink-700); line-height:1.55; }
+    .pagina-dossie-pesquisa .dossie-fonte__meta { font-size:.76rem; color:var(--ink-600); }
+    .pagina-dossie-pesquisa .dossie-fonte__acoes { display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; margin-top:.75rem; }
+    .pagina-dossie-pesquisa .dossie-fonte__acoes button { border:0; background:transparent; color:var(--danger-700); text-decoration:underline; cursor:pointer; font:inherit; font-size:.82rem; }
+    .pagina-dossie-pesquisa .dossie-nota { margin-top:1.5rem; font-size:.8rem; color:var(--ink-600); }
+    @media print {
+      .pagina-dossie-pesquisa .dossie-toolbar .btn-row,
+      .pagina-dossie-pesquisa .dossie-fonte__acoes,
+      .pagina-dossie-pesquisa .dossie-nota { display:none !important; }
+      .pagina-dossie-pesquisa .dossie-fonte { break-inside:avoid; box-shadow:none; }
+    }
+  </style>
+</BaseLayout>

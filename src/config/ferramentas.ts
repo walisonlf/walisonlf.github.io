@@ -24,8 +24,7 @@ export type IconeNome =
   | 'diagnostico'
   | 'plano'
   | 'analisador'
-  | 'relatorio'
-  | 'assistente';
+  | 'relatorio';
 
 /** Mapeia o ícone simbólico do catálogo para um glifo disponível em Icon.astro. */
 export const iconeGlifo: Record<IconeNome, string> = {
@@ -42,7 +41,6 @@ export const iconeGlifo: Record<IconeNome, string> = {
   plano: 'layers',
   analisador: 'search',
   relatorio: 'printer',
-  assistente: 'sparkles',
 };
 
 export const ferramentas: Ferramenta[] = [
@@ -208,6 +206,19 @@ export const ferramentas: Ferramenta[] = [
     icone: 'relatorio',
     categoria: 'Organização',
     tempo: '2 a 4 minutos',
+  },
+  {
+    slug: 'dossie-pesquisa',
+    nome: 'Dossiê de Pesquisa Fiscal',
+    nomeCurto: 'Dossiê de pesquisa',
+    tituloSeo: 'Dossiê de Pesquisa Fiscal WLF',
+    resumo:
+      'Reúna referências públicas da Pesquisa Tributária em um dossiê local, organizado e pronto para impressão.',
+    descricao:
+      'Guarda somente títulos, trechos públicos, origem, links e termos correspondentes escolhidos por você. O dossiê fica neste navegador, não recebe perguntas, arquivos ou dados de clientes e pode ser impresso ou limpo a qualquer momento.',
+    icone: 'documentos',
+    categoria: 'Organização',
+    tempo: 'Consulta livre',
   },
   {
     slug: 'assistente-fiscal',
