@@ -313,12 +313,11 @@ async function consumirNoDurableObject(namespace, nome, dados) {
  *   limiteLocal: { permitir: (chave: string) => boolean },
  *   limitePorCliente: number,
  *   limiteGlobal: number,
- *   cryptoImpl: Crypto,
- *   onError?: (erro: unknown) => void
+ *   cryptoImpl: Crypto
  * }} parametros
  */
 async function verificarLimiteRota({
-  env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal, cryptoImpl, onError,
+  env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal, cryptoImpl,
 }) {
   const namespace = env.WLF_RATE_LIMITER;
   const obrigatorio = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
@@ -355,8 +354,7 @@ async function verificarLimiteRota({
     }
 
     return { permitido: true, retryAfter: 60, indisponivel: false, duravel: true };
-  } catch (erro) {
-    onError?.(erro);
+  } catch {
     // Fail closed: if durable storage is configured but unavailable, do not
     // silently downgrade public traffic to the per-isolate Map limiter.
     return { permitido: false, indisponivel: true };
@@ -374,7 +372,6 @@ async function verificarLimiteRota({
  *   pesquisarImpl?: (consulta: string, fetchImpl: typeof fetch) => Promise<unknown[]>,
  *   timeoutMs?: number,
  *   cryptoImpl?: Crypto,
- *   onRateLimitError?: (erro: unknown) => void,
  * }} [deps]
  * @returns {(request: Request) => Promise<Response>}
  */
@@ -385,7 +382,6 @@ export function criarHandler({
   limitador,
   limitadorPesquisa,
   cryptoImpl = globalThis.crypto,
-  onRateLimitError,
   pesquisarImpl = pesquisarFontesOficiais,
   timeoutMs,
 } = {}) {
@@ -464,7 +460,7 @@ export function criarHandler({
       }
         const controleLimite = await verificarLimiteRota({
         env, request, rota: 'pesquisa', agora: agora(),
-        limiteLocal: limitePesquisa, limitePorCliente: 4, limiteGlobal: 30, cryptoImpl, onError: onRateLimitError,
+        limiteLocal: limitePesquisa, limitePorCliente: 4, limiteGlobal: 30, cryptoImpl,
       });
       if (controleLimite.indisponivel) {
         return responder(503, {
