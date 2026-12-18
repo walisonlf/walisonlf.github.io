@@ -108,6 +108,14 @@ test('Segurança · pesquisa pública é separada e a IA generativa não existe 
   assert.ok(SCRIPT_ASSISTENTE.includes('pesquisaConsentimento?.checked'));
 });
 
+test('Pesquisa Tributária · permite guardar referências públicas no dossiê local', () => {
+  assert.match(PAGINA_ASSISTENTE, /data-assistente-dossie-status/);
+  assert.match(SCRIPT_ASSISTENTE, /adicionarFonteDossie/);
+  assert.match(SCRIPT_ASSISTENTE, /Adicionar ao dossiê/);
+  assert.match(SCRIPT_ASSISTENTE, /categoria: 'base-wlf'/);
+  assert.match(SCRIPT_ASSISTENTE, /categoria: 'externa'/);
+});
+
 test('Pesquisa Tributária · amplia resultados e filtra referências por natureza', () => {
   for (const tipo of ['todas', 'legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'outros']) {
     assert.ok(PAGINA_ASSISTENTE.includes('data-assistente-resultado-filtro="' + tipo + '"'), 'Filtro ausente: ' + tipo);
