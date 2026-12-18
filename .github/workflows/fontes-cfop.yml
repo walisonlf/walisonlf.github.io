@@ -36,15 +36,20 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Monitorar fonte (dry-run, somente leitura)
+      - name: Monitorar Anexo II do CFOP (dry-run, somente leitura)
         run: |
           set -o pipefail
           npm run fontes:monitorar -- --fonte=cfop --dry-run --json | tee relatorio-fontes-cfop.json
 
-      - name: Salvar relatório do monitoramento
+      - name: Monitorar Ajuste SINIEF 39/2025 (dry-run, somente leitura)
+        run: |
+          set -o pipefail
+          npm run fontes:monitorar -- --fonte=cfop-ajuste-39-25 --dry-run --json | tee relatorio-fontes-cfop-ajuste-39-25.json
+
+      - name: Salvar relatórios do monitoramento
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: relatorio-fontes-cfop
-          path: relatorio-fontes-cfop.json
+          name: relatorios-fontes-cfop
+          path: relatorio-fontes-cfop*.json
           if-no-files-found: ignore
