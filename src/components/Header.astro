@@ -54,6 +54,14 @@ function ativo(href: string): boolean {
 
     <div class="header__acoes">
       <a
+        class="header-home-mobile"
+        href="/"
+        aria-label="Ir para a página inicial"
+        aria-current={caminhoAtual === '/' ? 'page' : undefined}
+      >
+        <Icon name="home" size={20} />
+      </a>
+      <a
         class="header-zap"
         href={urlWhatsApp('geral')}
         target="_blank"
@@ -78,6 +86,16 @@ function ativo(href: string): boolean {
 
     <nav class="navegacao" id="menu-principal" aria-label="Navegação principal" data-menu>
       <ul class="navegacao__lista">
+        <li class="navegacao__item navegacao__item--inicio">
+          <a
+            class:list={['navegacao__link', 'navegacao__link--inicio', { 'is-ativo': caminhoAtual === '/' }]}
+            href="/"
+            aria-current={caminhoAtual === '/' ? 'page' : undefined}
+          >
+            <Icon name="home" size={17} />
+            <span>Início</span>
+          </a>
+        </li>
         {navegacaoPrincipal.map((grupo) =>
           grupo.itens ? (
             <li class="navegacao__item navegacao__item--sub">
@@ -302,6 +320,44 @@ function ativo(href: string): boolean {
     gap: 0.5rem;
   }
 
+  .header-home-mobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: var(--radius-sm);
+    color: var(--gold-300);
+    text-decoration: none;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+  }
+
+  .header-home-mobile:hover,
+  .header-home-mobile[aria-current='page'] {
+    color: var(--gold-300);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--gold-500);
+  }
+
+  .header-home-mobile:focus-visible {
+    outline: 3px solid var(--gold-400, #e8c25c);
+    outline-offset: 2px;
+  }
+
+  .navegacao__item--inicio {
+    display: none;
+  }
+
+  .navegacao__link--inicio {
+    gap: 0.45rem;
+  }
+
+  .navegacao__link--inicio svg {
+    flex: 0 0 auto;
+  }
+
   .header-zap {
     display: none;
     align-items: center;
@@ -470,6 +526,14 @@ function ativo(href: string): boolean {
   }
 
   @media (min-width: 1024px) {
+    .header-home-mobile {
+      display: none;
+    }
+
+    .navegacao__item--inicio {
+      display: block;
+    }
+
     .header__acoes {
       display: none;
     }
