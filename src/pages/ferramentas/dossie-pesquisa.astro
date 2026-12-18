@@ -64,7 +64,7 @@ const ferramenta = ferramentasPorSlug.get('dossie-pesquisa')!;
         </div>
       </div>
 
-      <p class="field-error" data-dossie-status role="status" aria-live="polite"></p>
+      <p class="dossie-status" data-dossie-status role="status" aria-live="polite"></p>
 
       <div class="dossie-vazio" data-dossie-vazio>
         <Icon name="folder-open" size={30} />
@@ -93,6 +93,8 @@ const ferramenta = ferramentasPorSlug.get('dossie-pesquisa')!;
     .pagina-dossie-pesquisa .dossie-vazio h2, .pagina-dossie-pesquisa .dossie-vazio p { margin:0; }
     .pagina-dossie-pesquisa .dossie-lista { display:grid; gap:1rem; }
     .pagina-dossie-pesquisa .dossie-fonte { padding:1.2rem; border:1px solid var(--border); border-radius:.85rem; background:var(--surface); }
+    .pagina-dossie-pesquisa .dossie-fonte__selo { display:inline-flex; padding:.2rem .55rem; border:1px solid var(--border-strong); border-radius:999px; font-size:.72rem; font-weight:700; color:var(--navy-800); }
+    .pagina-dossie-pesquisa .dossie-status { margin:.75rem 0; color:var(--ink-700); font-size:.84rem; }
     .pagina-dossie-pesquisa .dossie-fonte__topo { display:flex; justify-content:space-between; align-items:center; gap:.75rem; flex-wrap:wrap; margin-bottom:.6rem; }
     .pagina-dossie-pesquisa .dossie-fonte h3 { margin:.25rem 0 .5rem; font-size:1.02rem; }
     .pagina-dossie-pesquisa .dossie-fonte p { margin:.35rem 0; color:var(--ink-700); line-height:1.55; }
