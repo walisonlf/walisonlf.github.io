@@ -272,13 +272,21 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
 }
 
 
-async function sha256Hex(texto: string) {
+/**
+ * @param {string} texto
+ */
+async function sha256Hex(texto) {
   const bytes = new TextEncoder().encode(texto);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-async function consumirNoDurableObject(\n  namespace: any,\n  nome: string,\n  dados: { route: string; now: number; windowMs: number; limit: number },\n) {
+/**
+ * @param {any} namespace
+ * @param {string} nome
+ * @param {{route: string; now: number; windowMs: number; limit: number}} dados
+ */
+async function consumirNoDurableObject(namespace, nome, dados) {
   const id = namespace.idFromName(nome);
   const stub = namespace.get(id);
   const resposta = await stub.fetch('https://wlf-rate-limit.internal/consume', {
@@ -294,6 +302,17 @@ async function consumirNoDurableObject(\n  namespace: any,\n  nome: string,\n  d
   return resultado;
 }
 
+/**
+ * @param {{
+ *   env: Record<string, any>,
+ *   request: Request,
+ *   rota: 'pesquisa' | 'generativa',
+ *   agora: number,
+ *   limiteLocal: { permitir: (chave: string) => boolean },
+ *   limitePorCliente: number,
+ *   limiteGlobal: number
+ * }} parametros
+ */
 async function verificarLimiteRota({
   env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal,
 }) {
@@ -562,8 +581,8 @@ export function criarHandler({
         }, cors.headers);
       }
       const apiKey = String(env.AI_API_KEY ?? '');
-      const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\/+$/, '');
-      if (!apiKey || !baseUrl || !modelo) {
+        const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\/+$/, '');
+        if (!apiKey || !baseUrl || !/^https:\/\//.test(baseUrl)) {
         return responder(503, { erro: 'nao_configurado' }, cors.headers);
       }
       if (!/^https:\/\//.test(baseUrl)) {
@@ -633,8 +652,8 @@ export function criarHandler({
         };
       } else {
         const apiKey = String(env.AI_API_KEY ?? '');
-        const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\\/+$/, '');
-        if (!apiKey || !baseUrl || !/^https:\\/\\//.test(baseUrl)) {
+        const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\/+$/, '');
+        if (!apiKey || !baseUrl || !/^https:\/\//.test(baseUrl)) {
           return responder(503, { erro: 'nao_configurado' }, cors.headers);
         }
 
