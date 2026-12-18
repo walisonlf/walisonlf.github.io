@@ -16,7 +16,7 @@ const ferramenta = ferramentasPorSlug.get('dossie-pesquisa')!;
   <PageHero
     eyebrow="Ferramenta local · Pesquisa Tributária"
     titulo="Dossiê de Pesquisa Fiscal"
-    lead="Reúna referências públicas e trechos da base WLF em um documento organizado para conferência e impressão."
+    lead="Reúna referências públicas, copie citações individuais e gere um documento organizado para conferência e impressão."
     variante="navy"
     trilha={[
       { rotulo: 'Início', href: '/' },
@@ -108,7 +108,8 @@ const ferramenta = ferramentasPorSlug.get('dossie-pesquisa')!;
     .pagina-dossie-pesquisa .dossie-fonte p { margin:.35rem 0; color:var(--ink-700); line-height:1.55; }
     .pagina-dossie-pesquisa .dossie-fonte__meta { font-size:.76rem; color:var(--ink-600); }
     .pagina-dossie-pesquisa .dossie-fonte__acoes { display:flex; gap:.8rem; align-items:center; flex-wrap:wrap; margin-top:.75rem; }
-    .pagina-dossie-pesquisa .dossie-fonte__acoes button { border:0; background:transparent; color:var(--danger-700); text-decoration:underline; cursor:pointer; font:inherit; font-size:.82rem; }
+    .pagina-dossie-pesquisa .dossie-fonte__acoes button { border:0; background:transparent; color:var(--navy-800); text-decoration:underline; text-underline-offset:.15em; cursor:pointer; font:inherit; font-size:.82rem; }
+    .pagina-dossie-pesquisa .dossie-fonte__acoes .dossie-fonte__remover { color:var(--danger-700); }
     .pagina-dossie-pesquisa .dossie-nota { margin-top:1.5rem; font-size:.8rem; color:var(--ink-600); }
     @media print {
       .pagina-dossie-pesquisa .dossie-toolbar .btn-row,

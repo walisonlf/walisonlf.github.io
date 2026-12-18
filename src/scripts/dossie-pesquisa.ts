@@ -1,6 +1,7 @@
 import {
   LIMITE_ARQUIVO_DOSSIE,
   exportarDossiePesquisa,
+  formatarCitacaoDossie,
   importarDossiePesquisa,
   limparDossiePesquisa,
   lerDossiePesquisa,
@@ -93,7 +94,23 @@ function iniciarDossie(): void {
     const acoes = elemento('div', 'dossie-fonte__acoes');
     const link = linkSeguro(fonte);
     if (link) acoes.append(link);
-    const remover = elemento('button', '', 'Remover do dossiê');
+    const copiar = elemento('button', 'dossie-fonte__copiar', 'Copiar referência');
+    copiar.type = 'button';
+    copiar.addEventListener('click', async () => {
+      if (!navigator.clipboard?.writeText) {
+        mostrarStatus('A cópia não está disponível neste navegador. Você pode selecionar e copiar o texto manualmente.');
+        return;
+      }
+      try {
+        const destino = fonte.urlFonte ?? (fonte.hrefWlf ? new URL(fonte.hrefWlf, window.location.origin).toString() : undefined);
+        await navigator.clipboard.writeText(formatarCitacaoDossie(fonte, destino));
+        mostrarStatus('Referência copiada para a área de transferência.');
+      } catch {
+        mostrarStatus('Não foi possível copiar a referência. Verifique a permissão da área de transferência.');
+      }
+    });
+    acoes.append(copiar);
+    const remover = elemento('button', 'dossie-fonte__remover', 'Remover do dossiê');
     remover.type = 'button';
     remover.addEventListener('click', () => {
       const storage = obterStorage();
