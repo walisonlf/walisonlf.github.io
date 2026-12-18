@@ -5,8 +5,9 @@
 - **Status:** PLANO NÃO EXECUTADO — IA externa suspensa por padrão
 - **Documentos relacionados:** [`docs/seguranca-assistente-fiscal.md`](seguranca-assistente-fiscal.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`ia-proxy/README.md`](../ia-proxy/README.md), [`wrangler.toml`](../wrangler.toml)
 
-> Este documento trata exclusivamente da **IA generativa pública** (modelo NVIDIA), não da
-> função de pesquisa pública de fontes. A pesquisa-only é um recurso independente: recebe
+> Este documento trata exclusivamente da **IA generativa pública**, separada da pesquisa
+> pública de fontes. O provider preparado no Worker é Cloudflare Workers AI (Gemma 4); a
+> rota continua bloqueada e ainda não houve inferência real. A pesquisa-only é independente: recebe
 > apenas a pergunta atual após autorização específica e não gera resposta por modelo.
 > Nenhuma IA generativa foi reativada. A reativação da análise generativa exige **aprovação
 > formal do responsável** e o cumprimento integral dos 20 itens abaixo. Até lá, o estado
@@ -15,12 +16,16 @@
 ## 1. Estado atual (modo protegido)
 
 - **Worker — IA generativa:** `AI_PUBLIC_ENABLED = "false"` em `wrangler.toml`. A rota
-  `POST /` responde **503** `ia_temporariamente_desativada` antes de ler o corpo, pesquisar
-  contexto ou chamar o modelo. Não há fallback silencioso.
+  `POST /` responde **503** `ia_temporariamente_desativada` antes de ler o corpo ou chamar
+  qualquer modelo. O binding Cloudflare Workers AI está preparado para Gemma 4, mas não
+  ativa a rota. A geração usa apenas fontes WLF enviadas no pedido; não inicia pesquisa web.
 - **Worker — pesquisa-only:** `POST /pesquisar` é separado e controlado por
   `WEB_SEARCH_ENABLED=true`. Aceita apenas `{consulta}` até 400 caracteres, rejeita PII
-  reconhecível, tem limitador em memória de 4/min por cliente e 30/min por isolate e
-  devolve até quatro fontes HTTPS permitidas sem chamar modelo generativo.
+  reconhecível e devolve até quatro fontes HTTPS permitidas sem chamar IA. O PR de
+  preparação inclui Durable Object SQLite com rate limit de 4/min por cliente e 30/min
+  global para pesquisa e 8/min por cliente e 40/min global para geração. A evidência de
+  implantação e smoke no Cloudflare ainda é necessária antes de marcar esse controle como
+  operacional em produção.
 - **Site:** compilado com `PUBLIC_IA_ENABLED=false` e sem `PUBLIC_IA_ENDPOINT`; embute
   apenas `PUBLIC_PESQUISA_ENDPOINT` para `/pesquisar`. A pesquisa é opcional e exige
   autorização não pré-marcada por consulta. A consulta local usa base versionada (122
@@ -52,11 +57,11 @@ pendência — não é presumida nem contratada por este plano.
 | Nº | Item | Estado atual (17/12/2026) | Critério de aceite / evidência exigida |
 |---|---|---|---|
 | 1 | **Turnstile server-side** | Pendente. Não há widget, validação server-side nem secret configurado. | Widget em modo gerenciado/invisível quando cabível, token validado no Worker antes de qualquer processamento, secret no Cloudflare (nunca no frontend), tratamento de falha fechado, teste de token inválido/expirado/ausente e acessibilidade revisada. Não habilitar serviço pago sem autorização. |
-| 2 | **Rate limit durável/global** | Pendente. Hoje existe apenas `Map` em memória por isolate do Worker. | Mecanismo durável e distribuído (Durable Objects, KV/WAF Rate Limiting ou equivalente aprovado), contabilizando entre isolates/regiões, com janela e chave definidas no servidor. Documentar custo/limitações e provar em teste que o limite não zera a cada isolate. |
-| 3 | **Limites por IP e por sessão** | Parcial. `criarLimitador` em memória: padrão 8/min por cliente e 40/min por instância. Sessão não autenticada. | Limites por IP (usando `cf-connecting-ip` como prioridade), por sessão/identificador de conversa e por instância, com valores documentados, resposta 429 com `Retry-After`, sem armazenar PII em claro. |
+| 2 | **Rate limit durável/global** | Implementado no PR de preparação com Durable Object SQLite; aguardando merge, deploy e smoke real no Worker. O teste automatizado usa um namespace simulado e não comprova a implantação. | Confirmar binding e migration em produção; comprovar limite por cliente e limite global entre instâncias; documentar custo/limites e testar falha fechada do Durable Object. |
+| 3 | **Limites por IP e por sessão** | Parcial. O novo desenho usa hash SHA-256 da chave de cliente, não grava IP em claro e aplica limites por cliente + global; não há identidade de sessão autenticada. | Manter limites por IP/chave e global, decidir se a quota por sessão é necessária sem criar identificador persistente de visitante e testar resposta 429 com `Retry-After`. |
 | 4 | **Quotas diárias e mensais (e teto global)** | Pendente. | Quotas diárias e mensais por IP/sessão e teto global de requisições, com bloqueio automático ao atingir e alerta ao responsável. Definir valores iniciais conservadores em documento aprovado. |
 | 5 | **Orçamento de tokens** | Parcial. Existe `AI_MAX_TOKENS = "6000"` por chamada e limite de tokens de entrada/saída no contrato; não há orçamento agregado. | Orçamento máximo de tokens de entrada e saída por requisição, por dia e por mês, com corte fail-closed ao estourar, registro agregado sem conteúdo de conversa e teste de estouro. |
-| 6 | **Custos NVIDIA** | Pendente. O endpoint/modelo atuais constam como gratuitos no catálogo no momento da revisão, sem garantia de continuidade; nenhum custo foi contratado ou estimado como fixo. | Confirmar com a NVIDIA termos, disponibilidade, limites e eventual tarifa; documentar custo por milhão de tokens apenas com valores oficiais vigentes, definir teto de gasto e procedimento de desligamento se houver cobrança inesperada. |
+| 6 | **Custos e termos do provider** | Cloudflare Workers AI/Gemma 4 está configurado no PR de preparação, mas não houve inferência real, medição de consumo nem validação da cobrança da conta. O modelo possui preço publicado por token; isso não é teto de gasto. | Confirmar termos/contrato, preço vigente no painel, limites e orçamento; medir uma amostra supervisionada, definir teto de uso e procedimento de desligamento. Não considerar preço público ou quota gratuita como garantia de custo zero. |
 | 7 | **Kill switch da IA generativa** | Implementado e testado na rota `POST /`: `AI_PUBLIC_ENABLED = "false"` → 503 antes de corpo/pesquisa de contexto/provedor. A pesquisa-only tem chave distinta `WEB_SEARCH_ENABLED`. | Manter `AI_PUBLIC_ENABLED = "false"` como padrão; documentar quem pode acionar, onde (Cloudflare vars/secrets e/ou workflow), tempo de propagação, teste periódico do bloqueio e registro de incidentes. Reativar apenas por alteração explícita e aprovada. |
 | 8 | **Bloqueio PII** | Parcialmente implementado no código: 10 padrões (CPF, CNPJ, e-mail, telefone com DDD, telefone com rótulo, CEP com rótulo/pontuado, chave de acesso/sequência longa, sequência numérica de 10+ dígitos e rótulo CPF/CNPJ) em pergunta, histórico, trechos e alertas. | Manter rejeição HTTP 400 para PII reconhecível; ampliar apenas com testes que cubram falsos positivos e negativos; documentar que nomes próprios, endereços e texto livre sem padrão não são detectáveis por regex. Nunca declarar remoção total de PII. |
 | 9 | **Minimização** | Parcial. Contrato aceita apenas campos permitidos; `naturezaOperacao` foi removida do cliente, do Worker e do payload; o XML não é enviado no modo atual. | Revisar o contrato antes de reativar: manter somente pergunta, histórico máximo de 8 mensagens, até 6 trechos públicos (1.600 caracteres cada), limites de tamanho e IDs até 160 caracteres; não reintroduzir texto livre de XML sem aprovação e análise de PII. |
@@ -64,9 +69,9 @@ pendência — não é presumida nem contratada por este plano.
 | 11 | **Política de logs** | Parcial. `[observability]` desativado no `wrangler.toml` (`enabled = false`, `persist = false`, `redact_query_string = true`); o código não registra payload/PII; logs externos da conta Cloudflare não são auditáveis sem acesso ao painel. | Confirmar no painel Cloudflare que logs/traces/issues estão desativados para o Worker; definir se haverá logs operacionais mínimos (sem PII), quem acessa, retenção e auditoria; documentar que logs de borda da conta só podem ser verificados pelo responsável. |
 | 12 | **DPA e governança de fornecedores** | Pendente. Nenhum contrato/DPA foi revisado nesta fase; nenhuma conformidade jurídica é declarada. | Obter/revisar DPA e termos da NVIDIA e da Cloudflare, base legal LGPD, transferência internacional, papéis de controlador/operador e canal de contato; anexar parecer/revisão jurídica ao registro de aprovação. |
 | 13 | **Consentimento granular da IA generativa** | Pendente. A função de pesquisa-only tem autorização própria, não pré-marcada e consumida por consulta, enviando apenas `{consulta}`. Isso não autoriza envio ao modelo. | Ao reativar o modelo, exibir consentimento explícito e não pré-marcado separado para pergunta/histórico/trechos ao Worker/NVIDIA. Qualquer documento exigirá autorização própria. Registrar a versão do texto e permitir recusa sem bloquear busca local ou pesquisa-only. |
-| 14 | **Pesquisa rastreável da IA generativa** | Parcial. A rota pública `POST /pesquisar` implementa pesquisa-only e retorna fontes HTTPS permitidas, sem IA. | Exibir/registrar fontes externas efetivamente usadas, com URL HTTPS e trecho limitado; separar claramente fonte local WLF, fonte oficial recuperada e resumo de índice; não afirmar pesquisa externa quando ela não ocorreu. |
+| 14 | **Pesquisa rastreável da IA generativa** | Parcial. A rota generativa foi ajustada para não iniciar busca externa nem reutilizar histórico/documento para pesquisar. `POST /pesquisar` continua separado e com consentimento próprio. | Manter a separação; implementar fluxo de consentimento generativo próprio e, se fontes externas forem adicionadas futuramente ao modelo, enviar somente o resultado de uma pesquisa autorizada e rastreável. |
 | 15 | **Validação de fontes** | Parcial. Saída validada por schema e por IDs/URLs enviados; `validacaoHumana: true` obrigatório; HTML/script proibidos. | Manter validação estrita de IDs e URLs HTTPS, rejeitar citações fora do conjunto enviado, tratar páginas bloqueadas/PDF sem inventar conteúdo, revisar modelo/prompt e incluir aviso de que a validação estrutural não certifica interpretação jurídica. |
-| 16 | **Timeout** | Implementado no código: `AI_TIMEOUT_MS = "150000"` no `wrangler.toml`, `AbortController` no handler e límites de leitura de busca. | Revisar o valor com base em medições reais após aprovação, garantir aborto e resposta de erro em tempo hábil, testar timeout do provedor e da pesquisa externa sem travar a página. |
+| 16 | **Timeout** | Parcial. O caminho legado NVIDIA possui `AbortController`; a chamada pelo binding Workers AI ainda precisa de estratégia de timeout validada, pois não foi demonstrado que a inferência possa ser cancelada pelo mesmo sinal. | Definir timeout mensurável para o binding, testar comportamento do navegador/Worker, e não declarar cancelamento da inferência se a plataforma não confirmar cancelamento efetivo. |
 | 17 | **Tratamento de erros** | Implementado no código: erros como `ia_temporariamente_desativada`, `origem_nao_permitida`, `limite_excedido`, `payload_invalido` (incluindo erros de PII), `pesquisa_externa_indisponivel`, `falha_provedor`, `tempo_excedido`; mensagens amigáveis na página; fallback local. | Revisar mensagens para não vazar segredo, stack ou payload; manter fallback local; testar todos os códigos HTTP (400/403/405/413/429/500/503) e garantir que o navegador nunca exiba conteúdo não validado. |
 | 18 | **Monitoramento e alertas** | Pendente. Observabilidade desativada no Worker; sem painel/alerta configurado. | Definir métricas mínimas (requisições, erros, latência, timeout, 429, tokens, custo estimado, chamadas bloqueadas pelo kill switch) sem conteúdo de conversa; configurar alertas de pico de erro, abuso e orçamento; registrar rotina de revisão. |
 | 19 | **Testes reais supervisionados** | Pendente. `tests/live-assistant-smoke.mjs` só roda com `ALLOW_LIVE_NVIDIA_TESTS=true` e não é executado por `npm test` nem pelos workflows atuais. | Após aprovação e com Worker/reativação em ambiente controlado, executar o smoke real com autorização formal, registrar modelo, tokens, latência, fontes e resultado; incluir a pergunta de regressão de ID longo (ex.: “Qual o prazo para informar receitas anteriores no Simples Nacional 2027?”) e confirmar HTTP 200; nunca executar em produção sem autorização. |
@@ -140,9 +145,9 @@ sistema permanece em modo protegido.
 - O HTTP 400 por ID longo está corrigido no código e coberto por testes, mas só poderá ser
   confirmado em produção após reativação autorizada; enquanto o kill switch estiver
   ativo, o POST retorna 503 antes da validação de IDs.
-- **Decisão pendente:** manter a IA externa suspensa por tempo indeterminado (modo
-  protegido) ou autorizar a execução faseada deste plano. A primeira opção é o padrão
-  seguro até deliberação formal.
+- **Decisão pendente:** manter a IA generativa suspensa até completar a sequência de
+  segurança, consentimento, termos, custo e teste real supervisionado. A preparação de
+  provider e Durable Object não altera o kill switch e não equivale a autorização de uso.
 
 ## 7. Registro de aprovação
 

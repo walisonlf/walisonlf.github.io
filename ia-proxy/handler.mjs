@@ -273,15 +273,105 @@ function diagnosticarEstruturaSaida(valor, conteudo) {
 
 
 /**
+ * @param {string} texto
+ * @param {Crypto} cryptoImpl
+ */
+async function sha256Hex(texto, cryptoImpl = globalThis.crypto) {
+  if (!cryptoImpl?.subtle?.digest) throw new Error('webcrypto_unavailable');
+  const bytes = new TextEncoder().encode(texto);
+  const digest = await cryptoImpl.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * @param {any} namespace
+ * @param {string} nome
+ * @param {{route: string; now: number; windowMs: number; limit: number}} dados
+ */
+async function consumirNoDurableObject(namespace, nome, dados) {
+  const id = namespace.idFromName(nome);
+  const stub = namespace.get(id);
+  const resposta = await stub.fetch('https://wlf-rate-limit.internal/consume', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(dados),
+  });
+  if (!resposta.ok) throw new Error('durable_rate_limiter_unavailable');
+  const resultado = await resposta.json();
+  if (!resultado || typeof resultado.allowed !== 'boolean') {
+    throw new Error('durable_rate_limiter_invalid_response');
+  }
+  return resultado;
+}
+
+/**
+ * @param {{
+ *   env: Record<string, any>,
+ *   request: Request,
+ *   rota: 'pesquisa' | 'generativa',
+ *   agora: number,
+ *   limiteLocal: { permitir: (chave: string) => boolean },
+ *   limitePorCliente: number,
+ *   limiteGlobal: number,
+ *   cryptoImpl: Crypto
+ * }} parametros
+ */
+async function verificarLimiteRota({
+  env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal, cryptoImpl,
+}) {
+  const namespace = env.WLF_RATE_LIMITER;
+  const obrigatorio = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
+
+  if (!namespace || typeof namespace.idFromName !== 'function' || typeof namespace.get !== 'function') {
+    if (obrigatorio) return { permitido: false, indisponivel: true };
+    return {
+      permitido: limiteLocal.permitir(chaveDoCliente(request)),
+      retryAfter: 60,
+      indisponivel: false,
+      duravel: false,
+    };
+  }
+
+  try {
+    const chaveCliente = await sha256Hex(chaveDoCliente(request), cryptoImpl);
+    const janela = 60000;
+    const cliente = await consumirNoDurableObject(
+      namespace,
+      'v1:' + rota + ':cliente:' + chaveCliente,
+      { route: rota, now: agora, windowMs: janela, limit: limitePorCliente },
+    );
+    if (!cliente.allowed) {
+      return { permitido: false, retryAfter: cliente.retryAfter ?? 60, indisponivel: false, duravel: true };
+    }
+
+    const global = await consumirNoDurableObject(
+      namespace,
+      'v1:' + rota + ':global',
+      { route: rota, now: agora, windowMs: janela, limit: limiteGlobal },
+    );
+    if (!global.allowed) {
+      return { permitido: false, retryAfter: global.retryAfter ?? 60, indisponivel: false, duravel: true };
+    }
+
+    return { permitido: true, retryAfter: 60, indisponivel: false, duravel: true };
+  } catch {
+    // Fail closed: if durable storage is configured but unavailable, do not
+    // silently downgrade public traffic to the per-isolate Map limiter.
+    return { permitido: false, indisponivel: true };
+  }
+}
+
+/**
  * Cria o handler com dependências injetáveis para teste.
  * @param {{
  *   fetchImpl?: typeof fetch,
- *   env?: Record<string, string | undefined>,
+ *   env?: Record<string, any>,
  *   agora?: () => number,
  *   limitador?: { permitir: (chave: string) => boolean },
  *   limitadorPesquisa?: { permitir: (chave: string) => boolean },
  *   pesquisarImpl?: (consulta: string, fetchImpl: typeof fetch) => Promise<unknown[]>,
  *   timeoutMs?: number,
+ *   cryptoImpl?: Crypto,
  * }} [deps]
  * @returns {(request: Request) => Promise<Response>}
  */
@@ -291,6 +381,7 @@ export function criarHandler({
   agora = Date.now,
   limitador,
   limitadorPesquisa,
+  cryptoImpl = globalThis.crypto,
   pesquisarImpl = pesquisarFontesOficiais,
   timeoutMs,
 } = {}) {
@@ -367,11 +458,21 @@ export function criarHandler({
           mensagem: 'Remova CPF, CNPJ, e-mail, telefone, chave ou identificador antes de pesquisar.',
         }, cors.headers);
       }
-      if (!limitePesquisa.permitir(chaveDoCliente(request))) {
+        const controleLimite = await verificarLimiteRota({
+        env, request, rota: 'pesquisa', agora: agora(),
+        limiteLocal: limitePesquisa, limitePorCliente: 4, limiteGlobal: 30, cryptoImpl,
+      });
+      if (controleLimite.indisponivel) {
+        return responder(503, {
+          erro: 'limitador_indisponivel',
+          mensagem: 'A pesquisa externa está temporariamente indisponível por segurança.',
+        }, cors.headers);
+      }
+      if (!controleLimite.permitido) {
         return responder(429, {
           erro: 'limite_pesquisa_excedido',
-          mensagem: 'Aguarde um minuto antes de fazer outra pesquisa.',
-        }, { ...cors.headers, 'retry-after': '60' });
+          mensagem: 'Aguarde antes de fazer outra pesquisa.',
+        }, { ...cors.headers, 'retry-after': String(controleLimite.retryAfter ?? 60) });
       }
 
       let fontes;
@@ -453,106 +554,155 @@ export function criarHandler({
       return responder(400, { erro: 'payload_invalido', detalhe: validacao.erro }, cors.headers);
     }
 
-    if (!limite.permitir(chaveDoCliente(request))) {
-      return responder(429, { erro: 'limite_excedido' }, { ...cors.headers, 'retry-after': '60' });
+    const controleLimite = await verificarLimiteRota({
+      env, request, rota: 'generativa', agora: agora(),
+      limiteLocal: limite, limitePorCliente: 8, limiteGlobal: 40, cryptoImpl,
+    });
+    if (controleLimite.indisponivel) {
+      return responder(503, {
+        erro: 'limitador_indisponivel',
+        mensagem: 'A análise assistida está temporariamente indisponível por segurança.',
+      }, cors.headers);
+    }
+    if (!controleLimite.permitido) {
+      return responder(429, { erro: 'limite_excedido' }, {
+        ...cors.headers, 'retry-after': String(controleLimite.retryAfter ?? 60),
+      });
     }
 
-    const apiKey = String(env.AI_API_KEY ?? '');
-    const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\/+$/, '');
+    const provedor = String(env.AI_PROVIDER ?? '');
     const modelo = String(env.AI_MODEL ?? '');
-    if (!apiKey || !baseUrl || !modelo) {
-      return responder(503, { erro: 'nao_configurado' }, cors.headers);
+    if (provedor !== 'cloudflare' && provedor !== 'nvidia') {
+      return responder(503, { erro: 'provedor_nao_configurado' }, cors.headers);
     }
-    if (!/^https:\/\//.test(baseUrl)) {
-      return responder(503, { erro: 'configuracao_invalida' }, cors.headers);
+    if (provedor === 'cloudflare' && (!env.AI || typeof env.AI.run !== 'function')) {
+      return responder(503, { erro: 'provedor_nao_configurado' }, cors.headers);
     }
-
-    let fontesExternas = [];
-    let payloadComPesquisa = validacao.payload;
-    if (String(env.WEB_SEARCH_ENABLED ?? '').toLowerCase() === 'true') {
-      try {
-        const contextoPesquisa = validacao.payload.historico
-          .filter((mensagem) => mensagem.role === 'user')
-          .slice(-2)
-          .map((mensagem) => mensagem.content)
-          .join(' ');
-        const documentoPesquisa = validacao.payload.documento
-          ? validacao.payload.documento.gruposTributarios
-              .slice(0, 8)
-              .map((grupo) => [grupo.ncm, grupo.cfop, grupo.cClassTrib].filter(Boolean).join(' '))
-              .filter(Boolean)
-              .join(' ')
-          : '';
-        const consultaPesquisa = [contextoPesquisa, validacao.payload.pergunta, documentoPesquisa]
-          .filter(Boolean).join(' ').slice(0, 1800);
-        fontesExternas = await pesquisarFontesOficiais(consultaPesquisa, fetchImpl);
-        const idsExistentes = new Set(validacao.payload.trechos.map((item) => item.id));
-        const externas = fontesExternas.filter((item) => !idsExistentes.has(item.id));
-        // Mantém espaço para os dois tipos de evidência sem deixar o acervo local
-        // ocupar todas as posições da pesquisa.
-        const locaisPrioritarios = validacao.payload.trechos.slice(0, 4);
-        const vagasExternas = Math.max(0, 8 - locaisPrioritarios.length);
-        payloadComPesquisa = {
-          ...validacao.payload,
-          trechos: [...locaisPrioritarios, ...externas.slice(0, vagasExternas)],
-        };
-      } catch {
-        // A IA ainda pode responder com a base WLF, mas nunca afirma ter pesquisado.
-        fontesExternas = [];
+    if (provedor === 'nvidia') {
+      if (String(env.AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED ?? '').toLowerCase() !== 'true') {
+        return responder(503, {
+          erro: 'provedor_nao_autorizado_para_producao',
+          mensagem: 'O uso do endpoint de avaliação NVIDIA não está autorizado para atendimento público.',
+        }, cors.headers);
+      }
+      const apiKey = String(env.AI_API_KEY ?? '');
+        const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\/+$/, '');
+        if (!apiKey || !baseUrl || !/^https:\/\//.test(baseUrl)) {
+        return responder(503, { erro: 'nao_configurado' }, cors.headers);
+      }
+      if (!/^https:\/\//.test(baseUrl)) {
+        return responder(503, { erro: 'configuracao_invalida' }, cors.headers);
       }
     }
+    if (!modelo) return responder(503, { erro: 'modelo_nao_configurado' }, cors.headers);
+
+    // A rota generativa usa somente as fontes locais enviadas no próprio pedido.
+    // Pesquisa pública exige ação e consentimento em POST /pesquisar; jamais
+    // reutiliza histórico, dados de documentos ou contexto de conversas para busca.
+    const fontesExternas = [];
+    const payloadComPesquisa = validacao.payload;
     if (payloadComPesquisa.trechos.length === 0) {
-      return responder(503, { erro: 'pesquisa_externa_indisponivel', detalhe: 'Não foi possível localizar fontes oficiais e a base WLF não trouxe trechos.' }, cors.headers);
+      return responder(503, {
+        erro: 'fontes_locais_insuficientes',
+        detalhe: 'A consulta generativa exige referências da base WLF; use a pesquisa pública separada para localizar fontes.',
+      }, cors.headers);
     }
     const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
       7000,
       Math.max(3000, Number(env.AI_MAX_TOKENS ?? 6000) || 6000),
     );
-    const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 120000) || 120000);
-    const controlador = new AbortController();
-    const temporizador = setTimeout(() => controlador.abort(), limiteTempo);
     const inicio = agora();
+    let dados;
+    let temporizador;
 
     try {
-      const resposta = await fetchImpl(`${baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'text/event-stream',
-          authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: modelo,
+      if (provedor === 'cloudflare') {
+        // Workers AI is called through the Worker binding. Gemma 4 is not in
+        // Cloudflare's currently documented JSON Mode support list, so the
+        // output is parsed and validated by WLF's own strict schema instead.
+        const resultado = await env.AI.run(modelo, {
           messages: [
             { role: 'system', content: system },
             { role: 'user', content: user },
           ],
           temperature: 0.2,
           top_p: 0.9,
-          max_tokens: maxTokens,
-          stream: true,
-          stream_options: { include_usage: true },
-          reasoning_effort: 'none',
-          response_format: SCHEMA_RESPOSTA_FISCAL,
-          skip_special_tokens: false,
-        }),
-        signal: controlador.signal,
-      });
+          max_completion_tokens: maxTokens,
+          stream: false,
+          store: false,
+        });
 
-      if (!resposta.ok) {
-        return responder(502, { erro: 'falha_provedor', status: resposta.status }, cors.headers);
-      }
+        const conteudoBruto = typeof resultado === 'string'
+          ? resultado
+          : resultado?.response ?? resultado?.choices?.[0]?.message?.content ?? null;
+        const conteudo = typeof conteudoBruto === 'string'
+          ? conteudoBruto
+          : conteudoBruto && typeof conteudoBruto === 'object'
+            ? JSON.stringify(conteudoBruto)
+            : '';
 
-      let dados;
-      try {
-        dados = await lerRespostaProvedor(resposta);
-      } catch {
-        return responder(502, { erro: 'resposta_provedor_invalida' }, cors.headers);
+        if (!conteudo) {
+          return responder(502, { erro: 'resposta_provedor_invalida' }, cors.headers);
+        }
+
+        const uso = resultado?.usage ?? null;
+        dados = {
+          conteudo,
+          finishReason: resultado?.finish_reason ?? resultado?.finishReason ?? null,
+          usage: uso ? {
+            prompt_tokens: uso.prompt_tokens ?? uso.input_tokens ?? null,
+            completion_tokens: uso.completion_tokens ?? uso.output_tokens ?? null,
+          } : null,
+        };
+      } else {
+        const apiKey = String(env.AI_API_KEY ?? '');
+        const baseUrl = String(env.AI_BASE_URL ?? '').replace(/\/+$/, '');
+        if (!apiKey || !baseUrl || !/^https:\/\//.test(baseUrl)) {
+          return responder(503, { erro: 'nao_configurado' }, cors.headers);
+        }
+
+        const limiteTempo = Math.max(1000, Number(timeoutMs ?? env.AI_TIMEOUT_MS ?? 120000) || 120000);
+        const controlador = new AbortController();
+        temporizador = setTimeout(() => controlador.abort(), limiteTempo);
+        const resposta = await fetchImpl(`${baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            accept: 'text/event-stream',
+            authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            model: modelo,
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: user },
+            ],
+            temperature: 0.2,
+            top_p: 0.9,
+            max_tokens: maxTokens,
+            stream: true,
+            stream_options: { include_usage: true },
+            reasoning_effort: 'none',
+            response_format: SCHEMA_RESPOSTA_FISCAL,
+            skip_special_tokens: false,
+          }),
+          signal: controlador.signal,
+        });
+
+        if (!resposta.ok) {
+          return responder(502, { erro: 'falha_provedor', status: resposta.status }, cors.headers);
+        }
+
+        try {
+          dados = await lerRespostaProvedor(resposta);
+        } catch {
+          return responder(502, { erro: 'resposta_provedor_invalida' }, cors.headers);
+        }
       }
 
       const conteudo = dados.conteudo;
-      if (dados.finishReason === 'length') {
+      if (dados.finishReason === 'length' || dados.finishReason === 'max_tokens') {
         return responder(502, {
           erro: 'resposta_truncada',
           detalhe: 'O provedor atingiu o limite de tokens antes de finalizar a resposta.',
