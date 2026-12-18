@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { validarColeta, validarDataISO, validarUF } from '../src/lib/assistente/coleta.ts';
+import { montarBaseAssistente } from '../src/lib/assistente-base.ts';
+import { executarAnalise } from '../src/lib/assistente/motor.ts';
 
 test('UF: aceita somente as 27 unidades federativas e normaliza para maiúsculas', () => {
   const ufs = [
@@ -71,4 +73,25 @@ test('Valores: interpreta moeda no padrão brasileiro sem alterar a precisão in
   assert.equal(resultado.dados.custo, 300);
   assert.equal(resultado.dados.percentualAtual, 10.5);
   assert.equal(resultado.dados.percentualHipotetico, 12.75);
+});
+
+test('Relatório: usa a data local atual quando a análise não recebe uma data explícita', () => {
+  const agora = new Date();
+  const dataEsperada = [
+    String(agora.getDate()).padStart(2, '0'),
+    String(agora.getMonth() + 1).padStart(2, '0'),
+    String(agora.getFullYear()),
+  ].join('/');
+
+  const resposta = executarAnalise({
+    atividade: 'relatorio',
+    dados: {
+      objetivo: 'Registrar cenário de teste.',
+      cenario: 'Massa técnica sem dados reais.',
+      conclusao: 'Conclusão pendente de validação.',
+    },
+    base: montarBaseAssistente(),
+  });
+
+  assert.equal(resposta.relatorio?.identificacao.data, dataEsperada);
 });
