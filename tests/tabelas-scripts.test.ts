@@ -277,6 +277,7 @@ test('Scripts · Classificação: gera arquivo com metadados e hash e respeita d
 test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somente leitura', () => {
   assert.ok(FONTES_MONITORADAS.length >= 5);
   assert.ok(fonteMonitorada('cfop'));
+  assert.ok(fonteMonitorada('cfop-ajuste-39-25'));
   assert.equal(fonteMonitorada('inexistente'), null);
   const ncm = avaliarRespostaFonte('ncm', {
     status: 200,
@@ -296,11 +297,28 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
   assert.equal(ncmJsonInvalido.ok, false);
   assert.match(ncmJsonInvalido.detalhe, /JSON inválido/);
 
-  const cfop = avaliarRespostaFonte('cfop', { status: 200, texto: '<html>Tabela de CFOP vigente</html>', contentType: 'text/html' });
-  assert.equal(cfop.ok, true);
-  const cfopSemMarcador = avaliarRespostaFonte('cfop', { status: 200, texto: '<html>Página em manutenção</html>' });
-  assert.equal(cfopSemMarcador.ok, false);
-  assert.match(cfopSemMarcador.detalhe, /marcadores/);
+  const cfopAtual = avaliarRespostaFonte('cfop', {
+    status: 200,
+    texto: '<html><h1>CFOP_CVSN_1.6.24</h1><p>Nova redação pelo Ajuste SINIEF 03/24, efeitos a partir de 01.06.24.</p></html>',
+    contentType: 'text/html',
+  });
+  assert.equal(cfopAtual.ok, true);
+  const cfopHistorico = avaliarRespostaFonte('cfop', {
+    status: 200,
+    texto: '<html><h1>cfop_cvsn_70_vigente</h1><p>Revogado pelo Ajuste SINIEF 03/22</p></html>',
+  });
+  assert.equal(cfopHistorico.ok, false, 'monitor não deve aceitar página histórica revogada como atual');
+  const cfopAjuste = avaliarRespostaFonte('cfop-ajuste-39-25', {
+    status: 200,
+    texto: '<html><h1>AJUSTE SINIEF 39/25</h1><p>CFOP - 7.667</p></html>',
+    contentType: 'text/html',
+  });
+  assert.equal(cfopAjuste.ok, true);
+  const cfopAjusteIncorreto = avaliarRespostaFonte('cfop-ajuste-39-25', {
+    status: 200,
+    texto: '<html><h1>AJUSTE SINIEF 38/25</h1><p>CFOP - 7.667</p></html>',
+  });
+  assert.equal(cfopAjusteIncorreto.ok, false);
   const spedAtual = avaliarRespostaFonte('sped', {
     status: 200,
     texto: '<html><h1>Guia Prático EFD ICMS IPI versão 3.2.5</h1><p>Publicado em 11/12/2026</p></html>',
