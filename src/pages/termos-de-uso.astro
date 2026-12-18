@@ -56,14 +56,16 @@ import { urlWhatsApp } from '../lib/whatsapp';
         <h2>3. Ferramentas gratuitas</h2>
         <p>
           As ferramentas disponibilizadas no site são educativas, gratuitas e calculam no próprio
-          navegador. Elas não exigem cadastro e não enviam os valores digitados para servidores da
-          WLF. No Assistente Fiscal, a análise externa por IA está temporariamente suspensa: a
-          pergunta é comparada apenas com a base pública da WLF no navegador, e a leitura de XML de
-          NF-e é exclusivamente local, sem envio do arquivo ou de resumo ao Worker ou a provedor.
-          O Worker de IA aplica bloqueio fail-closed enquanto a ativação não for autorizada. Uma
-          futura reativação da IA assistida dependerá de aprovação formal, atualização destes termos
-          e novo consentimento no formulário. Dados de outras ferramentas não são enviados por esse
-          recurso. Ao usá-las, você entende que:
+          navegador. Elas não exigem cadastro. No Assistente Fiscal, a consulta rápida usa a base
+          pública WLF localmente e a IA generativa permanece suspensa. Há uma pesquisa pública
+          externa separada, opcional e sem geração de parecer: somente após marcar a autorização e
+          clicar no botão, o texto da pergunta atual é enviado ao Worker da WLF e ao DuckDuckGo; o
+          Worker pode consultar páginas públicas HTTPS de domínios oficiais e técnicos permitidos.
+          O recurso não envia histórico, XML, CSV ou SPED, e o envio é limitado a 400 caracteres
+          sem padrões reconhecíveis de dados pessoais. A detecção não cobre todo nome ou texto
+          confidencial; não inclua informações de clientes. Resultados são links e trechos para
+          conferência, não orientação fiscal individualizada. A leitura de arquivos permanece local.
+          Ao usar as ferramentas, você entende que:
         </p>
         <ul>
           <li>os resultados são estimativas baseadas nas premissas informadas por você;</li>
