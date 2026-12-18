@@ -67,6 +67,7 @@ export class WlfRateLimiter {
     const count = Number(rows[0]?.count ?? 0);
 
     if (count >= body.limit) {
+      await this.state.storage.setAlarm(Date.now() + 180000);
       const retryAfter = Math.max(1, Math.ceil((windowStart + body.windowMs - body.now) / 1000));
       return Response.json({ allowed: false, retryAfter });
     }
@@ -78,7 +79,14 @@ export class WlfRateLimiter {
       body.route,
       windowStart,
     );
+    await this.state.storage.setAlarm(Date.now() + 180000);
 
     return Response.json({ allowed: true, count: count + 1 });
+  }
+
+  async alarm() {
+    // All rate windows are shorter than the inactivity TTL; no active counter
+    // can still be relevant after three quiet minutes.
+    this.sql.exec('DELETE FROM rate_windows');
   }
 }
