@@ -357,29 +357,29 @@ real.
 
 ## Configuração atual
 
-- `wrangler.toml`: `AI_PUBLIC_ENABLED = "false"`, `[observability]` desativada,
-  `AI_BASE_URL = "https://integrate.api.nvidia.com/v1"`, `AI_MODEL =
-  "nvidia/nemotron-3.5-super-vl-120b-a12b"`, `ALLOWED_ORIGIN =
-  "https://wlfsolucoesfiscais.online"`, `AI_TIMEOUT_MS = "150000"`,
-  `AI_MAX_TOKENS = "6000"`, `WEB_SEARCH_ENABLED = "true"` (inócuo enquanto o kill switch
-  estiver ativo), `workers_dev = true`.
-- Site: `deploy.yml` define `PUBLIC_IA_ENABLED: 'false'` e não define
-  `PUBLIC_IA_ENDPOINT`. `.env.example` documenta que não se deve ativar sem cumprir o
-  plano de reativação.
-- Worker publicado (versão antiga em produção, ainda sem este branch): endpoint
-  `https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev`. A chave NVIDIA, quando
-  configurada, é secret do Cloudflare; nenhum valor é versionado. O deploy do Worker com
-  este branch está bloqueado até aprovação formal.
+- `wrangler.toml`: `AI_PUBLIC_ENABLED = "false"` mantém a rota generativa bloqueada;
+  `WEB_SEARCH_ENABLED = "true"` habilita exclusivamente `POST /pesquisar`, com pesquisa
+  sem modelo; `[observability]` permanece desativada. O endpoint de NVIDIA e a chave
+  (quando configurada) pertencem somente à rota generativa e ao secret do Worker.
+- Site: `deploy.yml` define `PUBLIC_IA_ENABLED: 'false'`, não define `PUBLIC_IA_ENDPOINT`
+  e inclui somente `PUBLIC_PESQUISA_ENDPOINT` para a rota `/pesquisar`. O `.env.example`
+  mantém a IA generativa desativada até o cumprimento do plano.
+- Worker publicado no endpoint
+  `https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev`. A rota `/pesquisar` atende
+  pesquisa pública sem IA; `POST /` continua bloqueado pelo kill switch. A chave NVIDIA,
+  quando configurada, é secret do Cloudflare e nunca é versionada.
 - O Radar Tributário é independente: sem `AI_API_KEY` funciona com classificador por
   regras; `radar.yml` propõe atualizações via PR com `RADAR_PR_TOKEN` (sem push direto em
   `main`; sem o secret emite aviso e não publica).
 
 ## O que não está ativo / o que não foi medido nesta fase
 
-- A análise externa por IA está suspensa; não há chamada real a NVIDIA ou pesquisa externa
-  sendo feita pelo Assistente Fiscal neste branch.
-- Não foram medidos tokens, latência ou custo reais do Assistente nesta fase; testes do
-  proxy usam `fetch` simulado.
+- A IA generativa está suspensa e não há chamada real a NVIDIA. A pesquisa externa de fontes
+  está disponível apenas pela rota `/pesquisar`, após consentimento, sem geração de texto.
+- O smoke pós-deploy faz uma consulta real ao serviço de busca e às fontes permitidas; isso
+  valida a disponibilidade no momento do teste, não garante continuidade do terceiro.
+- Não há métricas longitudinais de latência, disponibilidade ou custo da pesquisa pública;
+  ela não usa modelo generativo nem orçamento de tokens.
 - `tests/live-assistant-smoke.mjs` não é executado sem `ALLOW_LIVE_NVIDIA_TESTS=true` e
   autorização formal; a confirmação do HTTP 200 com ID longo e do HTTP 400 original em
   produção só ocorrerá após reativação autorizada (no modo protegido o POST retorna 503).
