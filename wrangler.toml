@@ -4,19 +4,29 @@ compatibility_date = "2026-12-17"
 workers_dev = true
 
 [vars]
-AI_BASE_URL = "https://integrate.api.nvidia.com/v1"
-AI_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+AI_PROVIDER = "cloudflare"
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
-AI_TIMEOUT_MS = "150000"
 AI_MAX_TOKENS = "6000"
-
 WEB_SEARCH_ENABLED = "true"
-# Kill switch público: o Worker só aceita POST quando AI_PUBLIC_ENABLED=true.
-# Em produção permanece "false" até a aprovação formal do plano de reativação.
+REQUIRE_DURABLE_RATE_LIMITER = "true"
+
+# Kill switch público: a rota generativa continua bloqueada até aprovação formal.
 AI_PUBLIC_ENABLED = "false"
 
-# Logs, traces e issues do Worker desativados enquanto a governança de dados
-# e a política de retenção de logs não estiverem validadas.
+[ai]
+binding = "AI"
+
+[[durable_objects.bindings]]
+name = "WLF_RATE_LIMITER"
+class_name = "WlfRateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WlfRateLimiter"]
+
+# Logs, traces e issues do Worker ficam desligados enquanto a governança de
+# dados e a política de retenção da conta Cloudflare não estiverem validadas.
 [observability]
 enabled = false
 redact_query_string = true
