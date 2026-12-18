@@ -48,9 +48,10 @@ usadas na conferência de códigos são versionadas no repositório e descritas 
 
 A consulta rápida continua respondendo perguntas em português do Brasil usando a base
 versionada de trechos do próprio site (conteúdo próprio e publicações do Radar
-identificadas por natureza). No modo atual não há geração de texto livre, não há backend
-chamado pela página e nenhuma pergunta sai do navegador. Conteúdo fictício de casos
-demonstrativos foi removido da base do Assistente.
+identificadas por natureza). Não há geração de texto livre. Por padrão a pergunta é
+consultada localmente; somente quando o usuário marca a autorização e aciona a pesquisa
+externa, o texto da pergunta atual sai do navegador para o Worker/DuckDuckGo. Conteúdo
+fictício de casos demonstrativos foi removido da base do Assistente.
 
 - **Busca determinística:** normalização (sem acentos, minúsculas, sem pontuação),
   remoção de palavras de ligação, sinônimos simples (`custa`/`valor` → `preco`),
