@@ -16,9 +16,10 @@ O Assistente Fiscal está **publicado no site público** e opera em **modo prote
   até 400 caracteres, bloqueia padrões reconhecíveis de PII, aplica limite local de
   4 consultas/minuto por cliente e 30/minuto por isolate e devolve até quatro fontes
   HTTPS permitidas. Não chama modelo generativo.
-- **Site:** compilado com `PUBLIC_IA_ENABLED=false` no workflow `deploy.yml`, sem
-  `PUBLIC_IA_ENDPOINT`. A página não embute o endpoint do Worker e exibe o aviso “Modo
-  protegido temporário”.
+- **Site:** compilado com `PUBLIC_IA_ENABLED=false` e sem `PUBLIC_IA_ENDPOINT`. O build
+  embute apenas `PUBLIC_PESQUISA_ENDPOINT`, apontando para a rota dedicada
+  `/pesquisar`; não expõe endpoint generativo. A busca externa tem caixa de autorização
+  não pré-marcada e exige novo aceite a cada consulta.
 - **Preservado e ampliado:** consulta local determinística à base versionada (122
   entradas no build atual), trechos com fonte e data, recusa honesta quando não há base
   suficiente, leitura e conferência **local** de XML de NF-e e de cadastro CSV, 14
