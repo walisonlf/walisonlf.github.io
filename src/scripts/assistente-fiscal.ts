@@ -581,9 +581,12 @@ function iniciarAssistente(): void {
       }
     } finally {
       window.clearTimeout(temporizador);
-      if (controladorPesquisa === controlador) controladorPesquisa = null;
-      if (pesquisaStatus) pesquisaStatus.setAttribute('aria-busy', 'false');
-      atualizarBotaoPesquisa();
+      // Uma resposta antiga não deve alterar o estado visual de uma busca nova.
+      if (controladorPesquisa === controlador) {
+        controladorPesquisa = null;
+        if (pesquisaStatus) pesquisaStatus.setAttribute('aria-busy', 'false');
+        atualizarBotaoPesquisa();
+      }
     }
   }
 
