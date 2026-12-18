@@ -64,9 +64,11 @@ fictício de casos demonstrativos foi removido da base do Assistente.
   suficiente e não preenche lacunas com lei, alíquota, prazo, crédito ou obrigação.
 - **Validação humana declarada:** toda resposta carrega limitações e o aviso de que a
   aplicação ao caso concreto exige validação humana.
-- **Privacidade:** a pergunta não é salva em `localStorage` nem em histórico pela página.
-  O parâmetro `?q=` apenas preenche o campo e executa a busca local (usado pelo Radar).
-  O histórico do modo IA, quando existir no futuro, fica somente na memória da aba.
+- **Privacidade:** a pergunta não é gravada em `localStorage` nem persistida pela página.
+  O parâmetro `?q=` executa somente a busca local. Na pesquisa pública, o checkbox não
+  vem marcado, a autorização é consumida em uma consulta e apenas o texto atual (máximo
+  400 caracteres) é enviado. Não são enviados histórico nem arquivos. A política dos
+  serviços externos rege eventual retenção do lado deles.
 - **Leitura local de XML de NF-e:** opcional, 100% no navegador; o arquivo original e o
   resumo extraído não são enviados enquanto a análise externa estiver suspensa.
 - **Modo IA assistida (quando reativado após aprovação formal):** o site compilado poderá
