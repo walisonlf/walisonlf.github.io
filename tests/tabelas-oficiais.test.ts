@@ -32,7 +32,7 @@ test('Tabelas oficiais: NCM e classificação tributária passam na verificaçã
   for (const item of integridade.itens) {
     assert.equal(item.ok, true, item.id + ': ' + item.erros.join(' | '));
     assert.deepEqual(item.erros, []);
-    assert.match(item.hashRegistrado, /^[0-9a-f]{16}$/);
+    assert.match(item.hashRegistrado, /^[0-9a-f]{64}$/);
     assert.equal(item.hashRegistrado, item.hashCalculado);
   }
   const ncm = integridade.itens.find((item) => item.id === 'ncm-siscomex');
@@ -48,11 +48,12 @@ test('Tabelas oficiais: NCM e classificação tributária passam na verificaçã
 test('Tabelas oficiais: hash é determinístico, muda com o conteúdo e está documentado', () => {
   assert.equal(hashIntegridade('abc'), hashIntegridade('abc'));
   assert.notEqual(hashIntegridade('abc'), hashIntegridade('abd'));
-  assert.equal(hashIntegridade(''), 'cbf29ce484222325');
+  assert.equal(hashIntegridade(''), 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+  assert.equal(hashIntegridade('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   assert.equal(hashNcmCalculado(), hashIntegridade(conteudoHashNcm()));
   assert.equal(hashClassificacaoCalculado(), hashIntegridade(conteudoHashClassificacao()));
-  assert.match(ALGORITMO_HASH_TABELAS, /FNV-1a 64 bits/);
-  assert.match(ALGORITMO_HASH_TABELAS, /não criptográfica/);
+  assert.match(ALGORITMO_HASH_TABELAS, /SHA-256/);
+  assert.match(ALGORITMO_HASH_TABELAS, /não é assinatura digital/);
   const codigos = conteudoHashNcm().split('\n');
   assert.equal(codigos.length, 10516);
   assert.equal(new Set(codigos).size, codigos.length);
@@ -117,7 +118,7 @@ test('Registro central: metadados completos, fontes oficiais e histórico', () =
     assert.ok(['vigente', 'parcial', 'desatualizada', 'bloqueada'].includes(item.status));
     assert.ok(item.totalRegistros > 0);
     assert.ok(item.unidade.length > 0);
-    assert.match(item.hashRegistrado, /^[0-9a-f]{16}$/);
+    assert.match(item.hashRegistrado, /^[0-9a-f]{64}$/);
     assert.equal(item.algoritmoHash, ALGORITMO_HASH_TABELAS);
     assert.ok(item.metodoColeta.length > 0);
     assert.ok(item.evidencia.length > 0);
@@ -155,7 +156,7 @@ test('Fontes das tabelas oficiais carregam versão, datas de consulta, método, 
     assert.match(fonte.dataAtualizacao ?? '', /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(fonte.metodoColeta && fonte.metodoColeta.length > 20);
     assert.ok(fonte.evidencia && fonte.evidencia.length > 20);
-    assert.match(fonte.hashConteudo ?? '', /^[0-9a-f]{16}$/);
+    assert.match(fonte.hashConteudo ?? '', /^[0-9a-f]{64}$/);
   }
   assert.equal(FONTES_TABELAS_OFICIAIS.ncm.hashConteudo, hashNcmCalculado());
   assert.equal(FONTES_TABELAS_OFICIAIS.classificacao.hashConteudo, hashClassificacaoCalculado());
