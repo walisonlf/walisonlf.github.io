@@ -51,6 +51,46 @@ assert.ok(html.includes('data-assistente-pesquisa-consentimento'), 'A pesquisa p
 assert.ok(html.includes('Histórico, XML, CSV e SPED não são enviados.'), 'A interface deve declarar o limite de dados enviados.');
 console.log('APROVADO: consulta local e leitura local de XML estão disponíveis; pesquisa externa exige autorização explícita.');
 
+// Smoke das páginas públicas de maior circulação: evita que um deploy seja
+// considerado saudável quando apenas o Assistente estiver acessível.
+const siteOrigin = new URL(pageUrl).origin;
+const publicRoutes = [
+  { path: '/', label: 'início' },
+  { path: '/consultoria-fiscal', label: 'consultoria fiscal' },
+  { path: '/servicos-e-planos', label: 'serviços e planos' },
+  { path: '/contato', label: 'contato' },
+  { path: '/ferramentas', label: 'ferramentas' },
+  { path: '/fontes-e-tabelas', label: 'fontes e tabelas' },
+  { path: '/radar-tributario', label: 'Radar Tributário' },
+  { path: '/reforma-tributaria', label: 'Reforma Tributária' },
+  { path: '/politica-de-privacidade', label: 'política de privacidade' },
+  { path: '/termos-de-uso', label: 'termos de uso' },
+  { path: '/sobre', label: 'sobre a WLF' },
+  { path: '/metodo-wlf', label: 'Método WLF' },
+];
+const paginasPublicas = await Promise.all(publicRoutes.map(async ({ path, label }) => {
+  const response = await fetch(new URL(path, siteOrigin), {
+    headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
+    signal: AbortSignal.timeout(20000),
+  });
+  const body = await response.text();
+  assert.equal(response.status, 200, 'Página pública indisponível (' + label + '): HTTP ' + response.status);
+  assert.match(body, /<html\b[^>]*\blang=["']pt-BR["']/i, 'Idioma ausente ou incorreto em ' + path);
+  assert.match(body, /<title>\s*[^<]+\s*<\/title>/i, 'Título SEO ausente em ' + path);
+  assert.match(body, /<meta\b[^>]*name=["']description["'][^>]*content=["'][^"']{20,}["']/i, 'Descrição SEO ausente ou curta em ' + path);
+  const canonicalMatch = body.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i);
+  assert.ok(canonicalMatch, 'Canonical ausente em ' + path);
+  const canonical = new URL(canonicalMatch[1]);
+  assert.equal(canonical.origin, siteOrigin, 'Canonical aponta para outro domínio em ' + path);
+  const normalizar = (pathname) => pathname.replace(/\/+$/, '') || '/';
+  assert.equal(normalizar(canonical.pathname), normalizar(path), 'Canonical aponta para outra rota em ' + path);
+  assert.match(body, /<main\b[^>]*id=["']conteudo["']/i, 'Conteúdo principal/skip target ausente em ' + path);
+  assert.match(body, /<nav\b[^>]*aria-label=["']Navegação principal["']/i, 'Navegação principal ausente em ' + path);
+  assert.match(body, /<footer\b/i, 'Rodapé ausente em ' + path);
+  return { path, status: response.status };
+}));
+console.log('APROVADO: ' + paginasPublicas.length + ' páginas públicas responderam HTTP 200 com idioma, SEO, canonical, navegação, conteúdo principal e rodapé.');
+
 const preflight = await fetch(endpoint, {
   method: 'OPTIONS',
   headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' },
