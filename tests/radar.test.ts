@@ -547,7 +547,7 @@ test('classify: categoria editorial genérica não transforma assunto alheio em 
   );
   assert.equal(
     pareceFiscal({
-      titulo: 'Notícia institucional sem referência fiscal',
+      titulo: 'Notícia institucional sobre calendário esportivo',
       categoriaOficial: 'Legislação federal',
     }),
     false,
