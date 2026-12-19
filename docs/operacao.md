@@ -152,7 +152,8 @@ Configuração no GitHub:
 | `AI_HTTP_RETRIES` | variable | `2` (retentativas em 429/5xx/rede) |
 | `AI_RETRY_BASE_MS` | variable | `1500` (base do backoff exponencial) |
 | `AI_REASONING_EFFORT` | variable | opcional (`low`/`none`/`medium`/`high`); `low` reduz tokens de raciocínio em modelos que aceitam `reasoning_effort`, com fallback automático sem o campo se o modelo responder HTTP 400 |
-| `usar_ia` | input manual do workflow | `false` por padrão; `true` libera IA somente nesta execução |\n| `verificar_ia` | input manual do workflow | `false` por padrão; `true` autoriza a segunda chamada de verificação |
+| `usar_ia` | input manual do workflow | `false` por padrão; `true` libera IA somente nesta execução |
+| `verificar_ia` | input manual do workflow | `false` por padrão; `true` autoriza a segunda chamada de verificação |
 | `AI_MAX_VERIFICACOES` | variable | `4` (padrão: igual a `AI_MAX_ITEMS`) |
 | `AI_VERIFY_MODEL` | variable | opcional; fixa o modelo verificador |
 | `AI_PRECO_ENTRADA_USD_MILHAO` | variable | opcional; preço por 1M de tokens de entrada |

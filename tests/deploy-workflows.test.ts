@@ -28,3 +28,8 @@ test('verificação completa inclui integridade das tabelas oficiais', () => {
   const pkg = JSON.parse(ler('package.json')) as { scripts: Record<string, string> };
   assert.match(pkg.scripts.verify ?? '', /npm run tabelas:verificar/);
 });
+
+test('CI de PR audita dependências de produção antes de validar e publicar', () => {
+  const workflow = ler('.github/workflows/verify-pr.yml');
+  assert.match(workflow, /name: Auditar dependências de produção\s+run: npm audit --omit=dev/);
+});

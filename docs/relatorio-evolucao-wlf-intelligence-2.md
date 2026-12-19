@@ -90,7 +90,7 @@
 | Validação de leiaute nacional da NFS-e (IBS/CBS) | **BLOQUEADO POR FONTE** | Documentação oficial acessível, mas leiaute/campos ainda não validados como base local. |
 | Contratos e testes da API CBS | **CONCLUÍDO E TESTADO** | 4 testes unitários sem rede; token não exposto; fail-closed. |
 | Integração real com a API CBS | **BLOQUEADO POR CREDENCIAL** | Sem token/URL/ambiente/credenciamento; nenhuma chamada feita. |
-| Pesquisa externa normativa ao vivo | **NÃO IMPLEMENTADO** | IA externa desligada; busca local determinística e governança de fontes foram ampliadas; nenhuma pesquisa foi simulada. |
+| Pesquisa externa normativa via busca pública (sem IA generativa) | **IMPLEMENTADO E TESTADO** | `POST /pesquisar` usa consulta isolada, consentimento explícito, allowlist HTTPS e até quatro resultados; smoke de produção confirmou pesquisa operacional. A geração de respostas por IA permanece desligada e não está implementada no Assistente público. |
 | Diagnóstico existente e relatórios | **CONCLUÍDO E TESTADO** | Cenários puros e plano de análise/relatório passando. |
 | Enriquecimento do diagnóstico por dados abertos (Receita/dados.gov.br) | **PENDENTE** | Portais acessíveis (HTTP 200), mas integração exige fonte oficial de CNPJ e tratamento LGPD; sem PII de terceiros no repositório. |
 | Radar Tributário conectado à base | **CONCLUÍDO E TESTADO** | Testes de Radar/editorial/experiência e CDP local. |

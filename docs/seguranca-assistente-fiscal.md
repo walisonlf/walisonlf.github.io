@@ -219,10 +219,12 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
 - O Worker continua com `workers_dev = true` e endpoint público em `workers.dev`.
   `POST /` segue em 503 sem chamar modelo enquanto `AI_PUBLIC_ENABLED=false`.
   `POST /pesquisar` faz chamadas externas ao índice e às páginas permitidas quando
-  `WEB_SEARCH_ENABLED=true`; o rate limit durável está em preparação e ainda precisa de
-  prova de deploy/funcionamento na conta.
-- O segredo do Radar (`RADAR_PR_TOKEN`) não está configurado neste ambiente; sem ele o
-  workflow do Radar não publica PRs (apenas aviso), e nenhum push direto em `main` ocorre.
+  `WEB_SEARCH_ENABLED=true`; o rate limit durável com Durable Object SQLite está implantado
+  e foi validado pelo smoke real de 18/12/2026. Permanecem pendentes Turnstile, quotas
+  diárias/mensais, orçamento agregado e alertas antes de qualquer reativação generativa.
+- `RADAR_PR_TOKEN` é opcional: o workflow do Radar usa esse secret quando configurado e,
+  na ausência, usa `GITHUB_TOKEN` como fallback. Antes de abrir PR, executa `npm run verify` e o dry-run
+  do Worker. Não faz push direto em `main` nem merge automático.
 - A regressão de ID longo pertence ao contrato generativo e só poderá ser confirmada
   contra NVIDIA após reativação autorizada; isso não afeta o endpoint independente de
   pesquisa-only.
@@ -290,7 +292,8 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
   dry-run padrão, escrita atômica, verificação pós-gravação e restauração em falha;
   workflows `dados-ncm.yml`, `dados-classificacao.yml`, `fontes-cfop.yml`,
   `fontes-sped.yml`, `fontes-nfse.yml` e `radar.yml` (com `dry_run`) usam PR e nunca
-  gravam em `main`; sem `RADAR_PR_TOKEN` apenas avisam.
+  gravam diretamente em `main`; usam `RADAR_PR_TOKEN` quando configurado ou `GITHUB_TOKEN`
+  como fallback, com validação integral antes da abertura de PR.
 - **Evidências desta rodada:** `npm run verify` EXIT 0 (273 testes, 0 falhas; 153
   páginas; 7.383 links; SEO OK com 150 indexáveis e 3 noindex; `astro check` 0 erros);
   `git diff --check` sem erros; `npm run tabelas:verificar` OK; atualização NCM e

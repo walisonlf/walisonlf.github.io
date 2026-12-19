@@ -28,7 +28,7 @@ npm run dev        # http://localhost:4321
 | `npm run test` | testes das regras e ferramentas |
 | `npm run check:links` | valida todos os links internos do build |
 | `npm run check:seo` | valida SEO técnico, metadados e sitemap do build |
-| `npm run verify` | check + test + build + links + SEO (use antes de publicar) |
+| `npm run verify` | check + testes + build + links + SEO + integridade das tabelas oficiais (use antes de publicar) |
 | `npm run tabelas:verificar` | confere integridade e hashes das tabelas oficiais versionadas |
 | `npm run tabelas:atualizar-ncm` | compara/atualiza a NCM oficial (dry-run por padrão; grava com `--gravar`) |
 | `npm run tabelas:atualizar-classificacao` | compara/atualiza a classificação IBS/CBS oficial (dry-run por padrão) |
@@ -49,7 +49,9 @@ Copie `.env.example` para `.env`:
   chave, o Radar funciona só com as regras locais. `AI_MODEL` aceita uma sequência
   de modelos separada por vírgula (fallback automático).
 - `AI_VERIFICAR`, `AI_MAX_VERIFICACOES`, `AI_VERIFY_MODEL` — controlam o segundo
-  passe de conferência de fidelidade (ativado por padrão).
+  passe de conferência de fidelidade. No GitHub Actions, `AI_VERIFICAR` fica desligado
+  por padrão e só é ativado com autorização manual separada (`verificar_ia=true`), além
+  de `usar_ia=true`. Execuções agendadas não recebem a chave do provedor.
 - `AI_PRECO_ENTRADA_USD_MILHAO` e `AI_PRECO_SAIDA_USD_MILHAO` — opcionais, apenas
   para estimar custo no painel de transparência; sem eles o painel exibe tokens.
 

@@ -34,7 +34,7 @@ aprovação registrada, o estado correto é permanecer local e em modo protegido
       (`git log --oneline main..HEAD`).
 - [ ] `main` local/origin ainda em `81c0d71` ou divergência conhecida e aprovada.
 - [ ] `npm ci` sem erros.
-- [ ] `npm run verify` **EXIT 0** (check + 230 testes + build + links + SEO).
+- [ ] `npm run verify` **EXIT 0** (checagem de tipos, todos os testes atuais, build, links, SEO e integridade das tabelas oficiais).
 - [ ] `npm audit --omit=dev` sem vulnerabilidades altas/críticas (idealmente 0).
 - [ ] `node --check tests/live-assistant-smoke.mjs` e
       `node --check tests/worker-privacy-smoke.mjs` OK.
@@ -43,7 +43,7 @@ aprovação registrada, o estado correto é permanecer local e em modo protegido
 - [ ] Nenhum `.env` rastreado ou incluído em commit.
 - [ ] Secrets/variáveis existentes nos ambientes GitHub/Cloudflare conferidos pelo
       responsável (sem imprimir valores): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
-      `RADAR_PR_TOKEN` (se quiser publicação automática do Radar via PR), `AI_API_KEY`
+      `RADAR_PR_TOKEN` (opcional; o `GITHUB_TOKEN` é o fallback padrão do Radar), `AI_API_KEY`
       (somente se existir contrato para o Radar; não é necessária para o modo protegido do
       Assistente).
 
@@ -75,8 +75,9 @@ git diff --check
 git status --short
 ```
 
-Resultado esperado: `verify` EXIT 0, 230 testes, 152 páginas, 7.194 links, SEO OK, zero
-segredos. Salvar a saída em evidência local (ex.: `verify-final.log`).
+Resultado esperado: `verify` EXIT 0 em todos os testes, páginas e referências atuais, SEO
+sem avisos bloqueantes e tabelas oficiais íntegras; zero segredos no diff. Salvar a saída
+em evidência local (ex.: `verify-final.log`).
 
 ### Etapa B — Envio da branch e revisão (após autorização)
 
@@ -124,8 +125,9 @@ Checklist objetivo (a executar pelo responsável ou por quem ele autorizar):
 
 - [ ] Home, `/ferramentas/`, `/ferramentas/assistente-fiscal/`, `/servicos-e-planos/`,
       `/radar-tributario/`, `/calendario-tributario/`, políticas e termos retornam HTTP 200.
-- [ ] 404 retorna 404; sitemap (149 URLs indexáveis), `robots.txt`, RSS (50 itens) e
-      `calendario.ics` (8 eventos) coerentes; `npm run check:links` e `check:seo` OK.
+- [ ] 404 retorna 404; sitemap e `robots.txt` coerentes com as páginas indexáveis; RSS e
+      `calendario.ics` geram conteúdo válido e atualizado; `npm run check:links` e
+      `npm run check:seo` OK.
 - [ ] Página do Assistente: banner de modo protegido, busca local com trechos/fontes,
       recusa honesta para pergunta fora da base, XML fictício com prévia/alertas/limpeza e
       **0 requisições externas** no painel de rede do navegador; nenhum consentimento de
@@ -142,9 +144,9 @@ Checklist objetivo (a executar pelo responsável ou por quem ele autorizar):
       inesperados de console.
 - [ ] Nenhuma reativação de IA: `AI_PUBLIC_ENABLED` continua `"false"` e o site não tem
       endpoint. Registro da janela de observação e do responsável.
-- [ ] `RADAR_PR_TOKEN`: se configurado, o workflow `radar.yml` abre/atualiza PR em vez de
-      empurrar em `main`; se ausente, apenas aviso e nenhum push. Verificar se o
-      comportamento atende ao responsável.
+- [ ] `radar.yml`: confirmar que o workflow abre/atualiza PR usando `RADAR_PR_TOKEN` quando
+      configurado ou `GITHUB_TOKEN` como fallback; executar `npm run verify` e dry-run do
+      Worker antes do PR. Confirmar que não há push direto em `main` nem merge automático.
 
 ### Etapa F — HTTP 400 e ID longo (somente após reativação autorizada)
 
