@@ -44,15 +44,21 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Monitorar fonte (dry-run, somente leitura)
+      - name: Monitorar documentação de produção (dry-run, somente leitura)
         run: |
           set -o pipefail
           npm run fontes:monitorar -- --fonte=nfse --dry-run --json | tee relatorio-fontes-nfse.json
 
-      - name: Salvar relatório do monitoramento
+      - name: Monitorar metadados do Anexo C INDOP IBS/CBS (dry-run, somente leitura)
+        if: always()
+        run: |
+          set -o pipefail
+          npm run fontes:monitorar -- --fonte=nfse-anexo-c-indop-ibscbs --dry-run --json | tee relatorio-fontes-nfse-anexo-c.json
+
+      - name: Salvar relatórios do monitoramento
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: relatorio-fontes-nfse
-          path: relatorio-fontes-nfse.json
+          name: relatorios-fontes-nfse
+          path: relatorio-fontes-nfse*.json
           if-no-files-found: ignore
