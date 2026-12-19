@@ -85,6 +85,27 @@ test('SPED: detecção de EFD-Contribuições e validação de CST de PIS/COFINS
   assert.equal(invalido.achados[0]?.campo, 'C170.CST_PIS/CST_COFINS');
   assert.equal(invalido.resumo.errosEstruturais, 1);
 
+
+  const dataInicialInvalida = analisarArquivoSped(
+    arquivoContribuicoes().replace(
+      '|01/01/2026|31/01/2026|EMPRESA TESTE',
+      '|31/02/2026|31/01/2026|EMPRESA TESTE',
+    ),
+  );
+  assert.equal(dataInicialInvalida.tipo, 'efd-contribuicoes');
+  assert.ok(dataInicialInvalida.achados.some((item) => item.campo === '0000.DT_INI/DT_FIN'));
+
+  const cnpjInvalido = analisarArquivoSped(
+    arquivoContribuicoes().replace('|12345678000199|SP|', '|123|SP|'),
+  );
+  assert.ok(cnpjInvalido.achados.some((item) => item.campo === '0000.CNPJ'));
+  assert.equal(JSON.stringify(cnpjInvalido).includes('12345678000199'), false);
+
+  const ufInvalida = analisarArquivoSped(
+    arquivoContribuicoes().replace('|12345678000199|SP|', '|12345678000199|S|'),
+  );
+  assert.ok(ufInvalida.achados.some((item) => item.campo === '0000.UF'));
+
   const cofinsInvalido = analisarArquivoSped(arquivoContribuicoes({ cstCofins: '' }));
   assert.equal(cofinsInvalido.achados.length, 1);
   assert.equal(cofinsInvalido.achados[0]?.campo, 'C170.CST_PIS/CST_COFINS');
