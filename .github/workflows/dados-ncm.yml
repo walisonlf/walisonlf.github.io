@@ -73,6 +73,10 @@ jobs:
         if: steps.diff.outputs.changed == 'true'
         run: npm run verify
 
+      - name: Auditar dependências de produção antes do PR
+        if: steps.diff.outputs.changed == 'true'
+        run: npm audit --omit=dev
+
       - name: Abrir ou atualizar PR da NCM
         if: steps.diff.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v8.1.4
