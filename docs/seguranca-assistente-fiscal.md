@@ -223,7 +223,7 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
   e foi validado pelo smoke real de 18/12/2026. Permanecem pendentes Turnstile, quotas
   diárias/mensais, orçamento agregado e alertas antes de qualquer reativação generativa.
 - `RADAR_PR_TOKEN` é opcional: o workflow do Radar usa esse secret quando configurado e,
-  na ausência, usa `GITHUB_TOKEN`. Antes de abrir PR, executa `npm run verify` e o dry-run
+  na ausência, usa `GITHUB_TOKEN` como fallback. Antes de abrir PR, executa `npm run verify` e o dry-run
   do Worker. Não faz push direto em `main` nem merge automático.
 - A regressão de ID longo pertence ao contrato generativo e só poderá ser confirmada
   contra NVIDIA após reativação autorizada; isso não afeta o endpoint independente de
