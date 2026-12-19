@@ -49,7 +49,9 @@ Copie `.env.example` para `.env`:
   chave, o Radar funciona só com as regras locais. `AI_MODEL` aceita uma sequência
   de modelos separada por vírgula (fallback automático).
 - `AI_VERIFICAR`, `AI_MAX_VERIFICACOES`, `AI_VERIFY_MODEL` — controlam o segundo
-  passe de conferência de fidelidade (ativado por padrão).
+  passe de conferência de fidelidade. No GitHub Actions, `AI_VERIFICAR` fica desligado
+  por padrão e só é ativado com autorização manual separada (`verificar_ia=true`), além
+  de `usar_ia=true`. Execuções agendadas não recebem a chave do provedor.
 - `AI_PRECO_ENTRADA_USD_MILHAO` e `AI_PRECO_SAIDA_USD_MILHAO` — opcionais, apenas
   para estimar custo no painel de transparência; sem eles o painel exibe tokens.
 
