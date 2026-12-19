@@ -19,7 +19,7 @@ test('governança de IA: coleta agendada do Radar não recebe IA generativa por 
   assert.equal(WORKFLOW_RADAR.includes("AI_API_KEY: ${{ secrets.AI_API_KEY }}"), false);
   assert.ok(WORKFLOW_RADAR.includes('inputs.diagnostico_ia == true && inputs.usar_ia == true'));
   assert.ok(WORKFLOW_RADAR.includes('inputs.verificar_ia == true && inputs.usar_ia != true'));
-  assert.ok(WORKFLOW_RADAR.includes('RADAR_PR_TOKEN não configurado'));
+  assert.equal(WORKFLOW_RADAR.includes('RADAR_PR_TOKEN não configurado'), false);
 });
 
 test('governança do Radar: atualizações passam por verify e PR com token seguro de fallback', () => {
