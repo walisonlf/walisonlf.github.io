@@ -224,7 +224,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'assistente-fiscal',
     nome: 'Pesquisa Tributária WLF',
     nomeCurto: 'Pesquisa tributária',
-    tituloSeo: 'Pesquisa Tributária WLF: base fiscal e fontes públicas',
+    tituloSeo: 'Pesquisa Tributária WLF: fontes públicas',
     resumo:
       'Localize referências tributárias na base WLF e, opcionalmente, pesquise fontes públicas com autorização por consulta.',
     descricao:
