@@ -721,7 +721,7 @@ function analisarReforma(dados: DadosColetados, data?: string): ResultadoFluxo {
     conclusao: diag.resumo,
     secoes,
     achados: diag.achados,
-    fontesFluxo: fontesMarcos,
+    fontesFluxo: combinarFontes(fontesMarcos, fontesDeReferencia('ibs cbs reforma', 3)),
     informacoesPendentes: pendencias,
     limitacoes: [
       'Diagnóstico orientativo baseado nas respostas declaradas; não substitui auditoria ou parecer.',
@@ -1173,7 +1173,8 @@ export function executarAnalise(entrada: EntradaAnalise): RespostaAssistente {
       throw new Error('Fluxo não implementado para a atividade.');
   }
 
-  const fontes = combinarFontes(buscaBase.fontes, fluxo.fontesFluxo, fontesRef);
+  // A simulação de margem/caixa é matemática e não deve receber fontes normativas por associação textual.
+  const fontes = atividade.id === 'cenarios' ? [] : combinarFontes(buscaBase.fontes, fluxo.fontesFluxo, fontesRef);
   const achados = consolidarRiscos(fluxo.achados);
   const informacoesPendentes = unicos([...pendenciasIniciais, ...(fluxo.informacoesPendentes ?? [])]);
   const limitacoes = unicos([...(fluxo.limitacoes ?? []), ...LIMITACOES_ASSISTENTE]);
