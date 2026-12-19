@@ -223,7 +223,7 @@ for (const file of files) {
     if (title.length < 20 || title.length > 65) {
       avisos.push(`${pagina.route}: title com ${title.length} caracteres`);
     }
-    if (desc.length < 50 || desc.length > 165) {
+    if (desc.length < 50 || desc.length > 160) {
       avisos.push(`${pagina.route}: description com ${desc.length} caracteres`);
     }
     if (h1.length !== 1) erros.push(`${pagina.route}: ${h1.length} h1 encontrado(s)`);
