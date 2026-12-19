@@ -1,7 +1,7 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-19T18:16:22.957Z",
-  "ultimaExecucaoOk": "2026-12-19T18:16:22.957Z",
+  "ultimaTentativa": "2026-12-19T18:36:40.443Z",
+  "ultimaExecucaoOk": "2026-12-19T18:36:40.443Z",
   "itensDeduplicados": 93,
   "totalNovos": 0,
   "iaUtilizada": false,
@@ -25,12 +25,12 @@
       "id": "rfb-noticias",
       "nome": "Receita Federal — Últimas notícias",
       "tipo": "rss",
-      "ok": false,
-      "itensLidos": 0,
+      "ok": true,
+      "itensLidos": 6,
       "itensNovos": 0,
-      "duracaoMs": 2872,
-      "erro": "fetch failed",
-      "observacao": null
+      "duracaoMs": 887,
+      "erro": null,
+      "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
     {
       "id": "cgibs-noticias",
@@ -39,7 +39,7 @@
       "ok": true,
       "itensLidos": 8,
       "itensNovos": 0,
-      "duracaoMs": 1463,
+      "duracaoMs": 1417,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -50,7 +50,7 @@
       "ok": true,
       "itensLidos": 18,
       "itensNovos": 0,
-      "duracaoMs": 1086,
+      "duracaoMs": 886,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -61,7 +61,7 @@
       "ok": true,
       "itensLidos": 16,
       "itensNovos": 0,
-      "duracaoMs": 231,
+      "duracaoMs": 233,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -72,7 +72,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 1349,
+      "duracaoMs": 233,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -83,7 +83,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 1128,
+      "duracaoMs": 1243,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -91,12 +91,12 @@
       "id": "nfse-noticias",
       "nome": "Portal Nacional da NFS-e — Notícias",
       "tipo": "json",
-      "ok": false,
-      "itensLidos": 0,
+      "ok": true,
+      "itensLidos": 14,
       "itensNovos": 0,
-      "duracaoMs": 3113,
-      "erro": "fetch failed",
-      "observacao": null
+      "duracaoMs": 448,
+      "erro": null,
+      "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     },
     {
       "id": "conjur-tributario",
@@ -105,10 +105,10 @@
       "ok": true,
       "itensLidos": 10,
       "itensNovos": 0,
-      "duracaoMs": 725,
+      "duracaoMs": 966,
       "erro": null,
       "observacao": "Feed RSS oficial da seção Tributário (análise jurídica complementar; sem coleta da página do artigo e sem reprodução do texto integral)."
     }
   ],
-  "aviso": "2 de 8 fonte(s) falharam nesta execução: rfb-noticias, nfse-noticias. O conteúdo anterior foi preservado."
+  "aviso": null
 }
