@@ -1028,6 +1028,7 @@ test('proxy: handler aplica limite, propaga falha do provedor e rejeita saída i
   const respAbortado = await handlerAbortado(pedido());
   assert.equal(respAbortado.status, 504);
   assert.equal((await respAbortado.json()).erro, 'tempo_excedido');
+});
 test('rota generativa controlada rejeita histórico, documentos e campos extras antes de chamar o provedor', async () => {
   let chamadasProvedor = 0;
   const handler = criarHandler({
@@ -1051,5 +1052,3 @@ test('rota generativa controlada rejeita histórico, documentos e campos extras 
   assert.equal(chamadasProvedor, 0, 'nenhum campo proibido pode chegar ao provedor');
 });
 
-
-});
