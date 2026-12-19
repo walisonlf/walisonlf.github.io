@@ -131,10 +131,12 @@ jobs:
         run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
 
       - name: Abrir ou atualizar PR do Radar
+        id: abrir_pr
         if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v8.1.4
         with:
-          # RADAR_PR_TOKEN opcional: quando ausente, usa GITHUB_TOKEN; a validação completa já ocorreu acima.
+          # RADAR_PR_TOKEN opcional: quando ausente, usa GITHUB_TOKEN.
           token: ${{ secrets.RADAR_PR_TOKEN || github.token }}
           branch: automation/radar-update
           base: main
@@ -153,3 +155,11 @@ jobs:
             radar/state.json
             src/data/radar-status.json
             radar/ai-cache.json
+
+      - name: Explicar bloqueio de permissão ao abrir PR
+        if: steps.commit.outputs.changed == 'true' && steps.abrir_pr.outcome == 'failure'
+        run: |
+          echo "::error title=GitHub bloqueou a criação do PR::O token usado pelo workflow não tem permissão para abrir Pull Requests."
+          echo "::error::Ative Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests."
+          echo "::error::Alternativa: configure o secret RADAR_PR_TOKEN com token fine-grained limitado a este repositório e permissões Contents: Read and write e Pull requests: Read and write."
+          exit 1
