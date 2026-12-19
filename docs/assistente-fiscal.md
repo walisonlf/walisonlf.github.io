@@ -318,8 +318,10 @@ conferem os códigos contra tabelas oficiais públicas versionadas no repositór
 - **GitHub Actions:** workflows separados `dados-ncm.yml`, `dados-classificacao.yml`,
   `fontes-cfop.yml`, `fontes-sped.yml`, `fontes-nfse.yml` e `radar.yml` (com input
   `dry_run`) permitem execução manual/agendada, teste de disponibilidade, registro de
-  falhas, comparação de versões e gate de `check`/`test` antes de abrir PR. Eles nunca
-  gravam em `main`; sem `RADAR_PR_TOKEN` apenas registram aviso.
+  falhas, comparação de versões e validação integral (`npm run verify` + dry-run do Worker)
+  antes de abrir PR. Eles nunca gravam diretamente em `main` nem fazem merge automático.
+  `RADAR_PR_TOKEN` é opcional: na ausência, o workflow usa `GITHUB_TOKEN`; como PRs criados
+  por esse token não disparam outros workflows, a validação integral ocorre antes da abertura.
 
 ## API de Apuração da CBS (bloqueada por credencial)
 
@@ -364,8 +366,8 @@ real.
   pesquisa pública sem IA; `POST /` continua bloqueado pelo kill switch. A chave NVIDIA,
   quando configurada, é secret do Cloudflare e nunca é versionada.
 - O Radar Tributário é independente: sem `AI_API_KEY` funciona com classificador por
-  regras; `radar.yml` propõe atualizações via PR com `RADAR_PR_TOKEN` (sem push direto em
-  `main`; sem o secret emite aviso e não publica).
+  regras; `radar.yml` propõe atualizações via PR usando `RADAR_PR_TOKEN` quando configurado
+  ou `GITHUB_TOKEN` como fallback. Não há push direto em `main` nem merge automático.
 
 ## O que não está ativo / o que não foi medido nesta fase
 
