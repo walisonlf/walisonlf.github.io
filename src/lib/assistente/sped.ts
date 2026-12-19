@@ -166,9 +166,11 @@ function detectarTipo(partes0000: string[]): TipoSped {
   const p4 = campo(partes0000, 4);
   const p7 = campo(partes0000, 7);
   const pareceData = (valor: string) => /^\d{2}\/\d{2}\/\d{4}$/.test(valor);
-  if (pareceData(p4) && pareceData(p5)) return 'efd-icms-ipi';
+  // Usa ao menos uma das datas nas posições do leiaute para identificar o tipo
+  // mesmo quando a outra data está inválida e precisa ser apontada no relatório.
+  if (pareceData(p4) || pareceData(p5)) return 'efd-icms-ipi';
   // No 0000 da EFD-Contribuições, DT_INI e DT_FIN são os campos 06 e 07.
-  if ((p3 === '0' || p3 === '1') && pareceData(p6) && pareceData(p7)) return 'efd-contribuicoes';
+  if ((p3 === '0' || p3 === '1') && (pareceData(p6) || pareceData(p7))) return 'efd-contribuicoes';
   return 'nao-identificado';
 }
 
