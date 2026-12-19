@@ -15,6 +15,8 @@ const DOC_SEGURANCA = readFileSync(new URL('../docs/seguranca-assistente-fiscal.
 const DOC_PUBLICACAO = readFileSync(new URL('../docs/roteiro-publicacao.md', import.meta.url), 'utf8');
 const DOC_EVOLUCAO = readFileSync(new URL('../docs/relatorio-evolucao-wlf-intelligence-2.md', import.meta.url), 'utf8');
 const ASSISTENTE_CLIENTE = readFileSync(new URL('../src/lib/assistente-fiscal.ts', import.meta.url), 'utf8');
+const FERRAMENTAS_CONFIG = readFileSync(new URL('../src/config/ferramentas.ts', import.meta.url), 'utf8');
+const FERRAMENTAS_INDEX = readFileSync(new URL('../src/pages/ferramentas/index.astro', import.meta.url), 'utf8');
 
 test('governança de IA: coleta agendada do Radar não recebe IA generativa por padrão', () => {
   const inputUsarIA = WORKFLOW_RADAR.split('usar_ia:')[1]?.split('verificar_ia:')[0] ?? '';
@@ -89,4 +91,16 @@ test('Pesquisa Tributária: cliente e documentação não mantêm contratos gene
   assert.match(DOC_SEGURANCA, /não há cliente generativo/);
   assert.match(DOC_ASSISTENTE, /POST \/pesquisar/);
   assert.match(DOC_SEGURANCA, /AI_PUBLIC_ENABLED=false/);
+});
+
+test('README: explica contagem e privacidade reais das ferramentas e da pesquisa externa', () => {
+  const totalFerramentas = (FERRAMENTAS_CONFIG.match(/slug: '/g) ?? []).length;
+  assert.match(FERRAMENTAS_INDEX, new RegExp('Ver as ' + totalFerramentas + ' ferramentas'));
+  assert.match(README, /As ferramentas em `\/ferramentas` rodam no navegador/);
+  assert.match(README, /pesquisa pública externa é opcional e depende de autorização explícita a cada consulta/);
+  assert.match(README, /envia somente o texto da pergunta \(até 400 caracteres\)/);
+  assert.match(README, /sem histórico, trechos internos, XML, CSV ou arquivos/);
+  assert.match(README, /geração pública de respostas por IA permanece suspensa/);
+  assert.doesNotMatch(README, /sem enviar pergunta/i);
+  assert.doesNotMatch(README, /As quatorze ferramentas/i);
 });
