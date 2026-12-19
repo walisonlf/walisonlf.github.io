@@ -6,6 +6,9 @@ const WORKFLOW_RADAR = readFileSync(
   new URL('../.github/workflows/radar.yml', import.meta.url),
   'utf8',
 );
+const README = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const DOC_OPERACAO = readFileSync(new URL('../docs/operacao.md', import.meta.url), 'utf8');
+const DOC_ASSISTENTE = readFileSync(new URL('../docs/assistente-fiscal.md', import.meta.url), 'utf8');
 
 test('governança de IA: coleta agendada do Radar não recebe IA generativa por padrão', () => {
   const inputUsarIA = WORKFLOW_RADAR.split('usar_ia:')[1]?.split('verificar_ia:')[0] ?? '';
@@ -32,4 +35,14 @@ test('governança do Radar: atualizações passam por verify e PR com token segu
   assert.ok(WORKFLOW_RADAR.includes("if: steps.commit.outputs.changed == 'true'"));
   assert.equal(WORKFLOW_RADAR.includes('RADAR_PR_TOKEN não configurado'), false);
   assert.match(WORKFLOW_RADAR, /timeout-minutes: 20/);
+});
+
+test('documentação pública e operacional reflete o opt-in real do Radar', () => {
+  assert.match(README, /verificar_ia=true/);
+  assert.doesNotMatch(README, /conferência de fidelidade \(ativado por padrão\)/i);
+  assert.match(DOC_OPERACAO, /\| `usar_ia` \| input manual do workflow \| `false` por padrão/);
+  assert.match(DOC_OPERACAO, /\| `verificar_ia` \| input manual do workflow \| `false` por padrão/);
+  assert.doesNotMatch(DOC_OPERACAO, /\\\\n\| `verificar_ia`/);
+  assert.match(DOC_ASSISTENTE, /GITHUB_TOKEN.*fallback|GITHUB_TOKEN.*opcional/i);
+  assert.doesNotMatch(DOC_ASSISTENTE, /sem `RADAR_PR_TOKEN` apenas registram aviso/i);
 });
