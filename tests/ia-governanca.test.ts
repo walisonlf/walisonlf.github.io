@@ -63,11 +63,11 @@ test('documentação pública e operacional reflete o opt-in real do Radar', () 
 
 test('workflows de tabelas oficiais abrem PR sem depender de secret adicional', () => {
   for (const workflow of [WORKFLOW_NCM, WORKFLOW_CLASSIFICACAO]) {
-    assert.match(workflow, /permissions:[\\s\\S]*?contents: write[\\s\\S]*?pull-requests: write/);
+    assert.match(workflow, /permissions:[\s\S]*?contents: write[\s\S]*?pull-requests: write/);
     assert.match(workflow, /npm run verify/);
     assert.match(workflow, /token: ${{ secrets.RADAR_PR_TOKEN || github.token }}/);
     assert.match(workflow, /if: steps.diff.outputs.changed == 'true'/);
     assert.doesNotMatch(workflow, /RADAR_PR_TOKEN não configurado/);
-    assert.doesNotMatch(workflow, /steps\\.token\\.outputs\\.available/);
+    assert.doesNotMatch(workflow, /steps\.token\.outputs\.available/);
   }
 });
