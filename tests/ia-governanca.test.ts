@@ -49,5 +49,6 @@ test('documentação pública e operacional reflete o opt-in real do Radar', () 
   assert.doesNotMatch(DOC_ASSISTENTE, /sem `RADAR_PR_TOKEN` apenas registram aviso/i);
   assert.match(DOC_SEGURANCA, /`GITHUB_TOKEN`.*fallback/);
   assert.doesNotMatch(DOC_SEGURANCA, /rate limit durável está em preparação/i);
-  assert.match(DOC_PUBLICACAO, /`GITHUB_TOKEN` como fallback/);
+  assert.match(DOC_PUBLICACAO, /`GITHUB_TOKEN` é o fallback padrão do Radar/);
+  assert.doesNotMatch(DOC_PUBLICACAO, /`RADAR_PR_TOKEN` \(se quiser publicação automática/i);
 });
