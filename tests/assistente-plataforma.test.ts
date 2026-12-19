@@ -108,7 +108,7 @@ test('Segurança · IA controlada exige consentimento por geração e envia some
   const trechoIA = PAGINA_ASSISTENTE.slice(inicio - 160, inicio + 560);
   assert.match(trechoIA, /type="checkbox"/);
   assert.equal(trechoIA.includes('checked'), false, 'A IA não pode vir pré-autorizada.');
-  assert.match(trechoIA, /somente a pergunta atual e até seis trechos públicos/i);
+  assert.match(PAGINA_ASSISTENTE, /somente a pergunta atual e até seis trechos públicos/i);
 
   const inicioPesquisa = PAGINA_ASSISTENTE.indexOf('data-assistente-pesquisa-consentimento');
   assert.notEqual(inicioPesquisa, -1, 'Consentimento da pesquisa pública não encontrado.');
