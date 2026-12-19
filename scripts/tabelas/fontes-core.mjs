@@ -74,7 +74,7 @@ export const FONTES_MONITORADAS = [
     accept: 'text/html',
     timeoutMs: 40000,
     tipo: 'pagina-oficial-html',
-    marcadores: ['EFD-Contribuições', 'Versão 6.2.1', 'Atualizado em 16/12/2026'],
+    marcadores: ['EFD-C', '6.2.1', '16/12/2026'],
     observacao: 'A página oficial da Receita Federal informa PGE EFD-Contribuições versão 6.2.1 e atualização em 16/12/2026. O monitor confirma apenas o marco da versão do programa. A validação estrutural local não reproduz o PGE/PVA nem todas as regras e não certifica a escrituração.',
   },
   {

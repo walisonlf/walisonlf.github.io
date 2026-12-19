@@ -358,13 +358,13 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
   assert.equal(spedAntigo.ok, false, 'monitor não deve aceitar guia antigo como se fosse 3.2.5');
   const efdContribAtual = avaliarRespostaFonte('sped-contribuicoes-pge', {
     status: 200,
-    texto: '<html><h1>EFD-Contribuições</h1><p>Versão 6.2.1</p><p>Atualizado em 16/12/2026 15h48</p></html>',
+    texto: '<html><h1>EFD-Contribui&ccedil;&otilde;es</h1><p>Programa EFD-C</p><p>Vers&atilde;o 6.2.1</p><p>Atualizado em 16/12/2026 15h48</p></html>',
     contentType: 'text/html',
   });
   assert.equal(efdContribAtual.ok, true);
   const efdContribPgeAntigo = avaliarRespostaFonte('sped-contribuicoes-pge', {
     status: 200,
-    texto: '<html><h1>EFD-Contribuições</h1><p>Versão 6.2.0</p><p>Atualizado em 10/12/2026</p></html>',
+    texto: '<html><h1>EFD-Contribui&ccedil;&otilde;es</h1><p>Programa EFD-C</p><p>Vers&atilde;o 6.2.0</p><p>Atualizado em 10/12/2026</p></html>',
     contentType: 'text/html',
   });
   assert.equal(efdContribPgeAntigo.ok, false, 'monitor deve exigir a versão mais recente publicada do PGE');
