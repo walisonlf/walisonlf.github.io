@@ -708,7 +708,7 @@ test('Cenário 13 · Cenários integrados: margem + caixa no motor, relatório e
   assert.ok(resposta.calculos.some((calculo) => calculo.titulo.includes('Capital comprometido')));
   assert.equal(resposta.relatorio?.identificacao.responsavel, 'Walison Leopoldino Ferreira');
   assert.equal(resposta.relatorio?.calculos.length, 8);
-  assert.ok((resposta.relatorio?.fontes.length ?? 0) >= 2);
+  assert.equal(resposta.relatorio?.fontes.length ?? 0, 0, 'simulação matemática de margem e caixa não deve receber fontes normativas sem relação com o cálculo');
   assert.ok(resposta.limitacoes.some((item) => item.includes('Cálculo educativo e linear')));
 
   const comparacao = compararCenariosMargem(

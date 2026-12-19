@@ -8,6 +8,7 @@ import {
   validarGovernancaFontes,
 } from '../src/lib/assistente/governanca-fontes.ts';
 import { FONTES_REFERENCIA, auditarFontesReferencia, fontesDeReferencia } from '../src/lib/assistente/fontes.ts';
+import { ROTULOS_STATUS_FONTE } from '../src/lib/assistente/tipos.ts';
 import type { FonteRastreavel } from '../src/lib/assistente/tipos.ts';
 
 const HOJE = '2026-12-18';
@@ -216,4 +217,15 @@ test('Governança: fontesDeReferencia continua selecionando fontes oficiais do t
   const operacao = fontesDeReferencia('Analisar uma operação venda de mercadoria com ICMS-ST', 5);
   assert.ok(operacao.some((fonte) => fonte.id === 'ref-lc-214-2025'), 'LC 214/2025 deve permanecer como fundamento transversal em análise operacional');
   assert.ok(operacao.some((fonte) => fonte.id === 'ref-confaz' || fonte.id === 'ref-cfop-anexo-ii'));
+});
+
+
+test('Governança: status informado como vigente não é apresentado como vigência juridicamente confirmada', () => {
+  assert.match(ROTULOS_STATUS_FONTE.vigente, /indicada como vigente/i);
+  assert.match(ROTULOS_STATUS_FONTE.vigente, /confirmar ato e alterações/i);
+});
+
+
+test('Pesquisa de fontes: termos parciais não selecionam normas por substring', () => {
+  assert.deepEqual(fontesDeReferencia('icm', 8), []);
 });

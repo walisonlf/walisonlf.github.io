@@ -202,14 +202,20 @@ function camposDaEntrada(entrada: EntradaAssistente) {
   };
 }
 
+function campoContemToken(campo: string, token: string): boolean {
+  return campo.split(' ').includes(token);
+}
+
+function campoContemRadical(campo: string, token: string): boolean {
+  if (token.length < 5) return false;
+  const radical = token.slice(0, -1);
+  return campo.split(' ').some((palavra) => palavra.startsWith(radical));
+}
+
 function entradaContemToken(entrada: EntradaAssistente, token: string): boolean {
   const campos = camposDaEntrada(entrada);
-  if (campos.busca.includes(token) || campos.texto.includes(token)) return true;
-  if (token.length >= 5) {
-    const radical = token.slice(0, token.length - 1);
-    return campos.busca.includes(radical) || campos.texto.includes(radical);
-  }
-  return false;
+  if (campoContemToken(campos.busca, token) || campoContemToken(campos.texto, token)) return true;
+  return campoContemRadical(campos.busca, token) || campoContemRadical(campos.texto, token);
 }
 
 function pontuarEntrada(
@@ -226,35 +232,34 @@ function pontuarEntrada(
 
   for (const token of tokens) {
     let achou = false;
-    if (termosFoco.has(token)) {
+    if ([...termosFoco].some((termo) => campoContemToken(termo, token))) {
       pontuacao += 4;
       achou = true;
     }
     if (campos.palavrasTitulo.has(token)) {
       pontuacao += 8;
       achou = true;
-    } else if (campos.titulo.includes(token)) {
+    } else if (campoContemToken(campos.titulo, token)) {
       pontuacao += 5;
       achou = true;
     }
-    if (campos.termos.includes(token)) {
+    if (campoContemToken(campos.termos, token)) {
       pontuacao += 4;
       achou = true;
     }
-    if (campos.termosPrincipais.includes(token)) {
+    if (campoContemToken(campos.termosPrincipais, token)) {
       pontuacao += 3;
       achou = true;
     }
-    if (campos.texto.includes(token)) {
+    if (campoContemToken(campos.texto, token)) {
       pontuacao += 2;
       achou = true;
     }
     if (!achou && token.length >= 5) {
-      const radical = token.slice(0, token.length - 1);
-      if (campos.titulo.includes(radical)) {
+      if (campoContemRadical(campos.titulo, token)) {
         pontuacao += 2;
         achou = true;
-      } else if (campos.texto.includes(radical)) {
+      } else if (campoContemRadical(campos.texto, token)) {
         pontuacao += 1;
         achou = true;
       }
@@ -263,8 +268,8 @@ function pontuarEntrada(
   }
 
   if (frase.length >= 8) {
-    if (campos.busca.includes(frase)) pontuacao += 12;
-    else if (campos.texto.includes(frase)) pontuacao += 6;
+    if ((` ${campos.busca} `).includes(` ${frase} `)) pontuacao += 12;
+    else if ((` ${campos.texto} `).includes(` ${frase} `)) pontuacao += 6;
   }
 
   return { pontuacao, correspondencias: [...correspondencias] };

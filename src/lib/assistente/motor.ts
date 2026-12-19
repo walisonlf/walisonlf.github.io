@@ -7,7 +7,7 @@ import { formatarMoeda } from '../format.ts';
 import { atividadePorId, type Atividade } from './atividades.ts';
 import { camposPorAtividade, validarColeta, validarDataISO } from './coleta.ts';
 import { classificarIntencao, type ResultadoIntencao } from './intencao.ts';
-import { combinarFontes, fontesDeReferencia, selecionarFontes } from './fontes.ts';
+import { combinarFontes, FONTES_REFERENCIA, fontesDeReferencia, selecionarFontes } from './fontes.ts';
 import { fontesTabelasOficiais } from './tabelas-oficiais.ts';
 import { auditarCadastroCsv } from './cadastro.ts';
 import {
@@ -721,7 +721,10 @@ function analisarReforma(dados: DadosColetados, data?: string): ResultadoFluxo {
     conclusao: diag.resumo,
     secoes,
     achados: diag.achados,
-    fontesFluxo: fontesMarcos,
+    fontesFluxo: combinarFontes(
+      fontesMarcos,
+      FONTES_REFERENCIA.filter((fonte) => ['ref-ec-132-2023', 'ref-lc-214-2025'].includes(fonte.id)),
+    ),
     informacoesPendentes: pendencias,
     limitacoes: [
       'Diagnóstico orientativo baseado nas respostas declaradas; não substitui auditoria ou parecer.',
@@ -1173,7 +1176,8 @@ export function executarAnalise(entrada: EntradaAnalise): RespostaAssistente {
       throw new Error('Fluxo não implementado para a atividade.');
   }
 
-  const fontes = combinarFontes(buscaBase.fontes, fluxo.fontesFluxo, fontesRef);
+  // A simulação de margem/caixa é matemática e não deve receber fontes normativas por associação textual.
+  const fontes = atividade.id === 'cenarios' ? [] : combinarFontes(buscaBase.fontes, fluxo.fontesFluxo, fontesRef);
   const achados = consolidarRiscos(fluxo.achados);
   const informacoesPendentes = unicos([...pendenciasIniciais, ...(fluxo.informacoesPendentes ?? [])]);
   const limitacoes = unicos([...(fluxo.limitacoes ?? []), ...LIMITACOES_ASSISTENTE]);
