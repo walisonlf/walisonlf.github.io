@@ -56,8 +56,12 @@ publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.onlin
   quando existir, sem o rodapé automático do veículo.
 - Agendamento: `.github/workflows/radar.yml` — cron `17 3,9,15,21 * * *` (UTC), ou seja,
   00h, 06h, 12h e 18h de Brasília, além de dispatch manual.
-- O próprio workflow commita notícias/estado/status e dispara o deploy (permissão
-  `actions: write`, pois commits com `GITHUB_TOKEN` não disparam outros workflows).
+- O próprio workflow propõe as notícias/estado/status por Pull Request; nunca faz
+  push direto em `main` nem mescla automaticamente.
+- `RADAR_PR_TOKEN` é opcional: se existir, é usado; caso contrário, o workflow usa
+  `GITHUB_TOKEN`. Antes de abrir o PR, executa `npm run verify` e o dry-run do Worker.
+  Como PRs criados com `GITHUB_TOKEN` não disparam outros workflows, essa validação
+  integral ocorre no próprio workflow de coleta; a revisão e o merge continuam humanos.
 
 ### Coleta manual
 
