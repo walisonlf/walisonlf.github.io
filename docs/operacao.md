@@ -59,9 +59,16 @@ publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.onlin
 - O próprio workflow propõe as notícias/estado/status por Pull Request; nunca faz
   push direto em `main` nem mescla automaticamente.
 - `RADAR_PR_TOKEN` é opcional: se existir, é usado; caso contrário, o workflow usa
-  `GITHUB_TOKEN`. Antes de abrir o PR, executa `npm run verify` e o dry-run do Worker.
-  Como PRs criados com `GITHUB_TOKEN` não disparam outros workflows, essa validação
-  integral ocorre no próprio workflow de coleta; a revisão e o merge continuam humanos.
+  `GITHUB_TOKEN`. Antes de abrir o PR, executa `npm run verify`, auditoria de dependências
+  e dry-run do Worker. O workflow nunca publica diretamente na `main` nem faz merge.
+- **Permissão obrigatória para o fallback `GITHUB_TOKEN`:** no GitHub, abra
+  `Settings → Actions → General → Workflow permissions` e habilite
+  **Allow GitHub Actions to create and approve pull requests**. Sem essa permissão, o
+  GitHub bloqueia a abertura automática do PR mesmo com `pull-requests: write` no YAML.
+  Alternativamente, configure o secret `RADAR_PR_TOKEN` com um fine-grained PAT restrito
+  a este repositório e permissões **Contents: Read and write** e
+  **Pull requests: Read and write**. Nunca compartilhe o token em chat, commit ou issue.
+  O workflow agora registra essa instrução explicitamente quando a criação do PR falha.
 
 ### Coleta manual
 
