@@ -28,7 +28,7 @@ npm run dev        # http://localhost:4321
 | `npm run test` | testes das regras e ferramentas |
 | `npm run check:links` | valida todos os links internos do build |
 | `npm run check:seo` | valida SEO técnico, metadados e sitemap do build |
-| `npm run verify` | check + test + build + links + SEO (use antes de publicar) |
+| `npm run verify` | check + testes + build + links + SEO + integridade das tabelas oficiais (use antes de publicar) |
 | `npm run tabelas:verificar` | confere integridade e hashes das tabelas oficiais versionadas |
 | `npm run tabelas:atualizar-ncm` | compara/atualiza a NCM oficial (dry-run por padrão; grava com `--gravar`) |
 | `npm run tabelas:atualizar-classificacao` | compara/atualiza a classificação IBS/CBS oficial (dry-run por padrão) |
