@@ -17,10 +17,23 @@ function contemTermo(texto, termo) {
   return texto.includes(alvo);
 }
 
+const CATEGORIAS_GENERICAS = new Set([
+  'tributario',
+  'direito tributario',
+  'legislacao federal',
+  'noticias',
+  'ultimas noticias',
+]);
+
 export function pareceFiscal(item) {
-  // Avalia apenas título e categoria oficial: o corpo HTML de feeds amplos
-  // costuma citar "tributário" em rodapés e menus, o que geraria ruído.
-  const texto = chaveTitulo(`${item.titulo ?? ''} ${item.categoriaOficial ?? ''}`);
+  // Categorias genéricas de seção/editoria não comprovam que uma notícia
+  // trate de tributos. Categorias específicas (NFS-e, IBS, NF-e etc.) seguem
+  // válidas como sinal; o título continua sendo a principal evidência.
+  const categoriaBruta = String(item.categoriaOficial ?? '').trim();
+  const categoria = CATEGORIAS_GENERICAS.has(chaveTitulo(categoriaBruta))
+    ? ''
+    : categoriaBruta;
+  const texto = chaveTitulo(`${item.titulo ?? ''} ${categoria}`);
   return termosFiscais.some((termo) => contemTermo(texto, termo));
 }
 
