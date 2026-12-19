@@ -40,10 +40,10 @@ test('governança do Radar: atualizações passam por verify e PR com token segu
   assert.ok(WORKFLOW_RADAR.includes('wrangler@4 deploy --dry-run --config wrangler.toml'));
   assert.ok(WORKFLOW_RADAR.includes('token: ${{ secrets.RADAR_PR_TOKEN || github.token }}'));
   assert.ok(WORKFLOW_RADAR.includes("if: steps.commit.outputs.changed == 'true'"));
-  assert.match(WORKFLOW_RADAR, /id: abrir_pr[\\s\\S]*?continue-on-error: true/);
+  assert.ok(WORKFLOW_RADAR.indexOf('id: abrir_pr') < WORKFLOW_RADAR.indexOf('continue-on-error: true'));
   assert.match(WORKFLOW_RADAR, /Allow GitHub Actions to create and approve pull requests/);
   assert.match(WORKFLOW_RADAR, /Pull requests: Read and write/);
-  assert.match(WORKFLOW_RADAR, /steps\\.abrir_pr\\.outcome == 'failure'/);
+  assert.ok(WORKFLOW_RADAR.includes("steps.abrir_pr.outcome == 'failure'"));
   assert.equal(WORKFLOW_RADAR.includes('RADAR_PR_TOKEN não configurado'), false);
   assert.match(WORKFLOW_RADAR, /timeout-minutes: 20/);
 });
