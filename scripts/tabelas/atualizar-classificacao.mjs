@@ -87,7 +87,7 @@ async function main() {
     return;
   }
 
-  const { nova, comparacao, meta } = plano;
+  const { nova, comparacao } = plano;
   console.log('[Classificação] Origem: ' + origem);
   console.log('[Classificação] Versão no repositório: ' + metaAtual.versao + ' · ' + CST_IBSCBS.length + ' CST e ' + CCLASS_TRIB.length + ' cClassTrib · hash ' + (metaAtual.hashConteudo ?? '—'));
   console.log('[Classificação] Fonte coletada: ' + nova.totalCst + ' CST e ' + nova.totalCClassTrib + ' cClassTrib · maior data de publicação ' + (nova.maiorAtualizacao ?? 'não informada'));

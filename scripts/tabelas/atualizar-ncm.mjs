@@ -21,8 +21,6 @@ import {
 } from './comum.mjs';
 import {
   NCM_API_URL,
-  NCM_FONTE_NOME,
-  NCM_FONTE_URL,
   prepararAtualizacaoNcm,
 } from './ncm-core.mjs';
 
