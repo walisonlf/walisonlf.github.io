@@ -164,6 +164,8 @@ function limitarCategoria(achados: Achado[], contadores: Contadores, categoria: 
 function detectarTipo(partes0000: string[]): TipoSped {
   const p3 = campo(partes0000, 3);
   const p4 = campo(partes0000, 4);
+  const p5 = campo(partes0000, 5);
+  const p6 = campo(partes0000, 6);
   const p7 = campo(partes0000, 7);
   const pareceData = (valor: string) => /^\d{2}\/\d{2}\/\d{4}$/.test(valor);
   // Usa ao menos uma das datas nas posições do leiaute para identificar o tipo
