@@ -142,9 +142,9 @@ Checklist objetivo (a executar pelo responsável ou por quem ele autorizar):
       inesperados de console.
 - [ ] Nenhuma reativação de IA: `AI_PUBLIC_ENABLED` continua `"false"` e o site não tem
       endpoint. Registro da janela de observação e do responsável.
-- [ ] `RADAR_PR_TOKEN`: se configurado, o workflow `radar.yml` abre/atualiza PR em vez de
-      empurrar em `main`; se ausente, apenas aviso e nenhum push. Verificar se o
-      comportamento atende ao responsável.
+- [ ] `radar.yml`: confirmar que o workflow abre/atualiza PR usando `RADAR_PR_TOKEN` quando
+      configurado ou `GITHUB_TOKEN` como fallback; executar `npm run verify` e dry-run do
+      Worker antes do PR. Confirmar que não há push direto em `main` nem merge automático.
 
 ### Etapa F — HTTP 400 e ID longo (somente após reativação autorizada)
 
