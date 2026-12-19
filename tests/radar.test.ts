@@ -536,3 +536,58 @@ test('config: resoluções do CGIBS descartam atos internos, não os fiscais', (
   ];
   for (const ementa of fiscais) assert.ok(!filtro.test(ementa), `excluiu indevidamente: ${ementa}`);
 });
+
+test('classify: categoria editorial genérica não transforma assunto alheio em notícia fiscal', () => {
+  assert.equal(
+    pareceFiscal({
+      titulo: 'Torcedores precisarão de cadastro em estádios para mais de 20 mil pessoas',
+      categoriaOficial: 'Tributário',
+    }),
+    false,
+  );
+  assert.equal(
+    pareceFiscal({
+      titulo: 'Notícia institucional sem referência fiscal',
+      categoriaOficial: 'Legislação federal',
+    }),
+    false,
+  );
+  assert.equal(
+    pareceFiscal({
+      titulo: 'Notícia institucional',
+      categoriaOficial: 'NFS-e',
+    }),
+    true,
+  );
+  assert.equal(
+    pareceFiscal({
+      titulo: 'Crédito presumido de CBS e IBS para produtor rural tem percentuais definidos',
+      categoriaOficial: 'Tributário',
+    }),
+    true,
+  );
+});
+
+test('classify: concursos públicos e restituição pessoal de IRPF ficam fora do Radar empresarial', () => {
+  assert.ok(
+    motivoForaDoEscopo(
+      'COMUNICADO: Receita Federal publica edital de concurso para a Carreira Tributária e Aduaneira',
+    ),
+  );
+  assert.ok(
+    motivoForaDoEscopo(
+      'Receita Federal abre consulta ao lote residual de restituição do IRPF 2026',
+    ),
+  );
+  assert.equal(
+    itemForaDoRadar({
+      titulo: 'Receita Federal abre consulta ao lote residual de restituição do IRPF 2026',
+    }) !== null,
+    true,
+  );
+  assert.equal(
+    motivoForaDoEscopo('Portaria regulamenta restituição do IRPF em nova hipótese'),
+    null,
+    'um ato normativo explícito não deve ser descartado pela regra editorial',
+  );
+});
