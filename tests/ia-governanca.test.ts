@@ -41,6 +41,8 @@ test('governança do Radar: atualizações passam por verify e PR com token segu
 
 test('documentação pública e operacional reflete o opt-in real do Radar', () => {
   assert.match(README, /verificar_ia=true/);
+  assert.match(README, /integridade das tabelas oficiais/);
+  assert.doesNotMatch(DOC_PUBLICACAO, /230 testes|149 URLs indexáveis|50 itens|8 eventos/);
   assert.doesNotMatch(README, /conferência de fidelidade \(ativado por padrão\)/i);
   assert.match(DOC_OPERACAO, /\| `usar_ia` \| input manual do workflow \| `false` por padrão/);
   assert.match(DOC_OPERACAO, /\| `verificar_ia` \| input manual do workflow \| `false` por padrão/);
