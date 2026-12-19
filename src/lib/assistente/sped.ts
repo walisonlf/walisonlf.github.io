@@ -166,8 +166,9 @@ function detectarTipo(partes0000: string[]): TipoSped {
   const p4 = campo(partes0000, 4);
   const p7 = campo(partes0000, 7);
   const pareceData = (valor: string) => /^\d{2}\/\d{2}\/\d{4}$/.test(valor);
-  if (pareceData(p4)) return 'efd-icms-ipi';
-  if ((p3 === '0' || p3 === '1') && pareceData(p7)) return 'efd-contribuicoes';
+  if (pareceData(p4) && pareceData(p5)) return 'efd-icms-ipi';
+  // No 0000 da EFD-Contribuições, DT_INI e DT_FIN são os campos 06 e 07.
+  if ((p3 === '0' || p3 === '1') && pareceData(p6) && pareceData(p7)) return 'efd-contribuicoes';
   return 'nao-identificado';
 }
 
@@ -293,8 +294,8 @@ export function analisarArquivoSped(texto: string): ResultadoSped {
     }
     const partes = registro0000.partes;
     tipo = detectarTipo(partes);
-    const idxIni = tipo === 'efd-icms-ipi' ? 4 : tipo === 'efd-contribuicoes' ? 7 : -1;
-    const idxFim = tipo === 'efd-icms-ipi' ? 5 : tipo === 'efd-contribuicoes' ? 8 : -1;
+    const idxIni = tipo === 'efd-icms-ipi' ? 4 : tipo === 'efd-contribuicoes' ? 6 : -1;
+    const idxFim = tipo === 'efd-icms-ipi' ? 5 : tipo === 'efd-contribuicoes' ? 7 : -1;
     if (tipo === 'nao-identificado') {
       nomeTipo = 'não identificado';
       criarAchado(achados, contadores, 'Identificação do arquivo', 'atencao', 'medio', 'analise-complementar',
@@ -339,13 +340,13 @@ export function analisarArquivoSped(texto: string): ResultadoSped {
             { campo: '0000.UF', evidencia: 'Linha ' + registro0000.numero + '.' });
         }
       } else {
-        const cnpj = campo(partes, 10);
+        const cnpj = campo(partes, 9);
         if (!/^\d{14}$/.test(cnpj)) {
           criarAchado(achados, contadores, 'Identificação do declarante', 'atencao', 'baixo', 'erro-estrutural',
             'CNPJ do declarante ausente ou fora do formato de 14 dígitos (valor não reproduzido por privacidade).',
             { campo: '0000.CNPJ', evidencia: 'Linha ' + registro0000.numero + '.' });
         }
-        const uf = campo(partes, 11);
+        const uf = campo(partes, 10);
         if (!/^[A-Za-z]{2}$/.test(uf)) {
           criarAchado(achados, contadores, 'Identificação do declarante', 'atencao', 'baixo', 'erro-estrutural',
             'UF do declarante ausente ou fora do formato de duas letras.',
@@ -450,8 +451,10 @@ export function analisarArquivoSped(texto: string): ResultadoSped {
             }
           }
         } else {
-          const cstPis = campo(partes, 10);
-          const cstCofins = campo(partes, 15);
+          // C170 tem campos próprios de CST PIS (25) e CST COFINS (31).
+          // Os índices 10 e 15 são CST_ICMS e VL_BC_ICMS, não CST das contribuições.
+          const cstPis = campo(partes, 25);
+          const cstCofins = campo(partes, 31);
           if (!/^\d{2}$/.test(cstPis) || !/^\d{2}$/.test(cstCofins)) {
             cstContribInvalidos += 1;
             if (cstContribInvalidos <= 20) {
