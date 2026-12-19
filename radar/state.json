@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-18T09:34:46.268Z",
+  "atualizadoEm": "2026-12-19T14:59:13.455Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -861,6 +861,76 @@
       "publicadoEm": "2026-12-17T15:11:00.000Z",
       "primeiraColeta": "2026-12-18T09:34:46.268Z",
       "arquivo": "src/content/news/2026-12-17-receita-federal-viabiliza-transacoes-tributarias-de-aproximadamente-510f5524.md"
+    },
+    "2026-12-19-cide-digital-um-imposto-com-outro-nome-35cfa259": {
+      "url": "https://conjur.com.br/2026-dez-19/cide-digital-um-imposto-com-outro-nome/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-19/cide-digital-um-imposto-com-outro-nome",
+      "chaveTitulo": "cide digital um imposto com outro nome",
+      "titulo": "Cide-Digital: um imposto com outro nome",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-19T10:01:55.000Z",
+      "primeiraColeta": "2026-12-19T14:59:13.455Z",
+      "arquivo": "src/content/news/2026-12-19-cide-digital-um-imposto-com-outro-nome-35cfa259.md"
+    },
+    "2026-12-18-supremo-conclui-julgamento-e-mantem-cronograma-da-reforma-tributaria-bb6ffabc": {
+      "url": "https://conjur.com.br/2026-dez-18/stf-conclui-julgamento-e-mantem-cronograma-da-reforma-tributaria/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-18/stf-conclui-julgamento-e-mantem-cronograma-da-reforma-tributaria",
+      "chaveTitulo": "supremo conclui julgamento e mantem cronograma da reforma tributaria",
+      "titulo": "Supremo conclui julgamento e mantém cronograma da reforma tributária",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-18T20:07:34.000Z",
+      "primeiraColeta": "2026-12-19T14:59:13.455Z",
+      "arquivo": "src/content/news/2026-12-18-supremo-conclui-julgamento-e-mantem-cronograma-da-reforma-tributaria-bb6ffabc.md"
+    },
+    "2026-12-18-credito-presumido-de-cbs-e-ibs-para-produtor-rural-tem-percentuais-d-96c3fc7e": {
+      "url": "https://conjur.com.br/2026-dez-18/portaria-define-percentuais-de-credito-presumido-para-cbs-e-ibs-para-produtor-rural/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-18/portaria-define-percentuais-de-credito-presumido-para-cbs-e-ibs-para-produtor-rural",
+      "chaveTitulo": "credito presumido de cbs e ibs para produtor rural tem percentuais definidos",
+      "titulo": "Crédito presumido de CBS e IBS para produtor rural tem percentuais definidos",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-18T19:52:19.000Z",
+      "primeiraColeta": "2026-12-19T14:59:13.455Z",
+      "arquivo": "src/content/news/2026-12-18-credito-presumido-de-cbs-e-ibs-para-produtor-rural-tem-percentuais-d-96c3fc7e.md"
+    },
+    "2026-12-18-cidades-com-ate-65-mil-habitantes-nao-precisarao-comprovar-regularid-736a395e": {
+      "url": "https://conjur.com.br/2026-dez-18/cidades-com-ate-65-mil-habitantes-nao-precisarao-comprovar-regularidade-fiscal/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-18/cidades-com-ate-65-mil-habitantes-nao-precisarao-comprovar-regularidade-fiscal",
+      "chaveTitulo": "cidades com ate 65 mil habitantes nao precisarao comprovar regularidade fiscal",
+      "titulo": "Cidades com até 65 mil habitantes não precisarão comprovar regularidade fiscal",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-18T14:00:59.000Z",
+      "primeiraColeta": "2026-12-19T14:59:13.455Z",
+      "arquivo": "src/content/news/2026-12-18-cidades-com-ate-65-mil-habitantes-nao-precisarao-comprovar-regularid-736a395e.md"
+    },
+    "2026-12-18-torcedores-precisarao-de-cadastro-em-estadios-para-mais-de-20-mil-pe-c81d1686": {
+      "url": "https://conjur.com.br/2026-dez-18/torcedores-precisarao-de-cadastro-em-estadios-para-mais-de-20-mil-pessoas/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-18/torcedores-precisarao-de-cadastro-em-estadios-para-mais-de-20-mil-pessoas",
+      "chaveTitulo": "torcedores precisarao de cadastro em estadios para mais de 20 mil pessoas",
+      "titulo": "Torcedores precisarão de cadastro em estádios para mais de 20 mil pessoas",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-18T13:00:47.000Z",
+      "primeiraColeta": "2026-12-19T14:59:13.455Z",
+      "arquivo": "src/content/news/2026-12-18-torcedores-precisarao-de-cadastro-em-estadios-para-mais-de-20-mil-pe-c81d1686.md"
+    },
+    "2026-12-18-reforma-tributaria-e-contratacao-publica-as-prontas-solucoes-iniciam-e458ce84": {
+      "url": "https://conjur.com.br/2026-dez-18/reforma-tributaria-e-contratacao-publica-as-prontas-solucoes-iniciam-os-problemas/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-18/reforma-tributaria-e-contratacao-publica-as-prontas-solucoes-iniciam-os-problemas",
+      "chaveTitulo": "reforma tributaria e contratacao publica as prontas solucoes iniciam os problemas",
+      "titulo": "Reforma tributária e contratação pública: as prontas soluções iniciam os problemas",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-18T11:00:22.000Z",
+      "primeiraColeta": "2026-12-19T14:59:13.455Z",
+      "arquivo": "src/content/news/2026-12-18-reforma-tributaria-e-contratacao-publica-as-prontas-solucoes-iniciam-e458ce84.md"
+    },
+    "2026-12-18-recurso-que-nao-contesta-fundamentos-da-sentenca-e-inadmissivel-22adea9f": {
+      "url": "https://conjur.com.br/2026-dez-18/falta-de-impugnacao-especifica-e-vicio-insanavel-na-apelacao-diz-tj-rs/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-18/falta-de-impugnacao-especifica-e-vicio-insanavel-na-apelacao-diz-tj-rs",
+      "chaveTitulo": "recurso que nao contesta fundamentos da sentenca e inadmissivel",
+      "titulo": "Recurso que não contesta fundamentos da sentença é inadmissível",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-18T10:31:51.000Z",
+      "primeiraColeta": "2026-12-19T14:59:13.455Z",
+      "arquivo": "src/content/news/2026-12-18-recurso-que-nao-contesta-fundamentos-da-sentenca-e-inadmissivel-22adea9f.md"
     }
   }
 }
