@@ -6,6 +6,8 @@ const WORKFLOW_RADAR = readFileSync(
   new URL('../.github/workflows/radar.yml', import.meta.url),
   'utf8',
 );
+const WORKFLOW_NCM = readFileSync(new URL('../.github/workflows/dados-ncm.yml', import.meta.url), 'utf8');
+const WORKFLOW_CLASSIFICACAO = readFileSync(new URL('../.github/workflows/dados-classificacao.yml', import.meta.url), 'utf8');
 const README = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const DOC_OPERACAO = readFileSync(new URL('../docs/operacao.md', import.meta.url), 'utf8');
 const DOC_ASSISTENTE = readFileSync(new URL('../docs/assistente-fiscal.md', import.meta.url), 'utf8');
@@ -57,4 +59,15 @@ test('documentação pública e operacional reflete o opt-in real do Radar', () 
   assert.match(DOC_EVOLUCAO, /POST \/pesquisar.*consentimento explícito/i);
   assert.match(DOC_EVOLUCAO, /geração de respostas por IA permanece desligada/i);
   assert.doesNotMatch(DOC_EVOLUCAO, /Pesquisa externa normativa ao vivo \| \*\*NÃO IMPLEMENTADO\*\*/i);
+});
+
+test('workflows de tabelas oficiais abrem PR sem depender de secret adicional', () => {
+  for (const workflow of [WORKFLOW_NCM, WORKFLOW_CLASSIFICACAO]) {
+    assert.match(workflow, /permissions:[\\s\\S]*?contents: write[\\s\\S]*?pull-requests: write/);
+    assert.match(workflow, /npm run verify/);
+    assert.match(workflow, /token: ${{ secrets.RADAR_PR_TOKEN || github.token }}/);
+    assert.match(workflow, /if: steps.diff.outputs.changed == 'true'/);
+    assert.doesNotMatch(workflow, /RADAR_PR_TOKEN não configurado/);
+    assert.doesNotMatch(workflow, /steps\\.token\\.outputs\\.available/);
+  }
 });
