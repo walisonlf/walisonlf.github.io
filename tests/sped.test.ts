@@ -33,7 +33,7 @@ function arquivoContribuicoes(opcoes: { cstPis?: string; cstCofins?: string; com
   const { cstPis = '01', cstCofins = '01', comC100 = true } = opcoes;
   const registros: string[] = [];
   // Registro 0000 oficial da EFD-Contribuições: campos 06/07 = DT_INI/DT_FIN.
-  registros.push(linha('0000', '010', '0', '', '', '01/01/2026', '31/01/2026', 'EMPRESA TESTE', '12345678000199', 'SP', '3550308', '', '0', '1'));
+  registros.push(linha('0000', '004', '0', '', '', '01/01/2026', '31/01/2026', 'EMPRESA TESTE', '12345678000199', 'SP', '3550308', '', '00', '1'));
   registros.push(linha('0001', '0'));
   if (comC100) registros.push(linha('C100', '1', '0', 'PART', '55', '00', '1', '123', '', '01/01/2026', '01/01/2026', '100'));
   // C170 possui 37 campos. CST_PIS é o campo 25 e CST_COFINS o campo 31.
@@ -47,6 +47,7 @@ function arquivoContribuicoes(opcoes: { cstPis?: string; cstCofins?: string; com
   item[7] = '0';
   item[8] = '0';
   item[9] = '000'; // CST_ICMS (campo 10), não confundir com CST PIS/Cofins
+  item[10] = '5102'; // CFOP (campo 11, obrigatório no registro)
   item[14] = '0'; // VL_ICMS (campo 15)
   item[24] = cstPis; // campo 25
   item[30] = cstCofins; // campo 31
