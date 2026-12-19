@@ -1,6 +1,6 @@
 import { eventosCalendario } from '../../data/calendario.ts';
 import { normalizarTexto } from '../assistente-fiscal.ts';
-import type { EventoCalendario, StatusCalendario } from '../calendario.ts';
+import { dataHojeSaoPaulo, type EventoCalendario, type StatusCalendario } from '../calendario.ts';
 import { statusDeCalendario } from './calendario-ponte.ts';
 import type { FonteRastreavel } from './tipos.ts';
 
@@ -22,7 +22,7 @@ const TERMO_GENERICO = /(obrigacao|prazo|calendario|reforma|transicao|ibs|cbs|nf
  * Consulta o calendário editorial local. Sem correspondência, devolve lista
  * vazia: o assistente não inventa prazo nem obrigação.
  */
-export function consultarObrigacoes(consulta: string, ano?: string, hoje = '2026-12-17'): PrazoEncontrado[] {
+export function consultarObrigacoes(consulta: string, ano?: string, hoje = dataHojeSaoPaulo()): PrazoEncontrado[] {
   const normalizado = normalizarTexto(consulta + ' ' + (ano ?? ''));
   const termos = normalizado.split(' ').filter((termo) => termo.length >= 4);
   const anoTexto = ano?.trim() ?? '';
