@@ -21,3 +21,12 @@ test('governança de IA: coleta agendada do Radar não recebe IA generativa por 
   assert.ok(WORKFLOW_RADAR.includes('inputs.verificar_ia == true && inputs.usar_ia != true'));
   assert.ok(WORKFLOW_RADAR.includes('RADAR_PR_TOKEN não configurado'));
 });
+
+test('governança do Radar: atualizações passam por verify e PR com token seguro de fallback', () => {
+  assert.ok(WORKFLOW_RADAR.includes('npm run verify'));
+  assert.ok(WORKFLOW_RADAR.includes('wrangler@4 deploy --dry-run --config wrangler.toml'));
+  assert.ok(WORKFLOW_RADAR.includes('token: ${{ secrets.RADAR_PR_TOKEN || github.token }}'));
+  assert.ok(WORKFLOW_RADAR.includes("if: steps.commit.outputs.changed == 'true'"));
+  assert.equal(WORKFLOW_RADAR.includes('RADAR_PR_TOKEN não configurado'), false);
+  assert.match(WORKFLOW_RADAR, /timeout-minutes: 20/);
+});
