@@ -94,7 +94,7 @@ test('Pesquisa Tributária: cliente e documentação não mantêm contratos gene
 });
 
 test('README: explica contagem e privacidade reais das ferramentas e da pesquisa externa', () => {
-  const totalFerramentas = (FERRAMENTAS_CONFIG.match(/^\\s+slug: '/gm) ?? []).length;
+  const totalFerramentas = (FERRAMENTAS_CONFIG.match(/slug: '/g) ?? []).length;
   assert.match(FERRAMENTAS_INDEX, new RegExp('Ver as ' + totalFerramentas + ' ferramentas'));
   assert.match(README, /As ferramentas em `\/ferramentas` rodam no navegador/);
   assert.match(README, /pesquisa pública externa é opcional e depende de autorização explícita a cada consulta/);
