@@ -11,6 +11,7 @@ const DOC_OPERACAO = readFileSync(new URL('../docs/operacao.md', import.meta.url
 const DOC_ASSISTENTE = readFileSync(new URL('../docs/assistente-fiscal.md', import.meta.url), 'utf8');
 const DOC_SEGURANCA = readFileSync(new URL('../docs/seguranca-assistente-fiscal.md', import.meta.url), 'utf8');
 const DOC_PUBLICACAO = readFileSync(new URL('../docs/roteiro-publicacao.md', import.meta.url), 'utf8');
+const DOC_EVOLUCAO = readFileSync(new URL('../docs/relatorio-evolucao-wlf-intelligence-2.md', import.meta.url), 'utf8');
 
 test('governança de IA: coleta agendada do Radar não recebe IA generativa por padrão', () => {
   const inputUsarIA = WORKFLOW_RADAR.split('usar_ia:')[1]?.split('verificar_ia:')[0] ?? '';
@@ -53,4 +54,7 @@ test('documentação pública e operacional reflete o opt-in real do Radar', () 
   assert.doesNotMatch(DOC_SEGURANCA, /rate limit durável está em preparação/i);
   assert.match(DOC_PUBLICACAO, /`GITHUB_TOKEN` é o fallback padrão do Radar/);
   assert.doesNotMatch(DOC_PUBLICACAO, /`RADAR_PR_TOKEN` \(se quiser publicação automática/i);
+  assert.match(DOC_EVOLUCAO, /POST \/pesquisar.*consentimento explícito/i);
+  assert.match(DOC_EVOLUCAO, /geração de respostas por IA permanece desligada/i);
+  assert.doesNotMatch(DOC_EVOLUCAO, /Pesquisa externa normativa ao vivo \| \*\*NÃO IMPLEMENTADO\*\*/i);
 });
