@@ -67,6 +67,17 @@ export const FONTES_MONITORADAS = [
     observacao: 'Página oficial da Receita Federal registra o Guia Prático EFD ICMS/IPI versão 3.2.5, publicado em 11/12/2026. O monitoramento confirma a publicação; o validador local ainda não reproduz o PVA nem todos os registros.',
   },
   {
+    id: 'sped-contribuicoes-pge',
+    nome: 'Programa Gerador EFD-Contribuições — versão 6.2.1',
+    orgao: 'Receita Federal — SPED',
+    urls: ['https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/sped/efdc'],
+    accept: 'text/html',
+    timeoutMs: 40000,
+    tipo: 'pagina-oficial-html',
+    marcadores: ['EFD-Contribuições', 'Versão 6.2.1', 'Atualizado em 16/12/2026'],
+    observacao: 'A página oficial da Receita Federal informa PGE EFD-Contribuições versão 6.2.1 e atualização em 16/12/2026. O monitor confirma apenas o marco da versão do programa. A validação estrutural local não reproduz o PGE/PVA nem todas as regras e não certifica a escrituração.',
+  },
+  {
     id: 'nfse',
     nome: 'Documentação atual de produção da NFS-e Nacional',
     orgao: 'Ministério da Fazenda — Portal Nacional da NFS-e',

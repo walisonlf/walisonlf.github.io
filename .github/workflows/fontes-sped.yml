@@ -44,15 +44,20 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Monitorar fonte (dry-run, somente leitura)
+      - name: Monitorar manual EFD ICMS/IPI (dry-run, somente leitura)
         run: |
           set -o pipefail
-          npm run fontes:monitorar -- --fonte=sped --dry-run --json | tee relatorio-fontes-sped.json
+          npm run fontes:monitorar -- --fonte=sped --dry-run --json | tee relatorio-fontes-sped-icms-ipi.json
 
-      - name: Salvar relatório do monitoramento
+      - name: Monitorar PGE EFD-Contribuições (dry-run, somente leitura)
+        run: |
+          set -o pipefail
+          npm run fontes:monitorar -- --fonte=sped-contribuicoes-pge --dry-run --json | tee relatorio-fontes-sped-contribuicoes.json
+
+      - name: Salvar relatórios do monitoramento
         if: always()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: relatorio-fontes-sped
-          path: relatorio-fontes-sped.json
+          name: relatorios-fontes-sped
+          path: relatorio-fontes-sped-*.json
           if-no-files-found: ignore

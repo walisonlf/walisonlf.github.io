@@ -282,6 +282,8 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
   assert.equal(fonteMonitorada('sped')?.accept, 'text/html', 'SPED deve solicitar a página HTML de visualização do PDF, não o binário');
   assert.equal(fonteMonitorada('sped')?.timeoutMs, 60000, 'SPED precisa de janela maior para resposta oficial');
   assert.equal(fonteMonitorada('sped')?.tentativas, 2, 'SPED deve repetir uma vez em falha transitória');
+  assert.equal(fonteMonitorada('sped-contribuicoes-pge')?.accept, 'text/html');
+  assert.equal(fonteMonitorada('sped-contribuicoes-pge')?.timeoutMs, 40000);
   assert.equal(fonteMonitorada('inexistente'), null);
   const ncm = avaliarRespostaFonte('ncm', {
     status: 200,
@@ -354,6 +356,18 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
     texto: '<html><h1>Guia Prático EFD ICMS IPI versão 3.2.4</h1><p>Publicado em 10/09/2026</p></html>',
   });
   assert.equal(spedAntigo.ok, false, 'monitor não deve aceitar guia antigo como se fosse 3.2.5');
+  const efdContribAtual = avaliarRespostaFonte('sped-contribuicoes-pge', {
+    status: 200,
+    texto: '<html><h1>EFD-Contribuições</h1><p>Versão 6.2.1</p><p>Atualizado em 16/12/2026 15h48</p></html>',
+    contentType: 'text/html',
+  });
+  assert.equal(efdContribAtual.ok, true);
+  const efdContribPgeAntigo = avaliarRespostaFonte('sped-contribuicoes-pge', {
+    status: 200,
+    texto: '<html><h1>EFD-Contribuições</h1><p>Versão 6.2.0</p><p>Atualizado em 10/12/2026</p></html>',
+    contentType: 'text/html',
+  });
+  assert.equal(efdContribPgeAntigo.ok, false, 'monitor deve exigir a versão mais recente publicada do PGE');
   const nfseAtual = avaliarRespostaFonte('nfse', {
     status: 200,
     texto: '<html><h1>Documentação Atual (Produção)</h1><p>Ambientes v1.01 e v1.02: NT004+NT007 e NT009</p></html>',
