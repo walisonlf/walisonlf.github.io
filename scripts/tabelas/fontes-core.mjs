@@ -72,8 +72,18 @@ export const FONTES_MONITORADAS = [
     orgao: 'Ministério da Fazenda — Portal Nacional da NFS-e',
     urls: ['https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/'],
     tipo: 'pagina-oficial-html',
-    marcadores: ['Documentação Atual (Produção)', 'v1.01', 'v1.02'],
-    observacao: 'A documentação oficial informa dois endpoints de produção paralelos: versões 1.01 (NT004+NT007) e 1.02 (NT009). O monitoramento confirma a publicação dos documentos; a validação local de XML/XSD da NFS-e ainda não está implementada.',
+    marcadores: ['Documentação Atual (Produção)', 'v1.01', 'v1.02', 'NT009'],
+    observacao: 'A documentação oficial informa dois endpoints de produção paralelos: versões 1.01 (NT004+NT007) e 1.02 (NT009). O monitoramento confirma a referência à versão NT009; a validação local de XML/XSD da NFS-e ainda não está implementada.',
+  },
+  {
+    id: 'nfse-anexo-c-indop-ibscbs',
+    nome: 'Anexo C — INDOP IBS/CBS da NFS-e Nacional v1.01',
+    orgao: 'Ministério da Fazenda — Portal Nacional da NFS-e',
+    urls: ['https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo-c-indop-ibscbs-snnfse-v1.01.xlsx'],
+    accept: 'text/html',
+    tipo: 'pagina-oficial-html',
+    marcadores: ['anexo-c-indop-ibscbs-snnfse-v1.01.xlsx', '25/11/2026'],
+    observacao: 'Monitora somente a página oficial de metadados do Anexo C em XLSX (arquivo publicado em 14/08/2026 e atualizado em 25/11/2026). Não baixa nem importa a planilha automaticamente; os indicadores continuam fora da base de validação local até extração, revisão de estrutura e testes.',
   },
 ];
 
