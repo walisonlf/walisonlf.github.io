@@ -14,6 +14,7 @@ const DOC_ASSISTENTE = readFileSync(new URL('../docs/assistente-fiscal.md', impo
 const DOC_SEGURANCA = readFileSync(new URL('../docs/seguranca-assistente-fiscal.md', import.meta.url), 'utf8');
 const DOC_PUBLICACAO = readFileSync(new URL('../docs/roteiro-publicacao.md', import.meta.url), 'utf8');
 const DOC_EVOLUCAO = readFileSync(new URL('../docs/relatorio-evolucao-wlf-intelligence-2.md', import.meta.url), 'utf8');
+const ASSISTENTE_CLIENTE = readFileSync(new URL('../src/lib/assistente-fiscal.ts', import.meta.url), 'utf8');
 
 test('governança de IA: coleta agendada do Radar não recebe IA generativa por padrão', () => {
   const inputUsarIA = WORKFLOW_RADAR.split('usar_ia:')[1]?.split('verificar_ia:')[0] ?? '';
@@ -72,4 +73,16 @@ test('workflows de tabelas oficiais abrem PR sem depender de secret adicional', 
     assert.doesNotMatch(workflow, /RADAR_PR_TOKEN não configurado/);
     assert.doesNotMatch(workflow, /steps\.token\.outputs\.available/);
   }
+});
+
+test('Pesquisa Tributária: cliente e documentação não mantêm contratos generativos', () => {
+  for (const simbolo of ['montarPayloadIA', 'validarRespostaIA', 'PayloadIA', 'RespostaIA', 'TrechoIA']) {
+    assert.equal(ASSISTENTE_CLIENTE.includes(simbolo), false, 'contrato generativo voltou ao cliente: ' + simbolo);
+    assert.equal(DOC_ASSISTENTE.includes(simbolo), false, 'documentação apresenta contrato generativo como parte do cliente: ' + simbolo);
+    assert.equal(DOC_SEGURANCA.includes(simbolo), false, 'documentação de segurança apresenta helper cliente removido: ' + simbolo);
+  }
+  assert.match(DOC_ASSISTENTE, /Arquitetura pública: pesquisa-only/);
+  assert.match(DOC_SEGURANCA, /não há cliente generativo/);
+  assert.match(DOC_ASSISTENTE, /POST \/pesquisar/);
+  assert.match(DOC_SEGURANCA, /AI_PUBLIC_ENABLED=false/);
 });

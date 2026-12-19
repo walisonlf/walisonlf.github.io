@@ -92,13 +92,13 @@ fictício de casos demonstrativos foi removido da base do Assistente.
 | `src/scripts/assistente-fiscal.ts` | Controller client-side: estado em memória, coleta/validação, motor local, consulta externa autorizada por pergunta isolada, renderização segura de fontes, upload local XML/CSV, relatório imprimível, limpeza e integração com a base. |
 | `src/styles/assistente.css` | Estilos da página (azul-marinho, dourado, branco e neutros), responsividade mobile e `@media print`. |
 | `src/config/ferramentas.ts` e `src/config/fontes-ferramentas.ts` | Registro no catálogo (14 ferramentas) e fontes oficiais da ferramenta. |
-| `ia-proxy/lib.mjs` | Funções puras do proxy: validação de payload, bloqueio de PII, prompt, extração de JSON, validação de saída, limitador em memória. |
-| `ia-proxy/handler.mjs` | Handler do Worker: `POST /pesquisar` executa pesquisa externa de fontes permitidas sem IA; `POST /` permanece como rota generativa com kill switch, PII, validação, NVIDIA e resposta estruturada. |
+| `ia-proxy/lib.mjs` | Código server-side legado: schema/validação da rota generativa bloqueada e controles de segurança; não é chamado pelo cliente público. |
+| `ia-proxy/handler.mjs` | Handler do Worker: `POST /pesquisar` executa pesquisa externa de fontes permitidas sem IA; `POST /` é uma rota generativa legada, bloqueada por kill switch e sem integração com o site. |
 | `ia-proxy/cloudflare-worker.mjs` | Adaptador de produção do handler para Cloudflare Workers. |
 | `wrangler.toml` | Configuração do Worker: `AI_PUBLIC_ENABLED = "false"` mantém IA generativa suspensa; `WEB_SEARCH_ENABLED = "true"` habilita somente a rota independente de pesquisa pública; observabilidade continua desativada. |
 | `.github/workflows/deploy-worker.yml` | Publica o Worker e executa `tests/worker-privacy-smoke.mjs` (sem chamar o provedor). |
 | `.github/workflows/verify-pr.yml` | Valida tipos, sintaxe dos smokes, testes, build, `wrangler deploy --dry-run`, links e SEO. |
-| `tests/assistente-fiscal.test.ts` | Base sem casos fictícios, IDs válidos/únicos, busca, recusa, payload, resumo XML sem `naturezaOperacao`/PII, validação de saída e WhatsApp. |
+| `tests/assistente-fiscal.test.ts` | Base sem casos fictícios, IDs válidos/únicos, busca determinística, recusa, resumo XML local sem PII e mensagem de WhatsApp; sem testes de payload ou resposta generativa no cliente. |
 | `tests/assistente-plataforma.test.ts` | 20 cenários puros da plataforma: 11 intenções, 14 atividades/3 trilhas, coleta e PII, operação interestadual, fontes, XML local com validação oficial, CSV, margem/split/cenários, riscos, Reforma, obrigações, relatório, workspace e limpeza. Usa massas técnicas sintéticas sem PII e códigos oficiais reais. |
 | `tests/ia-proxy.test.ts` e `tests/ia-proxy-search-integration.test.ts` | Contrato (ID 160, PII, `naturezaOperacao` rejeitada, payload real da base), kill switch, origem fail-closed, CORS, limites, provedor/busca simulados. |
 | `tests/worker-privacy-smoke.mjs` | Smoke de produção: consulta local e XML sem envio, pesquisa externa real com autorização de teste e somente domínios permitidos, IA generativa ainda bloqueada em `POST /`. |
@@ -130,68 +130,24 @@ os IDs (máximo 94 caracteres) atendem ao contrato do Worker
 (`^[a-z0-9][a-z0-9_-]{1,159}$`); o bug de ID com acento em impacto/cronograma foi corrigido
 com `slugId()` ASCII.
 
-## Contrato do modo IA assistida (previsto, atualmente suspenso)
+## Arquitetura pública: pesquisa-only
 
-> Este fluxo **não está ativo**. Fica documentado para quando a reativação for aprovada e
-> implementada. Enquanto `AI_PUBLIC_ENABLED` não for `"true"` e o site não for compilado
-> com `PUBLIC_IA_ENABLED=true`, o Worker responde 503 e a página não chama o endpoint.
+A Pesquisa Tributária pública não tem fluxo de geração por IA. A consulta local usa
+correspondência determinística na base versionada; a pesquisa externa é um recurso
+separado, opcional e consentido, que envia somente `{consulta}` (até 400 caracteres)
+para `POST /pesquisar` e devolve links e trechos de fontes permitidas.
 
-1. O navegador recupera até 6 trechos públicos localmente. Sem base suficiente, a busca
-   continua honesta e o Worker, se reativado, poderia tentar a pesquisa externa
-   configurada.
-2. Com consentimento explícito, o navegador enviaria `POST` ao endpoint configurado:
+Não há construtor de payload generativo, envio de histórico, envio de trechos para modelo,
+validador de resposta gerada ou chamada a provedor no cliente. XML de NF-e, CSV e SPED
+permanecem no navegador.
 
-```json
-{
-  "pergunta": "até 1200 caracteres",
-  "trechos": [
-    {
-      "id": "reforma-tributo-ibs",
-      "titulo": "até 160 caracteres",
-      "texto": "até 1600 caracteres",
-      "tipo": "legislacao|regulamentacao|guia|glossario|analise_juridica|radar|plano|central",
-      "data": "AAAA-MM-DD",
-      "fonteNome": "até 120 caracteres",
-      "fonteUrl": "https://..."
-    }
-  ],
-  "historico": [{ "role": "user|assistant", "content": "até 1600 caracteres (máx. 8 mensagens)" }],
-  "locale": "pt-BR",
-  "schemaVersao": 1
-}
-```
+O Worker conserva a antiga rota `POST /` apenas como código legado protegido. Em
+produção, `AI_PUBLIC_ENABLED=false` e a rota retorna HTTP 503 antes de ler o corpo,
+pesquisar contexto ou chamar modelo. Essa rota não integra a experiência pública e não
+está autorizada para ativação. A rota de pesquisa externa tem chave, contrato, consentimento
+e limitador próprios.
 
-O campo `documento` ainda existe no schema do Worker (tipo `NFE_XML`, versão 1, modelo 55,
-totais e grupos tributários agregados, até 30 grupos), mas **não é enviado pelo cliente**:
-a página não envia XML nem resumo, e `montarPayloadIA` não inclui `documento`. O campo
-livre `naturezaOperacao` foi removido do contrato e do resumo local; se um payload legado
-o trouxer, o Worker rejeita e o cliente o remove por defesa em profundidade.
-
-3. O Worker valida origem (`Origin` obrigatória e permitida; ausência/estranha → 403),
-   método, tamanho do corpo (48.000 bytes), pergunta, até 6 trechos do cliente (até 8 no
-   contrato) com IDs únicos de até 160 caracteres e URLs `https`, até 8 mensagens de
-   histórico e PII reconhecível (CPF, CNPJ, e-mail, telefone, CEP, sequências longas,
-   rótulos CPF/CNPJ) em pergunta, histórico, trechos e alertas. Aplica limite em memória
-   (8/min por cliente e 40/min por instância por padrão — não durável), pesquisa fontes
-   externas quando `WEB_SEARCH_ENABLED=true`, monta o prompt tratando pergunta e trechos
-   como dados não confiáveis e chama `${AI_BASE_URL}/chat/completions` com `AI_API_KEY`,
-   `AI_MODEL`, `max_tokens` até 6000 e timeout de 150 s (`AI_TIMEOUT_MS`). Caminhos
-   internos são convertidos para URLs HTTPS absolutas antes de o navegador enviar o
-   payload.
-4. O modelo deve responder apenas um JSON com `resposta`, `fontes` (ids dos trechos
-   enviados), `tipo`, `certeza`, `limitacoes` e `validacaoHumana: true`.
-5. O proxy valida a saída: rejeita fonte fora dos ids enviados, URL não constante dos
-   trechos, HTML/script, resposta fora dos limites, `validacaoHumana` diferente de `true`
-   e campos inválidos. Em erro devolve 4xx/5xx com mensagem genérica.
-6. No navegador, `validarRespostaIA` repete a validação contra o payload enviado. Em
-   qualquer falha (rede, timeout, HTTP diferente de 200 ou saída inválida), a resposta
-   local permanece como única exibida e um aviso discreto aparece no painel.
-
-O proxy responde `{ resposta, modelo, uso: { tokensEntrada, tokensSaida }, duracaoMs }`.
-Esses valores são exibidos apenas quando a chamada real acontece. Nenhuma chave é enviada
-ao navegador, registrada em log ou incluída em resposta de erro.
-
-## Contrato e limites atuais do Worker
+## Controles server-side da rota generativa legada (não usada pelo produto)
 
 - **Kill switch:** `AI_PUBLIC_ENABLED` deve ser `"true"` (comparação case-insensitive);
   ausente/`"false"`/outro → **503** `ia_temporariamente_desativada` antes de ler corpo,
@@ -200,7 +156,7 @@ ao navegador, registrada em log ou incluída em resposta de erro.
   `Origin` permitida → 403 antes do corpo. CORS/Origin não é autenticação.
 - **Limites:** pergunta 1.200 caracteres; trechos 8 (cliente 6), texto 1.600, título 160,
   `fonteNome` 120, ID 160; histórico 8 mensagens de 1.600; corpo 48.000 bytes; resposta
-  até 4.200 caracteres; até 12 alertas de documento. Saída inicial de erro nunca inclui a
+  até 4.200 caracteres; até 12 alertas de documento. Esses limites descrevem somente o schema legado do Worker, não uma função disponível na Pesquisa Tributária. Saída inicial de erro nunca inclui a
   chave.
 - **PII:** 10 padrões reconhecíveis bloqueados com HTTP 400; nomes próprios, endereços e
   texto livre sem padrão não são detectáveis — não há promessa de remoção total.
@@ -410,10 +366,10 @@ real.
   presença das fontes oficiais nas respostas.
 - `tests/assistente-fiscal.test.ts`: base sem casos fictícios, sem IDs
   duplicados/inválidos, metadados completos, limites, casos golden, recusa explícita,
-  injeção, payload sem `naturezaOperacao`, defesa contra campo legado, validação de saída
+  injeção, privacidade do resumo XML local, minimização de PII
   e WhatsApp.
 - `tests/ia-proxy.test.ts` e `tests/ia-proxy-search-integration.test.ts`: validação de
-  payload, ID de 160 (aceita) e 161 (rejeitada), payload real da base, PII em pergunta,
+  schema server-side, ID de 160 (aceita) e 161 (rejeitada), trechos controlados, PII em pergunta,
   histórico, trechos e alertas, `naturezaOperacao` rejeitada, prompt resistente, extração
   de JSON, validação de saída, limitador em memória, handler com origem fail-closed, kill
   switch 503 (ausente/false/arbitrário) sem provedor, CORS, métodos, timeout e proteção da

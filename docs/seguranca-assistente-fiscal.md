@@ -101,17 +101,134 @@ if (String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
   autentica usuários. CORS/Origin reduz abuso casual por páginas de terceiros, mas não
   substitui Turnstile, rate limit durável, quotas ou autenticação.
 
-## 5. Contrato e minimização de dados
+## 5. Schema legado do Worker e minimização de dados (fora do cliente público)
 
-Limites atuais em `ia-proxy/lib.mjs` (contrato) e `src/lib/assistente-fiscal.ts`
-(cliente):
+Os campos abaixo descrevem apenas o schema server-side legado de `ia-proxy/lib.mjs`,
+retido para validação defensiva da rota generativa bloqueada. **O site não monta nem envia
+esse payload:** não há cliente generativo, histórico transmitido, trechos enviados a modelo
+ou envio de XML/CSV/SPED. A pesquisa externa usa exclusivamente `{consulta}` na rota
+separada `/pesquisar`.
 
 | Campo | Limite no contrato | Observação |
 |---|---|---|
-| `pergunta` | 1.200 caracteres | Sanitizada (controles removidos, espaços compactados); PII reconhecível rejeitada |
-| `trechos` | 8 no Worker / 6 pelo cliente | ID `^[a-z0-9][a-z0-9_-]{1,159}$` (até 160); título 160, texto 1.600, `fonteNome` 120; `fonteUrl` HTTPS; `tipo` e `data` validados; PII rejeitada em título/texto/fonteNome |
-| `historico` | 8 mensagens | Papéis apenas `user`/`assistant`; conteúdo 1.600 caracteres; PII rejeitada |
-| `documento` (XML) | Não enviado no modo atual | Contrato ainda prevê schema NFE_XML mínimo, sem `naturezaOperacao`; `montarPayloadIA` nem inclui documento e remove `naturezaOperacao` legada por defesa |
+| `pergunta` | 1.200 caracteres no schema legado | Sanitizada no Worker; não é enviada pelo cliente para a rota generativa |
+| `trechos` | Até 8 no schema legado do Worker | ID `^[a-z0-9][a-z0-9_-]{1,159}# Segurança e privacidade da Pesquisa Tributária WLF
+
+- **Data:** 18/12/2026 (atualizado após a missão da plataforma local de análise tributária)
+- **Responsável técnico:** Walison Leopoldino Ferreira
+- **Status:** documento técnico do estado publicado em 18/12/2026 (site e Worker implantados; pesquisa pública real validada; cliente sem integração generativa)
+- **Documentos relacionados:** [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`docs/assistente-fiscal.md`](assistente-fiscal.md)
+
+Este documento registra os controles efetivamente implementados no repositório e as
+lacunas conhecidas. Não declara conformidade jurídica, anonimização total, segurança
+absoluta nem disponibilidade de serviços externos.
+
+## 1. Resumo de controles e lacunas
+
+| Risco / requisito | Controle atual | Estado | Pendência / limite |
+|---|---|---|---|
+| Publicação com pesquisa pública separada | `POST /pesquisar` é independente, exige checkbox não pré-marcado e envia somente a pergunta atual (até 400 caracteres); a interface não possui cliente generativo e `POST /` permanece bloqueado por `AI_PUBLIC_ENABLED=false` | Implementado; smoke de pesquisa externa real incluído no deploy | Retenção de DuckDuckGo/sites de destino não auditada; rota generativa legada bloqueada |
+| Abuso por origem arbitrária | `Origin` obrigatória em POST/OPTIONS; allowlist `ALLOWED_ORIGIN`; 403 sem Origin permitida | Implementado e testado (fail-closed) | `Origin`/CORS não é autenticação nem rate limit |
+| Dados pessoais em texto livre | 10 padrões de PII rejeitados no Worker em pergunta, histórico, trechos e alertas; erro 400 específico | Implementado e testado | Regex não detecta nomes/endereços/texto livre sem padrão; não declarar remoção total |
+| Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
+| XML de NF-e enviado a terceiros | Leitura exclusivamente local no navegador, sem consentimento/envio; limpeza manual | Implementado e testado | Não substitui validação fiscal/assinatura/SEFAZ |
+| Logs com payload/PII | `[observability]` desativado no `wrangler.toml`; código sem `console.log` de payload | Configurado no repositório | Logs de borda da conta Cloudflare não são auditáveis sem acesso ao painel |
+| Abuso / força bruta / custo | Rate limit Durable Object SQLite: pesquisa 4/min por cliente + 30/min global; geração 8/min por cliente + 40/min global; chave do cliente usa SHA-256; apenas rota/janela/contador são persistidos | Operacional no Worker publicado; smoke real de 18/12/2026 aprovou pesquisa e bloqueio da rota generativa; monitoramento pós-deploy aprovado | Turnstile, quotas diárias/mensais, teto global de tokens/custo e alertas continuam pendentes |
+| Rate limit durável | Classe nativa `WlfRateLimiter`, SQLite, binding `WLF_RATE_LIMITER`, RPC `consume()` e limpeza de contadores por alarm; exige binding e falha fechada quando ausente/indisponível | Implantado e validado por smoke real no Cloudflare em 18/12/2026; pesquisa pública operacional e rota generativa bloqueada | Teste de produção confirma o caminho implantado; ainda faltam Turnstile, quotas diárias/mensais, orçamento agregado e alertas; IA generativa segue suspensa |
+| Retenção/DPA/LGPD | Não auditados para os serviços de pesquisa externos | Pendente | Depende de DuckDuckGo/sites de destino e revisão jurídica |
+| Pesquisa externa e fontes | Rota `POST /pesquisar` usa plano determinístico por tema (DIFAL, ICMS-ST, PIS/COFINS, SPED, classificação, Reforma e ICMS), consulta DuckDuckGo em domínios oficiais pertinentes e fontes técnicas complementares, revalida HTTPS/allowlist no retorno, limita 4 resultados e distingue texto da página de título/resumo do índice | Implementado no modo pesquisa-only | Dependência de disponibilidade do índice/páginas, datas de publicação podem não estar disponíveis, retenção do terceiro não auditada |
+
+## 2. Arquitetura no modo protegido
+
+- **Site estático (GitHub Pages):** a página `/ferramentas/assistente-fiscal` recebe a base
+  versionada (122 entradas no build atual, cada uma com fonte, data, tipo e link) e roda a
+  plataforma local (14 atividades, 16 módulos puros, workspace por etapas e consulta
+  determinística) no navegador. O formulário não usa `localStorage`/`sessionStorage` nem
+  cookies; o estado do workspace e o histórico ficam apenas na memória da aba e são
+  apagados por “Limpar” ou ao recarregar a página.
+- **Tabelas oficiais reais:** a conferência de NCM, CST de IBS/CBS e cClassTrib usa duas
+  tabelas públicas oficiais versionadas em `src/data/tabelas/` (Siscomex: 10.516 NCMs;
+  IT 2025.002 v1.71: 18 CST e 173 cClassTrib com vínculo de CST). São dados públicos, sem
+  PII de terceiros, consultados apenas localmente; a existência do código não confirma a
+  classificação correta do produto.
+- **Leitura local de XML:** o arquivo (até 1 MB, uma NF-e por análise) é lido com
+  `fast-xml-parser` no navegador; DTD/ENTITY são rejeitados, o XML precisa ser bem-formado
+  e do modelo 55. A prévia mostra totais e grupos agregados e alertas estruturais, e a
+  análise da atividade confere NCM, CST de IBS/CBS e cClassTrib contra as tabelas oficiais;
+  o arquivo e o resumo são processados exclusivamente no navegador; não há fluxo generativo no cliente. Botões
+  “Limpar leitura do XML” e “Limpar” apagam a leitura da tela e o estado em memória.
+- **Auditoria local de CSV:** um arquivo por vez (até 1 MB e 2.000 linhas), lido no
+  navegador, sem armazenamento nem envio. Colunas não reconhecidas e possíveis dados
+  pessoais são ignorados e não aparecem no resultado; NCM e cClassTrib são conferidos
+  contra as mesmas tabelas oficiais, além de formato, duplicidade e CST/CSOSN simultâneos.
+- **Worker Cloudflare:** origem `Origin` é validada antes de qualquer corpo;
+  `OPTIONS` permitido responde 204. `POST /pesquisar` aceita apenas `{consulta}` (até
+  400 caracteres), recusa PII reconhecível, usa pesquisa externa e devolve até quatro
+  resultados HTTPS da allowlist. A rota legada `POST /` permanece bloqueada com 503 por
+  `AI_PUBLIC_ENABLED=false`, antes de ler corpo ou chamar Workers AI.
+- **Decisão de produto:** a interface e o cliente públicos não oferecem IA generativa.
+  Foram removidos endpoint, consentimento, histórico enviado, painel e chamadas ao modelo.
+  A consulta local determinística e a pesquisa pública consentida são os únicos caminhos
+  de pesquisa. Qualquer reconsideração exigirá nova decisão formal, revisão de segurança,
+  privacidade, custo e implementação separada.
+
+## 3. Kill switch server-side (fail-closed)
+
+Implementação em `ia-proxy/handler.mjs`:
+
+```js
+if (String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
+  return responder(503, {
+    erro: 'ia_temporariamente_desativada',
+    mensagem: 'A análise externa assistida está temporariamente suspensa. A consulta local à base WLF continua disponível.',
+  }, cors.headers);
+}
+```
+
+- A verificação da rota generativa ocorre **depois** de validar origem/método e **antes**
+  de ler o corpo, aplicar limite, pesquisar contexto ou chamar o modelo. A rota separada
+  `/pesquisar` usa `WEB_SEARCH_ENABLED` e seu próprio limitador.
+- Valores ausentes, `"false"`, `"0"`, `"FALSE"`, espaços ou qualquer outro valor diferente
+  de `"true"` (case-insensitive) mantêm o bloqueio. Não há fallback silencioso para outro
+  provedor.
+- `wrangler.toml` fixa `AI_PUBLIC_ENABLED = "false"` e `WEB_SEARCH_ENABLED = "true"`.
+  O site é compilado com `PUBLIC_IA_ENABLED=false` e sem `PUBLIC_IA_ENDPOINT`, mas inclui
+  somente `PUBLIC_PESQUISA_ENDPOINT` para a rota `/pesquisar`. A pesquisa externa exige
+  checkbox não pré-marcado e autorização por consulta.
+- Evidência local: POST direto ao handler real com `AI_PUBLIC_ENABLED="false"`,
+  `WEB_SEARCH_ENABLED="true"` e `fetchImpl` sentinela retornou 503
+  `ia_temporariamente_desativada`, sem eco de sentinela e com **0 chamadas ao provedor**;
+  POST sem `Origin` retornou 403; `GET` 405; `OPTIONS` com origem permitida 204.
+
+## 4. Origem e CORS (fail-closed, sem confundir com autenticação)
+
+- `ALLOWED_ORIGIN` aceita uma ou mais origens separadas por vírgula (padrão
+  `https://wlfsolucoesfiscais.online`).
+- `POST` e `OPTIONS` exigem cabeçalho `Origin` presente e permitido; ausência de `Origin`
+  ou origem estranha recebe **403** `{ "erro": "origem_nao_permitida" }` antes de ler o
+  corpo. Se `ALLOWED_ORIGIN` estiver vazio, só é aceita a mesma origem da URL do Worker
+  (útil em desenvolvimento local); qualquer outro caso é bloqueado.
+- Respostas permitidas incluem `Access-Control-Allow-Origin` apenas para a origem
+  autorizada e `Vary: Origin`; preflight permitido responde 204 com métodos
+  `POST, OPTIONS` e cabeçalho `content-type`.
+- **Limite:** `Origin` é um cabeçalho controlado pelo cliente fora de navegadores e não
+  autentica usuários. CORS/Origin reduz abuso casual por páginas de terceiros, mas não
+  substitui Turnstile, rate limit durável, quotas ou autenticação.
+
+## 5. Schema legado do Worker e minimização de dados (fora do cliente público)
+
+Os campos abaixo descrevem apenas o schema server-side legado de `ia-proxy/lib.mjs`,
+retido para validação defensiva da rota generativa bloqueada. **O site não monta nem envia
+esse payload:** não há cliente generativo, histórico transmitido, trechos enviados a modelo
+ou envio de XML/CSV/SPED. A pesquisa externa usa exclusivamente `{consulta}` na rota
+separada `/pesquisar`.
+
+| Campo | Limite no contrato | Observação |
+|---|---|---|
+| `pergunta` | 1.200 caracteres no schema legado | Sanitizada no Worker; não é enviada pelo cliente para a rota generativa |
+ (até 160); título 160, texto 1.600, `fonteNome` 120; `fonteUrl` HTTPS; validação server-side; não há envio público desses trechos a modelo |
+| `historico` | Até 8 mensagens no schema legado | Papéis `user`/`assistant`, conteúdo até 1.600 caracteres e validação de PII no Worker; o cliente público não transmite histórico |
+| `documento` (XML) | Opcional no schema legado | O Worker mantém validação de um resumo agregado NFE_XML, mas o cliente público não constrói nem envia esse campo; o XML original permanece local |
 | Corpo HTTP | 48.000 bytes | `content-length` ou leitura acima disso → 413 |
 | `locale` / `schemaVersao` | `pt-BR` / `1` | Valores exatos |
 | Saída | resposta até 4.200 caracteres, até 8 fontes | Validada estruturalmente e por IDs/URLs enviados; `validacaoHumana: true` obrigatório |
@@ -131,11 +248,10 @@ identificador de norma). Por isso a minimização do contrato (não pedir campos
 não enviar XML, avisos na interface) continua essencial. **Não há promessa de remoção
 total de PII nem de anonimização.**
 
-**Remoção de `naturezaOperacao`:** o campo de texto livre do XML era o principal vetor de
-PII no resumo. Foi removido de `DocumentoNFeIA` e de `extrairResumoNFe`
-(`src/lib/nfe-xml.ts`), de `montarPayloadIA` (que também apaga o campo legado, se
-presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
-`sanitizarNaturezaOperacao` foi removida; a proteção passou a ser a eliminação do campo.
+**Remoção de `naturezaOperacao`:** o campo de texto livre do XML foi removido do tipo de
+resumo e de `extrairResumoNFe` (`src/lib/nfe-xml.ts`), e o schema do Worker não o aceita.
+O cliente público não monta payload generativo nem transmite o resumo. A proteção passou
+a ser a eliminação do campo, além da leitura exclusivamente local.
 
 ## 6. XML de NF-e: leitura local sem envio
 
@@ -235,13 +351,12 @@ presente) e de `CAMPOS_DOCUMENTO_NFE` em `ia-proxy/lib.mjs`. A função
   páginas), 7.194 links e SEO (149 indexáveis, 3 noindex).
 - `npm audit --omit=dev` → 0 vulnerabilidades; `git diff --check` sem erros.
 - `tests/ia-proxy.test.ts`: contrato (IDs até 160, rejeição acima, PII em pergunta,
-  histórico, trechos e alertas, `naturezaOperacao` rejeitada, payload real da base),
+  histórico, trechos e alertas, `naturezaOperacao` rejeitada e validação do schema server-side),
   handler (503 com `AI_PUBLIC_ENABLED` ausente/false/arbitrário antes do provedor e antes
   de corpo grande, 403 sem Origin, 204 OPTIONS, 405 GET, 429 em memória quando habilitado).
-- `tests/assistente-fiscal.test.ts`: base sem casos fictícios e sem IDs
-  duplicados/inválidos (122 entradas no build, IDs ASCII), resumo XML sem
-  `naturezaOperacao`, defesa contra campo legado, busca/recusa, validação de saída e
-  payload.
+- `tests/assistente-fiscal.test.ts`: base sem casos fictícios, IDs únicos, busca/recusa,
+  resumo XML local sem `naturezaOperacao` e PII, e mensagem de WhatsApp; não contém mais
+  testes de payload ou resposta generativa do cliente.
 - `tests/assistente-plataforma.test.ts`: 20/20 cenários puros, incluindo bloqueio de PII
   sem eco, validação oficial de NCM/CST/cClassTrib (códigos oficiais reais e vínculo
   CST × cClassTrib), CSV local, relatório sem PII e limpeza do workspace.
