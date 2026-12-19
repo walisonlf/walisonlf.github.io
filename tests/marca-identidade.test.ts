@@ -73,7 +73,7 @@ test('marca: SEO, cabeçalho, rodapé, home e contato usam a arte oficial', () =
   }
 
   const layout = ler('src/layouts/BaseLayout.astro');
-  assert.ok(layout.includes('/marca/wlf-logo-completo-2026-12.png'));
+  assert.ok(layout.includes('/marca/wlf-logo-completo-2026-12.webp'));
   assert.ok(layout.includes('ImageObject'));
 
   const header = ler('src/components/Header.astro');
