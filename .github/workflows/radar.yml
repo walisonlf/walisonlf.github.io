@@ -16,6 +16,16 @@ on:
         required: false
         type: boolean
         default: false
+      usar_ia:
+        description: 'Autorizar IA generativa somente nesta execução manual do Radar'
+        required: false
+        type: boolean
+        default: false
+      verificar_ia:
+        description: 'Executar também a verificação por um segundo modelo (pode aumentar tempo e custo)'
+        required: false
+        type: boolean
+        default: false
       dry_run:
         description: 'Executar a coleta em dry-run, sem detectar alterações nem abrir PR'
         required: false
@@ -53,8 +63,8 @@ jobs:
         if: ${{ inputs.diagnostico_ia != true }}
         env: &env-ia
           DRY_RUN: ${{ inputs.dry_run }}
-          # IA é opcional: sem o secret, o Radar usa apenas as regras locais.
-          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          # Execuções agendadas nunca recebem a chave. IA só entra com opt-in manual nesta execução.
+          AI_API_KEY: ${{ inputs.usar_ia == true && secrets.AI_API_KEY || '' }}
           AI_BASE_URL: ${{ vars.AI_BASE_URL }}
           AI_MODEL: ${{ vars.AI_MODEL }}
           AI_MAX_ITEMS: ${{ vars.AI_MAX_ITEMS }}
@@ -66,7 +76,8 @@ jobs:
           AI_REASONING_EFFORT: ${{ vars.AI_REASONING_EFFORT }}
           AI_MAX_VERIFICACOES: ${{ vars.AI_MAX_VERIFICACOES }}
           AI_VERIFY_MODEL: ${{ vars.AI_VERIFY_MODEL }}
-          AI_VERIFICAR: ${{ vars.AI_VERIFICAR }}
+          # A segunda chamada de verificação também exige opt-in separado.
+          AI_VERIFICAR: ${{ inputs.verificar_ia == true && '1' || '0' }}
           AI_PRECO_ENTRADA_USD_MILHAO: ${{ vars.AI_PRECO_ENTRADA_USD_MILHAO }}
           AI_PRECO_SAIDA_USD_MILHAO: ${{ vars.AI_PRECO_SAIDA_USD_MILHAO }}
         run: |
@@ -76,8 +87,20 @@ jobs:
             npm run radar:collect
           fi
 
+      - name: Validar autorização explícita para diagnóstico de IA
+        if: ${{ inputs.diagnostico_ia == true && inputs.usar_ia != true }}
+        run: |
+          echo "::error::Para diagnosticar a integração, marque também 'Autorizar IA generativa somente nesta execução manual do Radar'."
+          exit 1
+
+      - name: Validar autorização para segunda verificação
+        if: ${{ inputs.verificar_ia == true && inputs.usar_ia != true }}
+        run: |
+          echo "::error::A verificação por segundo modelo exige também a autorização de uso da IA."
+          exit 1
+
       - name: Diagnosticar integração de IA
-        if: ${{ inputs.diagnostico_ia == true }}
+        if: ${{ inputs.diagnostico_ia == true && inputs.usar_ia == true }}
         run: npm run radar:test-ai -- --fluxo
         env: *env-ia
 
