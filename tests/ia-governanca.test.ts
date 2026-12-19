@@ -9,6 +9,8 @@ const WORKFLOW_RADAR = readFileSync(
 const README = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const DOC_OPERACAO = readFileSync(new URL('../docs/operacao.md', import.meta.url), 'utf8');
 const DOC_ASSISTENTE = readFileSync(new URL('../docs/assistente-fiscal.md', import.meta.url), 'utf8');
+const DOC_SEGURANCA = readFileSync(new URL('../docs/seguranca-assistente-fiscal.md', import.meta.url), 'utf8');
+const DOC_PUBLICACAO = readFileSync(new URL('../docs/roteiro-publicacao.md', import.meta.url), 'utf8');
 
 test('governança de IA: coleta agendada do Radar não recebe IA generativa por padrão', () => {
   const inputUsarIA = WORKFLOW_RADAR.split('usar_ia:')[1]?.split('verificar_ia:')[0] ?? '';
@@ -45,4 +47,7 @@ test('documentação pública e operacional reflete o opt-in real do Radar', () 
   assert.doesNotMatch(DOC_OPERACAO, /\\\\n\| `verificar_ia`/);
   assert.match(DOC_ASSISTENTE, /GITHUB_TOKEN.*fallback|GITHUB_TOKEN.*opcional/i);
   assert.doesNotMatch(DOC_ASSISTENTE, /sem `RADAR_PR_TOKEN` apenas registram aviso/i);
+  assert.match(DOC_SEGURANCA, /`GITHUB_TOKEN`.*fallback/);
+  assert.doesNotMatch(DOC_SEGURANCA, /rate limit durável está em preparação/i);
+  assert.match(DOC_PUBLICACAO, /`GITHUB_TOKEN` como fallback/);
 });
