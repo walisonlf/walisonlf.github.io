@@ -44,7 +44,7 @@ const iaEndpoint = (() => {
   if (!iaHabilitada || typeof iaEndpointBruto !== 'string') return '';
   try {
     const url = new URL(iaEndpointBruto.trim());
-    return url.protocol === 'https:' && url.pathname.replace(/\\/+$/, '') === '' ? url.href : '';
+    return url.protocol === 'https:' && url.pathname === '/' ? url.href : '';
   } catch { return ''; }
 })();
 
