@@ -24,6 +24,9 @@ test('governança de IA: coleta agendada do Radar não recebe IA generativa por 
 
 test('governança do Radar: atualizações passam por verify e PR com token seguro de fallback', () => {
   assert.ok(WORKFLOW_RADAR.includes('npm run verify'));
+  assert.ok(WORKFLOW_RADAR.includes('SITE_URL: https://wlfsolucoesfiscais.online'));
+  assert.ok(WORKFLOW_RADAR.includes('PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar'));
+  assert.ok(WORKFLOW_RADAR.includes("PUBLIC_IA_ENABLED: 'false'"));
   assert.ok(WORKFLOW_RADAR.includes('wrangler@4 deploy --dry-run --config wrangler.toml'));
   assert.ok(WORKFLOW_RADAR.includes('token: ${{ secrets.RADAR_PR_TOKEN || github.token }}'));
   assert.ok(WORKFLOW_RADAR.includes("if: steps.commit.outputs.changed == 'true'"));
