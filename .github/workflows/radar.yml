@@ -93,6 +93,12 @@ jobs:
           echo "::error::Para diagnosticar a integração, marque também 'Autorizar IA generativa somente nesta execução manual do Radar'."
           exit 1
 
+      - name: Validar autorização para segunda verificação
+        if: ${{ inputs.verificar_ia == true && inputs.usar_ia != true }}
+        run: |
+          echo "::error::A verificação por segundo modelo exige também a autorização de uso da IA."
+          exit 1
+
       - name: Diagnosticar integração de IA
         if: ${{ inputs.diagnostico_ia == true && inputs.usar_ia == true }}
         run: npm run radar:test-ai -- --fluxo
