@@ -57,6 +57,8 @@ export const FORA_DO_ESCOPO =
   'opera[cç][aã]o(?:\\s+[a-z0-9]+){0,3}\\s+(identifica|apreende|combate|desarticula|flagra|apura|conclui|investiga|desmantela)|' +
   '(conclui|apura|investiga|desmantela|flagra)\\s+(a\\s+)?opera[cç][aã]o|' +
   'inclus[aã]o digital|igualdade racial|' +
+  'concurso p[uú]blico|edital (?:de|para) concurso|carreira tribut[aá]ria e aduaneira|' +
+  'lote residual|consulta ao lote.*irpf|restitui[cç][aã]o.*irpf|irpf.*restitui[cç][aã]o|' +
   'participa de iniciativa|participa da entrega';
 
 export const fontes = [
@@ -209,7 +211,7 @@ export const fontes = [
     ativo: true,
     naturezaFonte: 'analise_juridica',
     categoriaPadrao: 'Legislação federal',
-    exigirTermoFiscal: false,
+    exigirTermoFiscal: true,
     maxItens: 10,
     enriquecer: false,
     respeitarRobots: true,
