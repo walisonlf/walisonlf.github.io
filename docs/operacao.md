@@ -123,7 +123,16 @@ saem da exibição, mas não são apagados:
 
 ## IA no Radar
 
-A IA é **opcional**. Sem `AI_API_KEY`, o Radar publica resumos gerados por regras.
+A IA generativa do Radar é **opt-in por execução**, não um componente obrigatório da coleta.
+
+- Execuções agendadas (cron): não recebem o secret `AI_API_KEY`; usam somente classificação e resumos determinísticos.
+- Execuções manuais: só recebem a chave quando o operador marca `usar_ia=true` no formulário do workflow.
+- A segunda chamada para verificação de fidelidade fica desligada por padrão e só roda quando o operador marca `verificar_ia=true` separadamente.
+- Diagnóstico da integração também exige `usar_ia=true` e não coleta nem publica notícias.
+- Falhas, timeouts, truncamento ou JSON inválido levam ao fallback por regras. Fallback não é confirmação legal.
+- Todo resultado continua sujeito à revisão editorial humana; alterações automatizadas são propostas por Pull Request, nunca publicadas diretamente em `main`.
+
+A política geral está em [Política de uso de IA](politica-uso-ia.md).
 
 Configuração no GitHub:
 
@@ -139,7 +148,7 @@ Configuração no GitHub:
 | `AI_HTTP_RETRIES` | variable | `2` (retentativas em 429/5xx/rede) |
 | `AI_RETRY_BASE_MS` | variable | `1500` (base do backoff exponencial) |
 | `AI_REASONING_EFFORT` | variable | opcional (`low`/`none`/`medium`/`high`); `low` reduz tokens de raciocínio em modelos que aceitam `reasoning_effort`, com fallback automático sem o campo se o modelo responder HTTP 400 |
-| `AI_VERIFICAR` | variable | `1` (use `0` para desligar a conferência) |
+| `usar_ia` | input manual do workflow | `false` por padrão; `true` libera IA somente nesta execução |\n| `verificar_ia` | input manual do workflow | `false` por padrão; `true` autoriza a segunda chamada de verificação |
 | `AI_MAX_VERIFICACOES` | variable | `4` (padrão: igual a `AI_MAX_ITEMS`) |
 | `AI_VERIFY_MODEL` | variable | opcional; fixa o modelo verificador |
 | `AI_PRECO_ENTRADA_USD_MILHAO` | variable | opcional; preço por 1M de tokens de entrada |
