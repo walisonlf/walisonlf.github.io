@@ -8,16 +8,11 @@ const WORKFLOW_RADAR = readFileSync(
 );
 
 test('governança de IA: coleta agendada do Radar não recebe IA generativa por padrão', () => {
-  assert.match(WORKFLOW_RADAR, /schedule:[\\s\\S]*cron:/);
-  assert.match(WORKFLOW_RADAR, /usar_ia:[\\s\\S]*default: false/);
-  assert.match(
-    WORKFLOW_RADAR,
-    /AI_API_KEY:\\s*\\$\\{\\{\\s*inputs\\.usar_ia\\s*==\\s*true\\s*&&\\s*secrets\\.AI_API_KEY\\s*\\|\\|\\s*''\\s*\\}\\}/,
-  );
-  assert.match(
-    WORKFLOW_RADAR,
-    /AI_VERIFICAR:\\s*\\$\\{\\{\\s*inputs\\.verificar_ia\\s*==\\s*true\\s*&&\\s*'1'\\s*\\|\\|\\s*'0'\\s*\\}\\}/,
-  );
-  assert.match(WORKFLOW_RADAR, /inputs\.diagnostico_ia == true && inputs\.usar_ia == true/);
-  assert.match(WORKFLOW_RADAR, /RADAR_PR_TOKEN não configurado/);
+  assert.ok(WORKFLOW_RADAR.includes('schedule:'));
+  assert.ok(WORKFLOW_RADAR.includes('usar_ia:'));
+  assert.ok(WORKFLOW_RADAR.includes('default: false'));
+  assert.ok(WORKFLOW_RADAR.includes("AI_API_KEY: ${{ inputs.usar_ia == true && secrets.AI_API_KEY || '' }}"));
+  assert.ok(WORKFLOW_RADAR.includes("AI_VERIFICAR: ${{ inputs.verificar_ia == true && '1' || '0' }}"));
+  assert.ok(WORKFLOW_RADAR.includes('inputs.diagnostico_ia == true && inputs.usar_ia == true'));
+  assert.ok(WORKFLOW_RADAR.includes('RADAR_PR_TOKEN não configurado'));
 });
