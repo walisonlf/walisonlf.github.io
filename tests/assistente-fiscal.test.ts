@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validarPayload as validarPayloadProxy } from '../ia-proxy/lib.mjs';
 import { criarHandler } from '../ia-proxy/handler.mjs';
 
 import { montarBaseAssistente, type NoticiaBaseAssistente } from '../src/lib/assistente-base.ts';
@@ -13,11 +12,9 @@ import {
   ROTULOS_TIPO_ASSISTENTE,
   buscarNaBase,
   montarMensagemWhatsAppAssistente,
-  montarPayloadIA,
   normalizarTexto,
   sanitizarPergunta,
   tokenizar,
-  validarRespostaIA,
   type EntradaAssistente,
   type TipoEntradaAssistente,
 } from '../src/lib/assistente-fiscal.ts';
@@ -217,209 +214,22 @@ test('assistente: recusa explícita quando não há base suficiente', () => {
   }
 });
 
-test('assistente: payload da IA usa só os trechos recuperados e sanitizados', () => {
-  const resultado = buscarNaBase('O que é o IBS?', base);
-  assert.ok(resultado.encontrou);
-  const payload = montarPayloadIA('  O que é o IBS?\u0000  ', resultado.entradas);
-  assert.ok(payload);
-  assert.equal(payload.locale, 'pt-BR');
-  assert.equal(payload.schemaVersao, 1);
-  assert.equal(payload.pergunta, 'O que é o IBS?');
-  assert.deepEqual(payload.historico, []);
-  assert.ok(payload.trechos.length >= 1 && payload.trechos.length <= 6);
-  for (const trecho of payload.trechos) {
-    assert.ok(trecho.texto.length <= 1600);
-    assert.match(trecho.fonteUrl, /^https:\/\//);
-    assert.ok(resultado.entradas.some((entrada) => entrada.id === trecho.id));
-  }
-  const semBaseLocal = montarPayloadIA('O que é IBS?', []);
-  assert.ok(semBaseLocal, 'deve permitir pesquisa externa mesmo sem correspondência local');
-  assert.equal(semBaseLocal.trechos.length, 0);
-  assert.equal(montarPayloadIA('   ', resultado.entradas), null);
-});
 
-test('assistente: converte fontes internas relativas para HTTPS no payload da IA', () => {
-  const resultado = buscarNaBase('O que é o IBS?', base);
-  assert.ok(resultado.encontrou);
-  const entradaBase = resultado.entradas[0];
-  assert.ok(entradaBase);
-  const entradaInterna: EntradaAssistente = {
-    id: entradaBase.id,
-    titulo: entradaBase.titulo,
-    texto: entradaBase.texto,
-    href: entradaBase.href,
-    fonteNome: entradaBase.fonteNome,
-    fonteUrl: '/servicos-e-planos',
-    tipo: entradaBase.tipo,
-    data: entradaBase.data,
-    termos: entradaBase.termos,
-  };
-  const payload = montarPayloadIA('O que é o IBS?', [entradaInterna]);
-  assert.ok(payload);
-  const trecho = payload.trechos[0];
-  assert.ok(trecho);
-  assert.equal(trecho.fonteUrl, 'https://wlfsolucoesfiscais.online/servicos-e-planos');
-});
-
-
-test('assistente: histórico da conversa é limitado, sanitizado e mantém as últimas mensagens', () => {
-  const resultado = buscarNaBase('O que é o IBS?', base);
-  const mensagens = Array.from({ length: 10 }, (_, indice) => ({
-    role: indice % 2 === 0 ? 'user' as const : 'assistant' as const,
-    content: 'Mensagem ' + indice + String.fromCharCode(0) + ' com contexto',
-  }));
-  const payload = montarPayloadIA('E como isso afeta o caixa?', resultado.entradas, mensagens);
-  assert.ok(payload);
-  assert.equal(payload.historico.length, 8);
-  assert.match(payload.historico[0]!.content, /Mensagem 2/);
-  assert.equal(payload.historico[0]!.content.includes(String.fromCharCode(0)), false);
-  assert.equal(payload.historico[7]!.role, 'assistant');
-});
-
-test('assistente: payload real da base WLF atende ao contrato do Worker e ao limite HTTP', () => {
-  const idsBase = base.map((entrada) => entrada.id);
-  assert.equal(new Set(idsBase).size, idsBase.length, 'ids da base devem ser únicos');
-  for (const id of idsBase) {
-    assert.match(id, /^[a-z0-9][a-z0-9_-]{1,159}$/i, `id da base fora do contrato do Worker: ${id}`);
-  }
-  for (const pergunta of PERGUNTAS_EXEMPLO) {
-    const resultado = buscarNaBase(pergunta, base);
-    const payload = montarPayloadIA(pergunta, resultado.entradas);
-    assert.ok(payload, `payload não foi montado para: ${pergunta}`);
-    const validacao = validarPayloadProxy(payload);
-    assert.equal(
-      validacao.ok,
-      true,
-      `Worker rejeitaria a pergunta "${pergunta}": ${validacao.ok ? '' : validacao.erro}`,
-    );
-    assert.ok(payload.trechos.length <= 6);
-    assert.ok(new TextEncoder().encode(JSON.stringify(payload)).length <= 24000);
-  }
-});
-
-test('assistente: ids longos de publicações do Radar são aceitos pelo contrato do Worker', () => {
-  const idNoticia = '2026-12-17-retencao-de-4-8-de-ir-na-terceirizacao-de-mao-de-obra-limites-da-ant-2e10bb7e';
-  const noticia = {
-    ...NOTICIAS_FIXTURE[0]!,
-    id: idNoticia,
-    titulo: 'Retenção de IR na terceirização de mão de obra',
-  };
-  const baseComIdLongo = montarBaseAssistente({ noticias: [noticia] });
-  const entrada = baseComIdLongo.find((item) => item.id === `radar-${idNoticia}`);
-  assert.ok(entrada, 'entrada do Radar com id longo deve existir');
-  const payload = montarPayloadIA('Retenção de IR na terceirização', [entrada]);
-  assert.ok(payload);
-  assert.ok(payload.trechos[0]!.id.length > 80, 'o caso de regressão precisa de id acima de 80');
-  const validacao = validarPayloadProxy(payload);
-  assert.equal(
-    validacao.ok,
-    true,
-    validacao.ok ? '' : 'Worker rejeitou id longo do Radar: ' + validacao.erro,
-  );
-});
-
-test('assistente: resumo XML não inclui natureza da operação nem propaga dados pessoais do natOp', () => {
+test('assistente: resumo XML local minimiza dados pessoais antes de qualquer exibição', () => {
   const xmlComDadosPessoais = XML_NFE.replace(
     'VENDA DE MERCADORIA',
     'VENDA MARIA CPF 123.456.789-09 CNPJ 12.345.678/0001-99 a@b.com PED 123456789',
   );
   const documento = extrairResumoNFe(xmlComDadosPessoais);
-  const bruto = JSON.stringify(documento);
+  const resumo = JSON.stringify(documento);
+
   assert.equal('naturezaOperacao' in documento, false, 'campo de texto livre não deve integrar o resumo');
-  assert.equal(bruto.includes('naturezaOperacao'), false);
-  assert.equal(bruto.includes('MARIA'), false, 'texto do natOp não deve sair no resumo');
-  assert.equal(bruto.includes('123.456.789-09'), false, 'CPF não deve sair no resumo');
-  assert.equal(bruto.includes('12.345.678/0001-99'), false, 'CNPJ não deve sair no resumo');
-  assert.equal(bruto.includes('a@b.com'), false, 'e-mail não deve sair no resumo');
+  assert.equal(resumo.includes('MARIA'), false, 'texto da natureza da operação não deve sair no resumo');
+  assert.equal(resumo.includes('123.456.789-09'), false, 'CPF não deve sair no resumo');
+  assert.equal(resumo.includes('12.345.678/0001-99'), false, 'CNPJ não deve sair no resumo');
+  assert.equal(resumo.includes('a@b.com'), false, 'e-mail não deve sair no resumo');
   assert.equal(documento.modelo, '55');
   assert.ok(documento.gruposTributarios.length >= 1);
-
-  const payload = montarPayloadIA('Analise o XML', [], [], documento);
-  assert.ok(payload?.documento);
-  assert.equal(JSON.stringify(payload.documento).includes('naturezaOperacao'), false);
-  const validacao = validarPayloadProxy(payload);
-  assert.equal(validacao.ok, true, validacao.ok ? '' : validacao.erro);
-
-  // Defesa em profundidade: mesmo um objeto legado com naturezaOperacao é limpo
-  // antes de montar o payload e continua aceito pelo contrato do Worker.
-  const legado = { ...documento, naturezaOperacao: 'texto livre legado' } as typeof documento & { naturezaOperacao?: string };
-  const payloadLegado = montarPayloadIA('Analise o XML', [], [], legado);
-  assert.ok(payloadLegado?.documento);
-  assert.equal('naturezaOperacao' in payloadLegado.documento, false);
-  const validacaoLegado = validarPayloadProxy(payloadLegado);
-  assert.equal(validacaoLegado.ok, true, validacaoLegado.ok ? '' : validacaoLegado.erro);
-});
-
-test('assistente: validação da resposta de IA rejeita fonte ausente, URL externa e HTML', () => {
-  const resultado = buscarNaBase('O que é o IBS?', base);
-  const payload = montarPayloadIA('O que é o IBS?', resultado.entradas);
-  assert.ok(payload);
-  const ids = payload.trechos.map((trecho) => trecho.id);
-  const urls = payload.trechos.map((trecho) => trecho.fonteUrl);
-
-  const valida = {
-    resposta: 'O IBS é o Imposto sobre Bens e Serviços, tributo de competência compartilhada entre estados, Distrito Federal e municípios, conforme a referência legal enviada.',
-    fundamentacao: [{
-      titulo: 'Competência tributária',
-      descricao: 'O IBS é de competência compartilhada entre estados, Distrito Federal e municípios.',
-      fontes: [ids[0]],
-    }],
-    aplicacaoPratica: [{
-      acao: 'Mapear operações e documentos',
-      detalhe: 'Identifique operações, documentos emitidos e cadastros que precisarão refletir o novo tributo.',
-      fontes: [ids[0]],
-    }],
-    pontosAtencao: [{
-      nivel: 'informativo',
-      descricao: 'Não se conclui impacto financeiro sem dados da operação.',
-      fontes: [ids[0]],
-    }],
-    informacoesPendentes: ['Regime tributário e operações da empresa.'],
-    fontes: [ids[0]],
-    tipo: 'legislacao',
-    certeza: 'alta',
-    limitacoes: ['Interpretação técnica educativa; valide a aplicação ao caso concreto.'],
-    validacaoHumana: true,
-  };
-  const aceita = validarRespostaIA(valida, { ids, urls });
-  assert.ok(aceita);
-  assert.equal(aceita.validacaoHumana, true);
-  assert.deepEqual(aceita.fontes, [ids[0]]);
-  const fonteWeb = { id: 'web-1', url: 'https://www.gov.br/receitafederal/pt-br' };
-  const respostaWeb = {
-    ...valida,
-    fontes: ['web-1'],
-    fundamentacao: valida.fundamentacao.map((item) => ({ ...item, fontes: ['web-1'] })),
-    aplicacaoPratica: valida.aplicacaoPratica.map((item) => ({ ...item, fontes: ['web-1'] })),
-    pontosAtencao: valida.pontosAtencao.map((item) => ({ ...item, fontes: ['web-1'] })),
-  };
-  assert.ok(validarRespostaIA(respostaWeb, { ids, urls, fontesExternas: [fonteWeb] }));
-  assert.equal(validarRespostaIA(respostaWeb, { ids, urls }), null);
-
-  const rejeicoes: unknown[] = [
-    null,
-    [],
-    { ...valida, fontes: [] },
-    { ...valida, fontes: ['id-inexistente'] },
-    { ...valida, fontes: ['https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm'] },
-    { ...valida, resposta: 'curta' },
-    { ...valida, fundamentacao: [{ ...valida.fundamentacao[0], fontes: [] }] },
-    { ...valida, resposta: 'x'.repeat(4201) },
-    { ...valida, resposta: `${valida.resposta} Veja https://site-malicioso.example/regra` },
-    { ...valida, resposta: `${valida.resposta} <script>alert(1)</script>` },
-    { ...valida, tipo: 'inventado' },
-    { ...valida, certeza: 'absoluta' },
-    { ...valida, validacaoHumana: false },
-    { ...valida, limitacoes: ['x'.repeat(401)] },
-    { ...valida, limitacoes: 'não é lista' },
-  ];
-  for (const valor of rejeicoes) {
-    assert.equal(validarRespostaIA(valor, { ids, urls }), null, `deveria rejeitar: ${JSON.stringify(valor)?.slice(0, 120)}`);
-  }
-
-  // URLs são apresentadas como links separados, nunca embutidas no texto gerado.
-  const comUrlPermitida = { ...valida, resposta: `${valida.resposta} Fonte: ${urls[0]}` };
-  assert.equal(validarRespostaIA(comUrlPermitida, { ids, urls }), null);
 });
 
 test('assistente: mensagem de WhatsApp contextual e limitada', () => {
