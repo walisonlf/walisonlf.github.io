@@ -34,7 +34,7 @@ aprovação registrada, o estado correto é permanecer local e em modo protegido
       (`git log --oneline main..HEAD`).
 - [ ] `main` local/origin ainda em `81c0d71` ou divergência conhecida e aprovada.
 - [ ] `npm ci` sem erros.
-- [ ] `npm run verify` **EXIT 0** (check + 230 testes + build + links + SEO).
+- [ ] `npm run verify` **EXIT 0** (checagem de tipos, todos os testes atuais, build, links, SEO e integridade das tabelas oficiais).
 - [ ] `npm audit --omit=dev` sem vulnerabilidades altas/críticas (idealmente 0).
 - [ ] `node --check tests/live-assistant-smoke.mjs` e
       `node --check tests/worker-privacy-smoke.mjs` OK.
@@ -124,8 +124,9 @@ Checklist objetivo (a executar pelo responsável ou por quem ele autorizar):
 
 - [ ] Home, `/ferramentas/`, `/ferramentas/assistente-fiscal/`, `/servicos-e-planos/`,
       `/radar-tributario/`, `/calendario-tributario/`, políticas e termos retornam HTTP 200.
-- [ ] 404 retorna 404; sitemap (149 URLs indexáveis), `robots.txt`, RSS (50 itens) e
-      `calendario.ics` (8 eventos) coerentes; `npm run check:links` e `check:seo` OK.
+- [ ] 404 retorna 404; sitemap e `robots.txt` coerentes com as páginas indexáveis; RSS e
+      `calendario.ics` geram conteúdo válido e atualizado; `npm run check:links` e
+      `npm run check:seo` OK.
 - [ ] Página do Assistente: banner de modo protegido, busca local com trechos/fontes,
       recusa honesta para pergunta fora da base, XML fictício com prévia/alertas/limpeza e
       **0 requisições externas** no painel de rede do navegador; nenhum consentimento de
