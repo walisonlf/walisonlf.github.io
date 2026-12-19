@@ -278,6 +278,7 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
   assert.ok(FONTES_MONITORADAS.length >= 5);
   assert.ok(fonteMonitorada('cfop'));
   assert.ok(fonteMonitorada('cfop-ajuste-39-25'));
+  assert.ok(fonteMonitorada('nfse-anexo-c-indop-ibscbs'));
   assert.equal(fonteMonitorada('sped')?.accept, 'text/html', 'SPED deve solicitar a página HTML de visualização do PDF, não o binário');
   assert.equal(fonteMonitorada('sped')?.timeoutMs, 60000, 'SPED precisa de janela maior para resposta oficial');
   assert.equal(fonteMonitorada('sped')?.tentativas, 2, 'SPED deve repetir uma vez em falha transitória');
@@ -355,10 +356,26 @@ test('Scripts · Fontes: avalia respostas sem rede e mantém monitoramento somen
   assert.equal(spedAntigo.ok, false, 'monitor não deve aceitar guia antigo como se fosse 3.2.5');
   const nfseAtual = avaliarRespostaFonte('nfse', {
     status: 200,
-    texto: '<html><h1>Documentação Atual (Produção)</h1><p>Ambientes v1.01 e v1.02</p></html>',
+    texto: '<html><h1>Documentação Atual (Produção)</h1><p>Ambientes v1.01 e v1.02: NT004+NT007 e NT009</p></html>',
     contentType: 'text/html',
   });
   assert.equal(nfseAtual.ok, true);
+  const nfseSemNT009 = avaliarRespostaFonte('nfse', {
+    status: 200,
+    texto: '<html><h1>Documentação Atual (Produção)</h1><p>Ambientes v1.01 e v1.02</p></html>',
+  });
+  assert.equal(nfseSemNT009.ok, false, 'monitor exige confirmação explícita do leiaute 1.02/NT009');
+  const nfseAnexo = avaliarRespostaFonte('nfse-anexo-c-indop-ibscbs', {
+    status: 200,
+    texto: '<html><h1>anexo-c-indop-ibscbs-snnfse-v1.01.xlsx</h1><p>Publicado em 14/08/2026</p><p>Modificado em 25/11/2026</p></html>',
+    contentType: 'text/html',
+  });
+  assert.equal(nfseAnexo.ok, true);
+  const nfseAnexoAntigo = avaliarRespostaFonte('nfse-anexo-c-indop-ibscbs', {
+    status: 200,
+    texto: '<html><h1>Anexo antigo sem versão</h1><p>Modificado em 25/11/2026</p></html>',
+  });
+  assert.equal(nfseAnexoAntigo.ok, false, 'monitor não aceita anexo sem identificação da versão oficial');
   const nfseSemVersoes = avaliarRespostaFonte('nfse', {
     status: 200,
     texto: '<html><h1>Documentação técnica antiga</h1><p>NFS-e</p></html>',

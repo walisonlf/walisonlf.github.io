@@ -137,7 +137,10 @@ test('Registro central: metadados completos, fontes oficiais e histórico', () =
 
   assert.ok(FONTES_OFICIAIS_PENDENTES.length >= 3);
   const pendentes = new Set(FONTES_OFICIAIS_PENDENTES.map((item) => item.id));
-  for (const id of ['cfop', 'sped', 'nfse']) assert.ok(pendentes.has(id), id);
+  for (const id of ['cfop', 'sped', 'nfse', 'nfse-anexo-c-indop-ibscbs']) assert.ok(pendentes.has(id), id);
+  const anexoIndop = FONTES_OFICIAIS_PENDENTES.find((fonte) => fonte.id === 'nfse-anexo-c-indop-ibscbs');
+  assert.match(anexoIndop?.url ?? '', /anexo-c-indop-ibscbs-snnfse-v1\.01\.xlsx$/);
+  assert.match(anexoIndop?.motivo ?? '', /é usado como regra automática pela WLF/);
   for (const fonte of FONTES_OFICIAIS_PENDENTES) {
     assert.match(fonte.url, /^https?:\/\//);
     assert.ok(fonte.motivo.length > 20);

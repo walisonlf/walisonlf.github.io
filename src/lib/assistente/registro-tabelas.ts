@@ -228,13 +228,13 @@ export const REGISTRO_TABELAS_OFICIAIS: RegistroTabelaOficial[] = [
 export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
   {
     id: 'cfop',
-    nome: 'Tabela de CFOP (Código Fiscal de Operações e Prestações)',
-    orgao: 'CONFAZ — Conselho Nacional de Política Fazendária',
-    url: 'https://www.sefaz.pb.gov.br/legislacao/35-decretos-estaduais/59-icms/361-icms-2024/14898-decreto-n-45-126-de-31-de-maio-de-2024',
+    nome: 'Tabela de CFOP e Informe Técnico 2023.002 v2.10',
+    orgao: 'CONFAZ — Conselho Nacional de Política Fazendária · Portal Nacional NF-e',
+    url: 'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=%2FNJarYc9nus%3D',
     situacao: 'nao-integrada',
-    motivo: 'A referência normativa principal é o Anexo II do CONFAZ na redação do Ajuste SINIEF 03/2024 (efeitos desde 01/06/2024). Para disponibilidade pública e contingência, também é monitorada a reprodução oficial do Anexo 07 pela SEFAZ-PB (Decreto 45.126/2024). A alteração do CFOP 7.667 pelo Ajuste SINIEF 39/2025, com efeitos desde 01/02/2026, é monitorada com fallback para o Decreto SEFAZ-PB nº 47.809/2026. A tabela completa, com datas de início/fim e indicadores por documento, ainda não está integrada como base local.',
-    usoAtual: 'A plataforma confere formato, tipo de operação (entrada/saída) e abrangência (interna, interestadual ou exterior) do CFOP, sem afirmar existência, vigência histórica ou adequação do código à operação.',
-    verificadoEm: '2026-12-18',
+    motivo: 'O Portal Nacional da NF-e lista a Tabela de CFOP publicada em 04/09/2026. O Informe Técnico 2023.002 v2.10 (setembro/2026) documenta os campos de vigência, indicadores por documento e as colunas Título/Descrição; estas duas últimas têm finalidade informativa e não alteram os indicadores nem as hipóteses de uso. A relação dos códigos e descrições continua vinculada ao Anexo II do Convênio SINIEF s/nº e seus Ajustes. O arquivo tabular completo, com início/fim de vigência e indicadores, ainda não foi importado e validado como base local. O monitoramento também mantém a redação do Ajuste SINIEF 03/2024 e a alteração pontual do CFOP 7.667 pelo Ajuste SINIEF 39/2025.',
+    usoAtual: 'A plataforma confere somente formato, tipo de operação (entrada/saída) e abrangência (interna, interestadual ou exterior) do CFOP; não afirma existência, vigência histórica, permissão por documento ou adequação do código à operação.',
+    verificadoEm: '2026-12-19',
   },
   {
     id: 'cfop-ajuste-39-25',
@@ -262,9 +262,19 @@ export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
     orgao: 'Ministério da Fazenda — Portal NFS-e',
     url: 'https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/',
     situacao: 'nao-integrada',
-    motivo: 'A documentação oficial de produção informa dois ambientes paralelos: leiautes 1.01 (NT004+NT007) e 1.02 (NT009). A WLF ainda não implementa validação local por XSD, regras de negócio ou grupos IBS/CBS da NFS-e.',
-    usoAtual: 'A leitura local atual cobre XML de NF-e modelo 55; NFS-e não é validada nesta versão. A referência oficial monitorada distingue as versões de produção.',
-    verificadoEm: '2026-12-18',
+    motivo: 'A documentação atual de produção, modificada em 18/12/2026, informa dois endpoints paralelos: leiaute 1.01 (NT004+NT007) e 1.02 (NT009). A WLF ainda não implementa validação local por XSD, regras de negócio ou grupos IBS/CBS da NFS-e; os artefatos de homologação não são tratados como produção.',
+    usoAtual: 'A leitura local atual cobre XML de NF-e modelo 55; NFS-e não é validada nesta versão. O monitoramento distingue documentação de produção de material de homologação.',
+    verificadoEm: '2026-12-19',
+  },
+  {
+    id: 'nfse-anexo-c-indop-ibscbs',
+    nome: 'Anexo C — Indicadores INDOP IBS/CBS da NFS-e Nacional v1.01',
+    orgao: 'Ministério da Fazenda — Portal Nacional da NFS-e',
+    url: 'https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/anexo-c-indop-ibscbs-snnfse-v1.01.xlsx',
+    situacao: 'nao-integrada',
+    motivo: 'O Portal Nacional publica o Anexo C em XLSX, versão v1.01, com metadados atualizados em 25/11/2026. A referência é comum aos documentos de produção; o arquivo ainda não foi extraído, versionado com hash ou submetido a testes de consistência. Portanto, nenhum código INDOP deste anexo é usado como regra automática pela WLF.',
+    usoAtual: 'Referência oficial para consulta manual e acompanhamento. Não existe validação automática de NFS-e nem regra local baseada neste XLSX.',
+    verificadoEm: '2026-12-19',
   },
 ];
 
