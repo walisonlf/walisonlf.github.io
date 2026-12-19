@@ -153,7 +153,7 @@ for (const file of files) {
     erros.push(`${pagina.route}: JSON-LD sem organização`);
   } else {
     const logoUrl = typeof organizacao.logo === 'string' ? organizacao.logo : organizacao.logo?.url;
-    if (logoUrl !== SITE + '/marca/wlf-logo-completo-2026-12.png') {
+    if (logoUrl !== SITE + '/marca/wlf-logo-completo-2026-12.webp') {
       erros.push(`${pagina.route}: logo do JSON-LD inválido (${logoUrl || 'ausente'})`);
     }
     const sameAs = Array.isArray(organizacao.sameAs) ? organizacao.sameAs : [];
