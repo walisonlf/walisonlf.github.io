@@ -362,6 +362,11 @@ function iniciarAssistente(): void {
   const pesquisaBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-pesquisar-externo]');
   const pesquisaStatus = raiz.querySelector<HTMLElement>('[data-assistente-pesquisa-status]');
   const pesquisaResultados = raiz.querySelector<HTMLElement>('[data-assistente-pesquisa-resultados]');
+  const iaEndpoint = raiz.dataset.assistenteIaEndpoint ?? '';
+  const iaConsentimento = raiz.querySelector<HTMLInputElement>('[data-assistente-ia-consentimento]');
+  const iaGerarBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-ia-gerar]');
+  const iaStatus = raiz.querySelector<HTMLElement>('[data-assistente-ia-status]');
+  const iaResposta = raiz.querySelector<HTMLElement>('[data-assistente-ia-resposta]');
 
   const arquivoXmlInput = raiz.querySelector<HTMLInputElement>('[data-assistente-xml]');
   const arquivoXmlStatus = raiz.querySelector<HTMLElement>('[data-assistente-xml-status]');
@@ -397,6 +402,8 @@ function iniciarAssistente(): void {
   let sequenciaLeituraCsv = 0;
   let sequenciaLeituraSped = 0;
   let controladorPesquisa: AbortController | null = null;
+  let controladorIA: AbortController | null = null;
+  let ultimaConsulta: ResultadoConsulta | null = null;
 
   function atualizarContador(): void {
     if (contador) contador.textContent = (campo?.value.length ?? 0) + '/' + LIMITE_TEXTO_USUARIO;
@@ -675,6 +682,183 @@ function iniciarAssistente(): void {
   }
 
 
+  function limparIAAoEditar(): void {
+    controladorIA?.abort();
+    controladorIA = null;
+    ultimaConsulta = null;
+    if (iaConsentimento) iaConsentimento.checked = false;
+    if (iaResposta) {
+      iaResposta.replaceChildren();
+      iaResposta.hidden = true;
+    }
+    if (iaStatus) {
+      iaStatus.textContent = '';
+      iaStatus.hidden = true;
+      iaStatus.setAttribute('aria-busy', 'false');
+      iaStatus.classList.remove('assistente-pesquisa-publica__status--ok', 'assistente-pesquisa-publica__status--erro');
+    }
+    atualizarBotaoIA();
+  }
+
+  function atualizarBotaoIA(): void {
+    if (!iaGerarBtn) return;
+    iaGerarBtn.disabled = !iaEndpoint
+      || !iaConsentimento?.checked
+      || !ultimaConsulta?.encontrou
+      || !ultimaConsulta.entradas.length;
+  }
+
+  function renderizarRespostaIA(valor: Record<string, unknown>, entradas: ResultadoConsulta['entradas']): void {
+    if (!iaResposta) return;
+    iaResposta.replaceChildren();
+    const titulo = elemento('h4', 'assistente-bloco-titulo', 'Resposta gerada pela IA WLF');
+    iaResposta.append(titulo);
+    if (typeof valor.resposta === 'string') {
+      iaResposta.append(elemento('p', 'assistente-secao-resposta__texto', valor.resposta));
+    }
+    const secoes = [
+      { chave: 'fundamentacao', titulo: 'Fundamentação' },
+      { chave: 'aplicacaoPratica', titulo: 'Aplicação prática' },
+      { chave: 'pontosAtencao', titulo: 'Pontos de atenção' },
+    ] as const;
+    const idsUsados = new Set<string>();
+    for (const secao of secoes) {
+      const itens = valor[secao.chave];
+      if (!Array.isArray(itens) || itens.length === 0) continue;
+      const bloco = elemento('section', 'assistente-secao-resposta');
+      bloco.append(elemento('h5', 'assistente-bloco-titulo', secao.titulo));
+      const lista = elemento('ul', 'assistente-lista');
+      for (const bruto of itens.slice(0, 4)) {
+        if (!bruto || typeof bruto !== 'object') continue;
+        const item = bruto as Record<string, unknown>;
+        const texto = secao.chave === 'fundamentacao'
+          ? [item.titulo, item.descricao].filter((parte) => typeof parte === 'string').join(' — ')
+          : secao.chave === 'aplicacaoPratica'
+            ? [item.acao, item.detalhe].filter((parte) => typeof parte === 'string').join(' — ')
+            : [item.nivel, item.descricao].filter((parte) => typeof parte === 'string').join(': ');
+        if (texto) lista.append(elemento('li', '', texto));
+        if (Array.isArray(item.fontes)) {
+          for (const id of item.fontes) if (typeof id === 'string') idsUsados.add(id);
+        }
+      }
+      if (lista.childElementCount) bloco.append(lista);
+      iaResposta.append(bloco);
+    }
+    if (Array.isArray(valor.informacoesPendentes) && valor.informacoesPendentes.length) {
+      const bloco = elemento('section', 'assistente-pendencias');
+      bloco.append(elemento('h5', 'assistente-bloco-titulo', 'Informações que ainda faltam'));
+      const lista = elemento('ul', 'assistente-lista');
+      for (const item of valor.informacoesPendentes.slice(0, 5)) {
+        if (typeof item === 'string') lista.append(elemento('li', '', item));
+      }
+      bloco.append(lista);
+      iaResposta.append(bloco);
+    }
+    const fontes = Array.isArray(valor.fontes) ? valor.fontes.filter((id): id is string => typeof id === 'string') : [];
+    const ids = new Set([...idsUsados, ...fontes]);
+    const referencias = entradas.filter((entrada) => ids.has(entrada.id));
+    if (referencias.length) {
+      const bloco = elemento('section', 'assistente-fontes');
+      bloco.append(elemento('h5', 'assistente-bloco-titulo', 'Fontes utilizadas'));
+      const lista = elemento('ul', 'assistente-lista');
+      for (const fonte of referencias) {
+        const item = elemento('li');
+        item.append(elemento('strong', '', fonte.titulo + ' — ' + fonte.fonteNome + '. '));
+        const link = criarLink(fonte.fonteUrl, 'Abrir fonte', true);
+        if (link) item.append(link);
+        lista.append(item);
+      }
+      bloco.append(lista);
+      iaResposta.append(bloco);
+    }
+    const limitacoes = Array.isArray(valor.limitacoes) ? valor.limitacoes : [];
+    if (limitacoes.length) {
+      const bloco = elemento('section', 'assistente-limitacoes-bloco');
+      bloco.append(elemento('h5', 'assistente-bloco-titulo', 'Limitações'));
+      const lista = elemento('ul', 'assistente-lista');
+      for (const item of limitacoes.slice(0, 5)) if (typeof item === 'string') lista.append(elemento('li', '', item));
+      bloco.append(lista);
+      iaResposta.append(bloco);
+    }
+    iaResposta.append(elemento('p', 'assistente-pesquisa-publica__nota',
+      'Conteúdo gerado por IA. A validação do formato e das citações não garante interpretação jurídica correta. Confira a legislação vigente e valide a aplicação com profissional responsável.'));
+    iaResposta.hidden = false;
+  }
+
+  async function gerarRespostaIA(): Promise<void> {
+    const consulta = ultimaConsulta;
+    if (!iaEndpoint || !iaConsentimento?.checked || !consulta?.encontrou || consulta.entradas.length === 0) return;
+    // Consentimento de uso único: desmarcar antes da primeira transmissão.
+    iaConsentimento.checked = false;
+    controladorIA?.abort();
+    const controlador = new AbortController();
+    controladorIA = controlador;
+    const temporizador = window.setTimeout(() => controlador.abort(), 45000);
+    if (iaGerarBtn) iaGerarBtn.disabled = true;
+    if (iaStatus) {
+      iaStatus.textContent = 'Enviando somente a pergunta e os trechos públicos selecionados ao serviço de IA…';
+      iaStatus.hidden = false;
+      iaStatus.setAttribute('aria-busy', 'true');
+      iaStatus.classList.remove('assistente-pesquisa-publica__status--ok', 'assistente-pesquisa-publica__status--erro');
+    }
+    if (iaResposta) {
+      iaResposta.replaceChildren();
+      iaResposta.hidden = true;
+    }
+    const trechos = consulta.entradas.slice(0, 6).map((entrada) => ({
+      id: entrada.id,
+      titulo: entrada.titulo,
+      texto: entrada.texto,
+      tipo: entrada.tipo,
+      data: entrada.data,
+      fonteNome: entrada.fonteNome,
+      fonteUrl: entrada.fonteUrl,
+    }));
+    const payload = { pergunta: consulta.pergunta, trechos, locale: 'pt-BR', schemaVersao: 1 };
+    try {
+      const resposta = await fetch(iaEndpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controlador.signal,
+      });
+      const dados: unknown = await resposta.json().catch(() => null);
+      if (!dados || typeof dados !== 'object') throw new Error('Resposta inválida do serviço de IA.');
+      const objeto = dados as Record<string, unknown>;
+      if (!resposta.ok || !objeto.resposta || typeof objeto.resposta !== 'object') {
+        const mensagens: Record<string, string> = {
+          ia_temporariamente_desativada: 'A IA está temporariamente indisponível. A consulta local continua funcionando.',
+          limitador_indisponivel: 'A IA foi bloqueada porque o controle de segurança está indisponível.',
+          limite_excedido: 'Limite temporário de consultas atingido. Aguarde antes de tentar novamente.',
+          fontes_locais_insuficientes: 'Não há referências locais suficientes para gerar uma resposta fundamentada.',
+        };
+        const codigo = typeof objeto.erro === 'string' ? objeto.erro : '';
+        throw new Error(mensagens[codigo] ?? 'Não foi possível gerar a resposta. Tente novamente mais tarde.');
+      }
+      renderizarRespostaIA(objeto.resposta as Record<string, unknown>, consulta.entradas);
+      if (iaStatus) {
+        iaStatus.textContent = 'Resposta gerada. Confira as fontes, a vigência e as limitações antes de aplicar.';
+        iaStatus.classList.add('assistente-pesquisa-publica__status--ok');
+      }
+    } catch (erro) {
+      if (controladorIA !== controlador) return;
+      const mensagem = erro instanceof Error && erro.name !== 'AbortError'
+        ? erro.message
+        : 'A geração foi interrompida ou excedeu o tempo limite.';
+      if (iaStatus) {
+        iaStatus.textContent = mensagem;
+        iaStatus.classList.add('assistente-pesquisa-publica__status--erro');
+      }
+    } finally {
+      window.clearTimeout(temporizador);
+      if (controladorIA === controlador) {
+        controladorIA = null;
+        if (iaStatus) iaStatus.setAttribute('aria-busy', 'false');
+        atualizarBotaoIA();
+      }
+    }
+  }
+
   function consultar(pergunta: string, rolar: boolean): void {
     const perguntaLimpa = sanitizarPergunta(pergunta);
     if (!perguntaLimpa) {
@@ -689,6 +873,8 @@ function iniciarAssistente(): void {
     }
 
     const resultado = buscarNaBase(perguntaLimpa, base, { limite: 6 });
+    ultimaConsulta = resultado;
+    atualizarBotaoIA();
     if (resultadoEl) resultadoEl.hidden = false;
     if (ecoEl) ecoEl.textContent = 'Pergunta atual: ' + resultado.pergunta;
     if (respostaEl) {
@@ -1393,7 +1579,10 @@ function iniciarAssistente(): void {
   campo?.addEventListener('input', () => {
     atualizarContador();
     limparPesquisaAoEditar();
+    limparIAAoEditar();
   });
+  iaConsentimento?.addEventListener('change', atualizarBotaoIA);
+  iaGerarBtn?.addEventListener('click', () => { void gerarRespostaIA(); });
   pesquisaConsentimento?.addEventListener('change', atualizarBotaoPesquisa);
   pesquisaBtn?.addEventListener('click', () => { void pesquisarFontesPublicas(); });
   raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-resultado-filtro]').forEach((botao) => {
@@ -1470,6 +1659,7 @@ function iniciarAssistente(): void {
 
   atualizarContador();
   atualizarBotaoPesquisa();
+  atualizarBotaoIA();
   renderizarWorkspace();
 
   try {
