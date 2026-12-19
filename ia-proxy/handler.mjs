@@ -560,6 +560,15 @@ export function criarHandler({
       return responder(400, { erro: 'json_invalido' }, cors.headers);
     }
 
+    // O contrato público controlado aceita somente pergunta e trechos públicos.
+    // Histórico, documentos e qualquer campo extra são rejeitados no servidor,
+    // mesmo que um cliente modificado tente enviá-los.
+    const camposPermitidos = new Set(['pergunta', 'trechos', 'locale', 'schemaVersao']);
+    if (!body || typeof body !== 'object' || Array.isArray(body)
+      || Object.keys(body).some((campo) => !camposPermitidos.has(campo))) {
+      return responder(400, { erro: 'campos_nao_permitidos' }, cors.headers);
+    }
+
     const validacao = validarPayload(body);
     if (!validacao.ok) {
       return responder(400, { erro: 'payload_invalido', detalhe: validacao.erro }, cors.headers);
