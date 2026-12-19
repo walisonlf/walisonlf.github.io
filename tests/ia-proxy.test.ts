@@ -563,11 +563,11 @@ test('proxy: normaliza variações de nomes da saída sem enfraquecer validaçã
   assert.equal(tipoInterpretacao.tipo, 'analise_juridica');
 });
 
-test('proxy: handler encaminha resumo fiscal de NF-e e retorna metadados seguros', async () => {
-  let corpoEnviado: any = null;
+test('proxy: rota pública controlada rejeita resumo de NF-e e não chama o provedor', async () => {
+  let chamadasProvedor = 0;
   const handler = criarHandler({
-    fetchImpl: async (_url: RequestInfo | URL, init?: RequestInit) => {
-      corpoEnviado = JSON.parse(String(init?.body));
+    fetchImpl: async () => {
+      chamadasProvedor += 1;
       return respostaProvedor(JSON.stringify(SAIDA));
     },
     env: ENV,
@@ -577,18 +577,9 @@ test('proxy: handler encaminha resumo fiscal de NF-e e retorna metadados seguros
     { ...PAYLOAD, documento: DOCUMENTO_NFE },
     { origins: 'https://wlfsolucoesfiscais.online' },
   ));
-  assert.equal(resposta.status, 200);
-  assert.ok(corpoEnviado.messages[1].content.includes('documentoFiscal'));
-  assert.ok(corpoEnviado.messages[1].content.includes('12345678'));
-  assert.ok(!corpoEnviado.messages[1].content.includes('00000000000000'));
-  const json = await resposta.json();
-  assert.deepEqual(json.documentoRecebido, {
-    tipo: 'NFE_XML',
-    modelo: '55',
-    quantidadeItens: 2,
-    gruposTributariosEnviados: 1,
-    gruposTributariosOmitidos: 0,
-  });
+  assert.equal(resposta.status, 400);
+  assert.equal((await resposta.json()).erro, 'campos_nao_permitidos');
+  assert.equal(chamadasProvedor, 0, 'resumo fiscal de XML não pode chegar ao modelo');
 });
 
 test('proxy: handler responde com saída validada e não expõe a chave', async () => {
