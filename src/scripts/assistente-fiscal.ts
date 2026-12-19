@@ -867,6 +867,7 @@ function iniciarAssistente(): void {
       return;
     }
     limparErro();
+    limparIAAoEditar();
     if (base.length === 0) {
       mostrarErro('Não foi possível carregar as referências desta página. Recarregue e tente novamente.');
       return;
@@ -1606,7 +1607,8 @@ function iniciarAssistente(): void {
       if (campo) campo.value = (botao.dataset.assistenteExemplo ?? '').slice(0, LIMITE_TEXTO_USUARIO);
       atualizarContador();
       limparPesquisaAoEditar();
-        limparErro();
+      limparIAAoEditar();
+      limparErro();
       campo?.focus();
     });
   });
@@ -1616,7 +1618,10 @@ function iniciarAssistente(): void {
     consultar(campo?.value ?? '', true);
   });
 
-  limparBtn?.addEventListener('click', limparTudo);
+  limparBtn?.addEventListener('click', () => {
+    limparTudo();
+    limparIAAoEditar();
+  });
   imprimirBtn?.addEventListener('click', () => window.print());
   workspaceLimparBtn?.addEventListener('click', limparAnalise);
 
