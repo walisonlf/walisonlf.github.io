@@ -93,14 +93,26 @@ function respostasReformaCompletas(): Record<string, string> {
   return dados;
 }
 
-test('Segurança · pesquisa pública é separada e a IA generativa não existe no cliente', () => {
-  assert.doesNotMatch(PAGINA_ASSISTENTE, /PUBLIC_IA_ENABLED|data-assistente-ia|Workers AI|IA generativa/i);
-  assert.doesNotMatch(SCRIPT_ASSISTENTE, /data-assistente-ia|solicitarIA|montarPayloadIA|validarRespostaIA|iaEndpoint|fetch\(iaEndpoint/);
+test('Segurança · IA controlada exige consentimento por geração e envia somente pergunta e trechos públicos', () => {
+  assert.match(PAGINA_ASSISTENTE, /PUBLIC_IA_ENABLED/);
+  assert.match(PAGINA_ASSISTENTE, /data-assistente-ia/);
+  assert.match(PAGINA_ASSISTENTE, /Cloudflare Workers AI/);
+  assert.match(SCRIPT_ASSISTENTE, /data-assistente-ia-consentimento/);
+  assert.match(SCRIPT_ASSISTENTE, /fetch\(iaEndpoint/);
+  assert.match(SCRIPT_ASSISTENTE, /const payload = \{ pergunta: consulta\.pergunta, trechos, locale: 'pt-BR', schemaVersao: 1 \}/);
+  assert.match(SCRIPT_ASSISTENTE, /limparIAAoEditar/);
   assert.doesNotMatch(SCRIPT_ASSISTENTE, /historicoConversa|contextoDoTurno/);
 
-  const inicio = PAGINA_ASSISTENTE.indexOf('data-assistente-pesquisa-consentimento');
-  assert.notEqual(inicio, -1, 'Consentimento da pesquisa pública não encontrado.');
-  const trechoPesquisa = PAGINA_ASSISTENTE.slice(inicio - 180, inicio + 620);
+  const inicio = PAGINA_ASSISTENTE.indexOf('data-assistente-ia-consentimento');
+  assert.notEqual(inicio, -1, 'Consentimento da IA não encontrado.');
+  const trechoIA = PAGINA_ASSISTENTE.slice(inicio - 160, inicio + 560);
+  assert.match(trechoIA, /type="checkbox"/);
+  assert.equal(trechoIA.includes('checked'), false, 'A IA não pode vir pré-autorizada.');
+  assert.match(trechoIA, /somente a pergunta atual e até seis trechos públicos/i);
+
+  const inicioPesquisa = PAGINA_ASSISTENTE.indexOf('data-assistente-pesquisa-consentimento');
+  assert.notEqual(inicioPesquisa, -1, 'Consentimento da pesquisa pública não encontrado.');
+  const trechoPesquisa = PAGINA_ASSISTENTE.slice(inicioPesquisa - 180, inicioPesquisa + 620);
   assert.match(trechoPesquisa, /type="checkbox"/);
   assert.equal(trechoPesquisa.includes('checked'), false, 'A pesquisa externa não pode vir pré-autorizada.');
   assert.match(trechoPesquisa, /somente o texto desta pergunta/i);
