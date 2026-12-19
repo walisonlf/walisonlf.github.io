@@ -43,7 +43,7 @@ aprovação registrada, o estado correto é permanecer local e em modo protegido
 - [ ] Nenhum `.env` rastreado ou incluído em commit.
 - [ ] Secrets/variáveis existentes nos ambientes GitHub/Cloudflare conferidos pelo
       responsável (sem imprimir valores): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
-      `RADAR_PR_TOKEN` (se quiser publicação automática do Radar via PR), `AI_API_KEY`
+      `RADAR_PR_TOKEN` (opcional; o `GITHUB_TOKEN` é o fallback padrão do Radar), `AI_API_KEY`
       (somente se existir contrato para o Radar; não é necessária para o modo protegido do
       Assistente).
 
