@@ -32,10 +32,12 @@ function arquivoIcms(opcoes: { indOper?: string; cfop?: string; cst?: string; in
 function arquivoContribuicoes(opcoes: { cstPis?: string; cstCofins?: string; comC100?: boolean } = {}): string {
   const { cstPis = '01', cstCofins = '01', comC100 = true } = opcoes;
   const registros: string[] = [];
-  registros.push(linha('0000', '010', '0', '', '', '', '01/01/2026', '31/01/2026', 'EMPRESA TESTE', '12345678000199', 'SP', '3550308', '', '1', '0'));
+  // Registro 0000 oficial da EFD-Contribuições: campos 06/07 = DT_INI/DT_FIN.
+  registros.push(linha('0000', '010', '0', '', '', '01/01/2026', '31/01/2026', 'EMPRESA TESTE', '12345678000199', 'SP', '3550308', '', '0', '1'));
   registros.push(linha('0001', '0'));
   if (comC100) registros.push(linha('C100', '1', '0', 'PART', '55', '00', '1', '123', '', '01/01/2026', '01/01/2026', '100'));
-  const item = new Array<string>(14).fill('');
+  // C170 possui 37 campos. CST_PIS é o campo 25 e CST_COFINS o campo 31.
+  const item = new Array<string>(37).fill('');
   item[0] = 'C170';
   item[1] = '1';
   item[2] = 'PROD';
@@ -44,8 +46,10 @@ function arquivoContribuicoes(opcoes: { cstPis?: string; cstCofins?: string; com
   item[6] = '100';
   item[7] = '0';
   item[8] = '0';
-  item[9] = cstPis;
-  item[14] = cstCofins;
+  item[9] = '000'; // CST_ICMS (campo 10), não confundir com CST PIS/Cofins
+  item[14] = '0'; // VL_ICMS (campo 15)
+  item[24] = cstPis; // campo 25
+  item[30] = cstCofins; // campo 31
   registros.push(linha(...item));
   registros.push(linha('C990', '4'));
   registros.push(linha('9999', String(registros.length + 1)));
@@ -83,6 +87,16 @@ test('SPED: detecção de EFD-Contribuições e validação de CST de PIS/COFINS
 
   const cofinsInvalido = analisarArquivoSped(arquivoContribuicoes({ cstCofins: '' }));
   assert.equal(cofinsInvalido.achados.length, 1);
+  assert.equal(cofinsInvalido.achados[0]?.campo, 'C170.CST_PIS/CST_COFINS');
+
+  const pisInvalido = analisarArquivoSped(arquivoContribuicoes({ cstPis: 'XX' }));
+  assert.equal(pisInvalido.achados.length, 1);
+  assert.equal(pisInvalido.achados[0]?.campo, 'C170.CST_PIS/CST_COFINS');
+
+  const cstIcmsEValorIcmsNaoSaoCstContribuicao = analisarArquivoSped(
+    arquivoContribuicoes({ cstPis: '01', cstCofins: '01' }),
+  );
+  assert.deepEqual(cstIcmsEValorIcmsNaoSaoCstContribuicao.achados, []);
 });
 
 test('SPED: CFOP fora de contexto gera divergência própria, distinta de erro de formato', () => {
