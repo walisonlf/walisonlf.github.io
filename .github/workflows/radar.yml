@@ -44,7 +44,7 @@ jobs:
   coletar:
     name: Coletar e publicar notícias
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -114,30 +114,24 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Validar tipos e testes antes de propor PR
+      - name: Validar integralmente o site antes de propor PR
         if: steps.commit.outputs.changed == 'true'
-        run: |
-          npm run check
-          npm run test
-
-      - name: Verificar token de automação de PR
-        id: pr-token
-        if: steps.commit.outputs.changed == 'true'
+        run: npm run verify
         env:
-          RADAR_PR_TOKEN: ${{ secrets.RADAR_PR_TOKEN }}
-        run: |
-          if [ -n "$RADAR_PR_TOKEN" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::RADAR_PR_TOKEN não configurado. As alterações do Radar não serão publicadas automaticamente; nenhum push será feito em main."
-            echo "available=false" >> "$GITHUB_OUTPUT"
-          fi
+          SITE_URL: https://wlfsolucoesfiscais.online
+          PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
+          PUBLIC_IA_ENABLED: 'false'
+
+      - name: Validar configuração e bundle do Worker sem publicar
+        if: steps.commit.outputs.changed == 'true'
+        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
 
       - name: Abrir ou atualizar PR do Radar
-        if: steps.commit.outputs.changed == 'true' && steps.pr-token.outputs.available == 'true'
+        if: steps.commit.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v8.1.4
         with:
-          token: ${{ secrets.RADAR_PR_TOKEN }}
+          # RADAR_PR_TOKEN opcional: quando ausente, usa GITHUB_TOKEN; a validação completa já ocorreu acima.
+          token: ${{ secrets.RADAR_PR_TOKEN || github.token }}
           branch: automation/radar-update
           base: main
           delete-branch: false
@@ -146,8 +140,10 @@ jobs:
           body: |
             Atualização automática do Radar Tributário.
 
+            Validação integral executada antes da abertura: tipos, testes, tabelas oficiais, build, links, SEO e dry-run do Worker.
+
             Revise fontes, datas, natureza, status de verificação e resumos antes do merge.
-            Itens parciais ou não verificados não devem ser tratados como confirmação normativa.
+            Itens parciais ou não verificados não devem ser tratados como confirmação normativa. Este PR nunca é mesclado automaticamente.
           add-paths: |
             src/content/news/**
             radar/state.json
