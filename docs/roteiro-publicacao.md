@@ -75,8 +75,9 @@ git diff --check
 git status --short
 ```
 
-Resultado esperado: `verify` EXIT 0, 230 testes, 152 páginas, 7.194 links, SEO OK, zero
-segredos. Salvar a saída em evidência local (ex.: `verify-final.log`).
+Resultado esperado: `verify` EXIT 0 em todos os testes, páginas e referências atuais, SEO
+sem avisos bloqueantes e tabelas oficiais íntegras; zero segredos no diff. Salvar a saída
+em evidência local (ex.: `verify-final.log`).
 
 ### Etapa B — Envio da branch e revisão (após autorização)
 
