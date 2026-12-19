@@ -1,6 +1,7 @@
 import { avaliarReforma, itensReforma, type ResultadoReforma } from '../ferramentas/checklist-reforma.ts';
 import { eventosCalendario } from '../../data/calendario.ts';
 import { compararMargens, PREMISSAS_CALCULO } from './calculos.ts';
+import { dataHojeSaoPaulo } from '../calendario.ts';
 import { statusDeCalendario } from './calendario-ponte.ts';
 import { criarAchado, consolidarRiscos, resumoRiscos, type ResumoRiscos } from './riscos.ts';
 import type { Achado, DadosColetados, MemoriaCalculo, NivelRisco } from './tipos.ts';
@@ -252,7 +253,7 @@ export type MarcoTransicao = {
   notaData?: string;
 };
 
-export function marcosTransicao(hoje = '2026-12-17'): MarcoTransicao[] {
+export function marcosTransicao(hoje = dataHojeSaoPaulo()): MarcoTransicao[] {
   return [...eventosCalendario]
     .sort((a, b) => a.data.localeCompare(b.data))
     .map((evento) => ({
