@@ -24,17 +24,24 @@ const payload = {
   schemaVersao: 1,
 };
 
-const response = await fetch(endpoint, {
-  method: 'POST',
-  headers: {
-    'content-type': 'application/json',
-    origin,
-    'x-wlf-smoke-token': token,
-  },
-  body: JSON.stringify(payload),
-  signal: AbortSignal.timeout(120000),
-});
-const data = await response.json().catch(() => null);
+let response;
+let data = null;
+for (let tentativa = 0; tentativa < 12; tentativa += 1) {
+  response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin,
+      'x-wlf-smoke-token': token,
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(120000),
+  });
+  data = await response.json().catch(() => null);
+  // A versão com o segredo pode levar alguns segundos para propagar na borda.
+  if (response.status !== 404) break;
+  if (tentativa < 11) await new Promise((resolve) => setTimeout(resolve, 1000));
+}
 assert.equal(
   response.status,
   200,
