@@ -456,7 +456,7 @@ export function criarHandler({
     // instalado pelo workflow; não habilita a geração pública.
     if (rotaSmoke) {
       const segredo = String(env.AI_SMOKE_TOKEN ?? '');
-      if (!segredo || request.headers.get('authorization') !== 'Bearer ' + segredo) {
+      if (!segredo || request.headers.get('x-wlf-smoke-token') !== segredo) {
         return responder(404, { erro: 'nao_encontrado' }, cors.headers);
       }
     }
