@@ -146,9 +146,15 @@ Preencher somente após decisão formal e evidências anexadas:
 
 | Campo | Conteúdo |
 |---|---|
-| Decisão | Não aprovado (pendente de aprovação formal) |
-| Data / responsável | — |
-| Itens 1–20 concluídos | 0/20 |
-| Evidências anexadas (DPA, jurídico, testes, custos) | — |
-| Janela de reativação e rollback | — |
-| Assinatura/registro do responsável | — |
+| Decisão | Escopo mínimo de dados autorizado pelo responsável em 19/12/2026; liberação pública ainda não aprovada. |
+| Data / responsável | 19/12/2026 — autorização explícita do responsável para enviar somente a pergunta atual e trechos públicos selecionados da base WLF ao Cloudflare Workers AI, com aviso e consentimento explícito por geração. |
+| Itens 1–20 concluídos | 0/20 — autorização de escopo não substitui evidências técnicas, contratuais ou jurídicas. |
+| Evidências anexadas (DPA, jurídico, testes, custos) | Autorização do usuário registrada nesta conversa; DPA, revisão jurídica, Turnstile, quotas, teto de custos, logs e teste real ainda pendentes. |
+| Janela de reativação e rollback | Não definida; `AI_PUBLIC_ENABLED=false` e `PUBLIC_IA_ENABLED=false` permanecem obrigatórios até aprovação de todos os gates. |
+| Assinatura/registro do responsável | Autorização expressa registrada em conversa ChatGPT em 19/12/2026; não representa assinatura de DPA nem parecer jurídico. |
+
+## Aditivo de escopo — PR #118 (20/12/2026)
+
+A autorização registrada em 19/12/2026 é uma autorização limitada de escopo de dados: permite considerar, em uma futura geração controlada, somente a pergunta atual e até seis trechos públicos selecionados da base WLF, com aviso e consentimento explícito por geração. Ela não altera a decisão de manter a IA generativa desligada em produção e não substitui nenhum dos 20 itens obrigatórios.
+
+A PR #118 contém uma interface experimental que só aparece quando o build recebe `PUBLIC_IA_ENABLED=true` e um endpoint HTTPS válido; o Worker continua exigindo `AI_PUBLIC_ENABLED=true`. Ambos devem permanecer falsos/ausentes até que todos os critérios de segurança, dados/LGPD, custos, qualidade, monitoramento e rollback sejam demonstrados e registrados. O estado da PR é preparação em revisão, não piloto público autorizado.

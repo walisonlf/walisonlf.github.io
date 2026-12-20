@@ -417,3 +417,9 @@ a ser a eliminação do campo, além da leitura exclusivamente local.
   aprovado com `providerCalls=0`; teste funcional CDP local `aprovado: true`, 695
   requisições locais, 0 hosts externos e 0 erros de console. Nenhum push, merge ou
   deploy foi realizado.
+
+## Aditivo de segurança — PR #118 (20/12/2026)
+
+A PR #118 reintroduz, apenas na branch de revisão, um cliente generativo condicional com consentimento de uso único. Isso diverge do estado descrito nas seções históricas deste documento, que corresponde ao site publicado em 18/12/2026. Não interpretar a interface presente na branch como prova de ativação em produção. Os flags de site e Worker permanecem desligados; não fazer merge/deploy nem alterar flags enquanto os itens bloqueantes do plano de reativação estiverem pendentes.
+
+O escopo de dados autorizado pelo responsável em 19/12/2026 é restrito à pergunta atual e aos trechos públicos selecionados da base WLF. A autorização não comprova DPA, base legal, retenção, segurança do fornecedor, limites de custo ou aprovação de piloto. A detecção de PII continua heurística e não garante anonimização. O payload do cliente deve continuar sem histórico, documentos fiscais, XML, CSV, SPED ou dados do workspace; o Worker deve rejeitar qualquer campo extra antes de chamar o provedor.
