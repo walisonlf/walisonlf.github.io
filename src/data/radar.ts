@@ -316,7 +316,6 @@ export interface StatusRadar {
   /** Itens únicos no estado de deduplicação; não é o total exibido no site. */
   itensDeduplicados: number;
   totalNovos: number;
-  iaUtilizada: boolean;
   motor?: string;
   geracaoExterna?: boolean;
   ia?: StatusMotorRadar;
