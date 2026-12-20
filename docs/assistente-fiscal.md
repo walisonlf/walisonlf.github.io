@@ -31,7 +31,7 @@ de publicação podem não estar disponíveis e a retenção dos terceiros não 
 Nenhuma conformidade jurídica ou anonimização total é declarada.
 
 Documentos relacionados: [segurança e privacidade](seguranca-assistente-fiscal.md),
-[registro arquivado da IA generativa](plano-reativacao-ia.md), [Dossiê de Pesquisa local](dossie-pesquisa.md) e
+[Dossiê de Pesquisa local](dossie-pesquisa.md) e
 [roteiro de publicação](roteiro-publicacao.md).
 
 ## O que foi entregue
@@ -69,7 +69,7 @@ fictício de casos demonstrativos foi removido da base do Assistente.
   serviços externos rege eventual retenção do lado deles.
 - **Leitura local de XML de NF-e:** opcional, 100% no navegador; o arquivo original e o
   resumo extraído não são enviados enquanto a análise externa estiver suspensa.
-- **IA generativa:** não integra o produto público. A rota legada do Worker permanece bloqueada e qualquer reconsideração exigirá nova decisão formal, revisão de segurança, privacidade e custo.
+- **IA generativa:** não integra o produto nem a configuração de produção. O Worker não possui binding de modelo; a pesquisa pública retorna apenas fontes e excertos.
 
 ## Arquitetura
 
@@ -92,17 +92,17 @@ fictício de casos demonstrativos foi removido da base do Assistente.
 | `src/scripts/assistente-fiscal.ts` | Controller client-side: estado em memória, coleta/validação, motor local, consulta externa autorizada por pergunta isolada, renderização segura de fontes, upload local XML/CSV, relatório imprimível, limpeza e integração com a base. |
 | `src/styles/assistente.css` | Estilos da página (azul-marinho, dourado, branco e neutros), responsividade mobile e `@media print`. |
 | `src/config/ferramentas.ts` e `src/config/fontes-ferramentas.ts` | Registro no catálogo (14 ferramentas) e fontes oficiais da ferramenta. |
-| `ia-proxy/lib.mjs` | Código server-side legado: schema/validação da rota generativa bloqueada e controles de segurança; não é chamado pelo cliente público. |
-| `ia-proxy/handler.mjs` | Handler do Worker: `POST /pesquisar` executa pesquisa externa de fontes permitidas sem IA; `POST /` é uma rota generativa legada, bloqueada por kill switch e sem integração com o site. |
+| `ia-proxy/lib.mjs` | Código legado de validação mantido sem binding de inferência no Worker; não é chamado pelo cliente público. |
+| `ia-proxy/handler.mjs` | Handler do Worker: `POST /pesquisar` executa pesquisa externa de fontes permitidas sem IA; a geração não está configurada nem disponível em produção. |
 | `ia-proxy/cloudflare-worker.mjs` | Adaptador de produção do handler para Cloudflare Workers. |
-| `wrangler.toml` | Configuração do Worker: `AI_PUBLIC_ENABLED = "false"` mantém IA generativa suspensa; `WEB_SEARCH_ENABLED = "true"` habilita somente a rota independente de pesquisa pública; observabilidade continua desativada. |
+| `wrangler.toml` | Configuração do Worker sem binding de modelo, provedor ou chave; `WEB_SEARCH_ENABLED = "true"` habilita somente a rota independente de pesquisa pública; observabilidade continua desativada. |
 | `.github/workflows/deploy-worker.yml` | Publica o Worker e executa `tests/worker-privacy-smoke.mjs` (sem chamar o provedor). |
 | `.github/workflows/verify-pr.yml` | Valida tipos, sintaxe dos smokes, testes, build, `wrangler deploy --dry-run`, links e SEO. |
 | `tests/assistente-fiscal.test.ts` | Base sem casos fictícios, IDs válidos/únicos, busca determinística, recusa, resumo XML local sem PII e mensagem de WhatsApp; sem testes de payload ou resposta generativa no cliente. |
 | `tests/assistente-plataforma.test.ts` | 20 cenários puros da plataforma: 11 intenções, 14 atividades/3 trilhas, coleta e PII, operação interestadual, fontes, XML local com validação oficial, CSV, margem/split/cenários, riscos, Reforma, obrigações, relatório, workspace e limpeza. Usa massas técnicas sintéticas sem PII e códigos oficiais reais. |
 | `tests/ia-proxy.test.ts` e `tests/ia-proxy-search-integration.test.ts` | Contrato (ID 160, PII, `naturezaOperacao` rejeitada, payload real da base), kill switch, origem fail-closed, CORS, limites, provedor/busca simulados. |
 | `tests/worker-privacy-smoke.mjs` | Smoke de produção: consulta local e XML sem envio, pesquisa externa real com autorização de teste e somente domínios permitidos, IA generativa ainda bloqueada em `POST /`. |
-| `tests/live-assistant-smoke.mjs` | Único teste real com NVIDIA; bloqueado por `ALLOW_LIVE_NVIDIA_TESTS=true` e não executado sem autorização. |
+
 
 ### Base do assistente
 
