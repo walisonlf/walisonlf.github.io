@@ -62,7 +62,6 @@ const {
   acaoSugerida,
   trechoApoio,
   confianca,
-  iaModelo,
   iaVerificacao,
   verificado,
   naturezaFonte,
@@ -387,7 +386,7 @@ const jsonLd = {
             {nResumo}.{' '}
             {ehAnalise
               ? resumoExibivel
-                ? 'Resumo automático com apoio de IA — não é a análise original'
+                ? 'Resumo automático legado — não é a análise original'
                 : 'Sem resumo editorial próprio'
               : 'Resumo automático — interpretação, não texto oficial'}
           </h2>
@@ -402,7 +401,7 @@ const jsonLd = {
               <p>
                 <span class:list={['badge', origemResumo === 'ia' ? 'badge--info' : 'badge--navy']}>
                   {origemResumo === 'ia'
-                    ? 'Resumo automático com apoio de IA'
+                    ? 'Resumo automático legado'
                     : ehAnalise
                       ? 'Resumo automático por regras'
                       : 'Resumo automático da fonte'}
@@ -463,8 +462,8 @@ const jsonLd = {
               {nFicha}. Ficha de impacto — leitura assistida, não texto oficial
             </h2>
             <p class="small muted">
-              <strong>Natureza deste bloco:</strong> síntese estruturada gerada com apoio de IA a
-              partir do texto {ehAnalise ? 'da análise' : 'oficial'}. É interpretação sujeita a erro,
+              <strong>Natureza deste bloco:</strong> síntese estruturada montada por regras a
+              partir dos campos do texto {ehAnalise ? 'da análise' : 'oficial'}. É interpretação sujeita a erro,
               não é o texto original, não substitui a leitura da fonte e não constitui orientação
               fiscal para caso concreto.
             </p>
@@ -520,7 +519,7 @@ const jsonLd = {
             {revisado ? (
               <span class="badge badge--ok">Revisado por humano (WLF)</span>
             ) : origemResumo === 'ia' ? (
-              <span class="badge badge--navy">Leitura automática com apoio de IA</span>
+              <span class="badge badge--navy">Leitura automática legada</span>
             ) : (
               <span class="badge badge--navy">Leitura automática gerada por regras</span>
             )}
@@ -655,23 +654,17 @@ const jsonLd = {
                 {ehAnalise && !resumoExibivel
                   ? 'sem resumo editorial próprio (fonte externa)'
                   : origemResumo === 'ia'
-                    ? 'automático com apoio de IA'
+                    ? 'automático legado'
                     : ehAnalise
                       ? 'automático por regras'
                       : 'automático da fonte'}
               </span>
             </li>
-            {iaModelo && (
-              <li>
-                <Icon name="database" size={15} />
-                <span><strong>Modelo:</strong> <code class="codigo-modelo">{iaModelo}</code></span>
-              </li>
-            )}
             <li>
               <Icon name="shield" size={15} />
               <span>
-                <strong>Fidelidade:</strong>
-                {estadoVerificacao ? rotuloVerificacao[estadoVerificacao] : 'Não avaliada'}
+                <strong>Status:</strong>
+                {rotuloStatusVerificacao[statusVerificacao]}
               </span>
             </li>
             {confianca && (
@@ -687,8 +680,8 @@ const jsonLd = {
           </ul>
           <p class="small muted" style="margin-top: 0.75rem;">
             {ehAnalise
-              ? 'A conferência automática compara o resumo ao texto da análise publicada, não a um ato oficial. A análise nunca confirma obrigação tributária por si só. O link da fonte continua sendo a referência.'
-              : 'A conferência automática compara o resumo ao texto oficial e não substitui revisão humana. O link da fonte continua sendo a referência para decisão.'}
+              ? 'A classificação automática não valida juridicamente o conteúdo. A análise nunca confirma obrigação tributária por si só. O link da fonte continua sendo a referência.'
+              : 'A classificação automática não substitui revisão humana nem validação jurídica. O link da fonte continua sendo a referência para decisão.'}
           </p>
         </div>
 

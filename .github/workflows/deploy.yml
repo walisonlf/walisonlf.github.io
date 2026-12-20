@@ -52,7 +52,6 @@ jobs:
           PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
           # IA generativa permanece desativada; somente a rota independente de
           # pesquisa pública é embutida, e a interface exige autorização explícita.
-          PUBLIC_IA_ENABLED: 'false'
 
       - name: Verificar links internos
         run: npm run check:links

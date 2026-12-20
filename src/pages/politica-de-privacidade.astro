@@ -70,7 +70,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
             enviados para servidores da WLF.
           </li>
           <li>
-            <strong>Assistente Fiscal — consulta local, pesquisa pública opcional e IA generativa suspensa:</strong>
+            <strong>Assistente Fiscal — consulta local e pesquisa pública opcional:</strong>
             a consulta rápida compara a pergunta com os trechos públicos da base WLF no próprio
             navegador. Separadamente, você pode marcar uma autorização e clicar em “Pesquisar fontes
             externas”. Nesse caso, somente o texto da pergunta atual (até 400 caracteres) é enviado
@@ -79,8 +79,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
             Histórico, XML, CSV, SPED e outros arquivos não são enviados por esse recurso. A busca
             rejeita padrões reconhecíveis de dados pessoais, mas isso não identifica todo nome,
             endereço ou texto confidencial: não inclua dados de clientes. A autorização vale para
-            uma pesquisa e precisa ser marcada novamente na seguinte. A IA generativa permanece
-            suspensa e não recebe dados. XML e arquivos continuam exclusivamente locais, em memória,
+            uma pesquisa e precisa ser marcada novamente na seguinte. O Assistente não oferece geração de respostas por IA; a pesquisa externa apenas localiza fontes e não produz parecer. XML e arquivos continuam exclusivamente locais, em memória,
             e são descartados ao limpar ou recarregar a página.
           </li>
         </ul>
@@ -122,8 +121,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
             aciona a pesquisa, o texto da pergunta é processado pelo Worker da WLF e enviado ao
             índice público DuckDuckGo; páginas HTTPS de domínios oficiais e técnicos permitidos
             podem ser consultadas para recuperar trechos. Aplicam-se também as políticas dos
-            serviços externos e dos sites de destino. A IA generativa permanece suspensa e não
-            recebe dados pelo Assistente Fiscal.
+            serviços externos e dos sites de destino. O Assistente não oferece geração de respostas por IA; a pesquisa externa apenas localiza fontes e não produz parecer.
           </li>
           <li>Prestadores necessários à execução de um serviço contratado, sempre com dever de confidencialidade.</li>
           <li>Autoridades públicas, quando houver obrigação legal.</li>
@@ -144,12 +142,11 @@ import { urlWhatsApp } from '../lib/whatsapp';
         </p>
         <p>
           Na consulta local do Assistente Fiscal, a busca ocorre no navegador e o histórico fica
-          apenas na memória da aba. A pesquisa externa é independente da IA: só acontece após
+          apenas na memória da aba. A pesquisa externa é independente da consulta local: só acontece após
           autorização não pré-marcada e clique no botão próprio, envia somente a pergunta atual ao
           Worker e ao DuckDuckGo e pode consultar páginas públicas permitidas. O código da WLF não
           persiste a pergunta em armazenamento local; políticas de retenção dos serviços externos
-          devem ser consultadas diretamente com esses fornecedores. O Worker de IA continua com
-          bloqueio fail-closed e não recebe dados. XML de NF-e, CSV e SPED são processados no
+          devem ser consultadas diretamente com esses fornecedores. O Worker de pesquisa não oferece geração de respostas e falha de forma segura quando o limitador obrigatório está indisponível. XML de NF-e, CSV e SPED são processados no
           navegador e nunca são enviados por essas funções. A autorização é consumida em cada busca.
           Evite inserir nomes de clientes, dados pessoais ou informações confidenciais.
         </p>

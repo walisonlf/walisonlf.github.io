@@ -45,7 +45,7 @@ export type StatusVerificacaoRadar =
 
 /**
  * Vocabulário de "quem é afetado". Deve espelhar `SEGMENTOS_AFETADOS` em
- * `radar/lib/ai.mjs` — os filtros do site dependem desses rótulos exatos.
+ * `radar/lib/classify.mjs` — o coletor e os filtros do site compartilham esses rótulos.
  */
 export const segmentosAfetados = [
   'Indústria',
@@ -67,7 +67,7 @@ export type SegmentoAfetado = (typeof segmentosAfetados)[number];
 
 export const descricaoVerificacao: Record<VerificacaoRadar, string> = {
   confirmada:
-    'Um segundo modelo conferiu o resumo contra o texto oficial e localizou o trecho de apoio citado.',
+    'Registro legado de conferência de fidelidade com trecho de apoio localizado na fonte oficial.',
   parcial:
     'A conferência encontrou ressalvas, omissões ou não localizou o trecho de apoio. Leia o texto oficial antes de decidir.',
   nao_verificada:
@@ -88,15 +88,14 @@ export function ehPublicacaoOficial(noticia: {
 }
 
 /**
- * Resumos de análise jurídica gerados apenas por regras são genéricos e não
- * são exibidos como síntese editorial. Só há resumo exibível em análises com
- * apoio de IA ou em publicações oficiais.
+ * Análises jurídicas externas só exibem síntese quando houver texto editorial
+ * efetivamente disponível; regras determinísticas não são apresentadas como parecer.
  */
 export function resumoAnaliseExibivel(noticia: {
   naturezaFonte?: NaturezaFonteRadar | null;
   origemResumo?: string | null;
 }): boolean {
-  return ehPublicacaoOficial(noticia) || noticia.origemResumo === 'ia';
+  return ehPublicacaoOficial(noticia) || (noticia.origemResumo === 'automatico' && Boolean(noticia.naturezaFonte && noticia.naturezaFonte !== 'oficial'));
 }
 
 export const rotuloStatusVerificacao: Record<StatusVerificacaoRadar, string> = {
@@ -115,7 +114,7 @@ export const descricaoStatusVerificacao: Record<StatusVerificacaoRadar, string> 
   analise_jornalistica_juridica:
     'O conteúdo é uma análise jornalística ou jurídica complementar (ex.: ConJur). Não é ato oficial e não confirma obrigação tributária por si só.',
   interpretacao_preliminar:
-    'Resumo ou leitura gerada com apoio de IA com conferência parcial ou não concluída. Trate como interpretação preliminar.',
+    'Registro legado de interpretação preliminar com conferência parcial ou não concluída. Confirme sempre na fonte oficial.',
   aguardando_confirmacao:
     'O tema depende de confirmação em fonte oficial (norma, ato ou decisão) antes de qualquer decisão.',
 };
@@ -304,23 +303,10 @@ export interface StatusFonte {
   observacao: string | null;
 }
 
-export interface StatusIA {
+export interface StatusMotorRadar {
   habilitada: boolean;
   verificacaoAtiva: boolean;
-  itensAnalisados: number;
-  itensVerificados: number;
-  verificacoesEmCache: number;
-  modelos: string[];
-  /** Total de chamadas tentadas, incluindo os fallbacks de modelo. */
-  tentativas?: number;
-  /** Quantas vezes foi preciso cair para o próximo modelo da lista. */
-  fallbacks?: number;
-  latenciaMediaMs: number | null;
-  tokensEntrada?: number;
-  tokensSaida?: number;
-  /** Custo estimado em USD; nulo quando os preços não foram configurados. */
-  custoEstimadoUsd?: number | null;
-  orcamentoEsgotado: boolean;
+  motivo?: string;
 }
 
 export interface StatusRadar {
@@ -330,8 +316,9 @@ export interface StatusRadar {
   /** Itens únicos no estado de deduplicação; não é o total exibido no site. */
   itensDeduplicados: number;
   totalNovos: number;
-  iaUtilizada: boolean;
-  ia?: StatusIA;
+  motor?: string;
+  geracaoExterna?: boolean;
+  ia?: StatusMotorRadar;
   fontes: StatusFonte[];
   aviso: string | null;
 }

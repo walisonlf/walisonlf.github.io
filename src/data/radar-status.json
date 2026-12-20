@@ -4,21 +4,10 @@
   "ultimaExecucaoOk": "2026-12-19T18:36:40.443Z",
   "itensDeduplicados": 93,
   "totalNovos": 0,
-  "iaUtilizada": false,
   "ia": {
     "habilitada": false,
     "verificacaoAtiva": false,
-    "itensAnalisados": 0,
-    "itensVerificados": 0,
-    "verificacoesEmCache": 0,
-    "modelos": [],
-    "tentativas": 0,
-    "fallbacks": 0,
-    "latenciaMediaMs": null,
-    "tokensEntrada": 0,
-    "tokensSaida": 0,
-    "custoEstimadoUsd": null,
-    "orcamentoEsgotado": false
+    "motivo": "Assistente e Radar operam sem inferência generativa externa."
   },
   "fontes": [
     {
@@ -110,5 +99,7 @@
       "observacao": "Feed RSS oficial da seção Tributário (análise jurídica complementar; sem coleta da página do artigo e sem reprodução do texto integral)."
     }
   ],
-  "aviso": null
+  "aviso": null,
+  "motor": "classificacao_deterministica",
+  "geracaoExterna": false
 }

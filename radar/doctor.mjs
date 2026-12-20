@@ -9,7 +9,6 @@
 import { fontes, radar, fontesMonitoradas } from './sources.config.mjs';
 import { baixar, permitidoPorRobots } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
-import { iaConfigurada, modelosIA } from './lib/ai.mjs';
 
 console.log('WLF Radar Tributário — diagnóstico de fontes\n');
 
@@ -57,12 +56,7 @@ for (const fonte of fontes) {
 }
 
 console.log(`Timeout: ${radar.timeoutMs}ms · tentativas: ${radar.tentativas} · intervalo: ${radar.intervaloEntreRequisicoesMs}ms`);
-console.log(
-  'IA opcional:',
-  iaConfigurada()
-    ? `configurada — sequência de modelos: ${modelosIA().join(' → ')}`
-    : 'não configurada (classificador por regras)',
-);
+console.log('Motor de classificação: regras determinísticas (sem inferência generativa).');
 console.log(`Fontes monitoradas editorialmente (sem coleta automática): ${fontesMonitoradas.filter((f) => !f.coletaAutomatica).length}`);
 
 if (falhas > 0) {

@@ -57,7 +57,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
         <p>
           As ferramentas disponibilizadas no site são educativas, gratuitas e calculam no próprio
           navegador. Elas não exigem cadastro. No Assistente Fiscal, a consulta rápida usa a base
-          pública WLF localmente e a IA generativa permanece suspensa. Há uma pesquisa pública
+          própria WLF no navegador. O Assistente não oferece geração de respostas por IA. Há uma pesquisa pública
           externa separada, opcional e sem geração de parecer: somente após marcar a autorização e
           clicar no botão, o texto da pergunta atual é enviado ao Worker da WLF e ao DuckDuckGo; o
           Worker pode consultar páginas públicas HTTPS de domínios oficiais e técnicos permitidos.
@@ -78,8 +78,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
           Algumas ferramentas podem salvar marcações no armazenamento local do navegador. Esses dados
           permanecem no seu dispositivo e podem ser apagados por você a qualquer momento. O Analisador
           Fiscal lê os arquivos selecionados localmente no navegador, sem enviá-los ao servidor da WLF.
-          Enquanto a IA assistida estiver suspensa, a pergunta, o contexto e eventuais leituras de
-          XML permanecem no navegador e não saem do dispositivo pelo formulário. Não inclua
+          A consulta local e as leituras de XML permanecem no navegador. Somente a pesquisa pública externa, quando autorizada, envia o texto da pergunta atual ao Worker e ao índice de busca. Não inclua
           informações pessoais ou confidenciais nos campos de texto livre mesmo no modo local.
         </p>
 

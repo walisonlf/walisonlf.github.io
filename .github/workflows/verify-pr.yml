@@ -37,18 +37,11 @@ jobs:
       - name: Verificar tipos
         run: npm run check
 
-      - name: Verificar sintaxe dos testes de produção e privacidade
-        run: |
-          node --check tests/live-assistant-smoke.mjs
-          node --check tests/live-ai-smoke.mjs
-          node --check tests/live-ai-eval.mjs
-          node --check tests/worker-privacy-smoke.mjs
+      - name: Verificar sintaxe do smoke de privacidade
+        run: node --check tests/worker-privacy-smoke.mjs
 
       - name: Executar testes
         run: npm run test
-
-      - name: Pré-validar 30 consultas do Assistente Fiscal
-        run: node tests/live-ai-eval.mjs --preflight
 
       - name: Verificar integridade das tabelas oficiais
         run: npm run tabelas:verificar

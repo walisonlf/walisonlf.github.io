@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 
-// Smoke de privacidade e pesquisa pública. Não chama o provedor generativo:
-// confere consulta local/XML local, pesquisa pública consentida e o bloqueio
-// fail-closed da rota generativa POST /.
+// Smoke de privacidade e pesquisa pública: confere consulta local/XML local,
+// pesquisa externa consentida e inexistência das antigas rotas generativas.
 const endpoint = process.env.ASSISTANT_ENDPOINT
   ?? 'https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev';
 const pageUrl = process.env.ASSISTANT_PAGE
@@ -177,13 +176,12 @@ const assistantHtml = await assistantResponse.text();
 assert.match(assistantHtml, /Pesquisa protegida/i, 'Aviso de pesquisa protegida ausente na Pesquisa Tributária.');
 assert.match(assistantHtml, /pesquisa pública externa/i, 'Pesquisa externa opcional não está descrita na Pesquisa Tributária.');
 assert.match(assistantHtml, /XML, CSV e arquivos SPED são lidos exclusivamente no navegador/i, 'Processamento local de arquivos não está explícito na Pesquisa Tributária.');
-const atributoEndpointIA = assistantHtml.match(/data-assistente-ia-endpoint=["']([^"']*)["']/i);
-assert.ok(!atributoEndpointIA || atributoEndpointIA[1].trim() === '', 'O endpoint de IA deve permanecer ausente ou vazio enquanto a geração pública estiver desativada.');
+assert.doesNotMatch(assistantHtml, /data-assistente-ia|Gerar análise técnica com IA|Gerar resposta com IA/i, 'A interface pública não pode conter controles de geração por IA.');
 assert.doesNotMatch(assistantHtml, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|AI_PUBLIC_ENABLED|AI_MODEL|AI_API_KEY|API_KEY\s*[:=]|sk-[A-Za-z0-9]{20,}/i, 'Configuração interna ou possível segredo apareceu no HTML público.');
 console.log('APROVADO: Pesquisa Tributária publica controles de privacidade, não oferece IA generativa e não expõe configurações/segredos.');
 
 
-const preflight = await fetch(endpoint, {
+const preflight = await fetch(endpointPesquisa, {
   method: 'OPTIONS',
   headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'content-type' },
   signal: AbortSignal.timeout(15000),
@@ -191,25 +189,17 @@ const preflight = await fetch(endpoint, {
 assert.equal(preflight.status, 204, 'CORS preflight falhou.');
 assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
 
-const get = await fetch(endpoint, { method: 'GET', headers: { origin }, signal: AbortSignal.timeout(15000) });
+const get = await fetch(endpointPesquisa, { method: 'GET', headers: { origin }, signal: AbortSignal.timeout(15000) });
 assert.equal(get.status, 405, 'Worker não rejeitou GET.');
 
-for (const payload of [
-  '{}',
-  JSON.stringify({
-    pergunta: 'SENTINELA_CONFIDENCIAL_TESTE', trechos: [], historico: [],
-    documento: { tipo: 'NFE_XML', modelo: '55' }, locale: 'pt-BR', schemaVersao: 1,
-  }),
-]) {
-  const response = await fetch(endpoint, {
-    method: 'POST', headers: { 'content-type': 'application/json', origin }, body: payload,
-    signal: AbortSignal.timeout(15000),
-  });
-  assert.equal(response.status, 503, 'Worker não bloqueou POST em modo protegido.');
-  const body = await response.text();
-  assert.ok(body.includes('ia_temporariamente_desativada'));
-  assert.equal(body.includes('SENTINELA_CONFIDENCIAL_TESTE'), false);
-}
+const rotaGenerativa = await fetch(endpoint, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', origin },
+  body: JSON.stringify({ pergunta: 'SENTINELA_CONFIDENCIAL_TESTE' }),
+  signal: AbortSignal.timeout(15000),
+});
+assert.equal(rotaGenerativa.status, 404, 'A antiga rota generativa deve ter sido removida do Worker.');
+assert.equal(await rotaGenerativa.text().then((body) => body.includes('SENTINELA_CONFIDENCIAL_TESTE')), false);
 
 const searchResponse = await fetch(endpointPesquisa, {
   method: 'POST',

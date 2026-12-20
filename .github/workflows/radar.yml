@@ -11,21 +11,6 @@ on:
     - cron: '17 3,9,15,21 * * *'
   workflow_dispatch:
     inputs:
-      diagnostico_ia:
-        description: 'Apenas diagnosticar a integração de IA (sem coletar nem publicar)'
-        required: false
-        type: boolean
-        default: false
-      usar_ia:
-        description: 'Autorizar IA generativa somente nesta execução manual do Radar'
-        required: false
-        type: boolean
-        default: false
-      verificar_ia:
-        description: 'Executar também a verificação por um segundo modelo (pode aumentar tempo e custo)'
-        required: false
-        type: boolean
-        default: false
       dry_run:
         description: 'Executar a coleta em dry-run, sem detectar alterações nem abrir PR'
         required: false
@@ -60,26 +45,8 @@ jobs:
         run: npm ci
 
       - name: Coletar notícias
-        if: ${{ inputs.diagnostico_ia != true }}
-        env: &env-ia
+        env:
           DRY_RUN: ${{ inputs.dry_run }}
-          # Execuções agendadas nunca recebem a chave. IA só entra com opt-in manual nesta execução.
-          AI_API_KEY: ${{ inputs.usar_ia == true && secrets.AI_API_KEY || '' }}
-          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
-          AI_MODEL: ${{ vars.AI_MODEL }}
-          AI_MAX_ITEMS: ${{ vars.AI_MAX_ITEMS }}
-          AI_TIMEOUT_MS: ${{ vars.AI_TIMEOUT_MS }}
-          AI_BUDGET_MS: ${{ vars.AI_BUDGET_MS }}
-          AI_MIN_INTERVAL_MS: ${{ vars.AI_MIN_INTERVAL_MS }}
-          AI_HTTP_RETRIES: ${{ vars.AI_HTTP_RETRIES }}
-          AI_RETRY_BASE_MS: ${{ vars.AI_RETRY_BASE_MS }}
-          AI_REASONING_EFFORT: ${{ vars.AI_REASONING_EFFORT }}
-          AI_MAX_VERIFICACOES: ${{ vars.AI_MAX_VERIFICACOES }}
-          AI_VERIFY_MODEL: ${{ vars.AI_VERIFY_MODEL }}
-          # A segunda chamada de verificação também exige opt-in separado.
-          AI_VERIFICAR: ${{ inputs.verificar_ia == true && '1' || '0' }}
-          AI_PRECO_ENTRADA_USD_MILHAO: ${{ vars.AI_PRECO_ENTRADA_USD_MILHAO }}
-          AI_PRECO_SAIDA_USD_MILHAO: ${{ vars.AI_PRECO_SAIDA_USD_MILHAO }}
         run: |
           if [ "$DRY_RUN" = "true" ]; then
             npm run radar:collect -- --dry-run
@@ -87,26 +54,9 @@ jobs:
             npm run radar:collect
           fi
 
-      - name: Validar autorização explícita para diagnóstico de IA
-        if: ${{ inputs.diagnostico_ia == true && inputs.usar_ia != true }}
-        run: |
-          echo "::error::Para diagnosticar a integração, marque também 'Autorizar IA generativa somente nesta execução manual do Radar'."
-          exit 1
-
-      - name: Validar autorização para segunda verificação
-        if: ${{ inputs.verificar_ia == true && inputs.usar_ia != true }}
-        run: |
-          echo "::error::A verificação por segundo modelo exige também a autorização de uso da IA."
-          exit 1
-
-      - name: Diagnosticar integração de IA
-        if: ${{ inputs.diagnostico_ia == true && inputs.usar_ia == true }}
-        run: npm run radar:test-ai -- --fluxo
-        env: *env-ia
-
       - name: Detectar alterações do Radar
         id: commit
-        if: inputs.diagnostico_ia != true && inputs.dry_run != true
+        if: inputs.dry_run != true
         run: |
           if git status --short | grep -q .; then
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -120,7 +70,6 @@ jobs:
         env:
           SITE_URL: https://wlfsolucoesfiscais.online
           PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
-          PUBLIC_IA_ENABLED: 'false'
 
       - name: Auditar dependências de produção antes do PR
         if: steps.commit.outputs.changed == 'true'
@@ -154,7 +103,6 @@ jobs:
             src/content/news/**
             radar/state.json
             src/data/radar-status.json
-            radar/ai-cache.json
 
       - name: Explicar bloqueio de permissão ao abrir PR
         if: steps.commit.outputs.changed == 'true' && steps.abrir_pr.outcome == 'failure'

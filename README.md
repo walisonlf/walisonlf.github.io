@@ -36,7 +36,7 @@ npm run dev        # http://localhost:4321
 | `npm run radar:collect` | coleta notícias do Radar |
 | `npm run radar:doctor` | diagnostica as fontes do Radar |
 | `npm run radar:resumo-semanal` | gera rascunho Markdown do resumo semanal em `radar/rascunhos/` |
-| `npm run radar:rascunho-editorial` | gera rascunho editorial assistido a partir de notícias do Radar |
+| `npm run radar:rascunho-editorial` | gera rascunho editorial determinístico a partir de notícias do Radar |
 
 ## Variáveis de ambiente
 
@@ -45,26 +45,13 @@ Copie `.env.example` para `.env`:
 - `SITE_URL` — URL pública do site (padrão: `https://wlfsolucoesfiscais.online`;
   usada no sitemap, canonical e Open Graph).
 - `PUBLIC_CONTACT_EMAIL` — e-mail comercial. Se vazio, não aparece no site.
-- `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_MAX_ITEMS` — opcionais. Sem a
-  chave, o Radar funciona só com as regras locais. `AI_MODEL` aceita uma sequência
-  de modelos separada por vírgula (fallback automático).
-- `AI_VERIFICAR`, `AI_MAX_VERIFICACOES`, `AI_VERIFY_MODEL` — controlam o segundo
-  passe de conferência de fidelidade. No GitHub Actions, `AI_VERIFICAR` fica desligado
-  por padrão e só é ativado com autorização manual separada (`verificar_ia=true`), além
-  de `usar_ia=true`. Execuções agendadas não recebem a chave do provedor.
-- `AI_PRECO_ENTRADA_USD_MILHAO` e `AI_PRECO_SAIDA_USD_MILHAO` — opcionais, apenas
-  para estimar custo no painel de transparência; sem eles o painel exibe tokens.
-
-- `PUBLIC_IA_ENABLED` e `PUBLIC_IA_ENDPOINT` — controlam o Assistente Fiscal. Em
-  produção permanecem desligados (`PUBLIC_IA_ENABLED=false` e endpoint vazio) no modo
-  protegido; não ativar sem cumprir `docs/plano-reativacao-ia.md` e a aprovação formal.
-  No Worker, `AI_PUBLIC_ENABLED` também inicia como `"false"`.
+- A configuração de produção do Worker não possui binding de modelo, provedor ou chave de inferência. O Assistente e o Radar automático operam sem chamadas generativas externas.
 
 Nunca versione o `.env`.
 
 ## Ferramentas fiscais e documentos
 
-As ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` opera em **modo protegido** como plataforma local de inteligência e análise tributária: 14 atividades em 3 trilhas, diagnóstico guiado, Central da Reforma, busca determinística na base versionada (122 entradas no build atual, com conteúdo próprio e itens do Radar identificados por natureza), leitura local de XML de NF-e, auditoria local de CSV, cálculos e relatórios, e conferência de NCM/CST de IBS/CBS/cClassTrib contra tabelas oficiais reais (Siscomex e IT 2025.002 v1.71). A pesquisa pública externa é opcional e depende de autorização explícita a cada consulta; nesse caso, envia somente o texto da pergunta (até 400 caracteres), sem histórico, trechos internos, XML, CSV ou arquivos. A geração pública de respostas por IA permanece suspensa no servidor (`AI_PUBLIC_ENABLED="false"`) e no site (`PUBLIC_IA_ENABLED=false`); qualquer reativação depende dos 20 itens de [`docs/plano-reativacao-ia.md`](docs/plano-reativacao-ia.md) e de aprovação formal. Ver também [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md), [`docs/seguranca-assistente-fiscal.md`](docs/seguranca-assistente-fiscal.md) e [`docs/roteiro-publicacao.md`](docs/roteiro-publicacao.md).
+As ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` opera em **modo protegido** como plataforma local de inteligência e análise tributária: 14 atividades em 3 trilhas, diagnóstico guiado, Central da Reforma, busca determinística na base versionada (122 entradas no build atual, com conteúdo próprio e itens do Radar identificados por natureza), leitura local de XML de NF-e, auditoria local de CSV, cálculos e relatórios, e conferência de NCM/CST de IBS/CBS/cClassTrib contra tabelas oficiais reais (Siscomex e IT 2025.002 v1.71). A pesquisa pública externa é opcional e depende de autorização explícita a cada consulta; nesse caso, envia somente o texto da pergunta (até 400 caracteres), sem histórico, trechos internos, XML, CSV ou arquivos. A geração pública por IA foi retirada da configuração de produção; o Worker mantém apenas pesquisa de fontes autorizada em `POST /pesquisar`. Ver também [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md), [`docs/seguranca-assistente-fiscal.md`](docs/seguranca-assistente-fiscal.md) e [`docs/roteiro-publicacao.md`](docs/roteiro-publicacao.md).
 O Assistente também valida arquivos **SPED** (`.txt`/`.sped`, EFD ICMS/IPI e
 EFD-Contribuições) estruturalmente no navegador, com limites declarados; o registro
 completo de tabelas, hashes, integridade, governança de fontes e fontes ainda não
@@ -87,8 +74,7 @@ O coletor fica em `radar/` e roda em Node puro:
 
 - `radar/sources.config.mjs` — fontes, categorias, termos fiscais e limites.
 - `radar/collect.mjs` — baixa, filtra, deduplica, classifica e grava.
-- `radar/lib/ai.mjs` — integração opcional com IA compatível com OpenAI, com
-  cadeia de fallback de modelos e queda para regras em caso de falha.
+- `radar/lib/classify.mjs` — classificação determinística por assunto, relevância e público afetado.
 - `radar/state.json` — memória de deduplicação (versionada de propósito). O status registra o total único dessa memória em `itensDeduplicados`, que não é o total exibido no site.
 - `src/content/news/` — uma notícia por arquivo Markdown.
 - `radar/arquivo/noticias/` — itens retirados da exibição por critério editorial,
@@ -114,17 +100,9 @@ documentado no próprio arquivo de configuração.
 
 Toda notícia nasce com `revisado: false` (sem revisão humana registrada). A revisão
 humana é opcional e só deve ser marcada como `revisado: true` depois de revisão
-editorial efetivamente realizada; a conferência automática de fidelidade não é
-revisão humana nem validação jurídica, e o acervo não é integralmente revisado.
+editorial efetivamente realizada; a classificação automática não é revisão humana nem validação jurídica, e o acervo não é integralmente revisado.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
-Cada notícia exibe autoria institucional (`WLF Soluções Fiscais — Walison Leopoldino
-Ferreira`) e um bloco "O que isso pode mudar na operação" com links para ferramenta
-e plano relacionados. Itens com apoio de IA podem trazer ficha de impacto
-(`oQueMudou`, `quemAfetado`, `prazo`, `acaoSugerida`), trecho de apoio e estado de
-verificação (`iaVerificacao`, `confianca`, `verificado`). Sem trecho localizado no
-texto oficial, o item nunca é marcado como verificado. O cache de conferências fica
-em `radar/ai-cache.json` e o painel `/radar-tributario/#transparencia` resume
-modelos, latência, fallbacks, tokens e custo estimado quando configurado.
+Cada notícia exibe autoria institucional (WLF Soluções Fiscais), identificação da fonte e link original. O status distingue fonte oficial localizada, análise complementar e necessidade de confirmação. Registros antigos podem preservar metadados históricos de verificação; novas coletas usam classificação determinística e não executam inferência generativa.
 
 A seleção editorial prioriza regra, documento fiscal, obrigação, alíquota, prazo
 ou procedimento com efeito na operação. Eventos, reuniões, homenagens, apreensões,
@@ -168,11 +146,7 @@ Ele commita as notícias novas, o que dispara a publicação.
 O workflow `.github/workflows/deploy.yml` roda `check`, `test`, `build`,
 `check:links` e `check:seo` antes de publicar.
 
-Configuração de IA no GitHub (opcional): secret `AI_API_KEY` e variables
-`AI_BASE_URL`, `AI_MODEL` (sequência de modelos separados por vírgula, do
-preferido ao fallback) e `AI_MAX_ITEMS`. Detalhes operacionais, coleta manual,
-revisão editorial e rotação de chave estão em [`docs/operacao.md`](docs/operacao.md).
-
+O Radar utiliza classificação determinística e fontes configuradas; não requer chave, modelo ou provedor de IA. Detalhes de coleta, revisão editorial e operação estão em [`docs/operacao.md`](docs/operacao.md).
 
 ## Estrutura
 
@@ -189,6 +163,6 @@ src/styles/            CSS global e de páginas
 tests/                 testes em node:test
 ```
 
-## Nota de estado — PR #118 (20/12/2026)
+## Arquitetura do Assistente Fiscal
 
-A branch `feat/assistente-controlled-consentimento` contém uma preparação experimental de geração assistida com consentimento de uso único. Ela não representa o site publicado: `PUBLIC_IA_ENABLED=false`, endpoint público vazio e `AI_PUBLIC_ENABLED=false` continuam sendo os valores obrigatórios. A interface experimental só é incluída no build quando habilitada explicitamente; não habilitar nem publicar antes dos gates de `docs/plano-reativacao-ia.md`. A autorização registrada em 19/12/2026 limita o escopo de dados permitido (pergunta atual e trechos públicos selecionados) e não equivale à aprovação de lançamento.
+A Pesquisa Tributária WLF opera com busca determinística na base própria, fontes rastreáveis e módulos locais de análise. A pesquisa pública externa é opcional, exige autorização explícita por consulta e retorna fontes permitidas; não gera parecer nem envia histórico ou arquivos. O Worker não possui rota generativa, binding de modelo ou credenciais de inferência.

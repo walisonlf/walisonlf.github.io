@@ -444,7 +444,7 @@ test('pesquisa pública respeita kill switch próprio, limite de uso e CORS', as
 
   const limitada = criarHandler({
     env: base,
-    limitadorPesquisa: { permitir: () => false },
+    limitadorLocal: () => ({ allowed: false, retryAfter: 60 }),
     pesquisarImpl: async () => { chamadas += 1; return []; },
   });
   const excesso = await limitada(new Request('https://worker.example/pesquisar', {

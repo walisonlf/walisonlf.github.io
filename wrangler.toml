@@ -4,19 +4,12 @@ compatibility_date = "2026-12-17"
 workers_dev = true
 
 [vars]
-AI_PROVIDER = "cloudflare"
-AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
-AI_MAX_TOKENS = "1800"
-AI_DAILY_GLOBAL_LIMIT = "20"
 WEB_SEARCH_ENABLED = "true"
 REQUIRE_DURABLE_RATE_LIMITER = "true"
 
-# Kill switch público: a rota generativa continua bloqueada até aprovação formal.
-AI_PUBLIC_ENABLED = "false"
-
-[ai]
-binding = "AI"
+# O Worker atende somente a pesquisa pública autorizada.
+# Não há binding de modelo, provedor, chave ou rota generativa habilitada.
 
 [[durable_objects.bindings]]
 name = "WLF_RATE_LIMITER"

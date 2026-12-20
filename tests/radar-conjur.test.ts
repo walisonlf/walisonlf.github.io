@@ -7,8 +7,7 @@ import { fontes, CATEGORIAS, RELEVANCIAS } from '../radar/sources.config.mjs';
 import { limparRodapeWordPress } from '../radar/lib/limpeza-fonte.mjs';
 import { parseFeed } from '../radar/lib/parse.mjs';
 import { classificarItem, sugerirSegmentos } from '../radar/lib/classify.mjs';
-import { SEGMENTOS_AFETADOS } from '../radar/lib/ai.mjs';
-import * as ai from '../radar/lib/ai.mjs';
+import { SEGMENTOS_AFETADOS } from '../radar/lib/classify.mjs';
 import {
   NATUREZAS_FONTE,
   STATUS_VERIFICACAO,
@@ -253,117 +252,6 @@ test('conjur: frontmatter preserva campos legados e grava natureza, status e qua
   assert.match(fm, /^verificado: false$/m);
 });
 
-test('conjur: normalizarFicha e IA aceitam as quatro camadas sem inventar campos', () => {
-  const ficha = ai.normalizarFicha({
-    oQueMudou: 'Mudou a regra.',
-    quemAfetado: ['Comércio', 'segmento inventado'],
-    oQueInforma: 'A publicação informa a nova lei.',
-    interpretacaoAnalise: 'A análise discute a aplicação.',
-    impactoEmpresarial: 'Pode afetar preços e sistemas.',
-    confirmacaoOficial: 'Confirmar a vigência na fonte oficial.',
-    trechoApoio: 'trecho',
-  });
-  assert.equal(ficha.oQueInforma, 'A publicação informa a nova lei.');
-  assert.equal(ficha.interpretacaoAnalise, 'A análise discute a aplicação.');
-  assert.equal(ficha.impactoEmpresarial, 'Pode afetar preços e sistemas.');
-  assert.equal(ficha.confirmacaoOficial, 'Confirmar a vigência na fonte oficial.');
-  assert.deepEqual(ficha.quemAfetado, ['Comércio']);
-
-  const vazia = ai.normalizarFicha({});
-  assert.equal(vazia.oQueInforma, '');
-  assert.equal(vazia.confirmacaoOficial, '');
-});
-
-test('conjur: prompt de IA separa as quatro camadas e alerta que análise não confirma obrigação', async () => {
-  const chaves = [
-    'AI_API_KEY',
-    'AI_MODEL',
-    'AI_MODELS',
-    'AI_VERIFY_MODEL',
-    'AI_BASE_URL',
-    'AI_MIN_INTERVAL_MS',
-    'AI_HTTP_RETRIES',
-    'AI_RETRY_BASE_MS',
-  ];
-  const originais = Object.fromEntries(chaves.map((chave) => [chave, process.env[chave]]));
-  const fetchOriginal = globalThis.fetch;
-  let systemRecebido = '';
-  let userRecebido = '';
-  globalThis.fetch = (async (_url, init) => {
-    const corpo = JSON.parse(String(init?.body ?? '{}'));
-    systemRecebido = corpo.messages?.[0]?.content ?? '';
-    userRecebido = corpo.messages?.[1]?.content ?? '';
-    const conteudo = {
-      resumo: 'A ConJur analisa a nova regra tributária e seus limites de aplicação.',
-      analiseWlf: 'O que observar: a vigência da regra e os limites da análise.',
-      oQueInforma: 'A análise noticia a sanção de nova lei tributária.',
-      interpretacaoAnalise: 'A autora discute a base de cálculo e possíveis dúvidas.',
-      impactoEmpresarial: 'Empresas de tecnologia podem revisar preços e sistemas.',
-      confirmacaoOficial: 'A ConJur não confirma obrigação; confirme o texto oficial publicado.',
-      categoria: 'Legislação federal',
-      relevancia: 'Relevante',
-      motivoRelevancia: 'A publicação trata de nova lei tributária.',
-      oQueMudou: 'Nova regra foi sancionada.',
-      quemAfetado: ['Tecnologia/ERP'],
-      prazo: null,
-      acaoSugerida: 'Acompanhar a publicação oficial.',
-      trechoApoio: 'governo federal sancionou a Lei 15.588/2026',
-    };
-    return new Response(
-      JSON.stringify({
-        choices: [{ message: { content: JSON.stringify(conteudo) } }],
-        usage: { prompt_tokens: 50, completion_tokens: 40 },
-      }),
-      { status: 200, headers: { 'content-type': 'application/json' } },
-    );
-  }) as typeof fetch;
-
-  try {
-    process.env.AI_API_KEY = 'chave-de-teste';
-    process.env.AI_MODEL = 'modelo-teste';
-    delete process.env.AI_MODELS;
-    delete process.env.AI_VERIFY_MODEL;
-    process.env.AI_BASE_URL = 'https://exemplo.test/v1';
-    process.env.AI_MIN_INTERVAL_MS = '0';
-    process.env.AI_HTTP_RETRIES = '0';
-    process.env.AI_RETRY_BASE_MS = '0';
-    ai.redefinirEstadoIA();
-
-    const item = parseFeed(FIXTURE, FONTE_CONJUR)[0]!;
-    const base = {
-      titulo: item.titulo,
-      url: item.url,
-      publicadoEm: item.publicadoEm,
-      resumoOriginal: item.resumoOriginal,
-      categoriaOficial: item.categoriaOficial,
-      naturezaFonte: 'analise_juridica',
-    };
-    const classificacao = classificarItem(base, FONTE_CONJUR);
-    const gerado = await ai.melhorarComIA(
-      { ...base, fonteNome: FONTE_CONJUR.nome, orgao: FONTE_CONJUR.orgao },
-      classificacao,
-    );
-    assert.ok(gerado);
-    assert.match(systemRecebido, /ANÁLISE JORNALÍSTICA\/JURÍDICA COMPLEMENTAR/);
-    assert.match(systemRecebido, /não confirma obrigação/i);
-    assert.match(systemRecebido, /oQueInforma/);
-    assert.match(systemRecebido, /interpretacaoAnalise/);
-    assert.match(systemRecebido, /impactoEmpresarial/);
-    assert.match(systemRecebido, /confirmacaoOficial/);
-    assert.match(userRecebido, /"naturezaFonte":"analise_juridica"/);
-    assert.equal(gerado.oQueInforma, 'A análise noticia a sancionada de nova lei tributária.'.replace('a sancionada', 'a sanção'));
-    assert.ok(gerado.confirmacaoOficial.includes('não confirma'));
-    assert.deepEqual(gerado.quemAfetado, ['Tecnologia/ERP']);
-  } finally {
-    globalThis.fetch = fetchOriginal;
-    for (const chave of chaves) {
-      if (originais[chave] === undefined) delete process.env[chave];
-      else process.env[chave] = originais[chave];
-    }
-    ai.redefinirEstadoIA();
-  }
-});
-
 test('conjur: interface do Radar exibe status, natureza e as quatro camadas', () => {
   const slug = readFileSync(new URL('../src/pages/radar-tributario/[slug].astro', import.meta.url), 'utf8');
   const card = readFileSync(new URL('../src/components/NewsCard.astro', import.meta.url), 'utf8');
@@ -409,9 +297,6 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
   assert.ok(indice.includes('ConJur'));
   assert.ok(indice.includes('não confirma obrigação tributária por si só'));
 
-  const aiFonte = readFileSync(new URL('../radar/lib/ai.mjs', import.meta.url), 'utf8');
-  assert.ok(aiFonte.includes('montarPromptVerificacao(naturezaFonte)'));
-  assert.ok(aiFonte.includes('não é ato oficial e não confirma obrigação tributária por si só'));
   for (const status of STATUS_VERIFICACAO) {
     assert.ok(schema.includes(`'${status}'`), `schema sem status ${status}`);
     assert.ok(dados.includes(`'${status}'`), `rótulos sem status ${status}`);

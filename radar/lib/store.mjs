@@ -8,7 +8,6 @@ export const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 export const DIR_NOTICIAS = join(RAIZ, 'src', 'content', 'news');
 export const CAMINHO_ESTADO = join(RAIZ, 'radar', 'state.json');
 export const CAMINHO_STATUS = join(RAIZ, 'src', 'data', 'radar-status.json');
-export const CAMINHO_CACHE_IA = join(RAIZ, 'radar', 'ai-cache.json');
 
 async function existe(caminho) {
   try {
@@ -57,24 +56,6 @@ export async function lerStatus() {
 export async function salvarStatus(status) {
   await mkdir(join(RAIZ, 'src', 'data'), { recursive: true });
   await writeFile(CAMINHO_STATUS, `${JSON.stringify(status, null, 2)}\n`, 'utf8');
-}
-
-/**
- * Cache de verificação de fidelidade. Fica versionado no repositório para
- * evitar reprocessar a mesma publicação a cada execução do workflow.
- * Contém apenas metadados de verificação — nunca a chave ou dados de cliente.
- */
-export async function lerCacheIA() {
-  const cache = await lerJSON(CAMINHO_CACHE_IA, null);
-  if (!cache || typeof cache !== 'object' || !cache.entradas || typeof cache.entradas !== 'object') {
-    return { versao: 1, atualizadoEm: null, entradas: {} };
-  }
-  return cache;
-}
-
-export async function salvarCacheIA(cache) {
-  await mkdir(join(RAIZ, 'radar'), { recursive: true });
-  await writeFile(CAMINHO_CACHE_IA, `${JSON.stringify(cache, null, 2)}\n`, 'utf8');
 }
 
 function serializarYaml(valor) {

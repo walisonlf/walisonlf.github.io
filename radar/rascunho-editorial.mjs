@@ -1,25 +1,21 @@
 #!/usr/bin/env node
 /**
- * Gera um rascunho editorial assistido a partir de publicações reais do Radar.
+ * Gera um rascunho editorial determinístico a partir de publicações reais do Radar.
  *
  * Uso:
  *   node radar/rascunho-editorial.mjs --tema="Split Payment" --dias=14 --dry-run
  *   node radar/rascunho-editorial.mjs --noticias=id1,id2 --tema="NFS-e"
  *
- * Sem AI_API_KEY, monta o rascunho de forma determinística. Com chave, tenta
- * redação assistida por IA com fallback automático. O arquivo fica em
- * radar/rascunhos/, marcado como rascunho, revisado=false e publicado=false.
+ * O rascunho é montado de forma determinística a partir das notícias e fontes verificáveis.
  */
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { carregarNoticias } from './lib/noticias-md.mjs';
 import { DIR_NOTICIAS, RAIZ } from './lib/store.mjs';
-import { iaConfigurada, gerarEditorialComIA } from './lib/ai.mjs';
 import { dataSaoPauloISO, dataDaNoticia } from './lib/resumo-semanal.mjs';
 import {
   montarRascunhoBase,
-  normalizarRascunhoEditorial,
   noticiasDoTema,
   renderizarRascunhoEditorial,
   validarRascunhoEditorial,
@@ -111,36 +107,7 @@ try {
     );
   }
 
-  let rascunho = null;
-  let iaUtilizada = false;
-  let iaModelo = null;
-
-  if (iaConfigurada()) {
-    try {
-      const resposta = await gerarEditorialComIA({ noticias: selecionadas, tema });
-      if (resposta?.rascunho) {
-        const validado = normalizarRascunhoEditorial(resposta.rascunho);
-        const conferencia = validado ? validarRascunhoEditorial(validado) : null;
-        if (validado && conferencia?.ok) {
-          rascunho = validado;
-          iaUtilizada = true;
-          iaModelo = resposta.modelo ?? null;
-        } else {
-          console.warn('[editorial] Resposta de IA não passou na validação; usando rascunho determinístico.');
-        }
-      } else {
-        console.warn('[editorial] IA indisponível ou falhou; usando rascunho determinístico.');
-      }
-    } catch (erro) {
-      console.warn(`[editorial] Falha na IA (${erro?.message ?? erro}); usando rascunho determinístico.`);
-    }
-  }
-
-  if (!rascunho) {
-    rascunho = montarRascunhoBase({ noticias: selecionadas, tema, titulo });
-  } else if (titulo) {
-    rascunho = { ...rascunho, titulo };
-  }
+  const rascunho = montarRascunhoBase({ noticias: selecionadas, tema, titulo });
 
   const validacao = validarRascunhoEditorial(rascunho);
   if (!validacao.ok) {
@@ -153,12 +120,10 @@ try {
     noticias: selecionadas,
     tema,
     geradoEm,
-    iaUtilizada,
-    iaModelo,
   });
 
   console.log(
-    `Rascunho editorial de "${tema}" com ${selecionadas.length} fonte(s); IA: ${iaUtilizada ? `sim (${iaModelo ?? 'modelo'})` : 'não (modelo determinístico)'}.`,
+    `Rascunho editorial determinístico de "${tema}" com ${selecionadas.length} fonte(s); sem IA externa.`,
   );
 
   if (dryRun) {
