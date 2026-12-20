@@ -115,11 +115,35 @@ export function normalizarTexto(texto: string): string {
     .trim();
 }
 
+/**
+ * Expande expressões fiscais frequentes para a sigla usada na base WLF.
+ * A expansão é apenas uma ponte de recuperação: não altera o texto exibido
+ * nem afirma equivalência jurídica fora do contexto da pesquisa.
+ */
+const ALIASES_CONCEITUAIS: Array<[RegExp, string]> = [
+  [/\bdiferencial (?:de|da) aliquota\b/g, 'difal'],
+  [/\bsubstituicao tributaria\b/g, 'icms st'],
+  [/\bimposto sobre bens e servicos\b/g, 'ibs'],
+  [/\bcontribuicao sobre bens e servicos\b/g, 'cbs'],
+  [/\bnomenclatura comum do mercosul\b/g, 'ncm'],
+  [/\bescrituracao fiscal digital\b/g, 'efd'],
+  [/\bnota fiscal eletronica\b/g, 'nfe'],
+  [/\bnf e\b/g, 'nfe'],
+];
+
+function expandirConsultaFiscal(texto: string): string {
+  let expandido = normalizarTexto(texto);
+  for (const [expressao, substituicao] of ALIASES_CONCEITUAIS) {
+    expandido = expandido.replace(expressao, substituicao);
+  }
+  return expandido;
+}
+
 /** Tokeniza a pergunta, removendo palavras de ligação e tokens curtos. */
 export function tokenizar(texto: string): string[] {
   const vistos = new Set<string>();
   const tokens: string[] = [];
-  for (const bruto of normalizarTexto(texto).split(' ')) {
+  for (const bruto of expandirConsultaFiscal(texto).split(' ')) {
     if (bruto.length < 2 || PALAVRAS_IGNORADAS.has(bruto)) continue;
     const token = SINONIMOS[bruto] ?? singularizar(bruto);
     if (token.length < 2 || PALAVRAS_IGNORADAS.has(token) || vistos.has(token)) continue;
@@ -183,15 +207,15 @@ const PRIORIDADE_TIPO: Record<TipoEntradaAssistente, number> = {
 };
 
 function camposDaEntrada(entrada: EntradaAssistente) {
-  const titulo = normalizarTexto(entrada.titulo);
-  const termos = normalizarTexto(entrada.termos.join(' '));
-  const termosPrincipais = normalizarTexto(entrada.termos.slice(0, 3).join(' '));
+  const titulo = expandirConsultaFiscal(entrada.titulo);
+  const termos = expandirConsultaFiscal(entrada.termos.join(' '));
+  const termosPrincipais = expandirConsultaFiscal(entrada.termos.slice(0, 3).join(' '));
   return {
     titulo,
     termos,
     termosPrincipais,
     busca: `${titulo} ${termos}`.trim(),
-    texto: normalizarTexto(entrada.texto),
+    texto: expandirConsultaFiscal(entrada.texto),
     palavrasTitulo: new Set(titulo.split(' ')),
   };
 }

@@ -158,6 +158,37 @@ test('assistente: normalização, sinônimos e sanitização de pergunta', () =>
   assert.equal(sanitizarPergunta('  O que é\u00a0o IBS?  '), 'O que é o IBS?');
 });
 
+test('assistente: expressões fiscais comuns recuperam siglas e termos da base', () => {
+  const casos: Array<{ pergunta: string; titulo: string; termos: string[]; token: string }> = [
+    { pergunta: 'Qual o diferencial de alíquota?', titulo: 'DIFAL — diferencial de alíquota', termos: ['DIFAL'], token: 'difal' },
+    { pergunta: 'Como funciona a substituição tributária?', titulo: 'ICMS-ST — substituição tributária', termos: ['ICMS-ST'], token: 'icms' },
+    { pergunta: 'O que é o imposto sobre bens e serviços?', titulo: 'IBS — Imposto sobre Bens e Serviços', termos: ['IBS'], token: 'ibs' },
+    { pergunta: 'O que é a contribuição sobre bens e serviços?', titulo: 'CBS — Contribuição sobre Bens e Serviços', termos: ['CBS'], token: 'cbs' },
+    { pergunta: 'O que significa nomenclatura comum do Mercosul?', titulo: 'NCM — Nomenclatura Comum do Mercosul', termos: ['NCM'], token: 'ncm' },
+    { pergunta: 'O que é escrituração fiscal digital?', titulo: 'EFD — Escrituração Fiscal Digital', termos: ['EFD'], token: 'efd' },
+    { pergunta: 'O que é nota fiscal eletrônica?', titulo: 'NF-e — Nota Fiscal Eletrônica', termos: ['NF-e'], token: 'nfe' },
+  ];
+
+  for (const caso of casos) {
+    const tokens = tokenizar(caso.pergunta);
+    assert.ok(tokens.includes(caso.token), `não expandiu a expressão: ${caso.pergunta}`);
+    const entrada: EntradaAssistente = {
+      id: 'alias-fiscal',
+      titulo: caso.titulo,
+      texto: caso.titulo + '. Referência de teste para recuperação lexical.',
+      href: '/fontes-e-tabelas',
+      fonteNome: 'Fonte de teste',
+      fonteUrl: 'https://example.com/fonte',
+      tipo: 'guia',
+      data: '2026-12-20',
+      termos: caso.termos,
+    };
+    const resultado = buscarNaBase(caso.pergunta, [entrada]);
+    assert.equal(resultado.encontrou, true, `não recuperou a referência para: ${caso.pergunta}`);
+    assert.equal(resultado.entradas[0]?.id, 'alias-fiscal');
+  }
+});
+
 test('assistente: golden cases tributários retornam trecho e fonte oficial', () => {
   const casos: Array<{ pergunta: string; idEsperado?: string; trecho: RegExp }> = [
     { pergunta: 'O que é o IBS?', idEsperado: 'reforma-tributo-ibs', trecho: /IBS/ },
