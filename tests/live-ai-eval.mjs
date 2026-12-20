@@ -128,6 +128,8 @@ for (let indice = 0; indice < preparados.length; indice += 1) {
   assert.equal(data.modelo, model);
   assert.equal(typeof data.resposta.resposta, 'string');
   assert.ok(data.resposta.resposta.trim().length >= 20);
+  assert.ok(!/^[\\s:;,.–—-]/.test(data.resposta.resposta), 'Resposta começa com pontuação solta em ' + caso.id);
+  assert.ok(!/^(?:the|this|these|those|which|what|it is|is a|are a)\\b/i.test(data.resposta.resposta.trim()), 'Resposta começou em inglês em ' + caso.id + ': ' + data.resposta.resposta);
   assert.ok(Array.isArray(data.resposta.fontes));
   assert.ok(data.resposta.fontes.some((id) => idsSelecionados.includes(id)), 'Sem citação de fonte selecionada em ' + caso.id);
   assert.equal(data.resposta.validacaoHumana, true);
