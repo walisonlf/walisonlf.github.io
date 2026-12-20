@@ -112,7 +112,7 @@ correspondência dos IDs, não certifica interpretação jurídica.
 
 Configuração preparada: Cloudflare Workers AI pelo binding `AI`, modelo
 `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. O adaptador chama `env.AI.run()` sem chave externa,
-solicita JSON Mode com o schema fiscal da WLF e limita a geração a 1.800 tokens por resposta.
+solicita JSON Mode com o schema fiscal da WLF e limita a geração a 1.800 tokens por resposta e 20 gerações por dia no total.
 O modelo consta na lista oficial de compatibilidade com JSON Mode. A resposta ainda passa
 pelo parser e validador estrito da WLF, que rejeita estrutura inválida e citações que não
 correspondem aos trechos enviados. JSON Mode reduz falhas de formato, mas não garante
@@ -123,7 +123,7 @@ A franquia gratuita documentada pela Cloudflare é de 10.000 Neurons por dia, co
 entre as chamadas Workers AI da conta. O excedente exige Workers Paid e é cobrado conforme
 o consumo; portanto, não existe promessa de uso ilimitado. O modelo 70B é mais caro que
 modelos menores, então o limite de saída e o rate limit devem ser mantidos e o consumo
-monitorado no painel Cloudflare.
+monitorado no painel Cloudflare. O Worker aplica uma cota global de 20 gerações por dia para reduzir o risco de consumir toda a franquia gratuita.
 
 A página oficial do Llama 3.3 70B informa janela de contexto de 24.000 tokens,
 zero data retention e preços de US$ 0,293 por milhão de tokens de entrada e US$ 2,253
