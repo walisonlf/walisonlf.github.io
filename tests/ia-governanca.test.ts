@@ -80,7 +80,7 @@ test('Pesquisa Tributária: cliente e documentação não mantêm contratos gene
   assert.match(DOC_ASSISTENTE, /Arquitetura pública: pesquisa-only/);
   assert.match(DOC_SEGURANCA, /não há cliente generativo/);
   assert.match(DOC_ASSISTENTE, /POST \/pesquisar/);
-  assert.match(DOC_SEGURANCA, /AI_PUBLIC_ENABLED=false/);
+  assert.match(DOC_SEGURANCA, /não declara binding `AI`|sem binding de modelo/i);
 });
 
 test('README: explica contagem e privacidade reais das ferramentas e da pesquisa externa', () => {
@@ -90,7 +90,7 @@ test('README: explica contagem e privacidade reais das ferramentas e da pesquisa
   assert.match(README, /pesquisa pública externa é opcional e depende de autorização explícita a cada consulta/);
   assert.match(README, /envia somente o texto da pergunta \(até 400 caracteres\)/);
   assert.match(README, /sem histórico, trechos internos, XML, CSV ou arquivos/);
-  assert.match(README, /geração pública de respostas por IA permanece suspensa/);
+  assert.match(README, /não possui binding de modelo|sem binding de modelo/i);
   assert.doesNotMatch(README, /sem enviar pergunta/i);
   assert.doesNotMatch(README, /As quatorze ferramentas/i);
 });
