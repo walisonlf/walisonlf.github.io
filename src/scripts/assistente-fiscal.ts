@@ -72,9 +72,12 @@ function linkSeguro(href: string): string | null {
 }
 
 function fonteHttpsParaIA(entrada: EntradaAssistente): { fonteNome: string; fonteUrl: string } {
-  const url = /^https:\/\/\S+$/i.test(entrada.fonteUrl)
-    ? entrada.fonteUrl
-    : new URL(entrada.fonteUrl, 'https://wlfsolucoesfiscais.online').href;
+  const href = entrada.fonteUrl;
+  const url = /^https:\/\/\S+$/i.test(href)
+    ? href
+    : /^\/(?!\/)/.test(href)
+      ? new URL(href, 'https://wlfsolucoesfiscais.online').href
+      : 'https://wlfsolucoesfiscais.online/';
   return { fonteNome: entrada.fonteNome, fonteUrl: url };
 }
 
