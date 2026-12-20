@@ -116,7 +116,8 @@ solicita JSON Mode com o schema fiscal da WLF e limita a geração a 1.800 token
 O modelo consta na lista oficial de compatibilidade com JSON Mode. A resposta ainda passa
 pelo parser e validador estrito da WLF, que rejeita estrutura inválida e citações que não
 correspondem aos trechos enviados. JSON Mode reduz falhas de formato, mas não garante
-interpretação jurídica correta. Os testes automatizados usam binding simulado; a qualidade
+interpretação jurídica correta. Como o modo estruturado não oferece streaming,
+a geração é síncrona e o Worker valida a resposta completa antes de devolvê-la. Os testes automatizados usam binding simulado; a qualidade
 fiscal e a latência precisam de avaliação real antes da liberação pública.
 
 A franquia gratuita documentada pela Cloudflare é de 10.000 Neurons por dia, compartilhada
