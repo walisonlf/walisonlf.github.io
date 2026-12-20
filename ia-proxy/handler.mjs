@@ -23,6 +23,35 @@ function originHeaders(request, env) {
   return { 'access-control-allow-origin': origin, vary: 'Origin' };
 }
 
+async function lerCorpoLimitado(request, limiteBytes) {
+  if (!request.body) return { ok: true, texto: '' };
+  const reader = request.body.getReader();
+  const partes = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > limiteBytes) {
+        await reader.cancel();
+        return { ok: false, grande: true };
+      }
+      partes.push(value);
+    }
+    const bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const parte of partes) {
+      bytes.set(parte, offset);
+      offset += parte.byteLength;
+    }
+    return { ok: true, texto: new TextDecoder('utf-8', { fatal: true }).decode(bytes) };
+  } catch {
+    try { await reader.cancel(); } catch {}
+    return { ok: false, grande: false };
+  }
+}
+
 function sanitizarConsulta(value) {
   if (typeof value !== 'string') return null;
   const valueClean = value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -123,11 +152,17 @@ export function criarHandler({
       return json(503, { erro: 'pesquisa_externa_desativada' }, cors);
     }
 
+    const contentType = request.headers.get('content-type') ?? '';
+    if (!/^application\/json(?:\s*;|$)/i.test(contentType)) {
+      return json(415, { erro: 'tipo_de_conteudo_nao_suportado' }, cors);
+    }
     const declared = Number(request.headers.get('content-length') ?? '0');
     if (Number.isFinite(declared) && declared > 2048) return json(413, { erro: 'consulta_muito_grande' }, cors);
-    let raw;
-    try { raw = await request.text(); } catch { return json(400, { erro: 'corpo_ilegivel' }, cors); }
-    if (new TextEncoder().encode(raw).byteLength > 2048) return json(413, { erro: 'consulta_muito_grande' }, cors);
+    const lido = await lerCorpoLimitado(request, 2048);
+    if (!lido.ok) {
+      return json(lido.grande ? 413 : 400, { erro: lido.grande ? 'consulta_muito_grande' : 'corpo_ilegivel' }, cors);
+    }
+    const raw = lido.texto;
 
     let body;
     try { body = JSON.parse(raw); } catch { return json(400, { erro: 'json_invalido' }, cors); }
