@@ -2,10 +2,10 @@
 
 - **Data:** 18/12/2026 (atualizado após a missão da plataforma local de análise tributária)
 - **Responsável técnico:** Walison Leopoldino Ferreira
-- **Status:** documento técnico do estado publicado em 18/12/2026 (site e Worker implantados; pesquisa pública real validada; cliente sem integração generativa)
+- **Status:** documento técnico em atualização (pesquisa pública separada; produção sem binding de modelo generativo)
 - **Documentos relacionados:** [`docs/plano-reativacao-ia.md`](plano-reativacao-ia.md), [`docs/roteiro-publicacao.md`](roteiro-publicacao.md), [`docs/assistente-fiscal.md`](assistente-fiscal.md)
 
-Este documento registra os controles efetivamente implementados no repositório e as
+**Decisão de arquitetura:** a inferência generativa foi retirada da configuração de produção. O `wrangler.toml` não declara binding `AI`, modelo, provedor ou chave de inferência; o workflow de avaliação real foi removido. A pesquisa externa `POST /pesquisar` permanece separada, consentida e limitada à localização de fontes.\n\nEste documento registra os controles efetivamente implementados no repositório e as
 lacunas conhecidas. Não declara conformidade jurídica, anonimização total, segurança
 absoluta nem disponibilidade de serviços externos.
 
