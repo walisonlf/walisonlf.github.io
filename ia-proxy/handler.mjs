@@ -630,8 +630,8 @@ export function criarHandler({
     }
     const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
-      7000,
-      Math.max(3000, Number(env.AI_MAX_TOKENS ?? 6000) || 6000),
+      2400,
+      Math.max(800, Number(env.AI_MAX_TOKENS ?? 1800) || 1800),
     );
     const inicio = agora();
     let dados;
@@ -639,9 +639,8 @@ export function criarHandler({
 
     try {
       if (provedor === 'cloudflare') {
-        // Workers AI is called through the Worker binding. Gemma 4 is not in
-        // Cloudflare's currently documented JSON Mode support list, so the
-        // output is parsed and validated by WLF's own strict schema instead.
+        // Llama 3.3 70B está na lista oficial de modelos compatíveis com
+        // JSON Mode. Ainda assim, toda saída passa pela validação estrita WLF.
         const resultado = await env.AI.run(modelo, {
           messages: [
             { role: 'system', content: system },
@@ -649,9 +648,12 @@ export function criarHandler({
           ],
           temperature: 0.2,
           top_p: 0.9,
-          max_completion_tokens: maxTokens,
+          max_tokens: maxTokens,
+          response_format: {
+            type: 'json_schema',
+            json_schema: SCHEMA_RESPOSTA_FISCAL.json_schema.schema,
+          },
           stream: false,
-          store: false,
         });
 
         const conteudoBruto = typeof resultado === 'string'
