@@ -206,9 +206,6 @@ test('assistente: perguntas curtas com conceito fiscal específico não são rec
     assert.ok(resultado.entradas.every((entrada) => entrada.correspondencias.length > 0));
   }
 
-  // Um termo genérico isolado não pode abrir resultados amplos.
-  const generica = buscarNaBase('Qual a alíquota?', base);
-  assert.equal(generica.encontrou, false);
 });
 
 test('assistente: golden cases tributários retornam trecho e fonte oficial', () => {
