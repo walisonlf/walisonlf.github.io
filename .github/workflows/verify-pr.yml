@@ -40,6 +40,7 @@ jobs:
       - name: Verificar sintaxe dos testes de produção e privacidade
         run: |
           node --check tests/live-assistant-smoke.mjs
+          node --check tests/live-ai-smoke.mjs
           node --check tests/worker-privacy-smoke.mjs
 
       - name: Executar testes
@@ -55,7 +56,9 @@ jobs:
           PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
 
       - name: Validar configuração e bundle do Worker sem publicar
-        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
+        run: |
+          npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
+          npx --yes wrangler@4 deploy --dry-run --config wrangler.ai-smoke.toml
 
       - name: Verificar links internos
         run: npm run check:links
