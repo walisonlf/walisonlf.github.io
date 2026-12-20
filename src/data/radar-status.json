@@ -101,6 +101,5 @@
   ],
   "aviso": null,
   "motor": "classificacao_deterministica",
-  "geracaoExterna": false,
-  "iaUtilizada": false
+  "geracaoExterna": false
 }
