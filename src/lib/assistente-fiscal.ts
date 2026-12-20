@@ -105,8 +105,12 @@ const SINONIMOS: Record<string, string> = {
   precos: 'preco',
 };
 
+/** Siglas e nomes próprios que terminam em s não devem ser singularizados. */
+const TERMOS_INVARIAVEIS = new Set(['cgibs', 'cofins', 'simples']);
+
 /** Reduz plurais simples para aumentar a correspondência sem dicionário externo. */
 function singularizar(token: string): string {
+  if (TERMOS_INVARIAVEIS.has(token)) return token;
   if (token.length > 5 && token.endsWith('oes')) return `${token.slice(0, -3)}ao`;
   if (token.length > 5 && token.endsWith('aes')) return `${token.slice(0, -3)}ao`;
   if (token.length > 5 && token.endsWith('ais')) return `${token.slice(0, -3)}al`;
