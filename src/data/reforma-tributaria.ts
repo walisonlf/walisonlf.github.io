@@ -5,7 +5,7 @@
  * Regulamentação e cronograma devem ser conferidos nas fontes oficiais antes de decisões.
  */
 
-export const revisaoReforma = '2026-12-15';
+export const revisaoReforma = '2026-12-20';
 
 export type StatusInformacao = 'publicado' | 'regulamentacao' | 'projecao';
 
@@ -50,9 +50,9 @@ export const tributosReforma = [
     nome: 'Imposto Seletivo',
     substitui: 'Novo tributo',
     descricao:
-      'Tributo federal que incide sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras definidas na LC 214/2025. A MP 1.399/2026 foi incorporada ao PL 6.155/2026, aprovado pelo Congresso Nacional em dezembro de 2026 e enviado à sanção presidencial. O texto prevê efeitos a partir de 02/02/2027. Tem lógica distinta do IBS e da CBS e atinge produtos específicos.',
+      'Tributo federal que incide sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme a Constituição e a LC 214/2025. A Lei 15.588/2026, publicada no DOU em 16/12/2026 e retificada em 17/12/2026, incorporou o regime de implementação gradual do Imposto Seletivo para 2027, com normas complementares e regras de alíquotas. Nos termos do art. 40, III, da lei, o Capítulo IV produz efeitos a partir de 02/02/2027. A MP 1.399/2026 foi a origem da disciplina posteriormente incorporada à lei. O IS tem lógica distinta do IBS e da CBS e alcança produtos e serviços definidos na legislação.',
     pontos: [
-      'Previsão de efeitos em 02/02/2027 (MP 1.399/2026, incorporada ao PL 6.155/2026, aprovado pelo Congresso e enviado à sanção presidencial).',
+      'Capítulo IV da Lei 15.588/2026: produção de efeitos a partir de 02/02/2027 (art. 40, III).',
       'Incidência sobre bens e serviços específicos, não sobre a economia inteira.',
       'Pode exigir destaque, controle e precificação específicos.',
     ],
