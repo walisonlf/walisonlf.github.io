@@ -542,7 +542,6 @@ export function validarSaidaIA(valor, payload, onValidationFailure) {
   if (!Array.isArray(aplicacaoBruta) || aplicacaoBruta.length > 4) return rejeitar('aplicacao_lista_invalida');
   if (!Array.isArray(atencaoBruta) || atencaoBruta.length > 4) return rejeitar('pontos_atencao_lista_invalida');
   if (!Array.isArray(pendenciasBrutas) || pendenciasBrutas.length > 5) return rejeitar('pendencias_lista_invalida');
-  if (fundamentacaoBruta.length + aplicacaoBruta.length + atencaoBruta.length === 0) return rejeitar('todas_secoes_vazias');
 
   const fundamentacao = [];
   for (const item of fundamentacaoBruta) {
