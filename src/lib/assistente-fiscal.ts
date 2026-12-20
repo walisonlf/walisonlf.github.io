@@ -121,13 +121,13 @@ export function normalizarTexto(texto: string): string {
  * nem afirma equivalência jurídica fora do contexto da pesquisa.
  */
 const ALIASES_CONCEITUAIS: Array<[RegExp, string]> = [
-  [/\\bdiferencial (?:de|da) aliquota\\b/g, 'difal'],
-  [/\\bsubstituicao tributaria\\b/g, 'icms st'],
-  [/\\bimposto sobre bens e servicos\\b/g, 'ibs'],
-  [/\\bcontribuicao sobre bens e servicos\\b/g, 'cbs'],
-  [/\\bnomenclatura comum do mercosul\\b/g, 'ncm'],
-  [/\\bescrituracao fiscal digital\\b/g, 'efd'],
-  [/\\bnota fiscal eletronica\\b/g, 'nfe'],
+  [/\bdiferencial (?:de|da) aliquota\b/g, 'difal'],
+  [/\bsubstituicao tributaria\b/g, 'icms st'],
+  [/\bimposto sobre bens e servicos\b/g, 'ibs'],
+  [/\bcontribuicao sobre bens e servicos\b/g, 'cbs'],
+  [/\bnomenclatura comum do mercosul\b/g, 'ncm'],
+  [/\bescrituracao fiscal digital\b/g, 'efd'],
+  [/\bnota fiscal eletronica\b/g, 'nfe'],
 ];
 
 function expandirConsultaFiscal(texto: string): string {
