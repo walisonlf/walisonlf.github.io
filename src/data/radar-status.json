@@ -1,13 +1,15 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-20T09:22:05.504Z",
-  "ultimaExecucaoOk": "2026-12-20T09:22:05.504Z",
-  "itensDeduplicados": 96,
-  "totalNovos": 3,
+  "ultimaTentativa": "2026-12-20T19:19:52.019Z",
+  "ultimaExecucaoOk": "2026-12-20T19:19:52.019Z",
+  "itensDeduplicados": 97,
+  "totalNovos": 4,
+  "motor": "classificacao_deterministica",
+  "geracaoExterna": false,
   "ia": {
     "habilitada": false,
     "verificacaoAtiva": false,
-    "motivo": "Assistente e Radar operam sem inferência generativa externa."
+    "motivo": "Assistente e Radar operam sem inferencia generativa externa."
   },
   "fontes": [
     {
@@ -17,7 +19,7 @@
       "ok": true,
       "itensLidos": 6,
       "itensNovos": 0,
-      "duracaoMs": 910,
+      "duracaoMs": 1135,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -28,7 +30,7 @@
       "ok": true,
       "itensLidos": 8,
       "itensNovos": 1,
-      "duracaoMs": 1425,
+      "duracaoMs": 1253,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -39,7 +41,7 @@
       "ok": true,
       "itensLidos": 18,
       "itensNovos": 0,
-      "duracaoMs": 1168,
+      "duracaoMs": 1656,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -50,7 +52,7 @@
       "ok": true,
       "itensLidos": 16,
       "itensNovos": 0,
-      "duracaoMs": 1103,
+      "duracaoMs": 1031,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -61,7 +63,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 1062,
+      "duracaoMs": 206,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -72,7 +74,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 1385,
+      "duracaoMs": 1027,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -83,7 +85,7 @@
       "ok": true,
       "itensLidos": 14,
       "itensNovos": 0,
-      "duracaoMs": 484,
+      "duracaoMs": 464,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     },
@@ -93,13 +95,11 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 10,
-      "itensNovos": 2,
-      "duracaoMs": 1096,
+      "itensNovos": 3,
+      "duracaoMs": 1496,
       "erro": null,
       "observacao": "Feed RSS oficial da seção Tributário (análise jurídica complementar; sem coleta da página do artigo e sem reprodução do texto integral)."
     }
   ],
-  "aviso": null,
-  "motor": "classificacao_deterministica",
-  "geracaoExterna": false
+  "aviso": null
 }
