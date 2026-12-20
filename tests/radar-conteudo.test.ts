@@ -88,7 +88,7 @@ test('status e transparência: deduplicação tem nome próprio e revisão human
   const detalhe = normalizar(ler('src/pages/radar-tributario/[slug].astro'));
   assert.ok(detalhe.includes('Revisado por humano (WLF)'));
   assert.ok(detalhe.includes('não realizada até o momento.'));
-  assert.ok(detalhe.includes('Conferência automática de fidelidade não é revisão humana nem validação jurídica.'));
+  assert.ok(detalhe.includes('classificação automática não substitui revisão humana nem validação jurídica.'));
 
   assert.ok(!ler('README.md').includes('base revisada'));
   assert.ok(!ler('src/config/ferramentas.ts').includes('base revisada'));
