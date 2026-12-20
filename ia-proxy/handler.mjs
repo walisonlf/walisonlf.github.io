@@ -827,11 +827,23 @@ export function criarHandler({
       const statusSeguro = Number.isInteger(erro?.status) && erro.status >= 400 && erro.status <= 599
         ? erro.status
         : null;
+      const mensagemTecnica = typeof erro?.message === 'string' ? erro.message.toLowerCase() : '';
+      const categoriaSegura = /neuron|quota|daily allocation|free allocation/.test(mensagemTecnica)
+        ? 'quota'
+        : /capacity|busy|overload/.test(mensagemTecnica)
+          ? 'capacity'
+          : /timeout|timed out|deadline/.test(mensagemTecnica)
+            ? 'timeout'
+            : /model.*(not found|unknown|deprecated)|no such model/.test(mensagemTecnica)
+              ? 'model'
+              : /network|connection|fetch/.test(mensagemTecnica)
+                ? 'network'
+                : 'provider';
       return responder(
         abortado ? 504 : 502,
         {
           erro: abortado ? 'tempo_excedido' : 'falha_rede',
-          ...(rotaSmoke ? { diagnostico: { tipo: nomeSeguro, codigo: codigoSeguro, status: statusSeguro } } : {}),
+          ...(rotaSmoke ? { diagnostico: { tipo: nomeSeguro, codigo: codigoSeguro, status: statusSeguro, categoria: categoriaSegura } } : {}),
         },
         cors.headers,
       );
