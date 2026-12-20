@@ -52,7 +52,7 @@ test('pesquisa rejeita campos extras, dados pessoais, origem inválida e método
   const handler = criarHandler({ env: ENV, pesquisarImpl: async () => [] });
   assert.equal((await handler(pedir({ consulta: 'IBS', historico: [] }))).status, 400);
   assert.equal((await handler(pedir({ consulta: 'Contato walison@example.com' }))).status, 400);
-  assert.equal((await handler(pedir({ consulta: 'Consulta fiscal', origin: 'https://evil.example' }))).status, 403);
+  assert.equal((await handler(pedir({ consulta: 'Consulta fiscal' }, { origin: 'https://evil.example' }))).status, 403);
   assert.equal((await handler(pedir(null, { method: 'GET' }))).status, 405);
   assert.equal((await handler(pedir(null, { url: 'https://worker.example/' }))).status, 404);
 });
