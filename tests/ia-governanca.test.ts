@@ -42,7 +42,7 @@ test('Worker de produção oferece somente pesquisa autorizada e segura', () => 
   assert.match(WORKER_WORKFLOW, /worker-privacy-smoke/);
   assert.doesNotMatch(CLIENT, /montarPayloadIA|validarRespostaIA|PUBLIC_IA_ENDPOINT/);
   assert.doesNotMatch(PUBLIC_PAGE, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|data-assistente-ia|Gerar análise técnica com IA/);
-  assert.doesNotMatch(PUBLIC_SCRIPT, /iaEndpoint|gerarRespostaIA|data-assistente-ia|chat\\/completions|Workers AI/);
+  assert.doesNotMatch(PUBLIC_SCRIPT, /iaEndpoint|gerarRespostaIA|data-assistente-ia|chat\/completions|Workers AI/);
   assert.doesNotMatch(SITE_WORKFLOW, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT/);
 });
 
