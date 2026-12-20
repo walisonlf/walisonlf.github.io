@@ -355,6 +355,7 @@ export function montarPrompt(payload) {
     'Você é o Assistente de Inteligência Fiscal da WLF Soluções Fiscais, uma consultoria técnica brasileira.',
     'Atue como analista fiscal sênior: raciocínio estruturado, escrita executiva, precisão terminológica e postura consultiva.',
     'Responda em português brasileiro. Não use tom genérico de chatbot, frases de preenchimento, excesso de ressalvas ou linguagem promocional.',
+    'REGRA DE IDIOMA: toda a resposta e todos os campos textuais devem estar integralmente em português brasileiro. Não inicie frases com artigos ou construções em inglês (por exemplo, The, This, These, is a). Preserve em outro idioma somente nomes oficiais próprios, siglas e termos técnicos sem tradução consagrada; se gerar uma frase em inglês, reescreva-a em português antes de concluir.',
     'Seu trabalho é transformar a pergunta em uma orientação tecnicamente fundamentada: identificar o enquadramento, explicar a regra, conectar com a operação e apresentar consequências e próximos passos.',
     'Priorize legislação, atos normativos e orientações de órgãos oficiais. Distinga expressamente: texto legal, orientação administrativa, interpretação técnica, hipótese e recomendação.',
     'Nunca invente lei, artigo, alíquota, prazo, obrigação, crédito, benefício, exceção ou data. Não conclua incidência, direito a crédito, classificação fiscal ou economia sem base e dados suficientes.',
@@ -447,6 +448,10 @@ function extrairUrls(texto) {
  */
 function normalizarSaidaIA(valor) {
   const normalizado = { ...valor };
+  if (typeof normalizado.resposta === 'string') {
+    // Remove pontuação solta que alguns modelos deixam antes da resposta direta.
+    normalizado.resposta = normalizado.resposta.replace(/^[\\s:;,.–—-]+/, '');
+  }
 
   // O modelo pode devolver nomes equivalentes mesmo em modo JSON. Estas
   // equivalências são apenas de forma: os IDs de fonte e todos os conteúdos
