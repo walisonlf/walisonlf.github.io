@@ -408,3 +408,9 @@ real.
   não alimentam mais a base, o diagnóstico nem as respostas do Assistente.
 - GSC/GA, CRC e secrets de automação (`RADAR_PR_TOKEN`, `CLOUDFLARE_*`) pendentes de
   configuração pelo responsável com dados reais.
+
+## Aditivo de estado — PR #118 (20/12/2026)
+
+A PR #118 prepara uma interface experimental e condicional para geração com Cloudflare Workers AI. Esta implementação está em branch de revisão, não no site publicado. A interface depende simultaneamente de `PUBLIC_IA_ENABLED=true` e de `PUBLIC_IA_ENDPOINT`; o Worker depende de `AI_PUBLIC_ENABLED=true`. Os valores de produção devem permanecer desligados até que todos os gates do plano de reativação sejam comprovados. O payload candidato é limitado à pergunta atual e a até seis trechos públicos selecionados; campos adicionais são rejeitados no Worker. A autorização de escopo de dados registrada em 19/12/2026 não autoriza por si só a publicação, a ativação ou a inferência real.
+
+O código experimental não deve ser descrito como RAG semântico: a recuperação atual continua lexical/determinística. A qualidade da recuperação precisa ser avaliada separadamente do modelo, com consultas de teste, fontes oficiais, vigência e critérios de relevância.
