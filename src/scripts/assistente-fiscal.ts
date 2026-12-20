@@ -803,10 +803,10 @@ function iniciarAssistente(): void {
     controladorIA?.abort();
     const controlador = new AbortController();
     controladorIA = controlador;
-    const temporizador = window.setTimeout(() => controlador.abort(), 45000);
+    const temporizador = window.setTimeout(() => controlador.abort(), 90000);
     if (iaGerarBtn) iaGerarBtn.disabled = true;
     if (iaStatus) {
-      iaStatus.textContent = 'Enviando somente a pergunta e os trechos públicos selecionados ao serviço de IA…';
+      iaStatus.textContent = 'Enviando somente a pergunta e os trechos públicos selecionados ao serviço de IA. A resposta pode levar até 90 segundos…';
       iaStatus.hidden = false;
       iaStatus.setAttribute('aria-busy', 'true');
       iaStatus.classList.remove('assistente-pesquisa-publica__status--ok', 'assistente-pesquisa-publica__status--erro');
