@@ -70,7 +70,6 @@ jobs:
         env:
           SITE_URL: https://wlfsolucoesfiscais.online
           PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
-          PUBLIC_IA_ENABLED: 'false'
 
       - name: Auditar dependências de produção antes do PR
         if: steps.commit.outputs.changed == 'true'
