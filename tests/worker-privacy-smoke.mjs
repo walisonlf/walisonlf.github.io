@@ -10,18 +10,23 @@ const origin = 'https://wlfsolucoesfiscais.online';
 
 let pageResponse;
 let html = '';
-for (let attempt = 1; attempt <= 12; attempt += 1) {
+for (let attempt = 1; attempt <= 20; attempt += 1) {
   pageResponse = await fetch(pageUrl, {
     headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Privacy-Smoke/1.0' },
     signal: AbortSignal.timeout(20000),
   });
   html = await pageResponse.text();
+  const controlesGenerativos = /data-assistente-ia|Gerar análise técnica com IA|Gerar resposta com IA/i.test(html);
   if (pageResponse.status === 200
     && html.includes('Pesquisa protegida:')
-    && html.includes('data-assistente-xml')) break;
-  if (attempt < 12) await new Promise((resolve) => setTimeout(resolve, 5000));
+    && html.includes('data-assistente-xml')
+    && html.includes('data-assistente-pesquisa-consentimento')
+    && !controlesGenerativos) break;
+  if (attempt < 20) await new Promise((resolve) => setTimeout(resolve, 5000));
 }
 assert.equal(pageResponse?.status, 200, 'A página pública do Assistente não respondeu HTTP 200.');
+assert.doesNotMatch(html, /data-assistente-ia|Gerar análise técnica com IA|Gerar resposta com IA/i,
+  'A interface pública não pode conter controles de geração por IA.');
 for (const marker of [
   'PESQUISA E ANÁLISE FISCAL',
   'data-assistente-modo="pesquisa"',
