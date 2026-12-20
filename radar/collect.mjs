@@ -266,7 +266,6 @@ const status = {
   ultimaExecucaoOk: algumSucesso ? agora : statusAnterior.ultimaExecucaoOk ?? null,
   itensDeduplicados: Object.keys(estado.itens).length,
   totalNovos: novasNoticias.length,
-  iaUtilizada: false,
   motor: 'classificacao_deterministica',
   geracaoExterna: false,
   ia: {
