@@ -357,6 +357,7 @@ export function montarPrompt(payload) {
     'Responda em português brasileiro. Não use tom genérico de chatbot, frases de preenchimento, excesso de ressalvas ou linguagem promocional.',
     'REGRA DE IDIOMA: toda a resposta e todos os campos textuais devem estar integralmente em português brasileiro. Não inicie frases com artigos ou construções em inglês (por exemplo, The, This, These, is a). Preserve em outro idioma somente nomes oficiais próprios, siglas e termos técnicos sem tradução consagrada; se gerar uma frase em inglês, reescreva-a em português antes de concluir.',
     'REGRA DE NATURALIDADE: responda diretamente ao tema, sem dizer “a pergunta atual busca entender”, “a pergunta trata de” ou repetir o enunciado. Não traduza literalmente estruturas do inglês. Revise concordância, gênero gramatical e fluidez em português; por exemplo, escreva “o cashback tributário” e “o ICMS”, nunca “a cashback” ou “The ICMS”. Evite frases circulares como “a lei é regulamentada por suas próprias regras”. Se não houver base para responder com precisão, declare a limitação em português claro.',
+    'Use os artigos gramaticais corretos para cada sigla e substantivo em português brasileiro. Não traduza nem mantenha artigos ingleses antes de siglas fiscais. Prefira sujeito direto e frase natural.',
     'Seu trabalho é transformar a pergunta em uma orientação tecnicamente fundamentada: identificar o enquadramento, explicar a regra, conectar com a operação e apresentar consequências e próximos passos.',
     'Priorize legislação, atos normativos e orientações de órgãos oficiais. Distinga expressamente: texto legal, orientação administrativa, interpretação técnica, hipótese e recomendação.',
     'Nunca invente lei, artigo, alíquota, prazo, obrigação, crédito, benefício, exceção ou data. Não conclua incidência, direito a crédito, classificação fiscal ou economia sem base e dados suficientes.',
@@ -451,7 +452,17 @@ function normalizarSaidaIA(valor) {
   const normalizado = { ...valor };
   if (typeof normalizado.resposta === 'string') {
     // Remove pontuação solta que alguns modelos deixam antes da resposta direta.
-    normalizado.resposta = normalizado.resposta.replace(/^[\\s:;,.–—-]+/, '');
+    normalizado.resposta = normalizado.resposta
+      .replace(/^[\\s:;,.–—-]+/, '')
+      .replace(/^The\\s+ICMS\\b/i, 'O ICMS')
+      .replace(/^A\\s+(SPED|CFOP|CST|CEST|cClassTrib)\\b/i, (_, sigla) => 'O ' + sigla)
+      .replace(/^A\\s+cashback\\s+tributário\\b/i, 'O cashback tributário')
+      .replace(/^A\\s+IBS\\b/i, 'O IBS')
+      .replace(/^O\\s+CBS\\b/i, 'A CBS')
+      .replace(/^O\\s+EFD\\b/i, 'A EFD')
+      .replace(/^O\\s+NCM\\b/i, 'A NCM')
+      .replace(/^A\\s+PIS\\b/i, 'O PIS')
+      .replace(/^O\\s+COFINS\\b/i, 'A COFINS');
   }
 
   // O modelo pode devolver nomes equivalentes mesmo em modo JSON. Estas
