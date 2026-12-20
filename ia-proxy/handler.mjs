@@ -328,6 +328,7 @@ function classificarFalhaRateLimit(erro) {
 
 async function verificarLimiteRota({
   env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal, cryptoImpl,
+  ignorarCotaDiaria = false,
 }) {
   const namespace = env.WLF_RATE_LIMITER;
   const obrigatorio = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
