@@ -95,7 +95,7 @@ function respostasReformaCompletas(): Record<string, string> {
 
 test('Segurança · Assistente sem geração por IA e pesquisa pública com consentimento explícito', () => {
   assert.doesNotMatch(PAGINA_ASSISTENTE, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|data-assistente-ia|Cloudflare Workers AI|Gerar análise técnica com IA/);
-  assert.doesNotMatch(SCRIPT_ASSISTENTE, /data-assistente-ia|iaEndpoint|gerarRespostaIA|controladorIA|chat\\/completions/);
+  assert.doesNotMatch(SCRIPT_ASSISTENTE, /data-assistente-ia|iaEndpoint|gerarRespostaIA|controladorIA|chat\/completions/);
   assert.doesNotMatch(SCRIPT_ASSISTENTE, /historicoConversa|contextoDoTurno/);
 
   const inicioPesquisa = PAGINA_ASSISTENTE.indexOf('data-assistente-pesquisa-consentimento');
