@@ -45,7 +45,9 @@ Copie `.env.example` para `.env`:
 - `SITE_URL` — URL pública do site (padrão: `https://wlfsolucoesfiscais.online`;
   usada no sitemap, canonical e Open Graph).
 - `PUBLIC_CONTACT_EMAIL` — e-mail comercial. Se vazio, não aparece no site.
-- A configuração de produção do Worker não possui binding de modelo, provedor ou chave de inferência. O Assistente e o Radar automático operam sem chamadas generativas externas.\n\nNunca versione o `.env`.
+- A configuração de produção do Worker não possui binding de modelo, provedor ou chave de inferência. O Assistente e o Radar automático operam sem chamadas generativas externas.
+
+Nunca versione o `.env`.
 
 ## Ferramentas fiscais e documentos
 
