@@ -1141,7 +1141,8 @@ test('rota generativa controlada rejeita histórico, documentos e campos extras 
 
 test('proxy: diagnóstico de falha fica restrito à rota privada de smoke e não expõe mensagem', async () => {
   const erro = new Error('SEGREDO_NAO_EXIBIR');
-  (erro as Error & { code?: number }).code = 4321;
+  (erro as Error & { code?: string; status?: number }).code = '3040';
+  (erro as Error & { code?: string; status?: number }).status = 429;
   const handler = criarHandler({
     env: {
       ...ENV,
@@ -1164,6 +1165,6 @@ test('proxy: diagnóstico de falha fica restrito à rota privada de smoke e não
   assert.equal(resposta.status, 502);
   const dados = await resposta.json();
   assert.equal(dados.erro, 'falha_rede');
-  assert.deepEqual(dados.diagnostico, { tipo: 'Error', codigo: 4321 });
+  assert.deepEqual(dados.diagnostico, { tipo: 'Error', codigo: '3040', status: 429 });
   assert.doesNotMatch(JSON.stringify(dados), /SEGREDO_NAO_EXIBIR/);
 });
