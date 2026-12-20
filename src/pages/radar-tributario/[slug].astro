@@ -62,7 +62,6 @@ const {
   acaoSugerida,
   trechoApoio,
   confianca,
-  iaModelo,
   iaVerificacao,
   verificado,
   naturezaFonte,
@@ -661,17 +660,11 @@ const jsonLd = {
                       : 'automático da fonte'}
               </span>
             </li>
-            {iaModelo && (
-              <li>
-                <Icon name="database" size={15} />
-                <span><strong>Modelo:</strong> <code class="codigo-modelo">{iaModelo}</code></span>
-              </li>
-            )}
             <li>
               <Icon name="shield" size={15} />
               <span>
-                <strong>Fidelidade:</strong>
-                {estadoVerificacao ? rotuloVerificacao[estadoVerificacao] : 'Não avaliada'}
+                <strong>Status:</strong>
+                {rotuloStatusVerificacao[statusVerificacao]}
               </span>
             </li>
             {confianca && (
