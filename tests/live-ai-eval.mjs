@@ -7,7 +7,7 @@ const endpoint = process.env.AI_SMOKE_ENDPOINT
   ?? 'https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/__ai_smoke';
 const origin = 'https://wlfsolucoesfiscais.online';
 const model = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-assert.ok(token, 'Token temporário do smoke não foi fornecido.');
+const preflight = process.argv.includes('--preflight');
 
 const casos = [
   { id: 'ec132', pergunta: 'O que mudou com a EC 132/2023?', ids: ['glossario-ec-132'], esperado: ['EC 132', 'Emenda Constitucional'] },
@@ -74,6 +74,12 @@ const preparados = casos.map((caso) => {
   assert.ok(trechos.length > 0 && trechos.length <= 6);
   return { caso, trechos, idsSelecionados: trechos.map((item) => item.id) };
 });
+
+if (preflight) {
+  console.log('PRÉ-AVALIAÇÃO APROVADA: ' + preparados.length + '/' + casos.length + ' perguntas recuperam as referências esperadas na base local WLF.');
+  process.exit(0);
+}
+assert.ok(token, 'Token temporário do smoke não foi fornecido.');
 
 const resultados = [];
 for (let indice = 0; indice < preparados.length; indice += 1) {
