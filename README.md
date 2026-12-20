@@ -98,8 +98,7 @@ documentado no próprio arquivo de configuração.
 
 Toda notícia nasce com `revisado: false` (sem revisão humana registrada). A revisão
 humana é opcional e só deve ser marcada como `revisado: true` depois de revisão
-editorial efetivamente realizada; a conferência automática de fidelidade não é
-revisão humana nem validação jurídica, e o acervo não é integralmente revisado.
+editorial efetivamente realizada; a classificação automática não é revisão humana nem validação jurídica, e o acervo não é integralmente revisado.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
 Cada notícia exibe autoria institucional (WLF Soluções Fiscais), identificação da fonte e link original. O status distingue fonte oficial localizada, análise complementar e necessidade de confirmação. Registros antigos podem preservar metadados históricos de verificação; novas coletas usam classificação determinística e não executam inferência generativa.
 
