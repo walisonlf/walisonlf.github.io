@@ -132,92 +132,28 @@ saem da exibição, mas não são apagados:
 4. se o padrão se repetir, ajuste `radar/sources.config.mjs` e
    `radar/lib/classify.mjs` e cubra o caso em `tests/radar.test.ts`.
 
-## IA no Radar
+## Motor determinístico do Radar
 
-A IA generativa do Radar é **opt-in por execução**, não um componente obrigatório da coleta.
+O Radar não utiliza IA generativa, API de modelo ou chave de provedor. A coleta, filtragem, classificação e deduplicação são executadas por código e regras versionadas.
 
-- Execuções agendadas (cron): não recebem o secret `AI_API_KEY`; usam somente classificação e resumos determinísticos.
-- Execuções manuais: só recebem a chave quando o operador marca `usar_ia=true` no formulário do workflow.
-- A segunda chamada para verificação de fidelidade fica desligada por padrão e só roda quando o operador marca `verificar_ia=true` separadamente.
-- Diagnóstico da integração também exige `usar_ia=true` e não coleta nem publica notícias.
-- Falhas, timeouts, truncamento ou JSON inválido levam ao fallback por regras. Fallback não é confirmação legal.
-- Todo resultado continua sujeito à revisão editorial humana; alterações automatizadas são propostas por Pull Request, nunca publicadas diretamente em `main`.
+- **Coleta automática:** quatro execuções por dia (00h, 06h, 12h e 18h de Brasília), acionadas pelo workflow `.github/workflows/radar.yml`.
+- **Fontes:** Receita Federal, CGIBS, atos conjuntos e técnicos, resoluções, regulamentos, Portal Nacional da NFS-e e ConJur como análise jurídica complementar.
+- **Classificação:** regras locais de assunto, relevância, escopo e janela temporal. A natureza da fonte diferencia ato oficial de análise externa.
+- **Verificação:** a localização de uma fonte oficial não equivale à validação jurídica integral do conteúdo. A classificação não substitui conferência humana da norma, vigência e aplicabilidade.
+- **Resiliência:** falha de uma fonte é registrada no status sem interromper as demais; falha total encerra a execução com erro e preserva o acervo existente.
+- **Publicação:** notícias novas são propostas por Pull Request, passam por validação e revisão humana; nunca são mescladas automaticamente em `main`.
 
-A política geral está em [Política de uso de IA](politica-uso-ia.md).
+Comandos de operação:
 
-Configuração no GitHub:
+```bash
+npm run radar:doctor
+npm run radar:collect -- --dry-run
+npm run radar:collect
+npm run radar:resumo-semanal -- --dry-run
+npm run radar:rascunho-editorial -- --dry-run
+```
 
-| Nome | Tipo | Exemplo |
-|---|---|---|
-| `AI_API_KEY` | secret | chave do provedor (nunca versionar) |
-| `AI_BASE_URL` | variable | `https://integrate.api.nvidia.com/v1` |
-| `AI_MODEL` | variable | `nvidia/nemotron-3.5-super-vl-120b-a12b,moonshotai/kimi-k3.1-pro` (validados em 16/12/2026; o StepFun saiu da sequência por timeout recorrente) |
-| `AI_MAX_ITEMS` | variable | `4` |
-| `AI_TIMEOUT_MS` | variable | `90000` (limite por chamada) |
-| `AI_BUDGET_MS` | variable | `360000` (orçamento total por execução) |
-| `AI_MIN_INTERVAL_MS` | variable | `1000` (intervalo mínimo entre chamadas) |
-| `AI_HTTP_RETRIES` | variable | `2` (retentativas em 429/5xx/rede) |
-| `AI_RETRY_BASE_MS` | variable | `1500` (base do backoff exponencial) |
-| `AI_REASONING_EFFORT` | variable | opcional (`low`/`none`/`medium`/`high`); `low` reduz tokens de raciocínio em modelos que aceitam `reasoning_effort`, com fallback automático sem o campo se o modelo responder HTTP 400 |
-| `usar_ia` | input manual do workflow | `false` por padrão; `true` libera IA somente nesta execução |
-| `verificar_ia` | input manual do workflow | `false` por padrão; `true` autoriza a segunda chamada de verificação |
-| `AI_MAX_VERIFICACOES` | variable | `4` (padrão: igual a `AI_MAX_ITEMS`) |
-| `AI_VERIFY_MODEL` | variable | opcional; fixa o modelo verificador |
-| `AI_PRECO_ENTRADA_USD_MILHAO` | variable | opcional; preço por 1M de tokens de entrada |
-| `AI_PRECO_SAIDA_USD_MILHAO` | variable | opcional; preço por 1M de tokens de saída |
-
-Comportamento implementado em `radar/lib/ai.mjs`:
-
-1. `AI_MODEL` (ou `AI_MODELS`) aceita um modelo ou uma lista separada por vírgula,
-   em ordem de preferência.
-2. Cada modelo é tentado em sequência; falha, timeout ou resposta sem JSON válido
-   passa para o próximo.
-3. A resposta é lida de `content` (texto ou lista de partes) e, se necessário, de
-   `reasoning_content`; resposta truncada ou sem JSON válido caracteriza falha do modelo.
-   `AI_BASE_URL` precisa ser HTTPS e não pode conter credenciais, query ou fragmento.
-   Os prompts tratam o texto das publicações como conteúdo não confiável (proteção contra
-   injeção de instruções) e a versão do prompt entra na chave do cache de conferência.
-4. `AI_TIMEOUT_MS` (padrão 90s) limita cada chamada e `AI_BUDGET_MS` (padrão 6 min)
-   limita o tempo total de IA por execução, para não estourar o timeout do workflow.
-   `AI_MIN_INTERVAL_MS` espaça as chamadas (rate limit simples); erros transitórios
-   (HTTP 408/429/5xx ou falha de rede) são retentados até `AI_HTTP_RETRIES` vezes com
-   backoff exponencial (`AI_RETRY_BASE_MS`), respeitando `Retry-After` e o orçamento.
-   O último modelo que respondeu bem é priorizado nas chamadas seguintes da execução.
-   `AI_REASONING_EFFORT` (opcional) envia `reasoning_effort` para modelos que suportam o
-   parâmetro; se o provedor responder HTTP 400 apontando parâmetro desconhecido, a chamada
-   é repetida uma vez sem o campo. Geração, conferência e editorial têm orçamento próprio de
-   `max_tokens` (8000/3000/6000) para reduzir truncamento por consumo de raciocínio.
-5. Se todos falharem, a coleta continua com o classificador por regras.
-6. **Segundo passe (verificação de fidelidade):** um modelo diferente do gerador
-   (quando disponível) compara o resumo, a análise e a ficha de impacto ao texto
-   oficial. O item só recebe `verificado: true` se a resposta confirmar a fidelidade
-   **e** o `trechoApoio` for localizado literalmente no texto oficial. Sem trecho,
-   `verificado` fica `false` e o estado vira `parcial` ou `nao_verificada`.
-7. **Campos estruturados da notícia:** `oQueMudou`, `quemAfetado` (vocabulário
-   controlado), `prazo`, `acaoSugerida`, `trechoApoio`, `confianca`, `iaModelo`,
-   `iaVerificacao` e `verificado`, além dos campos aditivos `naturezaFonte`,
-   `statusVerificacao`, `oQueInforma`, `interpretacaoAnalise`, `impactoEmpresarial` e
-   `confirmacaoOficial`. Itens antigos continuam válidos pelos padrões do schema.
-   Os prompts de geração e de conferência recebem a natureza da fonte: para análise,
-   deixam expresso que ela não é ato oficial, não confirma obrigação tributária por si
-   só e precisa ser confrontada com a fonte oficial competente.
-8. **Cache e métricas:** `radar/ai-cache.json` guarda o resultado da conferência por
-   hash de conteúdo (URL, título, texto oficial, resumo e modelo), com limite de 500
-   entradas, e é versionado pelo workflow. `src/data/radar-status.json` registra
-   modelos, tentativas, fallbacks, latência média, tokens, custo estimado (se os
-   preços forem configurados), itens analisados, verificados e cache hits.
-9. **Painel de transparência:** o Radar exibe total do acervo, publicações oficiais,
-   análises complementares, itens com IA, verificados, parciais, revisados por humanos
-   (revisão editorial registrada, com nota explícita quando o contador está em zero) e
-   os metadados da última execução. Itens verificados mostram o trecho de apoio na
-   página da notícia; a conferência automática não é validação jurídica nem revisão
-   humana.
-10. **Experiência do Radar:** filtros combinados por público afetado, regime,
-    prazo e ação; “Meu Radar” guarda os filtros no `localStorage`; itens podem ser
-    salvos para depois; relacionadas usam tema e público afetado; feeds RSS são
-    gerados por categoria e por público afetado; e `/radar-tributario/reuniao`
-    monta uma pauta imprimível com os itens salvos (ou `?item=<slug>`). Tudo é
-    client-side, sem backend nem envio de dados.
+O coletor não sobrescreve notícias já publicadas. Ajustes de classificação devem ser cobertos por testes em `tests/radar.test.ts`.
 
 ## Calendário Tributário e linha do tempo
 
@@ -313,30 +249,9 @@ O cache contém apenas metadados de verificação — nunca chave, prompt ou dad
 cliente. O golden set em `tests/fixtures/ia-golden.json` usa publicações reais do
 acervo para testar as regras determinísticas do verificador.
 
-### Diagnóstico seguro da IA
+### Diagnóstico do Radar e do Worker
 
-```bash
-npm run radar:test-ai               # sonda catálogo /models e modelos configurados, sem gravar nada
-npm run radar:test-ai -- --fluxo    # testa também melhorarComIA e verificarComIA com amostra sintética
-```
-
-No GitHub Actions, dispare o workflow **Radar Tributário** com a opção
-`diagnostico_ia=true`: ele executa apenas `npm run radar:test-ai -- --fluxo` usando o
-secret `AI_API_KEY`, sem coletar nem publicar. A saída mostra status HTTP, latência,
-tokens, presença de JSON em `content`/`reasoning_content`, catálogo `/models` e
-sempre sanitiza/omite a chave.
-
-Definir/atualizar variáveis:
-
-```bash
-gh variable set AI_MODEL --body "modelo-primario,modelo-fallback"
-gh variable set AI_MAX_ITEMS --body "4"
-gh variable set AI_MAX_VERIFICACOES --body "4"
-gh secret set AI_API_KEY   # cola a chave no prompt, sem histórico
-```
-
-> Segurança: se uma chave for colada em chat, issue ou log, gere uma nova no provedor e
-> atualize o secret. Nunca commite a chave.
+Use `npm run radar:doctor` para testar o acesso às fontes sem gravar conteúdo. O smoke de privacidade do Worker é executado no fluxo de publicação e confirma a existência exclusiva da rota de pesquisa autorizada.
 
 ## Ferramentas fiscais: metodologia, fontes e PDF
 
