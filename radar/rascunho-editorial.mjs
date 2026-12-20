@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Gera um rascunho editorial assistido a partir de publicações reais do Radar.
+ * Gera um rascunho editorial determinístico a partir de publicações reais do Radar.
  *
  * Uso:
  *   node radar/rascunho-editorial.mjs --tema="Split Payment" --dias=14 --dry-run
@@ -120,8 +120,6 @@ try {
     noticias: selecionadas,
     tema,
     geradoEm,
-    iaUtilizada: false,
-    iaModelo: null,
   });
 
   console.log(
