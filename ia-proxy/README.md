@@ -206,3 +206,6 @@ concluído sem evidência externa.
 - `wrangler.toml` (raiz): variáveis do Worker, `AI_PUBLIC_ENABLED = "false"` e
   observabilidade desativada;
 - `.env.example`: nomes de variáveis sem valores secretos.
+
+- `tests/live-ai-smoke.mjs`: único teste real com Workers AI. Exige token temporário de smoke, faz uma pergunta genérica com trecho público WLF, valida JSON, fonte e resposta e remove o segredo ao final.
+- `tests/live-ai-eval.mjs`: avaliação real pontual de 30 perguntas fiscais. Executa a busca local WLF, envia apenas os trechos públicos selecionados ao Worker, verifica citações e conceitos esperados e registra duração/certeza; não integra `npm test` nem deve permanecer no deploy recorrente.
