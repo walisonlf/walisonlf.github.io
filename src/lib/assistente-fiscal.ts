@@ -172,6 +172,14 @@ export function tokenizar(texto: string): string[] {
  * Limpa a pergunta e limita o tamanho. Retorna `null` quando não há conteúdo
  * utilizável. A pergunta nunca é interpretada como comando pelo modo local.
  */
+function normalizarCampoBusca(texto: string): string {
+  return expandirConsultaFiscal(texto)
+    .split(' ')
+    .map((token) => (SINONIMOS[token] ?? singularizar(token)))
+    .join(' ')
+    .trim();
+}
+
 export function sanitizarPergunta(pergunta: string): string | null {
   if (typeof pergunta !== 'string') return null;
   const limpo = pergunta
@@ -222,15 +230,15 @@ const PRIORIDADE_TIPO: Record<TipoEntradaAssistente, number> = {
 };
 
 function camposDaEntrada(entrada: EntradaAssistente) {
-  const titulo = expandirConsultaFiscal(entrada.titulo);
-  const termos = expandirConsultaFiscal(entrada.termos.join(' '));
-  const termosPrincipais = expandirConsultaFiscal(entrada.termos.slice(0, 3).join(' '));
+  const titulo = normalizarCampoBusca(entrada.titulo);
+  const termos = normalizarCampoBusca(entrada.termos.join(' '));
+  const termosPrincipais = normalizarCampoBusca(entrada.termos.slice(0, 3).join(' '));
   return {
     titulo,
     termos,
     termosPrincipais,
     busca: `${titulo} ${termos}`.trim(),
-    texto: expandirConsultaFiscal(entrada.texto),
+    texto: normalizarCampoBusca(entrada.texto),
     palavrasTitulo: new Set(titulo.split(' ')),
   };
 }
@@ -259,7 +267,7 @@ function pontuarEntrada(
   const campos = camposDaEntrada(entrada);
   const correspondencias = new Set<string>();
   const termosFoco = new Set(
-    entrada.termos.slice(0, 2).map((termo) => normalizarTexto(termo)).filter(Boolean),
+    entrada.termos.slice(0, 2).map((termo) => normalizarCampoBusca(termo)).filter(Boolean),
   );
   let pontuacao = 0;
 
@@ -371,7 +379,7 @@ export function buscarNaBase(
   const limite = Math.max(1, Math.min(opcoes.limite ?? LIMITE_ENTRADAS_BUSCA, 6));
   const pontuacaoMinima = Math.max(1, opcoes.pontuacaoMinima ?? PONTUACAO_MINIMA_BUSCA);
   const tokens = tokenizar(perguntaLimpa);
-  const frase = normalizarTexto(perguntaLimpa);
+  const frase = normalizarCampoBusca(perguntaLimpa);
 
   if (tokens.length === 0) {
     return montarRespostaLocal(perguntaLimpa, []);
