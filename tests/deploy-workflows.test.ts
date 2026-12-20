@@ -33,3 +33,12 @@ test('CI de PR audita dependências de produção antes de validar e publicar', 
   const workflow = ler('.github/workflows/verify-pr.yml');
   assert.match(workflow, /name: Auditar dependências de produção\s+run: npm audit --omit=dev/);
 });
+
+test('saúde do Radar: monitoramento independente é somente leitura e executa o diagnóstico', () => {
+  const workflow = ler('.github/workflows/radar-health.yml');
+  assert.match(workflow, /schedule:[\s\S]*?workflow_dispatch:/);
+  assert.match(workflow, /permissions:\s+contents: read/);
+  assert.match(workflow, /run: npm run radar:doctor/);
+  assert.doesNotMatch(workflow, /contents: write|pull-requests: write|create-pull-request|git push/);
+  assert.match(workflow, /timeout-minutes: 15/);
+});
