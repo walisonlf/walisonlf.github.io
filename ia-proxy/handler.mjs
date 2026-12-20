@@ -839,16 +839,19 @@ export function criarHandler({
               : /network|connection|fetch/.test(mensagemTecnica)
                 ? 'network'
                 : 'provider';
-      const statusResposta = abortado ? 504
+      const timeoutDetectado = abortado || categoriaSegura === 'timeout';
+      const statusResposta = timeoutDetectado ? 504
         : categoriaSegura === 'quota' ? 429
           : categoriaSegura === 'capacity' ? 503
             : [429, 503, 504].includes(statusSeguro) ? statusSeguro
               : 502;
-      const erroPublico = abortado ? 'tempo_excedido'
+      const erroPublico = timeoutDetectado ? 'tempo_excedido'
         : categoriaSegura === 'quota' ? 'limite_diario_excedido'
           : categoriaSegura === 'capacity' ? 'ia_temporariamente_desativada'
             : categoriaSegura === 'model' ? 'provedor_nao_configurado'
-              : 'falha_rede';
+              : statusResposta === 429 ? 'limite_excedido'
+                : statusResposta === 503 ? 'ia_temporariamente_desativada'
+                  : 'falha_rede';
       return responder(
         statusResposta,
         {
