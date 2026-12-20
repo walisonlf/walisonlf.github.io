@@ -62,7 +62,7 @@ test('Durable Object: limita contagem por janela e informa Retry-After', async (
   assert.ok(estado.alarmAt > Date.now());
 });
 
-test('Durable Object: separa rotas e janelas sem apagar contadores vigentes', async () => {
+test('Durable Object: aceita somente pesquisa e preserva contadores vigentes', async () => {
   const estado = criarEstadoSqlFake();
   const consumir = criarControladorRateLimit(estado.storage);
 
@@ -74,7 +74,9 @@ test('Durable Object: separa rotas e janelas sem apagar contadores vigentes', as
 
   assert.deepEqual(novaJanela, { allowed: true, count: 1 });
   assert.equal(estado.linhas.get('pesquisa:180000')?.count, 1);
-  assert.equal(estado.linhas.get('generativa:120000')?.count, 1);
+  assert.equal(estado.linhas.get('pesquisa:120000')?.count, 1);
+  assert.equal(estado.linhas.size, 2);
+  assert.equal([...estado.linhas.values()].some((row) => row.route === 'generativa'), false);
 });
 
 test('Durable Object: limpa contadores no alarme de inatividade', async () => {
