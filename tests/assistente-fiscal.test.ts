@@ -189,6 +189,28 @@ test('assistente: expressões fiscais comuns recuperam siglas e termos da base',
   }
 });
 
+test('assistente: perguntas curtas com conceito fiscal específico não são recusadas por palavra genérica', () => {
+  const casos = [
+    { pergunta: 'Qual a alíquota do DIFAL?', id: 'glossario-difal' },
+    { pergunta: 'Qual o tratamento do NCM?', id: 'glossario-ncm' },
+    { pergunta: 'Como funciona o cClassTrib?', id: 'glossario-cclasstrib' },
+  ];
+
+  for (const caso of casos) {
+    const resultado = buscarNaBase(caso.pergunta, base);
+    assert.equal(resultado.encontrou, true, 'recuperação recusada para: ' + caso.pergunta);
+    assert.ok(
+      resultado.entradas.some((entrada) => entrada.id === caso.id),
+      'a entrada específica não apareceu para: ' + caso.pergunta,
+    );
+    assert.ok(resultado.entradas.every((entrada) => entrada.correspondencias.length > 0));
+  }
+
+  // Um termo genérico isolado não pode abrir resultados amplos.
+  const generica = buscarNaBase('Qual a alíquota?', base);
+  assert.equal(generica.encontrou, false);
+});
+
 test('assistente: golden cases tributários retornam trecho e fonte oficial', () => {
   const casos: Array<{ pergunta: string; idEsperado?: string; trecho: RegExp }> = [
     { pergunta: 'O que é o IBS?', idEsperado: 'reforma-tributo-ibs', trecho: /IBS/ },
