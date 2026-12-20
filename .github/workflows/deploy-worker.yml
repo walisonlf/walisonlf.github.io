@@ -65,9 +65,28 @@ jobs:
           echo "::add-mask::$AI_SMOKE_TOKEN"
           TOKEN_INSTALLED=false
           cleanup() {
+            STATUS=$?
             if [ "$TOKEN_INSTALLED" = "true" ]; then
-              printf 'y\n' | npx --yes wrangler@4 secret delete AI_SMOKE_TOKEN --config wrangler.toml >/dev/null 2>&1 || true
+              if ! printf 'y\n' | npx --yes wrangler@4 secret delete AI_SMOKE_TOKEN --config wrangler.toml >/dev/null 2>&1; then
+                echo "::error::Não foi possível remover o segredo temporário do smoke."
+                STATUS=1
+              else
+                TOKEN_INSTALLED=false
+                HTTP_STATUS="000"
+                for attempt in $(seq 1 10); do
+                  HTTP_STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 5 -X POST "$AI_SMOKE_ENDPOINT" -H 'Origin: https://wlfsolucoesfiscais.online' -H "Authorization: Bearer $AI_SMOKE_TOKEN" -H 'Content-Type: application/json' --data '{}')"
+                  if [ "$HTTP_STATUS" = "404" ]; then
+                    break
+                  fi
+                  sleep 1
+                done
+                if [ "$HTTP_STATUS" != "404" ]; then
+                  echo "::error::A rota temporária de smoke não foi desativada após remover o segredo."
+                  STATUS=1
+                fi
+              fi
             fi
+            exit "$STATUS"
           }
           trap cleanup EXIT
           printf '%s' "$AI_SMOKE_TOKEN" | npx --yes wrangler@4 secret put AI_SMOKE_TOKEN --config wrangler.toml
