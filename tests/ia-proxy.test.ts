@@ -1137,3 +1137,33 @@ test('rota generativa controlada rejeita histórico, documentos e campos extras 
   assert.equal(chamadasProvedor, 0, 'nenhum campo proibido pode chegar ao provedor');
 });
 
+
+
+test('proxy: diagnóstico de falha fica restrito à rota privada de smoke e não expõe mensagem', async () => {
+  const erro = new Error('SEGREDO_NAO_EXIBIR');
+  (erro as Error & { code?: number }).code = 4321;
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      AI_PROVIDER: 'cloudflare',
+      AI_MODEL: 'modelo-de-teste',
+      AI_PUBLIC_ENABLED: 'false',
+      AI_SMOKE_TOKEN: 'token-smoke-seguro',
+      AI: { run: async () => { throw erro; } },
+    },
+  });
+  const resposta = await handler(new Request('https://proxy.wlf.example/__ai_smoke', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      origin: ENV.ALLOWED_ORIGIN,
+      'x-wlf-smoke-token': 'token-smoke-seguro',
+    },
+    body: JSON.stringify(PAYLOAD),
+  }));
+  assert.equal(resposta.status, 502);
+  const dados = await resposta.json();
+  assert.equal(dados.erro, 'falha_rede');
+  assert.deepEqual(dados.diagnostico, { tipo: 'Error', codigo: 4321 });
+  assert.doesNotMatch(JSON.stringify(dados), /SEGREDO_NAO_EXIBIR/);
+});

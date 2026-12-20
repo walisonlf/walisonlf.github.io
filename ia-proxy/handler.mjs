@@ -814,9 +814,18 @@ export function criarHandler({
       );
     } catch (erro) {
       const abortado = erro && erro.name === 'AbortError';
+      // Diagnóstico estritamente técnico apenas na rota privada de smoke.
+      // Nunca devolve mensagem, stack, URL, payload, pergunta ou segredo.
+      const nomeSeguro = typeof erro?.name === 'string' && /^[A-Za-z0-9_]{1,40}$/.test(erro.name)
+        ? erro.name
+        : 'Error';
+      const codigoSeguro = Number.isSafeInteger(erro?.code) ? erro.code : null;
       return responder(
         abortado ? 504 : 502,
-        { erro: abortado ? 'tempo_excedido' : 'falha_rede' },
+        {
+          erro: abortado ? 'tempo_excedido' : 'falha_rede',
+          ...(rotaSmoke ? { diagnostico: { tipo: nomeSeguro, codigo: codigoSeguro } } : {}),
+        },
         cors.headers,
       );
     } finally {
