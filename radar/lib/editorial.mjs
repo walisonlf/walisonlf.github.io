@@ -2,9 +2,8 @@ import { limparTexto, slugify, truncar } from './util.mjs';
 import { dataSaoPauloISO, formatarDataCurta, dataDaNoticia } from './resumo-semanal.mjs';
 
 /**
- * Rascunhos editoriais assistidos: montagem determinística a partir de notícias
- * reais do Radar e, opcionalmente, redação assistida por IA. O resultado fica
- * sempre marcado como rascunho, com revisado=false e publicado=false.
+ * Rascunhos editoriais determinísticos a partir de notícias reais do Radar.
+ * O resultado fica sempre marcado como rascunho, com revisado=false e publicado=false.
  */
 
 function contemUrl(texto) {
@@ -19,46 +18,7 @@ function limparCampo(valor, max = 1200) {
   return truncar(limparTexto(valor ?? ''), max);
 }
 
-/**
- * Normaliza e valida estruturalmente a resposta de IA para um rascunho.
- * Retorna null se o formato mínimo não for atendido.
- */
-export function normalizarRascunhoEditorial(json) {
-  if (!json || typeof json !== 'object' || Array.isArray(json)) return null;
-
-  const titulo = limparCampo(json.titulo, 160);
-  const linhaFina = limparCampo(json.linhaFina, 240);
-  const abertura = limparCampo(json.abertura, 1800);
-  if (titulo.length < 10 || abertura.length < 40) return null;
-
-  const secoesBrutas = Array.isArray(json.secoes) ? json.secoes : [];
-  const secoes = [];
-  for (const secao of secoesBrutas) {
-    if (!secao || typeof secao !== 'object') continue;
-    const tituloSecao = limparCampo(secao.titulo, 140);
-    const paragrafos = Array.isArray(secao.paragrafos)
-      ? secao.paragrafos.map((p) => limparCampo(p, 1200)).filter(Boolean)
-      : [];
-    const itens = Array.isArray(secao.itens)
-      ? secao.itens.map((item) => limparCampo(item, 500)).filter(Boolean)
-      : [];
-    if (!tituloSecao || (paragrafos.length === 0 && itens.length === 0)) continue;
-    secoes.push({
-      titulo: tituloSecao,
-      paragrafos,
-      ...(itens.length > 0 ? { itens } : {}),
-    });
-  }
-  if (secoes.length === 0 || secoes.length > 10) return null;
-
-  const perguntasRevisao = Array.isArray(json.perguntasRevisao)
-    ? json.perguntasRevisao.map((item) => limparCampo(item, 260)).filter(Boolean).slice(0, 8)
-    : [];
-
-  return { titulo, linhaFina, abertura, secoes, perguntasRevisao };
-}
-
-/** Confere regras de segurança editorial que a saída de IA precisa respeitar. */
+/** Confere a estrutura e os limites do rascunho determinístico. */
 export function validarRascunhoEditorial(rascunho) {
   const erros = [];
   if (!rascunho || typeof rascunho !== 'object') {
@@ -205,13 +165,11 @@ export function renderizarRascunhoEditorial({
   noticias,
   tema = 'Reforma Tributária',
   geradoEm = new Date().toISOString(),
-  iaUtilizada = false,
-  iaModelo = null,
 }) {
   const fontes = listarFontesEditorial(noticias);
   const linhas = [
     '---',
-    'tipo: "editorial-assistido"',
+    'tipo: "editorial-deterministico"',
     'status: "rascunho"',
     'revisado: false',
     'publicado: false',
@@ -222,7 +180,7 @@ export function renderizarRascunhoEditorial({
     `totalFontes: ${fontes.length}`,
     '---',
     '',
-    '> **RASCUNHO ASSISTIDO PARA REVISÃO EDITORIAL.** Não publicado. O texto pode ter sido apoiado por IA ou montado por modelo automático e exige conferência humana nas fontes oficiais antes de qualquer uso público.',
+    '> **RASCUNHO EDITORIAL DETERMINÍSTICO PARA REVISÃO HUMANA.** Não publicado. O texto foi montado apenas com campos existentes no acervo do Radar; confira cada afirmação e fonte oficial antes de qualquer uso público.',
     '',
     `# ${escaparMarkdown(rascunho.titulo)}`,
     '',
