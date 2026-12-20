@@ -337,14 +337,19 @@ export const fontesOficiais = [
     descricao: 'Instituição do CGIBS e normas gerais complementares.',
   },
   {
-    nome: 'Senado — PL 6.155/2026',
-    url: 'https://www25.senado.leg.br/web/atividade/materias/-/materia/176914',
-    descricao: 'Regulamentação do Imposto Seletivo para 2027, aprovada pelo Congresso e enviada à sanção presidencial.',
+    nome: 'Planalto — Lei 15.588/2026',
+    url: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm',
+    descricao: 'Regime de implementação gradual do Imposto Seletivo para 2027. O Capítulo IV produz efeitos a partir de 02/02/2027, conforme art. 40, III.',
   },
   {
-    nome: 'Planalto — MP 1.399/2026',
+    nome: 'Senado — PL 6.155/2026',
+    url: 'https://www25.senado.leg.br/web/atividade/materias/-/materia/176914',
+    descricao: 'Histórico legislativo do projeto que originou a Lei 15.588/2026, sancionada em 15/12/2026.',
+  },
+  {
+    nome: 'Planalto — MP 1.399/2026 (texto original)',
     url: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/mpv/mpv1399.htm',
-    descricao: 'Alíquotas e normas do Imposto Seletivo para 2027, em implementação gradual.',
+    descricao: 'Medida provisória que deu origem ao regime gradual do Imposto Seletivo posteriormente incorporado à Lei 15.588/2026.',
   },
   {
     nome: 'Senado Federal — Resolução nº 61/2026',
