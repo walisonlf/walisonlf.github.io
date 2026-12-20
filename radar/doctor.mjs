@@ -56,12 +56,7 @@ for (const fonte of fontes) {
 }
 
 console.log(`Timeout: ${radar.timeoutMs}ms · tentativas: ${radar.tentativas} · intervalo: ${radar.intervaloEntreRequisicoesMs}ms`);
-console.log(
-  'IA opcional:',
-  iaConfigurada()
-    ? `configurada — sequência de modelos: ${modelosIA().join(' → ')}`
-    : 'não configurada (classificador por regras)',
-);
+console.log('Motor de classificação: regras determinísticas (sem inferência generativa).');
 console.log(`Fontes monitoradas editorialmente (sem coleta automática): ${fontesMonitoradas.filter((f) => !f.coletaAutomatica).length}`);
 
 if (falhas > 0) {
