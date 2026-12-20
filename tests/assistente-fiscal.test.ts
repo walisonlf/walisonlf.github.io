@@ -149,6 +149,7 @@ test('assistente: normalização, sinônimos e sanitização de pergunta', () =>
   assert.ok(tokens.includes('essencial'));
   assert.ok(!tokens.includes('quanto'));
   assert.deepEqual(tokenizar('IBS, IBS e CBS'), ['ibs', 'cbs']);
+  assert.deepEqual(tokenizar('CGIBS, COFINS e Simples Nacional'), ['cgibs', 'cofins', 'simples', 'nacional']);
 
   assert.equal(sanitizarPergunta('   '), null);
   assert.equal(sanitizarPergunta('oi'), null);
