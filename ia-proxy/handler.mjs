@@ -819,12 +819,19 @@ export function criarHandler({
       const nomeSeguro = typeof erro?.name === 'string' && /^[A-Za-z0-9_]{1,40}$/.test(erro.name)
         ? erro.name
         : 'Error';
-      const codigoSeguro = Number.isSafeInteger(erro?.code) ? erro.code : null;
+      const codigoSeguro = Number.isSafeInteger(erro?.code)
+        ? erro.code
+        : typeof erro?.code === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(erro.code)
+          ? erro.code
+          : null;
+      const statusSeguro = Number.isInteger(erro?.status) && erro.status >= 400 && erro.status <= 599
+        ? erro.status
+        : null;
       return responder(
         abortado ? 504 : 502,
         {
           erro: abortado ? 'tempo_excedido' : 'falha_rede',
-          ...(rotaSmoke ? { diagnostico: { tipo: nomeSeguro, codigo: codigoSeguro } } : {}),
+          ...(rotaSmoke ? { diagnostico: { tipo: nomeSeguro, codigo: codigoSeguro, status: statusSeguro } } : {}),
         },
         cors.headers,
       );
