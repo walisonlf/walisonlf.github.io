@@ -104,7 +104,6 @@ jobs:
             src/content/news/**
             radar/state.json
             src/data/radar-status.json
-            radar/ai-cache.json
 
       - name: Explicar bloqueio de permissão ao abrir PR
         if: steps.commit.outputs.changed == 'true' && steps.abrir_pr.outcome == 'failure'
