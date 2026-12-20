@@ -5,9 +5,9 @@ workers_dev = true
 
 [vars]
 AI_PROVIDER = "cloudflare"
-AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
-AI_MAX_TOKENS = "6000"
+AI_MAX_TOKENS = "1800"
 WEB_SEARCH_ENABLED = "true"
 REQUIRE_DURABLE_RATE_LIMITER = "true"
 
