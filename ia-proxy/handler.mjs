@@ -363,6 +363,30 @@ async function verificarLimiteRota({
       return { permitido: false, retryAfter: global.retryAfter ?? 60, indisponivel: false, duravel: true };
     }
 
+    // Cota diária global conservadora para proteger a franquia gratuita de
+    // Workers AI. Só a rota generativa consome esta janela; pesquisa pública
+    // continua com seu próprio limite por minuto.
+    if (rota === 'generativa') {
+      const limiteDiario = Math.max(1, Math.min(
+        100000,
+        Math.floor(Number(env.AI_DAILY_GLOBAL_LIMIT ?? 20) || 20),
+      ));
+      const diario = await consumirNoDurableObject(
+        namespace,
+        'v1:generativa:daily:global',
+        { route: rota, now: agora, windowMs: 86400000, limit: limiteDiario },
+      );
+      if (!diario.allowed) {
+        return {
+          permitido: false,
+          retryAfter: diario.retryAfter ?? 86400,
+          indisponivel: false,
+          duravel: true,
+          diario: true,
+        };
+      }
+    }
+
     return { permitido: true, retryAfter: 60, indisponivel: false, duravel: true };
   } catch (erro) {
     // Apenas uma categoria técnica controlada é devolvida; nunca inclui URL,
@@ -586,7 +610,12 @@ export function criarHandler({
       }, cors.headers);
     }
     if (!controleLimite.permitido) {
-      return responder(429, { erro: 'limite_excedido' }, {
+      return responder(429, {
+        erro: controleLimite.diario ? 'limite_diario_excedido' : 'limite_excedido',
+        mensagem: controleLimite.diario
+          ? 'A cota diária de geração da IA foi atingida. Tente novamente após a renovação diária.'
+          : 'Aguarde antes de fazer outra consulta.',
+      }, {
         ...cors.headers, 'retry-after': String(controleLimite.retryAfter ?? 60),
       });
     }
