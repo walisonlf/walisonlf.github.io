@@ -93,22 +93,10 @@ function respostasReformaCompletas(): Record<string, string> {
   return dados;
 }
 
-test('Segurança · IA controlada exige consentimento por geração e envia somente pergunta e trechos públicos', () => {
-  assert.match(PAGINA_ASSISTENTE, /PUBLIC_IA_ENABLED/);
-  assert.match(PAGINA_ASSISTENTE, /data-assistente-ia/);
-  assert.match(PAGINA_ASSISTENTE, /Cloudflare Workers AI/);
-  assert.match(SCRIPT_ASSISTENTE, /data-assistente-ia-consentimento/);
-  assert.match(SCRIPT_ASSISTENTE, /fetch\(iaEndpoint/);
-  assert.match(SCRIPT_ASSISTENTE, /const payload = \{ pergunta: consulta\.pergunta, trechos, locale: 'pt-BR', schemaVersao: 1 \}/);
-  assert.match(SCRIPT_ASSISTENTE, /limparIAAoEditar/);
+test('Segurança · Assistente sem geração por IA e pesquisa pública com consentimento explícito', () => {
+  assert.doesNotMatch(PAGINA_ASSISTENTE, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|data-assistente-ia|Cloudflare Workers AI|Gerar análise técnica com IA/);
+  assert.doesNotMatch(SCRIPT_ASSISTENTE, /data-assistente-ia|iaEndpoint|gerarRespostaIA|controladorIA|chat\\/completions/);
   assert.doesNotMatch(SCRIPT_ASSISTENTE, /historicoConversa|contextoDoTurno/);
-
-  const inicio = PAGINA_ASSISTENTE.indexOf('data-assistente-ia-consentimento');
-  assert.notEqual(inicio, -1, 'Consentimento da IA não encontrado.');
-  const trechoIA = PAGINA_ASSISTENTE.slice(inicio - 160, inicio + 560);
-  assert.match(trechoIA, /type="checkbox"/);
-  assert.equal(trechoIA.includes('checked'), false, 'A IA não pode vir pré-autorizada.');
-  assert.match(PAGINA_ASSISTENTE, /somente a pergunta atual e até seis trechos públicos/i);
 
   const inicioPesquisa = PAGINA_ASSISTENTE.indexOf('data-assistente-pesquisa-consentimento');
   assert.notEqual(inicioPesquisa, -1, 'Consentimento da pesquisa pública não encontrado.');
@@ -119,7 +107,6 @@ test('Segurança · IA controlada exige consentimento por geração e envia some
   assert.ok(SCRIPT_ASSISTENTE.includes('body: JSON.stringify({ consulta })'));
   assert.ok(SCRIPT_ASSISTENTE.includes('pesquisaConsentimento?.checked'));
 });
-
 test('Pesquisa Tributária · permite guardar referências públicas no dossiê local', () => {
   assert.match(PAGINA_ASSISTENTE, /data-assistente-dossie-status/);
   assert.match(SCRIPT_ASSISTENTE, /adicionarFonteDossie/);
