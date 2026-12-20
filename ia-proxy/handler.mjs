@@ -839,10 +839,23 @@ export function criarHandler({
               : /network|connection|fetch/.test(mensagemTecnica)
                 ? 'network'
                 : 'provider';
+      const timeoutDetectado = abortado || categoriaSegura === 'timeout';
+      const statusResposta = timeoutDetectado ? 504
+        : categoriaSegura === 'quota' ? 429
+          : categoriaSegura === 'capacity' ? 503
+            : [429, 503, 504].includes(statusSeguro) ? statusSeguro
+              : 502;
+      const erroPublico = timeoutDetectado ? 'tempo_excedido'
+        : categoriaSegura === 'quota' ? 'limite_diario_excedido'
+          : categoriaSegura === 'capacity' ? 'ia_temporariamente_desativada'
+            : categoriaSegura === 'model' ? 'provedor_nao_configurado'
+              : statusResposta === 429 ? 'limite_excedido'
+                : statusResposta === 503 ? 'ia_temporariamente_desativada'
+                  : 'falha_rede';
       return responder(
-        abortado ? 504 : 502,
+        statusResposta,
         {
-          erro: abortado ? 'tempo_excedido' : 'falha_rede',
+          erro: erroPublico,
           ...(rotaSmoke ? { diagnostico: { tipo: nomeSeguro, codigo: codigoSeguro, status: statusSeguro, categoria: categoriaSegura } } : {}),
         },
         cors.headers,

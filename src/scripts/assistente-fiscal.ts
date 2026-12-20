@@ -841,6 +841,8 @@ function iniciarAssistente(): void {
           limite_excedido: 'Limite temporário de consultas atingido. Aguarde antes de tentar novamente.',
           limite_diario_excedido: 'A cota diária de geração da IA foi atingida. Tente novamente após a renovação diária.',
           fontes_locais_insuficientes: 'Não há referências locais suficientes para gerar uma resposta fundamentada.',
+          tempo_excedido: 'A geração excedeu o tempo de resposta. Tente novamente mais tarde; a consulta local continua disponível.',
+          falha_rede: 'O serviço de IA está temporariamente indisponível. Tente novamente mais tarde.',
         };
         const codigo = typeof objeto.erro === 'string' ? objeto.erro : '';
         throw new Error(mensagens[codigo] ?? 'Não foi possível gerar a resposta. Tente novamente mais tarde.');
