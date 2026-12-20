@@ -387,7 +387,7 @@ const jsonLd = {
             {nResumo}.{' '}
             {ehAnalise
               ? resumoExibivel
-                ? 'Resumo automático com apoio de IA — não é a análise original'
+                ? 'Resumo automático legado — não é a análise original'
                 : 'Sem resumo editorial próprio'
               : 'Resumo automático — interpretação, não texto oficial'}
           </h2>
@@ -402,7 +402,7 @@ const jsonLd = {
               <p>
                 <span class:list={['badge', origemResumo === 'ia' ? 'badge--info' : 'badge--navy']}>
                   {origemResumo === 'ia'
-                    ? 'Resumo automático com apoio de IA'
+                    ? 'Resumo automático legado'
                     : ehAnalise
                       ? 'Resumo automático por regras'
                       : 'Resumo automático da fonte'}
@@ -687,8 +687,8 @@ const jsonLd = {
           </ul>
           <p class="small muted" style="margin-top: 0.75rem;">
             {ehAnalise
-              ? 'A conferência automática compara o resumo ao texto da análise publicada, não a um ato oficial. A análise nunca confirma obrigação tributária por si só. O link da fonte continua sendo a referência.'
-              : 'A conferência automática compara o resumo ao texto oficial e não substitui revisão humana. O link da fonte continua sendo a referência para decisão.'}
+              ? 'A classificação automática não valida juridicamente o conteúdo. A análise nunca confirma obrigação tributária por si só. O link da fonte continua sendo a referência.'
+              : 'A classificação automática não substitui revisão humana nem validação jurídica. O link da fonte continua sendo a referência para decisão.'}
           </p>
         </div>
 
