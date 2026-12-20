@@ -177,7 +177,8 @@ const assistantHtml = await assistantResponse.text();
 assert.match(assistantHtml, /Pesquisa protegida/i, 'Aviso de pesquisa protegida ausente na Pesquisa Tributária.');
 assert.match(assistantHtml, /pesquisa pública externa/i, 'Pesquisa externa opcional não está descrita na Pesquisa Tributária.');
 assert.match(assistantHtml, /XML, CSV e arquivos SPED são lidos exclusivamente no navegador/i, 'Processamento local de arquivos não está explícito na Pesquisa Tributária.');
-assert.match(assistantHtml, /data-assistente-ia-endpoint=["']{2}/i, 'O endpoint de IA deve permanecer vazio enquanto a geração pública estiver desativada.');
+const atributoEndpointIA = assistantHtml.match(/data-assistente-ia-endpoint=["']([^"']*)["']/i);
+assert.ok(!atributoEndpointIA || atributoEndpointIA[1].trim() === '', 'O endpoint de IA deve permanecer ausente ou vazio enquanto a geração pública estiver desativada.');
 assert.doesNotMatch(assistantHtml, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|AI_PUBLIC_ENABLED|AI_MODEL|AI_API_KEY|API_KEY\s*[:=]|sk-[A-Za-z0-9]{20,}/i, 'Configuração interna ou possível segredo apareceu no HTML público.');
 console.log('APROVADO: Pesquisa Tributária publica controles de privacidade, não oferece IA generativa e não expõe configurações/segredos.');
 

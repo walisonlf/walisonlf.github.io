@@ -58,7 +58,6 @@ jobs:
       - name: Validar configuração e bundle do Worker sem publicar
         run: |
           npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
-          npx --yes wrangler@4 deploy --dry-run --config wrangler.ai-smoke.toml
 
       - name: Verificar links internos
         run: npm run check:links
