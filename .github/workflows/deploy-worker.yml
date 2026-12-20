@@ -8,6 +8,7 @@ on:
       - "src/lib/nfe-xml.ts"
       - "tests/fixtures/nfe-tecnica-55.xml"
       - "tests/worker-privacy-smoke.mjs"
+      - "tests/live-ai-smoke.mjs"
       - "package.json"
       - "package-lock.json"
       - "wrangler.toml"
