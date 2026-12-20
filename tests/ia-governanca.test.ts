@@ -11,6 +11,9 @@ const DOCTOR = read('../radar/doctor.mjs');
 const HANDLER = read('../ia-proxy/handler.mjs');
 const RATE_LIMITER = read('../ia-proxy/rate-limiter.mjs');
 const CLIENT = read('../src/lib/assistente-fiscal.ts');
+const PUBLIC_PAGE = read('../src/pages/ferramentas/assistente-fiscal.astro');
+const PUBLIC_SCRIPT = read('../src/scripts/assistente-fiscal.ts');
+const SITE_WORKFLOW = read('../.github/workflows/deploy.yml');
 
 test('Radar agendado coleta fontes sem segredos, modelo ou inferência externa', () => {
   assert.match(RADAR_WORKFLOW, /schedule:/);
@@ -38,6 +41,9 @@ test('Worker de produção oferece somente pesquisa autorizada e segura', () => 
   assert.doesNotMatch(WORKER_WORKFLOW, /live-ai|live-assistant/);
   assert.match(WORKER_WORKFLOW, /worker-privacy-smoke/);
   assert.doesNotMatch(CLIENT, /montarPayloadIA|validarRespostaIA|PUBLIC_IA_ENDPOINT/);
+  assert.doesNotMatch(PUBLIC_PAGE, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|data-assistente-ia|Gerar análise técnica com IA/);
+  assert.doesNotMatch(PUBLIC_SCRIPT, /iaEndpoint|gerarRespostaIA|data-assistente-ia|chat\\/completions|Workers AI/);
+  assert.doesNotMatch(SITE_WORKFLOW, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT/);
 });
 
 test('Radar automático mantém PR humano e não publica alterações diretamente em main', () => {
