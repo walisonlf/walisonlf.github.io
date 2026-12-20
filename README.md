@@ -36,7 +36,7 @@ npm run dev        # http://localhost:4321
 | `npm run radar:collect` | coleta notícias do Radar |
 | `npm run radar:doctor` | diagnostica as fontes do Radar |
 | `npm run radar:resumo-semanal` | gera rascunho Markdown do resumo semanal em `radar/rascunhos/` |
-| `npm run radar:rascunho-editorial` | gera rascunho editorial assistido a partir de notícias do Radar |
+| `npm run radar:rascunho-editorial` | gera rascunho editorial determinístico a partir de notícias do Radar |
 
 ## Variáveis de ambiente
 
@@ -104,12 +104,9 @@ revisão humana nem validação jurídica, e o acervo não é integralmente revi
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
 Cada notícia exibe autoria institucional (`WLF Soluções Fiscais — Walison Leopoldino
 Ferreira`) e um bloco "O que isso pode mudar na operação" com links para ferramenta
-e plano relacionados. Itens com apoio de IA podem trazer ficha de impacto
+e plano relacionados. Registros antigos podem preservar metadados históricos de verificação;
 (`oQueMudou`, `quemAfetado`, `prazo`, `acaoSugerida`), trecho de apoio e estado de
-verificação (`iaVerificacao`, `confianca`, `verificado`). Sem trecho localizado no
-texto oficial, o item nunca é marcado como verificado. O cache de conferências fica
-em `radar/ai-cache.json` e o painel `/radar-tributario/#transparencia` resume
-modelos, latência, fallbacks, tokens e custo estimado quando configurado.
+o status do Radar informa quando a fonte original foi localizada, quando há análise complementar e quando é necessária confirmação oficial. A classificação atual usa regras determinísticas; não existe inferência generativa nem cache de IA.
 
 A seleção editorial prioriza regra, documento fiscal, obrigação, alíquota, prazo
 ou procedimento com efeito na operação. Eventos, reuniões, homenagens, apreensões,
