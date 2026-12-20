@@ -55,6 +55,18 @@ test('pesquisa rejeita campos extras, dados pessoais, origem inválida e método
   assert.equal((await handler(pedir({ consulta: 'Consulta fiscal' }, { origin: 'https://evil.example' }))).status, 403);
   assert.equal((await handler(pedir(null, { method: 'GET' }))).status, 405);
   assert.equal((await handler(pedir(null, { url: 'https://worker.example/' }))).status, 404);
+  const tipoInvalido = await handler(new Request('https://worker.example/pesquisar', {
+    method: 'POST',
+    headers: { origin: ORIGIN, 'content-type': 'text/plain' },
+    body: '{"consulta":"IBS"}',
+  }));
+  assert.equal(tipoInvalido.status, 415);
+  const corpoGrande = await handler(new Request('https://worker.example/pesquisar', {
+    method: 'POST',
+    headers: { origin: ORIGIN, 'content-type': 'application/json' },
+    body: JSON.stringify({ consulta: 'x'.repeat(3000) }),
+  }));
+  assert.equal(corpoGrande.status, 413);
 });
 
 test('limita consultas e falha fechada se Durable Object obrigatório estiver ausente', async () => {
