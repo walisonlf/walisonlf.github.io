@@ -830,6 +830,7 @@ function iniciarAssistente(): void {
           ia_temporariamente_desativada: 'A IA está temporariamente indisponível. A consulta local continua funcionando.',
           limitador_indisponivel: 'A IA foi bloqueada porque o controle de segurança está indisponível.',
           limite_excedido: 'Limite temporário de consultas atingido. Aguarde antes de tentar novamente.',
+          limite_diario_excedido: 'A cota diária de geração da IA foi atingida. Tente novamente após a renovação diária.',
           fontes_locais_insuficientes: 'Não há referências locais suficientes para gerar uma resposta fundamentada.',
         };
         const codigo = typeof objeto.erro === 'string' ? objeto.erro : '';
