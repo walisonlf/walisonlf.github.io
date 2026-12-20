@@ -989,14 +989,14 @@ test('proxy: rota smoke exige segredo temporário e não libera a rota pública'
     headers: {
       origin: ENV.ALLOWED_ORIGIN,
       'content-type': 'application/json',
-      ...(authorization ? { authorization } : {}),
+      ...(authorization ? { 'x-wlf-smoke-token': authorization } : {}),
     },
     body: JSON.stringify(PAYLOAD),
   });
 
   const semToken = await handler(fazer('/__ai_smoke'));
   assert.equal(semToken.status, 404);
-  const comToken = await handler(fazer('/__ai_smoke', 'Bearer ' + token));
+  const comToken = await handler(fazer('/__ai_smoke', token));
   assert.equal(comToken.status, 200);
   const rotaPublica = await handler(fazer('/'));
   assert.equal(rotaPublica.status, 503);
