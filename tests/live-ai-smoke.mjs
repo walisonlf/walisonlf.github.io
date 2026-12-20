@@ -29,7 +29,7 @@ const response = await fetch(endpoint, {
   headers: {
     'content-type': 'application/json',
     origin,
-    authorization: 'Bearer ' + token,
+    'x-wlf-smoke-token': token,
   },
   body: JSON.stringify(payload),
   signal: AbortSignal.timeout(120000),
