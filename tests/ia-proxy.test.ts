@@ -965,6 +965,44 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
   assert.ok(nomes.some((nome) => /pesquisa:global$/.test(nome)));
 });
 
+test('proxy: rota smoke exige segredo temporário e não libera a rota pública', async () => {
+  let chamadasIA = 0;
+  const token = 'token-aleatorio-de-teste-256-bits';
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      AI_PUBLIC_ENABLED: 'false',
+      AI_SMOKE_TOKEN: token,
+      AI_PROVIDER: 'cloudflare',
+      AI_MODEL: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      REQUIRE_DURABLE_RATE_LIMITER: 'false',
+      AI: {
+        run: async () => {
+          chamadasIA += 1;
+          return { response: JSON.stringify(SAIDA), usage: { input_tokens: 10, output_tokens: 20 } };
+        },
+      },
+    },
+  });
+  const fazer = (path: string, authorization?: string) => new Request('https://worker.wlf.test' + path, {
+    method: 'POST',
+    headers: {
+      origin: ENV.ALLOWED_ORIGIN,
+      'content-type': 'application/json',
+      ...(authorization ? { authorization } : {}),
+    },
+    body: JSON.stringify(PAYLOAD),
+  });
+
+  const semToken = await handler(fazer('/__ai_smoke'));
+  assert.equal(semToken.status, 404);
+  const comToken = await handler(fazer('/__ai_smoke', 'Bearer ' + token));
+  assert.equal(comToken.status, 200);
+  const rotaPublica = await handler(fazer('/'));
+  assert.equal(rotaPublica.status, 503);
+  assert.equal(chamadasIA, 1);
+});
+
 test('proxy: cota diária global bloqueia geração antes de chamar o modelo', async () => {
   const nomes: string[] = [];
   const contadores = new Map<string, number>();

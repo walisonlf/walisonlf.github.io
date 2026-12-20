@@ -328,6 +328,7 @@ function classificarFalhaRateLimit(erro) {
 
 async function verificarLimiteRota({
   env, request, rota, agora, limiteLocal, limitePorCliente, limiteGlobal, cryptoImpl,
+  ignorarCotaDiaria = false,
 }) {
   const namespace = env.WLF_RATE_LIMITER;
   const obrigatorio = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
@@ -366,7 +367,7 @@ async function verificarLimiteRota({
     // Cota diária global conservadora para proteger a franquia gratuita de
     // Workers AI. Só a rota generativa consome esta janela; pesquisa pública
     // continua com seu próprio limite por minuto.
-    if (rota === 'generativa') {
+    if (rota === 'generativa' && !ignorarCotaDiaria) {
       const limiteDiario = Math.max(1, Math.min(
         100000,
         Math.floor(Number(env.AI_DAILY_GLOBAL_LIMIT ?? 20) || 20),
@@ -430,6 +431,7 @@ export function criarHandler({
   return async function handler(request) {
     const pathname = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
     const rotaPesquisa = pathname === '/pesquisar';
+    const rotaSmoke = pathname === '/__ai_smoke';
     const origem = request.headers.get('origin') ?? '';
     const cors = verificarOrigem(origem, request, env);
     if (!cors.ok) return responder(403, { erro: 'origem_nao_permitida' });
@@ -448,6 +450,15 @@ export function criarHandler({
 
     if (request.method !== 'POST') {
       return responder(405, { erro: 'metodo_nao_permitido' }, { ...cors.headers, allow: 'POST, OPTIONS' });
+    }
+
+    // Rota privada de smoke: só responde enquanto o segredo aleatório estiver
+    // instalado pelo workflow; não habilita a geração pública.
+    if (rotaSmoke) {
+      const segredo = String(env.AI_SMOKE_TOKEN ?? '');
+      if (!segredo || request.headers.get('authorization') !== 'Bearer ' + segredo) {
+        return responder(404, { erro: 'nao_encontrado' }, cors.headers);
+      }
     }
 
     // Endpoint separado para pesquisa pública: não chama IA generativa.
@@ -555,7 +566,7 @@ export function criarHandler({
     // Kill switch server-side fail-closed da rota generativa POST /:
     // sem AI_PUBLIC_ENABLED=true explícito, não lê corpo, não pesquisa nem chama o modelo.
     // A rota independente POST /pesquisar é controlada por WEB_SEARCH_ENABLED.
-    if (String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
+    if (!rotaSmoke && String(env.AI_PUBLIC_ENABLED ?? 'false').toLowerCase() !== 'true') {
       return responder(503, {
         erro: 'ia_temporariamente_desativada',
         mensagem: 'A análise externa assistida está temporariamente suspensa. A consulta local à base WLF continua disponível.',
@@ -601,6 +612,7 @@ export function criarHandler({
     const controleLimite = await verificarLimiteRota({
       env, request, rota: 'generativa', agora: agora(),
       limiteLocal: limite, limitePorCliente: 8, limiteGlobal: 40, cryptoImpl,
+      ignorarCotaDiaria: rotaSmoke,
     });
     if (controleLimite.indisponivel) {
       return responder(503, {
