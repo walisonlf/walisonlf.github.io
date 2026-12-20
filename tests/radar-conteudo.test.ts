@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SEGMENTOS_AFETADOS } from '../radar/lib/ai.mjs';
+import { SEGMENTOS_AFETADOS } from '../radar/lib/classify.mjs';
 
 const ler = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 
