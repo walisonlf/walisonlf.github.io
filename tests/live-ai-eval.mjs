@@ -130,6 +130,7 @@ for (let indice = 0; indice < preparados.length; indice += 1) {
   assert.ok(data.resposta.resposta.trim().length >= 20);
   assert.ok(!/^[\\s:;,.–—-]/.test(data.resposta.resposta), 'Resposta começa com pontuação solta em ' + caso.id);
   assert.ok(!/^(?:the|this|these|those|which|what|it is|is a|are a)\\b/i.test(data.resposta.resposta.trim()), 'Resposta começou em inglês em ' + caso.id + ': ' + data.resposta.resposta);
+  assert.ok(!/^(?:A\\s+(?:SPED|CFOP|CST|CEST|cClassTrib|IBS|PIS)|A\\s+cashback\\s+tributário|O\\s+(?:CBS|EFD|NCM|COFINS))\\b/i.test(data.resposta.resposta.trim()), 'Resposta com artigo incompatível com a sigla/conceito em ' + caso.id + ': ' + data.resposta.resposta);
   assert.ok(!/^(?:the|this|these|those|which|what|it is|is a|are a)\\b/i.test(data.resposta.resposta.trim()), 'Resposta começou em inglês em ' + caso.id + ': ' + data.resposta.resposta);
   assert.ok(!/^(?:a pergunta atual busca entender|a pergunta trata de)\\b/i.test(data.resposta.resposta.trim()), 'Resposta começou com metatexto genérico em ' + caso.id);
   assert.ok(!/\\ba cashback tributário\\b/i.test(data.resposta.resposta), 'Gênero gramatical incorreto em ' + caso.id);
