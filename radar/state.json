@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-19T18:36:40.443Z",
+  "atualizadoEm": "2026-12-20T19:19:52.019Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -931,6 +931,46 @@
       "publicadoEm": "2026-12-18T10:31:51.000Z",
       "primeiraColeta": "2026-12-19T14:59:13.455Z",
       "arquivo": "src/content/news/2026-12-18-recurso-que-nao-contesta-fundamentos-da-sentenca-e-inadmissivel-22adea9f.md"
+    },
+    "2026-12-19-comite-gestor-do-ibs-ministerio-da-fazenda-e-agu-preparam-acordo-par-823a1997": {
+      "url": "https://www.cgibs.gov.br/mni",
+      "urlCanonica": "https://www.cgibs.gov.br/mni",
+      "chaveTitulo": "comite gestor do ibs ministerio da fazenda e agu preparam acordo para adiamento da reforma tributaria",
+      "titulo": "Comitê Gestor do IBS, Ministério da Fazenda e AGU preparam acordo para adiamento da Reforma Tributária",
+      "fonteId": "cgibs-noticias",
+      "publicadoEm": "2026-12-19T16:04:00.000Z",
+      "primeiraColeta": "2026-12-20T19:19:52.019Z",
+      "arquivo": "src/content/news/2026-12-19-comite-gestor-do-ibs-ministerio-da-fazenda-e-agu-preparam-acordo-par-823a1997.md"
+    },
+    "2026-12-20-bloqueio-bancario-na-execucao-fiscal-e-a-protecao-dos-40-salarios-mi-18b6a71c": {
+      "url": "https://conjur.com.br/2026-dez-20/bloqueio-bancario-na-execucao-fiscal-e-a-protecao-dos-40-salarios-minimos/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-20/bloqueio-bancario-na-execucao-fiscal-e-a-protecao-dos-40-salarios-minimos",
+      "chaveTitulo": "bloqueio bancario na execucao fiscal e a protecao dos 40 salarios minimos",
+      "titulo": "Bloqueio bancário na execução fiscal e a proteção dos 40 salários mínimos",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-20T18:24:12.000Z",
+      "primeiraColeta": "2026-12-20T19:19:52.019Z",
+      "arquivo": "src/content/news/2026-12-20-bloqueio-bancario-na-execucao-fiscal-e-a-protecao-dos-40-salarios-mi-18b6a71c.md"
+    },
+    "2026-12-20-ibs-e-cbs-contribuinte-ja-sabe-onde-ajuizar-sua-acao-e-quantas-vezes-4384c1b7": {
+      "url": "https://conjur.com.br/2026-dez-20/ibs-e-cbs-em-2027-o-contribuinte-ja-sabe-onde-ajuizar-sua-acao-e-quantas-vezes/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-20/ibs-e-cbs-em-2027-o-contribuinte-ja-sabe-onde-ajuizar-sua-acao-e-quantas-vezes",
+      "chaveTitulo": "ibs e cbs contribuinte ja sabe onde ajuizar sua acao e quantas vezes",
+      "titulo": "IBS e CBS: contribuinte já sabe onde ajuizar sua ação e quantas vezes?",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-20T09:00:17.000Z",
+      "primeiraColeta": "2026-12-20T19:19:52.019Z",
+      "arquivo": "src/content/news/2026-12-20-ibs-e-cbs-contribuinte-ja-sabe-onde-ajuizar-sua-acao-e-quantas-vezes-4384c1b7.md"
+    },
+    "2026-12-19-governo-vai-propor-ao-stf-adiar-inicio-da-reforma-tributaria-para-ma-b3a4ed01": {
+      "url": "https://conjur.com.br/2026-dez-19/governo-vai-propor-ao-stf-adiar-inicio-da-reforma-triutaria-para-marco/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-19/governo-vai-propor-ao-stf-adiar-inicio-da-reforma-triutaria-para-marco",
+      "chaveTitulo": "governo vai propor ao stf adiar inicio da reforma tributaria para marco",
+      "titulo": "Governo vai propor ao STF adiar início da reforma tributária para março",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-19T22:58:24.000Z",
+      "primeiraColeta": "2026-12-20T19:19:52.019Z",
+      "arquivo": "src/content/news/2026-12-19-governo-vai-propor-ao-stf-adiar-inicio-da-reforma-tributaria-para-ma-b3a4ed01.md"
     }
   }
 }
