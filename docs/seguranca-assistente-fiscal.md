@@ -19,8 +19,8 @@ absoluta nem disponibilidade de serviços externos.
 | Campo livre `naturezaOperacao` do XML | Removido do tipo do cliente, do resumo, do schema do Worker e do payload; defesa em profundidade no cliente | Implementado e testado | XML não é enviado no modo atual |
 | XML de NF-e enviado a terceiros | Leitura exclusivamente local no navegador, sem consentimento/envio; limpeza manual | Implementado e testado | Não substitui validação fiscal/assinatura/SEFAZ |
 | Logs com payload/PII | `[observability]` desativado no `wrangler.toml`; código sem `console.log` de payload | Configurado no repositório | Logs de borda da conta Cloudflare não são auditáveis sem acesso ao painel |
-| Abuso / força bruta / custo | Rate limit Durable Object SQLite: pesquisa 4/min por cliente + 30/min global; geração 8/min por cliente + 40/min global; chave do cliente usa SHA-256; apenas rota/janela/contador são persistidos | Operacional no Worker publicado; smoke real de 18/12/2026 aprovou pesquisa e bloqueio da rota generativa; monitoramento pós-deploy aprovado | Turnstile, quotas diárias/mensais, teto global de tokens/custo e alertas continuam pendentes |
-| Rate limit durável | Classe nativa `WlfRateLimiter`, SQLite, binding `WLF_RATE_LIMITER`, RPC `consume()` e limpeza de contadores por alarm; exige binding e falha fechada quando ausente/indisponível | Implantado e validado por smoke real no Cloudflare em 18/12/2026; pesquisa pública operacional e rota generativa bloqueada | Teste de produção confirma o caminho implantado; ainda faltam Turnstile, quotas diárias/mensais, orçamento agregado e alertas; IA generativa segue suspensa |
+| Abuso / força bruta / custo | Rate limit Durable Object SQLite: pesquisa 4/min por cliente + 30/min global; geração 8/min por cliente + 40/min global; chave do cliente usa SHA-256; apenas rota/janela/contador são persistidos; geração também recebe cota global de 20 chamadas/dia | Rate limits por minuto implantados; cota diária incluída no código em revisão, ainda não publicada | Turnstile, quota mensal, teto global de tokens/custo e alertas continuam pendentes |
+| Rate limit durável | Classe nativa `WlfRateLimiter`, SQLite, binding `WLF_RATE_LIMITER`, RPC `consume()` e limpeza de contadores por alarm; exige binding e falha fechada quando ausente/indisponível; cota generativa diária usa janela de 24 horas | Rate limit por minuto implantado; cota global de 20 gerações/dia adicionada ao código, pendente de publicação e smoke | Ainda faltam Turnstile, quota mensal, orçamento agregado de tokens/custo e alertas; IA generativa segue suspensa no site público |
 | Retenção/DPA/LGPD | Não auditados para os serviços de pesquisa externos | Pendente | Depende de DuckDuckGo/sites de destino e revisão jurídica |
 | Pesquisa externa e fontes | Rota `POST /pesquisar` usa plano determinístico por tema (DIFAL, ICMS-ST, PIS/COFINS, SPED, classificação, Reforma e ICMS), consulta DuckDuckGo em domínios oficiais pertinentes e fontes técnicas complementares, revalida HTTPS/allowlist no retorno, limita 4 resultados e distingue texto da página de título/resumo do índice | Implementado no modo pesquisa-only | Dependência de disponibilidade do índice/páginas, datas de publicação podem não estar disponíveis, retenção do terceiro não auditada |
 
@@ -52,11 +52,13 @@ absoluta nem disponibilidade de serviços externos.
   400 caracteres), recusa PII reconhecível, usa pesquisa externa e devolve até quatro
   resultados HTTPS da allowlist. A rota legada `POST /` permanece bloqueada com 503 por
   `AI_PUBLIC_ENABLED=false`, antes de ler corpo ou chamar Workers AI.
-- **Decisão de produto:** a interface e o cliente públicos não oferecem IA generativa.
-  Foram removidos endpoint, consentimento, histórico enviado, painel e chamadas ao modelo.
-  A consulta local determinística e a pesquisa pública consentida são os únicos caminhos
-  de pesquisa. Qualquer reconsideração exigirá nova decisão formal, revisão de segurança,
-  privacidade, custo e implementação separada.
+- **Decisão de produto:** a IA generativa continua desativada no site público
+  (\`PUBLIC_IA_ENABLED=false\`) e no Worker (\`AI_PUBLIC_ENABLED=false\`). O código contém uma
+  seção condicional de geração com consentimento de uso único; quando habilitada, envia
+  somente a pergunta atual e até seis trechos públicos selecionados da base WLF. O Worker
+  rejeita histórico, documentos e campos extras; XML, CSV e SPED permanecem locais. A
+  liberação depende de inferência real, bateria de qualidade fiscal, revisão de privacidade
+  e segurança, teste de cota e aprovação do deploy.
 
 ## 3. Kill switch server-side (fail-closed)
 
