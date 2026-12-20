@@ -8,6 +8,7 @@ AI_PROVIDER = "cloudflare"
 AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
 AI_MAX_TOKENS = "1800"
+AI_DAILY_GLOBAL_LIMIT = "20"
 WEB_SEARCH_ENABLED = "true"
 REQUIRE_DURABLE_RATE_LIMITER = "true"
 
