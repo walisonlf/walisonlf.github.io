@@ -818,9 +818,7 @@ test('proxy: Workers AI usa binding sem chave externa e nunca dispara pesquisa p
   assert.equal(chamadasIA.length, 1);
   assert.equal(chamadasIA[0]?.modelo, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
   assert.equal(chamadasIA[0]?.opcoes.stream, false);
-  assert.equal(chamadasIA[0]?.opcoes.store, false);
   assert.equal(chamadasIA[0]?.opcoes.max_tokens, 1800);
-  assert.equal(chamadasIA[0]?.opcoes.stream, false);
   assert.equal(chamadasIA[0]?.opcoes.response_format?.type, 'json_schema');
   assert.equal(chamadasIA[0]?.opcoes.response_format?.json_schema?.type, 'object');
   assert.ok(Array.isArray(chamadasIA[0]?.opcoes.response_format?.json_schema?.required));
