@@ -119,7 +119,8 @@ for (let indice = 0; indice < preparados.length; indice += 1) {
     response.status,
     200,
     'Caso ' + caso.id + ' falhou. HTTP ' + response.status
-      + '; erro=' + String(data?.erro ?? 'resposta_invalida'),
+      + '; erro=' + String(data?.erro ?? 'resposta_invalida')
+      + '; detalhe=' + String(data?.detalhe ?? ''),
   );
   assert.ok(data && typeof data === 'object' && data.resposta && typeof data.resposta === 'object');
   assert.equal(data.modelo, model);
