@@ -128,6 +128,7 @@ const ALIASES_CONCEITUAIS: Array<[RegExp, string]> = [
   [/\bnomenclatura comum do mercosul\b/g, 'ncm'],
   [/\bescrituracao fiscal digital\b/g, 'efd'],
   [/\bnota fiscal eletronica\b/g, 'nfe'],
+  [/\bnf e\b/g, 'nfe'],
 ];
 
 function expandirConsultaFiscal(texto: string): string {
@@ -206,15 +207,15 @@ const PRIORIDADE_TIPO: Record<TipoEntradaAssistente, number> = {
 };
 
 function camposDaEntrada(entrada: EntradaAssistente) {
-  const titulo = normalizarTexto(entrada.titulo);
-  const termos = normalizarTexto(entrada.termos.join(' '));
-  const termosPrincipais = normalizarTexto(entrada.termos.slice(0, 3).join(' '));
+  const titulo = expandirConsultaFiscal(entrada.titulo);
+  const termos = expandirConsultaFiscal(entrada.termos.join(' '));
+  const termosPrincipais = expandirConsultaFiscal(entrada.termos.slice(0, 3).join(' '));
   return {
     titulo,
     termos,
     termosPrincipais,
     busca: `${titulo} ${termos}`.trim(),
-    texto: normalizarTexto(entrada.texto),
+    texto: expandirConsultaFiscal(entrada.texto),
     palavrasTitulo: new Set(titulo.split(' ')),
   };
 }
