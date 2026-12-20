@@ -202,7 +202,7 @@ O coletor não sobrescreve notícias já publicadas. Ajustes de classificação 
   npm run radar:rascunho-editorial -- --noticias=id1,id2 --tema="NFS-e"
   ```
 
-  Sem `AI_API_KEY`, monta o rascunho de forma determinística com as notícias reais.
+  O rascunho é montado de forma determinística a partir das notícias reais.
   Com chave, tenta redação assistida por IA via `gerarEditorialComIA` (em
   `radar/lib/ai.mjs`), com fallback automático para o determinístico em falha,
   timeout, orçamento esgotado ou resposta fora das regras. A validação rejeita
