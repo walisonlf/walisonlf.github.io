@@ -125,13 +125,14 @@ o consumo; portanto, não existe promessa de uso ilimitado. O modelo 70B é mais
 modelos menores, então o limite de saída e o rate limit devem ser mantidos e o consumo
 monitorado no painel Cloudflare.
 
-A página oficial do modelo indica 256 mil tokens de contexto, zero data retention e preços
-por milhão de tokens. A política da Cloudflare para Workers AI informa que, em inferência
-padrão sem recursos stateful, entradas e saídas não são retidas após o processamento e
-não são usadas para treinar modelos; há exceções legais e metadados operacionais podem
-ser mantidos. Isso **não equivale a aprovação LGPD, DPA revisado ou garantia de que a
-conta não armazene dados por outras configurações**. Durable Objects desta implementação
-armazenam somente contadores de rate limit, não conteúdo de cliente.
+A página oficial do Llama 3.3 70B informa janela de contexto de 24.000 tokens,
+zero data retention e preços de US$ 0,293 por milhão de tokens de entrada e US$ 2,253
+por milhão de tokens de saída. A política da Cloudflare para Workers AI informa que,
+em inferência padrão sem recursos stateful, entradas e saídas não são retidas após o
+processamento e não são usadas para treinar modelos; há exceções legais e metadados
+operacionais podem ser mantidos. Isso **não equivale a aprovação LGPD, DPA revisado ou
+garantia de que a conta não armazene dados por outras configurações**. Durable Objects
+desta implementação armazenam somente contadores de rate limit, não conteúdo de cliente.
 
 O caminho legado NVIDIA só é aceito pelo handler quando
 `AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED=true`. Essa flag não está definida em
