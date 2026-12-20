@@ -9,7 +9,6 @@
 import { fontes, radar, fontesMonitoradas } from './sources.config.mjs';
 import { baixar, permitidoPorRobots } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
-import { iaConfigurada, modelosIA } from './lib/ai.mjs';
 
 console.log('WLF Radar Tributário — diagnóstico de fontes\n');
 
