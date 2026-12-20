@@ -40,6 +40,8 @@ test('Worker de produção oferece somente pesquisa autorizada e segura', () => 
   assert.match(HANDLER, /pathname !== '\/pesquisar'/);
   assert.match(HANDLER, /REQUIRE_DURABLE_RATE_LIMITER/);
   assert.match(HANDLER, /consulta_com_dado_pessoal/);
+  assert.match(HANDLER, /lerCorpoLimitado/);
+  assert.match(HANDLER, /tipo_de_conteudo_nao_suportado/);
   assert.doesNotMatch(HANDLER, /env\.AI\.run|AI_API_KEY|AI_PROVIDER|AI_MODEL|chat\/completions|__ai_smoke/);
   assert.match(RATE_LIMITER, /new Set\(\['pesquisa'\]\)/);
   assert.doesNotMatch(WORKER_WORKFLOW, /live-ai|live-assistant/);
