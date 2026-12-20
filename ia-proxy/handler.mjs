@@ -459,8 +459,6 @@ export function criarHandler({
       if (!segredo || request.headers.get('authorization') !== 'Bearer ' + segredo) {
         return responder(404, { erro: 'nao_encontrado' }, cors.headers);
       }
-    } else if (pathname !== '/' && !rotaPesquisa) {
-      return responder(404, { erro: 'nao_encontrado' }, cors.headers);
     }
 
     // Endpoint separado para pesquisa pública: não chama IA generativa.
