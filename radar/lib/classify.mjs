@@ -1,6 +1,22 @@
 import { CATEGORIAS, FORA_DO_ESCOPO, termosFiscais } from '../sources.config.mjs';
 import { chaveTitulo, truncar } from './util.mjs';
 
+export const SEGMENTOS_AFETADOS = [
+  'Indústria',
+  'Comércio',
+  'Serviços',
+  'Transporte',
+  'Importação',
+  'Exportação',
+  'Simples Nacional',
+  'MEI',
+  'Lucro Presumido',
+  'Lucro Real',
+  'Tecnologia/ERP',
+  'Contabilidade',
+  'Consumidor final',
+];
+
 /**
  * Termos de até quatro letras que só valem como palavra inteira.
  * Sem isso, "iss" casaria com "comissão" e "mei" com "meio".
