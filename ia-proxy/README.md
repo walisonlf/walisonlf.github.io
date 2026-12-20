@@ -111,20 +111,29 @@ correspondência dos IDs, não certifica interpretação jurídica.
 ## Provedor e governança
 
 Configuração preparada: Cloudflare Workers AI pelo binding `AI`, modelo
-`@cf/google/gemma-4-26b-a4b-it`. O adaptador chama `env.AI.run()` sem chave externa e
-define `store: false`. O parser/validador WLF aplica o schema de saída e rejeita citações
-não correspondentes. A documentação de JSON Mode da Cloudflare não lista Gemma 4 entre os
-modelos suportados; por isso esta integração não envia `response_format` nem presume
-conformidade estruturada do modelo. O teste de saída usa apenas binding simulado — não
-houve inferência real nem avaliação da qualidade fiscal do Gemma 4.
+`@cf/meta/llama-3.3-70b-instruct-fp8-fast`. O adaptador chama `env.AI.run()` sem chave externa,
+solicita JSON Mode com o schema fiscal da WLF e limita a geração a 1.800 tokens por resposta e 20 gerações por dia no total.
+O modelo consta na lista oficial de compatibilidade com JSON Mode. A resposta ainda passa
+pelo parser e validador estrito da WLF, que rejeita estrutura inválida e citações que não
+correspondem aos trechos enviados. JSON Mode reduz falhas de formato, mas não garante
+interpretação jurídica correta. Como o modo estruturado não oferece streaming,
+a geração é síncrona e o Worker valida a resposta completa antes de devolvê-la. Os testes automatizados usam binding simulado; a qualidade
+fiscal e a latência precisam de avaliação real antes da liberação pública.
 
-A página oficial do modelo indica 256 mil tokens de contexto, zero data retention e preços
-por milhão de tokens. A política da Cloudflare para Workers AI informa que, em inferência
-padrão sem recursos stateful, entradas e saídas não são retidas após o processamento e
-não são usadas para treinar modelos; há exceções legais e metadados operacionais podem
-ser mantidos. Isso **não equivale a aprovação LGPD, DPA revisado ou garantia de que a
-conta não armazene dados por outras configurações**. Durable Objects desta implementação
-armazenam somente contadores de rate limit, não conteúdo de cliente.
+A franquia gratuita documentada pela Cloudflare é de 10.000 Neurons por dia, compartilhada
+entre as chamadas Workers AI da conta. O excedente exige Workers Paid e é cobrado conforme
+o consumo; portanto, não existe promessa de uso ilimitado. O modelo 70B é mais caro que
+modelos menores, então o limite de saída e o rate limit devem ser mantidos e o consumo
+monitorado no painel Cloudflare. O Worker aplica uma cota global de 20 gerações por dia para reduzir o risco de consumir toda a franquia gratuita.
+
+A página oficial do Llama 3.3 70B informa janela de contexto de 24.000 tokens,
+zero data retention e preços de US$ 0,293 por milhão de tokens de entrada e US$ 2,253
+por milhão de tokens de saída. A política da Cloudflare para Workers AI informa que,
+em inferência padrão sem recursos stateful, entradas e saídas não são retidas após o
+processamento e não são usadas para treinar modelos; há exceções legais e metadados
+operacionais podem ser mantidos. Isso **não equivale a aprovação LGPD, DPA revisado ou
+garantia de que a conta não armazene dados por outras configurações**. Durable Objects
+desta implementação armazenam somente contadores de rate limit, não conteúdo de cliente.
 
 O caminho legado NVIDIA só é aceito pelo handler quando
 `AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED=true`. Essa flag não está definida em
@@ -177,11 +186,15 @@ concluído sem evidência externa.
   autorização explícita no HTML, pesquisa externa **real** por fonte HTTPS permitida e
   bloqueio da IA generativa na rota `POST /` (503 sem eco de sentinela). O deploy de
   18/12/2026 foi aprovado: pesquisa externa respondeu corretamente e nenhum modelo foi chamado.
-- `tests/live-assistant-smoke.mjs`: único teste real com NVIDIA. Exige
-  `ALLOW_LIVE_NVIDIA_TESTS=true`, não é executado por `npm test` nem pelos workflows atuais
-  e só deve rodar após aprovação formal e cumprimento do plano de reativação. Inclui a
-  pergunta de regressão de ID longo (HTTP 400 histórico).
-- `npm run verify`: check, **230 testes**, build (152 páginas), 7.194 links e SEO.
+- `tests/live-ai-smoke.mjs`: uma inferência real e isolada com Workers AI, executada
+  após o deploy do Worker em um ambiente remoto temporário. Usa apenas uma pergunta genérica
+  e um trecho público da base WLF; verifica JSON Mode, validação de saída e citação da fonte.
+  Não envia XML, SPED, histórico ou dados de clientes. Consome uma chamada real de IA por
+  execução do workflow de publicação; a franquia diária da conta deve ser monitorada.
+- `tests/live-assistant-smoke.mjs`: teste legado com NVIDIA. Exige
+  `ALLOW_LIVE_NVIDIA_TESTS=true` e não é executado por `npm test` nem pelos workflows atuais.
+  Inclui a pergunta de regressão de ID longo (HTTP 400 histórico).
+- `npm run verify`: verificação de tipos, suíte automatizada, integridade das tabelas, build, links internos e SEO.
 
 ## Arquivos
 
