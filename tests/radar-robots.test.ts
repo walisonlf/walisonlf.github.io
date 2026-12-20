@@ -51,7 +51,7 @@ test('robots: regras disallow continuam sendo aplicadas', async () => {
   globalThis.fetch = async () => ({
     ok: true,
     status: 200,
-    text: async () => 'User-agent: *\\nDisallow: /privado',
+    text: async () => 'User-agent: *\nDisallow: /privado',
   });
   try {
     const resultado = await permitidoPorRobots('https://robots-rules.example.test/privado/ato');
