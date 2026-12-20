@@ -71,6 +71,26 @@ function linkSeguro(href: string): string | null {
   return null;
 }
 
+function fonteHttpsParaIA(entrada: EntradaAssistente): { fonteNome: string; fonteUrl: string } {
+  const oficial = entrada.fonteOficial;
+  if (oficial && /^https:\/\/\S+$/i.test(oficial.url)) {
+    return { fonteNome: oficial.nome, fonteUrl: oficial.url };
+  }
+  if (/^https:\/\/\S+$/i.test(entrada.fonteUrl)) {
+    return { fonteNome: entrada.fonteNome, fonteUrl: entrada.fonteUrl };
+  }
+  if (/^\/(?!\/)/.test(entrada.fonteUrl)) {
+    return {
+      fonteNome: entrada.fonteNome,
+      fonteUrl: new URL(entrada.fonteUrl, 'https://wlfsolucoesfiscais.online').href,
+    };
+  }
+  return {
+    fonteNome: 'WLF Soluções Fiscais',
+    fonteUrl: 'https://wlfsolucoesfiscais.online/',
+  };
+}
+
 function criarLink(href: string, texto: string, externo: boolean): HTMLAnchorElement | null {
   const seguro = linkSeguro(href);
   if (!seguro) return null;
@@ -811,8 +831,7 @@ function iniciarAssistente(): void {
       texto: entrada.texto,
       tipo: entrada.tipo,
       data: entrada.data,
-      fonteNome: entrada.fonteNome,
-      fonteUrl: entrada.fonteUrl,
+      ...fonteHttpsParaIA(entrada),
     }));
     const payload = { pergunta: consulta.pergunta, trechos, locale: 'pt-BR', schemaVersao: 1 };
     try {
