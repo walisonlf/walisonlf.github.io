@@ -965,6 +965,59 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
   assert.ok(nomes.some((nome) => /pesquisa:global$/.test(nome)));
 });
 
+test('proxy: cota diária global bloqueia geração antes de chamar o modelo', async () => {
+  const nomes: string[] = [];
+  const contadores = new Map<string, number>();
+  const namespace = {
+    idFromName(nome: string) {
+      nomes.push(nome);
+      return nome;
+    },
+    get(id: string) {
+      return {
+        consume: async (body: { route: string; now: number; windowMs: number; limit: number }) => {
+          const inicio = Math.floor(body.now / body.windowMs) * body.windowMs;
+          const chave = id + ':' + body.route + ':' + inicio;
+          const count = contadores.get(chave) ?? 0;
+          if (count >= body.limit) {
+            return { allowed: false, retryAfter: Math.ceil((inicio + body.windowMs - body.now) / 1000) };
+          }
+          contadores.set(chave, count + 1);
+          return { allowed: true, count: count + 1 };
+        },
+      };
+    },
+  };
+  let chamadasIA = 0;
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      AI_PUBLIC_ENABLED: 'true',
+      AI_PROVIDER: 'cloudflare',
+      AI_MODEL: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      AI_DAILY_GLOBAL_LIMIT: '1',
+      REQUIRE_DURABLE_RATE_LIMITER: 'true',
+      WLF_RATE_LIMITER: namespace,
+      AI: {
+        run: async () => {
+          chamadasIA += 1;
+          return { response: JSON.stringify(SAIDA), usage: { input_tokens: 10, output_tokens: 20 } };
+        },
+      },
+    },
+    cryptoImpl: webcrypto as unknown as Crypto,
+    agora: () => 120000,
+  });
+  const pedir = () => handler(requisicao(PAYLOAD, { origins: ENV.ALLOWED_ORIGIN, ip: '203.0.113.22' }));
+  const primeira = await pedir();
+  assert.equal(primeira.status, 200);
+  const segunda = await pedir();
+  assert.equal(segunda.status, 429);
+  assert.equal((await segunda.json()).erro, 'limite_diario_excedido');
+  assert.equal(chamadasIA, 1);
+  assert.ok(nomes.some((nome) => nome === 'v1:generativa:daily:global'));
+});
+
 test('proxy: handler aplica limite, propaga falha do provedor e rejeita saída inválida', async () => {
   let agora = 10_000;
   const limitador = criarLimitador({ limitePorChave: 1, limiteGlobal: 10, agora: () => agora });
