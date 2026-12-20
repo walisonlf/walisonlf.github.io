@@ -174,6 +174,6 @@ src/styles/            CSS global e de páginas
 tests/                 testes em node:test
 ```
 
-## Nota de estado — PR #118 (20/12/2026)
+## Arquitetura do Assistente Fiscal
 
-A branch `feat/assistente-controlled-consentimento` contém uma preparação experimental de geração assistida com consentimento de uso único. Ela não representa o site publicado: `PUBLIC_IA_ENABLED=false`, endpoint público vazio e `AI_PUBLIC_ENABLED=false` continuam sendo os valores obrigatórios. A interface experimental só é incluída no build quando habilitada explicitamente; não habilitar nem publicar antes dos gates de `docs/plano-reativacao-ia.md`. A autorização registrada em 19/12/2026 limita o escopo de dados permitido (pergunta atual e trechos públicos selecionados) e não equivale à aprovação de lançamento.
+A Pesquisa Tributária WLF opera com busca determinística na base própria, fontes rastreáveis e módulos locais de análise. A pesquisa pública externa é opcional, exige autorização explícita por consulta e retorna fontes permitidas; não gera parecer nem envia histórico ou arquivos. O Worker não possui rota generativa, binding de modelo ou credenciais de inferência.
