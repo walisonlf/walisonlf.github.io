@@ -9,6 +9,7 @@ on:
       - "tests/fixtures/nfe-tecnica-55.xml"
       - "tests/worker-privacy-smoke.mjs"
       - "tests/live-ai-smoke.mjs"
+      - "tests/live-ai-eval.mjs"
       - "package.json"
       - "package-lock.json"
       - "wrangler.toml"
@@ -27,7 +28,7 @@ jobs:
     name: Publicar Worker na Cloudflare
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 25
     steps:
       - name: Baixar código
         uses: actions/checkout@v7.0.1
@@ -53,6 +54,7 @@ jobs:
       - name: Verificar sintaxe dos smokes
         run: |
           node --check tests/live-ai-smoke.mjs
+          node --check tests/live-ai-eval.mjs
           node --check tests/worker-privacy-smoke.mjs
 
       - name: Publicar Worker
@@ -95,7 +97,7 @@ jobs:
           printf '%s' "$AI_SMOKE_TOKEN" | npx --yes wrangler@4 secret put AI_SMOKE_TOKEN --config wrangler.toml
           TOKEN_INSTALLED=true
           export AI_SMOKE_TOKEN
-          node tests/live-ai-smoke.mjs
+          node tests/live-ai-eval.mjs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
