@@ -46,3 +46,19 @@ test('validador continua rejeitando resposta direta sem fonte raiz', () => {
   };
   assert.equal(validarSaidaIA(resposta, payload), null);
 });
+
+test('validador rejeita URL bruta em resposta textual', () => {
+  const resposta = {
+    resposta: 'O IBS é o Imposto sobre Bens e Serviços. Consulte https://example.com para detalhes.',
+    fundamentacao: [],
+    aplicacaoPratica: [],
+    pontosAtencao: [],
+    informacoesPendentes: [],
+    fontes: ['glossario-ibs'],
+    tipo: 'glossario',
+    certeza: 'alta',
+    limitacoes: [],
+    validacaoHumana: true,
+  };
+  assert.equal(validarSaidaIA(resposta, payload), null);
+});
