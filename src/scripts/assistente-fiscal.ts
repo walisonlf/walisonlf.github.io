@@ -72,23 +72,10 @@ function linkSeguro(href: string): string | null {
 }
 
 function fonteHttpsParaIA(entrada: EntradaAssistente): { fonteNome: string; fonteUrl: string } {
-  const oficial = entrada.fonteOficial;
-  if (oficial && /^https:\/\/\S+$/i.test(oficial.url)) {
-    return { fonteNome: oficial.nome, fonteUrl: oficial.url };
-  }
-  if (/^https:\/\/\S+$/i.test(entrada.fonteUrl)) {
-    return { fonteNome: entrada.fonteNome, fonteUrl: entrada.fonteUrl };
-  }
-  if (/^\/(?!\/)/.test(entrada.fonteUrl)) {
-    return {
-      fonteNome: entrada.fonteNome,
-      fonteUrl: new URL(entrada.fonteUrl, 'https://wlfsolucoesfiscais.online').href,
-    };
-  }
-  return {
-    fonteNome: 'WLF Soluções Fiscais',
-    fonteUrl: 'https://wlfsolucoesfiscais.online/',
-  };
+  const url = /^https:\/\/\S+$/i.test(entrada.fonteUrl)
+    ? entrada.fonteUrl
+    : new URL(entrada.fonteUrl, 'https://wlfsolucoesfiscais.online').href;
+  return { fonteNome: entrada.fonteNome, fonteUrl: url };
 }
 
 function criarLink(href: string, texto: string, externo: boolean): HTMLAnchorElement | null {
