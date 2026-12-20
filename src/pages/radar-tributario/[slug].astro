@@ -463,8 +463,8 @@ const jsonLd = {
               {nFicha}. Ficha de impacto — leitura assistida, não texto oficial
             </h2>
             <p class="small muted">
-              <strong>Natureza deste bloco:</strong> síntese estruturada gerada com apoio de IA a
-              partir do texto {ehAnalise ? 'da análise' : 'oficial'}. É interpretação sujeita a erro,
+              <strong>Natureza deste bloco:</strong> síntese estruturada montada por regras a
+              partir dos campos do texto {ehAnalise ? 'da análise' : 'oficial'}. É interpretação sujeita a erro,
               não é o texto original, não substitui a leitura da fonte e não constitui orientação
               fiscal para caso concreto.
             </p>
@@ -520,7 +520,7 @@ const jsonLd = {
             {revisado ? (
               <span class="badge badge--ok">Revisado por humano (WLF)</span>
             ) : origemResumo === 'ia' ? (
-              <span class="badge badge--navy">Leitura automática com apoio de IA</span>
+              <span class="badge badge--navy">Leitura automática legada</span>
             ) : (
               <span class="badge badge--navy">Leitura automática gerada por regras</span>
             )}
@@ -655,7 +655,7 @@ const jsonLd = {
                 {ehAnalise && !resumoExibivel
                   ? 'sem resumo editorial próprio (fonte externa)'
                   : origemResumo === 'ia'
-                    ? 'automático com apoio de IA'
+                    ? 'automático legado'
                     : ehAnalise
                       ? 'automático por regras'
                       : 'automático da fonte'}
