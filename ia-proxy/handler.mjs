@@ -363,6 +363,30 @@ async function verificarLimiteRota({
       return { permitido: false, retryAfter: global.retryAfter ?? 60, indisponivel: false, duravel: true };
     }
 
+    // Cota diária global conservadora para proteger a franquia gratuita de
+    // Workers AI. Só a rota generativa consome esta janela; pesquisa pública
+    // continua com seu próprio limite por minuto.
+    if (rota === 'generativa') {
+      const limiteDiario = Math.max(1, Math.min(
+        100000,
+        Math.floor(Number(env.AI_DAILY_GLOBAL_LIMIT ?? 20) || 20),
+      ));
+      const diario = await consumirNoDurableObject(
+        namespace,
+        'v1:generativa:daily:global',
+        { route: rota, now: agora, windowMs: 86400000, limit: limiteDiario },
+      );
+      if (!diario.allowed) {
+        return {
+          permitido: false,
+          retryAfter: diario.retryAfter ?? 86400,
+          indisponivel: false,
+          duravel: true,
+          diario: true,
+        };
+      }
+    }
+
     return { permitido: true, retryAfter: 60, indisponivel: false, duravel: true };
   } catch (erro) {
     // Apenas uma categoria técnica controlada é devolvida; nunca inclui URL,
@@ -586,7 +610,12 @@ export function criarHandler({
       }, cors.headers);
     }
     if (!controleLimite.permitido) {
-      return responder(429, { erro: 'limite_excedido' }, {
+      return responder(429, {
+        erro: controleLimite.diario ? 'limite_diario_excedido' : 'limite_excedido',
+        mensagem: controleLimite.diario
+          ? 'A cota diária de geração da IA foi atingida. Tente novamente após a renovação diária.'
+          : 'Aguarde antes de fazer outra consulta.',
+      }, {
         ...cors.headers, 'retry-after': String(controleLimite.retryAfter ?? 60),
       });
     }
@@ -630,8 +659,8 @@ export function criarHandler({
     }
     const { system, user } = montarPrompt(payloadComPesquisa);
     const maxTokens = Math.min(
-      7000,
-      Math.max(3000, Number(env.AI_MAX_TOKENS ?? 6000) || 6000),
+      2400,
+      Math.max(800, Number(env.AI_MAX_TOKENS ?? 1800) || 1800),
     );
     const inicio = agora();
     let dados;
@@ -639,9 +668,8 @@ export function criarHandler({
 
     try {
       if (provedor === 'cloudflare') {
-        // Workers AI is called through the Worker binding. Gemma 4 is not in
-        // Cloudflare's currently documented JSON Mode support list, so the
-        // output is parsed and validated by WLF's own strict schema instead.
+        // Llama 3.3 70B está na lista oficial de modelos compatíveis com
+        // JSON Mode. Ainda assim, toda saída passa pela validação estrita WLF.
         const resultado = await env.AI.run(modelo, {
           messages: [
             { role: 'system', content: system },
@@ -649,9 +677,12 @@ export function criarHandler({
           ],
           temperature: 0.2,
           top_p: 0.9,
-          max_completion_tokens: maxTokens,
+          max_tokens: maxTokens,
+          response_format: {
+            type: 'json_schema',
+            json_schema: SCHEMA_RESPOSTA_FISCAL.json_schema.schema,
+          },
           stream: false,
-          store: false,
         });
 
         const conteudoBruto = typeof resultado === 'string'

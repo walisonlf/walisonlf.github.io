@@ -618,7 +618,7 @@ test('proxy: handler responde com saída validada e não expõe a chave', async 
   assert.equal(headers.accept, 'text/event-stream');
   const corpoEnviado = JSON.parse(String(chamadas[0]!.init.body));
   assert.equal(corpoEnviado.model, 'modelo-de-teste');
-  assert.equal(corpoEnviado.max_tokens, 6000);
+  assert.equal(corpoEnviado.max_tokens, 1800);
   assert.equal(corpoEnviado.messages.length, 2);
   assert.equal(corpoEnviado.messages[0].role, 'system');
   assert.equal(corpoEnviado.temperature, 0.2);
@@ -779,7 +779,7 @@ test('proxy: Workers AI usa binding sem chave externa e nunca dispara pesquisa p
   const env = {
     ...ENV,
     AI_PROVIDER: 'cloudflare',
-    AI_MODEL: '@cf/google/gemma-4-26b-a4b-it',
+    AI_MODEL: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     AI_API_KEY: undefined,
     AI_BASE_URL: undefined,
     AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED: undefined,
@@ -809,18 +809,21 @@ test('proxy: Workers AI usa binding sem chave externa e nunca dispara pesquisa p
   assert.equal(response.status, 200);
   const json = await response.json();
   assert.deepEqual(json.resposta, SAIDA);
-  assert.equal(json.modelo, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(json.modelo, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
   assert.deepEqual(json.uso, { tokensEntrada: 210, tokensSaida: 90 });
   assert.deepEqual(json.fontesExternas, []);
   assert.deepEqual(json.fontesExternasEncontradas, []);
   assert.equal(json.pesquisaExterna, false);
   assert.equal(chamadasPesquisa, 0);
   assert.equal(chamadasIA.length, 1);
-  assert.equal(chamadasIA[0]?.modelo, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(chamadasIA[0]?.modelo, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
   assert.equal(chamadasIA[0]?.opcoes.stream, false);
-  assert.equal(chamadasIA[0]?.opcoes.store, false);
-  assert.equal(chamadasIA[0]?.opcoes.max_completion_tokens, 6000);
-  assert.equal('response_format' in (chamadasIA[0]?.opcoes ?? {}), false);
+  assert.equal(chamadasIA[0]?.opcoes.max_tokens, 1800);
+  assert.equal(chamadasIA[0]?.opcoes.response_format?.type, 'json_schema');
+  assert.equal(chamadasIA[0]?.opcoes.response_format?.json_schema?.type, 'object');
+  assert.ok(Array.isArray(chamadasIA[0]?.opcoes.response_format?.json_schema?.required));
+  assert.equal('max_completion_tokens' in (chamadasIA[0]?.opcoes ?? {}), false);
+  assert.equal('store' in (chamadasIA[0]?.opcoes ?? {}), false);
 });
 
 test('proxy: bloqueia provedor NVIDIA sem confirmação de assinatura de produção', async () => {
@@ -960,6 +963,59 @@ test('proxy: pesquisa pública usa o limitador durável por cliente sem persisti
   assert.ok(nomes.every((nome) => !nome.includes('203.0.113.10')));
   assert.ok(nomes.some((nome) => /cliente:[a-f0-9]{64}$/.test(nome)));
   assert.ok(nomes.some((nome) => /pesquisa:global$/.test(nome)));
+});
+
+test('proxy: cota diária global bloqueia geração antes de chamar o modelo', async () => {
+  const nomes: string[] = [];
+  const contadores = new Map<string, number>();
+  const namespace = {
+    idFromName(nome: string) {
+      nomes.push(nome);
+      return nome;
+    },
+    get(id: string) {
+      return {
+        consume: async (body: { route: string; now: number; windowMs: number; limit: number }) => {
+          const inicio = Math.floor(body.now / body.windowMs) * body.windowMs;
+          const chave = id + ':' + body.route + ':' + inicio;
+          const count = contadores.get(chave) ?? 0;
+          if (count >= body.limit) {
+            return { allowed: false, retryAfter: Math.ceil((inicio + body.windowMs - body.now) / 1000) };
+          }
+          contadores.set(chave, count + 1);
+          return { allowed: true, count: count + 1 };
+        },
+      };
+    },
+  };
+  let chamadasIA = 0;
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      AI_PUBLIC_ENABLED: 'true',
+      AI_PROVIDER: 'cloudflare',
+      AI_MODEL: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+      AI_DAILY_GLOBAL_LIMIT: '1',
+      REQUIRE_DURABLE_RATE_LIMITER: 'true',
+      WLF_RATE_LIMITER: namespace,
+      AI: {
+        run: async () => {
+          chamadasIA += 1;
+          return { response: JSON.stringify(SAIDA), usage: { input_tokens: 10, output_tokens: 20 } };
+        },
+      },
+    },
+    cryptoImpl: webcrypto as unknown as Crypto,
+    agora: () => 120000,
+  });
+  const pedir = () => handler(requisicao(PAYLOAD, { origins: ENV.ALLOWED_ORIGIN, ip: '203.0.113.22' }));
+  const primeira = await pedir();
+  assert.equal(primeira.status, 200);
+  const segunda = await pedir();
+  assert.equal(segunda.status, 429);
+  assert.equal((await segunda.json()).erro, 'limite_diario_excedido');
+  assert.equal(chamadasIA, 1);
+  assert.ok(nomes.some((nome) => nome === 'v1:generativa:daily:global'));
 });
 
 test('proxy: handler aplica limite, propaga falha do provedor e rejeita saída inválida', async () => {
