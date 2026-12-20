@@ -46,6 +46,12 @@ function normalizar(texto) {
   return String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 function trechoPublico(entrada) {
+  const href = entrada.fonteUrl;
+  const fonteUrl = /^https:\/\/\S+$/i.test(href)
+    ? href
+    : /^\/(?!\/)/.test(href)
+      ? new URL(href, 'https://wlfsolucoesfiscais.online').href
+      : 'https://wlfsolucoesfiscais.online/';
   return {
     id: entrada.id,
     titulo: entrada.titulo,
@@ -53,7 +59,7 @@ function trechoPublico(entrada) {
     tipo: entrada.tipo,
     data: entrada.data,
     fonteNome: entrada.fonteNome,
-    fonteUrl: entrada.fonteUrl,
+    fonteUrl,
   };
 }
 async function aguardar(ms) {
@@ -113,7 +119,8 @@ for (let indice = 0; indice < preparados.length; indice += 1) {
     response.status,
     200,
     'Caso ' + caso.id + ' falhou. HTTP ' + response.status
-      + '; erro=' + String(data?.erro ?? 'resposta_invalida'),
+      + '; erro=' + String(data?.erro ?? 'resposta_invalida')
+      + '; detalhe=' + String(data?.detalhe ?? ''),
   );
   assert.ok(data && typeof data === 'object' && data.resposta && typeof data.resposta === 'object');
   assert.equal(data.modelo, model);
