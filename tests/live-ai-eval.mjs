@@ -137,6 +137,7 @@ for (let indice = 0; indice < preparados.length; indice += 1) {
     id: caso.id,
     duracaoMs: data.duracaoMs,
     certeza: data.resposta.certeza,
+    uso: data.uso ?? null,
     fontes: data.resposta.fontes,
     resposta: data.resposta.resposta.replace(/\s+/g, ' ').slice(0, 520),
   });
