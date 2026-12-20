@@ -1,6 +1,6 @@
 # Operação — WLF Soluções Fiscais
 
-Procedimentos do dia a dia: publicação, Radar Tributário, IA e coleta manual.
+Procedimentos do dia a dia: publicação, Radar Tributário e coleta manual.
 
 ## Publicação (fluxo direto no GitHub)
 
