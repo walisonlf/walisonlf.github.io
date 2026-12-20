@@ -111,8 +111,19 @@ for (let indice = 0; indice < preparados.length; indice += 1) {
       signal: AbortSignal.timeout(120000),
     });
     data = await response.json().catch(() => null);
-    if (response.status !== 404) break;
-    if (tentativa < 11) await aguardar(1000);
+    if (response.status === 404 && tentativa < 11) {
+      await aguardar(1000);
+      continue;
+    }
+    // Workers AI pode devolver falha transitória de rede/capacidade. Repetimos
+    // apenas erros 502/503/504, com espera progressiva; erros funcionais não
+    // são mascarados e continuam falhando imediatamente.
+    if ([502, 503, 504].includes(response.status) && tentativa < 3) {
+      console.warn('Falha transitória HTTP ' + response.status + ' em ' + caso.id + '; nova tentativa ' + (tentativa + 1) + '/3.');
+      await aguardar(1500 * (tentativa + 1));
+      continue;
+    }
+    break;
   }
 
   assert.equal(
