@@ -365,13 +365,15 @@ export function montarPrompt(payload) {
     'Grupos tributários podem estar parcialmente apresentados quando gruposTributariosOmitidos for maior que zero. Nesse caso, diga expressamente que a leitura por grupo não abrange todos os tratamentos; não extrapole o padrão dos grupos exibidos para a nota inteira.',
     'Use os totais de documento como valores declarados no XML. Não reconstrua a totalização fiscal por conta própria nem invente campos ausentes. Os alertas do leitor são verificações estruturais, não autuações nem conclusões jurídicas.',
     'Use somente os IDs de fontes da consulta atual; nunca reutilize IDs do histórico nem invente referências.',
+    'Não inclua URLs, links, HTML ou tags em nenhum campo textual; cite referências exclusivamente pelos IDs nas listas fontes.',
+    'Comece com uma definição ou conclusão direta. Evite formulações circulares, não repita a pergunta e use os elementos específicos que constam nos trechos disponíveis.',
     'REGRA OBRIGATÓRIA DE CITAÇÃO: cada objeto de fundamentacao, aplicacaoPratica e pontosAtencao deve conter a propriedade fontes como uma lista não vazia de IDs que existam exatamente em fontesDisponiveis. A lista raiz fontes deve incluir todos os IDs usados nas seções.',
     'Antes de finalizar o JSON, revise um por um todos os itens de aplicacaoPratica. Se não conseguir associar um ID disponível que realmente sustente aquele item, remova o item inteiro. Nunca omita fontes, retorne lista vazia, use null ou invente ID.',
     'Em aplicacaoPratica, prefira no máximo 3 ações concretas, priorizadas. Não crie itens genéricos só para preencher a lista. Recomendações operacionais também devem citar a fonte disponível que sustenta o contexto fiscal da recomendação; não atribua a uma norma uma exigência operacional que ela não contém.',
     'Cada item de aplicacaoPratica deve ter acao em texto simples de até 180 caracteres e detalhe em texto simples de até 800 caracteres. Não inclua URLs, links, HTML, tags ou instruções de formatação nesses campos; as referências ficam exclusivamente na lista fontes.',
     'Antes de devolver o JSON, confira se acao e detalhe são strings preenchidas e respeitam esses limites. Se não conseguir escrever dentro do limite, resuma sem perder o conteúdo técnico ou remova a ação.',
     'Se a base for insuficiente, não preencha lacunas com suposições. Diga exatamente o que está confirmado, o que depende de validação e quais dados faltam.',
-    'A profundidade deve acompanhar a pergunta: dúvida conceitual recebe resposta objetiva; situação empresarial recebe análise, impactos, riscos, premissas e plano de ação. O campo certeza representa suficiência documental da resposta (alta, média ou baixa), não uma probabilidade estatística nem uma garantia.',
+    'A profundidade deve acompanhar a pergunta: dúvida conceitual recebe resposta objetiva; situação empresarial recebe análise, impactos, riscos, premissas e plano de ação. Para dúvida conceitual simples, uma resposta direta com fontes na lista raiz é suficiente; não force seções adicionais. O campo certeza representa suficiência documental da resposta (alta, média ou baixa), não uma probabilidade estatística nem uma garantia.',
     'Não revele raciocínio interno passo a passo. Apresente conclusões, critérios verificáveis, premissas e justificativas úteis ao usuário.',
     'Retorne exclusivamente JSON válido. Use literalmente e sem trocar nomes estas chaves: resposta (texto direto), fundamentacao (lista de objetos titulo, descricao, fontes), aplicacaoPratica (lista de objetos acao, detalhe, fontes), pontosAtencao (lista de objetos nivel, descricao, fontes), informacoesPendentes (lista de strings), fontes (lista de IDs), tipo (um dos valores permitidos pelo schema), certeza (alta, media ou baixa), limitacoes (lista de strings) e validacaoHumana=true. Não use sinônimos como fundamento, tecnico, titulo/descricao dentro de aplicacaoPratica nem transforme limitacoes em texto único.',
     'A resposta direta deve soar como uma explicação natural de um consultor experiente, não como um formulário. Comece pela conclusão e use normalmente 1 a 3 parágrafos; não escreva títulos como “Conclusão executiva” dentro do texto.',
@@ -542,7 +544,6 @@ export function validarSaidaIA(valor, payload, onValidationFailure) {
   if (!Array.isArray(aplicacaoBruta) || aplicacaoBruta.length > 4) return rejeitar('aplicacao_lista_invalida');
   if (!Array.isArray(atencaoBruta) || atencaoBruta.length > 4) return rejeitar('pontos_atencao_lista_invalida');
   if (!Array.isArray(pendenciasBrutas) || pendenciasBrutas.length > 5) return rejeitar('pendencias_lista_invalida');
-  if (fundamentacaoBruta.length + aplicacaoBruta.length + atencaoBruta.length === 0) return rejeitar('todas_secoes_vazias');
 
   const fundamentacao = [];
   for (const item of fundamentacaoBruta) {
