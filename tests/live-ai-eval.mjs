@@ -46,14 +46,20 @@ function normalizar(texto) {
   return String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 function trechoPublico(entrada) {
+  const oficial = entrada.fonteOficial;
+  const fonteUrl = oficial?.url?.startsWith('https://')
+    ? oficial.url
+    : entrada.fonteUrl?.startsWith('https://')
+      ? entrada.fonteUrl
+      : new URL(entrada.fonteUrl, 'https://wlfsolucoesfiscais.online').href;
   return {
     id: entrada.id,
     titulo: entrada.titulo,
     texto: entrada.texto,
     tipo: entrada.tipo,
     data: entrada.data,
-    fonteNome: entrada.fonteNome,
-    fonteUrl: entrada.fonteUrl,
+    fonteNome: oficial?.nome ?? entrada.fonteNome,
+    fonteUrl,
   };
 }
 async function aguardar(ms) {
