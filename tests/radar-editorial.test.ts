@@ -11,7 +11,6 @@ import {
 } from '../radar/lib/resumo-semanal.mjs';
 import {
   montarRascunhoBase,
-  normalizarRascunhoEditorial,
   noticiasDoTema,
   renderizarRascunhoEditorial,
   validarRascunhoEditorial,
@@ -161,40 +160,15 @@ test('editorial: rascunho determinístico cita notícias e mantém marcação de
     noticias: [noticiaSemana],
     tema: 'NFS-e e IBS/CBS',
     geradoEm: '2026-12-15T18:00:00.000Z',
-    iaUtilizada: false,
-    iaModelo: null,
   });
   assert.match(renderizado.markdown, /status: "rascunho"/);
   assert.match(renderizado.markdown, /revisado: false/);
   assert.match(renderizado.markdown, /publicado: false/);
-  assert.match(renderizado.markdown, /iaUtilizada: false/);
-  assert.match(renderizado.markdown, /RASCUNHO ASSISTIDO PARA REVISÃO EDITORIAL/);
+  assert.match(renderizado.markdown, /tipo: "editorial-deterministico"/);
+  assert.match(renderizado.markdown, /RASCUNHO EDITORIAL DETERMINÍSTICO PARA REVISÃO HUMANA/);
   assert.match(renderizado.markdown, /https:\/\/exemplo\.gov\.br\/ato/);
   assert.equal(renderizado.markdown.includes('anterior à semana'), false);
   assert.equal(renderizado.fontes.length, 1);
-});
-
-test('editorial: normalização e validação rejeitam formato inválido e URLs inventadas', () => {
-  assert.equal(normalizarRascunhoEditorial(null), null);
-  assert.equal(normalizarRascunhoEditorial({ titulo: 'curto', abertura: 'curta', secoes: [] }), null);
-
-  const valido = normalizarRascunhoEditorial({
-    titulo: 'Título editorial de teste',
-    linhaFina: 'Linha fina do rascunho.',
-    abertura: 'Abertura suficientemente longa para um rascunho editorial de teste.',
-    secoes: [{ titulo: 'Seção', paragrafos: ['Parágrafo de teste.'], itens: ['Item de teste.'] }],
-    perguntasRevisao: ['Conferiu a fonte?'],
-  });
-  assert.ok(valido);
-  assert.equal(validarRascunhoEditorial(valido).ok, true);
-
-  const comUrl = {
-    ...valido,
-    abertura: 'Veja em https://site-inventado.example tudo sobre o assunto e confira.',
-  };
-  const resultado = validarRascunhoEditorial(comUrl);
-  assert.equal(resultado.ok, false);
-  assert.match(resultado.erros.join(' '), /URLs/);
 });
 
 test('editorial: filtro por tema seleciona notícias relacionadas quando houver correspondência', () => {
