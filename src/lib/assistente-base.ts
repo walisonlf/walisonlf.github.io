@@ -59,6 +59,11 @@ const FONTE_LC214 = {
   url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
 };
 
+const FONTE_LEI_15588 = {
+  nome: 'Planalto — Lei 15.588/2026 (regime de implementação gradual do IS)',
+  url: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm',
+};
+
 function limitarTexto(texto: string, max = LIMITE_TEXTO_BASE): string {
   const limpo = texto.replace(/\s+/g, ' ').trim();
   if (limpo.length <= max) return limpo;
@@ -134,7 +139,7 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
       href: '/reforma-tributaria',
       fonteNome: 'WLF — Reforma Tributária (síntese com fontes oficiais)',
       fonteUrl: '/reforma-tributaria',
-      fonteOficial: FONTE_LC214,
+      fonteOficial: tributo.sigla === 'IS' ? FONTE_LEI_15588 : FONTE_LC214,
       tipo: 'legislacao',
       data: revisaoReforma,
       termos: [tributo.sigla, tributo.nome, 'tributo', 'reforma'],
