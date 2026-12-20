@@ -188,3 +188,7 @@ src/pages/             rotas do site
 src/styles/            CSS global e de páginas
 tests/                 testes em node:test
 ```
+
+## Nota de estado — PR #118 (20/12/2026)
+
+A branch `feat/assistente-controlled-consentimento` contém uma preparação experimental de geração assistida com consentimento de uso único. Ela não representa o site publicado: `PUBLIC_IA_ENABLED=false`, endpoint público vazio e `AI_PUBLIC_ENABLED=false` continuam sendo os valores obrigatórios. A interface experimental só é incluída no build quando habilitada explicitamente; não habilitar nem publicar antes dos gates de `docs/plano-reativacao-ia.md`. A autorização registrada em 19/12/2026 limita o escopo de dados permitido (pergunta atual e trechos públicos selecionados) e não equivale à aprovação de lançamento.
