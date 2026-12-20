@@ -175,8 +175,6 @@ export function renderizarRascunhoEditorial({
     'publicado: false',
     `tema: "${String(tema).replace(/"/g, '\\"')}"`,
     `geradoEm: "${geradoEm}"`,
-    `iaUtilizada: ${iaUtilizada ? 'true' : 'false'}`,
-    `iaModelo: ${iaModelo ? JSON.stringify(iaModelo) : 'null'}`,
     `totalFontes: ${fontes.length}`,
     '---',
     '',
