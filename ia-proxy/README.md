@@ -194,7 +194,7 @@ concluído sem evidência externa.
 - `tests/live-assistant-smoke.mjs`: teste legado com NVIDIA. Exige
   `ALLOW_LIVE_NVIDIA_TESTS=true` e não é executado por `npm test` nem pelos workflows atuais.
   Inclui a pergunta de regressão de ID longo (HTTP 400 histórico).
-- `npm run verify`: check, **230 testes**, build (152 páginas), 7.194 links e SEO.
+- `npm run verify`: verificação de tipos, suíte automatizada, integridade das tabelas, build, links internos e SEO.
 
 ## Arquivos
 
