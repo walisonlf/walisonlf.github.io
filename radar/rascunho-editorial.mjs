@@ -16,7 +16,6 @@ import { DIR_NOTICIAS, RAIZ } from './lib/store.mjs';
 import { dataSaoPauloISO, dataDaNoticia } from './lib/resumo-semanal.mjs';
 import {
   montarRascunhoBase,
-  normalizarRascunhoEditorial,
   noticiasDoTema,
   renderizarRascunhoEditorial,
   validarRascunhoEditorial,
