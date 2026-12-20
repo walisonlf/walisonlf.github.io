@@ -1162,9 +1162,29 @@ test('proxy: diagnóstico de falha fica restrito à rota privada de smoke e não
     },
     body: JSON.stringify(PAYLOAD),
   }));
-  assert.equal(resposta.status, 502);
+  assert.equal(resposta.status, 429);
   const dados = await resposta.json();
-  assert.equal(dados.erro, 'falha_rede');
+  assert.equal(dados.erro, 'limite_diario_excedido');
   assert.deepEqual(dados.diagnostico, { tipo: 'Error', codigo: '3040', status: 429, categoria: 'quota' });
   assert.doesNotMatch(JSON.stringify(dados), /SEGREDO_NAO_EXIBIR/);
+});
+
+
+test('proxy: cota esgotada gera erro amigável sem diagnóstico interno na rota pública', async () => {
+  const erro = new Error('daily free allocation of 10,000 neurons exhausted: detalhe interno');
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      AI_PROVIDER: 'cloudflare',
+      AI_MODEL: 'modelo-de-teste',
+      AI_PUBLIC_ENABLED: 'true',
+      AI: { run: async () => { throw erro; } },
+    },
+  });
+  const resposta = await handler(requisicao(PAYLOAD, { origins: ENV.ALLOWED_ORIGIN }));
+  assert.equal(resposta.status, 429);
+  const dados = await resposta.json();
+  assert.equal(dados.erro, 'limite_diario_excedido');
+  assert.equal('diagnostico' in dados, false);
+  assert.doesNotMatch(JSON.stringify(dados), /detalhe interno|daily free allocation/);
 });
