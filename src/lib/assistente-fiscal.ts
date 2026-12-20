@@ -84,6 +84,17 @@ const PALAVRAS_IGNORADAS = new Set([
   'quantos', 'quanta', 'quantas',
 ]);
 
+/**
+ * Termos que identificam um conceito fiscal mesmo quando a pergunta contém
+ * um modificador genérico, como "qual a alíquota do DIFAL?". Só autorizam
+ * recuperação de um único termo quando ele aparece no título/termos da fonte.
+ */
+const TERMOS_FISCAIS_ESPECIFICOS = new Set([
+  'ibs', 'cbs', 'difal', 'ncm', 'cclasstrib', 'icms', 'efd', 'sped',
+  'nfe', 'nfce', 'cest', 'cfop', 'csosn', 'pis', 'cofins', 'ipi',
+  'iss', 'icmsst', 'cgibs', 'ec132', 'lc214', 'lc227',
+]);
+
 const SINONIMOS: Record<string, string> = {
   custa: 'preco',
   custo: 'preco',
@@ -367,15 +378,30 @@ export function buscarNaBase(
   const tokensPresentes = tokens.filter((token) =>
     base.some((entrada) => entradaContemToken(entrada, token)),
   );
-  if (tokensPresentes.length / tokens.length < 0.6) {
+  const coberturaMinima = tokens.length <= 2 ? 1 : Math.ceil(tokens.length * 0.6);
+  if (tokensPresentes.length < coberturaMinima) {
     return montarRespostaLocal(perguntaLimpa, []);
   }
 
-  const minimoCorrespondencias = tokens.length === 1 ? 1 : 2;
   const encontradas: EntradaEncontrada[] = [];
   for (const entrada of base) {
     const { pontuacao, correspondencias } = pontuarEntrada(entrada, tokens, frase);
-    if (correspondencias.length < minimoCorrespondencias || pontuacao < pontuacaoMinima) {
+    // Perguntas curtas combinam um conceito fiscal específico com palavra
+    // genérica. Aceite um único match apenas se for sigla/código fiscal e
+    // estiver no título ou nos termos indexados. Consultas longas exigem dois.
+    const tokenUnico = correspondencias[0] ?? '';
+    const camposEntrada = camposDaEntrada(entrada);
+    const matchUnicoConfiavel =
+      tokens.length <= 2 &&
+      correspondencias.length === 1 &&
+      TERMOS_FISCAIS_ESPECIFICOS.has(tokenUnico) &&
+      (campoContemToken(camposEntrada.titulo, tokenUnico) ||
+        campoContemToken(camposEntrada.termos, tokenUnico));
+    const minimoCorrespondencias = tokens.length === 1 ? 1 : 2;
+    if (
+      (correspondencias.length < minimoCorrespondencias && !matchUnicoConfiavel) ||
+      pontuacao < pontuacaoMinima
+    ) {
       continue;
     }
     encontradas.push({ ...entrada, pontuacao, correspondencias });
