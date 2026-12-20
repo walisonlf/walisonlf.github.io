@@ -68,16 +68,23 @@ export async function permitidoPorRobots(url) {
       });
       if (resposta.ok) {
         cacheRobots.set(origem, compilarRobots(await resposta.text(), radar.userAgent));
-      } else {
+      } else if (resposta.status >= 400 && resposta.status < 500 && resposta.status !== 429) {
+        // 4xx indica robots.txt indisponível; a convenção permite a coleta.
         cacheRobots.set(origem, []);
+      } else {
+        // 5xx e rate limit: não é possível confirmar a política de acesso.
+        cacheRobots.set(origem, null);
       }
     } catch {
-      // robots indisponível: acesso liberado, como previsto na convenção.
-      cacheRobots.set(origem, []);
+      // Falha de rede/timeout: tratar como indisponível e não coletar.
+      cacheRobots.set(origem, null);
     }
   }
 
-  const regras = cacheRobots.get(origem) ?? [];
+  const regras = cacheRobots.get(origem);
+  if (regras === null) {
+    return { permitido: false, motivo: 'robots.txt indisponível; coleta bloqueada por segurança.' };
+  }
   const caminho = `${alvo.pathname}${alvo.search}`;
   let decisao = { permitido: true, motivo: '' };
   let tamanhoDecisao = -1;
