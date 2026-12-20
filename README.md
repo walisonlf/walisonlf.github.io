@@ -45,26 +45,11 @@ Copie `.env.example` para `.env`:
 - `SITE_URL` — URL pública do site (padrão: `https://wlfsolucoesfiscais.online`;
   usada no sitemap, canonical e Open Graph).
 - `PUBLIC_CONTACT_EMAIL` — e-mail comercial. Se vazio, não aparece no site.
-- `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_MAX_ITEMS` — opcionais. Sem a
-  chave, o Radar funciona só com as regras locais. `AI_MODEL` aceita uma sequência
-  de modelos separada por vírgula (fallback automático).
-- `AI_VERIFICAR`, `AI_MAX_VERIFICACOES`, `AI_VERIFY_MODEL` — controlam o segundo
-  passe de conferência de fidelidade. No GitHub Actions, `AI_VERIFICAR` fica desligado
-  por padrão e só é ativado com autorização manual separada (`verificar_ia=true`), além
-  de `usar_ia=true`. Execuções agendadas não recebem a chave do provedor.
-- `AI_PRECO_ENTRADA_USD_MILHAO` e `AI_PRECO_SAIDA_USD_MILHAO` — opcionais, apenas
-  para estimar custo no painel de transparência; sem eles o painel exibe tokens.
-
-- `PUBLIC_IA_ENABLED` e `PUBLIC_IA_ENDPOINT` — controlam o Assistente Fiscal. Em
-  produção permanecem desligados (`PUBLIC_IA_ENABLED=false` e endpoint vazio) no modo
-  protegido; não ativar sem cumprir `docs/plano-reativacao-ia.md` e a aprovação formal.
-  No Worker, `AI_PUBLIC_ENABLED` também inicia como `"false"`.
-
-Nunca versione o `.env`.
+- A configuração de produção do Worker não possui binding de modelo, provedor ou chave de inferência. O Assistente e o Radar automático operam sem chamadas generativas externas.\n\nNunca versione o `.env`.
 
 ## Ferramentas fiscais e documentos
 
-As ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` opera em **modo protegido** como plataforma local de inteligência e análise tributária: 14 atividades em 3 trilhas, diagnóstico guiado, Central da Reforma, busca determinística na base versionada (122 entradas no build atual, com conteúdo próprio e itens do Radar identificados por natureza), leitura local de XML de NF-e, auditoria local de CSV, cálculos e relatórios, e conferência de NCM/CST de IBS/CBS/cClassTrib contra tabelas oficiais reais (Siscomex e IT 2025.002 v1.71). A pesquisa pública externa é opcional e depende de autorização explícita a cada consulta; nesse caso, envia somente o texto da pergunta (até 400 caracteres), sem histórico, trechos internos, XML, CSV ou arquivos. A geração pública de respostas por IA permanece suspensa no servidor (`AI_PUBLIC_ENABLED="false"`) e no site (`PUBLIC_IA_ENABLED=false`); qualquer reativação depende dos 20 itens de [`docs/plano-reativacao-ia.md`](docs/plano-reativacao-ia.md) e de aprovação formal. Ver também [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md), [`docs/seguranca-assistente-fiscal.md`](docs/seguranca-assistente-fiscal.md) e [`docs/roteiro-publicacao.md`](docs/roteiro-publicacao.md).
+As ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` opera em **modo protegido** como plataforma local de inteligência e análise tributária: 14 atividades em 3 trilhas, diagnóstico guiado, Central da Reforma, busca determinística na base versionada (122 entradas no build atual, com conteúdo próprio e itens do Radar identificados por natureza), leitura local de XML de NF-e, auditoria local de CSV, cálculos e relatórios, e conferência de NCM/CST de IBS/CBS/cClassTrib contra tabelas oficiais reais (Siscomex e IT 2025.002 v1.71). A pesquisa pública externa é opcional e depende de autorização explícita a cada consulta; nesse caso, envia somente o texto da pergunta (até 400 caracteres), sem histórico, trechos internos, XML, CSV ou arquivos. A geração pública por IA foi retirada da configuração de produção; o Worker mantém apenas pesquisa de fontes autorizada em `POST /pesquisar`. Ver também [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md), [`docs/seguranca-assistente-fiscal.md`](docs/seguranca-assistente-fiscal.md) e [`docs/roteiro-publicacao.md`](docs/roteiro-publicacao.md).
 O Assistente também valida arquivos **SPED** (`.txt`/`.sped`, EFD ICMS/IPI e
 EFD-Contribuições) estruturalmente no navegador, com limites declarados; o registro
 completo de tabelas, hashes, integridade, governança de fontes e fontes ainda não
