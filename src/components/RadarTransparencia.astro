@@ -11,7 +11,7 @@ import { formatarDataHora } from '../lib/format';
 
 /**
  * Painel de transparência da automação.
- * Mostra o que a IA fez, o que foi conferido e o que segue como rascunho.
+ * Explica a coleta, classificação por regras e limites de verificação do Radar.
  * Nenhum dado de cliente: apenas metadados das publicações do Radar.
  */
 const noticias = await getCollection('noticias');
@@ -19,18 +19,6 @@ const total = noticias.length;
 const oficiais = noticias.filter(
   (noticia) => (noticia.data.naturezaFonte ?? 'oficial') === 'oficial',
 ).length;
-const comApoioIA = noticias.filter((noticia) => noticia.data.origemResumo === 'ia').length;
-const verificadasIA = noticias.filter(
-  (noticia) => noticia.data.origemResumo === 'ia' && noticia.data.verificado,
-).length;
-const parciais = noticias.filter((noticia) => noticia.data.iaVerificacao === 'parcial').length;
-const naoConfirmadas = noticias.filter(
-  (noticia) =>
-    noticia.data.origemResumo === 'ia' &&
-    !noticia.data.verificado &&
-    noticia.data.iaVerificacao !== 'parcial',
-).length;
-const semAnaliseIA = total - comApoioIA;
 const revisados = noticias.filter((noticia) => noticia.data.revisado).length;
 const analises = noticias.filter(
   (noticia) => (noticia.data.naturezaFonte ?? 'oficial') !== 'oficial',
@@ -45,19 +33,15 @@ const statusRadarOrdem: StatusVerificacaoRadar[] = [
 const ultimaExecucao = statusRadar.ultimaExecucaoOk
   ? formatarDataHora(statusRadar.ultimaExecucaoOk)
   : null;
-const percentual = comApoioIA > 0 ? Math.round((verificadasIA / comApoioIA) * 100) : 0;
 ---
 
 <section class="transparencia" id="transparencia" aria-labelledby="transparencia-titulo">
   <header class="transparencia__cabecalho">
     <span class="icon-tile icon-tile--sm"><Icon name="shield" size={20} /></span>
     <div>
-      <h3 id="transparencia-titulo">Como o Radar verifica as informações</h3>
+      <h3 id="transparencia-titulo">Como o Radar coleta e classifica as informações</h3>
       <p class="small muted">
-        Alguns resumos passam por uma segunda conferência automática contra o texto da fonte.
-        Quando essa conferência não localiza um trecho de apoio, o item permanece sinalizado para
-        leitura cuidadosa. O painel também diferencia publicações oficiais, análises externas e
-        itens que ainda aguardam confirmação.
+        A coleta e a classificação são automatizadas por regras determinísticas. O sistema não usa IA generativa e não declara que um resumo foi juridicamente validado. Cada publicação mantém o link da fonte e seu status de confirmação.
       </p>
     </div>
   </header>
@@ -82,11 +66,9 @@ const percentual = comApoioIA > 0 ? Math.round((verificadasIA / comApoioIA) * 10
   </dl>
 
   <p class="transparencia__taxa">
-    <strong>Conferência automática:</strong>
-    {verificadasIA} de {comApoioIA} itens com resumo apoiado por IA tiveram um trecho de apoio
-    localizado no texto da fonte ({percentual}%). Os demais permanecem sinalizados conforme o
-    status de verificação; isso não significa, por si só, que o conteúdo esteja incorreto.
-    A conferência automática não substitui revisão humana nem validação jurídica.
+    <strong>Critério de leitura:</strong> a classificação de categoria e relevância é automática e baseada em regras.
+    A localização de uma publicação oficial não significa que sua vigência, interpretação ou aplicação ao caso
+    concreto tenham sido validadas. Confira sempre o texto original e as normas relacionadas.
   </p>
 
   {ultimaExecucao && (
@@ -116,21 +98,11 @@ const percentual = comApoioIA > 0 ? Math.round((verificadasIA / comApoioIA) * 10
       ))}
     </ul>
     <p class="small muted">
-      <strong>Verificação parcial:</strong> {parciais} item(ns) têm ressalvas, omissões ou trecho
-      de apoio não localizado. Leia o original com atenção.
+      <strong>Automação:</strong> o Radar coleta e classifica fontes por regras versionadas. Não usa modelo generativo,
+      não cria parecer e não substitui conferência humana da norma, da vigência e da aplicação.
     </p>
     <p class="small muted">
-      <strong>Verificação não confirmada:</strong> {naoConfirmadas} item(ns) ainda não têm
-      conferência de fidelidade concluída.
-    </p>
-    <p class="small muted">
-      <strong>Não analisado por IA:</strong> {semAnaliseIA} item(ns) foram classificados sem apoio
-      de IA. A ausência de análise por IA não indica erro nem reprovação.
-    </p>
-    <p class="small muted">
-      A conferência automática compara o resumo ao texto disponível da fonte. Em análises
-      complementares, a conferência se refere ao conteúdo do veículo, não à confirmação de uma
-      obrigação tributária. Conferência automática não é revisão humana nem validação jurídica.
+      Para análises complementares, o conteúdo do veículo não é ato oficial e não confirma obrigação tributária. A classificação automática não é revisão humana nem validação jurídica.
     </p>
     <p class="small muted">
       {revisados === 0
