@@ -78,8 +78,8 @@ test('status e transparência: deduplicação tem nome próprio e revisão human
   assert.ok(transparencia.includes('Revisados por humanos'));
   assert.ok(transparencia.includes('Verificação parcial'));
   assert.ok(transparencia.includes('Verificação não confirmada'));
-  assert.ok(transparencia.includes('Não analisado por IA'));
-  assert.ok(transparencia.includes('A ausência de análise por IA não indica erro nem reprovação.'));
+  assert.ok(transparencia.includes('não usa modelo generativo'));
+  assert.ok(transparencia.includes('classificação de categoria e relevância é automática'));
   assert.ok(transparencia.includes('Conferência automática não é revisão humana nem validação jurídica.'));
   assert.ok(transparencia.includes('Nenhum item passou por revisão humana até o momento.'));
 
