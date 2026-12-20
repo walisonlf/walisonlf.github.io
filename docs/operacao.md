@@ -33,12 +33,7 @@ publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.onlin
 ## Radar Tributário
 
 - Fontes e limites: `radar/sources.config.mjs`.
-- Coletor: `radar/collect.mjs` — baixa, filtra, deduplica, classifica, (opcionalmente)
-  enriquece com IA e grava notícias em `src/content/news/`, estado em `radar/state.json`
-  e saúde em `src/data/radar-status.json`. A IA roda somente em itens novos, depois dos
-  filtros de deduplicação e escopo. O campo `itensDeduplicados` do status registra o
-  total único da memória de deduplicação (`radar/state.json`) e não equivale ao total
-  exibido no site, que é calculado pela coleção `src/content/news/`.
+- Coletor: `radar/collect.mjs` — baixa, filtra, deduplica e classifica por regras determinísticas; grava notícias em `src/content/news/`, estado em `radar/state.json` e saúde em `src/data/radar-status.json`. O campo `itensDeduplicados` registra o total único da memória de deduplicação e não equivale ao total exibido no site.
 - **ConJur — Tributário:** única fonte de análise desta etapa. Consome apenas o feed RSS
   oficial `https://www.conjur.com.br/secao/tributario/feed/`, com `respeitarRobots: true`,
   sem baixar a página do artigo e sem reproduzir o texto integral. Cada item recebe
@@ -49,10 +44,7 @@ publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.onlin
   interrompe as demais fontes. Análises nunca são tratadas como ato oficial nem como
   análise da WLF: quando o resumo é gerado por regras (`origemResumo: automatico`), o
   card e a página exibem apenas título, identificação da fonte e link original; quando
-  há apoio de IA (`origemResumo: ia`), o texto aparece rotulado como resumo automático
-  com apoio de IA. No RSS, análises levam rótulo de fonte externa e `dc:creator` do
-  veículo, e só usam resumo próprio quando há apoio de IA; sem isso, trazem identificação
-  da fonte e link original. A sinopse do feed fica como trecho atribuído na página
+  as análises levam rótulo de fonte externa e `dc:creator` do veículo. Resumos genéricos por regras não são apresentados como parecer editorial; a página mantém identificação da fonte e link original. A sinopse do feed fica como trecho atribuído na página
   quando existir, sem o rodapé automático do veículo.
 - Agendamento: `.github/workflows/radar.yml` — cron `17 3,9,15,21 * * *` (UTC), ou seja,
   00h, 06h, 12h e 18h de Brasília, além de dispatch manual.
@@ -103,7 +95,7 @@ edite o Markdown em `src/content/news/` e mude para `revisado: true`.
 
 ### Status de verificação (aditivo e retrocompatível)
 
-O campo `statusVerificacao` foi adicionado sem substituir `iaVerificacao` nem `verificado`.
+O campo `statusVerificacao` diferencia fonte localizada, análise complementar e necessidade de confirmação oficial. Metadados antigos de verificação são preservados apenas por compatibilidade.
 Itens antigos sem o campo usam a regra derivada em `src/data/radar.ts`
 (`statusVerificacaoDaNoticia`), espelhando `radar/lib/status.mjs`:
 
@@ -112,7 +104,7 @@ Itens antigos sem o campo usam a regra derivada em `src/data/radar.ts`
 | `fonte_original_localizada` | Fonte oficial com link localizado e resumo automático sem conferência de fidelidade |
 | `confirmada_fonte_oficial` | Resumo conferido contra a fonte oficial, com trecho de apoio localizado |
 | `analise_jornalistica_juridica` | Conteúdo de análise complementar (ConJur), conferido contra o texto da análise, não contra ato oficial |
-| `interpretacao_preliminar` | Resumo com apoio de IA com conferência parcial ou não concluída |
+| `interpretacao_preliminar` | Registro histórico de interpretação preliminar com conferência parcial ou não concluída |
 | `aguardando_confirmacao` | Tema que depende de confirmação em fonte oficial (ex.: projeto, decisão judicial ou análise sem ato oficial confirmado) |
 
 A página do item, o card do Radar e o modo reunião exibem o status; o painel de
@@ -246,7 +238,7 @@ O coletor não sobrescreve notícias já publicadas. Ajustes de classificação 
   critérios.
 
 O cache contém apenas metadados de verificação — nunca chave, prompt ou dado de
-cliente. O golden set em `tests/fixtures/ia-golden.json` usa publicações reais do
+cliente. Os testes do Radar usam fixtures de feed e publicações reais do
 acervo para testar as regras determinísticas do verificador.
 
 ### Diagnóstico do Radar e do Worker
