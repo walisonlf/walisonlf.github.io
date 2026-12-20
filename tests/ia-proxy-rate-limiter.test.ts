@@ -67,7 +67,7 @@ test('Durable Object: separa rotas e janelas sem apagar contadores vigentes', as
   const consumir = criarControladorRateLimit(estado.storage);
 
   await consumir({ route: 'pesquisa', now: 120000, windowMs: 60000, limit: 1 });
-  await consumir({ route: 'desconhecida', now: 120000, windowMs: 60000, limit: 1 });
+  await assert.rejects(() => consumir({ route: 'desconhecida', now: 120000, windowMs: 60000, limit: 1 }), /invalid_rate_limit_request/);
   const novaJanela = await consumir({
     route: 'pesquisa', now: 180000, windowMs: 60000, limit: 1,
   });
