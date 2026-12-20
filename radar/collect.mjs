@@ -299,10 +299,7 @@ for (const resultado of resultados) {
   );
 }
 console.log(`Novos nesta execução: ${novasNoticias.length}. Itens únicos no estado de deduplicação: ${status.itensDeduplicados}.`);
-console.log(
-  `IA: ${iaUsadas} resumo(s), ${iaVerificadas} verificação(ões), ${iaCacheHits} em cache` +
-    `${iaOrcamentoEsgotado() ? ' — orçamento de tempo esgotado' : ''}.`,
-);
+console.log('Motor do Radar: classificação determinística; nenhuma inferência externa executada.');
 
 if (todosFalharam) {
   process.exitCode = 1;
