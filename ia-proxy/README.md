@@ -111,12 +111,19 @@ correspondência dos IDs, não certifica interpretação jurídica.
 ## Provedor e governança
 
 Configuração preparada: Cloudflare Workers AI pelo binding `AI`, modelo
-`@cf/google/gemma-4-26b-a4b-it`. O adaptador chama `env.AI.run()` sem chave externa e
-define `store: false`. O parser/validador WLF aplica o schema de saída e rejeita citações
-não correspondentes. A documentação de JSON Mode da Cloudflare não lista Gemma 4 entre os
-modelos suportados; por isso esta integração não envia `response_format` nem presume
-conformidade estruturada do modelo. O teste de saída usa apenas binding simulado — não
-houve inferência real nem avaliação da qualidade fiscal do Gemma 4.
+`@cf/meta/llama-3.3-70b-instruct-fp8-fast`. O adaptador chama `env.AI.run()` sem chave externa,
+solicita JSON Mode com o schema fiscal da WLF e limita a geração a 1.800 tokens por resposta.
+O modelo consta na lista oficial de compatibilidade com JSON Mode. A resposta ainda passa
+pelo parser e validador estrito da WLF, que rejeita estrutura inválida e citações que não
+correspondem aos trechos enviados. JSON Mode reduz falhas de formato, mas não garante
+interpretação jurídica correta. Os testes automatizados usam binding simulado; a qualidade
+fiscal e a latência precisam de avaliação real antes da liberação pública.
+
+A franquia gratuita documentada pela Cloudflare é de 10.000 Neurons por dia, compartilhada
+entre as chamadas Workers AI da conta. O excedente exige Workers Paid e é cobrado conforme
+o consumo; portanto, não existe promessa de uso ilimitado. O modelo 70B é mais caro que
+modelos menores, então o limite de saída e o rate limit devem ser mantidos e o consumo
+monitorado no painel Cloudflare.
 
 A página oficial do modelo indica 256 mil tokens de contexto, zero data retention e preços
 por milhão de tokens. A política da Cloudflare para Workers AI informa que, em inferência
