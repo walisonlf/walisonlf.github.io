@@ -141,6 +141,23 @@ test('assistente: limite de notícias e ordenação por data', () => {
   assert.ok(montarBaseAssistente().length >= 70);
 });
 
+test('assistente: busca normaliza siglas e plurais sem deformar nomes fiscais', () => {
+  const base = montarBaseAssistente();
+  const casos = [
+    { pergunta: 'O que é CGIBS?', id: 'glossario-cgibs' },
+    { pergunta: 'O que é COFINS?', id: 'glossario-pis-cofins' },
+    { pergunta: 'O que são créditos tributários?', id: 'glossario-creditos-tributarios' },
+    { pergunta: 'O que é Simples Nacional?', id: 'glossario-simples-nacional' },
+  ];
+  for (const caso of casos) {
+    const resultado = buscarNaBase(caso.pergunta, base, { limite: 6 });
+    assert.ok(
+      resultado.entradas.some((entrada) => entrada.id === caso.id),
+      'Não recuperou ' + caso.id + ' para: ' + caso.pergunta,
+    );
+  }
+});
+
 test('assistente: normalização, sinônimos e sanitização de pergunta', () => {
   assert.equal(normalizarTexto('  Reforma Tributária — IBS/CBS!  '), 'reforma tributaria ibs cbs');
   const tokens = tokenizar('Quanto custa o Diagnóstico Essencial?');
@@ -149,6 +166,7 @@ test('assistente: normalização, sinônimos e sanitização de pergunta', () =>
   assert.ok(tokens.includes('essencial'));
   assert.ok(!tokens.includes('quanto'));
   assert.deepEqual(tokenizar('IBS, IBS e CBS'), ['ibs', 'cbs']);
+  assert.deepEqual(tokenizar('CGIBS, COFINS e Simples Nacional'), ['cgibs', 'cofins', 'simples', 'nacional']);
 
   assert.equal(sanitizarPergunta('   '), null);
   assert.equal(sanitizarPergunta('oi'), null);
