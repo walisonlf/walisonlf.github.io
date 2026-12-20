@@ -10,6 +10,7 @@ const COLLECTOR = read('../radar/collect.mjs');
 const DOCTOR = read('../radar/doctor.mjs');
 const HANDLER = read('../ia-proxy/handler.mjs');
 const RATE_LIMITER = read('../ia-proxy/rate-limiter.mjs');
+const RADAR_STATUS = JSON.parse(read('../src/data/radar-status.json')) as { motor?: string; geracaoExterna?: boolean; ia?: Record<string, unknown> };
 const CLIENT = read('../src/lib/assistente-fiscal.ts');
 const PUBLIC_PAGE = read('../src/pages/ferramentas/assistente-fiscal.astro');
 const PUBLIC_SCRIPT = read('../src/scripts/assistente-fiscal.ts');
@@ -27,6 +28,9 @@ test('Radar agendado coleta fontes sem segredos, modelo ou inferência externa',
   assert.doesNotMatch(RADAR_WORKFLOW, /AI_API_KEY|AI_MODEL|usar_ia|verificar_ia/);
   assert.match(DOCTOR, /regras determinísticas/);
   assert.doesNotMatch(DOCTOR, /iaConfigurada|modelosIA|AI_API_KEY/);
+  assert.equal(RADAR_STATUS.motor, 'classificacao_deterministica');
+  assert.equal(RADAR_STATUS.geracaoExterna, false);
+  assert.deepEqual(Object.keys(RADAR_STATUS.ia ?? {}).sort(), ['habilitada', 'motivo', 'verificacaoAtiva'].sort());
 });
 
 test('Worker de produção oferece somente pesquisa autorizada e segura', () => {
