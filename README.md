@@ -72,8 +72,7 @@ O coletor fica em `radar/` e roda em Node puro:
 
 - `radar/sources.config.mjs` — fontes, categorias, termos fiscais e limites.
 - `radar/collect.mjs` — baixa, filtra, deduplica, classifica e grava.
-- `radar/lib/ai.mjs` — integração opcional com IA compatível com OpenAI, com
-  cadeia de fallback de modelos e queda para regras em caso de falha.
+- `radar/lib/classify.mjs` — classificação determinística por assunto, relevância e público afetado.
 - `radar/state.json` — memória de deduplicação (versionada de propósito). O status registra o total único dessa memória em `itensDeduplicados`, que não é o total exibido no site.
 - `src/content/news/` — uma notícia por arquivo Markdown.
 - `radar/arquivo/noticias/` — itens retirados da exibição por critério editorial,
@@ -102,11 +101,7 @@ humana é opcional e só deve ser marcada como `revisado: true` depois de revis�
 editorial efetivamente realizada; a conferência automática de fidelidade não é
 revisão humana nem validação jurídica, e o acervo não é integralmente revisado.
 Para revisar, edite o Markdown em `src/content/news/` e mude para `revisado: true`.
-Cada notícia exibe autoria institucional (`WLF Soluções Fiscais — Walison Leopoldino
-Ferreira`) e um bloco "O que isso pode mudar na operação" com links para ferramenta
-e plano relacionados. Registros antigos podem preservar metadados históricos de verificação;
-(`oQueMudou`, `quemAfetado`, `prazo`, `acaoSugerida`), trecho de apoio e estado de
-o status do Radar informa quando a fonte original foi localizada, quando há análise complementar e quando é necessária confirmação oficial. A classificação atual usa regras determinísticas; não existe inferência generativa nem cache de IA.
+Cada notícia exibe autoria institucional (WLF Soluções Fiscais), identificação da fonte e link original. O status distingue fonte oficial localizada, análise complementar e necessidade de confirmação. Registros antigos podem preservar metadados históricos de verificação; novas coletas usam classificação determinística e não executam inferência generativa.
 
 A seleção editorial prioriza regra, documento fiscal, obrigação, alíquota, prazo
 ou procedimento com efeito na operação. Eventos, reuniões, homenagens, apreensões,
