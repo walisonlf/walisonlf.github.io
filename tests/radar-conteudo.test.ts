@@ -76,7 +76,7 @@ test('status e transparência: deduplicação tem nome próprio e revisão human
   const normalizar = (texto: string) => texto.replace(/\s+/g, ' ');
   const transparencia = normalizar(ler('src/components/RadarTransparencia.astro'));
   assert.ok(transparencia.includes('Revisados por humanos'));
-  assert.ok(transparencia.includes('não usa modelo generativo'));
+  assert.ok(transparencia.includes('O sistema não usa IA generativa'));
   assert.ok(transparencia.includes('classificação de categoria e relevância é automática'));
   assert.ok(transparencia.includes('classificação automática não é revisão humana nem validação jurídica.'));
   assert.ok(transparencia.includes('Nenhum item passou por revisão humana até o momento.'));
