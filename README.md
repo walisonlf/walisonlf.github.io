@@ -153,11 +153,7 @@ Ele commita as notícias novas, o que dispara a publicação.
 O workflow `.github/workflows/deploy.yml` roda `check`, `test`, `build`,
 `check:links` e `check:seo` antes de publicar.
 
-Configuração de IA no GitHub (opcional): secret `AI_API_KEY` e variables
-`AI_BASE_URL`, `AI_MODEL` (sequência de modelos separados por vírgula, do
-preferido ao fallback) e `AI_MAX_ITEMS`. Detalhes operacionais, coleta manual,
-revisão editorial e rotação de chave estão em [`docs/operacao.md`](docs/operacao.md).
-
+O Radar utiliza classificação determinística e fontes configuradas; não requer chave, modelo ou provedor de IA. Detalhes de coleta, revisão editorial e operação estão em [`docs/operacao.md`](docs/operacao.md).
 
 ## Estrutura
 
