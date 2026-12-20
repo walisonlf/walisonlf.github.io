@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 
-// Smoke de privacidade e pesquisa pública. Não chama o provedor generativo:
-// confere consulta local/XML local, pesquisa pública consentida e o bloqueio
-// fail-closed da rota generativa POST /.
+// Smoke de privacidade e pesquisa pública: confere consulta local/XML local,
+// pesquisa externa consentida e inexistência das antigas rotas generativas.
 const endpoint = process.env.ASSISTANT_ENDPOINT
   ?? 'https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev';
 const pageUrl = process.env.ASSISTANT_PAGE
