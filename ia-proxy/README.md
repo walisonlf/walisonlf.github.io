@@ -187,7 +187,7 @@ concluído sem evidência externa.
   bloqueio da IA generativa na rota `POST /` (503 sem eco de sentinela). O deploy de
   18/12/2026 foi aprovado: pesquisa externa respondeu corretamente e nenhum modelo foi chamado.
 - `tests/live-ai-smoke.mjs`: uma inferência real e isolada com Workers AI, executada
-  após o deploy do Worker em um ambiente remoto temporário. Usa apenas uma pergunta genérica
+  após o deploy do Worker, executado localmente no runner com o binding Workers AI remoto. Usa apenas uma pergunta genérica
   e um trecho público da base WLF; verifica JSON Mode, validação de saída e citação da fonte.
   Não envia XML, SPED, histórico ou dados de clientes. Consome uma chamada real de IA por
   execução do workflow de publicação; a franquia diária da conta deve ser monitorada.
