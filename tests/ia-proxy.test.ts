@@ -779,7 +779,7 @@ test('proxy: Workers AI usa binding sem chave externa e nunca dispara pesquisa p
   const env = {
     ...ENV,
     AI_PROVIDER: 'cloudflare',
-    AI_MODEL: '@cf/google/gemma-4-26b-a4b-it',
+    AI_MODEL: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
     AI_API_KEY: undefined,
     AI_BASE_URL: undefined,
     AI_NVIDIA_PRODUCTION_SUBSCRIPTION_CONFIRMED: undefined,
@@ -809,18 +809,23 @@ test('proxy: Workers AI usa binding sem chave externa e nunca dispara pesquisa p
   assert.equal(response.status, 200);
   const json = await response.json();
   assert.deepEqual(json.resposta, SAIDA);
-  assert.equal(json.modelo, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(json.modelo, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
   assert.deepEqual(json.uso, { tokensEntrada: 210, tokensSaida: 90 });
   assert.deepEqual(json.fontesExternas, []);
   assert.deepEqual(json.fontesExternasEncontradas, []);
   assert.equal(json.pesquisaExterna, false);
   assert.equal(chamadasPesquisa, 0);
   assert.equal(chamadasIA.length, 1);
-  assert.equal(chamadasIA[0]?.modelo, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(chamadasIA[0]?.modelo, '@cf/meta/llama-3.3-70b-instruct-fp8-fast');
   assert.equal(chamadasIA[0]?.opcoes.stream, false);
   assert.equal(chamadasIA[0]?.opcoes.store, false);
-  assert.equal(chamadasIA[0]?.opcoes.max_completion_tokens, 6000);
-  assert.equal('response_format' in (chamadasIA[0]?.opcoes ?? {}), false);
+  assert.equal(chamadasIA[0]?.opcoes.max_tokens, 1800);
+  assert.equal(chamadasIA[0]?.opcoes.stream, false);
+  assert.equal(chamadasIA[0]?.opcoes.response_format?.type, 'json_schema');
+  assert.equal(chamadasIA[0]?.opcoes.response_format?.json_schema?.type, 'object');
+  assert.ok(Array.isArray(chamadasIA[0]?.opcoes.response_format?.json_schema?.required));
+  assert.equal('max_completion_tokens' in (chamadasIA[0]?.opcoes ?? {}), false);
+  assert.equal('store' in (chamadasIA[0]?.opcoes ?? {}), false);
 });
 
 test('proxy: bloqueia provedor NVIDIA sem confirmação de assinatura de produção', async () => {
