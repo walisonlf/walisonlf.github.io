@@ -76,7 +76,7 @@ jobs:
                 TOKEN_INSTALLED=false
                 HTTP_STATUS="000"
                 for attempt in $(seq 1 10); do
-                  HTTP_STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 5 -X POST "$AI_SMOKE_ENDPOINT" -H 'Origin: https://wlfsolucoesfiscais.online' -H "Authorization: Bearer $AI_SMOKE_TOKEN" -H 'Content-Type: application/json' --data '{}')"
+                  HTTP_STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 5 -X POST "$AI_SMOKE_ENDPOINT" -H 'Origin: https://wlfsolucoesfiscais.online' -H "Authorization: Bearer $AI_SMOKE_TOKEN" -H 'Content-Type: application/json' --data '{}' || true)"
                   if [ "$HTTP_STATUS" = "404" ]; then
                     break
                   fi
