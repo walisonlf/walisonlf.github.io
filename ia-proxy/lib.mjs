@@ -453,16 +453,16 @@ function normalizarSaidaIA(valor) {
   if (typeof normalizado.resposta === 'string') {
     // Remove pontuação solta que alguns modelos deixam antes da resposta direta.
     normalizado.resposta = normalizado.resposta
-      .replace(/^[\\s:;,.–—-]+/, '')
-      .replace(/^The\\s+ICMS\\b/i, 'O ICMS')
-      .replace(/^A\\s+(SPED|CFOP|CST|CEST|cClassTrib)\\b/i, (_, sigla) => 'O ' + sigla)
-      .replace(/^A\\s+cashback\\s+tributário\\b/i, 'O cashback tributário')
-      .replace(/^A\\s+IBS\\b/i, 'O IBS')
-      .replace(/^O\\s+CBS\\b/i, 'A CBS')
-      .replace(/^O\\s+EFD\\b/i, 'A EFD')
-      .replace(/^O\\s+NCM\\b/i, 'A NCM')
-      .replace(/^A\\s+PIS\\b/i, 'O PIS')
-      .replace(/^O\\s+COFINS\\b/i, 'A COFINS');
+      .replace(/^[\s:;,.–—-]+/, '')
+      .replace(/^The\s+ICMS\b/i, 'O ICMS')
+      .replace(/^A\s+(SPED|CFOP|CST|CEST|cClassTrib)\b/i, (_, sigla) => 'O ' + sigla)
+      .replace(/^A\s+cashback\s+tributário\b/i, 'O cashback tributário')
+      .replace(/^A\s+IBS\b/i, 'O IBS')
+      .replace(/^O\s+CBS\b/i, 'A CBS')
+      .replace(/^O\s+EFD\b/i, 'A EFD')
+      .replace(/^O\s+NCM\b/i, 'A NCM')
+      .replace(/^A\s+PIS\b/i, 'O PIS')
+      .replace(/^O\s+COFINS\b/i, 'A COFINS');
   }
 
   // O modelo pode devolver nomes equivalentes mesmo em modo JSON. Estas
