@@ -8,7 +8,7 @@
 
 ## Arquitetura
 
-O site é estático (GitHub Pages). A consulta à base WLF e a análise de arquivos continuam locais. A pesquisa externa só é acionada por `POST /pesquisar`, depois da autorização não pré-marcada na interface. A rota generativa legada não está ligada à interface e permanece bloqueada por `AI_PUBLIC_ENABLED=false`.
+O site é estático (GitHub Pages). A consulta à base WLF e a análise de arquivos continuam locais. A pesquisa externa só é acionada por `POST /pesquisar`, depois da autorização não pré-marcada na interface. Não há binding de modelo configurado para o Worker; o único recurso remoto mantido é a pesquisa de fontes em `POST /pesquisar`.
 
 ## Planejamento da pesquisa externa
 
