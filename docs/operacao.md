@@ -194,13 +194,7 @@ O coletor não sobrescreve notícias já publicadas. Ajustes de classificação 
   npm run radar:rascunho-editorial -- --noticias=id1,id2 --tema="NFS-e"
   ```
 
-  O rascunho é montado de forma determinística a partir das notícias reais.
-  Com chave, tenta redação assistida por IA via `gerarEditorialComIA` (em
-  `radar/lib/ai.mjs`), com fallback automático para o determinístico em falha,
-  timeout, orçamento esgotado ou resposta fora das regras. A validação rejeita
-  URLs no texto gerado (as fontes são anexadas pelo sistema a partir do acervo) e
-  o arquivo só pode ser salvo em `radar/rascunhos/`, marcado como rascunho e não
-  publicado. Revisão humana é obrigatória antes de qualquer publicação.
+  O rascunho é montado de forma determinística a partir dos campos existentes nas notícias selecionadas. O gerador não chama provedores externos, não cria datas, prazos ou obrigações ausentes e salva somente em `radar/rascunhos/`. Revisão humana é obrigatória antes de qualquer publicação.
 - **Limite editorial:** nenhum rascunho gerado por essas ferramentas deve ser
   publicado como verificado, nem receber data de revisão fictícia.
 
