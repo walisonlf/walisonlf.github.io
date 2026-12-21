@@ -177,7 +177,7 @@ test('resposta assistida envia somente pergunta e trechos públicos validados ao
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(data.respostaGerada, true);
-  assert.match(data.resposta, /\\[1\\]/);
+  assert.ok(data.resposta.includes('[1]'));
   assert.equal(data.modelo, '@cf/google/gemma-4-26b-a4b-it');
   assert.equal(data.fontes.length, 1);
   assert.equal(data.fontes[0].url, trechos[0].url);
