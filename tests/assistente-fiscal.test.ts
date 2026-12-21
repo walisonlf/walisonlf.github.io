@@ -268,8 +268,8 @@ test('assistente: pesquisa os códigos cCredPres com indicadores e vigências da
   assert.ok(codigo4);
   assert.match(codigo4.titulo, /cCredPres 4/);
   assert.match(codigo4.texto, /bens móveis usados/i);
-  assert.match(codigo4.texto, /Deduz Crédito Presumido = Sim/i);
-  assert.match(codigo4.texto, /IBS: aplicável/i);
+  assert.match(codigo4.texto, /Deduz Crédito Presumido Sim/i);
+  assert.match(codigo4.texto, /IBS: aplicável desde/i);
   assert.equal(codigo4.fonteOficial?.url, 'https://dfe-portal.svrs.rs.gov.br/CFF/TabelaCreditoPresumido');
 
   const resultado = buscarNaBase('Quais são os indicadores do código cCredPres 4?', base, { limite: 3 });
