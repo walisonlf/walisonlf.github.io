@@ -263,6 +263,7 @@ const dataConsultaMaisRecente = REGISTRO_TABELAS_OFICIAIS
         <ul>
           <li><strong>NCM:</strong> coleta do JSON oficial do Portal Único Siscomex em dry-run; gravação apenas após revisão e com verificação de integridade.</li>
           <li><strong>Classificação IBS/CBS:</strong> extração do bloco JSON da página oficial do Portal DF-e SVRS; diferenças de redação não são gravadas sem confirmação expressa.</li>
+          <li><strong>Crédito presumido IBS/CBS (cCredPres):</strong> snapshot estruturado de 13 códigos da página pública oficial, com indicadores e vigências separadas; o atualizador compara a fonte em dry-run e não grava alterações sem versão, ato, data e revisão.</li>
           <li><strong>CFOP, SPED e NFS-e:</strong> monitoramento somente leitura das páginas oficiais, sem coleta estruturada automática.</li>
           <li><strong>Radar Tributário:</strong> coleta de notícias em modo separado, com revisão editorial antes de publicar.</li>
         </ul>
