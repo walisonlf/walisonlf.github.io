@@ -13,8 +13,11 @@ function criarEstadoSqlFake() {
         const sql = query.replace(/\s+/g, ' ').trim().toUpperCase();
         if (sql.startsWith('CREATE TABLE')) return { toArray: () => [] };
         if (sql.startsWith('DELETE FROM RATE_WINDOWS')) {
-          if (bindings.length === 0) {
-            linhas.clear();
+          if (bindings.length === 1) {
+            const antesDe = Number(bindings[0]);
+            for (const [key, row] of linhas) {
+              if (row.windowStart < antesDe) linhas.delete(key);
+            }
             return { toArray: () => [] };
           }
           const rota = String(bindings[0]);
@@ -79,14 +82,20 @@ test('Durable Object: aceita somente pesquisa e preserva contadores vigentes', a
   assert.equal([...estado.linhas.values()].some((row) => row.route === 'generativa'), false);
 });
 
-test('Durable Object: limpa contadores no alarme de inatividade', async () => {
+test('Durable Object: alarme remove janelas antigas sem zerar limite diário ativo', async () => {
   const estado = criarEstadoSqlFake();
   const consumir = criarControladorRateLimit(estado.storage);
-  await consumir({ route: 'pesquisa', now: 120000, windowMs: 60000, limit: 2 });
-  assert.equal(estado.linhas.size, 1);
+  const agora = 10 * 86400000;
+  await consumir({ route: 'assistente-ia-dia', now: agora, windowMs: 86400000, limit: 5 });
+  await consumir({ route: 'assistente-ia-dia', now: agora - 3 * 86400000, windowMs: 86400000, limit: 5 });
+  await consumir({ route: 'pesquisa', now: agora, windowMs: 60000, limit: 4 });
+  assert.equal(estado.linhas.size, 3);
 
-  limparContadoresRateLimit(estado.storage);
-  assert.equal(estado.linhas.size, 0);
+  limparContadoresRateLimit(estado.storage, agora);
+  assert.equal(estado.linhas.size, 2);
+  assert.equal(estado.linhas.has('assistente-ia-dia:' + agora), true);
+  assert.equal(estado.linhas.has('pesquisa:' + agora), true);
+  assert.equal(estado.linhas.has('assistente-ia-dia:' + (agora - 3 * 86400000)), false);
 });
 
 test('Durable Object: valida rota, janela e limites antes de executar SQL', async () => {
