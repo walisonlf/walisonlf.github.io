@@ -50,6 +50,7 @@ jobs:
         env:
           SITE_URL: https://wlfsolucoesfiscais.online
           PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
+          PUBLIC_IA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/responder-ia
           # IA generativa permanece desativada; somente a rota independente de
           # pesquisa pública é embutida, e a interface exige autorização explícita.
 
