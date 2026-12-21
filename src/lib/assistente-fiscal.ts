@@ -162,7 +162,7 @@ export function tokenizar(texto: string): string[] {
   const vistos = new Set<string>();
   const tokens: string[] = [];
   for (const bruto of expandirConsultaFiscal(texto).split(' ')) {
-    if (bruto.length < 2 || PALAVRAS_IGNORADAS.has(bruto)) continue;
+    if ((bruto.length < 2 && !/^\\d$/.test(bruto)) || PALAVRAS_IGNORADAS.has(bruto)) continue;
     const token = SINONIMOS[bruto] ?? singularizar(bruto);
     if (token.length < 2 || PALAVRAS_IGNORADAS.has(token) || vistos.has(token)) continue;
     vistos.add(token);
