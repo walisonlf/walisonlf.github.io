@@ -15,6 +15,7 @@ const html = `
     <h1>Tabela de Crédito Presumido</h1>
     <h4>Detalhes do Crédito Presumido 1</h4>
     <p>Código: 1 Descrição: Crédito presumido da aquisição de bens e serviços de produtor rural não contribuinte, observado o art. 168 da Lei Complementar nº 214, de 2025.</p>
+    <h5>Configurações:</h5>
     <p>Apropria DFE: Não Apropria Evento: Sim Deduz Crédito Presumido: Não Declaração de Pagamento: Sim NFe: Sim NFCe: Não CTe: Não NFSe: Sim</p>
     <h5>IBS (Imposto sobre Bens e Serviços)</h5>
     <p>Aplicável: Sim Início Vigência: 01/01/2027 Fim Vigência: Indeterminado</p>
@@ -23,6 +24,7 @@ const html = `
 
     <h4>Detalhes do Crédito Presumido 8</h4>
     <p>Código: 8 Descrição: Crédito presumido na aquisição por contribuinte na Zona Franca de Manaus, observado o art. 447 da Lei Complementar nº 214, de 2025.</p>
+    <h5>Configurações:</h5>
     <p>Apropria DFE: Não Apropria Evento: Sim Deduz Crédito Presumido: Não Declaração de Pagamento: Não NFe: Sim NFCe: Não CTe: Não NFSe: Não</p>
     <h5>IBS (Imposto sobre Bens e Serviços)</h5>
     <p>Aplicável: Sim Início Vigência: Não informado Fim Vigência: Indeterminado</p>
@@ -36,6 +38,7 @@ test('cCredPres: extrai códigos, indicadores documentais e vigências de IBS/CB
   const dados = extrairCreditoPresumidoHtml(html);
   assert.equal(dados.length, 2);
   assert.equal(dados[0]?.codigo, '1');
+  assert.doesNotMatch(dados[0]?.descricao ?? '', /Configurações:/i);
   assert.equal(dados[0]?.apropriaDfe, false);
   assert.equal(dados[0]?.apropriaEvento, true);
   assert.equal(dados[0]?.documentos.nfse, true);
