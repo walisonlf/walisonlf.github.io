@@ -40,3 +40,7 @@ jobs:
           ASSISTANT_PAGE: https://wlfsolucoesfiscais.online/ferramentas/assistente-fiscal
           CHECK_PUBLIC_SITE: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site' }}
         run: node tests/worker-privacy-smoke.mjs
+
+      - name: Validar consulta real da API CNAE do IBGE
+        if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
+        run: node tests/ibge-cnae-live-smoke.mjs
