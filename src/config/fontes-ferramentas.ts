@@ -115,6 +115,13 @@ const porSlug: Record<string, FonteFerramenta[]> = {
     },
   ],
   'gerador-relatorio': FONTES_OFICIAIS_BASE,
+  'consulta-cnae-ibge': [
+    {
+      nome: 'IBGE — API da Classificação Nacional de Atividades Econômicas (CNAE)',
+      url: 'https://servicodados.ibge.gov.br/api/docs/CNAE?versao=2',
+      descricao: 'Consulta pública JSON de subclasses CNAE e sua hierarquia de classificação.',
+    },
+  ],
   'assistente-fiscal': [
     ...FONTES_OFICIAIS_BASE,
     {
