@@ -229,11 +229,15 @@ test('resposta assistida bloqueia PII na pergunta e URLs não autorizadas nos tr
 test('resposta assistida aplica rate limit separado e fail-closed do Durable Object', async () => {
   const ids: string[] = [];
   const routes: string[] = [];
+  const limits: number[] = [];
+  const windows: number[] = [];
   const namespace = {
     idFromName(id: string) { ids.push(id); return id; },
     get(id: string) {
       return { consume: async (payload: any) => {
         routes.push(payload.route);
+        limits.push(payload.limit);
+        windows.push(payload.windowMs);
         return { allowed: true };
       }};
     },
@@ -252,7 +256,10 @@ test('resposta assistida aplica rate limit separado e fail-closed do Durable Obj
     }],
   }, { url: 'https://worker.example/responder-ia', ip: '203.0.113.12' }));
   assert.equal(resposta.status, 200);
-  assert.deepEqual(routes, ['assistente-ia', 'assistente-ia']);
+  assert.deepEqual(routes, ['assistente-ia', 'assistente-ia', 'assistente-ia-dia', 'assistente-ia-dia']);
+  assert.deepEqual(limits, [2, 12, 5, 50]);
+  assert.deepEqual(windows, [60000, 60000, 86400000, 86400000]);
   assert.ok(ids.includes('v1:assistente-ia:global'));
+  assert.ok(ids.includes('v1:assistente-ia-dia:global'));
   assert.ok(ids.some((id) => /v1:assistente-ia:cliente:[a-f0-9]{64}$/.test(id)));
 });
