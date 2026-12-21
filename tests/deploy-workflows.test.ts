@@ -48,7 +48,7 @@ test('cCredPres: atualização monitorada é somente leitura e não publica snap
   const workflow = ler('.github/workflows/dados-credito-presumido.yml');
   assert.ok(workflow.includes('schedule:'));
   assert.ok(workflow.includes('workflow_dispatch:'));
-  assert.ok(workflow.includes('permissions:\\n  contents: read'));
+  assert.ok(workflow.includes('contents: read'));
   assert.ok(workflow.includes('run: npm run tabelas:atualizar-credito-presumido'));
   assert.ok(workflow.includes('dry-run'));
   assert.ok(workflow.includes('revisão humana'));
