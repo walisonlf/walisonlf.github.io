@@ -45,7 +45,15 @@ const pesquisaEndpoint = (() => {
     const url = new URL(pesquisaEndpointBruto.trim());
     return url.protocol === 'https:' && url.pathname.replace(/\/+$/, '') === '/pesquisar' ? url.href : '';
   } catch { return ''; }
-})();
+})()
+const iaEndpointBruto = import.meta.env.PUBLIC_IA_ENDPOINT ?? '';
+const iaEndpoint = (() => {
+  if (typeof iaEndpointBruto !== 'string') return '';
+  try {
+    const url = new URL(iaEndpointBruto.trim());
+    return url.protocol === 'https:' && url.pathname.replace(/\/+$/, '') === '/responder-ia' ? url.href : '';
+  } catch { return ''; }
+})();;
 ---
 
 <FerramentaLayout
@@ -59,10 +67,10 @@ const pesquisaEndpoint = (() => {
     'Os resultados são educativos, com fonte e limitação declaradas, e exigem validação profissional e conferência da legislação vigente.',
   ]}
   limitacoes={LIMITACOES_ASSISTENTE}
-  revisao="2026-12-20"
+  revisao="2026-12-21"
   relacionados={['glossario', 'diagnostico-guiado', 'gerar-relatorio']}
 >
-  <div class="wlf-tool assistente-plataforma" data-assistente data-assistente-pesquisa-endpoint={pesquisaEndpoint}>
+  <div class="wlf-tool assistente-plataforma" data-assistente data-assistente-pesquisa-endpoint={pesquisaEndpoint} data-assistente-ia-endpoint={iaEndpoint}>
     <section class="assistente-hero" aria-labelledby="assistente-titulo">
       <span class="assistente-eyebrow">PESQUISA E ANÁLISE FISCAL</span>
       <h2 class="assistente-hero__titulo" id="assistente-titulo">
@@ -84,7 +92,7 @@ const pesquisaEndpoint = (() => {
         <Icon name="lock" size={17} />
         <p>
           <strong>Privacidade:</strong>
-          Sua pergunta e os arquivos permanecem locais por padrão. Se você autorizar a pesquisa pública, somente o texto da pergunta seguirá ao serviço de pesquisa; histórico e arquivos nunca são enviados.
+          Sua pergunta e os arquivos permanecem locais por padrão. A pesquisa pública externa envia apenas a pergunta após autorização. A resposta assistida por IA exige autorização separada e envia somente a pergunta atual e até quatro trechos públicos selecionados da base WLF. Arquivos, histórico, workspace e dados de clientes não são enviados.
         </p>
       </div>
       <div class="assistente-privacidade assistente-privacidade--alerta" role="status">
@@ -315,6 +323,45 @@ const pesquisaEndpoint = (() => {
           </span>
         </div>
       </form>
+
+      {iaEndpoint && (
+        <section class="assistente-pesquisa-publica assistente-ia-publica" aria-labelledby="assistente-ia-titulo" data-assistente-ia>
+          <div>
+            <span class="assistente-eyebrow">Geração assistida opcional</span>
+            <h3 id="assistente-ia-titulo">Gerar uma resposta assistida por IA com fontes WLF</h3>
+            <p>
+              Depois de pesquisar na base WLF, a IA pode organizar uma explicação usando somente a pergunta atual
+              e até quatro trechos públicos encontrados. A resposta apresenta referências para conferência, mas
+              pode conter imprecisões e não é parecer nem validação fiscal.
+            </p>
+          </div>
+          <div class="assistente-pesquisa-publica__autorizacao">
+            <input
+              id="assistente-ia-consentimento"
+              type="checkbox"
+              aria-describedby="assistente-ia-nota"
+              data-assistente-ia-consentimento
+            />
+            <label for="assistente-ia-consentimento">
+              Autorizo enviar à IA da Cloudflare somente minha pergunta atual e até quatro trechos públicos selecionados da base WLF para gerar esta resposta. Não autorizo envio de arquivos, histórico, dados do workspace ou informações de clientes.
+            </label>
+          </div>
+          <p class="assistente-pesquisa-publica__nota" id="assistente-ia-nota">
+            A autorização vale para uma única geração e precisa ser renovada em cada nova consulta. A IA não pesquisa
+            em arquivos nem recebe XML, CSV, SPED, histórico de conversa, resultados de pesquisas externas ou dados
+            internos de clientes. O texto é processado pelo modelo hospedado na Cloudflare Workers AI. Revise as fontes
+            originais e a legislação vigente antes de aplicar qualquer conclusão.
+          </p>
+          <div class="tool-acoes">
+            <button type="button" class="btn btn--outline" data-assistente-ia-gerar disabled>
+              <Icon name="sparkles" size={17} />
+              Gerar resposta assistida
+            </button>
+          </div>
+          <p class="assistente-pesquisa-publica__status" data-assistente-ia-status role="status" aria-live="polite" hidden></p>
+          <div class="assistente-pesquisa-publica__resultados" data-assistente-ia-resultado hidden></div>
+        </section>
+      )}
 
       {pesquisaEndpoint && (
         <section class="assistente-pesquisa-publica" aria-labelledby="assistente-pesquisa-publica-titulo" data-assistente-pesquisa-publica>
