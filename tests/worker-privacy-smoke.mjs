@@ -44,15 +44,17 @@ assert.equal(html.includes('data-assistente-xml-consentimento'), false, 'A pági
 assert.equal(html.includes('data-assistente-xml-autorizacao'), false, 'A página ainda expõe autorização de envio de XML.');
 assert.equal(html.includes('Autorizo o envio'), false, 'A página ainda promete envio do resumo fiscal.');
 assert.equal(html.includes('Cloudflare/NVIDIA'), false, 'A página ainda associa XML a envio Cloudflare/NVIDIA.');
-const endpointPesquisa = endpoint.replace(/\/+$/, '') + '/pesquisar';
-const htmlSemRotaPesquisa = html.replaceAll(endpointPesquisa, '');
-assert.equal(
-  htmlSemRotaPesquisa.includes(endpoint),
-  false,
-  'A página não deve embutir o endpoint generativo do Worker.',
-);
-assert.ok(html.includes(endpointPesquisa), 'A página deve expor apenas a rota dedicada de pesquisa pública.');
+const endpointBase = endpoint.replace(/\/+$/, '');
+const endpointPesquisa = endpointBase + '/pesquisar';
+const endpointIa = endpointBase + '/responder-ia';
+const htmlSemRotasWorker = html.replaceAll(endpointPesquisa, '').replaceAll(endpointIa, '');
+assert.equal(htmlSemRotasWorker.includes(endpointBase), false,
+  'A página não deve expor a raiz do Worker nem endpoints não documentados.');
+assert.ok(html.includes(endpointPesquisa), 'A página deve expor a rota dedicada de pesquisa pública.');
+assert.ok(html.includes(endpointIa), 'A página deve expor a rota dedicada de resposta assistida consentida.');
 assert.ok(html.includes('data-assistente-pesquisa-consentimento'), 'A pesquisa pública precisa de autorização explícita.');
+assert.ok(html.includes('data-assistente-ia-consentimento'), 'A geração assistida precisa de autorização explícita.');
+assert.ok(html.includes('data-assistente-ia-gerar'), 'A ação de geração assistida precisa estar presente.');
 for (const tipo of ['todas', 'legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'outros']) {
   assert.ok(html.includes('data-assistente-resultado-filtro="' + tipo + '"'), 'Filtro de referência ausente: ' + tipo);
 }
