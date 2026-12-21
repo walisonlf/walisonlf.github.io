@@ -65,7 +65,7 @@ export const LIMITACOES_ASSISTENTE = [
   'A consulta local usa a base WLF. A pesquisa pública externa é separada, opcional e só ocorre mediante autorização específica para cada busca; envia apenas a pergunta atual, nunca histórico, XML, CSV ou SPED.',
   'A leitura de XML de NF-e é estrutural e limitada: não valida integralmente o XSD, não autoriza documento e não confirma o enquadramento fiscal ou o tratamento tributário da operação.',
   'O validador SPED confere registros e campos selecionados; não substitui a validação nos programas oficiais PVA/PGE nem transmite escriturações.',
-  'As consultas NCM e CST/cClassTrib verificam a existência dos códigos na base local, não a classificação correta do produto ou da operação. As tabelas específicas do Imposto Seletivo (cClassTribIS/CSTIS/NCMIS) e de crédito presumido IBS/CBS (cCredPres) ainda não estão integradas ao motor local.',
+  'As consultas NCM e CST/cClassTrib verificam a existência dos códigos na base local, não a classificação correta do produto ou da operação. A consulta cCredPres local exibe os códigos, indicadores e vigências publicados, mas não confirma direito ao crédito nem calcula valores. As tabelas específicas do Imposto Seletivo (cClassTribIS/CSTIS/NCMIS) ainda não estão integradas.',
   'Classificação fiscal, créditos e obrigações exigem validação humana com o contexto completo.',
 ];
 
