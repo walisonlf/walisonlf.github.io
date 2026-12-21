@@ -97,3 +97,83 @@ export function lerRegistroCnaeIbge(
     atividades: listaTextos(registro.atividades),
   };
 }
+
+
+/** Endpoint que entrega o catálogo público completo de subclasses. */
+export function urlCatalogoSubclassesCnaeIbge(): string {
+  return CNAE_IBGE_API_BASE + '/subclasses';
+}
+
+/** Remove acentos, pontuação e diferenças de caixa para busca textual local. */
+export function normalizarTextoCnae(valor: unknown): string {
+  if (typeof valor !== 'string') return '';
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase('pt-BR')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+const PALAVRAS_IGNORADAS_CNAE = new Set([
+  'a', 'as', 'o', 'os', 'um', 'uma', 'de', 'da', 'das', 'do', 'dos',
+  'e', 'ou', 'em', 'na', 'nas', 'no', 'nos', 'por', 'para', 'com',
+  'sem', 'sob', 'sobre', 'ao', 'aos', 'à',
+]);
+
+/**
+ * Pesquisa o catálogo público já carregado no navegador.
+ * Não consulta regras tributárias, nem envia o texto digitado a um serviço remoto.
+ * Os resultados são ordenados pela correspondência com a descrição principal,
+ * depois com as atividades relacionadas e, por último, com as notas explicativas.
+ */
+export function buscarCnaesPorDescricao(
+  resposta: unknown,
+  consulta: string,
+  limite: number = 15,
+): RegistroCnaeIbge[] {
+  const texto = normalizarTextoCnae(consulta);
+  if (texto.length < 3 || !Array.isArray(resposta)) return [];
+
+  const termos = [...new Set(texto.split(' ').filter(
+    (termo) => termo.length >= 3 && !PALAVRAS_IGNORADAS_CNAE.has(termo),
+  ))];
+  if (termos.length === 0) return [];
+
+  const maxResultados = Number.isFinite(limite)
+    ? Math.min(25, Math.max(1, Math.floor(limite)))
+    : 15;
+  const encontrados: Array<{ registro: RegistroCnaeIbge; pontuacao: number }> = [];
+  const codigosIncluidos = new Set<string>();
+
+  for (const item of resposta) {
+    if (!ehObjeto(item)) continue;
+    const registro = lerRegistroCnaeIbge(item, String(item.id ?? ''));
+    if (!registro || codigosIncluidos.has(registro.codigo)) continue;
+
+    const descricao = normalizarTextoCnae(registro.descricao);
+    const atividades = normalizarTextoCnae(registro.atividades.join(' '));
+    const observacoes = normalizarTextoCnae(registro.observacoes.join(' '));
+    const conjunto = [descricao, atividades, observacoes].join(' ');
+
+    if (!termos.every((termo) => conjunto.includes(termo))) continue;
+
+    const naDescricao = termos.filter((termo) => descricao.includes(termo)).length;
+    const nasAtividades = termos.filter((termo) => atividades.includes(termo)).length;
+    const nasObservacoes = termos.filter((termo) => observacoes.includes(termo)).length;
+    const pontuacao =
+      (descricao.includes(texto) ? 100 : 0)
+      + naDescricao * 10
+      + nasAtividades * 5
+      + nasObservacoes * 2;
+
+    encontrados.push({ registro, pontuacao });
+    codigosIncluidos.add(registro.codigo);
+  }
+
+  return encontrados
+    .sort((a, b) => b.pontuacao - a.pontuacao || a.registro.codigo.localeCompare(b.registro.codigo))
+    .slice(0, maxResultados)
+    .map((item) => item.registro);
+}
