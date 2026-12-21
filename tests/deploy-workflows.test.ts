@@ -44,6 +44,16 @@ test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () =>
   assert.doesNotMatch(workflow, /steps\.commit\.outputs\.changed/);
 });
 
+test('cCredPres: atualização monitorada é somente leitura e não publica snapshot automaticamente', () => {
+  const workflow = ler('.github/workflows/dados-credito-presumido.yml');
+  assert.match(workflow, /schedule:[\\s\\S]*?workflow_dispatch:/);
+  assert.match(workflow, /permissions:\\s+contents: read/);
+  assert.match(workflow, /run: npm run tabelas:atualizar-credito-presumido/);
+  assert.match(workflow, /dry-run/);
+  assert.match(workflow, /revisão humana/);
+  assert.doesNotMatch(workflow, /contents: write|pull-requests: write|create-pull-request|git push|--apply/);
+});
+
 test('saúde do Radar: monitoramento independente é somente leitura e executa o diagnóstico', () => {
   const workflow = ler('.github/workflows/radar-health.yml');
   assert.match(workflow, /schedule:[\s\S]*?workflow_dispatch:/);
