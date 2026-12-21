@@ -239,7 +239,7 @@ export const ferramentas: Ferramenta[] = [
     resumo:
       'Localize referências tributárias na base WLF e, opcionalmente, pesquise fontes públicas com autorização por consulta.',
     descricao:
-      'Pesquisa por palavras-chave na base pública versionada da WLF, com trechos, referências, datas e limitações. A pesquisa externa é um recurso separado, opcional e consentido a cada consulta; apresenta links e excertos encontrados, sem interpretar normas ou emitir parecer. XML, CSV e SPED são processados localmente e não são enviados.',
+      'Pesquisa por palavras-chave na base pública versionada da WLF, com trechos, referências, datas e limitações. A pesquisa externa é separada, opcional e consentida a cada busca. A geração assistida por IA também é opcional e exige consentimento específico; usa somente a pergunta atual e até quatro trechos públicos selecionados da base WLF, sem enviar arquivos, histórico, workspace ou dados de clientes. A resposta pode conter imprecisões, cita as referências utilizadas e exige revisão humana; não emite parecer. XML, CSV e SPED são processados localmente e não são enviados.',
     icone: 'analisador',
     categoria: 'Referência',
     tempo: 'Consulta livre',
