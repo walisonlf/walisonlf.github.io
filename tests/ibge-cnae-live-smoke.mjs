@@ -62,6 +62,28 @@ if (inexistenteResponse.status === 200) {
   );
 }
 
+
+
+// A busca por descrição usa o catálogo completo de subclasses e filtra o texto no navegador.
+const catalogoUrl = 'https://servicodados.ibge.gov.br/api/v2/cnae/subclasses';
+const catalogoResponse = await fetch(catalogoUrl, {
+  headers,
+  signal: AbortSignal.timeout(30000),
+});
+assert.equal(catalogoResponse.status, 200, 'Catálogo completo CNAE do IBGE deve responder HTTP 200.');
+const catalogoCors = catalogoResponse.headers.get('access-control-allow-origin');
+assert.ok(
+  catalogoCors === '*' || catalogoCors === origin,
+  'O catálogo completo CNAE precisa permitir CORS pela WLF; recebido: ' + String(catalogoCors),
+);
+const catalogo = await catalogoResponse.json();
+assert.ok(Array.isArray(catalogo), 'O endpoint de subclasses precisa retornar uma lista JSON.');
+assert.ok(catalogo.length >= 1000, 'O catálogo CNAE veio incompleto: ' + catalogo.length + ' registro(s).');
+assert.ok(
+  catalogo.some((item) => item && String(item.id) === '6201501'),
+  'O catálogo completo não contém o CNAE de teste 6201501.',
+);
+
 const page = await fetch(pageUrl, {
   headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-IBGE-CNAE-Smoke/1.0' },
   signal: AbortSignal.timeout(20000),
@@ -69,8 +91,10 @@ const page = await fetch(pageUrl, {
 assert.equal(page.status, 200, 'Ferramenta CNAE publicada deve responder HTTP 200.');
 const html = await page.text();
 for (const marker of [
-  'Consultar código CNAE no IBGE',
-  'Consultar no IBGE',
+  'Encontre o CNAE pelo código ou pela atividade',
+  'Buscar CNAE',
+  'descrição da atividade',
+  'catálogo público',
   'hierarquia',
   'fonte oficial',
 ]) {
@@ -78,4 +102,4 @@ for (const marker of [
     'Marcador ausente na ferramenta CNAE publicada: ' + marker);
 }
 
-console.log('APROVADO: endpoint CNAE do IBGE, estrutura aninhada, CORS, código inexistente e página WLF publicados.');
+console.log('APROVADO: consulta por código e catálogo CNAE completo do IBGE, CORS, catálogo com ' + catalogo.length + ' subclasses e página WLF publicados.');
