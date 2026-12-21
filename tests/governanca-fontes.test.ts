@@ -11,7 +11,7 @@ import { FONTES_REFERENCIA, auditarFontesReferencia, fontesDeReferencia } from '
 import { ROTULOS_STATUS_FONTE } from '../src/lib/assistente/tipos.ts';
 import type { FonteRastreavel } from '../src/lib/assistente/tipos.ts';
 
-const HOJE = '2026-12-18';
+const HOJE = '2026-12-21';
 
 function fonteBase(extra: Partial<FonteRastreavel> = {}): FonteRastreavel {
   return {
