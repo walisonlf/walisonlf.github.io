@@ -8,7 +8,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
 
 <BaseLayout
   titulo="Política de Privacidade"
-  descricao="Saiba como a WLF Soluções Fiscais trata dados de contato, usa armazenamento local nas ferramentas e lida com conteúdos de terceiros no Radar Tributário."
+  descricao="Entenda como a WLF trata dados de contato, arquivos locais, pesquisa pública e geração assistida por IA com consentimento específico."
   palavrasChave={['política de privacidade', 'LGPD', 'WLF Soluções Fiscais']}
   noindex={false}
 >
@@ -21,7 +21,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
     meta={[
       { icone: 'shield', texto: 'Compromisso com transparência e minimização' },
       { icone: 'lock', texto: 'Ferramentas calculam no navegador' },
-      { icone: 'refresh', texto: `Última atualização: 18/12/2026` },
+      { icone: 'refresh', texto: `Última atualização: 21/12/2026` },
     ]}
   />
 
@@ -70,17 +70,25 @@ import { urlWhatsApp } from '../lib/whatsapp';
             enviados para servidores da WLF.
           </li>
           <li>
-            <strong>Assistente Fiscal — consulta local e pesquisa pública opcional:</strong>
-            a consulta rápida compara a pergunta com os trechos públicos da base WLF no próprio
-            navegador. Separadamente, você pode marcar uma autorização e clicar em “Pesquisar fontes
-            externas”. Nesse caso, somente o texto da pergunta atual (até 400 caracteres) é enviado
-            ao Worker da WLF e ao índice público DuckDuckGo; o Worker pode consultar páginas HTTPS
-            dos domínios oficiais e técnicos previamente permitidos e devolver links e trechos.
-            Histórico, XML, CSV, SPED e outros arquivos não são enviados por esse recurso. A busca
-            rejeita padrões reconhecíveis de dados pessoais, mas isso não identifica todo nome,
-            endereço ou texto confidencial: não inclua dados de clientes. A autorização vale para
-            uma pesquisa e precisa ser marcada novamente na seguinte. O Assistente não oferece geração de respostas por IA; a pesquisa externa apenas localiza fontes e não produz parecer. XML e arquivos continuam exclusivamente locais, em memória,
-            e são descartados ao limpar ou recarregar a página.
+            <strong>Assistente Fiscal — consulta local, pesquisa externa e resposta assistida:</strong>
+            a consulta rápida compara a pergunta com a base pública WLF no navegador. Há dois fluxos externos
+            distintos e opcionais, cada qual com autorização própria, não pré-marcada e válida para uma única
+            ação. Na pesquisa pública, somente a pergunta atual, com até 400 caracteres, é enviada ao Worker
+            WLF para consulta do índice DuckDuckGo e recuperação de fontes permitidas. Na resposta assistida
+            por IA, somente a pergunta atual e até quatro trechos públicos selecionados da base WLF são enviados
+            ao Worker e ao serviço Cloudflare Workers AI, que executa o modelo Gemma 4. Cada trecho é limitado
+            a 1.400 caracteres e o conjunto tem limite de 6.200 caracteres. XML, CSV, SPED, outros arquivos,
+            histórico de conversa, dados do workspace e dados internos de clientes não fazem parte desses
+            envios. O Worker rejeita campos adicionais e padrões reconhecíveis de identificadores pessoais,
+            mas esses filtros não identificam todo nome, dado pessoal ou conteúdo confidencial; não inclua
+            informações de clientes. A resposta de IA é um rascunho que pode conter erros, não é parecer nem
+            validação fiscal e exige conferência humana das fontes e da legislação vigente. A WLF configura
+            respostas sem cache e a chamada do modelo com armazenamento de conversa desativado, mas a
+            infraestrutura e os serviços da Cloudflare podem tratar metadados técnicos conforme seus próprios
+            termos e políticas; a WLF não controla eventuais registros operacionais do provedor. A autorização
+            da pesquisa e a autorização da IA precisam ser concedidas separadamente a cada uso. XML e arquivos
+            continuam processados exclusivamente no navegador, em memória, e são descartados ao limpar ou
+            recarregar a página.
           </li>
         </ul>
         <p>
@@ -117,11 +125,13 @@ import { urlWhatsApp } from '../lib/whatsapp';
           <li>WhatsApp/Meta, quando você escolhe esse canal de contato.</li>
           <li>LinkedIn, quando você acessa o perfil profissional.</li>
           <li>
-            Serviço de pesquisa pública: somente quando você marca a autorização específica e
-            aciona a pesquisa, o texto da pergunta é processado pelo Worker da WLF e enviado ao
-            índice público DuckDuckGo; páginas HTTPS de domínios oficiais e técnicos permitidos
-            podem ser consultadas para recuperar trechos. Aplicam-se também as políticas dos
-            serviços externos e dos sites de destino. O Assistente não oferece geração de respostas por IA; a pesquisa externa apenas localiza fontes e não produz parecer.
+            Pesquisa pública e geração assistida: quando você autoriza cada recurso separadamente,
+            a pergunta é processada pelo Worker da WLF hospedado na Cloudflare. A pesquisa pública envia
+            a pergunta atual ao índice DuckDuckGo e pode consultar fontes HTTPS permitidas. A resposta
+            assistida envia a pergunta atual e até quatro trechos públicos selecionados ao serviço
+            Cloudflare Workers AI para gerar um rascunho. Aplicam-se também os termos, políticas de
+            privacidade e práticas operacionais da Cloudflare e dos serviços externos envolvidos. A WLF
+            não envia arquivos, histórico, XML, CSV, SPED ou dados do workspace nesses fluxos.
           </li>
           <li>Prestadores necessários à execução de um serviço contratado, sempre com dever de confidencialidade.</li>
           <li>Autoridades públicas, quando houver obrigação legal.</li>
@@ -141,14 +151,16 @@ import { urlWhatsApp } from '../lib/whatsapp';
           qualquer momento; isso não afeta o acesso ao site.
         </p>
         <p>
-          Na consulta local do Assistente Fiscal, a busca ocorre no navegador e o histórico fica
-          apenas na memória da aba. A pesquisa externa é independente da consulta local: só acontece após
-          autorização não pré-marcada e clique no botão próprio, envia somente a pergunta atual ao
-          Worker e ao DuckDuckGo e pode consultar páginas públicas permitidas. O código da WLF não
-          persiste a pergunta em armazenamento local; políticas de retenção dos serviços externos
-          devem ser consultadas diretamente com esses fornecedores. O Worker de pesquisa não oferece geração de respostas e falha de forma segura quando o limitador obrigatório está indisponível. XML de NF-e, CSV e SPED são processados no
-          navegador e nunca são enviados por essas funções. A autorização é consumida em cada busca.
-          Evite inserir nomes de clientes, dados pessoais ou informações confidenciais.
+          Na consulta local do Assistente Fiscal, a busca ocorre no navegador e os resultados ficam
+          na memória da aba. A pesquisa externa e a geração assistida são independentes: cada uma exige
+          autorização não pré-marcada e clique no botão correspondente. A pesquisa envia somente a pergunta
+          atual ao Worker e ao índice DuckDuckGo; a geração por IA envia somente a pergunta atual e até quatro
+          trechos públicos selecionados da base WLF à Cloudflare Workers AI. O código do Worker usa
+          `Cache-Control: no-store`, não persiste deliberadamente a pergunta em armazenamento local e
+          solicita a inferência com `store: false`; isso não representa garantia de ausência de tratamento
+          de metadados ou registros operacionais pela infraestrutura da Cloudflare. Consulte as políticas
+          desse provedor. XML de NF-e, CSV e SPED permanecem no navegador e não são enviados por esses
+          recursos. Evite inserir nomes de clientes, dados pessoais ou informações confidenciais.
         </p>
         <p>
           Se o provedor de hospedagem ou algum serviço incorporado utilizar cookies técnicos, isso
@@ -214,7 +226,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
         </p>
 
         <p class="legal__atualizacao">
-          <Icon name="refresh" size={14} /> Última atualização: 18 de dezembro de 2026. Este documento
+          <Icon name="refresh" size={14} /> Última atualização: 21 de dezembro de 2026. Este documento
           é informativo e não substitui orientação jurídica específica.
         </p>
       </article>
