@@ -15,7 +15,7 @@ const pedir = (consulta: unknown, options: { method?: string; origin?: string; i
     body: options.method === 'GET' || options.method === 'OPTIONS' ? undefined : JSON.stringify(consulta),
   });
 
-test('Worker só expõe POST /pesquisar; caminhos antigos de IA retornam 404', async () => {
+test('Worker mantém as rotas antigas de IA fechadas e exige configuração para a nova rota', async () => {
   const handler = criarHandler({ env: { ...ENV, AI_PUBLIC_ENABLED: 'true', AI_PROVIDER: 'cloudflare', AI_MODEL: 'qualquer' } });
   for (const path of ['/', '/assistente', '/__ai_smoke', '/generate']) {
     const response = await handler(pedir({ pergunta: 'IBS' }, { url: 'https://worker.example' + path }));
@@ -110,4 +110,149 @@ test('rate limit durável usa hash do IP e limite global', async () => {
   assert.ok(ids.some((id) => /cliente:[a-f0-9]{64}$/.test(id)));
   assert.ok(ids.some((id) => id === 'v1:pesquisa:global'));
   assert.ok(ids.every((id) => !id.includes('203.0.113.11')));
+});
+
+test('resposta assistida exige autorização explícita e rejeita campos extras', async () => {
+  let chamadas = 0;
+  const handler = criarHandler({
+    env: { ...ENV, AI_ENABLED: 'true' },
+    pesquisarImpl: async () => [],
+  });
+  const trechos = [{
+    id: 'lc214',
+    titulo: 'Lei Complementar 214/2025',
+    orgao: 'Planalto',
+    data: '2025-01-16',
+    url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+    trecho: 'Trecho público de referência sobre a instituição do IBS e da CBS.',
+  }];
+  const semConsentimento = await handler(pedir({
+    consentimento: false,
+    pergunta: 'Explique o IBS',
+    trechos,
+  }, { url: 'https://worker.example/responder-ia' }));
+  assert.equal(semConsentimento.status, 400);
+  assert.equal((await semConsentimento.json()).erro, 'autorizacao_ou_contrato_invalido');
+
+  const campoExtra = await handler(pedir({
+    consentimento: true,
+    pergunta: 'Explique o IBS',
+    trechos,
+    arquivoXml: '<NFe>privado</NFe>',
+  }, { url: 'https://worker.example/responder-ia' }));
+  assert.equal(campoExtra.status, 400);
+  assert.equal(chamadas, 0);
+});
+
+test('resposta assistida envia somente pergunta e trechos públicos validados ao Workers AI', async () => {
+  const chamadas: any[] = [];
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      AI_ENABLED: 'true',
+      AI: {
+        run: async (modelo: string, payload: any, options: any) => {
+          chamadas.push({ modelo, payload, options });
+          return {
+            choices: [{ message: { role: 'assistant', content: 'O trecho informa que IBS e CBS foram instituídos pela LC 214/2025. [1]\\nConfirme a redação vigente no texto oficial.' } }],
+          };
+        },
+      },
+    },
+    agora: () => Date.parse('2026-12-21T10:30:00Z'),
+  });
+  const trechos = [{
+    id: 'lc214',
+    titulo: 'Lei Complementar 214/2025',
+    orgao: 'Planalto',
+    data: '2025-01-16',
+    url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+    trecho: 'O texto institui o IBS e a CBS nos termos da legislação complementar aplicável.',
+  }];
+  const response = await handler(pedir({
+    consentimento: true,
+    pergunta: 'O que a LC 214 institui?',
+    trechos,
+  }, { url: 'https://worker.example/responder-ia' }));
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.respostaGerada, true);
+  assert.match(data.resposta, /\\[1\\]/);
+  assert.equal(data.modelo, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(data.fontes.length, 1);
+  assert.equal(data.fontes[0].url, trechos[0].url);
+  assert.equal(data.geradoEm, '2026-12-21T10:30:00.000Z');
+  assert.equal(chamadas.length, 1);
+  assert.equal(chamadas[0].modelo, '@cf/google/gemma-4-26b-a4b-it');
+  assert.equal(chamadas[0].payload.store, false);
+  assert.equal(chamadas[0].payload.max_completion_tokens, 800);
+  assert.equal(chamadas[0].options.rejectIfBusy, true);
+  const mensagens = JSON.stringify(chamadas[0].payload.messages);
+  assert.ok(mensagens.includes('O que a LC 214 institui?'));
+  assert.ok(mensagens.includes('O texto institui o IBS e a CBS'));
+  assert.equal(mensagens.includes('arquivoXml'), false);
+  assert.equal(mensagens.includes('historico'), false);
+  assert.equal(mensagens.includes('CNPJ'), true, 'As instruções do modelo devem incluir cautela com identificadores pessoais.');
+});
+
+test('resposta assistida bloqueia PII na pergunta e URLs não autorizadas nos trechos', async () => {
+  let chamadas = 0;
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      AI_ENABLED: 'true',
+      AI: { run: async () => { chamadas += 1; return { choices: [{ message: { content: 'Resposta de teste suficientemente longa.' } }] }; } },
+    },
+  });
+  const base = {
+    consentimento: true,
+    pergunta: 'Explique a reforma',
+    trechos: [{
+      id: 'wlf1',
+      titulo: 'Guia público WLF',
+      orgao: 'WLF',
+      data: '2026-12-21',
+      url: 'https://wlfsolucoesfiscais.online/fontes-e-tabelas',
+      trecho: 'Trecho público suficientemente longo que explica a classificação fiscal e indica os limites desta referência.',
+    }],
+  };
+  const perguntaPessoal = await handler(pedir({ ...base, pergunta: 'Consultar CNPJ 12.345.678/0001-90' }, { url: 'https://worker.example/responder-ia' }));
+  assert.equal(perguntaPessoal.status, 400);
+  const urlMaliciosa = await handler(pedir({
+    ...base,
+    trechos: [{ ...base.trechos[0], url: 'https://exemplo-malicioso.invalid/documento' }],
+  }, { url: 'https://worker.example/responder-ia' }));
+  assert.equal(urlMaliciosa.status, 400);
+  assert.equal(chamadas, 0);
+});
+
+test('resposta assistida aplica rate limit separado e fail-closed do Durable Object', async () => {
+  const ids: string[] = [];
+  const routes: string[] = [];
+  const namespace = {
+    idFromName(id: string) { ids.push(id); return id; },
+    get(id: string) {
+      return { consume: async (payload: any) => {
+        routes.push(payload.route);
+        return { allowed: true };
+      }};
+    },
+  };
+  const handler = criarHandler({
+    env: { ...ENV, AI_ENABLED: 'true', REQUIRE_DURABLE_RATE_LIMITER: 'true', WLF_RATE_LIMITER: namespace,
+      AI: { run: async () => ({ choices: [{ message: { content: 'Resposta assistida com tamanho suficiente para teste.' } }] }) } },
+  });
+  const resposta = await handler(pedir({
+    consentimento: true,
+    pergunta: 'Explique o IBS',
+    trechos: [{
+      id: 'wlf1', titulo: 'Guia WLF', orgao: 'WLF', data: '2026-12-21',
+      url: 'https://wlfsolucoesfiscais.online/fontes-e-tabelas',
+      trecho: 'Trecho público suficientemente longo para fundamentar a resposta assistida sem expor informações privadas.',
+    }],
+  }, { url: 'https://worker.example/responder-ia', ip: '203.0.113.12' }));
+  assert.equal(resposta.status, 200);
+  assert.deepEqual(routes, ['assistente-ia', 'assistente-ia']);
+  assert.ok(ids.includes('v1:assistente-ia:global'));
+  assert.ok(ids.some((id) => /v1:assistente-ia:cliente:[a-f0-9]{64}$/.test(id)));
 });
