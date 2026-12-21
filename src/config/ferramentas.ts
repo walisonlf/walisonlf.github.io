@@ -221,6 +221,17 @@ export const ferramentas: Ferramenta[] = [
     tempo: 'Consulta livre',
   },
   {
+    slug: 'consulta-cnae-ibge',
+    nome: 'Consulta de CNAE oficial — IBGE',
+    nomeCurto: 'Consulta CNAE · IBGE',
+    tituloSeo: 'Consulta de CNAE oficial pelo IBGE',
+    resumo: 'Consulte a descrição e a hierarquia de uma subclasse CNAE de sete dígitos diretamente na API pública do IBGE.',
+    descricao: 'Consulta por código de subclasse na classificação oficial do IBGE, com descrição, seção, divisão, grupo, classe e notas explicativas quando disponíveis. Envia apenas o código digitado ao serviço público; não consulta CNPJ nem dados da empresa.',
+    icone: 'analisador',
+    categoria: 'Referência',
+    tempo: '1 minuto',
+  },
+  {
     slug: 'assistente-fiscal',
     nome: 'Pesquisa Tributária WLF',
     nomeCurto: 'Pesquisa tributária',
