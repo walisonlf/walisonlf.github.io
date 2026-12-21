@@ -226,6 +226,21 @@ test('assistente: perguntas curtas com conceito fiscal específico não são rec
 
 });
 
+test('assistente: recupera o Ato Conjunto RFB/CGIBS nº 15/2026 e distingue recolhimento estimado de split payment', () => {
+  const base = montarBaseAssistente();
+  const entrada = base.find((item) => item.id === 'reforma-ato-transitorio-2027');
+  assert.ok(entrada, 'Ato Conjunto nº 15/2026 ausente da base local');
+  assert.equal(entrada.tipo, 'regulamentacao');
+  assert.equal(entrada.fonteOficial?.url, 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141');
+  assert.match(entrada.texto, /janeiro a outubro de 2027/i);
+  assert.match(entrada.texto, /último dia útil do mês seguinte/i);
+  assert.match(entrada.texto, /diferente do split payment/i);
+
+  const resultado = buscarNaBase('Qual a regra do recolhimento estimado de CBS e IBS em 2027?', base, { limite: 6 });
+  assert.ok(resultado.entradas.some((item) => item.id === 'reforma-ato-transitorio-2027'));
+  assert.ok(resultado.fontes.some((fonte) => fonte.url === entrada.fonteOficial?.url));
+});
+
 test('assistente: golden cases tributários retornam trecho e fonte oficial', () => {
   const casos: Array<{ pergunta: string; idEsperado?: string; trecho: RegExp }> = [
     { pergunta: 'O que é o IBS?', idEsperado: 'reforma-tributo-ibs', trecho: /IBS/ },
