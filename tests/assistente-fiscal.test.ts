@@ -226,6 +226,20 @@ test('assistente: perguntas curtas com conceito fiscal específico não são rec
 
 });
 
+test('assistente: informa cronograma de implantação da NT 2026.013 sem alegar suporte fiscal automático', () => {
+  const base = montarBaseAssistente();
+  const entrada = base.find((item) => item.id === 'reforma-nt-2026-013-imposto-seletivo');
+  assert.ok(entrada, 'NT 2026.013 ausente da base');
+  assert.equal(entrada.tipo, 'regulamentacao');
+  assert.equal(entrada.fonteOficial?.url, 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D');
+  assert.match(entrada.texto, /02\/02\/2027/);
+  assert.match(entrada.texto, /15\/03\/2027/);
+  assert.match(entrada.texto, /não implementa grupos completos do IS/i);
+
+  const resultado = buscarNaBase('Quando entram em produção os campos e as regras do Imposto Seletivo da NT 2026.013?', base, { limite: 6 });
+  assert.ok(resultado.entradas.some((item) => item.id === 'reforma-nt-2026-013-imposto-seletivo'));
+});
+
 test('assistente: recupera o Ato Conjunto RFB/CGIBS nº 15/2026 e distingue recolhimento estimado de split payment', () => {
   const base = montarBaseAssistente();
   const entrada = base.find((item) => item.id === 'reforma-ato-transitorio-2027');
