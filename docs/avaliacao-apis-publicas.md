@@ -17,7 +17,7 @@ A WLF não deve integrar uma API apenas porque aparece em um catálogo. Para reg
 
 ## Integração implementada: CNAE do IBGE
 
-- Serviço: \`GET https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/{codigo}\`.
+- Serviço: `GET https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/{codigo}`.
 - Identificador: subclasse CNAE de sete dígitos.
 - Autenticação: não requerida no catálogo/documentação consultados.
 - Resposta: JSON com código, descrição e estrutura hierárquica; a página apresenta também notas explicativas e atividades, quando disponibilizadas pelo serviço.
