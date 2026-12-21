@@ -74,6 +74,11 @@ const FONTE_NT_IS_2026_013 = {
   url: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D',
 };
 
+const FONTE_CRED_PRESUMIDO = {
+  nome: 'Portal Nacional da NF-e — Tabela de Código de Crédito Presumido IBS/CBS (cCredPres)',
+  url: 'https://www.nfe.fazenda.gov.br/Portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=hXzemuyNHW4%3D',
+};
+
 function limitarTexto(texto: string, max = LIMITE_TEXTO_BASE): string {
   const limpo = texto.replace(/\s+/g, ' ').trim();
   if (limpo.length <= max) return limpo;
@@ -137,6 +142,29 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
     tipo: 'legislacao',
     data: revisaoReforma,
     termos: ['reforma tributária', 'IBS', 'CBS', 'Imposto Seletivo', 'transição', '2026', '2027', '2033'],
+  });
+
+  // Código de crédito presumido: fonte localizada, tabela ainda não integrada ao motor local.
+  base.push({
+    id: 'reforma-codigo-credito-presumido-ibscbs',
+    titulo: 'Código de Crédito Presumido do IBS e da CBS (cCredPres) — tabela ainda não integrada',
+    texto: limitarTexto(
+      'O Portal Nacional da NF-e lista uma tabela específica de Código de Crédito Presumido do IBS e da CBS (cCredPres), referente ao IT 2025.002 v1.70 e publicada em 01/10/2026. Essa tabela tem versão própria, diferente da tabela CST/cClassTrib IBS/CBS IT 2025.002 v1.71 publicada em 30/10/2026. A WLF ainda não integrou cCredPres, não valida os códigos e não determina direito a crédito presumido. Para aplicar, consulte a tabela oficial, a hipótese legal, os requisitos, a operação e a vigência. Não deduza código cCredPres a partir do CST ou cClassTrib.',
+    ),
+    href: '/fontes-e-tabelas',
+    fonteNome: 'Portal Nacional da NF-e — Tabela cCredPres',
+    fonteUrl: '/fontes-e-tabelas',
+    fonteOficial: FONTE_CRED_PRESUMIDO,
+    tipo: 'regulamentacao',
+    data: '2026-10-01',
+    termos: [
+      'cCredPres',
+      'c cred pres',
+      'código de crédito presumido',
+      'crédito presumido IBS CBS',
+      'tabela de crédito presumido',
+      'IT 2025.002 v1.70',
+    ],
   });
 
   for (const tributo of tributosReforma) {
