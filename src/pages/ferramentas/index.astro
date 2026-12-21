@@ -9,6 +9,7 @@ import '../../styles/ferramentas.css';
 const categorias = Array.from(new Set(ferramentas.map((f) => f.categoria)));
 
 const destaque = ferramentas.find((f) => f.destaque);
+const quantidadeFerramentas = ferramentas.length;
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -19,7 +20,7 @@ const faqJsonLd = {
       name: 'As ferramentas fiscais da WLF são gratuitas?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Sim. As quinze ferramentas são gratuitas e não exigem cadastro. O processamento local ocorre no navegador. A Pesquisa Tributária consulta a base WLF e oferece pesquisa pública externa opcional, mediante autorização específica para cada consulta; apenas o texto atual é enviado, nunca histórico ou arquivos. O Dossiê de Pesquisa guarda somente referências públicas selecionadas no armazenamento local. Os resultados são educativos e não substituem apuração oficial ou orientação profissional.',
+        text: `Sim. As ${quantidadeFerramentas} ferramentas são gratuitas e não exigem cadastro. O processamento local ocorre no navegador. A Pesquisa Tributária consulta a base WLF e oferece pesquisa pública externa opcional, mediante autorização específica para cada consulta; apenas o texto atual é enviado, nunca histórico ou arquivos. O Dossiê de Pesquisa guarda somente referências públicas selecionadas no armazenamento local. Os resultados são educativos e não substituem apuração oficial ou orientação profissional.`,
       },
     },
     {
@@ -36,14 +37,14 @@ const faqJsonLd = {
 
 <BaseLayout
   titulo="Ferramentas fiscais gratuitas"
-  descricao="Quatorze ferramentas gratuitas: Reforma 2027, saúde fiscal, split payment, plano, análise de XML/CSV, relatório e assistente fiscal com fontes. Sem cadastro."
+  descricao={`${quantidadeFerramentas} ferramentas gratuitas: Reforma 2027, saúde fiscal, split payment, plano, análise de XML/CSV, relatório, consulta CNAE pelo IBGE e pesquisa tributária. Sem cadastro.`}
   palavrasChave={['ferramentas fiscais gratuitas', 'checklist reforma tributária', 'calculadora split payment', 'simulador CBS IBS']}
   jsonLd={faqJsonLd}
 >
   <PageHero
     eyebrow="Ferramentas gratuitas"
     titulo="Diagnóstico começa com a pergunta certa — e com um cálculo honesto."
-    lead="Quinze ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, diagnóstico guiado, plano de preparação, análise local de XML/CSV, relatório executivo, Pesquisa Tributária, Dossiê de Pesquisa, documentos, ERP e vocabulário fiscal. Sem cadastro, com processamento local e sem promessa de resultado. A pesquisa pública externa é opcional e depende de autorização específica."
+    lead={`São ${quantidadeFerramentas} ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, diagnóstico guiado, plano de preparação, análise local de XML/CSV, consulta de CNAE pelo IBGE, relatório executivo, Pesquisa Tributária, Dossiê de Pesquisa, documentos, ERP e vocabulário fiscal. Sem cadastro, com processamento local e sem promessa de resultado. A pesquisa pública externa é opcional e depende de autorização específica.`}
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Ferramentas' }]}
     meta={[
@@ -53,7 +54,7 @@ const faqJsonLd = {
     ]}
   >
     <div class="btn-row">
-      <a class="btn btn--gold btn--lg" href="#lista">Ver as 15 ferramentas</a>
+      <a class="btn btn--gold btn--lg" href="#lista">Ver as {quantidadeFerramentas} ferramentas</a>
       <a class="btn btn--ghost btn--lg" href="/ferramentas/checklist-reforma-2027">
         Começar pela Reforma 2027
         <Icon name="arrow-right" size={16} />

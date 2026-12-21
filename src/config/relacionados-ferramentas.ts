@@ -293,6 +293,26 @@ export const relacionadosPorFerramenta: Record<
       },
     ],
   },
+  'consulta-cnae-ibge': {
+    titulo: 'Para contextualizar a classificação CNAE',
+    links: [
+      {
+        rotulo: 'Checklist de adequação de ERP e cadastro',
+        href: '/ferramentas/checklist-erp-cadastro',
+        descricao: 'Organize os campos e controles do cadastro fiscal da empresa.',
+      },
+      {
+        rotulo: 'Guia de cadastro fiscal',
+        href: '/guias/cadastro-fiscal',
+        descricao: 'Entenda a relação entre atividade, cadastro e evidências fiscais.',
+      },
+      {
+        rotulo: 'Fontes e tabelas oficiais',
+        href: '/fontes-e-tabelas',
+        descricao: 'Consulte a origem e as limitações das referências oficiais da WLF.',
+      },
+    ],
+  },
   'assistente-fiscal': {
     titulo: 'Para continuar a pesquisa',
     links: [

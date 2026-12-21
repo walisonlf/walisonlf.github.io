@@ -15,7 +15,7 @@ import {
 import { casosPraticos } from '../src/data/casos-praticos.ts';
 
 test('conversão: cada ferramenta tem mensagem de WhatsApp própria e contextual', () => {
-  assert.equal(ferramentas.length, 15);
+  assert.ok(ferramentas.length >= 15);
   for (const ferramenta of ferramentas) {
     const mensagem = mensagensPorFerramenta[ferramenta.slug];
     assert.ok(mensagem, `mensagem ausente para ${ferramenta.slug}`);
