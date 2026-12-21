@@ -82,6 +82,8 @@ export const mensagensPorFerramenta: Record<string, string> = {
     'Olá! Usei o Analisador Fiscal Local da WLF e gostaria de conversar sobre os achados estruturais encontrados nos meus arquivos.',
   'gerador-relatorio':
     'Olá! Gerei um Relatório Executivo Educativo na WLF e gostaria de conversar sobre os próximos passos para a minha empresa.',
+  'consulta-cnae-ibge':
+    'Olá! Consultei o CNAE no IBGE pela ferramenta da WLF e gostaria de conversar sobre a conferência da atividade econômica e do cadastro da minha empresa.',
   'assistente-fiscal':
     'Olá! Usei o Assistente Fiscal da WLF e gostaria de validar como o tema consultado se aplica à minha empresa.',
 };
