@@ -1,11 +1,11 @@
 /**
  * Conteúdo da página Reforma Tributária.
- * Revisão editorial: 15/12/2026.
+ * Revisão editorial: 21/12/2026.
  * Legislação de referência: EC 132/2023, LC 214/2025 e LC 227/2026.
  * Regulamentação e cronograma devem ser conferidos nas fontes oficiais antes de decisões.
  */
 
-export const revisaoReforma = '2026-12-20';
+export const revisaoReforma = '2026-12-21';
 
 export type StatusInformacao = 'publicado' | 'regulamentacao' | 'projecao';
 
@@ -37,7 +37,7 @@ export const tributosReforma = [
     nome: 'Contribuição sobre Bens e Serviços',
     substitui: 'PIS e COFINS',
     descricao:
-      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 há fase de teste, com CBS de 0,9% e IBS de 0,1% em destaque informativo. A partir de 01/01/2027 o PIS e a Cofins são extintos e a CBS passa a ser cobrada, com alíquota de 10,4% em 2027 e 2028 (referência de 10,5% reduzida em 0,1 ponto percentual).',
+      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 há fase de teste, com CBS de 0,9% e IBS de 0,1% em destaque informativo. A partir de 01/01/2027 o PIS e a Cofins são extintos e a CBS passa a ser cobrada. Para 2027, a alíquota-padrão é de 10,4% (alíquota de referência de 10,5% fixada para o exercício, reduzida em 0,1 ponto percentual). Para 2028, aplica-se a redução legal de 0,1 ponto percentual sobre a alíquota de referência do respectivo exercício; não se deve apresentar 10,4% como valor já fixado para 2028.',
     pontos: [
       'Substitui PIS e COFINS.',
       'Modelo de não cumulatividade com regras próprias de crédito.',
@@ -78,13 +78,13 @@ export const cronogramaReforma = [
     titulo: 'CBS e Imposto Seletivo',
     status: 'publicado' as StatusInformacao,
     descricao:
-      'Em 01/01/2027, PIS e Cofins são extintos e a CBS passa a ser cobrada, com alíquota de 10,4% em 2027 e 2028. O Imposto Seletivo tem previsão de efeitos em 02/02/2027 (MP 1.399/2026, incorporada ao PL 6.155/2026, aprovado pelo Congresso e enviado à sanção presidencial). O split payment entra de forma gradual e facultativa, com escopo definido pela regulamentação. ICMS e ISS continuam sendo cobrados.',
+      'Em 01/01/2027, PIS e Cofins são extintos e a CBS passa a ser cobrada; a alíquota-padrão de 10,4% está fixada para 2027, enquanto o percentual de 2028 depende da alíquota de referência aplicável ao exercício, reduzida em 0,1 ponto percentual. O Capítulo IV da Lei 15.588/2026, relativo ao Imposto Seletivo, produz efeitos a partir de 02/02/2027. O split payment tem implementação gradual, conforme os atos e as normas técnicas aplicáveis; não deve ser descrito como genericamente facultativo. Para os períodos de apuração de janeiro a outubro de 2027, o Ato Conjunto RFB/CGIBS nº 15/2026 estabelece regime transitório próprio de recolhimento estimado, distinto do split payment. ICMS e ISS continuam sendo cobrados.',
     marcos: [
       'PIS e Cofins extintos em 01/01/2027.',
-      'Cobrança da CBS (10,4% em 2027 e 2028; referência de 10,5% reduzida em 0,1 p.p.).',
-      'Imposto Seletivo: previsão de efeitos em 02/02/2027 (PL 6.155/2026, que incorpora a MP 1.399/2026).',
-      'Split payment gradual e facultativo, conforme regulamentação.',
-      'Convivência entre tributos antigos e novos.',
+      'CBS-padrão de 10,4% em 2027: referência de 10,5% fixada pela Resolução do Senado nº 61/2026, reduzida em 0,1 p.p.',
+      'Imposto Seletivo: o Capítulo IV da Lei 15.588/2026 produz efeitos a partir de 02/02/2027 (art. 40, III).',
+      'Split payment com implementação gradual, observado o escopo e os procedimentos dos atos e normas técnicas aplicáveis; não há afirmação genérica de facultatividade.',
+      'Regime transitório do Ato Conjunto RFB/CGIBS nº 15/2026 para períodos de apuração de janeiro a outubro de 2027: recolhimento estimado no mês seguinte, com dispensa condicionada ao pagamento integral no prazo do ato; não se confunde com split payment e não alcança importação de bens materiais.',
     ],
   },
   {
@@ -92,9 +92,10 @@ export const cronogramaReforma = [
     titulo: 'Ajustes e aprofundamento',
     status: 'projecao' as StatusInformacao,
     descricao:
-      'Continuidade da convivência entre os sistemas e aprofundamento das regras operacionais, com ampliação gradual do split payment e ajustes de processos pelas empresas.',
+      'Continuidade da convivência entre os sistemas e aprofundamento das regras operacionais. O redutor de 0,1 ponto percentual sobre a alíquota de referência da CBS também está previsto para 2028, mas a taxa nominal do exercício deve ser confirmada com a referência anual aplicável; o valor de 10,4% indicado para 2027 não deve ser automaticamente repetido para 2028.',
     marcos: [
       'Consolidação de rotinas e conciliações.',
+      'Confirmação da alíquota de referência da CBS aplicável ao exercício de 2028 e do redutor legal de 0,1 p.p.',
       'Revisão de preços, contratos e créditos.',
       'Preparação para a redução do ICMS e do ISS.',
     ],
@@ -174,9 +175,10 @@ export const impactosReforma = [
     titulo: 'Fluxo de caixa',
     icone: 'wallet',
     descricao:
-      'O split payment tende a antecipar a saída de tributos e reduzir o valor líquido recebido, afetando capital de giro.',
+      'O split payment pode alterar o momento em que parte do tributo é segregada na liquidação do pagamento. Separadamente, o Ato Conjunto RFB/CGIBS nº 15/2026 criou regime transitório de recolhimento estimado para determinados períodos de apuração de 2027; os dois mecanismos não se confundem.',
     acoes: [
       'Simular o efeito por prazo de recebimento.',
+      'Avaliar separadamente o recolhimento transitório de IBS/CBS dos períodos de apuração de janeiro a outubro de 2027, se aplicável.',
       'Revisar necessidade de capital de giro.',
       'Avaliar antecipação de recebíveis e prazos com clientes.',
     ],
@@ -276,7 +278,12 @@ export const perguntasReforma = [
   {
     pergunta: 'O split payment já está valendo?',
     resposta:
-      'O split payment está previsto na LC 214/2025 e começa a ser implementado de forma gradual a partir de 2027, com escopo e operações definidos pela regulamentação. O cronograma e as regras operacionais devem ser conferidos nas fontes oficiais.',
+      'O split payment está previsto na LC 214/2025 e tem implementação gradual, conforme o escopo e os procedimentos estabelecidos nos atos e normas técnicas aplicáveis. Não se deve presumir facultatividade para toda operação. O calendário e as regras devem ser conferidos nas fontes oficiais.',
+  },
+  {
+    pergunta: 'O regime transitório de recolhimento de 2027 é o split payment?',
+    resposta:
+      'Não. O Ato Conjunto RFB/CGIBS nº 15/2026 disciplina o recolhimento transitório de CBS e IBS para períodos de apuração de janeiro a outubro de 2027. Ele prevê valores estimados e prazos próprios para o saldo definitivo, com dispensa do recolhimento estimado quando o saldo integral do tributo for pago no prazo previsto. Esse regime não é a segregação do tributo no momento da liquidação do pagamento (split payment), não se aplica aos débitos incidentes sobre importação de bens materiais e não é calculado pelos simuladores atuais da WLF.',
   },
   {
     pergunta: 'Minha empresa do Simples Nacional será afetada?',
@@ -353,8 +360,13 @@ export const fontesOficiais = [
   },
   {
     nome: 'Senado Federal — Resolução nº 61/2026',
-    url: 'https://www12.senado.leg.br/noticias/infomaterias/2026/12/senado-define-aliquota-da-cbs',
-    descricao: 'Fixação da alíquota de referência da CBS em 10,5% para 2027.',
+    url: 'https://legis.senado.leg.br/norma/44612226/publicacao/44616287',
+    descricao: 'Fixa a alíquota de referência da CBS em 10,5% para o exercício de 2027 e o redutor para determinadas operações com a administração pública.',
+  },
+  {
+    nome: 'Ato Conjunto RFB/CGIBS nº 15/2026',
+    url: 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141',
+    descricao: 'Regime transitório de recolhimento da CBS e do IBS para períodos de apuração de janeiro a outubro de 2027.',
   },
   {
     nome: 'Portal Nacional da NF-e',
