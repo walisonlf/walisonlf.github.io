@@ -271,6 +271,23 @@ test('assistente: identifica a tabela cCredPres como versão separada e ainda n�
   assert.ok(resultado.fontes.some((fonte) => fonte.url === entrada.fonteOficial?.url));
 });
 
+test('assistente: pesquisa os códigos cCredPres com indicadores e vigências da tabela oficial', () => {
+  const base = montarBaseAssistente();
+  assert.equal(base.filter((item) => item.id.startsWith('credito-presumido-')).length, 13);
+  const codigo4 = base.find((item) => item.id === 'credito-presumido-4');
+  assert.ok(codigo4);
+  assert.match(codigo4.titulo, /cCredPres 4/);
+  assert.match(codigo4.texto, /bens móveis usados/i);
+  assert.match(codigo4.texto, /Deduz Crédito Presumido = Sim/i);
+  assert.match(codigo4.texto, /IBS: aplicável/i);
+  assert.equal(codigo4.fonteOficial?.url, 'https://dfe-portal.svrs.rs.gov.br/CFF/TabelaCreditoPresumido');
+
+  const resultado = buscarNaBase('Quais são os indicadores do código cCredPres 4?', base, { limite: 3 });
+  assert.equal(resultado.encontrou, true);
+  assert.ok(resultado.entradas.some((item) => item.id === 'credito-presumido-4'));
+  assert.ok(resultado.fontes.some((fonte) => fonte.url === codigo4.fonteOficial?.url));
+});
+
 test('assistente: golden cases tributários retornam trecho e fonte oficial', () => {
   const casos: Array<{ pergunta: string; idEsperado?: string; trecho: RegExp }> = [
     { pergunta: 'O que é o IBS?', idEsperado: 'reforma-tributo-ibs', trecho: /IBS/ },
