@@ -71,7 +71,7 @@ function extrairVigencia(secao, nome, titulo) {
 }
 
 function extrairDetalhe(secao, codigoCabecalho) {
-  const descricao = /Código:\s*(\d+)\s+Descrição:\s*(.+?)\s+Apropria DFE:/i.exec(secao);
+  const descricao = /Código:\s*(\d+)\s+Descrição:\s*(.+?)\s+(?:Configurações:\s*)?Apropria DFE:/i.exec(secao);
   if (!descricao) throw new Error('Descrição ou código não encontrados no detalhe cCredPres ' + codigoCabecalho + '.');
   const codigo = String(descricao[1]).trim();
   if (codigo !== codigoCabecalho) throw new Error('Código divergente no detalhe: título ' + codigoCabecalho + ', conteúdo ' + codigo + '.');
