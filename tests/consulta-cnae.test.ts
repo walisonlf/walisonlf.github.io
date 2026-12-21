@@ -5,6 +5,8 @@ import {
   normalizarCodigoCnae,
   urlConsultaCnaeIbge,
   lerRegistroCnaeIbge,
+  buscarCnaesPorDescricao,
+  urlCatalogoSubclassesCnaeIbge,
 } from '../src/lib/ferramentas/consulta-cnae.ts';
 
 test('CNAE IBGE: normaliza o formato oficial de subclasse para sete dígitos', () => {
@@ -104,3 +106,95 @@ test('CNAE IBGE: aceita resposta em lista, mas ignora outro código ou descriç�
   assert.equal(lerRegistroCnaeIbge({ id: '9999999', descricao: 'Outro' }, '6201501'), null);
   assert.equal(lerRegistroCnaeIbge({ id: '6201501' }, '6201501'), null);
 });
+
+
+test('CNAE IBGE: URL do catálogo completo é fixa e usa o endpoint público do IBGE', () => {
+
+  assert.equal(
+    urlCatalogoSubclassesCnaeIbge(),
+    'https://servicodados.ibge.gov.br/api/v2/cnae/subclasses',
+  );
+});
+
+test('CNAE IBGE: busca textual encontra atividades por descrição e atividades relacionadas', () => {
+
+  const catalogo = [
+    {
+      id: '6201501',
+      descricao: 'DESENVOLVIMENTO DE PROGRAMAS DE COMPUTADOR SOB ENCOMENDA',
+      classe: {
+        id: '62015',
+        descricao: 'DESENVOLVIMENTO DE PROGRAMAS DE COMPUTADOR SOB ENCOMENDA',
+        grupo: {
+          id: '6201',
+          descricao: 'DESENVOLVIMENTO DE PROGRAMAS DE COMPUTADOR SOB ENCOMENDA',
+          divisao: {
+            id: '62',
+            descricao: 'ATIVIDADES DOS SERVIÇOS DE TECNOLOGIA DA INFORMAÇÃO',
+            secao: { id: 'J', descricao: 'INFORMAÇÃO E COMUNICAÇÃO' },
+          },
+        },
+      },
+      observacoes: ['Esta subclasse compreende atividades de desenvolvimento sob encomenda.'],
+      atividades: [{ id: '1', descricao: 'DESENVOLVIMENTO DE APLICATIVO INFORMÁTICO SOB ENCOMENDA' }],
+    },
+    {
+      id: '6202300',
+      descricao: 'DESENVOLVIMENTO E LICENCIAMENTO DE PROGRAMAS DE COMPUTADOR CUSTOMIZÁVEIS',
+      classe: {
+        id: '62023',
+        descricao: 'DESENVOLVIMENTO E LICENCIAMENTO DE PROGRAMAS DE COMPUTADOR CUSTOMIZÁVEIS',
+        grupo: {
+          id: '6202',
+          descricao: 'DESENVOLVIMENTO E LICENCIAMENTO DE PROGRAMAS DE COMPUTADOR CUSTOMIZÁVEIS',
+          divisao: {
+            id: '62',
+            descricao: 'ATIVIDADES DOS SERVIÇOS DE TECNOLOGIA DA INFORMAÇÃO',
+            secao: { id: 'J', descricao: 'INFORMAÇÃO E COMUNICAÇÃO' },
+          },
+        },
+      },
+      observacoes: [],
+      atividades: [{ id: '1', descricao: 'SOFTWARE DE PRATELEIRA CUSTOMIZÁVEL' }],
+    },
+    {
+      id: '4711301',
+      descricao: 'COMÉRCIO VAREJISTA DE MERCADORIAS EM GERAL',
+      classe: {
+        id: '47113',
+        descricao: 'COMÉRCIO VAREJISTA DE MERCADORIAS EM GERAL',
+        grupo: { id: '4711', descricao: 'COMÉRCIO VAREJISTA', divisao: { id: '47', descricao: 'COMÉRCIO', secao: { id: 'G', descricao: 'COMÉRCIO' } } },
+      },
+      observacoes: [],
+      atividades: [],
+    },
+  ];
+
+  const resultadoDescricao = buscarCnaesPorDescricao(catalogo, 'desenvolvimento de software');
+  assert.deepEqual(resultadoDescricao.map((item) => item.codigo), ['6201501', '6202300']);
+
+  const resultadoAtividade = buscarCnaesPorDescricao(catalogo, 'aplicativo informático');
+  assert.deepEqual(resultadoAtividade.map((item) => item.codigo), ['6201501']);
+
+  const resultadoAcentos = buscarCnaesPorDescricao(catalogo, 'COMERCIO VAREJISTA');
+  assert.deepEqual(resultadoAcentos.map((item) => item.codigo), ['4711301']);
+});
+
+test('CNAE IBGE: busca textual exige termos úteis e respeita o limite máximo', () => {
+  const { buscarCnaesPorDescricao } = requireConsultaCnae();
+  assert.deepEqual(buscarCnaesPorDescricao([], 'ti'), []);
+  assert.deepEqual(buscarCnaesPorDescricao([], 'de e a'), []);
+  assert.deepEqual(buscarCnaesPorDescricao('não é lista', 'software'), []);
+  assert.equal(buscarCnaesPorDescricao(Array.from({ length: 30 }, (_, i) => ({
+    id: String(1000000 + i),
+    descricao: 'SERVIÇOS DE SOFTWARE',
+  })), 'software', 99).length, 25);
+});
+
+// Import helper kept synchronous to make the tests deterministic and avoid network calls.
+function requireConsultaCnae() {
+  return {
+    buscarCnaesPorDescricao,
+    urlCatalogoSubclassesCnaeIbge,
+  };
+}
