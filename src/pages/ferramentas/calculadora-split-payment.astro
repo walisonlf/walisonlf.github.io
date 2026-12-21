@@ -20,6 +20,7 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
     'Não modela antecipação de recebíveis, custo financeiro, inadimplência ou fluxo detalhado por nota.',
     'O valor estimado não é custo adicional nem perda de receita: representa a parcela do preço que será segregada no momento do pagamento.',
     'O split payment integra a implementação gradual do IBS/CBS. O escopo, os procedimentos e o cronograma devem ser conferidos nas normas técnicas e atos vigentes; este simulador não determina a obrigação aplicável a cada operação.',
+    'Não implementa o vínculo técnico entre NF-e e transação financeira previsto na Nota Técnica 2026.006 v1.02, nem realiza conciliação de pagamentos por documento fiscal.',
   ]}
   revisao="2026-12-20"
   relacionados={['simulador-cbs-ibs-margem', 'checklist-reforma-2027', 'calculadora-retrabalho-fiscal']}
@@ -43,7 +44,7 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
         O Ato Conjunto RFB/CGIBS nº 15/2026 trata dos períodos de apuração de janeiro a outubro de 2027.
         Ele prevê recolhimento de saldo estimado no mês seguinte e dispensa esse cálculo e pagamento
         quando o contribuinte quita integralmente o saldo do respectivo tributo no prazo indicado no ato.
-        Esta calculadora não apura o saldo estimado, créditos, vencimentos ou saldo definitivo desse regime.
+        Esta calculadora não apura o saldo estimado, créditos, vencimentos ou saldo definitivo desse regime. Também não realiza a vinculação entre NF-e e transação financeira prevista na NT 2026.006 v1.02.
         A regra também não se aplica aos débitos de CBS/IBS sobre importação de bens materiais.
         <a href="https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141" target="_blank" rel="noopener noreferrer">Consultar o Ato Conjunto RFB/CGIBS nº 15/2026</a>.
       </p>
