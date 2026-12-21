@@ -1,0 +1,340 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+
+const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'A consulta usa a API pública de Classificação Nacional de Atividades Econômicas do IBGE, em JSON e sem autenticação.',
+    'Somente o código CNAE digitado (sete dígitos) é enviado ao serviço oficial do IBGE. Não são solicitados CNPJ, CPF, nome empresarial, endereço ou documentos.',
+    'O resultado mostra a descrição e a hierarquia cadastradas pelo IBGE na data da consulta.',
+  ]}
+  limitacoes={[
+    'A consulta confirma a existência e a descrição do código na classificação consultada; não confirma que a atividade declarada corresponde à atividade efetivamente exercida.',
+    'CNAE, isoladamente, não determina enquadramento no Simples Nacional, fator R, elegibilidade ao MEI, alíquota, benefício fiscal ou tratamento tributário.',
+    'A resposta depende da disponibilidade da API pública do IBGE. Em caso de indisponibilidade, consulte a documentação oficial e tente novamente.',
+    'A ferramenta não consulta CNPJ, QSA, situação cadastral da empresa ou dados de terceiros.',
+  ]}
+  revisao="2026-12-21"
+  relacionados={['checklist-erp-cadastro', 'analisador-fiscal', 'assistente-fiscal']}
+>
+  <div class="wlf-tool cnae-tool">
+    <section class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Consultar código CNAE no IBGE</h2>
+          <p class="tool-box__desc">
+            Informe o código de subclasse com sete dígitos. A ferramenta consulta diretamente a
+            classificação pública do IBGE e apresenta a descrição e os níveis superiores.
+          </p>
+        </div>
+        <span class="tool-box__contador">Fonte oficial · consulta pública</span>
+      </div>
+
+      <form data-cnae-form novalidate>
+        <div class="field">
+          <label for="cnae-codigo">Código CNAE de subclasse</label>
+          <input
+            class="input"
+            id="cnae-codigo"
+            name="cnae"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="12"
+            placeholder="Ex.: 0000-0/00"
+            aria-describedby="cnae-ajuda"
+            required
+            data-cnae-codigo
+          />
+          <p class="hint" id="cnae-ajuda">
+            Digite os sete dígitos ou use o formato 0000-0/00. A pesquisa é por código, não por
+            descrição.
+          </p>
+        </div>
+
+        <p class="field-error" data-cnae-erro role="alert" aria-live="assertive"></p>
+
+        <div class="tool-acoes">
+          <button class="btn btn--primary" type="submit" data-cnae-consultar>
+            <Icon name="search" size={17} />
+            Consultar no IBGE
+          </button>
+          <button class="btn btn--ghost btn--sm" type="button" data-cnae-limpar>
+            Limpar
+          </button>
+          <span class="tool-acoes__nota">Apenas o código CNAE é enviado ao IBGE.</span>
+        </div>
+      </form>
+    </section>
+
+    <p class="tool-vazio" data-cnae-vazio>
+      Digite um código CNAE de sete dígitos e selecione “Consultar no IBGE”. A consulta não usa nem
+      solicita dados cadastrais da empresa.
+    </p>
+
+    <section class="tool-resultado" data-cnae-resultado hidden aria-live="polite" tabindex="-1">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Resultado da consulta ao IBGE</span>
+        <span class="resultado-topo__data" data-cnae-data></span>
+      </div>
+
+      <div class="cnae-destaque">
+        <span class="cnae-destaque__codigo" data-cnae-resultado-codigo></span>
+        <h2 data-cnae-descricao></h2>
+        <span class="badge badge--navy">Classificação CNAE · IBGE</span>
+      </div>
+
+      <div class="resultado-bloco">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="layers" size={17} />
+          Hierarquia da classificação
+        </h3>
+        <dl class="cnae-hierarquia" data-cnae-hierarquia></dl>
+      </div>
+
+      <div class="resultado-bloco" data-cnae-observacoes-bloco hidden>
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="file-text" size={17} />
+          Notas explicativas do IBGE
+        </h3>
+        <ul class="check-list cnae-lista" data-cnae-observacoes></ul>
+      </div>
+
+      <div class="resultado-bloco" data-cnae-atividades-bloco hidden>
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="clipboard-list" size={17} />
+          Atividades relacionadas
+        </h3>
+        <ul class="check-list cnae-lista" data-cnae-atividades></ul>
+      </div>
+
+      <div class="aviso aviso--neutral" role="note">
+        <Icon name="info" size={18} />
+        <p>
+          A descrição do CNAE não substitui a análise da atividade realmente exercida. Não use este
+          resultado, isoladamente, para decidir Simples Nacional, fator R, MEI ou tributação.
+        </p>
+      </div>
+
+      <p class="small muted">
+        Fonte consultada:
+        <a href="https://servicodados.ibge.gov.br/api/docs/CNAE?versao=2" target="_blank" rel="noopener noreferrer">
+          documentação oficial da API CNAE do IBGE
+          <Icon name="external-link" size={13} />
+        </a>.
+      </p>
+    </section>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import {
+    lerRegistroCnaeIbge,
+    normalizarCodigoCnae,
+    urlConsultaCnaeIbge,
+    type NivelCnaeIbge,
+    type RegistroCnaeIbge,
+  } from '../../lib/ferramentas/consulta-cnae';
+
+  const form = document.querySelector<HTMLFormElement>('[data-cnae-form]');
+  const input = document.querySelector<HTMLInputElement>('[data-cnae-codigo]');
+  const button = document.querySelector<HTMLButtonElement>('[data-cnae-consultar]');
+  const error = document.querySelector<HTMLElement>('[data-cnae-erro]');
+  const empty = document.querySelector<HTMLElement>('[data-cnae-vazio]');
+  const result = document.querySelector<HTMLElement>('[data-cnae-resultado]');
+  const hierarchy = document.querySelector<HTMLElement>('[data-cnae-hierarquia]');
+  const observations = document.querySelector<HTMLElement>('[data-cnae-observacoes]');
+  const activities = document.querySelector<HTMLElement>('[data-cnae-atividades]');
+  const observationsBlock = document.querySelector<HTMLElement>('[data-cnae-observacoes-bloco]');
+  const activitiesBlock = document.querySelector<HTMLElement>('[data-cnae-atividades-bloco]');
+  let ultimaConsulta: AbortController | null = null;
+
+  function definirTexto(seletor: string, texto: string): void {
+    const elemento = document.querySelector<HTMLElement>(seletor);
+    if (elemento) elemento.textContent = texto;
+  }
+
+  function adicionarNivel(lista: HTMLElement, rotulo: string, nivel: NivelCnaeIbge | null): void {
+    if (!nivel) return;
+    const grupo = document.createElement('div');
+    grupo.className = 'cnae-hierarquia__item';
+    const dt = document.createElement('dt');
+    dt.textContent = rotulo + ' · ' + nivel.id;
+    const dd = document.createElement('dd');
+    dd.textContent = nivel.descricao;
+    grupo.append(dt, dd);
+    lista.append(grupo);
+  }
+
+  function renderizarLista(lista: HTMLElement | null, itens: string[]): void {
+    if (!lista) return;
+    lista.replaceChildren();
+    itens.slice(0, 12).forEach((texto) => {
+      const item = document.createElement('li');
+      item.textContent = texto;
+      lista.append(item);
+    });
+  }
+
+  function renderizarRegistro(registro: RegistroCnaeIbge): void {
+    if (!result || !hierarchy) return;
+    definirTexto('[data-cnae-resultado-codigo]', registro.codigo);
+    definirTexto('[data-cnae-descricao]', registro.descricao);
+    definirTexto(
+      '[data-cnae-data]',
+      'Consultado em ' + new Intl.DateTimeFormat('pt-BR', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+        timeZone: 'America/Sao_Paulo',
+      }).format(new Date()),
+    );
+
+    hierarchy.replaceChildren();
+    adicionarNivel(hierarchy, 'Seção', registro.secao);
+    adicionarNivel(hierarchy, 'Divisão', registro.divisao);
+    adicionarNivel(hierarchy, 'Grupo', registro.grupo);
+    adicionarNivel(hierarchy, 'Classe', registro.classe);
+
+    renderizarLista(observations, registro.observacoes);
+    renderizarLista(activities, registro.atividades);
+    if (observationsBlock) observationsBlock.hidden = registro.observacoes.length === 0;
+    if (activitiesBlock) activitiesBlock.hidden = registro.atividades.length === 0;
+    result.hidden = false;
+    if (empty) empty.hidden = true;
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (error) error.textContent = '';
+
+    const codigo = normalizarCodigoCnae(input?.value ?? '');
+    if (!codigo) {
+      if (error) error.textContent = 'Informe um CNAE de subclasse válido, com exatamente sete dígitos.';
+      input?.setAttribute('aria-invalid', 'true');
+      input?.focus();
+      return;
+    }
+    input?.removeAttribute('aria-invalid');
+
+    ultimaConsulta?.abort();
+    const controller = new AbortController();
+    ultimaConsulta = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 10000);
+
+    if (button) {
+      button.disabled = true;
+      button.setAttribute('aria-busy', 'true');
+    }
+    if (result) result.hidden = true;
+    if (empty) {
+      empty.hidden = false;
+      empty.textContent = 'Consultando a classificação pública do IBGE…';
+    }
+
+    try {
+      const response = await fetch(urlConsultaCnaeIbge(codigo), {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+      });
+
+      if (!response.ok) {
+        if (response.status === 404) throw new Error('O IBGE não localizou esse código. Confira os sete dígitos e tente novamente.');
+        throw new Error('O serviço do IBGE respondeu com HTTP ' + response.status + '. Tente novamente mais tarde.');
+      }
+
+      const payload: unknown = await response.json();
+      const registro = lerRegistroCnaeIbge(payload, codigo);
+      if (!registro) {
+        throw new Error('O código não foi localizado na resposta do IBGE. Confira o código ou consulte a documentação oficial.');
+      }
+      renderizarRegistro(registro);
+      result?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      result?.focus({ preventScroll: true });
+    } catch (erro) {
+      const mensagem = erro instanceof Error && erro.name === 'AbortError'
+        ? 'A consulta excedeu o tempo limite de 10 segundos. Tente novamente.'
+        : erro instanceof Error
+          ? erro.message
+          : 'Não foi possível consultar o IBGE neste momento.';
+      if (error) error.textContent = mensagem;
+      if (empty) {
+        empty.hidden = false;
+        empty.textContent = 'Não foi possível concluir a consulta. Nenhum dado cadastral foi enviado.';
+      }
+    } finally {
+      window.clearTimeout(timeout);
+      if (button) {
+        button.disabled = false;
+        button.removeAttribute('aria-busy');
+      }
+      if (ultimaConsulta === controller) ultimaConsulta = null;
+    }
+  });
+
+  document.querySelector('[data-cnae-limpar]')?.addEventListener('click', () => {
+    ultimaConsulta?.abort();
+    form?.reset();
+    if (error) error.textContent = '';
+    if (input) input.removeAttribute('aria-invalid');
+    if (result) result.hidden = true;
+    if (empty) {
+      empty.hidden = false;
+      empty.textContent = 'Digite um código CNAE de sete dígitos e selecione “Consultar no IBGE”.';
+    }
+    input?.focus();
+  });
+</script>
+
+<style>
+  .cnae-destaque {
+    display: grid;
+    justify-items: start;
+    gap: .45rem;
+    padding: 1.25rem;
+    background: var(--ice-50);
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+  .cnae-destaque__codigo {
+    font-size: .8rem;
+    color: var(--ink-500);
+    font-weight: 700;
+    letter-spacing: .08em;
+  }
+  .cnae-destaque h2 {
+    margin: 0;
+    font-size: clamp(1.15rem, 2vw, 1.45rem);
+  }
+  .cnae-hierarquia {
+    display: grid;
+    gap: .85rem;
+    margin: 0;
+  }
+  .cnae-hierarquia__item {
+    padding: .8rem 0;
+    border-bottom: 1px solid var(--ice-200);
+  }
+  .cnae-hierarquia__item:last-child { border-bottom: 0; }
+  .cnae-hierarquia dt {
+    color: var(--ink-500);
+    font-size: .78rem;
+    font-weight: 700;
+    margin-bottom: .2rem;
+  }
+  .cnae-hierarquia dd {
+    margin: 0;
+    color: var(--ink-800);
+    line-height: 1.55;
+  }
+  .cnae-lista { margin-top: .35rem; }
+  .cnae-tool [aria-invalid="true"] { border-color: var(--danger-600); }
+</style>
