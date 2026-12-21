@@ -369,6 +369,11 @@ export const fontesOficiais = [
     descricao: 'Regime transitório de recolhimento da CBS e do IBS para períodos de apuração de janeiro a outubro de 2027.',
   },
   {
+    nome: 'Portal Nacional da NF-e — Informes Técnicos vigentes',
+    url: 'https://www.nfe.fazenda.gov.br/portaL/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=hXzemuyNHW4%3D',
+    descricao: 'Notas técnicas e tabelas oficiais dos documentos fiscais eletrônicos, incluindo o IT 2026.004 v1.00 sobre classificação e indicadores CST do Imposto Seletivo, publicado em 18/12/2026.',
+  },
+  {
     nome: 'Portal Nacional da NF-e',
     url: 'https://www.nfe.fazenda.gov.br/',
     descricao: 'Notas técnicas, layouts e informações dos documentos fiscais eletrônicos.',
