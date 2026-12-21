@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-// Smoke de privacidade e pesquisa pública: confere consulta local/XML local,
-// pesquisa externa consentida e inexistência das antigas rotas generativas.
+// Smoke de privacidade: confere consulta e arquivos locais, pesquisa externa consentida,
+// resposta assistida com autorização de uso único e rejeição das antigas rotas genéricas.
 const endpoint = process.env.ASSISTANT_ENDPOINT
   ?? 'https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev';
 const pageUrl = process.env.ASSISTANT_PAGE
@@ -16,17 +16,18 @@ for (let attempt = 1; attempt <= 20; attempt += 1) {
     signal: AbortSignal.timeout(20000),
   });
   html = await pageResponse.text();
-  const controlesGenerativos = /data-assistente-ia|Gerar análise técnica com IA|Gerar resposta com IA/i.test(html);
   if (pageResponse.status === 200
     && html.includes('Pesquisa protegida:')
     && html.includes('data-assistente-xml')
     && html.includes('data-assistente-pesquisa-consentimento')
-    && !controlesGenerativos) break;
+    && html.includes('data-assistente-ia-consentimento')
+    && html.includes('data-assistente-ia-gerar')) break;
   if (attempt < 20) await new Promise((resolve) => setTimeout(resolve, 5000));
 }
 assert.equal(pageResponse?.status, 200, 'A página pública do Assistente não respondeu HTTP 200.');
-assert.doesNotMatch(html, /data-assistente-ia|Gerar análise técnica com IA|Gerar resposta com IA/i,
-  'A interface pública não pode conter controles de geração por IA.');
+assert.match(html, /data-assistente-ia-consentimento/, 'A resposta assistida deve exigir consentimento próprio.');
+assert.match(html, /data-assistente-ia-gerar/, 'O controle de geração assistida está ausente.');
+assert.match(html, /até quatro trechos públicos selecionados da base WLF/i, 'A interface deve explicar quais dados são enviados à IA.');
 for (const marker of [
   'PESQUISA E ANÁLISE FISCAL',
   'data-assistente-modo="pesquisa"',
@@ -181,9 +182,11 @@ const assistantHtml = await assistantResponse.text();
 assert.match(assistantHtml, /Pesquisa protegida/i, 'Aviso de pesquisa protegida ausente na Pesquisa Tributária.');
 assert.match(assistantHtml, /pesquisa pública externa/i, 'Pesquisa externa opcional não está descrita na Pesquisa Tributária.');
 assert.match(assistantHtml, /XML, CSV e arquivos SPED são lidos exclusivamente no navegador/i, 'Processamento local de arquivos não está explícito na Pesquisa Tributária.');
-assert.doesNotMatch(assistantHtml, /data-assistente-ia|Gerar análise técnica com IA|Gerar resposta com IA/i, 'A interface pública não pode conter controles de geração por IA.');
+assert.match(assistantHtml, /data-assistente-ia-consentimento/, 'A interface pública deve exigir autorização separada para a IA.');
+assert.match(assistantHtml, /data-assistente-ia-gerar/, 'A interface pública deve expor a ação assistida.');
+assert.match(assistantHtml, /somente minha pergunta atual e até quatro trechos públicos/i, 'A política de envio limitado da IA deve estar visível.');
 assert.doesNotMatch(assistantHtml, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|AI_PUBLIC_ENABLED|AI_MODEL|AI_API_KEY|API_KEY\s*[:=]|sk-[A-Za-z0-9]{20,}/i, 'Configuração interna ou possível segredo apareceu no HTML público.');
-console.log('APROVADO: Pesquisa Tributária publica controles de privacidade, não oferece IA generativa e não expõe configurações/segredos.');
+console.log('APROVADO: Pesquisa Tributária publica consentimento separado da IA e não expõe configurações/segredos.');
 
 
 const preflight = await fetch(endpointPesquisa, {
@@ -196,6 +199,21 @@ assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
 
 const get = await fetch(endpointPesquisa, { method: 'GET', headers: { origin }, signal: AbortSignal.timeout(15000) });
 assert.equal(get.status, 405, 'Worker não rejeitou GET.');
+
+const iaGet = await fetch(endpointIa, { method: 'GET', headers: { origin }, signal: AbortSignal.timeout(15000) });
+assert.equal(iaGet.status, 405, 'Worker não rejeitou GET na rota de IA.');
+
+const iaSemConsentimento = await fetch(endpointIa, {
+  method: 'POST',
+  headers: { 'content-type': 'application/json', origin },
+  body: JSON.stringify({ consentimento: false, pergunta: 'Explique o IBS', trechos: [] }),
+  signal: AbortSignal.timeout(15000),
+});
+const iaSemConsentimentoBody = await iaSemConsentimento.text();
+assert.equal(iaSemConsentimento.status, 400, 'A rota de IA deve rejeitar chamadas sem consentimento explícito.');
+assert.match(iaSemConsentimentoBody, /autorizacao_ou_contrato_invalido/);
+assert.equal(iaSemConsentimentoBody.includes('Explique o IBS'), false, 'Erros não devem devolver a pergunta enviada.');
+
 
 const rotaGenerativa = await fetch(endpoint, {
   method: 'POST',
@@ -239,7 +257,7 @@ for (const fonte of searchData.resultados) {
 }
 assert.equal('modelo' in searchData, false, 'A pesquisa de fontes não deve invocar modelo generativo.');
 assert.equal('uso' in searchData, false, 'A pesquisa de fontes não deve transmitir métricas de tokens de IA.');
-console.log('APROVADO: pesquisa externa real retornou fontes HTTPS permitidas, sem chamada ao modelo generativo.');
+console.log('APROVADO: pesquisa externa real retornou fontes HTTPS permitidas, sem usar o modelo generativo.');
 
 console.log('APROVADO: Worker rejeita POST sem chamar o provedor.');
-console.log('RESULTADO: CONSULTA LOCAL OPERACIONAL; XML LOCAL SEM ENVIO; PESQUISA PÚBLICA EXTERNA OPERACIONAL; IA GENERATIVA BLOQUEADA.');
+console.log('RESULTADO: CONSULTA LOCAL; ARQUIVOS LOCAIS; PESQUISA EXTERNA CONSENTIDA; IA SOMENTE COM CONSENTIMENTO; ROTAS GENÉRICAS BLOQUEADAS.');
