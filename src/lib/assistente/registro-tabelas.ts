@@ -247,7 +247,6 @@ export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
     verificadoEm: '2026-12-21',
   },
   {
-    id: 'imposto-seletivo-classificacao',  {
     id: 'imposto-seletivo-classificacao',
     nome: 'Informe Técnico 2026.004 v1.00 — classificação tributária e indicadores CST do Imposto Seletivo',
     orgao: 'Portal Nacional da NF-e — Receita Federal e ENCAT',
