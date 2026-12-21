@@ -71,9 +71,9 @@ function contemDadoPessoal(value) {
 function limparTextoPublico(value, limite) {
   if (typeof value !== 'string') return '';
   return value
-    .replace(/[\\u0000-\\u001f\\u007f]/g, ' ')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/<[^>]*>/g, ' ')
-    .replace(/\\s+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim()
     .slice(0, limite);
 }
@@ -107,7 +107,8 @@ function validarTrechosPublicos(value) {
     } catch {
       return { ok: false, mensagem: 'Cada trecho precisa apontar para uma página pública WLF ou fonte permitida.' };
     }
-    if (!id || !titulo || !orgao || !trecho || trecho.length < 25 || !/^\\d{4}-\\d{2}-\\d{2}$/.test(data) && data !== 'Data não informada') {
+    if (!id || !titulo || !orgao || !trecho || trecho.length < 25
+      || (!/^\d{4}-\d{2}-\d{2}$/.test(data) && data !== 'Data não informada')) {
       return { ok: false, mensagem: 'Um dos trechos está incompleto ou contém data inválida.' };
     }
     if (vistos.has(id)) return { ok: false, mensagem: 'Há trechos duplicados na seleção.' };
