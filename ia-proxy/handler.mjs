@@ -149,7 +149,7 @@ function ipCliente(request) {
   return (request.headers.get('cf-connecting-ip') || 'anon').slice(0, 80);
 }
 
-async function limitar({ request, env, agora, cryptoImpl, limitadorLocal, route = 'pesquisa', porCliente = 4, global = 30 }) {
+async function limitar({ request, env, agora, cryptoImpl, limitadorLocal, route = 'pesquisa', porCliente = 4, global = 30, windowMs = 60000 }) {
   const namespace = env.WLF_RATE_LIMITER;
   const required = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
   if (!namespace || typeof namespace.idFromName !== 'function' || typeof namespace.get !== 'function') {
@@ -160,7 +160,7 @@ async function limitar({ request, env, agora, cryptoImpl, limitadorLocal, route 
     const key = await sha256(ipCliente(request), cryptoImpl);
     const consume = async (name, limit) => {
       const stub = namespace.get(namespace.idFromName(name));
-      return stub.consume({ route, now: agora(), windowMs: 60000, limit });
+      return stub.consume({ route, now: agora(), windowMs, limit });
     };
     const client = await consume('v1:' + route + ':cliente:' + key, porCliente);
     if (!client?.allowed) return { allowed: false, retryAfter: client?.retryAfter ?? 60 };
@@ -257,6 +257,17 @@ export function criarHandler({
       if (!rateIa.allowed) {
         return json(429, { erro: 'limite_ia_excedido', mensagem: 'Limite temporário de geração atingido. Aguarde um minuto.' },
           { ...cors, 'retry-after': String(rateIa.retryAfter ?? 60) });
+      }
+      const rateDiario = await limitar({
+        request, env, agora, cryptoImpl, limitadorLocal,
+        route: 'assistente-ia-dia', porCliente: 5, global: 50, windowMs: 86400000,
+      });
+      if (rateDiario.unavailable) {
+        return json(503, { erro: 'limitador_diario_indisponivel', mensagem: 'A geração assistida está temporariamente indisponível por segurança.' }, cors);
+      }
+      if (!rateDiario.allowed) {
+        return json(429, { erro: 'limite_ia_diario_excedido', mensagem: 'O limite diário de geração assistida foi atingido. Tente novamente no próximo dia.' },
+          { ...cors, 'retry-after': String(rateDiario.retryAfter ?? 86400) });
       }
       try {
         const resposta = await gerarRespostaAssistida({
