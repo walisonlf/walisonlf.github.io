@@ -174,6 +174,10 @@ test('Registro central: metadados completos, fontes oficiais e histórico', () =
   assert.ok(FONTES_OFICIAIS_PENDENTES.length >= 3);
   const pendentes = new Set(FONTES_OFICIAIS_PENDENTES.map((item) => item.id));
   for (const id of ['cfop', 'sped', 'sped-contribuicoes', 'nfse', 'nfse-anexo-c-indop-ibscbs']) assert.ok(pendentes.has(id), id);
+  const cfop = FONTES_OFICIAIS_PENDENTES.find((item) => item.id === 'cfop');
+  assert.equal(cfop?.url, 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=74KmX8poGpM%3D');
+  assert.match(cfop?.motivo ?? '', /indExclBSCBS/);
+  assert.match(cfop?.usoAtual ?? '', /Ainda não verifica existência oficial/);
   assert.equal(pendentes.has('credito-presumido-ibscbs-ccredpres'), false, 'cCredPres agora está integrada no snapshot local');
   const spedContrib = FONTES_OFICIAIS_PENDENTES.find((fonte) => fonte.id === 'sped-contribuicoes');
   assert.match(spedContrib?.url ?? '', /gov\.br\/receitafederal/);
