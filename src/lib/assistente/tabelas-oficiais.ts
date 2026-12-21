@@ -10,7 +10,8 @@ import type { FonteRastreavel } from './tipos.ts';
 
 export type InfoNcmOficial = { codigo: string; valido: boolean };
 export type InfoCstIbsCbsOficial = { codigo: string; descricao: string };
-export type InfoCClassTribOficial = { codigo: string; cst: string; nome: string };\nexport type InfoCreditoPresumidoOficial = CreditoPresumidoOficial;
+export type InfoCClassTribOficial = { codigo: string; cst: string; nome: string };
+export type InfoCreditoPresumidoOficial = CreditoPresumidoOficial;
 
 const NCM_VALIDOS = new Set(
   NCM_CODIGOS_BRUTO.split('\n').map((item) => item.trim()).filter((item) => item.length > 0),
