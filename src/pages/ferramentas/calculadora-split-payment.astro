@@ -19,18 +19,19 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
     'Não compara com o calendário atual de vencimento de tributos: o efeito líquido no caixa depende de quando o tributo seria pago hoje e de quando o pagamento é liquidado.',
     'Não modela antecipação de recebíveis, custo financeiro, inadimplência ou fluxo detalhado por nota.',
     'O valor estimado não é custo adicional nem perda de receita: representa a parcela do preço que será segregada no momento do pagamento.',
-    'O split payment entra de forma gradual em 2027; regras operacionais e escopo ainda dependem da regulamentação.',
+    'O split payment integra a implementação gradual do IBS/CBS. O escopo, os procedimentos e o cronograma devem ser conferidos nas normas técnicas e atos vigentes; este simulador não determina a obrigação aplicável a cada operação.',
   ]}
-  revisao="2026-12-16"
+  revisao="2026-12-20"
   relacionados={['simulador-cbs-ibs-margem', 'checklist-reforma-2027', 'calculadora-retrabalho-fiscal']}
 >
   <div class="wlf-tool">
     <div class="aviso aviso--neutral" role="note">
       <Icon name="info" size={20} />
       <p>
-        <strong>Como o split payment entra em 2027.</strong> A implementação é gradual e
-        facultativa, com escopo e operações definidos pela regulamentação. Não há, hoje, alíquota
-        única de retenção: os percentuais abaixo são premissas de estudo para medir sensibilidade de
+        <strong>Como o split payment entra em 2027.</strong> A implementação é gradual, com procedimentos, escopo e cronograma definidos por atos e normas
+        técnicas. Não se deve presumir que toda operação esteja sujeita ao mesmo procedimento ou que
+        a adoção seja facultativa em qualquer cenário. Não há uma alíquota única de retenção aplicável
+        a todas as operações: os percentuais abaixo são premissas de estudo para medir sensibilidade de
         caixa.
       </p>
     </div>
