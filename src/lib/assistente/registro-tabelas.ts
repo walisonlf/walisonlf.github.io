@@ -227,6 +227,16 @@ export const REGISTRO_TABELAS_OFICIAIS: RegistroTabelaOficial[] = [
 
 export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
   {
+    id: 'imposto-seletivo-classificacao',
+    nome: 'Informe Técnico 2026.004 v1.00 — classificação tributária e indicadores CST do Imposto Seletivo',
+    orgao: 'Portal Nacional da NF-e — Receita Federal e ENCAT',
+    url: 'https://www.nfe.fazenda.gov.br/portaL/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=hXzemuyNHW4%3D',
+    situacao: 'nao-integrada',
+    motivo: 'O Portal Nacional da NF-e lista o Informe Técnico 2026.004 v1.00, publicado em 18/12/2026, com tabela de classificação tributária e indicadores de CST do Imposto Seletivo. Esta tabela é distinta da tabela IBS/CBS do IT 2025.002 v1.71. O conteúdo do IT 2026.004 ainda não foi extraído, versionado com hash nem submetido a testes; portanto, não há validação automática local de códigos ou indicadores do IS.',
+    usoAtual: 'As consultas locais abrangem NCM e CST/cClassTrib de IBS/CBS. Não classifique Imposto Seletivo com a tabela IBS/CBS nem presuma indicador do IS; a consulta automática do IS permanece indisponível.',
+    verificadoEm: '2026-12-21',
+  },
+  {
     id: 'cfop',
     nome: 'Tabela de CFOP e Informe Técnico 2023.002 v2.10',
     orgao: 'CONFAZ — Conselho Nacional de Política Fazendária · Portal Nacional NF-e',
@@ -252,9 +262,19 @@ export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
     orgao: 'Receita Federal — SPED',
     url: 'https://www.gov.br/sped/pt-br/assuntos/escrituracoes-digitais/efd-icms-ipi/manuais-e-documentos-tecnicos/guia-pratico-efd-versao-3-2-5.pdf',
     situacao: 'estrutural',
-    motivo: 'A Receita Federal publicou o Guia Prático EFD ICMS/IPI versão 3.2.5 em 11/12/2026. Esta referência corresponde à EFD ICMS/IPI; o parser local cobre somente campos e registros selecionados e não reproduz o PVA nem todas as validações oficiais.',
-    usoAtual: 'Validação estrutural local e parcial de EFD ICMS/IPI (0000/9999, datas, CFOP/CST em C170 e registros selecionados), sem transmissão nem consulta ao ambiente SPED.',
-    verificadoEm: '2026-12-19',
+    motivo: 'A Receita Federal publicou o Guia Prático EFD ICMS/IPI versão 3.2.5 em 11/12/2026 e o PVA versão corretiva 6.2.1 na mesma data. A versão 6.2.1 inclui correções de validação do campo IND_BENEFICIO em registros selecionados e de exibição da NFGás para o perfil B. O parser local cobre somente campos e registros selecionados; não reproduz o PVA 6.2.1 nem todas as validações oficiais.',
+    usoAtual: 'Validação estrutural local e parcial de EFD ICMS/IPI (0000/9999, datas, CFOP/CST em C170 e registros selecionados). A aprovação final deve ocorrer no PVA oficial 6.2.1, sem transmissão nem consulta ao ambiente SPED pela WLF.',
+    verificadoEm: '2026-12-21',
+  },
+  {
+    id: 'sped-pva-icms-ipi-6-2-1',
+    nome: 'PVA EFD ICMS/IPI versão corretiva 6.2.1',
+    orgao: 'Receita Federal — SPED',
+    url: 'https://www.gov.br/sped/pt-br/assuntos/comunicados/efd-icms-ipi/publicacao-do-programa-efd-icms-ipi-versao-6-2.1',
+    situacao: 'estrutural',
+    motivo: 'A versão corretiva 6.2.1, publicada em 11/12/2026, atualiza a validação do campo IND_BENEFICIO nos registros C197, C597, D197 e D737 e corrige a exibição de informações da NFGás para o perfil B. O validador WLF não executa o PVA nem replica essas regras integralmente.',
+    usoAtual: 'Use o PVA oficial 6.2.1 para a validação final da EFD ICMS/IPI. A WLF realiza somente conferências estruturais locais e parciais.',
+    verificadoEm: '2026-12-21',
   },
   {
     id: 'sped-contribuicoes',
@@ -262,9 +282,9 @@ export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
     orgao: 'Receita Federal — SPED',
     url: 'https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/download/sped/efdc',
     situacao: 'estrutural',
-    motivo: 'A página oficial informa o PGE EFD-Contribuições versão 6.2.1, atualizada em 16/12/2026. O Guia Prático EFD-Contribuições v1.35 (18/06/2021) documenta o leiaute dos registros 0000 e C170. O parser local foi corrigido para ler DT_INI/DT_FIN nos campos 06/07 e CST_PIS/CST_COFINS nos campos 25/31, mas cobre somente validações estruturais selecionadas e não reproduz o PGE/PVA oficial.',
+    motivo: 'A Receita Federal disponibilizou o PGE EFD-Contribuições versão 6.2.1 em 16/12/2026, corrigindo erro na apuração de Sociedades em Conta de Participação (SCP); a versão 6.2.0 continua disponível para transmissão até 27/12/2026. O Guia Prático v1.35 (18/06/2021) documenta registros como 0000 e C170. O parser local confere apenas campos selecionados (DT_INI/DT_FIN e CST_PIS/CST_COFINS, entre outros) e não reproduz o PGE/PVA oficial.',
     usoAtual: 'Leitura local estrutural de campos selecionados de EFD-Contribuições (registro 0000, C100/C170, datas e CST), sem apuração, transmissão, consulta ao ambiente da Receita ou certificação do arquivo.',
-    verificadoEm: '2026-12-19',
+    verificadoEm: '2026-12-21',
   },
   {
     id: 'nfse',
