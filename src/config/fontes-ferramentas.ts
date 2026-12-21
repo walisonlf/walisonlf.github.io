@@ -105,13 +105,13 @@ const porSlug: Record<string, FonteFerramenta[]> = {
     ...FONTES_OFICIAIS_BASE,
     {
       nome: 'Portal Nacional da NF-e — Imposto Seletivo (IT 2026.004 v.1.00)',
-      url: 'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=%2FNJarYc9nus%3D',
-      descricao: 'Publicação oficial das tabelas cClassTribIS/CSTIS e NCMIS em 18/12/2026; homologação prevista para 21/01/2027 e produção para 02/02/2027. Referência documental, não validação automática.',
+      url: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=7%2FpL4JcNqWM%3D',
+      descricao: 'Informe Técnico oficial que descreve as tabelas cClassTribIS/CSTIS e NCMIS, publicadas em 18/12/2026. Homologação prevista para 21/01/2027 e produção para 02/02/2027; referência preparatória, não validação produtiva automática.',
     },
     {
       nome: 'Portal Nacional da NF-e — Tabela CFOP (IT 2023.002 v.2.10)',
-      url: 'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=%2FNJarYc9nus%3D',
-      descricao: 'Fonte oficial da tabela CFOP, com vigência, indicadores de uso em documentos fiscais e colunas de título e descrição; conferir a versão vigente antes de aplicar.',
+      url: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=GyPA%2FcEjrMk%3D',
+      descricao: 'Informe Técnico oficial 2023.002 v.2.10. A planilha atualizada deve ser obtida na área Documentos > Diversos do Portal Nacional da NF-e; o relatório não substitui a planilha de dados.',
     },
     {
       nome: 'Portal Nacional da NF-e',
