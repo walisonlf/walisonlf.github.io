@@ -64,6 +64,11 @@ const FONTE_LEI_15588 = {
   url: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm',
 };
 
+const FONTE_ATO_TRANSITORIO_2027 = {
+  nome: 'Receita Federal — Ato Conjunto RFB/CGIBS nº 15/2026',
+  url: 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141',
+};
+
 function limitarTexto(texto: string, max = LIMITE_TEXTO_BASE): string {
   const limpo = texto.replace(/\s+/g, ' ').trim();
   if (limpo.length <= max) return limpo;
@@ -160,6 +165,31 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
       termos: ['cronograma', 'transição', marco.periodo, marco.titulo, '2026', '2027', '2028', '2033'],
     });
   }
+
+  // Regime transitório de recolhimento de IBS/CBS — distinto do split payment.
+  base.push({
+    id: 'reforma-ato-transitorio-2027',
+    titulo: 'Regime transitório de recolhimento estimado de IBS e CBS — Ato Conjunto nº 15/2026',
+    texto: limitarTexto(
+      'Aplica-se aos períodos de apuração de janeiro a outubro de 2027, exceto débitos sobre importação de bens materiais. Prevê recolhimento de saldo estimado até o último dia útil do mês seguinte. O contribuinte fica dispensado de calcular e recolher o estimado quando paga integralmente o saldo a recolher ou débito do respectivo tributo no prazo indicado no ato. O saldo definitivo tem vencimentos específicos: CBS de janeiro a maio e IBS de abril e maio, no último dia útil do segundo mês subsequente; períodos de junho a outubro, no dia 15 do segundo mês subsequente. O IBS de janeiro a março vence no último dia útil de abril de 2027. É regime transitório de recolhimento, diferente do split payment.',
+    ),
+    href: '/reforma-tributaria',
+    fonteNome: 'Receita Federal e CGIBS — Ato Conjunto nº 15/2026',
+    fonteUrl: '/reforma-tributaria',
+    fonteOficial: FONTE_ATO_TRANSITORIO_2027,
+    tipo: 'regulamentacao',
+    data: '2026-12-15',
+    termos: [
+      'Ato Conjunto RFB CGIBS 15 2026',
+      'recolhimento estimado',
+      'saldo estimado',
+      'CBS IBS 2027',
+      'janeiro outubro 2027',
+      'prazo saldo definitivo',
+      'dispensa recolhimento estimado',
+      'split payment',
+    ],
+  });
 
   for (const impacto of impactosReforma) {
     base.push({
