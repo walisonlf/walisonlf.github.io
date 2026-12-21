@@ -8,6 +8,7 @@ const headers = {
   accept: 'application/json',
   'cache-control': 'no-cache',
   'user-agent': 'WLF-IBGE-CNAE-Smoke/1.0',
+  origin,
 };
 
 const response = await fetch(apiUrl, {
