@@ -64,6 +64,16 @@ const FONTE_LEI_15588 = {
   url: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm',
 };
 
+const FONTE_ATO_TRANSITORIO_2027 = {
+  nome: 'Receita Federal — Ato Conjunto RFB/CGIBS nº 15/2026',
+  url: 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141',
+};
+
+const FONTE_NT_IS_2026_013 = {
+  nome: 'Portal Nacional da NF-e — NT 2026.013 v1.00 (Imposto Seletivo)',
+  url: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D',
+};
+
 function limitarTexto(texto: string, max = LIMITE_TEXTO_BASE): string {
   const limpo = texto.replace(/\s+/g, ' ').trim();
   if (limpo.length <= max) return limpo;
@@ -160,6 +170,54 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
       termos: ['cronograma', 'transição', marco.periodo, marco.titulo, '2026', '2027', '2028', '2033'],
     });
   }
+
+  // Imposto Seletivo: cronograma técnico da NF-e/NFC-e, sem afirmar suporte automático.
+  base.push({
+    id: 'reforma-nt-2026-013-imposto-seletivo',
+    titulo: 'Imposto Seletivo na NF-e/NFC-e — Nota Técnica 2026.013 v1.00',
+    texto: limitarTexto(
+      'A NT 2026.013 v1.00 especifica grupos, campos e regras de validação do Imposto Seletivo em NF-e/NFC-e modelos 55 e 65. O cronograma prevê campos em produção a partir de 02/02/2027 e regras de validação em produção a partir de 15/03/2027; testes a partir de 25/01/2027. A WLF ainda não implementa grupos completos do IS, validações da NT ou tabelas cClassTribIS, CSTIS e NCMIS. A vigência legal do Capítulo IV da Lei 15.588/2026, a partir de 02/02/2027, não deve ser confundida com o calendário de implantação de cada regra técnica.',
+    ),
+    href: '/reforma-tributaria',
+    fonteNome: 'Portal Nacional da NF-e — NT 2026.013 v1.00',
+    fonteUrl: '/reforma-tributaria',
+    fonteOficial: FONTE_NT_IS_2026_013,
+    tipo: 'regulamentacao',
+    data: '2026-12-18',
+    termos: [
+      'imposto seletivo IS NF-e NFC-e',
+      'Nota Técnica 2026.013',
+      'cClassTribIS CSTIS NCMIS',
+      'campos produção 02/02/2027',
+      'validações produção 15/03/2027',
+      'teste 25/01/2027',
+    ],
+  });
+
+  // Regime transitório de recolhimento de IBS/CBS — distinto do split payment.
+  base.push({
+    id: 'reforma-ato-transitorio-2027',
+    titulo: 'Regime transitório de recolhimento estimado de IBS e CBS — Ato Conjunto nº 15/2026',
+    texto: limitarTexto(
+      'Aplica-se aos períodos de apuração de janeiro a outubro de 2027, exceto débitos sobre importação de bens materiais. Prevê pagamento de saldo estimado até o último dia útil do mês seguinte; fica dispensado do cálculo e recolhimento estimado quem pagar integralmente o saldo definitivo do respectivo tributo até esse prazo. O saldo definitivo vence em datas próprias previstas nos arts. 2º e 3º do ato. Essa regra transitória de recolhimento é diferente do split payment.',
+    ),
+    href: '/reforma-tributaria',
+    fonteNome: 'Receita Federal e CGIBS — Ato Conjunto nº 15/2026',
+    fonteUrl: '/reforma-tributaria',
+    fonteOficial: FONTE_ATO_TRANSITORIO_2027,
+    tipo: 'regulamentacao',
+    data: '2026-12-15',
+    termos: [
+      'Ato Conjunto RFB CGIBS 15 2026',
+      'recolhimento estimado',
+      'saldo estimado',
+      'CBS IBS 2027',
+      'janeiro outubro 2027',
+      'prazo saldo definitivo',
+      'dispensa recolhimento estimado',
+      'split payment',
+    ],
+  });
 
   for (const impacto of impactosReforma) {
     base.push({
