@@ -178,6 +178,7 @@ export function hashCreditoPresumidoCalculado(): string {
 
 const HASH_NCM_REGISTRADO = NCM_OFICIAL.hashConteudo;
 const HASH_CLASSIFICACAO_REGISTRADO = CLASSIFICACAO_TRIBUTARIA_OFICIAL.hashConteudo;
+const HASH_CREDITO_PRESUMIDO_REGISTRADO = CREDITO_PRESUMIDO_OFICIAL.hashConteudo;
 
 export const REGISTRO_TABELAS_OFICIAIS: RegistroTabelaOficial[] = [
   {
@@ -462,6 +463,55 @@ export function verificarIntegridadeTabelas(): ResultadoIntegridadeTabelas {
   if (!dataIsoValida(CLASSIFICACAO_TRIBUTARIA_OFICIAL.publicadoEm)) errosClassificacao.push('Data de publicação da classificação inválida.');
   if (!/^https:\/\//.test(CLASSIFICACAO_TRIBUTARIA_OFICIAL.fonteUrl)) errosClassificacao.push('URL da classificação não usa HTTPS.');
 
+  const errosCreditoPresumido: string[] = [];
+  const creditosVistos = new Set<string>();
+  let codigoAnterior = 0;
+  for (const item of CREDITO_PRESUMIDO_IBSCBS) {
+    const codigo = String(item.codigo);
+    if (!/^\\d{1,3}$/.test(codigo)) errosCreditoPresumido.push('Código cCredPres fora do formato: ' + codigo + '.');
+    if (creditosVistos.has(codigo)) errosCreditoPresumido.push('Código cCredPres duplicado: ' + codigo + '.');
+    creditosVistos.add(codigo);
+    const codigoNumero = Number(codigo);
+    if (codigoNumero <= codigoAnterior) errosCreditoPresumido.push('Códigos cCredPres não estão em ordem numérica crescente.');
+    codigoAnterior = codigoNumero;
+    if (!item.descricao.trim()) errosCreditoPresumido.push('cCredPres sem descrição: ' + codigo + '.');
+    for (const [nome, valor] of [
+      ['apropriaDfe', item.apropriaDfe],
+      ['apropriaEvento', item.apropriaEvento],
+      ['deduzCreditoPresumido', item.deduzCreditoPresumido],
+      ['declaracaoPagamento', item.declaracaoPagamento],
+      ['NFe', item.documentos.nfe],
+      ['NFCe', item.documentos.nfce],
+      ['CTe', item.documentos.cte],
+      ['NFSe', item.documentos.nfse],
+    ] as const) {
+      if (typeof valor !== 'boolean') errosCreditoPresumido.push('Indicador ' + nome + ' inválido no cCredPres ' + codigo + '.');
+    }
+    for (const tributo of ['ibs', 'cbs'] as const) {
+      const vigencia = item[tributo];
+      if (typeof vigencia.aplicavel !== 'boolean') errosCreditoPresumido.push('Aplicabilidade ' + tributo + ' inválida no cCredPres ' + codigo + '.');
+      if (!dataIsoValida(vigencia.inicioVigencia)) errosCreditoPresumido.push('Início de vigência ' + tributo + ' inválido no cCredPres ' + codigo + '.');
+      if (!dataIsoValida(vigencia.fimVigencia)) errosCreditoPresumido.push('Fim de vigência ' + tributo + ' inválido no cCredPres ' + codigo + '.');
+      if (!vigencia.aplicavel && (vigencia.inicioVigencia || vigencia.fimVigencia)) {
+        errosCreditoPresumido.push('Vigência preenchida para ' + tributo + ' não aplicável no cCredPres ' + codigo + '.');
+      }
+      if (vigencia.inicioVigencia && vigencia.fimVigencia && vigencia.fimVigencia < vigencia.inicioVigencia) {
+        errosCreditoPresumido.push('Período de vigência invertido no cCredPres ' + codigo + ' (' + tributo + ').');
+      }
+    }
+    if (!item.ibs.aplicavel && !item.cbs.aplicavel) errosCreditoPresumido.push('cCredPres sem tributo aplicável: ' + codigo + '.');
+  }
+  if (CREDITO_PRESUMIDO_IBSCBS.length !== CREDITO_PRESUMIDO_OFICIAL.totalCodigos) {
+    errosCreditoPresumido.push('Total de cCredPres diferente do metadado: ' + CREDITO_PRESUMIDO_IBSCBS.length + ' ≠ ' + CREDITO_PRESUMIDO_OFICIAL.totalCodigos + '.');
+  }
+  const hashCreditoPresumido = hashCreditoPresumidoCalculado();
+  if (hashCreditoPresumido !== HASH_CREDITO_PRESUMIDO_REGISTRADO) {
+    errosCreditoPresumido.push('Hash do conteúdo cCredPres difere do hash registrado (' + hashCreditoPresumido + ' ≠ ' + HASH_CREDITO_PRESUMIDO_REGISTRADO + ').');
+  }
+  if (!dataIsoValida(CREDITO_PRESUMIDO_OFICIAL.publicadoEm)) errosCreditoPresumido.push('Data de publicação cCredPres inválida.');
+  if (!dataIsoValida(CREDITO_PRESUMIDO_OFICIAL.consultadoEm)) errosCreditoPresumido.push('Data de consulta cCredPres inválida.');
+  if (!/^https:\\/\\//.test(CREDITO_PRESUMIDO_OFICIAL.fonteUrl)) errosCreditoPresumido.push('URL da fonte cCredPres não usa HTTPS.');
+
   const itens: ResultadoVerificacaoTabela[] = [
     {
       id: 'ncm-siscomex',
@@ -478,6 +528,14 @@ export function verificarIntegridadeTabelas(): ResultadoIntegridadeTabelas {
       hashCalculado: hashClassificacao,
       totalEncontrado: CST_IBSCBS.length + CCLASS_TRIB.length,
       erros: errosClassificacao,
+    },
+    {
+      id: 'credito-presumido-ibscbs',
+      ok: errosCreditoPresumido.length === 0,
+      hashRegistrado: HASH_CREDITO_PRESUMIDO_REGISTRADO,
+      hashCalculado: hashCreditoPresumido,
+      totalEncontrado: CREDITO_PRESUMIDO_IBSCBS.length,
+      erros: errosCreditoPresumido,
     },
   ];
   return { ok: itens.every((item) => item.ok), itens };
