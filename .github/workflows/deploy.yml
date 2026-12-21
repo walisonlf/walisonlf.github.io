@@ -51,8 +51,8 @@ jobs:
           SITE_URL: https://wlfsolucoesfiscais.online
           PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
           PUBLIC_IA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/responder-ia
-          # IA generativa permanece desativada; somente a rota independente de
-          # pesquisa pública é embutida, e a interface exige autorização explícita.
+          # Pesquisa pública e resposta assistida são rotas separadas; a interface
+          # exige consentimento específico e de uso único para cada recurso.
 
       - name: Verificar links internos
         run: npm run check:links
