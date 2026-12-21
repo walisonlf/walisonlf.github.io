@@ -34,6 +34,16 @@ test('CI de PR audita dependências de produção antes de validar e publicar', 
   assert.match(workflow, /name: Auditar dependências de produção\s+run: npm audit --omit=dev/);
 });
 
+test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () => {
+  const workflow = ler('.github/workflows/radar.yml');
+  assert.match(workflow, /git status --short -- src\/content\/news\//);
+  assert.match(workflow, /news_changed=true/);
+  assert.match(workflow, /steps\.commit\.outputs\.news_changed == 'true'/);
+  assert.match(workflow, /Registrar coleta sem conteúdo editorial novo/);
+  assert.match(workflow, /atualização de timestamp ou metadados/);
+  assert.doesNotMatch(workflow, /steps\.commit\.outputs\.changed/);
+});
+
 test('saúde do Radar: monitoramento independente é somente leitura e executa o diagnóstico', () => {
   const workflow = ler('.github/workflows/radar-health.yml');
   assert.match(workflow, /schedule:[\s\S]*?workflow_dispatch:/);
