@@ -227,6 +227,27 @@ export const REGISTRO_TABELAS_OFICIAIS: RegistroTabelaOficial[] = [
 
 export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
   {
+    id: 'nfe-rtc-nt-2025-002-v1-61',
+    nome: 'Nota Técnica 2025.002 v1.61 — regras de validação RTC da NF-e/NFC-e',
+    orgao: 'Portal Nacional da NF-e — Receita Federal e CGIBS',
+    url: 'https://www.nfe.fazenda.gov.br/PORTal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=04BIflQt1aY%3D',
+    situacao: 'estrutural',
+    motivo: 'A NT 2025.002 v1.61 foi publicada em 09/12/2026 e ajustou regras de validação da versão 1.60. A WLF lê estruturalmente NF-e modelo 55 e extrai grupos selecionados, mas não implementa o conjunto completo de regras da NT, não valida integralmente XSD nem reproduz o autorizador da SEFAZ.',
+    usoAtual: 'A leitura WLF serve para conferência preliminar de campos selecionados. Não certifica a validade fiscal do XML, não substitui testes do emissor/SEFAZ e não cobre NFC-e modelo 65.',
+    verificadoEm: '2026-12-21',
+  },
+  {
+    id: 'nfe-split-nt-2026-006-v1-02',
+    nome: 'Nota Técnica 2026.006 v1.02 — vinculação entre NF-e e transação financeira',
+    orgao: 'Portal Nacional da NF-e — Receita Federal e CGIBS',
+    url: 'https://www.nfe.fazenda.gov.br/PORTal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=04BIflQt1aY%3D',
+    situacao: 'nao-integrada',
+    motivo: 'A NT 2026.006 v1.02, publicada em 02/12/2026, especifica a vinculação entre NF-e e transação financeira sujeita ao split payment. A WLF não implementa essa vinculação, conciliação por documento/pagamento nem os eventos e integrações operacionais correspondentes.',
+    usoAtual: 'A calculadora Split Payment faz somente estimativa educativa de capital de giro com premissas informadas. Não processa transações, não concilia recebimentos por NF-e e não simula a execução técnica da NT 2026.006.',
+    verificadoEm: '2026-12-21',
+  },
+  {
+    id: 'imposto-seletivo-classificacao',  {
     id: 'imposto-seletivo-classificacao',
     nome: 'Informe Técnico 2026.004 v1.00 — classificação tributária e indicadores CST do Imposto Seletivo',
     orgao: 'Portal Nacional da NF-e — Receita Federal e ENCAT',
@@ -292,9 +313,9 @@ export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
     orgao: 'Ministério da Fazenda — Portal NFS-e',
     url: 'https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/',
     situacao: 'nao-integrada',
-    motivo: 'A documentação atual de produção, modificada em 18/12/2026, informa dois endpoints paralelos: leiaute 1.01 (NT004+NT007) e 1.02 (NT009). A WLF ainda não implementa validação local por XSD, regras de negócio ou grupos IBS/CBS da NFS-e; os artefatos de homologação não são tratados como produção.',
-    usoAtual: 'A leitura local atual cobre XML de NF-e modelo 55; NFS-e não é validada nesta versão. O monitoramento distingue documentação de produção de material de homologação.',
-    verificadoEm: '2026-12-19',
+    motivo: 'A documentação de produção, modificada em 18/12/2026, confirma dois endpoints paralelos: leiaute 1.01 (NT004+NT007) e 1.02 (NT009), com esquemas XSD e anexos específicos por versão. As Releases 1, 2 e 3 da NT009 passaram a produção em 08/12/2026. A WLF ainda não implementa validação local dos XSD, regras de negócio ou grupos IBS/CBS da NFS-e; material de homologação não é tratado como produção.',
+    usoAtual: 'A leitura local atual cobre somente XML de NF-e modelo 55; NFS-e não é validada nesta versão. A WLF não escolhe nem mistura endpoints 1.01 e 1.02 e não valida os XSD ou anexos específicos de produção.',
+    verificadoEm: '2026-12-21',
   },
   {
     id: 'nfse-anexo-c-indop-ibscbs',
