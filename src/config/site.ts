@@ -41,9 +41,14 @@ export const site = {
   atendimento:
     'Atendimento presencial na região, mediante agendamento, e remoto para empresas de todo o Brasil',
 
-  /** Endereço e CNPJ não foram fornecidos: permanecem nulos e não são exibidos. */
+  /** Dados cadastrais informados pelo titular da empresa. O endereço residencial não é publicado. */
+  razaoSocial: 'WLF SOLUCOES FISCAIS',
+  cnpj: '70.790.875/0001-10',
+  porte: 'Microempresa (ME)',
+  estabelecimento: 'Matriz',
+  dataAbertura: '2026-12-21',
+  dataAberturaExibicao: '21/12/2026',
   endereco: null as string | null,
-  cnpj: null as string | null,
 
   radar: {
     nome: 'WLF Radar Tributário',
