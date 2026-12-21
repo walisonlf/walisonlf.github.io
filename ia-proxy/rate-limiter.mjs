@@ -2,7 +2,7 @@
  * Core do limitador persistente. Não depende do runtime Cloudflare para poder
  * ser testado com uma implementação SQL determinística.
  */
-const ROTAS_VALIDAS = new Set(['pesquisa', 'assistente-ia']);
+const ROTAS_VALIDAS = new Set(['pesquisa', 'assistente-ia', 'assistente-ia-dia']);
 
 export function validarEntradaRateLimit(body) {
   if (
