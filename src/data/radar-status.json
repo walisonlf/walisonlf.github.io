@@ -1,9 +1,9 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-20T19:19:52.019Z",
-  "ultimaExecucaoOk": "2026-12-20T19:19:52.019Z",
+  "ultimaTentativa": "2026-12-21T00:23:39.066Z",
+  "ultimaExecucaoOk": "2026-12-21T00:23:39.066Z",
   "itensDeduplicados": 97,
-  "totalNovos": 4,
+  "totalNovos": 0,
   "motor": "classificacao_deterministica",
   "geracaoExterna": false,
   "ia": {
@@ -19,7 +19,7 @@
       "ok": true,
       "itensLidos": 6,
       "itensNovos": 0,
-      "duracaoMs": 1135,
+      "duracaoMs": 797,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -29,8 +29,8 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 8,
-      "itensNovos": 1,
-      "duracaoMs": 1253,
+      "itensNovos": 0,
+      "duracaoMs": 977,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -41,7 +41,7 @@
       "ok": true,
       "itensLidos": 18,
       "itensNovos": 0,
-      "duracaoMs": 1656,
+      "duracaoMs": 943,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -52,7 +52,7 @@
       "ok": true,
       "itensLidos": 16,
       "itensNovos": 0,
-      "duracaoMs": 1031,
+      "duracaoMs": 1071,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -63,7 +63,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 206,
+      "duracaoMs": 166,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -74,7 +74,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 1027,
+      "duracaoMs": 1018,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -85,7 +85,7 @@
       "ok": true,
       "itensLidos": 14,
       "itensNovos": 0,
-      "duracaoMs": 464,
+      "duracaoMs": 342,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     },
@@ -95,8 +95,8 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 10,
-      "itensNovos": 3,
-      "duracaoMs": 1496,
+      "itensNovos": 0,
+      "duracaoMs": 508,
       "erro": null,
       "observacao": "Feed RSS oficial da seção Tributário (análise jurídica complementar; sem coleta da página do artigo e sem reprodução do texto integral)."
     }
