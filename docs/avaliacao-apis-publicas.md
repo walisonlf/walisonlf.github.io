@@ -58,3 +58,29 @@ A integração deve permanecer desabilitada até haver credenciamento, contrato 
 - Conecta GOV.BR: [Catálogo de APIs](https://www.gov.br/conecta/catalogo/).
 - ChelfoAPI: [Catálogo de APIs](https://www.chelfoapi.com/#catalogo).
 - GitHub: [public-apis/public-apis](https://github.com/public-apis/public-apis).
+
+## Atualização de prioridades — 21/12/2026
+
+Nova conferência do Portal Nacional da NF-e identificou duas frentes oficiais que devem entrar no próximo ciclo de dados fiscais:
+
+### CFOP — Informe Técnico 2023.002 v.2.10
+
+- Publicação identificada no Portal Nacional da NF-e em 04/09/2026.
+- A versão 2.10 acrescenta as colunas **Título** e **Descrição**; a versão 2.00 já havia acrescentado o indicador **indExcIBSCBS**, relacionado às operações de NF-e de contribuinte exclusivo de IBS/CBS previstas na NT 2026.007.
+- A tabela também contém início/fim de vigência e indicadores de permissão/uso em documentos fiscais eletrônicos (por exemplo, indNFe, indComunica, indTransp, indDevol, indRetor, indAnula, indRemes e indComb).
+- As colunas Título e Descrição são informativas: o próprio informe esclarece que não alteram os indicadores nem criam hipóteses de uso. Em divergência textual, prevalece o Convênio SINIEF s/nº e suas alterações.
+- **Próxima ação:** obter a planilha oficial associada ao informe, preservar arquivo original, versão, data e SHA-256; conferir cabeçalhos, códigos, datas e indicadores; criar parser com testes e só então substituir qualquer validação parcial de CFOP.
+- Até concluir essa cadeia, o Analisador Fiscal deve continuar descrevendo CFOP como verificação estrutural/contextual parcial — nunca como validação integral de existência, vigência e permissão.
+
+### Imposto Seletivo — Informe Técnico 2026.004 v.1.00
+
+- O Portal Nacional da NF-e lista, com publicação em 18/12/2026, as tabelas **cClassTribIS/CSTIS** e **NCMIS**.
+- O informe descreve duas planilhas próprias: uma com as abas cClassIS e CSTIS; outra com a aba NCM × EXTIPI.
+- A tabela cClassTribIS relaciona hipótese legal, CST-IS, código, descrição, fundamento, NCM aplicável, tipo de alíquota, pIS e pRedIS, entre outros campos.
+- A tabela NCMIS identifica os NCM sujeitos ao Imposto Seletivo e deve ser interpretada em conjunto com a classificação tributária e a legislação aplicável.
+- **Próxima ação:** baixar as duas planilhas oficiais, verificar estrutura e integridade, mapear relações entre NCMIS e cClassTribIS, registrar hash e metadados, criar validadores de código e vigência com testes. Não inferir incidência, alíquota ou enquadramento apenas pelo prefixo NCM.
+- Não publicar classificador automático até haver conferência jurídica e técnica das regras e dos dados; primeiro entregar consulta de referência com fonte, versão, limitações e data de revisão.
+
+### Critério de publicação
+
+Nenhuma tabela será declarada integrada apenas com base no título de uma página ou no texto do informe. A integração exige o arquivo oficial efetivamente obtido, estrutura legível, contagem e unicidade verificadas, hash calculado, amostras conferidas contra a fonte, testes automatizados e monitoramento de atualização. Se o arquivo oficial não puder ser obtido, a página deve informar a limitação e manter o validador parcial existente.
