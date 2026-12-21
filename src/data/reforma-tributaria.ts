@@ -83,6 +83,8 @@ export const cronogramaReforma = [
       'PIS e Cofins extintos em 01/01/2027.',
       'CBS-padrão de 10,4% em 2027: referência de 10,5% fixada pela Resolução do Senado nº 61/2026, reduzida em 0,1 p.p.',
       'Imposto Seletivo: o Capítulo IV da Lei 15.588/2026 produz efeitos a partir de 02/02/2027 (art. 40, III).',
+      'NF-e/NFC-e: NT 2026.013 v1.00 prevê campos do IS em produção a partir de 02/02/2027 e regras de validação em produção a partir de 15/03/2027; cronograma técnico distinto da vigência legal.',
+
       'Split payment com implementação gradual, observado o escopo e os procedimentos dos atos e normas técnicas aplicáveis; não há afirmação genérica de facultatividade.',
       'Regime transitório do Ato Conjunto RFB/CGIBS nº 15/2026 para períodos de apuração de janeiro a outubro de 2027: recolhimento estimado no mês seguinte, com dispensa condicionada ao pagamento integral no prazo do ato; não se confunde com split payment e não alcança importação de bens materiais.',
     ],
@@ -369,9 +371,14 @@ export const fontesOficiais = [
     descricao: 'Regime transitório de recolhimento da CBS e do IBS para períodos de apuração de janeiro a outubro de 2027.',
   },
   {
-    nome: 'Portal Nacional da NF-e — Informes Técnicos vigentes',
-    url: 'https://www.nfe.fazenda.gov.br/portaL/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=hXzemuyNHW4%3D',
-    descricao: 'Notas técnicas e tabelas oficiais dos documentos fiscais eletrônicos, incluindo o IT 2026.004 v1.00 sobre classificação e indicadores CST do Imposto Seletivo, publicado em 18/12/2026.',
+    nome: 'NF-e — Informe Técnico 2026.004 v1.00 (tabelas do Imposto Seletivo)',
+    url: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=7%2FpL4JcNqWM%3D',
+    descricao: 'Tabelas cClassTribIS (cClassIS e CSTIS) e NCMIS (NCM × EXTIPI), publicadas em 18/12/2026.',
+  },
+  {
+    nome: 'NF-e/NFC-e — Nota Técnica 2026.013 v1.00 (Imposto Seletivo)',
+    url: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D',
+    descricao: 'Leiaute e regras de validação do IS. Campos em produção previstos para 02/02/2027 e regras de validação para 15/03/2027.',
   },
   {
     nome: 'Portal Nacional da NF-e',
