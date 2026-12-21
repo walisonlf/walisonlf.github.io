@@ -75,6 +75,7 @@ Nova conferência do Portal Nacional da NF-e identificou duas frentes oficiais q
 ### Imposto Seletivo — Informe Técnico 2026.004 v.1.00
 
 - O Portal Nacional da NF-e lista, com publicação em 18/12/2026, as tabelas **cClassTribIS/CSTIS** e **NCMIS**.
+- O IT 2026.004 v.1.00 informa homologação prevista para **21/01/2027** e produção prevista para **02/02/2027**. Portanto, em 21/12/2026, essas tabelas devem ser tratadas como referência publicada para preparação, não como validação produtiva já vigente.
 - O informe descreve duas planilhas próprias: uma com as abas cClassIS e CSTIS; outra com a aba NCM × EXTIPI.
 - A tabela cClassTribIS relaciona hipótese legal, CST-IS, código, descrição, fundamento, NCM aplicável, tipo de alíquota, pIS e pRedIS, entre outros campos.
 - A tabela NCMIS identifica os NCM sujeitos ao Imposto Seletivo e deve ser interpretada em conjunto com a classificação tributária e a legislação aplicável.
