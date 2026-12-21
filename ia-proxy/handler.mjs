@@ -98,7 +98,7 @@ function validarTrechosPublicos(value) {
     let url = '';
     try {
       const parsed = new URL(String(item.url ?? ''));
-      if (parsed.protocol !== 'https:') throw new Error('protocol');
+      if (parsed.protocol !== 'https:' || parsed.username || parsed.password || (parsed.port && parsed.port !== '443')) throw new Error('protocol');
       const host = parsed.hostname.toLowerCase();
       const wlf = host === 'wlfsolucoesfiscais.online' || host === 'www.wlfsolucoesfiscais.online';
       const externa = classificarUrl(parsed.href);
@@ -110,6 +110,9 @@ function validarTrechosPublicos(value) {
     if (!id || !titulo || !orgao || !trecho || trecho.length < 25
       || (!/^\d{4}-\d{2}-\d{2}$/.test(data) && data !== 'Data não informada')) {
       return { ok: false, mensagem: 'Um dos trechos está incompleto ou contém data inválida.' };
+    }
+    if (contemDadoPessoal(id + ' ' + titulo + ' ' + orgao + ' ' + trecho)) {
+      return { ok: false, mensagem: 'Um trecho contém identificador pessoal reconhecível e não pode ser enviado à IA.' };
     }
     if (vistos.has(id)) return { ok: false, mensagem: 'Há trechos duplicados na seleção.' };
     vistos.add(id);
