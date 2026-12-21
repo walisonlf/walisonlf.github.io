@@ -24,6 +24,7 @@
     "tabelas:verificar": "node scripts/tabelas/verificar-tabelas.mjs",
     "tabelas:atualizar-ncm": "node scripts/tabelas/atualizar-ncm.mjs",
     "tabelas:atualizar-classificacao": "node scripts/tabelas/atualizar-classificacao.mjs",
+    "tabelas:atualizar-credito-presumido": "node scripts/tabelas/atualizar-credito-presumido.mjs",
     "fontes:monitorar": "node scripts/tabelas/monitorar-fontes.mjs"
   },
   "dependencies": {

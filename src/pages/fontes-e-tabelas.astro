@@ -9,6 +9,7 @@ import {
   verificarIntegridadeTabelas,
 } from '../lib/assistente/registro-tabelas';
 import { FONTES_TABELAS_OFICIAIS } from '../lib/assistente/tabelas-oficiais';
+import { CREDITO_PRESUMIDO_IBSCBS, CREDITO_PRESUMIDO_OFICIAL } from '../data/tabelas/credito-presumido-oficial';
 import { auditarFontesReferencia } from '../lib/assistente/fontes';
 
 const integridade = verificarIntegridadeTabelas();
@@ -17,12 +18,18 @@ const itensPorId = new Map(integridade.itens.map((item) => [item.id, item]));
 const fontesPorId: Record<string, string | undefined> = {
   'ncm-siscomex': FONTES_TABELAS_OFICIAIS.ncm.url,
   'classificacao-tributaria-rt': FONTES_TABELAS_OFICIAIS.classificacao.url,
+  'credito-presumido-ibscbs': FONTES_TABELAS_OFICIAIS.creditoPresumido.url,
 };
 
 function formatarData(valor: string | null): string {
   if (!valor) return 'não informada';
   const partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(valor);
   return partes ? partes[3] + '/' + partes[2] + '/' + partes[1] : valor;
+}
+
+function formatarVigencia(aplicavel: boolean, inicio: string | null): string {
+  if (!aplicavel) return 'Não aplicável';
+  return inicio ? 'Aplicável desde ' + formatarData(inicio) : 'Aplicável; início não informado na fonte';
 }
 
 const dataConsultaMaisRecente = REGISTRO_TABELAS_OFICIAIS
@@ -135,6 +142,66 @@ const dataConsultaMaisRecente = REGISTRO_TABELAS_OFICIAIS
 
   <section class="section" style="padding-top: 0">
     <div class="container">
+      <article class="card card--bordered">
+        <span class="card__kicker">Consulta local estruturada</span>
+        <h2>Crédito presumido IBS/CBS — cCredPres</h2>
+        <p>
+          Snapshot da tabela pública do Portal da Conformidade Fácil, referência IT 2025.002 v1.70,
+          publicada em 01/10/2026. A WLF apresenta os 13 códigos, seus indicadores, documentos e
+          vigências separados para IBS e CBS. A presença de um código não comprova direito ao crédito,
+          não calcula valores e não substitui a análise da LC 214/2025 e da hipótese legal aplicável.
+        </p>
+        <div style="overflow-x: auto; margin-top: 1rem">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Descrição oficial</th>
+                <th scope="col">Documentos indicados</th>
+                <th scope="col">Vigência IBS</th>
+                <th scope="col">Vigência CBS</th>
+                <th scope="col">Apropriação / dedução</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CREDITO_PRESUMIDO_IBSCBS.map((item) => {
+                const documentos = Object.entries(item.documentos)
+                  .filter(([, permitido]) => permitido)
+                  .map(([documento]) => documento.toUpperCase())
+                  .join(', ') || 'Nenhum indicado';
+                return (
+                  <tr>
+                    <th scope="row">{item.codigo}</th>
+                    <td>{item.descricao}</td>
+                    <td>{documentos}</td>
+                    <td>{formatarVigencia(item.ibs.aplicavel, item.ibs.inicioVigencia)}</td>
+                    <td>{formatarVigencia(item.cbs.aplicavel, item.cbs.inicioVigencia)}</td>
+                    <td>
+                      DFE: {item.apropriaDfe ? 'Sim' : 'Não'} · Evento: {item.apropriaEvento ? 'Sim' : 'Não'} ·
+                      Deduz: {item.deduzCreditoPresumido ? 'Sim' : 'Não'} · Declaração: {item.declaracaoPagamento ? 'Sim' : 'Não'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top: 0.75rem">
+          Versão {CREDITO_PRESUMIDO_OFICIAL.versao} · Publicação {formatarData(CREDITO_PRESUMIDO_OFICIAL.publicadoEm)} ·
+          Consulta {formatarData(CREDITO_PRESUMIDO_OFICIAL.consultadoEm)} · {CREDITO_PRESUMIDO_OFICIAL.totalCodigos} códigos ·
+          hash SHA-256 {CREDITO_PRESUMIDO_OFICIAL.hashConteudo}
+        </p>
+        <p>
+          <a href={CREDITO_PRESUMIDO_OFICIAL.fonteUrl} target="_blank" rel="noopener noreferrer">
+            Abrir tabela oficial no Portal da Conformidade Fácil <Icon name="link" size={14} />
+          </a>
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top: 0">
+    <div class="container">
       <div class="card card--gold-top">
         <span class="card__kicker">Fontes ainda não integradas como base estruturada</span>
         <h2>O que a plataforma ainda não confere automaticamente</h2>
@@ -196,6 +263,7 @@ const dataConsultaMaisRecente = REGISTRO_TABELAS_OFICIAIS
         <ul>
           <li><strong>NCM:</strong> coleta do JSON oficial do Portal Único Siscomex em dry-run; gravação apenas após revisão e com verificação de integridade.</li>
           <li><strong>Classificação IBS/CBS:</strong> extração do bloco JSON da página oficial do Portal DF-e SVRS; diferenças de redação não são gravadas sem confirmação expressa.</li>
+          <li><strong>Crédito presumido IBS/CBS (cCredPres):</strong> snapshot estruturado de 13 códigos da página pública oficial, com indicadores e vigências separadas; o atualizador compara a fonte em dry-run e não grava alterações sem versão, ato, data e revisão.</li>
           <li><strong>CFOP, SPED e NFS-e:</strong> monitoramento somente leitura das páginas oficiais, sem coleta estruturada automática.</li>
           <li><strong>Radar Tributário:</strong> coleta de notícias em modo separado, com revisão editorial antes de publicar.</li>
         </ul>

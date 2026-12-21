@@ -258,6 +258,7 @@ export const FONTES_REFERENCIA: FonteRastreavel[] = [
   },
   { ...FONTES_TABELAS_OFICIAIS.ncm },
   { ...FONTES_TABELAS_OFICIAIS.classificacao },
+  { ...FONTES_TABELAS_OFICIAIS.creditoPresumido },
 ];
 
 /** Retorna fontes oficiais gerais relacionadas aos termos do tema. */

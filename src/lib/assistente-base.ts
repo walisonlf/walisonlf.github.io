@@ -11,6 +11,7 @@ import { planos } from '../config/planos.ts';
 import { departamentosCentral } from '../data/central-inteligencia.ts';
 import { guias } from '../data/guias.ts';
 import { conteudoGuias } from '../data/guias-conteudo.ts';
+import { CREDITO_PRESUMIDO_IBSCBS, CREDITO_PRESUMIDO_OFICIAL } from '../data/tabelas/credito-presumido-oficial.ts';
 import {
   cronogramaReforma,
   impactosReforma,
@@ -75,8 +76,8 @@ const FONTE_NT_IS_2026_013 = {
 };
 
 const FONTE_CRED_PRESUMIDO = {
-  nome: 'Portal Nacional da NF-e — Tabela de Código de Crédito Presumido IBS/CBS (cCredPres)',
-  url: 'https://www.nfe.fazenda.gov.br/Portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=hXzemuyNHW4%3D',
+  nome: 'Portal da Conformidade Fácil — Tabela de Crédito Presumido IBS/CBS (cCredPres)',
+  url: CREDITO_PRESUMIDO_OFICIAL.fonteUrl,
 };
 
 function limitarTexto(texto: string, max = LIMITE_TEXTO_BASE): string {
@@ -144,28 +145,55 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
     termos: ['reforma tributária', 'IBS', 'CBS', 'Imposto Seletivo', 'transição', '2026', '2027', '2033'],
   });
 
-  // Código de crédito presumido: fonte localizada, tabela ainda não integrada ao motor local.
-  base.push({
-    id: 'reforma-codigo-credito-presumido-ibscbs',
-    titulo: 'Código de Crédito Presumido do IBS e da CBS (cCredPres) — tabela ainda não integrada',
-    texto: limitarTexto(
-      'O Portal Nacional da NF-e lista uma tabela específica de Código de Crédito Presumido do IBS e da CBS (cCredPres), referente ao IT 2025.002 v1.70 e publicada em 01/10/2026. Essa tabela tem versão própria, diferente da tabela CST/cClassTrib IBS/CBS IT 2025.002 v1.71 publicada em 30/10/2026. A WLF ainda não integrou cCredPres, não valida os códigos e não determina direito a crédito presumido. Para aplicar, consulte a tabela oficial, a hipótese legal, os requisitos, a operação e a vigência. Não deduza código cCredPres a partir do CST ou cClassTrib.',
-    ),
-    href: '/fontes-e-tabelas',
-    fonteNome: 'Portal Nacional da NF-e — Tabela cCredPres',
-    fonteUrl: '/fontes-e-tabelas',
-    fonteOficial: FONTE_CRED_PRESUMIDO,
-    tipo: 'regulamentacao',
-    data: '2026-10-01',
-    termos: [
-      'cCredPres',
-      'c cred pres',
-      'código de crédito presumido',
-      'crédito presumido IBS CBS',
-      'tabela de crédito presumido',
-      'IT 2025.002 v1.70',
-    ],
-  });
+  // Tabela oficial cCredPres: recuperação por código, com indicadores e vigências do portal.
+  for (const credito of CREDITO_PRESUMIDO_IBSCBS) {
+    const artigo = credito.descricao.match(/art\.\s*(\d+)/i)?.[1];
+    const documentos = Object.entries(credito.documentos)
+      .filter(([, aplicavel]) => aplicavel)
+      .map(([documento]) => documento.toUpperCase())
+      .join(', ') || 'nenhum indicado';
+    const resumoVigencia = (sigla: 'IBS' | 'CBS', dados: typeof credito.ibs) => {
+      if (!dados.aplicavel) return sigla + ': não aplicável';
+      const inicio = dados.inicioVigencia
+        ? dados.inicioVigencia.split('-').reverse().join('/')
+        : 'início não informado';
+      return sigla + ': aplicável desde ' + inicio + ', fim indeterminado';
+    };
+    const indicadores = [
+      'Apropria DFE ' + (credito.apropriaDfe ? 'Sim' : 'Não'),
+      'Apropria Evento ' + (credito.apropriaEvento ? 'Sim' : 'Não'),
+      'Deduz Crédito Presumido ' + (credito.deduzCreditoPresumido ? 'Sim' : 'Não'),
+      'Declaração de Pagamento ' + (credito.declaracaoPagamento ? 'Sim' : 'Não'),
+    ].join('/');
+    base.push({
+      id: 'credito-presumido-' + credito.codigo,
+      titulo: 'Crédito presumido IBS/CBS — cCredPres ' + credito.codigo,
+      texto: limitarTexto(
+        'cCredPres ' + credito.codigo + '. Descrição: ' + credito.descricao +
+        ' Indicadores (DFE/evento/deduz/pagamento): ' + indicadores +
+        '. Documentos: ' + documentos + '. ' +
+        resumoVigencia('IBS', credito.ibs) + '. ' + resumoVigencia('CBS', credito.cbs) +
+        '. A presença do código não comprova direito ao crédito; confira a hipótese legal, a operação, o documento e os requisitos de apropriação.',
+      ),
+      href: '/fontes-e-tabelas',
+      fonteNome: 'Portal da Conformidade Fácil — Tabela cCredPres ' + CREDITO_PRESUMIDO_OFICIAL.versao,
+      fonteUrl: '/fontes-e-tabelas',
+      fonteOficial: FONTE_CRED_PRESUMIDO,
+      tipo: 'regulamentacao',
+      data: CREDITO_PRESUMIDO_OFICIAL.publicadoEm,
+      termos: [
+        'cCredPres',
+        'c cred pres',
+        'crédito presumido IBS CBS',
+        'código ' + credito.codigo,
+        'cCredPres ' + credito.codigo,
+        'crédito presumido código ' + credito.codigo,
+        ...(artigo ? ['art. ' + artigo] : []),
+        credito.descricao,
+        'IT 2025.002 v1.70',
+      ],
+    });
+  }
 
   for (const tributo of tributosReforma) {
     base.push({

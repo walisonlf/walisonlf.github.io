@@ -6,7 +6,9 @@ import {
   REGISTRO_TABELAS_OFICIAIS,
   conteudoHashClassificacao,
   conteudoHashNcm,
+  conteudoHashCreditoPresumido,
   hashClassificacaoCalculado,
+  hashCreditoPresumidoCalculado,
   hashIntegridade,
   hashNcmCalculado,
   verificarIntegridadeTabelas,
@@ -16,19 +18,22 @@ import {
   consultarCClassTribOficial,
   consultarCstIbsCbsOficial,
   consultarNcmOficial,
+  consultarCreditoPresumidoOficial,
   normalizarCodigoFiscal,
   resumoClassificacaoOficial,
   resumoNcmOficial,
+  resumoCreditoPresumidoOficial,
   versaoClassificacaoOficial,
   verificarIntegridadeTabelasOficiais,
 } from '../src/lib/assistente/tabelas-oficiais.ts';
 import { CLASSIFICACAO_TRIBUTARIA_OFICIAL, CST_IBSCBS, CCLASS_TRIB } from '../src/data/tabelas/classificacao-tributaria-oficial.ts';
 import { NCM_CODIGOS_BRUTO, NCM_OFICIAL } from '../src/data/tabelas/ncm-oficial.ts';
+import { CREDITO_PRESUMIDO_IBSCBS, CREDITO_PRESUMIDO_OFICIAL } from '../src/data/tabelas/credito-presumido-oficial.ts';
 
-test('Tabelas oficiais: NCM e classificação tributária passam na verificação de integridade', () => {
+test('Tabelas oficiais: NCM, classificação e cCredPres passam na verificação de integridade', () => {
   const integridade = verificarIntegridadeTabelas();
   assert.equal(integridade.ok, true);
-  assert.equal(integridade.itens.length, 2);
+  assert.equal(integridade.itens.length, 3);
   for (const item of integridade.itens) {
     assert.equal(item.ok, true, item.id + ': ' + item.erros.join(' | '));
     assert.deepEqual(item.erros, []);
@@ -40,6 +45,10 @@ test('Tabelas oficiais: NCM e classificação tributária passam na verificaçã
   assert.equal(ncm?.totalEncontrado, NCM_OFICIAL.totalCodigos);
   const classificacao = integridade.itens.find((item) => item.id === 'classificacao-tributaria-rt');
   assert.equal(classificacao?.totalEncontrado, 191);
+  const credito = integridade.itens.find((item) => item.id === 'credito-presumido-ibscbs');
+  assert.equal(credito?.totalEncontrado, 13);
+  assert.equal(CREDITO_PRESUMIDO_IBSCBS.length, CREDITO_PRESUMIDO_OFICIAL.totalCodigos);
+  assert.equal(credito?.hashRegistrado, CREDITO_PRESUMIDO_OFICIAL.hashConteudo);
   assert.equal(CST_IBSCBS.length, 18);
   assert.equal(CCLASS_TRIB.length, 173);
   assert.ok(verificarIntegridadeTabelasOficiais().ok);
@@ -52,6 +61,7 @@ test('Tabelas oficiais: hash é determinístico, muda com o conteúdo e está do
   assert.equal(hashIntegridade('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   assert.equal(hashNcmCalculado(), hashIntegridade(conteudoHashNcm()));
   assert.equal(hashClassificacaoCalculado(), hashIntegridade(conteudoHashClassificacao()));
+  assert.equal(hashCreditoPresumidoCalculado(), hashIntegridade(conteudoHashCreditoPresumido()));
   assert.match(ALGORITMO_HASH_TABELAS, /SHA-256/);
   assert.match(ALGORITMO_HASH_TABELAS, /não é assinatura digital/);
   const codigos = conteudoHashNcm().split('\n');
@@ -101,6 +111,28 @@ test('Tabelas oficiais: CST, cClassTrib e vínculo oficial são consultados na v
   assert.equal(CLASSIFICACAO_TRIBUTARIA_OFICIAL.publicadoEm, '2026-10-30');
 });
 
+test('Tabelas oficiais: consulta cCredPres retorna indicadores e vigências sem presumir direito ao crédito', () => {
+  const codigo4 = consultarCreditoPresumidoOficial('4');
+  assert.ok(codigo4);
+  assert.match(codigo4.descricao, /bens móveis usados/i);
+  assert.equal(codigo4.apropriaDfe, true);
+  assert.equal(codigo4.apropriaEvento, true);
+  assert.equal(codigo4.deduzCreditoPresumido, true);
+  assert.equal(codigo4.documentos.nfe, true);
+  assert.equal(codigo4.documentos.nfce, true);
+  assert.equal(codigo4.ibs.aplicavel, true);
+  assert.equal(codigo4.ibs.inicioVigencia, '2027-01-01');
+  assert.equal(codigo4.cbs.inicioVigencia, '2027-01-01');
+  assert.equal(consultarCreditoPresumidoOficial('999'), null);
+  assert.equal(CREDITO_PRESUMIDO_IBSCBS.length, 13);
+  assert.match(resumoCreditoPresumidoOficial(), /13 códigos cCredPres/);
+
+  const codigo8 = consultarCreditoPresumidoOficial('8');
+  assert.equal(codigo8?.ibs.aplicavel, true);
+  assert.equal(codigo8?.ibs.inicioVigencia, null, 'mantém explícito que a fonte não informou o início');
+  assert.equal(codigo8?.cbs.aplicavel, false);
+});
+
 test('Registro central: metadados completos, fontes oficiais e histórico', () => {
   const ids = new Set<string>();
   for (const item of REGISTRO_TABELAS_OFICIAIS) {
@@ -134,10 +166,15 @@ test('Registro central: metadados completos, fontes oficiais e histórico', () =
   assert.equal(cls?.versao, CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao);
   assert.equal(cls?.publicadoEm, CLASSIFICACAO_TRIBUTARIA_OFICIAL.publicadoEm);
   assert.equal(cls?.totalRegistros, 191);
+  const cred = REGISTRO_TABELAS_OFICIAIS.find((item) => item.id === 'credito-presumido-ibscbs');
+  assert.equal(cred?.totalRegistros, 13);
+  assert.equal(cred?.versao, CREDITO_PRESUMIDO_OFICIAL.versao);
+  assert.equal(cred?.hashRegistrado, hashCreditoPresumidoCalculado());
 
   assert.ok(FONTES_OFICIAIS_PENDENTES.length >= 3);
   const pendentes = new Set(FONTES_OFICIAIS_PENDENTES.map((item) => item.id));
   for (const id of ['cfop', 'sped', 'sped-contribuicoes', 'nfse', 'nfse-anexo-c-indop-ibscbs']) assert.ok(pendentes.has(id), id);
+  assert.equal(pendentes.has('credito-presumido-ibscbs-ccredpres'), false, 'cCredPres agora está integrada no snapshot local');
   const spedContrib = FONTES_OFICIAIS_PENDENTES.find((fonte) => fonte.id === 'sped-contribuicoes');
   assert.match(spedContrib?.url ?? '', /gov\.br\/receitafederal/);
   assert.match(spedContrib?.motivo ?? '', /PGE EFD-Contribuições versão 6\.2\.1/);
@@ -167,4 +204,5 @@ test('Fontes das tabelas oficiais carregam versão, datas de consulta, método, 
   }
   assert.equal(FONTES_TABELAS_OFICIAIS.ncm.hashConteudo, hashNcmCalculado());
   assert.equal(FONTES_TABELAS_OFICIAIS.classificacao.hashConteudo, hashClassificacaoCalculado());
+  assert.equal(FONTES_TABELAS_OFICIAIS.creditoPresumido.hashConteudo, hashCreditoPresumidoCalculado());
 });

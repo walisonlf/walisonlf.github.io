@@ -255,20 +255,27 @@ test('assistente: recupera o Ato Conjunto RFB/CGIBS nº 15/2026 e distingue reco
   assert.ok(resultado.fontes.some((fonte) => fonte.url === entrada.fonteOficial?.url));
 });
 
-test('assistente: identifica a tabela cCredPres como versão separada e ainda não integrada', () => {
+test('assistente: não mantém a tabela cCredPres entre fontes ainda não integradas', () => {
   const base = montarBaseAssistente();
-  const entrada = base.find((item) => item.id === 'reforma-codigo-credito-presumido-ibscbs');
-  assert.ok(entrada, 'Referência oficial cCredPres ausente da base local');
-  assert.equal(entrada.tipo, 'regulamentacao');
-  assert.equal(entrada.fonteOficial?.url, 'https://www.nfe.fazenda.gov.br/Portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=hXzemuyNHW4%3D');
-  assert.match(entrada.texto, /v1\.70/);
-  assert.match(entrada.texto, /v1\.71/);
-  assert.match(entrada.texto, /não integrou cCredPres/i);
-  assert.match(entrada.texto, /Não deduza código cCredPres a partir do CST ou cClassTrib/i);
+  assert.equal(base.some((item) => item.id === 'reforma-codigo-credito-presumido-ibscbs'), false);
+  assert.equal(base.filter((item) => item.id.startsWith('credito-presumido-')).length, 13);
+});
 
-  const resultado = buscarNaBase('A WLF consulta código cCredPres de crédito presumido?', base, { limite: 6 });
-  assert.ok(resultado.entradas.some((item) => item.id === 'reforma-codigo-credito-presumido-ibscbs'));
-  assert.ok(resultado.fontes.some((fonte) => fonte.url === entrada.fonteOficial?.url));
+test('assistente: pesquisa os códigos cCredPres com indicadores e vigências da tabela oficial', () => {
+  const base = montarBaseAssistente();
+  assert.equal(base.filter((item) => item.id.startsWith('credito-presumido-')).length, 13);
+  const codigo4 = base.find((item) => item.id === 'credito-presumido-4');
+  assert.ok(codigo4);
+  assert.match(codigo4.titulo, /cCredPres 4/);
+  assert.match(codigo4.texto, /bens móveis usados/i);
+  assert.match(codigo4.texto, /Deduz Crédito Presumido Sim/i);
+  assert.match(codigo4.texto, /IBS: aplicável desde/i);
+  assert.equal(codigo4.fonteOficial?.url, 'https://dfe-portal.svrs.rs.gov.br/CFF/TabelaCreditoPresumido');
+
+  const resultado = buscarNaBase('Quais são os indicadores do código cCredPres 4?', base, { limite: 3 });
+  assert.equal(resultado.encontrou, true);
+  assert.ok(resultado.entradas.some((item) => item.id === 'credito-presumido-4'));
+  assert.ok(resultado.fontes.some((fonte) => fonte.url === codigo4.fonteOficial?.url));
 });
 
 test('assistente: golden cases tributários retornam trecho e fonte oficial', () => {

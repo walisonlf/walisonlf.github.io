@@ -10,6 +10,7 @@ import {
   CST_IBSCBS,
 } from '../../data/tabelas/classificacao-tributaria-oficial.ts';
 import { NCM_CODIGOS_BRUTO, NCM_OFICIAL } from '../../data/tabelas/ncm-oficial.ts';
+import { CREDITO_PRESUMIDO_IBSCBS, CREDITO_PRESUMIDO_OFICIAL } from '../../data/tabelas/credito-presumido-oficial.ts';
 
 export type StatusTabelaOficial = 'vigente' | 'parcial' | 'desatualizada' | 'bloqueada';
 
@@ -21,7 +22,7 @@ export type EntradaHistoricoTabela = {
 };
 
 export type RegistroTabelaOficial = {
-  id: 'ncm-siscomex' | 'classificacao-tributaria-rt';
+  id: 'ncm-siscomex' | 'classificacao-tributaria-rt' | 'credito-presumido-ibscbs';
   nome: string;
   orgao: string;
   url: string;
@@ -157,8 +158,27 @@ export function hashClassificacaoCalculado(): string {
   return hashIntegridade(conteudoHashClassificacao());
 }
 
+export function conteudoHashCreditoPresumido(): string {
+  return JSON.stringify(CREDITO_PRESUMIDO_IBSCBS.map((item) => ({
+    codigo: item.codigo,
+    descricao: item.descricao,
+    apropriaDfe: item.apropriaDfe,
+    apropriaEvento: item.apropriaEvento,
+    deduzCreditoPresumido: item.deduzCreditoPresumido,
+    declaracaoPagamento: item.declaracaoPagamento,
+    documentos: { nfe: item.documentos.nfe, nfce: item.documentos.nfce, cte: item.documentos.cte, nfse: item.documentos.nfse },
+    ibs: { aplicavel: item.ibs.aplicavel, inicioVigencia: item.ibs.inicioVigencia, fimVigencia: item.ibs.fimVigencia },
+    cbs: { aplicavel: item.cbs.aplicavel, inicioVigencia: item.cbs.inicioVigencia, fimVigencia: item.cbs.fimVigencia },
+  })));
+}
+
+export function hashCreditoPresumidoCalculado(): string {
+  return hashIntegridade(conteudoHashCreditoPresumido());
+}
+
 const HASH_NCM_REGISTRADO = NCM_OFICIAL.hashConteudo;
 const HASH_CLASSIFICACAO_REGISTRADO = CLASSIFICACAO_TRIBUTARIA_OFICIAL.hashConteudo;
+const HASH_CREDITO_PRESUMIDO_REGISTRADO = CREDITO_PRESUMIDO_OFICIAL.hashConteudo;
 
 export const REGISTRO_TABELAS_OFICIAIS: RegistroTabelaOficial[] = [
   {
@@ -223,19 +243,41 @@ export const REGISTRO_TABELAS_OFICIAIS: RegistroTabelaOficial[] = [
       'Alíquotas, reduções e regras de crédito não fazem parte desta tabela local.',
     ],
   },
+  {
+    id: 'credito-presumido-ibscbs',
+    nome: 'Tabela de Código de Crédito Presumido IBS/CBS (cCredPres)',
+    orgao: 'Receita Federal e CGIBS · Portal da Conformidade Fácil / SVRS',
+    url: CREDITO_PRESUMIDO_OFICIAL.fonteUrl,
+    versao: CREDITO_PRESUMIDO_OFICIAL.versao,
+    ato: CREDITO_PRESUMIDO_OFICIAL.ato,
+    publicadoEm: CREDITO_PRESUMIDO_OFICIAL.publicadoEm,
+    atualizadoEm: CREDITO_PRESUMIDO_OFICIAL.publicadoEm,
+    consultadoEm: CREDITO_PRESUMIDO_OFICIAL.consultadoEm,
+    vigencia: 'Indicadores e vigências individuais conforme a tabela cCredPres publicada; conferir a hipótese legal e a operação.',
+    status: 'vigente',
+    totalRegistros: CREDITO_PRESUMIDO_OFICIAL.totalCodigos,
+    unidade: 'códigos cCredPres',
+    hashRegistrado: CREDITO_PRESUMIDO_OFICIAL.hashConteudo,
+    algoritmoHash: ALGORITMO_HASH_TABELAS,
+    metodoColeta: 'Extração dos blocos de detalhe, indicadores por DF-e e vigências IBS/CBS da página pública oficial do Portal da Conformidade Fácil / SVRS; script de atualização com dry-run por padrão.',
+    evidencia: 'Portal público exibe 13 códigos cCredPres, descrição, apropriação DFE/evento, dedução, declaração de pagamento, permissões por modelo documental e vigências separadas de IBS/CBS.',
+    historico: [
+      {
+        versao: CREDITO_PRESUMIDO_OFICIAL.versao,
+        data: CREDITO_PRESUMIDO_OFICIAL.publicadoEm,
+        hash: CREDITO_PRESUMIDO_OFICIAL.hashConteudo,
+        observacao: 'Snapshot inicial integrado a partir da página pública oficial; atualização controlada e snapshots anteriores não foram arquivados.',
+      },
+    ],
+    limitacoes: [
+      'A existência do código e seus indicadores publicados não comprovam, isoladamente, direito ao crédito presumido.',
+      'A aplicação depende da hipótese legal, dos requisitos, do adquirente/fornecedor, do documento, da operação e da vigência.',
+      'A WLF não calcula valor de crédito nem substitui a análise da LC 214/2025, regulamentos e atos aplicáveis.',
+    ],
+  },
 ];
 
 export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
-  {
-    id: 'credito-presumido-ibscbs-ccredpres',
-    nome: 'Tabela de Código de Crédito Presumido do IBS e da CBS (cCredPres) — versão 1.70',
-    orgao: 'Portal Nacional da NF-e — Receita Federal e CGIBS',
-    url: 'https://www.nfe.fazenda.gov.br/Portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=hXzemuyNHW4%3D',
-    situacao: 'nao-integrada',
-    motivo: 'O Portal Nacional da NF-e lista a Tabela de Código de Crédito Presumido do IBS e da CBS referente ao IT 2025.002 v1.70, publicada em 01/10/2026. A tabela cCredPres tem versão própria e não deve ser presumida como idêntica à tabela CST/cClassTrib IT 2025.002 v1.71, publicada em 30/10/2026. A WLF ainda não importou o conjunto cCredPres, seus metadados e vínculos, nem validou regras de elegibilidade, vigência ou correspondência com operações.',
-    usoAtual: 'A busca local não consulta nem valida códigos cCredPres e não confirma direito a crédito presumido. O enquadramento depende da hipótese legal, da operação, dos requisitos e da vigência aplicáveis; consulte a tabela e a legislação oficiais.',
-    verificadoEm: '2026-12-21',
-  },
   {
     id: 'nfe-rtc-nt-2025-002-v1-61',
     nome: 'Nota Técnica 2025.002 v1.61 — regras de validação RTC da NF-e/NFC-e',
@@ -421,6 +463,55 @@ export function verificarIntegridadeTabelas(): ResultadoIntegridadeTabelas {
   if (!dataIsoValida(CLASSIFICACAO_TRIBUTARIA_OFICIAL.publicadoEm)) errosClassificacao.push('Data de publicação da classificação inválida.');
   if (!/^https:\/\//.test(CLASSIFICACAO_TRIBUTARIA_OFICIAL.fonteUrl)) errosClassificacao.push('URL da classificação não usa HTTPS.');
 
+  const errosCreditoPresumido: string[] = [];
+  const creditosVistos = new Set<string>();
+  let codigoAnterior = 0;
+  for (const item of CREDITO_PRESUMIDO_IBSCBS) {
+    const codigo = String(item.codigo);
+    if (!/^\d{1,3}$/.test(codigo)) errosCreditoPresumido.push('Código cCredPres fora do formato: ' + codigo + '.');
+    if (creditosVistos.has(codigo)) errosCreditoPresumido.push('Código cCredPres duplicado: ' + codigo + '.');
+    creditosVistos.add(codigo);
+    const codigoNumero = Number(codigo);
+    if (codigoNumero <= codigoAnterior) errosCreditoPresumido.push('Códigos cCredPres não estão em ordem numérica crescente.');
+    codigoAnterior = codigoNumero;
+    if (!item.descricao.trim()) errosCreditoPresumido.push('cCredPres sem descrição: ' + codigo + '.');
+    for (const [nome, valor] of [
+      ['apropriaDfe', item.apropriaDfe],
+      ['apropriaEvento', item.apropriaEvento],
+      ['deduzCreditoPresumido', item.deduzCreditoPresumido],
+      ['declaracaoPagamento', item.declaracaoPagamento],
+      ['NFe', item.documentos.nfe],
+      ['NFCe', item.documentos.nfce],
+      ['CTe', item.documentos.cte],
+      ['NFSe', item.documentos.nfse],
+    ] as const) {
+      if (typeof valor !== 'boolean') errosCreditoPresumido.push('Indicador ' + nome + ' inválido no cCredPres ' + codigo + '.');
+    }
+    for (const tributo of ['ibs', 'cbs'] as const) {
+      const vigencia = item[tributo];
+      if (typeof vigencia.aplicavel !== 'boolean') errosCreditoPresumido.push('Aplicabilidade ' + tributo + ' inválida no cCredPres ' + codigo + '.');
+      if (!dataIsoValida(vigencia.inicioVigencia)) errosCreditoPresumido.push('Início de vigência ' + tributo + ' inválido no cCredPres ' + codigo + '.');
+      if (!dataIsoValida(vigencia.fimVigencia)) errosCreditoPresumido.push('Fim de vigência ' + tributo + ' inválido no cCredPres ' + codigo + '.');
+      if (!vigencia.aplicavel && (vigencia.inicioVigencia || vigencia.fimVigencia)) {
+        errosCreditoPresumido.push('Vigência preenchida para ' + tributo + ' não aplicável no cCredPres ' + codigo + '.');
+      }
+      if (vigencia.inicioVigencia && vigencia.fimVigencia && vigencia.fimVigencia < vigencia.inicioVigencia) {
+        errosCreditoPresumido.push('Período de vigência invertido no cCredPres ' + codigo + ' (' + tributo + ').');
+      }
+    }
+    if (!item.ibs.aplicavel && !item.cbs.aplicavel) errosCreditoPresumido.push('cCredPres sem tributo aplicável: ' + codigo + '.');
+  }
+  if (CREDITO_PRESUMIDO_IBSCBS.length !== CREDITO_PRESUMIDO_OFICIAL.totalCodigos) {
+    errosCreditoPresumido.push('Total de cCredPres diferente do metadado: ' + CREDITO_PRESUMIDO_IBSCBS.length + ' ≠ ' + CREDITO_PRESUMIDO_OFICIAL.totalCodigos + '.');
+  }
+  const hashCreditoPresumido = hashCreditoPresumidoCalculado();
+  if (hashCreditoPresumido !== HASH_CREDITO_PRESUMIDO_REGISTRADO) {
+    errosCreditoPresumido.push('Hash do conteúdo cCredPres difere do hash registrado (' + hashCreditoPresumido + ' ≠ ' + HASH_CREDITO_PRESUMIDO_REGISTRADO + ').');
+  }
+  if (!dataIsoValida(CREDITO_PRESUMIDO_OFICIAL.publicadoEm)) errosCreditoPresumido.push('Data de publicação cCredPres inválida.');
+  if (!dataIsoValida(CREDITO_PRESUMIDO_OFICIAL.consultadoEm)) errosCreditoPresumido.push('Data de consulta cCredPres inválida.');
+  if (!/^https:\/\//.test(CREDITO_PRESUMIDO_OFICIAL.fonteUrl)) errosCreditoPresumido.push('URL da fonte cCredPres não usa HTTPS.');
+
   const itens: ResultadoVerificacaoTabela[] = [
     {
       id: 'ncm-siscomex',
@@ -437,6 +528,14 @@ export function verificarIntegridadeTabelas(): ResultadoIntegridadeTabelas {
       hashCalculado: hashClassificacao,
       totalEncontrado: CST_IBSCBS.length + CCLASS_TRIB.length,
       erros: errosClassificacao,
+    },
+    {
+      id: 'credito-presumido-ibscbs',
+      ok: errosCreditoPresumido.length === 0,
+      hashRegistrado: HASH_CREDITO_PRESUMIDO_REGISTRADO,
+      hashCalculado: hashCreditoPresumido,
+      totalEncontrado: CREDITO_PRESUMIDO_IBSCBS.length,
+      erros: errosCreditoPresumido,
     },
   ];
   return { ok: itens.every((item) => item.ok), itens };
