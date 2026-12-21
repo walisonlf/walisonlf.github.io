@@ -80,11 +80,11 @@ export function lerRegistroCnaeIbge(
   // Mantém fallback para respostas planas de fixtures/consumidores legados.
   const classeBruta = registro.classe;
   const classe = nivelCnae(classeBruta);
-  const grupoBruto = ehObjeto(classeBruta) ? classeBruta.grupo : registro.grupo;
+  const grupoBruto = (ehObjeto(classeBruta) ? classeBruta.grupo : null) ?? registro.grupo;
   const grupo = nivelCnae(grupoBruto);
-  const divisaoBruta = ehObjeto(grupoBruto) ? grupoBruto.divisao : registro.divisao;
+  const divisaoBruta = (ehObjeto(grupoBruto) ? grupoBruto.divisao : null) ?? registro.divisao;
   const divisao = nivelCnae(divisaoBruta);
-  const secaoBruta = ehObjeto(divisaoBruta) ? divisaoBruta.secao : registro.secao;
+  const secaoBruta = (ehObjeto(divisaoBruta) ? divisaoBruta.secao : null) ?? registro.secao;
 
   return {
     codigo,
