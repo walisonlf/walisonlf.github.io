@@ -468,7 +468,7 @@ export function verificarIntegridadeTabelas(): ResultadoIntegridadeTabelas {
   let codigoAnterior = 0;
   for (const item of CREDITO_PRESUMIDO_IBSCBS) {
     const codigo = String(item.codigo);
-    if (!/^\\d{1,3}$/.test(codigo)) errosCreditoPresumido.push('Código cCredPres fora do formato: ' + codigo + '.');
+    if (!/^\d{1,3}$/.test(codigo)) errosCreditoPresumido.push('Código cCredPres fora do formato: ' + codigo + '.');
     if (creditosVistos.has(codigo)) errosCreditoPresumido.push('Código cCredPres duplicado: ' + codigo + '.');
     creditosVistos.add(codigo);
     const codigoNumero = Number(codigo);
@@ -510,7 +510,7 @@ export function verificarIntegridadeTabelas(): ResultadoIntegridadeTabelas {
   }
   if (!dataIsoValida(CREDITO_PRESUMIDO_OFICIAL.publicadoEm)) errosCreditoPresumido.push('Data de publicação cCredPres inválida.');
   if (!dataIsoValida(CREDITO_PRESUMIDO_OFICIAL.consultadoEm)) errosCreditoPresumido.push('Data de consulta cCredPres inválida.');
-  if (!/^https:\\/\\//.test(CREDITO_PRESUMIDO_OFICIAL.fonteUrl)) errosCreditoPresumido.push('URL da fonte cCredPres não usa HTTPS.');
+  if (!/^https:\/\//.test(CREDITO_PRESUMIDO_OFICIAL.fonteUrl)) errosCreditoPresumido.push('URL da fonte cCredPres não usa HTTPS.');
 
   const itens: ResultadoVerificacaoTabela[] = [
     {
