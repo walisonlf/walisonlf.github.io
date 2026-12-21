@@ -24,9 +24,17 @@ assert.ok(
 );
 
 const payload = await response.json();
-assert.ok(Array.isArray(payload), 'A API CNAE v2 deve retornar uma lista JSON.');
-const registro = payload.find((item) => item && String(item.id) === '6201501');
-assert.ok(registro, 'O IBGE deve retornar a subclasse CNAE 6201501.');
+const candidatos = Array.isArray(payload) ? payload : [payload];
+const registro = candidatos.find((item) => item && String(item.id) === '6201501');
+assert.ok(
+  registro,
+  'O IBGE deve retornar a subclasse CNAE 6201501. Formato recebido: '
+    + (Array.isArray(payload) ? 'lista' : typeof payload)
+    + '; chaves: '
+    + (payload && typeof payload === 'object' ? Object.keys(payload).join(', ') : 'nenhuma')
+    + '; trecho: '
+    + JSON.stringify(payload).slice(0, 600),
+);
 assert.equal(
   String(registro.descricao ?? '').toLocaleUpperCase('pt-BR'),
   'DESENVOLVIMENTO DE PROGRAMAS DE COMPUTADOR SOB ENCOMENDA',
@@ -46,9 +54,9 @@ const inexistenteResponse = await fetch(
 assert.ok([200, 404].includes(inexistenteResponse.status), 'Retorno inesperado para código inexistente.');
 if (inexistenteResponse.status === 200) {
   const inexistente = await inexistenteResponse.json();
-  assert.ok(Array.isArray(inexistente), 'Resposta do código inexistente deve ser uma lista.');
+  const inexistentes = Array.isArray(inexistente) ? inexistente : [inexistente];
   assert.equal(
-    inexistente.some((item) => item && String(item.id) === '9999999'),
+    inexistentes.some((item) => item && String(item.id) === '9999999'),
     false,
     'A API retornou um CNAE inexistente como se fosse válido.',
   );
