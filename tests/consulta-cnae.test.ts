@@ -136,7 +136,10 @@ test('CNAE IBGE: busca textual encontra atividades por descrição e atividades 
         },
       },
       observacoes: ['Esta subclasse compreende atividades de desenvolvimento sob encomenda.'],
-      atividades: [{ id: '1', descricao: 'DESENVOLVIMENTO DE APLICATIVO INFORMÁTICO SOB ENCOMENDA' }],
+      atividades: [
+        { id: '1', descricao: 'DESENVOLVIMENTO DE APLICATIVO INFORMÁTICO SOB ENCOMENDA' },
+        { id: '2', descricao: 'DESENVOLVIMENTO DE SOFTWARE SOB ENCOMENDA' },
+      ],
     },
     {
       id: '6202300',
@@ -181,7 +184,6 @@ test('CNAE IBGE: busca textual encontra atividades por descrição e atividades 
 });
 
 test('CNAE IBGE: busca textual exige termos úteis e respeita o limite máximo', () => {
-  const { buscarCnaesPorDescricao } = requireConsultaCnae();
   assert.deepEqual(buscarCnaesPorDescricao([], 'ti'), []);
   assert.deepEqual(buscarCnaesPorDescricao([], 'de e a'), []);
   assert.deepEqual(buscarCnaesPorDescricao('não é lista', 'software'), []);
@@ -191,10 +193,3 @@ test('CNAE IBGE: busca textual exige termos úteis e respeita o limite máximo',
   })), 'software', 99).length, 25);
 });
 
-// Import helper kept synchronous to make the tests deterministic and avoid network calls.
-function requireConsultaCnae() {
-  return {
-    buscarCnaesPorDescricao,
-    urlCatalogoSubclassesCnaeIbge,
-  };
-}
