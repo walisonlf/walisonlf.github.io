@@ -41,7 +41,10 @@ test('calendário: coleção tem ids únicos, datas válidas e fontes http(s)', 
 test('calendário: não repete CBS 2027 como taxa fechada de 2028 nem afirma facultatividade geral', () => {
   const texto = eventosCalendario.map((evento) => evento.titulo + ' ' + evento.descricao).join('\n').toLowerCase();
   assert.doesNotMatch(texto, /10,4% em 2027 e 2028/);
-  assert.doesNotMatch(texto, /split payment[^\n]*facultativo/);
+  const split = eventosCalendario.find((evento) => evento.id === 'reforma-2027-split-payment');
+  assert.ok(split);
+  assert.doesNotMatch(split.titulo, /facultativ/i);
+  assert.match(split.descricao, /não deve ser descrito como genericamente facultativo/i);
   assert.ok(eventosCalendario.some((evento) => evento.id === 'reforma-2027-regime-transitorio-ato-15-2026'));
   const seletivo = eventosCalendario.find((evento) => evento.id === 'reforma-2027-imposto-seletivo');
   assert.ok(seletivo);
