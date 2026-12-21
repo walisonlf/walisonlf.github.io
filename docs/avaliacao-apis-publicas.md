@@ -66,7 +66,7 @@ Nova conferência do Portal Nacional da NF-e identificou duas frentes oficiais q
 ### CFOP — Informe Técnico 2023.002 v.2.10
 
 - Publicação identificada no Portal Nacional da NF-e em 04/09/2026.
-- A versão 2.10 acrescenta as colunas **Título** e **Descrição**; a versão 2.00 já havia acrescentado o indicador **indExcIBSCBS**, relacionado às operações de NF-e de contribuinte exclusivo de IBS/CBS previstas na NT 2026.007.
+- A versão 2.10 acrescenta as colunas **Título** e **Descrição**; a versão 2.00 já havia acrescentado o indicador **indExclBSCBS**, relacionado às operações de NF-e de contribuinte exclusivo de IBS/CBS previstas na NT 2026.007.
 - A tabela também contém início/fim de vigência e indicadores de permissão/uso em documentos fiscais eletrônicos (por exemplo, indNFe, indComunica, indTransp, indDevol, indRetor, indAnula, indRemes e indComb).
 - As colunas Título e Descrição são informativas: o próprio informe esclarece que não alteram os indicadores nem criam hipóteses de uso. Em divergência textual, prevalece o Convênio SINIEF s/nº e suas alterações.
 - **Próxima ação:** obter a planilha oficial associada ao informe, preservar arquivo original, versão, data e SHA-256; conferir cabeçalhos, códigos, datas e indicadores; criar parser com testes e só então substituir qualquer validação parcial de CFOP.
