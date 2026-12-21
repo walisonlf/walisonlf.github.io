@@ -58,7 +58,7 @@ assert.ok(html.includes('data-assistente-ia-gerar'), 'A ação de geração assi
 for (const tipo of ['todas', 'legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'outros']) {
   assert.ok(html.includes('data-assistente-resultado-filtro="' + tipo + '"'), 'Filtro de referência ausente: ' + tipo);
 }
-assert.ok(html.includes('histórico e arquivos nunca são enviados.'), 'A interface deve declarar que histórico e arquivos não são enviados.');
+assert.ok(html.includes('Arquivos, histórico, workspace e dados de clientes não são enviados.'), 'A interface deve declarar que histórico e arquivos não são enviados.');
 console.log('APROVADO: consulta local e leitura local de XML estão disponíveis; pesquisa externa exige autorização explícita.');
 
 // Smoke das páginas públicas de maior circulação: evita que um deploy seja
