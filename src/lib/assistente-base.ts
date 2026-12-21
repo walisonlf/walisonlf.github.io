@@ -147,35 +147,33 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
 
   // Tabela oficial cCredPres: recuperação por código, com indicadores e vigências do portal.
   for (const credito of CREDITO_PRESUMIDO_IBSCBS) {
-    const simNao = (valor: boolean) => valor ? 'Sim' : 'Não';
     const artigo = credito.descricao.match(/art\.\s*(\d+)/i)?.[1];
-    const vigencia = (sigla: 'IBS' | 'CBS', dados: typeof credito.ibs) => {
-      if (!dados.aplicavel) return sigla + ': não aplicável conforme a tabela publicada.';
-      const inicio = dados.inicioVigencia
-        ? 'início em ' + dados.inicioVigencia.split('-').reverse().join('/')
-        : 'início não informado no portal';
-      const fim = dados.fimVigencia
-        ? 'fim em ' + dados.fimVigencia.split('-').reverse().join('/')
-        : 'fim indeterminado no portal';
-      return sigla + ': aplicável, ' + inicio + ', ' + fim + '.';
-    };
     const documentos = Object.entries(credito.documentos)
       .filter(([, aplicavel]) => aplicavel)
       .map(([documento]) => documento.toUpperCase())
-      .join(', ') || 'nenhum modelo indicado';
+      .join(', ') || 'nenhum indicado';
+    const resumoVigencia = (sigla: 'IBS' | 'CBS', dados: typeof credito.ibs) => {
+      if (!dados.aplicavel) return sigla + ': não aplicável';
+      const inicio = dados.inicioVigencia
+        ? dados.inicioVigencia.split('-').reverse().join('/')
+        : 'início não informado';
+      return sigla + ': desde ' + inicio + ', fim indeterminado';
+    };
+    const indicadores = [
+      'DFE ' + (credito.apropriaDfe ? 'Sim' : 'Não'),
+      'evento ' + (credito.apropriaEvento ? 'Sim' : 'Não'),
+      'deduz ' + (credito.deduzCreditoPresumido ? 'Sim' : 'Não'),
+      'declaração ' + (credito.declaracaoPagamento ? 'Sim' : 'Não'),
+    ].join('/');
     base.push({
       id: 'credito-presumido-' + credito.codigo,
       titulo: 'Crédito presumido IBS/CBS — cCredPres ' + credito.codigo,
       texto: limitarTexto(
-        'Código cCredPres: ' + credito.codigo + '. Descrição oficial: ' + credito.descricao +
-        ' Indicadores: apropria DFE = ' + simNao(credito.apropriaDfe) +
-        '; apropria por evento = ' + simNao(credito.apropriaEvento) +
-        '; deduz crédito presumido = ' + simNao(credito.deduzCreditoPresumido) +
-        '; declaração de pagamento = ' + simNao(credito.declaracaoPagamento) +
-        '. Documentos indicados: ' + documentos + '. ' +
-        vigencia('IBS', credito.ibs) + ' ' + vigencia('CBS', credito.cbs) +
-        ' A presença do código e dos indicadores nesta tabela não comprova, isoladamente, direito ao crédito: confira a hipótese legal, o fornecedor/adquirente, a operação, o documento e os requisitos de apropriação.',
-        900,
+        'cCredPres ' + credito.codigo + '. Descrição: ' + credito.descricao +
+        ' Indicadores (DFE/evento/deduz/pagamento): ' + indicadores +
+        '. Documentos: ' + documentos + '. ' +
+        resumoVigencia('IBS', credito.ibs) + '. ' + resumoVigencia('CBS', credito.cbs) +
+        '. A presença do código não comprova direito ao crédito; confira a hipótese legal, a operação, o documento e os requisitos de apropriação.',
       ),
       href: '/fontes-e-tabelas',
       fonteNome: 'Portal da Conformidade Fácil — Tabela cCredPres ' + CREDITO_PRESUMIDO_OFICIAL.versao,
