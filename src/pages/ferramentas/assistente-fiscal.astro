@@ -45,7 +45,8 @@ const pesquisaEndpoint = (() => {
     const url = new URL(pesquisaEndpointBruto.trim());
     return url.protocol === 'https:' && url.pathname.replace(/\/+$/, '') === '/pesquisar' ? url.href : '';
   } catch { return ''; }
-})()
+})();
+
 const iaEndpointBruto = import.meta.env.PUBLIC_IA_ENDPOINT ?? '';
 const iaEndpoint = (() => {
   if (typeof iaEndpointBruto !== 'string') return '';
@@ -53,7 +54,7 @@ const iaEndpoint = (() => {
     const url = new URL(iaEndpointBruto.trim());
     return url.protocol === 'https:' && url.pathname.replace(/\/+$/, '') === '/responder-ia' ? url.href : '';
   } catch { return ''; }
-})();;
+})();
 ---
 
 <FerramentaLayout
