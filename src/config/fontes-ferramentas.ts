@@ -104,6 +104,11 @@ const porSlug: Record<string, FonteFerramenta[]> = {
   'analisador-fiscal': [
     ...FONTES_OFICIAIS_BASE,
     {
+      nome: 'Portal Nacional da NF-e — Tabela CFOP (IT 2023.002 v.2.10)',
+      url: 'https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=%2FNJarYc9nus%3D',
+      descricao: 'Fonte oficial da tabela CFOP, com vigência, indicadores de uso em documentos fiscais e colunas de título e descrição; conferir a versão vigente antes de aplicar.',
+    },
+    {
       nome: 'Portal Nacional da NF-e',
       url: 'https://www.nfe.fazenda.gov.br/',
       descricao: 'Notas técnicas, layouts e regras dos documentos fiscais eletrônicos.',
