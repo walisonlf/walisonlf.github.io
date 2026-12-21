@@ -28,7 +28,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-01-01',
     titulo: 'Início da cobrança da CBS e extinção de PIS e Cofins',
     descricao:
-      'PIS e Cofins são extintos e a CBS passa a ser cobrada, com alíquota de 10,4% em 2027 e 2028 (referência de 10,5% reduzida em 0,1 ponto percentual). ICMS e ISS continuam sendo cobrados neste período de convivência.',
+      'PIS e Cofins são extintos e a CBS passa a ser cobrada. A alíquota-padrão de 10,4% está fixada para 2027; para 2028, o percentual depende da alíquota de referência aplicável ao exercício, com o redutor legal de 0,1 ponto percentual. ICMS e ISS continuam sendo cobrados neste período de convivência.',
     categoria: 'Reforma Tributária',
     status: 'publicado',
     fonteNome: 'Planalto — LC 214/2025',
@@ -38,26 +38,39 @@ export const eventosCalendario: EventoCalendario[] = [
   {
     id: 'reforma-2027-split-payment',
     data: '2027-01-01',
-    titulo: 'Split payment: início gradual e facultativo previsto para 2027',
+    titulo: 'Split payment: implementação gradual conforme atos e normas técnicas',
     descricao:
-      'O split payment está previsto na LC 214/2025 e começa a ser implementado de forma gradual a partir de 2027, com escopo e operações definidos pela regulamentação.',
+      'O split payment está previsto na LC 214/2025 e tem implementação gradual conforme o escopo, os procedimentos e os cronogramas dos atos e das normas técnicas aplicáveis. Não deve ser descrito como genericamente facultativo; a aplicação depende da hipótese e do desenho normativo correspondente.',
     categoria: 'Split Payment',
     status: 'regulamentacao',
     fonteNome: 'Planalto — LC 214/2025',
     fonteUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
     notaData:
-      'Data anual de referência. O cronograma e as regras operacionais dependem da regulamentação vigente.',
+      'Data anual de referência. O cronograma e as regras operacionais devem ser conferidos nos atos e notas técnicas vigentes; não presume aplicação uniforme ou facultatividade geral.',
   },
   {
     id: 'reforma-2027-imposto-seletivo',
     data: '2027-02-02',
-    titulo: 'Início previsto do Imposto Seletivo',
+    titulo: 'Efeitos do Capítulo IV da Lei 15.588/2026 — Imposto Seletivo',
     descricao:
-      'Cobrança do Imposto Seletivo sobre bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme hipóteses e regras da LC 214/2025 e a MP 1.399/2026, incorporada ao PL 6.155/2026, aprovado pelo Congresso Nacional e enviado à sanção presidencial. O texto prevê efeitos em 02/02/2027; a data deve ser confirmada no texto oficial vigente.',
+      'O art. 40, III, da Lei 15.588/2026 estabelece que o Capítulo IV produz efeitos a partir de 02/02/2027. Na NF-e/NFC-e, a NT 2026.013 v1.00 prevê implantação dos campos do IS em produção em 02/02/2027 e implantação das regras de validação em produção em 15/03/2027. A data de vigência legal não deve ser confundida com o calendário técnico de cada validação.',
     categoria: 'Imposto Seletivo',
-    status: 'regulamentacao',
-    fonteNome: 'Planalto — LC 214/2025',
-    fonteUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+    status: 'publicado',
+    fonteNome: 'Planalto — Lei 15.588/2026 e Portal Nacional da NF-e — NT 2026.013',
+    fonteUrl: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm',
+  },
+  {
+    id: 'reforma-2027-regime-transitorio-ato-15-2026',
+    data: '2027-01-01',
+    titulo: 'Início dos períodos do regime transitório de recolhimento de IBS e CBS',
+    descricao:
+      'O Ato Conjunto RFB/CGIBS nº 15/2026 disciplina períodos de apuração de janeiro a outubro de 2027. Prevê saldo estimado com pagamento até o último dia útil do mês seguinte e dispensa do recolhimento estimado quando o saldo definitivo do respectivo tributo é pago integralmente dentro do prazo previsto no ato. A regra não se confunde com split payment nem se aplica aos débitos sobre importação de bens materiais. Datas de pagamento do saldo definitivo variam por tributo e período.',
+    categoria: 'Reforma Tributária',
+    status: 'publicado',
+    fonteNome: 'Receita Federal e CGIBS — Ato Conjunto nº 15/2026',
+    fonteUrl: 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141',
+    notaData: 'Regime transitório válido para períodos de apuração de janeiro a outubro de 2027; consulte os arts. 2º a 4º do ato para prazos por tributo e período.',
+    destaque: true,
   },
   {
     id: 'nfse-ibs-cbs-2027-01',
