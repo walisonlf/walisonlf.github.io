@@ -7,8 +7,8 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
-import urllib.request
 import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -137,27 +137,46 @@ def read_workbook(data: bytes) -> dict:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    request = urllib.request.Request(
+    # curl usa o repositório de certificados do runner (sem desativar a validação TLS).
+    # A checagem de certificado permanece obrigatória; não usar -k/--insecure.
+    headers_file = OUT / "headers.txt"
+    format_file = OUT / "response-meta.txt"
+    command = [
+        "curl", "--fail", "--location", "--silent", "--show-error",
+        "--max-time", "45", "--max-filesize", str(MAX_BYTES),
+        "--proto", "=https", "--tlsv1.2",
+        "--user-agent", "Mozilla/5.0 (compatible; WLF-CFOP-Source-Check/1.0)",
+        "--header", "Accept: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/octet-stream,*/*",
+        "--referer", "https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=%2FNJarYc9nus%3D",
+        "--dump-header", str(headers_file),
+        "--write-out", "%{http_code}\\n%{url_effective}\\n%{content_type}\\n%{size_download}\\n",
+        "--output", str(XLSX),
         URL,
-        headers={
-            "User-Agent": "Mozilla/5.0 (compatible; WLF-CFOP-Source-Check/1.0)",
-            "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/octet-stream,*/*",
-            "Referer": "https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=%2FNJarYc9nus%3D",
-        },
-        method="GET",
-    )
+    ]
     try:
-        with urllib.request.urlopen(request, timeout=45) as response:
-            status = response.status
-            final_url = response.geturl()
-            content_type = response.headers.get("Content-Type", "")
-            data = response.read(MAX_BYTES + 1)
+        processo = subprocess.run(command, check=True, capture_output=True, text=True, timeout=55)
+    except subprocess.CalledProcessError as exc:
+        erro = (exc.stderr or exc.stdout or str(exc)).strip()
+        fail("Falha no download oficial com validação TLS obrigatória: %s" % erro[-1800:])
     except Exception as exc:
-        fail("Falha no download do endpoint oficial: %s" % exc)
+        fail("Falha ao executar curl no download oficial: %s" % exc)
 
+    linhas = processo.stdout.strip().splitlines()
+    if len(linhas) < 4:
+        fail("curl não retornou os metadados HTTP esperados: " + repr(processo.stdout))
+    status = int(linhas[0])
+    final_url = linhas[1]
+    content_type = linhas[2]
+    try:
+        tamanho_reportado = int(float(linhas[3]))
+    except ValueError:
+        tamanho_reportado = XLSX.stat().st_size if XLSX.exists() else 0
     if status != 200:
         fail("HTTP inesperado: %s" % status)
-    if len(data) > MAX_BYTES:
+    if not XLSX.exists():
+        fail("curl não criou o arquivo XLSX.")
+    data = XLSX.read_bytes()
+    if len(data) > MAX_BYTES or (tamanho_reportado and tamanho_reportado > MAX_BYTES):
         fail("Arquivo excede o limite de %d bytes." % MAX_BYTES)
     if not data.startswith(b"PK"):
         prefix = data[:300].decode("utf-8", errors="replace")
