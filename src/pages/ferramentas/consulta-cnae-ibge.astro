@@ -253,7 +253,7 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
       const payload: unknown = await response.json();
       const registro = lerRegistroCnaeIbge(payload, codigo);
       if (!registro) {
-        throw new Error('O código não foi localizado na resposta do IBGE. Confira o código ou consulte a documentação oficial.');
+        throw new Error('O IBGE não encontrou esse código na classificação consultada. Confira os sete dígitos ou consulte a documentação oficial.');
       }
       renderizarRegistro(registro);
       result?.scrollIntoView({ behavior: 'smooth', block: 'start' });

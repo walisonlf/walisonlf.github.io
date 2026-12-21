@@ -75,12 +75,16 @@ export function lerRegistroCnaeIbge(
   const descricao = String(registro.descricao ?? '').trim();
   if (!descricao) return null;
 
-  const grupoBruto = registro.grupo;
+  // A resposta oficial da API v2 aninha a hierarquia em:
+  // subclasse.classe.grupo.divisao.secao.
+  // Mantém fallback para respostas planas de fixtures/consumidores legados.
+  const classeBruta = registro.classe;
+  const classe = nivelCnae(classeBruta);
+  const grupoBruto = (ehObjeto(classeBruta) ? classeBruta.grupo : null) ?? registro.grupo;
   const grupo = nivelCnae(grupoBruto);
-  const divisaoBruta = ehObjeto(grupoBruto) ? grupoBruto.divisao : null;
+  const divisaoBruta = (ehObjeto(grupoBruto) ? grupoBruto.divisao : null) ?? registro.divisao;
   const divisao = nivelCnae(divisaoBruta);
-  const secaoBruta = ehObjeto(divisaoBruta) ? divisaoBruta.secao : null;
-  const classe = nivelCnae(registro.classe);
+  const secaoBruta = (ehObjeto(divisaoBruta) ? divisaoBruta.secao : null) ?? registro.secao;
 
   return {
     codigo,
