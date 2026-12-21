@@ -145,8 +145,21 @@ const faqJsonLd = {
             <h2>Atendimento</h2>
             <p>{site.atendimento}.</p>
             <p class="small muted" style="margin-top: 0.35rem;">
-              {site.whatsapp.horario}. Endereço e CNPJ não são divulgados publicamente neste site.
+              {site.whatsapp.horario}. O endereço físico não é divulgado publicamente.
             </p>
+          </div>
+        </div>
+
+        <div class="contact-card">
+          <span class="contact-card__icone"><Icon name="building" size={22} /></span>
+          <div>
+            <h2>Identificação empresarial</h2>
+            <p><strong>Razão social:</strong> {site.razaoSocial}</p>
+            <p><strong>Nome de divulgação:</strong> {site.nome}</p>
+            <p><strong>CNPJ:</strong> {site.cnpj}</p>
+            <p><strong>Porte:</strong> {site.porte}</p>
+            <p><strong>Estabelecimento:</strong> {site.estabelecimento}</p>
+            <p><strong>Data de abertura:</strong> {site.dataAberturaExibicao}</p>
           </div>
         </div>
       </div>
