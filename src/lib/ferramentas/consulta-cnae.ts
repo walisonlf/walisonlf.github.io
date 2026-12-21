@@ -77,8 +77,9 @@ export function lerRegistroCnaeIbge(
 
   const grupoBruto = registro.grupo;
   const grupo = nivelCnae(grupoBruto);
-  const divisao = ehObjeto(grupoBruto) ? nivelCnae(grupoBruto.divisao) : null;
-  const secaoBruta = ehObjeto(divisao) ? (divisao as Record<string, unknown>).secao : null;
+  const divisaoBruta = ehObjeto(grupoBruto) ? grupoBruto.divisao : null;
+  const divisao = nivelCnae(divisaoBruta);
+  const secaoBruta = ehObjeto(divisaoBruta) ? divisaoBruta.secao : null;
   const classe = nivelCnae(registro.classe);
 
   return {
