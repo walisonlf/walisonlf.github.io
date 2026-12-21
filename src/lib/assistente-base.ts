@@ -157,13 +157,13 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
       const inicio = dados.inicioVigencia
         ? dados.inicioVigencia.split('-').reverse().join('/')
         : 'início não informado';
-      return sigla + ': desde ' + inicio + ', fim indeterminado';
+      return sigla + ': aplicável desde ' + inicio + ', fim indeterminado';
     };
     const indicadores = [
-      'DFE ' + (credito.apropriaDfe ? 'Sim' : 'Não'),
-      'evento ' + (credito.apropriaEvento ? 'Sim' : 'Não'),
-      'deduz ' + (credito.deduzCreditoPresumido ? 'Sim' : 'Não'),
-      'declaração ' + (credito.declaracaoPagamento ? 'Sim' : 'Não'),
+      'Apropria DFE ' + (credito.apropriaDfe ? 'Sim' : 'Não'),
+      'Apropria Evento ' + (credito.apropriaEvento ? 'Sim' : 'Não'),
+      'Deduz Crédito Presumido ' + (credito.deduzCreditoPresumido ? 'Sim' : 'Não'),
+      'Declaração de Pagamento ' + (credito.declaracaoPagamento ? 'Sim' : 'Não'),
     ].join('/');
     base.push({
       id: 'credito-presumido-' + credito.codigo,
