@@ -51,6 +51,7 @@ jobs:
         env:
           SITE_URL: https://wlfsolucoesfiscais.online
           PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
+          PUBLIC_IA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/responder-ia
 
       - name: Validar configuração e bundle do Worker sem publicar
         run: |
