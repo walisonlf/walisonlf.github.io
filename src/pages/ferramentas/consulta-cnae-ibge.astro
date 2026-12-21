@@ -10,8 +10,9 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
   ferramenta={ferramenta}
   premissas={[
     'A consulta usa a API pública de Classificação Nacional de Atividades Econômicas do IBGE, em JSON e sem autenticação.',
-    'Somente o código CNAE digitado (sete dígitos) é enviado ao serviço oficial do IBGE. Não são solicitados CNPJ, CPF, nome empresarial, endereço ou documentos.',
-    'O resultado mostra a descrição e a hierarquia cadastradas pelo IBGE na data da consulta.',
+    'A consulta por código busca diretamente a subclasse no IBGE. Na busca por descrição, a ferramenta baixa o catálogo público de subclasses uma vez e filtra os resultados no próprio navegador; o texto digitado não é enviado ao IBGE.',
+    'Nenhuma modalidade solicita ou envia CNPJ, CPF, nome empresarial, endereço, XML, CSV, SPED ou documentos.',
+    'O resultado mostra a descrição, hierarquia, notas explicativas e atividades relacionadas quando disponibilizadas pelo IBGE.',
   ]}
   limitacoes={[
     'A consulta confirma a existência e a descrição do código na classificação consultada; não confirma que a atividade declarada corresponde à atividade efetivamente exercida.',
@@ -26,10 +27,11 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
     <section class="tool-box">
       <div class="tool-box__cabecalho">
         <div>
-          <h2 class="tool-box__titulo">Consultar código CNAE no IBGE</h2>
+          <h2 class="tool-box__titulo">Encontre o CNAE pelo código ou pela atividade</h2>
           <p class="tool-box__desc">
-            Informe o código de subclasse com sete dígitos. A ferramenta consulta diretamente a
-            classificação pública do IBGE e apresenta a descrição e os níveis superiores.
+            Digite um código de sete dígitos ou descreva o que a empresa faz. A busca por atividade
+            percorre o catálogo público do IBGE no seu navegador e apresenta as subclasses mais
+            relacionadas para você conferir.
           </p>
         </div>
         <span class="tool-box__contador">Fonte oficial · consulta pública</span>
@@ -37,23 +39,22 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
 
       <form data-cnae-form novalidate>
         <div class="field">
-          <label for="cnae-codigo">Código CNAE de subclasse</label>
+          <label for="cnae-codigo">Código CNAE ou descrição da atividade</label>
           <input
             class="input"
             id="cnae-codigo"
             name="cnae"
             type="text"
-            inputmode="numeric"
             autocomplete="off"
-            maxlength="12"
-            placeholder="Ex.: 0000-0/00"
+            maxlength="160"
+            placeholder="Ex.: 6201-5/01 ou desenvolvimento de software"
             aria-describedby="cnae-ajuda"
             required
             data-cnae-codigo
           />
           <p class="hint" id="cnae-ajuda">
-            Digite os sete dígitos ou use o formato 0000-0/00. A pesquisa é por código, não por
-            descrição.
+            Pesquise por código ou por palavras da atividade, por exemplo “instalação elétrica”,
+            “comércio varejista” ou “desenvolvimento de software”. Use pelo menos três caracteres.
           </p>
         </div>
 
@@ -62,19 +63,28 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
         <div class="tool-acoes">
           <button class="btn btn--primary" type="submit" data-cnae-consultar>
             <Icon name="search" size={17} />
-            Consultar no IBGE
+            Buscar CNAE
           </button>
           <button class="btn btn--ghost btn--sm" type="button" data-cnae-limpar>
             Limpar
           </button>
-          <span class="tool-acoes__nota">Apenas o código CNAE é enviado ao IBGE.</span>
+          <span class="tool-acoes__nota">Na busca por descrição, seu texto fica no navegador.</span>
         </div>
       </form>
     </section>
 
+    <section class="tool-resultado cnae-busca-resultados" data-cnae-busca hidden aria-live="polite">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo">Subclasses encontradas no catálogo do IBGE</span>
+        <span class="resultado-topo__data" data-cnae-busca-contador></span>
+      </div>
+      <p class="small muted">Selecione uma subclasse para conferir a hierarquia, as notas explicativas e as atividades relacionadas.</p>
+      <div class="cnae-busca-lista" data-cnae-lista-resultados></div>
+    </section>
+
     <p class="tool-vazio" data-cnae-vazio>
-      Digite um código CNAE de sete dígitos e selecione “Consultar no IBGE”. A consulta não usa nem
-      solicita dados cadastrais da empresa.
+      Digite um código CNAE ou descreva a atividade para pesquisar na classificação oficial do IBGE.
+      A busca por texto é realizada localmente no navegador.
     </p>
 
     <section class="tool-resultado" data-cnae-resultado hidden aria-live="polite" tabindex="-1">
@@ -134,8 +144,11 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
 
 <script>
   import {
+    buscarCnaesPorDescricao,
     lerRegistroCnaeIbge,
     normalizarCodigoCnae,
+    normalizarTextoCnae,
+    urlCatalogoSubclassesCnaeIbge,
     urlConsultaCnaeIbge,
     type NivelCnaeIbge,
     type RegistroCnaeIbge,
@@ -152,11 +165,21 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
   const activities = document.querySelector<HTMLElement>('[data-cnae-atividades]');
   const observationsBlock = document.querySelector<HTMLElement>('[data-cnae-observacoes-bloco]');
   const activitiesBlock = document.querySelector<HTMLElement>('[data-cnae-atividades-bloco]');
+  const searchResults = document.querySelector<HTMLElement>('[data-cnae-busca]');
+  const searchCounter = document.querySelector<HTMLElement>('[data-cnae-busca-contador]');
+  const searchList = document.querySelector<HTMLElement>('[data-cnae-lista-resultados]');
   let ultimaConsulta: AbortController | null = null;
+  let catalogoSubclasses: unknown[] | null = null;
 
   function definirTexto(seletor: string, texto: string): void {
     const elemento = document.querySelector<HTMLElement>(seletor);
     if (elemento) elemento.textContent = texto;
+  }
+
+  function formatarCodigo(codigo: string): string {
+    return codigo.length === 7
+      ? codigo.slice(0, 4) + '-' + codigo.slice(4, 5) + '/' + codigo.slice(5)
+      : codigo;
   }
 
   function adicionarNivel(lista: HTMLElement, rotulo: string, nivel: NivelCnaeIbge | null): void {
@@ -183,7 +206,7 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
 
   function renderizarRegistro(registro: RegistroCnaeIbge): void {
     if (!result || !hierarchy) return;
-    definirTexto('[data-cnae-resultado-codigo]', registro.codigo);
+    definirTexto('[data-cnae-resultado-codigo]', formatarCodigo(registro.codigo));
     definirTexto('[data-cnae-descricao]', registro.descricao);
     definirTexto(
       '[data-cnae-data]',
@@ -206,68 +229,155 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
     if (activitiesBlock) activitiesBlock.hidden = registro.atividades.length === 0;
     result.hidden = false;
     if (empty) empty.hidden = true;
+    if (searchResults) searchResults.hidden = true;
+  }
+
+  async function carregarCatalogoSubclasses(signal: AbortSignal): Promise<unknown[]> {
+    if (catalogoSubclasses) return catalogoSubclasses;
+    const response = await fetch(urlCatalogoSubclassesCnaeIbge(), {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+    });
+    if (!response.ok) {
+      throw new Error('O catálogo CNAE do IBGE respondeu com HTTP ' + response.status + '. Tente novamente mais tarde.');
+    }
+    const payload: unknown = await response.json();
+    if (!Array.isArray(payload) || payload.length < 1000) {
+      throw new Error('O IBGE não entregou o catálogo completo de subclasses. A busca por descrição foi interrompida para evitar resultados parciais.');
+    }
+    catalogoSubclasses = payload;
+    return payload;
+  }
+
+  function renderizarOpcoes(registros: RegistroCnaeIbge[], consulta: string): void {
+    if (!searchResults || !searchList) return;
+    searchList.replaceChildren();
+    if (searchCounter) {
+      searchCounter.textContent = registros.length === 1
+        ? '1 resultado · ' + consulta
+        : registros.length + ' resultados · ' + consulta;
+    }
+
+    if (registros.length === 0) {
+      const semResultados = document.createElement('p');
+      semResultados.className = 'small muted';
+      semResultados.textContent = 'Nenhuma subclasse encontrada para esses termos. Experimente uma descrição mais curta ou pesquise pelo código CNAE.';
+      searchList.append(semResultados);
+    } else {
+      for (const registro of registros) {
+        const opcao = document.createElement('button');
+        opcao.type = 'button';
+        opcao.className = 'cnae-opcao';
+
+        const titulo = document.createElement('strong');
+        titulo.textContent = formatarCodigo(registro.codigo) + ' · ' + registro.descricao;
+
+        const detalhe = document.createElement('span');
+        const atividade = registro.atividades[0] ?? registro.observacoes[0] ?? 'Subclasse da classificação CNAE do IBGE';
+        detalhe.textContent = atividade.length > 180 ? atividade.slice(0, 177) + '…' : atividade;
+
+        opcao.append(titulo, detalhe);
+        opcao.addEventListener('click', () => {
+          if (input) input.value = formatarCodigo(registro.codigo);
+          renderizarRegistro(registro);
+          result?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          result?.focus({ preventScroll: true });
+        });
+        searchList.append(opcao);
+      }
+    }
+
+    searchResults.hidden = false;
+    if (empty) empty.hidden = true;
+    searchResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (error) error.textContent = '';
 
-    const codigo = normalizarCodigoCnae(input?.value ?? '');
-    if (!codigo) {
-      if (error) error.textContent = 'Informe um CNAE de subclasse válido, com exatamente sete dígitos.';
+    const entrada = input?.value.trim() ?? '';
+    const pareceCodigo = /^[0-9./\-\s]+$/.test(entrada);
+    const codigo = normalizarCodigoCnae(entrada);
+
+    if (!entrada) {
+      if (error) error.textContent = 'Informe um código CNAE ou descreva a atividade da empresa.';
+      input?.focus();
+      return;
+    }
+    if (pareceCodigo && !codigo) {
+      if (error) error.textContent = 'O código precisa ter exatamente sete dígitos, no formato 0000-0/00.';
       input?.setAttribute('aria-invalid', 'true');
       input?.focus();
       return;
     }
-    input?.removeAttribute('aria-invalid');
+    if (!pareceCodigo && normalizarTextoCnae(entrada).replace(/\s/g, '').length < 3) {
+      if (error) error.textContent = 'Descreva a atividade usando pelo menos três caracteres úteis.';
+      input?.setAttribute('aria-invalid', 'true');
+      input?.focus();
+      return;
+    }
 
+    input?.removeAttribute('aria-invalid');
     ultimaConsulta?.abort();
     const controller = new AbortController();
     ultimaConsulta = controller;
-    const timeout = window.setTimeout(() => controller.abort(), 10000);
+    const timeout = window.setTimeout(() => controller.abort(), pareceCodigo ? 10000 : 30000);
 
     if (button) {
       button.disabled = true;
       button.setAttribute('aria-busy', 'true');
     }
     if (result) result.hidden = true;
+    if (searchResults) searchResults.hidden = true;
     if (empty) {
       empty.hidden = false;
-      empty.textContent = 'Consultando a classificação pública do IBGE…';
+      empty.textContent = pareceCodigo
+        ? 'Consultando o código na classificação pública do IBGE…'
+        : 'Carregando o catálogo público do IBGE e pesquisando no seu navegador…';
     }
 
     try {
-      const response = await fetch(urlConsultaCnaeIbge(codigo), {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-      });
+      if (codigo) {
+        const response = await fetch(urlConsultaCnaeIbge(codigo), {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+        });
 
-      if (!response.ok) {
-        if (response.status === 404) throw new Error('O IBGE não localizou esse código. Confira os sete dígitos e tente novamente.');
-        throw new Error('O serviço do IBGE respondeu com HTTP ' + response.status + '. Tente novamente mais tarde.');
-      }
+        if (!response.ok) {
+          if (response.status === 404) throw new Error('O IBGE não localizou esse código. Confira os sete dígitos e tente novamente.');
+          throw new Error('O serviço do IBGE respondeu com HTTP ' + response.status + '. Tente novamente mais tarde.');
+        }
 
-      const payload: unknown = await response.json();
-      const registro = lerRegistroCnaeIbge(payload, codigo);
-      if (!registro) {
-        throw new Error('O IBGE não encontrou esse código na classificação consultada. Confira os sete dígitos ou consulte a documentação oficial.');
+        const payload: unknown = await response.json();
+        const registro = lerRegistroCnaeIbge(payload, codigo);
+        if (!registro) {
+          throw new Error('O IBGE não encontrou esse código na classificação consultada. Confira os sete dígitos ou consulte a documentação oficial.');
+        }
+        renderizarRegistro(registro);
+        result?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        result?.focus({ preventScroll: true });
+      } else {
+        const catalogo = await carregarCatalogoSubclasses(controller.signal);
+        const encontrados = buscarCnaesPorDescricao(catalogo, entrada, 15);
+        renderizarOpcoes(encontrados, entrada);
       }
-      renderizarRegistro(registro);
-      result?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      result?.focus({ preventScroll: true });
     } catch (erro) {
       const mensagem = erro instanceof Error && erro.name === 'AbortError'
-        ? 'A consulta excedeu o tempo limite de 10 segundos. Tente novamente.'
+        ? 'A consulta excedeu o tempo limite. Tente novamente.'
         : erro instanceof Error
           ? erro.message
-          : 'Não foi possível consultar o IBGE neste momento.';
+          : 'Não foi possível consultar o catálogo CNAE do IBGE neste momento.';
       if (error) error.textContent = mensagem;
       if (empty) {
         empty.hidden = false;
-        empty.textContent = 'Não foi possível concluir a consulta. Nenhum dado cadastral foi enviado.';
+        empty.textContent = 'Não foi possível concluir a pesquisa. Nenhum dado cadastral foi enviado.';
       }
     } finally {
       window.clearTimeout(timeout);
@@ -285,15 +395,54 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
     if (error) error.textContent = '';
     if (input) input.removeAttribute('aria-invalid');
     if (result) result.hidden = true;
+    if (searchResults) searchResults.hidden = true;
+    if (searchList) searchList.replaceChildren();
+    if (searchCounter) searchCounter.textContent = '';
     if (empty) {
       empty.hidden = false;
-      empty.textContent = 'Digite um código CNAE de sete dígitos e selecione “Consultar no IBGE”.';
+      empty.textContent = 'Digite um código CNAE ou descreva a atividade para pesquisar na classificação oficial do IBGE.';
     }
     input?.focus();
   });
 </script>
 
 <style>
+
+  .cnae-busca-lista {
+    display: grid;
+    gap: .65rem;
+    margin-top: .9rem;
+  }
+  .cnae-opcao {
+    display: grid;
+    gap: .35rem;
+    width: 100%;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--white);
+    color: var(--ink-800);
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+  }
+  .cnae-opcao:hover,
+  .cnae-opcao:focus-visible {
+    background: var(--ice-50);
+    border-color: var(--gold-500);
+    outline: 2px solid transparent;
+  }
+  .cnae-opcao strong {
+    color: var(--navy-900);
+    line-height: 1.45;
+  }
+  .cnae-opcao span {
+    color: var(--ink-600);
+    font-size: .84rem;
+    line-height: 1.5;
+  }
+
   .cnae-destaque {
     display: grid;
     justify-items: start;
