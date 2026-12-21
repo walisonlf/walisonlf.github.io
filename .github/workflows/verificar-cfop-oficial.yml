@@ -1,0 +1,44 @@
+name: Verificar planilha oficial CFOP
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/verificar-cfop-oficial.yml'
+      - 'scripts/tabelas/verificar-cfop-oficial.py'
+  schedule:
+    - cron: '23 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificar-cfop-oficial
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    name: Baixar e inspecionar CFOP oficial (somente leitura)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python
+        run: python3 --version
+
+      - name: Baixar e inspecionar arquivo oficial
+        run: python3 scripts/tabelas/verificar-cfop-oficial.py
+
+      - name: Guardar arquivo oficial e metadados como artefato de auditoria
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: auditoria-cfop-oficial-v2-10
+          path: artifacts-cfop/
+          if-no-files-found: warn
+          retention-days: 30
