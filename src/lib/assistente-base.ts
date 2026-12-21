@@ -148,6 +148,7 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
   // Tabela oficial cCredPres: recuperação por código, com indicadores e vigências do portal.
   for (const credito of CREDITO_PRESUMIDO_IBSCBS) {
     const simNao = (valor: boolean) => valor ? 'Sim' : 'Não';
+    const artigo = credito.descricao.match(/art\.\s*(\d+)/i)?.[1];
     const vigencia = (sigla: 'IBS' | 'CBS', dados: typeof credito.ibs) => {
       if (!dados.aplicavel) return sigla + ': não aplicável conforme a tabela publicada.';
       const inicio = dados.inicioVigencia
@@ -189,10 +190,10 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
         'código ' + credito.codigo,
         'cCredPres ' + credito.codigo,
         'crédito presumido código ' + credito.codigo,
-        'art. ' + credito.descricao.match(/art\.\s*(\d+)/i)?.[1],
+        ...(artigo ? ['art. ' + artigo] : []),
         credito.descricao,
         'IT 2025.002 v1.70',
-      ].filter(Boolean),
+      ],
     });
   }
 
