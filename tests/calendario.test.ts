@@ -38,6 +38,18 @@ test('calendário: coleção tem ids únicos, datas válidas e fontes http(s)', 
   assert.ok(eventosCalendario.some((e) => ano(e.data) === 2033));
 });
 
+test('calendário: não repete CBS 2027 como taxa fechada de 2028 nem afirma facultatividade geral', () => {
+  const texto = eventosCalendario.map((evento) => evento.titulo + ' ' + evento.descricao).join('\n').toLowerCase();
+  assert.doesNotMatch(texto, /10,4% em 2027 e 2028/);
+  assert.doesNotMatch(texto, /split payment[^\n]*facultativo/);
+  assert.ok(eventosCalendario.some((evento) => evento.id === 'reforma-2027-regime-transitorio-ato-15-2026'));
+  const seletivo = eventosCalendario.find((evento) => evento.id === 'reforma-2027-imposto-seletivo');
+  assert.ok(seletivo);
+  assert.match(seletivo.descricao, /02\/02\/2027/);
+  assert.match(seletivo.descricao, /15\/03\/2027/);
+  assert.match(seletivo.fonteUrl, /l15588\.htm/);
+});
+
 test('calendário: ordenação, eventos do ano e próximos eventos', () => {
   const ordenados = ordenarEventos(eventosCalendario);
   for (let i = 1; i < ordenados.length; i += 1) {
