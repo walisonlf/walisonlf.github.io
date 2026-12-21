@@ -17,14 +17,18 @@ A WLF não deve integrar uma API apenas porque aparece em um catálogo. Para reg
 
 ## Integração implementada: CNAE do IBGE
 
-- Serviço: `GET https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/{codigo}`.
+- Consulta pontual: `GET https://servicodados.ibge.gov.br/api/v2/cnae/subclasses/{codigo}`.
+- Busca por atividade: `GET https://servicodados.ibge.gov.br/api/v2/cnae/subclasses`, que retorna o catálogo público das subclasses.
 - Identificador: subclasse CNAE de sete dígitos.
-- Autenticação: não requerida no catálogo/documentação consultados.
-- Resposta: JSON com código, descrição e estrutura hierárquica; a página apresenta também notas explicativas e atividades, quando disponibilizadas pelo serviço.
-- Processamento: consulta direta pelo navegador, sob ação do usuário; sem proxy próprio, sem armazenamento e sem envio de CNPJ, CPF, razão social ou documentos.
+- Autenticação: não requerida na documentação consultada.
+- Resposta: JSON com código, descrição e estrutura hierárquica; inclui notas explicativas e atividades quando disponibilizadas pelo serviço.
+- Pesquisa por código: envia somente os sete dígitos ao endpoint de consulta individual.
+- Pesquisa por texto: baixa o catálogo de subclasses uma vez e procura palavras na descrição, nas atividades e nas notas explicativas no próprio navegador. O texto digitado não é incluído na URL nem enviado como parâmetro ao IBGE.
+- Privacidade: não envia CNPJ, CPF, razão social, endereço, XML, CSV, SPED nem documentos. O catálogo fica apenas em memória durante a página aberta; não é persistido no navegador nem transmitido para a WLF.
+- Disponibilidade: timeout, erro HTTP, JSON incompleto e catálogo com menos de 1.000 registros são tratados como falha, para não apresentar busca parcial como se fosse completa.
 - Limite de interpretação: CNAE é classificação econômica. A consulta não define Simples Nacional, fator R, MEI, alíquota, benefício fiscal ou enquadramento tributário.
 
-A página informa quando a consulta não é concluída e preserva uma alternativa para a documentação oficial. O resultado é tratado como referência pública, não como validação jurídica do cadastro da empresa.
+A busca textual é uma ferramenta de localização de códigos, não um classificador jurídico-fiscal. A escolha do CNAE exige comparar a descrição oficial, as atividades abrangidas e a atividade efetivamente exercida.
 
 ## API de Apuração da CBS: requisitos antes de ativar
 
