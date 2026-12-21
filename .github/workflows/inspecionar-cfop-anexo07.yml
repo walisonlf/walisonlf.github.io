@@ -1,0 +1,46 @@
+name: Inspecionar Anexo 07 CFOP oficial SEFAZ-PB
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/inspecionar-cfop-anexo07.yml'
+      - 'scripts/tabelas/inspecionar-cfop-anexo07.py'
+  workflow_dispatch:
+  schedule:
+    - cron: '41 7 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inspecionar-cfop-anexo07
+  cancel-in-progress: false
+
+jobs:
+  inspecionar:
+    name: Baixar e extrair Anexo 07 (somente leitura)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar extrator PDF
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+
+      - name: Baixar e inspecionar fonte oficial
+        run: python3 scripts/tabelas/inspecionar-cfop-anexo07.py
+
+      - name: Salvar PDF, texto extraído e metadados
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: auditoria-anexo07-cfop-sefazpb-2026-01-30
+          path: artifacts-cfop-pdf/
+          if-no-files-found: warn
+          retention-days: 30
