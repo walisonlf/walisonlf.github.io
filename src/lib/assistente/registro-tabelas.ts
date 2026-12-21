@@ -227,6 +227,16 @@ export const REGISTRO_TABELAS_OFICIAIS: RegistroTabelaOficial[] = [
 
 export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
   {
+    id: 'credito-presumido-ibscbs-ccredpres',
+    nome: 'Tabela de Código de Crédito Presumido do IBS e da CBS (cCredPres) — versão 1.70',
+    orgao: 'Portal Nacional da NF-e — Receita Federal e CGIBS',
+    url: 'https://www.nfe.fazenda.gov.br/Portal/listaConteudo.aspx?AspxAutoDetectCookieSupport=1&tipoConteudo=hXzemuyNHW4%3D',
+    situacao: 'nao-integrada',
+    motivo: 'O Portal Nacional da NF-e lista a Tabela de Código de Crédito Presumido do IBS e da CBS referente ao IT 2025.002 v1.70, publicada em 01/10/2026. A tabela cCredPres tem versão própria e não deve ser presumida como idêntica à tabela CST/cClassTrib IT 2025.002 v1.71, publicada em 30/10/2026. A WLF ainda não importou o conjunto cCredPres, seus metadados e vínculos, nem validou regras de elegibilidade, vigência ou correspondência com operações.',
+    usoAtual: 'A busca local não consulta nem valida códigos cCredPres e não confirma direito a crédito presumido. O enquadramento depende da hipótese legal, da operação, dos requisitos e da vigência aplicáveis; consulte a tabela e a legislação oficiais.',
+    verificadoEm: '2026-12-21',
+  },
+  {
     id: 'nfe-rtc-nt-2025-002-v1-61',
     nome: 'Nota Técnica 2025.002 v1.61 — regras de validação RTC da NF-e/NFC-e',
     orgao: 'Portal Nacional da NF-e — Receita Federal e CGIBS',
