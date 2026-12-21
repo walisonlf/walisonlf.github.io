@@ -54,34 +54,43 @@ jobs:
             npm run radar:collect
           fi
 
-      - name: Detectar alterações do Radar
+      - name: Detectar alterações editoriais do Radar
         id: commit
         if: inputs.dry_run != true
         run: |
-          if git status --short | grep -q .; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+          # Arquivos de estado/timestamp podem mudar mesmo quando nenhuma notícia nova
+          # foi encontrada. Só há PR quando existe conteúdo editorial novo ou revisado.
+          if git status --short -- src/content/news/ | grep -q .; then
+            echo "news_changed=true" >> "$GITHUB_OUTPUT"
           else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "news_changed=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Registrar coleta sem conteúdo editorial novo
+        if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true'
+        run: |
+          echo "Coleta concluída sem notícias novas ou alterações editoriais."
+          echo "Nenhum Pull Request será aberto apenas por atualização de timestamp ou metadados."
+          echo "A disponibilidade das fontes continua sendo verificada pelo workflow independente de saúde do Radar."
+
       - name: Validar integralmente o site antes de propor PR
-        if: steps.commit.outputs.changed == 'true'
+        if: steps.commit.outputs.news_changed == 'true'
         run: npm run verify
         env:
           SITE_URL: https://wlfsolucoesfiscais.online
           PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
 
       - name: Auditar dependências de produção antes do PR
-        if: steps.commit.outputs.changed == 'true'
+        if: steps.commit.outputs.news_changed == 'true'
         run: npm audit --omit=dev
 
       - name: Validar configuração e bundle do Worker sem publicar
-        if: steps.commit.outputs.changed == 'true'
+        if: steps.commit.outputs.news_changed == 'true'
         run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
 
       - name: Abrir ou atualizar PR do Radar
         id: abrir_pr
-        if: steps.commit.outputs.changed == 'true'
+        if: steps.commit.outputs.news_changed == 'true'
         continue-on-error: true
         uses: peter-evans/create-pull-request@v8.1.4
         with:
@@ -105,7 +114,7 @@ jobs:
             src/data/radar-status.json
 
       - name: Explicar bloqueio de permissão ao abrir PR
-        if: steps.commit.outputs.changed == 'true' && steps.abrir_pr.outcome == 'failure'
+        if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'failure'
         run: |
           echo "::error title=GitHub bloqueou a criação do PR::O token usado pelo workflow não tem permissão para abrir Pull Requests."
           echo "::error::Ative Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests."
