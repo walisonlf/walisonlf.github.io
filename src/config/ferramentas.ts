@@ -164,7 +164,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'glossario',
     nome: 'Glossário da Reforma e Termos Fiscais',
     nomeCurto: 'Glossário fiscal',
-    tituloSeo: 'Glossário da Reforma: IBS, CBS e termos fiscais',
+    tituloSeo: 'Glossário IBS, CBS e termos fiscais',
     descricaoSeo:
       'Glossário prático da Reforma Tributária: IBS, CBS, split payment, cClassTrib, DIFAL, ICMS-ST e SPED explicados sem juridiquês.',
     resumo:
