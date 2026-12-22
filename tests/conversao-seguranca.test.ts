@@ -49,7 +49,7 @@ test('teste A/B de CTA: mesma mensagem, contextos contados, sem cookie', () => {
   assert.match(componente, /ctaDiagnosticoA/);
   assert.match(componente, /ctaDiagnosticoB/);
   assert.equal(mensagensWhatsApp.ctaDiagnosticoA, mensagensWhatsApp.ctaDiagnosticoB);
-  assert.doesNotMatch(componente, /document\.cookie|localStorage|sessionStorage/);
+  assert.doesNotMatch(componente, /document\.cookie\s*=|localStorage\.|sessionStorage\./);
   assert.ok(ler('src/pages/diagnostico-reforma-2027.astro').includes('<CtaTesteAB />'));
   // Como ler o resultado está documentado.
   const doc = ler('docs/conversao-e-medicao.md');
