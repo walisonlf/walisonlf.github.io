@@ -49,12 +49,14 @@ test('Worker oferece pesquisa e IA em rotas separadas, ambas protegidas por cons
   assert.match(RATE_LIMITER, /assistente-ia-dia/);
   assert.doesNotMatch(WORKER_WORKFLOW, /live-ai|live-assistant/);
   assert.match(WORKER_WORKFLOW, /worker-privacy-smoke/);
-  assert.match(CLIENT, /montarPayloadIA/);
-  assert.match(CLIENT, /validarRespostaIA/);
+  assert.doesNotMatch(CLIENT, /fetch\(|chat\/completions|PUBLIC_IA_ENDPOINT|Workers AI/);
   assert.match(PUBLIC_PAGE, /data-assistente-ia-consentimento/);
   assert.match(PUBLIC_PAGE, /data-assistente-ia-endpoint/);
   assert.match(PUBLIC_SCRIPT, /iaConsentimento\?\.checked/);
   assert.match(PUBLIC_SCRIPT, /iaEndpoint/);
+  assert.match(PUBLIC_SCRIPT, /trechos: trechosPublicosIa/);
+  assert.match(PUBLIC_SCRIPT, /consentimento: true/);
+  assert.match(PUBLIC_SCRIPT, /iaConsentimento\.checked = false/);
   assert.match(SITE_WORKFLOW, /PUBLIC_IA_ENDPOINT/);
 });
 
