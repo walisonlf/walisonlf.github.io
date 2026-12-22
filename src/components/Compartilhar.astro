@@ -18,18 +18,21 @@ const icones: Record<string, string> = {
 
 <nav class="compartilhar no-print" aria-label="Compartilhar esta página">
   <span class="compartilhar__rotulo">Compartilhar</span>
-  {links.map((link) => (
-    <a
-      class="compartilhar__link"
-      href={link.href}
-      target={link.rotulo === 'E-mail' ? undefined : '_blank'}
-      rel={link.rotulo === 'E-mail' ? undefined : 'noopener noreferrer'}
-      aria-label={`Compartilhar no ${link.rotulo} (abre em nova aba)`}
-    >
-      {icones[link.rotulo] && <Icon name={icones[link.rotulo]} size={15} />}
-      {link.rotulo}
-    </a>
-  ))}
+  {links.map((link) => {
+    const icone = icones[link.rotulo];
+    return (
+      <a
+        class="compartilhar__link"
+        href={link.href}
+        target={link.rotulo === 'E-mail' ? undefined : '_blank'}
+        rel={link.rotulo === 'E-mail' ? undefined : 'noopener noreferrer'}
+        aria-label={`Compartilhar no ${link.rotulo} (abre em nova aba)`}
+      >
+        {icone && <Icon name={icone} size={15} />}
+        {link.rotulo}
+      </a>
+    );
+  })}
   <button type="button" class="compartilhar__link" data-copiar-link={url}>
     <Icon name="link" size={15} />
     <span data-copiar-texto>Copiar link</span>
