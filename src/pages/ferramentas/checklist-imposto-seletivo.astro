@@ -1,0 +1,126 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import { ITENS_PREPARACAO_IS, FONTES_IS } from '../../lib/ferramentas/checklist-imposto-seletivo';
+
+const ferramenta = ferramentasPorSlug.get('checklist-imposto-seletivo')!;
+const grupos = ['Produtos e classificação', 'ERP e documentos', 'Testes e governança'] as const;
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'Checklist de organização e preparação operacional; as marcações representam o controle da equipe, não uma auditoria da empresa.',
+    'A classificação e a incidência do Imposto Seletivo dependem da legislação, do produto, da operação e das tabelas oficiais vigentes.',
+    'As planilhas oficiais cClassTribIS/CSTIS e NCMIS são publicadas no Portal Nacional da NF-e; esta ferramenta não contém uma cópia estruturada dessas planilhas.',
+    'As datas do cronograma são as indicadas na NT 2026.013 v1.00 e devem ser reconfirmadas antes da implantação.',
+    'As marcações ficam somente neste navegador, sem cadastro ou transmissão.',
+  ]}
+  limitacoes={[
+    'Não pesquisa nem valida automaticamente NCM, EXTIPI, cClassTribIS ou CSTIS.',
+    'Não calcula o Imposto Seletivo, alíquota efetiva, base de cálculo ou valor devido.',
+    'Não lê XML, não valida XSD, não consulta SEFAZ e não substitui testes do ERP ou do autorizador.',
+    'Não conclui incidência, imunidade, isenção, suspensão ou direito a tratamento específico.',
+  ]}
+  revisao="2026-12-22"
+  relacionados={['checklist-reforma-2027', 'checklist-erp-cadastro', 'analisador-fiscal']}
+>
+  <div class="wlf-tool">
+    <div class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Preparação do Imposto Seletivo 2027</h2>
+          <p class="tool-box__desc">Marque cada controle somente quando houver evidência disponível. O progresso é salvo localmente neste dispositivo.</p>
+        </div>
+        <span class="tool-box__contador" data-is-progresso>0 de {ITENS_PREPARACAO_IS.length} concluídos</span>
+      </div>
+      <progress data-is-barra max={ITENS_PREPARACAO_IS.length} value="0" aria-label="Progresso do checklist" style="width:100%;height:0.75rem"></progress>
+      <p class="small muted" data-is-status role="status" aria-live="polite">Nenhum controle marcado.</p>
+
+      {grupos.map((grupo) => (
+        <fieldset class="tool-secao">
+          <legend class="tool-secao__titulo"><Icon name="layers" size={17} />{grupo}</legend>
+          {ITENS_PREPARACAO_IS.filter((item) => item.area === grupo).map((item) => (
+            <div class="item-aval" data-is-item={item.id}>
+              <label class="opcao" style="align-items:flex-start;gap:.65rem">
+                <input type="checkbox" data-is-check={item.id} />
+                <span>
+                  <strong>{item.titulo}</strong>
+                  {item.prioridade === 'essencial' && <span class="pill-critico">essencial</span>}
+                </span>
+              </label>
+              <p class="item-aval__detalhe"><strong>Evidência esperada:</strong> {item.evidencia}</p>
+            </div>
+          ))}
+        </fieldset>
+      ))}
+
+      <div class="tool-acoes">
+        <button type="button" class="btn btn--primary" data-is-imprimir><Icon name="printer" size={16} /> Imprimir checklist</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-is-limpar>Limpar marcações</button>
+        <span class="tool-acoes__nota">Salvo apenas neste navegador.</span>
+      </div>
+    </div>
+
+    <section class="tool-box" aria-labelledby="is-cronograma">
+      <h2 class="tool-box__titulo" id="is-cronograma">Marcos publicados na NT 2026.013 v1.00</h2>
+      <div class="resultado-duas-colunas">
+        <div><strong>25/01/2027</strong><p class="small muted">Implantação em ambiente de teste para campos e regras.</p></div>
+        <div><strong>02/02/2027</strong><p class="small muted">Implantação em produção dos novos campos.</p></div>
+        <div><strong>15/03/2027</strong><p class="small muted">Implantação em produção das regras de validação.</p></div>
+      </div>
+      <p class="small muted">Datas conforme a versão 1.00 publicada em dezembro de 2026. Verifique novas versões e comunicados oficiais antes de executar mudanças no ambiente produtivo.</p>
+    </section>
+
+    <section class="tool-box" aria-labelledby="is-fontes">
+      <h2 class="tool-box__titulo" id="is-fontes">Fontes oficiais para conferência</h2>
+      <ul class="check-list">
+        <li><a href={FONTES_IS.informeTecnico.url} target="_blank" rel="noopener noreferrer">{FONTES_IS.informeTecnico.titulo}</a></li>
+        <li><a href={FONTES_IS.notaTecnica.url} target="_blank" rel="noopener noreferrer">{FONTES_IS.notaTecnica.titulo}</a></li>
+        <li><a href={FONTES_IS.portalTabelas.url} target="_blank" rel="noopener noreferrer">{FONTES_IS.portalTabelas.titulo}</a></li>
+      </ul>
+      <p class="small muted">No portal, procure as planilhas IT 2026.004 v1.00 - Tabela cClassTribIS e IT 2026.004 v1.00 - Tabela NCMIS, na seção Documentos / Diversos.</p>
+    </section>
+
+    <div class="aviso aviso--neutral" role="note">
+      <Icon name="info" size={20} />
+      <p><strong>Importante:</strong> não use a tabela geral de NCM nem a classificação IBS/CBS como substitutas das tabelas próprias do Imposto Seletivo. A incidência depende da combinação entre produto, operação, enquadramento legal, código e vigência. Este checklist não é validador fiscal.</p>
+    </div>
+  </div>
+</FerramentaLayout>
+
+<script>
+  const chave = 'wlf:checklist-imposto-seletivo:v1';
+  const checks = Array.from(document.querySelectorAll<HTMLInputElement>('[data-is-check]'));
+  const progresso = document.querySelector<HTMLElement>('[data-is-progresso]');
+  const barra = document.querySelector<HTMLProgressElement>('[data-is-barra]');
+  const status = document.querySelector<HTMLElement>('[data-is-status]');
+
+  function atualizar(): void {
+    const concluidos = checks.filter((item) => item.checked).length;
+    if (progresso) progresso.textContent = concluidos + ' de ' + checks.length + ' concluídos';
+    if (barra) barra.value = concluidos;
+    if (status) status.textContent = concluidos === checks.length
+      ? 'Todos os controles foram marcados. Confirme se as evidências continuam atuais.'
+      : concluidos + ' controles concluídos; ' + (checks.length - concluidos) + ' ainda pendentes.';
+    try {
+      window.localStorage.setItem(chave, JSON.stringify(checks.filter((item) => item.checked).map((item) => item.dataset.isCheck)));
+    } catch { /* a ferramenta continua funcional sem armazenamento */ }
+  }
+
+  try {
+    const salvos = JSON.parse(window.localStorage.getItem(chave) ?? '[]') as unknown;
+    if (Array.isArray(salvos)) {
+      checks.forEach((item) => { item.checked = salvos.includes(item.dataset.isCheck); });
+    }
+  } catch { /* ignora armazenamento inválido */ }
+
+  checks.forEach((item) => item.addEventListener('change', atualizar));
+  document.querySelector<HTMLButtonElement>('[data-is-limpar]')?.addEventListener('click', () => {
+    checks.forEach((item) => { item.checked = false; });
+    atualizar();
+  });
+  document.querySelector<HTMLButtonElement>('[data-is-imprimir]')?.addEventListener('click', () => window.print());
+  atualizar();
+</script>
