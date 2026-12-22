@@ -898,7 +898,7 @@ test('Cenário 16 · Reforma: checklist de 24 itens, maturidade 50% e fontes ofi
 
 test('Cenário 17 · Reforma: cenários comparados, marcos 2026–2033 e checklist incompleto pendente', () => {
   // Massa técnica: Cenário A (1000/600, 10%→20%) e Cenário B (500/350, 8%→12%); checklist com 1 item apenas.
-  // Esperado: A 300→200 (-10 p.p., manter lucro R$ 1.125); B 110→90 (-4 p.p., R$ 522,73); 9 marcos ordenados; incompleto pendente.
+  // Esperado: A 300→200 (-10 p.p., manter lucro R$ 1.125); B 110→90 (-4 p.p., R$ 522,73); 10 marcos ordenados; incompleto pendente.
   // Fonte/fórmula: reforma.ts (compararCenariosReforma, marcosTransicao) + calendario-ponte.ts + coleta.ts (obrigatórios).
   const comparacao = compararCenariosReforma([
     { nome: 'Cenário A', valorVenda: 1000, custo: 600, percentualAtual: 10, percentualHipotetico: 20 },
@@ -969,9 +969,9 @@ test('Cenário 18 · Obrigações: prazos localizados no calendário e recusa de
   assert.equal(resposta.intencao, 'obrigacao-acessoria');
   assert.deepEqual(resposta.secoes.map((secao) => secao.id), ['consulta', 'prazos', 'orientacao']);
   const tabelaPrazos = resposta.secoes.find((secao) => secao.id === 'prazos')?.tabela;
-  assert.equal(tabelaPrazos?.linhas.length, 6);
+  assert.equal(tabelaPrazos?.linhas.length, 7);
   assert.ok(tabelaPrazos?.linhas.every((linha) => /^\d{2}\/\d{2}\/2027$/.test(linha[0] ?? '')));
-  assert.equal(resposta.fontes.filter((fonte) => fonte.tipo === 'calendario').length, 6);
+  assert.equal(resposta.fontes.filter((fonte) => fonte.tipo === 'calendario').length, 7);
   assert.ok(resposta.fontes.some((fonte) => fonte.tipo === 'calendario' && fonte.status === 'futura' && fonte.data.startsWith('2027-')));
   assert.ok(resposta.achados.some((achado) => achado.nivelRisco === 'baixo'));
   assert.equal(resposta.relatorio?.fontes.length, resposta.fontes.length);
