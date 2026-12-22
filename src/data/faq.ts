@@ -17,7 +17,7 @@ export const faqHome = [
   {
     pergunta: 'Quanto custa?',
     resposta:
-      'O Diagnóstico Essencial custa R$ 990 e o Diagnóstico Completo Reforma 2027 custa R$ 2.200. A Correção Assistida parte de R$ 3.900. O valor dos R$ 990 do Diagnóstico Essencial é abatido se houver contratação de um plano maior em até 30 dias.',
+      'O Diagnóstico Essencial custa R$ 990 e o Diagnóstico Completo Reforma 2027 custa R$ 2.200. A Correção Assistida parte de R$ 3.900. O pagamento é por Pix: metade no início e metade na entrega, com nota fiscal. O valor dos R$ 990 do Diagnóstico Essencial é abatido se houver contratação de um plano maior em até 30 dias.',
   },
   {
     pergunta: 'Já tenho contador. Por que preciso da WLF?',
@@ -27,7 +27,7 @@ export const faqHome = [
   {
     pergunta: 'Como pago e quando começa?',
     resposta:
-      'Primeiro a conversa no WhatsApp, em horário comercial. Depois você recebe por escrito preço, prazo, o que está incluído, pagamento e contrato. Só começa depois que você aprovar. O prazo conta a partir da lista de arquivos completa — a gente confere e avisa o que falta.',
+      'Primeiro a conversa no WhatsApp, em horário comercial. Depois você recebe a proposta fechada por escrito: preço, prazo, o que está incluído e contrato. O pagamento é por Pix, metade no início e metade na entrega, com nota fiscal. Só começa depois que você aprovar. O prazo conta a partir da lista de arquivos completa — a gente confere e avisa o que falta.',
   },
   {
     pergunta: 'Meus arquivos ficam seguros?',
@@ -71,6 +71,11 @@ export const faqContato = [
     pergunta: 'A WLF atende pelo WhatsApp?',
     resposta:
       'O WhatsApp é usado para contato comercial e alinhamentos objetivos. A análise técnica é feita com escopo definido, documentos e reunião, para evitar orientação apressada sem contexto.',
+  },
+  {
+    pergunta: 'Como é o pagamento se eu contratar?',
+    resposta:
+      'Por Pix: metade no início e metade na entrega, com nota fiscal. Antes de começar, a proposta é fechada por escrito, com preço, prazo, escopo e contrato. Seus arquivos ficam em sigilo e nunca pedimos sua senha nem seu certificado digital.',
   },
   {
     pergunta: 'Como meus dados são tratados?',

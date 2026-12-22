@@ -160,6 +160,11 @@ export const planos: Plano[] = [
 
 export const condicoesComerciais = [
   {
+    titulo: 'Pagamento por Pix, com nota fiscal',
+    texto:
+      'Metade no início e metade na entrega, por Pix, com nota fiscal. A proposta é fechada por escrito antes de começar, com preço, prazo, escopo e contrato. Seus arquivos ficam em sigilo: nunca pedimos sua senha nem seu certificado digital.',
+  },
+  {
     titulo: 'Abatimento do Diagnóstico Essencial',
     texto:
       'Os R$ 990 do Diagnóstico Essencial serão integralmente abatidos se houver contratação do Completo ou da Correção Assistida em até 30 dias.',
@@ -237,6 +242,11 @@ export const perguntasPlanos = [
     pergunta: 'O valor do Diagnóstico Essencial é abatido se eu contratar outro plano?',
     resposta:
       'Sim. Os R$ 990 do Diagnóstico Essencial serão integralmente abatidos se houver contratação do Diagnóstico Completo ou da Correção Assistida em até 30 dias.',
+  },
+  {
+    pergunta: 'Como é o pagamento? Emite nota fiscal?',
+    resposta:
+      'Sim, com nota fiscal. O pagamento é por Pix: metade no início e metade na entrega. Antes de começar, você recebe a proposta fechada por escrito, com preço, prazo, o que está incluído e contrato — e só começa depois que você aprovar.',
   },
   {
     pergunta: 'O prazo começa a contar quando?',

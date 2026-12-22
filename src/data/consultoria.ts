@@ -148,7 +148,7 @@ export const comoFuncionaConsultoria = [
   {
     titulo: 'Escopo e arquivos',
     texto:
-      'Definição do plano mais adequado e da lista de documentos necessários. O prazo começa após o recebimento dos arquivos completos.',
+      'Definição do plano mais adequado e da lista de documentos necessários, com proposta fechada por escrito antes de começar. Pagamento por Pix: metade no início e metade na entrega, com nota fiscal. O prazo começa após o recebimento dos arquivos completos.',
   },
   {
     titulo: 'Análise e priorização',
@@ -182,6 +182,11 @@ export const perguntasConsultoria = [
     pergunta: 'O diagnóstico inclui a correção dos problemas encontrados?',
     resposta:
       'Depende do plano. O Diagnóstico Completo entrega o mapa de riscos e o plano de ação. A Correção Assistida acrescenta orientação, regras de cadastro e até duas rodadas de validação, com execução pela empresa, contador ou fornecedor do ERP.',
+  },
+  {
+    pergunta: 'Como é o pagamento? Emite nota fiscal?',
+    resposta:
+      'Sim, com nota fiscal. O pagamento é por Pix: metade no início e metade na entrega. A proposta é fechada por escrito antes de começar, com preço, prazo, escopo e contrato. Seus arquivos ficam em sigilo e nunca pedimos sua senha nem seu certificado digital.',
   },
   {
     pergunta: 'Como os dados da empresa são tratados?',
