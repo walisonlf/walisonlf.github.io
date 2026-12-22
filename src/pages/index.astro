@@ -163,7 +163,7 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header section-header--center">
         <span class="eyebrow">Resultado do diagnóstico</span>
-        <h2>Você recebe cada achado explicado, não uma lista de erros</h2>
+        <h2>Cada achado com risco, prova e próximo passo</h2>
         <p class="lead">Cada problema encontrado vem com 3 coisas: qual é o risco, a prova no documento e o que fazer depois.</p>
       </header>
       <div class="home-exemplo" aria-label="Exemplo ilustrativo de como um achado é apresentado">
@@ -213,7 +213,7 @@ const faqJsonLd = {
         empresa tratadas com confidencialidade.
       </p>
       <div class="home-centered-action">
-        <a class="btn btn--outline" href="/servicos-e-planos">Comparar escopo, prazos e condições <Icon name="arrow-right" size={16} /></a>
+        <a class="btn btn--outline" href="/servicos-e-planos/">Comparar escopo, prazos e condições <Icon name="arrow-right" size={16} /></a>
       </div>
     </div>
   </section>
@@ -562,9 +562,13 @@ const faqJsonLd = {
   .planos-atalhos__item { display: flex; flex-direction: column; gap: 0.15rem; align-items: center; text-align: center; min-height: 44px; padding: 0.7rem 0.4rem; border: 1px solid var(--ice-200); border-radius: 14px; background: var(--white); color: var(--navy-900); text-decoration: none; font-size: 0.82rem; line-height: 1.3; }
   .planos-atalhos__item span { font-weight: 800; }
   .planos-atalhos__item--destaque { border: 1.5px solid var(--gold-500); background: rgba(201, 165, 72, 0.1); }
-  @media (max-width: 760px) {
-    .planos-home { display: grid; gap: 1rem; }
+  @media (max-width: 1023px) {
+    .planos-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
     .planos-home :global(#plano-completo) { order: -1; }
+    .planos-home :global(#plano-essencial) { order: 0; }
+    .planos-home :global(#plano-correcao-assistida) { order: 1; }
+  }
+  @media (max-width: 760px) {
     .planos-atalhos { gap: 0.45rem; margin-bottom: 1rem; }
     .planos-atalhos__item { padding: 0.6rem 0.25rem; font-size: 0.78rem; }
   }
