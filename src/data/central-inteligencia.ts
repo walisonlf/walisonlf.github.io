@@ -75,7 +75,7 @@ export const departamentosCentral: DepartamentoCentral[] = [
     resumo:
       'O que a liderança precisa decidir, patrocinar e cobrar enquanto a transição de ICMS, ISS, PIS e COFINS para IBS e CBS avança entre 2026 e 2033.',
     explicacao: [
-      'A Reforma Tributária do consumo substitui ICMS, ISS, PIS e COFINS por IBS e CBS e cria o Imposto Seletivo (IS) sobre bens e serviços específicos. A transição é longa: 2026 é ano de teste e destaque informativo; a cobrança da CBS e o início previsto do IS ocorrem em 2027; ICMS e ISS são reduzidos gradualmente entre 2029 e 2032 e extintos em 2033.',
+      'A Reforma Tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS e cria o Imposto Seletivo (IS). Em 21/12/2026, decisão individual do ministro Dias Toffoli homologou acordo com eficácia imediata, ad referendum do Plenário do STF, para deslocar a cobrança efetiva de CBS, novas alíquotas do IBS e IS para 01/03/2027. Até 28/02/2027, permanece o regime vigente em 31/12/2026, com continuidade dos testes e adaptação. A transição de ICMS e ISS continua gradual até 2033.',
       'Para a gestão, o efeito não fica restrito à apuração. Muda a formação de preço, a lógica de créditos na cadeia, o momento em que o tributo sai do caixa, a classificação dos itens e a dependência de dados e sistemas. Sem patrocínio da liderança, cada área resolve apenas o seu pedaço e a decisão chega tarde ao comercial, ao financeiro e ao ERP.',
       'A decisão útil começa por separar fato publicado, regulamentação em evolução e hipótese de trabalho. O gestor não precisa decorar artigo: precisa saber quais decisões são suas, quem responde por cada frente e quais evidências sustentam a escolha.',
     ],
@@ -156,7 +156,7 @@ export const departamentosCentral: DepartamentoCentral[] = [
     resumo:
       'Como projetar o efeito da substituição de PIS e COFINS pela CBS, do split payment e dos créditos sobre caixa, provisões e rotina contábil.',
     explicacao: [
-      'Em 2026 os documentos destacam CBS e IBS em caráter informativo, como ano de teste. A partir de 2027, PIS e COFINS são extintos e a CBS passa a ser cobrada, enquanto ICMS e ISS continuam convivendo com o novo sistema até a transição completa. Para o financeiro, isso significa conviver com bases, alíquotas e obrigações de apuração diferentes ao mesmo tempo.',
+      'Em 2026 os documentos destacaram CBS e IBS em caráter informativo. A decisão individual de 21/12/2026, com eficácia imediata e pendente de referendo do Plenário do STF, estendeu os testes a janeiro e fevereiro de 2027 e manteve nesse bimestre o regime tributário vigente em 31/12/2026. A cobrança efetiva de CBS, novas alíquotas do IBS e IS foi deslocada para 01/03/2027. O financeiro deve projetar a transição considerando o bimestre adicional, a continuidade dos tributos atuais e os atos complementares que esclareçam obrigações e recolhimentos.',
       'O split payment previsto na legislação pode reter tributos no momento do pagamento, de forma gradual e conforme a regulamentação. A retenção não é, por si só, custo adicional definitivo: é dinheiro que deixa de estar disponível na conta no momento esperado até a apuração e a compensação. O efeito real depende do volume de vendas B2B, do prazo de recebimento e das regras aplicáveis.',
       'Controladoria e contabilidade precisam aproximar apuração fiscal, conciliação de contas e projeção de caixa. A pergunta deixa de ser apenas “quanto recolher” e passa a incluir “quando o dinheiro entra, quanto fica retido e qual evidência sustenta cada crédito”.',
     ],
@@ -372,7 +372,7 @@ export const departamentosCentral: DepartamentoCentral[] = [
     resumo:
       'O que muda na operação diária: classificação tributária, novos campos e documentos, validação de XML, apuração e guarda de evidências.',
     explicacao: [
-      'A rotina fiscal passa a conviver com novos campos, classificações e documentos. Em 2026, o destaque informativo de CBS e IBS nos documentos fiscais já exige adaptação de cadastros, emissores e testes. Em 2027, com a cobrança da CBS, a apuração e a conferência ganham complexidade adicional até a transição completa de ICMS e ISS para o IBS.',
+      'A rotina fiscal já precisa conviver com novos campos, classificações e documentos. A decisão individual de 21/12/2026 estendeu o período de testes até 28/02/2027 e deslocou a cobrança efetiva de CBS, novas alíquotas do IBS e IS para 01/03/2027, mantendo os tributos do regime anterior no primeiro bimestre. O time fiscal deve aproveitar esse prazo para validar cadastros, emissores, ERP, XML, parametrizações e conciliações, sem confundir testes/documentos com cobrança efetiva.',
       'NCM, CEST, CFOP, CST, cClassTrib e demais campos de classificação deixam de ser preenchimento burocrático: eles conectam o item à regra tributária, ao crédito e ao documento. Divergência entre o que o ERP aplica e o que a legislação prevê contamina a nota, a apuração e o relatório gerencial.',
       'A resposta prática é método: conferir fontes oficiais, testar a emissão em homologação, validar XML, conciliar apuração e manter trilha de quem alterou cadastro e por quê. O departamento fiscal também precisa registrar o que ainda depende de regulamentação para não transformar hipótese em obrigação.',
     ],
