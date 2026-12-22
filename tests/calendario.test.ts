@@ -55,7 +55,7 @@ test('calendário: incorpora a decisão de 21/12/2026 e não antecipa a cobranç
   const etapa2027 = cronogramaReforma.find((etapa) => etapa.periodo === '2027');
   assert.ok(etapa2027);
   assert.match(etapa2027.descricao, /01\/03\/2027/);
-  assert.match(etapa2027.descricao, /pendente de referendo do Plenário/i);
+  assert.match(etapa2027.descricao, /(ad referendum|aguarda referendo) do Plenário/i);
   assert.doesNotMatch(etapa2027.descricao, /Em 01\/01\/2027, PIS e Cofins são extintos/i);
 });
 
@@ -97,8 +97,9 @@ test('calendário: filtros combinam ano, status, categoria e busca sem acento', 
   const nfse = filtrarEventos(eventosCalendario, { categoria: 'NFS-e' });
   assert.equal(nfse.length, 2);
   const busca = filtrarEventos(eventosCalendario, { busca: 'imposto seletivo' });
-  assert.equal(busca.length, 1);
-  assert.equal(busca[0]!.id, 'reforma-2027-imposto-seletivo');
+  assert.equal(busca.length, 2);
+  assert.ok(busca.some((evento) => evento.id === 'reforma-2027-imposto-seletivo'));
+  assert.ok(busca.some((evento) => evento.id === 'reforma-2027-cbs-fim-pis-cofins'));
   const status = filtrarEventos(eventosCalendario, { status: 'regulamentacao' });
   assert.ok(status.every((e) => e.status === 'regulamentacao'));
   const ano = filtrarEventos(eventosCalendario, { ano: 2029 });
