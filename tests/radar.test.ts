@@ -587,8 +587,8 @@ test('store: arquivo Markdown usa delimitadores e quebras de linha reais no fron
     revisado: false,
   });
 
-  assert.ok(markdown.startsWith('---\\n'), 'o frontmatter deve começar em uma linha própria');
-  assert.ok(markdown.includes('\\n---\\n\\nConteúdo jornalístico complementar'));
+  assert.ok(markdown.startsWith('---\n'), 'o frontmatter deve começar em uma linha própria');
+  assert.ok(markdown.includes('\n---\n\nConteúdo jornalístico complementar'));
   assert.doesNotMatch(markdown, /^---\\\\n/m, 'não pode gravar os caracteres literais \\n');
 });
 test('store: indexarEstado monta conjuntos de URL e título', () => {
