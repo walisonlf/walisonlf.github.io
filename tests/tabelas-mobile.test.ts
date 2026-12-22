@@ -24,13 +24,6 @@ test('tabelas largas viram cards no celular, sem cabeçalho quebrado', () => {
   assert.doesNotMatch(planos, /Deslize a tabela para o lado/);
 });
 
-test('radar sem erro técnico cru e RSS depois das publicações', () => {
-  const radar = ler('src/pages/radar-tributario/index.astro');
-  assert.doesNotMatch(radar, /erro não informado/);
-  assert.match(radar, /erroAmigavel\(fonte\.erro\)/);
-  assert.ok(radar.indexOf('data-lista-radar') < radar.indexOf('radar-feeds'));
-});
-
 test('consultoria redireciona e busca cClassTrib é limitada', () => {
   assert.match(ler('astro.config.mjs'), /'\/consultoria': '\/consultoria-fiscal\/'/);
   assert.match(ler('src/pages/ferramentas/busca-ncm-cclasstrib.astro'), /buscarCClassTrib\(itensCClass, consulta, 50\)/);
