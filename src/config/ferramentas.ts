@@ -106,13 +106,15 @@ export const ferramentas: Ferramenta[] = [
   },
   {
     slug: 'simulador-cbs-ibs-margem',
-    nome: 'Simulador Educativo CBS/IBS e Margem',
-    nomeCurto: 'CBS/IBS e margem',
-    tituloSeo: 'Simulador CBS/IBS e margem de lucro',
+    nome: 'Simulador IBS/CBS — margem e preço',
+    nomeCurto: 'Simulador IBS/CBS',
+    tituloSeo: 'Simulador IBS/CBS: margem e preço',
+    descricaoSeo:
+      'Simulador IBS/CBS gratuito: estime margem e preço com premissas suas e alíquotas de referência oficiais datadas. Estimativa, sem promessa de resultado.',
     resumo:
-      'Compare a margem em dois cenários de carga tributária e veja a variação estimada e o preço necessário para preservar o resultado.',
+      'Estime a margem em dois cenários de carga tributária e veja a variação e o preço necessário para preservar o resultado.',
     descricao:
-      'Simulador com valores informados por você. Não calcula imposto devido nem indica regime tributário.',
+      'Simulação educativa com premissas informadas por você e referências oficiais datadas. Não calcula imposto devido, não indica regime e não promete resultado.',
     icone: 'simulador',
     categoria: 'Financeiro',
     tempo: '4 a 6 minutos',
