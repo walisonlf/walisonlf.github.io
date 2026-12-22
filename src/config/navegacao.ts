@@ -81,7 +81,8 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     titulo: 'Soluções',
     itens: [
       { rotulo: 'Consultoria Fiscal', href: '/consultoria-fiscal/' },
-          { rotulo: 'Precificação 2027', href: '/precificacao-2027/' },
+      { rotulo: 'Reforma Tributária', href: '/reforma-tributaria/' },
+      { rotulo: 'Precificação 2027', href: '/precificacao-2027/' },
       { rotulo: 'Método WLF', href: '/metodo-wlf/' },
       { rotulo: 'Serviços e Planos', href: '/servicos-e-planos/' },
       { rotulo: 'Diagnóstico Reforma 2027', href: '/diagnostico-reforma-2027/' },
