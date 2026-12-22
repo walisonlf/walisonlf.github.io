@@ -269,12 +269,15 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
     'Possível impacto empresarial',
     'O que precisa de confirmação oficial',
     'Análise jurídica complementar',
-    'ConJur é análise jurídica complementar e não confirma obrigação tributária por si só.',
+    'Análise jornalística complementar',
+    "naturezaAtual === 'analise_jornalistica'",
+    'fonte jornalística complementar',
   ]) {
     assert.ok(slug.includes(rotulo), `página de detalhe sem: ${rotulo}`);
   }
   assert.ok(card.includes('data-status-verificacao'));
-  assert.ok(card.includes('Análise jurídica'));
+  assert.ok(card.includes('rotuloNaturezaCard'));
+  assert.ok(card.includes('Ler conteúdo original'));
   assert.ok(card.includes("rotuloStatusVerificacao[statusVerificacao]"));
   assert.ok(card.includes('compacto && !ehAnalise'), 'análise não deve usar sinopse do veículo no card compacto');
   assert.ok(transparencia.includes('rotuloStatusVerificacao'));
@@ -286,7 +289,8 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
     'Interpretação e análise',
     'Possível impacto empresarial',
     'O que precisa de confirmação oficial',
-    'A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só',
+    "item.naturezaFonte === 'analise_jornalistica'",
+    'fonte jornalística complementar',
   ]) {
     assert.ok(reuniao.includes(rotulo), `modo reunião sem: ${rotulo}`);
   }
