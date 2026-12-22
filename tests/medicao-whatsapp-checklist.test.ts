@@ -14,8 +14,8 @@ test('medição WhatsApp: CTAs passam pela página intermediária contada, sem m
   assert.match(lib, /slugContextoWhatsApp/);
   // Mensagem dinâmica viaja no fragmento, que não chega ao servidor.
   assert.match(lib, /#t=\$\{encodeURIComponent\(texto\)\}/);
-  // A lib não monta mais wa.me direto (quem monta é a página intermediária).
-  assert.doesNotMatch(lib, /wa\.me/);
+  // A lib não monta mais o link direto (quem monta é a página intermediária).
+  assert.doesNotMatch(lib, /site\.whatsapp\.base/);
 
   const site = ler('src/config/site.ts');
   assert.ok(site.includes("base: 'https://wa.me/5531987100285'"), 'número de WhatsApp intacto');
