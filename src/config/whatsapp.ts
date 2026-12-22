@@ -88,6 +88,10 @@ export const mensagensPorFerramenta: Record<string, string> = {
     'Olá! Usei o Checklist de Preparação para o Imposto Seletivo 2027 da WLF e gostaria de conversar sobre as evidências, cadastros e testes da minha empresa.',
   'assistente-fiscal':
     'Olá! Usei o Assistente Fiscal da WLF e gostaria de validar como o tema consultado se aplica à minha empresa.',
+  'calendario-obrigacoes-fiscais':
+    'Olá! Consultei o Calendário de Obrigações Fiscais da WLF e gostaria de conversar sobre a organização dos prazos fiscais da minha empresa.',
+  'busca-ncm-cclasstrib':
+    'Olá! Usei a Busca de NCM e cClassTrib da WLF e gostaria de conversar sobre a conferência do cadastro de produtos da minha empresa.',
 };
 
 /** Mensagem contextual para ferramentas: usa o texto do slug quando houver, ou inclui o nome. */

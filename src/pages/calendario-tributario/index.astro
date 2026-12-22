@@ -83,6 +83,13 @@ const jsonLd = {
         Linha do tempo interativa
       </a>
       <a class="btn btn--ghost btn--lg" href="/radar-tributario">Radar Tributário</a>
+      <a class="btn btn--ghost btn--lg" href="/ferramentas/calendario-obrigacoes-fiscais/">
+        Obrigações fiscais recorrentes
+      </a>
+      <button type="button" class="btn btn--ghost btn--lg" data-imprimir-calendario>
+        <Icon name="printer" size={16} />
+        Imprimir ou salvar em PDF
+      </button>
     </div>
   </PageHero>
 
@@ -427,6 +434,9 @@ const jsonLd = {
 
   campoBusca?.addEventListener('input', filtrar);
   selectStatus?.addEventListener('change', filtrar);
+  document
+    .querySelector<HTMLButtonElement>('[data-imprimir-calendario]')
+    ?.addEventListener('click', () => window.print());
 
   function limpar(): void {
     anoSelecionado = '';
