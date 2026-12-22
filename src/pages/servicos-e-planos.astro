@@ -90,7 +90,16 @@ const faqJsonLd = {
         empresa tratadas com confidencialidade.
       </p>
 
-      <div class="aviso aviso--gold" role="note" style="margin-top: 1.5rem;">
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+        <Icon name="check-circle" size={20} />
+        <p>
+          <strong>Pagamento por Pix, com nota fiscal:</strong> metade no início e metade na
+          entrega. A proposta é fechada por escrito antes de começar, com preço, prazo, escopo
+          e contrato.
+        </p>
+      </div>
+
+      <div class="aviso aviso--gold" role="note" style="margin-top: 0.9rem;">
         <Icon name="check-circle" size={20} />
         <p>
           <strong>Abatimento visível:</strong> os R$ 990 do Diagnóstico Essencial são abatidos
@@ -194,7 +203,7 @@ const faqJsonLd = {
         <h2>O que está combinado antes de começar.</h2>
       </header>
 
-      <div class="grid grid-4">
+      <div class="grid grid-2">
         {condicoesComerciais.map((condicao) => (
           <article class="card">
             <h3>{condicao.titulo}</h3>
