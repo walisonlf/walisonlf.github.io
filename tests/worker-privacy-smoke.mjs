@@ -77,6 +77,7 @@ const publicRoutes = [
   { path: '/ferramentas/calculadora-split-payment', label: 'calculadora de split payment' },
   { path: '/ferramentas/checklist-erp-cadastro', label: 'checklist de ERP e cadastro' },
   { path: '/ferramentas/checklist-reforma-2027', label: 'checklist Reforma 2027' },
+  { path: '/ferramentas/checklist-imposto-seletivo', label: 'checklist do Imposto Seletivo 2027' },
   { path: '/ferramentas/checklist-saude-fiscal', label: 'checklist de saúde fiscal' },
   { path: '/ferramentas/consulta-cnae-ibge', label: 'consulta CNAE IBGE' },
   { path: '/ferramentas/gerador-relatorio', label: 'gerador de relatório' },
