@@ -36,6 +36,8 @@ export type RelevanciaRadar = 'Informativo' | 'Atenção' | 'Relevante' | 'Urgen
 export type ConfiancaRadar = 'alta' | 'media' | 'baixa';
 export type VerificacaoRadar = 'confirmada' | 'parcial' | 'nao_verificada';
 export type NaturezaFonteRadar = 'oficial' | 'analise_juridica' | 'analise_jornalistica';
+/** Natureza do conteúdo do item: proposta nunca é norma aprovada. */
+export type NaturezaConteudoRadar = 'norma' | 'noticia' | 'proposta' | 'analise';
 export type StatusVerificacaoRadar =
   | 'fonte_original_localizada'
   | 'confirmada_fonte_oficial'
@@ -128,6 +130,7 @@ const PENDENTE_OFICIAL =
  */
 export function statusVerificacaoDaNoticia(noticia: {
   naturezaFonte?: NaturezaFonteRadar;
+  naturezaConteudo?: NaturezaConteudoRadar;
   statusVerificacao?: StatusVerificacaoRadar;
   verificado?: boolean;
   iaVerificacao?: VerificacaoRadar;
@@ -138,6 +141,7 @@ export function statusVerificacaoDaNoticia(noticia: {
   resumoOficial?: string;
 }): StatusVerificacaoRadar {
   if (noticia.statusVerificacao) return noticia.statusVerificacao;
+  if (naturezaConteudoDaNoticia(noticia) === 'proposta') return 'aguardando_confirmacao';
   const natureza = noticia.naturezaFonte ?? 'oficial';
   if (natureza !== 'oficial') {
     const texto = [noticia.titulo, noticia.resumo, noticia.resumoOficial]
@@ -155,6 +159,32 @@ export function statusVerificacaoDaNoticia(noticia: {
   }
   if (noticia.url) return 'fonte_original_localizada';
   return 'aguardando_confirmacao';
+}
+
+export const rotuloNaturezaConteudo: Record<NaturezaConteudoRadar, string> = {
+  norma: 'Norma / ato publicado',
+  noticia: 'Notícia oficial',
+  proposta: 'Proposta em tramitação (não é norma)',
+  analise: 'Análise complementar',
+};
+
+const PROPOSTA_CONTEUDO =
+  /projeto de lei|\bplp?\s*n?[ºo.]?\s*\d|\bpec\s*n?[ºo.]?\s*\d|proposta de emenda|anteprojeto|minuta|consulta p[uú]blica|em tramita[cç][aã]o|segue para (o senado|a c[aâ]mara|san[cç][aã]o)|vai [aà] san[cç][aã]o|aprovado (na c[aâ]mara|no senado|em comiss[aã]o)|comiss[aã]o aprova|c[aâ]mara aprova|senado aprova|proposta (prev[eê]|reserva|dispensa|altera|cria|institui)/i;
+const NORMA_CONTEUDO =
+  /^(lei complementar|lei|decreto|instru[cç][aã]o normativa|resolu[cç][aã]o|ato conjunto|ato t[eé]cnico|ato declarat[oó]rio|conv[eê]nio icms|ajuste sinief|portaria|regulamento|emenda constitucional|medida provis[oó]ria)\b|publica(do|da) (a|o) (lei|decreto|instru[cç][aã]o normativa|resolu[cç][aã]o|portaria|regulamento)|entra em vigor|promulgad/i;
+
+/** Espelha `derivarNaturezaConteudo` de radar/lib/status.mjs (itens antigos). */
+export function naturezaConteudoDaNoticia(noticia: {
+  naturezaConteudo?: NaturezaConteudoRadar;
+  naturezaFonte?: NaturezaFonteRadar;
+  titulo?: string;
+}): NaturezaConteudoRadar {
+  if (noticia.naturezaConteudo) return noticia.naturezaConteudo;
+  if ((noticia.naturezaFonte ?? 'oficial') !== 'oficial') return 'analise';
+  const titulo = noticia.titulo ?? '';
+  if (PROPOSTA_CONTEUDO.test(titulo)) return 'proposta';
+  if (NORMA_CONTEUDO.test(titulo)) return 'norma';
+  return 'noticia';
 }
 
 export const rotuloConfianca: Record<ConfiancaRadar, string> = {
@@ -190,6 +220,10 @@ export interface FonteRadar {
   coletaAutomatica: boolean;
   /** Fonte externa jornalística ou jurídica (ex.: Agência Brasil e ConJur) não é fonte oficial. */
   naturezaFonte?: NaturezaFonteRadar;
+  /** Para que a fonte é usada: norma, notícia, proposta ou consulta. */
+  uso?: string;
+  /** Data da última verificação do canal (AAAA-MM-DD), quando registrada. */
+  verificadoEm?: string;
   observacao: string;
 }
 
@@ -206,7 +240,10 @@ export const fontesMonitoradas: FonteRadar[] = [
     nome: 'Ministério da Fazenda',
     url: 'https://www.gov.br/fazenda/pt-br',
     coletaAutomatica: false,
-    observacao: 'Conferência editorial: o canal não oferece feed de artigos estável.',
+    uso: 'Notícia oficial',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'Conferência editorial: verificado em 22/12/2026, sem feed estável (RSS redireciona para login; API do portal responde 404).',
   },
   {
     id: 'reforma',
@@ -228,15 +265,20 @@ export const fontesMonitoradas: FonteRadar[] = [
     nome: 'CONFAZ',
     url: 'https://www.confaz.fazenda.gov.br/',
     coletaAutomatica: false,
-    observacao: 'Boletim do ICMS e convênios com conferência editorial.',
+    uso: 'Norma estadual (convênios ICMS)',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'Boletim do ICMS e convênios com conferência editorial; sem feed estável e conexão instável na verificação de 22/12/2026.',
   },
   {
     id: 'dou',
     nome: 'Diário Oficial da União',
     url: 'https://www.in.gov.br/',
     coletaAutomatica: false,
+    uso: 'Norma publicada',
+    verificadoEm: '2026-12-22',
     observacao:
-      'Redireciona para a Imprensa Nacional; sem feed estável para coleta automática. Consulta manual.',
+      'Redireciona para a Imprensa Nacional, sem feed estável; norma só é citada após conferência manual no DOU (verificado em 22/12/2026).',
   },
   {
     id: 'nfe',
@@ -278,7 +320,80 @@ export const fontesMonitoradas: FonteRadar[] = [
     nome: 'Planalto — Legislação',
     url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
     coletaAutomatica: false,
-    observacao: 'Textos legais citados por link oficial, sem coleta automática.',
+    uso: 'Texto legal consolidado',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'Textos legais citados por link oficial do Planalto, sem coleta automática (conexão instável na verificação de 22/12/2026).',
+  },
+  {
+    id: 'senado',
+    nome: 'Senado Federal — Agência Senado',
+    url: 'https://www12.senado.leg.br/noticias',
+    coletaAutomatica: true,
+    uso: 'Notícia oficial e tramitação (proposta)',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'Feed RSS oficial ativo, filtrado por termo fiscal. Projeto em tramitação é proposta, nunca norma aprovada.',
+  },
+  {
+    id: 'camara',
+    nome: 'Câmara dos Deputados — Agência Câmara',
+    url: 'https://www.camara.leg.br/noticias',
+    coletaAutomatica: false,
+    uso: 'Notícia oficial e tramitação (proposta)',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'Conferência editorial: endereço de feed não confirmado na verificação de 22/12/2026, por isso sem coleta automática.',
+  },
+  {
+    id: 'camara-dados-abertos',
+    nome: 'Câmara — Dados Abertos (proposições)',
+    url: 'https://dadosabertos.camara.leg.br/',
+    coletaAutomatica: false,
+    uso: 'Consulta de proposta e tramitação',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'API pública oficial para conferir proposições; proposta nunca é apresentada como norma. Sem dado pessoal.',
+  },
+  {
+    id: 'senado-dados-abertos',
+    nome: 'Senado — Dados Abertos (matérias)',
+    url: 'https://legis.senado.leg.br/dadosabertos/',
+    coletaAutomatica: false,
+    uso: 'Consulta de proposta e tramitação',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'API pública oficial para conferir matérias; proposta nunca é apresentada como norma. Sem dado pessoal.',
+  },
+  {
+    id: 'stf',
+    nome: 'Supremo Tribunal Federal — Notícias',
+    url: 'https://noticias.stf.jus.br/',
+    coletaAutomatica: false,
+    uso: 'Notícia oficial de decisão',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'Feed oficial existe, mas o portal respondeu 403 à verificação de 22/12/2026; sem forçar coleta, decisões conferidas editorialmente.',
+  },
+  {
+    id: 'sefaz-mg',
+    nome: 'SEFAZ-MG — Secretaria de Fazenda de Minas Gerais',
+    url: 'https://www.fazenda.mg.gov.br/noticias/',
+    coletaAutomatica: true,
+    uso: 'Notícia oficial estadual',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'Listagem oficial de notícias coletada automaticamente (HTML, sem RSS), filtrada por termo fiscal.',
+  },
+  {
+    id: 'ibge-cnae',
+    nome: 'IBGE — CNAE (API pública)',
+    url: 'https://servicodados.ibge.gov.br/api/docs/CNAE?versao=2',
+    coletaAutomatica: false,
+    uso: 'Consulta de atividade econômica',
+    verificadoEm: '2026-12-22',
+    observacao:
+      'API pública oficial usada na ferramenta Consulta CNAE; sem dado pessoal e sem consulta de CNPJ.',
   },
   {
     id: 'agencia-brasil-economia',
