@@ -122,6 +122,22 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Segurança compatível com GitHub Pages (22/12/2026): o Pages não deixa
+        definir cabeçalhos HTTP próprios, então o que dá para declarar no
+        HTML vai aqui. Referrer-Policy limita o que vaza para sites externos;
+        a CSP abaixo é deliberadamente compatível com o que o site já usa —
+        scripts/estilos inline do Astro ('unsafe-inline'), beacon do
+        Cloudflare Web Analytics, imagens externas do Radar (https:),
+        conexões https: (Worker do Assistente Fiscal e beacon) e o iframe
+        youtube-nocookie do vídeo semanal. object-src 'none' e base-uri
+        'self' fecham as portas mais perigosas sem quebrar ferramenta, IA
+        ou analytics. frame-ancestors/X-Frame-Options e HSTS não funcionam
+        via meta: dependem de regra de cabeçalho na Cloudflare (painel). */}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests"
+    />
     <meta name="color-scheme" content="light" />
     <link rel="preload" as="font" type="font/woff2" href={jakartaLatin} crossorigin="anonymous" />
     <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin="anonymous" />
@@ -150,5 +166,15 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
     <Footer />
     <WhatsAppFlutuante />
     <RadarSalvarScript />
+    <script is:inline>
+      // PWA leve: registra o service worker conservador (páginas sempre da
+      // rede; cache só de assets com hash e da página offline). Falha de
+      // registro nunca quebra a navegação.
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        });
+      }
+    </script>
   </body>
 </html>

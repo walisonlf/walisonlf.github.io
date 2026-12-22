@@ -25,6 +25,7 @@ export type IconeNome =
   | 'diagnostico'
   | 'plano'
   | 'analisador'
+  | 'calendario'
   | 'relatorio';
 
 /** Mapeia o ícone simbólico do catálogo para um glifo disponível em Icon.astro. */
@@ -41,6 +42,7 @@ export const iconeGlifo: Record<IconeNome, string> = {
   diagnostico: 'diagnostico',
   plano: 'layers',
   analisador: 'search',
+  calendario: 'calendar',
   relatorio: 'printer',
 };
 
@@ -276,6 +278,36 @@ export const ferramentas: Ferramenta[] = [
     icone: 'analisador',
     categoria: 'Referência',
     tempo: 'Consulta livre',
+  },
+  {
+    slug: 'calendario-obrigacoes-fiscais',
+    nome: 'Calendário de Obrigações Fiscais Recorrentes',
+    nomeCurto: 'Obrigações fiscais',
+    tituloSeo: 'Calendário de obrigações fiscais',
+    descricaoSeo:
+      'Prazos recorrentes de DAS, DCTFWeb, EFD, eSocial, FGTS e IRPJ/CSLL com regra, base legal e fonte oficial para conferir a data do mês. Grátis.',
+    resumo:
+      'Consulte a regra de prazo das principais obrigações mensais, trimestrais e anuais, com base legal e fonte oficial de cada item.',
+    descricao:
+      'Tabela de prazos recorrentes — DAS/PGDAS-D, eSocial, EFD-Reinf, DCTFWeb, FGTS Digital, PIS/Cofins, IPI, EFD-Contribuições, EFD ICMS/IPI, IRPJ/CSLL, DIRBI, DEFIS, ECD e ECF — filtrável por periodicidade e regime. Mostra a regra, não a data de um ano específico: a data exata deve ser conferida no calendário oficial do mês.',
+    icone: 'calendario',
+    categoria: 'Organização',
+    tempo: 'Consulta livre',
+  },
+  {
+    slug: 'busca-ncm-cclasstrib',
+    nome: 'Busca de NCM e cClassTrib nas Tabelas Oficiais',
+    nomeCurto: 'Busca NCM e cClassTrib',
+    tituloSeo: 'Busca NCM e cClassTrib oficial',
+    descricaoSeo:
+      'Confira se um NCM de 8 dígitos existe na tabela oficial vigente e busque códigos cClassTrib e CST do IBS/CBS pelo código ou pelo nome oficial. Grátis.',
+    resumo:
+      'Confira a existência de um NCM na tabela oficial vigente e localize cClassTrib e CST do IBS/CBS pelo código ou pelo nome oficial.',
+    descricao:
+      'Busca local nas tabelas oficiais já versionadas pela WLF: códigos NCM de 8 dígitos do Portal Único Siscomex (existência e prefixo, sem descrição) e tabela de classificação tributária IBS/CBS com cClassTrib, CST vinculado e nome oficial. Não classifica produto nem escolhe a classificação da operação.',
+    icone: 'analisador',
+    categoria: 'Referência',
+    tempo: '1 minuto',
   },
 ];
 
