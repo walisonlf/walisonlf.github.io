@@ -58,7 +58,7 @@ function iso(ano: number, mes: number, dia: number): string {
 }
 
 function somarDias(dataIso: string, dias: number): string {
-  const [ano, mes, dia] = dataIso.split('-').map(Number);
+  const [ano = 1970, mes = 1, dia = 1] = dataIso.split('-').map(Number);
   const data = new Date(Date.UTC(ano, mes - 1, dia + dias));
   return data.toISOString().slice(0, 10);
 }
