@@ -52,7 +52,10 @@ export default defineConfig({
       filter: (page) =>
         !['/404', '/ferramentas/diagnostico-guiado/relatorio', '/radar-tributario/reuniao'].some(
           (rota) => page.includes(rota),
-        ),
+        ) &&
+        // Paginas intermediarias de clique (/ir/whatsapp/...) sao passagem
+        // contada, nao conteudo: noindex e fora do sitemap.
+        !new URL(page).pathname.startsWith('/ir/'),
       serialize(item) {
         const rota = new URL(item.url).pathname;
         const slugNoticia = rota.match(/^\/radar-tributario\/([^/]+)\/$/)?.[1];
