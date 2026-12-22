@@ -39,8 +39,8 @@ test('Fontes públicas: parser lê feed do Senado e listagem da SEFAZ-MG (fixtur
     <description>Texto segue para a Câmara.</description></item></channel></rss>`;
   const itensSenado = parseFeed(xml, senado);
   assert.equal(itensSenado.length, 1);
-  assert.equal(itensSenado[0].fonteId, 'senado-noticias');
-  assert.ok(itensSenado[0].publicadoEm);
+  assert.equal(itensSenado[0]!.fonteId, 'senado-noticias');
+  assert.ok(itensSenado[0]!.publicadoEm);
 
   const sefazMg: any = fontes.find((fonte) => fonte.id === 'sefaz-mg-noticias');
   const html = `<div class="noticia"><a href="/noticias/2026/2026.12.15_IPVA_2027/index.html">
@@ -49,9 +49,9 @@ test('Fontes públicas: parser lê feed do Senado e listagem da SEFAZ-MG (fixtur
     </div></a><hr /></div>`;
   const itensMg = parseHtmlNoticias(html, sefazMg);
   assert.equal(itensMg.length, 1);
-  assert.match(itensMg[0].titulo, /IPVA 2027/);
+  assert.match(itensMg[0]!.titulo, /IPVA 2027/);
   assert.equal(
-    itensMg[0].url,
+    itensMg[0]!.url,
     'https://www.fazenda.mg.gov.br/noticias/2026/2026.12.15_IPVA_2027/index.html',
   );
 });
