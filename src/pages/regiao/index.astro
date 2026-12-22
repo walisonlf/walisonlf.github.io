@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import CTABand from '../../components/CTABand.astro';
+import { cidadesRegiao } from '../../data/regiao';
+
+const resumoCidade: Record<string, string> = {
+  contagem:
+    'Indústria, distribuição e atacado que vendem para vários estados: ICMS-ST, DIFAL, créditos e cadastro de produtos sob revisão.',
+  'belo-horizonte':
+    'Serviços, comércio e e-commerce na transição do ISS e do ICMS para IBS/CBS: preço, contratos, caixa e split payment.',
+  betim:
+    'Indústria e cadeia de fornecedores: créditos de insumos, benefícios documentados e cadastro aceito por grandes compradores.',
+};
+---
+
+<BaseLayout
+  titulo="Atendimento online na Grande BH"
+  descricao="Consultoria fiscal 100% online para Contagem, Belo Horizonte e Betim: diagnóstico Reforma 2027, ferramentas gratuitas e guias — sem visita presencial."
+>
+  <PageHero
+    eyebrow="Região metropolitana de Belo Horizonte"
+    titulo="Perto de você no mapa, 100% online no atendimento."
+    lead="A WLF atende empresas de Contagem, Belo Horizonte, Betim e de todo o Brasil pela internet: conversa, arquivos, análise e devolutiva online. Cada cidade tem uma página própria, com as frentes fiscais mais relevantes para o tipo de operação dela."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Região' }]}
+    meta={[
+      { icone: 'map-pin', texto: 'Contagem · Belo Horizonte · Betim' },
+      { icone: 'check-circle', texto: 'Sem visita presencial, sem deslocamento' },
+      { icone: 'clock', texto: 'Diagnóstico Completo em 5 a 7 dias úteis' },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Escolha a sua cidade</span>
+        <h2>Conteúdo feito para a operação de cada cidade.</h2>
+      </header>
+
+      <div class="grid grid-3">
+        {cidadesRegiao.map((cidade) => (
+          <article class="card card--hover">
+            <span class="icon-tile icon-tile--sm"><Icon name="map-pin" size={20} /></span>
+            <h3>Consultoria fiscal em {cidade.nome}</h3>
+            <p>{resumoCidade[cidade.slug]}</p>
+            <a class="link-arrow" href={`/regiao/${cidade.slug}/`}>
+              Ver a página de {cidade.nome} <Icon name="arrow-right" size={15} />
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+        <Icon name="info" size={20} />
+        <p>
+          <strong>Como funciona o online:</strong> a conversa inicial é por WhatsApp ou vídeo, os
+          arquivos são exportações do seu ERP ou do contador e a devolutiva é em reunião online.
+          Veja o processo completo na página do
+          <a href="/diagnostico-reforma-2027/">Diagnóstico Reforma 2027</a> ou compare os
+          <a href="/servicos-e-planos/">serviços e planos</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Sua empresa fica em outra cidade?"
+    texto="O atendimento online vale para todo o Brasil, com o mesmo processo, escopo e prazo. Conte o contexto da operação e receba a indicação do plano adequado."
+    contexto="consultoria"
+    rotulo="Conversar com a WLF"
+    rotuloSecundario="Ferramentas gratuitas"
+    hrefSecundario="/ferramentas/"
+  />
+</BaseLayout>

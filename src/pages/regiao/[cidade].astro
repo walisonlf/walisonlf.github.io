@@ -1,0 +1,204 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import FAQ from '../../components/FAQ.astro';
+import CTAWhatsApp from '../../components/CTAWhatsApp.astro';
+import CTABand from '../../components/CTABand.astro';
+import { cidadesRegiao, type CidadeRegiao } from '../../data/regiao';
+
+export function getStaticPaths() {
+  return cidadesRegiao.map((cidade) => ({
+    params: { cidade: cidade.slug },
+    props: { cidade },
+  }));
+}
+
+interface Props {
+  cidade: CidadeRegiao;
+}
+
+const { cidade } = Astro.props;
+const outrasCidades = cidadesRegiao.filter((outra) => outra.slug !== cidade.slug);
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: cidade.perguntas.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout titulo={cidade.tituloSeo} descricao={cidade.descricaoSeo} jsonLd={faqJsonLd}>
+  <PageHero
+    eyebrow={cidade.eyebrow}
+    titulo={cidade.titulo}
+    lead={cidade.lead}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Região', href: '/regiao/' },
+      { rotulo: cidade.nome },
+    ]}
+    meta={[
+      { icone: 'map-pin', texto: `Atendimento online para ${cidade.nome} e todo o Brasil` },
+      { icone: 'shield', texto: 'Mais de 15 anos em rotinas fiscais' },
+      { icone: 'clock', texto: 'Diagnóstico Completo em 5 a 7 dias úteis' },
+    ]}
+  >
+    <div class="btn-row">
+      <CTAWhatsApp
+        contexto="consultoria"
+        mensagem={cidade.mensagemWhatsApp}
+        rotulo={`Conversar sobre minha empresa em ${cidade.nome}`}
+        variante="gold"
+        tamanho="lg"
+      />
+      <a class="btn btn--ghost btn--lg" href="/diagnostico-reforma-2027/">
+        Como funciona o diagnóstico
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <header class="section-header">
+        <span class="eyebrow">O contexto de {cidade.nome}</span>
+        <h2>Onde o fiscal aperta para quem opera aqui.</h2>
+      </header>
+      {cidade.abertura.map((paragrafo) => <p class="lead">{paragrafo}</p>)}
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Frentes de trabalho</span>
+        <h2>O que a WLF revisa para empresas de {cidade.nome}.</h2>
+        <p class="lead">
+          O escopo é definido conforme o problema e o plano contratado. Detalhes, preços e prazos
+          estão em <a href="/servicos-e-planos/">serviços e planos</a>; a consultoria completa está
+          em <a href="/consultoria-fiscal/">consultoria fiscal</a>.
+        </p>
+      </header>
+
+      <div class="grid grid-2">
+        {cidade.frentes.map((frente) => (
+          <article class="card card--gold-top">
+            <span class="icon-tile"><Icon name={frente.icone} size={21} /></span>
+            <h3>{frente.titulo}</h3>
+            <p>{frente.texto}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container split split--aside">
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Sinais de alerta</span>
+          <h2>Se isto acontece na sua empresa, vale diagnosticar agora.</h2>
+        </header>
+        <ul class="check-list check-list--x">
+          {cidade.sinais.map((sinal) => <li>{sinal}</li>)}
+        </ul>
+        <p>
+          O <a href="/diagnostico-reforma-2027/">Diagnóstico Completo Reforma 2027</a> custa
+          R$ 2.200, com entrega em 5 a 7 dias úteis após o recebimento dos arquivos completos. Para
+          um primeiro retrato, o Essencial custa R$ 990 — abatido integralmente se você avançar
+          para o Completo ou a Correção Assistida em até 30 dias.
+        </p>
+      </div>
+
+      <aside class="stack" aria-label="Ferramentas e guias recomendados">
+        <div class="card">
+          <h2 class="h5-semantico">Comece de graça</h2>
+          <ul class="lista-links">
+            {cidade.ferramentas.map((ferramenta) => (
+              <li>
+                <a href={ferramenta.href}>{ferramenta.rotulo}</a>
+                <span>{ferramenta.texto}</span>
+              </li>
+            ))}
+            <li>
+              <a href={cidade.guia.href}>{cidade.guia.rotulo}</a>
+              <span>{cidade.guia.texto}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2 class="h5-semantico">Outras cidades da região</h2>
+          <ul class="lista-links">
+            {outrasCidades.map((outra) => (
+              <li>
+                <a href={`/regiao/${outra.slug}/`}>Consultoria fiscal em {outra.nome}</a>
+                <span>Atendimento 100% online, com frentes próprias da cidade.</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Dúvidas de quem opera em {cidade.nome}.</h2>
+      </header>
+      <FAQ itens={cidade.perguntas} id={`faq-${cidade.slug}`} />
+    </div>
+  </section>
+
+  <CTABand
+    titulo={`Quer mapear o risco fiscal da sua empresa em ${cidade.nome}?`}
+    texto="A primeira conversa é online e sem compromisso: contexto, regime e objetivo. A partir dela, a WLF indica o plano adequado — sem promessa de economia e sem visita presencial."
+    contexto="consultoria"
+    mensagem={cidade.mensagemWhatsApp}
+    rotulo="Falar com a WLF"
+    rotuloSecundario="Ver o processo do diagnóstico"
+    hrefSecundario="/diagnostico-reforma-2027/"
+  />
+</BaseLayout>
+
+<style>
+  .h5-semantico {
+    font-size: 1.05rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .lista-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .lista-links li {
+    margin: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .lista-links a {
+    font-weight: 600;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .lista-links span {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-600);
+  }
+</style>

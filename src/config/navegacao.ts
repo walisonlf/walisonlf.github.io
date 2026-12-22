@@ -95,6 +95,8 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
       { rotulo: 'Precificação 2027', href: '/precificacao-2027/' },
       { rotulo: 'Método WLF', href: '/metodo-wlf/' },
       { rotulo: 'Serviços e Planos', href: '/servicos-e-planos/' },
+      { rotulo: 'Diagnóstico Reforma 2027', href: '/diagnostico-reforma-2027/' },
+      { rotulo: 'Região: Contagem, BH e Betim', href: '/regiao/' },
     ],
   },
   {
