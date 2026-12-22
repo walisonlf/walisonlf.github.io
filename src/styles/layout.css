@@ -180,11 +180,6 @@ body .home-hero-clean .home-hero-clean__acoes {
   margin-top: 2rem;
 }
 
-body .home-hero-clean .home-hero-clean__atalho {
-  margin-top: 1.4rem;
-  font-size: 0.95rem;
-}
-
 body .home-hero-clean .home-hero-clean__painel {
   padding: clamp(1.5rem, 2.8vw, 2.25rem);
 }
