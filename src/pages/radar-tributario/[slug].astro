@@ -131,7 +131,7 @@ const dataPublicacao = publicadoEm ? formatarDataLonga(publicadoEm) : 'Data não
 const resumoPrincipal = ehAnalise
   ? resumoExibivel
     ? resumo
-    : `Análise jurídica complementar publicada por ${fonte}. Não é ato oficial nem confirma obrigação tributária por si só.`
+    : `${rotuloNaturezaAnalise} publicada por ${fonte}. Não é ato oficial nem confirma obrigação tributária por si só.`
   : resumoOficial || resumo;
 const sufixoDescricao = ` Fonte: ${fonte}, ${dataPublicacao}.`;
 const descricaoMeta =
