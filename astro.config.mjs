@@ -42,6 +42,7 @@ export default defineConfig({
   output: 'static',
   redirects: {
     '/radar': '/radar-tributario/',
+    '/consultoria': '/consultoria-fiscal/',
   },
   // Prefetch sob demanda: só links marcados com data-astro-prefetch, no hover.
   // Evita baixar dezenas de rotas só por estarem visíveis ou ao passar o mouse.
@@ -57,6 +58,7 @@ export default defineConfig({
           (rota) => page.includes(rota),
         ) &&
         new URL(page).pathname !== '/radar/' &&
+        new URL(page).pathname !== '/consultoria/' &&
         // Paginas intermediarias de clique (/ir/whatsapp/...) sao passagem
         // contada, nao conteudo: noindex e fora do sitemap.
         !new URL(page).pathname.startsWith('/ir/'),

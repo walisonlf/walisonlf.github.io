@@ -60,6 +60,16 @@ const fontesEditoriais = fontesMonitoradas.filter(
   (fonte) => !fonte.coletaAutomatica && (fonte.naturezaFonte ?? 'oficial') === 'oficial',
 );
 
+/** Erro de coleta em linguagem de visitante, sem jargão técnico cru. */
+function erroAmigavel(erro: string | null | undefined): string {
+  if (!erro) return 'A fonte não respondeu na última coleta; os itens anteriores foram mantidos.';
+  if (/fetch failed|network|timeout|ECONN|ENOTFOUND/i.test(erro))
+    return 'A fonte não respondeu na última coleta; os itens anteriores foram mantidos.';
+  if (/robots/i.test(erro))
+    return 'Coleta pausada nesta fonte por regra de acesso do próprio site; os itens anteriores foram mantidos.';
+  return 'A coleta desta fonte não foi concluída; os itens anteriores foram mantidos.';
+}
+
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -121,7 +131,7 @@ const jsonLd = {
               ? formatarDataHora(atualizacao.ultima)
               : 'Ainda não há execução registrada'}
           </strong>
-          <span class="small muted">
+          <span class="small muted" data-radar-frescor data-ultima-coleta={atualizacao.ultima ?? ''}>
             {atualizacao.nuncaAtualizado
               ? 'O Radar ainda não possui uma coleta concluída. As publicações exibidas podem estar incompletas.'
               : atualizacao.desatualizado
@@ -308,7 +318,23 @@ const jsonLd = {
         </div>
       </form>
 
-      <details class="radar-feeds">
+
+      <div class="radar-lista" data-lista-radar>
+        {noticias.map((noticia) => (
+          <NewsCard
+            noticia={noticia}
+            oculto={!ehPublicacaoOficial(noticia.data) || !idsOficiaisIniciais.has(noticia.id)}
+          />
+        ))}
+      </div>
+
+      <div class="radar-mais">
+        <button type="button" class="btn btn--outline" data-mais-radar hidden>
+          Mostrar mais itens
+        </button>
+      </div>
+
+<details class="radar-feeds">
         <summary>
           <Icon name="rss" size={15} />
           Assinar feed por tema (RSS)
@@ -337,21 +363,6 @@ const jsonLd = {
           ))}
         </ul>
       </details>
-
-      <div class="radar-lista" data-lista-radar>
-        {noticias.map((noticia) => (
-          <NewsCard
-            noticia={noticia}
-            oculto={!ehPublicacaoOficial(noticia.data) || !idsOficiaisIniciais.has(noticia.id)}
-          />
-        ))}
-      </div>
-
-      <div class="radar-mais">
-        <button type="button" class="btn btn--outline" data-mais-radar hidden>
-          Mostrar mais itens
-        </button>
-      </div>
 
       <div class="radar-vazio" data-vazio-radar hidden>
         <strong>Nenhum item encontrado com esses filtros.</strong>
@@ -533,7 +544,7 @@ const jsonLd = {
                   <span class="small muted">
                     {fonte.ok
                       ? `${fonte.itensLidos} itens lidos, ${fonte.itensNovos} novos.`
-                      : `Falha na última coleta: ${fonte.erro ?? 'erro não informado'}.`}
+                      : erroAmigavel(fonte.erro)}
                     {fonte.observacao ? ` ${fonte.observacao}` : ''}
                   </span>
                 </div>
@@ -555,7 +566,7 @@ const jsonLd = {
                       <span class="small muted">
                         {fonte.ok
                           ? `${fonte.itensLidos} itens lidos, ${fonte.itensNovos} novos.`
-                          : `Falha na última coleta: ${fonte.erro ?? 'erro não informado'}.`}
+                          : erroAmigavel(fonte.erro)}
                         {' '}Conteúdo jornalístico ou jurídico externo: não é ato oficial e não confirma obrigação tributária por si só.
                         {fonte.observacao ? ` ${fonte.observacao}` : ''}
                       </span>
@@ -620,6 +631,18 @@ const jsonLd = {
     rotuloSecundario="Conhecer os planos"
     hrefSecundario="/servicos-e-planos"
   />
+
+<script is:inline>
+  (() => {
+    const el = document.querySelector('[data-radar-frescor]');
+    if (!el || !el.dataset.ultimaColeta) return;
+    const horas = (Date.now() - Date.parse(el.dataset.ultimaColeta)) / 3600000;
+    if (!Number.isFinite(horas) || horas < 0) return;
+    el.textContent = horas <= 6
+      ? 'Coleta dentro da janela esperada (nominal a cada 6 horas).'
+      : 'Última coleta há cerca de ' + Math.round(horas) + ' horas; a atualização pode estar pendente. Confirme a data em cada item.';
+  })();
+</script>
 </BaseLayout>
 
 <style>

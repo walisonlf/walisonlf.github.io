@@ -118,9 +118,10 @@ for (const file of files) {
   // exigem apenas lang, title e noindex.
   // /radar/ e redirect estatico para /radar-tributario/ (meta refresh do Astro):
   // nao e pagina de conteudo, so conferimos o destino.
-  if (pagina.route === '/radar/') {
+  if (pagina.route === '/radar/' || pagina.route === '/consultoria/') {
+    const destino = pagina.route === '/radar/' ? '/radar-tributario/' : '/consultoria-fiscal/';
     const refresh = $('meta[http-equiv="refresh"]').attr('content') || '';
-    if (!refresh.includes('/radar-tributario/')) erros.push(`${pagina.route}: redirect sem destino /radar-tributario/`);
+    if (!refresh.includes(destino)) erros.push(`${pagina.route}: redirect sem destino ${destino}`);
     continue;
   }
   if (pagina.route.startsWith('/ir/') || pagina.route === '/offline.html/') {

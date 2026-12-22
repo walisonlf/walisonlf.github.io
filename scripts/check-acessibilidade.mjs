@@ -57,7 +57,7 @@ for (const file of files) {
 
   // /radar/ e redirect estatico (meta refresh) para /radar-tributario/:
   // nao e pagina de conteudo acessivel, e passagem imediata.
-  if (route === '/radar/') continue;
+  if (route === '/radar/' || route === '/consultoria/') continue;
 
   if ($('html').attr('lang') !== 'pt-BR') {
     erros.push(`${route}: html sem lang="pt-BR"`);
