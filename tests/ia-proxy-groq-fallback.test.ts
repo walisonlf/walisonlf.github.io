@@ -31,7 +31,7 @@ test('principal Cloudflare responde e a reserva Groq não é chamada', async () 
     pergunta: CORPO.pergunta,
     trechos: TRECHOS,
     groqApiKey: 'chave-de-teste-sem-valor-real',
-    fetchImpl: async () => { chamadasGroq += 1; throw new Error('não deveria chamar'); },
+    fetchImpl: (async () => { chamadasGroq += 1; throw new Error('não deveria chamar'); }) as unknown as typeof fetch,
   });
   assert.equal(resultado.provedor, 'cloudflare-workers-ai');
   assert.equal(resultado.modelo, '@cf/google/gemma-4-26b-a4b-it');
@@ -45,14 +45,14 @@ test('principal falha e a reserva Groq responde com o mesmo contrato', async () 
     pergunta: CORPO.pergunta,
     trechos: TRECHOS,
     groqApiKey: 'chave-de-teste-sem-valor-real',
-    fetchImpl: async (url: string, options: any) => {
+    fetchImpl: (async (url: string, options: any) => {
       chamadas.push({ url, options });
       return {
         ok: true,
         status: 200,
         json: async () => respostaModelo('Resposta da reserva com base no trecho público. [1]'),
       };
-    },
+    }) as unknown as typeof fetch,
   });
   assert.equal(resultado.provedor, 'groq-reserva');
   assert.equal(resultado.modelo, 'openai/gpt-oss-120b');
@@ -75,7 +75,7 @@ test('sem secret GROQ_API_KEY a reserva fica dormente e o erro do principal prev
       pergunta: CORPO.pergunta,
       trechos: TRECHOS,
       groqApiKey: undefined,
-      fetchImpl: async () => { chamadasGroq += 1; throw new Error('não deveria chamar'); },
+      fetchImpl: (async () => { chamadasGroq += 1; throw new Error('não deveria chamar'); }) as unknown as typeof fetch,
     }),
     /workers_ai_indisponivel/,
   );
@@ -91,7 +91,7 @@ test('principal e reserva falham: handler devolve resposta guiada com trechos, a
       GROQ_API_KEY: 'chave-de-teste-sem-valor-real',
       AI: { run: async () => { throw new Error('workers_ai_indisponivel'); } },
     },
-    fetchImpl: async () => ({ ok: false, status: 429, json: async () => ({}) }),
+    fetchImpl: (async () => ({ ok: false, status: 429, json: async () => ({}) })) as unknown as typeof fetch,
     agora: () => Date.parse('2026-12-22T10:00:00Z'),
   });
   const response = await handler(pedirIa(CORPO));
