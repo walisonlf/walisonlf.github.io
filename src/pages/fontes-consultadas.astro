@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { fontesMonitoradas } from '../data/radar';
+import { politicaEditorial } from '../config/editorial';
+import { site } from '../config/site';
+
+const url = `${site.url}/fontes-consultadas/`;
+
+const automaticas = fontesMonitoradas.filter(
+  (fonte) => fonte.coletaAutomatica && (fonte.naturezaFonte ?? 'oficial') === 'oficial',
+);
+const editoriais = fontesMonitoradas.filter(
+  (fonte) => !fonte.coletaAutomatica && (fonte.naturezaFonte ?? 'oficial') === 'oficial',
+);
+const complementares = fontesMonitoradas.filter(
+  (fonte) => (fonte.naturezaFonte ?? 'oficial') !== 'oficial',
+);
+
+function formatarData(valor?: string): string {
+  if (!valor) return 'registro anterior';
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(valor);
+  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : valor;
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Fontes públicas consultadas',
+  url,
+  inLanguage: 'pt-BR',
+  author: { '@id': `${site.url}/autor/#autor` },
+  publisher: { '@id': `${site.url}/#organizacao` },
+};
+---
+
+<BaseLayout
+  titulo="Fontes públicas consultadas"
+  descricao="Fontes públicas oficiais que a WLF consulta no Radar Tributário, nos guias e nas ferramentas: coleta automática, conferência editorial, natureza de cada fonte e status de verificação."
+  atualizadoEm="2026-12-22"
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Transparência editorial"
+    titulo="Fontes públicas consultadas"
+    lead="Fonte oficial primeiro. Esta página lista os canais públicos que a WLF acompanha, o que cada um serve para conferir, se a coleta é automática ou editorial e quando o canal foi verificado pela última vez."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Fontes consultadas' }]}
+    meta={[
+      { icone: 'database', texto: `${automaticas.length} canais oficiais com coleta automática` },
+      { icone: 'book', texto: `${editoriais.length} fontes oficiais com conferência editorial` },
+      { icone: 'shield', texto: 'Proposta nunca é apresentada como norma' },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container fontes-conteudo">
+      <h2>Como ler esta lista</h2>
+      <ul class="check-list">
+        <li>
+          <strong>Coleta automática</strong> significa que o Radar lê o feed ou a listagem oficial
+          publicada pelo órgão, filtrando por relevância fiscal. O item publicado mostra fonte, data,
+          natureza do conteúdo (norma, notícia, proposta ou análise) e status de verificação.
+        </li>
+        <li>
+          <strong>Conferência editorial</strong> significa que não há feed estável, que o canal
+          bloqueia automação ou que o formato exige leitura humana. Nada é coletado à força: a fonte
+          é consultada manualmente antes de qualquer citação.
+        </li>
+        <li>
+          <strong>Proposta em tramitação</strong> (projeto de lei, PEC, minuta, consulta pública)
+          nunca é apresentada como norma aprovada. Norma só é citada a partir do ato publicado no
+          Diário Oficial, no Planalto ou no órgão competente.
+        </li>
+        <li>
+          <strong>Análise complementar</strong> (jornalismo e análise jurídica) é sinal de pauta,
+          nunca fato confirmado: só vira afirmação no site depois de conferência na fonte oficial.
+        </li>
+      </ul>
+      <p>
+        As regras completas estão na
+        <a href={politicaEditorial.caminho}>política editorial e de correções</a>. A proveniência das
+        tabelas usadas nas ferramentas (NCM, classificação IBS/CBS, cCredPres e outras) está em
+        <a href="/fontes-e-tabelas/">fontes e tabelas oficiais</a>.
+      </p>
+
+      <h2>Canais oficiais com coleta automática</h2>
+      <div class="grid grid-2" style="margin-top: 1rem">
+        {automaticas.map((fonte) => (
+          <article class="card card--bordered">
+            <span class="card__kicker">Coleta automática</span>
+            <h3 style="font-size: 1.05rem; margin-top: 0.35rem">{fonte.nome}</h3>
+            {fonte.uso && <p class="small muted">Uso: {fonte.uso}</p>}
+            <p>{fonte.observacao}</p>
+            <p class="small muted">Canal verificado em: {formatarData(fonte.verificadoEm)}</p>
+            <p>
+              <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                Abrir fonte oficial <Icon name="link" size={14} />
+              </a>
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <h2>Fontes oficiais com conferência editorial</h2>
+      <div class="grid grid-2" style="margin-top: 1rem">
+        {editoriais.map((fonte) => (
+          <article class="card card--bordered">
+            <span class="card__kicker">Conferência editorial</span>
+            <h3 style="font-size: 1.05rem; margin-top: 0.35rem">{fonte.nome}</h3>
+            {fonte.uso && <p class="small muted">Uso: {fonte.uso}</p>}
+            <p>{fonte.observacao}</p>
+            <p class="small muted">Canal verificado em: {formatarData(fonte.verificadoEm)}</p>
+            <p>
+              <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                Abrir fonte oficial <Icon name="link" size={14} />
+              </a>
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <h2>Análise complementar (não é fonte normativa)</h2>
+      <div class="grid grid-2" style="margin-top: 1rem">
+        {complementares.map((fonte) => (
+          <article class="card card--bordered">
+            <span class="card__kicker">
+              {fonte.naturezaFonte === 'analise_jornalistica'
+                ? 'Jornalismo complementar'
+                : 'Análise jurídica complementar'}
+            </span>
+            <h3 style="font-size: 1.05rem; margin-top: 0.35rem">{fonte.nome}</h3>
+            <p>{fonte.observacao}</p>
+            <p>
+              <a href={fonte.url} target="_blank" rel="noopener noreferrer">
+                Abrir fonte <Icon name="link" size={14} />
+              </a>
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <p class="small muted" style="margin-top: 1.5rem;">
+        <Icon name="info" size={15} />
+        Atendimento 100% online para empresas de todo o Brasil. Nenhuma consulta desta página coleta
+        dado pessoal; as APIs públicas citadas servem para conferir classificação de atividade e
+        tramitação de propostas.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .fontes-conteudo h2 {
+    font-size: 1.3rem;
+    margin: 2rem 0 0.75rem;
+    color: var(--navy-900);
+  }
+  .fontes-conteudo h2:first-child {
+    margin-top: 0;
+  }
+</style>

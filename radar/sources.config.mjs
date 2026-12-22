@@ -204,6 +204,49 @@ export const fontes = [
     },
   },
   {
+    // Agência Senado: feed RSS oficial de notícias. Notícia oficial sobre
+    // tramitação é proposta em discussão, nunca norma aprovada; a natureza
+    // do conteúdo é derivada em radar/lib/status.mjs.
+    id: 'senado-noticias',
+    nome: 'Agência Senado — Notícias',
+    orgao: 'Senado Federal',
+    tipo: 'rss',
+    url: 'https://www12.senado.leg.br/noticias/rss.xml',
+    site: 'https://www12.senado.leg.br/noticias',
+    ativo: true,
+    categoriaPadrao: 'Legislação federal',
+    exigirTermoFiscal: true,
+    maxItens: 20,
+    enriquecer: false,
+    respeitarRobots: true,
+    observacao:
+      'Feed RSS oficial da Agência Senado, ativo e verificado em 22/12/2026 por índice público de feeds; coleta só de itens com termo fiscal. Projeto em tramitação é proposta, não norma.',
+  },
+  {
+    // SEFAZ-MG: listagem HTML oficial de notícias, sem feed RSS.
+    // robots.txt responde 404 (sem restrição publicada); seletores
+    // verificados na página em 22/12/2026.
+    id: 'sefaz-mg-noticias',
+    nome: 'SEFAZ-MG — Notícias',
+    orgao: 'Secretaria de Estado de Fazenda de Minas Gerais',
+    tipo: 'html',
+    url: 'https://www.fazenda.mg.gov.br/noticias/',
+    site: 'https://www.fazenda.mg.gov.br/noticias/',
+    ativo: true,
+    categoriaPadrao: 'Legislação estadual',
+    exigirTermoFiscal: true,
+    maxItens: 20,
+    enriquecer: false,
+    observacao:
+      'Listagem oficial de notícias da SEFAZ-MG (HTML, sem RSS), verificada em 22/12/2026; coleta só de itens com termo fiscal.',
+    seletores: {
+      item: 'div.noticia',
+      titulo: '.title-small',
+      link: 'a',
+      data: '.text-time em',
+    },
+  },
+  {
     // Fonte jornalística de contexto. O feed não é normativo e nunca confirma
     // obrigação tributária por si só; atos e decisões devem ser checados no órgão competente.
     id: 'agencia-brasil-economia',
@@ -263,7 +306,8 @@ export const fontesMonitoradas = [
     nome: 'Ministério da Fazenda',
     url: 'https://www.gov.br/fazenda/pt-br',
     coletaAutomatica: false,
-    observacao: 'O canal de notícias não oferece feed de artigos estável na verificação; conferência editorial.',
+    observacao:
+      'Verificado em 22/12/2026: sem feed estável (RSS redireciona para login e a API do portal responde 404); conferência editorial manual.',
   },
   {
     id: 'reforma',
@@ -284,7 +328,8 @@ export const fontesMonitoradas = [
     nome: 'CONFAZ',
     url: 'https://www.confaz.fazenda.gov.br/',
     coletaAutomatica: false,
-    observacao: 'Boletim do ICMS e convênios exigem conferência editorial; listagem sem feed estável.',
+    observacao:
+      'Boletim do ICMS e convênios com conferência editorial; sem feed estável e com conexão instável na verificação de 22/12/2026.',
   },
   {
     id: 'dou',
@@ -292,7 +337,7 @@ export const fontesMonitoradas = [
     url: 'https://www.in.gov.br/',
     coletaAutomatica: false,
     observacao:
-      'Redireciona para a Imprensa Nacional (gov.br/imprensanacional); sem feed estável para coleta automática. Consulta manual.',
+      'Verificado em 22/12/2026: redireciona para a Imprensa Nacional (gov.br/imprensanacional), sem feed estável; norma só é citada após conferência manual no DOU.',
   },
   {
     id: 'nfe',
@@ -336,7 +381,62 @@ export const fontesMonitoradas = [
     nome: 'Planalto — Legislação',
     url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
     coletaAutomatica: false,
-    observacao: 'Textos legais são citados por link oficial; não há coleta automática.',
+    observacao:
+      'Textos legais citados por link oficial do Planalto; sem coleta automática (conexão instável na verificação de 22/12/2026).',
+  },
+  {
+    id: 'senado',
+    nome: 'Senado Federal — Agência Senado',
+    url: 'https://www12.senado.leg.br/noticias',
+    coletaAutomatica: true,
+    observacao: 'Feed RSS oficial ativo, filtrado por termo fiscal. Tramitação é proposta, não norma aprovada.',
+  },
+  {
+    id: 'camara',
+    nome: 'Câmara dos Deputados — Agência Câmara',
+    url: 'https://www.camara.leg.br/noticias',
+    coletaAutomatica: false,
+    observacao:
+      'Notícias oficiais com conferência editorial; endereço de feed não confirmado na verificação de 22/12/2026, por isso sem coleta automática.',
+  },
+  {
+    id: 'camara-dados-abertos',
+    nome: 'Câmara — Dados Abertos (proposições)',
+    url: 'https://dadosabertos.camara.leg.br/',
+    coletaAutomatica: false,
+    observacao:
+      'API pública oficial para conferir proposições e tramitação; proposta nunca é apresentada como norma. Consulta editorial, sem dado pessoal.',
+  },
+  {
+    id: 'senado-dados-abertos',
+    nome: 'Senado — Dados Abertos (matérias)',
+    url: 'https://legis.senado.leg.br/dadosabertos/',
+    coletaAutomatica: false,
+    observacao:
+      'API pública oficial para conferir matérias e tramitação; proposta nunca é apresentada como norma. Consulta editorial, sem dado pessoal.',
+  },
+  {
+    id: 'stf',
+    nome: 'Supremo Tribunal Federal — Notícias',
+    url: 'https://noticias.stf.jus.br/',
+    coletaAutomatica: false,
+    observacao:
+      'Feed oficial existe, mas o portal respondeu 403 à verificação de 22/12/2026; sem forçar coleta. Decisões conferidas editorialmente.',
+  },
+  {
+    id: 'sefaz-mg',
+    nome: 'SEFAZ-MG — Secretaria de Fazenda de Minas Gerais',
+    url: 'https://www.fazenda.mg.gov.br/noticias/',
+    coletaAutomatica: true,
+    observacao: 'Listagem oficial de notícias coletada automaticamente (HTML), filtrada por termo fiscal.',
+  },
+  {
+    id: 'ibge-cnae',
+    nome: 'IBGE — CNAE (API pública)',
+    url: 'https://servicodados.ibge.gov.br/api/docs/CNAE?versao=2',
+    coletaAutomatica: false,
+    observacao:
+      'API pública oficial da classificação de atividades, usada na ferramenta Consulta CNAE; sem dado pessoal e sem consulta de CNPJ.',
   },
   {
     id: 'agencia-brasil-economia',

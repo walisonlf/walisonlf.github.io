@@ -1,0 +1,141 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { fontes, fontesMonitoradas as monitoradasColetor } from '../radar/sources.config.mjs';
+import {
+  NATUREZAS_CONTEUDO,
+  derivarNaturezaConteudo,
+  derivarStatusVerificacao,
+} from '../radar/lib/status.mjs';
+import { parseFeed, parseHtmlNoticias } from '../radar/lib/parse.mjs';
+import { fontesMonitoradas, naturezaConteudoDaNoticia } from '../src/data/radar.ts';
+
+const ler = (caminho: string) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
+
+test('Fontes públicas: Senado (RSS) e SEFAZ-MG (HTML) entram na coleta oficial filtrada', () => {
+  const senado = fontes.find((fonte) => fonte.id === 'senado-noticias');
+  assert.ok(senado, 'fonte senado-noticias ausente');
+  assert.equal(senado.tipo, 'rss');
+  assert.equal(senado.ativo, true);
+  assert.equal(senado.exigirTermoFiscal, true);
+  assert.match(senado.url, /^https:\/\/www12\.senado\.leg\.br\//);
+
+  const sefazMg = fontes.find((fonte) => fonte.id === 'sefaz-mg-noticias');
+  assert.ok(sefazMg, 'fonte sefaz-mg-noticias ausente');
+  assert.equal(sefazMg.tipo, 'html');
+  assert.equal(sefazMg.ativo, true);
+  assert.equal(sefazMg.exigirTermoFiscal, true);
+  assert.match(sefazMg.url, /^https:\/\/www\.fazenda\.mg\.gov\.br\//);
+  assert.ok(sefazMg.seletores?.item && sefazMg.seletores?.titulo);
+});
+
+test('Fontes públicas: parser lê feed do Senado e listagem da SEFAZ-MG (fixtures)', () => {
+  const senado = fontes.find((fonte) => fonte.id === 'senado-noticias')!;
+  const xml = `<?xml version="1.0"?><rss version="2.0"><channel><title>Agência Senado</title>
+    <item><title>Senado aprova projeto que altera alíquota do IBS</title>
+    <link>https://www12.senado.leg.br/noticias/materias/2026/12/22/exemplo</link>
+    <pubDate>Tue, 22 Dec 2026 12:00:00 -0300</pubDate>
+    <description>Texto segue para a Câmara.</description></item></channel></rss>`;
+  const itensSenado = parseFeed(xml, senado);
+  assert.equal(itensSenado.length, 1);
+  assert.equal(itensSenado[0].fonteId, 'senado-noticias');
+  assert.ok(itensSenado[0].publicadoEm);
+
+  const sefazMg = fontes.find((fonte) => fonte.id === 'sefaz-mg-noticias')!;
+  const html = `<div class="noticia"><a href="/noticias/2026/2026.12.15_IPVA_2027/index.html">
+    <div class="row"><div class="title-small">Governo de Minas divulga vencimentos do IPVA 2027</div>
+    <p class="card-text"><small class="text-time"><em>Tue Dec 15 06:00:00 BRT 2026</em></small></p>
+    </div></a><hr /></div>`;
+  const itensMg = parseHtmlNoticias(html, sefazMg);
+  assert.equal(itensMg.length, 1);
+  assert.match(itensMg[0].titulo, /IPVA 2027/);
+  assert.equal(
+    itensMg[0].url,
+    'https://www.fazenda.mg.gov.br/noticias/2026/2026.12.15_IPVA_2027/index.html',
+  );
+});
+
+test('Fontes públicas: natureza do conteúdo separa norma, notícia, proposta e análise', () => {
+  assert.deepEqual(NATUREZAS_CONTEUDO, ['norma', 'noticia', 'proposta', 'analise']);
+  // Proposta nunca vira norma, mesmo aprovada numa Casa.
+  assert.equal(
+    derivarNaturezaConteudo({ titulo: 'Senado aprova projeto que altera a CBS; texto segue para a Câmara' }),
+    'proposta',
+  );
+  assert.equal(
+    derivarNaturezaConteudo({ titulo: 'Comissão aprova PLP 108 sobre o IBS' }),
+    'proposta',
+  );
+  assert.equal(
+    derivarNaturezaConteudo({ titulo: 'Consulta pública sobre minuta de regulamento do IBS' }),
+    'proposta',
+  );
+  assert.equal(
+    derivarNaturezaConteudo({ titulo: 'Lei Complementar 214/2025 regulamenta IBS e CBS' }),
+    'norma',
+  );
+  assert.equal(
+    derivarNaturezaConteudo({ titulo: 'Resolução do CGIBS define cronograma do IBS' }),
+    'norma',
+  );
+  assert.equal(
+    derivarNaturezaConteudo({ titulo: 'Receita Federal divulga calendário de obrigações' }),
+    'noticia',
+  );
+  assert.equal(
+    derivarNaturezaConteudo({
+      titulo: 'Lei Complementar 214/2025: o que muda',
+      naturezaFonte: 'analise_juridica',
+    }),
+    'analise',
+  );
+  // Espelho do site concorda com o coletor.
+  assert.equal(
+    naturezaConteudoDaNoticia({ titulo: 'Câmara aprova projeto sobre Simples Nacional' }),
+    'proposta',
+  );
+});
+
+test('Fontes públicas: proposta oficial fica aguardando confirmação, nunca confirmada', () => {
+  assert.equal(
+    derivarStatusVerificacao({
+      naturezaFonte: 'oficial',
+      naturezaConteudo: 'proposta',
+      url: 'https://www12.senado.leg.br/noticias/exemplo',
+      verificado: true,
+      iaVerificacao: 'confirmada',
+    }),
+    'aguardando_confirmacao',
+  );
+});
+
+test('Fontes públicas: canais sem feed estável ficam monitorados com status honesto', () => {
+  for (const id of ['planalto', 'dou', 'fazenda', 'confaz', 'camara', 'stf', 'ibge-cnae']) {
+    const fonte = monitoradasColetor.find((item) => item.id === id);
+    assert.ok(fonte, `${id} ausente das fontes monitoradas do coletor`);
+    assert.equal(fonte.coletaAutomatica, false, `${id} não deve prometer coleta automática`);
+    assert.match(fonte.url, /^https:\/\//);
+  }
+  for (const id of ['senado', 'sefaz-mg']) {
+    const fonte = monitoradasColetor.find((item) => item.id === id);
+    assert.ok(fonte && fonte.coletaAutomatica, `${id} deve constar com coleta automática`);
+  }
+  // Espelho do site tem os mesmos ids do coletor.
+  assert.deepEqual(
+    fontesMonitoradas.map((fonte) => fonte.id).sort(),
+    monitoradasColetor.map((fonte) => fonte.id).sort(),
+  );
+});
+
+test('Fontes públicas: página de fontes consultadas ligada à política editorial', () => {
+  const pagina = ler('../src/pages/fontes-consultadas.astro');
+  assert.match(pagina, /fontesMonitoradas/);
+  assert.match(pagina, /politicaEditorial\.caminho/);
+  assert.match(pagina, /Proposta em tramitação/);
+  assert.match(pagina, /nunca é apresentada como norma/);
+  const politica = ler('../src/pages/politica-editorial.astro');
+  assert.match(politica, /\/fontes-consultadas\//);
+  const schema = ler('../src/content.config.ts');
+  assert.match(schema, /naturezaConteudo/);
+});

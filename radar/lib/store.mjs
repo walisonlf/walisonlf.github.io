@@ -88,6 +88,7 @@ export function montarFrontmatter(noticia) {
     'analiseWlf',
     'origemResumo',
     'naturezaFonte',
+    'naturezaConteudo',
     'statusVerificacao',
     'oQueInforma',
     'interpretacaoAnalise',
@@ -108,6 +109,7 @@ export function montarFrontmatter(noticia) {
   // Campos opcionais vazios são omitidos para não poluir o frontmatter.
   const opcionais = new Set([
     'naturezaFonte',
+    'naturezaConteudo',
     'statusVerificacao',
     'oQueInforma',
     'interpretacaoAnalise',

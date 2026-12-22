@@ -12,8 +12,10 @@ import {
   descricaoStatusVerificacao,
   descricaoVerificacao,
   ehPublicacaoOficial,
+  naturezaConteudoDaNoticia,
   resumoAnaliseExibivel,
   rotuloConfianca,
+  rotuloNaturezaConteudo,
   rotuloNaturezaFonte,
   rotuloStatusVerificacao,
   rotuloVerificacao,
@@ -72,6 +74,7 @@ const {
 } = noticia.data;
 
 const statusVerificacao = statusVerificacaoDaNoticia(noticia.data);
+const naturezaConteudo = naturezaConteudoDaNoticia(noticia.data);
 const ehAnalise = !ehPublicacaoOficial(noticia.data);
 const resumoExibivel = resumoAnaliseExibivel(noticia.data);
 const temQuatroCamadas = Boolean(
@@ -624,6 +627,14 @@ const jsonLd = {
             <li>
               <Icon name="database" size={15} />
               <span><strong>Natureza da fonte:</strong> {rotuloNaturezaFonte[naturezaFonte]}</span>
+            </li>
+            <li>
+              <Icon name="book" size={15} />
+              <span>
+                <strong>Natureza do conteúdo:</strong> {rotuloNaturezaConteudo[naturezaConteudo]}
+                {naturezaConteudo === 'proposta' &&
+                  ' — ainda depende de aprovação e publicação; não é regra vigente.'}
+              </span>
             </li>
             <li>
               <Icon name="layers" size={15} />

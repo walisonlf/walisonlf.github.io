@@ -14,7 +14,7 @@ import { fontes, radar } from './sources.config.mjs';
 import { baixar } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
 import { classificarItem, itemForaDoRadar, pareceFiscal } from './lib/classify.mjs';
-import { derivarStatusVerificacao } from './lib/status.mjs';
+import { derivarNaturezaConteudo, derivarStatusVerificacao } from './lib/status.mjs';
 import { limparRodapeWordPress } from './lib/limpeza-fonte.mjs';
 import { enriquecerItem } from './lib/enrich.mjs';
 import {
@@ -181,6 +181,7 @@ for (const fonte of fontesAtivas) {
       };
       // Status aditivo: preserva iaVerificacao/verificado e nunca promove
       // análise complementar (ConJur) a confirmação em fonte oficial.
+      noticia.naturezaConteudo = derivarNaturezaConteudo(noticia);
       noticia.statusVerificacao = derivarStatusVerificacao(noticia);
       noticia.id = idNoticia(noticia);
 
