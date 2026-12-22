@@ -337,6 +337,30 @@ test('parse: HTML com painel CGIBS (PDF, data na ementa e título limpo)', () =>
   assert.equal(itens[0]!.resumoOriginal, 'Dispõe sobre as obrigações acessórias do IBS e da CBS em 2026.');
 });
 
+test('parse: HTML com pares de low-surrogates inválidos não derruba o coletor', () => {
+  const fonteHtml = {
+    id: 'teste-html-surrogate',
+    nome: 'Página de teste',
+    orgao: 'Órgão de teste',
+    tipo: 'html',
+    url: 'https://exemplo.gov.br/noticias',
+    categoriaPadrao: 'Legislação federal',
+    seletores: {
+      item: 'article.noticia',
+      titulo: 'h2 a',
+    },
+  };
+  // CVE-2026-133245/GHSA-wp8c-jm64-5g84: duas low surrogates adjacentes
+  // não podem provocar RangeError no parser ao ler HTML externo.
+  const html = `<article class="noticia">
+    <h2><a href="/noticia">Publicação fiscal</a></h2>
+    <p>conteúdo externo \uDC00\uDC00</p>
+  </article>`;
+  const itens = parseHtmlNoticias(html, fonteHtml);
+  assert.equal(itens.length, 1);
+  assert.equal(itens[0]!.titulo, 'Publicação fiscal');
+});
+
 test('parse: HTML sem item lança erro de seletores', () => {
   const fonteHtml = {
     ...fonteRss,
