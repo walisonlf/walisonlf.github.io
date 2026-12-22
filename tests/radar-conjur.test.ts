@@ -313,16 +313,18 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
   assert.ok(arquivos.length > 0, 'deve existir acervo publicado');
 
   const noticias = arquivos.map((nome) => lerNoticiaPublicada(nome, dir));
-  const analises = noticias.filter((noticia) => noticia.campos.naturezaFonte === 'analise_juridica');
+  const analisesJuridicas = noticias.filter((noticia) => noticia.campos.naturezaFonte === 'analise_juridica');
+  const analisesJornalisticas = noticias.filter((noticia) => noticia.campos.naturezaFonte === 'analise_jornalistica');
   const oficiais = noticias.filter(
     (noticia) => !noticia.campos.naturezaFonte || noticia.campos.naturezaFonte === 'oficial',
   );
   assert.ok(oficiais.length > 0, 'deve haver publicações oficiais');
-  assert.ok(analises.length > 0, 'deve haver análises complementares');
+  assert.ok(analisesJuridicas.length > 0, 'deve haver análises jurídicas complementares');
+  assert.ok(analisesJornalisticas.length > 0, 'deve haver análises jornalísticas complementares');
   assert.equal(
-    oficiais.length + analises.length,
+    oficiais.length + analisesJuridicas.length + analisesJornalisticas.length,
     noticias.length,
-    'toda publicação deve ser classificada como oficial ou análise complementar',
+    'toda publicação deve ser classificada como oficial, análise jurídica ou análise jornalística',
   );
 
   for (const noticia of noticias) {
@@ -355,7 +357,7 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
       );
     }
     if (campos.naturezaFonte === 'analise_juridica') {
-      assert.equal(campos.fonteId, 'conjur-tributario', `${nome}: análise complementar deve vir da ConJur`);
+      assert.equal(campos.fonteId, 'conjur-tributario', `${nome}: análise jurídica complementar deve vir da ConJur`);
       assert.ok(
         STATUS_VERIFICACAO.includes(String(campos.statusVerificacao)),
         `${nome}: análise sem status de verificação válido`,
@@ -364,6 +366,18 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
         campos.statusVerificacao,
         'confirmada_fonte_oficial',
         `${nome}: análise não pode ser promovida a confirmação oficial`,
+      );
+    }
+    if (campos.naturezaFonte === 'analise_jornalistica') {
+      assert.equal(campos.fonteId, 'agencia-brasil-economia', `${nome}: análise jornalística complementar deve vir da Agência Brasil`);
+      assert.ok(
+        STATUS_VERIFICACAO.includes(String(campos.statusVerificacao)),
+        `${nome}: conteúdo jornalístico sem status de verificação válido`,
+      );
+      assert.notEqual(
+        campos.statusVerificacao,
+        'confirmada_fonte_oficial',
+        `${nome}: conteúdo jornalístico não pode ser promovido a confirmação oficial`,
       );
     }
   }
