@@ -56,8 +56,9 @@ export default defineConfig({
       serialize(item) {
         const rota = new URL(item.url).pathname;
         const slugNoticia = rota.match(/^\/radar-tributario\/([^/]+)\/$/)?.[1];
-        if (slugNoticia && radar.datas.has(slugNoticia)) {
-          item.lastmod = radar.datas.get(slugNoticia);
+        const lastmodNoticia = slugNoticia ? radar.datas.get(slugNoticia) : undefined;
+        if (lastmodNoticia) {
+          item.lastmod = lastmodNoticia;
           item.changefreq = 'monthly';
           item.priority = 0.6;
         } else if (rota === '/radar-tributario/' && radar.maisRecente) {
