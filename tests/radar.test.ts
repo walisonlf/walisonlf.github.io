@@ -24,7 +24,7 @@ import {
   motivoForaDoEscopo,
   pareceFiscal,
 } from '../radar/lib/classify.mjs';
-import { idNoticia, indexarEstado, montarCorpoMarkdown } from '../radar/lib/store.mjs';
+import { idNoticia, indexarEstado, montarCorpoMarkdown, montarArquivoMarkdown } from '../radar/lib/store.mjs';
 import { CATEGORIAS, FORA_DO_ESCOPO, RELEVANCIAS, fontes } from '../radar/sources.config.mjs';
 
 const fonteRss = {
