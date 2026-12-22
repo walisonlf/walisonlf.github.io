@@ -249,9 +249,9 @@ const faqJsonLd = {
         </p>
       </header>
 
-      <p class="tabela-dica small muted">Deslize a tabela para o lado para comparar os três planos.</p>
+      <p class="tabela-dica small muted">Compare critério a critério; no celular, cada critério vira um cartão.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela comparativa dos planos">
-        <table class="compare-table">
+        <table class="compare-table table-cards-mobile">
           <thead>
             <tr>
               <th scope="col">Critério</th>
@@ -264,9 +264,9 @@ const faqJsonLd = {
             {tabelaComparativa.map((linha) => (
               <tr>
                 <th scope="row">{linha.criterio}</th>
-                <td>{rotuloValor(linha.essencial)}</td>
-                <td>{rotuloValor(linha.completo)}</td>
-                <td>{rotuloValor(linha.correcao)}</td>
+                <td data-label="Essencial · R$ 990">{rotuloValor(linha.essencial)}</td>
+                <td data-label="Completo · R$ 2.200">{rotuloValor(linha.completo)}</td>
+                <td data-label="Completo + Correção · a partir de R$ 3.900">{rotuloValor(linha.correcao)}</td>
               </tr>
             ))}
           </tbody>

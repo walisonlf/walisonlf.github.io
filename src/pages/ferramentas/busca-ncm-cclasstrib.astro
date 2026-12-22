@@ -319,13 +319,15 @@ const totalNcm = NCM_OFICIAL.totalCodigos.toLocaleString('pt-BR');
 
   function buscarCClass() {
     const consulta = entradaCClass?.value ?? '';
-    const encontrados = buscarCClassTrib(itensCClass, consulta, 200);
+    const encontrados = buscarCClassTrib(itensCClass, consulta, 50);
     if (resultadoCClass) resultadoCClass.hidden = false;
     if (contadorCClass) {
       contadorCClass.textContent =
         encontrados.length === 1
           ? '1 código encontrado.'
-          : `${encontrados.length} códigos encontrados.`;
+          : encontrados.length >= 50
+            ? 'Mostrando os primeiros 50 códigos. Refine a busca para estreitar a lista.'
+            : `${encontrados.length} códigos encontrados.`;
     }
     if (corpoCClass) {
       corpoCClass.replaceChildren(
@@ -376,7 +378,11 @@ const totalNcm = NCM_OFICIAL.totalCodigos.toLocaleString('pt-BR');
 
   .tabela-rolavel {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
+
+  .tabela-codigos { min-width: 520px; }
+  .tabela-codigos th { white-space: nowrap; }
 
   .tabela-codigos td:last-child,
   .tabela-codigos th:last-child {

@@ -150,8 +150,8 @@ const dataConsultaMaisRecente = REGISTRO_TABELAS_OFICIAIS
           vigências separados para IBS e CBS. A presença de um código não comprova direito ao crédito,
           não calcula valores e não substitui a análise da LC 214/2025 e da hipótese legal aplicável.
         </p>
-        <div style="overflow-x: auto; margin-top: 1rem">
-          <table class="table">
+        <div style="margin-top: 1rem">
+          <table class="table table-cards-mobile">
             <thead>
               <tr>
                 <th scope="col">Código</th>
@@ -171,11 +171,11 @@ const dataConsultaMaisRecente = REGISTRO_TABELAS_OFICIAIS
                 return (
                   <tr>
                     <th scope="row">{item.codigo}</th>
-                    <td>{item.descricao}</td>
-                    <td>{documentos}</td>
-                    <td>{formatarVigencia(item.ibs.aplicavel, item.ibs.inicioVigencia)}</td>
-                    <td>{formatarVigencia(item.cbs.aplicavel, item.cbs.inicioVigencia)}</td>
-                    <td>
+                    <td data-label="Descrição oficial">{item.descricao}</td>
+                    <td data-label="Documentos indicados">{documentos}</td>
+                    <td data-label="Vigência IBS">{formatarVigencia(item.ibs.aplicavel, item.ibs.inicioVigencia)}</td>
+                    <td data-label="Vigência CBS">{formatarVigencia(item.cbs.aplicavel, item.cbs.inicioVigencia)}</td>
+                    <td data-label="Apropriação / dedução">
                       DFE: {item.apropriaDfe ? 'Sim' : 'Não'} · Evento: {item.apropriaEvento ? 'Sim' : 'Não'} ·
                       Deduz: {item.deduzCreditoPresumido ? 'Sim' : 'Não'} · Declaração: {item.declaracaoPagamento ? 'Sim' : 'Não'}
                     </td>
