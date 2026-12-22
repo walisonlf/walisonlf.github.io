@@ -22,24 +22,44 @@ export type Guia = {
   termosRadar: string[];
 };
 
+const FONTES_REFORMA = [
+  'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm',
+  'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+  'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm',
+  'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/entenda',
+  'https://www.cgibs.gov.br/',
+];
+
 export const guias: Guia[] = [
   {
     id: 'guia-decisoes-2027',
-    titulo: 'Guia de decisões para a Reforma Tributária 2027',
+    titulo: 'IBS e CBS em 2027: o que muda para a empresa',
     subtitulo:
-      'O que o gestor precisa saber antes de decidir sobre cadastro, preço, caixa e sistemas.',
+      'Em linguagem simples: o que já está vigente, o que começa em março de 2027, o que ainda depende de regulamentação e o que decidir sobre cadastro, preço, caixa e sistemas.',
     resumo:
-      'Um guia prático para atravessar a transição de 2026 a 2033 sem surpresas. Explica IBS, CBS, IS, Split Payment, não cumulatividade e créditos em linguagem de gestão, com checklist de decisões por etapa.',
-    revisao: '2026-12-14',
-    fontes: [
-      'https://www.gov.br/receitafederal/pt-br/assuntos/noticias/ultimas-noticias',
-      'https://www.cgibs.gov.br',
-    ],
+      'IBS e CBS em 2027 em linguagem simples: o que já vale, o que começa em março, o que ainda é pendente e as decisões de cadastro, preço e caixa.',
+    revisao: '2026-12-22',
+    fontes: FONTES_REFORMA,
     caminho: '/guias/decisoes-2027',
     destaque: 'Comece por aqui.',
     hub: 'reforma-tributaria',
     categoriasRadar: ['Reforma Tributária', 'IBS', 'CBS'],
     termosRadar: ['reforma tributária', 'IBS', 'CBS', 'Imposto Seletivo'],
+  },
+  {
+    id: 'guia-lucro-presumido',
+    titulo: 'Reforma Tributária no lucro presumido: o que muda',
+    subtitulo:
+      'O lucro presumido continua para IRPJ e CSLL, mas PIS/Cofins, crédito, preço e caixa mudam. Entenda o que revisar antes de comparar com o lucro real.',
+    resumo:
+      'O que muda no lucro presumido com a Reforma: CBS no lugar de PIS/Cofins, crédito amplo, IBS na transição, preço, caixa e a comparação com o lucro real.',
+    revisao: '2026-12-22',
+    fontes: FONTES_REFORMA,
+    caminho: '/guias/lucro-presumido-reforma-tributaria',
+    destaque: 'Para quem está no lucro presumido.',
+    hub: 'reforma-tributaria',
+    categoriasRadar: ['Reforma Tributária', 'IBS', 'CBS'],
+    termosRadar: ['lucro presumido', 'CBS', 'IBS', 'crédito'],
   },
   {
     id: 'guia-cadastro-fiscal',
@@ -58,13 +78,13 @@ export const guias: Guia[] = [
   },
   {
     id: 'guia-split-payment',
-    titulo: 'Split Payment no caixa',
+    titulo: 'Split payment: o que é e como afeta o caixa',
     subtitulo:
-      'Como a retenção na fonte afeta o capital de giro e o que planejar para não perder fôlego.',
+      'Como a retenção na liquidação do pagamento afeta o capital de giro e o que planejar para não perder fôlego.',
     resumo:
-      'Explica o mecanismo de Split Payment da Reforma Tributária: quando incide, quem retém, como funciona a restituição de créditos e qual o impacto no fluxo de caixa de cada tipo de empresa.',
-    revisao: '2026-12-14',
-    fontes: ['https://www.cgibs.gov.br', 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias'],
+      'O que é o split payment da Reforma Tributária, como a retenção na liquidação afeta o capital de giro e o que projetar para não perder fôlego no caixa.',
+    revisao: '2026-12-22',
+    fontes: FONTES_REFORMA,
     caminho: '/guias/split-payment',
     destaque: 'Importante para quem tem margem apertada.',
     hub: 'split-payment',
