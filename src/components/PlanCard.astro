@@ -17,12 +17,13 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
   {plano.recomendado && (
     <div class="plano__selo">
       <Icon name="star" size={14} />
-      Plano recomendado
+      Recomendado
     </div>
   )}
 
   <header class="plano__cabecalho">
     <h3 class="plano__nome">{plano.nome}</h3>
+    {plano.motivoRecomendado && <p class="plano__motivo">{plano.motivoRecomendado}</p>}
     {compacto ? (
       <>
         <p class="plano__problema">{plano.problema}</p>
@@ -35,12 +36,11 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
       <span class="plano__valor">{plano.preco}</span>
       <span class="plano__detalhe">{plano.precoDetalhe}</span>
     </div>
-    {compacto && (
-      <p class="plano__prazo">
-        <Icon name="clock" size={15} />
-        {plano.prazo}
-      </p>
-    )}
+    <p class="plano__prazo">
+      <Icon name="clock" size={15} />
+      {plano.prazo}
+    </p>
+    {plano.criterioValorFinal && <p class="plano__criterio">{plano.criterioValorFinal}</p>}
   </header>
 
   {compacto ? (
@@ -48,9 +48,10 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
       <CTAWhatsApp
         contexto={plano.contextoWhatsApp}
         rotulo={plano.cta}
-        variante={plano.recomendado ? 'gold' : 'outline'}
+        variante="primary"
         bloco
       />
+      <p class="plano__micro">Sem compromisso · resposta em horário comercial</p>
       <p class="plano__para-quem"><strong>Para quem é:</strong> {plano.paraQuemCurto}</p>
       <details class="plano__detalhes">
         <summary>Ver o que entra</summary>
@@ -89,10 +90,6 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
         )}
         <dl class="plano__meta">
           <div>
-            <dt><Icon name="clock" size={15} /> Prazo</dt>
-            <dd>{plano.prazo}</dd>
-          </div>
-          <div>
             <dt><Icon name="target" size={15} /> Indicado para</dt>
             <dd>{plano.indicadoPara}</dd>
           </div>
@@ -102,9 +99,10 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
         <CTAWhatsApp
           contexto={plano.contextoWhatsApp}
           rotulo={plano.cta}
-          variante={plano.recomendado ? 'gold' : 'outline'}
+          variante="primary"
           bloco
         />
+        <p class="plano__micro">Sem compromisso · resposta em horário comercial</p>
       </footer>
     </>
   )}
@@ -129,8 +127,8 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
   }
 
   .plano--destaque {
-    border: 1.5px solid var(--gold-500);
-    box-shadow: 0 22px 50px -26px rgba(10, 28, 54, 0.4);
+    border: 1px solid var(--gold-500);
+    box-shadow: var(--shadow-sm);
   }
 
   .plano__selo {
@@ -278,13 +276,15 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
     margin-bottom: 0.45rem;
   }
 
+  .plano__motivo { font-size: 0.88rem; line-height: 1.5; color: var(--navy-700); margin-bottom: 0.7rem; }
+  .plano__criterio { font-size: 0.84rem; line-height: 1.55; color: var(--ink-600); margin: 0.35rem 0 0; }
+  .plano__micro { font-size: 0.8rem; line-height: 1.45; color: var(--ink-500); text-align: center; margin: 0.55rem 0 0; }
   .plano__problema { font-size: 0.95rem; color: var(--ink-600); line-height: 1.55; margin-bottom: 0.6rem; }
   .plano__sai-com { font-size: 0.92rem; line-height: 1.55; color: var(--navy-900); margin-bottom: 1rem; }
   .plano__para-quem { font-size: 0.88rem; line-height: 1.55; color: var(--ink-600); margin: 0.9rem 0 0.4rem; }
   .plano__corpo--compacto { padding-top: 1.1rem; }
   .plano__detalhes { border-top: 1px solid var(--ice-100); margin: 0.2rem 0 0.8rem; }
   .plano__detalhes summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.86rem; font-weight: 700; color: var(--navy-700); }
-  .plano--destaque .plano__cabecalho { background: linear-gradient(180deg, rgba(201, 165, 72, 0.12), transparent); }
   .plano__fora {
     border-top: 1px solid var(--ice-100);
     padding-top: 0.9rem;
