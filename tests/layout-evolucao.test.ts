@@ -43,8 +43,13 @@ test('layout: diagnóstico e plano destaque em evidência, sem mexer em valores'
   assert.match(css, /body \.home-solutions \.card--passo-um \{/);
   assert.match(css, /body \.plano--destaque\[class\] \{[^}]*border-width: 2px/);
   assert.match(css, /body \.plano \.plano__valor \{/);
-  // A camada é só visual: nenhum preço, número ou link mora nela.
-  assert.ok(!/R\$|wa\.me|whatsapp/i.test(css), 'layout.css não pode carregar preço/WhatsApp');
+  // A camada é só visual: nenhum preço, número ou link mora nela
+  // (comentários fora da conta: eles citam o que a camada não toca).
+  const semComentarios = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(
+    !/R\$|wa\.me|whatsapp/i.test(semComentarios),
+    'layout.css não pode carregar preço/WhatsApp',
+  );
 });
 
 test('layout: alvos de toque generosos em ferramentas e diagnóstico', () => {
