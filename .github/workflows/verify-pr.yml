@@ -73,6 +73,9 @@ jobs:
       - name: Executar testes
         run: npm run test
 
+      - name: Verificar disponibilidade e interpretação das fontes do Radar
+        run: npm run radar:doctor
+
       - name: Verificar integridade das tabelas oficiais
         run: npm run tabelas:verificar
 
