@@ -1,0 +1,148 @@
+---
+/**
+ * Seção "Vídeo da semana" com facade leve:
+ * - nada do YouTube carrega até o visitante clicar (sem peso na página,
+ *   sem cookie de terceiro antes do clique, sem autoplay com som);
+ * - o clique (gesto do usuário) troca o botão pelo iframe youtube-nocookie
+ *   com autoplay, título acessível e loading lazy;
+ * - sem vídeo configurado (src/config/video-semanal.ts), não renderiza nada.
+ */
+import { videoSemanal } from '../config/video-semanal';
+
+const { youtubeId, titulo, descricao, urlLinkedIn, dataPublicacao } = videoSemanal;
+const idValido = youtubeId !== null && /^[A-Za-z0-9_-]{6,20}$/.test(youtubeId);
+const dataFormatada = dataPublicacao
+  ? new Date(`${dataPublicacao}T12:00:00`).toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    })
+  : null;
+---
+
+{
+  idValido && (
+    <section class="section video-semanal" aria-labelledby="video-semanal-titulo">
+      <div class="container container--narrow">
+        <header class="section-header section-header--center">
+          <span class="eyebrow">Vídeo da semana</span>
+          <h2 id="video-semanal-titulo">{titulo}</h2>
+          {descricao && <p class="lead">{descricao}</p>}
+          {dataFormatada && <p class="video-semanal__data">Publicado em {dataFormatada}</p>}
+        </header>
+
+        <div class="video-semanal__palco" data-video-palco data-youtube-id={youtubeId}>
+          <button
+            type="button"
+            class="video-semanal__facade"
+            data-video-facade
+            aria-label={`Assistir ao vídeo: ${titulo}`}
+          >
+            <span class="video-semanal__play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" focusable="false">
+                <path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14Z" />
+              </svg>
+            </span>
+            <span class="video-semanal__facade-texto">Assistir ao vídeo</span>
+            <span class="video-semanal__facade-nota">Carrega só ao clicar · sem som automático</span>
+          </button>
+        </div>
+
+        {urlLinkedIn && (
+          <p class="video-semanal__origem">
+            Vídeo publicado originalmente no{' '}
+            <a href={urlLinkedIn} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+            .
+          </p>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<script>
+  document.querySelectorAll('[data-video-palco]').forEach((palco) => {
+    const botao = palco.querySelector('[data-video-facade]');
+    const id = palco.getAttribute('data-youtube-id');
+    if (!botao || !id) return;
+    botao.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0`;
+      iframe.title = botao.getAttribute('aria-label')?.replace('Assistir ao vídeo: ', '') || 'Vídeo da semana';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; web-share';
+      iframe.allowFullscreen = true;
+      iframe.className = 'video-semanal__iframe';
+      palco.replaceChildren(iframe);
+      iframe.focus();
+    });
+  });
+</script>
+
+<style>
+  .video-semanal__data {
+    margin-top: 0.35rem;
+    color: var(--ink-500);
+    font-size: 0.85rem;
+  }
+  .video-semanal__palco {
+    aspect-ratio: 16 / 9;
+    max-width: 760px;
+    margin-inline: auto;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: linear-gradient(125deg, #061226 0%, #102c4d 100%);
+    box-shadow: 0 24px 55px -35px rgba(0, 0, 0, 0.55);
+  }
+  .video-semanal__facade {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    height: 100%;
+    min-height: 44px;
+    padding: 1.5rem;
+    border: 0;
+    color: #f7f9fc;
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+  }
+  .video-semanal__facade:focus-visible {
+    outline: 3px solid #e4c875;
+    outline-offset: -3px;
+  }
+  .video-semanal__play {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 999px;
+    color: #061226;
+    background: #e4c875;
+  }
+  .video-semanal__facade-texto {
+    font-size: 1.05rem;
+    font-weight: 750;
+  }
+  .video-semanal__facade-nota {
+    color: #c4d1e1;
+    font-size: 0.83rem;
+  }
+  .video-semanal__iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .video-semanal__origem {
+    margin-top: 0.9rem;
+    text-align: center;
+    color: var(--ink-600);
+    font-size: 0.88rem;
+  }
+</style>
