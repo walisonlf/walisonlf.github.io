@@ -279,17 +279,6 @@ const jsonLd = {
           </p>
         </div>
 
-        <AutorAssinado
-          papel="Curadoria e organização"
-          publicadoEm={publicadoEm ?? coletadoEm}
-          rotuloPublicacao="Publicação original em"
-          revisadoEm={coletadoEm}
-          rotuloRevisao="Ficha atualizada em"
-          nota={ehAnalise
-            ? `O texto original é de ${orgao} (fonte externa); a assinatura acima é da curadoria da WLF, não da análise. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`
-            : `O texto oficial é de ${orgao}; a assinatura acima é da curadoria e organização da ficha pela WLF. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`}
-        />
-
         <section class:list={['news-bloco', 'news-bloco--oficial', { 'news-bloco--analise': ehAnalise }]}>
           <h2>
             <Icon name="building" size={18} />
