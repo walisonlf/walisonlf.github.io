@@ -299,6 +299,7 @@ function escolherRelevancia(item) {
     { padrao: /nota t[eé]cnica|ato conjunto|ato t[eé]cnico/i, termo: 'nota técnica ou ato conjunto' },
     { padrao: /instru[cç][ãa]o normativa|resolu[cç][ãa]o|portaria|decreto|lei complementar|medida provis[oó]ria|conv[eê]nio/i, termo: 'ato normativo' },
     { padrao: /al[ií]quota|cronograma|regulamenta|nova regra|novas regras|split payment|transi[cç][ãa]o/i, termo: 'regra, alíquota ou cronograma' },
+    { padrao: /homologa (o )?acordo|homologação do acordo|adia (a |o )?(reforma|cobrança|implementação|início)|prorroga (o )?(período de testes|cronograma|início)/i, termo: 'decisão que altera o cronograma de cobrança' },
     { padrao: /rejei[cç][ãa]o|layout|vers[ãa]o|vig[eê]ncia|publicad[oa]/i, termo: 'layout, vigência ou publicação' },
   ];
   for (const regra of relevantes) {
