@@ -176,11 +176,13 @@ const jsonLd = {
   inLanguage: 'pt-BR',
   url: `${site.url}/radar-tributario/${noticia.id}`,
   isBasedOn: url,
-  // Curadoria assinada da WLF em todos os itens; em análise externa, o
-  // veículo de origem entra como coautor para não apagar a autoria original.
+  // Análise externa: author é o veículo de origem (não apagar a autoria
+  // original) e a curadoria assinada da WLF entra como editor.
+  // Publicação oficial: author é a curadoria assinada da ficha.
   author: ehAnalise
-    ? [jsonLdAutor, { '@type': 'Organization', name: orgao, url: origemUrl }]
+    ? { '@type': 'Organization', name: orgao, url: origemUrl }
     : jsonLdAutor,
+  ...(ehAnalise ? { editor: jsonLdAutor } : {}),
   publisher: {
     '@type': 'Organization',
     name: site.nome,
