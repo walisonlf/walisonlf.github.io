@@ -29,3 +29,5 @@ Publicação monitorada pelo WLF Radar Tributário. O texto abaixo é um resumo 
 **Fonte oficial:** [CGIBS — Notícias](https://www.cgibs.gov.br/mni)
 
 Caso o Acordo seja acolhido pelo Supremo Tribunal Federal, o período de testes será prorrogado até 1º de março de 2027. Até que o STF aceite, permanece valendo o calendário de início da Reforma em 1º de janeiro e empresas devem se preparar para essa data
+
+**Atualização editorial (22/12/2026):** esta proposta de 19/12/2026 foi homologada pelo ministro Dias Toffoli em 21/12/2026, com eficácia imediata: o início da cobrança da CBS, das novas alíquotas do IBS e do Imposto Seletivo ficou para 1º de março de 2027, mantido o regime vigente em janeiro e fevereiro de 2027. O referendo do Plenário do STF segue pendente (pedido de destaque levou a análise ao plenário físico, sem data definida). Este item permanece como registro histórico da proposta; o fato vigente está no item de 21/12/2026 sobre a homologação e na nota oficial da AGU: https://www.gov.br/agu/pt-br/comunicacao/noticias/ministro-toffoli-homologa-acordo-e-adia-inicio-da-reforma-tributaria-1

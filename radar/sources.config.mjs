@@ -50,7 +50,10 @@ export const FORA_DO_ESCOPO =
   'selo|livro|revista|estudos tribut[aá]rios|semin[aá]rio|congresso|debate|itinerante|' +
   'reuni[aã]o|reuni[oõ]es|re[uú]nem|se re[uú]ne|encontro|evento presencial|agenda de trabalho|' +
   'ajuste tempor[aá]rio|aviso ms[0-9]+|' +
-  'homologa[cç][aã]o|homologar|' +
+  // Homologação de sistema/funcionalidade é pauta operacional; homologação
+  // de acordo judicial que muda cronograma é fato fiscal e fica no Radar.
+  'homologar novas funcionalidades|homologa[cç][aã]o de (novas )?funcionalidades|' +
+
   'altern[aâ]ncia de perfil|representa[cç][aã]o e altern|painel administrativo|' +
   'atendimento aos contribuintes|reten[cç][aã]o de mercadorias|apreens[aã]o|apreend|' +
   'mercadorias avaliadas|pris[aã]o em flagrante|droga|maconha|contrabando|descaminho|' +
@@ -58,7 +61,9 @@ export const FORA_DO_ESCOPO =
   '(conclui|apura|investiga|desmantela|flagra)\\s+(a\\s+)?opera[cç][aã]o|' +
   'inclus[aã]o digital|igualdade racial|' +
   'concurso p[uú]blico|edital (?:de|para) concurso|carreira tribut[aá]ria e aduaneira|' +
-  'lote residual|consulta ao lote.*irpf|restitui[cç][aã]o.*irpf|irpf.*restitui[cç][aã]o|' +
+  // Restituição/malha fina de pessoa física não muda a operação da empresa.
+  'lote residual|malha fina|consulta a[ol] lote|restitui[cç][aã]o do imposto de renda|' +
+  'consulta ao lote.*irpf|restitui[cç][aã]o.*irpf|irpf.*restitui[cç][aã]o|' +
   'participa de iniciativa|participa da entrega';
 
 export const fontes = [
