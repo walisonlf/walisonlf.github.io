@@ -8,11 +8,17 @@ import FAQ from '../components/FAQ.astro';
 import PlanCard from '../components/PlanCard.astro';
 import CTABand from '../components/CTABand.astro';
 import VideoSemanal from '../components/VideoSemanal.astro';
-import PagamentoPix from '../components/PagamentoPix.astro';
 import { planos } from '../config/planos';
 import { site } from '../config/site';
 import { faqHome } from '../data/faq';
 import { etapasMetodo } from '../data/metodo-wlf';
+
+// Reforma como gargalo central: Completo primeiro, Essencial como porta de
+// entrada menor e Correção como continuidade (ordem só de exibição nesta página).
+const ordemPlanos = ['completo', 'essencial', 'correcao-assistida'];
+const planosOrdenados = [...planos].sort(
+  (a, b) => ordemPlanos.indexOf(a.id) - ordemPlanos.indexOf(b.id),
+);
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -26,9 +32,9 @@ const faqJsonLd = {
 ---
 
 <BaseLayout
-  titulo="Reforma 2027: diagnóstico fiscal 100% online | WLF Soluções Fiscais"
+  titulo="Reforma Tributária 2027 (IBS e CBS): preço, crédito e caixa | WLF Soluções Fiscais"
   tituloCompleto
-  descricao="Reforma 2027: seu preço, crédito e caixa estão prontos? A WLF diagnostica cadastro, ICMS-ST, DIFAL e crédito perdido e mostra o que corrigir primeiro. Consultoria fiscal 100% online, base em Contagem, BH e Betim."
+  descricao="Reforma 2027: IBS e CBS mudam preço, crédito e caixa. A WLF diagnostica o impacto na sua empresa e confere junto cadastro, ICMS-ST/DIFAL e crédito perdido. Diagnóstico a partir de R$ 990, 100% online, base em Contagem, BH e Betim."
   jsonLd={faqJsonLd}
 >
   <section class="home-hero-clean">
@@ -45,35 +51,42 @@ const faqJsonLd = {
           loading="eager"
           decoding="async"
         />
-        <span class="eyebrow">Consultoria fiscal · 100% online · todo o Brasil</span>
-        <h1>Reforma 2027: seu preço, crédito e caixa <span>estão prontos?</span></h1>
+        <span class="eyebrow">Reforma Tributária 2027 · IBS e CBS · consultoria fiscal 100% online</span>
+        <h1>Reforma 2027: seu preço, crédito e caixa estão prontos?</h1>
         <p class="home-hero-clean__lead">
-          Em 2027 o imposto muda — e cadastro errado, ICMS-ST e DIFAL confusos e crédito
-          que fica pelo caminho viram preço errado e caixa apertado. A WLF encontra onde
-          está o problema na sua empresa e mostra o que corrigir primeiro. Para empresas
-          do Lucro Real e do Lucro Presumido.
+          A WLF mostra como o IBS e a CBS mexem no preço, no crédito e no caixa da
+          sua empresa — e, no mesmo diagnóstico, confere os outros problemas junto:
+          cadastro errado, ICMS-ST/DIFAL, crédito perdido, nota divergente e ERP mal
+          configurado. Você sai sabendo o que corrigir primeiro, antes da virada.
+          Para empresas do Lucro Real e do Lucro Presumido.
         </p>
         <div class="btn-row home-hero-clean__acoes">
-          <CTAWhatsApp contexto="diagnostico" rotulo="Pedir meu diagnóstico" variante="gold" tamanho="lg" />
+          <CTAWhatsApp
+            contexto="diagnostico"
+            rotulo="Quero saber o impacto da Reforma"
+            variante="gold"
+            tamanho="lg"
+            mensagem="Olá! Quero saber como a Reforma 2027 (IBS/CBS) afeta o preço, o crédito e o caixa da minha empresa e o que corrigir primeiro."
+          />
           <a class="btn btn--outline btn--lg" href="/ferramentas/assistente-fiscal/">
             Pesquisar grátis, com fonte
             <Icon name="arrow-right" size={17} />
           </a>
         </div>
         <p class="home-hero-clean__preco">
-          Diagnóstico a partir de <strong>R$ 990</strong> · Pix, metade no início e metade
+          Diagnóstico a partir de <strong>R$ 990</strong> · Pix: metade no início, metade
           na entrega, com nota fiscal · preço, escopo e prazo fechados antes de começar ·
-          <a href="#planos">Ver planos e preços</a>
+          <a href="#planos">ver planos e preços</a> · primeira conversa no WhatsApp, sem compromisso.
         </p>
       </div>
 
       <aside class="home-hero-clean__painel" aria-label="O que a WLF entrega">
-        <span class="home-hero-clean__selo">Passo nº 1 · Diagnóstico fiscal</span>
-        <h2>Você sai sabendo onde está o problema</h2>
+        <span class="home-hero-clean__selo">Passo nº 1 · Diagnóstico Reforma 2027</span>
+        <h2>Você sai sabendo como a Reforma bate no seu preço, no seu caixa e no seu cadastro</h2>
         <ul>
-          <li><span>01</span><div><strong>Os problemas, do mais grave ao menor</strong><small>Sem lista infinita: você sabe por onde começar.</small></div></li>
-          <li><span>02</span><div><strong>Quanto isso pode pesar no preço e no caixa</strong><small>Com as contas explicadas, sem número inventado.</small></div></li>
-          <li><span>03</span><div><strong>O que corrigir primeiro</strong><small>Um plano claro, com ordem e prazo para agir.</small></div></li>
+          <li><span>01</span><div><strong>O efeito estimado no preço, na margem e no caixa</strong><small>Com IBS e CBS na conta, premissas explicadas e sem número inventado.</small></div></li>
+          <li><span>02</span><div><strong>Se o cadastro e o sistema estão prontos para 2027</strong><small>Produto a produto nos itens que mais vendem e nos mais arriscados.</small></div></li>
+          <li><span>03</span><div><strong>Os outros problemas, conferidos junto — e o que corrigir primeiro</strong><small>Cadastro errado, ICMS-ST/DIFAL e crédito perdido, do mais grave ao menor, com ordem e prazo para agir.</small></div></li>
         </ul>
         <p>Quem analisa e assina: Walison Leopoldino Ferreira · CRC MG-132497/O · 15+ anos de experiência fiscal.</p>
         <a class="home-hero-clean__painel-link" href="/diagnostico-reforma-2027">
@@ -96,29 +109,29 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header section-header--center">
         <span class="eyebrow">Como a WLF pode ajudar</span>
-        <h2>Qual problema você quer resolver?</h2>
-        <p class="lead">Você não precisa saber o nome técnico do problema. Conte o que está travando a empresa; a WLF encontra a causa e mostra a correção.</p>
+        <h2>Comece pela Reforma. O resto a gente confere junto.</h2>
+        <p class="lead">A Reforma de 2027 é o problema com data para resolver. No mesmo diagnóstico, a WLF confere o que já está custando dinheiro hoje. Você não precisa saber o nome técnico: conte o que está travando a empresa.</p>
       </header>
       <div class="grid grid-3 home-solutions">
         <article class="card card--hover card--passo-um">
-          <span class="home-passo-um__tag">Passo nº 1</span>
-          <span class="icon-tile"><Icon name="check-circle" size={21} /></span>
-          <h3>“Não sei onde estou perdendo dinheiro”</h3>
-          <p>Crédito que não aproveita, imposto que pode estar errado ou risco que ninguém enxergou. O diagnóstico fiscal procura o problema nos documentos e cadastros.</p>
-          <p class="card-resultado"><strong>Você sai com:</strong> os problemas por ordem de importância.</p>
-          <a class="link-arrow" href="/consultoria-fiscal/">Ver o diagnóstico e o que você recebe <Icon name="arrow-right" size={15} /></a>
+          <span class="home-passo-um__tag">Comece por aqui · Reforma 2027</span>
+          <span class="icon-tile"><Icon name="refresh" size={21} /></span>
+          <h3>“Não sei como fica meu preço, meu crédito e meu caixa em 2027”</h3>
+          <p>ICMS, ISS, PIS e COFINS saem na transição; IBS e CBS entram mexendo em preço, margem, crédito, caixa, cadastro e sistema. Mostramos o efeito na sua empresa antes da virada.</p>
+          <p class="card-resultado"><strong>Você sai com:</strong> o que ajustar no preço, no cadastro e no sistema — e o que corrigir primeiro.</p>
+          <a class="link-arrow" href="/reforma-tributaria/">Ver o que muda em 2027 <Icon name="arrow-right" size={15} /></a>
         </article>
         <article class="card card--hover">
-          <span class="icon-tile"><Icon name="refresh" size={21} /></span>
-          <h3>“Não sei como fica meu preço em 2027”</h3>
-          <p>A Reforma Tributária muda imposto, crédito e caixa. Mostramos o efeito no seu preço e na sua margem antes da virada.</p>
-          <p class="card-resultado"><strong>Você sai com:</strong> o que ajustar no preço, no cadastro e no sistema.</p>
-          <a class="link-arrow" href="/reforma-tributaria/">Ver o que muda em 2027 <Icon name="arrow-right" size={15} /></a>
+          <span class="icon-tile"><Icon name="check-circle" size={21} /></span>
+          <h3>“Não sei onde estou perdendo dinheiro hoje”</h3>
+          <p>Crédito que não aproveita, ICMS-ST/DIFAL confusos, imposto que pode estar errado ou risco que ninguém enxergou. Conferimos junto, no mesmo diagnóstico da Reforma.</p>
+          <p class="card-resultado"><strong>Você sai com:</strong> os problemas de hoje por ordem de importância.</p>
+          <a class="link-arrow" href="/consultoria-fiscal/">Ver o diagnóstico e o que você recebe <Icon name="arrow-right" size={15} /></a>
         </article>
         <article class="card card--hover">
           <span class="icon-tile"><Icon name="database" size={21} /></span>
           <h3>“Meu cadastro e meu sistema estão uma bagunça”</h3>
-          <p>Produto cadastrado errado e ERP mal configurado geram nota errada todo dia. Revisamos cadastro, regras e processo para parar o erro na origem.</p>
+          <p>Produto cadastrado errado e ERP mal configurado geram nota errada todo dia — e o cadastro de hoje sustenta o imposto de amanhã. Revisamos cadastro, regras e processo para parar o erro na origem.</p>
           <p class="card-resultado"><strong>Você sai com:</strong> regras claras para a equipe corrigir.</p>
           <a class="link-arrow" href="/metodo-wlf/">Ver o Método WLF <Icon name="arrow-right" size={15} /></a>
         </article>
@@ -130,8 +143,8 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header section-header--center">
         <span class="eyebrow">Método WLF</span>
-        <h2>Como a WLF resolve, passo a passo</h2>
-        <p class="lead">Método WLF em quatro etapas: a WLF levanta o problema, prioriza o que é grave, decide com você e corrige conferindo o resultado.</p>
+        <h2>Como a WLF prepara sua empresa para 2027</h2>
+        <p class="lead">É assim que a gente prepara sua empresa para 2027 — e aproveita para corrigir o que já está errado hoje. Método WLF em quatro etapas: levanta o problema, prioriza o que é grave, decide com você e corrige conferindo o resultado.</p>
       </header>
       <ol class="home-metodo__etapas">
         {etapasMetodo.map((etapa) => (
@@ -158,11 +171,11 @@ const faqJsonLd = {
       <div class="home-exemplo" aria-label="Exemplo simplificado de como cada problema é apresentado">
         <article class="home-exemplo__item">
           <span class="home-exemplo__gravidade home-exemplo__gravidade--alta">Problema grave</span>
-          <h3>Cadastro do produto não combina com a regra da nota</h3>
+          <h3>Cadastro e preço ainda não estão prontos para o IBS e a CBS</h3>
           <dl>
-            <div><dt>O que achamos</dt><dd>O cadastro de um produto está diferente da regra fiscal usada na nota.</dd></div>
-            <div><dt>Por que importa</dt><dd>Isso pode gerar imposto errado e retrabalho para corrigir documentos.</dd></div>
-            <div><dt>O que fazer</dt><dd>Revisar a regra, corrigir o cadastro e conferir se ficou certo.</dd></div>
+            <div><dt>O que achamos</dt><dd>Um campo do cadastro ainda não está preparado para o IBS e a CBS em 2027, e o preço foi formado com a regra de hoje.</dd></div>
+            <div><dt>Por que importa</dt><dd>Na virada, isso pode virar documento errado, crédito perdido e margem apertada sem você perceber.</dd></div>
+            <div><dt>O que fazer</dt><dd>Preparar o cadastro, testar antes de 2027 e revisar o preço com a regra nova na conta.</dd></div>
           </dl>
         </article>
         <article class="home-exemplo__item">
@@ -176,13 +189,23 @@ const faqJsonLd = {
         </article>
         <article class="home-exemplo__item">
           <span class="home-exemplo__gravidade home-exemplo__gravidade--baixa">Ficar de olho</span>
-          <h3>Cadastro ainda não está pronto para 2027</h3>
+          <h3>Crédito que fica pelo caminho</h3>
           <dl>
-            <div><dt>O que achamos</dt><dd>Um campo do cadastro ainda não está preparado para o IBS e a CBS em 2027.</dd></div>
-            <div><dt>Por que importa</dt><dd>Se deixar para a última hora, a empresa pode emitir documento errado na virada.</dd></div>
-            <div><dt>O que fazer</dt><dd>Preparar o campo e testar antes de 2027.</dd></div>
+            <div><dt>O que achamos</dt><dd>Parte do crédito que a empresa poderia aproveitar não está sendo aproveitada.</dd></div>
+            <div><dt>Por que importa</dt><dd>Crédito perdido é imposto a mais no caixa — hoje e na regra nova, em que o crédito muda de desenho.</dd></div>
+            <div><dt>O que fazer</dt><dd>Conferir onde o crédito se perde e ajustar cadastro e processo para aproveitar o que é devido.</dd></div>
           </dl>
         </article>
+      </div>
+      <div class="home-comeca">
+        <h3>Como começa</h3>
+        <ol>
+          <li><span>1</span><div><strong>Conversa no WhatsApp</strong><p>Você conta como a empresa funciona e tiramos suas dúvidas.</p></div></li>
+          <li><span>2</span><div><strong>Envio dos arquivos</strong><p>Você manda os arquivos pela internet, tudo online.</p></div></li>
+          <li><span>3</span><div><strong>Reunião com o plano</strong><p>Mostramos os problemas por ordem de importância e o que corrigir primeiro.</p></div></li>
+        </ol>
+        <p class="home-comeca__nota">Se não fizer sentido para sua empresa, dizemos logo na primeira conversa.</p>
+        <a class="link-arrow" href="/metodo-wlf/">Conhecer as etapas do Método WLF <Icon name="arrow-right" size={15} /></a>
       </div>
     </div>
   </section>
@@ -191,11 +214,11 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header section-header--center">
         <span class="eyebrow">Diagnósticos e planos</span>
-        <h2>Preço fechado, escopo claro.</h2>
-        <p class="lead">Escolha pelo tamanho do problema: só descobrir onde está, entender a Reforma inteira ou corrigir com acompanhamento. Preço fechado; subiu de plano em até 30 dias, os R$ 990 do Essencial são abatidos.</p>
+        <h2>O plano da Reforma primeiro. Preço fechado, escopo claro.</h2>
+        <p class="lead">O Completo Reforma 2027 (R$ 2.200) é o plano central para quem quer saber o impacto no preço, no crédito e no caixa. O Essencial (R$ 990) é o primeiro olhar, menor — e os R$ 990 são abatidos se você subir de plano em até 30 dias. A Correção Assistida (a partir de R$ 3.900) é a continuidade, para chegar em 2027 com tudo corrigido e conferido.</p>
       </header>
       <nav class="planos-atalhos" aria-label="Comparar planos de relance">
-        {planos.map((plano) => (
+        {planosOrdenados.map((plano) => (
           <a href={`#plano-${plano.id}`} class={plano.recomendado ? 'planos-atalhos__item planos-atalhos__item--destaque' : 'planos-atalhos__item'}>
             <strong>{plano.nome.replace('Diagnóstico ', '')}{plano.recomendado ? ' ★' : ''}</strong>
             <span>{plano.preco}</span>
@@ -203,34 +226,31 @@ const faqJsonLd = {
         ))}
       </nav>
       <div class="grid grid-3 planos-home">
-        {planos.map((plano) => <PlanCard plano={plano} compacto />)}
+        {planosOrdenados.map((plano) => <PlanCard plano={plano} compacto />)}
       </div>
       <p class="planos-confianca">
         Responsável técnico: Walison Leopoldino Ferreira · CRC ativo MG-132497/O · 15+ anos de
         experiência fiscal. Processo e entregável definidos antes de começar; informações da
-        empresa tratadas com confidencialidade, sem promessa de economia.
+        empresa tratadas com confidencialidade.
       </p>
-      <PagamentoPix />
       <div class="home-centered-action">
         <a class="btn btn--outline" href="/servicos-e-planos/">Comparar escopo, prazos e condições <Icon name="arrow-right" size={16} /></a>
       </div>
     </div>
   </section>
 
-
-  <section class="section">
-    <div class="container home-compra">
-      <header class="section-header section-header--center">
-        <span class="eyebrow">Antes de contratar</span>
-        <h2>Já tem contador? Ótimo. A WLF não substitui o seu contador.</h2>
-        <p class="lead">Seu contador cuida da rotina. A WLF faz a revisão que a rotina não deixa ele fazer: procurar cadastro errado, crédito perdido e risco escondido, e entregar o que corrigir primeiro para vocês executarem.</p>
-      </header>
-      <ol class="home-compra__passos">
-        <li><span>1</span><div><strong>Conversa no WhatsApp</strong><p>Você conta o problema do seu jeito. Respondemos em horário comercial.</p></div></li>
-        <li><span>2</span><div><strong>Proposta fechada por escrito</strong><p>Preço, prazo, o que está incluído e contrato combinados antes de começar. Pagamento no Pix: metade no início, metade na entrega, com nota fiscal.</p></div></li>
-        <li><span>3</span><div><strong>Arquivos com sigilo</strong><p>Você envia só os arquivos da lista, pela internet. Nunca pedimos sua senha nem seu certificado. Quem analisa é o responsável técnico identificado.</p></div></li>
-        <li><span>4</span><div><strong>Entrega e reunião</strong><p>Você recebe os problemas por ordem de importância e a gente explica o que fazer primeiro.</p></div></li>
-      </ol>
+  <section class="section" aria-label="Pesquisa Tributária gratuita">
+    <div class="container">
+      <article class="card card--passo-um" style="padding:2rem">
+        <span class="eyebrow">Grátis · sem cadastro · com fonte pra conferir</span>
+        <h2>Dúvida sobre a Reforma? Pesquise grátis, com fonte.</h2>
+        <p class="lead">Pergunte do seu jeito — por exemplo: “Meu cadastro está certo para 2027?”, “O split payment muda meu caixa?” ou “Minha empresa entra na Reforma?”. A busca mostra referências de fontes oficiais com fonte e data, sem promessa de economia, e sua pergunta fica no seu navegador, salvo se você autorizar o uso de IA.</p>
+        <p><strong>Comece grátis.</strong> Se a dúvida virar problema na sua empresa, o diagnóstico mostra onde ele está.</p>
+        <div class="btn-row">
+          <a class="btn btn--gold btn--lg" href="/ferramentas/assistente-fiscal/">Abrir a Pesquisa Tributária <Icon name="arrow-right" size={17} /></a>
+          <a class="btn btn--outline btn--lg" href="#planos">Ver planos e preços</a>
+        </div>
+      </article>
     </div>
   </section>
 
@@ -285,7 +305,7 @@ const faqJsonLd = {
         <h2>Você contrata a WLF. Quem assina é quem analisa.</h2>
         <p>A WLF Soluções Fiscais (CNPJ 70.790.875/0001-10) é a empresa que presta o serviço, com atendimento 100% online. A análise e a assinatura técnica são do responsável identificado abaixo — sem equipe inventada e sem terceirizar a conclusão.</p>
         <p class="home-founder__name">Walison Leopoldino Ferreira</p>
-        <p>Consultor fiscal e tributário, CRC MG-132497/O, com mais de 15 anos de experiência em ICMS, ICMS-ST, DIFAL, PIS/Cofins, obrigações acessórias, SAP S/4HANA, Fiori e Tax One. Cada afirmação técnica com fontes oficiais e data de revisão.</p>
+        <p>Consultor fiscal e tributário, CRC MG-132497/O, com mais de 15 anos de experiência em ICMS, ICMS-ST, DIFAL, PIS/Cofins, obrigações acessórias, SAP S/4HANA, Fiori e Tax One. Cada afirmação técnica com fonte oficial e data de revisão.</p>
         <p class="home-founder__links">
           <a class="link-arrow" href="/sobre">Conhecer a trajetória <Icon name="arrow-right" size={15} /></a>
           <a class="link-arrow" href="/autor">Página do autor <Icon name="arrow-right" size={15} /></a>
@@ -300,6 +320,21 @@ const faqJsonLd = {
     </div>
   </section>
 
+  <section class="section">
+    <div class="container home-compra">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Antes de contratar</span>
+        <h2>Já tem contador? Ótimo. A WLF não substitui o seu contador.</h2>
+        <p class="lead">Seu contador cuida da rotina. A WLF faz a revisão que a rotina não deixa ele fazer: medir o impacto da Reforma no preço, no crédito e no caixa, procurar cadastro errado e risco escondido, e entregar o que corrigir primeiro para vocês executarem.</p>
+      </header>
+      <ol class="home-compra__passos">
+        <li><span>1</span><div><strong>Conversa no WhatsApp</strong><p>Você conta o problema do seu jeito. Respondemos em horário comercial.</p></div></li>
+        <li><span>2</span><div><strong>Proposta fechada por escrito</strong><p>Preço, prazo, o que está incluído e contrato combinados antes de começar. Pagamento por Pix: metade no início e metade na entrega, com nota fiscal. Nada começa no escuro.</p></div></li>
+        <li><span>3</span><div><strong>Arquivos com sigilo</strong><p>Você envia só os arquivos da lista, pela internet. Nunca pedimos sua senha nem seu certificado. Quem analisa é o responsável técnico identificado.</p></div></li>
+        <li><span>4</span><div><strong>Entrega e reunião</strong><p>Você recebe os problemas por ordem de importância e a gente explica o que fazer primeiro.</p></div></li>
+      </ol>
+    </div>
+  </section>
 
   <section class="section section--ice">
     <div class="container container--narrow">
@@ -312,10 +347,11 @@ const faqJsonLd = {
   </section>
 
   <CTABand
-    titulo="Qual problema fiscal está tirando seu sono?"
-    texto="Chame no WhatsApp e conte do seu jeito: cadastro, ICMS-ST, DIFAL, crédito, preço em 2027 ou sistema. Dizemos com franqueza se a WLF consegue ajudar e qual é o próximo passo."
+    titulo="A Reforma está tirando seu sono?"
+    texto="Chame no WhatsApp e conte do seu jeito: preço, caixa, cadastro ou sistema em 2027 — e, junto, ICMS-ST, DIFAL e crédito de hoje. Dizemos com franqueza se a WLF consegue ajudar e qual é o próximo passo."
     contexto="diagnostico"
-    rotulo="Pedir meu diagnóstico"
+    rotulo="Quero saber o impacto da Reforma"
+    mensagem="Olá! A Reforma 2027 está me preocupando: quero saber como ela afeta preço, crédito, caixa e cadastro da minha empresa."
     rotuloSecundario="Ver serviços e planos"
     hrefSecundario="/servicos-e-planos"
   />
@@ -345,9 +381,9 @@ const faqJsonLd = {
     border-radius: 12px;
     box-shadow: 0 12px 28px -18px rgba(0,0,0,.65);
   }
-  .home-hero-clean .eyebrow { color: #d6e0ed; }
+  .home-hero-clean .eyebrow { color: #e4c875; }
   .home-hero-clean h1 {
-    max-width: 16ch;
+    max-width: 19ch;
     margin: 0;
     color: #fff;
     font-size: clamp(2.3rem, 4.6vw, 4.2rem);
@@ -355,7 +391,7 @@ const faqJsonLd = {
     letter-spacing: -0.045em;
     text-wrap: balance;
   }
-  .home-hero-clean h1 span { color: #fff; text-decoration: underline; text-decoration-color: var(--gold-500); text-decoration-thickness: 4px; text-underline-offset: 6px; }
+  .home-hero-clean h1 span { color: #e4c875; }
   .home-hero-clean__lead {
     max-width: 58ch;
     margin: 1.25rem 0 0;
@@ -370,7 +406,7 @@ const faqJsonLd = {
     background: transparent;
   }
   .home-hero-clean .btn--outline:hover {
-    border-color: #fff;
+    border-color: #e4c875;
     background: rgba(255,255,255,.07);
   }
   .home-hero-clean__preco {
@@ -380,12 +416,12 @@ const faqJsonLd = {
     font-size: .92rem;
     line-height: 1.6;
   }
-  .home-hero-clean__preco strong { color: #fff; }
+  .home-hero-clean__preco strong { color: #e4c875; }
   .home-hero-clean__preco a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: #fff;
+    color: #e4c875;
     font-weight: 700;
     text-decoration: underline;
     text-decoration-thickness: 2px;
@@ -404,7 +440,7 @@ const faqJsonLd = {
   .home-hero-clean__selo {
     display: inline-block;
     margin-bottom: .8rem;
-    color: #d6e0ed;
+    color: #e4c875;
     font-size: .74rem;
     font-weight: 800;
     letter-spacing: .13em;
@@ -432,7 +468,7 @@ const faqJsonLd = {
     height: 34px;
     border: 1px solid rgba(228,200,117,.5);
     border-radius: 10px;
-    color: #fff;
+    color: #e4c875;
     font-size: .78rem;
     font-weight: 800;
   }
@@ -453,7 +489,7 @@ const faqJsonLd = {
     gap: .4rem;
     min-height: 44px;
     margin-top: .4rem;
-    color: #fff;
+    color: #e4c875;
     font-size: .92rem;
     font-weight: 700;
     text-decoration: underline;
@@ -525,7 +561,7 @@ const faqJsonLd = {
   .home-metodo__selo {
     margin-top: auto;
     padding-top: .9rem;
-    color: var(--navy-800);
+    color: var(--gold-700, #8e6b18);
     font-size: .78rem;
     font-weight: 800;
     letter-spacing: .07em;
@@ -590,7 +626,7 @@ const faqJsonLd = {
   .home-resource-card { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; }
   .home-resource-card__tag {
     margin-top: .7rem;
-    color: var(--navy-800);
+    color: var(--gold-700, #8e6b18);
     font-size: .75rem;
     font-weight: 750;
     letter-spacing: .08em;
@@ -616,7 +652,7 @@ const faqJsonLd = {
     font-weight: 700;
     text-decoration: none;
   }
-  .home-atalhos a:hover { color: var(--navy-900); text-decoration: underline; }
+  .home-atalhos a:hover { color: var(--gold-700, #8e6b18); text-decoration: underline; }
   .home-founder {
     display: grid;
     grid-template-columns: minmax(0,1.2fr) minmax(250px,.65fr);
@@ -633,7 +669,7 @@ const faqJsonLd = {
     border-radius: var(--radius-lg);
     background: var(--ice-50);
   }
-  .home-founder__note svg { color: var(--navy-800); }
+  .home-founder__note svg { color: var(--gold-600); }
   .home-founder__note h3 { margin: .7rem 0 .35rem; }
   .home-founder__note p { margin: 0; color: var(--ink-600); line-height: 1.65; }
   @media (max-width: 1024px) {
@@ -659,3 +695,4 @@ const faqJsonLd = {
     .home-trust__grid span { font-size: .78rem; }
   }
 </style>
+

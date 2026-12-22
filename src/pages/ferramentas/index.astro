@@ -17,9 +17,9 @@ const quantidadeFerramentas = ferramentas.length;
 const intencoes = [
   {
     id: 'diagnosticos',
-    titulo: 'Diagnósticos gratuitos: por onde começar',
+    titulo: 'Minha empresa está pronta para 2027?: diagnósticos gratuitos',
     descricao:
-      'Não sabe por onde começar? Escolha pela sua pergunta: prontidão geral para a Reforma 2027, exposição e prioridades, saúde da rotina fiscal atual, ERP e cadastro, Imposto Seletivo ou os fatores que complicam a operação.',
+      'Comece pela Reforma: prontidão para 2027, exposição e prioridades. Depois, se precisar, saúde da rotina fiscal atual, ERP e cadastro, Imposto Seletivo e os fatores que complicam a operação.',
     slugs: [
       'checklist-reforma-2027',
       'diagnostico-guiado',
@@ -31,20 +31,20 @@ const intencoes = [
   },
   {
     id: 'numeros',
-    titulo: 'Simular números: preço, caixa e custo',
-    descricao: 'Estimativas educativas com as suas premissas, para dimensionar margem, capital de giro e retrabalho.',
+    titulo: 'Meu preço e meu caixa aguentam?: simular números',
+    descricao: 'Estimativas educativas com as suas premissas: o que a Reforma pode fazer com sua margem, seu caixa no split payment e o custo do retrabalho.',
     slugs: ['simulador-cbs-ibs-margem', 'calculadora-split-payment', 'calculadora-retrabalho-fiscal'],
   },
   {
     id: 'conferir',
-    titulo: 'Conferir arquivos e cadastros',
+    titulo: 'Meu cadastro está bagunçado?: conferir arquivos e cadastros',
     descricao: 'Leitura local de XML/CSV e consulta às tabelas oficiais, sem upload e sem classificar produto por você.',
     slugs: ['analisador-fiscal', 'busca-ncm-cclasstrib', 'consulta-cnae-ibge'],
   },
   {
     id: 'pesquisar',
-    titulo: 'Pesquisar e consultar',
-    descricao: 'Referências com fonte para conferir, termos explicados em linguagem simples e regras de prazo.',
+    titulo: 'Dúvida sobre a Reforma?: pesquisar e consultar',
+    descricao: 'Pergunte do seu jeito e confira a fonte: referências da Reforma e de outros temas, termos em linguagem simples e regras de prazo.',
     slugs: ['assistente-fiscal', 'glossario', 'calendario-obrigacoes-fiscais'],
   },
   {
@@ -81,8 +81,9 @@ if (restantes.length > 0) {
   });
 }
 
-const pesquisa = porSlug.get('assistente-fiscal');
+const prontidao = porSlug.get('checklist-reforma-2027');
 const simulador = porSlug.get('simulador-cbs-ibs-margem');
+const cadastro = porSlug.get('checklist-erp-cadastro');
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -110,13 +111,13 @@ const faqJsonLd = {
 
 <BaseLayout
   titulo="Ferramentas fiscais gratuitas"
-  descricao={`${quantidadeFerramentas} ferramentas fiscais gratuitas: Reforma 2027, split payment, análise XML/CSV, consulta CNAE IBGE e pesquisa tributária. Sem cadastro.`}
+  descricao="Ferramentas fiscais gratuitas para a Reforma 2027: prontidão, preço e caixa, cadastro, split payment e pesquisa tributária com fonte. Sem cadastro."
   jsonLd={faqJsonLd}
 >
   <PageHero
     eyebrow="Ferramentas gratuitas"
-    titulo="Qual dúvida fiscal você quer resolver agora?"
-    lead={`Preço em 2027, caixa preso no split payment, cadastro bagunçado ou dúvida tributária? São ${quantidadeFerramentas} ferramentas fiscais gratuitas para começar a enxergar o problema, sem cadastro e no seu navegador.`}
+    titulo="A Reforma vai mudar seu preço e seu caixa. Por onde você quer começar?"
+    lead="Três portas gratuitas, pela sua preocupação: estar pronto para 2027, preço e caixa que aguentam a virada, e cadastro que não repete o erro de hoje no imposto de amanhã. Sem cadastro, no seu navegador — e, se acender um alerta, o diagnóstico confere nos seus documentos."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Ferramentas' }]}
     meta={[
@@ -126,9 +127,9 @@ const faqJsonLd = {
     ]}
   >
     <div class="btn-row">
-      <a class="btn btn--gold btn--lg" href="#diagnosticos">Começar por um diagnóstico gratuito</a>
+      <a class="btn btn--gold btn--lg" href="/ferramentas/checklist-reforma-2027/">Minha empresa está pronta para 2027?</a>
       <a class="btn btn--ghost btn--lg" href="#lista">
-        Ver as {quantidadeFerramentas} ferramentas
+        Ver todas as ferramentas
         <Icon name="arrow-right" size={16} />
       </a>
     </div>
@@ -137,36 +138,23 @@ const faqJsonLd = {
   <section class="section" aria-labelledby="destaques-titulo">
     <div class="container">
       <header class="section-header">
-        <span class="eyebrow">Comece por aqui</span>
-        <h2 id="destaques-titulo">Comece pelo problema que está na sua mesa</h2>
+        <span class="eyebrow">Portas da Reforma</span>
+        <h2 id="destaques-titulo">Comece pela sua preocupação com 2027</h2>
       </header>
 
       <div class="destaques-ferramentas">
-        <a class="card card--hover destaque-card" href="#diagnosticos">
-          <span class="icon-tile icon-tile--sm"><Icon name="diagnostico" size={20} /></span>
-          <span class="tool-index__cat">Diagnósticos gratuitos</span>
-          <h3>Não sei onde está o problema</h3>
-          <p>
-            Checklists e diagnóstico guiado reunidos numa entrada só: escolha pela pergunta e
-            saia com nota, prioridades ou mapa de exposição para imprimir.
-          </p>
-          <span class="tool-index__meta">
-            <span><Icon name="arrow-right" size={14} /> Escolher um diagnóstico</span>
-          </span>
-        </a>
-
-        {pesquisa && (
-          <a class="card card--hover destaque-card" href={`/ferramentas/${pesquisa.slug}/`}>
+        {prontidao && (
+          <a class="card card--hover destaque-card" href={`/ferramentas/${prontidao.slug}/`}>
             <span class="icon-tile icon-tile--sm">
-              <Icon name={iconeGlifo[pesquisa.icone] ?? 'search'} size={20} />
+              <Icon name={iconeGlifo[prontidao.icone] ?? 'diagnostico'} size={20} />
             </span>
-            <span class="tool-index__cat">Pesquisa Tributária</span>
-            <h3>Tenho uma dúvida fiscal</h3>
-            <p>{pesquisa.resumo}</p>
-            <p class="card-resultado"><strong>Você sai com:</strong> {pesquisa.resultado}.</p>
+            <span class="tool-index__cat">Comece por aqui · Prontidão Reforma 2027</span>
+            <h3>1. Minha empresa está pronta para 2027?</h3>
+            <p>{prontidao.resumo}</p>
+            <p class="card-resultado"><strong>Você sai com:</strong> {prontidao.resultado}.</p>
             <span class="tool-index__meta">
-              <span><Icon name="clock" size={14} /> {pesquisa.tempo}</span>
-              <span><Icon name="arrow-right" size={14} /> Pesquisar</span>
+              <span><Icon name="clock" size={14} /> {prontidao.tempo}</span>
+              <span><Icon name="arrow-right" size={14} /> Testar minha prontidão</span>
             </span>
           </a>
         )}
@@ -176,20 +164,36 @@ const faqJsonLd = {
             <span class="icon-tile icon-tile--sm">
               <Icon name={iconeGlifo[simulador.icone] ?? 'percent'} size={20} />
             </span>
-            <span class="tool-index__cat">Simulador IBS/CBS</span>
-            <h3>Meu preço aguenta 2027?</h3>
-            <p>{simulador.resumo}</p>
+            <span class="tool-index__cat">Preço, margem e caixa</span>
+            <h3>2. Meu preço e meu caixa aguentam?</h3>
+            <p>{simulador.resumo} Para o caixa no split payment, use também a calculadora de split payment no catálogo abaixo.</p>
             <p class="card-resultado"><strong>Você sai com:</strong> {simulador.resultado}.</p>
             <span class="tool-index__meta">
               <span><Icon name="clock" size={14} /> {simulador.tempo}</span>
-              <span><Icon name="arrow-right" size={14} /> Simular</span>
+              <span><Icon name="arrow-right" size={14} /> Simular meu preço</span>
+            </span>
+          </a>
+        )}
+
+        {cadastro && (
+          <a class="card card--hover destaque-card" href={`/ferramentas/${cadastro.slug}/`}>
+            <span class="icon-tile icon-tile--sm">
+              <Icon name={iconeGlifo[cadastro.icone] ?? 'check-circle'} size={20} />
+            </span>
+            <span class="tool-index__cat">Cadastro e sistema</span>
+            <h3>3. Meu cadastro está bagunçado?</h3>
+            <p>{cadastro.resumo} Cadastro errado hoje repete o erro no imposto de amanhã.</p>
+            <p class="card-resultado"><strong>Você sai com:</strong> {cadastro.resultado}.</p>
+            <span class="tool-index__meta">
+              <span><Icon name="clock" size={14} /> {cadastro.tempo}</span>
+              <span><Icon name="arrow-right" size={14} /> Conferir meu cadastro</span>
             </span>
           </a>
         )}
       </div>
 
       <p class="small muted destaques-nota">
-Resultado para você enxergar o problema — a conferência nos seus documentos é o diagnóstico.
+O resultado mostra onde olhar; ele não decide pela sua empresa. Isso vale para o seu caso? O <a href="/diagnostico-reforma-2027/">Diagnóstico Completo Reforma 2027</a> confere o impacto nos seus documentos, no seu preço e no seu caixa.
       </p>
     </div>
   </section>
@@ -198,10 +202,10 @@ Resultado para você enxergar o problema — a conferência nos seus documentos 
     <div class="container">
       <header class="section-header">
         <span class="eyebrow">Catálogo</span>
-        <h2>O que você quer descobrir agora?</h2>
+        <h2>Todas as ferramentas, pela sua pergunta</h2>
         <p class="lead">
-          As ferramentas estão agrupadas pelo que você quer fazer. Cada card diz o que você leva
-          ao terminar; use uma, imprima o resultado e volte quando quiser — sem criar conta.
+          Depois das três portas da Reforma, o restante está agrupado pela sua pergunta. Cada card
+          diz o que você leva ao terminar; use uma, imprima o resultado e volte quando quiser — sem criar conta.
         </p>
       </header>
 
@@ -316,12 +320,12 @@ Resultado para você enxergar o problema — a conferência nos seus documentos 
   </section>
 
   <CTABand
-    titulo="Quer transformar o resultado em um plano de ação?"
-    texto="A WLF lê documentos, cadastros e processos para identificar riscos, priorizar o que importa e organizar os próximos 30, 60 e 90 dias."
+    titulo="O resultado acendeu um alerta na sua empresa?"
+    texto="Isso vale para a sua empresa? O Diagnóstico Completo Reforma 2027 confere nos seus documentos o impacto em preço, caixa e cadastro — e organiza o que corrigir primeiro, em 30, 60 e 90 dias."
     contexto="ferramentas"
-    rotulo="Falar sobre meu resultado"
-    rotuloSecundario="Ver planos"
-    hrefSecundario="/servicos-e-planos/"
+    rotulo="Quero saber o impacto da Reforma"
+    rotuloSecundario="Ver o Diagnóstico Reforma 2027"
+    hrefSecundario="/diagnostico-reforma-2027/"
   />
 </BaseLayout>
 

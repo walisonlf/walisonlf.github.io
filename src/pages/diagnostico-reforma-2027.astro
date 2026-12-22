@@ -7,7 +7,6 @@ import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import CTABand from '../components/CTABand.astro';
 import AgendarDiagnostico from '../components/AgendarDiagnostico.astro';
 import CtaTesteAB from '../components/CtaTesteAB.astro';
-import PagamentoPix from '../components/PagamentoPix.astro';
 import { planos, foraDoEscopo, condicoesComerciais } from '../config/planos';
 
 // Preço, prazo e escopo vêm da fonte única (src/config/planos.ts):
@@ -67,6 +66,16 @@ const perguntas = [
     resposta: `O Diagnóstico Completo Reforma 2027 custa ${completo.preco} (valor único). Para um primeiro retrato, o Diagnóstico Essencial custa ${essencial.preco} — e esse valor é abatido integralmente se você contratar o Completo ou a Correção Assistida em até 30 dias. O Completo + Correção Assistida parte de R$ 3.900, com escopo definido após o diagnóstico.`,
   },
   {
+    pergunta: 'Por que fazer agora, se a cobrança nova só está prevista para março de 2027?',
+    resposta:
+      'Porque janeiro e fevereiro de 2027 são período de teste e a cobrança nova está prevista para 01/03/2027 — data que ainda pode mudar por decisão do STF. O que não muda é o trabalho de preparação: cadastro, preço e sistema levam tempo para corrigir, e quem deixa para a virada corrige com pressa e pagando mais caro. A transição de ICMS e ISS é gradual até 2033; o diagnóstico mostra o que preparar em cada etapa, sem alarmismo.',
+  },
+  {
+    pergunta: 'Como é o pagamento?',
+    resposta:
+      'Por Pix, metade no início e metade na entrega, com nota fiscal. Escopo, preço e prazo ficam fechados por escrito antes de começar.',
+  },
+  {
     pergunta: 'Qual é o prazo de entrega?',
     resposta: `No Completo, ${completo.prazo.charAt(0).toLowerCase()}${completo.prazo.slice(1)} No Essencial, ${essencial.prazo.charAt(0).toLowerCase()}${essencial.prazo.slice(1)} Arquivos incompletos ou divergentes podem exigir complementação e impactar o prazo.`,
   },
@@ -111,7 +120,7 @@ const faqJsonLd = {
   <PageHero
     eyebrow="Diagnóstico Reforma 2027"
     titulo="Sua empresa está pronta para a Reforma de 2027?"
-    lead="Se o medo é preço errado, cadastro despreparado ou sistema travando na virada, o Diagnóstico Reforma 2027 mostra onde sua empresa está exposta e o que corrigir primeiro. 100% online, R$ 2.200 no Pix — metade no início, metade na entrega, com nota fiscal — e prazo e entrega combinados antes de começar."
+    lead="O Diagnóstico Reforma 2027 mostra quanto a Reforma pode mexer no seu preço e no seu caixa, e o que corrigir primeiro no cadastro e no sistema — junto com o que já está errado hoje: cadastro, ICMS-ST/DIFAL e crédito perdido. Janeiro e fevereiro de 2027 são período de teste e a cobrança nova está prevista para 01/03/2027, ainda podendo mudar; preço e cadastro se preparam antes, porque corrigir na virada custa mais caro. 100% online, R$ 2.200 no Pix — metade no início, metade na entrega, com nota fiscal."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Diagnóstico Reforma 2027' }]}
     meta={[
@@ -132,7 +141,44 @@ const faqJsonLd = {
   <section class="section">
     <div class="container">
       <header class="section-header">
-        <span class="eyebrow">Etapas</span>
+        <span class="eyebrow">O resultado primeiro</span>
+        <h2>Você sai sabendo como a Reforma bate na sua empresa — e o que corrigir primeiro.</h2>
+        <p class="lead">
+          Antes de falar de processo: são quatro entregas, em linguagem de dono, para você decidir
+          preço, cadastro e sistema sem chute.
+        </p>
+      </header>
+
+      <div class="grid grid-2">
+        <article class="card card--gold-top">
+          <h3>1. Efeito no seu preço e na sua margem</h3>
+          <p>Estimativa de como IBS e CBS mexem no preço que você cobra e na margem que sobra, com as premissas explicadas — sem promessa de economia.</p>
+        </article>
+        <article class="card card--gold-top">
+          <h3>2. Efeito no seu caixa</h3>
+          <p>Onde o dinheiro pode ficar preso na transição — crédito, prazo de recolhimento e split payment — e o que preparar antes.</p>
+        </article>
+        <article class="card card--gold-top">
+          <h3>3. Cadastro e sistema: prontos ou não</h3>
+          <p>Se o cadastro de produtos e as regras do seu sistema sustentam o imposto de amanhã ou repetem o erro de hoje no IBS e na CBS.</p>
+        </article>
+        <article class="card card--gold-top">
+          <h3>4. Lista do que corrigir, em ordem</h3>
+          <p>Plano de ação 30/60/90 dias com prioridades por gravidade — incluindo o que já está errado hoje: ICMS-ST/DIFAL, crédito perdido e nota divergente.</p>
+        </article>
+      </div>
+
+      <div class="btn-row" style="margin-top: 1.75rem;">
+        <CTAWhatsApp contexto="planoCompleto" rotulo="Quero o diagnóstico da Reforma para minha empresa" variante="gold" tamanho="lg" />
+        <a class="btn btn--outline btn--lg" href="#planos">Ver preço e prazo</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Depois do resultado, o processo</span>
         <h2>Como funciona, sem surpresa no caminho.</h2>
         <p class="lead">
           O mesmo processo vale para os três planos; o que muda é a profundidade da análise, o prazo
@@ -153,7 +199,7 @@ const faqJsonLd = {
       </ol>
 
       <div class="btn-row" style="margin-top: 1.75rem;">
-        <CTAWhatsApp contexto="planoCompleto" rotulo="Conversar sobre o diagnóstico" variante="gold" tamanho="lg" />
+        <CTAWhatsApp contexto="planoCompleto" rotulo="Quero o diagnóstico da Reforma para minha empresa" variante="gold" tamanho="lg" />
         <a class="btn btn--outline btn--lg" href="#planos">Ver preço e prazo</a>
       </div>
     </div>
@@ -166,8 +212,9 @@ const faqJsonLd = {
           <span class="icon-tile"><Icon name="file-text" size={21} /></span>
           <h2 class="h3-semantico">O que você envia</h2>
           <p>
-            Arquivos que o seu ERP ou o contador já geram. A lista exata é fechada na contratação,
-            conforme o plano e o regime da empresa:
+            <strong>Você não precisa montar nada:</strong> seu contador ou seu sistema já gera esses
+            arquivos — a WLF passa a lista exata e você só encaminha. A lista é fechada na
+            contratação, conforme o plano e o regime da empresa:
           </p>
           <ul class="check-list">
             {clienteEnvia.map((item) => <li>{item}</li>)}
@@ -197,20 +244,20 @@ const faqJsonLd = {
       </header>
 
       <div class="grid grid-3">
-        <article class="card">
-          <h3>{essencial.nome}</h3>
-          <p><strong>{essencial.preco}</strong> · {essencial.precoDetalhe}</p>
-          <p>{essencial.resumo}</p>
-          <p class="small muted">Prazo: {essencial.prazo}</p>
-          <CTAWhatsApp contexto="planoEssencial" rotulo={essencial.cta} variante="outline" />
-        </article>
-
         <article class="card card--gold-top">
           <h3>{completo.nome}</h3>
           <p><strong>{completo.preco}</strong> · {completo.precoDetalhe}</p>
           <p>{completo.resumo}</p>
           <p class="small muted">Prazo: {completo.prazo}</p>
           <CTAWhatsApp contexto="planoCompleto" rotulo={completo.cta} variante="gold" />
+        </article>
+
+        <article class="card">
+          <h3>{essencial.nome}</h3>
+          <p><strong>{essencial.preco}</strong> · {essencial.precoDetalhe}</p>
+          <p>{essencial.resumo}</p>
+          <p class="small muted">Prazo: {essencial.prazo}</p>
+          <CTAWhatsApp contexto="planoEssencial" rotulo={essencial.cta} variante="outline" />
         </article>
 
         <article class="card">
@@ -238,7 +285,6 @@ const faqJsonLd = {
           </details>
         ))}
       </div>
-      <PagamentoPix />
     </div>
   </section>
 
@@ -298,10 +344,10 @@ const faqJsonLd = {
   </section>
 
   <CTABand
-    titulo="Quer começar pela conversa inicial?"
-    texto="Chame no WhatsApp, conte o contexto da empresa e receba a indicação do plano adequado — sem compromisso e sem enviar arquivos antes de saber se faz sentido."
+    titulo="Quer saber como a Reforma bate no seu preço e no seu caixa?"
+    texto="Chame no WhatsApp e conte o contexto da empresa: você recebe a indicação do plano adequado, sem compromisso e sem enviar arquivos antes de saber se faz sentido. Pagamento por Pix, metade no início e metade na entrega, com nota fiscal."
     contexto="planoCompleto"
-    rotulo="Conversar sobre o diagnóstico"
+    rotulo="Quero o diagnóstico da Reforma para minha empresa"
     rotuloSecundario="Ver serviços e planos"
     hrefSecundario="/servicos-e-planos/"
   />

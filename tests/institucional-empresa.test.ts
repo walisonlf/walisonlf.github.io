@@ -13,7 +13,7 @@ test('institucional: WLF empresa na frente, CNPJ visível e responsável técnic
   assert.match(footer, /CNPJ \{site\.cnpj\}/);
   assert.match(footer, /Responsável técnico: Walison Leopoldino Ferreira · CRC MG-132497\/O/);
   const home = ler('src/pages/index.astro');
-  assert.match(home, /a WLF levanta o problema, prioriza/);
+  assert.match(home, /levanta o problema, prioriza o que é grave, decide com você e corrige conferindo o resultado/);
   assert.match(home, /CNPJ 70\.790\.875\/0001-10/);
   assert.match(home, /Você contrata a WLF\. Quem assina é quem analisa\./);
   assert.match(home, /Pesquisar grátis, com fonte/);
@@ -36,7 +36,7 @@ test('planos no celular: entrada curta, comparativo de relance e card enxuto', (
   assert.doesNotMatch(home, /Essencial R\$ 990 · Completo Reforma 2027 R\$ 2\.200 · Completo \+ Correção Assistida a partir de R\$ 3\.900\. O que entra/);
   assert.match(home, /planos-atalhos/);
   assert.doesNotMatch(home, /planos-comparacao/);
-  assert.match(home, /Escolha pelo tamanho do problema/);
+  assert.match(home, /O plano da Reforma primeiro\. Preço fechado, escopo claro\./);
   assert.match(home, /:global\(#plano-completo\) \{ order: -1; \}/);
   const card = ler('src/components/PlanCard.astro');
   assert.match(card, /Você sai com/);

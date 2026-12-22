@@ -5,20 +5,40 @@ import Icon from '../components/Icon.astro';
 import FAQ from '../components/FAQ.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import CTABand from '../components/CTABand.astro';
-import ImpactoDimensoes from '../components/ImpactoDimensoes.astro';
 import LinhaTempoReforma from '../components/LinhaTempoReforma.astro';
 import {
   revisaoReforma,
   tributosReforma,
   impactosReforma,
   publicoReforma,
-  avaliacoesReforma,
   perguntasReforma,
   fontesOficiais,
 } from '../data/reforma-tributaria';
 import { formatarDataLonga } from '../lib/format';
 
 const dataRevisao = formatarDataLonga(revisaoReforma);
+
+// Consequência antes da competência: o dono lê o efeito, depois o detalhe jurídico.
+const consequenciaDoTributo = (sigla: string): string | null => {
+  const s = sigla.toUpperCase();
+  if (s.includes('CBS')) return 'PIS e COFINS saem; o crédito que sua empresa aproveita muda.';
+  if (s.includes('IBS')) return 'ICMS e ISS saem aos poucos; o destino da venda passa a mandar.';
+  if (s.includes('IS') || s.includes('SELETIVO'))
+    return 'Só produtos e serviços específicos — confira se é o seu caso.';
+  return null;
+};
+
+// Título do impacto como pergunta do dono, sem perder o tema original.
+const perguntaDoDono = (titulo: string): string => {
+  const t = titulo.toLowerCase();
+  if (/pre[çc]o|margem|precifica/.test(t)) return 'Meu preço e minha margem aguentam?';
+  if (/caixa|split|fluxo/.test(t)) return 'Meu caixa trava no split payment?';
+  if (/cadastro|item|produto|ncm/.test(t)) return 'Meu cadastro está pronto para IBS e CBS?';
+  if (/erp|sistema/.test(t)) return 'Meu sistema emite a nota nova sem travar?';
+  if (/cr[ée]dito/.test(t)) return 'Vou perder crédito que hoje aproveito?';
+  if (/processo|equipe|rotina/.test(t)) return 'Minha equipe sabe o que muda na rotina?';
+  return titulo;
+};
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -39,7 +59,7 @@ const faqJsonLd = {
   <PageHero
     eyebrow="Reforma Tributária do Consumo"
     titulo="A Reforma muda seu preço, seu caixa e seu cadastro."
-    lead="Na prática: muda o imposto na nota, o crédito que sua empresa aproveita, o dinheiro que fica preso no caixa e o preço que você cobra. A WLF mostra o que preparar primeiro, com fonte oficial e sem juridiquês."
+    lead="Na prática: muda o imposto na nota, o crédito que sua empresa aproveita, o dinheiro que fica preso no caixa e o preço que você cobra. Descubra o impacto na sua empresa com o Diagnóstico Completo Reforma 2027, R$ 2.200 no Pix — metade no início, metade na entrega, com nota fiscal. Janeiro e fevereiro de 2027 são período de teste e a cobrança nova está prevista para 01/03/2027, ainda podendo mudar; a transição de ICMS e ISS é gradual até 2033."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Reforma Tributária' }]}
     meta={[
@@ -49,7 +69,7 @@ const faqJsonLd = {
     ]}
   >
     <div class="btn-row">
-      <CTAWhatsApp contexto="reforma" rotulo="Avaliar impacto na minha empresa" variante="gold" tamanho="lg" />
+      <CTAWhatsApp contexto="reforma" rotulo="Quero saber o impacto da Reforma na minha empresa" variante="gold" tamanho="lg" />
       <a class="btn btn--ghost btn--lg" href="#cronograma">
         Ver cronograma
         <Icon name="arrow-right" size={16} />
@@ -61,6 +81,39 @@ const faqJsonLd = {
       <li><a href="/calendario-tributario"><Icon name="calendar" size={15} /> Calendário tributário e arquivo .ics</a></li>
     </ul>
   </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Qual é a sua dor?</span>
+        <h2>Comece pelo problema que tira seu sono — não pela enciclopédia.</h2>
+      </header>
+      <div class="grid grid-3">
+        <article class="card card--gold-top">
+          <h3>Meu preço aguenta 2027?</h3>
+          <p>IBS e CBS mudam imposto, crédito e margem. Veja a precificação 2027 gratuita ou peça o diagnóstico com o efeito estimado no seu preço.</p>
+          <p><a href="/precificacao-2027">Precificação 2027 gratuita</a></p>
+          <CTAWhatsApp contexto="planoCompleto" rotulo="Quero saber se meu preço aguenta a Reforma" variante="gold" />
+        </article>
+        <article class="card card--gold-top">
+          <h3>Meu caixa trava no split payment?</h3>
+          <p>O imposto pode ser separado na hora do pagamento e o crédito muda de lógica. O diagnóstico mostra onde o dinheiro pode ficar preso.</p>
+          <p><a href="/ferramentas/checklist-reforma-2027">Checklist de prontidão gratuito</a></p>
+          <CTAWhatsApp contexto="planoCompleto" rotulo="Quero saber o impacto da Reforma no meu caixa" variante="gold" />
+        </article>
+        <article class="card card--gold-top">
+          <h3>Meu cadastro está pronto?</h3>
+          <p>Cadastro errado hoje repete o erro no IBS e na CBS amanhã. Confira os itens que mais vendem antes da virada.</p>
+          <p><a href="/diagnostico-reforma-2027/">Como funciona o diagnóstico</a></p>
+          <CTAWhatsApp contexto="planoCompleto" rotulo="Quero conferir meu cadastro para a Reforma" variante="gold" />
+        </article>
+      </div>
+      <p class="small muted" style="margin-top: 1rem;">
+        Diagnóstico Completo Reforma 2027: R$ 2.200, Pix metade no início e metade na entrega, com
+        nota fiscal. Sem promessa de economia — você recebe o impacto estimado e a ordem de correção.
+      </p>
+    </div>
+  </section>
 
   <section class="section">
     <div class="container">
@@ -140,6 +193,9 @@ const faqJsonLd = {
             </div>
             <span class="icon-tile icon-tile--sm"><Icon name={tributo.icone} size={20} /></span>
             <h3>{tributo.nome}</h3>
+            {consequenciaDoTributo(tributo.sigla) && (
+              <p><strong>{consequenciaDoTributo(tributo.sigla)}</strong></p>
+            )}
             <p>{tributo.descricao}</p>
             <ul class="check-list">
               {tributo.pontos.map((ponto) => <li>{ponto}</li>)}
@@ -156,9 +212,9 @@ const faqJsonLd = {
         <span class="eyebrow">Cronograma</span>
         <h2>A transição não é uma virada única. É uma sequência de ajustes.</h2>
         <p class="lead">
-          Cada etapa tem efeitos diferentes sobre documento fiscal, apuração, preço e caixa. O
-          cronograma abaixo é uma leitura de referência e deve ser confirmado na legislação e na
-          regulamentação vigentes.
+          Um bloco por etapa, sem repetição: 2026 é teste, 2027 começa a cobrança nova prevista,
+          2029–2032 o ICMS e o ISS diminuem enquanto o IBS cresce, e em 2033 o IBS fica integral.
+          Confira sempre o texto oficial antes de decidir.
         </p>
       </header>
 
@@ -193,7 +249,7 @@ const faqJsonLd = {
         {impactosReforma.map((impacto) => (
           <article class="card">
             <span class="icon-tile icon-tile--sm"><Icon name={impacto.icone} size={20} /></span>
-            <h3>{impacto.titulo}</h3>
+            <h3>{perguntaDoDono(impacto.titulo)}</h3>
             <p>{impacto.descricao}</p>
             <ul class="check-list">
               {impacto.acoes.map((acao) => <li>{acao}</li>)}
@@ -203,11 +259,6 @@ const faqJsonLd = {
       </div>
     </div>
   </section>
-
-  <ImpactoDimensoes
-    tituloSecao="Sete dimensões para avaliar o impacto na sua operação"
-    descricaoSecao="Escolha uma dimensão para ver o impacto na gestão, o que observar e qual ferramenta ou plano ajuda a decidir."
-  />
 
   <section class="section section--ice">
     <div class="container split split--2">
@@ -227,20 +278,6 @@ const faqJsonLd = {
       </div>
 
       <div>
-        <header class="section-header">
-          <span class="eyebrow">Autoavaliação</span>
-          <h2>Perguntas para levar à sua equipe.</h2>
-        </header>
-        <div class="stack">
-          {avaliacoesReforma.map((grupo) => (
-            <article class="card card--gold-top">
-              <h3>{grupo.grupo}</h3>
-              <ul class="check-list">
-                {grupo.itens.map((item) => <li>{item}</li>)}
-              </ul>
-            </article>
-          ))}
-        </div>
         <div class="highlight-box" style="margin-top: 1rem;">
           <h2>Quer uma leitura aplicada?</h2>
           <p>
@@ -270,6 +307,8 @@ const faqJsonLd = {
           </p>
         </header>
 
+        <details>
+          <summary><strong>Ver as fontes oficiais</strong> (legislação e canais para conferência)</summary>
         <ul class="source-list">
           {fontesOficiais.map((fonte) => (
             <li>
@@ -283,6 +322,7 @@ const faqJsonLd = {
             </li>
           ))}
         </ul>
+        </details>
       </div>
 
       <aside class="stack" aria-label="Aviso editorial">
@@ -304,7 +344,7 @@ const faqJsonLd = {
             A WLF avalia cadastro, documentos, ERP, preço e caixa para transformar a reforma em um
             plano de ação com prioridades.
           </p>
-          <CTAWhatsApp contexto="reforma" rotulo="Conversar sobre a reforma" variante="gold" bloco />
+          <CTAWhatsApp contexto="reforma" rotulo="Quero saber o impacto da Reforma na minha empresa" variante="gold" bloco />
         </div>
 
         <p class="small muted">
@@ -326,10 +366,10 @@ const faqJsonLd = {
   </section>
 
   <CTABand
-    titulo="A reforma já está no seu cadastro, mesmo antes de mudar a alíquota."
-    texto="Converse com a WLF sobre o contexto da sua empresa e veja quais frentes precisam ser priorizadas primeiro: cadastro, ERP, documentos, preço ou caixa."
-    contexto="reforma"
-    rotulo="Avaliar meu cenário"
+    titulo="Comece segunda-feira: cadastro, sistema e preço. O diagnóstico mostra a ordem."
+    texto="Confira o cadastro dos itens que mais vendem, pergunte ao fornecedor do sistema pelos campos novos da nota e simule seu preço. Para saber o impacto na sua empresa — preço, caixa e cadastro — o Diagnóstico Completo Reforma 2027 custa R$ 2.200, Pix metade no início e metade na entrega, com nota fiscal."
+    contexto="planoCompleto"
+    rotulo="Quero o diagnóstico da Reforma para minha empresa"
     rotuloSecundario="Conhecer os diagnósticos"
     hrefSecundario="/servicos-e-planos"
   />

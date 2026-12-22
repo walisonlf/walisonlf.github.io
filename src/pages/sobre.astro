@@ -12,12 +12,12 @@ import { bioSobre, competenciasSobre, principiosSobre, naoFazSobre } from '../da
 <BaseLayout
   titulo="Sobre a WLF Soluções Fiscais | Consultoria fiscal"
   tituloCompleto
-  descricao="WLF Soluções Fiscais, CNPJ 70.790.875/0001-10: empresa de consultoria fiscal 100% online. Responsável técnico Walison Leopoldino Ferreira, CRC ativo, 15+ anos de experiência."
+  descricao="WLF Soluções Fiscais prepara empresas do Lucro Real e Presumido para a Reforma Tributária, corrigindo cadastro, crédito, preço e caixa antes da virada. CNPJ 70.790.875/0001-10, 100% online, CRC ativo, 15+ anos."
 >
   <PageHero
     eyebrow="Sobre a WLF"
-    titulo="Experiência fiscal com linguagem de gestão."
-    lead="Empresa de consultoria fiscal 100% online: a WLF levanta, prioriza e corrige, aproximando operação, sistemas e decisão — com leitura técnica e clareza sobre limites, sem transformar complexidade em marketing."
+    titulo="A WLF prepara empresas do Lucro Real e Presumido para a Reforma."
+    lead="Corrigindo cadastro, crédito, preço e caixa antes da virada — e resolvendo junto, no mesmo diagnóstico, o que já está errado hoje: imposto a mais, crédito perdido e sistema mal configurado. Consultoria fiscal 100% online, com CRC e CNPJ conferíveis logo abaixo."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Sobre' }]}
     meta={[
@@ -27,9 +27,9 @@ import { bioSobre, competenciasSobre, principiosSobre, naoFazSobre } from '../da
     ]}
   >
     <div class="btn-row">
-      <CTAWhatsApp contexto="sobre" rotulo="Falar no WhatsApp" variante="gold" tamanho="lg" />
-      <a class="btn btn--ghost btn--lg" href="/servicos-e-planos/">
-        Ver serviços e planos
+      <CTAWhatsApp contexto="sobre" rotulo="Falar sobre a Reforma na minha empresa" variante="gold" tamanho="lg" />
+      <a class="btn btn--ghost btn--lg" href="/diagnostico-reforma-2027/">
+        Ver o Diagnóstico Reforma 2027
         <Icon name="arrow-right" size={16} />
       </a>
     </div>
@@ -85,16 +85,18 @@ import { bioSobre, competenciasSobre, principiosSobre, naoFazSobre } from '../da
   <section class="section section--ice">
     <div class="container">
       <header class="section-header">
-        <span class="eyebrow">Competências</span>
-        <h2>O que está no repertório técnico.</h2>
+        <span class="eyebrow">Como a WLF resolve</span>
+        <h2>Reforma primeiro; o resto entra no mesmo diagnóstico.</h2>
         <p class="lead">
-          Conhecimento aplicado à rotina fiscal, à interface com sistemas e à preparação para a
-          transição tributária.
+          15+ anos com ICMS-ST, DIFAL, PIS/COFINS e os sistemas que sua empresa usa (SAP, Tax One).
+          O detalhe técnico fica recolhido em cada bloco abaixo — abra só se quiser conferir.
         </p>
       </header>
 
       <div class="grid grid-2">
-        {competenciasSobre.map((competencia) => (
+        {[...competenciasSobre]
+          .sort((a, b) => Number(/reforma/i.test(b.titulo)) - Number(/reforma/i.test(a.titulo)))
+          .map((competencia) => (
           <details class="card competencia">
             <summary>
               <span class="icon-tile icon-tile--sm"><Icon name={competencia.icone} size={20} /></span>
@@ -129,8 +131,8 @@ import { bioSobre, competenciasSobre, principiosSobre, naoFazSobre } from '../da
         </a>
         <a class="card card--hover" href="/ferramentas/">
           <span class="icon-tile icon-tile--sm"><Icon name="calculator" size={20} /></span>
-          <h3>Ferramentas gratuitas</h3>
-          <p>Checklists, simuladores e calculadoras para avaliar prontidão, margem, caixa e cadastro sem enviar dados.</p>
+          <h3>Minha empresa está pronta para 2027?</h3>
+          <p>Portas gratuitas pela sua preocupação: prontidão para a Reforma, preço e caixa, e cadastro — sem enviar dados.</p>
         </a>
         <a class="card card--hover" href="/radar-tributario/">
           <span class="icon-tile icon-tile--sm"><Icon name="rss" size={20} /></span>
@@ -178,8 +180,9 @@ import { bioSobre, competenciasSobre, principiosSobre, naoFazSobre } from '../da
       <aside class="card card--navy">
         <h2 class="titulo-claro">Contato profissional</h2>
         <p>
-          O WhatsApp comercial é o canal mais rápido para o primeiro contato. A primeira conversa
-          serve para entender o contexto e verificar se a WLF é o apoio adequado.
+          O WhatsApp comercial é o canal mais rápido. Conte seu regime (Lucro Real ou Presumido),
+          para quantos estados você vende e sua dúvida sobre a Reforma — a primeira conversa serve
+          para entender o contexto, sem compromisso.
         </p>
         <a class="btn btn--gold btn--block" href={urlWhatsApp('sobre')} target="_blank" rel="noopener noreferrer">
           <Icon name="whatsapp" size={17} />
@@ -197,12 +200,12 @@ import { bioSobre, competenciasSobre, principiosSobre, naoFazSobre } from '../da
   </section>
 
   <CTABand
-    titulo="Quer conversar sobre a sua operação?"
-    texto="Conte o contexto da empresa e receba a indicação do próximo passo, sem compromisso."
+    titulo="Quer saber como a Reforma bate na sua empresa?"
+    texto="O Diagnóstico Completo Reforma 2027 mostra o impacto em preço, caixa e cadastro e o que corrigir primeiro — conte o contexto e receba o próximo passo, sem compromisso."
     contexto="sobre"
-    rotulo="Falar com a WLF"
-    rotuloSecundario="Conhecer os planos"
-    hrefSecundario="/servicos-e-planos/"
+    rotulo="Quero saber o impacto da Reforma"
+    rotuloSecundario="Ver o Diagnóstico Reforma 2027"
+    hrefSecundario="/diagnostico-reforma-2027/"
   />
 </BaseLayout>
 
