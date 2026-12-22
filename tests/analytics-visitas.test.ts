@@ -12,7 +12,9 @@ test('analytics: Cloudflare Web Analytics instalado no layout base, sem cookie',
   assert.match(layout, /static\.cloudflareinsights\.com\/beacon\.min\.js/);
   assert.match(layout, /data-cf-beacon/);
   // Um único beacon por página: nada de duplicar o contador.
-  assert.equal(layout.match(/cloudflareinsights/g)?.length, 1);
+  // Um único beacon: a CSP do layout também cita o domínio do beacon
+  // (script-src), então a contagem é do script, não do domínio.
+  assert.equal(layout.match(/beacon\.min\.js/g)?.length, 1);
 });
 
 test('analytics: política de privacidade menciona a medição de visitas', () => {
