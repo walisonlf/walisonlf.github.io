@@ -281,7 +281,7 @@ test('assistente: pesquisa os códigos cCredPres com indicadores e vigências da
 test('assistente: golden cases tributários retornam trecho e fonte oficial', () => {
   const casos: Array<{ pergunta: string; idEsperado?: string; trecho: RegExp }> = [
     { pergunta: 'O que é o IBS?', idEsperado: 'reforma-tributo-ibs', trecho: /IBS/ },
-    { pergunta: 'Quando a CBS começa a ser cobrada?', idEsperado: 'reforma-tributo-cbs', trecho: /2027/ },
+    { pergunta: 'Quando a CBS começa a ser cobrada?', idEsperado: 'reforma-pergunta-3', trecho: /01\/03\/2027|2027/ },
     { pergunta: 'O que é cClassTrib?', idEsperado: 'glossario-cclasstrib', trecho: /seis d[íi]gitos/ },
     { pergunta: 'Como o split payment afeta o caixa?', trecho: /capital de giro|fluxo de caixa/i },
     { pergunta: 'Quanto custa o Diagnóstico Essencial?', idEsperado: 'plano-essencial', trecho: /R\$ 990/ },
