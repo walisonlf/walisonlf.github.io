@@ -153,6 +153,13 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
     type NivelCnaeIbge,
     type RegistroCnaeIbge,
   } from '../../lib/ferramentas/consulta-cnae';
+  import { buscarJsonComCache } from '../../lib/ferramentas/apis-publicas-fiscais';
+
+  // Cache em memória compartilhado (stale-if-error): o catálogo não baixa
+  // de novo a cada busca na mesma visita e, se o IBGE cair, a última
+  // resposta válida da visita é reaproveitada. Nada é persistido.
+  const fetchIbge: typeof fetch = (url, init) =>
+    fetch(url, { ...init, credentials: 'omit', referrerPolicy: 'no-referrer' });
 
   const form = document.querySelector<HTMLFormElement>('[data-cnae-form]');
   const input = document.querySelector<HTMLInputElement>('[data-cnae-codigo]');
@@ -234,22 +241,24 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
 
   async function carregarCatalogoSubclasses(signal: AbortSignal): Promise<unknown[]> {
     if (catalogoSubclasses) return catalogoSubclasses;
-    const response = await fetch(urlCatalogoSubclassesCnaeIbge(), {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal,
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
+    const resultado = await buscarJsonComCache<unknown[]>(urlCatalogoSubclassesCnaeIbge(), {
+      ttlMs: 6 * 60 * 60 * 1000,
+      timeoutMs: 30000,
+      fetchFn: (url, init) => fetchIbge(url, { ...init, signal }),
+      validar: (payload) => {
+        if (!Array.isArray(payload) || payload.length < 1000) {
+          throw new Error('O IBGE não entregou o catálogo completo de subclasses. A busca por descrição foi interrompida para evitar resultados parciais.');
+        }
+        return payload;
+      },
+    }).catch((erro: unknown) => {
+      if (erro instanceof Error && /^HTTP \d+$/.test(erro.message)) {
+        throw new Error('O catálogo CNAE do IBGE respondeu com ' + erro.message + '. Tente novamente mais tarde.');
+      }
+      throw erro;
     });
-    if (!response.ok) {
-      throw new Error('O catálogo CNAE do IBGE respondeu com HTTP ' + response.status + '. Tente novamente mais tarde.');
-    }
-    const payload: unknown = await response.json();
-    if (!Array.isArray(payload) || payload.length < 1000) {
-      throw new Error('O IBGE não entregou o catálogo completo de subclasses. A busca por descrição foi interrompida para evitar resultados parciais.');
-    }
-    catalogoSubclasses = payload;
-    return payload;
+    catalogoSubclasses = resultado.dados;
+    return resultado.dados;
   }
 
   function renderizarOpcoes(registros: RegistroCnaeIbge[], consulta: string): void {
@@ -342,21 +351,27 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
 
     try {
       if (codigo) {
-        const response = await fetch(urlConsultaCnaeIbge(codigo), {
-          method: 'GET',
-          headers: { Accept: 'application/json' },
-          signal: controller.signal,
-          credentials: 'omit',
-          referrerPolicy: 'no-referrer',
+        const resultado = await buscarJsonComCache<RegistroCnaeIbge>(urlConsultaCnaeIbge(codigo), {
+          ttlMs: 60 * 60 * 1000,
+          timeoutMs: 10000,
+          fetchFn: (url, init) => fetchIbge(url, { ...init, signal: controller.signal }),
+          validar: (payload) => {
+            const registro = lerRegistroCnaeIbge(payload, codigo);
+            if (!registro) {
+              throw new Error('O IBGE não encontrou esse código na classificação consultada. Confira os sete dígitos ou consulte a documentação oficial.');
+            }
+            return registro;
+          },
+        }).catch((erro: unknown) => {
+          if (erro instanceof Error && erro.message === 'HTTP 404') {
+            throw new Error('O IBGE não localizou esse código. Confira os sete dígitos e tente novamente.');
+          }
+          if (erro instanceof Error && /^HTTP \d+$/.test(erro.message)) {
+            throw new Error('O serviço do IBGE respondeu com ' + erro.message + '. Tente novamente mais tarde.');
+          }
+          throw erro;
         });
-
-        if (!response.ok) {
-          if (response.status === 404) throw new Error('O IBGE não localizou esse código. Confira os sete dígitos e tente novamente.');
-          throw new Error('O serviço do IBGE respondeu com HTTP ' + response.status + '. Tente novamente mais tarde.');
-        }
-
-        const payload: unknown = await response.json();
-        const registro = lerRegistroCnaeIbge(payload, codigo);
+        const registro: RegistroCnaeIbge | null = resultado.dados;
         if (!registro) {
           throw new Error('O IBGE não encontrou esse código na classificação consultada. Confira os sete dígitos ou consulte a documentação oficial.');
         }

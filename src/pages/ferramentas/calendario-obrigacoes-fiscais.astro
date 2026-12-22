@@ -8,8 +8,27 @@ import {
   periodicidadesObrigacoes,
   regimesObrigacoes,
 } from '../../lib/ferramentas/obrigacoes-fiscais';
+import {
+  feriadosFiscaisDoAno,
+  type CategoriaFeriado,
+} from '../../lib/ferramentas/apis-publicas-fiscais';
 
 const ferramenta = ferramentasPorSlug.get('calendario-obrigacoes-fiscais')!;
+
+// Feriados: classificação legal embutida (fallback primário). A BrasilAPI
+// só confere as datas no navegador; nunca desloca vencimento sozinha.
+const anoAtual = new Date().getFullYear();
+const rotuloCategoria: Record<CategoriaFeriado, string> = {
+  'feriado-nacional': 'Feriado nacional',
+  'ponto-facultativo-federal': 'Ponto facultativo federal',
+  'data-religiosa': 'Data religiosa',
+};
+const formatarDataFeriado = (dataIso: string) =>
+  new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(
+    new Date(`${dataIso}T00:00:00Z`),
+  );
+const feriadosAnoAtual = feriadosFiscaisDoAno(anoAtual);
+const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
 ---
 
 <FerramentaLayout
@@ -145,6 +164,61 @@ const ferramenta = ferramentasPorSlug.get('calendario-obrigacoes-fiscais')!;
         periodicidade.
       </p>
     </section>
+
+    <section class="tool-box" aria-labelledby="feriados-titulo">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo" id="feriados-titulo">
+            Feriados nacionais e pontos facultativos federais de {anoAtual}
+          </h2>
+          <p class="tool-box__desc">
+            Use esta lista só para enxergar onde um vencimento pode cair em dia não útil.
+            <strong>Feriado não desloca vencimento sozinho:</strong> quem define antecipação ou
+            prorrogação é a Agenda Tributária oficial do mês (e, para ICMS/ISS, o calendário da
+            UF e do município). Carnaval e Corpus Christi são ponto facultativo federal, não
+            feriado nacional.
+          </p>
+          <p class="tool-box__desc">
+            <strong>Feriados estaduais e municipais não estão incluídos</strong> — vale o
+            calendário da UF e do município do estabelecimento. Classificação pela legislação
+            federal (Lei nº 662/1949, Lei nº 6.802/1980 e Lei nº 14.759/2023); as datas são
+            conferidas no seu navegador com a BrasilAPI (projeto comunitário, não oficial) e,
+            se ela estiver fora do ar ou divergir, vale a lista legal abaixo.
+          </p>
+          <p class="small muted" data-feriados-conferencia aria-live="polite">
+            Conferência de datas: lista legal exibida; conferindo com a fonte pública…
+          </p>
+        </div>
+        <span class="tool-box__contador">{feriadosAnoAtual.length} datas</span>
+      </div>
+      <div class="feriados-lista">
+        {
+          feriadosAnoAtual.map((feriado) => (
+            <article class="feriado-card">
+              <p class="feriado-card__data">
+                <strong>{formatarDataFeriado(feriado.data)}</strong>
+                <span class="badge badge--info">{rotuloCategoria[feriado.categoria]}</span>
+              </p>
+              <h3>{feriado.nome}</h3>
+              <p class="small muted">{feriado.notaVencimento}</p>
+            </article>
+          ))
+        }
+      </div>
+      <details class="feriados-proximo">
+        <summary>Feriados e pontos facultativos de {anoAtual + 1}</summary>
+        <ul>
+          {
+            feriadosAnoSeguinte.map((feriado) => (
+              <li>
+                <strong>{formatarDataFeriado(feriado.data)}/{anoAtual + 1}</strong> — {feriado.nome}
+                ({rotuloCategoria[feriado.categoria]})
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </section>
   </div>
 </FerramentaLayout>
 
@@ -189,6 +263,30 @@ const ferramenta = ferramentasPorSlug.get('calendario-obrigacoes-fiscais')!;
     }
     if (vazio) vazio.hidden = visiveis !== 0;
   }
+
+  // Conferência opcional das datas com a BrasilAPI (só o ano vai na URL).
+  // A lista exibida é sempre a legal embutida; divergência vira aviso.
+  void (async () => {
+    const aviso = document.querySelector<HTMLElement>('[data-feriados-conferencia]');
+    if (!aviso) return;
+    try {
+      const { buscarJsonComCache, divergenciasFeriadosApi, urlFeriadosBrasilApi } =
+        await import('../../lib/ferramentas/apis-publicas-fiscais');
+      const ano = new Date().getFullYear();
+      const resultado = await buscarJsonComCache(urlFeriadosBrasilApi(ano), {
+        ttlMs: 24 * 60 * 60 * 1000,
+        validar: (resposta) => (Array.isArray(resposta) ? resposta : null),
+      });
+      const divergentes = divergenciasFeriadosApi(resultado.dados, ano);
+      aviso.textContent =
+        divergentes.length === 0
+          ? `Conferência de datas: BrasilAPI conferiu ${ano} sem divergência nas datas (a classificação legal acima prevalece).`
+          : `Conferência de datas: a BrasilAPI divergiu em ${divergentes.join(', ')}; vale a lista legal acima e a Agenda Tributária oficial do mês.`;
+    } catch {
+      aviso.textContent =
+        'Conferência de datas: fonte pública indisponível agora; vale a lista legal acima e a Agenda Tributária oficial do mês.';
+    }
+  })();
 
   busca?.addEventListener('input', aplicar);
   regime?.addEventListener('change', aplicar);
@@ -281,6 +379,49 @@ const ferramenta = ferramentasPorSlug.get('calendario-obrigacoes-fiscais')!;
 
     .obrigacao-card__detalhes {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .feriados-lista {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .feriado-card {
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--navy-700, var(--gold-500));
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    background: var(--white);
+  }
+
+  .feriado-card__data {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.35rem;
+  }
+
+  .feriado-card h3 {
+    font-size: 0.98rem;
+    margin: 0 0 0.3rem;
+  }
+
+  .feriados-proximo {
+    margin-top: 1rem;
+  }
+
+  .feriados-proximo ul {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.75rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  @media (min-width: 720px) {
+    .feriados-lista {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

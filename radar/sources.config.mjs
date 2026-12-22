@@ -403,9 +403,9 @@ export const fontesMonitoradas = [
     id: 'camara-dados-abertos',
     nome: 'Câmara — Dados Abertos (proposições)',
     url: 'https://dadosabertos.camara.leg.br/',
-    coletaAutomatica: false,
+    coletaAutomatica: true,
     observacao:
-      'API pública oficial para conferir proposições e tramitação; proposta nunca é apresentada como norma. Consulta editorial, sem dado pessoal.',
+      'API pública oficial coletada server-side pelo Radar (sem CORS para o navegador): proposições fiscais por palavras-chave fixas, exibidas como proposta em tramitação — nunca como norma. Falha preserva o bloco anterior; sem dado pessoal.',
   },
   {
     id: 'senado-dados-abertos',

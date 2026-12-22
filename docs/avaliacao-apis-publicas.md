@@ -85,3 +85,15 @@ Nova conferência do Portal Nacional da NF-e identificou duas frentes oficiais q
 ### Critério de publicação
 
 Nenhuma tabela será declarada integrada apenas com base no título de uma página ou no texto do informe. A integração exige o arquivo oficial efetivamente obtido, estrutura legível, contagem e unicidade verificadas, hash calculado, amostras conferidas contra a fonte, testes automatizados e monitoramento de atualização. Se o arquivo oficial não puder ser obtido, a página deve informar a limitação e manter o validador parcial existente.
+
+## Atualização — 22/12/2026: APIs públicas com uso fiscal claro
+
+Escopo reforçado: somente área fiscal, custo zero, sem chave e sem dado pessoal.
+
+| Integração | Fonte | Limite | Fallback |
+|---|---|---|---|
+| Feriados no calendário de obrigações | Classificação legal embutida (Lei nº 662/1949, Lei nº 6.802/1980, Lei nº 14.759/2023; móveis pelo Computus) + conferência BrasilAPI `GET /api/feriados/v1/{ano}` (comunitária, não oficial) | 1 requisição/ano por visita, só o ano na URL, cache em memória de 24h na visita | API fora do ar ou divergente: vale a lista legal; divergência vira aviso. Feriado nunca desloca vencimento sozinho — quem define é a Agenda Tributária oficial. Estadual/municipal marcado como não incluído. Carnaval/Corpus Christi são ponto facultativo federal (a BrasilAPI os classifica como "national"; essa classificação não é usada). |
+| Proposições fiscais da Câmara | Dados Abertos da Câmara `GET /api/v2/proposicoes?keywords=…`, palavras-chave fiscais fixas (reforma tributária, IBS, CBS, imposto seletivo), sem autenticação | Coleta server-side no coletor existente do Radar (4×/dia, mesmo workflow), até 5 itens por palavra e 10 exibidos; a API não envia CORS para fetch do navegador | Falha preserva o bloco anterior em `proposicoesFiscaisCamara` no status do Radar, com data da última coleta; sem coleta, a página mostra link para a busca oficial. Cada item é "proposta em tramitação — não é norma aprovada". |
+| Cache/fallback compartilhado | `buscarJsonComCache` (timeout, TTL, stale-if-error, validação de formato), aplicado também à consulta CNAE do IBGE | Só memória da visita; nada persistido no navegador | API fora do ar devolve a última resposta válida da visita; sem cache, erro honesto na página. |
+
+Não entra nesta rodada: Banco Central SGS solto (Selic/IPCA/câmbio sem cálculo fiscal concreto), IBGE localidades, BrasilAPI CNPJ/CEP/bancos (CNPJ traz QSA/dado pessoal). Senado/DOU já são cobertos/monitorados pelo Radar sem duplicação.
