@@ -199,7 +199,26 @@ export const fontes = [
     },
   },
   {
-    // Única fonte de análise desta etapa. Consome somente o feed RSS oficial
+    // Fonte jornalística de contexto. O feed não é normativo e nunca confirma
+    // obrigação tributária por si só; atos e decisões devem ser checados no órgão competente.
+    id: 'agencia-brasil-economia',
+    nome: 'Agência Brasil — Economia',
+    orgao: 'Agência Brasil / Empresa Brasil de Comunicação (EBC)',
+    tipo: 'rss',
+    url: 'https://agenciabrasil.ebc.com.br/rss/economia/feed.xml',
+    site: 'https://agenciabrasil.ebc.com.br/economia',
+    ativo: true,
+    naturezaFonte: 'analise_jornalistica',
+    categoriaPadrao: 'Legislação federal',
+    exigirTermoFiscal: true,
+    maxItens: 20,
+    enriquecer: false,
+    respeitarRobots: true,
+    observacao:
+      'Feed RSS da editoria Economia; fonte jornalística complementar, não normativa. Confirme atos e obrigações na fonte oficial competente.',
+  },
+  {
+    // Fonte de análise jurídica complementar. Consome somente o feed RSS
     // da seção Tributário; não baixa a página do artigo nem reproduz o texto
     // integral. A análise é complementar e não confirma obrigação por si só.
     id: 'conjur-tributario',
@@ -222,7 +241,7 @@ export const fontes = [
 ];
 
 /**
- * Fontes oficiais acompanhadas editorialmente.
+ * Fontes oficiais e fontes externas complementares acompanhadas editorialmente.
  * `coletaAutomatica: false` significa que a equipe confere o portal manualmente
  * e que nenhum item é gerado automaticamente a partir dela.
  */
@@ -313,6 +332,15 @@ export const fontesMonitoradas = [
     url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
     coletaAutomatica: false,
     observacao: 'Textos legais são citados por link oficial; não há coleta automática.',
+  },
+  {
+    id: 'agencia-brasil-economia',
+    nome: 'Agência Brasil — Economia',
+    url: 'https://agenciabrasil.ebc.com.br/economia',
+    coletaAutomatica: true,
+    naturezaFonte: 'analise_jornalistica',
+    observacao:
+      'Feed RSS jornalístico complementar; não é fonte normativa e não confirma obrigação tributária por si só.',
   },
   {
     id: 'conjur',

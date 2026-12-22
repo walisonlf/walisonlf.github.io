@@ -28,7 +28,7 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
       {
         titulo: '1. Entenda o que está mudando',
         paragrafos: [
-          'A Reforma Tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS, além de criar o Imposto Seletivo (IS). Em 21/12/2026, decisão individual do ministro Dias Toffoli homologou acordo com eficácia imediata, ad referendum do Plenário do STF, deslocando para 01/03/2027 a cobrança efetiva de CBS, novas alíquotas do IBS e IS. Janeiro e fevereiro de 2027 permanecem como período de testes, com manutenção do regime tributário vigente em 31/12/2026. A transição de ICMS e ISS segue gradual até 2033.',
+          'A Reforma Tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS, além de criar o Imposto Seletivo (IS). Em 21/12/2026, decisão individual do ministro Dias Toffoli homologou acordo com eficácia imediata, deslocando para 01/03/2027 a cobrança efetiva de CBS, novas alíquotas do IBS e IS. Janeiro e fevereiro de 2027 permanecem como período de testes, com manutenção do regime tributário vigente em 31/12/2026. A transição de ICMS e ISS segue gradual até 2033. Em 21/12/2026, pedido de destaque do ministro Flávio Dino interrompeu a sessão virtual no STF; o julgamento seguirá no Plenário presencial, sem data definida, e a decisão individual de Toffoli continua eficaz enquanto não houver nova deliberação.',
           'A sigla nova não é apenas troca de nome. Muda a lógica de crédito, o momento do recolhimento, a classificação do item e a forma de precificar. Por isso a decisão não pode ficar restrita ao setor fiscal: envolve compras, comercial, TI, financeiro e diretoria.',
         ],
         checklist: [

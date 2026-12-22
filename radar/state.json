@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-20T19:19:52.019Z",
+  "atualizadoEm": "2026-12-21T22:38:27.557Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -971,6 +971,66 @@
       "publicadoEm": "2026-12-19T22:58:24.000Z",
       "primeiraColeta": "2026-12-20T19:19:52.019Z",
       "arquivo": "src/content/news/2026-12-19-governo-vai-propor-ao-stf-adiar-inicio-da-reforma-tributaria-para-ma-b3a4ed01.md"
+    },
+    "2026-12-17-ato-tecnico-conjunto-rfb-suara-cgibs-diretoria-executiva-n-17-de-17-c853beaa": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/21073949-ato-tecnico-conjunto-atc-17-assinado-assinado-assinado-assinado.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/21073949-ato-tecnico-conjunto-atc-17-assinado-assinado-assinado-assinado.pdf",
+      "chaveTitulo": "ato tecnico conjunto rfb suara cgibs diretoria executiva n 17 de 17 de dezembro de 2026",
+      "titulo": "ATO TÉCNICO CONJUNTO RFB/SUARA/CGIBS/DIRETORIA-EXECUTIVA Nº 17 DE 17 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-tecnicos",
+      "publicadoEm": "2026-12-17T03:00:00.000Z",
+      "primeiraColeta": "2026-12-21T22:38:27.557Z",
+      "arquivo": "src/content/news/2026-12-17-ato-tecnico-conjunto-rfb-suara-cgibs-diretoria-executiva-n-17-de-17-c853beaa.md"
+    },
+    "2026-12-21-2026-no-tributario-o-direito-reconhecido-e-o-desafio-de-faze-lo-vale-1d9bfbbb": {
+      "url": "https://conjur.com.br/2026-dez-21/2026-no-judiciario-tributario-o-direito-reconhecido-e-o-desafio-de-faze-lo-valer/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-21/2026-no-judiciario-tributario-o-direito-reconhecido-e-o-desafio-de-faze-lo-valer",
+      "chaveTitulo": "2026 no tributario o direito reconhecido e o desafio de faze lo valer",
+      "titulo": "2026 no Tributário: o direito reconhecido e o desafio de fazê-lo valer",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-21T21:24:48.000Z",
+      "primeiraColeta": "2026-12-21T22:38:27.557Z",
+      "arquivo": "src/content/news/2026-12-21-2026-no-tributario-o-direito-reconhecido-e-o-desafio-de-faze-lo-vale-1d9bfbbb.md"
+    },
+    "2026-12-21-tributacao-antecipada-de-creditos-pode-gerar-indebito-sobre-indebito-990af229": {
+      "url": "https://conjur.com.br/2026-dez-21/tributacao-antecipada-de-creditos-pode-gerar-indebito-sobre-indebito/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-21/tributacao-antecipada-de-creditos-pode-gerar-indebito-sobre-indebito",
+      "chaveTitulo": "tributacao antecipada de creditos pode gerar indebito sobre indebito",
+      "titulo": "Tributação antecipada de créditos pode gerar ‘indébito sobre indébito’",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-21T20:51:05.000Z",
+      "primeiraColeta": "2026-12-21T22:38:27.557Z",
+      "arquivo": "src/content/news/2026-12-21-tributacao-antecipada-de-creditos-pode-gerar-indebito-sobre-indebito-990af229.md"
+    },
+    "2026-12-21-toffoli-homologa-acordo-que-adia-implementacao-da-reforma-tributaria-e36b4ddd": {
+      "url": "https://conjur.com.br/2026-dez-21/toffoli-homologa-acordo-que-adia-implementacao-da-reforma-tributaria-para-marco/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-21/toffoli-homologa-acordo-que-adia-implementacao-da-reforma-tributaria-para-marco",
+      "chaveTitulo": "toffoli homologa acordo que adia implementacao da reforma tributaria para marco",
+      "titulo": "Toffoli homologa acordo que adia implementação da reforma tributária para março",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-21T18:47:53.000Z",
+      "primeiraColeta": "2026-12-21T22:38:27.557Z",
+      "arquivo": "src/content/news/2026-12-21-toffoli-homologa-acordo-que-adia-implementacao-da-reforma-tributaria-e36b4ddd.md"
+    },
+    "2026-12-21-forum-discute-reforma-tributaria-e-competitividade-no-comercio-inter-6fdff01e": {
+      "url": "https://conjur.com.br/2026-dez-21/forum-com-representantes-do-judiciario-e-comercio-exterior-discute-reforma-tributaria-e-competitividade/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-21/forum-com-representantes-do-judiciario-e-comercio-exterior-discute-reforma-tributaria-e-competitividade",
+      "chaveTitulo": "forum discute reforma tributaria e competitividade no comercio internacional",
+      "titulo": "Fórum discute reforma tributária e competitividade no comércio internacional",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-21T12:45:03.000Z",
+      "primeiraColeta": "2026-12-21T22:38:27.557Z",
+      "arquivo": "src/content/news/2026-12-21-forum-discute-reforma-tributaria-e-competitividade-no-comercio-inter-6fdff01e.md"
+    },
+    "2026-12-21-remuneracao-variavel-de-administrador-pode-ser-deduzida-do-lucro-rea-9dba6bf4": {
+      "url": "https://conjur.com.br/2026-dez-21/remuneracao-variavel-de-administrador-pode-ser-deduzida-do-lucro-real/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-21/remuneracao-variavel-de-administrador-pode-ser-deduzida-do-lucro-real",
+      "chaveTitulo": "remuneracao variavel de administrador pode ser deduzida do lucro real",
+      "titulo": "Remuneração variável de administrador pode ser deduzida do lucro real",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-21T10:48:26.000Z",
+      "primeiraColeta": "2026-12-21T22:38:27.557Z",
+      "arquivo": "src/content/news/2026-12-21-remuneracao-variavel-de-administrador-pode-ser-deduzida-do-lucro-rea-9dba6bf4.md"
     }
   }
 }

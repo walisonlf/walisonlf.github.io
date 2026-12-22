@@ -112,7 +112,7 @@ export const descricaoStatusVerificacao: Record<StatusVerificacaoRadar, string> 
   confirmada_fonte_oficial:
     'O resumo foi conferido contra a fonte oficial e um trecho de apoio foi localizado no texto original.',
   analise_jornalistica_juridica:
-    'O conteúdo é uma análise jornalística ou jurídica complementar (ex.: ConJur). Não é ato oficial e não confirma obrigação tributária por si só.',
+    'O conteúdo é uma notícia jornalística ou análise jurídica complementar (ex.: Agência Brasil e ConJur). Não é ato oficial e não confirma obrigação tributária por si só.',
   interpretacao_preliminar:
     'Registro legado de interpretação preliminar com conferência parcial ou não concluída. Confirme sempre na fonte oficial.',
   aguardando_confirmacao:
@@ -188,7 +188,7 @@ export interface FonteRadar {
   nome: string;
   url: string;
   coletaAutomatica: boolean;
-  /** Fonte externa de análise complementar (ex.: ConJur) não é fonte oficial. */
+  /** Fonte externa jornalística ou jurídica (ex.: Agência Brasil e ConJur) não é fonte oficial. */
   naturezaFonte?: NaturezaFonteRadar;
   observacao: string;
 }
@@ -279,6 +279,15 @@ export const fontesMonitoradas: FonteRadar[] = [
     url: 'https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm',
     coletaAutomatica: false,
     observacao: 'Textos legais citados por link oficial, sem coleta automática.',
+  },
+  {
+    id: 'agencia-brasil-economia',
+    nome: 'Agência Brasil — Economia',
+    url: 'https://agenciabrasil.ebc.com.br/economia',
+    coletaAutomatica: true,
+    naturezaFonte: 'analise_jornalistica',
+    observacao:
+      'Fonte jornalística complementar via RSS; não é órgão normativo e não confirma obrigação tributária por si só.',
   },
   {
     id: 'conjur',

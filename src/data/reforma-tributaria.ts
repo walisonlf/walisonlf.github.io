@@ -16,7 +16,7 @@ export const rotulosStatus: Record<StatusInformacao, string> = {
 };
 
 export const resumoReforma =
-  'A reforma tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS e cria o Imposto Seletivo. Em 21/12/2026, decisão individual do ministro Dias Toffoli homologou acordo com eficácia imediata, ad referendum do Plenário, para deslocar a cobrança efetiva de CBS, das novas alíquotas do IBS e do IS para 01/03/2027. Até 28/02/2027, permanece o regime tributário vigente em 31/12/2026. A decisão ainda depende de referendo do Plenário e de atos operacionais complementares. A preparação de cadastros, ERP, documentos, preços, margem e caixa continua necessária.';
+  'A reforma tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS e cria o Imposto Seletivo. Em 21/12/2026, decisão individual do ministro Dias Toffoli homologou acordo com eficácia imediata, com eficácia imediata, para deslocar a cobrança efetiva de CBS, das novas alíquotas do IBS e do IS para 01/03/2027. Até 28/02/2027, permanece o regime tributário vigente em 31/12/2026. Em 21/12/2026, pedido de destaque do ministro Flávio Dino interrompeu a sessão virtual; o julgamento seguirá no Plenário presencial, sem data definida. A decisão individual continua eficaz enquanto não houver nova deliberação. Atos operacionais complementares ainda podem esclarecer obrigações acessórias. A preparação de cadastros, ERP, documentos, preços, margem e caixa continua necessária.';
 
 export const tributosReforma = [
   {
@@ -37,7 +37,7 @@ export const tributosReforma = [
     nome: 'Contribuição sobre Bens e Serviços',
     substitui: 'PIS e COFINS',
     descricao:
-      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 houve fase de teste, com CBS de 0,9% e IBS de 0,1% em destaque informativo. Decisão individual de 21/12/2026, com eficácia imediata e pendente de referendo do Plenário do STF, homologou acordo para postergar a cobrança efetiva da CBS para 01/03/2027. Até 28/02/2027, permanecem exigíveis PIS/Pasep e Cofins, além dos demais tributos do regime vigente em 31/12/2026. A alíquota-padrão de referência da CBS para 2027 foi fixada em 10,5%, com redutor legal de 0,1 ponto percentual; a aplicação prática deve observar a decisão judicial e os atos complementares. Para 2028, não se deve repetir automaticamente o percentual de 2027.',
+      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 houve fase de teste, com CBS de 0,9% e IBS de 0,1% em destaque informativo. Decisão individual de 21/12/2026, com eficácia imediata, homologou acordo para postergar a cobrança efetiva da CBS para 01/03/2027. Até 28/02/2027, permanecem exigíveis PIS/Pasep e Cofins, além dos demais tributos do regime vigente em 31/12/2026. A alíquota-padrão de referência da CBS para 2027 foi fixada em 10,5%, com redutor legal de 0,1 ponto percentual; a aplicação prática deve observar a decisão judicial e os atos complementares. Para 2028, não se deve repetir automaticamente o percentual de 2027.',
     pontos: [
       'Substitui PIS e COFINS.',
       'Modelo de não cumulatividade com regras próprias de crédito.',
@@ -66,7 +66,7 @@ export const cronogramaReforma = [
     titulo: 'Ano de teste',
     status: 'regulamentacao' as StatusInformacao,
     descricao:
-      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais. A decisão individual de 21/12/2026 prorrogou o período de testes para janeiro e fevereiro de 2027, mantendo nesse bimestre o regime tributário vigente em 31/12/2026. A cobrança efetiva de CBS, novas alíquotas do IBS e IS foi deslocada para 01/03/2027, pendente de referendo do Plenário do STF.',
+      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais. A decisão individual de 21/12/2026 prorrogou o período de testes para janeiro e fevereiro de 2027, mantendo nesse bimestre o regime tributário vigente em 31/12/2026. A cobrança efetiva de CBS, novas alíquotas do IBS e IS foi deslocada para 01/03/2027, com julgamento presencial ainda sem data definida após pedido de destaque em 21/12/2026; a decisão individual continua eficaz.',
     marcos: [
       'Novos campos e alíquotas de teste nos documentos fiscais.',
       'Adaptação de ERP, emissores e integrações.',
@@ -78,10 +78,10 @@ export const cronogramaReforma = [
     titulo: 'Adaptação e início efetivo em março',
     status: 'regulamentacao' as StatusInformacao,
     descricao:
-      'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou, com eficácia imediata e ad referendum do Plenário do STF, acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Em janeiro e fevereiro de 2027 permanece o regime tributário vigente em 31/12/2026: PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS; o período será usado para continuidade dos testes e adaptação. A decisão ainda aguarda referendo do Plenário e atos complementares podem esclarecer obrigações acessórias e os efeitos sobre regimes transitórios já publicados. O Capítulo IV da Lei 15.588/2026 tem produção de efeitos legais prevista para 02/02/2027, mas a cobrança do IS foi postergada para 01/03/2027 pela decisão. O split payment continua sujeito à implementação gradual e às normas técnicas; não deve ser descrito como genericamente facultativo. O Ato Conjunto RFB/CGIBS nº 15/2026 foi publicado para períodos de apuração de janeiro a outubro de 2027; sua aplicação aos meses de janeiro e fevereiro deve ser conferida à luz da decisão e de atos complementares, sem presumir recolhimento de IBS/CBS nesse bimestre.',
+      'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou, com eficácia imediata e com julgamento presencial pendente após pedido de destaque, acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Em janeiro e fevereiro de 2027 permanece o regime tributário vigente em 31/12/2026: PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS; o período será usado para continuidade dos testes e adaptação. O julgamento foi levado ao Plenário presencial por pedido de destaque em 21/12/2026 e ainda não tem data definida; a decisão individual continua eficaz. Atos complementares podem esclarecer obrigações acessórias e os efeitos sobre regimes transitórios já publicados. O Capítulo IV da Lei 15.588/2026 tem produção de efeitos legais prevista para 02/02/2027, mas a cobrança do IS foi postergada para 01/03/2027 pela decisão. O split payment continua sujeito à implementação gradual e às normas técnicas; não deve ser descrito como genericamente facultativo. O Ato Conjunto RFB/CGIBS nº 15/2026 foi publicado para períodos de apuração de janeiro a outubro de 2027; sua aplicação aos meses de janeiro e fevereiro deve ser conferida à luz da decisão e de atos complementares, sem presumir recolhimento de IBS/CBS nesse bimestre.',
     marcos: [
-      'Cobrança efetiva da CBS, das novas alíquotas do IBS e do IS deslocada para 01/03/2027 por decisão individual de 21/12/2026, com eficácia imediata e pendente de referendo do Plenário do STF.',
-      'Até 28/02/2027, permanecem PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS, conforme decisão individual de 21/12/2026; a cobrança efetiva dos novos tributos está prevista para 01/03/2027, sujeita ao referendo do Plenário.',
+      'Cobrança efetiva da CBS, das novas alíquotas do IBS e do IS deslocada para 01/03/2027 por decisão individual de 21/12/2026, com eficácia imediata; a sessão virtual foi interrompida por pedido de destaque em 21/12/2026 e o julgamento presencial ainda não tem data definida.',
+      'Até 28/02/2027, permanecem PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS, conforme decisão individual de 21/12/2026; a cobrança efetiva dos novos tributos está prevista para 01/03/2027, enquanto não houver nova deliberação do Plenário.',
       'Imposto Seletivo: o Capítulo IV da Lei 15.588/2026 produz efeitos a partir de 02/02/2027 (art. 40, III).',
       'NF-e/NFC-e: NT 2026.013 v1.00 prevê campos do IS em produção a partir de 02/02/2027 e regras de validação em produção a partir de 15/03/2027; cronograma técnico distinto da vigência legal.',
 
@@ -275,12 +275,12 @@ export const perguntasReforma = [
   {
     pergunta: 'O que muda para a minha empresa em 2026?',
     resposta:
-      '2026 foi o ano de teste, com destaque informativo de CBS e IBS. A decisão individual de 21/12/2026 estendeu o período de testes a janeiro e fevereiro de 2027 e manteve nesse bimestre o regime tributário vigente em 31/12/2026. A empresa deve aproveitar o prazo adicional para adaptar sistemas, cadastros e documentos, acompanhando o referendo do Plenário do STF e as orientações complementares.',
+      '2026 foi o ano de teste, com destaque informativo de CBS e IBS. A decisão individual de 21/12/2026 estendeu o período de testes a janeiro e fevereiro de 2027 e manteve nesse bimestre o regime tributário vigente em 31/12/2026. A empresa deve aproveitar o prazo adicional para adaptar sistemas, cadastros e documentos, acompanhando o julgamento presencial, ainda sem data definida, e as orientações complementares.',
   },
   {
     pergunta: 'Quando começa a cobrança efetiva de CBS, IBS e Imposto Seletivo?',
     resposta:
-      'Em 21/12/2026, o ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. A decisão tem eficácia imediata, mas foi proferida ad referendum do Plenário do STF. Até 28/02/2027, permanece o regime tributário vigente em 31/12/2026, com PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. Acompanhe o referendo e os atos complementares antes de parametrizar a operação.'
+      'Em 21/12/2026, o ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. A decisão individual tem eficácia imediata. Em 21/12/2026, pedido de destaque interrompeu a sessão virtual e levou o tema ao Plenário presencial, ainda sem data definida; a decisão individual continua eficaz. Até 28/02/2027, permanece o regime tributário vigente em 31/12/2026, com PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. Acompanhe eventual nova deliberação do Plenário e os atos complementares antes de parametrizar a operação.'
   },
   {
     pergunta: 'O split payment já está valendo?',
@@ -378,7 +378,12 @@ export const fontesOficiais = [
   {
     nome: 'Agência Brasil — homologação de acordo no STF sobre a Reforma (21/12/2026)',
     url: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/toffoli-homologa-acordo-que-adia-reforma-tributaria-em-dois-meses',
-    descricao: 'Notícia sobre a homologação individual, com eficácia imediata e ad referendum do Plenário, do acordo que desloca a cobrança efetiva de CBS, IBS e IS para 01/03/2027; acompanhar o referendo e atos complementares.',
+    descricao: 'Notícia sobre a homologação individual, com eficácia imediata, do acordo que desloca a cobrança efetiva de CBS, IBS e IS para 01/03/2027; acompanhar o julgamento presencial, ainda sem data definida, e atos complementares.',
+  },
+  {
+    nome: 'Folha de S.Paulo — pedido de destaque leva julgamento da Reforma ao Plenário presencial (21/12/2026)',
+    url: 'https://www1.folha.uol.com.br/mercado/2026/12/fux-segue-toffoli-e-vota-por-adiar-reforma-tributaria-para-marco.shtml',
+    descricao: 'Notícia sobre o pedido de destaque do ministro Flávio Dino, a interrupção da sessão virtual e a manutenção da eficácia da decisão individual de Dias Toffoli enquanto o julgamento presencial aguarda data.',
   },
   {
     nome: 'NF-e — Informe Técnico 2026.004 v1.00 (tabelas do Imposto Seletivo)',

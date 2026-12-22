@@ -155,6 +155,31 @@ test('parse: RSS 2.0 com CDATA e categorias', () => {
   assert.match(itens[0]!.publicadoEm ?? '', /^2026-12-08/);
 });
 
+test('fontes: Agência Brasil usa RSS de Economia e permanece identificada como fonte jornalística externa', () => {
+  const fonte = fontes.find((item) => item.id === 'agencia-brasil-economia');
+  assert.ok(fonte, 'fonte Agência Brasil deve estar cadastrada');
+  assert.equal(fonte.tipo, 'rss');
+  assert.equal(fonte.url, 'https://agenciabrasil.ebc.com.br/rss/economia/feed.xml');
+  assert.equal(fonte.ativo, true);
+  assert.equal(fonte.naturezaFonte, 'analise_jornalistica');
+  assert.equal(fonte.enriquecer, false);
+  assert.match(fonte.observacao, /não normativa/i);
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+  <rss version="2.0"><channel><title>Agência Brasil - Economia</title>
+    <item>
+      <title>STF analisa acordo sobre cronograma tributário</title>
+      <link>https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/exemplo</link>
+      <description>Notícia jornalística sobre o cronograma dos tributos.</description>
+      <pubDate>Mon, 21 Dec 2026 22:00:00 GMT</pubDate>
+      <category>Economia</category>
+    </item>
+  </channel></rss>`;
+  const itens = parseFeed(xml, fonte);
+  assert.equal(itens.length, 1);
+  assert.equal(itens[0]!.fonteId, fonte.id);
+  assert.equal(itens[0]!.titulo, 'STF analisa acordo sobre cronograma tributário');
+});
+
 test('parse: RSS 1.0/RDF com link em objeto e filtro de tipo', () => {
   const xml = `<?xml version="1.0"?>
   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/">
