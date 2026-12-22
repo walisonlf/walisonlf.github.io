@@ -63,13 +63,16 @@ const faqJsonLd = {
               <h2>{etapa.nome}</h2>
             </div>
             <p class="metodo-card__resumo">{etapa.resumo}</p>
-            <p>{etapa.descricao}</p>
-            <ul class="check-list">
-              {etapa.itens.map((item) => <li>{item}</li>)}
-            </ul>
             <p class="metodo-card__entrega">
               <strong>Entrega:</strong> {etapa.entrega}
             </p>
+            <details class="etapa-detalhe" name="etapas-metodo">
+              <summary>Ver o que é analisado nesta etapa</summary>
+              <p>{etapa.descricao}</p>
+              <ul class="check-list">
+                {etapa.itens.map((item) => <li>{item}</li>)}
+              </ul>
+            </details>
           </article>
         ))}
       </div>
@@ -186,5 +189,18 @@ const faqJsonLd = {
 
   .titulo-card {
     font-size: 1.05rem;
+  }
+
+  .etapa-detalhe summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--navy-900);
+  }
+
+  .etapa-detalhe p {
+    margin-top: 0.5rem;
   }
 </style>

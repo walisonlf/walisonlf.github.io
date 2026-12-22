@@ -49,9 +49,8 @@ const faqJsonLd = {
         <span class="eyebrow">Biblioteca aberta</span>
         <h2>Comece pelo tema que está na mesa agora.</h2>
         <p class="lead">
-          Cada guia explica o conceito em linguagem simples, separa o que está vigente do que ainda
-          é pendente e conecta com uma ferramenta gratuita e com os planos de diagnóstico. Cada guia
-          também reúne publicações e datas relacionadas e faz parte de um <a href="/hubs/">hub temático</a>.
+          Escolha pelo tema: cada guia conecta com uma ferramenta gratuita, reúne publicações e
+          datas do mesmo assunto e faz parte de um <a href="/hubs/">hub temático</a>.
         </p>
       </header>
 
@@ -63,7 +62,6 @@ const faqJsonLd = {
               <a href={`${guia.caminho}/`}>{guia.titulo}</a>
             </h3>
             <p class="guia-card__subtitulo">{guia.subtitulo}</p>
-            <p>{guia.resumo}</p>
             <p class="small muted">
               Revisão: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
             </p>
@@ -98,15 +96,15 @@ const faqJsonLd = {
           <h3>Ferramentas gratuitas</h3>
           <p>Ferramentas para avaliar prontidão, caixa, margem, cadastro, complexidade e organizar a preparação, incluindo o assistente fiscal com fontes.</p>
         </a>
-        <a class="card card--hover" href="/segmentos/">
-          <span class="icon-tile icon-tile--sm"><Icon name="building" size={20} /></span>
-          <h3>Por segmento</h3>
-          <p>Dores e impactos da Reforma para indústria, comércio e serviços.</p>
+        <a class="card card--hover" href="/servicos-e-planos/">
+          <span class="icon-tile icon-tile--sm"><Icon name="target" size={20} /></span>
+          <h3>Diagnóstico</h3>
+          <p>Escopo e planos para avaliar cadastro, preço e caixa da sua operação.</p>
         </a>
-        <a class="card card--hover" href="/precificacao-2027/">
-          <span class="icon-tile icon-tile--sm"><Icon name="percent" size={20} /></span>
-          <h3>Precificação 2027</h3>
-          <p>Como simular margem e preço com premissas explícitas.</p>
+        <a class="card card--hover" href="/ferramentas/assistente-fiscal/">
+          <span class="icon-tile icon-tile--sm"><Icon name="search" size={20} /></span>
+          <h3>Pesquisa Tributária</h3>
+          <p>Pergunte sobre o tema do guia e receba resposta com fontes para conferência.</p>
         </a>
       </div>
     </div>
@@ -114,11 +112,11 @@ const faqJsonLd = {
 
   <CTABand
     titulo="Quer aplicar o guia na sua operação?"
-    texto="Converse com a WLF para avaliar o contexto da sua empresa e verificar qual nível de diagnóstico faz sentido."
+    texto="Comece pela Pesquisa Tributária gratuita para tirar a dúvida com fontes. Se a decisão depende dos números da sua empresa, converse com a WLF e verifique qual diagnóstico faz sentido."
     contexto="servicos"
     rotulo="Falar com a WLF"
-    rotuloSecundario="Ver planos e escopo"
-    hrefSecundario="/servicos-e-planos/"
+    rotuloSecundario="Abrir a Pesquisa Tributária"
+    hrefSecundario="/ferramentas/assistente-fiscal/"
   />
 </BaseLayout>
 

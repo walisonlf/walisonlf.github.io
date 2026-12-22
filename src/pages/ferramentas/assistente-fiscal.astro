@@ -61,10 +61,9 @@ const iaEndpoint = (() => {
   ferramenta={ferramenta}
   premissas={[
     pesquisaEndpoint
-      ? 'A consulta local e as análises de arquivos são executadas neste navegador. A pesquisa pública externa é separada, opcional e só envia o texto da pergunta após autorização explícita.'
+      ? 'A consulta na base WLF é local, neste navegador. Pesquisa externa e IA são opcionais e só enviam o texto autorizado, uma vez por uso — detalhe recolhido abaixo da caixa de pergunta.'
       : 'A consulta e as análises de arquivos são executadas neste navegador. Nenhuma pergunta ou arquivo é enviado a serviços externos.',
     'Quando faltam dados, o assistente informa a pendência e não presume fato, alíquota, prazo, enquadramento ou direito a crédito.',
-    'XML, CSV e arquivos SPED são lidos exclusivamente no navegador. Os arquivos não são armazenados nem transmitidos.',
     'Os resultados são educativos, com fonte e limitação declaradas, e exigem validação profissional e conferência da legislação vigente.',
   ]}
   limitacoes={LIMITACOES_ASSISTENTE}
@@ -78,42 +77,11 @@ const iaEndpoint = (() => {
         Pergunte. A gente busca nas fontes e mostra de onde veio.
       </h2>
       <p class="assistente-hero__lead">
-        Escreva sua dúvida em linguagem simples. A busca procura na base da WLF e mostra as
-        referências encontradas, com a fonte de cada uma para você conferir.
+        Escreva sua dúvida em linguagem simples — um assunto por vez — e confira as fontes encontradas.
       </p>
-      <ul class="assistente-hero__garantias" aria-label="Como a pesquisa funciona">
-        <li><Icon name="lock" size={16} /> Sua pergunta fica neste navegador</li>
-        <li><Icon name="book" size={16} /> Fontes para conferir</li>
-        <li><Icon name="printer" size={16} /> Resultado imprimível</li>
-      </ul>
-      <p class="assistente-privacidade-linha">
-        <Icon name="lock" size={16} />
-        Sua pergunta fica neste navegador. Só sai daqui se você autorizar, nas opções depois do resultado.
-      </p>
-      <details class="assistente-privacidade-detalhes">
-        <summary>Como funciona a privacidade</summary>
-        <div class="assistente-privacidade">
-          <Icon name="lock" size={17} />
-          <p>
-            <strong>Privacidade:</strong>
-            Sua pergunta e os arquivos permanecem locais por padrão. A pesquisa pública externa envia apenas a pergunta após autorização. A resposta assistida por IA exige autorização separada e envia somente a pergunta atual e até quatro trechos públicos selecionados da base WLF. Arquivos, histórico, workspace e dados de clientes não são enviados.
-          </p>
-        </div>
-        <div class="assistente-privacidade assistente-privacidade--alerta" role="status">
-          <Icon name="shield" size={17} />
-          <p><strong>Pesquisa protegida:</strong> a consulta na base WLF é local. A pesquisa pública externa é independente, opcional e exige autorização explícita para cada busca. Nenhum histórico ou arquivo é enviado.</p>
-        </div>
-      </details>
     </section>
 
-    <section class="assistente-consulta" aria-labelledby="assistente-consulta-titulo">
-      <div class="assistente-secao-topo">
-        <div>
-          <span class="assistente-eyebrow">Comece por aqui</span>
-          <h2 id="assistente-consulta-titulo">Faça sua pergunta</h2>
-          <p>Um assunto por vez funciona melhor: um tributo, uma norma ou um código.</p>
-        </div>
-      </div>
+    <section class="assistente-consulta" id="assistente-consulta-titulo" aria-labelledby="assistente-titulo">
 
       <form id="form-assistente" class="assistente-form" novalidate>
         <div class="field">
@@ -311,6 +279,21 @@ const iaEndpoint = (() => {
       )}
 
       </details>
+
+      <details class="assistente-privacidade-detalhes">
+        <summary>Como funciona a privacidade</summary>
+        <div class="assistente-privacidade">
+          <Icon name="lock" size={17} />
+          <p>
+            Sua pergunta e os arquivos (XML, CSV e SPED) permanecem neste navegador por padrão e
+            não são armazenados nem transmitidos. Só há envio se você autorizar, no momento do
+            uso: a pesquisa pública externa envia apenas o texto da pergunta, e a resposta
+            assistida por IA exige autorização separada e envia somente a pergunta atual e até
+            quatro trechos públicos selecionados da base WLF. Histórico, workspace e dados de
+            clientes não são enviados em nenhum dos casos.
+          </p>
+        </div>
+      </details>
     </section>
 
     <details class="assistente-avancado">
@@ -402,8 +385,7 @@ const iaEndpoint = (() => {
           <h2 id="assistente-xml-titulo">Análise local de XML de NF-e</h2>
           <p>
             Leitura estrutural de NF-e modelo 55: identificação do documento, itens, grupos tributários,
-            ICMS, ICMS-ST, IPI, PIS, COFINS, IBS/CBS e alertas de conferência. O arquivo e o resumo não
-            saem deste navegador.
+            ICMS, ICMS-ST, IPI, PIS, COFINS, IBS/CBS e alertas de conferência.
           </p>
         </div>
       </div>
@@ -419,7 +401,7 @@ const iaEndpoint = (() => {
         <span class="assistente-upload__limite">Até 1 MB · uma NF-e por leitura · sem transmissão</span>
       </div>
       <p class="assistente-upload__status" data-assistente-xml-status role="status" aria-live="polite">
-        Limite de 1 MB por arquivo. Nesta versão, é aceita uma NF-e por análise. Nenhum dado é enviado.
+        Limite de 1 MB por arquivo. Nesta versão, é aceita uma NF-e por análise.
       </p>
       <div class="assistente-upload__previa" data-assistente-xml-previa hidden>
         <strong data-assistente-xml-resumo></strong>
@@ -449,7 +431,7 @@ const iaEndpoint = (() => {
           <p>
             Leitura estrutural de arquivos EFD ICMS/IPI e EFD-Contribuições (.txt ou .sped): identificação do
             tipo, registro 0000/9999, quantidade de linhas, datas do período, relação C100/C170, formato de
-            CFOP com contexto de entrada/saída e formato de CST. Não é o PVA oficial e não transmite arquivo.
+            CFOP com contexto de entrada/saída e formato de CST. Não é o PVA oficial.
           </p>
         </div>
       </div>
@@ -465,7 +447,7 @@ const iaEndpoint = (() => {
         <span class="assistente-upload__limite">Até 5 MB · leitura local · sem transmissão</span>
       </div>
       <p class="assistente-upload__status" data-assistente-sped-status role="status" aria-live="polite">
-        Limite de 5 MB por arquivo. Validação estrutural local; o arquivo não é transmitido nem armazenado.
+        Limite de 5 MB por arquivo. Validação estrutural local.
       </p>
       <div class="assistente-upload__previa" data-assistente-sped-previa hidden>
         <strong data-assistente-sped-resumo></strong>
@@ -485,15 +467,6 @@ const iaEndpoint = (() => {
 
       </div>
     </details>
-
-    <div class="assistente-nota-final">
-      <Icon name="shield" size={18} />
-      <p>
-        A plataforma organiza dados, fontes e cálculos para apoiar a decisão. Não emite parecer, não
-        substitui a apuração oficial e não dispensa a validação do responsável fiscal nem a conferência
-        da legislação vigente.
-      </p>
-    </div>
   </div>
 
   <script type="application/json" id="assistente-base" is:inline set:html={baseJson}></script>

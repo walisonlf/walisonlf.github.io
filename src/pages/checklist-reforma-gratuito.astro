@@ -9,9 +9,10 @@ import { urlIrWhatsApp } from '../lib/whatsapp';
  * Checklist gratuito da Reforma com captura custo zero (22/12/2026).
  *
  * Sem serviço novo, sem conta e sem lista comprada: o checklist é entregue
- * nesta página, aberto para leitura e impressão. Quem quiser receber o
- * material e avisos fiscais pelo e-mail informa nome e e-mail no formulário
- * e confirma pelo WhatsApp — os dados viajam apenas na mensagem que a
+ * nesta página, aberto para leitura e impressão, sem captura de e-mail.
+ * O e-mail é opcional, só para quem quiser receber o material e avisos
+ * fiscais: a pessoa informa nome e e-mail no formulário e confirma pelo
+ * WhatsApp — os dados viajam apenas na mensagem que a
  * própria pessoa envia, com consentimento explícito e finalidade declarada
  * (LGPD). Nada é enviado a servidor da WLF a partir desta página.
  */
@@ -71,13 +72,13 @@ const grupos = [
   <PageHero
     eyebrow="Material gratuito"
     titulo="Checklist gratuito da Reforma Tributária"
-    lead="Cinco frentes para marcar onde sua empresa já está preparada e onde ainda há pendência. Está tudo aberto nesta página: leia, marque e imprima, sem cadastro. Ao final, o próximo passo é transformar as pendências em plano."
+    lead="Cinco frentes para marcar onde sua empresa já está preparada e onde ainda há pendência. Está tudo aberto nesta página: leia, marque e imprima, sem cadastro e sem informar e-mail."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Checklist gratuito da Reforma' }]}
     meta={[
-      { icone: 'check', texto: 'Gratuito, sem cadastro para ler' },
+      { icone: 'check', texto: 'Aberto: sem cadastro e sem e-mail para ler' },
       { icone: 'printer', texto: 'Pronto para imprimir' },
-      { icone: 'lock', texto: 'Seus dados não são vendidos' },
+      { icone: 'lock', texto: 'E-mail só se você quiser receber avisos' },
     ]}
   />
 
@@ -120,11 +121,12 @@ const grupos = [
   <section class="section section--ice" id="receber">
     <div class="container container--narrow">
       <header class="section-header">
-        <span class="eyebrow">Receber pelo e-mail</span>
-        <h2>Quer receber o checklist e avisos fiscais no seu e-mail?</h2>
+        <span class="eyebrow">Opcional · receber pelo e-mail</span>
+        <h2>Quer receber avisos fiscais no seu e-mail?</h2>
         <p class="lead">
-          Informe nome e e-mail e confirme pelo WhatsApp. É assim que a WLF registra o seu
-          consentimento, sem formulário de terceiros e sem custo para você.
+          O checklist acima já é seu, sem e-mail. Se quiser recebê-lo também por e-mail, com
+          avisos fiscais ocasionais da WLF, informe nome e e-mail e confirme pelo WhatsApp —
+          é assim que o consentimento fica registrado, sem formulário de terceiros.
         </p>
       </header>
 

@@ -87,7 +87,7 @@ const perguntas = [
   {
     pergunta: 'Como os dados da minha empresa são tratados?',
     resposta:
-      'Os dados são usados exclusivamente para o trabalho contratado, com acesso restrito às pessoas envolvidas. As ferramentas gratuitas do site processam tudo no próprio navegador, sem envio a servidores.',
+      'Os dados são usados exclusivamente para o trabalho contratado, com acesso restrito. As ferramentas gratuitas do site processam tudo no próprio navegador, sem envio a servidores da WLF.',
   },
 ];
 
@@ -110,7 +110,7 @@ const faqJsonLd = {
   <PageHero
     eyebrow="Diagnóstico Reforma 2027"
     titulo="Diagnóstico Reforma 2027: preço, prazo e o que você recebe."
-    lead="Diagnóstico prestado pela WLF Soluções Fiscais, sem formulário longo e sem visita presencial: conversa online, arquivos enviados pela internet, análise técnica assinada pelo responsável e reunião de devolutiva com plano de ação. Preço, prazo e limites combinados antes de começar."
+    lead="Diagnóstico da WLF Soluções Fiscais, 100% online: conversa, arquivos pela internet, análise assinada por Walison Leopoldino Ferreira (CRC MG-132497/O) e reunião de devolutiva com plano de ação. Preço, prazo e limites combinados antes de começar."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Diagnóstico Reforma 2027' }]}
     meta={[
@@ -150,6 +150,11 @@ const faqJsonLd = {
           </li>
         ))}
       </ol>
+
+      <div class="btn-row" style="margin-top: 1.75rem;">
+        <CTAWhatsApp contexto="planoCompleto" rotulo="Conversar sobre o diagnóstico" variante="gold" tamanho="lg" />
+        <a class="btn btn--outline btn--lg" href="#planos">Ver preço e prazo</a>
+      </div>
     </div>
   </section>
 
@@ -183,7 +188,7 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="planos">
     <div class="container">
       <header class="section-header">
         <span class="eyebrow">Prazo e preço, sem letra miúda</span>
@@ -218,10 +223,10 @@ const faqJsonLd = {
 
       <div class="grid grid-2" style="margin-top: 1.5rem;">
         {condicoesComerciais.map((condicao) => (
-          <article class="card">
-            <h3>{condicao.titulo}</h3>
+          <details class="card condicao">
+            <summary>{condicao.titulo}</summary>
             <p>{condicao.texto}</p>
-          </article>
+          </details>
         ))}
       </div>
     </div>
@@ -310,5 +315,18 @@ const faqJsonLd = {
 
   .card--navy a {
     color: var(--gold-300);
+  }
+
+  .condicao summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--navy-900);
+  }
+
+  .condicao p {
+    margin-top: 0.5rem;
   }
 </style>

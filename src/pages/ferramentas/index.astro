@@ -6,10 +6,83 @@ import CTABand from '../../components/CTABand.astro';
 import { ferramentas, iconeGlifo } from '../../config/ferramentas';
 import '../../styles/ferramentas.css';
 
-const categorias = Array.from(new Set(ferramentas.map((f) => f.categoria)));
-
-const destaque = ferramentas.find((f) => f.destaque);
 const quantidadeFerramentas = ferramentas.length;
+
+/**
+ * Agrupamento por intenção de quem chega, não por categoria interna.
+ * Os diagnósticos gratuitos (checklists + diagnóstico guiado) ficam juntos,
+ * numa entrada única, para não competirem entre si no topo da página.
+ * Nenhuma URL muda: os slugs continuam os mesmos do catálogo.
+ */
+const intencoes = [
+  {
+    id: 'diagnosticos',
+    titulo: 'Diagnósticos gratuitos: por onde começar',
+    descricao:
+      'Não sabe por onde começar? Escolha pela sua pergunta: prontidão geral para a Reforma 2027, exposição e prioridades, saúde da rotina fiscal atual, ERP e cadastro, Imposto Seletivo ou os fatores que complicam a operação.',
+    slugs: [
+      'checklist-reforma-2027',
+      'diagnostico-guiado',
+      'checklist-saude-fiscal',
+      'checklist-erp-cadastro',
+      'checklist-imposto-seletivo',
+      'radar-complexidade-operacional',
+    ],
+  },
+  {
+    id: 'numeros',
+    titulo: 'Simular números: preço, caixa e custo',
+    descricao: 'Estimativas educativas com as suas premissas, para dimensionar margem, capital de giro e retrabalho.',
+    slugs: ['simulador-cbs-ibs-margem', 'calculadora-split-payment', 'calculadora-retrabalho-fiscal'],
+  },
+  {
+    id: 'conferir',
+    titulo: 'Conferir arquivos e cadastros',
+    descricao: 'Leitura local de XML/CSV e consulta às tabelas oficiais, sem upload e sem classificar produto por você.',
+    slugs: ['analisador-fiscal', 'busca-ncm-cclasstrib', 'consulta-cnae-ibge'],
+  },
+  {
+    id: 'pesquisar',
+    titulo: 'Pesquisar e consultar',
+    descricao: 'Referências com fonte para conferir, termos explicados em linguagem simples e regras de prazo.',
+    slugs: ['assistente-fiscal', 'glossario', 'calendario-obrigacoes-fiscais'],
+  },
+  {
+    id: 'organizar',
+    titulo: 'Organizar e planejar',
+    descricao: 'Roteiros, listas e relatórios imprimíveis para transformar achados em próximos passos.',
+    slugs: [
+      'plano-preparacao-reforma',
+      'organizador-documentos',
+      'gerador-relatorio',
+      'dossie-pesquisa',
+    ],
+  },
+];
+
+const porSlug = new Map(ferramentas.map((f) => [f.slug, f]));
+const grupos = intencoes.map((intencao) => ({
+  ...intencao,
+  itens: intencao.slugs.flatMap((slug) => {
+    const ferramenta = porSlug.get(slug);
+    return ferramenta ? [ferramenta] : [];
+  }),
+}));
+// Ferramenta nova ainda não agrupada não some do catálogo: entra em "Outras".
+const agrupados = new Set(intencoes.flatMap((i) => i.slugs));
+const restantes = ferramentas.filter((f) => !agrupados.has(f.slug));
+if (restantes.length > 0) {
+  grupos.push({
+    id: 'outras',
+    titulo: 'Outras ferramentas',
+    descricao: 'Ferramentas gratuitas do catálogo WLF.',
+    slugs: restantes.map((f) => f.slug),
+    itens: restantes,
+  });
+}
+
+const pesquisa = porSlug.get('assistente-fiscal');
+const simulador = porSlug.get('simulador-cbs-ibs-margem');
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -53,44 +126,73 @@ const faqJsonLd = {
     ]}
   >
     <div class="btn-row">
-      <a class="btn btn--gold btn--lg" href="#lista">Ver as {quantidadeFerramentas} ferramentas</a>
-      <a class="btn btn--ghost btn--lg" href="/ferramentas/checklist-reforma-2027">
-        Começar pela Reforma 2027
+      <a class="btn btn--gold btn--lg" href="#diagnosticos">Começar por um diagnóstico gratuito</a>
+      <a class="btn btn--ghost btn--lg" href="#lista">
+        Ver as {quantidadeFerramentas} ferramentas
         <Icon name="arrow-right" size={16} />
       </a>
     </div>
   </PageHero>
 
-  <section class="section">
+  <section class="section" aria-labelledby="destaques-titulo">
     <div class="container">
-      <div class="aviso aviso--neutral" role="note">
-        <Icon name="info" size={20} />
-        <p>
-          <strong>Ferramenta educativa.</strong> Os resultados são estimativas e não substituem
-          apuração oficial, análise individualizada ou orientação profissional. Nenhuma ferramenta
-          classifica produto, confirma crédito ou calcula imposto devido.
-        </p>
+      <header class="section-header">
+        <span class="eyebrow">Comece por aqui</span>
+        <h2 id="destaques-titulo">Três caminhos, conforme a sua pergunta</h2>
+      </header>
+
+      <div class="destaques-ferramentas">
+        <a class="card card--hover destaque-card" href="#diagnosticos">
+          <span class="icon-tile icon-tile--sm"><Icon name="diagnostico" size={20} /></span>
+          <span class="tool-index__cat">Diagnósticos gratuitos</span>
+          <h3>Entender minha situação</h3>
+          <p>
+            Checklists e diagnóstico guiado reunidos numa entrada só: escolha pela pergunta e
+            saia com nota, prioridades ou mapa de exposição para imprimir.
+          </p>
+          <span class="tool-index__meta">
+            <span><Icon name="arrow-right" size={14} /> Escolher um diagnóstico</span>
+          </span>
+        </a>
+
+        {pesquisa && (
+          <a class="card card--hover destaque-card" href={`/ferramentas/${pesquisa.slug}`}>
+            <span class="icon-tile icon-tile--sm">
+              <Icon name={iconeGlifo[pesquisa.icone] ?? 'search'} size={20} />
+            </span>
+            <span class="tool-index__cat">Pesquisa Tributária</span>
+            <h3>Tirar uma dúvida com fonte</h3>
+            <p>{pesquisa.resumo}</p>
+            <p class="card-resultado"><strong>Você sai com:</strong> {pesquisa.resultado}.</p>
+            <span class="tool-index__meta">
+              <span><Icon name="clock" size={14} /> {pesquisa.tempo}</span>
+              <span><Icon name="arrow-right" size={14} /> Pesquisar</span>
+            </span>
+          </a>
+        )}
+
+        {simulador && (
+          <a class="card card--hover destaque-card" href={`/ferramentas/${simulador.slug}`}>
+            <span class="icon-tile icon-tile--sm">
+              <Icon name={iconeGlifo[simulador.icone] ?? 'percent'} size={20} />
+            </span>
+            <span class="tool-index__cat">Simulador IBS/CBS</span>
+            <h3>Simular margem e preço</h3>
+            <p>{simulador.resumo}</p>
+            <p class="card-resultado"><strong>Você sai com:</strong> {simulador.resultado}.</p>
+            <span class="tool-index__meta">
+              <span><Icon name="clock" size={14} /> {simulador.tempo}</span>
+              <span><Icon name="arrow-right" size={14} /> Simular</span>
+            </span>
+          </a>
+        )}
       </div>
 
-      {destaque && (
-        <div class="destaque-ferramenta">
-          <div>
-            <span class="eyebrow">Comece por aqui</span>
-            <h2>{destaque.nome}</h2>
-            <p>{destaque.resumo}</p>
-            <p class="card-resultado"><strong>Você sai com:</strong> {destaque.resultado}.</p>
-            <ul class="tag-list">
-              <li class="tag tag--gold">12 áreas</li>
-              <li class="tag">Plano 30/60/90</li>
-              <li class="tag">Relatório para imprimir</li>
-            </ul>
-          </div>
-          <a class="btn btn--primary btn--lg" href={`/ferramentas/${destaque.slug}`}>
-            Abrir checklist
-            <Icon name="arrow-right" size={16} />
-          </a>
-        </div>
-      )}
+      <p class="small muted destaques-nota">
+        Ferramentas educativas: os resultados são estimativas e não substituem apuração oficial,
+        análise individualizada ou orientação profissional. Nenhuma ferramenta classifica produto,
+        confirma crédito ou calcula imposto devido.
+      </p>
     </div>
   </section>
 
@@ -100,8 +202,8 @@ const faqJsonLd = {
         <span class="eyebrow">Catálogo</span>
         <h2>O que você quer descobrir agora?</h2>
         <p class="lead">
-          Cada card diz o que a ferramenta faz e o que você leva ao terminar. Use uma, imprima
-          o resultado e volte quando quiser — sem criar conta.
+          As ferramentas estão agrupadas pelo que você quer fazer. Cada card diz o que você leva
+          ao terminar; use uma, imprima o resultado e volte quando quiser — sem criar conta.
         </p>
       </header>
 
@@ -116,16 +218,16 @@ const faqJsonLd = {
           aria-describedby="dica-busca-ferramentas"
           data-busca-ferramentas
         />
-        <span class="small muted" id="dica-busca-ferramentas">Pesquise pelo nome, assunto ou categoria. Você também pode combinar a busca com os filtros abaixo.</span>
+        <span class="small muted" id="dica-busca-ferramentas">Pesquise pelo nome ou assunto. Você também pode combinar a busca com os filtros abaixo.</span>
       </div>
 
-      <div class="glossario-filtros" role="group" aria-label="Filtrar ferramentas por categoria">
-        <button type="button" class="chip" data-filtro-categoria="todas" aria-pressed="true">
+      <div class="glossario-filtros" role="group" aria-label="Filtrar ferramentas pelo que você quer fazer">
+        <button type="button" class="chip" data-filtro-grupo="todas" aria-pressed="true">
           Todas
         </button>
-        {categorias.map((categoria) => (
-          <button type="button" class="chip" data-filtro-categoria={categoria} aria-pressed="false">
-            {categoria}
+        {grupos.map((grupo) => (
+          <button type="button" class="chip" data-filtro-grupo={grupo.id} aria-pressed="false">
+            {grupo.titulo.split(':')[0]}
           </button>
         ))}
       </div>
@@ -134,31 +236,47 @@ const faqJsonLd = {
         {ferramentas.length} ferramentas disponíveis.
       </p>
 
-      <div class="tool-index" data-lista-ferramentas>
-        {ferramentas.map((ferramenta) => (
-          <a
-            class="card card--hover tool-index__card"
-            href={`/ferramentas/${ferramenta.slug}`}
-            data-categoria-card={ferramenta.categoria}
+      <div data-lista-ferramentas>
+        {grupos.map((grupo) => (
+          <section
+            class="grupo-ferramentas"
+            id={grupo.id === 'diagnosticos' ? 'diagnosticos' : undefined}
+            aria-labelledby={`grupo-${grupo.id}-titulo`}
+            data-grupo-ferramentas={grupo.id}
           >
-            <span class="icon-tile icon-tile--sm">
-              <Icon name={iconeGlifo[ferramenta.icone] ?? 'check-circle'} size={20} />
-            </span>
-            <span class="tool-index__cat">{ferramenta.categoria}</span>
-            <h3>{ferramenta.nome}</h3>
-            <p>{ferramenta.resumo}</p>
-            <p class="card-resultado"><strong>Você sai com:</strong> {ferramenta.resultado}.</p>
-            <span class="tool-index__meta">
-              <span><Icon name="clock" size={14} /> {ferramenta.tempo}</span>
-              <span><Icon name="arrow-right" size={14} /> Abrir ferramenta</span>
-            </span>
-          </a>
+            <header class="grupo-ferramentas__topo">
+              <h3 id={`grupo-${grupo.id}-titulo`}>{grupo.titulo}</h3>
+              <p>{grupo.descricao}</p>
+            </header>
+            <div class="tool-index">
+              {grupo.itens.map((ferramenta) => (
+                <a
+                  class="card card--hover tool-index__card"
+                  href={`/ferramentas/${ferramenta.slug}`}
+                  data-grupo-card={grupo.id}
+                  data-busca-card={`${ferramenta.nome} ${ferramenta.resumo} ${ferramenta.categoria} ${grupo.titulo}`}
+                >
+                  <span class="icon-tile icon-tile--sm">
+                    <Icon name={iconeGlifo[ferramenta.icone] ?? 'check-circle'} size={20} />
+                  </span>
+                  <span class="tool-index__cat">{ferramenta.categoria}</span>
+                  <h4>{ferramenta.nome}</h4>
+                  <p>{ferramenta.resumo}</p>
+                  <p class="card-resultado"><strong>Você sai com:</strong> {ferramenta.resultado}.</p>
+                  <span class="tool-index__meta">
+                    <span><Icon name="clock" size={14} /> {ferramenta.tempo}</span>
+                    <span><Icon name="arrow-right" size={14} /> Abrir ferramenta</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
         ))}
       </div>
 
       <div class="radar-vazio" data-vazio-ferramentas hidden>
         <strong>Nenhuma ferramenta encontrada.</strong>
-        <p>Experimente outro termo ou selecione “Todas” para limpar o filtro de categoria.</p>
+        <p>Experimente outro termo ou selecione “Todas” para limpar o filtro.</p>
       </div>
     </div>
   </section>
@@ -226,51 +344,88 @@ const faqJsonLd = {
     line-height: 1.5;
   }
 
-  .destaque-ferramenta {
+  .destaques-ferramentas {
     display: grid;
-    gap: 1.5rem;
-    align-items: center;
-    margin-top: 1.5rem;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    background: linear-gradient(145deg, var(--white), var(--ice-50));
-    border: 1px solid var(--ice-200);
-    border-left: 3px solid var(--gold-500);
-    border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   }
 
-  .destaque-ferramenta h2 {
-    font-size: clamp(1.3rem, 2.2vw, 1.65rem);
-    margin-bottom: 0.5rem;
+  .destaque-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+    border-top: 3px solid var(--gold-500);
   }
 
-  .destaque-ferramenta p {
+  .destaque-card h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    color: var(--navy-900);
+  }
+
+  .destaque-card p {
+    margin: 0;
+    font-size: 0.92rem;
     color: var(--ink-600);
-    max-width: 66ch;
-    margin-bottom: 0.9rem;
+    line-height: 1.62;
   }
 
-  .destaque-ferramenta .btn {
-    justify-self: start;
+  .destaques-nota {
+    margin-top: 1rem;
+    max-width: 78ch;
+    line-height: 1.55;
   }
 
-  @media (min-width: 860px) {
-    .destaque-ferramenta {
-      grid-template-columns: 1fr auto;
-    }
+  .grupo-ferramentas {
+    margin-top: 2.25rem;
+    scroll-margin-top: calc(var(--header-h, 72px) + 1rem);
+  }
 
-    .destaque-ferramenta .btn {
-      justify-self: end;
-    }
+  .grupo-ferramentas:first-child {
+    margin-top: 1.25rem;
+  }
+
+  .grupo-ferramentas__topo {
+    margin-bottom: 1rem;
+    max-width: 78ch;
+  }
+
+  .grupo-ferramentas__topo h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.2rem;
+    color: var(--navy-900);
+  }
+
+  .grupo-ferramentas__topo p {
+    margin: 0;
+    color: var(--ink-600);
+    line-height: 1.6;
+  }
+
+  /* Título do card desceu para h4 sob o h3 do grupo: mantém o visual anterior. */
+  .tool-index__card h4 {
+    margin: 0;
+    font-size: 1.08rem;
+    color: var(--navy-900);
+  }
+
+  .grupo-ferramentas[hidden],
+  .tool-index__card[hidden] {
+    display: none !important;
   }
 </style>
 
 <script>
-  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filtro-categoria]');
-  const cards = document.querySelectorAll<HTMLElement>('[data-categoria-card]');
+  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filtro-grupo]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-grupo-card]');
+  const grupos = document.querySelectorAll<HTMLElement>('[data-grupo-ferramentas]');
   const contador = document.querySelector<HTMLElement>('[data-contador-ferramentas]');
   const vazio = document.querySelector<HTMLElement>('[data-vazio-ferramentas]');
   const busca = document.querySelector<HTMLInputElement>('[data-busca-ferramentas]');
-  let categoriaAtiva = 'todas';
+  let grupoAtivo = 'todas';
 
   function normalizarBusca(valor: string): string {
     return valor
@@ -285,16 +440,21 @@ const faqJsonLd = {
     let visiveis = 0;
 
     cards.forEach((card) => {
-      const combinaCategoria =
-        categoriaAtiva === 'todas' || card.dataset.categoriaCard === categoriaAtiva;
-      const combinaTexto = !termo || normalizarBusca(card.textContent ?? '').includes(termo);
-      const mostrar = combinaCategoria && combinaTexto;
+      const combinaGrupo = grupoAtivo === 'todas' || card.dataset.grupoCard === grupoAtivo;
+      const combinaTexto =
+        !termo || normalizarBusca(card.dataset.buscaCard ?? card.textContent ?? '').includes(termo);
+      const mostrar = combinaGrupo && combinaTexto;
       card.hidden = !mostrar;
       if (mostrar) visiveis += 1;
     });
 
+    // Grupo sem nenhum card visível some inteiro, título incluído.
+    grupos.forEach((grupo) => {
+      grupo.hidden = !grupo.querySelector('[data-grupo-card]:not([hidden])');
+    });
+
     chips.forEach((chip) => {
-      chip.setAttribute('aria-pressed', String(chip.dataset.filtroCategoria === categoriaAtiva));
+      chip.setAttribute('aria-pressed', String(chip.dataset.filtroGrupo === grupoAtivo));
     });
 
     if (contador) {
@@ -306,7 +466,7 @@ const faqJsonLd = {
 
   chips.forEach((chip) => {
     chip.addEventListener('click', () => {
-      categoriaAtiva = chip.dataset.filtroCategoria ?? 'todas';
+      grupoAtivo = chip.dataset.filtroGrupo ?? 'todas';
       filtrar();
     });
   });

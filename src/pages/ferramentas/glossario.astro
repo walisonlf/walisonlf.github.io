@@ -48,8 +48,9 @@ function normalizar(texto: string): string {
     <div class="tool-box">
       <h2 class="tool-box__titulo">Busque um termo</h2>
       <p class="tool-box__desc">
-        Pesquise por sigla, nome ou assunto. Combine a busca com a categoria para encontrar o conceito
-        mais rápido. {termos.length} termos disponíveis.
+        Pesquise por sigla, nome ou assunto e combine com a categoria. Os {termos.length} termos
+        aparecem recolhidos: toque num termo para abrir definição, prática e exemplo, ou abra a
+        página própria dele.
       </p>
 
       <div class="glossario-busca">
@@ -79,20 +80,30 @@ function normalizar(texto: string): string {
       <p class="contador-resultados" data-contador-glossario aria-live="polite">
         {termos.length} termos encontrados.
       </p>
+      <div class="glossario-acoes no-print">
+        <button type="button" class="btn btn--ghost btn--sm" data-abrir-glossario>
+          Abrir os visíveis
+        </button>
+        <button type="button" class="btn btn--ghost btn--sm" data-fechar-glossario>
+          Fechar todos
+        </button>
+      </div>
 
       <div class="glossario-grade" data-lista-glossario>
         {termos.map((termo) => (
-          <article
+          <details
             class="termo"
             id={termo.id}
             data-termo
             data-categoria-termo={termo.categoria}
             data-busca={normalizar(`${termo.termo} ${termo.sigla ?? ''} ${termo.categoria} ${termo.definicao} ${termo.pratica} ${termo.exemplo}`)}
           >
-            <h3 class="termo__nome">
-              <a href={`/ferramentas/glossario/${termo.id}/`}>{termo.termo}</a>
-            </h3>
-            {termo.sigla && <span class="termo__sigla">{termo.sigla}</span>}
+            <summary class="termo__resumo">
+              <h3 class="termo__nome">{termo.termo}</h3>
+              {termo.sigla && <span class="termo__sigla">{termo.sigla}</span>}
+              <span class="badge badge--info">{termo.categoria}</span>
+            </summary>
+            <div class="termo__corpo">
             <p class="termo__definicao">{termo.definicao}</p>
             <p class="termo__pratica"><strong>Na prática:</strong> {termo.pratica}</p>
             <p class="termo__exemplo"><strong>Exemplo educativo:</strong> {termo.exemplo}</p>
@@ -115,7 +126,8 @@ function normalizar(texto: string): string {
                 <span class="sr-only">(abre em nova aba)</span>
               </a>
             )}
-          </article>
+            </div>
+          </details>
         ))}
       </div>
 
@@ -153,7 +165,7 @@ function normalizar(texto: string): string {
 <script>
   const campoBusca = document.querySelector<HTMLInputElement>('[data-busca-glossario]');
   const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-categoria-glossario]'));
-  const termos = Array.from(document.querySelectorAll<HTMLElement>('[data-termo]'));
+  const termos = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-termo]'));
   const contador = document.querySelector<HTMLElement>('[data-contador-glossario]');
   const vazio = document.querySelector<HTMLElement>('[data-vazio-glossario]');
 
@@ -207,4 +219,87 @@ function normalizar(texto: string): string {
     });
     filtrar();
   });
+
+  document.querySelector('[data-abrir-glossario]')?.addEventListener('click', () => {
+    for (const termo of termos) if (!termo.hidden) termo.open = true;
+  });
+  document.querySelector('[data-fechar-glossario]')?.addEventListener('click', () => {
+    for (const termo of termos) termo.open = false;
+  });
+
+  // Link direto (#id do termo) abre o item recolhido correspondente.
+  function abrirPelaAncora(): void {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const alvo = id ? document.getElementById(id) : null;
+    if (alvo instanceof HTMLDetailsElement) {
+      alvo.open = true;
+      alvo.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', abrirPelaAncora);
+  abrirPelaAncora();
+
+  // Na impressão, abre tudo para o papel/PDF não sair só com os nomes.
+  let fechadosAntesDaImpressao: HTMLDetailsElement[] = [];
+  window.addEventListener('beforeprint', () => {
+    fechadosAntesDaImpressao = termos.filter((termo) => !termo.open);
+    for (const termo of fechadosAntesDaImpressao) termo.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    for (const termo of fechadosAntesDaImpressao) termo.open = false;
+    fechadosAntesDaImpressao = [];
+  });
 </script>
+
+<style>
+  .glossario-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Termo recolhido: o padding do cartão vai para resumo/corpo. */
+  .glossario-grade .termo {
+    padding: 0;
+    align-self: start;
+  }
+
+  .termo__resumo {
+    display: grid;
+    justify-items: start;
+    gap: 0.35rem;
+    min-height: 44px;
+    padding: 0.95rem 1.1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .termo__resumo::-webkit-details-marker {
+    display: none;
+  }
+
+  .termo__resumo::after {
+    content: 'Abrir definição';
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--navy-700);
+  }
+
+  .termo[open] .termo__resumo::after {
+    content: 'Fechar definição';
+  }
+
+  .termo__resumo:focus-visible {
+    outline: 2px solid var(--gold-600);
+    outline-offset: 2px;
+  }
+
+  .termo__resumo .termo__sigla {
+    margin-bottom: 0;
+  }
+
+  .termo__corpo {
+    padding: 0 1.1rem 1.05rem;
+  }
+</style>

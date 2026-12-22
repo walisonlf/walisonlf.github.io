@@ -51,7 +51,7 @@ const jsonLd = {
   <PageHero
     eyebrow="Autor e responsável técnico"
     titulo={autorEditorial.nome}
-    lead={`${autorEditorial.cargo}. ${autorEditorial.experiencia}.`}
+    lead={`${autorEditorial.cargo}.`}
     variante="navy"
     trilha={[
       { rotulo: 'Início', href: '/' },
@@ -59,8 +59,7 @@ const jsonLd = {
     ]}
     meta={[
       { icone: 'shield', texto: autorEditorial.registro },
-      { icone: 'building', texto: 'WLF Soluções Fiscais · CNPJ 70.790.875/0001-10 · 100% online' },
-      { icone: 'book', texto: 'Guias e Radar com fontes oficiais' },
+      { icone: 'book', texto: 'Guias e Radar com fontes oficiais e data de revisão' },
     ]}
   >
     <div class="btn-row">
@@ -76,11 +75,14 @@ const jsonLd = {
     <div class="container autor-layout">
       <article class="autor-conteudo">
         <h2>Quem assina o conteúdo</h2>
+        <p>
+          Esta é a página de assinatura editorial. Os dados da empresa estão em
+          <a href="/sobre/">Sobre a WLF</a>.
+        </p>
         {bioSobre.map((paragrafo) => <p>{paragrafo}</p>)}
         <p>
-          Registro profissional: <strong>{autorEditorial.registro}</strong>. {autorEditorial.registroNota}
-          A página não usa foto por decisão do titular: a autoridade vem do nome, do registro, da
-          experiência declarada e das fontes linkadas em cada conteúdo.
+          {autorEditorial.registroNota} A página não usa foto por decisão do titular: a autoridade
+          vem do nome, do registro, da experiência declarada e das fontes linkadas em cada conteúdo.
         </p>
         <p>
           Nenhum depoimento, caso de cliente ou resultado é publicado neste site sem comprovação.
@@ -92,12 +94,12 @@ const jsonLd = {
         <h2>Áreas de atuação</h2>
         <div class="grid grid-2">
           {competenciasSobre.map((area) => (
-            <div class="card">
-              <h3>{area.titulo}</h3>
+            <details class="card area">
+              <summary>{area.titulo}</summary>
               <ul class="check-list">
                 {area.itens.map((item) => <li>{item}</li>)}
               </ul>
-            </div>
+            </details>
           ))}
         </div>
 
@@ -183,6 +185,19 @@ const jsonLd = {
   .autor-conteudo p {
     color: var(--ink-600);
     line-height: 1.72;
+  }
+
+  .area summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--navy-900);
+  }
+
+  .area .check-list {
+    margin-top: 0.75rem;
   }
 
   .autor-lista {

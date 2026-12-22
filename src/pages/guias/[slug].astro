@@ -2,10 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
-import CTABand from '../../components/CTABand.astro';
 import CTAWhatsApp from '../../components/CTAWhatsApp.astro';
 import AutorAssinado from '../../components/AutorAssinado.astro';
-import { autor, jsonLdAutor } from '../../config/autor';
+import { jsonLdAutor } from '../../config/autor';
 import { getCollection } from 'astro:content';
 import { guias, type Guia } from '../../data/guias';
 import { conteudoGuias, type ConteudoGuia } from '../../data/guias-conteudo';
@@ -34,7 +33,6 @@ interface Props {
 const { guia, conteudo } = Astro.props;
 const tituloMeta = `${resumir(guia.titulo, 52)} | WLF`;
 const descricaoMeta = resumir(guia.resumo, 158);
-const dataRevisao = formatarDataLonga(guia.revisao);
 const url = `${site.url}${guia.caminho}`;
 
 const noticias = await getCollection('noticias');
@@ -51,6 +49,45 @@ const datasRelacionadas = eventosRelacionados(eventosCalendario, temaGuia, {
 const hubRelacionado = hubsPorSlug.get(guia.hub);
 const linkAssistente = `/ferramentas/assistente-fiscal?q=${encodeURIComponent(guia.titulo)}`;
 const mensagemWhats = mensagemGuia(guia.titulo);
+
+/**
+ * Nome de exibição da fonte (órgão/norma), sem URL crua na página.
+ * Só rotula URLs já cadastradas em src/data/guias.ts; qualquer outra
+ * aparece pelo domínio, nunca com a URL inteira.
+ */
+const ROTULOS_FONTES: Record<string, string> = {
+  'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm':
+    'Planalto — Emenda Constitucional 132/2023',
+  'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm':
+    'Planalto — Lei Complementar 214/2025',
+  'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm':
+    'Planalto — Lei Complementar 227/2026',
+  'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/entenda':
+    'Receita Federal — Reforma Tributária do Consumo',
+  'https://www.cgibs.gov.br/': 'Comitê Gestor do IBS (CGIBS)',
+  'https://www.cgibs.gov.br': 'Comitê Gestor do IBS (CGIBS)',
+  'https://www.gov.br/nfse/pt-br/noticias': 'Portal Nacional da NFS-e — Notícias',
+};
+const rotuloFonte = (fonte: string) =>
+  ROTULOS_FONTES[fonte] ?? fonte.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+
+/**
+ * Outros guias de verdade relacionados: mesmo hub temático ou pelo menos
+ * dois termos do tema em comum. Sem isso, a seção nem aparece.
+ */
+const guiasRelacionados = guias
+  .filter((outro) => outro.id !== guia.id)
+  .map((outro) => {
+    const termosComuns = outro.termosRadar.filter((termo) => guia.termosRadar.includes(termo));
+    const mesmoHub = outro.hub === guia.hub;
+    return { outro, termosComuns, mesmoHub };
+  })
+  .filter(({ termosComuns, mesmoHub }) => mesmoHub || termosComuns.length >= 2)
+  .sort(
+    (a, b) =>
+      Number(b.mesmoHub) - Number(a.mesmoHub) || b.termosComuns.length - a.termosComuns.length,
+  )
+  .slice(0, 2);
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -90,13 +127,7 @@ const jsonLd = {
       { rotulo: 'Guias', href: '/guias' },
       { rotulo: guia.titulo },
     ]}
-    meta={[
-      { icone: 'shield', texto: `Por ${autor.nome} — ${autor.registro}` },
-      { icone: 'calendar', texto: `Publicado em ${formatarDataLonga(guia.publicacao)}` },
-      { icone: 'refresh', texto: `Revisão editorial: ${dataRevisao}` },
-      { icone: 'lock', texto: 'Acesso livre, sem cadastro' },
-      { icone: 'printer', texto: 'Pode ser impresso pelo navegador' },
-    ]}
+    meta={[{ icone: 'lock', texto: 'Acesso livre, sem cadastro' }]}
   >
     <div class="btn-row no-print">
       <button type="button" class="btn btn--gold btn--lg" data-imprimir-guia>
@@ -184,6 +215,24 @@ const jsonLd = {
           </p>
         )}
 
+        {guiasRelacionados.length > 0 && (
+          <section class="guia-secao">
+            <h2>Guias do mesmo tema</h2>
+            <ul class="guia-relacionados-lista">
+              {guiasRelacionados.map(({ outro, termosComuns, mesmoHub }) => (
+                <li>
+                  <a href={`${outro.caminho}/`}>{outro.titulo}</a>
+                  <span class="small muted">
+                    {mesmoHub && hubRelacionado
+                      ? `Mesmo hub: ${hubRelacionado.nome}`
+                      : `Temas em comum: ${termosComuns.join(', ')}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section class="guia-secao">
           <h2>Fontes oficiais para conferência</h2>
           <ul class="source-list">
@@ -192,28 +241,17 @@ const jsonLd = {
                 <a href={fonte} target="_blank" rel="noopener noreferrer">
                   <Icon name="external-link" size={17} />
                   <span>
-                    <strong>{fonte.replace(/^https?:\/\//, '').replace(/\/.*$/, '')}</strong>
-                    <span>{fonte}</span>
+                    <strong>{rotuloFonte(fonte)}</strong>
                   </span>
+                  <span class="sr-only">(abre em nova aba)</span>
                 </a>
               </li>
             ))}
           </ul>
           <p class="small muted">
-            Publicado em <time datetime={guia.publicacao}>{formatarDataLonga(guia.publicacao)}</time> e
-            revisado em <time datetime={guia.revisao}>{dataRevisao}</time> por {autor.nome} —{' '}
-            {autor.registro} ({site.nome}). Se você identificar uma inconsistência, informe a WLF
-            pelo WhatsApp.
+            Se você identificar uma inconsistência neste guia, informe a WLF pelo WhatsApp.
           </p>
         </section>
-
-        <div class="guia-impressao no-print">
-          <button type="button" class="btn btn--outline btn--sm" data-imprimir-guia>
-            <Icon name="printer" size={16} />
-            Imprimir este guia
-          </button>
-          <a class="btn btn--ghost btn--sm" href="/guias">Voltar aos guias</a>
-        </div>
       </article>
 
       <aside class="guia-lateral no-print" aria-label="Próximos passos">
@@ -229,57 +267,44 @@ const jsonLd = {
           </a>
         </div>
 
-        <div class="card">
-          <h2 class="titulo-lateral">
-            <Icon name="sparkles" size={18} />
-            Dúvida sobre este guia?
-          </h2>
-          <p class="small">
-            O Assistente Fiscal consulta trechos versionados da base da WLF com fonte, data e limites
-            declarados.
-          </p>
-          <a class="btn btn--outline btn--sm btn--block" href={linkAssistente}>
-            Perguntar ao Assistente Fiscal
-            <Icon name="sparkles" size={15} />
-          </a>
-        </div>
-
-        <div class="card">
-          <h2 class="titulo-lateral">
-            <Icon name="target" size={18} />
-            Precisa de análise individualizada?
-          </h2>
-          <p class="small">
-            Conheça o escopo do {conteudo.plano.rotulo} e veja se faz sentido para o momento da sua
-            empresa.
-          </p>
-          <a class="btn btn--primary btn--sm btn--block" href={conteudo.plano.href}>
-            {conteudo.plano.rotulo}
-            <Icon name="arrow-right" size={15} />
-          </a>
-        </div>
-
-        <div class="card card--navy">
-          <h2 class="titulo-claro">Ficou com dúvida?</h2>
-          <p class="small" style="color: #b9c7da;">
-            A primeira conversa serve para entender o contexto e verificar se a WLF é o apoio
-            adequado — sem formulário longo e sem compromisso.
-          </p>
-          <CTAWhatsApp contexto="servicos" mensagem={mensagemWhats} rotulo="Falar com a WLF" variante="gold" bloco />
-        </div>
       </aside>
     </div>
   </section>
 
-  <CTABand
-    titulo="Quer transformar este guia em plano de ação?"
-    texto="A WLF avalia cadastro, documentos, preço e caixa da sua operação para priorizar o que precisa ser feito primeiro."
-    contexto="reforma"
-    mensagem={mensagemWhats}
-    rotulo="Conversar sobre meu cenário"
-    rotuloSecundario="Ver planos e prazos"
-    hrefSecundario="/servicos-e-planos"
-  />
+  <section class="section guia-cta-final no-print" aria-labelledby="guia-cta-titulo">
+    <div class="container">
+      <div class="card card--navy guia-cta-final__caixa">
+        <span class="eyebrow">Próximo passo</span>
+        <h2 id="guia-cta-titulo">Ficou uma dúvida deste guia para a sua operação?</h2>
+        <p>
+          Pesquise o tema com fontes na Pesquisa Tributária gratuita — ou, se a decisão depende
+          dos números da sua empresa, veja o escopo do {conteudo.plano.rotulo} e fale com a WLF
+          antes de decidir. A primeira conversa serve para entender o contexto, sem formulário
+          longo e sem compromisso.
+        </p>
+        <div class="btn-row guia-cta-final__acoes">
+          <a class="btn btn--gold btn--lg" href={linkAssistente}>
+            <Icon name="search" size={17} />
+            Abrir a Pesquisa Tributária
+          </a>
+          <a class="btn btn--ghost btn--lg" href={conteudo.plano.href}>
+            <Icon name="target" size={17} />
+            {conteudo.plano.rotulo}
+          </a>
+          <CTAWhatsApp
+            contexto="servicos"
+            mensagem={mensagemWhats}
+            rotulo="Falar com a WLF"
+            variante="ghost"
+            tamanho="lg"
+          />
+        </div>
+        <p class="small guia-cta-final__voltar">
+          <a href="/guias">Voltar a todos os guias</a>
+        </p>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <script>
@@ -332,14 +357,6 @@ const jsonLd = {
     border-radius: 12px;
   }
 
-  .guia-impressao {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--ice-200);
-  }
 
   .guia-lateral {
     display: grid;
@@ -360,10 +377,6 @@ const jsonLd = {
     flex: none;
   }
 
-  .titulo-claro {
-    color: var(--white);
-    font-size: 1rem;
-  }
 
   .guia-lateral .btn {
     margin-top: 0.5rem;
@@ -410,6 +423,36 @@ const jsonLd = {
       position: sticky;
       top: calc(var(--header-h) + 1.5rem);
     }
+  }
+
+  .guia-cta-final {
+    padding-top: 0;
+  }
+
+  .guia-cta-final__caixa {
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+
+  .guia-cta-final__caixa h2 {
+    color: var(--white);
+    margin-bottom: 0.65rem;
+  }
+
+  .guia-cta-final__caixa p {
+    color: #b9c7da;
+    max-width: 68ch;
+  }
+
+  .guia-cta-final__acoes {
+    margin-top: 1.25rem;
+  }
+
+  .guia-cta-final__voltar {
+    margin-top: 1rem;
+  }
+
+  .guia-cta-final__voltar a {
+    color: #b9c7da;
   }
 
   @media print {
