@@ -118,8 +118,8 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
 
     <div class="footer__aviso">
       <p>
-        <strong>Conteúdo informativo:</strong> não substitui orientação profissional. Confira
-        sempre a fonte original.
+        <strong>Conteúdo informativo.</strong> Não substitui apuração oficial nem orientação
+        profissional; confira sempre a fonte original.
       </p>
     </div>
 
@@ -141,7 +141,8 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
     var desktop = window.matchMedia('(min-width: 1024px)');
     var sincronizar = function () {
       document.querySelectorAll('.footer__grupo').forEach(function (grupo) {
-        grupo.open = desktop.matches;
+        if (desktop.matches) grupo.setAttribute('open', '');
+        else grupo.removeAttribute('open');
       });
     };
     sincronizar();
