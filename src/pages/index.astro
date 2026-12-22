@@ -218,9 +218,9 @@ const faqJsonLd = {
   </section>
 
 
-  <section class="section">
+  <section class="section" id="ja-tem-contador">
     <div class="container home-compra">
-      <header class="section-header section-header--center">
+      <header class="section-header section-header--center home-contador-destaque">
         <span class="eyebrow">Antes de contratar</span>
         <h2>Já tem contador? Ótimo. A WLF não substitui o seu contador.</h2>
         <p class="lead">Seu contador cuida da rotina. A WLF faz a revisão que a rotina não deixa ele fazer: procurar cadastro errado, crédito perdido e risco escondido, e entregar o que corrigir primeiro para vocês executarem.</p>
@@ -579,6 +579,10 @@ const faqJsonLd = {
     .planos-atalhos { gap: 0.45rem; margin-bottom: 1rem; }
     .planos-atalhos__item { padding: 0.6rem 0.25rem; font-size: 0.78rem; }
   }
+  .home-contador-destaque { max-width: 860px; margin: 0 auto 1.6rem; padding: 1.6rem 1.4rem; border: 1px solid var(--ice-200); border-top: 4px solid var(--navy-900); border-radius: var(--radius-lg); background: var(--ice-50); }
+  .home-contador-destaque h2 { color: var(--navy-900); }
+  .home-contador-destaque .lead { margin-bottom: 0; }
+  @media (max-width: 560px) { .home-contador-destaque { padding: 1.25rem 1rem; } }
   .home-compra__passos { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; max-width: 860px; margin: 0 auto; padding: 0; list-style: none; }
   .home-compra__passos li { display: flex; gap: .8rem; align-items: flex-start; padding: 1rem; border: 1px solid var(--ice-200); border-radius: var(--radius-lg); background: var(--ice-50); }
   .home-compra__passos li > span { flex: 0 0 auto; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--navy-900); color: #fff; font-weight: 800; }

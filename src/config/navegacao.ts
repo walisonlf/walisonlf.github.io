@@ -17,7 +17,7 @@ export type GrupoNavegacao = {
 export const navegacaoPrincipal: GrupoNavegacao[] = [
   { rotulo: 'Diagnóstico Reforma 2027', href: '/diagnostico-reforma-2027/' },
   { rotulo: 'Consultoria', href: '/consultoria-fiscal/' },
-  { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal/' },
+  { rotulo: 'Planos e preços', href: '/servicos-e-planos/' },
   {
     rotulo: 'Ferramentas',
     itens: [
