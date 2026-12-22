@@ -11,7 +11,7 @@ export const etapasMetodo: EtapaMetodo[] = [
   {
     numero: '01',
     nome: 'Levantar',
-    resumo: 'Conhecer a operação como ela realmente funciona.',
+    resumo: 'Olhamos suas notas, seu cadastro e seu sistema como eles são hoje.',
     descricao:
       'Antes de apontar qualquer risco, é preciso entender o que a empresa faz, como emite, como compra, como registra e quem decide. O levantamento olha para documentos, cadastros, sistemas e processos — não apenas para o que está declarado.',
     itens: [
@@ -21,12 +21,12 @@ export const etapasMetodo: EtapaMetodo[] = [
       'Rotina da equipe fiscal, contábil e de TI.',
       'Regime tributário, benefícios e particularidades da operação.',
     ],
-    entrega: 'Base de dados organizada e entendimento compartilhado da operação.',
+    entrega: 'A gente entende onde o problema pode estar.',
   },
   {
     numero: '02',
     nome: 'Priorizar',
-    resumo: 'Separar o que é ruído do que realmente importa.',
+    resumo: 'Separamos o problema grave do detalhe que pode esperar.',
     descricao:
       'Um diagnóstico útil não entrega uma lista infinita de erros. Ele classifica o que foi encontrado por gravidade, recorrência e impacto potencial, para que a empresa saiba onde agir primeiro.',
     itens: [
@@ -36,12 +36,12 @@ export const etapasMetodo: EtapaMetodo[] = [
       'Distinção entre erro pontual, falha de cadastro e falha de processo.',
       'Priorização do que afeta a Reforma Tributária e o curto prazo.',
     ],
-    entrega: 'Mapa de riscos com critérios explícitos e prioridades defensáveis.',
+    entrega: 'Você sabe o que atacar primeiro.',
   },
   {
     numero: '03',
     nome: 'Decidir',
-    resumo: 'Transformar dados em informação executiva.',
+    resumo: 'Você decide com o problema e o custo explicados.',
     descricao:
       'A decisão precisa caber em uma reunião e sobreviver ao dia seguinte. Por isso, o resultado é apresentado em linguagem de gestão: o que está em jogo, quais são as opções, o que depende de cada área e o que acontece se nada for feito.',
     itens: [
@@ -51,12 +51,12 @@ export const etapasMetodo: EtapaMetodo[] = [
       'Cenários e trade-offs, sem promessa de resultado.',
       'Alinhamento com contabilidade, fiscal, TI e comercial.',
     ],
-    entrega: 'Relatório executivo, resumo de uma página e reunião de apresentação.',
+    entrega: 'Você recebe o relatório e a gente explica numa reunião.',
   },
   {
     numero: '04',
     nome: 'Agir',
-    resumo: 'Sair do diagnóstico com um plano executável.',
+    resumo: 'Sua equipe corrige com a gente conferindo se ficou certo.',
     descricao:
       'O plano organiza o que fazer nos próximos 30, 60 e 90 dias, com responsáveis, dependências e critérios de validação. A WLF identifica, orienta, prioriza e valida; a execução nos sistemas é da empresa, do contador ou do fornecedor do ERP.',
     itens: [
@@ -66,7 +66,7 @@ export const etapasMetodo: EtapaMetodo[] = [
       'Rodadas de validação pós-correção, quando contratadas.',
       'Acompanhamento dentro da janela contratada.',
     ],
-    entrega: 'Matriz de ação e critérios de validação das correções.',
+    entrega: 'Lista do que corrigir, com responsável e conferência final.',
   },
 ];
 

@@ -9,13 +9,13 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('reforço: home mostra o método próprio com a correção como diferencial', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Método WLF: do achado à correção validada/);
+  assert.match(home, /Como a WLF resolve, passo a passo/);
   assert.match(home, /etapasMetodo/);
   assert.match(home, /Correção orientada e validada/);
   assert.match(home, /Correção é o diferencial/);
   // Exemplo de achado sempre marcado como ilustrativo, sem dado de cliente.
-  assert.match(home, /Exemplo ilustrativo/);
-  assert.match(home, /sem dados de cliente/);
+  assert.match(home, /exemplo simplificado/i); assert.match(home, /Não é de nenhum cliente/);
+  assert.match(home, /Não é de nenhum cliente/);
 });
 
 test('reforço: hero ancora preço e ferramentas da home são nomeadas com resultado', () => {

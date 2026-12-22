@@ -16,7 +16,7 @@ test('planos: consenso do time sem exagero nem dado inventado', () => {
   assert.doesNotMatch(card, /linear-gradient\(180deg, rgba\(201, 165, 72/);
   assert.doesNotMatch(card, /variante=\{plano\.recomendado \? 'gold'/);
   assert.match(planos, /Recomendado para Lucro Real ou Presumido com operação interestadual, ICMS-ST, DIFAL ou créditos a avaliar\./);
-  assert.match(planos, /O valor final é definido após o diagnóstico, conforme o volume de itens/);
+  assert.match(planos, /O valor final é fechado por escrito antes de começar/);
   assert.match(card, /plano__prazo/);
   assert.match(card, /Sem compromisso · resposta em horário comercial/);
   for (const rel of ['src/pages/index.astro', 'src/pages/servicos-e-planos.astro']) {
