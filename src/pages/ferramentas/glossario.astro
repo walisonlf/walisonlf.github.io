@@ -39,12 +39,6 @@ function normalizar(texto: string): string {
   relacionados={['checklist-reforma-2027', 'checklist-erp-cadastro', 'radar-complexidade-operacional']}
 >
   <div class="wlf-tool">
-    <AutorAssinado
-      papel="Revisão"
-      publicadoEm={publicacaoGlossario}
-      revisadoEm={revisaoGlossario}
-      nota="Cada termo tem página própria com definição em linguagem simples, base oficial e links para guias e ferramentas relacionadas."
-    />
     <div class="tool-box">
       <h2 class="tool-box__titulo">Busque um termo</h2>
       <p class="tool-box__desc">
@@ -89,20 +83,12 @@ function normalizar(texto: string): string {
             data-categoria-termo={termo.categoria}
             data-busca={normalizar(`${termo.termo} ${termo.sigla ?? ''} ${termo.categoria} ${termo.definicao} ${termo.pratica} ${termo.exemplo}`)}
           >
-            <h3 class="termo__nome">
-              <a href={`/ferramentas/glossario/${termo.id}/`}>{termo.termo}</a>
-            </h3>
+            <h3 class="termo__nome">{termo.termo}</h3>
             {termo.sigla && <span class="termo__sigla">{termo.sigla}</span>}
             <p class="termo__definicao">{termo.definicao}</p>
             <p class="termo__pratica"><strong>Na prática:</strong> {termo.pratica}</p>
             <p class="termo__exemplo"><strong>Exemplo educativo:</strong> {termo.exemplo}</p>
             <p class="termo__relacao"><strong>Relação com a operação:</strong> {termo.relacao}</p>
-            <p class="termo__pagina">
-              <a class="link-arrow" href={`/ferramentas/glossario/${termo.id}/`}>
-                Abrir a página deste termo
-                <Icon name="arrow-right" size={14} />
-              </a>
-            </p>
             {termo.fonte && (
               <a
                 class="termo__fonte"
