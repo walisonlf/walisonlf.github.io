@@ -101,7 +101,7 @@ export const planos: Plano[] = [
       'Lista do que corrigir em 30, 60 e 90 dias, com responsável.',
       'Relatório explicado em linguagem simples e resumo de uma página.',
       'Explicação aplicada da Reforma Tributária em reunião de até 90 minutos.',
-      'Detalhe técnico conferido: até 150 produtos do cadastro, um mês de notas fiscais, arquivos que seu contador já gera (SPED Fiscal e, quando houver, EFD Contribuições), ICMS-ST, DIFAL, créditos de PIS/COFINS no Lucro Real e os códigos que definem o imposto (NCM, CEST, CFOP e cClassTrib).',
+      'Detalhe técnico conferido: até 150 produtos do cadastro, um mês de notas fiscais, arquivos que seu contador já gera (SPED Fiscal e, quando houver, EFD Contribuições), ICMS-ST, DIFAL, créditos de PIS/COFINS no Lucro Real e os códigos que definem o imposto de cada produto (NCM, CEST, CFOP e o código novo da Reforma, o cClassTrib).',
     ],
     naoInclui: [],
     cta: 'Quero o Diagnóstico Completo',
@@ -129,7 +129,7 @@ export const planos: Plano[] = [
       'Precisa de correção ilimitada ou parametrização ilimitada de ERP.',
       'Quer correção retroativa integral de todos os períodos anteriores.',
     ],
-    prazo: 'Definido junto com o plano de correção, após a entrega do diagnóstico.',
+    prazo: 'Janela de acompanhamento de 30 dias; as datas de cada etapa são fechadas por escrito no plano de correção, após a entrega do diagnóstico.',
     recomendado: false,
     criterioValorFinal:
       'O valor final é fechado por escrito antes de começar, conforme quantos produtos e frentes serão corrigidos. Sem conta surpresa depois.',
@@ -151,6 +151,12 @@ export const planos: Plano[] = [
   },
 ];
 
+export const pagamento = {
+  titulo: 'Como você paga',
+  texto:
+    'Pix, metade no início e metade na entrega, com nota fiscal. A proposta é fechada por escrito antes de começar: preço, prazo e o que está incluído. Nada começa no escuro.',
+};
+
 export const condicoesComerciais = [
   {
     titulo: 'Pagamento por Pix, com nota fiscal',
@@ -165,7 +171,7 @@ export const condicoesComerciais = [
   {
     titulo: 'Compromisso WLF de Entrega',
     texto:
-      'Se o relatório não contemplar o escopo contratado, a complementação será feita sem custo.',
+      'Se o relatório não contemplar o escopo contratado, a complementação será feita sem custo, com o novo prazo combinado por escrito com você.',
   },
   {
     titulo: 'Sem promessa de economia',
@@ -205,7 +211,7 @@ export type LinhaComparativa = {
 export const tabelaComparativa: LinhaComparativa[] = [
   { criterio: 'Para quem é', essencial: 'Primeiro retrato, com menor investimento', completo: 'Lucro Real ou Presumido com operação interestadual', correcao: 'Quem precisa executar e validar as correções' },
   { criterio: 'Investimento', essencial: 'R$ 990', completo: 'R$ 2.200', correcao: 'A partir de R$ 3.900' },
-  { criterio: 'Prazo após o recebimento dos arquivos', essencial: '3 a 5 dias úteis', completo: '5 a 7 dias úteis', correcao: 'Definido com o plano de correção' },
+  { criterio: 'Prazo após o recebimento dos arquivos', essencial: '3 a 5 dias úteis', completo: '5 a 7 dias úteis', correcao: 'Janela de 30 dias, datas fechadas por escrito no plano' },
   { criterio: 'Produtos do cadastro conferidos', essencial: 'Até 50 produtos', completo: 'Até 150 produtos', correcao: 'Até 150 produtos' },
   { criterio: 'Leitura de NF-e', essencial: 'Um mês', completo: 'Um mês', correcao: 'Um mês' },
   { criterio: 'SPED Fiscal', essencial: 'Leitura para sinais de risco', completo: true, correcao: true },

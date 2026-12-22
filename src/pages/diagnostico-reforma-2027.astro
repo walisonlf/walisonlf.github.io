@@ -7,6 +7,7 @@ import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import CTABand from '../components/CTABand.astro';
 import AgendarDiagnostico from '../components/AgendarDiagnostico.astro';
 import CtaTesteAB from '../components/CtaTesteAB.astro';
+import PagamentoPix from '../components/PagamentoPix.astro';
 import { planos, foraDoEscopo, condicoesComerciais } from '../config/planos';
 
 // Preço, prazo e escopo vêm da fonte única (src/config/planos.ts):
@@ -285,6 +286,7 @@ const faqJsonLd = {
           </details>
         ))}
       </div>
+      <PagamentoPix />
     </div>
   </section>
 
