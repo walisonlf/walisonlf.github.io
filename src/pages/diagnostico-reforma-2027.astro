@@ -5,6 +5,8 @@ import Icon from '../components/Icon.astro';
 import FAQ from '../components/FAQ.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import CTABand from '../components/CTABand.astro';
+import AgendarDiagnostico from '../components/AgendarDiagnostico.astro';
+import CtaTesteAB from '../components/CtaTesteAB.astro';
 import { planos, foraDoEscopo, condicoesComerciais } from '../config/planos';
 
 // Preço, prazo e escopo vêm da fonte única (src/config/planos.ts):
@@ -118,7 +120,7 @@ const faqJsonLd = {
     ]}
   >
     <div class="btn-row">
-      <CTAWhatsApp contexto="planoCompleto" rotulo="Quero o Diagnóstico Completo" variante="gold" tamanho="lg" />
+      <CtaTesteAB />
       <a class="btn btn--ghost btn--lg" href="/servicos-e-planos/">
         Comparar os três planos
         <Icon name="arrow-right" size={16} />
@@ -267,6 +269,8 @@ const faqJsonLd = {
       </aside>
     </div>
   </section>
+
+  <AgendarDiagnostico />
 
   <section class="section">
     <div class="container container--narrow">

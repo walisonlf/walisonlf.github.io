@@ -152,6 +152,11 @@ const grupos = [
             <a href="/politica-de-privacidade/">Política de Privacidade</a>.
           </span>
         </label>
+        {/* Honeypot anti-spam: invisível e fora da navegação por teclado. */}
+        <div class="checklist-gratuito__armadilha" aria-hidden="true">
+          <label for="checklist-website">Não preencha este campo</label>
+          <input id="checklist-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
         <p id="checklist-erro" class="checklist-gratuito__erro" role="alert" hidden></p>
         <button type="submit" class="btn btn--gold btn--lg" id="checklist-enviar" disabled>
           <Icon name="whatsapp" size={17} /> Confirmar pelo WhatsApp
@@ -185,6 +190,9 @@ const grupos = [
   const consentimento = document.querySelector<HTMLInputElement>('#checklist-consentimento');
   const enviar = document.querySelector<HTMLButtonElement>('#checklist-enviar');
   const erro = document.querySelector<HTMLElement>('#checklist-erro');
+  const armadilha = document.querySelector<HTMLInputElement>('#checklist-website');
+  const inicioFormulario = Date.now();
+  const TEMPO_MINIMO_MS = 3000;
 
   if (form && nome && email && empresa && consentimento && enviar && erro) {
     const emailValido = (valor: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor.trim());
@@ -199,6 +207,14 @@ const grupos = [
 
     form.addEventListener('submit', (evento) => {
       evento.preventDefault();
+      // Anti-spam sem captcha: honeypot preenchido ou envio em menos de
+      // 3 segundos indica robô; pessoa de verdade nem percebe a regra.
+      if ((armadilha && armadilha.value) || Date.now() - inicioFormulario < TEMPO_MINIMO_MS) {
+        erro.textContent =
+          'Não foi possível abrir o WhatsApp agora. Aguarde alguns segundos, confira os dados e tente de novo.';
+        erro.hidden = false;
+        return;
+      }
       if (enviar.disabled) {
         erro.textContent = 'Confira nome, e-mail válido e a autorização de contato para continuar.';
         erro.hidden = false;
@@ -266,6 +282,13 @@ const grupos = [
   .checklist-gratuito__consentimento input {
     margin-top: 0.25rem;
     flex: none;
+  }
+  .checklist-gratuito__armadilha {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
   .checklist-gratuito__erro {
     color: #b3261e;

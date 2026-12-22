@@ -45,6 +45,20 @@ export const mensagensWhatsApp = {
     'Olá, WLF. Quero organizar meus documentos fiscais (NF-e, SPED, EFD) para me preparar para a Reforma Tributária. Vi o módulo de impacto do site e quero conversar sobre o Diagnóstico Essencial.',
   impactoGovernanca:
     'Olá, WLF. Preciso estruturar a governança fiscal da minha empresa para a Reforma Tributária (IBS/CBS). Vi o módulo de impacto do site e quero conversar sobre o plano Completo com Correção Assistida.',
+  // Agendamento da conversa inicial: a mensagem real é montada pelo
+  // formulário (regime, faixa, ERP e janela) e viaja no fragmento (#t=);
+  // esta é a mensagem padrão de quem chega sem o formulário.
+  agendamentoDiagnostico:
+    'Olá! Quero agendar a conversa inicial sobre o Diagnóstico Reforma 2027 da WLF. Podem me passar as janelas disponíveis em dias úteis?',
+  parceiroComercial:
+    'Olá! Vi a página de parceria comercial da WLF e gostaria de conversar sobre o teste de 90 dias como parceiro comercial (30% dos contratos que eu trouxer).',
+  // Teste A/B do CTA do diagnóstico: mesma conversa e mesma mensagem nas
+  // duas variantes; muda só o rótulo do botão. Contextos separados para a
+  // medição /ir/whatsapp/ contar cada variante sem cookie nem identificador.
+  ctaDiagnosticoA:
+    'Olá! Tenho interesse no Plano Diagnóstico Completo Reforma 2027 (R$ 2.200) e gostaria de saber como iniciar.',
+  ctaDiagnosticoB:
+    'Olá! Tenho interesse no Plano Diagnóstico Completo Reforma 2027 (R$ 2.200) e gostaria de saber como iniciar.',
 } as const;
 
 export type ContextoWhatsApp = keyof typeof mensagensWhatsApp;
