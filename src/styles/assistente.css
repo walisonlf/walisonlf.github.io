@@ -1625,3 +1625,79 @@
   padding-top: 0.7rem;
   border-top: 1px solid var(--line);
 }
+
+/* Pesquisa Tributária simplificada (2026-12-22): pergunta primeiro,
+   privacidade recolhida, IA/externa depois do resultado e análises,
+   XML, SPED e dossiê em "Opções avançadas". Nenhuma função removida. */
+.assistente-plataforma > details {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 14px);
+  background: var(--surface, #fff);
+  padding: clamp(1rem, 2.8vw, 1.7rem);
+}
+.assistente-privacidade-linha {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 1rem 0 0;
+  color: var(--ink-600);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.assistente-privacidade-linha svg { flex: none; color: var(--navy-600); }
+.assistente-privacidade-detalhes { margin-top: 0.6rem; }
+.assistente-privacidade-detalhes > summary,
+.assistente-filtros-detalhes > summary,
+.assistente-opcoes-resultado > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--navy-800);
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.assistente-consulta .assistente-pergunta {
+  min-height: 7.5rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+.assistente-opcoes-resultado {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+.assistente-opcoes-resultado__intro {
+  margin: 0 0 1rem;
+  color: var(--ink-600);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.assistente-avancado > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: grid;
+  gap: 0.15rem;
+  list-style-position: outside;
+}
+.assistente-avancado__titulo {
+  color: var(--navy-900);
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  font-weight: 800;
+}
+.assistente-avancado__descricao { color: var(--ink-600); font-size: 0.9rem; }
+.assistente-avancado__corpo {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+.assistente-avancado__corpo > section {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 14px);
+  padding: clamp(1rem, 2.8vw, 1.7rem);
+}
+.assistente-filtros-detalhes { margin: 0.5rem 0; }
+@media (max-width: 640px) {
+  .assistente-consulta .assistente-pergunta { font-size: 1rem; }
+  .assistente-form__acoes .btn--primary { width: 100%; justify-content: center; }
+}

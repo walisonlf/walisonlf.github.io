@@ -114,6 +114,21 @@ test('Segurança · IA opcional com consentimento separado e envio mínimo', () 
   assert.ok(SCRIPT_ASSISTENTE.includes('body: JSON.stringify({ consulta })'));
   assert.ok(SCRIPT_ASSISTENTE.includes('pesquisaConsentimento?.checked'));
 });
+
+test('Pesquisa Tributária · pergunta primeiro e avançado recolhido', () => {
+  const pergunta = PAGINA_ASSISTENTE.indexOf('Faça sua pergunta');
+  const resultado = PAGINA_ASSISTENTE.indexOf('data-assistente-resultado');
+  const ia = PAGINA_ASSISTENTE.indexOf('data-assistente-ia-consentimento');
+  const avancado = PAGINA_ASSISTENTE.indexOf('Opções avançadas');
+  const atividades = PAGINA_ASSISTENTE.indexOf('data-assistente-atividade');
+  assert.ok(pergunta > -1 && pergunta < resultado, 'A pergunta deve vir antes do resultado.');
+  assert.ok(resultado < ia, 'A autorização de IA deve ficar depois do resultado.');
+  assert.ok(avancado > -1 && avancado < atividades, 'As atividades devem ficar dentro de Opções avançadas.');
+  assert.match(PAGINA_ASSISTENTE, /Como funciona a privacidade/);
+  assert.match(PAGINA_ASSISTENTE, /data-assistente-xml/);
+  assert.match(PAGINA_ASSISTENTE, /data-assistente-sped/);
+});
+
 test('Pesquisa Tributária · permite guardar referências públicas no dossiê local', () => {
   assert.match(PAGINA_ASSISTENTE, /data-assistente-dossie-status/);
   assert.match(SCRIPT_ASSISTENTE, /adicionarFonteDossie/);
