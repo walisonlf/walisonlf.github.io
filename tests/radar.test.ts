@@ -24,7 +24,7 @@ import {
   motivoForaDoEscopo,
   pareceFiscal,
 } from '../radar/lib/classify.mjs';
-import { idNoticia, indexarEstado } from '../radar/lib/store.mjs';
+import { idNoticia, indexarEstado, montarCorpoMarkdown } from '../radar/lib/store.mjs';
 import { CATEGORIAS, FORA_DO_ESCOPO, RELEVANCIAS, fontes } from '../radar/sources.config.mjs';
 
 const fonteRss = {
@@ -534,6 +534,34 @@ test('store: idNoticia é estável, seguro e inclui data', () => {
   assert.match(id, /^2026-12-14-noticia-com-acentuacao-e-simbolos-[a-f0-9]{8}$/);
   assert.equal(idNoticia({ ...noticia }), id);
   assert.notEqual(idNoticia({ ...noticia, url: 'https://exemplo.gov.br/outra' }), id);
+});
+
+test('store: corpo Markdown distingue conteúdo jornalístico da Agência Brasil e análise jurídica da ConJur', () => {
+  const agencia = montarCorpoMarkdown({
+    naturezaFonte: 'analise_jornalistica',
+    fonte: 'Agência Brasil — Economia',
+    url: 'https://agenciabrasil.ebc.com.br/economia/noticia/exemplo',
+    origemResumo: 'automatico',
+    resumo: 'Análise jornalística da Agência Brasil sobre tema tributário.',
+    confirmacaoOficial: 'A Agência Brasil é fonte jornalística complementar e não confirma obrigação tributária.',
+  });
+  assert.match(agencia, /Conteúdo jornalístico complementar/);
+  assert.match(agencia, /Fonte jornalística/);
+  assert.match(agencia, /Agência Brasil/);
+  assert.doesNotMatch(agencia, /ConJur/);
+
+  const conjur = montarCorpoMarkdown({
+    naturezaFonte: 'analise_juridica',
+    fonte: 'ConJur — Tributário',
+    url: 'https://conjur.com.br/exemplo',
+    origemResumo: 'automatico',
+    resumo: 'Análise jurídica da ConJur sobre tema tributário.',
+    confirmacaoOficial: 'A ConJur é fonte de análise jurídica complementar.',
+  });
+  assert.match(conjur, /Análise jurídica complementar/);
+  assert.match(conjur, /Fonte da análise/);
+  assert.match(conjur, /ConJur/);
+  assert.doesNotMatch(conjur, /Agência Brasil/);
 });
 
 test('store: indexarEstado monta conjuntos de URL e título', () => {
