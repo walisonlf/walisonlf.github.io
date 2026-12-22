@@ -165,6 +165,44 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
       </p>
     </section>
 
+
+    <section class="tool-box" aria-labelledby="indices-bcb-titulo">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo" id="indices-bcb-titulo">
+            Índices de referência fiscal — Banco Central (SGS)
+          </h2>
+          <p class="tool-box__desc">
+            SELIC, IPCA e CDI aparecem aqui só como <strong>contexto de atualização
+            monetária e juros</strong> em temas fiscais. Não é painel financeiro nem
+            cálculo oficial de correção: quem define índice, período e fórmula é a
+            norma de cada débito, crédito ou contrato.
+          </p>
+          <p class="small muted" data-bcb-status aria-live="polite">
+            Fonte: Banco Central do Brasil (SGS, sem chave). Carregando últimos valores…
+          </p>
+        </div>
+        <span class="tool-box__contador">3 séries</span>
+      </div>
+      <div class="feriados-lista">
+        <article class="feriado-card">
+          <p class="feriado-card__data"><strong>SELIC diária</strong><span class="badge badge--info">SGS 11</span></p>
+          <h3 data-bcb-valor="11">—</h3>
+          <p class="small muted" data-bcb-detalhe="11">Referência de juros em débitos e créditos fiscais federais.</p>
+        </article>
+        <article class="feriado-card">
+          <p class="feriado-card__data"><strong>IPCA mensal</strong><span class="badge badge--info">SGS 433</span></p>
+          <h3 data-bcb-valor="433">—</h3>
+          <p class="small muted" data-bcb-detalhe="433">Referência de atualização monetária quando a norma prevê IPCA.</p>
+        </article>
+        <article class="feriado-card">
+          <p class="feriado-card__data"><strong>CDI diário</strong><span class="badge badge--info">SGS 12</span></p>
+          <h3 data-bcb-valor="12">—</h3>
+          <p class="small muted" data-bcb-detalhe="12">Referência contratual comum em parcelamentos e financiamentos.</p>
+        </article>
+      </div>
+    </section>
+
     <section class="tool-box" aria-labelledby="feriados-titulo">
       <div class="tool-box__cabecalho">
         <div>
@@ -285,6 +323,55 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
     } catch {
       aviso.textContent =
         'Conferência de datas: fonte pública indisponível agora; vale a lista legal acima e a Agenda Tributária oficial do mês.';
+    }
+  })();
+
+
+  // Índices BCB SGS (SELIC 11, IPCA 433, CDI 12): cache local de 6h;
+  // se a API falhar, mostra o último valor guardado com aviso.
+  void (async () => {
+    const status = document.querySelector<HTMLElement>('[data-bcb-status]');
+    const CHAVE = 'wlf-bcb-sgs-v1';
+    const TTL = 6 * 60 * 60 * 1000;
+    type Registro = { obtidoEm: number; valores: Record<string, { dataReferencia: string; valor: number }> };
+    const lerCache = (): Registro | null => {
+      try {
+        const bruto = localStorage.getItem(CHAVE);
+        return bruto ? (JSON.parse(bruto) as Registro) : null;
+      } catch { return null; }
+    };
+    const mostrar = (registro: Registro, rotulo: string) => {
+      for (const [codigo, item] of Object.entries(registro.valores)) {
+        const el = document.querySelector<HTMLElement>(`[data-bcb-valor="${codigo}"]`);
+        const detalhe = document.querySelector<HTMLElement>(`[data-bcb-detalhe="${codigo}"]`);
+        const unidade = codigo === '433' ? '% no mês' : '% ao dia';
+        if (el) el.textContent = `${item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} ${unidade}`;
+        if (detalhe) detalhe.textContent += ` Referência: ${item.dataReferencia}.`;
+      }
+      if (status) status.textContent = `Fonte: Banco Central do Brasil (SGS, sem chave) · status: ${rotulo}. Contexto fiscal apenas — não é cálculo oficial de correção.`;
+    };
+    const cache = lerCache();
+    if (cache && Date.now() - cache.obtidoEm < TTL) { mostrar(cache, 'cache local'); return; }
+    try {
+      const { SERIES_BCB_FISCAIS, lerUltimoValorBcb, urlSerieBcbSgs } =
+        await import('../../lib/ferramentas/apis-publicas-fiscais');
+      const valores: Registro['valores'] = {};
+      for (const serie of SERIES_BCB_FISCAIS) {
+        const resposta = await fetch(urlSerieBcbSgs(serie.codigo), {
+          signal: AbortSignal.timeout(8000),
+          headers: { accept: 'application/json' },
+        });
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        const lido = lerUltimoValorBcb(await resposta.json());
+        if (!lido) throw new Error('formato inesperado');
+        valores[String(serie.codigo)] = lido;
+      }
+      const registro: Registro = { obtidoEm: Date.now(), valores };
+      try { localStorage.setItem(CHAVE, JSON.stringify(registro)); } catch { /* sem cache */ }
+      mostrar(registro, 'ao vivo');
+    } catch {
+      if (cache) mostrar(cache, 'último valor em cache (API fora do ar agora)');
+      else if (status) status.textContent = 'Fonte: Banco Central do Brasil (SGS). Índices indisponíveis agora; nenhum valor foi inventado. Tente novamente mais tarde.';
     }
   })();
 

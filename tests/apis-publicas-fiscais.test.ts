@@ -12,8 +12,12 @@ import {
   divergenciasFeriadosApi,
   domingoDePascoa,
   feriadosFiscaisDoAno,
+  lerBaseNcmSiscomex,
   lerProposicoesCamara,
+  lerUltimoValorBcb,
   urlFeriadosBrasilApi,
+  urlSerieBcbSgs,
+  URL_NCM_SISCOMEX_JSON,
   urlProposicoesFiscaisCamara,
 } from '../src/lib/ferramentas/apis-publicas-fiscais.ts';
 
@@ -152,4 +156,43 @@ test('páginas: feriados com fallback legal e proposições rotuladas como propo
     'utf8',
   );
   assert.match(cnae, /buscarJsonComCache/);
+});
+
+
+test('NCM Siscomex: lê JSON oficial e rejeita base parcial', () => {
+  assert.equal(
+    URL_NCM_SISCOMEX_JSON,
+    'https://portalunico.siscomex.gov.br/classif/api/publico/nomenclatura/download/json',
+  );
+  const nomenclaturas = Array.from({ length: 9500 }, (_, i) => ({
+    Codigo: String(10000000 + i),
+  }));
+  const base = lerBaseNcmSiscomex({
+    Data_Ultima_Atualizacao_NCM: 'Vigente em 22/12/2026',
+    Ato: 'Resolução Gecex nº 948/2026',
+    Nomenclaturas: nomenclaturas,
+  });
+  assert.equal(base?.totalCodigos, 9500);
+  assert.equal(base?.vigenciaTexto, 'Vigente em 22/12/2026');
+  assert.equal(
+    lerBaseNcmSiscomex({ Data_Ultima_Atualizacao_NCM: 'x', Ato: 'y', Nomenclaturas: [{ Codigo: '84713012' }] }),
+    null,
+  );
+  assert.equal(lerBaseNcmSiscomex(null), null);
+});
+
+test('BCB SGS: só séries fiscais permitidas e último valor válido', () => {
+  assert.equal(
+    urlSerieBcbSgs(11),
+    'https://api.bcb.gov.br/dados/serie/bcdata.sgs.11/dados/ultimos/1?formato=json',
+  );
+  assert.match(urlSerieBcbSgs(433), /bcdata\.sgs\.433/);
+  assert.match(urlSerieBcbSgs(12), /bcdata\.sgs\.12/);
+  assert.throws(() => urlSerieBcbSgs(1));
+  assert.deepEqual(lerUltimoValorBcb([{ data: '18/12/2026', valor: '0.050788' }]), {
+    dataReferencia: '18/12/2026',
+    valor: 0.050788,
+  });
+  assert.equal(lerUltimoValorBcb([{ data: 'x', valor: 'y' }]), null);
+  assert.equal(lerUltimoValorBcb([]), null);
 });

@@ -307,3 +307,104 @@ export async function buscarJsonComCache<T>(
     throw erro;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* NCM — JSON oficial do Portal Único Siscomex (sem chave)             */
+/* ------------------------------------------------------------------ */
+
+export const URL_NCM_SISCOMEX_JSON =
+  'https://portalunico.siscomex.gov.br/classif/api/publico/nomenclatura/download/json';
+
+export interface BaseNcmSiscomex {
+  codigos: string[];
+  vigenciaTexto: string;
+  ato: string;
+  totalCodigos: number;
+}
+
+/**
+ * Lê o JSON público oficial da NCM. Exige lista plausível (>= 9.000 códigos
+ * de 8 dígitos) para nunca trocar a base local por resposta parcial.
+ * Existência do código não confirma classificação nem incidência IBS/CBS/IS.
+ */
+export function lerBaseNcmSiscomex(resposta: unknown): BaseNcmSiscomex | null {
+  if (!resposta || typeof resposta !== 'object' || Array.isArray(resposta)) return null;
+  const dados = resposta as Record<string, unknown>;
+  const lista = dados.Nomenclaturas;
+  const vigenciaTexto =
+    typeof dados.Data_Ultima_Atualizacao_NCM === 'string'
+      ? dados.Data_Ultima_Atualizacao_NCM.trim()
+      : '';
+  const ato = typeof dados.Ato === 'string' ? dados.Ato.trim() : '';
+  if (!Array.isArray(lista) || !vigenciaTexto || !ato) return null;
+  const codigos = new Set<string>();
+  for (const item of lista) {
+    const bruto =
+      item && typeof item === 'object'
+        ? (item as Record<string, unknown>).Codigo
+        : null;
+    if (typeof bruto !== 'string') continue;
+    const digitos = bruto.replace(/\D+/g, '');
+    if (digitos.length === 8) codigos.add(digitos);
+  }
+  if (codigos.size < 9000) return null;
+  const ordenados = [...codigos].sort();
+  return { codigos: ordenados, vigenciaTexto, ato, totalCodigos: ordenados.length };
+}
+
+/* ------------------------------------------------------------------ */
+/* Banco Central SGS — índices de referência fiscal (sem chave)        */
+/* ------------------------------------------------------------------ */
+
+export interface SerieBcbFiscal {
+  codigo: 11 | 12 | 433;
+  nome: string;
+  unidade: string;
+  usoFiscal: string;
+}
+
+export const SERIES_BCB_FISCAIS: SerieBcbFiscal[] = [
+  {
+    codigo: 11,
+    nome: 'SELIC diária',
+    unidade: '% ao dia',
+    usoFiscal: 'referência de juros em débitos e créditos fiscais federais',
+  },
+  {
+    codigo: 433,
+    nome: 'IPCA — variação mensal',
+    unidade: '% no mês',
+    usoFiscal: 'referência de atualização monetária quando a norma prevê IPCA',
+  },
+  {
+    codigo: 12,
+    nome: 'CDI diário',
+    unidade: '% ao dia',
+    usoFiscal: 'referência contratual comum em parcelamentos e financiamentos',
+  },
+];
+
+export function urlSerieBcbSgs(codigo: number): string {
+  if (!SERIES_BCB_FISCAIS.some((serie) => serie.codigo === codigo)) {
+    throw new Error(`Série BCB fora da lista fiscal permitida: ${codigo}`);
+  }
+  return `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${codigo}/dados/ultimos/1?formato=json`;
+}
+
+export interface ValorSerieBcb {
+  dataReferencia: string;
+  valor: number;
+}
+
+export function lerUltimoValorBcb(resposta: unknown): ValorSerieBcb | null {
+  if (!Array.isArray(resposta) || resposta.length === 0) return null;
+  const ultimo = resposta[resposta.length - 1] as Record<string, unknown> | null;
+  if (!ultimo || typeof ultimo !== 'object') return null;
+  const data = typeof ultimo.data === 'string' ? ultimo.data.trim() : '';
+  const valor =
+    typeof ultimo.valor === 'string' || typeof ultimo.valor === 'number'
+      ? Number(String(ultimo.valor).replace(',', '.'))
+      : NaN;
+  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(data) || !Number.isFinite(valor)) return null;
+  return { dataReferencia: data, valor };
+}

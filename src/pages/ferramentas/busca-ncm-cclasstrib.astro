@@ -16,13 +16,13 @@ const totalNcm = NCM_OFICIAL.totalCodigos.toLocaleString('pt-BR');
 <FerramentaLayout
   ferramenta={ferramenta}
   premissas={[
-    `A busca de NCM usa os ${totalNcm} códigos de 8 dígitos da tabela oficial vigente no Portal Único Siscomex (${NCM_OFICIAL.vigenciaTexto}, ${NCM_OFICIAL.ato}), já versionada neste site.`,
+    `A busca de NCM tenta primeiro o JSON oficial público do Portal Único Siscomex (sem chave); se a fonte não responder, usa os ${totalNcm} códigos de 8 dígitos já versionados neste site (${NCM_OFICIAL.vigenciaTexto}, ${NCM_OFICIAL.ato}). O resultado mostra fonte, vigência e status da base usada.`,
     `A busca de cClassTrib e CST usa a tabela oficial ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao} do Portal DF-e SVRS (${CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCClassTrib} códigos cClassTrib e ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCst} CST), também versionada neste site.`,
-    'Tudo roda no navegador: o texto digitado não é enviado a nenhum servidor. A lista de códigos NCM é baixada deste próprio site somente na primeira busca de NCM.',
+    'O código digitado não é enviado a nenhum servidor: a busca baixa a tabela oficial completa (ou a cópia versionada deste site) e confere localmente, no seu navegador.',
   ]}
   limitacoes={[
     'A base de NCM versionada traz somente os códigos, sem a descrição de cada um: a busca confirma existência e lista códigos por prefixo, mas não diz o que o código significa nem classifica o seu produto.',
-    'Existir na tabela não significa que o NCM ou o cClassTrib é o correto para a operação: classificação fiscal depende do produto, da operação e da legislação aplicável, com análise humana.',
+    'Existir na tabela não confirma a classificação correta do produto nem incidência de IBS, CBS ou Imposto Seletivo: classificação e incidência dependem do produto, da operação e da legislação aplicável, com análise humana.',
     'Tabelas oficiais são atualizadas por atos novos. Confira a vigência indicada e a fonte oficial antes de parametrizar ERP ou documento fiscal.',
   ]}
   revisao="2026-12-22"
@@ -76,7 +76,7 @@ const totalNcm = NCM_OFICIAL.totalCodigos.toLocaleString('pt-BR');
       <div class="tool-resultado" data-ncm-resultado hidden aria-live="polite">
         <div class="resultado-topo">
           <span class="resultado-topo__rotulo">Resultado na tabela oficial de NCM</span>
-          <span class="resultado-topo__data">{NCM_OFICIAL.vigenciaTexto}</span>
+          <span class="resultado-topo__data" data-ncm-vigencia>{NCM_OFICIAL.vigenciaTexto}</span>
         </div>
         <p data-ncm-resumo></p>
         <ul class="ncm-codigos" data-ncm-lista></ul>
@@ -177,6 +177,12 @@ const totalNcm = NCM_OFICIAL.totalCodigos.toLocaleString('pt-BR');
         </div>
       </details>
       <p class="small muted">
+        Atualização automática via Conformidade Fácil (Receita/SVRS, com certificado
+        digital): preparada e aguardando fluxo seguro do certificado — ainda não ativa.
+        Até lá, vale a tabela oficial versionada abaixo, com vigência exibida. CST/cClassTrib
+        exibido não confirma enquadramento da operação sem análise.
+      </p>
+      <p class="small muted">
         Total na tabela versionada: {CCLASS_TRIB.length} códigos cClassTrib. Origem, hash e
         limitações em <a href="/fontes-e-tabelas/">Fontes e tabelas oficiais</a>.
       </p>
@@ -204,18 +210,48 @@ const totalNcm = NCM_OFICIAL.totalCodigos.toLocaleString('pt-BR');
   const resumoNcm = document.querySelector<HTMLElement>('[data-ncm-resumo]');
   const listaNcm = document.querySelector<HTMLUListElement>('[data-ncm-lista]');
   const notaNcm = document.querySelector<HTMLElement>('[data-ncm-nota]');
-  let codigosNcm: string[] | null = null;
+  let baseNcm: { codigos: string[]; rotuloFonte: string; vigencia: string } | null = null;
+  const vigenciaNcm = document.querySelector<HTMLElement>('[data-ncm-vigencia]');
 
   async function carregarCodigosNcm(): Promise<string[]> {
-    if (codigosNcm) return codigosNcm;
+    if (baseNcm) return baseNcm.codigos;
+    // 1) JSON oficial público do Siscomex (sem chave), com cache de 24h.
+    try {
+      const { buscarJsonComCache, lerBaseNcmSiscomex, URL_NCM_SISCOMEX_JSON } =
+        await import('../../lib/ferramentas/apis-publicas-fiscais');
+      const resultado = await buscarJsonComCache(URL_NCM_SISCOMEX_JSON, {
+        ttlMs: 24 * 60 * 60 * 1000,
+        timeoutMs: 15000,
+        validar: lerBaseNcmSiscomex,
+      });
+      const status =
+        resultado.origem === 'api'
+          ? 'ao vivo'
+          : resultado.origem === 'cache'
+            ? 'cache desta sessão'
+            : 'cache vencido (fonte fora do ar)';
+      baseNcm = {
+        codigos: resultado.dados.codigos,
+        rotuloFonte: `Fonte: Portal Único Siscomex (JSON oficial, ${status}) · ${resultado.dados.totalCodigos.toLocaleString('pt-BR')} códigos · ${resultado.dados.ato}.`,
+        vigencia: resultado.dados.vigenciaTexto,
+      };
+      return baseNcm.codigos;
+    } catch {
+      // 2) Fallback: base local versionada neste site.
+    }
     const resposta = await fetch('/dados/ncm-codigos.json');
     if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
     const dados = (await resposta.json()) as { codigos?: unknown };
     if (!Array.isArray(dados.codigos)) throw new Error('formato inesperado');
-    codigosNcm = dados.codigos.filter(
+    const codigos = dados.codigos.filter(
       (item): item is string => typeof item === 'string' && /^\d{8}$/.test(item),
     );
-    return codigosNcm;
+    baseNcm = {
+      codigos,
+      rotuloFonte: `Fonte: base local versionada neste site (Siscomex fora do ar agora) · ${codigos.length.toLocaleString('pt-BR')} códigos.`,
+      vigencia: vigenciaNcm?.textContent ?? '',
+    };
+    return baseNcm.codigos;
   }
 
   formNcm?.addEventListener('submit', async (evento) => {
@@ -258,10 +294,12 @@ const totalNcm = NCM_OFICIAL.totalCodigos.toLocaleString('pt-BR');
         );
       }
       if (notaNcm) {
+        if (vigenciaNcm && baseNcm) vigenciaNcm.textContent = baseNcm.vigencia;
         notaNcm.textContent =
-          resultado.totalPrefixo > resultado.prefixo.length
-            ? `Mostrando os primeiros ${resultado.prefixo.length} de ${resultado.totalPrefixo.toLocaleString('pt-BR')} códigos. Refine o prefixo para estreitar a lista. A tabela versionada não traz descrições.`
-            : 'A tabela versionada traz somente os códigos, sem descrições.';
+          `${baseNcm?.rotuloFonte ?? ''} Existência do código não confirma classificação correta nem incidência IBS/CBS/IS. ` +
+          (resultado.totalPrefixo > resultado.prefixo.length
+            ? `Mostrando os primeiros ${resultado.prefixo.length} de ${resultado.totalPrefixo.toLocaleString('pt-BR')} códigos. Refine o prefixo para estreitar a lista.`
+            : 'A busca confirma existência; descrições ficam na fonte oficial.');
       }
     } catch {
       if (statusNcm) {
