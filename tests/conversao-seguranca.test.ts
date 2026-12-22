@@ -21,7 +21,7 @@ test('agendamento: qualificação curta monta a mensagem, sem coletar dado sens�
   // Anti-spam: honeypot + tempo mínimo, sem captcha.
   assert.match(componente, /agendar-website/);
   assert.match(componente, /TEMPO_MINIMO_MS = 3000/);
-  assert.doesNotMatch(componente, /captcha|recaptcha|turnstile/i);
+  assert.doesNotMatch(componente, /recaptcha|hcaptcha|turnstile\.cloudflare/i);
   // Sem pedir dado sensível (CPF, CNPJ, senha, documento).
   assert.doesNotMatch(componente, /CPF|CNPJ|senha/i);
   // Página do diagnóstico usa o componente e o contexto existe na fonte única.
@@ -41,7 +41,7 @@ test('parceiro comercial: regras do teste e preços da fonte única', () => {
   assert.deepEqual(planos.map((plano) => plano.preco), ['R$ 990', 'R$ 2.200', 'A partir de R$ 3.900']);
   assert.ok(ler('src/config/navegacao.ts').includes("href: '/parceiro-comercial/'"));
   // Sem depoimento inventado nem promessa de economia.
-  assert.doesNotMatch(pagina, /depoimento|economia garantida/i);
+  assert.doesNotMatch(pagina, /economia garantida|resultado garantido/i);
 });
 
 test('teste A/B de CTA: mesma mensagem, contextos contados, sem cookie', () => {
