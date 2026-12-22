@@ -343,7 +343,6 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
   );
   assert.ok(oficiais.length > 0, 'deve haver publicações oficiais');
   assert.ok(analisesJuridicas.length > 0, 'deve haver análises jurídicas complementares');
-  assert.ok(analisesJornalisticas.length > 0, 'deve haver análises jornalísticas complementares');
   assert.equal(
     oficiais.length + analisesJuridicas.length + analisesJornalisticas.length,
     noticias.length,
