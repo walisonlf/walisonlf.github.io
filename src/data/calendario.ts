@@ -44,7 +44,7 @@ export const eventosCalendario: EventoCalendario[] = [
       'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Até 28/02/2027, permanecem exigíveis PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. A decisão tem eficácia imediata, mas foi proferida ad referendum do Plenário do STF; acompanhe o referendo e os atos complementares antes de parametrizar sistemas e apurações.',
     categoria: 'Reforma Tributária',
     status: 'regulamentacao',
-    fonteNome: 'STF — decisão de 21/12/2026 (noticiada pela Agência Brasil)',
+    fonteNome: 'Agência Brasil — homologação de acordo no STF em 21/12/2026',
     fonteUrl: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/toffoli-homologa-acordo-que-adia-reforma-tributaria-em-dois-meses',
     notaData: 'Data definida em decisão individual com eficácia imediata, pendente de referendo do Plenário do STF.',
     destaque: true,
