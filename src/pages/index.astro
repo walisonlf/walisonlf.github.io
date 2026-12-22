@@ -45,8 +45,8 @@ const faqJsonLd = {
         </p>
         <div class="btn-row home-hero-clean__acoes">
           <CTAWhatsApp contexto="diagnostico" rotulo="Conversar sobre minha empresa" variante="gold" tamanho="lg" />
-          <a class="btn btn--outline btn--lg" href="/consultoria-fiscal">
-            Conhecer a consultoria
+          <a class="btn btn--outline btn--lg" href="#planos">
+            Ver diagnósticos e planos
             <Icon name="arrow-right" size={17} />
           </a>
         </div>
@@ -57,8 +57,8 @@ const faqJsonLd = {
       </div>
 
       <aside class="home-hero-clean__painel" aria-label="O que a WLF entrega">
-        <span class="home-hero-clean__selo">Método WLF</span>
-        <h2>Clareza para saber o que fazer primeiro.</h2>
+        <span class="home-hero-clean__selo">Passo nº 1 · Diagnóstico fiscal</span>
+        <h2>Comece pelo diagnóstico: clareza para saber o que fazer primeiro.</h2>
         <ul>
           <li><span>01</span><div><strong>Entender a operação</strong><small>Documentos, cadastros e processos.</small></div></li>
           <li><span>02</span><div><strong>Identificar e priorizar riscos</strong><small>Fatos, hipóteses e impactos separados.</small></div></li>
@@ -83,10 +83,11 @@ const faqJsonLd = {
       <header class="section-header section-header--center">
         <span class="eyebrow">Como a WLF pode ajudar</span>
         <h2>Suporte fiscal ligado à realidade da sua empresa.</h2>
-        <p class="lead">Começamos pelo problema da operação e definimos um escopo de trabalho claro — sem pacote genérico e sem promessa de economia.</p>
+        <p class="lead">O passo nº 1 é o diagnóstico: começamos pelo problema da operação e definimos um escopo de trabalho claro — sem pacote genérico e sem promessa de economia. Reforma e processos entram como apoio, na ordem certa.</p>
       </header>
       <div class="grid grid-3 home-solutions">
-        <article class="card card--hover">
+        <article class="card card--hover card--passo-um">
+          <span class="home-passo-um__tag">Passo nº 1</span>
           <span class="icon-tile"><Icon name="check-circle" size={21} /></span>
           <h3>Diagnóstico fiscal</h3>
           <p>Análise de documentos, cadastros e rotinas para identificar divergências, riscos e pontos que merecem atenção.</p>
@@ -342,6 +343,18 @@ const faqJsonLd = {
   .home-trust__grid strong { color: var(--navy-900); font-size: .97rem; }
   .home-trust__grid span { color: var(--ink-500); font-size: .78rem; line-height: 1.4; }
   .home-solutions .card { display: flex; flex-direction: column; align-items: flex-start; }
+  .home-solutions .card--passo-um { border: 2px solid var(--gold-500); box-shadow: 0 18px 38px -28px rgba(10, 28, 54, 0.45); }
+  .home-passo-um__tag {
+    margin-bottom: .7rem;
+    padding: .28rem .65rem;
+    border-radius: 999px;
+    color: var(--navy-900);
+    background: var(--gold-100);
+    font-size: .74rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
   .home-solutions .link-arrow { margin-top: auto; padding-top: .9rem; }
   .home-steps {
     display: grid;

@@ -10,27 +10,24 @@ export type GrupoNavegacao = {
   itens?: ItemNavegacao[];
 };
 
+// Menu enxuto (auditoria 22/12/2026, M1): caminho principal na frente —
+// Consultoria, Ferramentas e Radar — e o restante agrupado em Conteúdo.
+// Nenhuma página saiu do ar; itens fora do menu seguem acessíveis pelas
+// páginas de Ferramentas/Conteúdo e pelo rodapé.
 export const navegacaoPrincipal: GrupoNavegacao[] = [
-  { rotulo: 'Central Fiscal', href: '/central-fiscal' },
   { rotulo: 'Consultoria', href: '/consultoria-fiscal' },
-  { rotulo: 'Reforma Tributária', href: '/reforma-tributaria' },
   {
     rotulo: 'Ferramentas',
     itens: [
       {
-        rotulo: 'Pesquisa e análise fiscal',
-        href: '/ferramentas/assistente-fiscal',
-        descricao: 'Consulte a base WLF e localize referências públicas com autorização.'
-      },
-      {
-        rotulo: 'Dossiê de pesquisa',
-        href: '/ferramentas/dossie-pesquisa',
-        descricao: 'Reúna fontes públicas e trechos selecionados em um documento local.'
-      },
-      {
         rotulo: 'Todas as ferramentas',
         href: '/ferramentas',
         descricao: 'Checklists, simuladores e organizadores gratuitos.',
+      },
+      {
+        rotulo: 'Pesquisa e análise fiscal',
+        href: '/ferramentas/assistente-fiscal',
+        descricao: 'Consulte a base WLF e localize referências públicas com autorização.',
       },
       {
         rotulo: 'Diagnóstico guiado',
@@ -42,25 +39,17 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         href: '/ferramentas/checklist-reforma-2027',
         descricao: 'Organize os pontos de preparação.',
       },
-      {
-        rotulo: 'Calculadora Split Payment',
-        href: '/ferramentas/calculadora-split-payment',
-        descricao: 'Simule o possível efeito no capital de giro.',
-      },
     ],
   },
+  { rotulo: 'Radar Tributário', href: '/radar-tributario' },
+  { rotulo: 'Reforma Tributária', href: '/reforma-tributaria' },
   {
     rotulo: 'Conteúdo',
     itens: [
       {
-        rotulo: 'Radar Tributário',
-        href: '/radar-tributario',
-        descricao: 'Publicações oficiais e análises identificadas separadamente.',
-      },
-      {
-        rotulo: 'Fontes e tabelas oficiais',
-        href: '/fontes-e-tabelas',
-        descricao: 'Proveniência, versão, hash e limitações das tabelas fiscais usadas.',
+        rotulo: 'Central Fiscal',
+        href: '/central-fiscal',
+        descricao: 'Ponto de partida para organizar a rotina fiscal.',
       },
       {
         rotulo: 'Central de Inteligência Fiscal',
@@ -78,14 +67,14 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Datas e marcos da transição.',
       },
       {
+        rotulo: 'Fontes e tabelas oficiais',
+        href: '/fontes-e-tabelas',
+        descricao: 'Proveniência, versão, hash e limitações das tabelas fiscais usadas.',
+      },
+      {
         rotulo: 'Casos práticos',
         href: '/casos-praticos',
         descricao: 'Situações fictícias para estudo.',
-      },
-      {
-        rotulo: 'Glossário fiscal',
-        href: '/ferramentas/glossario',
-        descricao: 'Termos e conceitos fiscais.',
       },
     ],
   },
@@ -104,22 +93,19 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     ],
   },
   {
-    titulo: 'Inteligência fiscal',
+    // Coluna enxuta (M1): só os atalhos mais usados. As demais páginas
+    // (casos, dossiê, hubs, segmentos, glossário, checklist) seguem no ar e
+    // acessíveis pelo menu e pelas páginas de Ferramentas/Conteúdo.
+    titulo: 'Ferramentas e conteúdo',
     itens: [
-      { rotulo: 'Central de Inteligência Fiscal', href: '/central-inteligencia-fiscal' },
-      { rotulo: 'Casos práticos demonstrativos', href: '/casos-praticos' },
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
       { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal' },
-      { rotulo: 'Dossiê de Pesquisa', href: '/ferramentas/dossie-pesquisa' },
       { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado' },
-      { rotulo: 'Guias abertos', href: '/guias' },
-      { rotulo: 'Hubs temáticos', href: '/hubs' },
-      { rotulo: 'Segmentos', href: '/segmentos' },
       { rotulo: 'Radar Tributário', href: '/radar-tributario' },
+      { rotulo: 'Guias abertos', href: '/guias' },
       { rotulo: 'Fontes e tabelas oficiais', href: '/fontes-e-tabelas' },
       { rotulo: 'Calendário tributário', href: '/calendario-tributario' },
-      { rotulo: 'Glossário fiscal', href: '/ferramentas/glossario' },
-      { rotulo: 'Checklist Reforma 2027', href: '/ferramentas/checklist-reforma-2027' },
+      { rotulo: 'Central de Inteligência Fiscal', href: '/central-inteligencia-fiscal' },
     ],
   },
   {
