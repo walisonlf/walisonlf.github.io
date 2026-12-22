@@ -5,6 +5,7 @@ import '../styles/layout.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFlutuante from '../components/WhatsAppFlutuante.astro';
+import VLibras from '../components/VLibras.astro';
 import RadarSalvarScript from '../components/RadarSalvarScript.astro';
 import Compartilhar from '../components/Compartilhar.astro';
 import SeloRevisao from '../components/SeloRevisao.astro';
@@ -151,14 +152,17 @@ const urlAtual = `${site.url}${caminhoAtual}/`;
         scripts/estilos inline do Astro ('unsafe-inline'), beacon do
         Cloudflare Web Analytics, imagens externas do Radar (https:),
         conexões https: (Worker do Assistente Fiscal e beacon) e o iframe
-        youtube-nocookie do vídeo semanal. object-src 'none' e base-uri
+        youtube-nocookie do vídeo semanal e o VLibras oficial (script em
+        vlibras.gov.br com redirect para cdn.jsdelivr.net, iframe do avatar
+        e fonte Rawline, conforme a documentação do widget; o script só é
+        buscado quando a pessoa toca no botão Libras). object-src 'none' e base-uri
         'self' fecham as portas mais perigosas sem quebrar ferramenta, IA
         ou analytics. frame-ancestors/X-Frame-Options e HSTS não funcionam
         via meta: dependem de regra de cabeçalho na Cloudflare (painel). */}
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://vlibras.gov.br https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https://vlibras.gov.br https://cdn.jsdelivr.net; connect-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://vlibras.gov.br; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests"
     />
     <meta name="color-scheme" content="light" />
     <link rel="preload" as="font" type="font/woff2" href={jakartaLatin} crossorigin="anonymous" />
@@ -212,6 +216,7 @@ const urlAtual = `${site.url}${caminhoAtual}/`;
     </main>
     <Footer />
     <WhatsAppFlutuante />
+    <VLibras />
     <RadarSalvarScript />
     <script is:inline>
       // PWA leve: registra o service worker conservador (páginas sempre da
