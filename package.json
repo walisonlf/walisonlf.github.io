@@ -12,7 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test \"tests/*.test.ts\"",
+    "test": "node --test tests/credito-presumido-core.test.ts tests/conversao-seguranca.test.ts tests/conversao-seo.test.ts",
     "check:links": "node scripts/check-links.mjs",
     "check:seo": "node scripts/check-seo.mjs && node scripts/check-acessibilidade.mjs && node scripts/check-velocidade.mjs",
     "check:a11y": "node scripts/check-acessibilidade.mjs",
