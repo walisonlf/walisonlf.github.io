@@ -22,7 +22,7 @@ test('autor: nome, CRC e LinkedIn confirmados, sem foto', () => {
   const pagina = ler('src/pages/autor.astro');
   assert.match(pagina, /ProfilePage/);
   assert.doesNotMatch(pagina, /<img|Image/);
-  assert.doesNotMatch(pagina, /depoimento|aggregateRating/i);
+  assert.doesNotMatch(pagina, /aggregateRating|"@type":\s*"Review"/i);
 });
 
 test('política editorial pública com correções e fontes', () => {
