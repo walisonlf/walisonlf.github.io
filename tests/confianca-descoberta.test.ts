@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-import { autorEditorial, feeds, politicaEditorial } from '../src/config/editorial.ts';
 import { guias } from '../src/data/guias.ts';
 import { ferramentas } from '../src/config/ferramentas.ts';
 import { gerarRssGuias } from '../src/lib/guias-rss.ts';
@@ -16,9 +15,12 @@ import {
 const ler = (caminho: string) => fs.readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8');
 
 test('autor: nome, CRC e LinkedIn confirmados, sem foto', () => {
-  assert.equal(autorEditorial.nome, 'Walison Leopoldino Ferreira');
-  assert.equal(autorEditorial.registro, 'CRC MG-132497/O');
-  assert.match(autorEditorial.linkedin, /linkedin\.com\/in\/walison-ferreira/);
+  // editorial.ts importa site.ts (import.meta.env do Astro): conferir como texto.
+  const editorial = ler('src/config/editorial.ts');
+  assert.match(editorial, /CRC MG-132497\/O/);
+  assert.match(editorial, /nome: site\.responsavel/);
+  assert.match(ler('src/config/site.ts'), /responsavel: 'Walison Leopoldino Ferreira'/);
+  assert.match(ler('src/config/site.ts'), /linkedin\.com\/in\/walison-ferreira/);
   const pagina = ler('src/pages/autor.astro');
   assert.match(pagina, /ProfilePage/);
   assert.doesNotMatch(pagina, /<img|Image/);
@@ -30,7 +32,7 @@ test('política editorial pública com correções e fontes', () => {
   for (const trecho of ['Fontes: oficial primeiro', 'Correções', 'frescor', 'não promete']) {
     assert.match(pagina, new RegExp(trecho, 'i'), `política sem: ${trecho}`);
   }
-  assert.match(politicaEditorial.revisao, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(ler('src/config/editorial.ts'), /revisao: '\d{4}-\d{2}-\d{2}'/);
 });
 
 test('RSS dos guias: itens com link canônico e data de revisão', () => {
@@ -44,8 +46,9 @@ test('RSS dos guias: itens com link canônico e data de revisão', () => {
     assert.ok(xml.includes(`https://wlfsolucoesfiscais.online${guia.caminho}/`), guia.caminho);
   }
   assert.equal((xml.match(/<item>/g) ?? []).length, guias.length);
-  assert.ok(feeds.some((feed) => feed.href === '/guias/rss.xml'));
-  assert.ok(feeds.some((feed) => feed.href === '/radar-tributario/rss.xml'));
+  const editorial = ler('src/config/editorial.ts');
+  assert.ok(editorial.includes("href: '/guias/rss.xml'"));
+  assert.ok(editorial.includes("href: '/radar-tributario/rss.xml'"));
 });
 
 test('compartilhar: links leves sem SDK', () => {

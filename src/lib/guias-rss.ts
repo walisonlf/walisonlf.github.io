@@ -4,7 +4,7 @@
  * leitor de feed mostrar frescor real — nunca a data do deploy.
  */
 
-import { escaparXml } from './compartilhamento';
+import { escaparXml } from './compartilhamento.ts';
 
 export interface GuiaRss {
   titulo: string;
