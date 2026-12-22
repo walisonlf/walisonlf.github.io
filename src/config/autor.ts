@@ -21,7 +21,7 @@ export const assinaturaAutor = `${autor.nome} — ${autor.registro}`;
  * JSON-LD Person consistente em guias, notícias do Radar e glossário.
  * Sem `image`: a autoridade vem de nome, registro e perfil público.
  */
-export const jsonLdAutor = {
+export const jsonLdAutor: Record<string, unknown> = {
   '@type': 'Person',
   '@id': `${site.url}/sobre/#autor`,
   name: autor.nome,
@@ -34,4 +34,4 @@ export const jsonLdAutor = {
   url: autor.url,
   sameAs: [autor.linkedin],
   worksFor: { '@id': `${site.url}/#organizacao` },
-} as const;
+};
