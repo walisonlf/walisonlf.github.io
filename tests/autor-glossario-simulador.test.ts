@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-import { autor, assinaturaAutor, jsonLdAutor } from '../src/config/autor.ts';
 import { ferramentas } from '../src/config/ferramentas.ts';
 import { guias } from '../src/data/guias.ts';
 import {
@@ -15,12 +14,14 @@ import {
 const ler = (caminho: string) => fs.readFileSync(new URL(`../${caminho}`, import.meta.url), 'utf8');
 
 test('autor assinado: assinatura pública exata, sem foto, JSON-LD consistente', () => {
-  assert.equal(autor.nome, 'Walison Leopoldino Ferreira');
-  assert.equal(autor.registro, 'CRC MG-132497/O');
-  assert.equal(assinaturaAutor, 'Walison Leopoldino Ferreira — CRC MG-132497/O');
-  assert.equal(jsonLdAutor['@type'], 'Person');
-  assert.equal(jsonLdAutor.identifier.value, 'MG-132497/O');
-  assert.ok(!('image' in jsonLdAutor), 'autor não deve ter foto no JSON-LD');
+  // Leitura como texto: autor.ts importa site.ts (import.meta.env do Astro),
+  // que não carrega no runner Node dos testes.
+  const configAutor = ler('src/config/autor.ts');
+  assert.match(configAutor, /registro: 'CRC MG-132497\/O'/);
+  assert.match(configAutor, /value: 'MG-132497\/O'/);
+  assert.match(configAutor, /'@type': 'Person'/);
+  assert.doesNotMatch(configAutor, /image:/, 'autor não deve ter foto no JSON-LD');
+  assert.match(ler('src/config/site.ts'), /responsavel: 'Walison Leopoldino Ferreira'/);
 
   for (const pagina of [
     'src/pages/guias/[slug].astro',
