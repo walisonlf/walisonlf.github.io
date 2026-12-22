@@ -1,7 +1,7 @@
 # Arquivo de notícias fora do escopo do Radar
 
-Estes arquivos foram retirados da exibição pública em 15/12/2026, durante a revisão
-editorial do Radar. Eles permanecem aqui para preservar o histórico e a rastreabilidade,
+Estes arquivos foram retirados da exibição pública em revisões editoriais do Radar
+(15/12/2026 e 22/12/2026). Eles permanecem aqui para preservar o histórico e a rastreabilidade,
 não são apagados e não entram em `src/content/news` — portanto, não aparecem no site,
 no feed RSS nem nos filtros.
 
@@ -14,7 +14,12 @@ alíquota, prazo ou procedimento com efeito na operação da empresa. Ficam fora
 - homenagens, selos, prêmios e notícias de estrutura interna;
 - apreensões, operações de fiscalização e notícias policiais sem alteração normativa;
 - publicações antigas fora da janela de três anos;
-- duplicidades do mesmo ato, mantendo a versão mais completa.
+- duplicidades do mesmo ato ou do mesmo fato, mantendo um item por fato — de
+  preferência o de fonte oficial ou o já publicado e corrigido;
+- proposta condicional superada por decisão posterior e reação/opinião de
+  entidades, sem regra, prazo ou obrigação nova;
+- pauta de pessoa física (restituição e malha fina do IRPF), que não muda a
+  operação fiscal da empresa.
 
 O bloqueio também foi incorporado ao coletor (`radar/lib/classify.mjs` e
 `radar/sources.config.mjs`). O `radar/state.json` mantém as URLs conhecidas para
@@ -34,3 +39,7 @@ evitar que os mesmos itens sejam recoletados.
 | 15/12/2026 | Comitê Gestor e Receita Federal informam ajuste temporário no retorno do Fechamento Mensal da DeRE | Aviso operacional sobre sistema, sem alteração de regra ou obrigação. |
 | 15/12/2026 | Operação Blefe apura indícios de crimes tributário e financeiro no setor de apostas online | Operação de fiscalização; não altera regra, prazo ou obrigação. |
 | 15/12/2026 | Receita Federal conclui Operação Panaceia com mais de R$ 2,5 bilhões em créditos tributários lançados | Operação de fiscalização; não altera regra, prazo ou obrigação. |
+| 19/12/2026 | Governo aceita aumentar período de testes da reforma tributária | Proposta condicional superada pela homologação de 21/12/2026 e duplicidade temática: o fato já estava publicado via CGIBS (oficial) e ConJur. |
+| 19/12/2026 | Setor produtivo elogia adiamento da reforma tributária pelo governo | Reação de entidades ao anúncio de 19/12, sem regra ou obrigação nova; superada pela homologação de 21/12/2026. |
+| 21/12/2026 | Toffoli homologa acordo que adia reforma tributária em dois meses | Duplicidade de fato: a homologação já estava publicada (ConJur, 21/12/2026), item corrigido com relevância Relevante e confirmação oficial da AGU. |
+| 22/12/2026 | Receita abre consulta a lote da malha fina do Imposto de renda | Fora do escopo: restituição de pessoa física (IRPF), sem efeito na operação da empresa; filtro do coletor corrigido. |

@@ -115,8 +115,15 @@ fidelidade ao texto da análise, mas o status nunca é promovido a confirmação
 
 O Radar prioriza regra, documento fiscal, obrigação, alíquota, prazo ou procedimento
 com efeito na operação. Eventos, reuniões, homenagens, apreensões, notícias
-institucionais sem norma nova, duplicidades e publicações com mais de três anos
-saem da exibição, mas não são apagados:
+institucionais sem norma nova, duplicidades, publicações com mais de três anos,
+proposta condicional superada por decisão posterior, reação/opinião de entidades
+e pauta de pessoa física (restituição/malha fina do IRPF) saem da exibição, mas
+não são apagados. Vale um item por fato: quando o mesmo fato chega por mais de
+uma fonte, fica o de fonte oficial ou o já publicado (corrigido, se preciso) e
+os demais vão para o arquivo. Item jornalístico não verificado não é publicado
+como fato; antes do merge, o fato é conferido em fonte oficial (STF, Fazenda,
+Receita Federal, CGIBS, Senado) e o que ainda depende de decisão pendente é
+registrado como pendente, sem afirmar resultado:
 
 1. mova o Markdown com `git mv src/content/news/<arquivo>.md radar/arquivo/noticias/`;
 2. registre data, título e motivo em `radar/arquivo/noticias/README.md`;

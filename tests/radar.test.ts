@@ -475,6 +475,59 @@ test('classify: reunião com ato normativo não é descartada pelo título', () 
   assert.equal(itemForaDoRadar({ titulo: 'Resolução CGIBS regulamenta obrigações do IBS' }), null);
 });
 
+test('classify: malha fina de pessoa física fica fora; homologação de acordo fica dentro', () => {
+  // Coleta de 22/12/2026 (PR #184): lote de restituição do IRPF entrou como
+  // "Legislação federal" porque o título não trazia "IRPF" nem "lote residual".
+  assert.ok(
+    itemForaDoRadar({
+      titulo: 'Receita abre consulta a lote da malha fina do Imposto de renda',
+    }),
+  );
+  assert.ok(
+    itemForaDoRadar({
+      titulo: 'Receita Federal abre consulta ao lote residual de restituição do IRPF 2026',
+    }),
+  );
+  // Homologação de acordo judicial que muda o cronograma não é pauta
+  // operacional de homologação de sistema.
+  assert.equal(
+    itemForaDoRadar({
+      titulo: 'Toffoli homologa acordo que adia reforma tributária em dois meses',
+    }),
+    null,
+  );
+  assert.ok(
+    itemForaDoRadar({
+      titulo: 'Comitê Gestor da NFS-e se reúne para homologar novas funcionalidades',
+    }),
+  );
+});
+
+test('classify: decisão que adia a cobrança é Relevante; reação ao adiamento, não', () => {
+  const fonte = { ...fonteRss, naturezaFonte: 'analise_jornalistica' };
+  const decisao = classificarItem(
+    {
+      titulo: 'Toffoli homologa acordo que adia reforma tributária em dois meses',
+      resumoOriginal: '',
+      publicadoEm: null,
+    },
+    fonte,
+  );
+  assert.equal(decisao.categoria, 'Reforma Tributária');
+  assert.equal(decisao.relevancia, 'Relevante');
+  assert.match(decisao.motivoRelevancia, /cronograma de cobrança/);
+
+  const reacao = classificarItem(
+    {
+      titulo: 'Setor produtivo elogia adiamento da reforma tributária pelo governo',
+      resumoOriginal: '',
+      publicadoEm: null,
+    },
+    fonte,
+  );
+  assert.equal(reacao.relevancia, 'Informativo');
+});
+
 test('classify: janela de três anos separa publicação antiga de recente', () => {
   const referencia = Date.parse('2026-12-15T12:00:00.000Z');
   assert.equal(foraDaJanelaTemporal({ publicadoEm: '2018-09-10T03:00:00.000Z' }, referencia), true);
