@@ -16,7 +16,7 @@ export const rotulosStatus: Record<StatusInformacao, string> = {
 };
 
 export const resumoReforma =
-  'A reforma tributária do consumo substitui ICMS, ISS, PIS e COFINS por dois tributos — IBS e CBS — e cria o Imposto Seletivo. A transição vai de 2026 a 2033. Para a empresa, o impacto começa antes da cobrança plena: cadastro, ERP, documentos fiscais, precificação, margem, caixa e processos precisam ser preparados.';
+  'A reforma tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS e cria o Imposto Seletivo. Em 21/12/2026, decisão individual do ministro Dias Toffoli homologou acordo com eficácia imediata, ad referendum do Plenário, para deslocar a cobrança efetiva de CBS, das novas alíquotas do IBS e do IS para 01/03/2027. Até 28/02/2027, permanece o regime tributário vigente em 31/12/2026. A decisão ainda depende de referendo do Plenário e de atos operacionais complementares. A preparação de cadastros, ERP, documentos, preços, margem e caixa continua necessária.';
 
 export const tributosReforma = [
   {
@@ -37,7 +37,7 @@ export const tributosReforma = [
     nome: 'Contribuição sobre Bens e Serviços',
     substitui: 'PIS e COFINS',
     descricao:
-      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 há fase de teste, com CBS de 0,9% e IBS de 0,1% em destaque informativo. A partir de 01/01/2027 o PIS e a Cofins são extintos e a CBS passa a ser cobrada. Para 2027, a alíquota-padrão é de 10,4% (alíquota de referência de 10,5% fixada para o exercício, reduzida em 0,1 ponto percentual). Para 2028, aplica-se a redução legal de 0,1 ponto percentual sobre a alíquota de referência do respectivo exercício; não se deve apresentar 10,4% como valor já fixado para 2028.',
+      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 houve fase de teste, com CBS de 0,9% e IBS de 0,1% em destaque informativo. Decisão individual de 21/12/2026, com eficácia imediata e pendente de referendo do Plenário do STF, homologou acordo para postergar a cobrança efetiva da CBS para 01/03/2027. Até 28/02/2027, permanecem exigíveis PIS/Pasep e Cofins, além dos demais tributos do regime vigente em 31/12/2026. A alíquota-padrão de referência da CBS para 2027 foi fixada em 10,5%, com redutor legal de 0,1 ponto percentual; a aplicação prática deve observar a decisão judicial e os atos complementares. Para 2028, não se deve repetir automaticamente o percentual de 2027.',
     pontos: [
       'Substitui PIS e COFINS.',
       'Modelo de não cumulatividade com regras próprias de crédito.',
@@ -66,7 +66,7 @@ export const cronogramaReforma = [
     titulo: 'Ano de teste',
     status: 'regulamentacao' as StatusInformacao,
     descricao:
-      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais, com compensação dos valores destacados na apuração de PIS/Cofins. É o período de adaptação de sistemas, cadastros e testes de emissão; a cobrança plena começa em 2027.',
+      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais. A decisão individual de 21/12/2026 prorrogou o período de testes para janeiro e fevereiro de 2027, mantendo nesse bimestre o regime tributário vigente em 31/12/2026. A cobrança efetiva de CBS, novas alíquotas do IBS e IS foi deslocada para 01/03/2027, pendente de referendo do Plenário do STF.',
     marcos: [
       'Novos campos e alíquotas de teste nos documentos fiscais.',
       'Adaptação de ERP, emissores e integrações.',
@@ -75,13 +75,13 @@ export const cronogramaReforma = [
   },
   {
     periodo: '2027',
-    titulo: 'CBS e Imposto Seletivo',
-    status: 'publicado' as StatusInformacao,
+    titulo: 'Adaptação e início efetivo em março',
+    status: 'regulamentacao' as StatusInformacao,
     descricao:
-      'Em 01/01/2027, PIS e Cofins são extintos e a CBS passa a ser cobrada; a alíquota-padrão de 10,4% está fixada para 2027, enquanto o percentual de 2028 depende da alíquota de referência aplicável ao exercício, reduzida em 0,1 ponto percentual. O Capítulo IV da Lei 15.588/2026, relativo ao Imposto Seletivo, produz efeitos a partir de 02/02/2027. O split payment tem implementação gradual, conforme os atos e as normas técnicas aplicáveis; não deve ser descrito como genericamente facultativo. Para os períodos de apuração de janeiro a outubro de 2027, o Ato Conjunto RFB/CGIBS nº 15/2026 estabelece regime transitório próprio de recolhimento estimado, distinto do split payment. ICMS e ISS continuam sendo cobrados.',
+      'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou, com eficácia imediata e ad referendum do Plenário do STF, acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Em janeiro e fevereiro de 2027 permanece o regime tributário vigente em 31/12/2026: PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS; o período será usado para continuidade dos testes e adaptação. A decisão ainda aguarda referendo do Plenário e atos complementares podem esclarecer obrigações acessórias e os efeitos sobre regimes transitórios já publicados. O Capítulo IV da Lei 15.588/2026 tem produção de efeitos legais prevista para 02/02/2027, mas a cobrança do IS foi postergada para 01/03/2027 pela decisão. O split payment continua sujeito à implementação gradual e às normas técnicas; não deve ser descrito como genericamente facultativo. O Ato Conjunto RFB/CGIBS nº 15/2026 foi publicado para períodos de apuração de janeiro a outubro de 2027; sua aplicação aos meses de janeiro e fevereiro deve ser conferida à luz da decisão e de atos complementares, sem presumir recolhimento de IBS/CBS nesse bimestre.',
     marcos: [
-      'PIS e Cofins extintos em 01/01/2027.',
-      'CBS-padrão de 10,4% em 2027: referência de 10,5% fixada pela Resolução do Senado nº 61/2026, reduzida em 0,1 p.p.',
+      'Cobrança efetiva da CBS, das novas alíquotas do IBS e do IS deslocada para 01/03/2027 por decisão individual de 21/12/2026, com eficácia imediata e pendente de referendo do Plenário do STF.',
+      'Até 28/02/2027, permanecem PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS, conforme decisão individual de 21/12/2026; a cobrança efetiva dos novos tributos está prevista para 01/03/2027, sujeita ao referendo do Plenário.',
       'Imposto Seletivo: o Capítulo IV da Lei 15.588/2026 produz efeitos a partir de 02/02/2027 (art. 40, III).',
       'NF-e/NFC-e: NT 2026.013 v1.00 prevê campos do IS em produção a partir de 02/02/2027 e regras de validação em produção a partir de 15/03/2027; cronograma técnico distinto da vigência legal.',
 
@@ -278,6 +278,11 @@ export const perguntasReforma = [
       '2026 é o ano de teste. Os documentos passam a destacar CBS e IBS com alíquotas reduzidas e informativas, e a empresa precisa adaptar sistemas, cadastros e testes. O valor destacado é compensado na apuração de PIS/COFINS, conforme as regras aplicáveis.',
   },
   {
+    pergunta: 'Quando começa a cobrança efetiva de CBS, IBS e Imposto Seletivo?',
+    resposta:
+      'Em 21/12/2026, o ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. A decisão tem eficácia imediata, mas foi proferida ad referendum do Plenário do STF. Até 28/02/2027, permanece o regime tributário vigente em 31/12/2026, com PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. Acompanhe o referendo e os atos complementares antes de parametrizar a operação.'
+  },
+  {
     pergunta: 'O split payment já está valendo?',
     resposta:
       'O split payment está previsto na LC 214/2025 e tem implementação gradual, conforme o escopo e os procedimentos estabelecidos nos atos e normas técnicas aplicáveis. Não se deve presumir facultatividade para toda operação. O calendário e as regras devem ser conferidos nas fontes oficiais.',
@@ -369,6 +374,11 @@ export const fontesOficiais = [
     nome: 'Ato Conjunto RFB/CGIBS nº 15/2026',
     url: 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141',
     descricao: 'Regime transitório de recolhimento da CBS e do IBS para períodos de apuração de janeiro a outubro de 2027.',
+  },
+  {
+    nome: 'STF — decisão sobre o adiamento da cobrança da Reforma Tributária (21/12/2026)',
+    url: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/toffoli-homologa-acordo-que-adia-reforma-tributaria-em-dois-meses',
+    descricao: 'Notícia sobre a homologação individual, com eficácia imediata e ad referendum do Plenário, do acordo que desloca a cobrança efetiva de CBS, IBS e IS para 01/03/2027; acompanhar o referendo e atos complementares.',
   },
   {
     nome: 'NF-e — Informe Técnico 2026.004 v1.00 (tabelas do Imposto Seletivo)',
