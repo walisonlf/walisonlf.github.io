@@ -189,12 +189,7 @@ const faqJsonLd = {
       <header class="section-header section-header--center">
         <span class="eyebrow">Diagnósticos e planos</span>
         <h2>Preço fechado, escopo claro.</h2>
-        <p class="lead">Preço, escopo e prazo fechados antes de começar. Contratou o Essencial e subiu de plano em até 30 dias? Os R$ 990 são abatidos. Análise assinada pelo responsável técnico da WLF.</p>
-        <ul class="planos-comparacao">
-          <li><strong>Itens analisados:</strong> até 50 no Essencial × até 150 críticos no Completo</li>
-          <li><strong>Correção acompanhada por 30 dias:</strong> só na Correção Assistida</li>
-          <li><strong>Abatimento:</strong> R$ 990 do Essencial ao subir de plano em até 30 dias</li>
-        </ul>
+        <p class="lead">Três diagnósticos, preço fechado. Subiu de plano em até 30 dias? Os R$ 990 do Essencial são abatidos.</p>
       </header>
       <nav class="planos-atalhos" aria-label="Comparar planos de relance">
         {planos.map((plano) => (
@@ -544,10 +539,11 @@ const faqJsonLd = {
   .planos-atalhos__item { display: flex; flex-direction: column; gap: 0.15rem; align-items: center; text-align: center; min-height: 44px; padding: 0.7rem 0.4rem; border: 1px solid var(--ice-200); border-radius: 14px; background: var(--white); color: var(--navy-900); text-decoration: none; font-size: 0.82rem; line-height: 1.3; }
   .planos-atalhos__item span { font-weight: 800; }
   .planos-atalhos__item--destaque { border: 1.5px solid var(--gold-500); background: rgba(201, 165, 72, 0.1); }
-  .planos-comparacao { list-style: none; margin: 1rem auto 0; padding: 0; max-width: 760px; display: grid; gap: 0.35rem; text-align: left; font-size: 0.92rem; color: var(--ink-600); }
   @media (max-width: 760px) {
-    .planos-home { display: grid; }
-    .planos-home #plano-completo { order: -1; }
+    .planos-home { display: grid; gap: 1rem; }
+    .planos-home :global(#plano-completo) { order: -1; }
+    .planos-atalhos { gap: 0.45rem; margin-bottom: 1rem; }
+    .planos-atalhos__item { padding: 0.6rem 0.25rem; font-size: 0.78rem; }
   }
   .home-centered-action { display: flex; justify-content: center; margin-top: 1.5rem; }
   .home-resources .card { height: 100%; }
