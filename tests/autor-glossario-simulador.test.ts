@@ -90,8 +90,8 @@ test('glossário: página própria por termo, termos da Reforma e relacionados',
 test('simulador IBS/CBS: entrada renomeada sem duplicar, estimativa e referência datada', () => {
   const simuladores = ferramentas.filter((f) => f.slug.includes('simulador'));
   assert.equal(simuladores.length, 1, 'não duplicar simulador');
-  assert.equal(simuladores[0].nomeCurto, 'Simulador IBS/CBS');
-  assert.match(simuladores[0].nome, /^Simulador IBS\/CBS/);
+  assert.equal(simuladores[0]?.nomeCurto, 'Simulador IBS/CBS');
+  assert.match(simuladores[0]?.nome ?? '', /^Simulador IBS\/CBS/);
 
   const pagina = ler('src/pages/ferramentas/simulador-cbs-ibs-margem.astro');
   assert.match(pagina, /estimativa, não uma apuração/i);
