@@ -55,6 +55,10 @@ for (const file of files) {
   const route = '/' + rel.replace(/index\.html$/, '').replace(/\/$/, '') + (rel === 'index.html' ? '' : '/');
   const $ = cheerio.load(fs.readFileSync(file, 'utf8'));
 
+  // /radar/ e redirect estatico (meta refresh) para /radar-tributario/:
+  // nao e pagina de conteudo acessivel, e passagem imediata.
+  if (route === '/radar/') continue;
+
   if ($('html').attr('lang') !== 'pt-BR') {
     erros.push(`${route}: html sem lang="pt-BR"`);
   }

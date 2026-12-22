@@ -27,7 +27,7 @@ const faqJsonLd = {
 <BaseLayout
   titulo="Consultoria fiscal em Contagem, BH e Betim | WLF Soluções Fiscais"
   tituloCompleto
-  descricao="Consultoria fiscal e Reforma Tributária para Lucro Real e Presumido. Diagnóstico, riscos e plano de ação com atendimento 100% online para todo o Brasil."
+  descricao="Empresa de consultoria fiscal e Reforma Tributária para Lucro Real e Presumido. A WLF levanta, prioriza e corrige: diagnóstico, riscos e plano de ação, 100% online para todo o Brasil."
   jsonLd={faqJsonLd}
 >
   <section class="home-hero-clean">
@@ -47,9 +47,9 @@ const faqJsonLd = {
         <span class="eyebrow">Consultoria fiscal · 100% online · todo o Brasil</span>
         <h1>Onde sua empresa corre risco no fiscal? <span>Descubra antes da Reforma de 2027.</span></h1>
         <p class="home-hero-clean__lead">
-          Para empresas do Lucro Real e do Lucro Presumido: analisamos cadastros, notas e
-          tributos, mostramos os riscos por gravidade e entregamos um plano de ação claro.
-          Com fonte oficial em cada achado.
+          Para empresas do Lucro Real e do Lucro Presumido: a WLF levanta, prioriza e
+          corrige. Analisamos cadastros, notas e tributos, mostramos os riscos por
+          gravidade e entregamos um plano de ação claro, com fonte oficial em cada achado.
         </p>
         <div class="btn-row home-hero-clean__acoes">
           <CTAWhatsApp contexto="diagnostico" rotulo="Pedir meu diagnóstico" variante="gold" tamanho="lg" />
@@ -82,9 +82,9 @@ const faqJsonLd = {
 
   <section class="home-trust" aria-label="Experiência e atendimento">
     <div class="container home-trust__grid">
-      <div><strong>15+ anos</strong><span>de experiência fiscal</span></div>
+      <div><strong>15+ anos</strong><span>de experiência fiscal do responsável técnico</span></div>
       <div><strong>CRC MG-132497/O</strong><span>responsável técnico identificado</span></div>
-      <div><strong>Correção é o diferencial</strong><span>o diagnóstico termina em plano orientado e validado</span></div>
+      <div><strong>Correção é o diferencial</strong><span>empresa CNPJ 70.790.875/0001-10 · plano orientado e validado</span></div>
       <div><strong>100% online</strong><span>base em Contagem, BH e Betim · todo o Brasil</span></div>
     </div>
   </section>
@@ -189,8 +189,21 @@ const faqJsonLd = {
       <header class="section-header section-header--center">
         <span class="eyebrow">Diagnósticos e planos</span>
         <h2>Preço fechado, escopo claro.</h2>
-        <p class="lead">Essencial R$ 990 · Completo Reforma 2027 R$ 2.200 · Completo + Correção Assistida a partir de R$ 3.900. O que entra, o que não entra e o prazo: tudo combinado antes de começar.</p>
+        <p class="lead">Preço, escopo e prazo fechados antes de começar. Contratou o Essencial e subiu de plano em até 30 dias? Os R$ 990 são abatidos. Análise assinada pelo responsável técnico da WLF.</p>
+        <ul class="planos-comparacao">
+          <li><strong>Itens analisados:</strong> até 50 no Essencial × até 150 críticos no Completo</li>
+          <li><strong>Correção acompanhada por 30 dias:</strong> só na Correção Assistida</li>
+          <li><strong>Abatimento:</strong> R$ 990 do Essencial ao subir de plano em até 30 dias</li>
+        </ul>
       </header>
+      <nav class="planos-atalhos" aria-label="Comparar planos de relance">
+        {planos.map((plano) => (
+          <a href={`#plano-${plano.id}`} class={plano.recomendado ? 'planos-atalhos__item planos-atalhos__item--destaque' : 'planos-atalhos__item'}>
+            <strong>{plano.nome.replace('Diagnóstico ', '')}{plano.recomendado ? ' ★' : ''}</strong>
+            <span>{plano.preco}</span>
+          </a>
+        ))}
+      </nav>
       <div class="grid grid-3 planos-home">
         {planos.map((plano) => <PlanCard plano={plano} compacto />)}
       </div>
@@ -247,8 +260,9 @@ const faqJsonLd = {
   <section class="section">
     <div class="container home-founder">
       <div>
-        <span class="eyebrow">Responsabilidade técnica</span>
-        <h2>Quem assina é quem analisa a sua empresa.</h2>
+        <span class="eyebrow">A empresa e quem assina</span>
+        <h2>Você contrata a WLF. Quem assina é quem analisa.</h2>
+        <p>A WLF Soluções Fiscais (CNPJ 70.790.875/0001-10) é a empresa que presta o serviço, com atendimento 100% online. A análise e a assinatura técnica são do responsável identificado abaixo — sem equipe inventada e sem terceirizar a conclusão.</p>
         <p class="home-founder__name">Walison Leopoldino Ferreira</p>
         <p>Consultor fiscal e tributário, CRC MG-132497/O, com mais de 15 anos de experiência em ICMS, ICMS-ST, DIFAL, PIS/Cofins, obrigações acessórias, SAP S/4HANA, Fiori e Tax One. Cada afirmação técnica com fonte oficial e data de revisão.</p>
         <p class="home-founder__links">
@@ -526,6 +540,15 @@ const faqJsonLd = {
   .home-exemplo__gravidade--alta { color: #7a1f1f; background: #fbe9e9; }
   .home-exemplo__gravidade--media { color: #7a5410; background: #fdf3dd; }
   .home-exemplo__gravidade--baixa { color: var(--navy-900); background: var(--ice-100, #eef3f9); }
+  .planos-atalhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0 auto 1.4rem; max-width: 760px; }
+  .planos-atalhos__item { display: flex; flex-direction: column; gap: 0.15rem; align-items: center; text-align: center; min-height: 44px; padding: 0.7rem 0.4rem; border: 1px solid var(--ice-200); border-radius: 14px; background: var(--white); color: var(--navy-900); text-decoration: none; font-size: 0.82rem; line-height: 1.3; }
+  .planos-atalhos__item span { font-weight: 800; }
+  .planos-atalhos__item--destaque { border: 1.5px solid var(--gold-500); background: rgba(201, 165, 72, 0.1); }
+  .planos-comparacao { list-style: none; margin: 1rem auto 0; padding: 0; max-width: 760px; display: grid; gap: 0.35rem; text-align: left; font-size: 0.92rem; color: var(--ink-600); }
+  @media (max-width: 760px) {
+    .planos-home { display: grid; }
+    .planos-home #plano-completo { order: -1; }
+  }
   .home-centered-action { display: flex; justify-content: center; margin-top: 1.5rem; }
   .home-resources .card { height: 100%; }
   .home-resource-card { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; }

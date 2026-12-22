@@ -116,6 +116,13 @@ for (const file of files) {
   // Rotas /ir/ sao paginas intermediarias de clique e /offline.html e a
   // pagina de reserva do PWA (ambas noindex, sem layout institucional):
   // exigem apenas lang, title e noindex.
+  // /radar/ e redirect estatico para /radar-tributario/ (meta refresh do Astro):
+  // nao e pagina de conteudo, so conferimos o destino.
+  if (pagina.route === '/radar/') {
+    const refresh = $('meta[http-equiv="refresh"]').attr('content') || '';
+    if (!refresh.includes('/radar-tributario/')) erros.push(`${pagina.route}: redirect sem destino /radar-tributario/`);
+    continue;
+  }
   if (pagina.route.startsWith('/ir/') || pagina.route === '/offline.html/') {
     if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
     if (!title) erros.push(`${pagina.route}: sem title`);

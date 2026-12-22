@@ -40,6 +40,9 @@ export default defineConfig({
   site: SITE_URL,
   trailingSlash: 'ignore',
   output: 'static',
+  redirects: {
+    '/radar': '/radar-tributario/',
+  },
   // Prefetch sob demanda: só links marcados com data-astro-prefetch, no hover.
   // Evita baixar dezenas de rotas só por estarem visíveis ou ao passar o mouse.
   prefetch: {
@@ -53,6 +56,7 @@ export default defineConfig({
         !['/404', '/ferramentas/diagnostico-guiado/relatorio', '/radar-tributario/reuniao'].some(
           (rota) => page.includes(rota),
         ) &&
+        new URL(page).pathname !== '/radar/' &&
         // Paginas intermediarias de clique (/ir/whatsapp/...) sao passagem
         // contada, nao conteudo: noindex e fora do sitemap.
         !new URL(page).pathname.startsWith('/ir/'),

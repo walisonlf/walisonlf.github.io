@@ -16,18 +16,19 @@ import {
 ---
 
 <BaseLayout
-  titulo="Sobre Walison Leopoldino Ferreira | WLF Soluções Fiscais"
+  titulo="Sobre a WLF Soluções Fiscais | Consultoria fiscal"
   tituloCompleto
-  descricao="Analista fiscal sênior com CRC ativo e mais de 15 anos de experiência: ICMS-ST, DIFAL, SPED/EFD, DCTF/ECF, SAP S/4HANA, Tax One e Reforma Tributária."
+  descricao="WLF Soluções Fiscais, CNPJ 70.790.875/0001-10: empresa de consultoria fiscal 100% online. Responsável técnico Walison Leopoldino Ferreira, CRC ativo, 15+ anos de experiência."
 >
   <PageHero
     eyebrow="Sobre a WLF"
     titulo="Experiência fiscal com linguagem de gestão."
-    lead="A WLF nasce para aproximar a operação, os sistemas e a decisão. O trabalho de Walison Leopoldino Ferreira, analista fiscal sênior, fundador e responsável técnico com CRC ativo e mais de 15 anos de rotina fiscal e tributária, combina leitura técnica, priorização e clareza sobre limites — sem transformar complexidade em marketing."
+    lead="A WLF Soluções Fiscais é uma empresa de consultoria fiscal que aproxima a operação, os sistemas e a decisão: a WLF levanta, prioriza e corrige. O responsável técnico é Walison Leopoldino Ferreira, analista fiscal sênior com CRC ativo e mais de 15 anos de rotina fiscal e tributária — leitura técnica, priorização e clareza sobre limites, sem transformar complexidade em marketing."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Sobre' }]}
     meta={[
-      { icone: 'shield', texto: 'CRC MG-132497/O ativo — fundador e responsável técnico' },
+      { icone: 'building', texto: 'CNPJ 70.790.875/0001-10 · empresa de consultoria fiscal' },
+      { icone: 'shield', texto: 'CRC MG-132497/O ativo — responsável técnico identificado' },
       { icone: 'clock', texto: 'Mais de 15 anos de atuação fiscal e tributária' },
       { icone: 'map-pin', texto: 'Contagem, Belo Horizonte e região metropolitana' },
       { icone: 'building', texto: 'Atendimento 100% online para todo o Brasil' },
@@ -47,7 +48,7 @@ import {
       <div class="stack">
         <div class="perfil-card">
           <div>
-            <span class="eyebrow">Fundador e responsável técnico</span>
+            <span class="eyebrow">Responsável técnico da WLF</span>
             <h2>{site.responsavel}</h2>
             <p class="perfil-card__cargo">Analista fiscal sênior · Consultor fiscal e tributário · CRC MG-132497/O</p>
             <p class="perfil-card__local">
@@ -89,6 +90,21 @@ import {
   </section>
 
   <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Dados da empresa</span>
+        <h2>Contratação com empresa, assinatura com responsável.</h2>
+        <p class="lead">
+          {site.razaoSocial} · CNPJ {site.cnpj} · {site.porte} · {site.estabelecimento}.
+          Atendimento 100% online para Contagem, Belo Horizonte, Betim e empresas de todo o
+          Brasil. A WLF não divulga endereço residencial; reuniões, envio de arquivos e
+          devolutivas acontecem pela internet.
+        </p>
+      </header>
+    </div>
+  </section>
+
+  <section class="section">
     <div class="container">
       <header class="section-header">
         <span class="eyebrow">Competências</span>
