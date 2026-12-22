@@ -195,6 +195,34 @@ const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
       </p>
     </section>
 
+
+    <div class="tool-box">
+      <h2 class="tool-box__titulo">Confira na calculadora oficial piloto da Receita</h2>
+      <p class="tool-box__desc">
+        Este simulador WLF é <strong>estimativa de cenário</strong> (preço, margem e premissas
+        suas). Para conferir o cálculo de uma operação concreta, use a
+        <strong>Calculadora de Tributos oficial piloto</strong> da Receita Federal, que aplica
+        as regras de CBS, IBS e Imposto Seletivo com memória de cálculo. É ambiente piloto:
+        resultado de teste e validação, não guia de pagamento.
+      </p>
+      <p class="small muted">
+        Conferência guiada: leve daqui preço/base, NCM ou NBS, CST e cClassTrib da operação,
+        município e data do fato gerador; compare alíquota, redução e valor com a estimativa
+        acima. Divergência geralmente é premissa ou enquadramento — não ajuste o preço sem
+        revisar a classificação.
+      </p>
+      <div class="linha-acoes">
+        <a class="btn btn--outline btn--sm" href="https://piloto-cbs.tributos.gov.br/servico/calculadora-consumo/calculadora/documentacao" target="_blank" rel="noopener noreferrer">
+          Abrir calculadora oficial piloto
+          <Icon name="external-link" size={15} />
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/ferramentas/busca-ncm-cclasstrib">
+          Conferir NCM e cClassTrib antes
+          <Icon name="arrow-right" size={15} />
+        </a>
+      </div>
+    </div>
+
     <div class="tool-box">
       <h2 class="tool-box__titulo">O que este simulador não resolve</h2>
       <p class="small muted">
