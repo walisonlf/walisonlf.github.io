@@ -112,6 +112,14 @@ for (const file of files) {
   };
   paginas.push(pagina);
 
+  // Rotas /ir/ sao paginas intermediarias de clique (redirecionamento
+  // noindex, sem layout institucional): exigem apenas lang, title e noindex.
+  if (pagina.route.startsWith('/ir/')) {
+    if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
+    if (!title) erros.push(`${pagina.route}: sem title`);
+    if (!noindex) erros.push(`${pagina.route}: página intermediária deveria estar noindex`);
+    continue;
+  }
   if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
   if ($('meta[name="viewport"]').length === 0) erros.push(`${pagina.route}: sem meta viewport`);
   if (!title) erros.push(`${pagina.route}: sem title`);
@@ -227,7 +235,7 @@ for (const file of files) {
       if (aria.length < 8) erros.push(`${pagina.route}: link social sem aria-label descritivo (${canal})`);
     });
   }
-  const whatsRodape = $('.site-footer a[href^="https://wa.me/"]');
+  const whatsRodape = $('.site-footer a[href^="https://wa.me/"], .site-footer a[href^="/ir/whatsapp/"]');
   if (whatsRodape.length !== 1) {
     erros.push(`${pagina.route}: rodapé deveria ter 1 CTA de WhatsApp (encontrados ${whatsRodape.length})`);
   }

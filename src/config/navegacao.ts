@@ -39,6 +39,11 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         href: '/ferramentas/checklist-reforma-2027/',
         descricao: 'Organize os pontos de preparação.',
       },
+      {
+        rotulo: 'Checklist gratuito da Reforma',
+        href: '/checklist-reforma-gratuito/',
+        descricao: 'Roteiro aberto para ler, imprimir e receber pelo e-mail.',
+      },
     ],
   },
   { rotulo: 'Radar Tributário', href: '/radar-tributario/' },
@@ -90,6 +95,8 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
       { rotulo: 'Precificação 2027', href: '/precificacao-2027/' },
       { rotulo: 'Método WLF', href: '/metodo-wlf/' },
       { rotulo: 'Serviços e Planos', href: '/servicos-e-planos/' },
+      { rotulo: 'Diagnóstico Reforma 2027', href: '/diagnostico-reforma-2027/' },
+      { rotulo: 'Região: Contagem, BH e Betim', href: '/regiao/' },
     ],
   },
   {
@@ -101,6 +108,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas/' },
       { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal/' },
       { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado/' },
+      { rotulo: 'Checklist gratuito da Reforma', href: '/checklist-reforma-gratuito/' },
       { rotulo: 'Radar Tributário', href: '/radar-tributario/' },
       { rotulo: 'Guias abertos', href: '/guias/' },
       { rotulo: 'Fontes e tabelas oficiais', href: '/fontes-e-tabelas/' },
