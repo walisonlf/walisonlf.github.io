@@ -57,7 +57,7 @@ export const planos: Plano[] = [
       'Olhamos um mês das suas notas e dos arquivos que seu contador já gera.',
       'Lista inicial dos problemas encontrados.',
       'Resumo simples do que foi achado.',
-      'Explicação geral da Reforma Tributária em reunião de 30 minutos.',
+      'Reunião de 30 minutos: o que a Reforma muda para uma empresa como a sua e o que olhar primeiro.',
       'Apresentação das prioridades identificadas.',
     ],
     naoInclui: [
@@ -74,7 +74,7 @@ export const planos: Plano[] = [
     preco: 'R$ 2.200',
     precoDetalhe: 'valor único',
     resumo:
-      'Análise aprofundada de cadastros, documentos fiscais e tributos, com mapa de riscos, estimativa de impactos e plano de ação para a transição.',
+      'O plano central da Reforma: efeito estimado em preço, margem e caixa, cadastro pronto ou não para IBS e CBS, e a lista do que corrigir em 30, 60 e 90 dias — com os outros problemas conferidos junto.',
     problema: 'Você vende para outros estados e não sabe como ficam preço, cadastro e caixa em 2027.',
     voceSaiCom: 'Problemas por ordem de importância, efeito estimado no preço e no caixa e o que corrigir primeiro.',
     paraQuemCurto: 'Operações interestaduais, ICMS-ST, DIFAL e créditos de PIS/COFINS.',
@@ -93,22 +93,15 @@ export const planos: Plano[] = [
     prazo: '5 a 7 dias úteis após o recebimento dos arquivos completos.',
     recomendado: true,
     motivoRecomendado:
-      'Recomendado para Lucro Real ou Presumido com operação interestadual, ICMS-ST, DIFAL ou créditos a avaliar.',
+      'Plano central para Lucro Real ou Presumido: impacto da Reforma em preço, crédito e caixa, com operação interestadual, ICMS-ST, DIFAL e créditos conferidos junto.',
     inclui: [
-      'Até 150 produtos do seu cadastro — os que mais vendem e os mais arriscados primeiro.',
-      'Um mês das suas notas fiscais.',
-      'Arquivos fiscais que seu contador já gera (SPED Fiscal).',
-      'Arquivo de PIS/Cofins, quando sua empresa tiver (EFD Contribuições).',
-      'Análise de ICMS-ST.',
-      'Análise de DIFAL.',
-      'Análise de créditos de PIS/COFINS no Lucro Real.',
-      'Conferência dos códigos do cadastro que definem o imposto de cada produto (NCM, CEST, CFOP e o código novo da Reforma, o cClassTrib).',
-      'Problemas separados do mais grave ao menor.',
-      'Efeito estimado na margem e no caixa, com as contas mostradas.',
-      'Relatório explicado em linguagem simples.',
-      'Resumo de uma página.',
+      'Efeito estimado da Reforma no preço, na margem e no caixa, com as contas mostradas e premissas explícitas.',
+      'Cadastro pronto ou não para IBS e CBS, produto a produto nos itens que mais vendem e nos mais arriscados.',
+      'Problemas separados do mais grave ao menor — Reforma primeiro, os de hoje conferidos junto.',
       'Lista do que corrigir em 30, 60 e 90 dias, com responsável.',
+      'Relatório explicado em linguagem simples e resumo de uma página.',
       'Explicação aplicada da Reforma Tributária em reunião de até 90 minutos.',
+      'Detalhe técnico conferido: até 150 produtos do cadastro, um mês de notas fiscais, arquivos que seu contador já gera (SPED Fiscal e, quando houver, EFD Contribuições), ICMS-ST, DIFAL, créditos de PIS/COFINS no Lucro Real e os códigos que definem o imposto de cada produto (NCM, CEST, CFOP e o código novo da Reforma, o cClassTrib).',
     ],
     naoInclui: [],
     cta: 'Quero o Diagnóstico Completo',
@@ -120,8 +113,8 @@ export const planos: Plano[] = [
     preco: 'A partir de R$ 3.900',
     precoDetalhe: 'escopo definido após o diagnóstico',
     resumo:
-      'Tudo do Diagnóstico Completo, somado a um plano de correção priorizado, orientação à equipe e validação das alterações ao longo de 30 dias.',
-    problema: 'Os problemas já foram identificados e falta corrigir com prioridade.',
+      'Tudo do Diagnóstico Completo, somado a um plano de correção priorizado, orientação à equipe e validação das alterações ao longo de 30 dias — para chegar em 2027 com cadastro e regras corrigidos e conferidos, não só diagnosticados.',
+    problema: 'Você já sabe onde está o problema e quer chegar na virada de 2027 com tudo corrigido e conferido.',
     voceSaiCom: 'Plano de correção priorizado, orientação à equipe e validação das alterações por 30 dias.',
     paraQuemCurto: 'Quem já sabe onde está o erro e precisa de correção orientada e validada.',
     indicadoPara:
@@ -231,7 +224,7 @@ export const tabelaComparativa: LinhaComparativa[] = [
   { criterio: 'Relatório executivo', essencial: 'Relatório resumido', completo: true, correcao: true },
   { criterio: 'Resumo de uma página', essencial: false, completo: true, correcao: true },
   { criterio: 'Matriz de ação 30/60/90 dias', essencial: false, completo: true, correcao: true },
-  { criterio: 'Reunião de explicação', essencial: '30 minutos, visão geral da Reforma', completo: 'Até 90 minutos, aplicada à operação', correcao: 'Diagnóstico + orientação e treinamento da equipe' },
+  { criterio: 'Reunião de explicação', essencial: '30 minutos: o que a Reforma muda para uma empresa como a sua', completo: 'Até 90 minutos, aplicada à operação', correcao: 'Diagnóstico + orientação e treinamento da equipe' },
   { criterio: 'Plano de correção priorizado', essencial: false, completo: false, correcao: true },
   { criterio: 'Regras de cadastro prontas para aplicação', essencial: false, completo: false, correcao: true },
   { criterio: 'Rodadas de validação pós-correção', essencial: false, completo: false, correcao: 'Até duas' },
@@ -242,7 +235,12 @@ export const perguntasPlanos = [
   {
     pergunta: 'Qual plano faz mais sentido para a minha empresa?',
     resposta:
-      'Depende do objetivo. O Diagnóstico Essencial dá um primeiro retrato com investimento menor. O Diagnóstico Completo Reforma 2027 aprofunda cadastros, tributos e impactos financeiros. A Correção Assistida é indicada quando a empresa já sabe que precisará de apoio para organizar e validar as correções. Na dúvida, converse com a WLF antes de contratar.',
+      'Se a dúvida é a Reforma — preço, crédito, caixa e cadastro em 2027 —, o plano central é o Diagnóstico Completo Reforma 2027 (R$ 2.200). O Essencial (R$ 990) é o primeiro olhar, com investimento menor, e o valor é abatido se você subir de plano em até 30 dias. A Correção Assistida (a partir de R$ 3.900) é para chegar em 2027 com as correções feitas e validadas. Na dúvida, converse com a WLF antes de contratar.',
+  },
+  {
+    pergunta: 'Preciso me preparar agora ou posso esperar 2027?',
+    resposta:
+      'A data honesta hoje: janeiro e fevereiro de 2027 são o período de teste, a cobrança nova está prevista para 01/03/2027 e ainda pode mudar por decisão do STF; ICMS e ISS reduzem gradualmente até 2033. Preço, cadastro e sistema se preparam antes da virada — deixar para corrigir com a cobrança já valendo é mais apertado e pode gerar documento errado e crédito perdido.',
   },
   {
     pergunta: 'O valor do Diagnóstico Essencial é abatido se eu contratar outro plano?',

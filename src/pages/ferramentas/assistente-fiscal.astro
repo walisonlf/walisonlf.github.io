@@ -61,7 +61,7 @@ const iaEndpoint = (() => {
   ferramenta={ferramenta}
   premissas={[
     pesquisaEndpoint
-      ? 'A consulta na base WLF é local, neste navegador. Pesquisa externa e IA são opcionais e só enviam o texto autorizado, uma vez por uso — detalhe recolhido abaixo da caixa de pergunta.'
+      ? 'Sua pergunta não fica salva; só sai daqui se você autorizar, uma vez por uso. A consulta na base WLF é local, neste navegador — detalhe recolhido abaixo da caixa de pergunta.'
       : 'A consulta e as análises de arquivos são executadas neste navegador. Nenhuma pergunta ou arquivo é enviado a serviços externos.',
     'Quando faltam dados, o assistente informa a pendência e não presume fato, alíquota, prazo, enquadramento ou direito a crédito.',
     'Os resultados são educativos, com fonte e limitação declaradas, e exigem validação profissional e conferência da legislação vigente.',
@@ -74,10 +74,11 @@ const iaEndpoint = (() => {
     <section class="assistente-hero" aria-labelledby="assistente-titulo">
       <span class="assistente-eyebrow">PESQUISA TRIBUTÁRIA</span>
       <h2 class="assistente-hero__titulo" id="assistente-titulo">
-        Pergunte. A gente busca nas fontes e mostra de onde veio.
+        Dúvida sobre a Reforma? Pergunte do seu jeito e confira a fonte.
       </h2>
       <p class="assistente-hero__lead">
-        Escreva sua dúvida em linguagem simples — um assunto por vez — e confira as fontes encontradas.
+        Preço, caixa, cadastro ou prazo da Reforma: escreva em linguagem simples, um assunto por
+        vez, e confira as fontes encontradas. Sua pergunta não fica salva; só sai daqui se você autorizar.
       </p>
     </section>
 
@@ -92,7 +93,7 @@ const iaEndpoint = (() => {
             class="input assistente-pergunta"
             rows="4"
             maxlength={LIMITE_PERGUNTA - 180}
-            placeholder="Ex.: O que é o IBS? Como ele afeta minha empresa?"
+            placeholder="Ex.: Split payment trava meu caixa?"
             aria-describedby="assistente-dica"
             required
             data-assistente-campo></textarea>
@@ -109,9 +110,10 @@ const iaEndpoint = (() => {
         <div class="assistente-exemplos-bloco">
           <span class="small muted">Experimente:</span>
           <div class="assistente-exemplos" role="group" aria-label="Sugestões de perguntas">
-            <button type="button" class="chip" data-assistente-exemplo="O que é o IBS e o que a LC 214/2025 disciplina?">O que é o IBS?</button>
-            <button type="button" class="chip" data-assistente-exemplo="Como conferir CST, CSOSN e cClassTrib no cadastro fiscal?">Conferir códigos fiscais</button>
-            <button type="button" class="chip" data-assistente-exemplo="Quais impactos da transição de IBS e CBS devo mapear em preço, margem, caixa e ERP?">Mapear impactos da Reforma</button>
+            <button type="button" class="chip" data-assistente-exemplo="PIS e COFINS acabam quando na Reforma Tributária?">PIS e COFINS acabam quando?</button>
+            <button type="button" class="chip" data-assistente-exemplo="O split payment pode travar o caixa da minha empresa?">Split payment trava meu caixa?</button>
+            <button type="button" class="chip" data-assistente-exemplo="Meu cadastro de produtos serve para IBS e CBS ou preciso revisar?">Meu cadastro serve para IBS e CBS?</button>
+            <button type="button" class="chip" data-assistente-exemplo="Vendo para outro estado: o que muda com a Reforma Tributária?">Vendo para outro estado, o que muda?</button>
           </div>
         </div>
 
@@ -177,13 +179,18 @@ const iaEndpoint = (() => {
           </ul>
         </details>
 
+        <p class="assistente-ponte-diagnostico" style="margin: 1rem 0;">
+          <strong>Isso vale para a sua empresa?</strong> A resposta mostra a regra; o Diagnóstico
+          Completo Reforma 2027 confere o impacto nos seus documentos, no seu preço e no seu caixa.
+        </p>
+
         <div class="assistente-acoes no-print">
           <a class="btn btn--gold" data-assistente-whatsapp href="/contato/" target="_blank" rel="noopener noreferrer">
             <Icon name="whatsapp" size={17} />
-            Conversar com a WLF sobre este tema
+            Quero saber o impacto na minha empresa
           </a>
-          <a class="btn btn--outline" href="/servicos-e-planos/">
-            Conhecer os diagnósticos
+          <a class="btn btn--outline" href="/diagnostico-reforma-2027/">
+            Ver o Diagnóstico Reforma 2027
             <Icon name="arrow-right" size={15} />
           </a>
           <button type="button" class="btn btn--ghost" data-assistente-imprimir>

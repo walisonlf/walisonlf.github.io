@@ -1,5 +1,15 @@
 export const faqHome = [
   {
+    pergunta: 'O que a WLF Soluções Fiscais faz?',
+    resposta:
+      'A WLF prepara empresas do Lucro Real e do Lucro Presumido para a Reforma Tributária de 2027 — preço, crédito, caixa, cadastro e sistema com IBS e CBS — e, no mesmo diagnóstico, confere os outros problemas: cadastro errado, ICMS-ST, DIFAL, crédito perdido, nota divergente e ERP mal configurado.',
+  },
+  {
+    pergunta: 'Preciso me preparar agora ou posso esperar 2027?',
+    resposta:
+      'Não precisa entrar em pânico, mas esperar a virada é o caminho mais apertado. A data honesta hoje: janeiro e fevereiro de 2027 são o período de teste, a cobrança nova está prevista para 01/03/2027 e ainda pode mudar por decisão do STF; ICMS e ISS reduzem gradualmente até 2033. Preço, cadastro e sistema se preparam antes — corrigir tudo com a cobrança já valendo pode gerar documento errado, crédito perdido e margem apertada. O diagnóstico mostra o que ajustar primeiro, com tempo de testar.',
+  },
+  {
     pergunta: 'A WLF atende empresas de outros estados?',
     resposta:
       'Sim. O atendimento é 100% online para empresas de todo o Brasil, com reuniões e entregas pela internet.',
@@ -12,7 +22,7 @@ export const faqHome = [
   {
     pergunta: 'Quanto custa?',
     resposta:
-      'O Diagnóstico Essencial custa R$ 990 e o Diagnóstico Completo Reforma 2027 custa R$ 2.200. A Correção Assistida parte de R$ 3.900. O pagamento é por Pix: metade no início e metade na entrega, com nota fiscal. O valor dos R$ 990 do Diagnóstico Essencial é abatido se houver contratação de um plano maior em até 30 dias.',
+      'O Diagnóstico Completo Reforma 2027 custa R$ 2.200 e o Diagnóstico Essencial, o primeiro olhar, custa R$ 990. A Correção Assistida parte de R$ 3.900. O pagamento é por Pix: metade no início e metade na entrega, com nota fiscal. O valor dos R$ 990 do Diagnóstico Essencial é abatido se houver contratação de um plano maior em até 30 dias.',
   },
   {
     pergunta: 'Já tenho contador. Por que preciso da WLF?',
@@ -43,6 +53,11 @@ export const faqHome = [
     pergunta: 'A WLF executa as correções no meu ERP?',
     resposta:
       'A WLF identifica, orienta, prioriza e valida. As alterações nos sistemas são executadas pela equipe da empresa, pelo contador ou pelo fornecedor do ERP. Não há correção ilimitada nem parametrização ilimitada de sistema.',
+  },
+  {
+    pergunta: 'As ferramentas do site guardam meus dados?',
+    resposta:
+      'Sua pergunta não fica salva. Ela só sai do seu navegador se você autorizar, e seus arquivos nunca são enviados pelas ferramentas gratuitas.',
   },
 ];
 

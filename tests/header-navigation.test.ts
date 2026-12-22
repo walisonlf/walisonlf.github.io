@@ -51,7 +51,7 @@ test('navegação enxuta (M1): Consultoria, Ferramentas e Radar na frente', () =
 
 test('home (M2): diagnóstico como passo nº 1', () => {
   const home = ler('src/pages/index.astro');
-  assert.ok(home.includes('Passo nº 1 · Diagnóstico fiscal'));
+  assert.ok(home.includes('Passo nº 1 · Diagnóstico Reforma 2027'));
   assert.ok(home.includes('card--passo-um'));
   assert.ok(home.includes('href="#planos"'));
 });

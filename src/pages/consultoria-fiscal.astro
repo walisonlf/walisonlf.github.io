@@ -14,6 +14,29 @@ import {
   perguntasConsultoria,
 } from '../data/consultoria';
 
+// Reforma primeiro: a dor da Reforma abre a lista; as demais mantêm a ordem original.
+const doresOrdenadas = [...doresFiscais].sort((a, b) => {
+  const reforma = (dor: (typeof doresFiscais)[number]) =>
+    /reforma/i.test(dor.titulo) ? 0 : 1;
+  return reforma(a) - reforma(b);
+});
+
+// Dor da Reforma por segmento, em linguagem de dono (sem inventar dado da empresa).
+const dorReformaDoSegmento = (titulo: string): string | null => {
+  const t = titulo.toLowerCase();
+  if (/distribu|atacad/.test(t))
+    return 'ICMS-ST hoje, IBS e CBS amanhã — e o crédito que você aproveita muda junto.';
+  if (/ind[úu]stria|fabrica/.test(t))
+    return 'crédito de insumo e preço de venda precisam ser recalculados antes da virada.';
+  if (/e-?commerce|loja virtual|marketplace/.test(t))
+    return 'DIFAL, split payment e caixa: o imposto pode sair na hora da venda.';
+  if (/sku|item|produto|cadastro/.test(t))
+    return 'com muitos itens, o cadastro é o gargalo — erro de hoje vira imposto errado em 2027.';
+  if (/servi[çc]o/.test(t))
+    return 'o ISS sai aos poucos e o IBS entra; preço e contrato precisam acompanhar.';
+  return null;
+};
+
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -27,13 +50,13 @@ const faqJsonLd = {
 
 <BaseLayout
   titulo="Consultoria fiscal e tributária"
-  descricao="Diagnóstico fiscal, análise de ICMS-ST, DIFAL, créditos e obrigações acessórias. Documentos e cadastros transformados em mapa de riscos com prioridades."
+  descricao="Consultoria fiscal para preparar sua empresa para a Reforma Tributária — preço, caixa, cadastro e sistema — corrigindo junto ICMS-ST, DIFAL, crédito perdido e ERP mal configurado."
   jsonLd={faqJsonLd}
 >
   <PageHero
     eyebrow="Consultoria fiscal e tributária"
-    titulo="Problema fiscal escondido custa caro. A WLF encontra e corrige."
-    lead="Cadastro errado, ICMS-ST e DIFAL confusos, crédito perdido, nota divergente ou sistema mal configurado? A consultoria fiscal da WLF procura o problema nos seus documentos e entrega o que corrigir primeiro. Diagnóstico a partir de R$ 990, no Pix: metade no início, metade na entrega, com nota fiscal."
+    titulo="A Reforma muda a regra do jogo. A WLF prepara sua empresa — e corrige o que já está errado."
+    lead="ICMS, ISS, PIS e COFINS saem na transição; IBS e CBS entram mexendo em preço, margem, caixa, cadastro e sistema. Janeiro e fevereiro de 2027 são período de teste e a cobrança nova está prevista para 01/03/2027, ainda podendo mudar — quem prepara cadastro e preço antes não corrige com pressa na virada. No mesmo diagnóstico, a WLF confere o que já custa caro hoje: cadastro errado, ICMS-ST/DIFAL, crédito perdido, nota divergente e ERP mal configurado. Diagnóstico a partir de R$ 990, preço fechado antes de começar, Pix metade no início e metade na entrega, com nota fiscal."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Consultoria Fiscal' }]}
     meta={[
@@ -44,7 +67,7 @@ const faqJsonLd = {
     ]}
   >
     <div class="btn-row">
-      <CTAWhatsApp contexto="consultoria" rotulo="Conversar sobre minha operação" variante="gold" tamanho="lg" />
+      <CTAWhatsApp contexto="consultoria" rotulo="Quero saber como a Reforma bate na minha empresa" variante="gold" tamanho="lg" />
       <a class="btn btn--ghost btn--lg" href="/servicos-e-planos">
         Ver planos e escopo
         <Icon name="arrow-right" size={16} />
@@ -55,16 +78,17 @@ const faqJsonLd = {
   <section class="section">
     <div class="container">
       <header class="section-header section-header--center">
-        <span class="eyebrow">O problema real</span>
-        <h2>O problema quase nunca é só o imposto. É cadastro, sistema e processo desencontrados.</h2>
+        <span class="eyebrow">O problema real, começando pela Reforma</span>
+        <h2>A Reforma é o gargalo de agora. Os outros problemas vêm junto no diagnóstico.</h2>
         <p class="lead">
-          Cadastro desatualizado, regra copiada de outro cenário e conciliação feita tarde produzem o
-          mesmo efeito: a empresa descobre o problema quando corrigir já custa caro.
+          Tratar a Reforma como assunto distante é o erro mais caro do momento: cadastro
+          desatualizado e regra copiada de outro cenário repetem o erro de hoje no IBS e na CBS.
+          Abaixo, a Reforma primeiro — depois o que o diagnóstico resolve junto.
         </p>
       </header>
 
       <div class="grid grid-3">
-        {doresFiscais.map((dor) => (
+        {doresOrdenadas.map((dor) => (
           <article class="card card--hover">
             <span class="icon-tile icon-tile--sm"><Icon name={dor.icone} size={20} /></span>
             <h3>{dor.titulo}</h3>
@@ -81,8 +105,10 @@ const faqJsonLd = {
         <span class="eyebrow">Frentes de trabalho</span>
         <h2>Você recebe a correção explicada para a equipe executar.</h2>
         <p class="lead">
-          O escopo é definido conforme o problema e o plano contratado. Cada frente termina em uma
-          entrega concreta, não em uma apresentação genérica.
+          Cada frente nasce de uma dor e termina em um próximo passo claro: preparação para a
+          Reforma leva ao Diagnóstico Completo Reforma 2027; cadastro e ERP levam à Correção
+          Assistida; crédito, ICMS-ST e DIFAL são conferidos no Completo. Nada de apresentação
+          genérica: entrega concreta, com prioridade e ordem de correção.
         </p>
       </header>
 
@@ -118,6 +144,9 @@ const faqJsonLd = {
             <article class="card">
               <h3>{publico.titulo}</h3>
               <p>{publico.descricao}</p>
+            {dorReformaDoSegmento(publico.titulo) && (
+              <p><strong>Na Reforma:</strong> {dorReformaDoSegmento(publico.titulo)}</p>
+            )}
             </article>
           ))}
         </div>
@@ -212,10 +241,10 @@ const faqJsonLd = {
   </section>
 
   <CTABand
-    titulo="Quer saber onde sua operação está mais exposta?"
-    texto="Converse com a WLF sobre o contexto da empresa. A primeira conversa ajuda a identificar o tipo de diagnóstico mais adequado — sem compromisso e sem promessa de resultado."
+    titulo="Quer saber como a Reforma bate na sua operação?"
+    texto="Converse com a WLF sobre o contexto da empresa e receba a indicação do diagnóstico adequado — sem compromisso e sem promessa de resultado. Pagamento por Pix, metade no início e metade na entrega, com nota fiscal."
     contexto="consultoria"
-    rotulo="Falar com a WLF"
+    rotulo="Quero saber como a Reforma bate na minha empresa"
     rotuloSecundario="Ver diagnósticos e planos"
     hrefSecundario="/servicos-e-planos"
   />

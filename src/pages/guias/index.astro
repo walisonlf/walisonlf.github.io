@@ -7,6 +7,37 @@ import { guias } from '../../data/guias';
 import { site } from '../../config/site';
 import { formatarDataLonga } from '../../lib/format';
 
+/**
+ * Porta de entrada pela pergunta do dono, não pela sigla. Título, subtítulo e
+ * ordem de exibição são só desta vitrine: URL, SEO e conteúdo do guia não mudam.
+ * Ordem: o que muda em 2027 → lucro presumido → preço/caixa → cadastro.
+ */
+const vitrineGuias: Record<string, { pergunta: string; subtitulo?: string; ferramenta: { href: string; rotulo: string } }> = {
+  'guia-decisoes-2027': {
+    pergunta: 'O que muda na minha empresa em 2027?',
+    ferramenta: { href: '/ferramentas/checklist-reforma-2027/', rotulo: 'Testar minha prontidão' },
+  },
+  'guia-lucro-presumido': {
+    pergunta: 'Estou no Lucro Presumido: o que a Reforma muda para mim?',
+    ferramenta: { href: '/ferramentas/simulador-cbs-ibs-margem/', rotulo: 'Simular preço e margem' },
+  },
+  'guia-split-payment': {
+    pergunta: 'O split payment pode travar meu caixa?',
+    ferramenta: { href: '/ferramentas/calculadora-split-payment/', rotulo: 'Calcular o efeito no caixa' },
+  },
+  'guia-cadastro-fiscal': {
+    pergunta: 'Seu cadastro de produtos está pronto para 2027?',
+    subtitulo: 'O que revisar no cadastro de produtos antes da virada — a sigla fica dentro do guia.',
+    ferramenta: { href: '/ferramentas/checklist-erp-cadastro/', rotulo: 'Conferir meu cadastro' },
+  },
+};
+const ordemVitrine = ['guia-decisoes-2027', 'guia-lucro-presumido', 'guia-split-payment', 'guia-cadastro-fiscal'];
+const posicaoVitrine = (id: string) => {
+  const posicao = ordemVitrine.indexOf(id);
+  return posicao === -1 ? ordemVitrine.length : posicao;
+};
+const guiasVitrine = [...guias].sort((a, b) => posicaoVitrine(a.id) - posicaoVitrine(b.id));
+
 const faqJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
@@ -32,8 +63,8 @@ const faqJsonLd = {
 >
   <PageHero
     eyebrow="Guias abertos"
-    titulo="Entenda o problema antes de decidir."
-    lead="Guias fiscais gratuitos em linguagem simples: Reforma em 2027, preço, cadastro e caixa. Leia, imprima e leve para a reunião com sua equipe. Com fonte oficial e sem cadastro."
+    titulo="Preocupado com a Reforma? Comece pela sua pergunta."
+    lead="Guias gratuitos em linguagem de dono, para Lucro Real e Presumido: o que muda em 2027, preço, caixa e cadastro. Leia, imprima e leve para a reunião com sua equipe. Com fonte oficial e sem cadastro."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Guias' }]}
     meta={[
@@ -47,30 +78,41 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header section-header--center">
         <span class="eyebrow">Biblioteca aberta</span>
-        <h2>Comece pelo problema que está na mesa agora.</h2>
+        <h2>Qual dessas perguntas é a sua?</h2>
         <p class="lead">
-          Escolha pelo tema: cada guia conecta com uma ferramenta gratuita, reúne publicações e
-          datas do mesmo assunto e faz parte de um <a href="/hubs/">hub temático</a>.
+          Cada guia termina numa ferramenta gratuita do mesmo tema — e, se a dúvida virar decisão,
+          o diagnóstico confere o impacto nos documentos da sua empresa.
         </p>
       </header>
 
       <div class="grid grid-3">
-        {guias.map((guia) => (
-          <article class="card card--gold-top guia-card">
-            <span class="badge badge--info">{guia.destaque}</span>
-            <h3>
-              <a href={`${guia.caminho}/`}>{guia.titulo}</a>
-            </h3>
-            <p class="guia-card__subtitulo">{guia.subtitulo}</p>
-            <p class="small muted">
-              Revisão: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
-            </p>
-            <a class="link-arrow" href={`${guia.caminho}/`}>
-              Abrir guia
-              <Icon name="arrow-right" size={15} />
-            </a>
-          </article>
-        ))}
+        {guiasVitrine.map((guia) => {
+          // Const local: com noUncheckedIndexedAccess, indexar de novo dentro
+          // do JSX perde o narrowing e o astro check acusa TS18048.
+          const vitrine = vitrineGuias[guia.id];
+          return (
+            <article class="card card--gold-top guia-card">
+              <span class="badge badge--info">{guia.destaque}</span>
+              <h3>
+                <a href={`${guia.caminho}/`}>{vitrine?.pergunta ?? guia.titulo}</a>
+              </h3>
+              <p class="guia-card__subtitulo">{vitrine?.subtitulo ?? guia.subtitulo}</p>
+              <p class="small muted">
+                Revisão: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
+              </p>
+              <a class="link-arrow" href={`${guia.caminho}/`}>
+                Abrir guia
+                <Icon name="arrow-right" size={15} />
+              </a>
+              {vitrine && (
+                <a class="link-arrow" style="margin-top: 0;" href={vitrine.ferramenta.href}>
+                  {vitrine.ferramenta.rotulo} (grátis)
+                  <Icon name="arrow-right" size={15} />
+                </a>
+              )}
+            </article>
+          );
+        })}
       </div>
 
       <div class="aviso aviso--neutral" role="note" style="margin-top: 2rem;">
@@ -93,28 +135,28 @@ const faqJsonLd = {
       <div class="grid grid-3">
         <a class="card card--hover" href="/ferramentas/">
           <span class="icon-tile icon-tile--sm"><Icon name="calculator" size={20} /></span>
-          <h3>Ferramentas gratuitas</h3>
-          <p>Ferramentas para avaliar prontidão, caixa, margem, cadastro, complexidade e organizar a preparação, incluindo o assistente fiscal com fontes.</p>
+          <h3>Minha empresa está pronta para 2027?</h3>
+          <p>Três portas gratuitas pela sua preocupação: prontidão, preço e caixa, e cadastro — sem cadastro e no seu navegador.</p>
         </a>
-        <a class="card card--hover" href="/servicos-e-planos/">
+        <a class="card card--hover" href="/diagnostico-reforma-2027/">
           <span class="icon-tile icon-tile--sm"><Icon name="target" size={20} /></span>
-          <h3>Diagnóstico</h3>
-          <p>Escopo e planos para avaliar cadastro, preço e caixa da sua operação.</p>
+          <h3>Diagnóstico Completo Reforma 2027</h3>
+          <p>Quanto a Reforma pode mexer no seu preço e no seu caixa, e o que corrigir primeiro — R$ 2.200, conferido nos seus documentos.</p>
         </a>
         <a class="card card--hover" href="/ferramentas/assistente-fiscal/">
           <span class="icon-tile icon-tile--sm"><Icon name="search" size={20} /></span>
-          <h3>Pesquisa Tributária</h3>
-          <p>Pergunte sobre o tema do guia e receba resposta com fontes para conferência.</p>
+          <h3>Dúvida sobre a Reforma?</h3>
+          <p>Pergunte do seu jeito na Pesquisa Tributária gratuita e confira a fonte.</p>
         </a>
       </div>
     </div>
   </section>
 
   <CTABand
-    titulo="Quer aplicar o guia na sua operação?"
-    texto="Comece pela Pesquisa Tributária gratuita para tirar a dúvida com fontes. Se a decisão depende dos números da sua empresa, converse com a WLF e verifique qual diagnóstico faz sentido."
+    titulo="Leu o guia e ainda não sabe o impacto na sua empresa?"
+    texto="O guia mostra a regra; o Diagnóstico Completo Reforma 2027 confere o efeito no seu preço, no seu caixa e no seu cadastro, nos seus documentos."
     contexto="servicos"
-    rotulo="Falar com a WLF"
+    rotulo="Quero saber o impacto na minha empresa"
     rotuloSecundario="Abrir a Pesquisa Tributária"
     hrefSecundario="/ferramentas/assistente-fiscal/"
   />
