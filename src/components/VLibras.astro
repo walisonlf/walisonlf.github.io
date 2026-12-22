@@ -1,0 +1,163 @@
+---
+/**
+ * VLibras oficial (gov.br), carregado somente sob demanda.
+ *
+ * O botão próprio "Libras" fica no canto inferior esquerdo — o WhatsApp
+ * flutuante fica à direita no desktop e some no celular, então os dois não
+ * disputam espaço, e o menu (topo) também não é coberto. Nenhum script de
+ * terceiro entra na primeira carga: o widget oficial só é buscado quando a
+ * pessoa toca no botão, o que protege a velocidade medida do site.
+ * Documentação: https://www.vlibras.gov.br/doc/widget/
+ */
+---
+
+<button
+  type="button"
+  class="vlibras-acionador no-print"
+  data-vlibras-acionador
+  aria-label="Abrir tradução para Libras (VLibras)"
+>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+    <path
+      d="M7 11.5V6.8a1.8 1.8 0 0 1 3.6 0v-1a1.8 1.8 0 0 1 3.6 0v1a1.8 1.8 0 0 1 3.6 0v6.2c0 4.4-3.2 8-7.4 8S4 17.6 4 13.9v-1.1a1.9 1.9 0 0 1 3 0v-.3Z"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+  <span data-vlibras-rotulo>Libras</span>
+</button>
+<span class="sr-only" role="status" data-vlibras-status></span>
+
+<script is:inline>
+  (() => {
+    const botao = document.querySelector('[data-vlibras-acionador]');
+    if (!botao) return;
+    const rotulo = botao.querySelector('[data-vlibras-rotulo]');
+    const status = document.querySelector('[data-vlibras-status]');
+    let carregando = false;
+
+    const anunciar = (texto) => {
+      if (status) status.textContent = texto;
+    };
+
+    const falhar = () => {
+      carregando = false;
+      botao.disabled = false;
+      botao.removeAttribute('aria-busy');
+      if (rotulo) rotulo.textContent = 'Libras — tentar de novo';
+      anunciar('O VLibras não carregou. Toque no botão para tentar de novo.');
+    };
+
+    const aguardarWidget = (tentativas) => {
+      const widget = window.VLibrasWidget;
+      if (widget && widget.initBtn) {
+        // O widget oficial assume o canto esquerdo; o acionador sai de cena.
+        botao.hidden = true;
+        anunciar('VLibras carregado. Selecione um texto da página para traduzir.');
+        if (typeof widget.open === 'function') widget.open();
+        widget.initBtn.focus({ preventScroll: true });
+        return;
+      }
+      if (tentativas <= 0) {
+        falhar();
+        return;
+      }
+      window.setTimeout(() => aguardarWidget(tentativas - 1), 150);
+    };
+
+    botao.addEventListener('click', () => {
+      if (carregando) return;
+      if (window.VLibrasWidget && window.VLibrasWidget.initBtn) {
+        aguardarWidget(1);
+        return;
+      }
+      carregando = true;
+      botao.disabled = true;
+      botao.setAttribute('aria-busy', 'true');
+      if (rotulo) rotulo.textContent = 'Carregando Libras…';
+      anunciar('Carregando o VLibras.');
+      // Posição esquerda definida antes do script oficial inicializar, para
+      // nunca cobrir o WhatsApp flutuante (direita).
+      window.VLibrasWidget = Object.assign({}, window.VLibrasWidget, { position: 'L' });
+      const script = document.createElement('script');
+      script.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
+      script.async = true;
+      script.onload = () => aguardarWidget(40);
+      script.onerror = falhar;
+      document.body.appendChild(script);
+    });
+  })();
+</script>
+
+<style is:global>
+  /* Foco do botão oficial do VLibras no padrão da casa (navy + dourado). */
+  :root {
+    --vlibras-btn-focus-visible-outline: 3px solid var(--navy-900, #0a1c36);
+    --vlibras-btn-focus-visible-shadow: 0 0 0 6px var(--gold-400, #dcbd6c);
+  }
+</style>
+
+<style>
+  .vlibras-acionador {
+    position: fixed;
+    left: max(1rem, env(safe-area-inset-left));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 90;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0.65rem 0.95rem;
+    border: 2px solid var(--gold-400, #dcbd6c);
+    border-radius: var(--radius-full, 999px);
+    background: var(--navy-900, #0a1c36);
+    color: var(--white, #fff);
+    font-family: var(--font-display, inherit);
+    font-weight: 650;
+    font-size: 0.92rem;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow:
+      0 12px 28px -10px rgba(6, 28, 54, 0.55),
+      0 3px 10px rgba(6, 28, 54, 0.18);
+    transition:
+      transform 0.18s ease,
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+  }
+
+  .vlibras-acionador:hover {
+    transform: translateY(-2px);
+  }
+
+  .vlibras-acionador:focus-visible {
+    outline: 3px solid var(--navy-900, #0a1c36);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--gold-400, #dcbd6c);
+  }
+
+  .vlibras-acionador[disabled] {
+    cursor: wait;
+    opacity: 0.85;
+  }
+
+  /* Com o menu mobile aberto, nenhum flutuante disputa a tela. */
+  :global(body.menu-aberto) .vlibras-acionador {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vlibras-acionador {
+      transition: none;
+    }
+
+    .vlibras-acionador:hover {
+      transform: none;
+    }
+  }
+</style>
