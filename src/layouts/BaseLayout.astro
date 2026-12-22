@@ -126,6 +126,8 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
       tituloCompleto={tituloCompleto}
     />
     <slot name="head" />
+    {/* Google Search Console: ao verificar a propriedade, cole aqui a meta google-site-verification fornecida pelo Google. */}
+    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7513c0f8303c4cf9b174be2cb2c2fad0"}'></script>
   </head>
   <body class={bodyClass}>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo principal</a>
