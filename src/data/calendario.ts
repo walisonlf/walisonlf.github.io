@@ -76,9 +76,9 @@ export const eventosCalendario: EventoCalendario[] = [
   {
     id: 'reforma-2027-regime-transitorio-ato-15-2026',
     data: '2027-01-01',
-    titulo: 'Início dos períodos do regime transitório de recolhimento de IBS e CBS',
+    titulo: 'Regime transitório de IBS/CBS — aplicação após decisão do STF',
     descricao:
-      'O Ato Conjunto RFB/CGIBS nº 15/2026 disciplina períodos de apuração de janeiro a outubro de 2027. Prevê saldo estimado com pagamento até o último dia útil do mês seguinte e dispensa do recolhimento estimado quando o saldo definitivo do respectivo tributo é pago integralmente dentro do prazo previsto no ato. A regra não se confunde com split payment nem se aplica aos débitos sobre importação de bens materiais. Datas de pagamento do saldo definitivo variam por tributo e período.',
+      'O Ato Conjunto RFB/CGIBS nº 15/2026 foi publicado para períodos de apuração de janeiro a outubro de 2027 e prevê recolhimento estimado, com regras próprias de dispensa e saldo definitivo. A decisão individual de 21/12/2026, porém, mantém o regime tributário anterior em janeiro e fevereiro e desloca a cobrança efetiva dos novos tributos para 01/03/2027. A aplicação do ato aos períodos posteriores e os ajustes operacionais devem ser conferidos em atos complementares; não presuma recolhimento de IBS/CBS no primeiro bimestre. O mecanismo não se confunde com split payment nem se aplica aos débitos sobre importação de bens materiais.
     categoria: 'Reforma Tributária',
     status: 'regulamentacao',
     fonteNome: 'Receita Federal e CGIBS — Ato Conjunto nº 15/2026 e decisão STF de 21/12/2026',
@@ -91,7 +91,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-01-01',
     titulo: 'NFS-e para IBS e CBS: início do escalonamento em 1º de janeiro de 2027',
     descricao:
-      'Conforme o Ato Conjunto RFB/CGIBS nº 7/2026, o início da obrigatoriedade de emissão da NFS-e vinculada a IBS e CBS foi escalonado entre 1º de janeiro e 1º de março de 2027, conforme a natureza da operação ou do serviço prestado. A primeira faixa começa em 1º de janeiro de 2027; confira a hipótese aplicável na fonte oficial.',
+      'Conforme o Ato Conjunto RFB/CGIBS nº 7/2026, o início da obrigatoriedade de emissão da NFS-e vinculada a IBS e CBS foi escalonado entre 1º de janeiro e 1º de março de 2027, conforme a natureza da operação ou do serviço prestado. A primeira faixa foi originalmente prevista para 1º de janeiro de 2027; a decisão judicial de 21/12/2026 prorrogou os testes e adiou a cobrança efetiva, mas não deve ser interpretada automaticamente como revogação do cronograma de emissão. Confirme eventual orientação complementar e a hipótese aplicável na fonte oficial.',
     categoria: 'NFS-e',
     status: 'publicado',
     fonteNome: 'Portal Nacional da NFS-e — Notícias',
