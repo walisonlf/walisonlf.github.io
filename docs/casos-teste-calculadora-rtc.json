@@ -1,0 +1,10 @@
+{
+  "fonte": "ReceitaFederal/calculadora-rtc-regime-regular (MIT, Portaria Cotec 342/2026)",
+  "uso": "Conferência offline/build do simulador WLF. Saídas esperadas só após execução real do motor oficial, com versão e data registradas.",
+  "limites": "Não é API ao vivo no GitHub Pages (Java/banco local). Alíquotas de referência só 2026. Sem efeito normativo garantido.",
+  "casos": [
+    { "id": "teste-2026-cbs-ibs-informativo", "descricao": "Operação em 2026 com destaque informativo CBS 0,9% e IBS 0,1%", "entradas": { "dataFatoGerador": "2026-06-15", "baseCalculo": 10000 }, "saidaEsperada": null, "status": "aguardando execução offline" },
+    { "id": "reducao-60-cst200", "descricao": "Hipótese de redução com CST 200 e cClassTrib correspondente, conferindo redução aplicada", "entradas": { "cst": "200", "baseCalculo": 10000 }, "saidaEsperada": null, "status": "aguardando execução offline" },
+    { "id": "sem-reducao-regime-regular", "descricao": "Operação regime regular sem redução, conferindo memória de cálculo", "entradas": { "baseCalculo": 10000 }, "saidaEsperada": null, "status": "aguardando execução offline" }
+  ]
+}
