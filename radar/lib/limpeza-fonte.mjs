@@ -11,3 +11,22 @@ export function limparRodapeWordPress(valor) {
     )
     .trim();
 }
+
+/**
+ * Detecta texto corrompido vindo da fonte (encoding quebrado): "ç" virando
+ * "g" (publicagdo, solugdo), acento trocado (préprios, Comité) e mojibake
+ * clássico (Ã§, Ã£, �). Item corrompido não pode ser publicado como resumo.
+ */
+const PADROES_CORROMPIDOS = [
+  /\b\w*(?:publicag|integrag|solug|obrigag|declarag|informag|operag|aplicag)\w*\b/i,
+  /(?<![\wÀ-ÿ])préprios?(?![\wÀ-ÿ])/i,
+  /(?<![\wÀ-ÿ])Comité(?![\wÀ-ÿ])/,
+  /\bServigos\b/,
+  /Ã[\u0080-\u00bf]/,
+  /\uFFFD/,
+];
+
+export function detectarTextoCorrompido(valor) {
+  const texto = String(valor ?? '');
+  return PADROES_CORROMPIDOS.some((padrao) => padrao.test(texto));
+}

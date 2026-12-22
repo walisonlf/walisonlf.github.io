@@ -8,6 +8,7 @@ import FAQ from '../components/FAQ.astro';
 import PlanCard from '../components/PlanCard.astro';
 import CTABand from '../components/CTABand.astro';
 import VideoSemanal from '../components/VideoSemanal.astro';
+import PagamentoPix from '../components/PagamentoPix.astro';
 import { planos } from '../config/planos';
 import { site } from '../config/site';
 import { faqHome } from '../data/faq';
@@ -25,9 +26,9 @@ const faqJsonLd = {
 ---
 
 <BaseLayout
-  titulo="Consultoria fiscal em Contagem, BH e Betim | WLF Soluções Fiscais"
+  titulo="Reforma 2027: diagnóstico fiscal 100% online | WLF Soluções Fiscais"
   tituloCompleto
-  descricao="Cadastro errado, ICMS-ST, DIFAL, crédito perdido ou medo da Reforma de 2027? A WLF encontra o problema fiscal da sua empresa e mostra o que corrigir primeiro. Consultoria fiscal 100% online."
+  descricao="Reforma 2027: seu preço, crédito e caixa estão prontos? A WLF diagnostica cadastro, ICMS-ST, DIFAL e crédito perdido e mostra o que corrigir primeiro. Consultoria fiscal 100% online, base em Contagem, BH e Betim."
   jsonLd={faqJsonLd}
 >
   <section class="home-hero-clean">
@@ -45,11 +46,12 @@ const faqJsonLd = {
           decoding="async"
         />
         <span class="eyebrow">Consultoria fiscal · 100% online · todo o Brasil</span>
-        <h1>Cadastro errado, imposto a mais ou crédito perdido? <span>Descubra onde sua empresa perde dinheiro no fiscal.</span></h1>
+        <h1>Reforma 2027: seu preço, crédito e caixa <span>estão prontos?</span></h1>
         <p class="home-hero-clean__lead">
-          Cadastro errado, ICMS-ST e DIFAL confusos, crédito que fica pelo caminho,
-          nota que não bate com o registro ou medo do preço em 2027? A WLF encontra
-          onde está o problema na sua empresa e mostra o que corrigir primeiro. Para empresas do Lucro Real e do Lucro Presumido.
+          Em 2027 o imposto muda — e cadastro errado, ICMS-ST e DIFAL confusos e crédito
+          que fica pelo caminho viram preço errado e caixa apertado. A WLF encontra onde
+          está o problema na sua empresa e mostra o que corrigir primeiro. Para empresas
+          do Lucro Real e do Lucro Presumido.
         </p>
         <div class="btn-row home-hero-clean__acoes">
           <CTAWhatsApp contexto="diagnostico" rotulo="Pedir meu diagnóstico" variante="gold" tamanho="lg" />
@@ -59,8 +61,9 @@ const faqJsonLd = {
           </a>
         </div>
         <p class="home-hero-clean__preco">
-          Diagnóstico a partir de <strong>R$ 990</strong> · preço, escopo e prazo fechados
-          antes de começar · <a href="#planos">ver planos e preços</a> · primeira conversa no WhatsApp, sem compromisso.
+          Diagnóstico a partir de <strong>R$ 990</strong> · Pix, metade no início e metade
+          na entrega, com nota fiscal · preço, escopo e prazo fechados antes de começar ·
+          <a href="#planos">Ver planos e preços</a>
         </p>
       </div>
 
@@ -181,16 +184,6 @@ const faqJsonLd = {
           </dl>
         </article>
       </div>
-      <div class="home-comeca">
-        <h3>Como começa</h3>
-        <ol>
-          <li><span>1</span><div><strong>Conversa no WhatsApp</strong><p>Você conta como a empresa funciona e tiramos suas dúvidas.</p></div></li>
-          <li><span>2</span><div><strong>Envio dos arquivos</strong><p>Você manda os arquivos pela internet, tudo online.</p></div></li>
-          <li><span>3</span><div><strong>Reunião com o plano</strong><p>Mostramos os problemas por ordem de importância e o que corrigir primeiro.</p></div></li>
-        </ol>
-        <p class="home-comeca__nota">Se não fizer sentido para sua empresa, dizemos logo na primeira conversa.</p>
-        <a class="link-arrow" href="/metodo-wlf/">Conhecer as etapas do Método WLF <Icon name="arrow-right" size={15} /></a>
-      </div>
     </div>
   </section>
 
@@ -215,26 +208,29 @@ const faqJsonLd = {
       <p class="planos-confianca">
         Responsável técnico: Walison Leopoldino Ferreira · CRC ativo MG-132497/O · 15+ anos de
         experiência fiscal. Processo e entregável definidos antes de começar; informações da
-        empresa tratadas com confidencialidade.
+        empresa tratadas com confidencialidade, sem promessa de economia.
       </p>
+      <PagamentoPix />
       <div class="home-centered-action">
         <a class="btn btn--outline" href="/servicos-e-planos/">Comparar escopo, prazos e condições <Icon name="arrow-right" size={16} /></a>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-label="Pesquisa Tributária gratuita">
-    <div class="container">
-      <article class="card card--passo-um" style="padding:2rem">
-        <span class="eyebrow">Grátis · sem cadastro · com fonte pra conferir</span>
-        <h2>Não sabe se está pagando imposto certo? Pesquise grátis.</h2>
-        <p class="lead">Pergunte do seu jeito — por exemplo: “Meu cadastro está certo para 2027?”, “O split payment muda meu caixa?” ou “Minha empresa entra na Reforma?”. A busca mostra referências de fontes oficiais com fonte e data, sem promessa de economia, e sua pergunta fica no seu navegador, salvo se você autorizar o uso de IA.</p>
-        <p><strong>Comece grátis.</strong> Se a dúvida virar problema na sua empresa, o diagnóstico mostra onde ele está.</p>
-        <div class="btn-row">
-          <a class="btn btn--gold btn--lg" href="/ferramentas/assistente-fiscal/">Abrir a Pesquisa Tributária <Icon name="arrow-right" size={17} /></a>
-          <a class="btn btn--outline btn--lg" href="#planos">Ver planos e preços</a>
-        </div>
-      </article>
+
+  <section class="section">
+    <div class="container home-compra">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Antes de contratar</span>
+        <h2>Já tem contador? Ótimo. A WLF não substitui o seu contador.</h2>
+        <p class="lead">Seu contador cuida da rotina. A WLF faz a revisão que a rotina não deixa ele fazer: procurar cadastro errado, crédito perdido e risco escondido, e entregar o que corrigir primeiro para vocês executarem.</p>
+      </header>
+      <ol class="home-compra__passos">
+        <li><span>1</span><div><strong>Conversa no WhatsApp</strong><p>Você conta o problema do seu jeito. Respondemos em horário comercial.</p></div></li>
+        <li><span>2</span><div><strong>Proposta fechada por escrito</strong><p>Preço, prazo, o que está incluído e contrato combinados antes de começar. Pagamento no Pix: metade no início, metade na entrega, com nota fiscal.</p></div></li>
+        <li><span>3</span><div><strong>Arquivos com sigilo</strong><p>Você envia só os arquivos da lista, pela internet. Nunca pedimos sua senha nem seu certificado. Quem analisa é o responsável técnico identificado.</p></div></li>
+        <li><span>4</span><div><strong>Entrega e reunião</strong><p>Você recebe os problemas por ordem de importância e a gente explica o que fazer primeiro.</p></div></li>
+      </ol>
     </div>
   </section>
 
@@ -289,7 +285,7 @@ const faqJsonLd = {
         <h2>Você contrata a WLF. Quem assina é quem analisa.</h2>
         <p>A WLF Soluções Fiscais (CNPJ 70.790.875/0001-10) é a empresa que presta o serviço, com atendimento 100% online. A análise e a assinatura técnica são do responsável identificado abaixo — sem equipe inventada e sem terceirizar a conclusão.</p>
         <p class="home-founder__name">Walison Leopoldino Ferreira</p>
-        <p>Consultor fiscal e tributário, CRC MG-132497/O, com mais de 15 anos de experiência em ICMS, ICMS-ST, DIFAL, PIS/Cofins, obrigações acessórias, SAP S/4HANA, Fiori e Tax One. Cada afirmação técnica com fonte oficial e data de revisão.</p>
+        <p>Consultor fiscal e tributário, CRC MG-132497/O, com mais de 15 anos de experiência em ICMS, ICMS-ST, DIFAL, PIS/Cofins, obrigações acessórias, SAP S/4HANA, Fiori e Tax One. Cada afirmação técnica com fontes oficiais e data de revisão.</p>
         <p class="home-founder__links">
           <a class="link-arrow" href="/sobre">Conhecer a trajetória <Icon name="arrow-right" size={15} /></a>
           <a class="link-arrow" href="/autor">Página do autor <Icon name="arrow-right" size={15} /></a>
@@ -304,21 +300,6 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <section class="section">
-    <div class="container home-compra">
-      <header class="section-header section-header--center">
-        <span class="eyebrow">Antes de contratar</span>
-        <h2>Já tem contador? Ótimo. A WLF não substitui o seu contador.</h2>
-        <p class="lead">Seu contador cuida da rotina. A WLF faz a revisão que a rotina não deixa ele fazer: procurar cadastro errado, crédito perdido e risco escondido, e entregar o que corrigir primeiro para vocês executarem.</p>
-      </header>
-      <ol class="home-compra__passos">
-        <li><span>1</span><div><strong>Conversa no WhatsApp</strong><p>Você conta o problema do seu jeito. Respondemos em horário comercial.</p></div></li>
-        <li><span>2</span><div><strong>Proposta fechada por escrito</strong><p>Preço, prazo, o que está incluído, pagamento e contrato combinados antes de começar. Nada começa no escuro.</p></div></li>
-        <li><span>3</span><div><strong>Arquivos com sigilo</strong><p>Você envia só os arquivos da lista, pela internet. Nunca pedimos sua senha nem seu certificado. Quem analisa é o responsável técnico identificado.</p></div></li>
-        <li><span>4</span><div><strong>Entrega e reunião</strong><p>Você recebe os problemas por ordem de importância e a gente explica o que fazer primeiro.</p></div></li>
-      </ol>
-    </div>
-  </section>
 
   <section class="section section--ice">
     <div class="container container--narrow">
@@ -364,7 +345,7 @@ const faqJsonLd = {
     border-radius: 12px;
     box-shadow: 0 12px 28px -18px rgba(0,0,0,.65);
   }
-  .home-hero-clean .eyebrow { color: #e4c875; }
+  .home-hero-clean .eyebrow { color: #d6e0ed; }
   .home-hero-clean h1 {
     max-width: 16ch;
     margin: 0;
@@ -374,7 +355,7 @@ const faqJsonLd = {
     letter-spacing: -0.045em;
     text-wrap: balance;
   }
-  .home-hero-clean h1 span { color: #e4c875; }
+  .home-hero-clean h1 span { color: #fff; text-decoration: underline; text-decoration-color: var(--gold-500); text-decoration-thickness: 4px; text-underline-offset: 6px; }
   .home-hero-clean__lead {
     max-width: 58ch;
     margin: 1.25rem 0 0;
@@ -389,7 +370,7 @@ const faqJsonLd = {
     background: transparent;
   }
   .home-hero-clean .btn--outline:hover {
-    border-color: #e4c875;
+    border-color: #fff;
     background: rgba(255,255,255,.07);
   }
   .home-hero-clean__preco {
@@ -399,12 +380,12 @@ const faqJsonLd = {
     font-size: .92rem;
     line-height: 1.6;
   }
-  .home-hero-clean__preco strong { color: #e4c875; }
+  .home-hero-clean__preco strong { color: #fff; }
   .home-hero-clean__preco a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: #e4c875;
+    color: #fff;
     font-weight: 700;
     text-decoration: underline;
     text-decoration-thickness: 2px;
@@ -423,7 +404,7 @@ const faqJsonLd = {
   .home-hero-clean__selo {
     display: inline-block;
     margin-bottom: .8rem;
-    color: #e4c875;
+    color: #d6e0ed;
     font-size: .74rem;
     font-weight: 800;
     letter-spacing: .13em;
@@ -451,7 +432,7 @@ const faqJsonLd = {
     height: 34px;
     border: 1px solid rgba(228,200,117,.5);
     border-radius: 10px;
-    color: #e4c875;
+    color: #fff;
     font-size: .78rem;
     font-weight: 800;
   }
@@ -472,7 +453,7 @@ const faqJsonLd = {
     gap: .4rem;
     min-height: 44px;
     margin-top: .4rem;
-    color: #e4c875;
+    color: #fff;
     font-size: .92rem;
     font-weight: 700;
     text-decoration: underline;
@@ -544,7 +525,7 @@ const faqJsonLd = {
   .home-metodo__selo {
     margin-top: auto;
     padding-top: .9rem;
-    color: var(--gold-700, #8e6b18);
+    color: var(--navy-800);
     font-size: .78rem;
     font-weight: 800;
     letter-spacing: .07em;
@@ -609,7 +590,7 @@ const faqJsonLd = {
   .home-resource-card { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; }
   .home-resource-card__tag {
     margin-top: .7rem;
-    color: var(--gold-700, #8e6b18);
+    color: var(--navy-800);
     font-size: .75rem;
     font-weight: 750;
     letter-spacing: .08em;
@@ -635,7 +616,7 @@ const faqJsonLd = {
     font-weight: 700;
     text-decoration: none;
   }
-  .home-atalhos a:hover { color: var(--gold-700, #8e6b18); text-decoration: underline; }
+  .home-atalhos a:hover { color: var(--navy-900); text-decoration: underline; }
   .home-founder {
     display: grid;
     grid-template-columns: minmax(0,1.2fr) minmax(250px,.65fr);
@@ -652,7 +633,7 @@ const faqJsonLd = {
     border-radius: var(--radius-lg);
     background: var(--ice-50);
   }
-  .home-founder__note svg { color: var(--gold-600); }
+  .home-founder__note svg { color: var(--navy-800); }
   .home-founder__note h3 { margin: .7rem 0 .35rem; }
   .home-founder__note p { margin: 0; color: var(--ink-600); line-height: 1.65; }
   @media (max-width: 1024px) {

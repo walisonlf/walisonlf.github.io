@@ -10,8 +10,8 @@ coletadoEm: "2026-12-14T21:49:46.650Z"
 categoria: "IBS"
 relevancia: "Relevante"
 motivoRelevancia: "Classificação automática: Relevante. O título menciona \"ATO CONJUNTO\", termo associado a nota técnica ou ato conjunto. A classificação é indicativa e não representa urgência legal."
-resumoOficial: "Dispõe sobre a autorização conjunta da Secretaria Especial da Receita Federal do Brasil (RFB) e do Comité Gestor do Imposto sobre Bens e Servigos (CGIBS) para publicagdo na Internet, em dominios publicos préprios da RFB e do CGIBS, do Manual de Integragdo e do Swagger da solugdo para a Plataforma Publica do Split Payment."
-resumo: "Resumo automático, a partir do texto oficial: Dispõe sobre a autorização conjunta da Secretaria Especial da Receita Federal do Brasil (RFB) e do Comité Gestor do Imposto sobre Bens e Servigos (CGIBS) para publicagdo na Internet, em dominios publicos préprios da RFB e do CGIBS, do Manual de Integragdo e do Swagger da solugdo para a Plataforma Publica do Split Payment."
+resumoOficial: "Dispõe sobre a autorização conjunta da Secretaria Especial da Receita Federal do Brasil (RFB) e do Comitê Gestor do Imposto sobre Bens e Serviços (CGIBS) para publicação na Internet, em domínios públicos próprios da RFB e do CGIBS, do Manual de Integração e do Swagger da solução para a Plataforma Pública do Split Payment."
+resumo: "Resumo automático, a partir do texto oficial: Dispõe sobre a autorização conjunta da Secretaria Especial da Receita Federal do Brasil (RFB) e do Comitê Gestor do Imposto sobre Bens e Serviços (CGIBS) para publicação na Internet, em domínios públicos próprios da RFB e do CGIBS, do Manual de Integração e do Swagger da solução para a Plataforma Pública do Split Payment."
 analiseWlf: "O que observar: se o ato muda regras do IBS, do CGIBS, de classificação tributária, alíquotas ou obrigações acessórias. Avalie o impacto em cadastro, documentos fiscais, créditos e precificação. CGIBS / Receita Federal divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
 origemResumo: "automatico"
 revisado: false
@@ -21,4 +21,4 @@ Publicação monitorada pelo WLF Radar Tributário. O texto abaixo é um resumo 
 
 **Fonte oficial:** [CGIBS — Atos Conjuntos](https://www.cgibs.gov.br/upload/arquivos/202606/03111600-ato-conjunto-rfb-e-cibs-2827-05-29-assinado.pdf)
 
-Dispõe sobre a autorização conjunta da Secretaria Especial da Receita Federal do Brasil (RFB) e do Comité Gestor do Imposto sobre Bens e Servigos (CGIBS) para publicagdo na Internet, em dominios publicos préprios da RFB e do CGIBS, do Manual de Integragdo e do Swagger da solugdo para a Plataforma Publica do Split Payment.
+Dispõe sobre a autorização conjunta da Secretaria Especial da Receita Federal do Brasil (RFB) e do Comitê Gestor do Imposto sobre Bens e Serviços (CGIBS) para publicação na Internet, em domínios públicos próprios da RFB e do CGIBS, do Manual de Integração e do Swagger da solução para a Plataforma Pública do Split Payment.

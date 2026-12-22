@@ -7,6 +7,7 @@ import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import CTABand from '../components/CTABand.astro';
 import AgendarDiagnostico from '../components/AgendarDiagnostico.astro';
 import CtaTesteAB from '../components/CtaTesteAB.astro';
+import PagamentoPix from '../components/PagamentoPix.astro';
 import { planos, foraDoEscopo, condicoesComerciais } from '../config/planos';
 
 // Preço, prazo e escopo vêm da fonte única (src/config/planos.ts):
@@ -110,7 +111,7 @@ const faqJsonLd = {
   <PageHero
     eyebrow="Diagnóstico Reforma 2027"
     titulo="Sua empresa está pronta para a Reforma de 2027?"
-    lead="Se o medo é preço errado, cadastro despreparado ou sistema travando na virada, o Diagnóstico Reforma 2027 mostra onde sua empresa está exposta e o que corrigir primeiro. 100% online, R$ 2.200, prazo e entrega combinados antes de começar."
+    lead="Se o medo é preço errado, cadastro despreparado ou sistema travando na virada, o Diagnóstico Reforma 2027 mostra onde sua empresa está exposta e o que corrigir primeiro. 100% online, R$ 2.200 no Pix — metade no início, metade na entrega, com nota fiscal — e prazo e entrega combinados antes de começar."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Diagnóstico Reforma 2027' }]}
     meta={[
@@ -229,6 +230,7 @@ const faqJsonLd = {
           </details>
         ))}
       </div>
+      <PagamentoPix />
     </div>
   </section>
 

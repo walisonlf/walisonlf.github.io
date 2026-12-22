@@ -97,6 +97,13 @@ const href = urlWhatsApp(contexto);
     box-shadow: 0 0 0 6px var(--gold-400, #dcbd6c);
   }
 
+  /* Não cobrir preço/CTA: some enquanto um bloco de plano está na tela. */
+  .whatsapp-flutuante--oculto {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   /* Enquanto o menu mobile está aberto, o botão não deve disputar a tela. */
   :global(body.menu-aberto) .whatsapp-flutuante {
     animation: none;
@@ -140,3 +147,22 @@ const href = urlWhatsApp(contexto);
     }
   }
 </style>
+
+<script>
+  const flutuante = document.querySelector('.whatsapp-flutuante');
+  const alvos = document.querySelectorAll('#planos, .planos-home, .pagamento-pix');
+  if (flutuante && alvos.length && 'IntersectionObserver' in window) {
+    const visiveis = new Set();
+    const observador = new IntersectionObserver(
+      (entradas) => {
+        for (const entrada of entradas) {
+          if (entrada.isIntersecting) visiveis.add(entrada.target);
+          else visiveis.delete(entrada.target);
+        }
+        flutuante.classList.toggle('whatsapp-flutuante--oculto', visiveis.size > 0);
+      },
+      { threshold: 0.15 },
+    );
+    alvos.forEach((alvo) => observador.observe(alvo));
+  }
+</script>

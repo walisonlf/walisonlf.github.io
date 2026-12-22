@@ -7,6 +7,7 @@ import FAQ from '../components/FAQ.astro';
 import CTABand from '../components/CTABand.astro';
 import QuizPlano from '../components/QuizPlano.astro';
 import EntregaveisPreview from '../components/EntregaveisPreview.astro';
+import PagamentoPix from '../components/PagamentoPix.astro';
 import {
   planos,
   condicoesComerciais,
@@ -41,7 +42,7 @@ const faqJsonLd = {
   <PageHero
     eyebrow="Serviços e planos"
     titulo="Quanto custa descobrir e corrigir o problema?"
-    lead="Escolha pelo tamanho do problema: Essencial R$ 990 para descobrir onde está · Completo Reforma 2027 R$ 2.200 para entender preço, cadastro e sistema · Correção Assistida a partir de R$ 3.900 para corrigir com acompanhamento. Preço fechado antes de começar."
+    lead="Escolha pelo tamanho do problema: Essencial R$ 990 para descobrir onde está · Completo Reforma 2027 R$ 2.200 para entender preço, cadastro e sistema · Correção Assistida a partir de R$ 3.900 para corrigir com acompanhamento. Pix, metade no início e metade na entrega, com nota fiscal."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Serviços e Planos' }]}
     meta={[
@@ -161,8 +162,8 @@ const faqJsonLd = {
           <span class="eyebrow">Exemplo fictício</span>
           <h3>Uma distribuidora do Lucro Presumido</h3>
           <p>
-            Na amostra de 50 itens, 12 apresentavam divergência entre NCM, CEST e a regra de ST
-            aplicada; o cClassTrib ainda não estava preenchido no cadastro. A recomendação foi
+            Na amostra de 50 itens, 12 tinham o código do produto diferente da regra de imposto
+            usada na nota, e o código novo da Reforma ainda não estava preenchido no cadastro. A recomendação foi
             corrigir o cadastro antes de 2027 e revisar a precificação das operações interestaduais,
             com validação em duas rodadas.
           </p>
@@ -201,6 +202,8 @@ const faqJsonLd = {
           </article>
         ))}
       </div>
+
+      <PagamentoPix />
 
       <div class="split split--2" style="margin-top: 1.5rem;">
         <article class="card card--gold-top">
