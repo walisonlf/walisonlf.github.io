@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
+
+test('reforço: home mostra o método próprio com a correção como diferencial', () => {
+  const home = ler('src/pages/index.astro');
+  assert.match(home, /Diagnosticar é o começo\. Corrigir é o diferencial\./);
+  assert.match(home, /etapasMetodo/);
+  assert.match(home, /Correção orientada e validada/);
+  assert.match(home, /Correção é o diferencial/);
+  // Exemplo de achado sempre marcado como ilustrativo, sem dado de cliente.
+  assert.match(home, /Exemplo ilustrativo/);
+  assert.match(home, /sem dados de cliente/);
+});
+
+test('reforço: hero ancora preço e ferramentas da home são nomeadas com resultado', () => {
+  const home = ler('src/pages/index.astro');
+  assert.match(home, /Diagnóstico a partir de <strong>R\$ 990<\/strong>/);
+  for (const slug of [
+    'simulador-cbs-ibs-margem',
+    'calculadora-split-payment',
+    'checklist-reforma-2027',
+  ]) {
+    assert.ok(home.includes(`/ferramentas/${slug}`), `home sem ferramenta ${slug}`);
+  }
+  assert.ok((home.match(/Você sai com:/g) ?? []).length >= 6);
+  assert.ok(home.includes('href="/guias"'));
+  assert.ok(home.includes('href="/radar-tributario"'));
+  assert.ok(home.includes('href="/autor"'));
+});
+
+test('reforço: identidade verificável no cabeçalho (rel=me) e GitHub na config', () => {
+  const site = ler('src/config/site.ts');
+  assert.ok(site.includes("github: 'https://github.com/walisonlf/walisonlf.github.io'"));
+  const seo = ler('src/components/SEO.astro');
+  for (const campo of ['site.linkedinEmpresa', 'site.facebook', 'site.instagram', 'site.github']) {
+    assert.ok(seo.includes(`rel="me" href={${campo}}`), `SEO sem rel=me para ${campo}`);
+  }
+  assert.ok(seo.includes('article:author'));
+  // WhatsApp continua fora da identidade sameAs/rel=me.
+  assert.ok(!/rel="me"[^>]*wa\.me/.test(seo));
+});
