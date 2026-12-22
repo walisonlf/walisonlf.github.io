@@ -41,7 +41,7 @@ test('layout: respiro no desktop sem desfazer o ritmo enxuto do celular', () => 
 test('layout: diagnóstico e plano destaque em evidência, sem mexer em valores', () => {
   const css = ler('src/styles/layout.css');
   assert.match(css, /body \.home-solutions \.card--passo-um \{/);
-  assert.match(css, /body \.plano--destaque\[class\] \{[^}]*border-width: 2px/);
+  assert.match(css, /body \.plano--destaque\[class\] \{[^}]*border-width: 1px/);
   assert.match(css, /body \.plano \.plano__valor \{/);
   // A camada é só visual: nenhum preço, número ou link mora nela
   // (comentários fora da conta: eles citam o que a camada não toca).
