@@ -150,7 +150,7 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
   .site-footer {
     background: var(--navy-950);
     color: #b7c5d8;
-    padding-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: clamp(2rem, 6vw, 4.5rem);
     font-size: 0.92rem;
     border-top: 1px solid rgba(201, 165, 72, 0.28);
   }
@@ -158,8 +158,8 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
   .footer__topo {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 2.25rem;
-    padding-bottom: 2.5rem;
+    gap: 1.5rem 1.25rem;
+    padding-bottom: 1.75rem;
   }
 
   .footer__logo {
@@ -172,7 +172,7 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
 
   .footer__logo img {
     display: block;
-    width: 132px;
+    width: 76px;
     height: auto;
     aspect-ratio: 1 / 1;
     border-radius: 18px;
@@ -344,7 +344,7 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
   .footer__base {
     border-top: 1px solid rgba(255, 255, 255, 0.09);
     /* Espaço para o botão flutuante do WhatsApp não cobrir os links legais. */
-    padding-block: 1.35rem 2rem;
+    padding-block: 1.25rem 6.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -388,6 +388,14 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
     }
   }
 
+  @media (max-width: 699px) {
+    .footer__topo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer__marca { grid-column: 1 / -1; }
+    .footer__canais { grid-column: 1 / -1; }
+    .footer__lista--canais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer__resumo { max-width: none; margin-bottom: .8rem; }
+    .footer__aviso { padding-block: 1rem; }
+  }
   @media (min-width: 700px) {
     .footer__topo {
       grid-template-columns: repeat(2, minmax(0, 1fr));
