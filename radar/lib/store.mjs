@@ -163,7 +163,7 @@ export function montarCorpoMarkdown(noticia) {
       '',
       `**O que precisa de confirmação oficial:** ${noticia.confirmacaoOficial || 'Confirme a norma, o ato ou a decisão em fonte oficial competente.'}`,
       '',
-    ].join('\\n');
+    ].join('\n');
   }
 
   return [
@@ -173,7 +173,13 @@ export function montarCorpoMarkdown(noticia) {
     '',
     truncar(noticia.resumoOficial, 1500) || 'A fonte não forneceu resumo textual. Consulte o link oficial.',
     '',
-  ].join('\\n');
+  ].join('\n');
+}
+
+export function montarArquivoMarkdown(noticia) {
+  const id = noticia.id || idNoticia(noticia);
+  const corpo = montarCorpoMarkdown(noticia);
+  return `---\n${montarFrontmatter({ ...noticia, id })}\n---\n\n${corpo}`;
 }
 
 export async function salvarNoticia(noticia) {
@@ -184,8 +190,7 @@ export async function salvarNoticia(noticia) {
     return { id, arquivo: `src/content/news/${id}.md`, criado: false };
   }
 
-  const corpo = montarCorpoMarkdown(noticia);
-  const conteudo = `---\\n${montarFrontmatter({ ...noticia, id })}\\n---\\n\\n${corpo}`;
+  const conteudo = montarArquivoMarkdown({ ...noticia, id });
   await writeFile(arquivo, conteudo, 'utf8');
   return { id, arquivo: `src/content/news/${id}.md`, criado: true };
 }

@@ -24,7 +24,7 @@ import {
   motivoForaDoEscopo,
   pareceFiscal,
 } from '../radar/lib/classify.mjs';
-import { idNoticia, indexarEstado, montarCorpoMarkdown } from '../radar/lib/store.mjs';
+import { idNoticia, indexarEstado, montarCorpoMarkdown, montarArquivoMarkdown } from '../radar/lib/store.mjs';
 import { CATEGORIAS, FORA_DO_ESCOPO, RELEVANCIAS, fontes } from '../radar/sources.config.mjs';
 
 const fonteRss = {
@@ -564,6 +564,33 @@ test('store: corpo Markdown distingue conteúdo jornalístico da Agência Brasil
   assert.doesNotMatch(conjur, /Agência Brasil/);
 });
 
+test('store: arquivo Markdown usa delimitadores e quebras de linha reais no frontmatter', () => {
+  const markdown = montarArquivoMarkdown({
+    id: 'teste-radar-frontmatter-12345678',
+    titulo: 'Notícia de teste do Radar',
+    fonte: 'Agência Brasil — Economia',
+    fonteId: 'agencia-brasil-economia',
+    orgao: 'Agência Brasil / EBC',
+    url: 'https://agenciabrasil.ebc.com.br/economia/noticia/exemplo',
+    publicadoEm: '2026-12-22T08:00:00.000Z',
+    coletadoEm: '2026-12-22T08:10:00.000Z',
+    categoria: 'Reforma Tributária',
+    relevancia: 'Informativo',
+    motivoRelevancia: 'Classificação indicativa.',
+    resumoOficial: 'Texto de origem para teste.',
+    resumo: 'Resumo automático de teste.',
+    analiseWlf: 'Conteúdo jornalístico complementar de teste.',
+    origemResumo: 'automatico',
+    naturezaFonte: 'analise_jornalistica',
+    statusVerificacao: 'analise_jornalistica_juridica',
+    verificado: false,
+    revisado: false,
+  });
+
+  assert.ok(markdown.startsWith('---\n'), 'o frontmatter deve começar em uma linha própria');
+  assert.ok(markdown.includes('\n---\n\nConteúdo jornalístico complementar'));
+  assert.doesNotMatch(markdown, /^---\\n/m, 'não pode gravar os caracteres literais \\n');
+});
 test('store: indexarEstado monta conjuntos de URL e título', () => {
   const estado = {
     itens: {
