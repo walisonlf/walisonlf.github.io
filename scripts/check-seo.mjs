@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import { load } from './lib/dom.mjs';
 
 /**
  * Validação pós-build de SEO técnico e metadados.
@@ -8,8 +8,6 @@ import { createRequire } from 'node:module';
  */
 const wd = process.cwd();
 const dist = path.join(wd, 'dist');
-const carregar = createRequire(path.join(wd, 'package.json'));
-const cheerio = carregar('cheerio');
 
 const SITE = 'https://wlfsolucoesfiscais.online';
 const REDES_INSTITUCIONAIS = [
@@ -52,7 +50,7 @@ for (const file of files) {
   const rel = path.relative(dist, file).replace(/\\/g, '/');
   const route = '/' + rel.replace(/index\.html$/, '').replace(/\/$/, '');
   const html = fs.readFileSync(file, 'utf8');
-  const $ = cheerio.load(html);
+  const $ = load(html);
   const title = $('title').first().text().replace(/\s+/g, ' ').trim();
   const desc = ($('meta[name="description"]').attr('content') || '').replace(/\s+/g, ' ').trim();
   const canonical = $('link[rel="canonical"]').attr('href') || '';

@@ -2,7 +2,7 @@
  * Leitura e comparação da tabela cCredPres publicada no Portal da Conformidade Fácil.
  * O parser é determinístico e falha fechado quando a página perde detalhes, indicadores ou vigências.
  */
-import { load } from 'cheerio';
+import { load } from '../lib/dom.mjs';
 import { hashIntegridade, hojeIso } from './comum.mjs';
 
 export const CREDITO_PRESUMIDO_URL = 'https://dfe-portal.svrs.rs.gov.br/CFF/TabelaCreditoPresumido';

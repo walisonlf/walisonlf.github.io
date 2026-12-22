@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import { load } from './lib/dom.mjs';
 
 /**
  * Validação pós-build de acessibilidade (custo zero, sem requisições externas).
@@ -26,8 +26,6 @@ import { createRequire } from 'node:module';
  */
 const wd = process.cwd();
 const dist = path.join(wd, 'dist');
-const carregar = createRequire(path.join(wd, 'package.json'));
-const cheerio = carregar('cheerio');
 
 function walk(dir) {
   const out = [];
@@ -53,7 +51,7 @@ const textoLimpo = (valor) => String(valor ?? '').replace(/\s+/g, ' ').trim();
 for (const file of files) {
   const rel = path.relative(dist, file).replace(/\\/g, '/');
   const route = '/' + rel.replace(/index\.html$/, '').replace(/\/$/, '') + (rel === 'index.html' ? '' : '/');
-  const $ = cheerio.load(fs.readFileSync(file, 'utf8'));
+  const $ = load(fs.readFileSync(file, 'utf8'));
 
   // /radar/ e redirect estatico (meta refresh) para /radar-tributario/:
   // nao e pagina de conteudo acessivel, e passagem imediata.
