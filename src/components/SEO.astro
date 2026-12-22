@@ -1,5 +1,7 @@
 ---
 import { site } from '../config/site';
+import { guias } from '../data/guias';
+import { ferramentas } from '../config/ferramentas';
 
 /** Versão dos ícones: muda a URL para forçar o navegador a trocar o favicon em cache. */
 const VERSAO_ICONES = '2026-12-17';
@@ -21,7 +23,7 @@ const {
   titulo,
   descricao,
   tipo = 'website',
-  imagem = '/og-wlf-2026-12.png',
+  imagem: imagemProp,
   imagemAlt = 'WLF Soluções Fiscais — consultoria fiscal, tecnologia e Radar Tributário',
   noindex = false,
   jsonLd,
@@ -34,7 +36,23 @@ const tituloFinal = tituloCompleto ? titulo : `${titulo} | ${site.nome}`;
 const siteUrl = (Astro.site ?? new URL(site.url)).toString().replace(/\/+$/, '');
 const caminho = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const canonical = `${siteUrl}${caminho === '/' ? '/' : `${caminho}/`}`;
-const imagemAbsoluta = imagem.startsWith('http') ? imagem : `${siteUrl}${imagem}`;
+
+/**
+ * Imagem de compartilhamento própria por guia/ferramenta, gerada no build
+ * em /og/guias/<slug>.png e /og/ferramentas/<slug>.png. O restante do
+ * site segue com a imagem institucional. Imagem explícita sempre vence.
+ */
+const slugGuia = caminho.match(/^\/guias\/([^/]+)$/)?.[1];
+const slugFerramenta = caminho.match(/^\/ferramentas\/([^/]+)$/)?.[1];
+const imagemDerivada =
+  slugGuia && guias.some((guia) => guia.caminho === `/guias/${slugGuia}`)
+    ? `/og/guias/${slugGuia}.png`
+    : slugFerramenta && ferramentas.some((ferramenta) => ferramenta.slug === slugFerramenta)
+      ? `/og/ferramentas/${slugFerramenta}.png`
+      : undefined;
+const imagem = '/og-wlf-2026-12.png';
+const imagemFinal = imagemProp ?? imagemDerivada ?? imagem;
+const imagemAbsoluta = imagemFinal.startsWith('http') ? imagemFinal : `${siteUrl}${imagemFinal}`;
 
 const jsonLdLista = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const jsonLdSeguro = jsonLdLista.map((item) =>
@@ -96,6 +114,12 @@ const tipoImagem = imagemAbsoluta.endsWith('.webp')
   type="application/rss+xml"
   title="Radar Tributário — WLF Soluções Fiscais"
   href={`${siteUrl}/radar-tributario/rss.xml`}
+/>
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title="Guias abertos — WLF Soluções Fiscais"
+  href={`${siteUrl}/guias/rss.xml`}
 />
 
 {jsonLdSeguro.map((json) => (

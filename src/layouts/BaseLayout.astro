@@ -6,8 +6,12 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFlutuante from '../components/WhatsAppFlutuante.astro';
 import RadarSalvarScript from '../components/RadarSalvarScript.astro';
+import Compartilhar from '../components/Compartilhar.astro';
+import SeloRevisao from '../components/SeloRevisao.astro';
 import SEO from '../components/SEO.astro';
 import { site, redesSociais } from '../config/site';
+import { guias } from '../data/guias';
+import { ferramentas } from '../config/ferramentas';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import jakartaLatinExt from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2?url';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
@@ -115,6 +119,21 @@ const siteSchema = {
 };
 
 const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+
+/**
+ * Confiança e descoberta no fim do conteúdo, derivados da rota para não
+ * duplicar marcação em cada página: selo de revisão e outros guias nos
+ * guias; compartilhar em guias, ferramentas e notícias do Radar (as
+ * notícias já mostram publicação/coleta/verificação no corpo da página).
+ */
+const caminhoAtual = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const guiaAtual = guias.find((guia) => guia.caminho === caminhoAtual);
+const outrosGuias = guiaAtual ? guias.filter((guia) => guia.id !== guiaAtual.id) : [];
+const ehFerramenta = ferramentas.some((ferramenta) => `/ferramentas/${ferramenta.slug}` === caminhoAtual);
+const ehNoticiaRadar =
+  /^\/radar-tributario\/[^/]+$/.test(caminhoAtual) && !caminhoAtual.endsWith('/reuniao');
+const mostrarCompartilhar = Boolean(guiaAtual) || ehFerramenta || ehNoticiaRadar;
+const urlAtual = `${site.url}${caminhoAtual}/`;
 ---
 
 <!doctype html>
@@ -162,6 +181,31 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
     <Header />
     <main id="conteudo" tabindex="-1">
       <slot />
+      {mostrarCompartilhar && (
+        <section class="section" aria-label="Confiança e compartilhamento">
+          <div class="container">
+            {guiaAtual && <SeloRevisao revisao={guiaAtual.revisao} />}
+            {outrosGuias.length > 0 && (
+              <div style="margin-top: 2rem;">
+                <h2>Outros guias abertos</h2>
+                <div class="grid grid-3">
+                  {outrosGuias.map((guia) => (
+                    <a class="card card--hover" href={`${guia.caminho}/`}>
+                      <h3>{guia.titulo}</h3>
+                      <p class="small muted">{guia.subtitulo}</p>
+                    </a>
+                  ))}
+                  <a class="card card--hover" href="/guias/rss.xml">
+                    <h3>Guias por RSS</h3>
+                    <p class="small muted">Receba os guias e revisões no seu leitor de feeds, sem cadastro.</p>
+                  </a>
+                </div>
+              </div>
+            )}
+            <Compartilhar url={urlAtual} titulo={titulo} />
+          </div>
+        </section>
+      )}
     </main>
     <Footer />
     <WhatsAppFlutuante />

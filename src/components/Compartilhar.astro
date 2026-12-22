@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro';
+import { linksCompartilhar } from '../lib/compartilhamento';
+
+interface Props {
+  url: string;
+  titulo: string;
+}
+
+const { url, titulo } = Astro.props;
+const links = linksCompartilhar(url, titulo);
+const icones: Record<string, string> = {
+  WhatsApp: 'whatsapp',
+  LinkedIn: 'linkedin',
+  'E-mail': 'mail',
+};
+---
+
+<nav class="compartilhar no-print" aria-label="Compartilhar esta página">
+  <span class="compartilhar__rotulo">Compartilhar</span>
+  {links.map((link) => {
+    const icone = icones[link.rotulo];
+    return (
+      <a
+        class="compartilhar__link"
+        href={link.href}
+        target={link.rotulo === 'E-mail' ? undefined : '_blank'}
+        rel={link.rotulo === 'E-mail' ? undefined : 'noopener noreferrer'}
+        aria-label={`Compartilhar no ${link.rotulo} (abre em nova aba)`}
+      >
+        {icone && <Icon name={icone} size={15} />}
+        {link.rotulo}
+      </a>
+    );
+  })}
+  <button type="button" class="compartilhar__link" data-copiar-link={url}>
+    <Icon name="link" size={15} />
+    <span data-copiar-texto>Copiar link</span>
+  </button>
+</nav>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copiar-link]').forEach((botao) => {
+    botao.addEventListener('click', async () => {
+      const texto = botao.querySelector('[data-copiar-texto]');
+      try {
+        await navigator.clipboard.writeText(botao.dataset.copiarLink ?? window.location.href);
+        if (texto) texto.textContent = 'Link copiado';
+      } catch {
+        if (texto) texto.textContent = 'Copie da barra de endereço';
+      }
+      window.setTimeout(() => {
+        if (texto) texto.textContent = 'Copiar link';
+      }, 3000);
+    });
+  });
+</script>
+
+<style>
+  .compartilhar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ice-200);
+  }
+
+  .compartilhar__rotulo {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+    margin-right: 0.25rem;
+  }
+
+  .compartilhar__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
+    border: 1px solid var(--ice-200);
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--navy-800);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .compartilhar__link:hover {
+    border-color: var(--gold-500);
+    color: var(--navy-950);
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+import Icon from './Icon.astro';
+import { autorEditorial, politicaEditorial } from '../config/editorial';
+import { rotuloFrescor } from '../lib/compartilhamento';
+import { formatarDataLonga } from '../lib/format';
+
+interface Props {
+  /** Data ISO da revisão editorial ou da coleta do dado. */
+  revisao: string;
+  /** O que a data significa nesta página. */
+  rotulo?: string;
+}
+
+const { revisao, rotulo = 'Revisão editorial' } = Astro.props;
+const data = formatarDataLonga(revisao);
+const frescor = rotuloFrescor(revisao);
+---
+
+<p class="selo-revisao">
+  <Icon name="refresh" size={15} />
+  <span>
+    {rotulo}: <time datetime={revisao.slice(0, 10)}>{data}</time> ({frescor.toLowerCase()}) ·
+    Responsável: <a href={autorEditorial.caminho}>{autorEditorial.nome}</a>, {autorEditorial.registro} ·
+    <a href={politicaEditorial.caminho}>Como revisamos e corrigimos</a>
+  </span>
+</p>
+
+<style>
+  .selo-revisao {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding: 0.8rem 1rem;
+    background: var(--ice-50, #f7f9fc);
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 10px 10px 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--ink-600);
+  }
+
+  .selo-revisao svg {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--gold-600);
+  }
+
+  .selo-revisao a {
+    color: var(--navy-800);
+    font-weight: 600;
+  }
+</style>
