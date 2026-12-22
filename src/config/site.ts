@@ -39,7 +39,7 @@ export const site = {
 
   regiao: 'Contagem, Belo Horizonte, Betim e região metropolitana de Minas Gerais',
   atendimento:
-    'Atendimento presencial na região, mediante agendamento, e remoto para empresas de todo o Brasil',
+    'Atendimento 100% online para empresas de todo o Brasil',
 
   /** Dados cadastrais informados pelo titular da empresa. */
   razaoSocial: 'WLF SOLUCOES FISCAIS',

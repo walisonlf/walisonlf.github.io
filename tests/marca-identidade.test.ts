@@ -77,7 +77,7 @@ test('marca: SEO, cabeçalho, rodapé, home e contato usam a arte oficial', () =
   assert.ok(layout.includes('ImageObject'));
 
   const header = ler('src/components/Header.astro');
-  assert.ok(header.includes('/marca/falcao-wlf-2026-12.png'), 'fallback PNG do cabeçalho');
+  assert.ok(!header.includes('/marca/falcao-wlf-2026-12.png'), 'cabeçalho sem PNG pesado');
   assert.ok(header.includes('/marca/falcao-wlf-2026-12.webp'), 'versão WebP leve do cabeçalho');
   assert.ok(header.includes('marca__nome') && header.includes('Soluções Fiscais'));
   assert.ok(!header.includes('Monograma'));

@@ -166,7 +166,7 @@ export const perguntasConsultoria = [
   {
     pergunta: 'A WLF atende empresas de outros estados?',
     resposta:
-      'Sim. O atendimento é presencial em Contagem, Belo Horizonte e região metropolitana de Minas Gerais, mediante agendamento, e remoto para empresas de todo o Brasil.',
+      'Sim. O atendimento é 100% online para empresas de todo o Brasil, com reuniões e entregas pela internet.',
   },
   {
     pergunta: 'É preciso enviar arquivos antes de contratar?',

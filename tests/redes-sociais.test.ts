@@ -93,7 +93,7 @@ test('redes: Sobre mantém o LinkedIn pessoal e contato mantém os cards dos can
   assert.ok(sobre.includes('href={site.linkedin}'));
   assert.match(sobre, /LinkedIn pessoal de Walison Leopoldino Ferreira/);
 });
-test('identidade: JSON-LD sem PostalAddress mantém areaServed e atendimento com agendamento', () => {
+test('identidade: JSON-LD sem PostalAddress mantém areaServed e atendimento 100% online', () => {
   const layout = ler('src/layouts/BaseLayout.astro');
   assert.ok(!/PostalAddress|addressLocality|addressRegion|addressCountry/.test(layout));
   assert.ok(!/\baddress\s*:/.test(layout), 'JSON-LD da organização não deve ter address');
@@ -112,11 +112,11 @@ test('identidade: JSON-LD sem PostalAddress mantém areaServed e atendimento com
   ];
   for (const rel of arquivos) {
     const texto = ler(rel);
-    assert.match(
-      texto,
-      /(presencial|presencialmente)[^.\n]{0,160}mediante agendamento/i,
-      `${rel}: menção presencial sem "mediante agendamento"`,
+    assert.ok(
+      !/presencial|presencialmente/i.test(texto),
+      `${rel}: promessa de atendimento presencial contraria a decisão 100% online`,
     );
+    assert.match(texto, /100% online|site\.atendimento/i, `${rel}: sem menção ao atendimento online`);
   }
 });
 
