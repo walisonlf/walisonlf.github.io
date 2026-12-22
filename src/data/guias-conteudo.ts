@@ -28,7 +28,7 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
       {
         titulo: '1. Entenda o que está mudando',
         paragrafos: [
-          'A Reforma Tributária do consumo substitui ICMS, ISS, PIS e COFINS por IBS e CBS, além de criar o Imposto Seletivo (IS) sobre bens e serviços específicos. A transição é longa: 2026 é ano de teste e destaque informativo; a cobrança da CBS e o início do IS estão previstos para 2027; ICMS e ISS são reduzidos gradualmente entre 2029 e 2032 e extintos em 2033.',
+          'A Reforma Tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS, além de criar o Imposto Seletivo (IS). Em 21/12/2026, decisão individual do ministro Dias Toffoli homologou acordo com eficácia imediata, ad referendum do Plenário do STF, deslocando para 01/03/2027 a cobrança efetiva de CBS, novas alíquotas do IBS e IS. Janeiro e fevereiro de 2027 permanecem como período de testes, com manutenção do regime tributário vigente em 31/12/2026. A transição de ICMS e ISS segue gradual até 2033.',
           'A sigla nova não é apenas troca de nome. Muda a lógica de crédito, o momento do recolhimento, a classificação do item e a forma de precificar. Por isso a decisão não pode ficar restrita ao setor fiscal: envolve compras, comercial, TI, financeiro e diretoria.',
         ],
         checklist: [
@@ -191,7 +191,7 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
           'Não confundir retenção com custo definitivo.',
           'Não assumir que todo crédito será recuperado imediatamente.',
           'Não repassar ao preço sem simular demanda, concorrência e contratos.',
-          'Não deixar a análise para 2027: a preparação começa antes.',
+          'Usar janeiro e fevereiro de 2027 para concluir testes, revisar cadastros e ERP e acompanhar o referendo do STF e os atos complementares antes do início previsto da cobrança efetiva em 01/03/2027.',
         ],
       },
     ],
