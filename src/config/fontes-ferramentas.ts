@@ -56,7 +56,24 @@ const porSlug: Record<string, FonteFerramenta[]> = {
     },
   ],
   'calculadora-split-payment': FONTES_OFICIAIS_BASE,
-  'simulador-cbs-ibs-margem': FONTES_OFICIAIS_BASE,
+  'simulador-cbs-ibs-margem': [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'Planalto — EC 132/2023',
+      url: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm',
+      descricao: 'Base constitucional da reforma tributária do consumo e da transição.',
+    },
+    {
+      nome: 'Senado Federal — Resolução nº 61/2026',
+      url: 'https://legis.senado.leg.br/norma/44612226/publicacao/44616287',
+      descricao: 'Fixa a alíquota de referência da CBS em 10,5% para 2027 (redutor legal de 0,1 p.p.).',
+    },
+    {
+      nome: 'AGU — homologação do acordo sobre o início da Reforma (21/12/2026)',
+      url: 'https://www.gov.br/agu/pt-br/comunicacao/noticias/ministro-toffoli-homologa-acordo-e-adia-inicio-da-reforma-tributaria-1',
+      descricao: 'Eficácia imediata, cobrança efetiva em 01/03/2027 e submissão a referendo do Plenário do STF.',
+    },
+  ],
   'calculadora-retrabalho-fiscal': FONTES_OFICIAIS_BASE,
   'organizador-documentos': [
     ...FONTES_OFICIAIS_BASE,

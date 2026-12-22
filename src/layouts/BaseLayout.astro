@@ -10,6 +10,7 @@ import Compartilhar from '../components/Compartilhar.astro';
 import SeloRevisao from '../components/SeloRevisao.astro';
 import SEO from '../components/SEO.astro';
 import { site, redesSociais } from '../config/site';
+import { jsonLdAutor } from '../config/autor';
 import { guias } from '../data/guias';
 import { ferramentas } from '../config/ferramentas';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
@@ -75,12 +76,7 @@ const organizacao = {
     caption: site.nome,
   },
   image: `${site.url}/og-wlf-2026-12.png`,
-  founder: {
-    '@type': 'Person',
-    name: site.responsavel,
-    jobTitle: site.responsavelCargo,
-    sameAs: [site.linkedin],
-  },
+  founder: jsonLdAutor,
   areaServed: [
     { '@type': 'City', name: 'Contagem' },
     { '@type': 'City', name: 'Belo Horizonte' },
