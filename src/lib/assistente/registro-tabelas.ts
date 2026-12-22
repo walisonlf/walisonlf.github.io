@@ -304,9 +304,9 @@ export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
     orgao: 'Portal Nacional da NF-e — Receita Federal e CGIBS',
     url: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=7%2FpL4JcNqWM%3D',
     situacao: 'nao-integrada',
-    motivo: 'Publicado em 18/12/2026, o IT 2026.004 v1.00 divulga três conjuntos relevantes ao Imposto Seletivo: tabela cClassTribIS (abas cClassIS e CSTIS) e tabela NCMIS (relação NCM × EXTIPI). É uma base separada das tabelas IBS/CBS do IT 2025.002 v1.71. Os arquivos ainda não foram extraídos, versionados com hash, comparados com vigências e submetidos a testes; por isso não há validação automática local de cClassIS, CSTIS ou NCMIS.',
+    motivo: 'Publicado em 18/12/2026, o IT 2026.004 v1.00 divulga três conjuntos relevantes ao Imposto Seletivo: tabela cClassTribIS (abas cClassIS e CSTIS) e tabela NCMIS (relação NCM × EXTIPI). É uma base separada das tabelas IBS/CBS do IT 2025.002 v1.71. O Informe Técnico descreve as abas cClassIS, CSTIS e NCM × EXTIPI, com vigências, indicadores, alíquotas e regras de base. As planilhas oficiais ainda não foram baixadas, extraídas, versionadas com hash e submetidas a testes; por isso não há validação automática local de cClassIS, CSTIS ou NCMIS.',
     usoAtual: 'A consulta local abrange NCM geral e CST/cClassTrib de IBS/CBS. Não use essas tabelas para classificar Imposto Seletivo nem presuma incidência do IS por NCM; a validação automática de cClassIS, CSTIS e NCMIS permanece indisponível.',
-    verificadoEm: '2026-12-21',
+    verificadoEm: '2026-12-22',
   },
   {
     id: 'imposto-seletivo-nt-2026-013',
@@ -316,7 +316,7 @@ export const FONTES_OFICIAIS_PENDENTES: FonteOficialPendente[] = [
     situacao: 'nao-integrada',
     motivo: 'Publicada em 18/12/2026, a NT 2026.013 v1.00 especifica os grupos e campos do Imposto Seletivo e suas regras de validação para NF-e/NFC-e modelos 55/65. O cronograma distingue implantação de campos em produção em 02/02/2027 e implantação de regras de validação em 15/03/2027; o ambiente de teste está previsto para 25/01/2027. A WLF não implementa os grupos IS, as regras UB/W de validação nem o consumo das tabelas cClassTribIS e NCMIS.',
     usoAtual: 'O parser WLF lê grupos tributários selecionados de NF-e modelo 55, mas não implementa o grupo completo do IS, as validações da NT 2026.013 ou NFC-e modelo 65. Não certifica autorização fiscal.',
-    verificadoEm: '2026-12-21',
+    verificadoEm: '2026-12-22',
   },
   {
     id: 'cfop',
