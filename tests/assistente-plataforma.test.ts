@@ -956,7 +956,7 @@ test('Cenário 18 · Obrigações: prazos localizados no calendário e recusa de
   }
   assert.ok(encontrados.some((item) => /cobrança efetiva de CBS, IBS e Imposto Seletivo/.test(item.evento.titulo)));
   assert.ok(encontrados.some((item) => /NFS-e para IBS e CBS/.test(item.evento.titulo)));
-  assert.ok(encontrados.some((item) => /regime transitório de recolhimento/i.test(item.evento.titulo)));
+  assert.ok(encontrados.some((item) => /Regime transitório de IBS\/CBS/i.test(item.evento.titulo)));
 
   const resposta = executarAnalise({
     atividade: 'obrigacoes',
