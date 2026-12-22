@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import FAQ from '../components/FAQ.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+import CTABand from '../components/CTABand.astro';
+import { planos } from '../config/planos';
+
+// Página do parceiro comercial (sócio comercial), regras do teste aprovadas
+// por Walison em 22/12/2026: o parceiro traz clientes e vende; a WLF entrega
+// o trabalho fiscal; 30% dos contratos que o parceiro trouxer; teste de 90
+// dias com meta de 2 clientes pagantes; sem exclusividade; o cliente é da
+// WLF. Preços vêm da fonte única (src/config/planos.ts).
+const essencial = planos.find((plano) => plano.id === 'essencial')!;
+const completo = planos.find((plano) => plano.id === 'completo')!;
+const correcao = planos.find((plano) => plano.id === 'correcao-assistida')!;
+
+const regras = [
+  {
+    titulo: '30% do que você trouxer',
+    texto:
+      'O parceiro comercial recebe 30% do valor dos contratos que ele trouxer para a WLF. Contrato que não veio do parceiro não entra na conta — a origem de cada cliente é combinada e registrada antes do fechamento.',
+  },
+  {
+    titulo: 'Teste de 90 dias, meta de 2 clientes pagantes',
+    texto:
+      'A parceria começa como um teste de 90 dias. A meta do teste é simples e verificável: 2 clientes pagantes trazidos pelo parceiro. Atingida a meta, a parceria continua e pode ser ampliada; sem resultado, encerra sem custo para nenhum dos lados.',
+  },
+  {
+    titulo: 'Sem exclusividade',
+    texto:
+      'Nenhum dos lados fica preso: a WLF pode ter outros parceiros e canais, e o parceiro pode manter suas outras atividades e representações. O que vale é o cliente que cada um trouxe, registrado como combinado.',
+  },
+  {
+    titulo: 'O cliente é da WLF',
+    texto:
+      'Quem contrata, contrata a WLF Soluções Fiscais: escopo, preço, prazo, entrega e responsabilidade técnica são da WLF. O parceiro apresenta e acompanha a venda; o trabalho fiscal é entregue pela WLF, 100% online.',
+  },
+];
+
+const parceiroFaz = [
+  'Identifica empresas com complexidade fiscal real (Lucro Real ou Presumido, operações interestaduais, cadastro grande, ERP em adequação).',
+  'Faz o primeiro contato e apresenta a WLF com o material oficial do site.',
+  'Agenda a conversa inicial online entre a empresa e a WLF.',
+  'Acompanha a proposta até o fechamento, sem prometer economia ou resultado.',
+];
+
+const wlfFaz = [
+  'Conduz a conversa técnica e indica o plano adequado (ou diz que não faz sentido, quando não faz).',
+  'Fecha escopo, preço e prazo com o cliente, sem surpresa no meio do caminho.',
+  'Executa o diagnóstico e a entrega fiscal, 100% online, com relatório e reunião de devolutiva.',
+  'Mantém o parceiro informado sobre o andamento dos clientes que ele trouxe.',
+];
+
+const perguntas = [
+  {
+    pergunta: 'Preciso entender de fiscal para ser parceiro?',
+    resposta:
+      'Não. O seu papel é comercial: conhecer empresas, abrir a conversa e apresentar a WLF. A parte técnica — Reforma Tributária, IBS/CBS, ICMS-ST, DIFAL, SPED, cadastro e ERP — é conduzida e entregue pela WLF. O que você não deve fazer é prometer economia, prazo ou escopo em nome da WLF: isso é combinado na conversa técnica.',
+  },
+  {
+    pergunta: 'Como os 30% são calculados?',
+    resposta:
+      'Sobre o valor do contrato que você trouxer, registrado como sua indicação antes do fechamento. Os detalhes de pagamento da comissão são combinados por escrito no início do teste, antes do primeiro cliente — sem letra miúda depois.',
+  },
+  {
+    pergunta: 'O que acontece se o teste de 90 dias não atingir a meta?',
+    resposta:
+      'A parceria de teste se encerra sem custo e sem multa para nenhum dos lados. Clientes já fechados seguem atendidos pela WLF normalmente, e a comissão dos contratos trazidos no período é respeitada conforme o combinado.',
+  },
+  {
+    pergunta: 'Posso representar outras empresas ao mesmo tempo?',
+    resposta:
+      'Pode. Não há exclusividade de nenhum dos lados. Só pedimos transparência: se a mesma empresa estiver sendo trabalhada por outro canal, isso é dito abertamente para não haver conflito de origem.',
+  },
+  {
+    pergunta: 'O atendimento ao cliente é presencial?',
+    resposta:
+      'Não. A WLF é 100% online: conversa, envio de arquivos, análise, reunião de devolutiva e entrega pela internet, para empresas de Contagem, Belo Horizonte, Betim e de todo o Brasil. O parceiro também trabalha online.',
+  },
+  {
+    pergunta: 'Quais são os produtos que eu vou apresentar?',
+    resposta: `Os diagnósticos da WLF: Diagnóstico Essencial (${essencial.preco}), Diagnóstico Completo Reforma 2027 (${completo.preco}) e Completo + Correção Assistida (${correcao.preco.toLowerCase()}). Preço, prazo e escopo são os publicados no site — você apresenta o que está aqui, sem desconto ou condição paralela.`,
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: perguntas.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Parceria comercial com a WLF"
+  descricao="Seja parceiro comercial da WLF: você traz clientes e vende, a WLF entrega o fiscal. 30% dos contratos que você trouxer, teste de 90 dias, sem exclusividade."
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Parceiro comercial"
+    titulo="Você traz o cliente. A WLF entrega o fiscal."
+    lead="Parceria comercial para quem conhece empresas e sabe vender, sem precisar ser especialista fiscal: a WLF conduz a conversa técnica, fecha escopo e preço e entrega o diagnóstico 100% online."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Parceria comercial' }]}
+    meta={[
+      { icone: 'calculator', texto: '30% dos contratos que você trouxer' },
+      { icone: 'clock', texto: 'Teste de 90 dias · meta: 2 clientes pagantes' },
+      { icone: 'map-pin', texto: 'Sem exclusividade · 100% online' },
+    ]}
+  >
+    <div class="btn-row">
+      <CTAWhatsApp contexto="parceiroComercial" rotulo="Quero ser parceiro comercial" variante="gold" tamanho="lg" />
+      <a class="btn btn--ghost btn--lg" href="/diagnostico-reforma-2027/">
+        Conhecer o diagnóstico
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Regras do teste</span>
+        <h2>Quatro regras, combinadas antes de começar.</h2>
+        <p class="lead">
+          Nada de promessa vaga: comissão, prazo de teste, meta e dono do cliente ficam
+          claros nesta página e são registrados por escrito no início da parceria.
+        </p>
+      </header>
+
+      <div class="grid grid-2">
+        {regras.map((regra) => (
+          <article class="card card--gold-top">
+            <h3>{regra.titulo}</h3>
+            <p>{regra.texto}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <div class="split split--2">
+        <article class="card card--gold-top">
+          <span class="icon-tile"><Icon name="users" size={21} /></span>
+          <h2 class="h3-semantico">O que o parceiro faz</h2>
+          <ul class="check-list">
+            {parceiroFaz.map((item) => <li>{item}</li>)}
+          </ul>
+        </article>
+
+        <article class="card card--gold-top">
+          <span class="icon-tile"><Icon name="check-circle" size={21} /></span>
+          <h2 class="h3-semantico">O que a WLF faz</h2>
+          <ul class="check-list">
+            {wlfFaz.map((item) => <li>{item}</li>)}
+          </ul>
+        </article>
+      </div>
+
+      <p style="margin-top: 1.5rem;">
+        Para apresentar com segurança, use o material oficial: a
+        <a href="/diagnostico-reforma-2027/">página do Diagnóstico Reforma 2027</a> explica
+        etapas, arquivos, prazo e limites, e a página de
+        <a href="/servicos-e-planos/">serviços e planos</a> traz os preços publicados
+        ({essencial.preco} / {completo.preco} / {correcao.preco.toLowerCase()}). Sem depoimento
+        inventado e sem promessa de economia: a credibilidade é o argumento.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Dúvidas sobre a parceria.</h2>
+      </header>
+      <FAQ itens={perguntas} id="faq-parceiro" />
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer começar o teste de 90 dias?"
+    texto="Chame no WhatsApp, conte quem você conhece e como pretende abordar as empresas. A conversa inicial confirma se a parceria faz sentido — sem exclusividade e sem custo para começar."
+    contexto="parceiroComercial"
+    rotulo="Conversar sobre a parceria"
+    rotuloSecundario="Ver o diagnóstico"
+    hrefSecundario="/diagnostico-reforma-2027/"
+  />
+</BaseLayout>
+
+<style>
+  .h3-semantico {
+    font-size: 1.25rem;
+    margin-bottom: 0.6rem;
+  }
+</style>

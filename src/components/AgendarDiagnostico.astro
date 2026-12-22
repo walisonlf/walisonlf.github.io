@@ -1,0 +1,222 @@
+---
+import Icon from './Icon.astro';
+import { urlIrWhatsApp } from '../lib/whatsapp';
+
+/**
+ * Agendamento da conversa inicial do diagnóstico + qualificação curta
+ * (22/12/2026, custo zero, sem conta e sem serviço novo).
+ *
+ * Não há agenda externa nem servidor: a pessoa escolhe a janela preferida
+ * e responde três perguntas rápidas (regime, faixa de faturamento e ERP)
+ * só para montar a mensagem pronta do WhatsApp. Nada é enviado, salvo ou
+ * medido a partir deste formulário — os dados viajam apenas na mensagem
+ * que a própria pessoa revisa e envia, pelo caminho contado
+ * /ir/whatsapp/agendamento-diagnostico/ (contagem agregada, sem cookies).
+ * A janela é preferência, não reserva: a confirmação acontece na conversa.
+ *
+ * Anti-spam sem captcha: campo-armadilha (honeypot) invisível para pessoas
+ * e tempo mínimo de preenchimento. Robô que preenche tudo ou envia em
+ * menos de 3 segundos não abre o WhatsApp.
+ */
+const regimes = [
+  'Lucro Real',
+  'Lucro Presumido',
+  'Simples Nacional',
+  'Ainda não sei / quero confirmar',
+];
+const faixas = [
+  'Até R$ 3 milhões por ano',
+  'De R$ 3 milhões a R$ 10 milhões por ano',
+  'De R$ 10 milhões a R$ 30 milhões por ano',
+  'Acima de R$ 30 milhões por ano',
+  'Prefiro falar na conversa',
+];
+const erps = [
+  'TOTVS (Protheus, RM ou Datasul)',
+  'SAP',
+  'Bling, Omie ou similar',
+  'Outro ERP',
+  'Planilhas / sem ERP fiscal',
+  'Não sei informar',
+];
+const janelas = [
+  'Manhã de dia útil (8h–12h)',
+  'Tarde de dia útil (13h–18h)',
+  'Qualquer janela em dia útil',
+];
+---
+
+<section class="section section--ice" id="agendar">
+  <div class="container container--narrow">
+    <header class="section-header">
+      <span class="eyebrow">Agendar a conversa inicial</span>
+      <h2>Escolha a janela e chegue à conversa com o contexto pronto.</h2>
+      <p class="lead">
+        Três respostas rápidas e a sua janela preferida montam a mensagem do WhatsApp.
+        Sem cadastro, sem enviar arquivos e sem compromisso: a conversa inicial confirma
+        se o diagnóstico faz sentido e qual plano é o adequado. Atendimento 100% online.
+      </p>
+    </header>
+
+    <form
+      id="agendar-form"
+      class="card agendar__form"
+      data-ir-whatsapp={urlIrWhatsApp('agendamento-diagnostico')}
+      novalidate
+    >
+      <div>
+        <label for="agendar-regime">Regime tributário da empresa</label>
+        <select id="agendar-regime" name="regime" required>
+          <option value="">Selecione…</option>
+          {regimes.map((opcao) => <option value={opcao}>{opcao}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="agendar-faixa">Faturamento anual (faixa aproximada)</label>
+        <select id="agendar-faixa" name="faixa" required>
+          <option value="">Selecione…</option>
+          {faixas.map((opcao) => <option value={opcao}>{opcao}</option>)}
+        </select>
+      </div>
+      <div>
+        <label for="agendar-erp">ERP ou sistema fiscal usado hoje</label>
+        <select id="agendar-erp" name="erp" required>
+          <option value="">Selecione…</option>
+          {erps.map((opcao) => <option value={opcao}>{opcao}</option>)}
+        </select>
+      </div>
+      <fieldset class="agendar__janelas">
+        <legend>Janela preferida para a conversa inicial (online)</legend>
+        {janelas.map((janela, indice) => (
+          <label class="agendar__janela">
+            <input type="radio" name="janela" value={janela} checked={indice === 2} />
+            <span>{janela}</span>
+          </label>
+        ))}
+      </fieldset>
+      {/* Honeypot anti-spam: invisível e fora da navegação por teclado. */}
+      <div class="agendar__armadilha" aria-hidden="true">
+        <label for="agendar-website">Não preencha este campo</label>
+        <input id="agendar-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <p id="agendar-erro" class="agendar__erro" role="alert" hidden></p>
+      <button type="submit" class="btn btn--gold btn--lg" id="agendar-enviar" disabled>
+        <Icon name="whatsapp" size={17} /> Enviar pelo WhatsApp e agendar
+      </button>
+      <p class="agendar__nota">
+        A janela é a sua preferência, não uma reserva automática: a WLF confirma o horário
+        na conversa. As respostas servem só para montar a mensagem que você revisa e envia —
+        nada fica salvo neste site e nenhum dado sensível é pedido aqui.
+      </p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#agendar-form');
+  const regime = document.querySelector<HTMLSelectElement>('#agendar-regime');
+  const faixa = document.querySelector<HTMLSelectElement>('#agendar-faixa');
+  const erp = document.querySelector<HTMLSelectElement>('#agendar-erp');
+  const armadilha = document.querySelector<HTMLInputElement>('#agendar-website');
+  const enviar = document.querySelector<HTMLButtonElement>('#agendar-enviar');
+  const erro = document.querySelector<HTMLElement>('#agendar-erro');
+  const inicio = Date.now();
+  const TEMPO_MINIMO_MS = 3000;
+
+  if (form && regime && faixa && erp && armadilha && enviar && erro) {
+    const atualizar = () => {
+      enviar.disabled = !(regime.value && faixa.value && erp.value);
+    };
+    for (const campo of [regime, faixa, erp]) {
+      campo.addEventListener('change', atualizar);
+    }
+    atualizar();
+
+    form.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      // Anti-spam: honeypot preenchido ou envio rápido demais = robô.
+      if (armadilha.value || Date.now() - inicio < TEMPO_MINIMO_MS) {
+        erro.textContent =
+          'Não foi possível abrir o WhatsApp agora. Aguarde alguns segundos, confira as respostas e tente de novo.';
+        erro.hidden = false;
+        return;
+      }
+      if (enviar.disabled) {
+        erro.textContent = 'Responda regime, faixa de faturamento e ERP para montar a mensagem.';
+        erro.hidden = false;
+        return;
+      }
+      erro.hidden = true;
+      const janela =
+        form.querySelector<HTMLInputElement>('input[name="janela"]:checked')?.value ??
+        'Qualquer janela em dia útil';
+      const linhas = [
+        'Olá! Quero agendar a conversa inicial sobre o Diagnóstico Reforma 2027 da WLF.',
+        `Regime tributário: ${regime.value}`,
+        `Faturamento anual (faixa): ${faixa.value}`,
+        `ERP/sistema fiscal: ${erp.value}`,
+        `Janela preferida para a conversa online: ${janela}`,
+        'Podem confirmar um horário nessa janela? Obrigado(a).',
+      ];
+      // Mensagem no fragmento (#t=): nunca chega ao servidor do site; a
+      // página /ir/ só conta o clique de forma agregada, sem cookies.
+      const destino = `${form.dataset.irWhatsapp ?? ''}#t=${encodeURIComponent(linhas.join('\n'))}`;
+      window.open(destino, '_blank', 'noopener');
+    });
+  }
+</script>
+
+<style>
+  .agendar__form {
+    display: grid;
+    gap: 1rem;
+  }
+  .agendar__form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+  .agendar__form select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+  }
+  .agendar__janelas {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .agendar__janelas legend {
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+  }
+  .agendar__janela {
+    display: flex !important;
+    gap: 0.6rem;
+    align-items: center;
+    font-weight: 400 !important;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .agendar__armadilha {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .agendar__erro {
+    color: #b3261e;
+    margin: 0;
+  }
+  .agendar__nota {
+    font-size: 0.9rem;
+    margin: 0;
+  }
+  .agendar__form button[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+</style>
