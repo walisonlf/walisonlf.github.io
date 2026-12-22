@@ -140,6 +140,7 @@ test('conjur: status de verificação é aditivo e nunca converte análise em co
   ]);
   assert.ok(NATUREZAS_FONTE.includes('oficial'));
   assert.ok(NATUREZAS_FONTE.includes('analise_juridica'));
+  assert.ok(NATUREZAS_FONTE.includes('analise_jornalistica'));
 
   assert.equal(
     derivarStatusVerificacao({
@@ -295,6 +296,7 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
   const indice = readFileSync(new URL('../src/pages/radar-tributario/index.astro', import.meta.url), 'utf8');
   assert.ok(indice.includes('Leitura em quatro camadas'));
   assert.ok(indice.includes('ConJur'));
+  assert.ok(indice.includes('/conjur|agencia-brasil/i.test(id)'), 'Agência Brasil e ConJur devem ficar na aba de fontes externas');
   assert.ok(indice.includes('não confirma obrigação tributária por si só'));
 
   for (const status of STATUS_VERIFICACAO) {
