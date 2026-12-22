@@ -14,14 +14,14 @@ import { fontesMonitoradas, naturezaConteudoDaNoticia } from '../src/data/radar.
 const ler = (caminho: string) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
 
 test('Fontes públicas: Senado (RSS) e SEFAZ-MG (HTML) entram na coleta oficial filtrada', () => {
-  const senado = fontes.find((fonte) => fonte.id === 'senado-noticias');
+  const senado: any = fontes.find((fonte) => fonte.id === 'senado-noticias');
   assert.ok(senado, 'fonte senado-noticias ausente');
   assert.equal(senado.tipo, 'rss');
   assert.equal(senado.ativo, true);
   assert.equal(senado.exigirTermoFiscal, true);
   assert.match(senado.url, /^https:\/\/www12\.senado\.leg\.br\//);
 
-  const sefazMg = fontes.find((fonte) => fonte.id === 'sefaz-mg-noticias');
+  const sefazMg: any = fontes.find((fonte) => fonte.id === 'sefaz-mg-noticias');
   assert.ok(sefazMg, 'fonte sefaz-mg-noticias ausente');
   assert.equal(sefazMg.tipo, 'html');
   assert.equal(sefazMg.ativo, true);
@@ -31,7 +31,7 @@ test('Fontes públicas: Senado (RSS) e SEFAZ-MG (HTML) entram na coleta oficial 
 });
 
 test('Fontes públicas: parser lê feed do Senado e listagem da SEFAZ-MG (fixtures)', () => {
-  const senado = fontes.find((fonte) => fonte.id === 'senado-noticias')!;
+  const senado: any = fontes.find((fonte) => fonte.id === 'senado-noticias');
   const xml = `<?xml version="1.0"?><rss version="2.0"><channel><title>Agência Senado</title>
     <item><title>Senado aprova projeto que altera alíquota do IBS</title>
     <link>https://www12.senado.leg.br/noticias/materias/2026/12/22/exemplo</link>
@@ -42,7 +42,7 @@ test('Fontes públicas: parser lê feed do Senado e listagem da SEFAZ-MG (fixtur
   assert.equal(itensSenado[0].fonteId, 'senado-noticias');
   assert.ok(itensSenado[0].publicadoEm);
 
-  const sefazMg = fontes.find((fonte) => fonte.id === 'sefaz-mg-noticias')!;
+  const sefazMg: any = fontes.find((fonte) => fonte.id === 'sefaz-mg-noticias');
   const html = `<div class="noticia"><a href="/noticias/2026/2026.12.15_IPVA_2027/index.html">
     <div class="row"><div class="title-small">Governo de Minas divulga vencimentos do IPVA 2027</div>
     <p class="card-text"><small class="text-time"><em>Tue Dec 15 06:00:00 BRT 2026</em></small></p>
@@ -112,13 +112,13 @@ test('Fontes públicas: proposta oficial fica aguardando confirmação, nunca co
 
 test('Fontes públicas: canais sem feed estável ficam monitorados com status honesto', () => {
   for (const id of ['planalto', 'dou', 'fazenda', 'confaz', 'camara', 'stf', 'ibge-cnae']) {
-    const fonte = monitoradasColetor.find((item) => item.id === id);
+    const fonte: any = monitoradasColetor.find((item) => item.id === id);
     assert.ok(fonte, `${id} ausente das fontes monitoradas do coletor`);
     assert.equal(fonte.coletaAutomatica, false, `${id} não deve prometer coleta automática`);
     assert.match(fonte.url, /^https:\/\//);
   }
   for (const id of ['senado', 'sefaz-mg']) {
-    const fonte = monitoradasColetor.find((item) => item.id === id);
+    const fonte: any = monitoradasColetor.find((item) => item.id === id);
     assert.ok(fonte && fonte.coletaAutomatica, `${id} deve constar com coleta automática`);
   }
   // Espelho do site tem os mesmos ids do coletor.

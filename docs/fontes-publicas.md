@@ -1,7 +1,9 @@
 # Fontes públicas consultadas — status de verificação
 
 Verificação de canais feita em 22/12/2026, custo zero, sem API paga e sem
-dado pessoal. A lista pública fica em `/fontes-consultadas/`; a configuração
+dado pessoal. Escopo estrito: só fontes que servem diretamente à
+inteligência fiscal, à Reforma Tributária, às obrigações, ao ERP fiscal ou
+à consultoria fiscal; coleta automática sempre filtrada por termo fiscal. A lista pública fica em `/fontes-consultadas/`; a configuração
 do coletor fica em `radar/sources.config.mjs` e o espelho de exibição em
 `src/data/radar.ts` (ids idênticos, travados por teste).
 
