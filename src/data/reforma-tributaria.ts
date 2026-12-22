@@ -275,7 +275,7 @@ export const perguntasReforma = [
   {
     pergunta: 'O que muda para a minha empresa em 2026?',
     resposta:
-      '2026 é o ano de teste. Os documentos passam a destacar CBS e IBS com alíquotas reduzidas e informativas, e a empresa precisa adaptar sistemas, cadastros e testes. O valor destacado é compensado na apuração de PIS/COFINS, conforme as regras aplicáveis.',
+      '2026 foi o ano de teste, com destaque informativo de CBS e IBS. A decisão individual de 21/12/2026 estendeu o período de testes a janeiro e fevereiro de 2027 e manteve nesse bimestre o regime tributário vigente em 31/12/2026. A empresa deve aproveitar o prazo adicional para adaptar sistemas, cadastros e documentos, acompanhando o referendo do Plenário do STF e as orientações complementares.',
   },
   {
     pergunta: 'Quando começa a cobrança efetiva de CBS, IBS e Imposto Seletivo?',
@@ -376,7 +376,7 @@ export const fontesOficiais = [
     descricao: 'Regime transitório de recolhimento da CBS e do IBS para períodos de apuração de janeiro a outubro de 2027.',
   },
   {
-    nome: 'STF — decisão sobre o adiamento da cobrança da Reforma Tributária (21/12/2026)',
+    nome: 'Agência Brasil — homologação de acordo no STF sobre a Reforma (21/12/2026)',
     url: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/toffoli-homologa-acordo-que-adia-reforma-tributaria-em-dois-meses',
     descricao: 'Notícia sobre a homologação individual, com eficácia imediata e ad referendum do Plenário, do acordo que desloca a cobrança efetiva de CBS, IBS e IS para 01/03/2027; acompanhar o referendo e atos complementares.',
   },
