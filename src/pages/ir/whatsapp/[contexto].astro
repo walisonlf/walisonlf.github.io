@@ -77,7 +77,7 @@ const destinoPadrao = `${site.whatsapp.base}?text=${encodeURIComponent(mensagem)
       data-cf-beacon='{"token": "7513c0f8303c4cf9b174be2cb2c2fad0"}'></script>
   </head>
   <body>
-    <main class="ir">
+    <main class="ir" data-destino-base={site.whatsapp.base} data-mensagem-padrao={mensagem}>
       <img
         class="ir__marca"
         src="/marca/wlf-logo-completo-2026-12.webp"
@@ -102,30 +102,30 @@ const destinoPadrao = `${site.whatsapp.base}?text=${encodeURIComponent(mensagem)
       </p>
     </main>
 
-    <script is:inline define:vars={{ destinoBase: site.whatsapp.base, mensagemPadrao: mensagem }}>
-      (function () {
-        var texto = mensagemPadrao;
-        // Mensagem dinâmica vem no fragmento (#t=...): ele nunca foi enviado
-        // ao servidor e é removido do endereço antes de qualquer medição.
-        if (window.location.hash.indexOf('#t=') === 0) {
-          try {
-            var decodificado = decodeURIComponent(window.location.hash.slice(3));
-            if (decodificado.length > 0 && decodificado.length <= 2000) {
-              texto = decodificado;
-            }
-          } catch (e) {
-            /* fragmento inválido: mantém a mensagem padrão do contexto */
+    <script>
+      const principal = document.querySelector<HTMLElement>('.ir');
+      const destinoBase = principal?.dataset.destinoBase ?? '';
+      let texto = principal?.dataset.mensagemPadrao ?? '';
+      // Mensagem dinâmica vem no fragmento (#t=...): ele nunca foi enviado
+      // ao servidor e é removido do endereço antes de qualquer medição.
+      if (window.location.hash.startsWith('#t=')) {
+        try {
+          const decodificado = decodeURIComponent(window.location.hash.slice(3));
+          if (decodificado.length > 0 && decodificado.length <= 2000) {
+            texto = decodificado;
           }
-          window.history.replaceState(null, '', window.location.pathname);
+        } catch {
+          /* fragmento inválido: mantém a mensagem padrão do contexto */
         }
-        var destino = destinoBase + '?text=' + encodeURIComponent(texto);
-        var link = document.getElementById('ir-whatsapp');
-        if (link) link.href = destino;
-        // Pausa curta para a visualização ser contada antes de sair da página.
-        window.setTimeout(function () {
-          window.location.replace(destino);
-        }, 700);
-      })();
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+      const destino = `${destinoBase}?text=${encodeURIComponent(texto)}`;
+      const link = document.querySelector<HTMLAnchorElement>('#ir-whatsapp');
+      if (link) link.href = destino;
+      // Pausa curta para a visualização ser contada antes de sair da página.
+      window.setTimeout(() => {
+        window.location.replace(destino);
+      }, 700);
     </script>
 
     <style>

@@ -128,7 +128,7 @@ const grupos = [
         </p>
       </header>
 
-      <form id="checklist-form" class="card checklist-gratuito__form" novalidate>
+      <form id="checklist-form" class="card checklist-gratuito__form" data-whatsapp-base={site.whatsapp.base} novalidate>
         <div>
           <label for="checklist-nome">Seu nome</label>
           <input id="checklist-nome" name="nome" type="text" autocomplete="name" required />
@@ -174,60 +174,52 @@ const grupos = [
   </section>
 </BaseLayout>
 
-<script is:inline define:vars={{ whatsappBase: site.whatsapp.base }}>
-  (function () {
-    var imprimir = document.getElementById('checklist-imprimir');
-    if (imprimir) {
-      imprimir.addEventListener('click', function () {
-        window.print();
-      });
-    }
+<script>
+  const imprimir = document.querySelector<HTMLButtonElement>('#checklist-imprimir');
+  imprimir?.addEventListener('click', () => window.print());
 
-    var form = document.getElementById('checklist-form');
-    if (!form) return;
-    var nome = document.getElementById('checklist-nome');
-    var email = document.getElementById('checklist-email');
-    var empresa = document.getElementById('checklist-empresa');
-    var consentimento = document.getElementById('checklist-consentimento');
-    var enviar = document.getElementById('checklist-enviar');
-    var erro = document.getElementById('checklist-erro');
+  const form = document.querySelector<HTMLFormElement>('#checklist-form');
+  const nome = document.querySelector<HTMLInputElement>('#checklist-nome');
+  const email = document.querySelector<HTMLInputElement>('#checklist-email');
+  const empresa = document.querySelector<HTMLInputElement>('#checklist-empresa');
+  const consentimento = document.querySelector<HTMLInputElement>('#checklist-consentimento');
+  const enviar = document.querySelector<HTMLButtonElement>('#checklist-enviar');
+  const erro = document.querySelector<HTMLElement>('#checklist-erro');
 
-    function emailValido(valor) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor.trim());
-    }
-
-    function atualizar() {
+  if (form && nome && email && empresa && consentimento && enviar && erro) {
+    const emailValido = (valor: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor.trim());
+    const atualizar = () => {
       enviar.disabled = !(nome.value.trim() && emailValido(email.value) && consentimento.checked);
-    }
-    [nome, email, empresa, consentimento].forEach(function (campo) {
+    };
+    for (const campo of [nome, email, empresa, consentimento]) {
       campo.addEventListener('input', atualizar);
       campo.addEventListener('change', atualizar);
-    });
+    }
     atualizar();
 
-    form.addEventListener('submit', function (evento) {
+    form.addEventListener('submit', (evento) => {
       evento.preventDefault();
       if (enviar.disabled) {
-        erro.textContent =
-          'Confira nome, e-mail válido e a autorização de contato para continuar.';
+        erro.textContent = 'Confira nome, e-mail válido e a autorização de contato para continuar.';
         erro.hidden = false;
         return;
       }
       erro.hidden = true;
-      var linhas = [
+      const linhas = [
         'Olá! Quero receber o Checklist Gratuito da Reforma Tributária da WLF.',
-        'Nome: ' + nome.value.trim(),
-        'E-mail: ' + email.value.trim(),
+        `Nome: ${nome.value.trim()}`,
+        `E-mail: ${email.value.trim()}`,
       ];
-      if (empresa.value.trim()) linhas.push('Empresa: ' + empresa.value.trim());
+      if (empresa.value.trim()) linhas.push(`Empresa: ${empresa.value.trim()}`);
       linhas.push(
-        'Autorizo o uso do meu nome e e-mail para envio do checklist e de avisos fiscais ocasionais da WLF, sem spam. Sei que posso cancelar respondendo SAIR ou pedindo a remoção dos meus dados.'
+        'Autorizo o uso do meu nome e e-mail para envio do checklist e de avisos fiscais ocasionais da WLF, sem spam. Sei que posso cancelar respondendo SAIR ou pedindo a remoção dos meus dados.',
       );
       // Direto ao WhatsApp: o e-mail informado vai só na mensagem que a
       // própria pessoa envia, sem passar por página intermediária ou servidor.
-      window.open(whatsappBase + '?text=' + encodeURIComponent(linhas.join('\n')), '_blank', 'noopener');
+      const whatsappBase = form.dataset.whatsappBase ?? '';
+      window.open(`${whatsappBase}?text=${encodeURIComponent(linhas.join('\n'))}`, '_blank', 'noopener');
     });
-  })();
+  }
 </script>
 
 <style>
