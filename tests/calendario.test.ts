@@ -38,6 +38,27 @@ test('calendário: coleção tem ids únicos, datas válidas e fontes http(s)', 
   assert.ok(eventosCalendario.some((e) => ano(e.data) === 2033));
 });
 
+test('calendário: incorpora a decisão de 21/12/2026 e não antecipa a cobrança para janeiro', () => {
+  const inicio = eventosCalendario.find((evento) => evento.id === 'reforma-2027-cbs-fim-pis-cofins');
+  assert.ok(inicio);
+  assert.equal(inicio.data, '2027-03-01');
+  assert.match(inicio.titulo, /cobrança efetiva de CBS, IBS e Imposto Seletivo/i);
+  assert.match(inicio.descricao, /ad referendum do Plenário/i);
+  assert.match(inicio.descricao, /PIS\/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS/i);
+
+  const testes = eventosCalendario.find((evento) => evento.id === 'reforma-2027-periodo-teste-estendido');
+  assert.ok(testes);
+  assert.equal(testes.data, '2027-01-01');
+  assert.match(testes.descricao, /janeiro e fevereiro de 2027/i);
+  assert.match(testes.descricao, /regime tributário vigente em 31\/12\/2026/i);
+
+  const etapa2027 = cronogramaReforma.find((etapa) => etapa.periodo === '2027');
+  assert.ok(etapa2027);
+  assert.match(etapa2027.descricao, /01\/03\/2027/);
+  assert.match(etapa2027.descricao, /pendente de referendo do Plenário/i);
+  assert.doesNotMatch(etapa2027.descricao, /Em 01\/01\/2027, PIS e Cofins são extintos/i);
+});
+
 test('calendário: não repete CBS 2027 como taxa fechada de 2028 nem afirma facultatividade geral', () => {
   const texto = eventosCalendario.map((evento) => evento.titulo + ' ' + evento.descricao).join('\n').toLowerCase();
   assert.doesNotMatch(texto, /10,4% em 2027 e 2028/);
