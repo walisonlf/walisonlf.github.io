@@ -313,6 +313,26 @@ export const relacionadosPorFerramenta: Record<
       },
     ],
   },
+  'checklist-imposto-seletivo': {
+    titulo: 'Para acompanhar a implantação do Imposto Seletivo',
+    links: [
+      {
+        rotulo: 'Reforma Tributária: visão geral',
+        href: '/reforma-tributaria',
+        descricao: 'Contexto do Imposto Seletivo, dos tributos e do cronograma de transição.',
+      },
+      {
+        rotulo: 'Fontes e tabelas oficiais',
+        href: '/fontes-e-tabelas',
+        descricao: 'Confira quais tabelas estão estruturadas e quais ainda dependem de integração.',
+      },
+      {
+        rotulo: 'Checklist de adequação de ERP e cadastro',
+        href: '/ferramentas/checklist-erp-cadastro',
+        descricao: 'Organize testes e parametrizações com o fornecedor do ERP.',
+      },
+    ],
+  },
   'assistente-fiscal': {
     titulo: 'Para continuar a pesquisa',
     links: [
