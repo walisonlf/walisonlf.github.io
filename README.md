@@ -45,13 +45,13 @@ Copie `.env.example` para `.env`:
 - `SITE_URL` — URL pública do site (padrão: `https://wlfsolucoesfiscais.online`;
   usada no sitemap, canonical e Open Graph).
 - `PUBLIC_CONTACT_EMAIL` — e-mail comercial. Se vazio, não aparece no site.
-- A configuração de produção do Worker não possui binding de modelo, provedor ou chave de inferência. O Assistente e o Radar automático operam sem chamadas generativas externas.
+- O Worker de produção possui binding `AI` da Cloudflare Workers AI para a rota opcional `POST /responder-ia`; a interface só habilita essa função quando `PUBLIC_IA_ENDPOINT` é configurado no build. A geração exige consentimento separado e de uso único e recebe apenas a pergunta atual e até quatro trechos públicos selecionados da base WLF. O Radar continua com classificação determinística e não usa inferência generativa para publicar notícias.
 
 Nunca versione o `.env`.
 
 ## Ferramentas fiscais e documentos
 
-As ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` opera em **modo protegido** como plataforma local de inteligência e análise tributária: 14 atividades em 3 trilhas, diagnóstico guiado, Central da Reforma, busca determinística na base versionada (122 entradas no build atual, com conteúdo próprio e itens do Radar identificados por natureza), leitura local de XML de NF-e, auditoria local de CSV, cálculos e relatórios, e conferência de NCM/CST de IBS/CBS/cClassTrib contra tabelas oficiais reais (Siscomex e IT 2025.002 v1.71). A pesquisa pública externa é opcional e depende de autorização explícita a cada consulta; nesse caso, envia somente o texto da pergunta (até 400 caracteres), sem histórico, trechos internos, XML, CSV ou arquivos. A geração pública por IA foi retirada da configuração de produção; o Worker mantém apenas pesquisa de fontes autorizada em `POST /pesquisar`. Ver também [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md), [`docs/seguranca-assistente-fiscal.md`](docs/seguranca-assistente-fiscal.md) e [`docs/roteiro-publicacao.md`](docs/roteiro-publicacao.md).
+As ferramentas em `/ferramentas` rodam no navegador, sem cadastro e sem backend. O Assistente Fiscal em `/ferramentas/assistente-fiscal` opera em **modo protegido** como plataforma local de inteligência e análise tributária: 14 atividades em 3 trilhas, diagnóstico guiado, Central da Reforma, busca determinística na base versionada (122 entradas no build atual, com conteúdo próprio e itens do Radar identificados por natureza), leitura local de XML de NF-e, auditoria local de CSV, cálculos e relatórios, e conferência de NCM/CST de IBS/CBS/cClassTrib contra tabelas oficiais reais (Siscomex e IT 2025.002 v1.71). A pesquisa pública externa é opcional e depende de autorização explícita a cada consulta; nesse caso, envia somente o texto da pergunta (até 400 caracteres), sem histórico, trechos internos, XML, CSV ou arquivos. A resposta assistida por IA é opcional, exige consentimento separado e de uso único, e envia somente a pergunta atual e até quatro trechos públicos selecionados da base WLF para `POST /responder-ia`; não envia arquivos, histórico, workspace, XML, CSV, SPED ou dados internos de clientes. A pesquisa pública permanece independente em `POST /pesquisar`, com autorização própria. O primeiro teste real de inferência deve ser feito pelo visitante com consentimento consciente; os testes automatizados usam binding mockado e não consomem orçamento. Ver também [`docs/assistente-fiscal.md`](docs/assistente-fiscal.md), [`docs/seguranca-assistente-fiscal.md`](docs/seguranca-assistente-fiscal.md) e [`docs/roteiro-publicacao.md`](docs/roteiro-publicacao.md).
 O Assistente também valida arquivos **SPED** (`.txt`/`.sped`, EFD ICMS/IPI e
 EFD-Contribuições) estruturalmente no navegador, com limites declarados; o registro
 completo de tabelas, hashes, integridade, governança de fontes e fontes ainda não
@@ -67,6 +67,10 @@ limitações e fontes — sem servidor de geração de PDF. As fontes por ferram
 (NCM/cClassTrib, comparador de cenários, formação de preços, riscos fiscais e relatório
 2027) está em [`docs/avaliacao-ferramentas.md`](docs/avaliacao-ferramentas.md), e o
 registro da auditoria está em [`docs/auditoria-2026-12.md`](docs/auditoria-2026-12.md).
+
+## Imposto Seletivo 2027
+
+A ferramenta [`/ferramentas/checklist-imposto-seletivo`](src/pages/ferramentas/checklist-imposto-seletivo.astro) organiza evidências de cadastro, classificação, ERP e homologação com base no IT 2026.004 v1.00 e na NT 2026.013 v1.00. É um checklist local; não classifica produtos nem valida incidência. As planilhas oficiais cClassTribIS/CSTIS e NCMIS permanecem pendentes de extração e versionamento como base estruturada. Consulte os documentos primários no Portal Nacional da NF-e antes de aplicar qualquer regra.
 
 ## Radar Tributário
 
