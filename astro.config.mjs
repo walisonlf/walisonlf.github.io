@@ -1,4 +1,6 @@
 // @ts-check
+import fs from 'node:fs';
+import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { resolverSiteUrl } from './dominio.mjs';
@@ -8,6 +10,29 @@ import { resolverSiteUrl } from './dominio.mjs';
  * Defina SITE_URL no ambiente antes de publicar; o fallback evita quebrar o build local.
  */
 const SITE_URL = resolverSiteUrl();
+
+/**
+ * lastmod real do Radar: data de publicação oficial (publicadoEm) de cada
+ * notícia em src/content/news. Sem data confiável, o campo é omitido —
+ * nunca marcamos todas as páginas a cada deploy.
+ */
+function datasRadar() {
+  const dir = path.join(process.cwd(), 'src/content/news');
+  const datas = new Map();
+  let maisRecente = null;
+  if (!fs.existsSync(dir)) return { datas, maisRecente };
+  for (const arquivo of fs.readdirSync(dir)) {
+    if (!arquivo.endsWith('.md')) continue;
+    const texto = fs.readFileSync(path.join(dir, arquivo), 'utf8');
+    const id = texto.match(/^id:\s*"?([^"\n]+)"?/m)?.[1]?.trim();
+    const publicado = texto.match(/^publicadoEm:\s*"?([^"\n]+)"?/m)?.[1]?.trim();
+    if (!id || !publicado || Number.isNaN(Date.parse(publicado))) continue;
+    datas.set(id, publicado);
+    if (!maisRecente || publicado > maisRecente) maisRecente = publicado;
+  }
+  return { datas, maisRecente };
+}
+const radar = datasRadar();
 
 export default defineConfig({
   site: SITE_URL,
@@ -26,9 +51,32 @@ export default defineConfig({
         !['/404', '/ferramentas/diagnostico-guiado/relatorio', '/radar-tributario/reuniao'].some(
           (rota) => page.includes(rota),
         ),
-      // Não declarar lastmod global: sem data de alteração significativa por rota,
-      // é mais correto omitir o campo do que marcar todas as páginas a cada deploy.
-      changefreq: 'weekly',
+      serialize(item) {
+        const rota = new URL(item.url).pathname;
+        const noticia = rota.match(/^\/radar-tributario\/([^/]+)\/$/);
+        if (noticia && radar.datas.has(noticia[1])) {
+          item.lastmod = radar.datas.get(noticia[1]);
+          item.changefreq = 'monthly';
+          item.priority = 0.6;
+        } else if (rota === '/radar-tributario/' && radar.maisRecente) {
+          item.lastmod = radar.maisRecente;
+          item.changefreq = 'daily';
+          item.priority = 0.9;
+        } else if (rota === '/') {
+          item.changefreq = 'weekly';
+          item.priority = 1.0;
+        } else if (/^\/(consultoria-fiscal|servicos-e-planos|reforma-tributaria|ferramentas)\/$/.test(rota)) {
+          item.changefreq = 'weekly';
+          item.priority = 0.9;
+        } else if (rota.startsWith('/ferramentas/')) {
+          item.changefreq = 'monthly';
+          item.priority = 0.8;
+        } else {
+          item.changefreq = 'monthly';
+          item.priority = 0.7;
+        }
+        return item;
+      },
     }),
   ],
   build: {

@@ -18,17 +18,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central: Departamento fiscal',
-        href: '/central-inteligencia-fiscal/departamento-fiscal',
+        href: '/central-inteligencia-fiscal/departamento-fiscal/',
         descricao: 'Cadastro, documentos e evidências que a rotina fiscal precisa conferir.',
       },
       {
         rotulo: 'Guia de decisões 2027',
-        href: '/guias/decisoes-2027',
+        href: '/guias/decisoes-2027/',
         descricao: 'O que decidir, em que ordem e com quais evidências antes da transição.',
       },
       {
         rotulo: 'Caso demonstrativo: NCM e cClassTrib',
-        href: '/casos-praticos/classificacao-fiscal-ncm-cclasstrib',
+        href: '/casos-praticos/classificacao-fiscal-ncm-cclasstrib/',
         descricao: 'Situação fictícia para treinar o raciocínio sobre cadastro de produtos.',
       },
     ],
@@ -38,17 +38,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central: Empresários e gestores',
-        href: '/central-inteligencia-fiscal/empresarios-e-gestores',
+        href: '/central-inteligencia-fiscal/empresarios-e-gestores/',
         descricao: 'Como tratar a Reforma como decisão de gestão e não só do setor fiscal.',
       },
       {
         rotulo: 'Guia de decisões 2027',
-        href: '/guias/decisoes-2027',
+        href: '/guias/decisoes-2027/',
         descricao: 'Cronograma e prioridades para a transição.',
       },
       {
         rotulo: 'Caso demonstrativo: transição CBS e IBS',
-        href: '/casos-praticos/transicao-cbs-ibs',
+        href: '/casos-praticos/transicao-cbs-ibs/',
         descricao: 'Cenário fictício de ano de teste sem conciliação com PIS/Cofins.',
       },
     ],
@@ -58,17 +58,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Guia de cadastro fiscal e ERP',
-        href: '/guias/cadastro-fiscal',
+        href: '/guias/cadastro-fiscal/',
         descricao: 'Campos, testes e rotinas de cadastro fiscal antes da Reforma.',
       },
       {
         rotulo: 'Caso demonstrativo: ICMS-ST',
-        href: '/casos-praticos/revisao-icms-st',
+        href: '/casos-praticos/revisao-icms-st/',
         descricao: 'Cenário fictício de substituição tributária em operações interestaduais.',
       },
       {
         rotulo: 'Caso demonstrativo: créditos tributários',
-        href: '/casos-praticos/creditos-tributarios',
+        href: '/casos-praticos/creditos-tributarios/',
         descricao: 'Cenário fictício de conciliação entre compras e apuração.',
       },
     ],
@@ -78,17 +78,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Guia do split payment',
-        href: '/guias/split-payment',
+        href: '/guias/split-payment/',
         descricao: 'Visão geral, exemplos e impactos no caixa.',
       },
       {
         rotulo: 'Central: Financeiro e controladoria',
-        href: '/central-inteligencia-fiscal/financeiro-e-controladoria',
+        href: '/central-inteligencia-fiscal/financeiro-e-controladoria/',
         descricao: 'Fluxo de caixa, apuração e conciliação na nova lógica de IBS e CBS.',
       },
       {
         rotulo: 'Hub de split payment',
-        href: '/hubs/split-payment',
+        href: '/hubs/split-payment/',
         descricao: 'Materiais reunidos sobre o tema.',
       },
     ],
@@ -98,17 +98,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Precificação 2027',
-        href: '/precificacao-2027',
+        href: '/precificacao-2027/',
         descricao: 'Como formar preço em cenário de transição.',
       },
       {
         rotulo: 'Central: Comercial e precificação',
-        href: '/central-inteligencia-fiscal/comercial-e-precificacao',
+        href: '/central-inteligencia-fiscal/comercial-e-precificacao/',
         descricao: 'Preço, margem e propostas com cenários e premissas.',
       },
       {
         rotulo: 'Caso demonstrativo: precificação',
-        href: '/casos-praticos/precificacao-e-margem',
+        href: '/casos-praticos/precificacao-e-margem/',
         descricao: 'Situação fictícia de margem apertada na transição.',
       },
     ],
@@ -118,17 +118,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central: Financeiro e controladoria',
-        href: '/central-inteligencia-fiscal/financeiro-e-controladoria',
+        href: '/central-inteligencia-fiscal/financeiro-e-controladoria/',
         descricao: 'Rotina de apuração, conciliação e evidências.',
       },
       {
         rotulo: 'Reforma Tributária: visão geral',
-        href: '/reforma-tributaria',
+        href: '/reforma-tributaria/',
         descricao: 'Tributos, cronograma e impactos operacionais.',
       },
       {
         rotulo: 'Caso demonstrativo: créditos tributários',
-        href: '/casos-praticos/creditos-tributarios',
+        href: '/casos-praticos/creditos-tributarios/',
         descricao: 'Cenário fictício de divergência entre compras e apuração.',
       },
     ],
@@ -138,17 +138,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central: Departamento fiscal',
-        href: '/central-inteligencia-fiscal/departamento-fiscal',
+        href: '/central-inteligencia-fiscal/departamento-fiscal/',
         descricao: 'Quais evidências documentais conferir primeiro.',
       },
       {
         rotulo: 'Caso demonstrativo: parametrização de ERP',
-        href: '/casos-praticos/parametrizacao-erp',
+        href: '/casos-praticos/parametrizacao-erp/',
         descricao: 'Cenário fictício de regra tributária padrão aplicada a exceções.',
       },
       {
         rotulo: 'Serviços e planos',
-        href: '/servicos-e-planos',
+        href: '/servicos-e-planos/',
         descricao: 'Escopo, prazos e valores dos diagnósticos.',
       },
     ],
@@ -158,17 +158,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central: Compras e fornecedores',
-        href: '/central-inteligencia-fiscal/compras-e-fornecedores',
+        href: '/central-inteligencia-fiscal/compras-e-fornecedores/',
         descricao: 'O custo de comprar muda quando o crédito passa a ser decisivo.',
       },
       {
         rotulo: 'Caso demonstrativo: DIFAL',
-        href: '/casos-praticos/difal-operacoes-interestaduais',
+        href: '/casos-praticos/difal-operacoes-interestaduais/',
         descricao: 'Cenário fictício de vendas para consumidor final de outro estado.',
       },
       {
         rotulo: 'Segmentos atendidos',
-        href: '/segmentos',
+        href: '/segmentos/',
         descricao: 'Frentes de conferência para indústria, comércio e serviços.',
       },
     ],
@@ -178,17 +178,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Guia de cadastro fiscal e ERP',
-        href: '/guias/cadastro-fiscal',
+        href: '/guias/cadastro-fiscal/',
         descricao: 'Aplicação prática dos termos de cadastro e classificação.',
       },
       {
         rotulo: 'Reforma Tributária: visão geral',
-        href: '/reforma-tributaria',
+        href: '/reforma-tributaria/',
         descricao: 'IBS, CBS, cronograma e perguntas frequentes.',
       },
       {
         rotulo: 'Assistente Fiscal',
-        href: '/ferramentas/assistente-fiscal',
+        href: '/ferramentas/assistente-fiscal/',
         descricao: 'Perguntas respondidas com trechos versionados e fontes.',
       },
     ],
@@ -198,17 +198,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central: TI e ERP',
-        href: '/central-inteligencia-fiscal/ti-e-erp',
+        href: '/central-inteligencia-fiscal/ti-e-erp/',
         descricao: 'Dados limpos e testes antes da atualização do sistema.',
       },
       {
         rotulo: 'Guia de cadastro fiscal e ERP',
-        href: '/guias/cadastro-fiscal',
+        href: '/guias/cadastro-fiscal/',
         descricao: 'Campos, regras e conferências de cadastro.',
       },
       {
         rotulo: 'Caso demonstrativo: parametrização de ERP',
-        href: '/casos-praticos/parametrizacao-erp',
+        href: '/casos-praticos/parametrizacao-erp/',
         descricao: 'Cenário fictício de exceções da operação.',
       },
     ],
@@ -218,17 +218,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central: Empresários e gestores',
-        href: '/central-inteligencia-fiscal/empresarios-e-gestores',
+        href: '/central-inteligencia-fiscal/empresarios-e-gestores/',
         descricao: 'Prioridades de gestão para a transição.',
       },
       {
         rotulo: 'Calendário tributário',
-        href: '/calendario-tributario',
+        href: '/calendario-tributario/',
         descricao: 'Datas e eventos da transição para acompanhar.',
       },
       {
         rotulo: 'Caso demonstrativo: transição CBS e IBS',
-        href: '/casos-praticos/transicao-cbs-ibs',
+        href: '/casos-praticos/transicao-cbs-ibs/',
         descricao: 'Cenário fictício de ano de teste.',
       },
     ],
@@ -238,17 +238,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central: Departamento fiscal',
-        href: '/central-inteligencia-fiscal/departamento-fiscal',
+        href: '/central-inteligencia-fiscal/departamento-fiscal/',
         descricao: 'Cadastro, documentos e evidências da rotina fiscal.',
       },
       {
         rotulo: 'Caso demonstrativo: NCM e cClassTrib',
-        href: '/casos-praticos/classificacao-fiscal-ncm-cclasstrib',
+        href: '/casos-praticos/classificacao-fiscal-ncm-cclasstrib/',
         descricao: 'Cenário fictício de divergência cadastral.',
       },
       {
         rotulo: 'Caso demonstrativo: parametrização de ERP',
-        href: '/casos-praticos/parametrizacao-erp',
+        href: '/casos-praticos/parametrizacao-erp/',
         descricao: 'Cenário fictício de regra padrão versus exceções.',
       },
     ],
@@ -258,17 +258,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central: Empresários e gestores',
-        href: '/central-inteligencia-fiscal/empresarios-e-gestores',
+        href: '/central-inteligencia-fiscal/empresarios-e-gestores/',
         descricao: 'Da leitura à pauta de decisão.',
       },
       {
         rotulo: 'Serviços e planos',
-        href: '/servicos-e-planos',
+        href: '/servicos-e-planos/',
         descricao: 'Escopo, prazos e valores dos diagnósticos.',
       },
       {
         rotulo: 'Diagnóstico guiado',
-        href: '/ferramentas/diagnostico-guiado',
+        href: '/ferramentas/diagnostico-guiado/',
         descricao: 'Ferramenta de entrada para o relatório executivo.',
       },
     ],
@@ -278,17 +278,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Pesquisa Tributária WLF',
-        href: '/ferramentas/assistente-fiscal',
+        href: '/ferramentas/assistente-fiscal/',
         descricao: 'Localize novas referências e acrescente fontes públicas ao dossiê.',
       },
       {
         rotulo: 'Fontes e tabelas oficiais',
-        href: '/fontes-e-tabelas',
+        href: '/fontes-e-tabelas/',
         descricao: 'Confira origem, versão, hash e limitações das tabelas integradas.',
       },
       {
         rotulo: 'Reforma Tributária',
-        href: '/reforma-tributaria',
+        href: '/reforma-tributaria/',
         descricao: 'Consulte o contexto e os marcos da transição tributária.',
       },
     ],
@@ -298,17 +298,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Checklist de adequação de ERP e cadastro',
-        href: '/ferramentas/checklist-erp-cadastro',
+        href: '/ferramentas/checklist-erp-cadastro/',
         descricao: 'Organize os campos e controles do cadastro fiscal da empresa.',
       },
       {
         rotulo: 'Guia de cadastro fiscal',
-        href: '/guias/cadastro-fiscal',
+        href: '/guias/cadastro-fiscal/',
         descricao: 'Entenda a relação entre atividade, cadastro e evidências fiscais.',
       },
       {
         rotulo: 'Fontes e tabelas oficiais',
-        href: '/fontes-e-tabelas',
+        href: '/fontes-e-tabelas/',
         descricao: 'Consulte a origem e as limitações das referências oficiais da WLF.',
       },
     ],
@@ -318,17 +318,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Reforma Tributária: visão geral',
-        href: '/reforma-tributaria',
+        href: '/reforma-tributaria/',
         descricao: 'Contexto do Imposto Seletivo, dos tributos e do cronograma de transição.',
       },
       {
         rotulo: 'Fontes e tabelas oficiais',
-        href: '/fontes-e-tabelas',
+        href: '/fontes-e-tabelas/',
         descricao: 'Confira quais tabelas estão estruturadas e quais ainda dependem de integração.',
       },
       {
         rotulo: 'Checklist de adequação de ERP e cadastro',
-        href: '/ferramentas/checklist-erp-cadastro',
+        href: '/ferramentas/checklist-erp-cadastro/',
         descricao: 'Organize testes e parametrizações com o fornecedor do ERP.',
       },
     ],
@@ -338,17 +338,17 @@ export const relacionadosPorFerramenta: Record<
     links: [
       {
         rotulo: 'Central de Inteligência Fiscal',
-        href: '/central-inteligencia-fiscal',
+        href: '/central-inteligencia-fiscal/',
         descricao: 'Materiais por departamento com fundamentação e checklist.',
       },
       {
         rotulo: 'Casos demonstrativos',
-        href: '/casos-praticos',
+        href: '/casos-praticos/',
         descricao: 'Sete situações fictícias para treinar o raciocínio.',
       },
       {
         rotulo: 'Radar Tributário',
-        href: '/radar-tributario',
+        href: '/radar-tributario/',
         descricao: 'Publicações oficiais monitoradas e organizadas.',
       },
     ],

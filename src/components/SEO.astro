@@ -41,13 +41,23 @@ const jsonLdSeguro = jsonLdLista.map((item) =>
   JSON.stringify(item).replace(/</g, '\\u003c'),
 );
 
-const temFeedRadar = Astro.url.pathname.startsWith('/radar-tributario');
+const tipoImagem = imagemAbsoluta.endsWith('.webp')
+  ? 'image/webp'
+  : imagemAbsoluta.endsWith('.jpg') || imagemAbsoluta.endsWith('.jpeg')
+    ? 'image/jpeg'
+    : 'image/png';
 ---
 
 <title>{tituloFinal}</title>
 <meta name="description" content={descricao} />
 <link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex, nofollow" />}
+{noindex ? (
+  <meta name="robots" content="noindex, nofollow" />
+) : (
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+)}
+<link rel="alternate" hreflang="pt-BR" href={canonical} />
+<link rel="alternate" hreflang="x-default" href={canonical} />
 <meta name="author" content={site.responsavel} />
 <meta name="theme-color" content="#0a1c36" />
 
@@ -59,10 +69,12 @@ const temFeedRadar = Astro.url.pathname.startsWith('/radar-tributario');
 <meta property="og:description" content={descricao} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={imagemAbsoluta} />
-<meta property="og:image:type" content="image/png" />
+<meta property="og:image:secure_url" content={imagemAbsoluta} />
+<meta property="og:image:type" content={tipoImagem} />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content={imagemAlt} />
+{tipo === 'article' && <meta property="article:publisher" content={site.linkedinEmpresa} />}
 {publicadoEm && <meta property="article:published_time" content={publicadoEm} />}
 {atualizadoEm && <meta property="article:modified_time" content={atualizadoEm} />}
 
@@ -79,14 +91,12 @@ const temFeedRadar = Astro.url.pathname.startsWith('/radar-tributario');
 <link rel="icon" href={`/favicon-32.png?v=${VERSAO_ICONES}`} type="image/png" sizes="32x32" />
 <link rel="apple-touch-icon" href={`/apple-touch-icon.png?v=${VERSAO_ICONES}`} sizes="180x180" />
 <link rel="manifest" href={`/site.webmanifest?v=${VERSAO_ICONES}`} />
-{temFeedRadar && (
-  <link
-    rel="alternate"
-    type="application/rss+xml"
-    title="Radar Tributário — WLF Soluções Fiscais"
-    href={`${siteUrl}/radar-tributario/rss.xml`}
-  />
-)}
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title="Radar Tributário — WLF Soluções Fiscais"
+  href={`${siteUrl}/radar-tributario/rss.xml`}
+/>
 
 {jsonLdSeguro.map((json) => (
   <script type="application/ld+json" set:html={json} />

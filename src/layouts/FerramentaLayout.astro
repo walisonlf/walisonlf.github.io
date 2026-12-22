@@ -39,20 +39,20 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
   name: ferramenta.nome,
-  description: ferramenta.resumo,
-  url: `${(Astro.site ?? new URL(site.url)).toString().replace(/\/+$/, '')}/ferramentas/${ferramenta.slug}`,
+  description: ferramenta.descricaoSeo ?? ferramenta.resumo,
+  url: `${(Astro.site ?? new URL(site.url)).toString().replace(/\/+$/, '')}/ferramentas/${ferramenta.slug}/`,
   applicationCategory: 'FinanceApplication',
   operatingSystem: 'Qualquer navegador moderno',
   inLanguage: 'pt-BR',
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-  provider: { '@type': 'Organization', name: 'WLF Soluções Fiscais' },
+  provider: { '@id': `${site.url}/#organizacao` },
 };
 ---
 
 <BaseLayout
   titulo={ferramenta.tituloSeo ?? ferramenta.nomeCurto}
-  descricao={ferramenta.resumo}
+  descricao={ferramenta.descricaoSeo ?? ferramenta.resumo}
   jsonLd={jsonLd}
 >
   <PageHero

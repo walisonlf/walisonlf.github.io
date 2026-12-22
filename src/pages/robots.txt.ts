@@ -5,7 +5,6 @@ export const GET: APIRoute = ({ site: siteAstro }) => {
   const base = (siteAstro ?? new URL(site.url)).toString().replace(/\/+$/, '');
   const corpo = `User-agent: *
 Allow: /
-Disallow: /404
 
 Sitemap: ${base}/sitemap-index.xml
 `;

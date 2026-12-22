@@ -3,6 +3,7 @@ export type Ferramenta = {
   nome: string;
   nomeCurto: string;
   tituloSeo?: string;
+  descricaoSeo?: string;
   resumo: string;
   descricao: string;
   icone: IconeNome;
@@ -48,6 +49,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'checklist-reforma-2027',
     nome: 'Checklist de Prontidão para a Reforma 2027',
     nomeCurto: 'Prontidão para a Reforma 2027',
+    tituloSeo: 'Checklist da Reforma 2027: IBS e CBS',
     resumo:
       'Avalie o quanto sua operação está preparada para cadastros, documentos e créditos na transição para o IBS e a CBS.',
     descricao:
@@ -74,6 +76,9 @@ export const ferramentas: Ferramenta[] = [
     slug: 'checklist-saude-fiscal',
     nome: 'Checklist de Saúde Fiscal',
     nomeCurto: 'Saúde Fiscal',
+    tituloSeo: 'Checklist de saúde fiscal da empresa',
+    descricaoSeo:
+      'Checklist gratuito de saúde fiscal: cadastro, SPED, NF-e, ICMS-ST, DIFAL e créditos, com pontuação e prioridades para a sua empresa.',
     resumo:
       'Uma leitura orientativa de oito frentes da rotina fiscal, com pontuação, indicadores e prioridades de atenção.',
     descricao:
@@ -87,6 +92,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'calculadora-split-payment',
     nome: 'Calculadora de Impacto do Split Payment no Caixa',
     nomeCurto: 'Split Payment no caixa',
+    tituloSeo: 'Calculadora de split payment no caixa',
     resumo:
       'Estime quanto capital de giro pode ficar comprometido com a retenção de tributos no momento do pagamento.',
     descricao:
@@ -100,6 +106,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'simulador-cbs-ibs-margem',
     nome: 'Simulador Educativo CBS/IBS e Margem',
     nomeCurto: 'CBS/IBS e margem',
+    tituloSeo: 'Simulador CBS/IBS e margem de lucro',
     resumo:
       'Compare a margem em dois cenários de carga tributária e veja a variação estimada e o preço necessário para preservar o resultado.',
     descricao:
@@ -112,6 +119,9 @@ export const ferramentas: Ferramenta[] = [
     slug: 'calculadora-retrabalho-fiscal',
     nome: 'Calculadora de Retrabalho Fiscal',
     nomeCurto: 'Retrabalho fiscal',
+    tituloSeo: 'Calculadora de retrabalho fiscal',
+    descricaoSeo:
+      'Calcule quanto o retrabalho fiscal custa por mês e por ano em horas da equipe. Ferramenta gratuita, sem cadastro e sem enviar dados.',
     resumo:
       'Transforme horas gastas corrigindo erros fiscais em custo mensal e anual estimado.',
     descricao:
@@ -124,6 +134,9 @@ export const ferramentas: Ferramenta[] = [
     slug: 'organizador-documentos',
     nome: 'Organizador de Documentos para Diagnóstico',
     nomeCurto: 'Organizador de documentos',
+    tituloSeo: 'Organizador de documentos fiscais',
+    descricaoSeo:
+      'Monte a lista de documentos para o diagnóstico fiscal — XML, SPED, EFD e cadastros — e imprima o que falta. Grátis, sem cadastro.',
     resumo:
       'Monte a lista de documentos necessários, marque o que já está pronto e imprima o que falta.',
     descricao:
@@ -136,6 +149,9 @@ export const ferramentas: Ferramenta[] = [
     slug: 'radar-complexidade-operacional',
     nome: 'Radar de Complexidade Operacional',
     nomeCurto: 'Complexidade operacional',
+    tituloSeo: 'Complexidade fiscal da operação',
+    descricaoSeo:
+      'Descubra quais fatores da sua operação aumentam a complexidade fiscal: estados, SKUs, marketplaces e regimes. Grátis e sem cadastro.',
     resumo:
       'Identifique os fatores da sua operação que mais aumentam a complexidade fiscal.',
     descricao:
@@ -148,6 +164,9 @@ export const ferramentas: Ferramenta[] = [
     slug: 'glossario',
     nome: 'Glossário da Reforma e Termos Fiscais',
     nomeCurto: 'Glossário fiscal',
+    tituloSeo: 'Glossário da Reforma: IBS, CBS e termos fiscais',
+    descricaoSeo:
+      'Glossário prático da Reforma Tributária: IBS, CBS, split payment, cClassTrib, DIFAL, ICMS-ST e SPED explicados sem juridiquês.',
     resumo:
       'Definições práticas de IBS, CBS, split payment, cClassTrib, DIFAL, ICMS-ST, SPED e outros termos.',
     descricao:
@@ -160,6 +179,9 @@ export const ferramentas: Ferramenta[] = [
     slug: 'checklist-erp-cadastro',
     nome: 'Checklist de Adequação de ERP e Cadastro',
     nomeCurto: 'ERP e cadastro',
+    tituloSeo: 'Checklist ERP e cadastro para a Reforma',
+    descricaoSeo:
+      'Checklist para preparar ERP e cadastro de produtos para IBS e CBS: NCM, CST, cClassTrib, XML e testes. Grátis e sem cadastro.',
     resumo:
       'Prepare a conversa com o fornecedor de ERP e com a equipe fiscal sobre campos, regras e testes.',
     descricao:
@@ -211,7 +233,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'dossie-pesquisa',
     nome: 'Dossiê de Pesquisa Fiscal',
     nomeCurto: 'Dossiê de pesquisa',
-    tituloSeo: 'Dossiê de Pesquisa Fiscal WLF',
+    tituloSeo: 'Dossiê de pesquisa fiscal',
     resumo:
       'Reúna referências públicas da Pesquisa Tributária em um dossiê local, organizado e pronto para impressão.',
     descricao:
@@ -235,7 +257,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'checklist-imposto-seletivo',
     nome: 'Checklist de Preparação para o Imposto Seletivo 2027',
     nomeCurto: 'Imposto Seletivo 2027',
-    tituloSeo: 'Checklist IS 2027',
+    tituloSeo: 'Checklist Imposto Seletivo 2027 (IS)',
     resumo: 'Organize cadastro, classificação, ERP e testes para os novos campos do Imposto Seletivo na NF-e e NFC-e.',
     descricao: 'Checklist operacional local baseado no IT 2026.004 v1.00 e na NT 2026.013 v1.00. Orienta o mapeamento de NCM/EXTIPI, cClassTribIS, CSTIS, grupos do XML, testes e cronograma. Não substitui a consulta às planilhas oficiais nem classifica produtos automaticamente.',
     icone: 'checklist',
@@ -260,5 +282,5 @@ export const ferramentas: Ferramenta[] = [
 export const ferramentasPorSlug = new Map(ferramentas.map((f) => [f.slug, f]));
 
 export function caminhoFerramenta(slug: string): string {
-  return `/ferramentas/${slug}`;
+  return `/ferramentas/${slug}/`;
 }
