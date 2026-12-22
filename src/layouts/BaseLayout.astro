@@ -77,8 +77,11 @@ const organizacao = {
   image: `${site.url}/og-wlf-2026-12.png`,
   founder: {
     '@type': 'Person',
+    '@id': `${site.url}/autor/#autor`,
     name: site.responsavel,
     jobTitle: site.responsavelCargo,
+    identifier: { '@type': 'PropertyValue', name: 'CRC', value: 'MG-132497/O' },
+    url: `${site.url}/autor/`,
     sameAs: [site.linkedin],
   },
   areaServed: [
