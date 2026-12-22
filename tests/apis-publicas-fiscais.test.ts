@@ -1,5 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import {
+  coletarProposicoesFiscaisCamara,
+  lerProposicoesCamara as lerProposicoesColetor,
+} from '../radar/lib/camara-proposicoes.mjs';
 
 import {
   buscarJsonComCache,
@@ -64,9 +70,9 @@ test('Câmara: proposição é sempre proposta em tramitação, nunca norma', ()
     ],
   });
   assert.equal(proposicoes.length, 1);
-  assert.equal(proposicoes[0].rotulo, 'PLP 45/2026');
-  assert.equal(proposicoes[0].natureza, 'proposta-em-tramitacao');
-  assert.match(proposicoes[0].urlOficial, /idProposicao=123/);
+  assert.equal(proposicoes[0]?.rotulo, 'PLP 45/2026');
+  assert.equal(proposicoes[0]?.natureza, 'proposta-em-tramitacao');
+  assert.match(proposicoes[0]?.urlOficial ?? '', /idProposicao=123/);
   assert.deepEqual(lerProposicoesCamara(null), []);
 });
 
@@ -95,12 +101,6 @@ test('cache: API fora do ar devolve cache vencido em vez de quebrar', async () =
   assert.deepEqual(vencido.dados, ['2027-01-01']);
 });
 
-import { readFileSync } from 'node:fs';
-import {
-  coletarProposicoesFiscaisCamara,
-  lerProposicoesCamara as lerProposicoesColetor,
-} from '../radar/lib/camara-proposicoes.mjs';
-
 test('Câmara (coletor do Radar): deduplica, rotula proposta e limita', async () => {
   const payload = {
     dados: [
@@ -114,7 +114,7 @@ test('Câmara (coletor do Radar): deduplica, rotula proposta e limita', async ()
   });
   assert.ok(bloco);
   assert.equal(bloco.itens.length, 2);
-  assert.equal(bloco.itens[0].id, 2);
+  assert.equal(bloco.itens[0]?.id, 2);
   assert.equal(bloco.natureza, 'proposta-em-tramitacao');
   assert.ok(bloco.itens.every((item: { natureza: string }) => item.natureza === 'proposta-em-tramitacao'));
   assert.deepEqual(lerProposicoesColetor(null), []);
