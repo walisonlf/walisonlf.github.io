@@ -78,7 +78,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-01-01',
     titulo: 'Regime transitório de IBS/CBS — aplicação após decisão do STF',
     descricao:
-      'O Ato Conjunto RFB/CGIBS nº 15/2026 foi publicado para períodos de apuração de janeiro a outubro de 2027 e prevê recolhimento estimado, com regras próprias de dispensa e saldo definitivo. A decisão individual de 21/12/2026, porém, mantém o regime tributário anterior em janeiro e fevereiro e desloca a cobrança efetiva dos novos tributos para 01/03/2027. A aplicação do ato aos períodos posteriores e os ajustes operacionais devem ser conferidos em atos complementares; não presuma recolhimento de IBS/CBS no primeiro bimestre. O mecanismo não se confunde com split payment nem se aplica aos débitos sobre importação de bens materiais.
+      'O Ato Conjunto RFB/CGIBS nº 15/2026 foi publicado para períodos de apuração de janeiro a outubro de 2027 e prevê recolhimento estimado, com regras próprias de dispensa e saldo definitivo. A decisão individual de 21/12/2026, porém, mantém o regime tributário anterior em janeiro e fevereiro e desloca a cobrança efetiva dos novos tributos para 01/03/2027. A aplicação do ato aos períodos posteriores e os ajustes operacionais devem ser conferidos em atos complementares; não presuma recolhimento de IBS/CBS no primeiro bimestre. O mecanismo não se confunde com split payment nem se aplica aos débitos sobre importação de bens materiais.',
     categoria: 'Reforma Tributária',
     status: 'regulamentacao',
     fonteNome: 'Receita Federal e CGIBS — Ato Conjunto nº 15/2026 e decisão STF de 21/12/2026',
