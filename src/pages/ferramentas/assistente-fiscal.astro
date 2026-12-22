@@ -73,42 +73,259 @@ const iaEndpoint = (() => {
 >
   <div class="wlf-tool assistente-plataforma" data-assistente data-assistente-pesquisa-endpoint={pesquisaEndpoint} data-assistente-ia-endpoint={iaEndpoint}>
     <section class="assistente-hero" aria-labelledby="assistente-titulo">
-      <span class="assistente-eyebrow">PESQUISA E ANÁLISE FISCAL</span>
+      <span class="assistente-eyebrow">PESQUISA TRIBUTÁRIA</span>
       <h2 class="assistente-hero__titulo" id="assistente-titulo">
-        Encontre referências fiscais e conduza análises com evidências
+        Pergunte. A gente busca nas fontes e mostra de onde veio.
       </h2>
       <p class="assistente-hero__lead">
-        Escolha uma atividade, informe apenas os dados necessários e conduza a análise por etapas:
-        coleta, validação, fontes, riscos, resposta e relatório. O resultado mostra o que está documentado,
-        o que é hipótese e o que ainda precisa ser confirmado.
+        Escreva sua dúvida em linguagem simples. A busca procura na base da WLF e mostra as
+        referências encontradas, com a fonte de cada uma para você conferir.
       </p>
-      <ul class="assistente-hero__garantias" aria-label="Como a plataforma trabalha">
-        <li><Icon name="lock" size={16} /> Arquivos locais</li>
-        <li><Icon name="book" size={16} /> Fontes rastreáveis</li>
-        <li><Icon name="layers" size={16} /> Etapas revisáveis</li>
-        <li><Icon name="printer" size={16} /> Relatório imprimível</li>
+      <ul class="assistente-hero__garantias" aria-label="Como a pesquisa funciona">
+        <li><Icon name="lock" size={16} /> Sua pergunta fica neste navegador</li>
+        <li><Icon name="book" size={16} /> Fontes para conferir</li>
+        <li><Icon name="printer" size={16} /> Resultado imprimível</li>
       </ul>
-
-      <div class="assistente-privacidade">
-        <Icon name="lock" size={17} />
-        <p>
-          <strong>Privacidade:</strong>
-          Sua pergunta e os arquivos permanecem locais por padrão. A pesquisa pública externa envia apenas a pergunta após autorização. A resposta assistida por IA exige autorização separada e envia somente a pergunta atual e até quatro trechos públicos selecionados da base WLF. Arquivos, histórico, workspace e dados de clientes não são enviados.
-        </p>
-      </div>
-      <div class="assistente-privacidade assistente-privacidade--alerta" role="status">
-        <Icon name="shield" size={17} />
-        <p><strong>Pesquisa protegida:</strong> a consulta na base WLF é local. A pesquisa pública externa é independente, opcional e exige autorização explícita para cada busca. Nenhum histórico ou arquivo é enviado.</p>
-      </div>
-      <p class="assistente-dossie-link"><a href="/ferramentas/dossie-pesquisa">Abrir meu Dossiê de Pesquisa</a> — reúna referências públicas selecionadas e imprima quando precisar.</p>
+      <p class="assistente-privacidade-linha">
+        <Icon name="lock" size={16} />
+        Sua pergunta fica neste navegador. Só sai daqui se você autorizar, nas opções depois do resultado.
+      </p>
+      <details class="assistente-privacidade-detalhes">
+        <summary>Como funciona a privacidade</summary>
+        <div class="assistente-privacidade">
+          <Icon name="lock" size={17} />
+          <p>
+            <strong>Privacidade:</strong>
+            Sua pergunta e os arquivos permanecem locais por padrão. A pesquisa pública externa envia apenas a pergunta após autorização. A resposta assistida por IA exige autorização separada e envia somente a pergunta atual e até quatro trechos públicos selecionados da base WLF. Arquivos, histórico, workspace e dados de clientes não são enviados.
+          </p>
+        </div>
+        <div class="assistente-privacidade assistente-privacidade--alerta" role="status">
+          <Icon name="shield" size={17} />
+          <p><strong>Pesquisa protegida:</strong> a consulta na base WLF é local. A pesquisa pública externa é independente, opcional e exige autorização explícita para cada busca. Nenhum histórico ou arquivo é enviado.</p>
+        </div>
+      </details>
     </section>
 
+    <section class="assistente-consulta" aria-labelledby="assistente-consulta-titulo">
+      <div class="assistente-secao-topo">
+        <div>
+          <span class="assistente-eyebrow">Comece por aqui</span>
+          <h2 id="assistente-consulta-titulo">Faça sua pergunta</h2>
+          <p>Um assunto por vez funciona melhor: um tributo, uma norma ou um código.</p>
+        </div>
+      </div>
+
+      <form id="form-assistente" class="assistente-form" novalidate>
+        <div class="field">
+          <label for="assistente-pergunta">Sua pergunta</label>
+          <textarea
+            id="assistente-pergunta"
+            name="pergunta"
+            class="input assistente-pergunta"
+            rows="4"
+            maxlength={LIMITE_PERGUNTA - 180}
+            placeholder="Ex.: O que é o IBS? Como ele afeta minha empresa?"
+            aria-describedby="assistente-dica"
+            required
+            data-assistente-campo></textarea>
+          <div class="assistente-form__rodape">
+            <span class="small muted" id="assistente-dica">
+              Escreva em linguagem simples. Não inclua CPF, CNPJ, e-mail, telefone ou dados de clientes.
+            </span>
+            <span class="assistente-contador" data-assistente-contador aria-live="polite">
+              0/{LIMITE_PERGUNTA - 180}
+            </span>
+          </div>
+        </div>
+
+        <div class="assistente-exemplos-bloco">
+          <span class="small muted">Experimente:</span>
+          <div class="assistente-exemplos" role="group" aria-label="Sugestões de perguntas">
+            <button type="button" class="chip" data-assistente-exemplo="O que é o IBS e o que a LC 214/2025 disciplina?">O que é o IBS?</button>
+            <button type="button" class="chip" data-assistente-exemplo="Como conferir CST, CSOSN e cClassTrib no cadastro fiscal?">Conferir códigos fiscais</button>
+            <button type="button" class="chip" data-assistente-exemplo="Quais impactos da transição de IBS e CBS devo mapear em preço, margem, caixa e ERP?">Mapear impactos da Reforma</button>
+          </div>
+        </div>
+
+        <div class="tool-acoes assistente-form__acoes">
+          <button type="submit" class="btn btn--primary btn--lg">
+            <Icon name="arrow-right" size={17} />
+            Pesquisar
+          </button>
+          <button type="button" class="btn btn--ghost" data-assistente-limpar>
+            Limpar
+          </button>
+          <span class="tool-acoes__nota">
+            Busca gratuita · sem cadastro
+          </span>
+        </div>
+      </form>
+
+      <p class="assistente-dossie-status" data-assistente-dossie-status role="status" aria-live="polite"></p>
+      <p class="assistente-erro" data-assistente-erro role="alert" hidden></p>
+
+      <section
+        class="tool-resultado assistente-resultado"
+        data-assistente-resultado
+        aria-live="polite"
+        hidden
+      >
+        <div class="resultado-topo">
+          <span class="resultado-topo__rotulo" data-assistente-rotulo>O que encontramos</span>
+          <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
+        </div>
+        <p class="assistente-eco" data-assistente-eco></p>
+        <div class="assistente-fallback">
+          <h3 class="assistente-bloco-titulo" data-assistente-fallback-titulo>Referência da base WLF</h3>
+          <div class="assistente-resposta" data-assistente-resposta hidden></div>
+        </div>
+
+        <div class="assistente-entradas" data-assistente-entradas hidden>
+          <h3 class="assistente-bloco-titulo">Fontes encontradas</h3>
+          <details class="assistente-filtros-detalhes">
+            <summary>Filtrar por tipo de fonte</summary>
+          <div class="assistente-filtros assistente-resultados-filtros" role="group" aria-label="Filtrar referências por tipo">
+            <button type="button" class="chip is-active" data-assistente-resultado-filtro="todas" aria-pressed="true">Todas</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="legislacao" aria-pressed="false">Legislação</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="regulamentacao" aria-pressed="false">Regulamentação</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="guia" aria-pressed="false">Guias WLF</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="glossario" aria-pressed="false">Glossário</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="radar" aria-pressed="false">Radar</button>
+            <button type="button" class="chip" data-assistente-resultado-filtro="outros" aria-pressed="false">Outros</button>
+          </div>
+          </details>
+          <p class="assistente-resultados-filtros__status" data-assistente-resultado-filtro-status role="status" aria-live="polite" hidden></p>
+          <div class="assistente-entradas__lista" data-assistente-lista></div>
+        </div>
+
+        <details class="assistente-detalhes">
+          <summary>Como interpretar esta resposta e quais são os limites</summary>
+          <p>
+            A consulta local recupera trechos da base pública e apresenta as fontes para conferência.
+            Ela não emite parecer nem substitui a análise dos documentos e da legislação vigente.
+          </p>
+          <ul class="assistente-limitacoes">
+            {LIMITACOES_ASSISTENTE.map((item) => <li>{item}</li>)}
+          </ul>
+        </details>
+
+        <div class="assistente-acoes no-print">
+          <a class="btn btn--gold" data-assistente-whatsapp href="/contato" target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={17} />
+            Conversar com a WLF sobre este tema
+          </a>
+          <a class="btn btn--outline" href="/servicos-e-planos">
+            Conhecer os diagnósticos
+            <Icon name="arrow-right" size={15} />
+          </a>
+          <button type="button" class="btn btn--ghost" data-assistente-imprimir>
+            <Icon name="printer" size={16} />
+            Imprimir análise
+          </button>
+        </div>
+      </section>
+
+      <details class="assistente-opcoes-resultado">
+        <summary>Quer ir além? Explicação por IA e fontes externas (opcional)</summary>
+        <p class="assistente-opcoes-resultado__intro">
+          Nada aqui é obrigatório. A busca acima já funciona sozinha. Estas opções só enviam
+          alguma coisa se você autorizar, uma de cada vez.
+        </p>
+      {iaEndpoint && (
+        <section class="assistente-pesquisa-publica assistente-ia-publica" aria-labelledby="assistente-ia-titulo" data-assistente-ia>
+          <div>
+            <span class="assistente-eyebrow">Geração assistida opcional</span>
+            <h3 id="assistente-ia-titulo">Gerar uma resposta assistida por IA com fontes WLF</h3>
+            <p>
+              Depois de pesquisar na base WLF, a IA pode organizar uma explicação usando somente a pergunta atual
+              e até quatro trechos públicos encontrados. A resposta apresenta referências para conferência, mas
+              pode conter imprecisões e não é parecer nem validação fiscal.
+            </p>
+          </div>
+          <div class="assistente-pesquisa-publica__autorizacao">
+            <input
+              id="assistente-ia-consentimento"
+              type="checkbox"
+              aria-describedby="assistente-ia-nota"
+              data-assistente-ia-consentimento
+            />
+            <label for="assistente-ia-consentimento">
+              Autorizo enviar à IA da Cloudflare somente minha pergunta atual e até quatro trechos públicos selecionados da base WLF para gerar esta resposta. Não autorizo envio de arquivos, histórico, dados do workspace ou informações de clientes.
+            </label>
+          </div>
+          <p class="assistente-pesquisa-publica__nota" id="assistente-ia-nota">
+            A autorização vale para uma única geração e precisa ser renovada em cada nova consulta. A IA não pesquisa
+            em arquivos nem recebe XML, CSV, SPED, histórico de conversa, resultados de pesquisas externas ou dados
+            internos de clientes. O texto é processado pelo modelo hospedado na Cloudflare Workers AI. Revise as fontes
+            originais e a legislação vigente antes de aplicar qualquer conclusão.
+          </p>
+          <div class="tool-acoes">
+            <button type="button" class="btn btn--outline" data-assistente-ia-gerar disabled>
+              <Icon name="sparkles" size={17} />
+              Gerar resposta assistida
+            </button>
+          </div>
+          <p class="assistente-pesquisa-publica__status" data-assistente-ia-status role="status" aria-live="polite" hidden></p>
+          <div class="assistente-pesquisa-publica__resultados" data-assistente-ia-resultado hidden></div>
+        </section>
+      )}
+
+      {pesquisaEndpoint && (
+        <section class="assistente-pesquisa-publica" aria-labelledby="assistente-pesquisa-publica-titulo" data-assistente-pesquisa-publica>
+          <div>
+            <span class="assistente-eyebrow">Pesquisa externa opcional</span>
+            <h3 id="assistente-pesquisa-publica-titulo">Consultar fontes públicas fora da base WLF</h3>
+            <p>
+              Busque referências em portais oficiais e publicações técnicas autorizadas. A ferramenta mostra
+              links e trechos encontrados; ela não interpreta a legislação nem gera parecer.
+            </p>
+          </div>
+
+          <div class="assistente-pesquisa-publica__autorizacao">
+            <input
+              id="assistente-pesquisa-consentimento"
+              type="checkbox"
+              aria-describedby="assistente-pesquisa-publica-nota"
+              data-assistente-pesquisa-consentimento
+            />
+            <label for="assistente-pesquisa-consentimento">
+              Autorizo enviar somente o texto desta pergunta ao serviço de pesquisa pública para localizar fontes externas.
+            </label>
+          </div>
+          <p class="assistente-pesquisa-publica__nota" id="assistente-pesquisa-publica-nota">
+            Ao clicar em pesquisar, somente o texto atual vai ao Worker da WLF e ao índice público DuckDuckGo;
+            páginas dos domínios permitidos podem ser consultadas para recuperar trechos. Histórico, XML, CSV e
+            SPED não são enviados. Use apenas perguntas gerais sobre legislação. Não informe nomes de empresas,
+            valores internos, CPF/CNPJ, dados pessoais ou informações confidenciais de clientes. A detecção
+            automática não identifica todos os dados sensíveis.
+          </p>
+          <div class="tool-acoes">
+            <button type="button" class="btn btn--outline" data-assistente-pesquisar-externo disabled>
+              <Icon name="globe" size={17} />
+              Pesquisar fontes externas
+            </button>
+          </div>
+          <p class="assistente-pesquisa-publica__status" data-assistente-pesquisa-status role="status" aria-live="polite" hidden></p>
+          <div class="assistente-pesquisa-publica__resultados" data-assistente-pesquisa-resultados hidden></div>
+        </section>
+      )}
+
+      </details>
+    </section>
+
+    <details class="assistente-avancado">
+      <summary>
+        <span class="assistente-avancado__titulo">Opções avançadas</span>
+        <span class="assistente-avancado__descricao">Análises por etapas, conferência de XML e SPED e seu dossiê de pesquisa</span>
+      </summary>
+      <div class="assistente-avancado__corpo">
+        <p class="assistente-dossie-link"><a href="/ferramentas/dossie-pesquisa">Abrir meu Dossiê de Pesquisa</a> — reúna referências públicas selecionadas e imprima quando precisar.</p>
     <section class="assistente-atividades" aria-labelledby="assistente-atividades-titulo">
       <div class="assistente-secao-topo">
         <div>
-          <span class="assistente-eyebrow">14 atividades funcionais</span>
-          <h2 id="assistente-atividades-titulo">Escolha por onde começar</h2>
-          <p>Filtre pela trilha de trabalho ou abra diretamente a atividade que resolve o seu problema.</p>
+          <span class="assistente-eyebrow">Análises guiadas</span>
+          <h2 id="assistente-atividades-titulo">Análises passo a passo</h2>
+          <p>Para casos que pedem dados da operação: escolha uma análise e responda por etapas.</p>
         </div>
         <div class="assistente-filtros" role="group" aria-label="Filtrar atividades por trilha">
           <button type="button" class="chip is-active" data-assistente-filtro="todas" aria-pressed="true">
@@ -266,205 +483,8 @@ const iaEndpoint = (() => {
       </p>
     </section>
 
-    <section class="assistente-consulta" aria-labelledby="assistente-consulta-titulo">
-      <div class="assistente-secao-topo">
-        <div>
-          <span class="assistente-eyebrow">Consulta rápida</span>
-          <h2 id="assistente-consulta-titulo">Pesquise na base pública da WLF</h2>
-          <p>
-            Pesquise por assunto, tributo, norma ou código para localizar trechos, fontes, datas e limites na base versionada.
-            A resposta não substitui a análise por atividade quando o caso exige dados da operação.
-          </p>
-        </div>
       </div>
-
-      <form id="form-assistente" class="assistente-form" novalidate>
-        <div class="field">
-          <label for="assistente-pergunta">O que você deseja localizar?</label>
-          <textarea
-            id="assistente-pergunta"
-            name="pergunta"
-            class="input assistente-pergunta"
-            rows="4"
-            maxlength={LIMITE_PERGUNTA - 180}
-            placeholder="Ex.: Qual regra vigente fundamenta o tratamento de IBS e CBS nesta operação?"
-            aria-describedby="assistente-dica"
-            required
-            data-assistente-campo></textarea>
-          <div class="assistente-form__rodape">
-            <span class="small muted" id="assistente-dica">
-              Informe apenas o contexto relevante: tema, regime, UF, operação ou documento. Não inclua CPF,
-              CNPJ, e-mail, telefone ou dados de terceiros.
-            </span>
-            <span class="assistente-contador" data-assistente-contador aria-live="polite">
-              0/{LIMITE_PERGUNTA - 180}
-            </span>
-          </div>
-        </div>
-
-        <div class="assistente-exemplos-bloco">
-          <span class="small muted">Sugestões de consulta:</span>
-          <div class="assistente-exemplos" role="group" aria-label="Sugestões de perguntas">
-            <button type="button" class="chip" data-assistente-exemplo="O que é o IBS e o que a LC 214/2025 disciplina?">O que é o IBS?</button>
-            <button type="button" class="chip" data-assistente-exemplo="Como conferir CST, CSOSN e cClassTrib no cadastro fiscal?">Conferir códigos fiscais</button>
-            <button type="button" class="chip" data-assistente-exemplo="Quais impactos da transição de IBS e CBS devo mapear em preço, margem, caixa e ERP?">Mapear impactos da Reforma</button>
-          </div>
-        </div>
-
-        <div class="tool-acoes assistente-form__acoes">
-          <button type="submit" class="btn btn--primary btn--lg">
-            <Icon name="arrow-right" size={17} />
-            Pesquisar na base WLF
-          </button>
-          <button type="button" class="btn btn--ghost" data-assistente-limpar>
-            Limpar
-          </button>
-          <span class="tool-acoes__nota">
-            Pesquisa local · fontes públicas opcionais
-          </span>
-        </div>
-      </form>
-
-      {iaEndpoint && (
-        <section class="assistente-pesquisa-publica assistente-ia-publica" aria-labelledby="assistente-ia-titulo" data-assistente-ia>
-          <div>
-            <span class="assistente-eyebrow">Geração assistida opcional</span>
-            <h3 id="assistente-ia-titulo">Gerar uma resposta assistida por IA com fontes WLF</h3>
-            <p>
-              Depois de pesquisar na base WLF, a IA pode organizar uma explicação usando somente a pergunta atual
-              e até quatro trechos públicos encontrados. A resposta apresenta referências para conferência, mas
-              pode conter imprecisões e não é parecer nem validação fiscal.
-            </p>
-          </div>
-          <div class="assistente-pesquisa-publica__autorizacao">
-            <input
-              id="assistente-ia-consentimento"
-              type="checkbox"
-              aria-describedby="assistente-ia-nota"
-              data-assistente-ia-consentimento
-            />
-            <label for="assistente-ia-consentimento">
-              Autorizo enviar à IA da Cloudflare somente minha pergunta atual e até quatro trechos públicos selecionados da base WLF para gerar esta resposta. Não autorizo envio de arquivos, histórico, dados do workspace ou informações de clientes.
-            </label>
-          </div>
-          <p class="assistente-pesquisa-publica__nota" id="assistente-ia-nota">
-            A autorização vale para uma única geração e precisa ser renovada em cada nova consulta. A IA não pesquisa
-            em arquivos nem recebe XML, CSV, SPED, histórico de conversa, resultados de pesquisas externas ou dados
-            internos de clientes. O texto é processado pelo modelo hospedado na Cloudflare Workers AI. Revise as fontes
-            originais e a legislação vigente antes de aplicar qualquer conclusão.
-          </p>
-          <div class="tool-acoes">
-            <button type="button" class="btn btn--outline" data-assistente-ia-gerar disabled>
-              <Icon name="sparkles" size={17} />
-              Gerar resposta assistida
-            </button>
-          </div>
-          <p class="assistente-pesquisa-publica__status" data-assistente-ia-status role="status" aria-live="polite" hidden></p>
-          <div class="assistente-pesquisa-publica__resultados" data-assistente-ia-resultado hidden></div>
-        </section>
-      )}
-
-      {pesquisaEndpoint && (
-        <section class="assistente-pesquisa-publica" aria-labelledby="assistente-pesquisa-publica-titulo" data-assistente-pesquisa-publica>
-          <div>
-            <span class="assistente-eyebrow">Pesquisa externa opcional</span>
-            <h3 id="assistente-pesquisa-publica-titulo">Consultar fontes públicas fora da base WLF</h3>
-            <p>
-              Busque referências em portais oficiais e publicações técnicas autorizadas. A ferramenta mostra
-              links e trechos encontrados; ela não interpreta a legislação nem gera parecer.
-            </p>
-          </div>
-
-          <div class="assistente-pesquisa-publica__autorizacao">
-            <input
-              id="assistente-pesquisa-consentimento"
-              type="checkbox"
-              aria-describedby="assistente-pesquisa-publica-nota"
-              data-assistente-pesquisa-consentimento
-            />
-            <label for="assistente-pesquisa-consentimento">
-              Autorizo enviar somente o texto desta pergunta ao serviço de pesquisa pública para localizar fontes externas.
-            </label>
-          </div>
-          <p class="assistente-pesquisa-publica__nota" id="assistente-pesquisa-publica-nota">
-            Ao clicar em pesquisar, somente o texto atual vai ao Worker da WLF e ao índice público DuckDuckGo;
-            páginas dos domínios permitidos podem ser consultadas para recuperar trechos. Histórico, XML, CSV e
-            SPED não são enviados. Use apenas perguntas gerais sobre legislação. Não informe nomes de empresas,
-            valores internos, CPF/CNPJ, dados pessoais ou informações confidenciais de clientes. A detecção
-            automática não identifica todos os dados sensíveis.
-          </p>
-          <div class="tool-acoes">
-            <button type="button" class="btn btn--outline" data-assistente-pesquisar-externo disabled>
-              <Icon name="globe" size={17} />
-              Pesquisar fontes externas
-            </button>
-          </div>
-          <p class="assistente-pesquisa-publica__status" data-assistente-pesquisa-status role="status" aria-live="polite" hidden></p>
-          <div class="assistente-pesquisa-publica__resultados" data-assistente-pesquisa-resultados hidden></div>
-        </section>
-      )}
-
-      <p class="assistente-dossie-status" data-assistente-dossie-status role="status" aria-live="polite"></p>
-      <p class="assistente-erro" data-assistente-erro role="alert" hidden></p>
-
-      <section
-        class="tool-resultado assistente-resultado"
-        data-assistente-resultado
-        aria-live="polite"
-        hidden
-      >
-        <div class="resultado-topo">
-          <span class="resultado-topo__rotulo" data-assistente-rotulo>Resultado da análise</span>
-          <span class="resultado-topo__data" data-assistente-rotulo-aux></span>
-        </div>
-        <p class="assistente-eco" data-assistente-eco></p>
-        <div class="assistente-fallback">
-          <h3 class="assistente-bloco-titulo" data-assistente-fallback-titulo>Referência da base WLF</h3>
-          <div class="assistente-resposta" data-assistente-resposta hidden></div>
-        </div>
-
-        <div class="assistente-entradas" data-assistente-entradas hidden>
-          <h3 class="assistente-bloco-titulo">Referências da base WLF</h3>
-          <div class="assistente-filtros assistente-resultados-filtros" role="group" aria-label="Filtrar referências por tipo">
-            <button type="button" class="chip is-active" data-assistente-resultado-filtro="todas" aria-pressed="true">Todas</button>
-            <button type="button" class="chip" data-assistente-resultado-filtro="legislacao" aria-pressed="false">Legislação</button>
-            <button type="button" class="chip" data-assistente-resultado-filtro="regulamentacao" aria-pressed="false">Regulamentação</button>
-            <button type="button" class="chip" data-assistente-resultado-filtro="guia" aria-pressed="false">Guias WLF</button>
-            <button type="button" class="chip" data-assistente-resultado-filtro="glossario" aria-pressed="false">Glossário</button>
-            <button type="button" class="chip" data-assistente-resultado-filtro="radar" aria-pressed="false">Radar</button>
-            <button type="button" class="chip" data-assistente-resultado-filtro="outros" aria-pressed="false">Outros</button>
-          </div>
-          <p class="assistente-resultados-filtros__status" data-assistente-resultado-filtro-status role="status" aria-live="polite" hidden></p>
-          <div class="assistente-entradas__lista" data-assistente-lista></div>
-        </div>
-
-        <details class="assistente-detalhes">
-          <summary>Como interpretar esta resposta e quais são os limites</summary>
-          <p>
-            A consulta local recupera trechos da base pública e apresenta as fontes para conferência.
-            Ela não emite parecer nem substitui a análise dos documentos e da legislação vigente.
-          </p>
-          <ul class="assistente-limitacoes">
-            {LIMITACOES_ASSISTENTE.map((item) => <li>{item}</li>)}
-          </ul>
-        </details>
-
-        <div class="assistente-acoes no-print">
-          <a class="btn btn--gold" data-assistente-whatsapp href="/contato" target="_blank" rel="noopener noreferrer">
-            <Icon name="whatsapp" size={17} />
-            Conversar com a WLF sobre este tema
-          </a>
-          <a class="btn btn--outline" href="/servicos-e-planos">
-            Conhecer os diagnósticos
-            <Icon name="arrow-right" size={15} />
-          </a>
-          <button type="button" class="btn btn--ghost" data-assistente-imprimir>
-            <Icon name="printer" size={16} />
-            Imprimir análise
-          </button>
-        </div>
-      </section>
-    </section>
+    </details>
 
     <div class="assistente-nota-final">
       <Icon name="shield" size={18} />
