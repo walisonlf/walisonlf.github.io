@@ -1,4 +1,4 @@
-import { load } from 'cheerio';
+import { load } from '../../scripts/lib/dom.mjs';
 import { baixar } from './fetch.mjs';
 import { limparTexto, truncar } from './util.mjs';
 
