@@ -11,6 +11,9 @@ export type Plano = {
   preco: string;
   precoDetalhe: string;
   resumo: string;
+  problema: string;
+  voceSaiCom: string;
+  paraQuemCurto: string;
   indicadoPara: string;
   paraQuemE: string[];
   paraQuemNaoE: string[];
@@ -30,6 +33,9 @@ export const planos: Plano[] = [
     precoDetalhe: 'valor único',
     resumo:
       'Um primeiro retrato da operação fiscal, para enxergar sinais de risco e entender o que a Reforma Tributária exige da sua empresa.',
+    problema: 'Você não sabe o tamanho da exposição fiscal da operação.',
+    voceSaiCom: 'Primeiro retrato da operação, sinais de risco e mapa inicial de prioridades.',
+    paraQuemCurto: 'Quem quer entender a exposição antes de decidir o próximo passo.',
     indicadoPara:
       'Empresas que querem um ponto de partida objetivo antes de investir em uma revisão mais profunda.',
     paraQuemE: [
@@ -67,6 +73,9 @@ export const planos: Plano[] = [
     precoDetalhe: 'valor único',
     resumo:
       'Análise aprofundada de cadastros, documentos fiscais e tributos, com mapa de riscos, estimativa de impactos e plano de ação para a transição.',
+    problema: 'Cadastro, documentos e tributos sem mapa claro para a transição de 2027.',
+    voceSaiCom: 'Mapa de riscos, estimativa de impactos e plano de ação para a Reforma.',
+    paraQuemCurto: 'Operações interestaduais, ICMS-ST, DIFAL e créditos de PIS/COFINS.',
     indicadoPara:
       'Empresas do Lucro Real e Lucro Presumido, indústrias, distribuidoras, atacadistas, varejistas e e-commerces com operações interestaduais.',
     paraQuemE: [
@@ -108,6 +117,9 @@ export const planos: Plano[] = [
     precoDetalhe: 'escopo definido após o diagnóstico',
     resumo:
       'Tudo do Diagnóstico Completo, somado a um plano de correção priorizado, orientação à equipe e validação das alterações ao longo de 30 dias.',
+    problema: 'Os problemas já foram identificados e falta corrigir com prioridade.',
+    voceSaiCom: 'Plano de correção priorizado, orientação à equipe e validação das alterações por 30 dias.',
+    paraQuemCurto: 'Quem já sabe onde está o erro e precisa de correção orientada e validada.',
     indicadoPara:
       'Empresas que, além de diagnosticar, precisam estruturar e validar a execução das correções com a própria equipe, contador ou fornecedor de ERP.',
     paraQuemE: [

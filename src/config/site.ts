@@ -11,11 +11,11 @@ export const site = {
   sigla: 'WLF',
   assinatura: 'Consultoria Fiscal e Reforma Tributária',
   responsavel: 'Walison Leopoldino Ferreira',
-  responsavelCargo: 'Consultor fiscal e tributário',
+  responsavelCargo: 'Responsável técnico · Consultor fiscal e tributário',
   experiencia: 'Mais de 15 anos de atuação na área fiscal e tributária',
 
   descricaoCurta:
-    'Consultoria Fiscal e Reforma Tributária para empresas do Lucro Real e Lucro Presumido.',
+    'Empresa de consultoria fiscal e Reforma Tributária para empresas do Lucro Real e Lucro Presumido, com atendimento 100% online.',
 
   url: resolverSiteUrl(),
 

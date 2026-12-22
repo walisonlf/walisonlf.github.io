@@ -23,83 +23,91 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
 
   <header class="plano__cabecalho">
     <h3 class="plano__nome">{plano.nome}</h3>
-    <p class="plano__resumo">{plano.resumo}</p>
+    {compacto ? (
+      <>
+        <p class="plano__problema">{plano.problema}</p>
+        <p class="plano__sai-com"><strong>Você sai com:</strong> {plano.voceSaiCom}</p>
+      </>
+    ) : (
+      <p class="plano__resumo">{plano.resumo}</p>
+    )}
     <div class="plano__preco">
       <span class="plano__valor">{plano.preco}</span>
       <span class="plano__detalhe">{plano.precoDetalhe}</span>
     </div>
-  </header>
-
-  <div class="plano__corpo">
-    <div class="plano__perfil">
-      <p class="plano__rotulo">Para quem é</p>
-      <ul class="check-list plano__perfil-lista">
-        {paraQuemE.map((item) => <li>{item}</li>)}
-      </ul>
-      {!compacto && (
-        <>
-          <p class="plano__rotulo plano__rotulo--nao">Para quem não é</p>
-          <ul class="check-list check-list--x plano__perfil-lista">
-            {plano.paraQuemNaoE.map((item) => <li>{item}</li>)}
-          </ul>
-        </>
-      )}
-    </div>
-
-    <p class="plano__rotulo">Você recebe</p>
-    <ul class="check-list plano__lista">
-      {lista.map((item) => <li>{item}</li>)}
-    </ul>
-    {compacto && plano.inclui.length > lista.length && (
-      <p class="plano__mais">
-        + {plano.inclui.length - lista.length}{' '}
-        {plano.inclui.length - lista.length === 1 ? 'item' : 'itens'} no escopo completo
-      </p>
-    )}
-
     {compacto && (
       <p class="plano__prazo">
         <Icon name="clock" size={15} />
         {plano.prazo}
       </p>
     )}
+  </header>
 
-    {!compacto && plano.naoInclui.length > 0 && (
-      <details class="plano__fora">
-        <summary>O que não está incluído</summary>
-        <ul class="check-list check-list--x">
-          {plano.naoInclui.map((item) => <li>{item}</li>)}
+  {compacto ? (
+    <div class="plano__corpo plano__corpo--compacto">
+      <CTAWhatsApp
+        contexto={plano.contextoWhatsApp}
+        rotulo={plano.cta}
+        variante={plano.recomendado ? 'gold' : 'outline'}
+        bloco
+      />
+      <p class="plano__para-quem"><strong>Para quem é:</strong> {plano.paraQuemCurto}</p>
+      <details class="plano__detalhes">
+        <summary>Ver o que entra</summary>
+        <ul class="check-list plano__lista">
+          {plano.inclui.map((item) => <li>{item}</li>)}
         </ul>
+        <a class="link-arrow plano__escopo" href={`/servicos-e-planos#plano-${plano.id}`}>
+          Ver escopo completo, limites e condições
+        </a>
       </details>
-    )}
-
-    {!compacto && (
-      <dl class="plano__meta">
-        <div>
-          <dt><Icon name="clock" size={15} /> Prazo</dt>
-          <dd>{plano.prazo}</dd>
+    </div>
+  ) : (
+    <>
+      <div class="plano__corpo">
+        <div class="plano__perfil">
+          <p class="plano__rotulo">Para quem é</p>
+          <ul class="check-list plano__perfil-lista">
+            {paraQuemE.map((item) => <li>{item}</li>)}
+          </ul>
+          <p class="plano__rotulo plano__rotulo--nao">Para quem não é</p>
+          <ul class="check-list check-list--x plano__perfil-lista">
+            {plano.paraQuemNaoE.map((item) => <li>{item}</li>)}
+          </ul>
         </div>
-        <div>
-          <dt><Icon name="target" size={15} /> Indicado para</dt>
-          <dd>{plano.indicadoPara}</dd>
-        </div>
-      </dl>
-    )}
-  </div>
-
-  <footer class="plano__rodape">
-    {compacto && (
-      <a class="link-arrow plano__escopo" href={`/servicos-e-planos#plano-${plano.id}`}>
-        Ver escopo completo
-      </a>
-    )}
-    <CTAWhatsApp
-      contexto={plano.contextoWhatsApp}
-      rotulo={plano.cta}
-      variante={plano.recomendado ? 'gold' : 'outline'}
-      bloco
-    />
-  </footer>
+        <p class="plano__rotulo">Você recebe</p>
+        <ul class="check-list plano__lista">
+          {lista.map((item) => <li>{item}</li>)}
+        </ul>
+        {plano.naoInclui.length > 0 && (
+          <details class="plano__fora">
+            <summary>O que não está incluído</summary>
+            <ul class="check-list check-list--x">
+              {plano.naoInclui.map((item) => <li>{item}</li>)}
+            </ul>
+          </details>
+        )}
+        <dl class="plano__meta">
+          <div>
+            <dt><Icon name="clock" size={15} /> Prazo</dt>
+            <dd>{plano.prazo}</dd>
+          </div>
+          <div>
+            <dt><Icon name="target" size={15} /> Indicado para</dt>
+            <dd>{plano.indicadoPara}</dd>
+          </div>
+        </dl>
+      </div>
+      <footer class="plano__rodape">
+        <CTAWhatsApp
+          contexto={plano.contextoWhatsApp}
+          rotulo={plano.cta}
+          variante={plano.recomendado ? 'gold' : 'outline'}
+          bloco
+        />
+      </footer>
+    </>
+  )}
 </article>
 
 <style>
@@ -270,6 +278,13 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
     margin-bottom: 0.45rem;
   }
 
+  .plano__problema { font-size: 0.95rem; color: var(--ink-600); line-height: 1.55; margin-bottom: 0.6rem; }
+  .plano__sai-com { font-size: 0.92rem; line-height: 1.55; color: var(--navy-900); margin-bottom: 1rem; }
+  .plano__para-quem { font-size: 0.88rem; line-height: 1.55; color: var(--ink-600); margin: 0.9rem 0 0.4rem; }
+  .plano__corpo--compacto { padding-top: 1.1rem; }
+  .plano__detalhes { border-top: 1px solid var(--ice-100); margin: 0.2rem 0 0.8rem; }
+  .plano__detalhes summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.86rem; font-weight: 700; color: var(--navy-700); }
+  .plano--destaque .plano__cabecalho { background: linear-gradient(180deg, rgba(201, 165, 72, 0.12), transparent); }
   .plano__fora {
     border-top: 1px solid var(--ice-100);
     padding-top: 0.9rem;
@@ -340,6 +355,8 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
       padding: 0 1.15rem 1.25rem;
     }
 
+    .plano__resumo { margin-bottom: 0.85rem; }
+    .plano__lista li { margin-bottom: 0.4rem; }
     .plano__valor {
       font-size: clamp(1.55rem, 7vw, 1.85rem);
       overflow-wrap: anywhere;
