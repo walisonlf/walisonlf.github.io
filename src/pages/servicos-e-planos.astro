@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import PlanCard from '../components/PlanCard.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import FAQ from '../components/FAQ.astro';
 import CTABand from '../components/CTABand.astro';
 import QuizPlano from '../components/QuizPlano.astro';
@@ -15,6 +16,13 @@ import {
   tabelaComparativa,
   perguntasPlanos,
 } from '../config/planos';
+
+// Reforma como gargalo central: Completo primeiro, Essencial como porta de
+// entrada menor e Correção como continuidade (ordem só de exibição nesta página).
+const ordemPlanos = ['completo', 'essencial', 'correcao-assistida'];
+const planosOrdenados = [...planos].sort(
+  (a, b) => ordemPlanos.indexOf(a.id) - ordemPlanos.indexOf(b.id),
+);
 
 function rotuloValor(valor: string | boolean): string {
   if (valor === true) return 'Incluído';
@@ -34,14 +42,14 @@ const faqJsonLd = {
 ---
 
 <BaseLayout
-  titulo="Serviços e planos de diagnóstico"
-  descricao="Diagnóstico Essencial R$ 990, Diagnóstico Completo Reforma 2027 R$ 2.200 e Completo + Correção Assistida a partir de R$ 3.900. Escopo, prazos e limites claros."
+  titulo="Planos: Diagnóstico Completo Reforma 2027 (IBS/CBS) e preços"
+  descricao="Quanto custa saber como a Reforma bate na sua empresa: Completo Reforma 2027 R$ 2.200, Essencial R$ 990 e Correção Assistida a partir de R$ 3.900. Pix: metade no início, metade na entrega, com nota fiscal."
   jsonLd={faqJsonLd}
 >
   <PageHero
-    eyebrow="Serviços e planos"
-    titulo="Quanto custa descobrir e corrigir o problema?"
-    lead="Escolha pelo tamanho do problema: Essencial R$ 990 para descobrir onde está · Completo Reforma 2027 R$ 2.200 para entender preço, cadastro e sistema · Correção Assistida a partir de R$ 3.900 para corrigir com acompanhamento. Preço fechado antes de começar."
+    eyebrow="Serviços e planos · Reforma 2027"
+    titulo="Quanto custa saber como a Reforma bate na sua empresa — e o que corrigir primeiro?"
+    lead="Completo Reforma 2027 R$ 2.200, o plano central: impacto em preço, crédito, caixa e cadastro, com os outros problemas conferidos junto · Essencial R$ 990, o primeiro olhar · Correção Assistida a partir de R$ 3.900, para chegar em 2027 corrigido e conferido. Preço fechado antes de começar; Pix: metade no início, metade na entrega, com nota fiscal."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Serviços e Planos' }]}
     meta={[
@@ -52,19 +60,25 @@ const faqJsonLd = {
     ]}
   >
     <div class="btn-row">
-      <a class="btn btn--gold btn--lg" href="#planos">
+      <CTAWhatsApp
+        contexto="diagnostico"
+        rotulo="Quero saber o impacto da Reforma na minha empresa"
+        variante="gold"
+        tamanho="lg"
+        mensagem="Olá! Quero saber como a Reforma 2027 (IBS/CBS) afeta o preço, o crédito e o caixa da minha empresa e qual plano faz sentido para mim."
+      />
+      <a class="btn btn--ghost btn--lg" href="#planos">
         Comparar os planos
         <Icon name="chevron-down" size={16} />
       </a>
-      <a class="btn btn--ghost btn--lg" href="#comparativo">Ver tabela comparativa</a>
     </div>
 
     <ul class="hero-links">
-      <li><a href="/ferramentas/diagnostico-guiado">Fazer o diagnóstico guiado gratuito <Icon name="arrow-right" size={15} /></a></li>
+      <li><a href="/diagnostico-reforma-2027/">Ver como funciona o Diagnóstico Reforma 2027, etapa a etapa <Icon name="arrow-right" size={15} /></a></li>
       <li><a href="/ferramentas/checklist-reforma-2027">Avaliar prontidão para a Reforma 2027</a></li>
+      <li><a href="/ferramentas/diagnostico-guiado">Fazer o diagnóstico guiado gratuito</a></li>
       <li><a href="/ferramentas/assistente-fiscal">Perguntar ao Assistente Fiscal</a></li>
       <li><a href="/consultoria-fiscal">Entender a consultoria fiscal</a></li>
-      <li><a href="/diagnostico-reforma-2027/">Ver como funciona o Diagnóstico Reforma 2027, etapa a etapa</a></li>
     </ul>
   </PageHero>
 
@@ -72,15 +86,17 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header section-header--center">
         <span class="eyebrow">Planos</span>
-        <h2>Um plano para cada tamanho de problema.</h2>
+        <h2>Completo Reforma 2027 primeiro: é o plano do gargalo de agora.</h2>
         <p class="lead">
-          Os valores são de referência e valem para o escopo descrito. A contratação é precedida de
-          conversa para confirmar se o plano faz sentido para a operação.
+          Quem chegou por causa de 2027 começa pelo Completo. O Essencial é a porta de entrada
+          menor; a Correção Assistida é a continuidade até a virada. Os valores valem para o
+          escopo descrito e a contratação é precedida de conversa para confirmar se o plano faz
+          sentido para a operação.
         </p>
       </header>
 
       <div class="grid grid-3 planos-grade">
-        {planos.map((plano) => <PlanCard plano={plano} />)}
+        {planosOrdenados.map((plano) => <PlanCard plano={plano} />)}
       </div>
 
       <p class="planos-confianca">
@@ -170,10 +186,10 @@ const faqJsonLd = {
           <span class="eyebrow">Exemplo fictício</span>
           <h3>Uma distribuidora do Lucro Presumido</h3>
           <p>
-            Na amostra de 50 itens, 12 apresentavam divergência entre NCM, CEST e a regra de ST
-            aplicada; o cClassTrib ainda não estava preenchido no cadastro. A recomendação foi
-            corrigir o cadastro antes de 2027 e revisar a precificação das operações interestaduais,
-            com validação em duas rodadas.
+            Parte dos produtos estava com a regra fiscal errada hoje — e, sem corrigir, o mesmo
+            erro se repetiria no IBS e na CBS, mexendo no preço das vendas para outros estados e
+            no crédito aproveitado. A recomendação foi corrigir o cadastro antes da virada,
+            revisar o preço com a regra nova na conta e validar em duas rodadas.
           </p>
           <p class="small muted">
             Exemplo criado apenas para ilustrar o formato da entrega. Não descreve cliente real, não
@@ -264,8 +280,8 @@ const faqJsonLd = {
           <thead>
             <tr>
               <th scope="col">Critério</th>
+              <th scope="col">Completo Reforma 2027 ★<br /><span class="small muted">R$ 2.200</span></th>
               <th scope="col">Essencial<br /><span class="small muted">R$ 990</span></th>
-              <th scope="col">Completo Reforma 2027<br /><span class="small muted">R$ 2.200</span></th>
               <th scope="col">Completo + Correção<br /><span class="small muted">A partir de R$ 3.900</span></th>
             </tr>
           </thead>
@@ -273,8 +289,8 @@ const faqJsonLd = {
             {tabelaComparativa.map((linha) => (
               <tr>
                 <th scope="row">{linha.criterio}</th>
-                <td data-label="Essencial · R$ 990">{rotuloValor(linha.essencial)}</td>
                 <td data-label="Completo · R$ 2.200">{rotuloValor(linha.completo)}</td>
+                <td data-label="Essencial · R$ 990">{rotuloValor(linha.essencial)}</td>
                 <td data-label="Completo + Correção · a partir de R$ 3.900">{rotuloValor(linha.correcao)}</td>
               </tr>
             ))}
@@ -337,10 +353,11 @@ const faqJsonLd = {
   </section>
 
   <CTABand
-    titulo="Ainda em dúvida sobre qual plano faz sentido?"
-    texto="Converse com a WLF. A primeira conversa serve para entender o contexto e indicar o nível de diagnóstico mais adequado — sem formulário longo e sem compromisso."
+    titulo="Quer saber como a Reforma bate na sua empresa?"
+    texto="Converse com a WLF no WhatsApp. A primeira conversa serve para entender o contexto — preço, crédito, caixa e cadastro — e indicar o plano mais adequado, sem formulário longo e sem compromisso."
     contexto="servicos"
-    rotulo="Falar sobre os planos"
+    rotulo="Quero saber o impacto da Reforma"
+    mensagem="Olá! Quero saber como a Reforma 2027 (IBS/CBS) afeta a minha empresa e qual plano faz sentido para mim."
     rotuloSecundario="Voltar às ferramentas"
     hrefSecundario="/ferramentas"
   />
