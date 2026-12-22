@@ -343,7 +343,7 @@ const jsonLd = {
             <p class="small muted">
               <strong>Natureza deste bloco:</strong>{' '}
               {ehAnalise
-                ? 'síntese interpretativa gerada automaticamente a partir da análise publicada pela ConJur, organizada pela WLF. Não é o texto original nem confirmação oficial de obrigação.'
+                ? `síntese interpretativa gerada automaticamente a partir de ${rotuloNaturezaAnalise.toLowerCase()} publicada por ${fonte}, organizada pela WLF. Não é o conteúdo original nem confirmação oficial de obrigação.`
                 : 'síntese interpretativa gerada automaticamente a partir da publicação; não é o texto oficial.'}
             </p>
             <ol class="camadas">
