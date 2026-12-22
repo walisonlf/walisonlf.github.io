@@ -160,7 +160,7 @@
 }
 
 .assistente-filtros .chip {
-  min-height: 34px;
+  min-height: 44px;
 }
 
 .assistente-filtros .chip.is-active {
@@ -197,7 +197,7 @@
 }
 
 .assistente-atividade:focus-visible {
-  outline: 3px solid var(--gold-500);
+  outline: 3px solid var(--gold-600);
   outline-offset: 2px;
 }
 
@@ -1346,8 +1346,8 @@
 .assistente-entrada__dossie {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  padding: 0.35rem 0.65rem;
+  min-height: 44px;
+  padding: 0.5rem 0.8rem;
   border: 1px solid var(--navy-300);
   border-radius: 0.45rem;
   background: var(--surface);

@@ -721,7 +721,7 @@
 }
 
 :where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 3px solid var(--gold-500, #c9a548);
+  outline: 3px solid var(--gold-600, #8c6f28);
   outline-offset: 3px;
 }
 
@@ -812,7 +812,7 @@
 /* Refinamento visual transversal — identidade mais consistente e leitura mais clara. */
 :root {
   --surface-elevated: #ffffff;
-  --focus-ring: 0 0 0 4px rgba(201, 165, 72, 0.2);
+  --focus-ring: 0 0 0 4px rgba(140, 111, 40, 0.35);
 }
 
 .site-header {

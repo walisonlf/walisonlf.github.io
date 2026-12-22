@@ -1,6 +1,4 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
 import '../styles/paginas.css';
 import Header from '../components/Header.astro';
@@ -10,7 +8,19 @@ import RadarSalvarScript from '../components/RadarSalvarScript.astro';
 import SEO from '../components/SEO.astro';
 import { site, redesSociais } from '../config/site';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import jakartaLatinExt from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2?url';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import interLatinExt from '@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2?url';
+
+// Fontes variáveis apenas nos subconjuntos latin/latin-ext (o site é pt-BR):
+// importar o pacote inteiro embutia @font-face de cirílico/grego/vietnamita
+// no CSS de todas as páginas, sem uso. font-display: swap evita texto invisível.
+const fontesCss = `
+@font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${interLatin}) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${interLatinExt}) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Plus Jakarta Sans Variable';font-style:normal;font-display:swap;font-weight:200 800;src:url(${jakartaLatin}) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Plus Jakarta Sans Variable';font-style:normal;font-display:swap;font-weight:200 800;src:url(${jakartaLatinExt}) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+`;
 
 interface Props {
   titulo: string;
@@ -114,6 +124,7 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
     <meta name="color-scheme" content="light" />
     <link rel="preload" as="font" type="font/woff2" href={jakartaLatin} crossorigin="anonymous" />
     <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin="anonymous" />
+    <style is:global set:html={fontesCss}></style>
     <SEO
       titulo={titulo}
       descricao={descricao}
@@ -132,7 +143,7 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
   <body class={bodyClass}>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo principal</a>
     <Header />
-    <main id="conteudo">
+    <main id="conteudo" tabindex="-1">
       <slot />
     </main>
     <Footer />
