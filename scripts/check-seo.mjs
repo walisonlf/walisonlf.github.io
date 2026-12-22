@@ -148,6 +148,25 @@ for (const file of files) {
     erros.push(`${pagina.route}: og:url diverge do canonical`);
   }
 
+  // Robots meta explícito e hreflang pt-BR/x-default apontando ao canonical.
+  if (!robots) erros.push(`${pagina.route}: sem meta robots`);
+  if (!noindex && !/max-image-preview:large/.test(robots)) {
+    erros.push(`${pagina.route}: meta robots sem max-image-preview:large`);
+  }
+  for (const lang of ['pt-BR', 'x-default']) {
+    const href = $(`link[rel="alternate"][hreflang="${lang}"]`).attr('href') || '';
+    if (href !== canonical) erros.push(`${pagina.route}: hreflang ${lang} diverge do canonical`);
+  }
+  // BreadcrumbList: URLs de itens na forma canônica (com barra final).
+  for (const item of jsonLdItens) {
+    if (item['@type'] !== 'BreadcrumbList') continue;
+    for (const el of item.itemListElement || []) {
+      if (el.item && !String(el.item).endsWith('/')) {
+        erros.push(`${pagina.route}: BreadcrumbList sem barra final (${el.item})`);
+      }
+    }
+  }
+
   const organizacao = jsonLdItens.find((item) => item['@type'] === 'ProfessionalService');
   if (!organizacao) {
     erros.push(`${pagina.route}: JSON-LD sem organização`);
@@ -261,6 +280,15 @@ if (!fs.existsSync(sitemapFile)) {
   for (const pagina of paginas) {
     if (pagina.noindex || page404(pagina)) continue;
     if (!locs.includes(pagina.canonical)) erros.push(`sitemap: página indexável ausente (${pagina.canonical})`);
+  }
+  // Notícias do Radar levam lastmod real (data oficial de publicação).
+  const blocos = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
+  for (const bloco of blocos) {
+    const loc = bloco.match(/<loc>([^<]+)<\/loc>/)?.[1] || '';
+    if (/\/radar-tributario\/[^/]+\/$/.test(loc) && !loc.endsWith('/categoria/') && !/<lastmod>/.test(bloco)) {
+      // Categorias do Radar não são notícias e não têm data própria.
+      if (!loc.includes('/categoria/')) erros.push(`sitemap: notícia do Radar sem lastmod (${loc})`);
+    }
   }
   if (!fs.existsSync(path.join(dist, 'sitemap-index.xml'))) erros.push('sitemap-index.xml não encontrado');
 }

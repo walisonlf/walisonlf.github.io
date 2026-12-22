@@ -20,7 +20,7 @@ const jsonLd = {
     '@type': 'ListItem',
     position: indice + 1,
     name: item.rotulo,
-    ...(item.href ? { item: `${siteUrl}${item.href}` } : {}),
+    ...(item.href ? { item: `${siteUrl}${item.href.endsWith('/') ? item.href : `${item.href}/`}` } : {}),
   })),
 };
 ---

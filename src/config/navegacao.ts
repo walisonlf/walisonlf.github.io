@@ -15,81 +15,81 @@ export type GrupoNavegacao = {
 // Nenhuma página saiu do ar; itens fora do menu seguem acessíveis pelas
 // páginas de Ferramentas/Conteúdo e pelo rodapé.
 export const navegacaoPrincipal: GrupoNavegacao[] = [
-  { rotulo: 'Consultoria', href: '/consultoria-fiscal' },
+  { rotulo: 'Consultoria', href: '/consultoria-fiscal/' },
   {
     rotulo: 'Ferramentas',
     itens: [
       {
         rotulo: 'Todas as ferramentas',
-        href: '/ferramentas',
+        href: '/ferramentas/',
         descricao: 'Checklists, simuladores e organizadores gratuitos.',
       },
       {
         rotulo: 'Pesquisa e análise fiscal',
-        href: '/ferramentas/assistente-fiscal',
+        href: '/ferramentas/assistente-fiscal/',
         descricao: 'Consulte a base WLF e localize referências públicas com autorização.',
       },
       {
         rotulo: 'Diagnóstico guiado',
-        href: '/ferramentas/diagnostico-guiado',
+        href: '/ferramentas/diagnostico-guiado/',
         descricao: 'Um primeiro mapa de exposição da operação.',
       },
       {
         rotulo: 'Checklist Reforma 2027',
-        href: '/ferramentas/checklist-reforma-2027',
+        href: '/ferramentas/checklist-reforma-2027/',
         descricao: 'Organize os pontos de preparação.',
       },
     ],
   },
-  { rotulo: 'Radar Tributário', href: '/radar-tributario' },
-  { rotulo: 'Reforma Tributária', href: '/reforma-tributaria' },
+  { rotulo: 'Radar Tributário', href: '/radar-tributario/' },
+  { rotulo: 'Reforma Tributária', href: '/reforma-tributaria/' },
   {
     rotulo: 'Conteúdo',
     itens: [
       {
         rotulo: 'Central Fiscal',
-        href: '/central-fiscal',
+        href: '/central-fiscal/',
         descricao: 'Ponto de partida para organizar a rotina fiscal.',
       },
       {
         rotulo: 'Central de Inteligência Fiscal',
-        href: '/central-inteligencia-fiscal',
+        href: '/central-inteligencia-fiscal/',
         descricao: 'Materiais organizados por departamento.',
       },
       {
         rotulo: 'Guias abertos',
-        href: '/guias',
+        href: '/guias/',
         descricao: 'Conteúdo prático, sem cadastro.',
       },
       {
         rotulo: 'Calendário Tributário',
-        href: '/calendario-tributario',
+        href: '/calendario-tributario/',
         descricao: 'Datas e marcos da transição.',
       },
       {
         rotulo: 'Fontes e tabelas oficiais',
-        href: '/fontes-e-tabelas',
+        href: '/fontes-e-tabelas/',
         descricao: 'Proveniência, versão, hash e limitações das tabelas fiscais usadas.',
       },
       {
         rotulo: 'Casos práticos',
-        href: '/casos-praticos',
+        href: '/casos-praticos/',
         descricao: 'Situações fictícias para estudo.',
       },
     ],
   },
-  { rotulo: 'Sobre', href: '/sobre' },
+  { rotulo: 'Sobre', href: '/sobre/' },
 ];
 
 export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
   {
     titulo: 'Soluções',
     itens: [
-      { rotulo: 'Consultoria Fiscal', href: '/consultoria-fiscal' },
-      { rotulo: 'Reforma Tributária', href: '/reforma-tributaria' },
-      { rotulo: 'Precificação 2027', href: '/precificacao-2027' },
-      { rotulo: 'Método WLF', href: '/metodo-wlf' },
-      { rotulo: 'Serviços e Planos', href: '/servicos-e-planos' },
+      { rotulo: 'Consultoria Fiscal', href: '/consultoria-fiscal/' },
+      { rotulo: 'Reforma Tributária', href: '/reforma-tributaria/' },
+      { rotulo: 'Precificação 2027', href: '/precificacao-2027/' },
+      { rotulo: 'Método WLF', href: '/metodo-wlf/' },
+      { rotulo: 'Serviços e Planos', href: '/servicos-e-planos/' },
     ],
   },
   {
@@ -98,23 +98,23 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     // acessíveis pelo menu e pelas páginas de Ferramentas/Conteúdo.
     titulo: 'Ferramentas e conteúdo',
     itens: [
-      { rotulo: 'Ferramentas fiscais', href: '/ferramentas' },
-      { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal' },
-      { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado' },
-      { rotulo: 'Radar Tributário', href: '/radar-tributario' },
-      { rotulo: 'Guias abertos', href: '/guias' },
-      { rotulo: 'Fontes e tabelas oficiais', href: '/fontes-e-tabelas' },
-      { rotulo: 'Calendário tributário', href: '/calendario-tributario' },
-      { rotulo: 'Central de Inteligência Fiscal', href: '/central-inteligencia-fiscal' },
+      { rotulo: 'Ferramentas fiscais', href: '/ferramentas/' },
+      { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal/' },
+      { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado/' },
+      { rotulo: 'Radar Tributário', href: '/radar-tributario/' },
+      { rotulo: 'Guias abertos', href: '/guias/' },
+      { rotulo: 'Fontes e tabelas oficiais', href: '/fontes-e-tabelas/' },
+      { rotulo: 'Calendário tributário', href: '/calendario-tributario/' },
+      { rotulo: 'Central de Inteligência Fiscal', href: '/central-inteligencia-fiscal/' },
     ],
   },
   {
     titulo: 'Institucional',
     itens: [
-      { rotulo: 'Sobre a WLF', href: '/sobre' },
-      { rotulo: 'Contato', href: '/contato' },
-      { rotulo: 'Política de Privacidade', href: '/politica-de-privacidade' },
-      { rotulo: 'Termos de Uso', href: '/termos-de-uso' },
+      { rotulo: 'Sobre a WLF', href: '/sobre/' },
+      { rotulo: 'Contato', href: '/contato/' },
+      { rotulo: 'Política de Privacidade', href: '/politica-de-privacidade/' },
+      { rotulo: 'Termos de Uso', href: '/termos-de-uso/' },
     ],
   },
 ];
