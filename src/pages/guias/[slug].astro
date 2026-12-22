@@ -91,6 +91,7 @@ const jsonLd = {
       { rotulo: guia.titulo },
     ]}
     meta={[
+      { icone: 'shield', texto: `Por ${autor.nome} — ${autor.registro}` },
       { icone: 'calendar', texto: `Publicado em ${formatarDataLonga(guia.publicacao)}` },
       { icone: 'refresh', texto: `Revisão editorial: ${dataRevisao}` },
       { icone: 'lock', texto: 'Acesso livre, sem cadastro' },
@@ -111,6 +112,7 @@ const jsonLd = {
       <article class="guia-conteudo">
         <p class="guia-intro">{conteudo.intro}</p>
 
+        <AutorAssinado publicadoEm={guia.publicacao} revisadoEm={guia.revisao} />
 
         {conteudo.secoes.map((secao) => (
           <section class="guia-secao">

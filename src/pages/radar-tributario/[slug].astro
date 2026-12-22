@@ -176,13 +176,11 @@ const jsonLd = {
   inLanguage: 'pt-BR',
   url: `${site.url}/radar-tributario/${noticia.id}`,
   isBasedOn: url,
-  // Análise externa: author é o veículo de origem (não apagar a autoria
-  // original) e a curadoria assinada da WLF entra como editor.
-  // Publicação oficial: author é a curadoria assinada da ficha.
+  // Curadoria assinada da WLF em todos os itens; em análise externa, o
+  // veículo de origem entra como coautor para não apagar a autoria original.
   author: ehAnalise
-    ? { '@type': 'Organization', name: orgao, url: origemUrl }
+    ? [jsonLdAutor, { '@type': 'Organization', name: orgao, url: origemUrl }]
     : jsonLdAutor,
-  ...(ehAnalise ? { editor: jsonLdAutor } : {}),
   publisher: {
     '@type': 'Organization',
     name: site.nome,
@@ -280,6 +278,17 @@ const jsonLd = {
             são camadas separadas do texto original e não substituem a leitura da fonte.
           </p>
         </div>
+
+        <AutorAssinado
+          papel="Curadoria e organização"
+          publicadoEm={publicadoEm ?? coletadoEm}
+          rotuloPublicacao="Publicação original em"
+          revisadoEm={coletadoEm}
+          rotuloRevisao="Ficha atualizada em"
+          nota={ehAnalise
+            ? `O texto original é de ${orgao} (fonte externa); a assinatura acima é da curadoria da WLF, não da análise. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`
+            : `O texto oficial é de ${orgao}; a assinatura acima é da curadoria e organização da ficha pela WLF. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`}
+        />
 
         <section class:list={['news-bloco', 'news-bloco--oficial', { 'news-bloco--analise': ehAnalise }]}>
           <h2>
