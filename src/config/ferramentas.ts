@@ -235,7 +235,7 @@ export const ferramentas: Ferramenta[] = [
     slug: 'checklist-imposto-seletivo',
     nome: 'Checklist de Preparação para o Imposto Seletivo 2027',
     nomeCurto: 'Imposto Seletivo 2027',
-    tituloSeo: 'Checklist de preparação para o Imposto Seletivo',
+    tituloSeo: 'Checklist IS 2027',
     resumo: 'Organize cadastro, classificação, ERP e testes para os novos campos do Imposto Seletivo na NF-e e NFC-e.',
     descricao: 'Checklist operacional local baseado no IT 2026.004 v1.00 e na NT 2026.013 v1.00. Orienta o mapeamento de NCM/EXTIPI, cClassTribIS, CSTIS, grupos do XML, testes e cronograma. Não substitui a consulta às planilhas oficiais nem classifica produtos automaticamente.',
     icone: 'checklist',
