@@ -149,5 +149,15 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
     <Footer />
     <WhatsAppFlutuante />
     <RadarSalvarScript />
+    <script is:inline>
+      // PWA leve: registra o service worker conservador (páginas sempre da
+      // rede; cache só de assets com hash e da página offline). Falha de
+      // registro nunca quebra a navegação.
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        });
+      }
+    </script>
   </body>
 </html>

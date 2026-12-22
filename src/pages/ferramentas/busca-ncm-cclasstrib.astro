@@ -1,0 +1,365 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import {
+  CCLASS_TRIB,
+  CLASSIFICACAO_TRIBUTARIA_OFICIAL,
+  CST_IBSCBS,
+} from '../../data/tabelas/classificacao-tributaria-oficial';
+import { NCM_OFICIAL } from '../../data/tabelas/ncm-oficial';
+
+const ferramenta = ferramentasPorSlug.get('busca-ncm-cclasstrib')!;
+const totalNcm = NCM_OFICIAL.totalCodigos.toLocaleString('pt-BR');
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    `A busca de NCM usa os ${totalNcm} códigos de 8 dígitos da tabela oficial vigente no Portal Único Siscomex (${NCM_OFICIAL.vigenciaTexto}, ${NCM_OFICIAL.ato}), já versionada neste site.`,
+    `A busca de cClassTrib e CST usa a tabela oficial ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao} do Portal DF-e SVRS (${CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCClassTrib} códigos cClassTrib e ${CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCst} CST), também versionada neste site.`,
+    'Tudo roda no navegador: o texto digitado não é enviado a nenhum servidor. A lista de códigos NCM é baixada deste próprio site somente na primeira busca de NCM.',
+  ]}
+  limitacoes={[
+    'A base de NCM versionada traz somente os códigos, sem a descrição de cada um: a busca confirma existência e lista códigos por prefixo, mas não diz o que o código significa nem classifica o seu produto.',
+    'Existir na tabela não significa que o NCM ou o cClassTrib é o correto para a operação: classificação fiscal depende do produto, da operação e da legislação aplicável, com análise humana.',
+    'Tabelas oficiais são atualizadas por atos novos. Confira a vigência indicada e a fonte oficial antes de parametrizar ERP ou documento fiscal.',
+  ]}
+  revisao="2026-12-22"
+  relacionados={['checklist-erp-cadastro', 'analisador-fiscal', 'glossario']}
+>
+  <div class="wlf-tool">
+    <section class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">NCM existe na tabela oficial?</h2>
+          <p class="tool-box__desc">
+            Digite o NCM completo (8 dígitos) para conferir a existência, ou um prefixo (a partir
+            de 2 dígitos) para listar os códigos que começam por ele. Fonte:
+            {NCM_OFICIAL.fonteNome}, {NCM_OFICIAL.vigenciaTexto.toLowerCase()}.
+          </p>
+        </div>
+        <span class="tool-box__contador">{totalNcm} códigos</span>
+      </div>
+
+      <form data-ncm-form novalidate>
+        <div class="field">
+          <label for="ncm-consulta">Código NCM ou prefixo</label>
+          <input
+            class="input"
+            id="ncm-consulta"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="12"
+            placeholder="Ex.: 8471.30.12 ou 8471"
+            aria-describedby="ncm-ajuda"
+            data-ncm-consulta
+          />
+          <p class="hint" id="ncm-ajuda">
+            Aceita com ou sem pontos. A tabela versionada não traz descrições: para o significado
+            do código, consulte a
+            <a href={NCM_OFICIAL.fonteUrl} target="_blank" rel="noopener noreferrer">
+              página oficial de download da NCM
+            </a>.
+          </p>
+        </div>
+        <div class="tool-acoes">
+          <button class="btn btn--primary" type="submit" data-ncm-buscar>
+            <Icon name="search" size={17} />
+            Buscar NCM
+          </button>
+          <span class="tool-acoes__nota" data-ncm-status aria-live="polite"></span>
+        </div>
+      </form>
+
+      <div class="tool-resultado" data-ncm-resultado hidden aria-live="polite">
+        <div class="resultado-topo">
+          <span class="resultado-topo__rotulo">Resultado na tabela oficial de NCM</span>
+          <span class="resultado-topo__data">{NCM_OFICIAL.vigenciaTexto}</span>
+        </div>
+        <p data-ncm-resumo></p>
+        <ul class="ncm-codigos" data-ncm-lista></ul>
+        <p class="small muted" data-ncm-nota></p>
+      </div>
+    </section>
+
+    <section class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">cClassTrib e CST do IBS/CBS</h2>
+          <p class="tool-box__desc">
+            Busque pelo código cClassTrib (6 dígitos), pelo CST vinculado ou por palavras do nome
+            oficial — por exemplo “alimentação”, “saúde” ou “transporte”. Tabela
+            {CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao}, {CLASSIFICACAO_TRIBUTARIA_OFICIAL.ato}.
+          </p>
+        </div>
+        <span class="tool-box__contador">
+          {CLASSIFICACAO_TRIBUTARIA_OFICIAL.totalCClassTrib} cClassTrib
+        </span>
+      </div>
+
+      <form data-cclass-form novalidate>
+        <div class="field">
+          <label for="cclass-consulta">Código, CST ou palavra do nome oficial</label>
+          <input
+            class="input"
+            id="cclass-consulta"
+            type="search"
+            autocomplete="off"
+            maxlength="80"
+            placeholder="Ex.: 200003, 200 ou alimentação"
+            data-cclass-consulta
+          />
+        </div>
+        <div class="tool-acoes">
+          <button class="btn btn--primary" type="submit">
+            <Icon name="search" size={17} />
+            Buscar cClassTrib
+          </button>
+          <span class="tool-acoes__nota" data-cclass-contador aria-live="polite"></span>
+        </div>
+      </form>
+
+      <div class="tool-resultado" data-cclass-resultado hidden aria-live="polite">
+        <div class="resultado-topo">
+          <span class="resultado-topo__rotulo">Códigos encontrados</span>
+          <span class="resultado-topo__data">{CLASSIFICACAO_TRIBUTARIA_OFICIAL.versao}</span>
+        </div>
+        <div class="tabela-rolavel">
+          <table class="tabela-resultado tabela-codigos">
+            <thead>
+              <tr>
+                <th scope="col">cClassTrib</th>
+                <th scope="col">CST</th>
+                <th scope="col">Nome oficial</th>
+              </tr>
+            </thead>
+            <tbody data-cclass-corpo></tbody>
+          </table>
+        </div>
+        <p class="small muted">
+          O nome oficial resume a hipótese da tabela; a escolha do código para uma operação
+          concreta exige conferir a legislação e os anexos citados. Fonte:
+          <a
+            href={CLASSIFICACAO_TRIBUTARIA_OFICIAL.fonteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {CLASSIFICACAO_TRIBUTARIA_OFICIAL.fonteNome}
+          </a>.
+        </p>
+      </div>
+
+      <details class="cst-detalhes">
+        <summary>Ver os {CST_IBSCBS.length} CST do IBS/CBS e suas descrições</summary>
+        <div class="tabela-rolavel">
+          <table class="tabela-resultado tabela-codigos">
+            <thead>
+              <tr>
+                <th scope="col">CST</th>
+                <th scope="col">Descrição oficial</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                CST_IBSCBS.map(([codigo, descricao]) => (
+                  <tr>
+                    <td>
+                      <code>{codigo}</code>
+                    </td>
+                    <td>{descricao}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="small muted">
+        Total na tabela versionada: {CCLASS_TRIB.length} códigos cClassTrib. Origem, hash e
+        limitações em <a href="/fontes-e-tabelas/">Fontes e tabelas oficiais</a>.
+      </p>
+    </section>
+  </div>
+</FerramentaLayout>
+
+<script>
+  import { CCLASS_TRIB, CST_IBSCBS } from '../../data/tabelas/classificacao-tributaria-oficial';
+  import {
+    buscarCClassTrib,
+    buscarNcm,
+    formatarNcm,
+    somenteDigitos,
+  } from '../../lib/ferramentas/busca-ncm-cclasstrib';
+
+  const itensCClass = CCLASS_TRIB.map(([codigo, cst, nome]) => ({ codigo, cst, nome }));
+  const descricaoCst = new Map(CST_IBSCBS.map(([codigo, descricao]) => [codigo, descricao]));
+
+  /* NCM ------------------------------------------------------------------ */
+  const formNcm = document.querySelector<HTMLFormElement>('[data-ncm-form]');
+  const entradaNcm = document.querySelector<HTMLInputElement>('[data-ncm-consulta]');
+  const statusNcm = document.querySelector<HTMLElement>('[data-ncm-status]');
+  const resultadoNcm = document.querySelector<HTMLElement>('[data-ncm-resultado]');
+  const resumoNcm = document.querySelector<HTMLElement>('[data-ncm-resumo]');
+  const listaNcm = document.querySelector<HTMLUListElement>('[data-ncm-lista]');
+  const notaNcm = document.querySelector<HTMLElement>('[data-ncm-nota]');
+  let codigosNcm: string[] | null = null;
+
+  async function carregarCodigosNcm(): Promise<string[]> {
+    if (codigosNcm) return codigosNcm;
+    const resposta = await fetch('/dados/ncm-codigos.json');
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    const dados = (await resposta.json()) as { codigos?: unknown };
+    if (!Array.isArray(dados.codigos)) throw new Error('formato inesperado');
+    codigosNcm = dados.codigos.filter(
+      (item): item is string => typeof item === 'string' && /^\d{8}$/.test(item),
+    );
+    return codigosNcm;
+  }
+
+  formNcm?.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const consulta = entradaNcm?.value ?? '';
+    if (somenteDigitos(consulta).length < 2) {
+      if (statusNcm) statusNcm.textContent = 'Digite pelo menos 2 dígitos do NCM.';
+      return;
+    }
+    if (statusNcm) statusNcm.textContent = 'Consultando a tabela oficial…';
+    try {
+      const codigos = await carregarCodigosNcm();
+      const resultado = buscarNcm(codigos, consulta);
+      if (statusNcm) statusNcm.textContent = '';
+      if (resultadoNcm) resultadoNcm.hidden = false;
+      if (resumoNcm) {
+        if (resultado.exato) {
+          resumoNcm.innerHTML = '';
+          const forte = document.createElement('strong');
+          forte.textContent = `NCM ${formatarNcm(resultado.exato)} existe`;
+          resumoNcm.append(
+            forte,
+            ' na tabela oficial vigente. Isso confirma a existência do código — não que ele seja o correto para o produto.',
+          );
+        } else if (resultado.prefixoBuscado.length === 8) {
+          resumoNcm.textContent = `O código ${formatarNcm(resultado.prefixoBuscado)} não foi encontrado na tabela oficial vigente. Confira a digitação e a vigência na fonte oficial.`;
+        } else {
+          resumoNcm.textContent = `${resultado.totalPrefixo.toLocaleString('pt-BR')} código(s) começam por ${resultado.prefixoBuscado}.`;
+        }
+      }
+      if (listaNcm) {
+        listaNcm.replaceChildren(
+          ...resultado.prefixo.map((codigo) => {
+            const item = document.createElement('li');
+            const code = document.createElement('code');
+            code.textContent = formatarNcm(codigo);
+            item.append(code);
+            return item;
+          }),
+        );
+      }
+      if (notaNcm) {
+        notaNcm.textContent =
+          resultado.totalPrefixo > resultado.prefixo.length
+            ? `Mostrando os primeiros ${resultado.prefixo.length} de ${resultado.totalPrefixo.toLocaleString('pt-BR')} códigos. Refine o prefixo para estreitar a lista. A tabela versionada não traz descrições.`
+            : 'A tabela versionada traz somente os códigos, sem descrições.';
+      }
+    } catch {
+      if (statusNcm) {
+        statusNcm.textContent =
+          'Não foi possível baixar a lista de códigos agora. Tente novamente ou consulte a fonte oficial.';
+      }
+    }
+  });
+
+  /* cClassTrib ------------------------------------------------------------ */
+  const formCClass = document.querySelector<HTMLFormElement>('[data-cclass-form]');
+  const entradaCClass = document.querySelector<HTMLInputElement>('[data-cclass-consulta]');
+  const contadorCClass = document.querySelector<HTMLElement>('[data-cclass-contador]');
+  const resultadoCClass = document.querySelector<HTMLElement>('[data-cclass-resultado]');
+  const corpoCClass = document.querySelector<HTMLTableSectionElement>('[data-cclass-corpo]');
+
+  function buscarCClass() {
+    const consulta = entradaCClass?.value ?? '';
+    const encontrados = buscarCClassTrib(itensCClass, consulta, 200);
+    if (resultadoCClass) resultadoCClass.hidden = false;
+    if (contadorCClass) {
+      contadorCClass.textContent =
+        encontrados.length === 1
+          ? '1 código encontrado.'
+          : `${encontrados.length} códigos encontrados.`;
+    }
+    if (corpoCClass) {
+      corpoCClass.replaceChildren(
+        ...encontrados.map((item) => {
+          const linha = document.createElement('tr');
+          const celulaCodigo = document.createElement('td');
+          const code = document.createElement('code');
+          code.textContent = item.codigo;
+          celulaCodigo.append(code);
+          const celulaCst = document.createElement('td');
+          celulaCst.textContent = descricaoCst.has(item.cst)
+            ? `${item.cst} — ${descricaoCst.get(item.cst)}`
+            : item.cst;
+          const celulaNome = document.createElement('td');
+          celulaNome.textContent = item.nome;
+          linha.append(celulaCodigo, celulaCst, celulaNome);
+          return linha;
+        }),
+      );
+    }
+  }
+
+  formCClass?.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    buscarCClass();
+  });
+  entradaCClass?.addEventListener('input', buscarCClass);
+</script>
+
+<style>
+  .ncm-codigos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    list-style: none;
+    margin: 0.75rem 0;
+    padding: 0;
+  }
+
+  .ncm-codigos code {
+    background: var(--ice-100);
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-sm, 0.375rem);
+    padding: 0.2rem 0.5rem;
+    font-size: 0.85rem;
+    color: var(--navy-900);
+  }
+
+  .tabela-rolavel {
+    overflow-x: auto;
+  }
+
+  .tabela-codigos td:last-child,
+  .tabela-codigos th:last-child {
+    text-align: left;
+  }
+
+  .cst-detalhes {
+    margin-top: 1.25rem;
+  }
+
+  .cst-detalhes summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--navy-700);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  @media print {
+    .tabela-rolavel {
+      overflow: visible;
+    }
+  }
+</style>

@@ -1,0 +1,297 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+import {
+  normalizarTextoObrigacao,
+  obrigacoesFiscais,
+  periodicidadesObrigacoes,
+  regimesObrigacoes,
+} from '../../lib/ferramentas/obrigacoes-fiscais';
+
+const ferramenta = ferramentasPorSlug.get('calendario-obrigacoes-fiscais')!;
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'A tabela mostra a regra recorrente de cada prazo (dia do mês, dia útil ou mês do ano), com a base legal e a fonte oficial do item.',
+    'A data exata de cada mês ou ano depende de fins de semana, feriados e atos de prorrogação: confira sempre a Agenda Tributária oficial da Receita Federal do mês e, para ICMS e ISS, o calendário da UF e do município.',
+    'Os prazos federais listados são os das normas vigentes na revisão; a transição da Reforma Tributária altera recolhimentos como PIS/Cofins, IPI, ICMS e ISS conforme os atos de cada competência.',
+  ]}
+  limitacoes={[
+    'Não é o calendário oficial de nenhum ano específico e não calcula a data de vencimento de uma competência.',
+    'A lista reúne as obrigações recorrentes mais comuns; obrigações setoriais, regimes especiais e prazos estaduais/municipais específicos podem não estar aqui.',
+    'Estar na lista não significa que a obrigação se aplica à sua empresa: a incidência depende de regime, atividade, folha e benefícios usufruídos.',
+  ]}
+  revisao="2026-12-22"
+  relacionados={['checklist-saude-fiscal', 'organizador-documentos', 'busca-ncm-cclasstrib']}
+>
+  <div class="wlf-tool">
+    <section class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Prazos que se repetem, com a regra e a fonte</h2>
+          <p class="tool-box__desc">
+            Filtre por periodicidade ou regime e use a busca para localizar uma obrigação. Para a
+            data exata do mês, abra a fonte oficial do item — em especial a
+            <a
+              href="https://www.gov.br/receitafederal/pt-br/assuntos/agenda-tributaria"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Agenda Tributária da Receita Federal
+            </a>. Os marcos da Reforma ficam no
+            <a href="/calendario-tributario/">Calendário Tributário 2026–2033</a>.
+          </p>
+        </div>
+        <span class="tool-box__contador">{obrigacoesFiscais.length} obrigações</span>
+      </div>
+
+      <form class="obrigacoes-filtros no-print" role="search" aria-label="Filtrar obrigações">
+        <div class="field">
+          <label for="obrigacoes-busca">Buscar obrigação</label>
+          <input
+            class="input"
+            id="obrigacoes-busca"
+            type="search"
+            placeholder="Ex.: DCTFWeb, DAS, EFD, FGTS…"
+            autocomplete="off"
+            data-obrigacoes-busca
+          />
+        </div>
+        <div class="field">
+          <label for="obrigacoes-regime">Regime ou situação</label>
+          <select class="select" id="obrigacoes-regime" data-obrigacoes-regime>
+            <option value="todos">Todos</option>
+            {regimesObrigacoes.map((regime) => <option value={regime}>{regime}</option>)}
+          </select>
+        </div>
+        <div class="glossario-filtros" role="group" aria-label="Filtrar por periodicidade">
+          <button type="button" class="chip" data-obrigacoes-periodicidade="todas" aria-pressed="true">
+            Todas
+          </button>
+          {
+            periodicidadesObrigacoes.map((periodicidade) => (
+              <button
+                type="button"
+                class="chip"
+                data-obrigacoes-periodicidade={periodicidade}
+                aria-pressed="false"
+              >
+                {periodicidade}
+              </button>
+            ))
+          }
+        </div>
+        <p class="contador-resultados" data-obrigacoes-contador aria-live="polite">
+          {obrigacoesFiscais.length} obrigações encontradas.
+        </p>
+      </form>
+
+      <div class="obrigacoes-lista" data-obrigacoes-lista>
+        {
+          obrigacoesFiscais.map((obrigacao) => (
+            <article
+              class="obrigacao-card"
+              id={obrigacao.id}
+              data-obrigacao
+              data-periodicidade={obrigacao.periodicidade}
+              data-regimes={obrigacao.aplicaA.map(normalizarTextoObrigacao).join('|')}
+              data-busca={normalizarTextoObrigacao(
+                `${obrigacao.nome} ${obrigacao.regraPrazo} ${obrigacao.baseLegal} ${obrigacao.aplicaA.join(' ')}`,
+              )}
+            >
+              <div class="obrigacao-card__topo">
+                <h3>{obrigacao.nome}</h3>
+                <span class="badge badge--navy">{obrigacao.periodicidade}</span>
+                <span class="badge badge--info">{obrigacao.tipo}</span>
+              </div>
+              <p class="obrigacao-card__regra">
+                <Icon name="calendar" size={16} />
+                <strong>{obrigacao.regraPrazo}</strong>
+              </p>
+              <dl class="obrigacao-card__detalhes">
+                <div>
+                  <dt>Se cair em dia não útil</dt>
+                  <dd>{obrigacao.diaNaoUtil}</dd>
+                </div>
+                <div>
+                  <dt>Costuma se aplicar a</dt>
+                  <dd>{obrigacao.aplicaA.join(' · ')}</dd>
+                </div>
+                <div>
+                  <dt>Base legal</dt>
+                  <dd>{obrigacao.baseLegal}</dd>
+                </div>
+              </dl>
+              {obrigacao.observacao && <p class="small muted">{obrigacao.observacao}</p>}
+              <a
+                class="link-arrow"
+                href={obrigacao.fonteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {obrigacao.fonteNome}
+                <Icon name="external-link" size={14} />
+                <span class="sr-only">(abre em nova aba)</span>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+      <p class="tool-vazio" data-obrigacoes-vazio hidden>
+        Nenhuma obrigação encontrada com esses filtros. Limpe a busca ou escolha outra
+        periodicidade.
+      </p>
+    </section>
+  </div>
+</FerramentaLayout>
+
+<script>
+  const busca = document.querySelector<HTMLInputElement>('[data-obrigacoes-busca]');
+  const regime = document.querySelector<HTMLSelectElement>('[data-obrigacoes-regime]');
+  const contador = document.querySelector<HTMLElement>('[data-obrigacoes-contador]');
+  const vazio = document.querySelector<HTMLElement>('[data-obrigacoes-vazio]');
+  const chips = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-obrigacoes-periodicidade]'),
+  );
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-obrigacao]'));
+  let periodicidade = 'todas';
+
+  const normalizar = (texto: string) =>
+    texto
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+
+  function aplicar() {
+    const termo = normalizar(busca?.value ?? '');
+    const palavras = termo.split(/\s+/).filter(Boolean);
+    const regimeSelecionado = normalizar(regime?.value ?? 'todos');
+    let visiveis = 0;
+    for (const card of cards) {
+      const okPeriodicidade =
+        periodicidade === 'todas' || card.dataset.periodicidade === periodicidade;
+      const okRegime =
+        regimeSelecionado === 'todos' ||
+        (card.dataset.regimes ?? '').split('|').includes(regimeSelecionado);
+      const alvo = card.dataset.busca ?? '';
+      const okBusca = palavras.every((palavra) => alvo.includes(palavra));
+      const mostrar = okPeriodicidade && okRegime && okBusca;
+      card.hidden = !mostrar;
+      if (mostrar) visiveis += 1;
+    }
+    if (contador) {
+      contador.textContent =
+        visiveis === 1 ? '1 obrigação encontrada.' : `${visiveis} obrigações encontradas.`;
+    }
+    if (vazio) vazio.hidden = visiveis !== 0;
+  }
+
+  busca?.addEventListener('input', aplicar);
+  regime?.addEventListener('change', aplicar);
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      periodicidade = chip.dataset.obrigacoesPeriodicidade ?? 'todas';
+      for (const outro of chips) {
+        outro.setAttribute('aria-pressed', String(outro === chip));
+      }
+      aplicar();
+    });
+  }
+</script>
+
+<style>
+  .obrigacoes-filtros {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.35rem;
+  }
+
+  .obrigacoes-lista {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .obrigacao-card {
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    background: var(--white);
+  }
+
+  .obrigacao-card__topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .obrigacao-card__topo h3 {
+    font-size: 1rem;
+    margin: 0;
+    margin-right: auto;
+  }
+
+  .obrigacao-card__regra {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin: 0 0 0.75rem;
+    color: var(--navy-900);
+    line-height: 1.55;
+  }
+
+  .obrigacao-card__regra svg {
+    color: var(--gold-600);
+    flex: none;
+    margin-top: 0.2rem;
+  }
+
+  .obrigacao-card__detalhes {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0 0 0.75rem;
+  }
+
+  .obrigacao-card__detalhes dt {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-500);
+  }
+
+  .obrigacao-card__detalhes dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--ink-700, var(--ink-600));
+  }
+
+  @media (min-width: 720px) {
+    .obrigacoes-filtros {
+      grid-template-columns: 1fr 240px;
+      align-items: end;
+    }
+
+    .obrigacao-card__detalhes {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media print {
+    .obrigacao-card {
+      break-inside: avoid;
+      border-color: #999;
+    }
+
+    .obrigacao-card[hidden] {
+      display: none !important;
+    }
+  }
+</style>

@@ -21,6 +21,7 @@ const LINKEDIN_PESSOAL = 'https://www.linkedin.com/in/walison-ferreira';
 const CANAIS_RODAPE = [...REDES_INSTITUCIONAIS, LINKEDIN_PESSOAL];
 const rotasNoindex = new Set([
   '/404.html/',
+  '/offline.html/',
   '/ferramentas/diagnostico-guiado/relatorio/',
   '/radar-tributario/reuniao/',
 ]);
@@ -112,9 +113,10 @@ for (const file of files) {
   };
   paginas.push(pagina);
 
-  // Rotas /ir/ sao paginas intermediarias de clique (redirecionamento
-  // noindex, sem layout institucional): exigem apenas lang, title e noindex.
-  if (pagina.route.startsWith('/ir/')) {
+  // Rotas /ir/ sao paginas intermediarias de clique e /offline.html e a
+  // pagina de reserva do PWA (ambas noindex, sem layout institucional):
+  // exigem apenas lang, title e noindex.
+  if (pagina.route.startsWith('/ir/') || pagina.route === '/offline.html/') {
     if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
     if (!title) erros.push(`${pagina.route}: sem title`);
     if (!noindex) erros.push(`${pagina.route}: página intermediária deveria estar noindex`);
