@@ -15,7 +15,7 @@ export const ITENS_PREPARACAO_IS: ItemPreparacaoIS[] = [
     id: 'inventario-produtos',
     area: 'Produtos e classificação',
     titulo: 'Inventariar produtos com NCM e EXTIPI atualizados',
-    evidencia: 'Relatório de produtos ativos, NCM de 8 dígitos, EXTIPI quando aplicável e responsável pela classificação.',
+    evidencia: 'Relatório de produtos ativos, NCM de 8 dígitos, EXTIPI quando aplicável e responsável pela classificação; a conferência deve ser cruzada com a tabela NCMIS oficial.',
     prioridade: 'essencial',
   },
   {
