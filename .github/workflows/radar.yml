@@ -14,6 +14,7 @@ on:
   # Revisão editorial 2026-12-22: distingue análise jurídica e conteúdo jornalístico.
   # SEO: títulos do Radar incluem sufixo do ID para evitar colisões entre manchetes semelhantes.
   # Editorial: rótulos de conteúdo jornalístico não podem citar ConJur por padrão.
+  # Serialização: valida frontmatter com delimitadores Markdown em linhas reais.
   push:
     branches: [main]
     paths:
