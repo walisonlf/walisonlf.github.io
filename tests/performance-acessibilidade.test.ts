@@ -19,6 +19,7 @@ test('performance: fontes só latin/latin-ext, com swap e preload', () => {
 
 test('performance: logotipo exibido no tamanho de uso (2x), não 800px', () => {
   assert.match(ler('src/pages/index.astro'), /width=\{160\}/);
+  assert.match(ler('src/pages/index.astro'), /loading="eager"/);
   assert.match(ler('src/components/Footer.astro'), /width=\{264\}/);
   assert.match(ler('src/pages/contato.astro'), /width=\{264\}/);
 });
