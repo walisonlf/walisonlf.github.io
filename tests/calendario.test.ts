@@ -43,7 +43,10 @@ test('calendário: incorpora a decisão de 21/12/2026 e não antecipa a cobranç
   assert.ok(inicio);
   assert.equal(inicio.data, '2027-03-01');
   assert.match(inicio.titulo, /cobrança efetiva de CBS, IBS e Imposto Seletivo/i);
-  assert.match(inicio.descricao, /ad referendum do Plenário/i);
+  assert.match(inicio.descricao, /pedido de destaque do ministro Flávio Dino/i);
+  assert.match(inicio.descricao, /Plenário presencial, sem data definida/i);
+  assert.match(inicio.descricao, /decisão individual continua eficaz/i);
+  assert.doesNotMatch(inicio.descricao, /ad referendum do Plenário/i);
   assert.match(inicio.descricao, /PIS\/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS/i);
 
   const testes = eventosCalendario.find((evento) => evento.id === 'reforma-2027-periodo-teste-estendido');
@@ -55,7 +58,10 @@ test('calendário: incorpora a decisão de 21/12/2026 e não antecipa a cobranç
   const etapa2027 = cronogramaReforma.find((etapa) => etapa.periodo === '2027');
   assert.ok(etapa2027);
   assert.match(etapa2027.descricao, /01\/03\/2027/);
-  assert.match(etapa2027.descricao, /(ad referendum|aguarda referendo) do Plenário/i);
+  assert.match(etapa2027.descricao, /pedido de destaque/i);
+  assert.match(etapa2027.descricao, /Plenário presencial/i);
+  assert.match(etapa2027.descricao, /decisão individual continua eficaz/i);
+  assert.doesNotMatch(etapa2027.descricao, /ad referendum|aguarda referendo/i);
   assert.doesNotMatch(etapa2027.descricao, /Em 01\/01\/2027, PIS e Cofins são extintos/i);
 });
 
