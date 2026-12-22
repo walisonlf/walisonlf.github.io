@@ -139,7 +139,8 @@ const descricaoMeta =
     ? `${resumir(titulo, 68)} | ${rotuloNaturezaAnalise} (${fonte}); não é ato oficial.`.slice(0, 165)
     : `${resumir(resumoPrincipal, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
 const dataCurta = publicadoEm ? formatarData(publicadoEm) : '';
-const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, dataCurta ? (ehAnalise ? 33 : 39) : 52)}${dataCurta ? ` · ${dataCurta}` : ''} | WLF`;
+const sufixoIdMeta = noticia.id.slice(-6);
+const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, dataCurta ? (ehAnalise ? 28 : 34) : (ehAnalise ? 28 : 40))}${dataCurta ? ` · ${dataCurta}` : ''} · ${sufixoIdMeta} | WLF`;
 const dataColeta = formatarDataHora(coletadoEm);
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const impacto = impactoDaCategoria(categoria);
