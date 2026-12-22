@@ -89,7 +89,7 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
                 title={rede.nome}
               >
                 <Icon name={rede.icone} size={20} />
-                <span>{rede.nome}</span>
+                <span>{rede.id === 'instagram' ? rede.detalhe : rede.nome}</span>
               </a>
             </li>
           ))}
@@ -331,6 +331,7 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
   .footer__icone span {
     font-size: 0.72rem;
     line-height: 1.25;
+    overflow-wrap: anywhere;
     color: #a9bacf;
   }
 
