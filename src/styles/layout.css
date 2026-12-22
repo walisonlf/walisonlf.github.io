@@ -355,8 +355,8 @@ body .site-footer .footer__base {
    Planos: preço e destaque com hierarquia clara (valores intactos)
    -------------------------------------------------------------------------- */
 body .plano--destaque[class] {
-  border-width: 2px;
-  box-shadow: 0 28px 58px -28px rgba(10, 28, 54, 0.45);
+  border-width: 1px;
+  box-shadow: var(--shadow-sm);
 }
 
 body .plano .plano__selo {
@@ -780,3 +780,5 @@ body .site-footer .footer__responsavel {
     transform: none;
   }
 }
+
+.planos-confianca { max-width: 46rem; margin: 1.4rem auto 0; text-align: center; font-size: 0.9rem; line-height: 1.6; color: var(--ink-600); }

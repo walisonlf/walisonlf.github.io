@@ -19,6 +19,8 @@ export type Plano = {
   paraQuemNaoE: string[];
   prazo: string;
   recomendado: boolean;
+  motivoRecomendado?: string;
+  criterioValorFinal?: string;
   inclui: string[];
   naoInclui: string[];
   cta: string;
@@ -90,6 +92,8 @@ export const planos: Plano[] = [
     ],
     prazo: '5 a 7 dias úteis após o recebimento dos arquivos completos.',
     recomendado: true,
+    motivoRecomendado:
+      'Recomendado para Lucro Real ou Presumido com operação interestadual, ICMS-ST, DIFAL ou créditos a avaliar.',
     inclui: [
       'Análise de até 150 itens críticos.',
       'Um mês de NF-e.',
@@ -134,6 +138,8 @@ export const planos: Plano[] = [
     ],
     prazo: 'Definido junto com o plano de correção, após a entrega do diagnóstico.',
     recomendado: false,
+    criterioValorFinal:
+      'O valor final é definido após o diagnóstico, conforme o volume de itens, as frentes de correção e as rodadas de validação dentro dos 30 dias.',
     inclui: [
       'Tudo do Diagnóstico Completo.',
       'Plano de correção priorizado.',
