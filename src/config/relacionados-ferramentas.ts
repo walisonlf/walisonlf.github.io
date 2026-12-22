@@ -333,6 +333,46 @@ export const relacionadosPorFerramenta: Record<
       },
     ],
   },
+  'calendario-obrigacoes-fiscais': {
+    titulo: 'Para planejar o mês fiscal',
+    links: [
+      {
+        rotulo: 'Calendário Tributário da Reforma',
+        href: '/calendario-tributario/',
+        descricao: 'Marcos da transição 2026–2033, separados dos prazos recorrentes.',
+      },
+      {
+        rotulo: 'Checklist de saúde fiscal',
+        href: '/ferramentas/checklist-saude-fiscal/',
+        descricao: 'Cadastro, SPED, NF-e e créditos: onde a rotina costuma falhar.',
+      },
+      {
+        rotulo: 'Organizador de documentos',
+        href: '/ferramentas/organizador-documentos/',
+        descricao: 'Monte a lista do que separar antes de cada fechamento.',
+      },
+    ],
+  },
+  'busca-ncm-cclasstrib': {
+    titulo: 'Para conferir o cadastro de produtos',
+    links: [
+      {
+        rotulo: 'Fontes e tabelas oficiais',
+        href: '/fontes-e-tabelas/',
+        descricao: 'Ato, vigência e limitações das tabelas usadas nesta busca.',
+      },
+      {
+        rotulo: 'Checklist de ERP e cadastro',
+        href: '/ferramentas/checklist-erp-cadastro/',
+        descricao: 'Campos, regras e testes de NCM, CST e cClassTrib no ERP.',
+      },
+      {
+        rotulo: 'Caso demonstrativo: NCM e cClassTrib',
+        href: '/casos-praticos/classificacao-fiscal-ncm-cclasstrib/',
+        descricao: 'Situação fictícia para treinar o raciocínio sobre cadastro.',
+      },
+    ],
+  },
   'assistente-fiscal': {
     titulo: 'Para continuar a pesquisa',
     links: [

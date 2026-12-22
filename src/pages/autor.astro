@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Compartilhar from '../components/Compartilhar.astro';
+import { autorEditorial, feeds, politicaEditorial } from '../config/editorial';
+import { site } from '../config/site';
+import { bioSobre, competenciasSobre } from '../data/sobre';
+import { guias } from '../data/guias';
+import { formatarDataLonga } from '../lib/format';
+
+const url = `${site.url}/autor/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url,
+  inLanguage: 'pt-BR',
+  mainEntity: {
+    '@type': 'Person',
+    '@id': `${site.url}/autor/#autor`,
+    name: autorEditorial.nome,
+    jobTitle: autorEditorial.cargo,
+    description: `${autorEditorial.experiencia}. ${autorEditorial.registroNota}`,
+    identifier: autorEditorial.registro,
+    url,
+    sameAs: [autorEditorial.linkedin],
+    worksFor: { '@id': `${site.url}/#organizacao` },
+    knowsAbout: [
+      'Consultoria fiscal',
+      'Reforma Tributária',
+      'IBS',
+      'CBS',
+      'ICMS-ST',
+      'DIFAL',
+      'SPED Fiscal',
+      'EFD Contribuições',
+      'SAP S/4HANA',
+      'Tax One',
+    ],
+  },
+};
+---
+
+<BaseLayout
+  titulo={`${autorEditorial.nome} — autor e responsável técnico`}
+  descricao={`Quem escreve e revisa o conteúdo da WLF: ${autorEditorial.nome}, ${autorEditorial.registro}, consultor fiscal e tributário com mais de 15 anos de atuação. Sem foto, com fontes e data de revisão.`}
+  tipo="article"
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Autor e responsável técnico"
+    titulo={autorEditorial.nome}
+    lead={`${autorEditorial.cargo}. ${autorEditorial.experiencia}.`}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Autor' },
+    ]}
+    meta={[
+      { icone: 'shield', texto: autorEditorial.registro },
+      { icone: 'building', texto: 'Atendimento 100% online' },
+      { icone: 'book', texto: 'Guias e Radar com fontes oficiais' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold" href={autorEditorial.linkedin} target="_blank" rel="noopener noreferrer me">
+        <Icon name="linkedin" size={16} />
+        LinkedIn do autor
+      </a>
+      <a class="btn btn--ghost" href={politicaEditorial.caminho}>Política editorial</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container autor-layout">
+      <article class="autor-conteudo">
+        <h2>Quem assina o conteúdo</h2>
+        {bioSobre.map((paragrafo) => <p>{paragrafo}</p>)}
+        <p>
+          Registro profissional: <strong>{autorEditorial.registro}</strong>. {autorEditorial.registroNota}
+          A página não usa foto por decisão do titular: a autoridade vem do nome, do registro, da
+          experiência declarada e das fontes linkadas em cada conteúdo.
+        </p>
+        <p>
+          Nenhum depoimento, caso de cliente ou resultado é publicado neste site sem comprovação.
+          Exemplos são identificados como exemplo, e o conteúdo educativo não substitui apuração
+          oficial nem análise individualizada — veja a
+          <a href={politicaEditorial.caminho}>política editorial e de correções</a>.
+        </p>
+
+        <h2>Áreas de atuação</h2>
+        <div class="grid grid-2">
+          {competenciasSobre.map((area) => (
+            <div class="card">
+              <h3>{area.titulo}</h3>
+              <ul class="check-list">
+                {area.itens.map((item) => <li>{item}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <h2>Conteúdo assinado e revisado</h2>
+        <ul class="autor-lista">
+          {guias.map((guia) => (
+            <li>
+              <a href={guia.caminho}>{guia.titulo}</a>
+              <span class="small muted">
+                Revisão editorial: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
+              </span>
+            </li>
+          ))}
+          <li>
+            <a href="/radar-tributario/">Radar Tributário</a>
+            <span class="small muted">Curadoria de publicações oficiais, com fonte, data e link original.</span>
+          </li>
+          <li>
+            <a href="/ferramentas/">Ferramentas gratuitas</a>
+            <span class="small muted">Cada ferramenta declara premissas, limitações, fontes e data de revisão.</span>
+          </li>
+        </ul>
+
+        <Compartilhar url={url} titulo={`${autorEditorial.nome} — autor e responsável técnico da WLF`} />
+      </article>
+
+      <aside class="autor-lateral" aria-label="Acompanhe e confira">
+        <div class="card card--gold-top">
+          <h2 class="autor-lateral__titulo">
+            <Icon name="rss" size={18} />
+            Acompanhe por RSS
+          </h2>
+          <ul class="autor-lista">
+            {feeds.map((feed) => (
+              <li>
+                <a href={feed.href}>{feed.rotulo}</a>
+                <span class="small muted">{feed.descricao}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="card">
+          <h2 class="autor-lateral__titulo">
+            <Icon name="shield" size={18} />
+            Transparência
+          </h2>
+          <p class="small">
+            Fontes oficiais linkadas, data de revisão visível e correção registrada quando algo muda.
+          </p>
+          <a class="link-arrow" href="/fontes-e-tabelas/">
+            Fontes e tabelas oficiais
+            <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .autor-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .autor-conteudo {
+    min-width: 0;
+    max-width: 76ch;
+  }
+
+  .autor-conteudo h2 {
+    font-size: 1.3rem;
+    margin: 2rem 0 0.75rem;
+    color: var(--navy-900);
+  }
+
+  .autor-conteudo h2:first-child {
+    margin-top: 0;
+  }
+
+  .autor-conteudo p {
+    color: var(--ink-600);
+    line-height: 1.72;
+  }
+
+  .autor-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .autor-lista li {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--ice-50, #f7f9fc);
+    border: 1px solid var(--ice-200);
+    border-radius: 10px;
+  }
+
+  .autor-lista a {
+    color: var(--navy-900);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .autor-lista a:hover {
+    text-decoration: underline;
+  }
+
+  .autor-lateral {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .autor-lateral__titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 1rem;
+    margin-bottom: 0.65rem;
+    color: var(--navy-900);
+  }
+
+  .autor-lateral__titulo svg {
+    color: var(--gold-600);
+    flex: none;
+  }
+
+  @media (min-width: 1024px) {
+    .autor-layout {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 2.5rem;
+    }
+
+    .autor-lateral {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+</style>

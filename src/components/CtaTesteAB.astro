@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+import { urlWhatsApp } from '../lib/whatsapp';
+
+/**
+ * Teste A/B do CTA principal do diagnóstico (22/12/2026), com privacidade.
+ *
+ * Sem cookie, sem localStorage e sem identificador: a cada carregamento da
+ * página, o navegador sorteia a variante (50/50) e troca apenas o rótulo e
+ * o destino contado do botão. As duas variantes levam à mesma conversa e à
+ * mesma mensagem; muda só a chamada. O clique é contado pela medição
+ * existente: /ir/whatsapp/cta-diagnostico-a/ ou ...-b/ no Cloudflare Web
+ * Analytics (visualizações agregadas, sem cookies).
+ *
+ * Como ler: cliques de cada variante ÷ (visualizações da página do
+ * diagnóstico ÷ 2, a metade esperada de cada variante). É leitura
+ * aproximada — quem bloqueia o beacon não é contado e a divisão real não
+ * é exatamente metade. Não decidir com poucos cliques: aguardar pelo menos
+ * algumas dezenas de cliques somados e comparar períodos iguais. Detalhe
+ * em docs/conversao-e-medicao.md.
+ *
+ * Sem JavaScript, vale a variante A (o botão já nasce pronto no HTML).
+ */
+const variantes = {
+  a: { rotulo: 'Quero o Diagnóstico Completo', href: urlWhatsApp('ctaDiagnosticoA') },
+  b: { rotulo: 'Agendar conversa sobre o diagnóstico', href: urlWhatsApp('ctaDiagnosticoB') },
+};
+---
+
+<a
+  class="btn btn--gold btn--lg"
+  href={variantes.a.href}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-cta-teste-ab
+  data-variante-a-rotulo={variantes.a.rotulo}
+  data-variante-a-href={variantes.a.href}
+  data-variante-b-rotulo={variantes.b.rotulo}
+  data-variante-b-href={variantes.b.href}
+>
+  <Icon name="whatsapp" size={17} />
+  <span data-cta-rotulo>{variantes.a.rotulo}</span>
+  <Icon name="arrow-right" size={16} />
+</a>
+
+<script>
+  // Sorteio por carregamento, sem guardar nada no navegador da pessoa.
+  const botao = document.querySelector<HTMLAnchorElement>('[data-cta-teste-ab]');
+  if (botao && Math.random() < 0.5) {
+    const rotulo = botao.querySelector<HTMLElement>('[data-cta-rotulo]');
+    if (rotulo && botao.dataset.varianteBRotulo) rotulo.textContent = botao.dataset.varianteBRotulo;
+    if (botao.dataset.varianteBHref) botao.href = botao.dataset.varianteBHref;
+    botao.dataset.variante = 'b';
+  } else if (botao) {
+    botao.dataset.variante = 'a';
+  }
+</script>

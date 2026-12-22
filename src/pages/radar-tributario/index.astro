@@ -50,6 +50,12 @@ const fontesAutomaticas = statusRadar.fontes;
 const fonteDeAnalise = (id: string) => /conjur|agencia-brasil/i.test(id);
 const fontesAutomaticasOficiais = fontesAutomaticas.filter((fonte) => !fonteDeAnalise(fonte.id));
 const fontesAutomaticasAnalise = fontesAutomaticas.filter((fonte) => fonteDeAnalise(fonte.id));
+const blocoProposicoes = statusRadar.proposicoesFiscaisCamara ?? {
+  atualizadoEm: null,
+  fonte: 'Câmara dos Deputados — Dados Abertos',
+  natureza: 'proposta-em-tramitacao' as const,
+  itens: [],
+};
 const fontesEditoriais = fontesMonitoradas.filter(
   (fonte) => !fonte.coletaAutomatica && (fonte.naturezaFonte ?? 'oficial') === 'oficial',
 );
@@ -79,8 +85,8 @@ const jsonLd = {
   />
   <PageHero
     eyebrow="WLF Radar Tributário"
-    titulo="A publicação oficial, separada da leitura automática e da análise jurídica complementar."
-    lead="O Radar acompanha canais oficiais, o feed de Economia da Agência Brasil como contexto jornalístico e o feed Tributário da ConJur como análise jurídica complementar. As duas fontes externas são identificadas separadamente e não substituem atos oficiais. Reúne notícias, atos conjuntos, atos técnicos, resoluções e regulamentos que podem afetar a operação fiscal. Cada item informa a fonte, a data, o link original, o status de verificação e o nível de relevância — com espaço claro para a diferença entre informação oficial, análise jurídica complementar, resumo automático e leitura de acompanhamento da WLF."
+    titulo="O que mudou no fiscal — com a fonte de cada item."
+    lead="Publicações oficiais separadas da análise jurídica complementar (ConJur) e do contexto jornalístico (Agência Brasil). Cada item mostra fonte, data, link original e relevância — para você saber o que já é regra e o que ainda é só análise ou proposta."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Radar Tributário' }]}
     meta={[
@@ -382,6 +388,54 @@ const jsonLd = {
           ))}
         </ul>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="proposicoes-fiscais">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Câmara dos Deputados — Dados Abertos</span>
+        <h2>Proposições fiscais em tramitação.</h2>
+        <p class="lead">
+          <strong>Proposta em tramitação — não é norma aprovada.</strong> Estes itens são
+          projetos e proposições sobre reforma tributária, IBS, CBS e imposto seletivo
+          coletados da API oficial de Dados Abertos da Câmara pelo coletor do Radar.
+          Nada aqui cria obrigação, alíquota ou prazo: confira a tramitação no link oficial
+          de cada item.
+        </p>
+        <p class="small muted">
+          {blocoProposicoes.atualizadoEm
+            ? `Última coleta: ${formatarDataHora(blocoProposicoes.atualizadoEm)}. Se a API falhar, esta lista anterior é preservada com esta data.`
+            : 'A primeira coleta automática ainda não foi registrada; use a busca oficial da Câmara enquanto isso.'}
+        </p>
+      </header>
+      {blocoProposicoes.itens.length > 0 ? (
+        <div class="grid grid-3">
+          {blocoProposicoes.itens.map((item) => (
+            <article class="card">
+              <p class="small muted">
+                <span class="badge badge--info">Proposta em tramitação</span>
+                {item.dataApresentacao && <> · apresentada em {item.dataApresentacao}</>}
+              </p>
+              <h3>{item.rotulo}</h3>
+              <p>{item.ementa}</p>
+              <a class="link-arrow" href={item.urlOficial} target="_blank" rel="noopener noreferrer">
+                Tramitação oficial na Câmara
+                <Icon name="external-link" size={14} />
+                <span class="sr-only">(abre em nova aba)</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p>
+          Nenhuma proposição coletada ainda nesta lista.{' '}
+          <a href="https://dadosabertos.camara.leg.br/" target="_blank" rel="noopener noreferrer">
+            Buscar proposições nos Dados Abertos da Câmara
+          </a>{' '}
+          — lembrando: proposta em tramitação não é norma aprovada.
+        </p>
+      )}
     </div>
   </section>
 

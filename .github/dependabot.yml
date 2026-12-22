@@ -1,3 +1,12 @@
+# Dependabot (gratuito): propõe atualizações por Pull Request, nunca aplica
+# sozinho. Todo PR passa pelo CI "Validar site antes da publicação"
+# (testes, build, links, SEO e acessibilidade) antes de qualquer merge.
+# Limites pensados para pouca manutenção: poucos PRs por vez, agrupados,
+# com 7 dias de espera após o lançamento (evita versão recém-saída com bug)
+# e sem salto de versão maior das peças que sustentam o site — major do
+# Astro/TypeScript é decisão manual, com leitura do changelog.
+# Correções de segurança continuam sendo propostas pelo Dependabot mesmo
+# com os ignores abaixo (ignore vale para atualização de versão comum).
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -5,7 +14,14 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: "ci"
     groups:
       github-actions:
         patterns:
@@ -16,7 +32,14 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - npm
+    commit-message:
+      prefix: "deps"
     groups:
       npm-minor-patch:
         patterns:
@@ -26,5 +49,11 @@ updates:
           - patch
     ignore:
       - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "astro"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@astrojs/*"
         update-types:
           - "version-update:semver-major"

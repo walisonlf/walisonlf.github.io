@@ -58,7 +58,7 @@ const jsonLd = {
   <PageHero
     eyebrow={`Ferramenta gratuita · ${ferramenta.categoria}`}
     titulo={ferramenta.nome}
-    lead={ferramenta.descricao}
+    lead={ferramenta.resumo}
     variante="navy"
     trilha={[
       { rotulo: 'Início', href: '/' },
@@ -69,6 +69,7 @@ const jsonLd = {
       { icone: 'clock', texto: `Tempo estimado: ${ferramenta.tempo}` },
       { icone: 'refresh', texto: `Revisado em ${dataRevisao}` },
       { icone: 'lock', texto: 'Não exige cadastro' },
+      { icone: 'check-circle', texto: `Você sai com: ${ferramenta.resultado}` },
     ]}
   >
     <div class="btn-row">
@@ -92,7 +93,7 @@ const jsonLd = {
           <slot />
 
           <div class="proximo-passo no-print">
-            <h2>Como ler o resultado</h2>
+            <h2>E agora, o que fazer com o resultado?</h2>
             <ul class="check-list">
               <li>O número indica onde olhar primeiro — não é apuração oficial nem diagnóstico fechado.</li>
               <li>Confira os documentos e cadastros que originaram os valores antes de decidir qualquer correção.</li>

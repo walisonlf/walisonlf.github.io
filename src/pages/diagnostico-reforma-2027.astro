@@ -1,0 +1,314 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import FAQ from '../components/FAQ.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+import CTABand from '../components/CTABand.astro';
+import AgendarDiagnostico from '../components/AgendarDiagnostico.astro';
+import CtaTesteAB from '../components/CtaTesteAB.astro';
+import { planos, foraDoEscopo, condicoesComerciais } from '../config/planos';
+
+// Preço, prazo e escopo vêm da fonte única (src/config/planos.ts):
+// esta página explica o processo, não cria condições novas.
+const completo = planos.find((plano) => plano.id === 'completo')!;
+const essencial = planos.find((plano) => plano.id === 'essencial')!;
+const correcao = planos.find((plano) => plano.id === 'correcao-assistida')!;
+
+const etapas = [
+  {
+    titulo: 'Conversa inicial (online, sem compromisso)',
+    texto:
+      'Você chama no WhatsApp e conta o contexto: regime tributário, tipo de operação, estados atendidos e o que mais preocupa. A conversa serve para confirmar se o diagnóstico resolve o problema e qual plano faz sentido. Nenhum arquivo é pedido antes disso.',
+  },
+  {
+    titulo: 'Escopo fechado e lista de arquivos',
+    texto:
+      'Com o plano definido, a WLF passa a lista objetiva do que será analisado e do que você precisa enviar. Escopo, preço e prazo ficam combinados antes de começar — sem surpresa no meio do caminho.',
+  },
+  {
+    titulo: 'Envio dos arquivos pela internet',
+    texto:
+      'Você envia as exportações do seu ERP ou do contador. O prazo de entrega começa a contar após o recebimento dos arquivos completos; se algo vier incompleto ou divergente, a WLF pede a complementação e o prazo pode ser impactado.',
+  },
+  {
+    titulo: 'Análise e priorização',
+    texto:
+      'Leitura técnica dos documentos e do cadastro, classificação dos achados por gravidade e estimativas de impacto com premissas explícitas. O relatório separa fato, hipótese e recomendação.',
+  },
+  {
+    titulo: 'Entrega e reunião de devolutiva',
+    texto:
+      'Você recebe o relatório e discute as prioridades em reunião online. No Diagnóstico Completo, a explicação aplicada da Reforma dura até 90 minutos e o plano já sai organizado na matriz de ação 30/60/90 dias.',
+  },
+];
+
+const clienteEnvia = [
+  'Um mês de NF-e (XML ou exportação equivalente do ERP).',
+  'SPED Fiscal do período.',
+  'EFD Contribuições, quando aplicável ao regime da empresa.',
+  'Relação de itens do cadastro de produtos (até 150 itens críticos no Completo; amostra de até 50 no Essencial).',
+  'Informações de contexto: regime tributário, operações interestaduais, benefícios utilizados e principais clientes/fornecedores.',
+];
+
+const clienteRecebe = completo.inclui;
+
+const naoIncluido = [
+  'Execução das correções nos sistemas — fica com a empresa, o contador ou o fornecedor do ERP (na Correção Assistida, a WLF orienta e valida até duas rodadas).',
+  ...foraDoEscopo,
+  'Garantia de economia tributária ou de resultado financeiro.',
+  'Classificação fiscal definitiva de produto sem análise individual do item.',
+];
+
+const perguntas = [
+  {
+    pergunta: 'Quanto custa o Diagnóstico Reforma 2027?',
+    resposta: `O Diagnóstico Completo Reforma 2027 custa ${completo.preco} (valor único). Para um primeiro retrato, o Diagnóstico Essencial custa ${essencial.preco} — e esse valor é abatido integralmente se você contratar o Completo ou a Correção Assistida em até 30 dias. O Completo + Correção Assistida parte de R$ 3.900, com escopo definido após o diagnóstico.`,
+  },
+  {
+    pergunta: 'Qual é o prazo de entrega?',
+    resposta: `No Completo, ${completo.prazo.charAt(0).toLowerCase()}${completo.prazo.slice(1)} No Essencial, ${essencial.prazo.charAt(0).toLowerCase()}${essencial.prazo.slice(1)} Arquivos incompletos ou divergentes podem exigir complementação e impactar o prazo.`,
+  },
+  {
+    pergunta: 'Preciso enviar arquivos antes de contratar?',
+    resposta:
+      'Não. A conversa inicial serve para entender o contexto e indicar o plano. A lista de arquivos é definida após a contratação, conforme o escopo escolhido.',
+  },
+  {
+    pergunta: 'O atendimento é presencial?',
+    resposta:
+      'Não. O processo inteiro é 100% online — conversa, envio de arquivos, análise, reunião de devolutiva e entrega — para empresas de Contagem, Belo Horizonte, Betim e de todo o Brasil.',
+  },
+  {
+    pergunta: 'E se o relatório não cobrir o escopo contratado?',
+    resposta:
+      'Vale o Compromisso WLF de Entrega: se o relatório não contemplar o escopo contratado, a complementação é feita sem custo. O que a WLF não promete é economia tributária garantida.',
+  },
+  {
+    pergunta: 'Como os dados da minha empresa são tratados?',
+    resposta:
+      'Os dados são usados exclusivamente para o trabalho contratado, com acesso restrito às pessoas envolvidas. As ferramentas gratuitas do site processam tudo no próprio navegador, sem envio a servidores.',
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: perguntas.map((item) => ({
+    '@type': 'Question',
+    name: item.pergunta,
+    acceptedAnswer: { '@type': 'Answer', text: item.resposta },
+  })),
+};
+---
+
+<BaseLayout
+  titulo="Diagnóstico Reforma 2027: como funciona"
+  descricao="Diagnóstico Completo Reforma 2027 da WLF: etapas, arquivos que você envia, prazo de 5 a 7 dias úteis, entrega, limites e preço de R$ 2.200."
+  jsonLd={faqJsonLd}
+>
+  <PageHero
+    eyebrow="Diagnóstico Reforma 2027"
+    titulo="Diagnóstico Reforma 2027: preço, prazo e o que você recebe."
+    lead="Sem formulário longo e sem visita presencial: conversa online, arquivos enviados pela internet, análise técnica e reunião de devolutiva com plano de ação. Preço, prazo e limites combinados antes de começar."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Diagnóstico Reforma 2027' }]}
+    meta={[
+      { icone: 'calculator', texto: `Completo: ${completo.preco} (valor único)` },
+      { icone: 'clock', texto: `Prazo: ${completo.prazo}` },
+      { icone: 'map-pin', texto: 'Atendimento 100% online para todo o Brasil' },
+    ]}
+  >
+    <div class="btn-row">
+      <CtaTesteAB />
+      <a class="btn btn--ghost btn--lg" href="/servicos-e-planos/">
+        Comparar os três planos
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Etapas</span>
+        <h2>Cinco etapas, sem etapa escondida.</h2>
+        <p class="lead">
+          O mesmo processo vale para os três planos; o que muda é a profundidade da análise, o prazo
+          e o tamanho da entrega.
+        </p>
+      </header>
+
+      <ol class="steps">
+        {etapas.map((etapa, indice) => (
+          <li class="step">
+            <span class="step__num">{String(indice + 1).padStart(2, '0')}</span>
+            <div>
+              <h3>{etapa.titulo}</h3>
+              <p>{etapa.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <div class="split split--2">
+        <article class="card card--gold-top">
+          <span class="icon-tile"><Icon name="file-text" size={21} /></span>
+          <h2 class="h3-semantico">O que você envia</h2>
+          <p>
+            Arquivos que o seu ERP ou o contador já geram. A lista exata é fechada na contratação,
+            conforme o plano e o regime da empresa:
+          </p>
+          <ul class="check-list">
+            {clienteEnvia.map((item) => <li>{item}</li>)}
+          </ul>
+          <p class="small muted">
+            Quer se adiantar? O <a href="/ferramentas/organizador-documentos/">Organizador de
+            documentos</a> gratuito monta essa lista com você.
+          </p>
+        </article>
+
+        <article class="card card--gold-top">
+          <span class="icon-tile"><Icon name="check-circle" size={21} /></span>
+          <h2 class="h3-semantico">O que você recebe no Completo ({completo.preco})</h2>
+          <ul class="check-list">
+            {clienteRecebe.map((item) => <li>{item}</li>)}
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Prazo e preço, sem letra miúda</span>
+        <h2>O combinado antes de começar.</h2>
+      </header>
+
+      <div class="grid grid-3">
+        <article class="card">
+          <h3>{essencial.nome}</h3>
+          <p><strong>{essencial.preco}</strong> · {essencial.precoDetalhe}</p>
+          <p>{essencial.resumo}</p>
+          <p class="small muted">Prazo: {essencial.prazo}</p>
+          <CTAWhatsApp contexto="planoEssencial" rotulo={essencial.cta} variante="outline" />
+        </article>
+
+        <article class="card card--gold-top">
+          <h3>{completo.nome}</h3>
+          <p><strong>{completo.preco}</strong> · {completo.precoDetalhe}</p>
+          <p>{completo.resumo}</p>
+          <p class="small muted">Prazo: {completo.prazo}</p>
+          <CTAWhatsApp contexto="planoCompleto" rotulo={completo.cta} variante="gold" />
+        </article>
+
+        <article class="card">
+          <h3>{correcao.nome}</h3>
+          <p><strong>{correcao.preco}</strong> · {correcao.precoDetalhe}</p>
+          <p>{correcao.resumo}</p>
+          <p class="small muted">Prazo: {correcao.prazo}</p>
+          <CTAWhatsApp contexto="planoCorrecao" rotulo={correcao.cta} variante="outline" />
+        </article>
+      </div>
+
+      <div class="grid grid-2" style="margin-top: 1.5rem;">
+        {condicoesComerciais.map((condicao) => (
+          <article class="card">
+            <h3>{condicao.titulo}</h3>
+            <p>{condicao.texto}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container split split--aside">
+      <div>
+        <header class="section-header">
+          <span class="eyebrow">Limites claros</span>
+          <h2>O que NÃO está incluído no diagnóstico.</h2>
+          <p class="lead">
+            Dizer o que fica fora é parte do escopo. Se a sua empresa precisa de algum item abaixo,
+            ele é tratado em proposta separada — ou indicado para outro profissional.
+          </p>
+        </header>
+        <ul class="check-list check-list--x">
+          {naoIncluido.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+
+      <aside class="stack" aria-label="Antes de contratar">
+        <div class="card card--navy">
+          <h2 class="h5-semantico">Ainda não sabe se precisa?</h2>
+          <p>
+            Comece pelas ferramentas gratuitas: o diagnóstico guiado mapeia a exposição da operação
+            e o checklist organiza a preparação para 2027 — sem cadastro e sem enviar dados.
+          </p>
+          <p>
+            <a href="/ferramentas/diagnostico-guiado/">Diagnóstico guiado gratuito</a><br />
+            <a href="/ferramentas/checklist-reforma-2027/">Checklist Reforma 2027</a><br />
+            <a href="/guias/">Guias abertos da Reforma</a>
+          </p>
+        </div>
+
+        <div class="card">
+          <h2 class="h5-semantico h5-semantico--escuro">Na região metropolitana</h2>
+          <p>
+            O atendimento é online para todo o Brasil, com páginas específicas para
+            <a href="/regiao/contagem/">Contagem</a>,
+            <a href="/regiao/belo-horizonte/">Belo Horizonte</a> e
+            <a href="/regiao/betim/">Betim</a>.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <AgendarDiagnostico />
+
+  <section class="section">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Perguntas frequentes</span>
+        <h2>Dúvidas sobre o processo.</h2>
+      </header>
+      <FAQ itens={perguntas} id="faq-diagnostico" />
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer começar pela conversa inicial?"
+    texto="Chame no WhatsApp, conte o contexto da empresa e receba a indicação do plano adequado — sem compromisso e sem enviar arquivos antes de saber se faz sentido."
+    contexto="planoCompleto"
+    rotulo="Conversar sobre o diagnóstico"
+    rotuloSecundario="Ver serviços e planos"
+    hrefSecundario="/servicos-e-planos/"
+  />
+</BaseLayout>
+
+<style>
+  .h3-semantico {
+    font-size: 1.25rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .h5-semantico {
+    font-size: 1.05rem;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+  }
+
+  .h5-semantico--escuro {
+    color: inherit;
+  }
+
+  .card--navy a {
+    color: var(--gold-300);
+  }
+</style>

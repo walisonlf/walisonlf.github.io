@@ -1,0 +1,263 @@
+---
+/**
+ * Página própria de cada termo do glossário fiscal.
+ * Reaproveita os dados de glossario-data.ts (sem duplicar definições):
+ * definição em linguagem simples, base oficial e links relacionados.
+ */
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+import CTABand from '../../../components/CTABand.astro';
+import AutorAssinado from '../../../components/AutorAssinado.astro';
+import { site } from '../../../config/site';
+import { jsonLdAutor } from '../../../config/autor';
+import {
+  termosGlossario,
+  relacionadosDoTermo,
+  publicacaoGlossario,
+  revisaoGlossario,
+  type TermoGlossario,
+} from '../../../lib/ferramentas/glossario-data';
+import { resumir } from '../../../lib/format';
+
+export function getStaticPaths() {
+  return termosGlossario.map((termo) => ({
+    params: { termo: termo.id },
+    props: { termo },
+  }));
+}
+
+interface Props {
+  termo: TermoGlossario;
+}
+
+const { termo } = Astro.props;
+const nomeCurto = termo.sigla ?? termo.termo;
+const tituloMeta = resumir(`${nomeCurto}: o que é e como funciona`, 48) + ' | Glossário WLF';
+const descricaoMeta = resumir(termo.definicao, 158);
+const url = `${site.url}/ferramentas/glossario/${termo.id}/`;
+const relacionados = relacionadosDoTermo(termo);
+const outrosTermos = termosGlossario
+  .filter((outro) => outro.categoria === termo.categoria && outro.id !== termo.id)
+  .sort((a, b) => a.termo.localeCompare(b.termo, 'pt-BR'))
+  .slice(0, 8);
+
+const basesOficiais = [
+  {
+    rotulo: 'Planalto — EC 132/2023 (reforma tributária do consumo)',
+    url: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm',
+  },
+  {
+    rotulo: 'Planalto — LC 214/2025 (IBS, CBS e Imposto Seletivo)',
+    url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+  },
+  {
+    rotulo: 'Planalto — LC 227/2026 (CGIBS e normas gerais)',
+    url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp227.htm',
+  },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: `${termo.termo}${termo.sigla ? ` (${termo.sigla})` : ''} — Glossário fiscal WLF`,
+  description: termo.definicao,
+  inLanguage: 'pt-BR',
+  url,
+  datePublished: publicacaoGlossario,
+  dateModified: revisaoGlossario,
+  author: jsonLdAutor,
+  publisher: { '@id': `${site.url}/#organizacao` },
+  about: {
+    '@type': 'DefinedTerm',
+    name: termo.termo,
+    ...(termo.sigla ? { alternateName: termo.sigla } : {}),
+    description: termo.definicao,
+    url,
+    inDefinedTermSet: `${site.url}/ferramentas/glossario/`,
+  },
+};
+---
+
+<BaseLayout
+  titulo={tituloMeta}
+  tituloCompleto
+  descricao={descricaoMeta}
+  tipo="article"
+  publicadoEm={publicacaoGlossario}
+  atualizadoEm={revisaoGlossario}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow={`Glossário fiscal · ${termo.categoria}`}
+    titulo={termo.sigla ? `${termo.termo} (${termo.sigla})` : termo.termo}
+    lead={termo.definicao}
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Ferramentas', href: '/ferramentas/' },
+      { rotulo: 'Glossário fiscal', href: '/ferramentas/glossario/' },
+      { rotulo: nomeCurto },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="/ferramentas/glossario/">Ver todos os termos</a>
+      <a class="btn btn--ghost btn--lg" href="/guias/">Guias abertos</a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container termo-pagina">
+      <article>
+        <AutorAssinado
+          papel="Revisão"
+          publicadoEm={publicacaoGlossario}
+          revisadoEm={revisaoGlossario}
+          nota="Definição educativa em linguagem simples. Não substitui a leitura da legislação e da regulamentação vigente nem confirma o tratamento do caso concreto."
+        />
+
+        <section class="termo-pagina__bloco">
+          <h2>O que é, em linguagem simples</h2>
+          <p>{termo.definicao}</p>
+        </section>
+
+        <section class="termo-pagina__bloco">
+          <h2>Na prática</h2>
+          <p>{termo.pratica}</p>
+        </section>
+
+        <section class="termo-pagina__bloco">
+          <h2>Exemplo educativo</h2>
+          <p>{termo.exemplo}</p>
+        </section>
+
+        <section class="termo-pagina__bloco">
+          <h2>Relação com a operação da empresa</h2>
+          <p>{termo.relacao}</p>
+        </section>
+
+        <section class="termo-pagina__bloco">
+          <h2>Base oficial para conferência</h2>
+          <ul class="source-list">
+            {termo.fonte && (
+              <li>
+                <a href={termo.fonte.url} target="_blank" rel="noopener noreferrer">
+                  <Icon name="external-link" size={17} />
+                  <span>
+                    <strong>{termo.fonte.rotulo}</strong>
+                    <span>Fonte oficial indicada para este termo</span>
+                  </span>
+                </a>
+              </li>
+            )}
+            {basesOficiais
+              .filter((base) => base.url !== termo.fonte?.url)
+              .map((base) => (
+                <li>
+                  <a href={base.url} target="_blank" rel="noopener noreferrer">
+                    <Icon name="external-link" size={17} />
+                    <span>
+                      <strong>{base.rotulo}</strong>
+                      <span>Base oficial da Reforma Tributária</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+          </ul>
+          <p class="small muted">
+            Vigente, futuro e pendente são coisas diferentes: confira a redação atual da norma e
+            a regulamentação antes de aplicar qualquer definição a uma decisão.
+          </p>
+        </section>
+      </article>
+
+      <aside aria-label="Conteúdo relacionado">
+        <div class="card card--gold-top">
+          <h2 class="termo-pagina__lateral-titulo">Guias e ferramentas relacionadas</h2>
+          <ul class="termo-pagina__links">
+            {relacionados.map((link) => (
+              <li>
+                <a href={link.href}>
+                  {link.rotulo}
+                  <Icon name="arrow-right" size={14} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {outrosTermos.length > 0 && (
+          <div class="card">
+            <h2 class="termo-pagina__lateral-titulo">Outros termos de {termo.categoria}</h2>
+            <ul class="termo-pagina__links">
+              {outrosTermos.map((outro) => (
+                <li>
+                  <a href={`/ferramentas/glossario/${outro.id}/`}>
+                    {outro.sigla ? `${outro.termo} (${outro.sigla})` : outro.termo}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a class="link-arrow" href="/ferramentas/glossario/">
+              Índice completo do glossário
+              <Icon name="arrow-right" size={14} />
+            </a>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  <CTABand
+    titulo="Quer aplicar este conceito na sua operação?"
+    texto="A WLF avalia cadastro, documentos, preço e caixa da sua empresa — atendimento 100% online, com escopo claro e sem promessa de resultado."
+    contexto="reforma"
+    rotulo="Conversar com a WLF"
+    rotuloSecundario="Ver planos e prazos"
+    hrefSecundario="/servicos-e-planos/"
+  />
+</BaseLayout>
+
+<style>
+  .termo-pagina {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+  .termo-pagina article { max-width: 76ch; min-width: 0; }
+  .termo-pagina__bloco { margin-top: 1.75rem; }
+  .termo-pagina__bloco h2 {
+    font-size: 1.25rem;
+    margin-bottom: 0.6rem;
+    color: var(--navy-900);
+  }
+  .termo-pagina__bloco p { color: var(--ink-600); line-height: 1.72; }
+  .termo-pagina aside { display: grid; gap: 1rem; }
+  .termo-pagina__lateral-titulo {
+    font-size: 1rem;
+    margin-bottom: 0.7rem;
+    color: var(--navy-900);
+  }
+  .termo-pagina__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .termo-pagina__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 44px;
+    color: var(--navy-800);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .termo-pagina__links a:hover { text-decoration: underline; }
+  @media (min-width: 1024px) {
+    .termo-pagina { grid-template-columns: minmax(0, 1fr) 320px; gap: 2.5rem; }
+    .termo-pagina aside { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  }
+</style>

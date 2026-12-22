@@ -56,7 +56,24 @@ const porSlug: Record<string, FonteFerramenta[]> = {
     },
   ],
   'calculadora-split-payment': FONTES_OFICIAIS_BASE,
-  'simulador-cbs-ibs-margem': FONTES_OFICIAIS_BASE,
+  'simulador-cbs-ibs-margem': [
+    ...FONTES_OFICIAIS_BASE,
+    {
+      nome: 'Planalto — EC 132/2023',
+      url: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm',
+      descricao: 'Base constitucional da reforma tributária do consumo e da transição.',
+    },
+    {
+      nome: 'Senado Federal — Resolução nº 61/2026',
+      url: 'https://legis.senado.leg.br/norma/44612226/publicacao/44616287',
+      descricao: 'Fixa a alíquota de referência da CBS em 10,5% para 2027 (redutor legal de 0,1 p.p.).',
+    },
+    {
+      nome: 'AGU — homologação do acordo sobre o início da Reforma (21/12/2026)',
+      url: 'https://www.gov.br/agu/pt-br/comunicacao/noticias/ministro-toffoli-homologa-acordo-e-adia-inicio-da-reforma-tributaria-1',
+      descricao: 'Eficácia imediata, cobrança efetiva em 01/03/2027 e submissão a referendo do Plenário do STF.',
+    },
+  ],
   'calculadora-retrabalho-fiscal': FONTES_OFICIAIS_BASE,
   'organizador-documentos': [
     ...FONTES_OFICIAIS_BASE,
@@ -140,6 +157,45 @@ const porSlug: Record<string, FonteFerramenta[]> = {
       nome: 'IBGE — Classificação Nacional de Atividades Econômicas',
       url: 'https://www.ibge.gov.br/estatisticas/metodos-e-classificacoes/classificacoes-e-listas-estatisticas/9078-classificacao-nacional-de-atividades-economicas.html',
       descricao: 'Página institucional do IBGE sobre a classificação CNAE.',
+    },
+  ],
+  'calendario-obrigacoes-fiscais': [
+    {
+      nome: 'Receita Federal — Agenda Tributária',
+      url: 'https://www.gov.br/receitafederal/pt-br/assuntos/agenda-tributaria',
+      descricao: 'Prazos federais oficiais de cada mês, publicados por ato declaratório executivo.',
+    },
+    {
+      nome: 'Portal do Simples Nacional',
+      url: 'https://www8.receita.fazenda.gov.br/simplesnacional/',
+      descricao: 'PGDAS-D, DAS, DEFIS, DASN-SIMEI e opção pelo regime.',
+    },
+    {
+      nome: 'Ministério do Trabalho e Emprego — FGTS Digital',
+      url: 'https://www.gov.br/trabalho-e-emprego/pt-br/servicos/empregador/fgtsdigital/conheca-o-fgts-digital/direto-ao-ponto',
+      descricao: 'Vencimento da guia mensal do FGTS Digital.',
+    },
+    {
+      nome: 'CONFAZ',
+      url: 'https://www.confaz.fazenda.gov.br/',
+      descricao: 'Ajustes SINIEF e legislação estadual do ICMS, incluindo a EFD ICMS/IPI.',
+    },
+  ],
+  'busca-ncm-cclasstrib': [
+    {
+      nome: 'Receita Federal — Download NCM (Portal Único Siscomex)',
+      url: 'https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/classificacao-fiscal-de-mercadorias/download-ncm-nomenclatura-comum-do-mercosul',
+      descricao: 'Tabela oficial de códigos NCM de 8 dígitos vigentes.',
+    },
+    {
+      nome: 'Portal DF-e SVRS — Tabela de Classificação Tributária',
+      url: 'https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria',
+      descricao: 'Planilha oficial de CST e cClassTrib do IBS e da CBS.',
+    },
+    {
+      nome: 'WLF — Fontes e tabelas oficiais',
+      url: 'https://wlfsolucoesfiscais.online/fontes-e-tabelas/',
+      descricao: 'Origem, ato, vigência, hash e limitações das tabelas versionadas neste site.',
     },
   ],
   'assistente-fiscal': [

@@ -21,6 +21,7 @@ const LINKEDIN_PESSOAL = 'https://www.linkedin.com/in/walison-ferreira';
 const CANAIS_RODAPE = [...REDES_INSTITUCIONAIS, LINKEDIN_PESSOAL];
 const rotasNoindex = new Set([
   '/404.html/',
+  '/offline.html/',
   '/ferramentas/diagnostico-guiado/relatorio/',
   '/radar-tributario/reuniao/',
 ]);
@@ -112,6 +113,15 @@ for (const file of files) {
   };
   paginas.push(pagina);
 
+  // Rotas /ir/ sao paginas intermediarias de clique e /offline.html e a
+  // pagina de reserva do PWA (ambas noindex, sem layout institucional):
+  // exigem apenas lang, title e noindex.
+  if (pagina.route.startsWith('/ir/') || pagina.route === '/offline.html/') {
+    if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
+    if (!title) erros.push(`${pagina.route}: sem title`);
+    if (!noindex) erros.push(`${pagina.route}: página intermediária deveria estar noindex`);
+    continue;
+  }
   if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
   if ($('meta[name="viewport"]').length === 0) erros.push(`${pagina.route}: sem meta viewport`);
   if (!title) erros.push(`${pagina.route}: sem title`);
@@ -132,8 +142,15 @@ for (const file of files) {
   if (!ogTitle || !ogDesc || !ogImage || !ogUrl || !twitterCard) {
     erros.push(`${pagina.route}: metadados Open Graph/Twitter incompletos`);
   }
-  if (ogImage !== SITE + '/og-wlf-2026-12.png') {
-    erros.push(`${pagina.route}: og:image deve usar URL absoluta versionada (${ogImage || 'ausente'})`);
+  // og:image institucional versionada ou imagem própria de guia/ferramenta
+  // gerada no build (/og/guias/<slug>.png, /og/ferramentas/<slug>.png),
+  // sempre URL absoluta e com o arquivo presente no dist/.
+  const ogPropria = new RegExp(`^${SITE.replace(/\./g, '\\.')}/og/(guias|ferramentas)/[a-z0-9-]+\\.png$`);
+  if (ogImage !== SITE + '/og-wlf-2026-12.png' && !ogPropria.test(ogImage)) {
+    erros.push(`${pagina.route}: og:image deve usar URL absoluta versionada ou própria (${ogImage || 'ausente'})`);
+  }
+  if (ogPropria.test(ogImage) && !fs.existsSync(path.join(dist, ogImage.slice(SITE.length)))) {
+    erros.push(`${pagina.route}: og:image própria sem arquivo no build (${ogImage})`);
   }
   if (ogSiteName !== 'WLF Soluções Fiscais') {
     erros.push(`${pagina.route}: og:site_name inválido (${ogSiteName || 'ausente'})`);
@@ -227,7 +244,7 @@ for (const file of files) {
       if (aria.length < 8) erros.push(`${pagina.route}: link social sem aria-label descritivo (${canal})`);
     });
   }
-  const whatsRodape = $('.site-footer a[href^="https://wa.me/"]');
+  const whatsRodape = $('.site-footer a[href^="https://wa.me/"], .site-footer a[href^="/ir/whatsapp/"]');
   if (whatsRodape.length !== 1) {
     erros.push(`${pagina.route}: rodapé deveria ter 1 CTA de WhatsApp (encontrados ${whatsRodape.length})`);
   }

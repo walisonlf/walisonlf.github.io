@@ -1,0 +1,782 @@
+/* ==========================================================================
+   Evolução de layout (22/12/2026) — liberdade de layout autorizada por Walison.
+   Camada final da cascata (importada por último no BaseLayout): refina
+   hierarquia, respiro e leitura sem tocar conteúdo, preços, WhatsApp,
+   posicionamento 100% online nem os ganhos de acessibilidade/velocidade.
+   Identidade: falcão dourado sobre azul-marinho; dourado só em acentos.
+   Seletores com `body` vencem os estilos de página e os escopados dos
+   componentes Astro (que ganham um atributo de escopo), sem !important.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Ritmo vertical e piso de leitura
+   -------------------------------------------------------------------------- */
+:root {
+  /* Mais respiro entre seções no desktop; o celular mantém o ritmo enxuto
+     já publicado (repetido abaixo para esta camada não desfazê-lo). */
+  --section-y: clamp(4rem, 7.5vw, 7rem);
+}
+
+body .section-header {
+  margin-bottom: clamp(2.25rem, 4vw, 3.5rem);
+}
+
+body .section-header p {
+  font-size: 1.1rem;
+  line-height: 1.68;
+}
+
+body .lead {
+  line-height: 1.68;
+}
+
+/* Nada de texto pequeno ilegível: rótulos e metadados sobem para ~0,8rem+. */
+body .eyebrow {
+  font-size: 0.82rem;
+  letter-spacing: 0.13em;
+  margin-bottom: 1.1rem;
+}
+
+body .small {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+body .badge {
+  font-size: 0.8rem;
+  padding: 0.34rem 0.72rem;
+}
+
+body .card__kicker {
+  font-size: 0.78rem;
+  margin-bottom: 0.8rem;
+}
+
+/* --------------------------------------------------------------------------
+   Cards, botões, FAQ e avisos
+   -------------------------------------------------------------------------- */
+body .card {
+  padding: clamp(1.5rem, 2.6vw, 2.15rem);
+}
+
+body .card h3 {
+  margin-bottom: 0.65rem;
+}
+
+body .card--hover:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-300);
+}
+
+body .icon-tile {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  margin-bottom: 1.25rem;
+}
+
+body .btn {
+  font-size: 0.99rem;
+}
+
+body .btn--lg {
+  min-height: 56px;
+  padding: 1rem 1.9rem;
+  font-size: 1.04rem;
+}
+
+body .faq summary {
+  padding: 1.1rem 1.35rem;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+body .faq .faq__corpo {
+  padding: 0 1.35rem 1.35rem;
+  font-size: 0.99rem;
+  line-height: 1.7;
+}
+
+body .aviso {
+  padding: 1.1rem 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.62;
+}
+
+/* Dica visual de rolagem lateral em tabelas largas (celular). */
+body .table-scroll {
+  box-shadow:
+    inset -20px 0 20px -20px rgba(10, 28, 54, 0.35),
+    0 3px 14px rgba(10, 28, 54, 0.035);
+}
+
+/* --------------------------------------------------------------------------
+   Leitura longa: prosa, guias e conteúdo legal
+   -------------------------------------------------------------------------- */
+body .prose {
+  font-size: 1.06rem;
+  line-height: 1.78;
+}
+
+body .prose h2 {
+  margin-top: 3rem;
+  margin-bottom: 1rem;
+}
+
+body .prose blockquote {
+  padding: 1.35rem 1.6rem;
+}
+
+body .guia-layout .guia-intro {
+  font-size: 1.08rem;
+  line-height: 1.8;
+}
+
+body .guia-layout .guia-secao {
+  margin-top: 2.6rem;
+}
+
+body .guia-layout .guia-secao h2 {
+  font-size: 1.45rem;
+  margin-bottom: 0.9rem;
+}
+
+body .guia-layout .guia-secao p {
+  font-size: 1.02rem;
+  line-height: 1.78;
+  color: var(--ink-700);
+}
+
+body .guia-layout .guia-checklist {
+  padding: 1.25rem 1.5rem;
+}
+
+body .guia-layout .guia-lateral {
+  gap: 1.15rem;
+}
+
+body .guia-layout .guia-relacionados-lista li {
+  padding: 0.9rem 1.05rem;
+}
+
+/* --------------------------------------------------------------------------
+   Hero da home e faixa de confiança
+   -------------------------------------------------------------------------- */
+body .home-hero-clean[class] {
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+body .home-hero-clean h1 {
+  font-size: clamp(2.45rem, 4.8vw, 4.35rem);
+}
+
+body .home-hero-clean .home-hero-clean__lead {
+  margin-top: 1.4rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.18rem);
+  line-height: 1.78;
+}
+
+body .home-hero-clean .home-hero-clean__acoes {
+  margin-top: 2rem;
+}
+
+body .home-hero-clean .home-hero-clean__painel {
+  padding: clamp(1.5rem, 2.8vw, 2.25rem);
+}
+
+body .home-hero-clean .home-hero-clean__selo {
+  font-size: 0.78rem;
+  margin-bottom: 0.9rem;
+}
+
+body .home-hero-clean .home-hero-clean__painel h2 {
+  margin-bottom: 1.35rem;
+}
+
+body .home-hero-clean .home-hero-clean__painel ul {
+  gap: 1.15rem;
+}
+
+body .home-hero-clean .home-hero-clean__painel strong {
+  font-size: 1rem;
+}
+
+body .home-hero-clean .home-hero-clean__painel small {
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+body .home-hero-clean .home-hero-clean__painel > p {
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+body .home-trust .home-trust__grid {
+  gap: 1.25rem;
+  padding-block: 1.45rem;
+}
+
+body .home-trust .home-trust__grid strong {
+  font-size: 1rem;
+}
+
+body .home-trust .home-trust__grid span {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--ink-600);
+}
+
+/* Passo nº 1 (diagnóstico) como porta de entrada evidente da home. */
+body .home-solutions .card--passo-um {
+  background: linear-gradient(165deg, var(--white) 55%, var(--gold-100) 135%);
+}
+
+body .home-solutions .home-passo-um__tag {
+  font-size: 0.78rem;
+  padding: 0.34rem 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+body .home-steps li {
+  padding: 1.4rem;
+}
+
+body .home-steps h3 {
+  font-size: 1.05rem;
+}
+
+body .home-steps p {
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+body .home-resources .home-resource-card__tag {
+  font-size: 0.8rem;
+}
+
+body .home-founder .home-founder__note {
+  padding: 1.75rem;
+}
+
+/* --------------------------------------------------------------------------
+   Hero das páginas internas (guias, ferramentas, região, diagnóstico…)
+   -------------------------------------------------------------------------- */
+body .page-hero[class] {
+  padding-block: clamp(2.6rem, 5vw, 4.4rem) clamp(3rem, 5.5vw, 5.2rem);
+}
+
+body .page-hero .page-hero__lead {
+  line-height: 1.72;
+  margin-bottom: 1.6rem;
+}
+
+body .page-hero .page-hero__meta {
+  font-size: 0.86rem;
+  gap: 0.55rem;
+}
+
+body .page-hero .page-hero__meta li {
+  padding: 0.42rem 0.8rem;
+}
+
+/* --------------------------------------------------------------------------
+   Menu e rodapé mais legíveis
+   -------------------------------------------------------------------------- */
+body .site-header .marca__descritor {
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+}
+
+@media (min-width: 1024px) {
+  body .site-header .navegacao__link {
+    font-size: 0.93rem;
+    padding-inline: 0.8rem;
+  }
+
+  body .site-header .submenu__descricao {
+    font-size: 0.84rem;
+  }
+}
+
+/* Faixa estreita do desktop: menu continua cabendo em uma linha. */
+@media (min-width: 1024px) and (max-width: 1140px) {
+  body .site-header .navegacao__link {
+    font-size: 0.88rem;
+    padding-inline: 0.6rem;
+  }
+}
+
+body .site-footer .footer__topo {
+  gap: 2.5rem;
+  padding-bottom: 2.75rem;
+}
+
+body .site-footer .footer__resumo {
+  font-size: 0.95rem;
+}
+
+body .site-footer .footer__horario {
+  font-size: 0.84rem;
+  color: #a9bacf;
+}
+
+body .site-footer .footer__titulo {
+  font-size: 0.82rem;
+  margin-bottom: 1rem;
+}
+
+body .site-footer .footer__subtitulo {
+  font-size: 0.76rem;
+}
+
+body .site-footer .footer__lista a,
+body .site-footer .footer__lista span {
+  font-size: 0.95rem;
+  padding-block: 0.6rem;
+}
+
+body .site-footer .footer__canal-texto small {
+  font-size: 0.8rem;
+  color: #a9bacf;
+}
+
+body .site-footer .footer__aviso p {
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: #a9bacf;
+}
+
+body .site-footer .footer__base {
+  font-size: 0.84rem;
+  color: #a9bacf;
+}
+
+/* --------------------------------------------------------------------------
+   Planos: preço e destaque com hierarquia clara (valores intactos)
+   -------------------------------------------------------------------------- */
+body .plano--destaque[class] {
+  border-width: 2px;
+  box-shadow: 0 28px 58px -28px rgba(10, 28, 54, 0.45);
+}
+
+body .plano .plano__selo {
+  font-size: 0.8rem;
+  padding: 0.6rem 1rem;
+}
+
+body .plano .plano__cabecalho {
+  padding: 1.9rem 1.8rem 1.35rem;
+}
+
+body .plano .plano__nome {
+  font-size: 1.28rem;
+}
+
+body .plano .plano__resumo {
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+body .plano .plano__valor {
+  font-size: clamp(1.75rem, 1.2vw + 1.45rem, 2.1rem);
+}
+
+body .plano .plano__detalhe {
+  font-size: 0.84rem;
+}
+
+body .plano .plano__corpo {
+  padding: 1.5rem 1.8rem;
+}
+
+body .plano .plano__rotulo {
+  font-size: 0.78rem;
+}
+
+body .plano .plano__perfil-lista li {
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+body .plano .plano__lista li {
+  font-size: 0.93rem;
+  line-height: 1.58;
+  margin-bottom: 0.65rem;
+}
+
+body .plano .plano__prazo {
+  font-size: 0.86rem;
+}
+
+body .plano .plano__meta dt {
+  font-size: 0.8rem;
+}
+
+body .plano .plano__meta dd {
+  font-size: 0.88rem;
+}
+
+body .plano .plano__rodape {
+  padding: 0 1.8rem 1.8rem;
+}
+
+/* --------------------------------------------------------------------------
+   Blocos reutilizáveis: ferramentas, método, Radar, fontes, contato
+   -------------------------------------------------------------------------- */
+body .tool-index {
+  gap: 1.15rem;
+}
+
+body .tool-index__card h3 {
+  font-size: 1.08rem;
+}
+
+body .tool-index__card p {
+  font-size: 0.92rem;
+  line-height: 1.62;
+}
+
+body .tool-index__meta {
+  font-size: 0.82rem;
+}
+
+body .tool-index__cat {
+  font-size: 0.76rem;
+}
+
+body .stat {
+  padding: 1.2rem 1.3rem;
+}
+
+body .stat__valor {
+  font-size: 1.45rem;
+}
+
+body .stat__rotulo {
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+body .step {
+  padding: 1.3rem 1.4rem;
+}
+
+body .step h3 {
+  font-size: 1.05rem;
+}
+
+body .step p {
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+body .metodo-card {
+  padding: clamp(1.35rem, 2.6vw, 1.8rem);
+}
+
+body .metodo-card p {
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+body .metodo-card__entrega {
+  font-size: 0.86rem;
+}
+
+body .source-list a {
+  font-size: 0.92rem;
+  padding: 0.85rem 1rem;
+}
+
+body .source-list span {
+  font-size: 0.84rem;
+}
+
+body .radar-status__rotulo {
+  font-size: 0.76rem;
+}
+
+body .radar-status strong {
+  font-size: 0.97rem;
+}
+
+body .news-bloco {
+  padding: clamp(1.3rem, 2.6vw, 1.9rem);
+}
+
+body .news-bloco h2 {
+  font-size: 1.08rem;
+}
+
+body .news-bloco p {
+  font-size: 0.97rem;
+  line-height: 1.72;
+}
+
+body .highlight-box p {
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+body .contact-card p {
+  font-size: 0.92rem;
+  line-height: 1.62;
+}
+
+/* --------------------------------------------------------------------------
+   Ferramentas e diagnóstico guiado: alvo de toque e resultado em destaque
+   -------------------------------------------------------------------------- */
+body .tool-box {
+  padding: clamp(1.4rem, 2.8vw, 2.25rem);
+}
+
+body .resultado-numero {
+  font-size: clamp(2.2rem, 5vw, 3.1rem);
+}
+
+body .metrica__valor {
+  font-size: 1.28rem;
+}
+
+body .chip {
+  font-size: 0.87rem;
+  padding-inline: 1rem;
+}
+
+body .termo {
+  padding: 1.25rem 1.35rem;
+}
+
+body .glossario-grade {
+  gap: 1.05rem;
+}
+
+body .field label,
+body .field .label {
+  font-size: 0.96rem;
+}
+
+body .field .hint {
+  font-size: 0.88rem;
+}
+
+body .input,
+body .select,
+body .textarea {
+  min-height: 52px;
+  padding: 0.8rem 1rem;
+}
+
+body .radio-cards label {
+  padding: 0.85rem 1rem;
+  font-size: 0.97rem;
+}
+
+body .diag-pergunta {
+  padding: 1.25rem 1.35rem 1.35rem;
+  border-radius: var(--radius-lg);
+}
+
+body .diag-pergunta__enunciado {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  margin-bottom: 0.85rem;
+}
+
+body .diag-opcao {
+  min-height: 56px;
+  padding: 0.8rem 1rem;
+}
+
+body .diag-opcao__texto {
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   Celular: leitura e toque primeiro, sem alongar a página
+   -------------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  :root {
+    /* Mesmo ritmo enxuto já publicado no celular. */
+    --section-y: clamp(2.9rem, 10vw, 3.75rem);
+  }
+
+  body .section-header {
+    margin-bottom: 2rem;
+  }
+
+  body .card {
+    padding: 1.3rem;
+  }
+
+  body .home-hero-clean[class] {
+    padding-block: 3.2rem;
+  }
+
+  body .home-hero-clean .home-hero-clean__marca {
+    width: 60px;
+    height: 60px;
+  }
+
+  body .home-hero-clean .home-hero-clean__painel {
+    padding: 1.35rem;
+  }
+
+  body .home-trust .home-trust__grid {
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  body .faq summary {
+    padding: 1rem 1.1rem;
+  }
+
+  body .faq .faq__corpo {
+    padding: 0 1.1rem 1.1rem;
+  }
+
+  body .plano .plano__cabecalho {
+    padding: 1.45rem 1.3rem 1.15rem;
+  }
+
+  body .plano .plano__corpo {
+    padding: 1.2rem 1.3rem;
+  }
+
+  body .plano .plano__rodape {
+    padding: 0 1.3rem 1.35rem;
+  }
+
+  body .tool-box {
+    padding: 1.3rem;
+  }
+
+  body .diag-pergunta {
+    padding: 1.15rem;
+  }
+
+  body .guia-layout .guia-secao {
+    margin-top: 2.1rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Polimento final layout + mensagem (22/12/2026)
+   Hierarquia e um próximo passo claro por página; leitura fácil no celular.
+   Só visual: nenhum conteúdo comercial mora nesta camada.
+   -------------------------------------------------------------------------- */
+
+/* Títulos sem órfã feia; texto corrido sem esticar demais. */
+body h1,
+body h2,
+body h3 {
+  text-wrap: balance;
+}
+
+body .page-hero .page-hero__lead {
+  max-width: 62ch;
+}
+
+body .section-header p {
+  max-width: 68ch;
+  margin-inline: auto;
+}
+
+/* Linha de resultado nos cards: o que a pessoa leva, sempre no mesmo lugar. */
+body .card-resultado {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--ice-200);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-700);
+}
+
+body .card-resultado strong {
+  color: var(--navy-900);
+}
+
+body .tool-index__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+body .tool-index__card .tool-index__meta {
+  margin-top: auto;
+  padding-top: 0.85rem;
+}
+
+/* Links de ação com alvo de toque confortável em qualquer card. */
+body .link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+/* Foco visível e consistente para quem navega por teclado. */
+body a:focus-visible,
+body button:focus-visible,
+body summary:focus-visible,
+body input:focus-visible,
+body select:focus-visible,
+body textarea:focus-visible {
+  outline: 3px solid var(--gold-500);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Responsável técnico no rodapé, legível sobre o azul-marinho. */
+body .site-footer .footer__responsavel {
+  margin: 0.9rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: #c3d0e0;
+  max-width: 36ch;
+}
+
+/* Celular: um próximo passo por vez, botão largo e fácil de tocar. */
+@media (max-width: 640px) {
+  body .home-hero-clean .btn-row,
+  body .page-hero .btn-row,
+  body .cta-band .btn-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+    width: 100%;
+  }
+
+  body .home-hero-clean .btn-row .btn,
+  body .page-hero .btn-row .btn,
+  body .cta-band .btn-row .btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  body .home-hero-clean h1 {
+    font-size: clamp(2.05rem, 9.5vw, 2.7rem);
+    line-height: 1.12;
+  }
+
+  body .page-hero h1 {
+    font-size: clamp(1.85rem, 8vw, 2.4rem);
+    line-height: 1.15;
+  }
+
+  body .home-trust .home-trust__grid > div {
+    padding: 0.75rem;
+    border: 1px solid var(--ice-200);
+    border-radius: 12px;
+    background: var(--ice-50, #f7f9fc);
+  }
+}
+
+/* Quem prefere menos movimento não recebe deslocamento nos cards. */
+@media (prefers-reduced-motion: reduce) {
+  body .card--hover:hover {
+    transform: none;
+  }
+}

@@ -42,8 +42,8 @@ const faqJsonLd = {
 >
   <PageHero
     eyebrow="Ferramentas gratuitas"
-    titulo="Diagnóstico começa com a pergunta certa — e com um cálculo honesto."
-    lead={`São ${quantidadeFerramentas} ferramentas para colocar a operação em perspectiva: prontidão para a Reforma 2027, saúde fiscal, efeito do split payment no caixa, margem, retrabalho, complexidade, diagnóstico guiado, plano de preparação, análise local de XML/CSV, consulta de CNAE pelo IBGE, relatório executivo, Pesquisa Tributária, Dossiê de Pesquisa, documentos, ERP e vocabulário fiscal. Sem cadastro, com processamento local e sem promessa de resultado. A pesquisa pública externa é opcional e depende de autorização específica.`}
+    titulo="Ferramentas fiscais gratuitas, sem cadastro."
+    lead={`São ${quantidadeFerramentas} ferramentas: escolha uma pergunta, responda em poucos minutos e saia com um resultado para imprimir. Tudo roda no seu navegador, sem cadastro. Resultado educativo — não é apuração oficial nem promessa de economia.`}
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Ferramentas' }]}
     meta={[
@@ -78,6 +78,7 @@ const faqJsonLd = {
             <span class="eyebrow">Comece por aqui</span>
             <h2>{destaque.nome}</h2>
             <p>{destaque.resumo}</p>
+            <p class="card-resultado"><strong>Você sai com:</strong> {destaque.resultado}.</p>
             <ul class="tag-list">
               <li class="tag tag--gold">12 áreas</li>
               <li class="tag">Plano 30/60/90</li>
@@ -97,10 +98,10 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header">
         <span class="eyebrow">Catálogo</span>
-        <h2>Escolha a pergunta que você quer responder agora.</h2>
+        <h2>O que você quer descobrir agora?</h2>
         <p class="lead">
-          Todas as ferramentas são independentes. Você pode usar uma, imprimir o resultado e voltar
-          depois — sem criar conta.
+          Cada card diz o que a ferramenta faz e o que você leva ao terminar. Use uma, imprima
+          o resultado e volte quando quiser — sem criar conta.
         </p>
       </header>
 
@@ -146,6 +147,7 @@ const faqJsonLd = {
             <span class="tool-index__cat">{ferramenta.categoria}</span>
             <h3>{ferramenta.nome}</h3>
             <p>{ferramenta.resumo}</p>
+            <p class="card-resultado"><strong>Você sai com:</strong> {ferramenta.resultado}.</p>
             <span class="tool-index__meta">
               <span><Icon name="clock" size={14} /> {ferramenta.tempo}</span>
               <span><Icon name="arrow-right" size={14} /> Abrir ferramenta</span>

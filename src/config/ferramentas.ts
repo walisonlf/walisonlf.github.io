@@ -5,6 +5,8 @@ export type Ferramenta = {
   tituloSeo?: string;
   descricaoSeo?: string;
   resumo: string;
+  /** O que a pessoa leva ao terminar, em linguagem simples. */
+  resultado: string;
   descricao: string;
   icone: IconeNome;
   categoria: 'Reforma' | 'Gestão fiscal' | 'Financeiro' | 'Organização' | 'Referência';
@@ -25,6 +27,7 @@ export type IconeNome =
   | 'diagnostico'
   | 'plano'
   | 'analisador'
+  | 'calendario'
   | 'relatorio';
 
 /** Mapeia o ícone simbólico do catálogo para um glifo disponível em Icon.astro. */
@@ -41,6 +44,7 @@ export const iconeGlifo: Record<IconeNome, string> = {
   diagnostico: 'diagnostico',
   plano: 'layers',
   analisador: 'search',
+  calendario: 'calendar',
   relatorio: 'printer',
 };
 
@@ -54,6 +58,7 @@ export const ferramentas: Ferramenta[] = [
       'Avalie o quanto sua operação está preparada para cadastros, documentos e créditos na transição para o IBS e a CBS.',
     descricao:
       'Doze blocos de verificação cobrindo cadastro de produtos, NCM, CST, cClassTrib, ERP, NF-e, créditos, precificação, margem, caixa, contabilidade e processos internos.',
+    resultado: 'nota de prontidão e lista do que falta preparar',
     icone: 'checklist',
     categoria: 'Reforma',
     tempo: '6 a 10 minutos',
@@ -68,6 +73,7 @@ export const ferramentas: Ferramenta[] = [
       'Responda sete dimensões de gestão e receba um mapa de exposição, prioridades iniciais, plano sugerido e relatório executivo imprimível.',
     descricao:
       'Autoavaliação orientada por margem, caixa, preço, contratos, sistemas, dados e governança, com pontuação de 0 a 21, leitura por dimensão e integração com planos e WhatsApp.',
+    resultado: 'mapa de exposição, prioridades e relatório imprimível',
     icone: 'diagnostico',
     categoria: 'Reforma',
     tempo: '4 a 6 minutos',
@@ -83,6 +89,7 @@ export const ferramentas: Ferramenta[] = [
       'Uma leitura orientativa de oito frentes da rotina fiscal, com pontuação, indicadores e prioridades de atenção.',
     descricao:
       'Avalia cadastro de produtos, SPED, NF-e, ICMS-ST, DIFAL, créditos, divergências e controles internos.',
+    resultado: 'pontuação por frente e prioridades de atenção',
     icone: 'saude',
     categoria: 'Gestão fiscal',
     tempo: '5 a 8 minutos',
@@ -97,6 +104,7 @@ export const ferramentas: Ferramenta[] = [
       'Estime quanto capital de giro pode ficar comprometido com a retenção de tributos no momento do pagamento.',
     descricao:
       'Simulação com premissas editáveis, cenários e análise de sensibilidade sobre receita, vendas B2B e prazo médio de recebimento.',
+    resultado: 'estimativa do caixa comprometido no pagamento',
     icone: 'caixa',
     categoria: 'Financeiro',
     tempo: '3 a 5 minutos',
@@ -104,13 +112,16 @@ export const ferramentas: Ferramenta[] = [
   },
   {
     slug: 'simulador-cbs-ibs-margem',
-    nome: 'Simulador Educativo CBS/IBS e Margem',
-    nomeCurto: 'CBS/IBS e margem',
-    tituloSeo: 'Simulador CBS/IBS e margem de lucro',
+    nome: 'Simulador IBS/CBS — margem e preço',
+    nomeCurto: 'Simulador IBS/CBS',
+    tituloSeo: 'Simulador IBS/CBS: margem e preço',
+    descricaoSeo:
+      'Simulador IBS/CBS gratuito: estime margem e preço com premissas suas e alíquotas de referência oficiais datadas. Estimativa, sem promessa de resultado.',
     resumo:
-      'Compare a margem em dois cenários de carga tributária e veja a variação estimada e o preço necessário para preservar o resultado.',
+      'Estime a margem em dois cenários de carga tributária e veja a variação e o preço necessário para preservar o resultado.',
     descricao:
-      'Simulador com valores informados por você. Não calcula imposto devido nem indica regime tributário.',
+      'Simulação educativa com premissas informadas por você e referências oficiais datadas. Não calcula imposto devido, não indica regime e não promete resultado.',
+    resultado: 'margem nos dois cenários e preço para preservá-la',
     icone: 'simulador',
     categoria: 'Financeiro',
     tempo: '4 a 6 minutos',
@@ -126,6 +137,7 @@ export const ferramentas: Ferramenta[] = [
       'Transforme horas gastas corrigindo erros fiscais em custo mensal e anual estimado.',
     descricao:
       'Considera horas de retrabalho, custo por hora e número de pessoas envolvidas.',
+    resultado: 'custo mensal e anual estimado do retrabalho',
     icone: 'retrabalho',
     categoria: 'Gestão fiscal',
     tempo: '2 a 3 minutos',
@@ -141,6 +153,7 @@ export const ferramentas: Ferramenta[] = [
       'Monte a lista de documentos necessários, marque o que já está pronto e imprima o que falta.',
     descricao:
       'Checklist marcável com XML de NF-e, SPED Fiscal, EFD Contribuições, cadastro de produtos, naturezas de operação, regime tributário, ERP e contatos.',
+    resultado: 'lista do que já tem e do que falta, para imprimir',
     icone: 'documentos',
     categoria: 'Organização',
     tempo: '3 a 5 minutos',
@@ -156,6 +169,7 @@ export const ferramentas: Ferramenta[] = [
       'Identifique os fatores da sua operação que mais aumentam a complexidade fiscal.',
     descricao:
       'Avalia estados de venda, SKUs, devoluções, marketplaces, fornecedores, regimes e operações interestaduais.',
+    resultado: 'os fatores que mais complicam o seu fiscal',
     icone: 'radar',
     categoria: 'Gestão fiscal',
     tempo: '3 a 4 minutos',
@@ -171,6 +185,7 @@ export const ferramentas: Ferramenta[] = [
       'Definições práticas de IBS, CBS, split payment, cClassTrib, DIFAL, ICMS-ST, SPED e outros termos.',
     descricao:
       'Cada termo traz definição, explicação prática, exemplo educativo e relação com a operação da empresa.',
+    resultado: 'o termo explicado em linguagem simples, com fonte',
     icone: 'glossario',
     categoria: 'Referência',
     tempo: 'Consulta livre',
@@ -186,6 +201,7 @@ export const ferramentas: Ferramenta[] = [
       'Prepare a conversa com o fornecedor de ERP e com a equipe fiscal sobre campos, regras e testes.',
     descricao:
       'Checklist de cadastro de produtos, campos tributários, NCM, CST, cClassTrib, regras de entrada e saída, documentos, testes, XML, integrações, relatórios e SPED.',
+    resultado: 'roteiro de campos, regras e testes para o ERP',
     icone: 'erp',
     categoria: 'Reforma',
     tempo: '5 a 8 minutos',
@@ -199,6 +215,7 @@ export const ferramentas: Ferramenta[] = [
       'Organize a preparação em dez etapas, marque o que já avançou e imprima um roteiro com ações, evidências e ferramentas de apoio.',
     descricao:
       'Roteiro com dez etapas de preparação — governança, escopo, classificação fiscal, documentos, ERP, preço, caixa, contratos, conciliação e revisão regulatória — com progresso salvo apenas no navegador.',
+    resultado: 'roteiro em 10 etapas, com o que já avançou',
     icone: 'plano',
     categoria: 'Reforma',
     tempo: '10 a 15 minutos',
@@ -212,6 +229,7 @@ export const ferramentas: Ferramenta[] = [
       'Leia XMLs de NF-e/NFS-e e CSV no próprio navegador e encontre achados estruturais de cadastro com severidade e evidência, sem upload.',
     descricao:
       'Conferência estrutural de chave de acesso, itens, NCM, CFOP, CST/CSOSN, cClassTrib e grupo IBSCBS em XMLs, e de colunas fiscais em CSV. Processamento em memória, sem envio nem alteração do arquivo original.',
+    resultado: 'achados de cadastro nos seus XML/CSV, sem upload',
     icone: 'analisador',
     categoria: 'Gestão fiscal',
     tempo: '3 a 6 minutos',
@@ -225,6 +243,7 @@ export const ferramentas: Ferramenta[] = [
       'Combine diagnóstico guiado, plano de preparação e resumo da análise local em um relatório educativo imprimível de 11 seções.',
     descricao:
       'Documento montado localmente com identificação, sumário executivo, dados fornecidos, leituras por regras, prioridades, origem da informação, limitações, plano 30/60/90 e fontes oficiais.',
+    resultado: 'relatório educativo imprimível em 11 seções',
     icone: 'relatorio',
     categoria: 'Organização',
     tempo: '2 a 4 minutos',
@@ -238,6 +257,7 @@ export const ferramentas: Ferramenta[] = [
       'Reúna referências públicas da Pesquisa Tributária em um dossiê local, organizado e pronto para impressão.',
     descricao:
       'Guarda somente títulos, trechos públicos, origem, links e termos correspondentes escolhidos por você. O dossiê fica neste navegador, não recebe perguntas, arquivos ou dados de clientes e pode ser impresso ou limpo a qualquer momento.',
+    resultado: 'dossiê local das referências que você escolheu',
     icone: 'documentos',
     categoria: 'Organização',
     tempo: 'Consulta livre',
@@ -249,6 +269,7 @@ export const ferramentas: Ferramenta[] = [
     tituloSeo: 'Consulta de CNAE oficial pelo IBGE',
     resumo: 'Localize subclasses CNAE pelo código ou pela descrição da atividade e confira a hierarquia diretamente na classificação pública do IBGE.',
     descricao: 'Busca pelo código ou por palavras da atividade na CNAE oficial do IBGE. A pesquisa textual filtra o catálogo público no navegador; o texto digitado não é enviado ao IBGE. Exibe descrição, hierarquia, notas e atividades relacionadas, sem consultar CNPJ nem dados empresariais.',
+    resultado: 'subclasse CNAE e hierarquia oficial do IBGE',
     icone: 'analisador',
     categoria: 'Referência',
     tempo: '1 minuto',
@@ -260,6 +281,7 @@ export const ferramentas: Ferramenta[] = [
     tituloSeo: 'Checklist Imposto Seletivo 2027 (IS)',
     resumo: 'Organize cadastro, classificação, ERP e testes para os novos campos do Imposto Seletivo na NF-e e NFC-e.',
     descricao: 'Checklist operacional local baseado no IT 2026.004 v1.00 e na NT 2026.013 v1.00. Orienta o mapeamento de NCM/EXTIPI, cClassTribIS, CSTIS, grupos do XML, testes e cronograma. Não substitui a consulta às planilhas oficiais nem classifica produtos automaticamente.',
+    resultado: 'roteiro de cadastro e testes do Imposto Seletivo',
     icone: 'checklist',
     categoria: 'Reforma',
     tempo: '5 a 8 minutos',
@@ -273,9 +295,42 @@ export const ferramentas: Ferramenta[] = [
       'Localize referências tributárias na base WLF e, opcionalmente, pesquise fontes públicas com autorização por consulta.',
     descricao:
       'Pesquisa por palavras-chave na base pública versionada da WLF, com trechos, referências, datas e limitações. A pesquisa externa é separada, opcional e consentida a cada busca. A geração assistida por IA também é opcional e exige consentimento específico; usa somente a pergunta atual e até quatro trechos públicos selecionados da base WLF, sem enviar arquivos, histórico, workspace ou dados de clientes. A resposta pode conter imprecisões, cita as referências utilizadas e exige revisão humana; não emite parecer. XML, CSV e SPED são processados localmente e não são enviados.',
+    resultado: 'trechos com fonte, data e limites de cada referência',
     icone: 'analisador',
     categoria: 'Referência',
     tempo: 'Consulta livre',
+  },
+  {
+    slug: 'calendario-obrigacoes-fiscais',
+    nome: 'Calendário de Obrigações Fiscais Recorrentes',
+    nomeCurto: 'Obrigações fiscais',
+    tituloSeo: 'Calendário de obrigações fiscais',
+    descricaoSeo:
+      'Prazos recorrentes de DAS, DCTFWeb, EFD, eSocial, FGTS e IRPJ/CSLL com regra, base legal e fonte oficial para conferir a data do mês. Grátis.',
+    resumo:
+      'Consulte a regra de prazo das principais obrigações mensais, trimestrais e anuais, com base legal e fonte oficial de cada item.',
+    descricao:
+      'Tabela de prazos recorrentes — DAS/PGDAS-D, eSocial, EFD-Reinf, DCTFWeb, FGTS Digital, PIS/Cofins, IPI, EFD-Contribuições, EFD ICMS/IPI, IRPJ/CSLL, DIRBI, DEFIS, ECD e ECF — filtrável por periodicidade e regime. Mostra a regra, não a data de um ano específico: a data exata deve ser conferida no calendário oficial do mês.',
+    resultado: 'regra de prazo e fonte oficial de cada obrigação',
+    icone: 'calendario',
+    categoria: 'Organização',
+    tempo: 'Consulta livre',
+  },
+  {
+    slug: 'busca-ncm-cclasstrib',
+    nome: 'Busca de NCM e cClassTrib nas Tabelas Oficiais',
+    nomeCurto: 'Busca NCM e cClassTrib',
+    tituloSeo: 'Busca NCM e cClassTrib oficial',
+    descricaoSeo:
+      'Confira se um NCM de 8 dígitos existe na tabela oficial vigente e busque códigos cClassTrib e CST do IBS/CBS pelo código ou pelo nome oficial. Grátis.',
+    resumo:
+      'Confira a existência de um NCM na tabela oficial vigente e localize cClassTrib e CST do IBS/CBS pelo código ou pelo nome oficial.',
+    descricao:
+      'Busca local nas tabelas oficiais já versionadas pela WLF: códigos NCM de 8 dígitos do Portal Único Siscomex (existência e prefixo, sem descrição) e tabela de classificação tributária IBS/CBS com cClassTrib, CST vinculado e nome oficial. Não classifica produto nem escolhe a classificação da operação.',
+    resultado: 'se o NCM existe e o cClassTrib pelo nome oficial',
+    icone: 'analisador',
+    categoria: 'Referência',
+    tempo: '1 minuto',
   },
 ];
 

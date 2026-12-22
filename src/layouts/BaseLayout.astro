@@ -1,12 +1,17 @@
 ---
 import '../styles/global.css';
 import '../styles/paginas.css';
+import '../styles/layout.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFlutuante from '../components/WhatsAppFlutuante.astro';
 import RadarSalvarScript from '../components/RadarSalvarScript.astro';
+import Compartilhar from '../components/Compartilhar.astro';
+import SeloRevisao from '../components/SeloRevisao.astro';
 import SEO from '../components/SEO.astro';
 import { site, redesSociais } from '../config/site';
+import { guias } from '../data/guias';
+import { ferramentas } from '../config/ferramentas';
 import jakartaLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import jakartaLatinExt from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-ext-wght-normal.woff2?url';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
@@ -72,8 +77,11 @@ const organizacao = {
   image: `${site.url}/og-wlf-2026-12.png`,
   founder: {
     '@type': 'Person',
+    '@id': `${site.url}/autor/#autor`,
     name: site.responsavel,
     jobTitle: site.responsavelCargo,
+    identifier: { '@type': 'PropertyValue', name: 'CRC', value: 'MG-132497/O' },
+    url: `${site.url}/autor/`,
     sameAs: [site.linkedin],
   },
   areaServed: [
@@ -114,6 +122,21 @@ const siteSchema = {
 };
 
 const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+
+/**
+ * Confiança e descoberta no fim do conteúdo, derivados da rota para não
+ * duplicar marcação em cada página: selo de revisão e outros guias nos
+ * guias; compartilhar em guias, ferramentas e notícias do Radar (as
+ * notícias já mostram publicação/coleta/verificação no corpo da página).
+ */
+const caminhoAtual = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const guiaAtual = guias.find((guia) => guia.caminho === caminhoAtual);
+const outrosGuias = guiaAtual ? guias.filter((guia) => guia.id !== guiaAtual.id) : [];
+const ehFerramenta = ferramentas.some((ferramenta) => `/ferramentas/${ferramenta.slug}` === caminhoAtual);
+const ehNoticiaRadar =
+  /^\/radar-tributario\/[^/]+$/.test(caminhoAtual) && !caminhoAtual.endsWith('/reuniao');
+const mostrarCompartilhar = Boolean(guiaAtual) || ehFerramenta || ehNoticiaRadar;
+const urlAtual = `${site.url}${caminhoAtual}/`;
 ---
 
 <!doctype html>
@@ -121,6 +144,22 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Segurança compatível com GitHub Pages (22/12/2026): o Pages não deixa
+        definir cabeçalhos HTTP próprios, então o que dá para declarar no
+        HTML vai aqui. Referrer-Policy limita o que vaza para sites externos;
+        a CSP abaixo é deliberadamente compatível com o que o site já usa —
+        scripts/estilos inline do Astro ('unsafe-inline'), beacon do
+        Cloudflare Web Analytics, imagens externas do Radar (https:),
+        conexões https: (Worker do Assistente Fiscal e beacon) e o iframe
+        youtube-nocookie do vídeo semanal. object-src 'none' e base-uri
+        'self' fecham as portas mais perigosas sem quebrar ferramenta, IA
+        ou analytics. frame-ancestors/X-Frame-Options e HSTS não funcionam
+        via meta: dependem de regra de cabeçalho na Cloudflare (painel). */}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me; upgrade-insecure-requests"
+    />
     <meta name="color-scheme" content="light" />
     <link rel="preload" as="font" type="font/woff2" href={jakartaLatin} crossorigin="anonymous" />
     <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin="anonymous" />
@@ -145,9 +184,44 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
     <Header />
     <main id="conteudo" tabindex="-1">
       <slot />
+      {mostrarCompartilhar && (
+        <section class="section" aria-label="Confiança e compartilhamento">
+          <div class="container">
+            {guiaAtual && <SeloRevisao revisao={guiaAtual.revisao} />}
+            {outrosGuias.length > 0 && (
+              <div style="margin-top: 2rem;">
+                <h2>Outros guias abertos</h2>
+                <div class="grid grid-3">
+                  {outrosGuias.map((guia) => (
+                    <a class="card card--hover" href={`${guia.caminho}/`}>
+                      <h3>{guia.titulo}</h3>
+                      <p class="small muted">{guia.subtitulo}</p>
+                    </a>
+                  ))}
+                  <a class="card card--hover" href="/guias/rss.xml">
+                    <h3>Guias por RSS</h3>
+                    <p class="small muted">Receba os guias e revisões no seu leitor de feeds, sem cadastro.</p>
+                  </a>
+                </div>
+              </div>
+            )}
+            <Compartilhar url={urlAtual} titulo={titulo} />
+          </div>
+        </section>
+      )}
     </main>
     <Footer />
     <WhatsAppFlutuante />
     <RadarSalvarScript />
+    <script is:inline>
+      // PWA leve: registra o service worker conservador (páginas sempre da
+      // rede; cache só de assets com hash e da página offline). Falha de
+      // registro nunca quebra a navegação.
+      if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        });
+      }
+    </script>
   </body>
 </html>

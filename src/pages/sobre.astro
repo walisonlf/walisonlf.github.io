@@ -16,18 +16,18 @@ import {
 ---
 
 <BaseLayout
-  titulo="Sobre a WLF | Walison Leopoldino Ferreira"
+  titulo="Sobre Walison Leopoldino Ferreira | WLF Soluções Fiscais"
   tituloCompleto
-  descricao="Conheça a WLF e a trajetória de Walison Leopoldino Ferreira: mais de 15 anos em rotinas fiscais, ICMS, ICMS-ST, DIFAL, PIS/COFINS, SPED e tecnologia."
+  descricao="Analista fiscal sênior com CRC ativo e mais de 15 anos de experiência: ICMS-ST, DIFAL, SPED/EFD, DCTF/ECF, SAP S/4HANA, Tax One e Reforma Tributária."
 >
   <PageHero
     eyebrow="Sobre a WLF"
     titulo="Experiência fiscal com linguagem de gestão."
-    lead="A WLF nasce para aproximar a operação, os sistemas e a decisão. O trabalho de Walison Leopoldino Ferreira, fundador e responsável técnico com CRC ativo e mais de 15 anos de rotina fiscal, combina leitura técnica, priorização e clareza sobre limites — sem transformar complexidade em marketing."
+    lead="A WLF nasce para aproximar a operação, os sistemas e a decisão. O trabalho de Walison Leopoldino Ferreira, analista fiscal sênior, fundador e responsável técnico com CRC ativo e mais de 15 anos de rotina fiscal e tributária, combina leitura técnica, priorização e clareza sobre limites — sem transformar complexidade em marketing."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Sobre' }]}
     meta={[
-      { icone: 'shield', texto: 'CRC ativo — fundador e responsável técnico' },
+      { icone: 'shield', texto: 'CRC MG-132497/O ativo — fundador e responsável técnico' },
       { icone: 'clock', texto: 'Mais de 15 anos de atuação fiscal e tributária' },
       { icone: 'map-pin', texto: 'Contagem, Belo Horizonte e região metropolitana' },
       { icone: 'building', texto: 'Atendimento 100% online para todo o Brasil' },
@@ -35,7 +35,7 @@ import {
   >
     <div class="btn-row">
       <CTAWhatsApp contexto="sobre" rotulo="Falar no WhatsApp" variante="gold" tamanho="lg" />
-      <a class="btn btn--ghost btn--lg" href="/servicos-e-planos">
+      <a class="btn btn--ghost btn--lg" href="/servicos-e-planos/">
         Ver serviços e planos
         <Icon name="arrow-right" size={16} />
       </a>
@@ -49,7 +49,7 @@ import {
           <div>
             <span class="eyebrow">Fundador e responsável técnico</span>
             <h2>{site.responsavel}</h2>
-            <p class="perfil-card__cargo">Consultor fiscal e tributário · CRC ativo</p>
+            <p class="perfil-card__cargo">Analista fiscal sênior · Consultor fiscal e tributário · CRC MG-132497/O</p>
             <p class="perfil-card__local">
               <Icon name="map-pin" size={16} />
               {site.regiao}
@@ -73,7 +73,7 @@ import {
           Em resumo
         </h2>
         <ul class="check-list">
-          <li>Mais de 15 anos em rotinas fiscais e tributárias.</li>
+          <li>Analista fiscal sênior, com mais de 15 anos em rotinas fiscais e tributárias.</li>
           <li>Registro ativo no CRC.</li>
           <li>ICMS, ICMS-ST, DIFAL, PIS/COFINS e benefícios fiscais.</li>
           <li>SPED, EFD, ECD, ECF e DCTF.</li>
@@ -114,6 +114,44 @@ import {
   </section>
 
   <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Autoridade que dá para conferir</span>
+        <h2>Conteúdo aberto, com fonte e data de revisão.</h2>
+        <p class="lead">
+          Antes de contratar qualquer diagnóstico, você pode conferir como a WLF trabalha: guias em
+          linguagem simples, ferramentas gratuitas e monitoramento de fontes oficiais, tudo aberto e
+          sem cadastro.
+        </p>
+      </header>
+
+      <div class="grid grid-3">
+        <a class="card card--hover" href="/guias/">
+          <span class="icon-tile icon-tile--sm"><Icon name="file-text" size={20} /></span>
+          <h3>Guias da Reforma Tributária</h3>
+          <p>IBS e CBS em 2027, split payment e o que muda no lucro presumido, com fontes oficiais e data de revisão.</p>
+        </a>
+        <a class="card card--hover" href="/ferramentas/">
+          <span class="icon-tile icon-tile--sm"><Icon name="calculator" size={20} /></span>
+          <h3>Ferramentas gratuitas</h3>
+          <p>Checklists, simuladores e calculadoras para avaliar prontidão, margem, caixa e cadastro sem enviar dados.</p>
+        </a>
+        <a class="card card--hover" href="/radar-tributario/">
+          <span class="icon-tile icon-tile--sm"><Icon name="rss" size={20} /></span>
+          <h3>Radar Tributário</h3>
+          <p>Publicações oficiais acompanhadas e organizadas por tema, para separar norma vigente de proposta.</p>
+        </a>
+      </div>
+
+      <p class="small muted" style="margin-top: 1.25rem;">
+        Trajetória profissional completa no
+        <a href={site.linkedin} target="_blank" rel="noopener noreferrer me">LinkedIn de Walison Leopoldino Ferreira</a>
+        (linkedin.com/in/walison-ferreira). Página revisada em 22 de dezembro de 2026.
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--ice">
     <div class="container split split--2">
       <div>
         <header class="section-header">
@@ -150,7 +188,7 @@ import {
     </div>
   </section>
 
-  <section class="section section--ice">
+  <section class="section">
     <div class="container split split--aside">
       <div>
         <span class="eyebrow">Transparência</span>
@@ -173,7 +211,7 @@ import {
           <Icon name="whatsapp" size={17} />
           {site.whatsapp.numeroExibicao}
         </a>
-        <a class="btn btn--ghost btn--block" href="/contato" style="margin-top: 0.6rem;">
+        <a class="btn btn--ghost btn--block" href="/contato/" style="margin-top: 0.6rem;">
           Página de contato
           <Icon name="arrow-right" size={16} />
         </a>
@@ -190,7 +228,7 @@ import {
     contexto="sobre"
     rotulo="Falar com a WLF"
     rotuloSecundario="Conhecer os planos"
-    hrefSecundario="/servicos-e-planos"
+    hrefSecundario="/servicos-e-planos/"
   />
 </BaseLayout>
 

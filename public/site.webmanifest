@@ -41,5 +41,45 @@
       "type": "image/png",
       "purpose": "any"
     }
+  ],
+  "id": "/",
+  "scope": "/",
+  "shortcuts": [
+    {
+      "name": "Ferramentas fiscais",
+      "short_name": "Ferramentas",
+      "url": "/ferramentas/",
+      "icons": [
+        {
+          "src": "/icon-192.png?v=2026-12-17",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Calendário de obrigações fiscais",
+      "short_name": "Obrigações",
+      "url": "/ferramentas/calendario-obrigacoes-fiscais/",
+      "icons": [
+        {
+          "src": "/icon-192.png?v=2026-12-17",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Busca NCM e cClassTrib",
+      "short_name": "NCM/cClassTrib",
+      "url": "/ferramentas/busca-ncm-cclasstrib/",
+      "icons": [
+        {
+          "src": "/icon-192.png?v=2026-12-17",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

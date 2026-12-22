@@ -4,6 +4,8 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import CTABand from '../../components/CTABand.astro';
+import AutorAssinado from '../../components/AutorAssinado.astro';
+import { autor, jsonLdAutor } from '../../config/autor';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { site } from '../../config/site';
 import {
@@ -12,8 +14,10 @@ import {
   descricaoStatusVerificacao,
   descricaoVerificacao,
   ehPublicacaoOficial,
+  naturezaConteudoDaNoticia,
   resumoAnaliseExibivel,
   rotuloConfianca,
+  rotuloNaturezaConteudo,
   rotuloNaturezaFonte,
   rotuloStatusVerificacao,
   rotuloVerificacao,
@@ -72,6 +76,7 @@ const {
 } = noticia.data;
 
 const statusVerificacao = statusVerificacaoDaNoticia(noticia.data);
+const naturezaConteudo = naturezaConteudoDaNoticia(noticia.data);
 const ehAnalise = !ehPublicacaoOficial(noticia.data);
 const resumoExibivel = resumoAnaliseExibivel(noticia.data);
 const temQuatroCamadas = Boolean(
@@ -174,17 +179,13 @@ const jsonLd = {
   inLanguage: 'pt-BR',
   url: `${site.url}/radar-tributario/${noticia.id}`,
   isBasedOn: url,
+  // Análise externa: author é o veículo de origem (não apagar a autoria
+  // original) e a curadoria assinada da WLF entra como editor.
+  // Publicação oficial: author é a curadoria assinada da ficha.
   author: ehAnalise
-    ? {
-        '@type': 'Organization',
-        name: orgao,
-        url: origemUrl,
-      }
-    : {
-        '@type': 'Organization',
-        name: site.nome,
-        url: site.url,
-      },
+    ? { '@type': 'Organization', name: orgao, url: origemUrl }
+    : jsonLdAutor,
+  ...(ehAnalise ? { editor: jsonLdAutor } : {}),
   publisher: {
     '@type': 'Organization',
     name: site.nome,
@@ -282,6 +283,17 @@ const jsonLd = {
             são camadas separadas do texto original e não substituem a leitura da fonte.
           </p>
         </div>
+
+        <AutorAssinado
+          papel="Curadoria e organização"
+          publicadoEm={publicadoEm ?? coletadoEm}
+          rotuloPublicacao="Publicação original em"
+          revisadoEm={coletadoEm}
+          rotuloRevisao="Ficha atualizada em"
+          nota={ehAnalise
+            ? `O texto original é de ${orgao} (fonte externa); a assinatura acima é da curadoria da WLF, não da análise. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`
+            : `O texto oficial é de ${orgao}; a assinatura acima é da curadoria e organização da ficha pela WLF. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`}
+        />
 
         <section class:list={['news-bloco', 'news-bloco--oficial', { 'news-bloco--analise': ehAnalise }]}>
           <h2>
@@ -573,11 +585,12 @@ const jsonLd = {
           {ehAnalise ? (
             <p>
               <strong>Autoria do conteúdo:</strong> {orgao} (fonte externa).{' '}
-              <strong>Curadoria e organização:</strong> {site.nome} — {site.responsavel}.
+              <strong>Curadoria e organização:</strong> {autor.nome} — {autor.registro} ({site.nome}).
             </p>
           ) : (
             <p>
-              <strong>Autoria e curadoria:</strong> {site.nome} — {site.responsavel}.
+              <strong>Curadoria e organização:</strong> {autor.nome} — {autor.registro} ({site.nome}).
+              O texto oficial é do órgão de origem.
             </p>
           )}
           <p>
@@ -624,6 +637,14 @@ const jsonLd = {
             <li>
               <Icon name="database" size={15} />
               <span><strong>Natureza da fonte:</strong> {rotuloNaturezaFonte[naturezaFonte]}</span>
+            </li>
+            <li>
+              <Icon name="book" size={15} />
+              <span>
+                <strong>Natureza do conteúdo:</strong> {rotuloNaturezaConteudo[naturezaConteudo]}
+                {naturezaConteudo === 'proposta' &&
+                  ' — ainda depende de aprovação e publicação; não é regra vigente.'}
+              </span>
             </li>
             <li>
               <Icon name="layers" size={15} />
