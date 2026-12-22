@@ -4,6 +4,8 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import CTABand from '../../components/CTABand.astro';
 import CTAWhatsApp from '../../components/CTAWhatsApp.astro';
+import AutorAssinado from '../../components/AutorAssinado.astro';
+import { autor, jsonLdAutor } from '../../config/autor';
 import { getCollection } from 'astro:content';
 import { guias, type Guia } from '../../data/guias';
 import { conteudoGuias, type ConteudoGuia } from '../../data/guias-conteudo';
@@ -58,14 +60,9 @@ const jsonLd = {
   inLanguage: 'pt-BR',
   url,
   mainEntityOfPage: url,
-  datePublished: guia.revisao,
+  datePublished: guia.publicacao,
   dateModified: guia.revisao,
-  author: {
-    '@type': 'Person',
-    name: site.responsavel,
-    jobTitle: site.responsavelCargo,
-    url: `${site.url}/sobre/`,
-  },
+  author: jsonLdAutor,
   publisher: {
     '@type': 'Organization',
     name: site.nome,
@@ -79,7 +76,7 @@ const jsonLd = {
   tituloCompleto
   descricao={descricaoMeta}
   tipo="article"
-  publicadoEm={guia.revisao}
+  publicadoEm={guia.publicacao}
   atualizadoEm={guia.revisao}
   jsonLd={jsonLd}
 >
@@ -94,6 +91,8 @@ const jsonLd = {
       { rotulo: guia.titulo },
     ]}
     meta={[
+      { icone: 'shield', texto: `Por ${autor.nome} — ${autor.registro}` },
+      { icone: 'calendar', texto: `Publicado em ${formatarDataLonga(guia.publicacao)}` },
       { icone: 'refresh', texto: `Revisão editorial: ${dataRevisao}` },
       { icone: 'lock', texto: 'Acesso livre, sem cadastro' },
       { icone: 'printer', texto: 'Pode ser impresso pelo navegador' },
@@ -112,6 +111,8 @@ const jsonLd = {
     <div class="container guia-layout">
       <article class="guia-conteudo">
         <p class="guia-intro">{conteudo.intro}</p>
+
+        <AutorAssinado publicadoEm={guia.publicacao} revisadoEm={guia.revisao} />
 
         {conteudo.secoes.map((secao) => (
           <section class="guia-secao">
@@ -199,8 +200,9 @@ const jsonLd = {
             ))}
           </ul>
           <p class="small muted">
-            Conteúdo revisado em <time datetime={guia.revisao}>{dataRevisao}</time> por
-            {site.responsavel} ({site.nome}). Se você identificar uma inconsistência, informe a WLF
+            Publicado em <time datetime={guia.publicacao}>{formatarDataLonga(guia.publicacao)}</time> e
+            revisado em <time datetime={guia.revisao}>{dataRevisao}</time> por {autor.nome} —{' '}
+            {autor.registro} ({site.nome}). Se você identificar uma inconsistência, informe a WLF
             pelo WhatsApp.
           </p>
         </section>

@@ -1,0 +1,127 @@
+---
+/**
+ * Bloco de autoria assinada (sem foto): nome, registro CRC, data de
+ * publicação e data de revisão visíveis. Usado em guias, Radar e glossário.
+ */
+import Icon from './Icon.astro';
+import { autor } from '../config/autor';
+import { formatarDataLonga } from '../lib/format';
+
+interface Props {
+  /** ISO — data de publicação do conteúdo (ou da fonte, no Radar). */
+  publicadoEm?: string;
+  rotuloPublicacao?: string;
+  /** ISO — data da última revisão editorial/curadoria. */
+  revisadoEm?: string;
+  rotuloRevisao?: string;
+  /** Papel assinado: autor do guia, curadoria do Radar, revisão do glossário. */
+  papel?: string;
+  nota?: string;
+}
+
+const {
+  publicadoEm,
+  rotuloPublicacao = 'Publicado em',
+  revisadoEm,
+  rotuloRevisao = 'Revisado em',
+  papel = 'Autor',
+  nota,
+} = Astro.props;
+---
+
+<aside class="autor-assinado" aria-label="Autoria e datas do conteúdo">
+  <span class="autor-assinado__selo" aria-hidden="true">
+    <Icon name="shield" size={20} />
+  </span>
+  <div class="autor-assinado__corpo">
+    <p class="autor-assinado__nome">
+      {papel}: <a href="/autor/">{autor.nome}</a>
+      <span class="autor-assinado__registro">{autor.registro}</span>
+    </p>
+    <p class="autor-assinado__cargo">{autor.cargo} · WLF Soluções Fiscais · atendimento 100% online</p>
+    <ul class="autor-assinado__datas">
+      {publicadoEm && (
+        <li>
+          <Icon name="calendar" size={14} />
+          {rotuloPublicacao} <time datetime={publicadoEm}>{formatarDataLonga(publicadoEm)}</time>
+        </li>
+      )}
+      {revisadoEm && (
+        <li>
+          <Icon name="refresh" size={14} />
+          {rotuloRevisao} <time datetime={revisadoEm}>{formatarDataLonga(revisadoEm)}</time>
+        </li>
+      )}
+    </ul>
+    {nota && <p class="autor-assinado__nota">{nota}</p>}
+  </div>
+</aside>
+
+<style>
+  .autor-assinado {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    margin: 1.5rem 0;
+    padding: 1rem 1.15rem;
+    background: var(--ice-50, #f7f9fc);
+    border: 1px solid var(--ice-200);
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+  .autor-assinado__selo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--navy-900);
+    color: var(--gold-400);
+  }
+  .autor-assinado__corpo { min-width: 0; }
+  .autor-assinado__nome {
+    margin: 0;
+    font-weight: 700;
+    color: var(--navy-900);
+    line-height: 1.45;
+  }
+  .autor-assinado__nome a { color: var(--navy-900); }
+  .autor-assinado__registro {
+    display: inline-block;
+    margin-left: 0.45rem;
+    padding: 0.08rem 0.5rem;
+    border: 1px solid var(--gold-500);
+    border-radius: var(--radius-full);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .autor-assinado__cargo {
+    margin: 0.2rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-600);
+  }
+  .autor-assinado__datas {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.1rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    font-size: 0.85rem;
+    color: var(--ink-700);
+  }
+  .autor-assinado__datas li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+  }
+  .autor-assinado__nota {
+    margin: 0.5rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--ink-600);
+  }
+</style>
