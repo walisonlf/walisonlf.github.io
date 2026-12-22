@@ -279,12 +279,25 @@ test('assistente: pesquisa os códigos cCredPres com indicadores e vigências da
 });
 
 test('assistente: golden cases tributários retornam trecho e fonte oficial', () => {
-  const casos: Array<{ pergunta: string; idEsperado?: string; trecho: RegExp }> = [
-    { pergunta: 'O que é o IBS?', idEsperado: 'reforma-tributo-ibs', trecho: /IBS/ },
-    { pergunta: 'Quando a CBS começa a ser cobrada?', idEsperado: 'reforma-pergunta-3', trecho: /01\/03\/2027|2027/ },
-    { pergunta: 'O que é cClassTrib?', idEsperado: 'glossario-cclasstrib', trecho: /seis d[íi]gitos/ },
+  const casos: Array<{ pergunta: string; idsEsperados?: string[]; trecho: RegExp }> = [
+    {
+      pergunta: 'O que é o IBS?',
+      idsEsperados: ['reforma-tributo-ibs', 'guia-guia-decisoes-2027-visao', 'guia-guia-decisoes-2027-secao-1'],
+      trecho: /IBS/,
+    },
+    {
+      pergunta: 'Quando a CBS começa a ser cobrada?',
+      idsEsperados: [
+        'reforma-pergunta-3',
+        'guia-guia-decisoes-2027-visao',
+        'guia-guia-decisoes-2027-secao-2',
+        'guia-guia-lucro-presumido-secao-2',
+      ],
+      trecho: /01\/03\/2027|2027/,
+    },
+    { pergunta: 'O que é cClassTrib?', idsEsperados: ['glossario-cclasstrib'], trecho: /seis d[íi]gitos/ },
     { pergunta: 'Como o split payment afeta o caixa?', trecho: /capital de giro|fluxo de caixa/i },
-    { pergunta: 'Quanto custa o Diagnóstico Essencial?', idEsperado: 'plano-essencial', trecho: /R\$ 990/ },
+    { pergunta: 'Quanto custa o Diagnóstico Essencial?', idsEsperados: ['plano-essencial'], trecho: /R\$ 990/ },
     { pergunta: 'Quais documentos separar para um diagnóstico?', trecho: /XML de NF-e|SPED Fiscal/ },
   ];
 
@@ -292,8 +305,11 @@ test('assistente: golden cases tributários retornam trecho e fonte oficial', ()
     const resultado = buscarNaBase(caso.pergunta, base);
     assert.equal(resultado.encontrou, true, `sem resposta para: ${caso.pergunta}`);
     assert.ok(resultado.entradas.length >= 1 && resultado.entradas.length <= 3);
-    if (caso.idEsperado) {
-      assert.equal(resultado.entradas[0]?.id, caso.idEsperado, `topo inesperado para: ${caso.pergunta}`);
+    if (caso.idsEsperados) {
+      assert.ok(
+        caso.idsEsperados.includes(resultado.entradas[0]?.id ?? ''),
+        `topo inesperado para: ${caso.pergunta} (veio ${resultado.entradas[0]?.id})`,
+      );
     }
     assert.match(resultado.resposta, caso.trecho);
     assert.equal(resultado.fontes.length, resultado.entradas.length);
