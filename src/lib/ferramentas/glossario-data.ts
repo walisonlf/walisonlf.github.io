@@ -548,34 +548,6 @@ export const termosGlossario: TermoGlossario[] = [
     fonte: FONTE_RFB,
   },
   {
-    id: 'credito-presumido',
-    termo: 'Crédito presumido',
-    categoria: 'Reforma Tributária',
-    definicao:
-      'Crédito de IBS ou CBS calculado por um percentual ou regra definida em lei, mesmo quando não houve destaque do tributo na compra — por exemplo, em aquisições de quem não recolhe o tributo no regime normal.',
-    pratica:
-      'Não é automático nem vale para toda compra: as hipóteses, os percentuais e as condições estão na LC 214/2025 e na regulamentação, e variam conforme o fornecedor e a operação.',
-    exemplo:
-      'Em hipóteses previstas em lei, a empresa que compra de produtor rural ou de optante pelo Simples Nacional pode ter direito a crédito presumido de CBS/IBS, nos percentuais definidos para o caso.',
-    relacao:
-      'Afeta o custo real de aquisição e a escolha de fornecedores: comparar preço sem considerar o crédito (presumido ou destacado) distorce a margem.',
-    fonte: FONTE_PLANALTO_LC214,
-  },
-  {
-    id: 'regime-especifico',
-    termo: 'Regime específico',
-    categoria: 'Reforma Tributária',
-    definicao:
-      'Conjunto de regras próprias de IBS e CBS para setores ou operações que não seguem o modelo geral — como serviços financeiros, planos de saúde, combustíveis e operações imobiliárias, entre os previstos na LC 214/2025.',
-    pratica:
-      'Cada regime específico define base de cálculo, alíquota, crédito e obrigações do seu jeito. Não dá para aplicar a regra geral da CBS/IBS a um setor com regime próprio sem conferir o capítulo correspondente da lei.',
-    exemplo:
-      'Uma empresa de serviços financeiros não apura CBS/IBS do mesmo modo que uma loja: ela segue o regime específico do setor, com base e créditos próprios.',
-    relacao:
-      'Antes de simular preço ou crédito, a empresa precisa confirmar se a sua atividade está no regime geral, em regime específico ou em tratamento diferenciado.',
-    fonte: FONTE_PLANALTO_LC214,
-  },
-  {
     id: 'aliquota-efetiva',
     termo: 'Alíquota efetiva',
     categoria: 'Tributos',
