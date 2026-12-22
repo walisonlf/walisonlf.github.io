@@ -156,10 +156,19 @@ const faqJsonLd = {
           </li>
         ))}
       </ol>
+    </div>
+  </section>
 
+  <section class="section home-achado">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Resultado do diagnóstico</span>
+        <h2>Como um achado chega até você</h2>
+        <p class="lead">Gravidade, evidência e próximo passo em cada achado — sem lista infinita de erros.</p>
+      </header>
       <div class="home-exemplo" aria-label="Exemplo ilustrativo de como um achado é apresentado">
         <div class="home-exemplo__texto">
-          <h3>Como um achado chega até você</h3>
+          <h3>Exemplo de apresentação</h3>
           <p>
             Nada de lista infinita de erros: cada achado vem com gravidade, evidência e
             próximo passo. Ao lado, um exemplo ilustrativo — sem dados de cliente e sem
@@ -514,8 +523,9 @@ const faqJsonLd = {
     grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     gap: clamp(1.5rem, 4vw, 3.5rem);
     align-items: center;
-    margin-top: clamp(2rem, 4vw, 3rem);
+    margin-top: 0;
   }
+  .home-achado { background: #fff; border-top: 3px solid var(--gold-500); }
   .home-exemplo__texto h3 { margin: 0 0 .6rem; font-size: 1.35rem; }
   .home-exemplo__texto p { color: var(--ink-600); line-height: 1.7; }
   .home-exemplo__inicio strong { color: var(--navy-900); }
@@ -615,6 +625,9 @@ const faqJsonLd = {
   .home-founder__note p { margin: 0; color: var(--ink-600); line-height: 1.65; }
   @media (max-width: 1024px) {
     .home-metodo__etapas { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (max-width: 900px) {
+    .home-exemplo { grid-template-columns: minmax(0,1fr); }
   }
   @media (max-width: 860px) {
     .home-hero-clean__grid { grid-template-columns: minmax(0,1fr); }
