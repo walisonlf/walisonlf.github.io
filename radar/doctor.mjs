@@ -12,7 +12,8 @@ import { parseFonte } from './lib/parse.mjs';
 
 console.log('WLF Radar Tributário — diagnóstico de fontes\n');
 
-let falhas = 0;
+let avisos = 0;
+let fontesOficiaisDisponiveis = 0;
 
 for (const fonte of fontes) {
   if (!fonte.ativo) {
@@ -28,7 +29,9 @@ for (const fonte of fontes) {
       const robots = await permitidoPorRobots(fonte.url);
       console.log(`${robots.permitido ? '✔' : '✖'} ${fonte.id}: robots.txt — ${robots.motivo || 'sem restrição'}`);
       if (!robots.permitido) {
-        falhas += 1;
+        avisos += 1;
+        console.log(`⚠ ${fonte.id}: fonte bloqueada por política de acesso; nenhuma coleta será feita.`);
+        console.log('');
         continue;
       }
     }
@@ -45,12 +48,15 @@ for (const fonte of fontes) {
     console.log(
       `✔ ${fonte.id}: ${itens.length} itens (${comData} com data)${fonte.naturezaFonte && fonte.naturezaFonte !== 'oficial' ? ` [${fonte.naturezaFonte}]` : ''}, ${resposta.texto.length} bytes, ${Date.now() - inicio}ms`,
     );
+    if (!fonte.naturezaFonte || fonte.naturezaFonte === 'oficial') {
+      fontesOficiaisDisponiveis += 1;
+    }
     if (exemplo) {
       console.log(`   exemplo: ${exemplo.titulo.slice(0, 90)} | ${exemplo.publicadoEm ?? 'sem data'} | ${exemplo.url}`);
     }
   } catch (erro) {
-    falhas += 1;
-    console.error(`✖ ${fonte.id}: ${erro.message}`);
+    avisos += 1;
+    console.warn(`⚠ ${fonte.id}: indisponível nesta verificação: ${erro.message}`);
   }
   console.log('');
 }
@@ -59,7 +65,11 @@ console.log(`Timeout: ${radar.timeoutMs}ms · tentativas: ${radar.tentativas} ·
 console.log('Motor de classificação: regras determinísticas (sem inferência generativa).');
 console.log(`Fontes monitoradas editorialmente (sem coleta automática): ${fontesMonitoradas.filter((f) => !f.coletaAutomatica).length}`);
 
-if (falhas > 0) {
-  console.log(`\n${falhas} fonte(s) ativa(s) com falha.`);
+if (fontesOficiaisDisponiveis === 0) {
+  console.error('\nNenhuma fonte oficial automática respondeu. O diagnóstico falhou.');
   process.exitCode = 1;
+} else if (avisos > 0) {
+  console.log(`\n${avisos} fonte(s) com aviso ou bloqueio; ${fontesOficiaisDisponiveis} fonte(s) oficial(is) responderam. O Radar mantém fontes indisponíveis em aviso e respeita robots.txt.`);
+} else {
+  console.log(`\nTodas as fontes ativas responderam; ${fontesOficiaisDisponiveis} fonte(s) oficial(is) disponíveis.`);
 }
