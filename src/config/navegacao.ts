@@ -26,14 +26,9 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Checklists, simuladores e organizadores gratuitos.',
       },
       {
-        rotulo: 'Diagnóstico guiado',
-        href: '/ferramentas/diagnostico-guiado/',
-        descricao: 'Um primeiro mapa de exposição da operação.',
-      },
-      {
-        rotulo: 'Checklist Reforma 2027',
-        href: '/ferramentas/checklist-reforma-2027/',
-        descricao: 'Organize os pontos de preparação.',
+        rotulo: 'Diagnósticos gratuitos',
+        href: '/ferramentas/#diagnosticos',
+        descricao: 'Entrada única: diagnóstico guiado e checklists reunidos, escolha pela pergunta.',
       },
       {
         rotulo: 'Checklist gratuito da Reforma',
@@ -55,6 +50,11 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         rotulo: 'Guias abertos',
         href: '/guias/',
         descricao: 'Conteúdo prático, sem cadastro.',
+      },
+      {
+        rotulo: 'Inteligência fiscal',
+        href: '/central-inteligencia-fiscal/',
+        descricao: 'Materiais por departamento: fiscal, financeiro, comercial, compras e TI/ERP.',
       },
       {
         rotulo: 'Datas da Reforma (calendário)',

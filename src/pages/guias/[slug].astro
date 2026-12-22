@@ -33,7 +33,7 @@ interface Props {
 const { guia, conteudo } = Astro.props;
 const tituloMeta = `${resumir(guia.titulo, 52)} | WLF`;
 const descricaoMeta = resumir(guia.resumo, 158);
-const url = `${site.url}${guia.caminho}`;
+const url = `${site.url}${guia.caminho}/`;
 
 const noticias = await getCollection('noticias');
 const temaGuia = { categorias: guia.categoriasRadar, termos: guia.termosRadar };
@@ -47,7 +47,7 @@ const datasRelacionadas = eventosRelacionados(eventosCalendario, temaGuia, {
   somenteAPartirDe: dataHojeSaoPaulo(),
 });
 const hubRelacionado = hubsPorSlug.get(guia.hub);
-const linkAssistente = `/ferramentas/assistente-fiscal?q=${encodeURIComponent(guia.titulo)}`;
+const linkAssistente = `/ferramentas/assistente-fiscal/?q=${encodeURIComponent(guia.titulo)}`;
 const mensagemWhats = mensagemGuia(guia.titulo);
 
 /**
@@ -124,7 +124,7 @@ const jsonLd = {
     variante="navy"
     trilha={[
       { rotulo: 'Início', href: '/' },
-      { rotulo: 'Guias', href: '/guias' },
+      { rotulo: 'Guias', href: '/guias/' },
       { rotulo: guia.titulo },
     ]}
     meta={[{ icone: 'lock', texto: 'Acesso livre, sem cadastro' }]}
@@ -134,7 +134,7 @@ const jsonLd = {
         <Icon name="printer" size={17} />
         Imprimir guia
       </button>
-      <a class="btn btn--ghost btn--lg" href="/guias">Todos os guias</a>
+      <a class="btn btn--ghost btn--lg" href="/guias/">Todos os guias</a>
     </div>
   </PageHero>
 
@@ -168,7 +168,7 @@ const jsonLd = {
             <ul class="guia-relacionados-lista">
               {atualizacoesRadar.map((noticia) => (
                 <li>
-                  <a href={`/radar-tributario/${noticia.id}`}>{noticia.titulo}</a>
+                  <a href={`/radar-tributario/${noticia.id}/`}>{noticia.titulo}</a>
                   <span class="small muted">
                     {formatarData(noticia.publicadoEm ?? noticia.coletadoEm ?? '')} · {noticia.categoria}
                     {noticia.verificado ? ' · Verificado' : ''}
@@ -182,7 +182,7 @@ const jsonLd = {
               publicações oficiais na página do Radar Tributário.
             </p>
           )}
-          <a class="link-arrow" href="/radar-tributario">
+          <a class="link-arrow" href="/radar-tributario/">
             Acompanhar o Radar Tributário
             <Icon name="arrow-right" size={15} />
           </a>
@@ -194,14 +194,14 @@ const jsonLd = {
             <ul class="guia-relacionados-lista">
               {datasRelacionadas.map((evento) => (
                 <li>
-                  <a href={`/calendario-tributario#${evento.id}`}>
+                  <a href={`/calendario-tributario/#${evento.id}`}>
                     {formatarDataLonga(evento.data)} — {evento.titulo}
                   </a>
                   <span class="small muted">{rotulosStatusCalendario[evento.status]}</span>
                 </li>
               ))}
             </ul>
-            <a class="link-arrow" href="/calendario-tributario">
+            <a class="link-arrow" href="/calendario-tributario/">
               Ver calendário completo e baixar .ics
               <Icon name="calendar" size={15} />
             </a>
@@ -211,7 +211,7 @@ const jsonLd = {
         {hubRelacionado && (
           <p class="small muted guia-hub">
             Este guia faz parte do hub temático
-            <a href={`/hubs/${hubRelacionado.slug}`}>{hubRelacionado.nome}</a>.
+            <a href={`/hubs/${hubRelacionado.slug}/`}>{hubRelacionado.nome}</a>.
           </p>
         )}
 
@@ -280,7 +280,9 @@ const jsonLd = {
           Pesquise o tema com fontes na Pesquisa Tributária gratuita — ou, se a decisão depende
           dos números da sua empresa, veja o escopo do {conteudo.plano.rotulo} e fale com a WLF
           antes de decidir. A primeira conversa serve para entender o contexto, sem formulário
-          longo e sem compromisso.
+          longo e sem compromisso. Veja também
+          <a href="/diagnostico-reforma-2027/">como funciona o diagnóstico fiscal Reforma 2027</a>:
+          etapas, arquivos, prazo e o que você recebe.
         </p>
         <div class="btn-row guia-cta-final__acoes">
           <a class="btn btn--gold btn--lg" href={linkAssistente}>
@@ -300,7 +302,7 @@ const jsonLd = {
           />
         </div>
         <p class="small guia-cta-final__voltar">
-          <a href="/guias">Voltar a todos os guias</a>
+          <a href="/guias/">Voltar a todos os guias</a>
         </p>
       </div>
     </div>

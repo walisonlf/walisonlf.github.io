@@ -31,13 +31,13 @@ const jsonLd = {
   name: 'Calendário Tributário 2026–2033 — WLF Soluções Fiscais',
   description:
     'Datas de referência da Reforma Tributária e obrigações monitoradas, com fonte oficial e exportação em .ics.',
-  url: `${site.url}/calendario-tributario`,
+  url: `${site.url}/calendario-tributario/`,
   numberOfItems: eventos.length,
   itemListElement: eventos.map((evento, indice) => ({
     '@type': 'ListItem',
     position: indice + 1,
     name: evento.titulo,
-    url: `${site.url}/calendario-tributario#${evento.id}`,
+    url: `${site.url}/calendario-tributario/#${evento.id}`,
   })),
 };
 ---
@@ -78,11 +78,11 @@ const jsonLd = {
         <Icon name="download" size={16} />
         Baixar calendário (.ics)
       </a>
-      <a class="btn btn--ghost btn--lg" href="/reforma-tributaria#cronograma">
+      <a class="btn btn--ghost btn--lg" href="/reforma-tributaria/#cronograma">
         <Icon name="clock" size={16} />
         Linha do tempo interativa
       </a>
-      <a class="btn btn--ghost btn--lg" href="/radar-tributario">Radar Tributário</a>
+      <a class="btn btn--ghost btn--lg" href="/radar-tributario/">Radar Tributário</a>
       <a class="btn btn--ghost btn--lg" href="/ferramentas/calendario-obrigacoes-fiscais/">
         Obrigações fiscais recorrentes
       </a>
@@ -219,7 +219,7 @@ const jsonLd = {
                   <span class="sr-only">(abre em nova aba)</span>
                 </a>
                 {noticiaExiste && evento.noticiaSlug && (
-                  <a class="btn btn--ghost btn--sm" href={`/radar-tributario/${evento.noticiaSlug}`}>
+                  <a class="btn btn--ghost btn--sm" href={`/radar-tributario/${evento.noticiaSlug}/`}>
                     Ver publicação no Radar
                     <Icon name="arrow-right" size={14} />
                   </a>
@@ -271,7 +271,7 @@ const jsonLd = {
     contexto="reforma"
     rotulo="Avaliar meu calendário"
     rotuloSecundario="Conhecer os diagnósticos"
-    hrefSecundario="/servicos-e-planos"
+    hrefSecundario="/servicos-e-planos/"
   />
 </BaseLayout>
 

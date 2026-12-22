@@ -156,7 +156,7 @@ const faqJsonLd = {
         </a>
 
         {pesquisa && (
-          <a class="card card--hover destaque-card" href={`/ferramentas/${pesquisa.slug}`}>
+          <a class="card card--hover destaque-card" href={`/ferramentas/${pesquisa.slug}/`}>
             <span class="icon-tile icon-tile--sm">
               <Icon name={iconeGlifo[pesquisa.icone] ?? 'search'} size={20} />
             </span>
@@ -172,7 +172,7 @@ const faqJsonLd = {
         )}
 
         {simulador && (
-          <a class="card card--hover destaque-card" href={`/ferramentas/${simulador.slug}`}>
+          <a class="card card--hover destaque-card" href={`/ferramentas/${simulador.slug}/`}>
             <span class="icon-tile icon-tile--sm">
               <Icon name={iconeGlifo[simulador.icone] ?? 'percent'} size={20} />
             </span>
@@ -252,7 +252,7 @@ const faqJsonLd = {
               {grupo.itens.map((ferramenta) => (
                 <a
                   class="card card--hover tool-index__card"
-                  href={`/ferramentas/${ferramenta.slug}`}
+                  href={`/ferramentas/${ferramenta.slug}/`}
                   data-grupo-card={grupo.id}
                   data-busca-card={`${ferramenta.nome} ${ferramenta.resumo} ${ferramenta.categoria} ${grupo.titulo}`}
                 >
@@ -308,7 +308,7 @@ const faqJsonLd = {
           confira a legislação, a regulamentação e o contexto da sua empresa.
         </p>
         <div class="btn-row" style="margin-top: 0.9rem;">
-          <a class="btn btn--outline btn--sm" href="/reforma-tributaria">
+          <a class="btn btn--outline btn--sm" href="/reforma-tributaria/">
             Ler sobre a Reforma
             <Icon name="arrow-right" size={15} />
           </a>
@@ -323,7 +323,7 @@ const faqJsonLd = {
     contexto="ferramentas"
     rotulo="Falar sobre meu resultado"
     rotuloSecundario="Ver planos"
-    hrefSecundario="/servicos-e-planos"
+    hrefSecundario="/servicos-e-planos/"
   />
 </BaseLayout>
 

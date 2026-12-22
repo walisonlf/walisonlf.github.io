@@ -107,7 +107,7 @@ const jsonLd = {
         <ul class="autor-lista">
           {guias.map((guia) => (
             <li>
-              <a href={guia.caminho}>{guia.titulo}</a>
+              <a href={`${guia.caminho}/`}>{guia.titulo}</a>
               <span class="small muted">
                 Revisão editorial: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
               </span>
