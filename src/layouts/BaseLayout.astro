@@ -3,7 +3,6 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/plus-jakarta-sans';
 import '../styles/global.css';
 import '../styles/paginas.css';
-import '../styles/polimento-final.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import WhatsAppFlutuante from '../components/WhatsAppFlutuante.astro';
@@ -22,7 +21,6 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   publicadoEm?: string;
   atualizadoEm?: string;
-  palavrasChave?: string[];
   tituloCompleto?: boolean;
   bodyClass?: string;
 }
@@ -36,7 +34,6 @@ const {
   jsonLd,
   publicadoEm,
   atualizadoEm,
-  palavrasChave,
   tituloCompleto = false,
   bodyClass = '',
 } = Astro.props;
@@ -57,7 +54,7 @@ const organizacao = {
     '@type': 'ImageObject',
     '@id': `${site.url}/#logo`,
     url: `${site.url}/marca/wlf-logo-completo-2026-12.webp`,
-    contentUrl: `${site.url}/marca/wlf-logo-completo-2026-12.png`,
+    contentUrl: `${site.url}/marca/wlf-logo-completo-2026-12.webp`,
     width: 800,
     height: 800,
     caption: site.nome,
@@ -126,7 +123,6 @@ const jsonLdCompleto = [organizacao, siteSchema, ...(jsonLd ? (Array.isArray(jso
       jsonLd={jsonLdCompleto}
       publicadoEm={publicadoEm}
       atualizadoEm={atualizadoEm}
-      palavrasChave={palavrasChave}
       tituloCompleto={tituloCompleto}
     />
     <slot name="head" />
