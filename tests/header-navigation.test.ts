@@ -37,7 +37,7 @@ test('cabeçalho: navegação móvel mantém controle acessível e fechamento po
 
 test('navegação enxuta (M1): Consultoria, Ferramentas e Radar na frente', () => {
   const nav = ler('src/config/navegacao.ts');
-  const ordem = ['Consultoria', 'Ferramentas', 'Radar Tributário', 'Reforma Tributária', 'Conteúdo', 'Sobre'];
+  const ordem = ['Consultoria', 'Pesquisa Tributária', 'Ferramentas', 'Radar Tributário', 'Conteúdo', 'Sobre'];
   let pos = -1;
   for (const rotulo of ordem) {
     const i = nav.indexOf(`rotulo: '${rotulo}'`);
