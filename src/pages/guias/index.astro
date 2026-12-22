@@ -12,28 +12,28 @@ const faqJsonLd = {
   '@type': 'CollectionPage',
   name: 'Guias abertos WLF',
   description:
-    'Guias práticos e imprimíveis sobre IBS e CBS em 2027, Reforma Tributária no lucro presumido, cadastro fiscal e Split Payment no caixa.',
-  url: `${site.url}/guias/`,
+    'Guias práticos e imprimíveis sobre Reforma Tributária, cadastro fiscal para IBS e CBS e Split Payment no caixa.',
+  url: `${site.url}/guias`,
   inLanguage: 'pt-BR',
   hasPart: guias.map((guia) => ({
     '@type': 'Article',
     headline: guia.titulo,
     description: guia.resumo,
-    url: `${site.url}${guia.caminho}/`,
+    url: `${site.url}${guia.caminho}`,
     dateModified: guia.revisao,
   })),
 };
 ---
 
 <BaseLayout
-  titulo="Guias da Reforma Tributária"
-  descricao="Guias gratuitos e imprimíveis: IBS e CBS em 2027, o que muda no lucro presumido, cadastro fiscal e split payment no caixa. Sem cadastro, com fontes oficiais."
+  titulo="Guias abertos de gestão fiscal"
+  descricao="Guias práticos, gratuitos e imprimíveis sobre decisões para 2027, cadastro fiscal para IBS e CBS e Split Payment no caixa. Sem cadastro e com fontes oficiais."
   jsonLd={faqJsonLd}
 >
   <PageHero
     eyebrow="Guias abertos"
     titulo="Material prático para decidir com clareza — sem cadastro e sem promessa de resultado."
-    lead="Quatro guias em HTML, imprimíveis, com data de revisão e fontes oficiais. Leia no navegador, imprima para levar à reunião ou use como roteiro de autoavaliação."
+    lead="Três guias em HTML, imprimíveis, com data de revisão e fontes oficiais. Leia no navegador, imprima para levar à reunião ou use como roteiro de autoavaliação."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Guias' }]}
     meta={[
@@ -49,9 +49,9 @@ const faqJsonLd = {
         <span class="eyebrow">Biblioteca aberta</span>
         <h2>Comece pelo tema que está na mesa agora.</h2>
         <p class="lead">
-          Cada guia explica o conceito em linguagem simples, separa o que está vigente do que ainda
-          é pendente e conecta com uma ferramenta gratuita e com os planos de diagnóstico. Cada guia
-          também reúne publicações e datas relacionadas e faz parte de um <a href="/hubs/">hub temático</a>.
+          Cada guia explica o conceito em linguagem de gestão, aponta o que observar e conecta com
+          uma ferramenta gratuita e com os planos de diagnóstico. Cada guia também reúne publicações
+          e datas relacionadas e faz parte de um <a href="/hubs">hub temático</a>.
         </p>
       </header>
 
@@ -60,14 +60,14 @@ const faqJsonLd = {
           <article class="card card--gold-top guia-card">
             <span class="badge badge--info">{guia.destaque}</span>
             <h3>
-              <a href={`${guia.caminho}/`}>{guia.titulo}</a>
+              <a href={guia.caminho}>{guia.titulo}</a>
             </h3>
             <p class="guia-card__subtitulo">{guia.subtitulo}</p>
             <p>{guia.resumo}</p>
             <p class="small muted">
               Revisão: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
             </p>
-            <a class="link-arrow" href={`${guia.caminho}/`}>
+            <a class="link-arrow" href={guia.caminho}>
               Abrir guia
               <Icon name="arrow-right" size={15} />
             </a>
@@ -93,17 +93,17 @@ const faqJsonLd = {
         <h2>Ferramentas, segmentos e diagnóstico.</h2>
       </header>
       <div class="grid grid-3">
-        <a class="card card--hover" href="/ferramentas/">
+        <a class="card card--hover" href="/ferramentas">
           <span class="icon-tile icon-tile--sm"><Icon name="calculator" size={20} /></span>
           <h3>Ferramentas gratuitas</h3>
-          <p>Ferramentas para avaliar prontidão, caixa, margem, cadastro, complexidade e organizar a preparação, incluindo o assistente fiscal com fontes.</p>
+          <p>Quatorze ferramentas para avaliar prontidão, caixa, margem, cadastro, complexidade e organizar a preparação, incluindo o assistente fiscal com fontes.</p>
         </a>
-        <a class="card card--hover" href="/segmentos/">
+        <a class="card card--hover" href="/segmentos">
           <span class="icon-tile icon-tile--sm"><Icon name="building" size={20} /></span>
           <h3>Por segmento</h3>
           <p>Dores e impactos da Reforma para indústria, comércio e serviços.</p>
         </a>
-        <a class="card card--hover" href="/precificacao-2027/">
+        <a class="card card--hover" href="/precificacao-2027">
           <span class="icon-tile icon-tile--sm"><Icon name="percent" size={20} /></span>
           <h3>Precificação 2027</h3>
           <p>Como simular margem e preço com premissas explícitas.</p>
@@ -118,7 +118,7 @@ const faqJsonLd = {
     contexto="servicos"
     rotulo="Falar com a WLF"
     rotuloSecundario="Ver planos e escopo"
-    hrefSecundario="/servicos-e-planos/"
+    hrefSecundario="/servicos-e-planos"
   />
 </BaseLayout>
 

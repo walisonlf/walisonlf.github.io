@@ -1,7 +1,7 @@
 export const bioSobre = [
-  'Walison Leopoldino Ferreira é analista fiscal sênior, fundador e responsável técnico da WLF Soluções Fiscais, com registro ativo no CRC. São mais de 15 anos de atuação na área fiscal e tributária — incluindo ICMS-ST, DIFAL, SPED/EFD e os temas da Reforma Tributária —, com experiência em processos fiscais, apuração de tributos, obrigações acessórias e organização de rotinas em ambientes de média e alta complexidade.',
+  'Walison Leopoldino Ferreira é fundador e responsável técnico da WLF Soluções Fiscais e mantém registro ativo no CRC. Com mais de 15 anos de atuação na área fiscal e tributária — incluindo ICMS-ST, DIFAL, SPED/EFD e os temas da Reforma Tributária —, construiu experiência em processos fiscais, apuração de tributos, obrigações acessórias e organização de rotinas em ambientes de média e alta complexidade.',
   'A atuação inclui ICMS, ICMS-ST, DIFAL, PIS/COFINS, benefícios fiscais e atividades relacionadas à importação, além de obrigações como SPED, EFD, ECD, ECF e DCTF. Também envolve conhecimento de SAP S/4HANA como Key User, SAP Fiori e Tax One, aplicado à interface entre a área fiscal e os sistemas corporativos.',
-  'A WLF nasce da percepção de que grande parte dos problemas fiscais não está apenas na legislação, mas na distância entre o que a operação faz, o que o sistema registra e o que a empresa decide. O trabalho é aproximar esses três pontos com análise técnica, priorização e linguagem de gestão, em atendimento 100% online.',
+  'A WLF nasce da percepção de que grande parte dos problemas fiscais não está apenas na legislação, mas na distância entre o que a operação faz, o que o sistema registra e o que a empresa decide. O trabalho é aproximar esses três pontos com análise técnica, priorização e linguagem de gestão.',
 ];
 
 export const competenciasSobre = [
