@@ -14,7 +14,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2026-01-01',
     titulo: 'Ano de teste da Reforma Tributária: CBS e IBS em destaque informativo',
     descricao:
-      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais. Por decisão individual de 21/12/2026, com eficácia imediata e pendente de referendo do Plenário do STF, o período de testes foi estendido a janeiro e fevereiro de 2027, mantendo-se nesse bimestre o regime tributário vigente em 31/12/2026. A cobrança efetiva dos novos tributos foi deslocada para 01/03/2027.',
+      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais. Por decisão individual de 21/12/2026, com eficácia imediata, o período de testes foi estendido a janeiro e fevereiro de 2027, mantendo-se nesse bimestre o regime tributário vigente em 31/12/2026. A cobrança efetiva dos novos tributos foi deslocada para 01/03/2027.',
     categoria: 'Reforma Tributária',
     status: 'regulamentacao',
     fonteNome: 'Receita Federal — Reforma Tributária do Consumo',
@@ -28,11 +28,11 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-01-01',
     titulo: 'Continuidade dos testes e manutenção do regime tributário de 2026',
     descricao:
-      'A decisão individual do ministro Dias Toffoli, de 21/12/2026, homologou acordo com eficácia imediata para manter, em janeiro e fevereiro de 2027, o regime tributário vigente em 31/12/2026: PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. O bimestre será destinado à continuidade dos testes, adaptação dos sistemas e complementação normativa. A decisão foi proferida ad referendum do Plenário do STF; acompanhe o referendo e atos complementares.',
+      'A decisão individual do ministro Dias Toffoli, de 21/12/2026, homologou acordo com eficácia imediata para manter, em janeiro e fevereiro de 2027, o regime tributário vigente em 31/12/2026: PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. O bimestre será destinado à continuidade dos testes, adaptação dos sistemas e complementação normativa. A sessão virtual foi interrompida por pedido de destaque do ministro Flávio Dino; o julgamento seguirá no Plenário presencial, sem data definida. A decisão individual de Toffoli continua eficaz enquanto isso; acompanhe eventual nova deliberação e atos complementares.',
     categoria: 'Reforma Tributária',
     status: 'regulamentacao',
-    fonteNome: 'Agência Brasil — decisão do STF de 21/12/2026',
-    fonteUrl: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/toffoli-homologa-acordo-que-adia-reforma-tributaria-em-dois-meses',
+    fonteNome: 'Agência Brasil e Folha — decisão e andamento processual de 21/12/2026',
+    fonteUrl: 'https://www1.folha.uol.com.br/mercado/2026/12/fux-segue-toffoli-e-vota-por-adiar-reforma-tributaria-para-marco.shtml',
     notaData: 'Marco inicial do bimestre de testes estendido; não representa início de cobrança dos novos tributos.',
     destaque: true,
   },
@@ -41,12 +41,12 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-03-01',
     titulo: 'Início previsto da cobrança efetiva de CBS, IBS e Imposto Seletivo',
     descricao:
-      'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Até 28/02/2027, permanecem exigíveis PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. A decisão tem eficácia imediata, mas foi proferida ad referendum do Plenário do STF; acompanhe o referendo e os atos complementares antes de parametrizar sistemas e apurações.',
+      'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Até 28/02/2027, permanecem exigíveis PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. A decisão individual tem eficácia imediata. Em 21/12/2026, pedido de destaque do ministro Flávio Dino interrompeu a sessão virtual; o julgamento seguirá presencialmente, sem data definida. Segundo a informação pública disponível, a decisão individual continua eficaz; acompanhe a nova deliberação e os atos complementares antes de parametrizar sistemas e apurações.',
     categoria: 'Reforma Tributária',
     status: 'regulamentacao',
-    fonteNome: 'Agência Brasil — homologação de acordo no STF em 21/12/2026',
+    fonteNome: 'Agência Brasil e Folha — homologação e destaque no STF em 21/12/2026',
     fonteUrl: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/toffoli-homologa-acordo-que-adia-reforma-tributaria-em-dois-meses',
-    notaData: 'Data definida em decisão individual com eficácia imediata, pendente de referendo do Plenário do STF.',
+    notaData: 'Data definida em decisão individual com eficácia imediata; sessão virtual interrompida por pedido de destaque em 21/12/2026, com julgamento presencial ainda sem data definida.',
     destaque: true,
   },
   {
@@ -67,7 +67,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-02-02',
     titulo: 'Efeitos do Capítulo IV da Lei 15.588/2026 — Imposto Seletivo',
     descricao:
-      'O art. 40, III, da Lei 15.588/2026 estabelece produção de efeitos do Capítulo IV a partir de 02/02/2027. Separadamente, a decisão individual de 21/12/2026 deslocou para 01/03/2027 a cobrança efetiva do Imposto Seletivo, com eficácia imediata e pendente de referendo do Plenário do STF. Na NF-e/NFC-e, a NT 2026.013 v1.00 prevê campos em produção em 02/02/2027 e regras de validação em 15/03/2027. Vigência legal, cobrança efetiva e cronograma técnico são marcos distintos.',
+      'O art. 40, III, da Lei 15.588/2026 estabelece produção de efeitos do Capítulo IV a partir de 02/02/2027. Separadamente, a decisão individual de 21/12/2026 deslocou para 01/03/2027 a cobrança efetiva do Imposto Seletivo, com eficácia imediata; sessão virtual interrompida por pedido de destaque em 21/12/2026 e julgamento presencial ainda sem data definida. Na NF-e/NFC-e, a NT 2026.013 v1.00 prevê campos em produção em 02/02/2027 e regras de validação em 15/03/2027. Vigência legal, cobrança efetiva e cronograma técnico são marcos distintos.',
     categoria: 'Imposto Seletivo',
     status: 'publicado',
     fonteNome: 'Planalto — Lei 15.588/2026 e Portal Nacional da NF-e — NT 2026.013',
@@ -106,7 +106,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-03-01',
     titulo: 'NFS-e para IBS e CBS: prazo final do escalonamento em 1º de março de 2027',
     descricao:
-      'O escalonamento publicado no Ato Conjunto RFB/CGIBS nº 7/2026 se estende até 1º de março de 2027, a depender da natureza da operação ou do serviço prestado. Esta data trata da obrigação de emissão e do cronograma operacional da NFS-e; não deve ser confundida com a data de início da cobrança efetiva dos novos tributos, deslocada para 01/03/2027 pela decisão individual de 21/12/2026, pendente de referendo do Plenário.',
+      'O escalonamento publicado no Ato Conjunto RFB/CGIBS nº 7/2026 se estende até 1º de março de 2027, a depender da natureza da operação ou do serviço prestado. Esta data trata da obrigação de emissão e do cronograma operacional da NFS-e; não deve ser confundida com a data de início da cobrança efetiva dos novos tributos, deslocada para 01/03/2027 pela decisão individual de 21/12/2026, com julgamento presencial ainda sem data definida.',
     categoria: 'NFS-e',
     status: 'publicado',
     fonteNome: 'Portal Nacional da NFS-e — Notícias',
