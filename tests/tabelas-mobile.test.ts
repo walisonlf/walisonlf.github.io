@@ -35,3 +35,5 @@ test('consultoria redireciona e busca cClassTrib é limitada', () => {
   assert.match(ler('astro.config.mjs'), /'\/consultoria': '\/consultoria-fiscal\/'/);
   assert.match(ler('src/pages/ferramentas/busca-ncm-cclasstrib.astro'), /buscarCClassTrib\(itensCClass, consulta, 50\)/);
 });
+
+// Regressão mobile 22/12/2026.
