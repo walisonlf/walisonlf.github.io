@@ -41,7 +41,7 @@ const ultimaExecucao = statusRadar.ultimaExecucaoOk
     <div>
       <h3 id="transparencia-titulo">Como o Radar coleta e classifica as informações</h3>
       <p class="small muted">
-        A coleta e a classificação são automatizadas por regras determinísticas. O sistema não usa IA generativa e não declara que um resumo foi juridicamente validado. Cada publicação mantém o link da fonte e seu status de confirmação.
+        A gente reúne as publicações oficiais e resume em linguagem simples, sempre com link para a fonte. Antes de decidir, confira a fonte oficial.
       </p>
     </div>
   </header>
@@ -60,8 +60,8 @@ const ultimaExecucao = statusRadar.ultimaExecucaoOk
       <dd>{analises}</dd>
     </div>
     <div>
-      <dt>Revisados por humanos</dt>
-      <dd>{revisados}<span class="small muted"> — revisão registrada item a item, só quando realizada; itens relevantes entram na fila de conferência editorial.</span></dd>
+      <dt>Conferência da WLF</dt>
+      <dd><span class="small muted">Resumo automático com link para a fonte oficial. Item relevante entra na fila de conferência da WLF; confira sempre a fonte antes de decidir.</span></dd>
     </div>
   </dl>
 
@@ -106,7 +106,7 @@ const ultimaExecucao = statusRadar.ultimaExecucaoOk
     </p>
     <p class="small muted">
       {revisados === 0
-        ? 'Nenhum item passou por revisão humana até o momento.'
+        ? 'A conferência humana é registrada item a item, só quando realizada.'
         : revisados + (revisados === 1 ? ' item passou por revisão humana.' : ' itens passaram por revisão humana.')}
       A revisão humana é identificada apenas quando efetivamente realizada.
     </p>

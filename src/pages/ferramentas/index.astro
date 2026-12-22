@@ -115,8 +115,8 @@ const faqJsonLd = {
 >
   <PageHero
     eyebrow="Ferramentas gratuitas"
-    titulo="Ferramentas fiscais gratuitas, sem cadastro."
-    lead={`São ${quantidadeFerramentas} ferramentas: escolha uma pergunta, responda em poucos minutos e saia com um resultado para imprimir. Tudo roda no seu navegador, sem cadastro. Resultado educativo — não é apuração oficial nem promessa de economia.`}
+    titulo="Qual dúvida fiscal você quer resolver agora?"
+    lead={`Preço em 2027, caixa preso no split payment, cadastro bagunçado ou dúvida tributária? São ${quantidadeFerramentas} ferramentas fiscais gratuitas para começar a enxergar o problema, sem cadastro e no seu navegador.`}
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Ferramentas' }]}
     meta={[
@@ -138,14 +138,14 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header">
         <span class="eyebrow">Comece por aqui</span>
-        <h2 id="destaques-titulo">Três caminhos, conforme a sua pergunta</h2>
+        <h2 id="destaques-titulo">Comece pelo problema que está na sua mesa</h2>
       </header>
 
       <div class="destaques-ferramentas">
         <a class="card card--hover destaque-card" href="#diagnosticos">
           <span class="icon-tile icon-tile--sm"><Icon name="diagnostico" size={20} /></span>
           <span class="tool-index__cat">Diagnósticos gratuitos</span>
-          <h3>Entender minha situação</h3>
+          <h3>Não sei onde está o problema</h3>
           <p>
             Checklists e diagnóstico guiado reunidos numa entrada só: escolha pela pergunta e
             saia com nota, prioridades ou mapa de exposição para imprimir.
@@ -161,7 +161,7 @@ const faqJsonLd = {
               <Icon name={iconeGlifo[pesquisa.icone] ?? 'search'} size={20} />
             </span>
             <span class="tool-index__cat">Pesquisa Tributária</span>
-            <h3>Tirar uma dúvida com fonte</h3>
+            <h3>Tenho uma dúvida fiscal</h3>
             <p>{pesquisa.resumo}</p>
             <p class="card-resultado"><strong>Você sai com:</strong> {pesquisa.resultado}.</p>
             <span class="tool-index__meta">
@@ -177,7 +177,7 @@ const faqJsonLd = {
               <Icon name={iconeGlifo[simulador.icone] ?? 'percent'} size={20} />
             </span>
             <span class="tool-index__cat">Simulador IBS/CBS</span>
-            <h3>Simular margem e preço</h3>
+            <h3>Meu preço aguenta 2027?</h3>
             <p>{simulador.resumo}</p>
             <p class="card-resultado"><strong>Você sai com:</strong> {simulador.resultado}.</p>
             <span class="tool-index__meta">
@@ -189,9 +189,7 @@ const faqJsonLd = {
       </div>
 
       <p class="small muted destaques-nota">
-        Ferramentas educativas: os resultados são estimativas e não substituem apuração oficial,
-        análise individualizada ou orientação profissional. Nenhuma ferramenta classifica produto,
-        confirma crédito ou calcula imposto devido.
+Resultado para você enxergar o problema — a conferência nos seus documentos é o diagnóstico.
       </p>
     </div>
   </section>

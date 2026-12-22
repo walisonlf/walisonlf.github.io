@@ -75,11 +75,11 @@ test('status e transparência: deduplicação tem nome próprio e revisão human
 
   const normalizar = (texto: string) => texto.replace(/\s+/g, ' ');
   const transparencia = normalizar(ler('src/components/RadarTransparencia.astro'));
-  assert.ok(transparencia.includes('Revisados por humanos'));
-  assert.ok(transparencia.includes('O sistema não usa IA generativa'));
+  assert.ok(transparencia.includes('Conferência da WLF'));
+  assert.ok(transparencia.includes('resume em linguagem simples'));
   assert.ok(transparencia.includes('classificação de categoria e relevância é automática'));
   assert.ok(transparencia.includes('classificação automática não é revisão humana nem validação jurídica.'));
-  assert.ok(transparencia.includes('Nenhum item passou por revisão humana até o momento.'));
+  assert.ok(transparencia.includes('A conferência humana é registrada item a item'));
 
   const indice = normalizar(ler('src/pages/radar-tributario/index.astro'));
   assert.equal(indice.includes('Radar com revisão humana'), false);

@@ -9,7 +9,6 @@ import ImpactoDimensoes from '../components/ImpactoDimensoes.astro';
 import LinhaTempoReforma from '../components/LinhaTempoReforma.astro';
 import {
   revisaoReforma,
-  resumoReforma,
   tributosReforma,
   impactosReforma,
   publicoReforma,
@@ -39,8 +38,8 @@ const faqJsonLd = {
 >
   <PageHero
     eyebrow="Reforma Tributária do Consumo"
-    titulo="A mudança já chegou ao documento fiscal. A decisão começa antes do imposto."
-    lead={resumoReforma}
+    titulo="A Reforma muda seu preço, seu caixa e seu cadastro."
+    lead="Na prática: muda o imposto na nota, o crédito que sua empresa aproveita, o dinheiro que fica preso no caixa e o preço que você cobra. A WLF mostra o que preparar primeiro, com fonte oficial e sem juridiquês."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Reforma Tributária' }]}
     meta={[
@@ -68,7 +67,7 @@ const faqJsonLd = {
       <div class="split split--wide">
         <div>
           <span class="eyebrow">Entenda em um minuto</span>
-          <h2>Dois tributos novos, um tributo seletivo e uma transição longa.</h2>
+          <h2>O que muda na sua empresa, sem juridiquês.</h2>
           <p class="lead">
             O IBS e a CBS substituem ICMS, ISS, PIS e COFINS. O Imposto Seletivo alcança bens e
             serviços específicos. A transição combina convivência, redução gradual e adaptação de
@@ -91,7 +90,7 @@ const faqJsonLd = {
           </div>
           <div class="stat">
             <span class="stat__valor">2027</span>
-            <span class="stat__rotulo">Cobrança efetiva de CBS, novas alíquotas do IBS e IS prevista para 01/03/2027 por decisão individual de 21/12/2026, com eficácia imediata e pendente de referendo do Plenário do STF. Até 28/02, permanecem os tributos atuais.</span>
+            <span class="stat__rotulo">O que vale hoje: janeiro e fevereiro de 2027 são período de teste; a cobrança nova está prevista para 01/03/2027 e ainda pode mudar por decisão do STF. Até lá, valem os tributos atuais.</span>
           </div>
           <div class="stat">
             <span class="stat__valor">2029–2032</span>
@@ -103,6 +102,21 @@ const faqJsonLd = {
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Comece por aqui</span>
+        <h2>O que você faz segunda-feira</h2>
+        <p class="lead">Não precisa esperar a lei fechar para começar. Três passos práticos:</p>
+      </header>
+      <ol class="check-list" style="max-width:760px;margin:0 auto">
+        <li><strong>Confira o cadastro dos produtos que mais vendem.</strong> Cadastro errado hoje vira imposto errado em 2027.</li>
+        <li><strong>Pergunte ao fornecedor do seu sistema</strong> se ele já está preparando os campos novos da nota — e para quando.</li>
+        <li><strong>Simule seu preço.</strong> Use o simulador gratuito e veja se a margem aguenta; se apertar, o diagnóstico mostra onde ajustar.</li>
+      </ol>
     </div>
   </section>
 
@@ -168,7 +182,7 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header">
         <span class="eyebrow">Impactos na empresa</span>
-        <h2>O que precisa ser revisto — e em que ordem.</h2>
+        <h2>O que revisar primeiro para não travar em 2027.</h2>
         <p class="lead">
           A reforma afeta seis frentes que se conectam. Corrigir apenas o cadastro, sem olhar preço e
           caixa, resolve metade do problema.
@@ -200,7 +214,7 @@ const faqJsonLd = {
       <div>
         <header class="section-header">
           <span class="eyebrow">Quem sente primeiro</span>
-          <h2>Perfis com maior exposição na transição.</h2>
+          <h2>Quem tem mais chance de sentir o problema.</h2>
         </header>
         <div class="stack">
           {publicoReforma.map((publico) => (

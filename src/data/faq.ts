@@ -20,6 +20,21 @@ export const faqHome = [
       'O Diagnóstico Essencial custa R$ 990 e o Diagnóstico Completo Reforma 2027 custa R$ 2.200. A Correção Assistida parte de R$ 3.900. O valor dos R$ 990 do Diagnóstico Essencial é abatido se houver contratação de um plano maior em até 30 dias.',
   },
   {
+    pergunta: 'Já tenho contador. Por que preciso da WLF?',
+    resposta:
+      'Seu contador cuida da rotina: apura, entrega obrigações e mantém a empresa em dia. A WLF faz a revisão que a rotina não deixa ele fazer — procurar cadastro errado, crédito perdido e risco escondido — e entrega o que corrigir primeiro para você e seu contador executarem.',
+  },
+  {
+    pergunta: 'Como pago e quando começa?',
+    resposta:
+      'Primeiro a conversa no WhatsApp, em horário comercial. Depois você recebe por escrito preço, prazo, o que está incluído, pagamento e contrato. Só começa depois que você aprovar. O prazo conta a partir da lista de arquivos completa — a gente confere e avisa o que falta.',
+  },
+  {
+    pergunta: 'Meus arquivos ficam seguros?',
+    resposta:
+      'Você envia só os arquivos da lista combinada, pela internet. Nunca pedimos sua senha nem seu certificado digital. Quem analisa é o responsável técnico identificado, e os arquivos são usados só para o seu diagnóstico.',
+  },
+  {
     pergunta: 'A WLF garante economia tributária?',
     resposta:
       'Não. Nenhum diagnóstico sério promete economia garantida. O trabalho identifica riscos, oportunidades e impactos estimados, sempre com premissas explícitas, para que a empresa decida com informação.',
@@ -37,7 +52,7 @@ export const faqHome = [
   {
     pergunta: 'As ferramentas do site guardam meus dados?',
     resposta:
-      'Não. As ferramentas locais calculam no navegador. No Assistente Fiscal, a busca na base e a leitura de arquivos permanecem locais; a pesquisa externa pode enviar apenas a pergunta atual após autorização própria, e a resposta assistida por IA pode enviar a pergunta atual e até quatro trechos públicos WLF após consentimento separado. Nenhum desses recursos envia arquivos, XML, CSV, SPED, histórico ou dados do workspace. Algumas marcações e respostas podem ficar no armazenamento local e podem ser apagadas; não inclua dados de clientes.',
+      'Sua pergunta não fica salva. Ela só sai do seu navegador se você autorizar, e seus arquivos nunca são enviados pelas ferramentas gratuitas.',
   },
 ];
 
