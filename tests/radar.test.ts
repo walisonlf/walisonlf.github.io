@@ -354,7 +354,7 @@ test('parse: HTML com pares de low-surrogates inválidos não derruba o coletor'
   // não podem provocar RangeError no parser ao ler HTML externo.
   const html = `<article class="noticia">
     <h2><a href="/noticia">Publicação fiscal</a></h2>
-    <p>conteúdo externo \\uDC00\\uDC00</p>
+    <p>conteúdo externo \uDC00\uDC00</p>
   </article>`;
   const itens = parseHtmlNoticias(html, fonteHtml);
   assert.equal(itens.length, 1);
