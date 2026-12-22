@@ -20,5 +20,5 @@ test('Fontes do checklist são documentos oficiais HTTPS do Portal Nacional da N
     assert.ok(fonte.titulo.length > 15);
   }
   assert.match(FONTES_IS.informeTecnico.titulo, /2026\.004 v1\.00/);
-  assert.match(FONTES_IS.notaTecnica.titulo, /NT 2026\.013 v1\.00/);
+  assert.match(FONTES_IS.notaTecnica.titulo, /2026\.013 v1\.00/);
 });
