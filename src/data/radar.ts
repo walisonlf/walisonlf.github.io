@@ -349,11 +349,11 @@ export const fontesMonitoradas: FonteRadar[] = [
     id: 'camara-dados-abertos',
     nome: 'Câmara — Dados Abertos (proposições)',
     url: 'https://dadosabertos.camara.leg.br/',
-    coletaAutomatica: false,
-    uso: 'Consulta de proposta e tramitação',
+    coletaAutomatica: true,
+    uso: 'Proposição fiscal em tramitação (proposta, não norma)',
     verificadoEm: '2026-12-22',
     observacao:
-      'API pública oficial para conferir proposições; proposta nunca é apresentada como norma. Sem dado pessoal.',
+      'Coleta automática server-side pelo Radar, por palavras-chave fiscais fixas; a API não envia CORS para o navegador. Se falhar, o bloco anterior é preservado com a data da última coleta. Proposta nunca é apresentada como norma.',
   },
   {
     id: 'senado-dados-abertos',
@@ -433,6 +433,22 @@ export interface StatusMotorRadar {
   motivo?: string;
 }
 
+export interface ProposicaoFiscalCamara {
+  id: number;
+  rotulo: string;
+  ementa: string;
+  dataApresentacao: string;
+  natureza: 'proposta-em-tramitacao';
+  urlOficial: string;
+}
+
+export interface BlocoProposicoesCamara {
+  atualizadoEm: string | null;
+  fonte: string;
+  natureza: 'proposta-em-tramitacao';
+  itens: ProposicaoFiscalCamara[];
+}
+
 export interface StatusRadar {
   versao: number;
   ultimaTentativa: string | null;
@@ -444,6 +460,7 @@ export interface StatusRadar {
   geracaoExterna?: boolean;
   ia?: StatusMotorRadar;
   fontes: StatusFonte[];
+  proposicoesFiscaisCamara?: BlocoProposicoesCamara;
   aviso: string | null;
 }
 

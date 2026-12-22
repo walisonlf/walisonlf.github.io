@@ -17,6 +17,7 @@ import { classificarItem, itemForaDoRadar, pareceFiscal } from './lib/classify.m
 import { derivarNaturezaConteudo, derivarStatusVerificacao } from './lib/status.mjs';
 import { limparRodapeWordPress } from './lib/limpeza-fonte.mjs';
 import { enriquecerItem } from './lib/enrich.mjs';
+import { coletarProposicoesFiscaisCamara } from './lib/camara-proposicoes.mjs';
 import {
   idNoticia,
   indexarEstado,
@@ -236,6 +237,30 @@ for (const fonte of fontesAtivas) {
   }
 }
 
+// Proposições fiscais da Câmara (Dados Abertos): coleta server-side neste
+// mesmo coletor/workflow, porque a API não envia CORS para o navegador.
+// Falha ou resposta vazia preserva o bloco anterior do status (fallback);
+// proposta em tramitação nunca vira norma nem notícia do Radar.
+let proposicoesFiscaisCamara = statusAnterior.proposicoesFiscaisCamara ?? {
+  atualizadoEm: null,
+  fonte: 'Câmara dos Deputados — Dados Abertos',
+  natureza: 'proposta-em-tramitacao',
+  itens: [],
+};
+if (!filtroFonte || filtroFonte === 'camara-dados-abertos') {
+  try {
+    const coletadas = await coletarProposicoesFiscaisCamara({ baixarFn: baixar, agora });
+    if (coletadas) {
+      proposicoesFiscaisCamara = coletadas;
+      console.log(`✔ camara-dados-abertos: ${coletadas.itens.length} proposição(ões) fiscal(is) em tramitação`);
+    } else {
+      console.log('⚠ camara-dados-abertos: sem resposta válida; bloco anterior preservado.');
+    }
+  } catch (erro) {
+    console.log(`⚠ camara-dados-abertos: ${limparTexto(erro?.message ?? 'falha')} — bloco anterior preservado.`);
+  }
+}
+
 const algumSucesso = resultados.some((resultado) => resultado.ok);
 const todosFalharam = resultados.length > 0 && !algumSucesso;
 const falhas = resultados.filter((resultado) => !resultado.ok);
@@ -275,6 +300,7 @@ const status = {
     motivo: 'Assistente e Radar operam sem inferencia generativa externa.',
   },
   fontes: resultadosStatus,
+  proposicoesFiscaisCamara,
   aviso,
 };
 

@@ -50,6 +50,12 @@ const fontesAutomaticas = statusRadar.fontes;
 const fonteDeAnalise = (id: string) => /conjur|agencia-brasil/i.test(id);
 const fontesAutomaticasOficiais = fontesAutomaticas.filter((fonte) => !fonteDeAnalise(fonte.id));
 const fontesAutomaticasAnalise = fontesAutomaticas.filter((fonte) => fonteDeAnalise(fonte.id));
+const blocoProposicoes = statusRadar.proposicoesFiscaisCamara ?? {
+  atualizadoEm: null,
+  fonte: 'Câmara dos Deputados — Dados Abertos',
+  natureza: 'proposta-em-tramitacao' as const,
+  itens: [],
+};
 const fontesEditoriais = fontesMonitoradas.filter(
   (fonte) => !fonte.coletaAutomatica && (fonte.naturezaFonte ?? 'oficial') === 'oficial',
 );
@@ -382,6 +388,54 @@ const jsonLd = {
           ))}
         </ul>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="proposicoes-fiscais">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Câmara dos Deputados — Dados Abertos</span>
+        <h2>Proposições fiscais em tramitação.</h2>
+        <p class="lead">
+          <strong>Proposta em tramitação — não é norma aprovada.</strong> Estes itens são
+          projetos e proposições sobre reforma tributária, IBS, CBS e imposto seletivo
+          coletados da API oficial de Dados Abertos da Câmara pelo coletor do Radar.
+          Nada aqui cria obrigação, alíquota ou prazo: confira a tramitação no link oficial
+          de cada item.
+        </p>
+        <p class="small muted">
+          {blocoProposicoes.atualizadoEm
+            ? `Última coleta: ${formatarDataHora(blocoProposicoes.atualizadoEm)}. Se a API falhar, esta lista anterior é preservada com esta data.`
+            : 'A primeira coleta automática ainda não foi registrada; use a busca oficial da Câmara enquanto isso.'}
+        </p>
+      </header>
+      {blocoProposicoes.itens.length > 0 ? (
+        <div class="grid grid-3">
+          {blocoProposicoes.itens.map((item) => (
+            <article class="card">
+              <p class="small muted">
+                <span class="badge badge--info">Proposta em tramitação</span>
+                {item.dataApresentacao && <> · apresentada em {item.dataApresentacao}</>}
+              </p>
+              <h3>{item.rotulo}</h3>
+              <p>{item.ementa}</p>
+              <a class="link-arrow" href={item.urlOficial} target="_blank" rel="noopener noreferrer">
+                Tramitação oficial na Câmara
+                <Icon name="external-link" size={14} />
+                <span class="sr-only">(abre em nova aba)</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p>
+          Nenhuma proposição coletada ainda nesta lista.{' '}
+          <a href="https://dadosabertos.camara.leg.br/" target="_blank" rel="noopener noreferrer">
+            Buscar proposições nos Dados Abertos da Câmara
+          </a>{' '}
+          — lembrando: proposta em tramitação não é norma aprovada.
+        </p>
+      )}
     </div>
   </section>
 
