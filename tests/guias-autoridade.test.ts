@@ -32,6 +32,7 @@ test('guias: revisão atual, fontes oficiais e links com barra final', () => {
       `${id}: sem fonte oficial do Planalto`,
     );
     const conteudo = conteudoGuias[id];
+    assert.ok(conteudo, `${id}: conteúdo ausente`);
     assert.ok(conteudo.ferramenta.href.endsWith('/'), `${id}: ferramenta sem barra final`);
     assert.ok(conteudo.plano.href.endsWith('/'), `${id}: plano sem barra final`);
   }
