@@ -723,7 +723,7 @@ body summary:focus-visible,
 body input:focus-visible,
 body select:focus-visible,
 body textarea:focus-visible {
-  outline: 3px solid var(--gold-500);
+  outline: 3px solid var(--gold-600);
   outline-offset: 2px;
   border-radius: 6px;
 }

@@ -359,6 +359,17 @@ const faqJsonLd = {
     line-height: 1.6;
   }
   .home-hero-clean__preco strong { color: #e4c875; }
+  .home-hero-clean__preco a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #e4c875;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .home-hero-clean__preco a:hover { color: #fff; }
   .home-hero-clean__painel {
     padding: clamp(1.3rem, 2.5vw, 2rem);
     border: 1px solid rgba(228,200,117,.35);
@@ -423,9 +434,10 @@ const faqJsonLd = {
     color: #e4c875;
     font-size: .92rem;
     font-weight: 700;
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
-  .home-hero-clean__painel-link:hover { text-decoration: underline; }
+  .home-hero-clean__painel-link:hover { color: #fff; }
   .home-trust { background: #fff; border-bottom: 1px solid var(--ice-200); }
   .home-trust__grid {
     display: grid;
