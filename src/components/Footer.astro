@@ -6,11 +6,13 @@ import { site, anoAtual, redesSociais, perfilPessoal } from '../config/site';
 import { navegacaoRodape } from '../config/navegacao';
 import { urlWhatsApp } from '../lib/whatsapp';
 
-// Rodapé enxuto em três grupos, sem remover nenhuma URL: os itens vêm da
-// configuração de navegação e só os títulos das colunas são renomeados.
+// Rodapé enxuto no celular (22/12/2026): nenhum href removido — os 23 links
+// de navegacaoRodape, as redes, o perfil pessoal, o e-mail e os legais seguem
+// todos aqui. No celular os grupos são <details> fechados; no desktop o
+// script ao final os mantém abertos como colunas.
 const titulosRodape: Record<string, string> = {
   Soluções: 'Serviços',
-  'Ferramentas e conteúdo': 'Grátis e conteúdo',
+  'Ferramentas e conteúdo': 'Grátis',
   Institucional: 'Institucional',
 };
 const gruposRodape = navegacaoRodape.map((grupo) => ({
@@ -36,8 +38,8 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
           />
         </a>
         <p class="footer__resumo">
-          Empresa de consultoria fiscal para Lucro Real e Presumido: levanta, prioriza e
-          corrige, com fontes oficiais. Atendimento 100% online para todo o Brasil.
+          Empresa de consultoria fiscal para Lucro Real e Presumido, com fontes oficiais.
+          Atendimento 100% online para todo o Brasil.
         </p>
         <p class="footer__cnpj">CNPJ {site.cnpj}</p>
         <a
@@ -59,84 +61,70 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
       </div>
 
       {gruposRodape.map((grupo) => (
-        <nav class="footer__coluna" aria-label={grupo.titulo}>
-          <h2 class="footer__titulo">{grupo.titulo}</h2>
-          <ul class="footer__lista">
-            {grupo.itens.map((item) => (
-              <li>
-                <a href={item.href}>{item.rotulo}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <details class="footer__coluna footer__grupo" open>
+          <summary class="footer__titulo footer__grupo-titulo">{grupo.titulo}</summary>
+          <nav aria-label={grupo.titulo}>
+            <ul class="footer__lista">
+              {grupo.itens.map((item) => (
+                <li>
+                  <a href={item.href}>{item.rotulo}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </details>
       ))}
 
-      <div class="footer__coluna footer__canais">
-        <h2 class="footer__titulo">Redes da WLF</h2>
-        <ul class="footer__lista footer__lista--canais">
+      <details class="footer__coluna footer__grupo footer__canais" open>
+        <summary class="footer__titulo footer__grupo-titulo">Redes</summary>
+        <ul class="footer__icones">
           {redesSociais.map((rede) => (
             <li>
               <a
-                class="footer__canal"
+                class="footer__icone"
                 href={rede.href}
                 target="_blank"
                 rel="noopener noreferrer me"
                 aria-label={`${rede.nomeAcessivel} (abre em nova aba)`}
+                title={rede.nome}
               >
-                <Icon name={rede.icone} size={17} />
-                <span class="footer__canal-texto">
-                  <strong>{rede.nome}</strong>
-                  <small>{rede.detalhe}</small>
-                </span>
+                <Icon name={rede.icone} size={20} />
+                <span>{rede.nome}</span>
               </a>
             </li>
           ))}
-        </ul>
-
-        <h3 class="footer__subtitulo">Perfil pessoal</h3>
-        <ul class="footer__lista footer__lista--canais">
           <li>
             <a
-              class="footer__canal"
+              class="footer__icone"
               href={perfilPessoal.href}
               target="_blank"
               rel="noopener noreferrer me"
               aria-label={`${perfilPessoal.nomeAcessivel} (abre em nova aba)`}
+              title={perfilPessoal.nome}
             >
-              <Icon name={perfilPessoal.icone} size={17} />
-              <span class="footer__canal-texto">
-                <strong>{perfilPessoal.nome}</strong>
-                <small>{perfilPessoal.detalhe}</small>
-              </span>
+              <Icon name={perfilPessoal.icone} size={20} />
+              <span>{perfilPessoal.nome}</span>
             </a>
           </li>
         </ul>
-
         {site.email && (
-          <ul class="footer__lista footer__lista--contato">
-            <li>
-              <Icon name="mail" size={17} />
-              <a href={`mailto:${site.email}`}>{site.email}</a>
-            </li>
-          </ul>
+          <p class="footer__email">
+            <Icon name="mail" size={16} />
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </p>
         )}
-      </div>
+      </details>
     </div>
 
     <div class="footer__aviso">
       <p>
-        <strong>Conteúdo informativo.</strong> As informações, ferramentas e publicações deste site
-        têm caráter educativo e não substituem apuração oficial, análise individualizada ou
-        orientação profissional. No Radar Tributário, publicações oficiais e análises jurídicas
-        complementares de fontes externas são identificadas separadamente; verifique sempre a fonte
-        original antes de tomar decisões.
+        <strong>Conteúdo informativo:</strong> não substitui orientação profissional. Confira
+        sempre a fonte original.
       </p>
     </div>
 
     <div class="footer__base">
-      <p>
-        © {anoAtual} {site.nome}. Todos os direitos reservados.
-      </p>
+      <p>© {anoAtual} {site.nome}. Todos os direitos reservados.</p>
       <ul class="footer__legais">
         <li><a href="/politica-de-privacidade/">Política de Privacidade</a></li>
         <li><a href="/termos-de-uso/">Termos de Uso</a></li>
@@ -146,45 +134,70 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
   </div>
 </footer>
 
+<script is:inline>
+  // Grupos do rodapé: fechados no celular, abertos como colunas no desktop.
+  // Roda logo após o rodapé ser lido, antes da pintura, sem piscar.
+  (function () {
+    var desktop = window.matchMedia('(min-width: 1024px)');
+    var sincronizar = function () {
+      document.querySelectorAll('.footer__grupo').forEach(function (grupo) {
+        grupo.open = desktop.matches;
+      });
+    };
+    sincronizar();
+    desktop.addEventListener('change', sincronizar);
+  })();
+</script>
+
 <style>
   .site-footer {
     background: var(--navy-950);
     color: #b7c5d8;
-    padding-top: clamp(2rem, 6vw, 4.5rem);
+    padding-top: 1.75rem;
     font-size: 0.92rem;
     border-top: 1px solid rgba(201, 165, 72, 0.28);
   }
 
-  .footer__topo {
+  .site-footer .footer__topo {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1.5rem 1.25rem;
-    padding-bottom: 1.75rem;
+    gap: 0;
+    padding-bottom: 0.5rem;
+  }
+
+  .footer__marca {
+    padding-bottom: 1.25rem;
   }
 
   .footer__logo {
     display: inline-flex;
     width: fit-content;
     text-decoration: none;
-    margin-bottom: 1.15rem;
-    border-radius: 18px;
+    margin-bottom: 0.75rem;
+    border-radius: 14px;
   }
 
   .footer__logo img {
     display: block;
-    width: 76px;
+    width: 56px;
     height: auto;
     aspect-ratio: 1 / 1;
-    border-radius: 18px;
+    border-radius: 14px;
     box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.65);
   }
 
-  .footer__resumo {
-    max-width: 34ch;
+  .site-footer .footer__resumo {
+    max-width: 46ch;
     color: #a9bacf;
-    font-size: 0.92rem;
-    line-height: 1.65;
-    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    margin: 0 0 0.65rem;
+  }
+
+  .footer__cnpj {
+    margin: 0 0 0.75rem;
+    font-weight: 650;
+    color: #dbe5f1;
   }
 
   .footer__whatsapp {
@@ -194,70 +207,86 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
     align-items: center;
   }
 
-  .footer__cnpj {
-    margin: 0 0 1rem;
-    font-weight: 650;
-    color: #dbe5f1;
+  .site-footer .footer__responsavel {
+    margin: 0.65rem 0 0;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #c3d0e0;
   }
 
-  .footer__responsavel {
-    margin: 0.8rem 0 0;
-    line-height: 1.55;
-  }
-
-  .footer__horario {
-    margin: 0.7rem 0 0;
-    font-size: 0.78rem;
+  .site-footer .footer__horario {
+    margin: 0.3rem 0 0;
+    font-size: 0.8rem;
     line-height: 1.5;
     color: #8fa4be;
   }
 
-  .footer__coluna {
+  .footer__grupo {
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
     min-width: 0;
   }
 
-  .footer__titulo {
+  .site-footer .footer__titulo {
     font-family: var(--font-display);
-    font-size: 0.76rem;
+    font-size: 0.82rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--gold-300);
-    margin: 0 0 0.9rem;
+    margin: 0;
   }
 
-  .footer__subtitulo {
-    font-family: var(--font-display);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #8fa4be;
-    margin: 1.1rem 0 0.35rem;
+  .footer__grupo-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 48px;
+    padding-block: 0.35rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .footer__grupo-titulo::-webkit-details-marker {
+    display: none;
+  }
+
+  .footer__grupo-titulo::after {
+    content: '';
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-right: 2px solid var(--gold-300);
+    border-bottom: 2px solid var(--gold-300);
+    transform: rotate(45deg);
+    transition: transform 0.18s ease;
+  }
+
+  .footer__grupo[open] .footer__grupo-titulo::after {
+    transform: rotate(225deg);
   }
 
   .footer__lista {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 0 0 0.75rem;
     display: grid;
-    gap: 0.1rem;
+    gap: 0;
   }
 
   .footer__lista li {
     margin: 0;
   }
 
-  .footer__lista a,
-  .footer__lista span {
+  .site-footer .footer__lista a {
     display: inline-flex;
-    align-items: flex-start;
-    gap: 0.5rem;
+    align-items: center;
     min-height: 44px;
-    padding: 0.55rem 0;
+    padding: 0.4rem 0;
+    font-size: 0.92rem;
     color: #c3d0e0;
     text-decoration: none;
-    line-height: 1.5;
+    line-height: 1.45;
   }
 
   .footer__lista a:hover {
@@ -265,75 +294,74 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
     text-decoration: underline;
   }
 
-  .footer__lista svg {
-    flex: none;
-    margin-top: 0.2rem;
+  .footer__icones {
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem 0 0.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .footer__icones li {
+    margin: 0;
+  }
+
+  .footer__icone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    min-width: 64px;
+    min-height: 56px;
+    padding: 0.5rem 0.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: #dbe5f1;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .footer__icone svg {
     color: var(--gold-400);
   }
 
-  .footer__lista--canais {
-    gap: 0.15rem;
+  .footer__icone span {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    color: #a9bacf;
   }
 
-  .footer__lista--canais a {
-    align-items: flex-start;
-    min-height: 44px;
-    padding: 0.35rem 0;
-  }
-
-  .footer__lista--canais svg {
-    margin-top: 0.35rem;
-  }
-
-  .footer__canal-texto {
-    display: flex;
-    flex-direction: column;
-    gap: 0.05rem;
-  }
-
-  .footer__canal-texto strong {
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: #dbe5f1;
-  }
-
-  .footer__canal-texto small {
-    font-size: 0.75rem;
-    color: #8fa4be;
-  }
-
-  .footer__lista--canais a:hover .footer__canal-texto strong {
+  .footer__icone:hover {
+    border-color: rgba(201, 165, 72, 0.55);
     color: var(--gold-300);
   }
 
-  .footer__lista--canais a:hover {
-    text-decoration: none;
+  .footer__email {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem;
   }
 
-  .footer__lista--contato {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
-  }
-
-  .footer__lista--contato a {
+  .footer__email a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #c3d0e0;
     overflow-wrap: anywhere;
-  }
-
-  .footer__lista--contato span {
-    color: #b7c5d8;
   }
 
   .footer__aviso {
     border-top: 1px solid rgba(255, 255, 255, 0.09);
-    padding-block: 1.4rem;
+    padding-block: 0.85rem;
   }
 
-  .footer__aviso p {
-    max-width: 100ch;
+  .site-footer .footer__aviso p {
     margin: 0;
     font-size: 0.8rem;
-    line-height: 1.6;
+    line-height: 1.5;
     color: #93a6bd;
   }
 
@@ -341,14 +369,14 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
     color: #c3d0e0;
   }
 
-  .footer__base {
+  .site-footer .footer__base {
     border-top: 1px solid rgba(255, 255, 255, 0.09);
-    /* Espaço para o botão flutuante do WhatsApp não cobrir os links legais. */
-    padding-block: 1.25rem 6.5rem;
+    /* Folga para os botões flutuantes não cobrirem copyright e links legais. */
+    padding-block: 1rem calc(6.5rem + env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    font-size: 0.8rem;
+    gap: 0.35rem;
+    font-size: 0.82rem;
     color: #93a6bd;
   }
 
@@ -360,7 +388,7 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 1.25rem;
+    gap: 0 1.25rem;
     margin: 0;
     padding: 0;
   }
@@ -382,44 +410,65 @@ const gruposRodape = navegacaoRodape.map((grupo) => ({
     text-decoration: underline;
   }
 
-  @media (min-width: 640px) {
-    .footer__base {
-      padding-bottom: 5rem;
-    }
-  }
-
-  @media (max-width: 699px) {
-    .footer__topo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .footer__marca { grid-column: 1 / -1; }
-    .footer__canais { grid-column: 1 / -1; }
-    .footer__lista--canais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .footer__resumo { max-width: none; margin-bottom: .8rem; }
-    .footer__aviso { padding-block: 1rem; }
-  }
-  @media (min-width: 700px) {
-    .footer__topo {
+  @media (min-width: 700px) and (max-width: 1023px) {
+    .site-footer .footer__topo {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.5rem;
     }
 
     .footer__marca {
       grid-column: 1 / -1;
     }
-
-    .footer__base {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
   }
 
   @media (min-width: 1024px) {
-    .footer__topo {
-      grid-template-columns: 1.25fr 0.8fr 0.9fr 0.75fr 1.2fr;
+    .site-footer {
+      padding-top: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .site-footer .footer__topo {
+      grid-template-columns: 1.3fr 0.8fr 0.9fr 0.8fr 1.05fr;
       gap: 2rem;
+      padding-bottom: 2rem;
     }
 
     .footer__marca {
-      grid-column: auto;
+      padding-bottom: 0;
+    }
+
+    .footer__logo img {
+      width: 72px;
+      border-radius: 16px;
+    }
+
+    .footer__grupo {
+      border-top: 0;
+    }
+
+    .footer__grupo-titulo {
+      min-height: 0;
+      padding-block: 0;
+      margin-bottom: 0.9rem;
+      cursor: default;
+    }
+
+    .footer__grupo-titulo::after {
+      display: none;
+    }
+
+    .footer__lista {
+      padding-bottom: 0;
+    }
+
+    .footer__icones {
+      padding-bottom: 0.25rem;
+    }
+
+    .site-footer .footer__base {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: calc(5rem + env(safe-area-inset-bottom));
     }
   }
 </style>

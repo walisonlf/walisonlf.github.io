@@ -86,28 +86,33 @@ const faqJsonLd = {
       </header>
 
       <div class="grid grid-3">
-        {guiasVitrine.map((guia) => (
-          <article class="card card--gold-top guia-card">
-            <span class="badge badge--info">{guia.destaque}</span>
-            <h3>
-              <a href={`${guia.caminho}/`}>{vitrineGuias[guia.id]?.pergunta ?? guia.titulo}</a>
-            </h3>
-            <p class="guia-card__subtitulo">{vitrineGuias[guia.id]?.subtitulo ?? guia.subtitulo}</p>
-            <p class="small muted">
-              Revisão: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
-            </p>
-            <a class="link-arrow" href={`${guia.caminho}/`}>
-              Abrir guia
-              <Icon name="arrow-right" size={15} />
-            </a>
-            {vitrineGuias[guia.id] && (
-              <a class="link-arrow" style="margin-top: 0;" href={vitrineGuias[guia.id].ferramenta.href}>
-                {vitrineGuias[guia.id].ferramenta.rotulo} (grátis)
+        {guiasVitrine.map((guia) => {
+          // Const local: com noUncheckedIndexedAccess, indexar de novo dentro
+          // do JSX perde o narrowing e o astro check acusa TS18048.
+          const vitrine = vitrineGuias[guia.id];
+          return (
+            <article class="card card--gold-top guia-card">
+              <span class="badge badge--info">{guia.destaque}</span>
+              <h3>
+                <a href={`${guia.caminho}/`}>{vitrine?.pergunta ?? guia.titulo}</a>
+              </h3>
+              <p class="guia-card__subtitulo">{vitrine?.subtitulo ?? guia.subtitulo}</p>
+              <p class="small muted">
+                Revisão: <time datetime={guia.revisao}>{formatarDataLonga(guia.revisao)}</time>
+              </p>
+              <a class="link-arrow" href={`${guia.caminho}/`}>
+                Abrir guia
                 <Icon name="arrow-right" size={15} />
               </a>
-            )}
-          </article>
-        ))}
+              {vitrine && (
+                <a class="link-arrow" style="margin-top: 0;" href={vitrine.ferramenta.href}>
+                  {vitrine.ferramenta.rotulo} (grátis)
+                  <Icon name="arrow-right" size={15} />
+                </a>
+              )}
+            </article>
+          );
+        })}
       </div>
 
       <div class="aviso aviso--neutral" role="note" style="margin-top: 2rem;">
