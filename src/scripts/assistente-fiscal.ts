@@ -359,6 +359,11 @@ function iniciarAssistente(): void {
   const limparBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-limpar]');
   const pesquisaEndpoint = raiz.dataset.assistentePesquisaEndpoint ?? '';
   const pesquisaConsentimento = raiz.querySelector<HTMLInputElement>('[data-assistente-pesquisa-consentimento]');
+  const iaEndpoint = raiz.dataset.assistenteIaEndpoint ?? '';
+  const iaConsentimento = raiz.querySelector<HTMLInputElement>('[data-assistente-ia-consentimento]');
+  const iaBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-ia-gerar]');
+  const iaStatus = raiz.querySelector<HTMLElement>('[data-assistente-ia-status]');
+  const iaResultado = raiz.querySelector<HTMLElement>('[data-assistente-ia-resultado]');
   const pesquisaBtn = raiz.querySelector<HTMLButtonElement>('[data-assistente-pesquisar-externo]');
   const pesquisaStatus = raiz.querySelector<HTMLElement>('[data-assistente-pesquisa-status]');
   const pesquisaResultados = raiz.querySelector<HTMLElement>('[data-assistente-pesquisa-resultados]');
@@ -397,6 +402,15 @@ function iniciarAssistente(): void {
   let sequenciaLeituraCsv = 0;
   let sequenciaLeituraSped = 0;
   let controladorPesquisa: AbortController | null = null;
+  let controladorIa: AbortController | null = null;
+  let trechosPublicosIa: Array<{
+    id: string;
+    titulo: string;
+    orgao: string;
+    data: string;
+    url: string;
+    trecho: string;
+  }> = [];
 
   function atualizarContador(): void {
     if (contador) contador.textContent = (campo?.value.length ?? 0) + '/' + LIMITE_TEXTO_USUARIO;
@@ -564,6 +578,145 @@ function iniciarAssistente(): void {
     return quantidade;
   }
 
+  function limparRespostaIa(): void {
+    controladorIa?.abort();
+    controladorIa = null;
+    if (iaConsentimento) iaConsentimento.checked = false;
+    iaResultado?.replaceChildren();
+    if (iaResultado) iaResultado.hidden = true;
+    if (iaStatus) {
+      iaStatus.textContent = '';
+      iaStatus.hidden = true;
+      iaStatus.setAttribute('aria-busy', 'false');
+      iaStatus.classList.remove(
+        'assistente-pesquisa-publica__status--ok',
+        'assistente-pesquisa-publica__status--erro',
+      );
+    }
+    atualizarBotaoIa();
+  }
+
+  function atualizarBotaoIa(): void {
+    if (!iaBtn) return;
+    const pergunta = sanitizarPergunta(campo?.value ?? '');
+    iaBtn.disabled = !iaEndpoint
+      || !iaConsentimento?.checked
+      || !pergunta
+      || pergunta.length > 400
+      || trechosPublicosIa.length === 0;
+  }
+
+  function renderizarRespostaIa(resposta: string, fontes: unknown[], geradoEm: string | null): void {
+    if (!iaResultado) return;
+    iaResultado.replaceChildren();
+    const artigo = elemento('article', 'assistente-ia-resposta');
+    artigo.append(elemento('span', 'assistente-selo assistente-selo--gold', 'Rascunho assistido por IA'));
+    artigo.append(elemento('p', 'assistente-ia-resposta__meta',
+      geradoEm ? 'Gerado em ' + formatarDataHora(geradoEm) + ' · modelo Workers AI' : 'Modelo Workers AI'));
+    const texto = elemento('div', 'assistente-ia-resposta__texto');
+    texto.textContent = resposta;
+    artigo.append(texto);
+    const lista = elemento('div', 'assistente-pesquisa-publica__lista');
+    for (const [indice, valor] of fontes.slice(0, 4).entries()) {
+      if (!valor || typeof valor !== 'object') continue;
+      const fonte = valor as Record<string, unknown>;
+      const titulo = typeof fonte.titulo === 'string' ? fonte.titulo : '';
+      const orgao = typeof fonte.orgao === 'string' ? fonte.orgao : '';
+      const url = typeof fonte.url === 'string' ? fonte.url : '';
+      const data = typeof fonte.data === 'string' ? fonte.data : '';
+      if (!titulo || !orgao || !/^https:\/\//i.test(url)) continue;
+      const item = elemento('article', 'assistente-pesquisa-fonte');
+      item.append(elemento('span', 'assistente-selo assistente-selo--neutral', 'Fonte [' + (indice + 1) + ']'));
+      item.append(elemento('h4', 'assistente-pesquisa-fonte__titulo', titulo));
+      item.append(elemento('p', 'assistente-pesquisa-fonte__origem', orgao));
+      item.append(elemento('p', 'assistente-pesquisa-fonte__data',
+        data ? 'Data da referência: ' + formatarData(data) : 'Data da referência não informada.'));
+      const link = criarLink(url, 'Abrir fonte original', true);
+      if (link) item.append(link);
+      lista.append(item);
+    }
+    if (lista.childElementCount > 0) {
+      artigo.append(elemento('h4', 'assistente-bloco-titulo', 'Fontes enviadas à IA'));
+      artigo.append(lista);
+    }
+    artigo.append(elemento('p', 'assistente-ia-resposta__aviso',
+      'Este texto foi gerado por IA a partir dos trechos acima. Confira o texto integral, a vigência e a aplicação ao caso concreto antes de tomar decisões.'));
+    iaResultado.append(artigo);
+    iaResultado.hidden = false;
+  }
+
+  async function gerarRespostaIa(): Promise<void> {
+    const pergunta = sanitizarPergunta(campo?.value ?? '');
+    if (!iaEndpoint || !iaConsentimento?.checked || !pergunta || pergunta.length > 400 || trechosPublicosIa.length === 0) return;
+
+    // Consentimento de uso único: a marcação é removida antes de iniciar a chamada.
+    iaConsentimento.checked = false;
+    controladorIa?.abort();
+    const controlador = new AbortController();
+    controladorIa = controlador;
+    const temporizador = window.setTimeout(() => controlador.abort(), 45000);
+    atualizarBotaoIa();
+    iaResultado?.replaceChildren();
+    if (iaResultado) iaResultado.hidden = true;
+    if (iaStatus) {
+      iaStatus.textContent = 'Gerando rascunho assistido com a pergunta atual e os trechos públicos selecionados…';
+      iaStatus.hidden = false;
+      iaStatus.setAttribute('aria-busy', 'true');
+      iaStatus.classList.remove('assistente-pesquisa-publica__status--ok', 'assistente-pesquisa-publica__status--erro');
+    }
+
+    try {
+      const resposta = await fetch(iaEndpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          consentimento: true,
+          pergunta,
+          trechos: trechosPublicosIa,
+        }),
+        signal: controlador.signal,
+      });
+      const dados: unknown = await resposta.json().catch(() => null);
+      if (!dados || typeof dados !== 'object') throw new Error('Resposta inválida do serviço de IA.');
+      const objeto = dados as Record<string, unknown>;
+      if (!resposta.ok || objeto.respostaGerada !== true || typeof objeto.resposta !== 'string'
+        || !Array.isArray(objeto.fontes)) {
+        const mensagem = typeof objeto.mensagem === 'string'
+          ? objeto.mensagem
+          : 'Não foi possível gerar a resposta assistida. Tente novamente mais tarde.';
+        throw new Error(mensagem);
+      }
+      const geradoEm = typeof objeto.geradoEm === 'string' && !Number.isNaN(Date.parse(objeto.geradoEm))
+        ? new Date(objeto.geradoEm).toISOString()
+        : null;
+      renderizarRespostaIa(objeto.resposta, objeto.fontes, geradoEm);
+      if (iaStatus) {
+        iaStatus.textContent = typeof objeto.aviso === 'string'
+          ? objeto.aviso
+          : 'Resposta gerada. Revise todas as fontes antes de aplicar.';
+        iaStatus.classList.add('assistente-pesquisa-publica__status--ok');
+        iaStatus.classList.remove('assistente-pesquisa-publica__status--erro');
+      }
+    } catch (erro) {
+      if (controladorIa !== controlador) return;
+      const mensagem = erro instanceof Error && erro.name !== 'AbortError'
+        ? erro.message
+        : 'A geração foi interrompida ou excedeu o tempo limite. Nenhum arquivo ou histórico foi enviado.';
+      if (iaStatus) {
+        iaStatus.textContent = mensagem;
+        iaStatus.classList.add('assistente-pesquisa-publica__status--erro');
+        iaStatus.classList.remove('assistente-pesquisa-publica__status--ok');
+      }
+    } finally {
+      window.clearTimeout(temporizador);
+      if (controladorIa === controlador) {
+        controladorIa = null;
+        if (iaStatus) iaStatus.setAttribute('aria-busy', 'false');
+        atualizarBotaoIa();
+      }
+    }
+  }
+
   function atualizarBotaoPesquisa(): void {
     if (!pesquisaBtn) return;
     const consulta = sanitizarPergunta(campo?.value ?? '');
@@ -579,6 +732,8 @@ function iniciarAssistente(): void {
     controladorPesquisa?.abort();
     controladorPesquisa = null;
     if (pesquisaConsentimento) pesquisaConsentimento.checked = false;
+    trechosPublicosIa = [];
+    limparRespostaIa();
     pesquisaResultados?.replaceChildren();
     if (pesquisaResultados) pesquisaResultados.hidden = true;
     if (pesquisaStatus) {
@@ -688,7 +843,41 @@ function iniciarAssistente(): void {
       return;
     }
 
+    trechosPublicosIa = [];
+    limparRespostaIa();
     const resultado = buscarNaBase(perguntaLimpa, base, { limite: 6 });
+    if (resultado.encontrou) {
+      trechosPublicosIa = resultado.entradas.slice(0, 4).map((entrada) => {
+        const candidata = entrada.fonteOficial?.url ?? entrada.fonteUrl;
+        let url = '';
+        try {
+          const externa = new URL(candidata);
+          const host = externa.hostname.toLowerCase();
+          const dominiosPermitidos = [
+            'gov.br', 'planalto.gov.br', 'confaz.fazenda.gov.br', 'sped.rfb.gov.br',
+            'in.gov.br', 'www8.receita.fazenda.gov.br', 'nfe.fazenda.gov.br', 'siscomex.gov.br',
+            'contabeis.com.br', 'conjur.com.br', 'jota.info', 'migalhas.com.br',
+            'econeteditora.com.br', 'iob.com.br', 'taxgroup.com.br', 'portaltributario.com.br',
+          ];
+          const wlf = host === 'wlfsolucoesfiscais.online' || host === 'www.wlfsolucoesfiscais.online';
+          const permitido = wlf || dominiosPermitidos.some((dominio) => host === dominio || host.endsWith('.' + dominio));
+          if (externa.protocol === 'https:' && permitido) url = externa.href;
+        } catch {
+          url = '';
+        }
+        if (!url) {
+          try { url = new URL(entrada.href, window.location.origin).href; } catch { url = ''; }
+        }
+        return {
+          id: entrada.id,
+          titulo: entrada.titulo,
+          orgao: entrada.fonteOficial?.nome ?? entrada.fonteNome ?? 'Base pública WLF',
+          data: /^\d{4}-\d{2}-\d{2}$/.test(entrada.data) ? entrada.data : 'Data não informada',
+          url,
+          trecho: entrada.texto.slice(0, 1400),
+        };
+      }).filter((entrada) => entrada.url && entrada.trecho.length >= 25);
+    }
     if (resultadoEl) resultadoEl.hidden = false;
     if (ecoEl) ecoEl.textContent = 'Pergunta atual: ' + resultado.pergunta;
     if (respostaEl) {
@@ -712,6 +901,7 @@ function iniciarAssistente(): void {
       whatsappEl.href = urlWhatsAppComTexto(montarMensagemWhatsAppAssistente(resultado.pergunta, resultado.encontrou));
     }
 
+    atualizarBotaoIa();
     if (rolar) resultadoEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
@@ -1250,6 +1440,8 @@ function iniciarAssistente(): void {
 
   function limparTudo(): void {
     controladorPesquisa?.abort();
+    trechosPublicosIa = [];
+    limparRespostaIa();
     if (pesquisaConsentimento) pesquisaConsentimento.checked = false;
     pesquisaResultados?.replaceChildren();
     if (pesquisaResultados) pesquisaResultados.hidden = true;
@@ -1396,6 +1588,8 @@ function iniciarAssistente(): void {
   });
   pesquisaConsentimento?.addEventListener('change', atualizarBotaoPesquisa);
   pesquisaBtn?.addEventListener('click', () => { void pesquisarFontesPublicas(); });
+  iaConsentimento?.addEventListener('change', atualizarBotaoIa);
+  iaBtn?.addEventListener('click', () => { void gerarRespostaIa(); });
   raiz.querySelectorAll<HTMLButtonElement>('[data-assistente-resultado-filtro]').forEach((botao) => {
     botao.addEventListener('click', () => aplicarFiltroResultados(botao.dataset.assistenteResultadoFiltro ?? 'todas'));
   });
@@ -1472,6 +1666,7 @@ function iniciarAssistente(): void {
 
   atualizarContador();
   atualizarBotaoPesquisa();
+  atualizarBotaoIa();
   renderizarWorkspace();
 
   try {

@@ -20,7 +20,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
     meta={[
       { icone: 'file-text', texto: 'Condições claras e sem letras miúdas' },
       { icone: 'shield', texto: 'Conteúdo educativo, não orientação individual' },
-      { icone: 'refresh', texto: 'Última atualização: 18/12/2026' },
+      { icone: 'refresh', texto: 'Última atualização: 21/12/2026' },
     ]}
   />
 
@@ -57,14 +57,20 @@ import { urlWhatsApp } from '../lib/whatsapp';
         <p>
           As ferramentas disponibilizadas no site são educativas, gratuitas e calculam no próprio
           navegador. Elas não exigem cadastro. No Assistente Fiscal, a consulta rápida usa a base
-          própria WLF no navegador. O Assistente não oferece geração de respostas por IA. Há uma pesquisa pública
-          externa separada, opcional e sem geração de parecer: somente após marcar a autorização e
-          clicar no botão, o texto da pergunta atual é enviado ao Worker da WLF e ao DuckDuckGo; o
-          Worker pode consultar páginas públicas HTTPS de domínios oficiais e técnicos permitidos.
-          O recurso não envia histórico, XML, CSV ou SPED, e o envio é limitado a 400 caracteres
-          sem padrões reconhecíveis de dados pessoais. A detecção não cobre todo nome ou texto
-          confidencial; não inclua informações de clientes. Resultados são links e trechos para
-          conferência, não orientação fiscal individualizada. A leitura de arquivos permanece local.
+          pública WLF no próprio navegador. Há dois recursos externos independentes, opcionais e
+          sujeitos a autorizações separadas, não pré-marcadas e de uso único. A pesquisa pública envia
+          ao Worker WLF somente a pergunta atual, com até 400 caracteres, para localizar fontes no
+          índice DuckDuckGo e em domínios HTTPS permitidos. A resposta assistida por IA envia ao
+          Worker somente a pergunta atual e até quatro trechos públicos selecionados da base WLF
+          (até 1.400 caracteres por trecho e 6.200 caracteres no conjunto) para processamento pelo
+          Cloudflare Workers AI. A IA organiza um rascunho com referências, mas pode cometer erros,
+          omitir contexto ou citar incorretamente; não é parecer, apuração oficial nem validação
+          fiscal. Confira as fontes originais, a vigência e a aplicação ao caso concreto com um
+          profissional responsável. Nenhum dos dois recursos recebe XML, CSV, SPED, arquivos,
+          histórico de conversa, dados do workspace ou dados internos de clientes. O Worker rejeita
+          campos adicionais e padrões reconhecíveis de dados pessoais, mas esses filtros não
+          identificam todo nome, dado pessoal ou texto confidencial; não inclua informações de
+          clientes. A leitura dos arquivos permanece local no navegador.
           Ao usar as ferramentas, você entende que:
         </p>
         <ul>
@@ -78,8 +84,14 @@ import { urlWhatsApp } from '../lib/whatsapp';
           Algumas ferramentas podem salvar marcações no armazenamento local do navegador. Esses dados
           permanecem no seu dispositivo e podem ser apagados por você a qualquer momento. O Analisador
           Fiscal lê os arquivos selecionados localmente no navegador, sem enviá-los ao servidor da WLF.
-          A consulta local e as leituras de XML permanecem no navegador. Somente a pesquisa pública externa, quando autorizada, envia o texto da pergunta atual ao Worker e ao índice de busca. Não inclua
-          informações pessoais ou confidenciais nos campos de texto livre mesmo no modo local.
+          A consulta local, o XML, o CSV e o SPED permanecem no navegador. Somente os recursos
+          externos consentidos enviam dados: a pesquisa pública envia a pergunta atual; a geração
+          assistida envia a pergunta atual e até quatro trechos públicos selecionados da base WLF.
+          A autorização da pesquisa não autoriza a IA, nem o contrário. Cada uso exige marcação e
+          clique próprios. A WLF não controla os registros técnicos, a disponibilidade ou as práticas
+          de retenção da infraestrutura da Cloudflare e dos serviços externos; consulte as políticas
+          desses provedores. Não inclua informações pessoais ou confidenciais nos campos de texto
+          livre, mesmo no modo local.
         </p>
 
         <h2>4. Radar Tributário</h2>
@@ -187,7 +199,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
         </p>
 
         <p class="legal__atualizacao">
-          <Icon name="refresh" size={14} /> Última atualização: 18 de dezembro de 2026. Este documento
+          <Icon name="refresh" size={14} /> Última atualização: 21 de dezembro de 2026. Este documento
           é informativo e não substitui orientação jurídica específica.
         </p>
       </article>

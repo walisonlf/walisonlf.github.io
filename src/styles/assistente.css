@@ -1594,3 +1594,34 @@
     text-decoration: none;
   }
 }
+
+/* Resposta assistida: texto sempre exibido como conteúdo simples, nunca como HTML. */
+.assistente-ia-resposta {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+}
+
+.assistente-ia-resposta__meta,
+.assistente-ia-resposta__aviso {
+  margin: 0;
+  color: var(--ink-500);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.assistente-ia-resposta__texto {
+  color: var(--ink-700, var(--ink-500));
+  font-size: 0.9rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistente-ia-resposta__aviso {
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--line);
+}

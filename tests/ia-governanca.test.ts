@@ -33,23 +33,31 @@ test('Radar agendado coleta fontes sem segredos, modelo ou inferência externa',
   assert.deepEqual(Object.keys(RADAR_STATUS.ia ?? {}).sort(), ['habilitada', 'motivo', 'verificacaoAtiva'].sort());
 });
 
-test('Worker de produção oferece somente pesquisa autorizada e segura', () => {
+test('Worker oferece pesquisa e IA em rotas separadas, ambas protegidas por consentimento', () => {
   assert.match(WRANGLER, /WEB_SEARCH_ENABLED = "true"/);
+  assert.match(WRANGLER, /AI_ENABLED = "true"/);
+  assert.match(WRANGLER, /binding = "AI"/);
   assert.match(WRANGLER, /WLF_RATE_LIMITER/);
-  assert.doesNotMatch(WRANGLER, /binding.*AI|AI_API_KEY|AI_MODEL|AI_PROVIDER|AI_PUBLIC_ENABLED/i);
   assert.match(HANDLER, /pathname !== '\/pesquisar'/);
+  assert.match(HANDLER, /responder-ia/);
   assert.match(HANDLER, /REQUIRE_DURABLE_RATE_LIMITER/);
   assert.match(HANDLER, /consulta_com_dado_pessoal/);
   assert.match(HANDLER, /lerCorpoLimitado/);
   assert.match(HANDLER, /tipo_de_conteudo_nao_suportado/);
-  assert.doesNotMatch(HANDLER, /env\.AI\.run|AI_API_KEY|AI_PROVIDER|AI_MODEL|chat\/completions|__ai_smoke/);
-  assert.match(RATE_LIMITER, /new Set\(\['pesquisa'\]\)/);
+  assert.match(HANDLER, /gerarRespostaAssistida/);
+  assert.match(RATE_LIMITER, /assistente-ia/);
+  assert.match(RATE_LIMITER, /assistente-ia-dia/);
   assert.doesNotMatch(WORKER_WORKFLOW, /live-ai|live-assistant/);
   assert.match(WORKER_WORKFLOW, /worker-privacy-smoke/);
-  assert.doesNotMatch(CLIENT, /montarPayloadIA|validarRespostaIA|PUBLIC_IA_ENDPOINT/);
-  assert.doesNotMatch(PUBLIC_PAGE, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|data-assistente-ia|Gerar análise técnica com IA/);
-  assert.doesNotMatch(PUBLIC_SCRIPT, /iaEndpoint|gerarRespostaIA|data-assistente-ia|chat\/completions|Workers AI/);
-  assert.doesNotMatch(SITE_WORKFLOW, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT/);
+  assert.doesNotMatch(CLIENT, /fetch\(|chat\/completions|PUBLIC_IA_ENDPOINT|Workers AI/);
+  assert.match(PUBLIC_PAGE, /data-assistente-ia-consentimento/);
+  assert.match(PUBLIC_PAGE, /data-assistente-ia-endpoint/);
+  assert.match(PUBLIC_SCRIPT, /iaConsentimento\?\.checked/);
+  assert.match(PUBLIC_SCRIPT, /iaEndpoint/);
+  assert.match(PUBLIC_SCRIPT, /trechos: trechosPublicosIa/);
+  assert.match(PUBLIC_SCRIPT, /consentimento: true/);
+  assert.match(PUBLIC_SCRIPT, /iaConsentimento\.checked = false/);
+  assert.match(SITE_WORKFLOW, /PUBLIC_IA_ENDPOINT/);
 });
 
 test('Radar automático mantém PR humano e não publica alterações diretamente em main', () => {

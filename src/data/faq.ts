@@ -37,7 +37,7 @@ export const faqHome = [
   {
     pergunta: 'As ferramentas do site guardam meus dados?',
     resposta:
-      'Não. As ferramentas calculam no próprio navegador e não enviam os valores digitados para servidores da WLF. Algumas ferramentas podem salvar marcações, respostas, status ou um resumo agregado apenas no armazenamento local do seu navegador, sempre com opção de limpar; o conteúdo de arquivos XML/CSV não é armazenado.',
+      'Não. As ferramentas locais calculam no navegador. No Assistente Fiscal, a busca na base e a leitura de arquivos permanecem locais; a pesquisa externa pode enviar apenas a pergunta atual após autorização própria, e a resposta assistida por IA pode enviar a pergunta atual e até quatro trechos públicos WLF após consentimento separado. Nenhum desses recursos envia arquivos, XML, CSV, SPED, histórico ou dados do workspace. Algumas marcações e respostas podem ficar no armazenamento local e podem ser apagadas; não inclua dados de clientes.',
   },
 ];
 

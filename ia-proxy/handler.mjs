@@ -1,8 +1,9 @@
 /**
- * WLF Assistente Fiscal — Worker exclusivo de pesquisa pública autorizada.
- * Não existe rota generativa, integração com modelo, provedor ou chave de IA.
+ * WLF Assistente Fiscal — pesquisa pública consentida e resposta assistida por IA.
+ * A IA recebe somente a pergunta atual e até quatro trechos públicos WLF selecionados.
  */
 import { classificarUrl, pesquisarFontesOficiais } from './search.mjs';
+import { gerarRespostaAssistida } from './generation.mjs';
 
 function json(status, body, headers = {}) {
   return new Response(JSON.stringify(body), {
@@ -67,6 +68,61 @@ function contemDadoPessoal(value) {
     || digits.length >= 11;
 }
 
+function limparTextoPublico(value, limite) {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, limite);
+}
+
+function validarTrechosPublicos(value) {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 4) {
+    return { ok: false, mensagem: 'Selecione de 1 a 4 trechos públicos da base WLF.' };
+  }
+  const trechos = [];
+  const vistos = new Set();
+  let total = 0;
+  for (const item of value) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)
+      || Object.keys(item).sort().join(',') !== 'data,id,orgao,titulo,trecho,url') {
+      return { ok: false, mensagem: 'Cada trecho deve conter somente origem, data, título, URL e texto público.' };
+    }
+    const id = limparTextoPublico(item.id, 100);
+    const titulo = limparTextoPublico(item.titulo, 180);
+    const orgao = limparTextoPublico(item.orgao, 120);
+    const data = limparTextoPublico(item.data, 24);
+    const trecho = limparTextoPublico(item.trecho, 1400);
+    let url = '';
+    try {
+      const parsed = new URL(String(item.url ?? ''));
+      if (parsed.protocol !== 'https:' || parsed.username || parsed.password || (parsed.port && parsed.port !== '443')) throw new Error('protocol');
+      const host = parsed.hostname.toLowerCase();
+      const wlf = host === 'wlfsolucoesfiscais.online' || host === 'www.wlfsolucoesfiscais.online';
+      const externa = classificarUrl(parsed.href);
+      if (!wlf && (!externa || externa.url !== parsed.href)) throw new Error('domain');
+      url = parsed.href;
+    } catch {
+      return { ok: false, mensagem: 'Cada trecho precisa apontar para uma página pública WLF ou fonte permitida.' };
+    }
+    if (!id || !titulo || !orgao || !trecho || trecho.length < 25
+      || (!/^\d{4}-\d{2}-\d{2}$/.test(data) && data !== 'Data não informada')) {
+      return { ok: false, mensagem: 'Um dos trechos está incompleto ou contém data inválida.' };
+    }
+    if (contemDadoPessoal(id + ' ' + titulo + ' ' + orgao + ' ' + trecho)) {
+      return { ok: false, mensagem: 'Um trecho contém identificador pessoal reconhecível e não pode ser enviado à IA.' };
+    }
+    if (vistos.has(id)) return { ok: false, mensagem: 'Há trechos duplicados na seleção.' };
+    vistos.add(id);
+    total += titulo.length + orgao.length + data.length + trecho.length;
+    trechos.push({ id, titulo, orgao, data, url, trecho });
+  }
+  if (total > 6200) return { ok: false, mensagem: 'A seleção excede o limite de conteúdo público permitido.' };
+  return { ok: true, trechos };
+}
+
 function criarLimitadorLocal({ agora = Date.now, porCliente = 4, global = 30 } = {}) {
   const clientes = new Map();
   const total = [];
@@ -96,22 +152,22 @@ function ipCliente(request) {
   return (request.headers.get('cf-connecting-ip') || 'anon').slice(0, 80);
 }
 
-async function limitar({ request, env, agora, cryptoImpl, limitadorLocal }) {
+async function limitar({ request, env, agora, cryptoImpl, limitadorLocal, route = 'pesquisa', porCliente = 4, global = 30, windowMs = 60000 }) {
   const namespace = env.WLF_RATE_LIMITER;
   const required = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
   if (!namespace || typeof namespace.idFromName !== 'function' || typeof namespace.get !== 'function') {
     if (required) return { allowed: false, unavailable: true };
-    return limitadorLocal(ipCliente(request));
+    return limitadorLocal(route + ':' + ipCliente(request));
   }
   try {
     const key = await sha256(ipCliente(request), cryptoImpl);
     const consume = async (name, limit) => {
       const stub = namespace.get(namespace.idFromName(name));
-      return stub.consume({ route: 'pesquisa', now: agora(), windowMs: 60000, limit });
+      return stub.consume({ route, now: agora(), windowMs, limit });
     };
-    const client = await consume('v1:pesquisa:cliente:' + key, 4);
+    const client = await consume('v1:' + route + ':cliente:' + key, porCliente);
     if (!client?.allowed) return { allowed: false, retryAfter: client?.retryAfter ?? 60 };
-    const all = await consume('v1:pesquisa:global', 30);
+    const all = await consume('v1:' + route + ':global', global);
     if (!all?.allowed) return { allowed: false, retryAfter: all?.retryAfter ?? 60 };
     return { allowed: true };
   } catch {
@@ -129,7 +185,7 @@ export function criarHandler({
 } = {}) {
   return async function handler(request) {
     const pathname = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
-    if (pathname !== '/pesquisar') return json(404, { erro: 'nao_encontrado' });
+    if (pathname !== '/pesquisar' && pathname !== '/responder-ia') return json(404, { erro: 'nao_encontrado' });
 
     const cors = originHeaders(request, env);
     if (!cors) return json(403, { erro: 'origem_nao_permitida' });
@@ -148,7 +204,11 @@ export function criarHandler({
     if (request.method !== 'POST') {
       return json(405, { erro: 'metodo_nao_permitido' }, { ...cors, allow: 'POST, OPTIONS' });
     }
-    if (String(env.WEB_SEARCH_ENABLED ?? 'false').toLowerCase() !== 'true') {
+    const endpointIa = pathname === '/responder-ia';
+    if (endpointIa && String(env.AI_ENABLED ?? 'false').toLowerCase() !== 'true') {
+      return json(503, { erro: 'resposta_ia_desativada' }, cors);
+    }
+    if (!endpointIa && String(env.WEB_SEARCH_ENABLED ?? 'false').toLowerCase() !== 'true') {
       return json(503, { erro: 'pesquisa_externa_desativada' }, cors);
     }
 
@@ -157,8 +217,9 @@ export function criarHandler({
       return json(415, { erro: 'tipo_de_conteudo_nao_suportado' }, cors);
     }
     const declared = Number(request.headers.get('content-length') ?? '0');
-    if (Number.isFinite(declared) && declared > 2048) return json(413, { erro: 'consulta_muito_grande' }, cors);
-    const lido = await lerCorpoLimitado(request, 2048);
+    const limiteCorpo = endpointIa ? 10240 : 2048;
+    if (Number.isFinite(declared) && declared > limiteCorpo) return json(413, { erro: 'consulta_muito_grande' }, cors);
+    const lido = await lerCorpoLimitado(request, limiteCorpo);
     if (!lido.ok) {
       return json(lido.grande ? 413 : 400, { erro: lido.grande ? 'consulta_muito_grande' : 'corpo_ilegivel' }, cors);
     }
@@ -166,6 +227,70 @@ export function criarHandler({
 
     let body;
     try { body = JSON.parse(raw); } catch { return json(400, { erro: 'json_invalido' }, cors); }
+
+    if (endpointIa) {
+      if (!body || typeof body !== 'object' || Array.isArray(body)
+        || Object.keys(body).sort().join(',') !== 'consentimento,pergunta,trechos'
+        || body.consentimento !== true) {
+        return json(400, {
+          erro: 'autorizacao_ou_contrato_invalido',
+          mensagem: 'A resposta assistida exige autorização explícita e somente pergunta atual com trechos públicos selecionados.',
+        }, cors);
+      }
+      const pergunta = sanitizarConsulta(body.pergunta);
+      if (!pergunta) return json(400, { erro: 'pergunta_invalida', mensagem: 'Use uma pergunta de 3 a 400 caracteres.' }, cors);
+      if (contemDadoPessoal(pergunta)) {
+        return json(400, {
+          erro: 'pergunta_com_dado_pessoal',
+          mensagem: 'Remova CPF, CNPJ, e-mail, telefone, chave ou identificador antes de usar a resposta assistida.',
+        }, cors);
+      }
+      const validacaoTrechos = validarTrechosPublicos(body.trechos);
+      if (!validacaoTrechos.ok) return json(400, { erro: 'trechos_publicos_invalidos', mensagem: validacaoTrechos.mensagem }, cors);
+      if (!env.AI || typeof env.AI.run !== 'function') {
+        return json(503, { erro: 'modelo_indisponivel', mensagem: 'A geração assistida está temporariamente indisponível.' }, cors);
+      }
+      const rateIa = await limitar({
+        request, env, agora, cryptoImpl, limitadorLocal,
+        route: 'assistente-ia', porCliente: 2, global: 12,
+      });
+      if (rateIa.unavailable) {
+        return json(503, { erro: 'limitador_indisponivel', mensagem: 'A geração assistida está temporariamente indisponível por segurança.' }, cors);
+      }
+      if (!rateIa.allowed) {
+        return json(429, { erro: 'limite_ia_excedido', mensagem: 'Limite temporário de geração atingido. Aguarde um minuto.' },
+          { ...cors, 'retry-after': String(rateIa.retryAfter ?? 60) });
+      }
+      const rateDiario = await limitar({
+        request, env, agora, cryptoImpl, limitadorLocal,
+        route: 'assistente-ia-dia', porCliente: 5, global: 50, windowMs: 86400000,
+      });
+      if (rateDiario.unavailable) {
+        return json(503, { erro: 'limitador_diario_indisponivel', mensagem: 'A geração assistida está temporariamente indisponível por segurança.' }, cors);
+      }
+      if (!rateDiario.allowed) {
+        return json(429, { erro: 'limite_ia_diario_excedido', mensagem: 'O limite diário de geração assistida foi atingido. Tente novamente no próximo dia.' },
+          { ...cors, 'retry-after': String(rateDiario.retryAfter ?? 86400) });
+      }
+      try {
+        const resposta = await gerarRespostaAssistida({
+          ai: env.AI,
+          pergunta,
+          trechos: validacaoTrechos.trechos,
+        });
+        return json(200, {
+          respostaGerada: true,
+          modelo: '@cf/google/gemma-4-26b-a4b-it',
+          resposta: resposta.resposta,
+          fontes: resposta.fontes,
+          geradoEm: new Date(agora()).toISOString(),
+          aviso: 'Rascunho assistido por IA com base apenas nos trechos públicos enviados. Revise as fontes e a legislação vigente antes de usar.',
+        }, cors);
+      } catch {
+        return json(502, { erro: 'geracao_indisponivel', mensagem: 'Não foi possível gerar a resposta agora. Nenhum arquivo ou histórico foi enviado.' }, cors);
+      }
+    }
+
     if (!body || typeof body !== 'object' || Array.isArray(body)
       || Object.keys(body).length !== 1 || !Object.hasOwn(body, 'consulta')) {
       return json(400, { erro: 'consulta_invalida' }, cors);

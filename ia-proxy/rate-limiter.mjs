@@ -2,7 +2,7 @@
  * Core do limitador persistente. Não depende do runtime Cloudflare para poder
  * ser testado com uma implementação SQL determinística.
  */
-const ROTAS_VALIDAS = new Set(['pesquisa']);
+const ROTAS_VALIDAS = new Set(['pesquisa', 'assistente-ia', 'assistente-ia-dia']);
 
 export function validarEntradaRateLimit(body) {
   if (
@@ -76,6 +76,9 @@ export function criarControladorRateLimit(storage) {
   };
 }
 
-export function limparContadoresRateLimit(storage) {
-  storage.sql.exec('DELETE FROM rate_windows');
+export function limparContadoresRateLimit(storage, now = Date.now()) {
+  // Preserva janelas ativas de 24h; remove apenas registros com mais de 48h.
+  // Limpar a tabela inteira no alarme permitiria contornar o limite diário após 3 minutos sem tráfego.
+  const limite = Math.max(0, Math.floor(now) - 172800000);
+  storage.sql.exec('DELETE FROM rate_windows WHERE window_start < ?', limite);
 }

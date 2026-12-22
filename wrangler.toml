@@ -6,10 +6,14 @@ workers_dev = true
 [vars]
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
 WEB_SEARCH_ENABLED = "true"
+AI_ENABLED = "true"
 REQUIRE_DURABLE_RATE_LIMITER = "true"
 
-# O Worker atende somente a pesquisa pública autorizada.
-# Não há binding de modelo, provedor, chave ou rota generativa habilitada.
+# A rota /pesquisar permanece independente da geração assistida.
+# A IA recebe somente pergunta atual e trechos públicos escolhidos, após consentimento.
+
+[ai]
+binding = "AI"
 
 [[durable_objects.bindings]]
 name = "WLF_RATE_LIMITER"

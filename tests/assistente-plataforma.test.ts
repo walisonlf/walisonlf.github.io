@@ -93,9 +93,16 @@ function respostasReformaCompletas(): Record<string, string> {
   return dados;
 }
 
-test('Segurança · Assistente sem geração por IA e pesquisa pública com consentimento explícito', () => {
-  assert.doesNotMatch(PAGINA_ASSISTENTE, /PUBLIC_IA_ENABLED|PUBLIC_IA_ENDPOINT|data-assistente-ia|Cloudflare Workers AI|Gerar análise técnica com IA/);
-  assert.doesNotMatch(SCRIPT_ASSISTENTE, /data-assistente-ia|iaEndpoint|gerarRespostaIA|controladorIA|chat\/completions/);
+test('Segurança · IA opcional com consentimento separado e envio mínimo', () => {
+  assert.match(PAGINA_ASSISTENTE, /data-assistente-ia-endpoint/);
+  assert.match(PAGINA_ASSISTENTE, /data-assistente-ia-consentimento/);
+  assert.match(PAGINA_ASSISTENTE, /data-assistente-ia-gerar/);
+  assert.match(PAGINA_ASSISTENTE, /somente minha pergunta atual e até quatro trechos públicos selecionados da base WLF/i);
+  assert.match(PAGINA_ASSISTENTE, /não autorizo envio de arquivos, histórico, dados do workspace ou informações de clientes/i);
+  assert.match(PAGINA_ASSISTENTE, /uma única geração/i);
+  assert.match(SCRIPT_ASSISTENTE, /iaConsentimento\?\.checked/);
+  assert.match(SCRIPT_ASSISTENTE, /iaEndpoint/);
+  assert.match(SCRIPT_ASSISTENTE, /data-assistente-ia-gerar/);
   assert.doesNotMatch(SCRIPT_ASSISTENTE, /historicoConversa|contextoDoTurno/);
 
   const inicioPesquisa = PAGINA_ASSISTENTE.indexOf('data-assistente-pesquisa-consentimento');

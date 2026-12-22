@@ -4,8 +4,8 @@
  * Núcleo determinístico executado no navegador: pesquisa por correspondência
  * na base versionada e apresenta somente trechos existentes, com fonte, data,
  * tipo e termos correspondentes. Não gera texto livre nem interpreta a norma.
- * A pesquisa pública externa é um fluxo separado, opcional e consentido na
- * interface; o conteúdo de arquivos permanece no navegador.
+ * A geração assistida por IA é um fluxo remoto separado, opcional e consentido;
+ * o conteúdo de arquivos permanece no navegador e não entra no payload.
  */
 
 export type TipoEntradaAssistente =
@@ -62,7 +62,8 @@ export const PERGUNTAS_EXEMPLO = [
 export const LIMITACOES_ASSISTENTE = [
   'A resposta reúne trechos da base WLF; não é parecer nem orientação para caso concreto.',
   'Regras, prazos e alíquotas podem mudar; confira a redação vigente na fonte oficial indicada.',
-  'A consulta local usa a base WLF. A pesquisa pública externa é separada, opcional e só ocorre mediante autorização específica para cada busca; envia apenas a pergunta atual, nunca histórico, XML, CSV ou SPED.',
+  'A consulta local usa a base WLF. A pesquisa pública externa é separada, opcional e só ocorre mediante autorização específica para cada busca; envia apenas a pergunta atual.',
+  'A geração assistida por IA é outro fluxo independente e exige consentimento específico a cada geração. Envia somente a pergunta atual e até quatro trechos públicos selecionados da base WLF; nunca recebe arquivos, XML, CSV, SPED, histórico, dados do workspace ou dados de clientes. A resposta é um rascunho que precisa ser revisado.',
   'A leitura de XML de NF-e é estrutural e limitada: não valida integralmente o XSD, não autoriza documento e não confirma o enquadramento fiscal ou o tratamento tributário da operação.',
   'O validador SPED confere registros e campos selecionados; não substitui a validação nos programas oficiais PVA/PGE nem transmite escriturações.',
   'As consultas NCM e CST/cClassTrib verificam a existência dos códigos na base local, não a classificação correta do produto ou da operação. A consulta cCredPres local exibe os códigos, indicadores e vigências publicados, mas não confirma direito ao crédito nem calcula valores. As tabelas específicas do Imposto Seletivo (cClassTribIS/CSTIS/NCMIS) ainda não estão integradas.',
