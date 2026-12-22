@@ -140,6 +140,42 @@ export function idNoticia(noticia) {
  * Cria o arquivo Markdown apenas se ele ainda não existir.
  * Nunca sobrescreve nem apaga conteúdo já publicado.
  */
+export function montarCorpoMarkdown(noticia) {
+  const natureza = noticia.naturezaFonte ?? 'oficial';
+  const ehAnalise = natureza !== 'oficial';
+  const ehJornalistica = natureza === 'analise_jornalistica';
+  const rotuloNatureza = ehJornalistica
+    ? 'Conteúdo jornalístico complementar'
+    : 'Análise jurídica complementar';
+  const rotuloFonte = ehJornalistica ? 'Fonte jornalística' : 'Fonte da análise';
+  const resumoAnalise =
+    noticia.origemResumo === 'ia' && noticia.resumo?.trim()
+      ? `Resumo automático com apoio de IA (não é texto do veículo nem análise da WLF). ${truncar(noticia.resumo, 1200)}`
+      : 'Sem resumo editorial próprio. Consulte o título, a identificação da fonte e o link original.';
+
+  if (ehAnalise) {
+    return [
+      `${rotuloNatureza} monitorado pelo WLF Radar Tributário. O texto pertence ao veículo de origem e é citado com link e atribuição. Conteúdo de fonte externa não é ato oficial nem confirma obrigação tributária por si só.`,
+      '',
+      `**${rotuloFonte}:** [${noticia.fonte}](${noticia.url})`,
+      '',
+      resumoAnalise,
+      '',
+      `**O que precisa de confirmação oficial:** ${noticia.confirmacaoOficial || 'Confirme a norma, o ato ou a decisão em fonte oficial competente.'}`,
+      '',
+    ].join('\\n');
+  }
+
+  return [
+    'Publicação monitorada pelo WLF Radar Tributário. O texto abaixo é um resumo automático do conteúdo oficial e não substitui a leitura da fonte original.',
+    '',
+    `**Fonte oficial:** [${noticia.fonte}](${noticia.url})`,
+    '',
+    truncar(noticia.resumoOficial, 1500) || 'A fonte não forneceu resumo textual. Consulte o link oficial.',
+    '',
+  ].join('\\n');
+}
+
 export async function salvarNoticia(noticia) {
   await mkdir(DIR_NOTICIAS, { recursive: true });
   const id = noticia.id || idNoticia(noticia);
@@ -148,33 +184,8 @@ export async function salvarNoticia(noticia) {
     return { id, arquivo: `src/content/news/${id}.md`, criado: false };
   }
 
-  const ehAnalise =
-    noticia.naturezaFonte && noticia.naturezaFonte !== 'oficial';
-  const resumoAnalise =
-    noticia.origemResumo === 'ia' && noticia.resumo?.trim()
-      ? `Resumo automático com apoio de IA (não é texto do veículo nem análise da WLF). ${truncar(noticia.resumo, 1200)}`
-      : 'Sem resumo editorial próprio. Consulte o título, a identificação da fonte e o link original.';
-  const corpo = ehAnalise
-    ? [
-        'Análise jornalística/jurídica complementar monitorada pelo WLF Radar Tributário. O texto pertence ao veículo de origem e é citado com link e atribuição; a natureza da fonte é externa e não é ato oficial. A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só.',
-        '',
-        `**Fonte da análise:** [${noticia.fonte}](${noticia.url})`,
-        '',
-        resumoAnalise,
-        '',
-        `**O que precisa de confirmação oficial:** ${noticia.confirmacaoOficial || 'Confirme a norma, o ato ou a decisão em fonte oficial competente.'}`,
-        '',
-      ].join('\n')
-    : [
-        'Publicação monitorada pelo WLF Radar Tributário. O texto abaixo é um resumo automático do conteúdo oficial e não substitui a leitura da fonte original.',
-        '',
-        `**Fonte oficial:** [${noticia.fonte}](${noticia.url})`,
-        '',
-        truncar(noticia.resumoOficial, 1500) || 'A fonte não forneceu resumo textual. Consulte o link oficial.',
-        '',
-      ].join('\n');
-
-  const conteudo = `---\n${montarFrontmatter({ ...noticia, id })}\n---\n\n${corpo}`;
+  const corpo = montarCorpoMarkdown(noticia);
+  const conteudo = `---\\n${montarFrontmatter({ ...noticia, id })}\\n---\\n\\n${corpo}`;
   await writeFile(arquivo, conteudo, 'utf8');
   return { id, arquivo: `src/content/news/${id}.md`, criado: true };
 }
