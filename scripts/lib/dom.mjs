@@ -55,6 +55,16 @@ function dividirFora(texto, separador) {
 
 function casaSimples(el, simples) {
   let resto = simples.trim();
+  const naoHas = /:not\(:has\(([a-zA-Z][\w-]*)\)\)$/.exec(resto);
+  if (naoHas) {
+    if ([...descendentes(el)].some((d) => d.tagName === naoHas[1].toLowerCase())) return false;
+    resto = resto.slice(0, naoHas.index);
+  }
+  const has = /:has\(([a-zA-Z][\w-]*)\)$/.exec(resto);
+  if (has) {
+    if (![...descendentes(el)].some((d) => d.tagName === has[1].toLowerCase())) return false;
+    resto = resto.slice(0, has.index);
+  }
   const nao = /:not\(\[([^\]]+)\]\)$/.exec(resto);
   if (nao) {
     if (atributo(el, nao[1]) !== undefined) return false;
@@ -76,11 +86,11 @@ function casaSimples(el, simples) {
       const fim = resto.indexOf(']');
       if (fim < 0) return false;
       const dentro = resto.slice(1, fim);
-      const igual = /^([\w-]+)(\^?=)"([^"]*)"$/.exec(dentro) ?? /^([\w-]+)(\^?=)'([^']*)'$/.exec(dentro);
+      const igual = /^([\w-]+)(\^?=|\*=)"([^"]*)"$/.exec(dentro) ?? /^([\w-]+)(\^?=|\*=)'([^']*)'$/.exec(dentro);
       if (igual) {
         const valor = atributo(el, igual[1]);
         if (valor === undefined) return false;
-        if (igual[2] === '^=' ? !valor.startsWith(igual[3]) : valor !== igual[3]) return false;
+        if (igual[2] === '^=' ? !valor.startsWith(igual[3]) : igual[2] === '*=' ? !valor.includes(igual[3]) : valor !== igual[3]) return false;
       } else if (atributo(el, dentro) === undefined) {
         return false;
       }
@@ -161,6 +171,15 @@ class Colecao {
       }
     }
     return new Colecao(achados, this.raiz);
+  }
+  clone() {
+    const clonar = (no, pai) => {
+      const copia = { ...no, parentNode: pai };
+      if (no.attrs) copia.attrs = no.attrs.map((attr) => ({ ...attr }));
+      if (no.childNodes) copia.childNodes = no.childNodes.map((filho) => clonar(filho, copia));
+      return copia;
+    };
+    return new Colecao(this.elementos.map((el) => clonar(el, null)), this.raiz);
   }
   remove() {
     for (const el of this.elementos) {

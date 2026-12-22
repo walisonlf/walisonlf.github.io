@@ -1,5 +1,5 @@
 import { XMLParser } from 'fast-xml-parser';
-import { load } from 'cheerio';
+import { load } from '../../scripts/lib/dom.mjs';
 import {
   canonizarUrl,
   chaveTitulo,
