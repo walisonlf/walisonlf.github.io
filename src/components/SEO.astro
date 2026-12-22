@@ -14,7 +14,6 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   publicadoEm?: string;
   atualizadoEm?: string;
-  palavrasChave?: string[];
   tituloCompleto?: boolean;
 }
 
@@ -28,7 +27,6 @@ const {
   jsonLd,
   publicadoEm,
   atualizadoEm,
-  palavrasChave = [],
   tituloCompleto = false,
 } = Astro.props;
 
@@ -50,7 +48,6 @@ const temFeedRadar = Astro.url.pathname.startsWith('/radar-tributario');
 <meta name="description" content={descricao} />
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex, nofollow" />}
-{palavrasChave.length > 0 && <meta name="keywords" content={palavrasChave.join(', ')} />}
 <meta name="author" content={site.responsavel} />
 <meta name="theme-color" content="#0a1c36" />
 

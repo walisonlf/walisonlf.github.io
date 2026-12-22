@@ -83,7 +83,7 @@ test('redes: sameAs do JSON-LD separa redes institucionais do LinkedIn pessoal',
   assert.ok(layout.includes('sameAs: [site.linkedin]'));
   assert.ok(layout.indexOf('sameAs: [site.linkedin]') < layout.indexOf('sameAs: redesSociais.map'));
   assert.ok(!/sameAs:\s*\[[^\]]*wa\.me/.test(layout), 'WhatsApp não entra em sameAs');
-  assert.ok(layout.includes('${site.url}/marca/wlf-logo-completo-2026-12.png'));
+  assert.ok(layout.includes('${site.url}/marca/wlf-logo-completo-2026-12.webp'));
   assert.ok(layout.includes('${site.url}/og-wlf-2026-12.png'));
   assert.ok(!/aggregateRating|review\s*:/.test(layout));
 });
