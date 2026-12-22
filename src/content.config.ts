@@ -27,6 +27,7 @@ const noticias = defineCollection({
     naturezaFonte: z
       .enum(['oficial', 'analise_juridica', 'analise_jornalistica'])
       .default('oficial'),
+    naturezaConteudo: z.enum(['norma', 'noticia', 'proposta', 'analise']).optional(),
     statusVerificacao: z
       .enum([
         'fonte_original_localizada',
