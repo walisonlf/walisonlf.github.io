@@ -16,6 +16,7 @@ export type GrupoNavegacao = {
 // páginas de Ferramentas/Conteúdo e pelo rodapé.
 export const navegacaoPrincipal: GrupoNavegacao[] = [
   { rotulo: 'Consultoria', href: '/consultoria-fiscal/' },
+  { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal/' },
   {
     rotulo: 'Ferramentas',
     itens: [
@@ -23,11 +24,6 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         rotulo: 'Todas as ferramentas',
         href: '/ferramentas/',
         descricao: 'Checklists, simuladores e organizadores gratuitos.',
-      },
-      {
-        rotulo: 'Pesquisa e análise fiscal',
-        href: '/ferramentas/assistente-fiscal/',
-        descricao: 'Consulte a base WLF e localize referências públicas com autorização.',
       },
       {
         rotulo: 'Diagnóstico guiado',
@@ -47,19 +43,13 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
     ],
   },
   { rotulo: 'Radar Tributário', href: '/radar-tributario/' },
-  { rotulo: 'Reforma Tributária', href: '/reforma-tributaria/' },
   {
     rotulo: 'Conteúdo',
     itens: [
       {
-        rotulo: 'Central Fiscal',
-        href: '/central-fiscal/',
-        descricao: 'Ponto de partida para organizar a rotina fiscal.',
-      },
-      {
-        rotulo: 'Central de Inteligência Fiscal',
-        href: '/central-inteligencia-fiscal/',
-        descricao: 'Materiais organizados por departamento.',
+        rotulo: 'Reforma Tributária',
+        href: '/reforma-tributaria/',
+        descricao: 'IBS, CBS e Imposto Seletivo: o que muda e quando.',
       },
       {
         rotulo: 'Guias abertos',
@@ -67,7 +57,7 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'Conteúdo prático, sem cadastro.',
       },
       {
-        rotulo: 'Calendário Tributário',
+        rotulo: 'Datas da Reforma (calendário)',
         href: '/calendario-tributario/',
         descricao: 'Datas e marcos da transição.',
       },
@@ -91,8 +81,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     titulo: 'Soluções',
     itens: [
       { rotulo: 'Consultoria Fiscal', href: '/consultoria-fiscal/' },
-      { rotulo: 'Reforma Tributária', href: '/reforma-tributaria/' },
-      { rotulo: 'Precificação 2027', href: '/precificacao-2027/' },
+          { rotulo: 'Precificação 2027', href: '/precificacao-2027/' },
       { rotulo: 'Método WLF', href: '/metodo-wlf/' },
       { rotulo: 'Serviços e Planos', href: '/servicos-e-planos/' },
       { rotulo: 'Diagnóstico Reforma 2027', href: '/diagnostico-reforma-2027/' },
@@ -112,8 +101,8 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
       { rotulo: 'Radar Tributário', href: '/radar-tributario/' },
       { rotulo: 'Guias abertos', href: '/guias/' },
       { rotulo: 'Fontes e tabelas oficiais', href: '/fontes-e-tabelas/' },
-      { rotulo: 'Calendário tributário', href: '/calendario-tributario/' },
-      { rotulo: 'Central de Inteligência Fiscal', href: '/central-inteligencia-fiscal/' },
+      { rotulo: 'Datas da Reforma (calendário)', href: '/calendario-tributario/' },
+      { rotulo: 'Simulador IBS/CBS (margem e preço)', href: '/ferramentas/simulador-cbs-ibs-margem/' },
     ],
   },
   {

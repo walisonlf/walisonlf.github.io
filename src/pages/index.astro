@@ -49,12 +49,12 @@ const faqJsonLd = {
         <p class="home-hero-clean__lead">
           Para empresas do Lucro Real e do Lucro Presumido: analisamos cadastros, notas e
           tributos, mostramos os riscos por gravidade e entregamos um plano de ação claro.
-          Com fontes oficiais, sem promessa de economia.
+          Com fonte oficial em cada achado.
         </p>
         <div class="btn-row home-hero-clean__acoes">
           <CTAWhatsApp contexto="diagnostico" rotulo="Pedir meu diagnóstico" variante="gold" tamanho="lg" />
-          <a class="btn btn--outline btn--lg" href="#planos">
-            Ver planos e preços
+          <a class="btn btn--outline btn--lg" href="/ferramentas/assistente-fiscal/">
+            Pesquisar grátis, com fonte
             <Icon name="arrow-right" size={17} />
           </a>
         </div>
@@ -89,6 +89,21 @@ const faqJsonLd = {
     </div>
   </section>
 
+  <section class="section" aria-label="Pesquisa Tributária gratuita">
+    <div class="container">
+      <article class="card card--passo-um" style="padding:2rem">
+        <span class="eyebrow">Grátis · sem cadastro · com fonte pra conferir</span>
+        <h2>Dúvida fiscal? Pesquise grátis, com fonte pra conferir.</h2>
+        <p class="lead">Pergunte em linguagem simples — por exemplo: “O que é o IBS?”, “Split payment muda meu caixa?” ou “Lucro presumido entra na Reforma?”. A busca mostra referências com fonte e data, e sua pergunta fica no seu navegador, salvo se você autorizar o uso de IA.</p>
+        <p><strong>Caminho claro:</strong> entender o risco → pesquisar grátis → diagnóstico → WhatsApp.</p>
+        <div class="btn-row">
+          <a class="btn btn--gold btn--lg" href="/ferramentas/assistente-fiscal/">Abrir a Pesquisa Tributária <Icon name="arrow-right" size={17} /></a>
+          <a class="btn btn--outline btn--lg" href="#planos">Ver planos e preços</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <section class="section">
     <div class="container">
       <header class="section-header section-header--center">
@@ -103,21 +118,21 @@ const faqJsonLd = {
           <h3>Diagnóstico fiscal</h3>
           <p>Para quem quer saber onde está exposto. Analisamos documentos, cadastros e rotinas da sua operação.</p>
           <p class="card-resultado"><strong>Você sai com:</strong> mapa de riscos e prioridades.</p>
-          <a class="link-arrow" href="/consultoria-fiscal">Entender o diagnóstico <Icon name="arrow-right" size={15} /></a>
+          <a class="link-arrow" href="/consultoria-fiscal">Ver o diagnóstico e o que você recebe <Icon name="arrow-right" size={15} /></a>
         </article>
         <article class="card card--hover">
           <span class="icon-tile"><Icon name="refresh" size={21} /></span>
           <h3>Reforma Tributária</h3>
           <p>Para quem vende e precisa precificar em 2027. Vemos o efeito de IBS e CBS em preço, margem, caixa, contratos e sistemas.</p>
           <p class="card-resultado"><strong>Você sai com:</strong> impacto estimado e o que ajustar.</p>
-          <a class="link-arrow" href="/reforma-tributaria">Ver o que muda <Icon name="arrow-right" size={15} /></a>
+          <a class="link-arrow" href="/reforma-tributaria">Ver o que muda em 2027 <Icon name="arrow-right" size={15} /></a>
         </article>
         <article class="card card--hover">
           <span class="icon-tile"><Icon name="database" size={21} /></span>
           <h3>Cadastro e processos</h3>
           <p>Para quem tem cadastro bagunçado ou ERP mal parametrizado. Revisamos as informações que sustentam nota e escrituração.</p>
           <p class="card-resultado"><strong>Você sai com:</strong> regras claras para corrigir.</p>
-          <a class="link-arrow" href="/metodo-wlf">Conhecer o método <Icon name="arrow-right" size={15} /></a>
+          <a class="link-arrow" href="/metodo-wlf">Ver o Método WLF <Icon name="arrow-right" size={15} /></a>
         </article>
       </div>
     </div>
@@ -127,7 +142,7 @@ const faqJsonLd = {
     <div class="container">
       <header class="section-header section-header--center">
         <span class="eyebrow">Método WLF</span>
-        <h2>Diagnosticar é o começo. Corrigir é o diferencial.</h2>
+        <h2>Método WLF: do achado à correção validada</h2>
         <p class="lead">Um método próprio, em quatro etapas, para o achado não virar relatório esquecido: cada risco sai com prioridade, responsável e critério de validação da correção.</p>
       </header>
       <ol class="home-metodo__etapas">
