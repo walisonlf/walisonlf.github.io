@@ -19,7 +19,9 @@ import { slugContextoWhatsApp, type ContextoWhatsApp } from '../../../lib/whatsa
  * Página noindex e fora do sitemap: não é conteúdo, é passagem.
  */
 export function getStaticPaths() {
-  const caminhos = (Object.keys(mensagensWhatsApp) as ContextoWhatsApp[]).map((contexto) => ({
+  const caminhos: { params: { contexto: string }; props: { mensagem: string } }[] = (
+    Object.keys(mensagensWhatsApp) as ContextoWhatsApp[]
+  ).map((contexto) => ({
     params: { contexto: slugContextoWhatsApp(contexto) },
     props: { mensagem: mensagensWhatsApp[contexto] },
   }));
