@@ -59,7 +59,7 @@ const jsonLd = {
   '@type': 'CollectionPage',
   name: 'WLF Radar Tributário',
   description:
-    'Monitoramento de publicações oficiais e de análise jurídica complementar sobre reforma tributária: notícias, atos conjuntos, atos técnicos, resoluções, regulamentos, IBS, CBS, NF-e, NFS-e, ICMS e obrigações acessórias.',
+    'Monitoramento de publicações oficiais e fontes jornalísticas e jurídicas complementares sobre reforma tributária: notícias, atos conjuntos, atos técnicos, resoluções, regulamentos, IBS, CBS, NF-e, NFS-e, ICMS e obrigações acessórias.',
   url: `${site.url}/radar-tributario`,
   isPartOf: { '@type': 'WebSite', name: site.nome, url: site.url },
 };
@@ -67,7 +67,7 @@ const jsonLd = {
 
 <BaseLayout
   titulo="Radar Tributário: fontes oficiais"
-  descricao="Acompanhe atos oficiais e análise jurídica complementar sobre Reforma, IBS, CBS, NF-e e obrigações acessórias, com fonte, data, status e link original."
+  descricao="Acompanhe atos oficiais e conteúdo jornalístico e jurídico complementar sobre Reforma, IBS, CBS, NF-e e obrigações acessórias, sempre com fonte, data, status e link original."
   palavrasChave={['radar tributário', 'notícias fiscais', 'reforma tributária', 'ato conjunto', 'nota técnica', 'resolução CGIBS', 'IBS', 'CBS', 'Receita Federal']}
   jsonLd={jsonLd}
 >
@@ -165,7 +165,7 @@ const jsonLd = {
         <h2>Filtre por natureza, tema, relevância e período.</h2>
         <p class="lead">
           Por padrão, o Radar mostra apenas publicações de fontes oficiais. As análises jurídicas
-          complementares da ConJur (fonte externa) ficam separadas na aba “Análise jurídica”. A
+          complementares da Agência Brasil e da ConJur (fontes externas) ficam separadas na aba “Notícias e análises”. A
           classificação de relevância é indicativa, gerada a partir do título e da categoria, e não
           representa urgência legal nem prazo oficial.
         </p>
@@ -186,7 +186,7 @@ const jsonLd = {
           data-natureza-radar="analises"
           aria-pressed="false"
         >
-          Análise jurídica <span class="radar-natureza__contagem">{noticiasAnalise.length}</span>
+          Notícias e análises <span class="radar-natureza__contagem">{noticiasAnalise.length}</span>
         </button>
         <button
           type="button"
@@ -490,7 +490,7 @@ const jsonLd = {
 
           {fontesAutomaticasAnalise.length > 0 && (
             <>
-              <h3 class="fontes-subtitulo">Coleta automática — fonte externa de análise jurídica</h3>
+              <h3 class="fontes-subtitulo">Coleta automática — fontes externas complementares</h3>
               <ul class="fonte-status">
                 {fontesAutomaticasAnalise.map((fonte) => (
                   <li>
@@ -503,7 +503,7 @@ const jsonLd = {
                         {fonte.ok
                           ? `${fonte.itensLidos} itens lidos, ${fonte.itensNovos} novos.`
                           : `Falha na última coleta: ${fonte.erro ?? 'erro não informado'}.`}
-                        {' '}Análise jurídica complementar: não é órgão oficial e não confirma obrigação tributária por si só.
+                        {' '}Conteúdo jornalístico ou jurídico externo: não é ato oficial e não confirma obrigação tributária por si só.
                         {fonte.observacao ? ` ${fonte.observacao}` : ''}
                       </span>
                     </div>
