@@ -34,3 +34,24 @@ test('cabeçalho: navegação móvel mantém controle acessível e fechamento po
   assert.match(header, /event\.key === 'Escape'/);
   assert.match(header, /function fecharMenu\(\): void/);
 });
+
+test('navegação enxuta (M1): Consultoria, Ferramentas e Radar na frente', () => {
+  const nav = ler('src/config/navegacao.ts');
+  const ordem = ['Consultoria', 'Ferramentas', 'Radar Tributário', 'Reforma Tributária', 'Conteúdo', 'Sobre'];
+  let pos = -1;
+  for (const rotulo of ordem) {
+    const i = nav.indexOf(`rotulo: '${rotulo}'`);
+    assert.ok(i > pos, `${rotulo} fora de ordem no menu`);
+    pos = i;
+  }
+  // Rodapé sem a coluna de 14 links.
+  assert.ok(!nav.includes("titulo: 'Inteligência fiscal'"));
+  assert.ok(nav.includes("titulo: 'Ferramentas e conteúdo'"));
+});
+
+test('home (M2): diagnóstico como passo nº 1', () => {
+  const home = ler('src/pages/index.astro');
+  assert.ok(home.includes('Passo nº 1 · Diagnóstico fiscal'));
+  assert.ok(home.includes('card--passo-um'));
+  assert.ok(home.includes('href="#planos"'));
+});

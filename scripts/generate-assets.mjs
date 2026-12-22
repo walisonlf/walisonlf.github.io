@@ -31,10 +31,8 @@ if (meta.width !== 1600 || meta.height !== 1600) {
 
 // 1) Logotipo completo oficial (arte inteira, proporção 1:1 preservada).
 const logoCompleto = path.join(marcaDir, `wlf-logo-completo-${versao}`);
-await sharp(mestre)
-  .resize(800, 800, { fit: 'fill', kernel: 'lanczos3' })
-  .png({ compressionLevel: 9 })
-  .toFile(`${logoCompleto}.png`);
+// Sem PNG do logotipo completo (M3): a versão WebP abaixo é a usada no site
+// e pesa ~9x menos. O PNG guardado (329 KB) foi removido do repositório.
 await sharp(mestre)
   .resize(800, 800, { fit: 'fill', kernel: 'lanczos3' })
   .webp({ quality: 92, effort: 6 })
@@ -103,10 +101,8 @@ const falcaoMaster = await baseLimpa
   .png({ compressionLevel: 9 })
   .toBuffer();
 
-await sharp(falcaoMaster)
-  .resize(512, 512, { kernel: 'lanczos3' })
-  .png({ compressionLevel: 9 })
-  .toFile(path.join(marcaDir, `falcao-wlf-${versao}.png`));
+// Sem PNG do falcão (M3): o cabeçalho usa o WebP leve abaixo; o PNG de
+// 512 px (220 KB) foi removido do repositório.
 
 // Versão leve para o cabeçalho (44 px, 2x = 88 px; usamos 128 px).
 await sharp(falcaoMaster)
@@ -114,7 +110,8 @@ await sharp(falcaoMaster)
   .webp({ quality: 90, alphaQuality: 100 })
   .toFile(path.join(marcaDir, `falcao-wlf-${versao}.webp`));
 
-const icone = (tamanho) => sharp(falcaoMaster).resize(tamanho, tamanho, { kernel: 'lanczos3' }).png({ compressionLevel: 9 });
+// PNG com paleta (M3): ícones bem mais leves, mesma arte e dimensões.
+const icone = (tamanho) => sharp(falcaoMaster).resize(tamanho, tamanho, { kernel: 'lanczos3' }).png({ compressionLevel: 9, palette: true, quality: 90 });
 
 await icone(32).toFile(path.join(publico, 'favicon-32.png'));
 const png32 = await icone(32).toBuffer();
@@ -140,11 +137,11 @@ entrada.writeUInt32LE(22, 12);
 await writeFile(path.join(publico, 'favicon.ico'), Buffer.concat([cabecalho, entrada, png32]));
 
 // favicon.svg: falcão da arte oficial embutido em PNG, com cantos arredondados.
-const png96 = await icone(96).toBuffer();
+const png64 = await icone(64).toBuffer();
 const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WLF Soluções Fiscais">
   <defs><clipPath id="r"><rect width="64" height="64" rx="14"/></clipPath></defs>
   <g clip-path="url(#r)">
-    <image width="64" height="64" href="data:image/png;base64,${png96.toString('base64')}"/>
+    <image width="64" height="64" href="data:image/png;base64,${png64.toString('base64')}"/>
   </g>
 </svg>
 `;
@@ -203,8 +200,8 @@ await sharp(Buffer.from(fundoOg))
   .toFile(path.join(publico, `og-wlf-${versao}.png`));
 
 console.log('Ativos de marca gerados a partir da arte oficial:');
-console.log(`- public/marca/wlf-logo-completo-${versao}.png|webp`);
-console.log(`- public/marca/falcao-wlf-${versao}.png|webp`);
+console.log(`- public/marca/wlf-logo-completo-${versao}.webp`);
+console.log(`- public/marca/falcao-wlf-${versao}.webp`);
 console.log('- public/favicon.ico, favicon-32.png, favicon.svg, apple-touch-icon.png');
 console.log('- public/icon-192.png, icon-512.png');
 console.log(`- public/og-wlf-${versao}.png`);

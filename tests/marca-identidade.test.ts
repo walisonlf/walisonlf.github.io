@@ -16,9 +16,7 @@ test('marca: arte-mestra e derivados oficiais existem com as dimensões corretas
   assert.equal(mestre.format, 'jpeg');
 
   const esperados: Array<[string, number, number]> = [
-    ['public/marca/wlf-logo-completo-2026-12.png', 800, 800],
     ['public/marca/wlf-logo-completo-2026-12.webp', 800, 800],
-    ['public/marca/falcao-wlf-2026-12.png', 512, 512],
     ['public/marca/falcao-wlf-2026-12.webp', 128, 128],
     ['public/favicon-32.png', 32, 32],
     ['public/apple-touch-icon.png', 180, 180],
@@ -42,6 +40,12 @@ test('marca: arte-mestra e derivados oficiais existem com as dimensões corretas
   const svg = ler('public/favicon.svg');
   assert.match(svg, /<svg[^>]+viewBox="0 0 64 64"/);
   assert.match(svg, /data:image\/png;base64,/);
+  assert.ok(fs.statSync(path.join(publico, 'favicon.svg')).size < 12000, 'favicon.svg leve (M3)');
+
+  // M3: PNGs pesados com gêmeo WebP não voltam ao repositório.
+  for (const pesado of ['public/marca/wlf-logo-completo-2026-12.png', 'public/marca/falcao-wlf-2026-12.png']) {
+    assert.ok(!fs.existsSync(path.join(raiz, pesado)), `${pesado} removido (M3)`);
+  }
 });
 
 test('marca: manifest referencia apenas arquivos públicos existentes', () => {
