@@ -784,7 +784,7 @@
 
 .etapa-plano__detalhes summary {
   cursor: pointer;
-  min-height: 40px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   font-family: var(--font-display);
@@ -824,7 +824,7 @@
 }
 
 .etapa-plano__status .opcao {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0.3rem 0.65rem;
   font-size: 0.79rem;
 }
@@ -1025,7 +1025,7 @@
 }
 
 .gerador-relatorio__saida:focus-visible {
-  outline: 2px solid var(--gold-500);
+  outline: 3px solid var(--gold-600);
   outline-offset: 2px;
 }
 

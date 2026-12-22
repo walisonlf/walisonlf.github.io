@@ -86,7 +86,13 @@ test('marca: SEO, cabeçalho, rodapé, home e contato usam a arte oficial', () =
   assert.ok(header.includes('marca__nome') && header.includes('Soluções Fiscais'));
   assert.ok(!header.includes('Monograma'));
 
+  // Nas páginas, o logotipo exibido é gerado da arte-mestra no tamanho de uso
+  // (astro:assets, WebP 160/264px) em vez do arquivo público de 800px/37,8 KB;
+  // o arquivo público segue existindo para JSON-LD/compartilhamento.
   for (const rel of ['src/components/Footer.astro', 'src/pages/index.astro', 'src/pages/contato.astro']) {
-    assert.ok(ler(rel).includes('/marca/wlf-logo-completo-2026-12.webp'), `${rel} sem logotipo completo`);
+    const conteudo = ler(rel);
+    assert.ok(conteudo.includes('wlf-logo-falcao-original.jpg'), `${rel} sem arte-mestra do logotipo`);
+    assert.ok(conteudo.includes("from 'astro:assets'"), `${rel} sem Image otimizada`);
+    assert.ok(!conteudo.includes('src="/marca/wlf-logo-completo-2026-12.webp"'), `${rel} voltou ao logo de 800px`);
   }
 });

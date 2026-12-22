@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import logoCompleto from '../assets/marca/wlf-logo-falcao-original.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
@@ -164,10 +166,12 @@ const faqJsonLd = {
 
       <aside class="stack" aria-label="Antes de entrar em contato">
         <figure class="contact-marca">
-          <img
-            src="/marca/wlf-logo-completo-2026-12.webp"
-            width="132"
-            height="132"
+          <Image
+            src={logoCompleto}
+            width={264}
+            height={264}
+            format="webp"
+            quality={92}
             alt="Logotipo WLF Soluções Fiscais"
             loading="lazy"
             decoding="async"

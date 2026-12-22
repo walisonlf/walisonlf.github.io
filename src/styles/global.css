@@ -13,6 +13,7 @@
   --navy-700: #1c4273;
   --navy-600: #2a5890;
   --navy-500: #3f72ad;
+  --navy-300: #8fb0d4;
 
   /* Azul tecnológico (dados, Radar e estados informativos) */
   --tech-700: #0f4c9c;
@@ -22,10 +23,12 @@
   --tech-100: #e7f0fb;
 
   /* Dourado (destaque) */
+  --gold-700: #6b5315;
   --gold-600: #8c6f28;
   --gold-500: #c9a548;
   --gold-400: #dcbd6c;
   --gold-300: #ecd7a0;
+  --gold-200: #f3e3b8;
   --gold-100: #f7efd9;
 
   /* Neutros */
@@ -212,16 +215,29 @@ hr {
   color: var(--navy-950);
 }
 
+/* Foco visível WCAG AA: gold-600 sobre fundo claro = 4,75:1 (gold-500 era
+   2,34:1, abaixo dos 3:1 exigidos para indicador de foco). Sobre navy,
+   gold-400 = 9,36:1. */
 :focus-visible {
-  outline: 3px solid var(--gold-500);
+  outline: 3px solid var(--gold-600);
   outline-offset: 3px;
   border-radius: 4px;
 }
 
 .section--navy :focus-visible,
+.page-hero--navy :focus-visible,
+.cta-band :focus-visible,
+.card--navy :focus-visible,
+.reforma-home :focus-visible,
+.ferramenta-cta :focus-visible,
 .site-header :focus-visible,
 .site-footer :focus-visible {
   outline-color: var(--gold-400);
+}
+
+/* Destino do skip link: recebe foco programático sem contorno de página inteira. */
+main:focus {
+  outline: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -618,7 +634,7 @@ hr {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 38px;
+  min-height: 44px;
   font-family: var(--font-display);
   font-weight: 600;
   color: var(--navy-700);
@@ -828,6 +844,11 @@ hr {
   background: var(--ice-100);
   color: var(--ink-700);
   white-space: nowrap;
+}
+
+a.badge {
+  min-height: 44px;
+  padding-inline: 0.8rem;
 }
 
 .badge svg {
@@ -1254,7 +1275,8 @@ hr {
 .input:focus,
 .select:focus,
 .textarea:focus {
-  outline: none;
+  outline: 2px solid var(--navy-600);
+  outline-offset: 1px;
   border-color: var(--navy-600);
   box-shadow: 0 0 0 3px rgba(42, 88, 144, 0.22);
 }
