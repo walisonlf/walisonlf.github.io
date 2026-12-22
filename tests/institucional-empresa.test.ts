@@ -9,7 +9,7 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('institucional: WLF empresa na frente, CNPJ visível e responsável técnico assinando', () => {
   const footer = ler('src/components/Footer.astro');
-  assert.match(footer, /empresa de consultoria fiscal/);
+  assert.match(footer, /Empresa de consultoria fiscal/);
   assert.match(footer, /CNPJ \{site\.cnpj\}/);
   assert.match(footer, /Responsável técnico: Walison Leopoldino Ferreira · CRC MG-132497\/O/);
   const home = ler('src/pages/index.astro');

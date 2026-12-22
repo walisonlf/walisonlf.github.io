@@ -20,12 +20,12 @@ const regras = [
   {
     titulo: '30% do que você trouxer',
     texto:
-      'O parceiro comercial recebe 30% do valor dos contratos que ele trouxer para a WLF. Contrato que não veio do parceiro não entra na conta — a origem de cada cliente é combinada e registrada antes do fechamento.',
+      'Vale sobre o valor dos contratos que o parceiro trouxer. Contrato de outra origem não entra na conta — a origem de cada cliente é combinada e registrada antes do fechamento.',
   },
   {
     titulo: 'Teste de 90 dias, meta de 2 clientes pagantes',
     texto:
-      'A parceria começa como um teste de 90 dias. A meta do teste é simples e verificável: 2 clientes pagantes trazidos pelo parceiro. Atingida a meta, a parceria continua e pode ser ampliada; sem resultado, encerra sem custo para nenhum dos lados.',
+      'Atingida a meta, a parceria continua e pode ser ampliada; sem resultado, encerra sem custo para nenhum dos lados.',
   },
   {
     titulo: 'Sem exclusividade',
@@ -62,7 +62,7 @@ const perguntas = [
   {
     pergunta: 'Como os 30% são calculados?',
     resposta:
-      'Sobre o valor do contrato que você trouxer, registrado como sua indicação antes do fechamento. Os detalhes de pagamento da comissão são combinados por escrito no início do teste, antes do primeiro cliente — sem letra miúda depois.',
+      'Sobre o valor do contrato registrado como sua indicação antes do fechamento. Os detalhes de pagamento são combinados por escrito no início, antes do primeiro cliente.',
   },
   {
     pergunta: 'O que acontece se o teste de 90 dias não atingir a meta?',
@@ -81,7 +81,7 @@ const perguntas = [
   },
   {
     pergunta: 'Quais são os produtos que eu vou apresentar?',
-    resposta: `Os diagnósticos da WLF: Diagnóstico Essencial (${essencial.preco}), Diagnóstico Completo Reforma 2027 (${completo.preco}) e Completo + Correção Assistida (${correcao.preco.toLowerCase()}). Preço, prazo e escopo são os publicados no site — você apresenta o que está aqui, sem desconto ou condição paralela.`,
+    resposta: `Os diagnósticos da WLF: Diagnóstico Essencial (${essencial.preco}), Diagnóstico Completo Reforma 2027 (${completo.preco}) e Completo + Correção Assistida (${correcao.preco}). Preço, prazo e escopo são os publicados no site — você apresenta o que está aqui, sem desconto ou condição paralela.`,
   },
 ];
 
@@ -120,6 +120,10 @@ const faqJsonLd = {
         <Icon name="arrow-right" size={16} />
       </a>
     </div>
+    <p class="proximo-passo">
+      Próximo passo: chame no WhatsApp e conte quem você conhece. Se fizer sentido, as regras
+      são registradas por escrito antes do primeiro cliente.
+    </p>
   </PageHero>
 
   <section class="section">
@@ -169,7 +173,7 @@ const faqJsonLd = {
         <a href="/diagnostico-reforma-2027/">página do Diagnóstico Reforma 2027</a> explica
         etapas, arquivos, prazo e limites, e a página de
         <a href="/servicos-e-planos/">serviços e planos</a> traz os preços publicados
-        ({essencial.preco} / {completo.preco} / {correcao.preco.toLowerCase()}). Sem depoimento
+        ({essencial.preco} / {completo.preco} / {correcao.preco}). Sem depoimento
         inventado e sem promessa de economia: a credibilidade é o argumento.
       </p>
     </div>
@@ -186,8 +190,8 @@ const faqJsonLd = {
   </section>
 
   <CTABand
-    titulo="Quer começar o teste de 90 dias?"
-    texto="Chame no WhatsApp, conte quem você conhece e como pretende abordar as empresas. A conversa inicial confirma se a parceria faz sentido — sem exclusividade e sem custo para começar."
+    titulo="Quer começar como parceiro?"
+    texto="Chame no WhatsApp e conte como pretende abordar as empresas. A conversa inicial confirma se a parceria faz sentido, sem custo para começar."
     contexto="parceiroComercial"
     rotulo="Conversar sobre a parceria"
     rotuloSecundario="Ver o diagnóstico"
@@ -199,5 +203,11 @@ const faqJsonLd = {
   .h3-semantico {
     font-size: 1.25rem;
     margin-bottom: 0.6rem;
+  }
+
+  .proximo-passo {
+    margin-top: 1rem;
+    max-width: 62ch;
+    line-height: 1.6;
   }
 </style>

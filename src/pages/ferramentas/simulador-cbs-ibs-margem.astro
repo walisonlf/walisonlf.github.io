@@ -2,8 +2,10 @@
 import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { ferramentasPorSlug } from '../../config/ferramentas';
+import { urlWhatsAppFerramenta } from '../../lib/whatsapp';
 
 const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
+const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
 ---
 
 <FerramentaLayout
@@ -27,58 +29,9 @@ const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
 >
   <div class="wlf-tool">
     <div class="tool-box">
-      <h2 class="tool-box__titulo">Antes de simular: vigente, futuro e pendente</h2>
-      <p class="tool-box__desc">
-        <strong>Isto é uma estimativa, não uma apuração.</strong> Use as referências abaixo apenas
-        como ponto de partida das premissas — a carga real depende de produto, regime, créditos,
-        reduções e regulamentação. Base oficial: EC 132/2023, LC 214/2025 e LC 227/2026 (Planalto),
-        Receita Federal e CGIBS. Revisão desta página: 22/12/2026.
-      </p>
-      <ul class="check-list">
-        <li>
-          <strong>Vigente/teste:</strong> em 2026, destaque informativo de CBS de 0,9% e IBS de
-          0,1%. Decisão individual de 21/12/2026, com eficácia imediata, mantém em janeiro e
-          fevereiro de 2027 o regime tributário vigente em 31/12/2026, como período de testes e
-          adaptação (nota oficial da AGU de 21/12/2026).
-        </li>
-        <li>
-          <strong>Futuro publicado:</strong> alíquota de referência da CBS para 2027 fixada em
-          10,5% pela Resolução do Senado nº 61/2026, com redutor legal de 0,1 ponto percentual
-          (10,4% após o redutor, nas hipóteses da lei). O acordo homologado desloca a cobrança
-          efetiva de CBS, das novas alíquotas do IBS e do Imposto Seletivo para 01/03/2027.
-        </li>
-        <li>
-          <strong>Pendente:</strong> o referendo do Plenário do STF. A sessão virtual prevista de
-          21/12/2026, 18h, a 22/12/2026, 18h, foi interrompida por pedido de destaque e a análise
-          seguirá no plenário físico, sem data definida — sem resultado afirmado aqui. A decisão
-          individual continua eficaz enquanto não houver nova deliberação.
-        </li>
-        <li>
-          <strong>IBS:</strong> este simulador não fixa percentual futuro de IBS. Informe a sua
-          premissa de carga combinada e trate o resultado como cenário, não como alíquota oficial.
-        </li>
-      </ul>
-      <div class="linha-acoes">
-        <button type="button" class="btn btn--outline btn--sm" data-preset-hipotetica="1">
-          Premissa: teste 2026 (0,9% + 0,1%)
-        </button>
-        <button type="button" class="btn btn--outline btn--sm" data-preset-hipotetica="10,4">
-          Premissa: só CBS 2027 após redutor (10,4%)
-        </button>
-        <a class="btn btn--ghost btn--sm" href="/ferramentas/glossario/ibs/">O que é o IBS</a>
-        <a class="btn btn--ghost btn--sm" href="/ferramentas/glossario/cbs/">O que é a CBS</a>
-      </div>
-      <p class="small muted">
-        Os botões apenas preenchem o campo “carga tributária hipotética” abaixo. O preset de
-        10,4% é só a CBS de referência após o redutor — não é a carga combinada IBS+CBS da sua
-        empresa.
-      </p>
-    </div>
-    <div class="tool-box">
       <h2 class="tool-box__titulo">Cenário de venda</h2>
       <p class="tool-box__desc">
-        Informe preço, custo e as premissas de carga tributária. Os percentuais são hipóteses de
-        trabalho: a alíquota efetiva depende do produto, do regime, dos créditos e da regulamentação.
+        Informe preço, custo e as premissas de carga tributária — hipóteses de trabalho, não alíquotas oficiais.
       </p>
 
       <form id="form-margem" novalidate>
@@ -108,6 +61,15 @@ const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
             <input class="input" id="margem-hipotetica" type="text" inputmode="decimal" value="25" autocomplete="off" />
             <p class="hint">Premissa de estudo, não alíquota oficial de CBS/IBS.</p>
           </div>
+        </div>
+
+        <div class="linha-acoes">
+          <button type="button" class="btn btn--outline btn--sm" data-preset-hipotetica="1">
+            Premissa: teste 2026 (0,9% + 0,1%)
+          </button>
+          <button type="button" class="btn btn--outline btn--sm" data-preset-hipotetica="10,4">
+            Premissa: só CBS 2027 após redutor (10,4%)
+          </button>
         </div>
 
         <p class="field-error" data-erro-margem role="alert" aria-live="polite"></p>
@@ -193,8 +155,66 @@ const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
         imposto, não confirma alíquota efetiva e não garante resultado financeiro. Revisão técnica:
         22/12/2026.
       </p>
+
+      <div class="tool-acoes no-print">
+        <a class="btn btn--gold" href={linkWhatsApp} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={17} />
+          Conversar sobre este resultado no WhatsApp
+        </a>
+        <span class="tool-acoes__nota">A mensagem já identifica esta ferramenta.</span>
+      </div>
+      <p class="small muted">
+        Para aplicar o cenário: leia o
+        <a href="/guias/decisoes-2027/">guia de decisões IBS e CBS para 2027</a>, confira o
+        <a href="/guias/lucro-presumido-reforma-tributaria/">guia da Reforma no lucro presumido</a>
+        ou veja como funciona o
+        <a href="/diagnostico-reforma-2027/">diagnóstico fiscal Reforma 2027</a> com os números da
+        sua empresa.
+      </p>
     </section>
 
+    <details class="tool-box">
+      <summary class="tool-box__titulo">Antes de simular: vigente, futuro e pendente</summary>
+      <p class="tool-box__desc">
+        <strong>Isto é uma estimativa, não uma apuração.</strong> Use as referências abaixo apenas
+        como ponto de partida das premissas — a carga real depende de produto, regime, créditos,
+        reduções e regulamentação. Base oficial: EC 132/2023, LC 214/2025 e LC 227/2026 (Planalto),
+        Receita Federal e CGIBS. Revisão desta página: 22/12/2026.
+      </p>
+      <ul class="check-list">
+        <li>
+          <strong>Vigente/teste:</strong> em 2026, destaque informativo de CBS de 0,9% e IBS de
+          0,1%. Decisão individual de 21/12/2026, com eficácia imediata, mantém em janeiro e
+          fevereiro de 2027 o regime tributário vigente em 31/12/2026, como período de testes e
+          adaptação (nota oficial da AGU de 21/12/2026).
+        </li>
+        <li>
+          <strong>Futuro publicado:</strong> alíquota de referência da CBS para 2027 fixada em
+          10,5% pela Resolução do Senado nº 61/2026, com redutor legal de 0,1 ponto percentual
+          (10,4% após o redutor, nas hipóteses da lei). O acordo homologado desloca a cobrança
+          efetiva de CBS, das novas alíquotas do IBS e do Imposto Seletivo para 01/03/2027.
+        </li>
+        <li>
+          <strong>Pendente:</strong> o referendo do Plenário do STF. A sessão virtual prevista de
+          21/12/2026, 18h, a 22/12/2026, 18h, foi interrompida por pedido de destaque e a análise
+          seguirá no plenário físico, sem data definida — sem resultado afirmado aqui. A decisão
+          individual continua eficaz enquanto não houver nova deliberação.
+        </li>
+        <li>
+          <strong>IBS:</strong> este simulador não fixa percentual futuro de IBS. Informe a sua
+          premissa de carga combinada e trate o resultado como cenário, não como alíquota oficial.
+        </li>
+      </ul>
+      <div class="linha-acoes">
+        <a class="btn btn--ghost btn--sm" href="/ferramentas/glossario/ibs/">O que é o IBS</a>
+        <a class="btn btn--ghost btn--sm" href="/ferramentas/glossario/cbs/">O que é a CBS</a>
+      </div>
+      <p class="small muted">
+        Os botões de premissa no formulário apenas preenchem o campo “carga tributária
+        hipotética”. O preset de 10,4% é só a CBS de referência após o redutor — não é a carga
+        combinada IBS+CBS da sua empresa.
+      </p>
+    </details>
 
     <div class="tool-box">
       <h2 class="tool-box__titulo">Confira na calculadora oficial piloto da Receita</h2>
@@ -224,7 +244,7 @@ const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
           Abrir calculadora oficial piloto
           <Icon name="external-link" size={15} />
         </a>
-        <a class="btn btn--ghost btn--sm" href="/ferramentas/busca-ncm-cclasstrib">
+        <a class="btn btn--ghost btn--sm" href="/ferramentas/busca-ncm-cclasstrib/">
           Conferir NCM e cClassTrib antes
           <Icon name="arrow-right" size={15} />
         </a>
@@ -240,15 +260,15 @@ const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
         olhar a operação inteira, com dados reais e premissas documentadas.
       </p>
       <div class="linha-acoes">
-        <a class="btn btn--outline btn--sm" href="/ferramentas/calculadora-split-payment">
+        <a class="btn btn--outline btn--sm" href="/ferramentas/calculadora-split-payment/">
           Ver impacto no caixa
           <Icon name="arrow-right" size={15} />
         </a>
-        <a class="btn btn--ghost btn--sm" href="/precificacao-2027">
+        <a class="btn btn--ghost btn--sm" href="/precificacao-2027/">
           Entender precificação 2027
           <Icon name="arrow-right" size={15} />
         </a>
-        <a class="btn btn--ghost btn--sm" href="/servicos-e-planos">
+        <a class="btn btn--ghost btn--sm" href="/servicos-e-planos/">
           Conhecer o diagnóstico
           <Icon name="arrow-right" size={15} />
         </a>
@@ -256,6 +276,18 @@ const ferramenta = ferramentasPorSlug.get('simulador-cbs-ibs-margem')!;
     </div>
   </div>
 </FerramentaLayout>
+
+<style>
+  details.tool-box > summary {
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--navy-900);
+  }
+
+  details.tool-box[open] > summary {
+    margin-bottom: 0.75rem;
+  }
+</style>
 
 <script>
   import { converterNumero, formatarMoeda, formatarNumero, formatarPercentual } from '../../lib/format';

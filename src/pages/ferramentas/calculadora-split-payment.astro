@@ -2,8 +2,10 @@
 import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { ferramentasPorSlug } from '../../config/ferramentas';
+import { urlWhatsAppFerramenta } from '../../lib/whatsapp';
 
 const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
+const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
 ---
 
 <FerramentaLayout
@@ -26,35 +28,10 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
   relacionados={['simulador-cbs-ibs-margem', 'checklist-reforma-2027', 'calculadora-retrabalho-fiscal']}
 >
   <div class="wlf-tool">
-    <div class="aviso aviso--neutral" role="note">
-      <Icon name="info" size={20} />
-      <p>
-        <strong>Como o split payment entra em 2027.</strong> A implementação é gradual, com procedimentos, escopo e cronograma definidos por atos e normas
-        técnicas. Não se deve presumir que toda operação esteja sujeita ao mesmo procedimento ou que
-        a adoção seja facultativa em qualquer cenário. Não há uma alíquota única de retenção aplicável
-        a todas as operações: os percentuais abaixo são premissas de estudo para medir sensibilidade de
-        caixa.
-      </p>
-    </div>
-
-    <div class="aviso aviso--neutral" role="note">
-      <Icon name="calendar" size={20} />
-      <p>
-        <strong>Regime transitório de recolhimento em 2027 — regra diferente do split payment.</strong>
-        O Ato Conjunto RFB/CGIBS nº 15/2026 trata dos períodos de apuração de janeiro a outubro de 2027.
-        Ele prevê recolhimento de saldo estimado no mês seguinte e dispensa esse cálculo e pagamento
-        quando o contribuinte quita integralmente o saldo do respectivo tributo no prazo indicado no ato.
-        Esta calculadora não apura o saldo estimado, créditos, vencimentos ou saldo definitivo desse regime. Também não realiza a vinculação entre NF-e e transação financeira prevista na NT 2026.006 v1.02.
-        A regra também não se aplica aos débitos de CBS/IBS sobre importação de bens materiais.
-        <a href="https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141" target="_blank" rel="noopener noreferrer">Consultar o Ato Conjunto RFB/CGIBS nº 15/2026</a>.
-      </p>
-    </div>
-
     <div class="tool-box">
       <h2 class="tool-box__titulo">Premissas do seu cenário</h2>
       <p class="tool-box__desc">
-        Os valores abaixo são exemplos para você entender o modelo. Substitua pelos números da sua
-        operação. A retenção é uma hipótese de trabalho — não uma alíquota oficial.
+        Substitua os valores de exemplo pelos da sua operação — a retenção é hipótese de trabalho, não alíquota oficial.
       </p>
 
       <form id="form-split" novalidate>
@@ -166,7 +143,50 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
         calendário atual de vencimento de tributos. O split payment será implementado conforme a
         regulamentação, com escopo, operações e prazos próprios. Revisão técnica: 16/12/2026.
       </p>
+
+      <div class="tool-acoes no-print">
+        <a class="btn btn--gold" href={linkWhatsApp} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={17} />
+          Conversar sobre este resultado no WhatsApp
+        </a>
+        <span class="tool-acoes__nota">A mensagem já identifica esta ferramenta.</span>
+      </div>
+      <p class="small muted">
+        Para planejar o caixa: leia o
+        <a href="/guias/split-payment/">guia de split payment e capital de giro</a>, simule a
+        <a href="/ferramentas/simulador-cbs-ibs-margem/">margem e o preço com IBS/CBS</a> ou veja
+        como funciona o
+        <a href="/diagnostico-reforma-2027/">diagnóstico fiscal Reforma 2027</a> para a sua
+        operação.
+      </p>
     </section>
+
+    <details class="tool-box">
+      <summary class="tool-box__titulo">Como o split payment entra em 2027 — e o que esta calculadora não apura</summary>
+    <div class="aviso aviso--neutral" role="note">
+      <Icon name="info" size={20} />
+      <p>
+        <strong>Como o split payment entra em 2027.</strong> A implementação é gradual, com procedimentos, escopo e cronograma definidos por atos e normas
+        técnicas. Não se deve presumir que toda operação esteja sujeita ao mesmo procedimento ou que
+        a adoção seja facultativa em qualquer cenário. Não há uma alíquota única de retenção aplicável
+        a todas as operações: os percentuais do formulário são premissas de estudo para medir
+        sensibilidade de caixa.
+      </p>
+    </div>
+
+    <div class="aviso aviso--neutral" role="note">
+      <Icon name="calendar" size={20} />
+      <p>
+        <strong>Regime transitório de recolhimento em 2027 — regra diferente do split payment.</strong>
+        O Ato Conjunto RFB/CGIBS nº 15/2026 trata dos períodos de apuração de janeiro a outubro de 2027.
+        Ele prevê recolhimento de saldo estimado no mês seguinte e dispensa esse cálculo e pagamento
+        quando o contribuinte quita integralmente o saldo do respectivo tributo no prazo indicado no ato.
+        Esta calculadora não apura o saldo estimado, créditos, vencimentos ou saldo definitivo desse regime. Também não realiza a vinculação entre NF-e e transação financeira prevista na NT 2026.006 v1.02.
+        A regra também não se aplica aos débitos de CBS/IBS sobre importação de bens materiais.
+        <a href="https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141" target="_blank" rel="noopener noreferrer">Consultar o Ato Conjunto RFB/CGIBS nº 15/2026</a>.
+      </p>
+    </div>
+    </details>
 
     <div class="tool-box">
       <h2 class="tool-box__titulo">O que o prazo muda na leitura do caixa</h2>
@@ -178,11 +198,11 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
         do calendário de vencimento dos tributos, que não é modelado aqui.
       </p>
       <div class="linha-acoes">
-        <a class="btn btn--outline btn--sm" href="/ferramentas/simulador-cbs-ibs-margem">
+        <a class="btn btn--outline btn--sm" href="/ferramentas/simulador-cbs-ibs-margem/">
           Simular margem
           <Icon name="arrow-right" size={15} />
         </a>
-        <a class="btn btn--ghost btn--sm" href="/reforma-tributaria">
+        <a class="btn btn--ghost btn--sm" href="/reforma-tributaria/">
           Entender a transição
           <Icon name="arrow-right" size={15} />
         </a>
@@ -190,6 +210,18 @@ const ferramenta = ferramentasPorSlug.get('calculadora-split-payment')!;
     </div>
   </div>
 </FerramentaLayout>
+
+<style>
+  details.tool-box > summary {
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--navy-900);
+  }
+
+  details.tool-box[open] > summary {
+    margin-bottom: 0.75rem;
+  }
+</style>
 
 <script>
   import { converterNumero, formatarMoeda, formatarPercentual } from '../../lib/format';

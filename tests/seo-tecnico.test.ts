@@ -40,7 +40,8 @@ test('SEO: caminhos internos do menu e das ferramentas usam barra final canônic
   assert.ok(hrefs.length > 10);
   for (const href of hrefs) {
     if (href.startsWith('/') && href !== '/') {
-      assert.ok(href.endsWith('/'), `href sem barra final: ${href}`);
+      // Âncora depois da barra final continua canônica (ex.: /ferramentas/#diagnosticos).
+      assert.ok(href.split('#')[0]?.endsWith('/'), `href sem barra final: ${href}`);
     }
   }
 });

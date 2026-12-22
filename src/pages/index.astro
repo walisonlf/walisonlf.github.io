@@ -118,21 +118,21 @@ const faqJsonLd = {
           <h3>Diagnóstico fiscal</h3>
           <p>Para quem quer saber onde está exposto. Analisamos documentos, cadastros e rotinas da sua operação.</p>
           <p class="card-resultado"><strong>Você sai com:</strong> mapa de riscos e prioridades.</p>
-          <a class="link-arrow" href="/consultoria-fiscal">Ver o diagnóstico e o que você recebe <Icon name="arrow-right" size={15} /></a>
+          <a class="link-arrow" href="/consultoria-fiscal/">Ver o diagnóstico e o que você recebe <Icon name="arrow-right" size={15} /></a>
         </article>
         <article class="card card--hover">
           <span class="icon-tile"><Icon name="refresh" size={21} /></span>
           <h3>Reforma Tributária</h3>
           <p>Para quem vende e precisa precificar em 2027. Vemos o efeito de IBS e CBS em preço, margem, caixa, contratos e sistemas.</p>
           <p class="card-resultado"><strong>Você sai com:</strong> impacto estimado e o que ajustar.</p>
-          <a class="link-arrow" href="/reforma-tributaria">Ver o que muda em 2027 <Icon name="arrow-right" size={15} /></a>
+          <a class="link-arrow" href="/reforma-tributaria/">Ver o que muda em 2027 <Icon name="arrow-right" size={15} /></a>
         </article>
         <article class="card card--hover">
           <span class="icon-tile"><Icon name="database" size={21} /></span>
           <h3>Cadastro e processos</h3>
           <p>Para quem tem cadastro bagunçado ou ERP mal parametrizado. Revisamos as informações que sustentam nota e escrituração.</p>
           <p class="card-resultado"><strong>Você sai com:</strong> regras claras para corrigir.</p>
-          <a class="link-arrow" href="/metodo-wlf">Ver o Método WLF <Icon name="arrow-right" size={15} /></a>
+          <a class="link-arrow" href="/metodo-wlf/">Ver o Método WLF <Icon name="arrow-right" size={15} /></a>
         </article>
       </div>
     </div>
@@ -156,21 +156,26 @@ const faqJsonLd = {
           </li>
         ))}
       </ol>
+    </div>
+  </section>
 
+  <section class="section home-achado">
+    <div class="container">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Resultado do diagnóstico</span>
+        <h2>Você recebe cada achado explicado, não uma lista de erros</h2>
+        <p class="lead">Cada problema encontrado vem com 3 coisas: qual é o risco, a prova no documento e o que fazer depois.</p>
+      </header>
       <div class="home-exemplo" aria-label="Exemplo ilustrativo de como um achado é apresentado">
         <div class="home-exemplo__texto">
-          <h3>Como um achado chega até você</h3>
-          <p>
-            Nada de lista infinita de erros: cada achado vem com gravidade, evidência e
-            próximo passo. Ao lado, um exemplo ilustrativo — sem dados de cliente e sem
-            número prometido.
-          </p>
+          <h3>Exemplo de apresentação</h3>
+          <p>O exemplo abaixo é ilustrativo, sem dados de cliente e sem promessa de economia.</p>
           <p class="home-exemplo__inicio">
-            Para começar: <strong>1</strong> conversa no WhatsApp · <strong>2</strong> envio
-            dos arquivos pela internet · <strong>3</strong> devolutiva online com o plano.
-            Se o diagnóstico não fizer sentido, dizemos na primeira conversa.
+            Como começa: <strong>1</strong> conversa no WhatsApp · <strong>2</strong> envio
+            dos arquivos pela internet · <strong>3</strong> reunião online com o plano.
+            Se não fizer sentido para sua empresa, dizemos logo na primeira conversa.
           </p>
-          <a class="link-arrow" href="/metodo-wlf">Conhecer as etapas do Método WLF <Icon name="arrow-right" size={15} /></a>
+          <a class="link-arrow" href="/metodo-wlf/">Conhecer as etapas do Método WLF <Icon name="arrow-right" size={15} /></a>
         </div>
         <div class="home-exemplo__quadro">
           <p class="home-exemplo__rotulo">Exemplo ilustrativo</p>
@@ -359,6 +364,17 @@ const faqJsonLd = {
     line-height: 1.6;
   }
   .home-hero-clean__preco strong { color: #e4c875; }
+  .home-hero-clean__preco a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #e4c875;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .home-hero-clean__preco a:hover { color: #fff; }
   .home-hero-clean__painel {
     padding: clamp(1.3rem, 2.5vw, 2rem);
     border: 1px solid rgba(228,200,117,.35);
@@ -423,9 +439,10 @@ const faqJsonLd = {
     color: #e4c875;
     font-size: .92rem;
     font-weight: 700;
-    text-decoration: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
-  .home-hero-clean__painel-link:hover { text-decoration: underline; }
+  .home-hero-clean__painel-link:hover { color: #fff; }
   .home-trust { background: #fff; border-bottom: 1px solid var(--ice-200); }
   .home-trust__grid {
     display: grid;
@@ -502,8 +519,9 @@ const faqJsonLd = {
     grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
     gap: clamp(1.5rem, 4vw, 3.5rem);
     align-items: center;
-    margin-top: clamp(2rem, 4vw, 3rem);
+    margin-top: 0;
   }
+  .home-achado { background: #fff; border-top: 3px solid var(--gold-500); }
   .home-exemplo__texto h3 { margin: 0 0 .6rem; font-size: 1.35rem; }
   .home-exemplo__texto p { color: var(--ink-600); line-height: 1.7; }
   .home-exemplo__inicio strong { color: var(--navy-900); }
@@ -603,6 +621,9 @@ const faqJsonLd = {
   .home-founder__note p { margin: 0; color: var(--ink-600); line-height: 1.65; }
   @media (max-width: 1024px) {
     .home-metodo__etapas { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (max-width: 900px) {
+    .home-exemplo { grid-template-columns: minmax(0,1fr); }
   }
   @media (max-width: 860px) {
     .home-hero-clean__grid { grid-template-columns: minmax(0,1fr); }

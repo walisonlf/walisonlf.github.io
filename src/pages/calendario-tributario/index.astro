@@ -31,13 +31,13 @@ const jsonLd = {
   name: 'Calendário Tributário 2026–2033 — WLF Soluções Fiscais',
   description:
     'Datas de referência da Reforma Tributária e obrigações monitoradas, com fonte oficial e exportação em .ics.',
-  url: `${site.url}/calendario-tributario`,
+  url: `${site.url}/calendario-tributario/`,
   numberOfItems: eventos.length,
   itemListElement: eventos.map((evento, indice) => ({
     '@type': 'ListItem',
     position: indice + 1,
     name: evento.titulo,
-    url: `${site.url}/calendario-tributario#${evento.id}`,
+    url: `${site.url}/calendario-tributario/#${evento.id}`,
   })),
 };
 ---
@@ -78,11 +78,11 @@ const jsonLd = {
         <Icon name="download" size={16} />
         Baixar calendário (.ics)
       </a>
-      <a class="btn btn--ghost btn--lg" href="/reforma-tributaria#cronograma">
+      <a class="btn btn--ghost btn--lg" href="/reforma-tributaria/#cronograma">
         <Icon name="clock" size={16} />
         Linha do tempo interativa
       </a>
-      <a class="btn btn--ghost btn--lg" href="/radar-tributario">Radar Tributário</a>
+      <a class="btn btn--ghost btn--lg" href="/radar-tributario/">Radar Tributário</a>
       <a class="btn btn--ghost btn--lg" href="/ferramentas/calendario-obrigacoes-fiscais/">
         Obrigações fiscais recorrentes
       </a>
@@ -149,8 +149,18 @@ const jsonLd = {
           <button type="button" class="btn btn--ghost btn--sm" data-cal-limpar>
             Limpar filtros
           </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-cal-abrir>
+            Abrir os visíveis
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-cal-fechar>
+            Fechar todos
+          </button>
         </div>
       </form>
+      <p class="small muted calendario-dica">
+        Cada marco aparece recolhido com data e título; toque para abrir descrição, nota sobre a
+        data e fonte oficial.
+      </p>
 
       <div class="calendario-lista" data-cal-lista>
         {eventos.map((evento) => {
@@ -168,7 +178,7 @@ const jsonLd = {
             .replace(/[\u0300-\u036f]/g, '')
             .toLowerCase();
           return (
-            <article
+            <details
               class="card calendario-evento"
               id={evento.id}
               data-evento
@@ -176,18 +186,21 @@ const jsonLd = {
               data-status={evento.status}
               data-busca={busca}
             >
-              <div class="calendario-evento__topo">
-                <time class="calendario-evento__data" datetime={evento.data}>
-                  <Icon name="calendar" size={15} />
-                  {formatarDataLonga(evento.data)}
-                </time>
-                <span class:list={['badge', classeStatus[evento.status]]}>
-                  {rotulosStatusCalendario[evento.status]}
+              <summary class="calendario-evento__resumo">
+                <span class="calendario-evento__topo">
+                  <time class="calendario-evento__data" datetime={evento.data}>
+                    <Icon name="calendar" size={15} />
+                    {formatarDataLonga(evento.data)}
+                  </time>
+                  <span class:list={['badge', classeStatus[evento.status]]}>
+                    {rotulosStatusCalendario[evento.status]}
+                  </span>
+                  <span class="badge badge--info">{evento.categoria}</span>
+                  {evento.destaque && <span class="badge badge--gold">Destaque</span>}
                 </span>
-                <span class="badge badge--info">{evento.categoria}</span>
-                {evento.destaque && <span class="badge badge--gold">Destaque</span>}
-              </div>
-              <h2 class="calendario-evento__titulo">{evento.titulo}</h2>
+                <h2 class="calendario-evento__titulo">{evento.titulo}</h2>
+              </summary>
+              <div class="calendario-evento__corpo">
               <p class="calendario-evento__descricao">{evento.descricao}</p>
               {evento.notaData && (
                 <p class="small muted calendario-evento__nota">
@@ -206,13 +219,14 @@ const jsonLd = {
                   <span class="sr-only">(abre em nova aba)</span>
                 </a>
                 {noticiaExiste && evento.noticiaSlug && (
-                  <a class="btn btn--ghost btn--sm" href={`/radar-tributario/${evento.noticiaSlug}`}>
+                  <a class="btn btn--ghost btn--sm" href={`/radar-tributario/${evento.noticiaSlug}/`}>
                     Ver publicação no Radar
                     <Icon name="arrow-right" size={14} />
                   </a>
                 )}
               </div>
-            </article>
+              </div>
+            </details>
           );
         })}
       </div>
@@ -257,7 +271,7 @@ const jsonLd = {
     contexto="reforma"
     rotulo="Avaliar meu calendário"
     rotuloSecundario="Conhecer os diagnósticos"
-    hrefSecundario="/servicos-e-planos"
+    hrefSecundario="/servicos-e-planos/"
   />
 </BaseLayout>
 
@@ -318,11 +332,47 @@ const jsonLd = {
     gap: 1rem;
   }
 
+  .calendario-dica {
+    margin: 0 0 1rem;
+  }
+
   .calendario-evento {
+    padding: 0;
+    scroll-margin-top: calc(var(--header-h, 72px) + 1rem);
+  }
+
+  .calendario-evento__resumo {
+    display: grid;
+    gap: 0.45rem;
+    padding: 1rem 1.35rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .calendario-evento__resumo::-webkit-details-marker {
+    display: none;
+  }
+
+  .calendario-evento__resumo::after {
+    content: 'Abrir detalhes e fonte';
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--navy-700);
+  }
+
+  .calendario-evento[open] .calendario-evento__resumo::after {
+    content: 'Fechar detalhes';
+  }
+
+  .calendario-evento__resumo:focus-visible {
+    outline: 2px solid var(--gold-600);
+    outline-offset: 2px;
+  }
+
+  .calendario-evento__corpo {
     display: grid;
     gap: 0.55rem;
-    padding: 1.25rem 1.35rem;
-    scroll-margin-top: calc(var(--header-h, 72px) + 1rem);
+    padding: 0 1.35rem 1.25rem;
   }
 
   .calendario-evento__topo {
@@ -395,7 +445,7 @@ const jsonLd = {
   const campoBusca = document.querySelector<HTMLInputElement>('[data-cal-busca]');
   const selectStatus = document.querySelector<HTMLSelectElement>('[data-cal-status]');
   const botoesAno = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cal-ano]'));
-  const eventos = Array.from(document.querySelectorAll<HTMLElement>('[data-evento]'));
+  const eventos = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-evento]'));
   const contador = document.querySelector<HTMLElement>('[data-cal-contador]');
   const vazio = document.querySelector<HTMLElement>('[data-cal-vazio]');
 
@@ -450,5 +500,35 @@ const jsonLd = {
 
   document.querySelector('[data-cal-limpar]')?.addEventListener('click', limpar);
   document.querySelector('[data-cal-limpar-vazio]')?.addEventListener('click', limpar);
+  document.querySelector('[data-cal-abrir]')?.addEventListener('click', () => {
+    for (const evento of eventos) if (!evento.hidden) evento.open = true;
+  });
+  document.querySelector('[data-cal-fechar]')?.addEventListener('click', () => {
+    for (const evento of eventos) evento.open = false;
+  });
+
+  // Link direto (#id do evento, vindo de guias/hubs) abre o marco recolhido.
+  function abrirPelaAncora(): void {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const alvo = id ? document.getElementById(id) : null;
+    if (alvo instanceof HTMLDetailsElement) {
+      alvo.open = true;
+      alvo.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', abrirPelaAncora);
+
+  // Na impressão, abre tudo para o papel/PDF não sair só com os resumos.
+  let fechadosAntesDaImpressao: HTMLDetailsElement[] = [];
+  window.addEventListener('beforeprint', () => {
+    fechadosAntesDaImpressao = eventos.filter((evento) => !evento.open);
+    for (const evento of fechadosAntesDaImpressao) evento.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    for (const evento of fechadosAntesDaImpressao) evento.open = false;
+    fechadosAntesDaImpressao = [];
+  });
+
   filtrar();
+  abrirPelaAncora();
 </script>

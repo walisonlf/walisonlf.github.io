@@ -866,7 +866,7 @@
 }
 
 .opcao:has(input:focus-visible) {
-  outline: 3px solid var(--gold-500);
+  outline: 3px solid var(--gold-600);
   outline-offset: 2px;
 }
 

@@ -19,16 +19,22 @@ const rotasDeInteligencia = [
 function ativo(href: string): boolean {
   if (href === '/') return caminhoAtual === '/';
 
+  // Hrefs do menu usam barra final canônica (e âncora, ex.:
+  // /ferramentas/#diagnosticos); o caminho atual vem sem barra final.
+  // Item de âncora na mesma página não disputa o aria-current da página.
+  if (href.includes('#')) return false;
+  const destino = href.replace(/\/+$/, '') || '/';
+
   // Glossário e diagnóstico guiado ficam em /ferramentas, mas pertencem
   // ao grupo Inteligência Fiscal no menu. O item mais específico vence.
-  if (href === '/ferramentas') {
+  if (destino === '/ferramentas') {
     const caminhoInteligencia = rotasDeInteligencia.some(
       (rota) => caminhoAtual === rota || caminhoAtual.startsWith(`${rota}/`),
     );
     if (caminhoInteligencia) return false;
   }
 
-  return caminhoAtual === href || caminhoAtual.startsWith(`${href}/`);
+  return caminhoAtual === destino || caminhoAtual.startsWith(`${destino}/`);
 }
 ---
 

@@ -306,8 +306,30 @@ main:focus {
   color: var(--white);
 }
 
-.section--navy a:not(.btn) {
+.section--navy a:not(.btn),
+.cta-band a:not(.btn),
+.page-hero--navy a:not(.btn),
+.card--navy a:not(.btn),
+.ferramenta-cta a:not(.btn),
+.reforma-home a:not(.btn) {
   color: var(--gold-300);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.section--navy a:not(.btn):hover,
+.cta-band a:not(.btn):hover,
+.page-hero--navy a:not(.btn):hover,
+.card--navy a:not(.btn):hover,
+.ferramenta-cta a:not(.btn):hover,
+.reforma-home a:not(.btn):hover {
+  color: var(--white);
+}
+.section--navy .btn--outline,
+.cta-band .btn--outline,
+.page-hero--navy .btn--outline,
+.card--navy .btn--outline {
+  color: var(--white);
+  border-color: rgba(255,255,255,.55);
 }
 
 .section-header {
@@ -455,7 +477,12 @@ main:focus {
 }
 
 .grid-3 {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1023px) {
+  .grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .grid-4 {
@@ -766,6 +793,7 @@ main:focus {
 }
 
 .card__link {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -810,7 +838,7 @@ main:focus {
 
 .icon-tile--gold {
   background: linear-gradient(145deg, rgba(201, 165, 72, 0.22), rgba(201, 165, 72, 0.08));
-  color: var(--gold-400);
+  color: var(--gold-700);
 }
 
 .icon-tile--navy {
@@ -1091,7 +1119,7 @@ a.badge {
 }
 
 .td-x {
-  color: var(--ink-400);
+  color: var(--ink-500);
 }
 
 /* --------------------------------------------------------------------------

@@ -5,6 +5,18 @@ import Icon from './Icon.astro';
 import { site, anoAtual, redesSociais, perfilPessoal } from '../config/site';
 import { navegacaoRodape } from '../config/navegacao';
 import { urlWhatsApp } from '../lib/whatsapp';
+
+// Rodapé enxuto em três grupos, sem remover nenhuma URL: os itens vêm da
+// configuração de navegação e só os títulos das colunas são renomeados.
+const titulosRodape: Record<string, string> = {
+  Soluções: 'Serviços',
+  'Ferramentas e conteúdo': 'Grátis e conteúdo',
+  Institucional: 'Institucional',
+};
+const gruposRodape = navegacaoRodape.map((grupo) => ({
+  ...grupo,
+  titulo: titulosRodape[grupo.titulo] ?? grupo.titulo,
+}));
 ---
 
 <footer class="site-footer">
@@ -24,11 +36,10 @@ import { urlWhatsApp } from '../lib/whatsapp';
           />
         </a>
         <p class="footer__resumo">
-          A WLF é uma empresa de consultoria fiscal para Lucro Real e Presumido: a WLF
-          levanta, prioriza e corrige — riscos por gravidade, impacto estimado e plano de
-          ação. CNPJ {site.cnpj} · atendimento 100% online para Contagem, Belo Horizonte,
-          Betim e todo o Brasil, com fontes oficiais.
+          Empresa de consultoria fiscal para Lucro Real e Presumido: levanta, prioriza e
+          corrige, com fontes oficiais. Atendimento 100% online para todo o Brasil.
         </p>
+        <p class="footer__cnpj">CNPJ {site.cnpj}</p>
         <a
           class="btn btn--gold btn--sm footer__whatsapp"
           href={urlWhatsApp('geral')}
@@ -40,15 +51,14 @@ import { urlWhatsApp } from '../lib/whatsapp';
           WhatsApp comercial
         </a>
         <p class="footer__responsavel">
-          Responsável técnico: Walison Leopoldino Ferreira · CRC MG-132497/O · 15+ anos de
-          experiência fiscal.
+          Responsável técnico: Walison Leopoldino Ferreira · CRC MG-132497/O
         </p>
         <p class="footer__horario">
           {site.whatsapp.numeroExibicao} · {site.whatsapp.horario}
         </p>
       </div>
 
-      {navegacaoRodape.map((grupo) => (
+      {gruposRodape.map((grupo) => (
         <nav class="footer__coluna" aria-label={grupo.titulo}>
           <h2 class="footer__titulo">{grupo.titulo}</h2>
           <ul class="footer__lista">
@@ -102,22 +112,14 @@ import { urlWhatsApp } from '../lib/whatsapp';
           </li>
         </ul>
 
-        <ul class="footer__lista footer__lista--contato">
-          {site.email && (
+        {site.email && (
+          <ul class="footer__lista footer__lista--contato">
             <li>
               <Icon name="mail" size={17} />
               <a href={`mailto:${site.email}`}>{site.email}</a>
             </li>
-          )}
-          <li>
-            <Icon name="map-pin" size={17} />
-            <span>{site.regiao}</span>
-          </li>
-          <li>
-            <Icon name="building" size={17} />
-            <span>{site.atendimento}</span>
-          </li>
-        </ul>
+          </ul>
+        )}
       </div>
     </div>
 
@@ -134,12 +136,11 @@ import { urlWhatsApp } from '../lib/whatsapp';
     <div class="footer__base">
       <p>
         © {anoAtual} {site.nome}. Todos os direitos reservados.
-        {site.cnpj && <span> · CNPJ {site.cnpj}</span>}
       </p>
       <ul class="footer__legais">
-        <li><a href="/politica-de-privacidade">Política de Privacidade</a></li>
-        <li><a href="/termos-de-uso">Termos de Uso</a></li>
-        <li><a href="/contato">Contato</a></li>
+        <li><a href="/politica-de-privacidade/">Política de Privacidade</a></li>
+        <li><a href="/termos-de-uso/">Termos de Uso</a></li>
+        <li><a href="/contato/">Contato</a></li>
       </ul>
     </div>
   </div>
@@ -188,6 +189,20 @@ import { urlWhatsApp } from '../lib/whatsapp';
 
   .footer__whatsapp {
     white-space: nowrap;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .footer__cnpj {
+    margin: 0 0 1rem;
+    font-weight: 650;
+    color: #dbe5f1;
+  }
+
+  .footer__responsavel {
+    margin: 0.8rem 0 0;
+    line-height: 1.55;
   }
 
   .footer__horario {

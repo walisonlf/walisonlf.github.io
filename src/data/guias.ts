@@ -20,7 +20,11 @@ export type Guia = {
   hub: string;
   /** Categorias do Radar que atualizam este guia. */
   categoriasRadar: string[];
-  /** Termos usados para encontrar publicações relacionadas no Radar. */
+  /**
+   * Termos do tema usados para encontrar relacionados no Radar e no
+   * calendário. São estreitos de propósito: termo genérico (ex.: "crédito",
+   * "ERP", "retenção") puxaria publicação sem relação real com o guia.
+   */
   termosRadar: string[];
 };
 
@@ -47,7 +51,7 @@ export const guias: Guia[] = [
     destaque: 'Comece por aqui.',
     hub: 'reforma-tributaria',
     categoriasRadar: ['Reforma Tributária', 'IBS', 'CBS'],
-    termosRadar: ['reforma tributária', 'IBS', 'CBS', 'Imposto Seletivo'],
+    termosRadar: ['IBS', 'CBS', 'Imposto Seletivo'],
   },
   {
     id: 'guia-lucro-presumido',
@@ -63,7 +67,7 @@ export const guias: Guia[] = [
     destaque: 'Para quem está no lucro presumido.',
     hub: 'reforma-tributaria',
     categoriasRadar: ['Reforma Tributária', 'IBS', 'CBS'],
-    termosRadar: ['lucro presumido', 'CBS', 'IBS', 'crédito'],
+    termosRadar: ['lucro presumido'],
   },
   {
     id: 'guia-cadastro-fiscal',
@@ -79,7 +83,7 @@ export const guias: Guia[] = [
     destaque: 'Essencial para indústrias e comércios.',
     hub: 'cadastro-fiscal-erp',
     categoriasRadar: ['Tecnologia e ERP', 'NF-e', 'NFC-e', 'SPED', 'EFD'],
-    termosRadar: ['cadastro fiscal', 'NCM', 'CEST', 'CFOP', 'cClassTrib', 'ERP'],
+    termosRadar: ['cadastro fiscal', 'NCM', 'CEST', 'CFOP', 'cClassTrib'],
   },
   {
     id: 'guia-split-payment',
@@ -95,6 +99,6 @@ export const guias: Guia[] = [
     destaque: 'Importante para quem tem margem apertada.',
     hub: 'split-payment',
     categoriasRadar: ['Split Payment'],
-    termosRadar: ['split payment', 'retenção'],
+    termosRadar: ['split payment'],
   },
 ];

@@ -116,7 +116,7 @@ test('Segurança · IA opcional com consentimento separado e envio mínimo', () 
 });
 
 test('Pesquisa Tributária · pergunta primeiro e avançado recolhido', () => {
-  const pergunta = PAGINA_ASSISTENTE.indexOf('Faça sua pergunta');
+  const pergunta = PAGINA_ASSISTENTE.indexOf('Sua pergunta');
   const resultado = PAGINA_ASSISTENTE.indexOf('data-assistente-resultado');
   const ia = PAGINA_ASSISTENTE.indexOf('data-assistente-ia-consentimento');
   const avancado = PAGINA_ASSISTENTE.indexOf('Opções avançadas');

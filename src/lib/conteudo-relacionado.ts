@@ -58,16 +58,35 @@ export function textoCombinaTema(texto: string, tema: TemaConteudo): boolean {
   return (tema.termos ?? []).some((termo) => contemTermo(texto, termo));
 }
 
-export function noticiaCombinaTema(noticia: NoticiaRelacionavel, tema: TemaConteudo): boolean {
-  if (categoriaCombina(noticia.categoria, tema)) return true;
-  const texto = [
+function textoNoticia(noticia: NoticiaRelacionavel): string {
+  return [
     noticia.titulo,
+    noticia.categoria,
     noticia.resumo ?? '',
     noticia.resumoOficial ?? '',
     noticia.oQueMudou ?? '',
     noticia.acaoSugerida ?? '',
   ].join(' ');
-  return textoCombinaTema(texto, tema);
+}
+
+/**
+ * Quando o tema declara termos, eles são o critério: a categoria sozinha
+ * (ex.: "CBS") não puxa publicação genérica para um guia específico.
+ * Sem termos declarados, a categoria continua valendo como critério.
+ */
+export function noticiaCombinaTema(noticia: NoticiaRelacionavel, tema: TemaConteudo): boolean {
+  if ((tema.termos ?? []).length > 0) return textoCombinaTema(textoNoticia(noticia), tema);
+  return categoriaCombina(noticia.categoria, tema);
+}
+
+/** Força do tema: termo no título pesa mais que no corpo; categoria desempata. */
+export function pontuacaoNoticiaTema(noticia: NoticiaRelacionavel, tema: TemaConteudo): number {
+  let pontos = categoriaCombina(noticia.categoria, tema) ? 2 : 0;
+  for (const termo of tema.termos ?? []) {
+    if (contemTermo(noticia.titulo, termo)) pontos += 3;
+    else if (contemTermo(textoNoticia(noticia), termo)) pontos += 1;
+  }
+  return pontos;
 }
 
 export function dataNoticiaOrdenacao(noticia: NoticiaRelacionavel): number {
@@ -87,16 +106,23 @@ export function noticiasRelacionadas<T extends NoticiaRelacionavel>(
   tema: TemaConteudo,
   limite = 6,
 ): T[] {
-  return ordenarNoticiasPorData(noticias.filter((noticia) => noticiaCombinaTema(noticia, tema))).slice(
-    0,
-    Math.max(0, limite),
-  );
+  return noticias
+    .filter((noticia) => noticiaCombinaTema(noticia, tema))
+    .sort(
+      (a, b) =>
+        pontuacaoNoticiaTema(b, tema) - pontuacaoNoticiaTema(a, tema) ||
+        dataNoticiaOrdenacao(b) - dataNoticiaOrdenacao(a) ||
+        a.id.localeCompare(b.id),
+    )
+    .slice(0, Math.max(0, limite));
 }
 
 export function eventoCombinaTema(evento: EventoRelacionavel, tema: TemaConteudo): boolean {
-  if (categoriaCombina(evento.categoria, tema)) return true;
-  const texto = [evento.titulo, evento.descricao, evento.categoria].join(' ');
-  return textoCombinaTema(texto, tema);
+  if ((tema.termos ?? []).length > 0) {
+    const texto = [evento.titulo, evento.descricao, evento.categoria].join(' ');
+    return textoCombinaTema(texto, tema);
+  }
+  return categoriaCombina(evento.categoria, tema);
 }
 
 export interface OpcoesEventosRelacionados {

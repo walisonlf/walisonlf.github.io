@@ -8,7 +8,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
 
 <BaseLayout
   titulo="Política de Privacidade"
-  descricao="Entenda como a WLF trata dados de contato, arquivos locais, pesquisa pública e geração assistida por IA com consentimento específico."
+  descricao="Como a WLF Soluções Fiscais trata dados: checklist aberto sem e-mail, ferramentas no navegador, contato voluntário e recursos externos só com autorização."
   noindex={false}
 >
   <PageHero
@@ -27,20 +27,27 @@ import { urlWhatsApp } from '../lib/whatsapp';
   <section class="section">
     <div class="container">
       <article class="legal">
+        <div class="legal__resumo">
+          <h2>Resumo simples</h2>
+          <ul>
+            <li>Navegar e usar as ferramentas não exige cadastro.</li>
+            <li>O checklist gratuito é aberto, sem e-mail. Informar e-mail é opcional, só para receber o material e avisos fiscais.</li>
+            <li>As ferramentas calculam no seu navegador; arquivos não são enviados à WLF por elas.</li>
+            <li>Pesquisa externa e resposta assistida por IA só acontecem com a sua autorização, a cada uso.</li>
+            <li>Para exercer seus direitos, fale com a WLF pelo WhatsApp comercial.</li>
+          </ul>
+          <p>O detalhe de cada item está nas seções abaixo.</p>
+        </div>
+
         <h2>1. Quem é o controlador</h2>
         <p>
-          O site e as ferramentas são mantidos por <strong>{site.nome}</strong>, nome comercial
-          associado ao responsável técnico {site.responsavel}. O canal oficial para assuntos de
-          privacidade é o WhatsApp comercial
+          O controlador é a <strong>{site.nome}</strong> (CNPJ {site.cnpj}), empresa de
+          consultoria fiscal cujo responsável técnico é {site.responsavel} (CRC MG-132497/O).
+          O canal oficial para assuntos de privacidade é o WhatsApp comercial
           <a href={urlWhatsApp('geral')} target="_blank" rel="noopener noreferrer">
             {site.whatsapp.numeroExibicao}
-          </a>
-          . Também é possível usar o
-          <a href={site.linkedin} target="_blank" rel="noopener noreferrer me" aria-label="LinkedIn pessoal de Walison Leopoldino Ferreira (abre em nova aba)">LinkedIn</a>.
-        </p>
-        <p>
-          O CNPJ da empresa é divulgado no rodapé e na página Sobre para identificação da contratação; endereço residencial não é divulgado neste site. Quando necessários para uma
-          contratação, são informados diretamente no processo comercial.
+          </a>.
+          Endereço residencial não é divulgado neste site.
         </p>
 
         <h2>2. Quais dados podem ser tratados</h2>
@@ -75,12 +82,15 @@ import { urlWhatsApp } from '../lib/whatsapp';
             registrada nessa contagem.
           </li>
           <li>
-            <strong>Checklist gratuito e avisos por e-mail:</strong> quem pede o checklist
-            gratuito informa nome e e-mail e confirma o consentimento pelo WhatsApp. Esses dados
-            são usados apenas para enviar o material e, ocasionalmente, avisos e conteúdos
-            fiscais da WLF — sem spam e sem compartilhamento para marketing de terceiros. O
-            cancelamento pode ser pedido a qualquer momento respondendo SAIR ou solicitando a
-            remoção dos dados pelo WhatsApp.
+            <strong>Checklist gratuito e avisos por e-mail (opcional):</strong> o checklist é
+            aberto nesta página, sem cadastro e sem captura de e-mail para ler ou imprimir.
+            Só quem opta por recebê-lo por e-mail informa nome e e-mail (empresa é opcional)
+            e confirma o consentimento pelo WhatsApp; a página não envia esses dados a
+            servidor da WLF — eles viajam na mensagem que a própria pessoa revisa e envia.
+            O uso é apenas enviar o material e, ocasionalmente, avisos e conteúdos fiscais
+            da WLF, sem spam e sem compartilhamento para marketing de terceiros. O
+            cancelamento pode ser pedido a qualquer momento respondendo SAIR ou solicitando
+            a remoção dos dados pelo WhatsApp.
           </li>
           <li>
             <strong>Armazenamento local:</strong> algumas ferramentas podem salvar suas marcações no
@@ -249,7 +259,7 @@ import { urlWhatsApp } from '../lib/whatsapp';
             {site.whatsapp.numeroExibicao}
           </a>
           . Você também pode consultar os
-          <a href="/termos-de-uso">Termos de Uso</a>.
+          <a href="/termos-de-uso/">Termos de Uso</a>.
         </p>
 
         <p class="legal__atualizacao">
@@ -260,3 +270,21 @@ import { urlWhatsApp } from '../lib/whatsapp';
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .legal__resumo {
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-md);
+    background: var(--ice-50, #f7f9fc);
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .legal__resumo h2 {
+    margin-top: 0;
+  }
+
+  .legal__resumo p:last-child {
+    margin-bottom: 0;
+  }
+</style>

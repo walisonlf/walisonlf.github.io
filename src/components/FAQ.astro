@@ -12,9 +12,11 @@ interface Props {
 const { itens, id = 'faq' } = Astro.props;
 ---
 
+{/* Recolhido por item; o atributo name faz abrir um fechar os demais
+    (navegadores sem suporte mantêm o comportamento padrão do details). */}
 <div class="faq" id={id}>
   {itens.map((item) => (
-    <details>
+    <details name={id}>
       <summary>{item.pergunta}</summary>
       <div class="faq__corpo">
         <p>{item.resposta}</p>

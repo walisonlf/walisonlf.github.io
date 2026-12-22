@@ -6,13 +6,7 @@ import CTABand from '../components/CTABand.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import { site } from '../config/site';
 import { urlWhatsApp } from '../lib/whatsapp';
-import {
-  bioSobre,
-  competenciasSobre,
-  principiosSobre,
-  naoFazSobre,
-  timelineSobre,
-} from '../data/sobre';
+import { bioSobre, competenciasSobre, principiosSobre, naoFazSobre } from '../data/sobre';
 ---
 
 <BaseLayout
@@ -23,15 +17,13 @@ import {
   <PageHero
     eyebrow="Sobre a WLF"
     titulo="Experiência fiscal com linguagem de gestão."
-    lead="A WLF Soluções Fiscais é uma empresa de consultoria fiscal que aproxima a operação, os sistemas e a decisão: a WLF levanta, prioriza e corrige. O responsável técnico é Walison Leopoldino Ferreira, analista fiscal sênior com CRC ativo e mais de 15 anos de rotina fiscal e tributária — leitura técnica, priorização e clareza sobre limites, sem transformar complexidade em marketing."
+    lead="Empresa de consultoria fiscal 100% online: a WLF levanta, prioriza e corrige, aproximando operação, sistemas e decisão — com leitura técnica e clareza sobre limites, sem transformar complexidade em marketing."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Sobre' }]}
     meta={[
-      { icone: 'building', texto: 'CNPJ 70.790.875/0001-10 · empresa de consultoria fiscal' },
-      { icone: 'shield', texto: 'CRC MG-132497/O ativo — responsável técnico identificado' },
+      { icone: 'building', texto: 'CNPJ 70.790.875/0001-10' },
       { icone: 'clock', texto: 'Mais de 15 anos de atuação fiscal e tributária' },
-      { icone: 'map-pin', texto: 'Contagem, Belo Horizonte e região metropolitana' },
-      { icone: 'building', texto: 'Atendimento 100% online para todo o Brasil' },
+      { icone: 'map-pin', texto: '100% online · Contagem, BH, Betim e todo o Brasil' },
     ]}
   >
     <div class="btn-row">
@@ -64,47 +56,33 @@ import {
         </div>
 
         <div class="bio">
-          {bioSobre.map((paragrafo) => <p>{paragrafo}</p>)}
+          <p>{bioSobre[2]}</p>
+          <p>
+            Quem assina o conteúdo e o trabalho técnico está detalhado na
+            <a href="/autor/">página do autor e responsável técnico</a>.
+          </p>
         </div>
       </div>
 
-      <aside class="card card--gold-top" aria-label="Resumo de atuação">
+      <aside class="card card--gold-top" aria-label="Dados da empresa">
         <h2 class="titulo-lateral">
-          <Icon name="chart" size={18} />
-          Em resumo
+          <Icon name="building" size={18} />
+          A empresa
         </h2>
         <ul class="check-list">
-          <li>Analista fiscal sênior, com mais de 15 anos em rotinas fiscais e tributárias.</li>
-          <li>Registro ativo no CRC.</li>
-          <li>ICMS, ICMS-ST, DIFAL, PIS/COFINS e benefícios fiscais.</li>
-          <li>SPED, EFD, ECD, ECF e DCTF.</li>
-          <li>SAP S/4HANA como Key User, SAP Fiori e Tax One.</li>
-          <li>Temas da Reforma Tributária, IBS, CBS e classificação tributária.</li>
+          <li>{site.razaoSocial} · CNPJ {site.cnpj}</li>
+          <li>{site.porte} · {site.estabelecimento}</li>
+          <li>Contratação com a empresa; assinatura do responsável técnico.</li>
+          <li>Atendimento 100% online; endereço residencial não é divulgado.</li>
         </ul>
         <p class="small muted" style="margin-top: 1rem;">
-          Informações factuais de trajetória profissional. A WLF não divulga clientes, resultados ou
-          certificações sem autorização.
+          A WLF não divulga clientes, resultados ou certificações sem autorização.
         </p>
       </aside>
     </div>
   </section>
 
   <section class="section section--ice">
-    <div class="container">
-      <header class="section-header">
-        <span class="eyebrow">Dados da empresa</span>
-        <h2>Contratação com empresa, assinatura com responsável.</h2>
-        <p class="lead">
-          {site.razaoSocial} · CNPJ {site.cnpj} · {site.porte} · {site.estabelecimento}.
-          Atendimento 100% online para Contagem, Belo Horizonte, Betim e empresas de todo o
-          Brasil. A WLF não divulga endereço residencial; reuniões, envio de arquivos e
-          devolutivas acontecem pela internet.
-        </p>
-      </header>
-    </div>
-  </section>
-
-  <section class="section">
     <div class="container">
       <header class="section-header">
         <span class="eyebrow">Competências</span>
@@ -115,15 +93,17 @@ import {
         </p>
       </header>
 
-      <div class="grid grid-4">
+      <div class="grid grid-2">
         {competenciasSobre.map((competencia) => (
-          <article class="card">
-            <span class="icon-tile icon-tile--sm"><Icon name={competencia.icone} size={20} /></span>
-            <h3>{competencia.titulo}</h3>
+          <details class="card competencia">
+            <summary>
+              <span class="icon-tile icon-tile--sm"><Icon name={competencia.icone} size={20} /></span>
+              {competencia.titulo}
+            </summary>
             <ul class="tag-list" aria-label={competencia.titulo}>
               {competencia.itens.map((item) => <li class="tag">{item}</li>)}
             </ul>
-          </article>
+          </details>
         ))}
       </div>
     </div>
@@ -160,46 +140,24 @@ import {
       </div>
 
       <p class="small muted" style="margin-top: 1.25rem;">
-        Trajetória profissional completa no
-        <a href={site.linkedin} target="_blank" rel="noopener noreferrer me">LinkedIn de Walison Leopoldino Ferreira</a>
-        (linkedin.com/in/walison-ferreira). Página revisada em 22 de dezembro de 2026.
+        Página revisada em 22 de dezembro de 2026.
       </p>
     </div>
   </section>
 
   <section class="section section--ice">
-    <div class="container split split--2">
-      <div>
-        <header class="section-header">
-          <span class="eyebrow">Trajetória</span>
-          <h2>Uma linha de trabalho construída na operação.</h2>
-        </header>
-        <ol class="steps">
-          {timelineSobre.map((item, indice) => (
-            <li class="step">
-              <span class="step__num">{String(indice + 1).padStart(2, '0')}</span>
-              <div>
-                <h3>{item.titulo}</h3>
-                <p>{item.texto}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div>
-        <header class="section-header">
-          <span class="eyebrow">Princípios</span>
-          <h2>O que orienta o trabalho.</h2>
-        </header>
-        <div class="stack">
-          {principiosSobre.map((principio) => (
-            <article class="card">
-              <h3>{principio.titulo}</h3>
-              <p>{principio.descricao}</p>
-            </article>
-          ))}
-        </div>
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Princípios</span>
+        <h2>O que orienta o trabalho da WLF.</h2>
+      </header>
+      <div class="grid grid-2">
+        {principiosSobre.map((principio) => (
+          <details class="card competencia">
+            <summary>{principio.titulo}</summary>
+            <p>{principio.descricao}</p>
+          </details>
+        ))}
       </div>
     </div>
   </section>
@@ -240,7 +198,7 @@ import {
 
   <CTABand
     titulo="Quer conversar sobre a sua operação?"
-    texto="A WLF atende 100% online empresas de todo o Brasil, com reuniões e entregas pela internet."
+    texto="Conte o contexto da empresa e receba a indicação do próximo passo, sem compromisso."
     contexto="sobre"
     rotulo="Falar com a WLF"
     rotuloSecundario="Conhecer os planos"
@@ -311,6 +269,21 @@ import {
 
   .nao-faz {
     max-width: 62ch;
+  }
+
+  .competencia summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+    font-weight: 650;
+    color: var(--navy-900);
+  }
+
+  .competencia .tag-list,
+  .competencia p {
+    margin-top: 0.75rem;
   }
 
   @media (max-width: 620px) {

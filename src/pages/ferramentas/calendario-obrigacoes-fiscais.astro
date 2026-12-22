@@ -52,8 +52,9 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
         <div>
           <h2 class="tool-box__titulo">Prazos que se repetem, com a regra e a fonte</h2>
           <p class="tool-box__desc">
-            Filtre por periodicidade ou regime e use a busca para localizar uma obrigação. Para a
-            data exata do mês, abra a fonte oficial do item — em especial a
+            Filtre por periodicidade ou regime, use a busca para localizar uma obrigação e toque
+            no item para abrir regra detalhada, base legal e fonte. Para a data exata do mês,
+            confira a fonte oficial do item — em especial a
             <a
               href="https://www.gov.br/receitafederal/pt-br/assuntos/agenda-tributaria"
               target="_blank"
@@ -106,12 +107,20 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
         <p class="contador-resultados" data-obrigacoes-contador aria-live="polite">
           {obrigacoesFiscais.length} obrigações encontradas.
         </p>
+        <div class="obrigacoes-acoes">
+          <button type="button" class="btn btn--ghost btn--sm" data-obrigacoes-abrir>
+            Abrir as visíveis
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" data-obrigacoes-fechar>
+            Fechar todas
+          </button>
+        </div>
       </form>
 
       <div class="obrigacoes-lista" data-obrigacoes-lista>
         {
           obrigacoesFiscais.map((obrigacao) => (
-            <article
+            <details
               class="obrigacao-card"
               id={obrigacao.id}
               data-obrigacao
@@ -121,15 +130,18 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
                 `${obrigacao.nome} ${obrigacao.regraPrazo} ${obrigacao.baseLegal} ${obrigacao.aplicaA.join(' ')}`,
               )}
             >
-              <div class="obrigacao-card__topo">
-                <h3>{obrigacao.nome}</h3>
-                <span class="badge badge--navy">{obrigacao.periodicidade}</span>
-                <span class="badge badge--info">{obrigacao.tipo}</span>
-              </div>
-              <p class="obrigacao-card__regra">
-                <Icon name="calendar" size={16} />
-                <strong>{obrigacao.regraPrazo}</strong>
-              </p>
+              <summary class="obrigacao-card__resumo">
+                <span class="obrigacao-card__topo">
+                  <h3>{obrigacao.nome}</h3>
+                  <span class="badge badge--navy">{obrigacao.periodicidade}</span>
+                  <span class="badge badge--info">{obrigacao.tipo}</span>
+                </span>
+                <span class="obrigacao-card__regra">
+                  <Icon name="calendar" size={16} />
+                  <strong>{obrigacao.regraPrazo}</strong>
+                </span>
+              </summary>
+              <div class="obrigacao-card__corpo">
               <dl class="obrigacao-card__detalhes">
                 <div>
                   <dt>Se cair em dia não útil</dt>
@@ -155,7 +167,8 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
                 <Icon name="external-link" size={14} />
                 <span class="sr-only">(abre em nova aba)</span>
               </a>
-            </article>
+              </div>
+            </details>
           ))
         }
       </div>
@@ -229,6 +242,8 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
         </div>
         <span class="tool-box__contador">{feriadosAnoAtual.length} datas</span>
       </div>
+      <details class="feriados-recolhido">
+        <summary>Ver as {feriadosAnoAtual.length} datas de {anoAtual}</summary>
       <div class="feriados-lista">
         {
           feriadosAnoAtual.map((feriado) => (
@@ -243,6 +258,7 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
           ))
         }
       </div>
+      </details>
       <details class="feriados-proximo">
         <summary>Feriados e pontos facultativos de {anoAtual + 1}</summary>
         <ul>
@@ -268,7 +284,7 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
   const chips = Array.from(
     document.querySelectorAll<HTMLButtonElement>('[data-obrigacoes-periodicidade]'),
   );
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-obrigacao]'));
+  const cards = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-obrigacao]'));
   let periodicidade = 'todas';
 
   const normalizar = (texto: string) =>
@@ -375,6 +391,38 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
     }
   })();
 
+  document.querySelector('[data-obrigacoes-abrir]')?.addEventListener('click', () => {
+    for (const card of cards) if (!card.hidden) card.open = true;
+  });
+  document.querySelector('[data-obrigacoes-fechar]')?.addEventListener('click', () => {
+    for (const card of cards) card.open = false;
+  });
+
+  // Link direto (#id da obrigação) abre o item recolhido correspondente.
+  function abrirPelaAncora() {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const alvo = id ? document.getElementById(id) : null;
+    if (alvo instanceof HTMLDetailsElement) {
+      alvo.open = true;
+      alvo.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', abrirPelaAncora);
+  abrirPelaAncora();
+
+  // Na impressão, abre tudo para o papel/PDF não sair só com os resumos.
+  let fechadosAntesDaImpressao: HTMLDetailsElement[] = [];
+  window.addEventListener('beforeprint', () => {
+    fechadosAntesDaImpressao = Array.from(
+      document.querySelectorAll<HTMLDetailsElement>('details:not([open])'),
+    );
+    for (const item of fechadosAntesDaImpressao) item.open = true;
+  });
+  window.addEventListener('afterprint', () => {
+    for (const item of fechadosAntesDaImpressao) item.open = false;
+    fechadosAntesDaImpressao = [];
+  });
+
   busca?.addEventListener('input', aplicar);
   regime?.addEventListener('change', aplicar);
   for (const chip of chips) {
@@ -400,12 +448,51 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
     gap: 1rem;
   }
 
+  .obrigacoes-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
   .obrigacao-card {
     border: 1px solid var(--ice-200);
     border-left: 3px solid var(--gold-500);
     border-radius: var(--radius-md);
-    padding: 1rem 1.1rem;
     background: var(--white);
+    scroll-margin-top: calc(var(--header-h, 72px) + 1rem);
+  }
+
+  .obrigacao-card__resumo {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.9rem 1.1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .obrigacao-card__resumo::-webkit-details-marker {
+    display: none;
+  }
+
+  .obrigacao-card__resumo::after {
+    content: 'Abrir detalhes';
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--navy-700);
+  }
+
+  .obrigacao-card[open] .obrigacao-card__resumo::after {
+    content: 'Fechar detalhes';
+  }
+
+  .obrigacao-card__resumo:focus-visible,
+  .feriados-recolhido summary:focus-visible {
+    outline: 2px solid var(--gold-600);
+    outline-offset: 2px;
+  }
+
+  .obrigacao-card__corpo {
+    padding: 0 1.1rem 1rem;
   }
 
   .obrigacao-card__topo {
@@ -413,7 +500,6 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin-bottom: 0.55rem;
   }
 
   .obrigacao-card__topo h3 {
@@ -426,9 +512,25 @@ const feriadosAnoSeguinte = feriadosFiscaisDoAno(anoAtual + 1);
     display: flex;
     gap: 0.5rem;
     align-items: flex-start;
-    margin: 0 0 0.75rem;
     color: var(--navy-900);
     line-height: 1.55;
+  }
+
+  .feriados-recolhido {
+    margin-bottom: 0.25rem;
+  }
+
+  .feriados-recolhido summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--navy-800);
+  }
+
+  .feriados-recolhido .feriados-lista {
+    margin-top: 0.75rem;
   }
 
   .obrigacao-card__regra svg {
