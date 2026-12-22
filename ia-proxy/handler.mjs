@@ -247,7 +247,9 @@ export function criarHandler({
       }
       const validacaoTrechos = validarTrechosPublicos(body.trechos);
       if (!validacaoTrechos.ok) return json(400, { erro: 'trechos_publicos_invalidos', mensagem: validacaoTrechos.mensagem }, cors);
-      if (!env.AI || typeof env.AI.run !== 'function') {
+      const temPrincipal = Boolean(env.AI && typeof env.AI.run === 'function');
+      const temReserva = typeof env.GROQ_API_KEY === 'string' && env.GROQ_API_KEY.trim().length > 0;
+      if (!temPrincipal && !temReserva) {
         return json(503, { erro: 'modelo_indisponivel', mensagem: 'A geração assistida está temporariamente indisponível.' }, cors);
       }
       const rateIa = await limitar({
@@ -277,17 +279,45 @@ export function criarHandler({
           ai: env.AI,
           pergunta,
           trechos: validacaoTrechos.trechos,
+          groqApiKey: env.GROQ_API_KEY,
+          fetchImpl,
         });
         return json(200, {
           respostaGerada: true,
-          modelo: '@cf/google/gemma-4-26b-a4b-it',
+          provedor: resposta.provedor,
+          modelo: resposta.modelo,
           resposta: resposta.resposta,
           fontes: resposta.fontes,
           geradoEm: new Date(agora()).toISOString(),
-          aviso: 'Rascunho assistido por IA com base apenas nos trechos públicos enviados. Revise as fontes e a legislação vigente antes de usar.',
+          aviso: 'Rascunho assistido por IA com base apenas nos trechos públicos enviados. Revise as fontes e a legislação vigente antes de usar. Não substitui consultoria fiscal.',
         }, cors);
       } catch {
-        return json(502, { erro: 'geracao_indisponivel', mensagem: 'Não foi possível gerar a resposta agora. Nenhum arquivo ou histórico foi enviado.' }, cors);
+        // Última linha sem IA: nunca erro seco. Devolve os trechos públicos
+        // já selecionados, com aviso e convite para falar com a WLF.
+        const fontesGuiadas = validacaoTrechos.trechos.map((trecho, indice) => ({
+          numero: indice + 1,
+          titulo: trecho.titulo,
+          orgao: trecho.orgao,
+          data: trecho.data,
+          url: trecho.url,
+        }));
+        const linhas = validacaoTrechos.trechos.map((trecho, indice) =>
+          '[' + (indice + 1) + '] ' + trecho.titulo + ' (' + trecho.orgao + '): ' + trecho.trecho);
+        return json(200, {
+          respostaGerada: false,
+          respostaGuiada: true,
+          resposta: [
+            'A geração assistida está temporariamente indisponível, mas estes são os trechos públicos da base WLF relacionados à sua pergunta:',
+            '',
+            ...linhas,
+            '',
+            'Confira o texto integral e a legislação vigente nas fontes antes de aplicar. Para analisar o seu caso concreto, fale com a WLF pelo WhatsApp.',
+          ].join('\n'),
+          fontes: fontesGuiadas,
+          geradoEm: new Date(agora()).toISOString(),
+          aviso: 'Resposta guiada sem IA, somente com trechos públicos da base WLF. Não substitui consultoria fiscal.',
+          cta: { tipo: 'whatsapp', mensagem: 'Falar com a WLF pelo WhatsApp' },
+        }, cors);
       }
     }
 

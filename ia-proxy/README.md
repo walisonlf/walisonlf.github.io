@@ -58,7 +58,13 @@ O único corpo aceito é:
 
 ## Modelo e custos
 
-A rota usa o modelo hospedado pela Cloudflare Workers AI `@cf/google/gemma-4-26b-a4b-it`, por meio do binding `env.AI`. A inferência usa `store: false`, não ativa raciocínio estendido e limita a resposta a 800 tokens. O modelo indica suporte a Zero Data Retention na página oficial, mas isso não substitui a análise da política de privacidade, dos termos da Cloudflare e das obrigações da WLF.
+A rota usa, como principal, o modelo hospedado pela Cloudflare Workers AI `@cf/google/gemma-4-26b-a4b-it`, por meio do binding `env.AI`. A inferência usa `store: false`, não ativa raciocínio estendido e limita a resposta a 800 tokens. O modelo indica suporte a Zero Data Retention na página oficial, mas isso não substitui a análise da política de privacidade, dos termos da Cloudflare e das obrigações da WLF.
+
+### Reserva gratuita (Groq), dormente sem secret
+
+Se o principal falhar ou limitar, o Worker tenta uma única vez a reserva gratuita da Groq (modelo aberto `openai/gpt-oss-120b`), com o mesmo prompt, os mesmos trechos públicos validados, temperatura 0,2, limite de 800 tokens e timeout de 15 segundos. A reserva só existe se o secret `GROQ_API_KEY` estiver cadastrado no Worker `wlf-assistente-fiscal` no painel da Cloudflare. **Sem o secret, a reserva fica dormente e nada muda para o visitante.** A chave nunca vai para o repositório, para o front-end ou para conversas/chat; limites do plano gratuito da Groq devem ser reconfirmados no console do provedor antes da ativação.
+
+Se principal e reserva falharem, a rota devolve uma **resposta guiada sem IA**: os trechos públicos já selecionados, aviso de que não substitui consultoria e convite para falar com a WLF pelo WhatsApp — nunca um erro seco.
 
 A Cloudflare informa uma franquia de 10.000 Neurons por dia no Workers AI, com reset diário às 00:00 UTC. No plano Workers Paid, o excedente é cobrado a US$ 0,011 por 1.000 Neurons; no plano Free, exceder a franquia requer upgrade e as operações acima do limite falham. A tabela oficial lista Gemma 4 26B A4B IT a US$ 0,10 por milhão de tokens de entrada e US$ 0,30 por milhão de tokens de saída. **Não é correto prometer uso ilimitado ou custo zero**: o consumo depende do volume, do modelo, do tamanho dos trechos e das respostas. Monitorar a utilização no [painel Cloudflare](https://dash.cloudflare.com/) e configurar limites de gastos da conta; desativar `AI_ENABLED` caso a franquia ou o orçamento sejam excedidos. As unidades de tokens e Neurons não são equivalentes de forma fixa entre todos os modelos.
 
@@ -85,7 +91,7 @@ O `wrangler.toml` declara:
 - binding Workers AI `AI`
 - binding Durable Object `WLF_RATE_LIMITER`
 
-Nenhuma chave de API de modelo é colocada no front-end ou no repositório. O modelo é acionado exclusivamente pelo binding da Cloudflare.
+Nenhuma chave de API de modelo é colocada no front-end ou no repositório. O modelo principal é acionado exclusivamente pelo binding da Cloudflare. A reserva opcional lê somente o secret `GROQ_API_KEY` do Worker (cadastrado no painel da Cloudflare); o arquivo `ia-proxy/.env.example` documenta apenas o nome da variável, sem valor.
 
 ## Publicação e validação
 
@@ -96,7 +102,7 @@ O workflow de validação do site executa dry-run do Worker e build antes do mer
 ## Arquivos
 
 - `ia-proxy/handler.mjs`: roteamento, validação, consentimento, CORS e limites.
-- `ia-proxy/generation.mjs`: prompt controlado e chamada ao Workers AI.
+- `ia-proxy/generation.mjs`: prompt controlado, chamada ao Workers AI (principal) e reserva gratuita Groq dormente sem o secret `GROQ_API_KEY`.
 - `ia-proxy/search.mjs`: planejamento, pesquisa pública e allowlist de fontes.
 - `ia-proxy/rate-limiter.mjs`: lógica do Durable Object.
 - `ia-proxy/cloudflare-worker.mjs`: adaptador Cloudflare e classe Durable Object.
