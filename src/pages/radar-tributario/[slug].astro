@@ -4,6 +4,8 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import NewsCard from '../../components/NewsCard.astro';
 import CTABand from '../../components/CTABand.astro';
+import AutorAssinado from '../../components/AutorAssinado.astro';
+import { autor, jsonLdAutor } from '../../config/autor';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { site } from '../../config/site';
 import {
@@ -174,17 +176,11 @@ const jsonLd = {
   inLanguage: 'pt-BR',
   url: `${site.url}/radar-tributario/${noticia.id}`,
   isBasedOn: url,
+  // Curadoria assinada da WLF em todos os itens; em análise externa, o
+  // veículo de origem entra como coautor para não apagar a autoria original.
   author: ehAnalise
-    ? {
-        '@type': 'Organization',
-        name: orgao,
-        url: origemUrl,
-      }
-    : {
-        '@type': 'Organization',
-        name: site.nome,
-        url: site.url,
-      },
+    ? [jsonLdAutor, { '@type': 'Organization', name: orgao, url: origemUrl }]
+    : jsonLdAutor,
   publisher: {
     '@type': 'Organization',
     name: site.nome,
@@ -282,6 +278,17 @@ const jsonLd = {
             são camadas separadas do texto original e não substituem a leitura da fonte.
           </p>
         </div>
+
+        <AutorAssinado
+          papel="Curadoria e organização"
+          publicadoEm={publicadoEm ?? coletadoEm}
+          rotuloPublicacao="Publicação original em"
+          revisadoEm={coletadoEm}
+          rotuloRevisao="Ficha atualizada em"
+          nota={ehAnalise
+            ? `O texto original é de ${orgao} (fonte externa); a assinatura acima é da curadoria da WLF, não da análise. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`
+            : `O texto oficial é de ${orgao}; a assinatura acima é da curadoria e organização da ficha pela WLF. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`}
+        />
 
         <section class:list={['news-bloco', 'news-bloco--oficial', { 'news-bloco--analise': ehAnalise }]}>
           <h2>
@@ -573,11 +580,12 @@ const jsonLd = {
           {ehAnalise ? (
             <p>
               <strong>Autoria do conteúdo:</strong> {orgao} (fonte externa).{' '}
-              <strong>Curadoria e organização:</strong> {site.nome} — {site.responsavel}.
+              <strong>Curadoria e organização:</strong> {autor.nome} — {autor.registro} ({site.nome}).
             </p>
           ) : (
             <p>
-              <strong>Autoria e curadoria:</strong> {site.nome} — {site.responsavel}.
+              <strong>Curadoria e organização:</strong> {autor.nome} — {autor.registro} ({site.nome}).
+              O texto oficial é do órgão de origem.
             </p>
           )}
           <p>

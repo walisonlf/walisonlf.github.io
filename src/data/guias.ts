@@ -10,7 +10,9 @@ export type Guia = {
   titulo: string;
   subtitulo: string;
   resumo: string;
-  revisao: string; // ISO date
+  /** ISO date — primeira publicação do guia no site. */
+  publicacao: string;
+  revisao: string; // ISO date — última revisão editorial
   fontes: string[];
   caminho: string; // rota relativa
   destaque: string;
@@ -38,6 +40,7 @@ export const guias: Guia[] = [
       'Em linguagem simples: o que já está vigente, o que começa em março de 2027, o que ainda depende de regulamentação e o que decidir sobre cadastro, preço, caixa e sistemas.',
     resumo:
       'IBS e CBS em 2027 em linguagem simples: o que já vale, o que começa em março, o que ainda é pendente e as decisões de cadastro, preço e caixa.',
+    publicacao: '2026-12-14',
     revisao: '2026-12-22',
     fontes: FONTES_REFORMA,
     caminho: '/guias/decisoes-2027',
@@ -53,6 +56,7 @@ export const guias: Guia[] = [
       'O lucro presumido continua para IRPJ e CSLL, mas PIS/Cofins, crédito, preço e caixa mudam. Entenda o que revisar antes de comparar com o lucro real.',
     resumo:
       'O que muda no lucro presumido com a Reforma: CBS no lugar de PIS/Cofins, crédito amplo, IBS na transição, preço, caixa e a comparação com o lucro real.',
+    publicacao: '2026-12-22',
     revisao: '2026-12-22',
     fontes: FONTES_REFORMA,
     caminho: '/guias/lucro-presumido-reforma-tributaria',
@@ -68,6 +72,7 @@ export const guias: Guia[] = [
       'NCM, CEST, CFOP e cClassTrib — o que revisar no cadastro de produtos antes da transição.',
     resumo:
       'Checklist passo a passo para organizar o cadastro fiscal: classificação de produtos, alíquotas aplicáveis, obrigações acessórias e integração com o ERP. Inclui prazos e responsáveis sugeridos.',
+    publicacao: '2026-12-14',
     revisao: '2026-12-14',
     fontes: ['https://www.cgibs.gov.br', 'https://www.gov.br/nfse/pt-br/noticias'],
     caminho: '/guias/cadastro-fiscal',
@@ -83,6 +88,7 @@ export const guias: Guia[] = [
       'Como a retenção na liquidação do pagamento afeta o capital de giro e o que planejar para não perder fôlego.',
     resumo:
       'O que é o split payment da Reforma Tributária, como a retenção na liquidação afeta o capital de giro e o que projetar para não perder fôlego no caixa.',
+    publicacao: '2026-12-14',
     revisao: '2026-12-22',
     fontes: FONTES_REFORMA,
     caminho: '/guias/split-payment',

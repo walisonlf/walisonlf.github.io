@@ -46,7 +46,7 @@ export type OpcoesBaseAssistente = {
   limiteNoticias?: number;
 };
 
-const REVISAO_GLOSSARIO = '2026-12-16';
+const REVISAO_GLOSSARIO = '2026-12-22';
 const REVISAO_PLANOS = '2026-12-16';
 const LIMITE_TEXTO_BASE = 640;
 
@@ -378,9 +378,9 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
       id: `glossario-${termo.id}`,
       titulo: `${termo.termo}${termo.sigla ? ` (${termo.sigla})` : ''}`,
       texto: limitarTexto(`${termo.definicao} ${termo.pratica}`),
-      href: `/ferramentas/glossario#${termo.id}`,
+      href: `/ferramentas/glossario/${termo.id}/`,
       fonteNome: 'WLF — Glossário fiscal',
-      fonteUrl: '/ferramentas/glossario',
+      fonteUrl: `/ferramentas/glossario/${termo.id}/`,
       fonteOficial:
         termo.fonte && /^https:\/\//.test(termo.fonte.url)
           ? { nome: termo.fonte.rotulo, url: termo.fonte.url }
