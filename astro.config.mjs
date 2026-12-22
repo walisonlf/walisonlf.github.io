@@ -18,7 +18,9 @@ const SITE_URL = resolverSiteUrl();
  */
 function datasRadar() {
   const dir = path.join(process.cwd(), 'src/content/news');
+  /** @type {Map<string, string>} */
   const datas = new Map();
+  /** @type {string | null} */
   let maisRecente = null;
   if (!fs.existsSync(dir)) return { datas, maisRecente };
   for (const arquivo of fs.readdirSync(dir)) {
