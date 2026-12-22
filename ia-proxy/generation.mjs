@@ -1,8 +1,15 @@
 /**
- * Geração assistida fiscal WLF com Workers AI.
+ * Geração assistida fiscal WLF.
+ * Principal: Cloudflare Workers AI (binding env.AI, sem chave).
+ * Reserva gratuita: Groq (modelo aberto), acionada somente se o principal
+ * falhar ou limitar, e somente quando o secret GROQ_API_KEY existir no
+ * Worker. Sem o secret, a reserva fica dormente e nada muda para o visitante.
  * Recebe somente a pergunta atual e trechos públicos escolhidos na base WLF.
  */
 export const MODELO_ASSISTENTE_WLF = '@cf/google/gemma-4-26b-a4b-it';
+export const MODELO_RESERVA_GROQ = 'openai/gpt-oss-120b';
+const GROQ_CHAT_COMPLETIONS_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const GROQ_TIMEOUT_MS = 15000;
 
 const INSTRUCOES_SISTEMA = `Você é o Assistente Fiscal WLF, um apoio técnico em português do Brasil.
 Sua tarefa é explicar a pergunta usando exclusivamente os trechos públicos fornecidos nesta solicitação.
@@ -25,8 +32,66 @@ function textoValido(value, max) {
   return value.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
-export async function gerarRespostaAssistida({ ai, pergunta, trechos }) {
+function extrairTextoResposta(respostaModelo) {
+  return typeof respostaModelo?.choices?.[0]?.message?.content === 'string'
+    ? respostaModelo.choices[0].message.content.trim()
+    : typeof respostaModelo?.response === 'string'
+      ? respostaModelo.response.trim()
+      : typeof respostaModelo === 'string'
+        ? respostaModelo.trim()
+        : '';
+}
+
+async function gerarViaWorkersAi({ ai, mensagens }) {
   if (!ai || typeof ai.run !== 'function') throw new Error('ai_binding_unavailable');
+  const respostaModelo = await ai.run(MODELO_ASSISTENTE_WLF, {
+    messages: mensagens,
+    max_completion_tokens: 800,
+    temperature: 0.2,
+    store: false,
+    chat_template_kwargs: { enable_thinking: false },
+  }, { rejectIfBusy: true });
+  const resposta = extrairTextoResposta(respostaModelo);
+  if (!resposta || resposta.length < 20) throw new Error('empty_ai_response');
+  return resposta;
+}
+
+async function gerarViaGroq({ groqApiKey, mensagens, fetchImpl }) {
+  if (typeof groqApiKey !== 'string' || !groqApiKey.trim()) {
+    throw new Error('groq_fallback_dormant');
+  }
+  if (typeof fetchImpl !== 'function') throw new Error('groq_fetch_unavailable');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), GROQ_TIMEOUT_MS);
+  try {
+    const httpResponse = await fetchImpl(GROQ_CHAT_COMPLETIONS_URL, {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer ' + groqApiKey.trim(),
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: MODELO_RESERVA_GROQ,
+        messages: mensagens,
+        max_completion_tokens: 800,
+        temperature: 0.2,
+        reasoning_effort: 'low',
+      }),
+      signal: controller.signal,
+    });
+    if (!httpResponse || httpResponse.ok !== true) {
+      throw new Error('groq_http_' + String(httpResponse?.status ?? 'sem_resposta'));
+    }
+    const payload = await httpResponse.json();
+    const resposta = extrairTextoResposta(payload);
+    if (!resposta || resposta.length < 20) throw new Error('empty_groq_response');
+    return resposta;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function gerarRespostaAssistida({ ai, pergunta, trechos, groqApiKey, fetchImpl = globalThis.fetch }) {
   if (typeof pergunta !== 'string' || pergunta.length < 3 || pergunta.length > 400) {
     throw new Error('invalid_question');
   }
@@ -56,28 +121,30 @@ export async function gerarRespostaAssistida({ ai, pergunta, trechos }) {
     'Responda somente com base no que esses trechos sustentam. Numere as fontes como [1], [2] conforme a lista.',
   ].join('\n');
 
-  const respostaModelo = await ai.run(MODELO_ASSISTENTE_WLF, {
-    messages: [
-      { role: 'system', content: INSTRUCOES_SISTEMA },
-      { role: 'user', content: mensagemUsuario },
-    ],
-    max_completion_tokens: 800,
-    temperature: 0.2,
-    store: false,
-    chat_template_kwargs: { enable_thinking: false },
-  }, { rejectIfBusy: true });
+  const mensagens = [
+    { role: 'system', content: INSTRUCOES_SISTEMA },
+    { role: 'user', content: mensagemUsuario },
+  ];
+  const fontesPublicas = fontes.map(({ numero, titulo, orgao, data, url }) => ({ numero, titulo, orgao, data, url }));
 
-  const resposta = typeof respostaModelo?.choices?.[0]?.message?.content === 'string'
-    ? respostaModelo.choices[0].message.content.trim()
-    : typeof respostaModelo?.response === 'string'
-      ? respostaModelo.response.trim()
-      : typeof respostaModelo === 'string'
-        ? respostaModelo.trim()
-        : '';
-  if (!resposta || resposta.length < 20) throw new Error('empty_ai_response');
-
-  return {
-    resposta: resposta.slice(0, 7000),
-    fontes: fontes.map(({ numero, titulo, orgao, data, url }) => ({ numero, titulo, orgao, data, url })),
-  };
+  try {
+    const resposta = await gerarViaWorkersAi({ ai, mensagens });
+    return {
+      resposta: resposta.slice(0, 7000),
+      fontes: fontesPublicas,
+      provedor: 'cloudflare-workers-ai',
+      modelo: MODELO_ASSISTENTE_WLF,
+    };
+  } catch (erroPrincipal) {
+    // Reserva gratuita: só tenta se o secret existir. Sem secret, relança o
+    // erro do principal e o comportamento para o visitante não muda.
+    if (typeof groqApiKey !== 'string' || !groqApiKey.trim()) throw erroPrincipal;
+    const resposta = await gerarViaGroq({ groqApiKey, mensagens, fetchImpl });
+    return {
+      resposta: resposta.slice(0, 7000),
+      fontes: fontesPublicas,
+      provedor: 'groq-reserva',
+      modelo: MODELO_RESERVA_GROQ,
+    };
+  }
 }
