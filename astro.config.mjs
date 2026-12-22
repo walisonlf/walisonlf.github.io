@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
+import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 import { resolverSiteUrl } from './dominio.mjs';
 
 /**
@@ -59,23 +59,23 @@ export default defineConfig({
         const lastmodNoticia = slugNoticia ? radar.datas.get(slugNoticia) : undefined;
         if (lastmodNoticia) {
           item.lastmod = lastmodNoticia;
-          item.changefreq = 'monthly';
+          item.changefreq = ChangeFreqEnum.MONTHLY;
           item.priority = 0.6;
         } else if (rota === '/radar-tributario/' && radar.maisRecente) {
           item.lastmod = radar.maisRecente;
-          item.changefreq = 'daily';
+          item.changefreq = ChangeFreqEnum.DAILY;
           item.priority = 0.9;
         } else if (rota === '/') {
-          item.changefreq = 'weekly';
+          item.changefreq = ChangeFreqEnum.WEEKLY;
           item.priority = 1.0;
         } else if (/^\/(consultoria-fiscal|servicos-e-planos|reforma-tributaria|ferramentas)\/$/.test(rota)) {
-          item.changefreq = 'weekly';
+          item.changefreq = ChangeFreqEnum.WEEKLY;
           item.priority = 0.9;
         } else if (rota.startsWith('/ferramentas/')) {
-          item.changefreq = 'monthly';
+          item.changefreq = ChangeFreqEnum.MONTHLY;
           item.priority = 0.8;
         } else {
-          item.changefreq = 'monthly';
+          item.changefreq = ChangeFreqEnum.MONTHLY;
           item.priority = 0.7;
         }
         return item;
