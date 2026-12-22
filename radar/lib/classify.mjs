@@ -342,13 +342,16 @@ function escolherRelevancia(item) {
 export function classificarItem(item, fonte) {
   const naturezaFonte = fonte.naturezaFonte ?? 'oficial';
   const ehAnalise = naturezaFonte !== 'oficial';
+  const ehJornalistica = naturezaFonte === 'analise_jornalistica';
+  const rotuloAnalise = ehJornalistica ? 'Análise jornalística' : 'Análise jurídica';
+  const tipoAnalise = ehJornalistica ? 'jornalístico' : 'jurídico';
   const categoria = escolherCategoria(item, fonte);
   let { relevancia, motivo } = escolherRelevancia(item);
 
   // Análise jornalística/jurídica não deve soar como alerta urgente oficial.
   if (ehAnalise && relevancia === 'Urgente') {
     relevancia = 'Relevante';
-    motivo = `${motivo} Em análise jurídica complementar, o Radar não usa a classificação urgente de forma automática; confirme o prazo na fonte oficial.`;
+    motivo = `${motivo} Em conteúdo complementar, o Radar não usa a classificação urgente de forma automática; confirme o prazo na fonte oficial.`;
   }
 
   const resumoOriginal = truncar(item.resumoOriginal ?? '', 600);
@@ -363,13 +366,13 @@ export function classificarItem(item, fonte) {
     // Resumo automático de análise gerado por regras: não reproduz o corpo
     // nem copia a sinopse do veículo e nunca se apresenta como análise da WLF.
     const resumo = truncar(
-      `Análise jurídica da ${fonte.nome} sobre "${item.titulo}". Resumo automático gerado por regras a partir do título e da sinopse do feed; não é texto do veículo nem análise da WLF. A análise é camada complementar, nunca confirmação oficial. Consulte a íntegra no link original e confirme a norma ou decisão em fonte oficial.`,
+      `${rotuloAnalise} da ${fonte.nome} sobre "${item.titulo}". Resumo automático gerado por regras a partir do título e da sinopse do feed; não é texto do veículo nem análise da WLF. O conteúdo é camada complementar, nunca confirmação oficial. Consulte a íntegra no link original e confirme a norma ou decisão em fonte oficial.`,
       640,
     );
 
     const analiseWlf = [
       dica,
-      `A ${fonte.nome} publicou esta análise em ${dataNota}. Trata-se de análise jornalística/jurídica complementar, não de ato oficial nem de confirmação de obrigação tributária; o texto pode refletir a perspectiva do veículo e do autor.`,
+      `A ${fonte.nome} publicou este conteúdo em ${dataNota}. Trata-se de conteúdo ${tipoAnalise} complementar, não de ato oficial nem de confirmação de obrigação tributária; o texto pode refletir a perspectiva do veículo e do autor.`,
       'Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto.',
     ].join(' ');
 
@@ -382,11 +385,11 @@ export function classificarItem(item, fonte) {
       origemResumo: 'automatico',
       naturezaFonte,
       quemAfetado,
-      oQueInforma: `A publicação da ${fonte.nome} informa o tema "${item.titulo}" e apresenta análise jurídica sobre ${categoria.toLowerCase()}.`,
-      interpretacaoAnalise: `${dica} O conteúdo é interpretativo, de caráter jornalístico/jurídico, e não substitui a leitura da norma, do ato ou da decisão comentada.`,
+      oQueInforma: `A publicação da ${fonte.nome} informa o tema "${item.titulo}" e apresenta conteúdo ${tipoAnalise} sobre ${categoria.toLowerCase()}.`,
+      interpretacaoAnalise: `${dica} O conteúdo é interpretativo, de caráter ${tipoAnalise}, e não substitui a leitura da norma, do ato ou da decisão comentada.`,
       impactoEmpresarial: `Possível impacto empresarial, a avaliar no contexto da empresa: ${impacto}`,
       confirmacaoOficial:
-        'A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só. Confirme a norma, o ato ou a decisão citada na fonte oficial competente (como Diário Oficial, portal do órgão ou tribunal) antes de qualquer decisão.',
+        `A ${fonte.nome} é ${ehJornalistica ? 'fonte jornalística complementar' : 'fonte de análise jurídica complementar'} e não confirma obrigação tributária por si só. Confirme a norma, o ato ou a decisão citada na fonte oficial competente (como Diário Oficial, portal do órgão ou tribunal) antes de qualquer decisão.`,
     };
   }
 
