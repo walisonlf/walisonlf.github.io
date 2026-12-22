@@ -1,10 +1,5 @@
 export const faqHome = [
   {
-    pergunta: 'O que a WLF Soluções Fiscais faz?',
-    resposta:
-      'A WLF é uma consultoria fiscal e tributária. Lê documentos, cadastros e processos da empresa para identificar riscos, organizar prioridades e apoiar decisões — com foco em ICMS-ST, DIFAL, PIS/COFINS, créditos, obrigações acessórias e preparação para a Reforma Tributária.',
-  },
-  {
     pergunta: 'A WLF atende empresas de outros estados?',
     resposta:
       'Sim. O atendimento é 100% online para empresas de todo o Brasil, com reuniões e entregas pela internet.',
@@ -48,11 +43,6 @@ export const faqHome = [
     pergunta: 'A WLF executa as correções no meu ERP?',
     resposta:
       'A WLF identifica, orienta, prioriza e valida. As alterações nos sistemas são executadas pela equipe da empresa, pelo contador ou pelo fornecedor do ERP. Não há correção ilimitada nem parametrização ilimitada de sistema.',
-  },
-  {
-    pergunta: 'As ferramentas do site guardam meus dados?',
-    resposta:
-      'Sua pergunta não fica salva. Ela só sai do seu navegador se você autorizar, e seus arquivos nunca são enviados pelas ferramentas gratuitas.',
   },
 ];
 

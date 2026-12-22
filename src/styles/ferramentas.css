@@ -71,7 +71,7 @@
 }
 
 .tool-secao__titulo svg {
-  color: var(--gold-600);
+  color: var(--navy-800, #102c4d);
   flex: none;
 }
 
@@ -261,7 +261,7 @@
 }
 
 .resultado-bloco__titulo svg {
-  color: var(--gold-600);
+  color: var(--navy-800, #102c4d);
   flex: none;
 }
 
@@ -1007,7 +1007,7 @@
   font-size: 0.74rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--gold-700);
+  color: var(--navy-800, #102c4d);
 }
 
 .pill-critico {

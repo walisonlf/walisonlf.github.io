@@ -15,6 +15,7 @@ export type GrupoNavegacao = {
 // Nenhuma página saiu do ar; itens fora do menu seguem acessíveis pelas
 // páginas de Ferramentas/Conteúdo e pelo rodapé.
 export const navegacaoPrincipal: GrupoNavegacao[] = [
+  { rotulo: 'Diagnóstico Reforma 2027', href: '/diagnostico-reforma-2027/' },
   { rotulo: 'Consultoria', href: '/consultoria-fiscal/' },
   { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal/' },
   {
