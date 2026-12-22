@@ -50,6 +50,10 @@ export function getStaticPaths() {
   return caminhos;
 }
 
+interface Props {
+  mensagem: string;
+}
+
 const { mensagem } = Astro.props;
 const destinoPadrao = `${site.whatsapp.base}?text=${encodeURIComponent(mensagem)}`;
 ---
