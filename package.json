@@ -12,7 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test tests/confianca-descoberta.test.ts tests/consulta-cnae.test.ts tests/conteudo-relacionado.test.ts",
+    "test": "node --test \"tests/*.test.ts\"",
     "check:links": "node scripts/check-links.mjs",
     "check:seo": "node scripts/check-seo.mjs && node scripts/check-acessibilidade.mjs && node scripts/check-velocidade.mjs",
     "check:a11y": "node scripts/check-acessibilidade.mjs",
@@ -44,9 +44,6 @@
   "overrides": {
     "css-what": "8.1.0",
     "parse5": "8.1.1",
-    "domutils": "4.1.2",
-    "domhandler": "6.0.1",
-    "dom-serializer": "3.2.0",
-    "domelementtype": "3.0.0"
+    "domutils": "4.1.2"
   }
 }
