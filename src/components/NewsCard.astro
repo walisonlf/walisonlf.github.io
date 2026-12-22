@@ -59,7 +59,7 @@ const classeStatusCard =
 const tituloStatusCard = `${rotuloStatusVerificacao[statusVerificacao]}. ${descricaoStatusVerificacao[statusVerificacao]}`;
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const temAcao = Boolean(prazo || acaoSugerida);
-const rotuloLink = ehAnalise ? 'Ler análise original' : ehDocumento ? 'Ver documento' : 'Ler publicação';
+const rotuloLink = ehAnalise ? 'Ler conteúdo original' : ehDocumento ? 'Ver documento' : 'Ler publicação';
 
 const classeRelevancia: Record<RelevanciaRadar, string> = {
   Informativo: 'badge--info',
@@ -121,7 +121,7 @@ const busca = [
       class:list={['badge', ehAnalise ? 'badge--info' : 'badge--ok']}
       data-natureza-badge
       title={ehAnalise
-        ? 'Análise jurídica complementar: fonte externa; não é ato oficial.'
+        ? `${rotuloNaturezaCard}: fonte externa; não é ato oficial.`
         : 'Publicação de fonte oficial.'}
     >
       {rotuloNaturezaCard}

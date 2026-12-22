@@ -110,7 +110,7 @@ test('conjur: classificação gera resumo automático identificado, relevância 
   assert.ok(resultado.impactoEmpresarial.length > 20);
   assert.ok(resultado.confirmacaoOficial.length > 20);
   assert.match(resultado.confirmacaoOficial, /não confirma obrigação/i);
-  assert.match(resultado.analiseWlf, /análise jornalística\/jurídica complementar/i);
+  assert.match(resultado.analiseWlf, /conteúdo jurídico complementar/i);
 
   // Segmentos afetados dentro do vocabulário controlado.
   assert.ok(resultado.quemAfetado.length > 0);
@@ -118,6 +118,25 @@ test('conjur: classificação gera resumo automático identificado, relevância 
     assert.ok(SEGMENTOS_AFETADOS.includes(segmento), `segmento inválido: ${segmento}`);
   }
   assert.ok(resultado.quemAfetado.includes('Tecnologia/ERP'));
+});
+
+test('agencia-brasil: conteúdo jornalístico não é rotulado como análise jurídica nem ato oficial', () => {
+  const fonte = fontes.find((item) => item.id === 'agencia-brasil-economia');
+  assert.ok(fonte, 'fonte Agência Brasil ausente');
+  assert.equal(fonte.naturezaFonte, 'analise_jornalistica');
+  const resultado = classificarItem({
+    titulo: 'Receita Federal publica orientação sobre Reforma Tributária e IBS',
+    resumoOriginal: 'A publicação apresenta informações sobre o cronograma tributário.',
+    categoriaOficial: 'Economia',
+    publicadoEm: '2026-12-21T22:34:00.000Z',
+    url: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/exemplo',
+  }, fonte);
+  assert.equal(resultado.naturezaFonte, 'analise_jornalistica');
+  assert.match(resultado.resumo, /Análise jornalística da Agência Brasil/i);
+  assert.match(resultado.analiseWlf, /conteúdo jornalístico complementar/i);
+  assert.match(resultado.confirmacaoOficial, /fonte jornalística complementar/i);
+  assert.doesNotMatch(resultado.resumo, /Análise jurídica da Agência Brasil/i);
+  assert.doesNotMatch(resultado.confirmacaoOficial, /ConJur/i);
 });
 
 test('conjur: sugestão de segmentos usa vocabulário controlado e não confunde "das" com Simples Nacional', () => {
@@ -269,12 +288,15 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
     'Possível impacto empresarial',
     'O que precisa de confirmação oficial',
     'Análise jurídica complementar',
-    'ConJur é análise jurídica complementar e não confirma obrigação tributária por si só.',
+    'Análise jornalística complementar',
+    "naturezaAtual === 'analise_jornalistica'",
+    'fonte jornalística complementar',
   ]) {
     assert.ok(slug.includes(rotulo), `página de detalhe sem: ${rotulo}`);
   }
   assert.ok(card.includes('data-status-verificacao'));
-  assert.ok(card.includes('Análise jurídica'));
+  assert.ok(card.includes('rotuloNaturezaCard'));
+  assert.ok(card.includes('Ler conteúdo original'));
   assert.ok(card.includes("rotuloStatusVerificacao[statusVerificacao]"));
   assert.ok(card.includes('compacto && !ehAnalise'), 'análise não deve usar sinopse do veículo no card compacto');
   assert.ok(transparencia.includes('rotuloStatusVerificacao'));
@@ -286,7 +308,8 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
     'Interpretação e análise',
     'Possível impacto empresarial',
     'O que precisa de confirmação oficial',
-    'A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só',
+    "item.naturezaFonte === 'analise_jornalistica'",
+    'fonte jornalística complementar',
   ]) {
     assert.ok(reuniao.includes(rotulo), `modo reunião sem: ${rotulo}`);
   }
@@ -313,16 +336,17 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
   assert.ok(arquivos.length > 0, 'deve existir acervo publicado');
 
   const noticias = arquivos.map((nome) => lerNoticiaPublicada(nome, dir));
-  const analises = noticias.filter((noticia) => noticia.campos.naturezaFonte === 'analise_juridica');
+  const analisesJuridicas = noticias.filter((noticia) => noticia.campos.naturezaFonte === 'analise_juridica');
+  const analisesJornalisticas = noticias.filter((noticia) => noticia.campos.naturezaFonte === 'analise_jornalistica');
   const oficiais = noticias.filter(
     (noticia) => !noticia.campos.naturezaFonte || noticia.campos.naturezaFonte === 'oficial',
   );
   assert.ok(oficiais.length > 0, 'deve haver publicações oficiais');
-  assert.ok(analises.length > 0, 'deve haver análises complementares');
+  assert.ok(analisesJuridicas.length > 0, 'deve haver análises jurídicas complementares');
   assert.equal(
-    oficiais.length + analises.length,
+    oficiais.length + analisesJuridicas.length + analisesJornalisticas.length,
     noticias.length,
-    'toda publicação deve ser classificada como oficial ou análise complementar',
+    'toda publicação deve ser classificada como oficial, análise jurídica ou análise jornalística',
   );
 
   for (const noticia of noticias) {
@@ -355,7 +379,7 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
       );
     }
     if (campos.naturezaFonte === 'analise_juridica') {
-      assert.equal(campos.fonteId, 'conjur-tributario', `${nome}: análise complementar deve vir da ConJur`);
+      assert.equal(campos.fonteId, 'conjur-tributario', `${nome}: análise jurídica complementar deve vir da ConJur`);
       assert.ok(
         STATUS_VERIFICACAO.includes(String(campos.statusVerificacao)),
         `${nome}: análise sem status de verificação válido`,
@@ -365,6 +389,21 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
         'confirmada_fonte_oficial',
         `${nome}: análise não pode ser promovida a confirmação oficial`,
       );
+    }
+    if (campos.naturezaFonte === 'analise_jornalistica') {
+      assert.equal(campos.fonteId, 'agencia-brasil-economia', `${nome}: análise jornalística complementar deve vir da Agência Brasil`);
+      assert.ok(
+        STATUS_VERIFICACAO.includes(String(campos.statusVerificacao)),
+        `${nome}: conteúdo jornalístico sem status de verificação válido`,
+      );
+      assert.notEqual(
+        campos.statusVerificacao,
+        'confirmada_fonte_oficial',
+        `${nome}: conteúdo jornalístico não pode ser promovido a confirmação oficial`,
+      );
+      assert.match(String(campos.resumo), /Análise jornalística da Agência Brasil/i, `${nome}: resumo deve identificar natureza jornalística`);
+      assert.match(String(campos.confirmacaoOficial), /fonte jornalística complementar/i, `${nome}: confirmação deve preservar natureza jornalística`);
+      assert.doesNotMatch(String(campos.confirmacaoOficial), /ConJur/i, `${nome}: notícia da Agência Brasil não pode ser atribuída à ConJur`);
     }
   }
 

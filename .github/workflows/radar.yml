@@ -11,6 +11,7 @@ on:
     - cron: '17 3,9,15,21 * * *'
   # Alterações no próprio workflow também executam uma coleta imediata,
   # permitindo atualizar as fontes sem depender de uma ação manual indisponível.
+  # Revisão editorial 2026-12-22: distingue análise jurídica e conteúdo jornalístico.
   push:
     branches: [main]
     paths:

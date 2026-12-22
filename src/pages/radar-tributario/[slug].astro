@@ -91,6 +91,10 @@ const estadoVerificacao: VerificacaoRadar | null = verificado
 
 const todas = await getCollection('noticias');
 const naturezaAtual = naturezaFonte ?? 'oficial';
+const rotuloNaturezaAnalise = naturezaAtual === 'analise_jornalistica'
+  ? 'Análise jornalística complementar'
+  : 'Análise jurídica complementar';
+const tipoConteudoAnalise = naturezaAtual === 'analise_jornalistica' ? 'jornalístico' : 'jurídico';
 const todasMesmaNatureza = todas.filter(
   (item) => (item.data.naturezaFonte ?? 'oficial') === naturezaAtual,
 );
@@ -127,12 +131,12 @@ const dataPublicacao = publicadoEm ? formatarDataLonga(publicadoEm) : 'Data não
 const resumoPrincipal = ehAnalise
   ? resumoExibivel
     ? resumo
-    : `Análise jurídica complementar publicada por ${fonte}. Não é ato oficial nem confirma obrigação tributária por si só.`
+    : `${rotuloNaturezaAnalise} publicada por ${fonte}. Não é ato oficial nem confirma obrigação tributária por si só.`
   : resumoOficial || resumo;
 const sufixoDescricao = ` Fonte: ${fonte}, ${dataPublicacao}.`;
 const descricaoMeta =
   ehAnalise && !resumoExibivel
-    ? `${resumir(titulo, 68)} | Análise jurídica complementar (${fonte}); não é ato oficial.`.slice(0, 165)
+    ? `${resumir(titulo, 68)} | ${rotuloNaturezaAnalise} (${fonte}); não é ato oficial.`.slice(0, 165)
     : `${resumir(resumoPrincipal, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
 const dataCurta = publicadoEm ? formatarData(publicadoEm) : '';
 const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, dataCurta ? (ehAnalise ? 33 : 39) : 52)}${dataCurta ? ` · ${dataCurta}` : ''} | WLF`;
@@ -165,7 +169,7 @@ const jsonLd = {
   datePublished: publicadoEm ?? coletadoEm,
   dateModified: coletadoEm,
   articleSection: categoria,
-  genre: ehAnalise ? 'Análise jurídica complementar (fonte externa)' : 'Publicação oficial',
+  genre: ehAnalise ? `${rotuloNaturezaAnalise} (fonte externa)` : 'Publicação oficial',
   inLanguage: 'pt-BR',
   url: `${site.url}/radar-tributario/${noticia.id}`,
   isBasedOn: url,
@@ -264,10 +268,7 @@ const jsonLd = {
           <div class="aviso aviso--warn" role="note">
             <Icon name="info" size={20} />
             <p>
-              <strong>Análise jurídica complementar.</strong> Este item é uma análise
-              jornalística/jurídica publicada pela ConJur, não uma norma nem ato oficial. A
-              análise não confirma obrigação tributária por si só; confirme a norma, o ato ou a
-              decisão na fonte oficial competente antes de qualquer decisão.
+              <strong>{rotuloNaturezaAnalise}.</strong> Este item é conteúdo {tipoConteudoAnalise} publicado por {fonte}, não uma norma nem ato oficial. O conteúdo não confirma obrigação tributária por si só; confirme a norma, o ato ou a decisão na fonte oficial competente antes de qualquer decisão.
             </p>
           </div>
         )}
@@ -289,7 +290,7 @@ const jsonLd = {
           </h2>
           {ehAnalise && (
             <p>
-              <span class="badge badge--info">Análise jurídica complementar</span>{' '}
+              <span class="badge badge--info">{rotuloNaturezaAnalise}</span>{' '}
               <span class="badge badge--warn">Não é ato oficial</span>
             </p>
           )}
@@ -342,7 +343,7 @@ const jsonLd = {
             <p class="small muted">
               <strong>Natureza deste bloco:</strong>{' '}
               {ehAnalise
-                ? 'síntese interpretativa gerada automaticamente a partir da análise publicada pela ConJur, organizada pela WLF. Não é o texto original nem confirmação oficial de obrigação.'
+                ? `síntese interpretativa gerada automaticamente a partir de ${rotuloNaturezaAnalise.toLowerCase()} publicada por ${fonte}, organizada pela WLF. Não é o conteúdo original nem confirmação oficial de obrigação.`
                 : 'síntese interpretativa gerada automaticamente a partir da publicação; não é o texto oficial.'}
             </p>
             <ol class="camadas">
@@ -373,7 +374,7 @@ const jsonLd = {
             </ol>
             {ehAnalise && (
               <p class="small muted destaque-analise">
-                <strong>ConJur é análise jurídica complementar e não confirma obrigação tributária por si só.</strong>{' '}
+                <strong>{fonte} é {naturezaAtual === 'analise_jornalistica' ? 'fonte jornalística complementar' : 'fonte de análise jurídica complementar'} e não confirma obrigação tributária por si só.</strong>{' '}
                 Confirme a norma, o ato ou a decisão citada em fonte oficial competente.
               </p>
             )}
@@ -392,7 +393,7 @@ const jsonLd = {
           </h2>
           {ehAnalise && !resumoExibivel ? (
             <p>
-              Esta análise jurídica complementar é exibida com título, identificação da fonte e
+              Este conteúdo {tipoConteudoAnalise} complementar é exibido com título, identificação da fonte e
               link original. Não há resumo editorial próprio adequado para este item; consulte a
               fonte externa para conhecer o conteúdo.
             </p>
@@ -528,7 +529,7 @@ const jsonLd = {
           <p class="small muted">
             Leitura de acompanhamento gerada automaticamente a partir do texto {ehAnalise ? 'da análise' : 'oficial'}.
             {ehAnalise
-              ? 'Não é análise jurídica da WLF nem confirma obrigação tributária por si só; a ConJur é fonte externa de análise complementar e a norma ou decisão deve ser confirmada em fonte oficial.'
+              ? `Não é análise da WLF nem confirma obrigação tributária por si só; ${fonte} é fonte externa complementar e a norma ou decisão deve ser confirmada em fonte oficial.`
               : 'Não é parecer nem orientação fiscal para caso concreto.'}
           </p>
         </section>
