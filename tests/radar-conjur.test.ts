@@ -110,7 +110,7 @@ test('conjur: classificação gera resumo automático identificado, relevância 
   assert.ok(resultado.impactoEmpresarial.length > 20);
   assert.ok(resultado.confirmacaoOficial.length > 20);
   assert.match(resultado.confirmacaoOficial, /não confirma obrigação/i);
-  assert.match(resultado.analiseWlf, /análise jornalística\/jurídica complementar/i);
+  assert.match(resultado.analiseWlf, /conteúdo jurídico complementar/i);
 
   // Segmentos afetados dentro do vocabulário controlado.
   assert.ok(resultado.quemAfetado.length > 0);
