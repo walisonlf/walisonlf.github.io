@@ -120,6 +120,25 @@ test('conjur: classificação gera resumo automático identificado, relevância 
   assert.ok(resultado.quemAfetado.includes('Tecnologia/ERP'));
 });
 
+test('agencia-brasil: conteúdo jornalístico não é rotulado como análise jurídica nem ato oficial', () => {
+  const fonte = fontes.find((item) => item.id === 'agencia-brasil-economia');
+  assert.ok(fonte, 'fonte Agência Brasil ausente');
+  assert.equal(fonte.naturezaFonte, 'analise_jornalistica');
+  const resultado = classificarItem({
+    titulo: 'Receita Federal publica orientação sobre Reforma Tributária e IBS',
+    resumoOriginal: 'A publicação apresenta informações sobre o cronograma tributário.',
+    categoriaOficial: 'Economia',
+    publicadoEm: '2026-12-21T22:34:00.000Z',
+    url: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/exemplo',
+  }, fonte);
+  assert.equal(resultado.naturezaFonte, 'analise_jornalistica');
+  assert.match(resultado.resumo, /Análise jornalística da Agência Brasil/i);
+  assert.match(resultado.analiseWlf, /conteúdo jornalístico complementar/i);
+  assert.match(resultado.confirmacaoOficial, /fonte jornalística complementar/i);
+  assert.doesNotMatch(resultado.resumo, /Análise jurídica da Agência Brasil/i);
+  assert.doesNotMatch(resultado.confirmacaoOficial, /ConJur/i);
+});
+
 test('conjur: sugestão de segmentos usa vocabulário controlado e não confunde "das" com Simples Nacional', () => {
   const segmentos = sugerirSegmentos({
     titulo: 'Governo sanciona taxação de big techs e aumento da CSLL para bancos',
@@ -383,6 +402,9 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
         'confirmada_fonte_oficial',
         `${nome}: conteúdo jornalístico não pode ser promovido a confirmação oficial`,
       );
+      assert.match(String(campos.resumo), /Análise jornalística da Agência Brasil/i, `${nome}: resumo deve identificar natureza jornalística`);
+      assert.match(String(campos.confirmacaoOficial), /fonte jornalística complementar/i, `${nome}: confirmação deve preservar natureza jornalística`);
+      assert.doesNotMatch(String(campos.confirmacaoOficial), /ConJur/i, `${nome}: notícia da Agência Brasil não pode ser atribuída à ConJur`);
     }
   }
 
