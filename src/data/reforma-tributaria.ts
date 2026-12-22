@@ -80,7 +80,7 @@ export const cronogramaReforma = [
     descricao:
       'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou, com eficácia imediata e com julgamento presencial pendente após pedido de destaque, acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Em janeiro e fevereiro de 2027 permanece o regime tributário vigente em 31/12/2026: PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS; o período será usado para continuidade dos testes e adaptação. O julgamento foi levado ao Plenário presencial por pedido de destaque em 21/12/2026 e ainda não tem data definida; a decisão individual continua eficaz. Atos complementares podem esclarecer obrigações acessórias e os efeitos sobre regimes transitórios já publicados. O Capítulo IV da Lei 15.588/2026 tem produção de efeitos legais prevista para 02/02/2027, mas a cobrança do IS foi postergada para 01/03/2027 pela decisão. O split payment continua sujeito à implementação gradual e às normas técnicas; não deve ser descrito como genericamente facultativo. O Ato Conjunto RFB/CGIBS nº 15/2026 foi publicado para períodos de apuração de janeiro a outubro de 2027; sua aplicação aos meses de janeiro e fevereiro deve ser conferida à luz da decisão e de atos complementares, sem presumir recolhimento de IBS/CBS nesse bimestre.',
     marcos: [
-      'Cobrança efetiva da CBS, das novas alíquotas do IBS e do IS deslocada para 01/03/2027 por decisão individual de 21/12/2026, com eficácia imediata e pendente de referendo do Plenário do STF.',
+      'Cobrança efetiva da CBS, das novas alíquotas do IBS e do IS deslocada para 01/03/2027 por decisão individual de 21/12/2026, com eficácia imediata; a sessão virtual foi interrompida por pedido de destaque em 21/12/2026 e o julgamento presencial ainda não tem data definida.',
       'Até 28/02/2027, permanecem PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS, conforme decisão individual de 21/12/2026; a cobrança efetiva dos novos tributos está prevista para 01/03/2027, enquanto não houver nova deliberação do Plenário.',
       'Imposto Seletivo: o Capítulo IV da Lei 15.588/2026 produz efeitos a partir de 02/02/2027 (art. 40, III).',
       'NF-e/NFC-e: NT 2026.013 v1.00 prevê campos do IS em produção a partir de 02/02/2027 e regras de validação em produção a partir de 15/03/2027; cronograma técnico distinto da vigência legal.',
@@ -275,7 +275,7 @@ export const perguntasReforma = [
   {
     pergunta: 'O que muda para a minha empresa em 2026?',
     resposta:
-      '2026 foi o ano de teste, com destaque informativo de CBS e IBS. A decisão individual de 21/12/2026 estendeu o período de testes a janeiro e fevereiro de 2027 e manteve nesse bimestre o regime tributário vigente em 31/12/2026. A empresa deve aproveitar o prazo adicional para adaptar sistemas, cadastros e documentos, acompanhando o referendo do Plenário do STF e as orientações complementares.',
+      '2026 foi o ano de teste, com destaque informativo de CBS e IBS. A decisão individual de 21/12/2026 estendeu o período de testes a janeiro e fevereiro de 2027 e manteve nesse bimestre o regime tributário vigente em 31/12/2026. A empresa deve aproveitar o prazo adicional para adaptar sistemas, cadastros e documentos, acompanhando o julgamento presencial, ainda sem data definida, e as orientações complementares.',
   },
   {
     pergunta: 'Quando começa a cobrança efetiva de CBS, IBS e Imposto Seletivo?',
@@ -379,6 +379,11 @@ export const fontesOficiais = [
     nome: 'Agência Brasil — homologação de acordo no STF sobre a Reforma (21/12/2026)',
     url: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/toffoli-homologa-acordo-que-adia-reforma-tributaria-em-dois-meses',
     descricao: 'Notícia sobre a homologação individual, com eficácia imediata, do acordo que desloca a cobrança efetiva de CBS, IBS e IS para 01/03/2027; acompanhar o julgamento presencial, ainda sem data definida, e atos complementares.',
+  },
+  {
+    nome: 'Folha de S.Paulo — pedido de destaque leva julgamento da Reforma ao Plenário presencial (21/12/2026)',
+    url: 'https://www1.folha.uol.com.br/mercado/2026/12/fux-segue-toffoli-e-vota-por-adiar-reforma-tributaria-para-marco.shtml',
+    descricao: 'Notícia sobre o pedido de destaque do ministro Flávio Dino, a interrupção da sessão virtual e a manutenção da eficácia da decisão individual de Dias Toffoli enquanto o julgamento presencial aguarda data.',
   },
   {
     nome: 'NF-e — Informe Técnico 2026.004 v1.00 (tabelas do Imposto Seletivo)',
