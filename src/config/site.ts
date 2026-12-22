@@ -36,6 +36,12 @@ export const site = {
   linkedinEmpresa: 'https://www.linkedin.com/company/wlf-solucoes-fiscais',
   facebook: 'https://www.facebook.com/profile.php?id=61597339214551',
   instagram: 'https://www.instagram.com/wlfsolucoesfiscais',
+  /**
+   * Repositório público deste site. Entra como identidade verificável
+   * (rel="me" no cabeçalho), não como rede social de vitrine: quem quiser
+   * conferir como o site é feito encontra a fonte, sem dado de cliente.
+   */
+  github: 'https://github.com/walisonlf/walisonlf.github.io',
 
   regiao: 'Contagem, Belo Horizonte, Betim e região metropolitana de Minas Gerais',
   atendimento:
