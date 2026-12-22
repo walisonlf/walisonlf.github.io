@@ -58,6 +58,7 @@ export default defineConfig({
           (rota) => page.includes(rota),
         ) &&
         new URL(page).pathname !== '/radar/' &&
+        new URL(page).pathname !== '/consultoria/' &&
         // Paginas intermediarias de clique (/ir/whatsapp/...) sao passagem
         // contada, nao conteudo: noindex e fora do sitemap.
         !new URL(page).pathname.startsWith('/ir/'),

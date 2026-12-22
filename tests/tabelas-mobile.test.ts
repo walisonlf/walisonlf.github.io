@@ -31,7 +31,8 @@ test('radar sem erro técnico cru e RSS depois das publicações', () => {
   assert.ok(radar.indexOf('data-lista-radar') < radar.indexOf('radar-feeds'));
 });
 
-test('busca cClassTrib é limitada', () => {
+test('consultoria redireciona e busca cClassTrib é limitada', () => {
+  assert.match(ler('astro.config.mjs'), /'\/consultoria': '\/consultoria-fiscal\/'/);
   assert.match(ler('src/pages/ferramentas/busca-ncm-cclasstrib.astro'), /buscarCClassTrib\(itensCClass, consulta, 50\)/);
 });
 
