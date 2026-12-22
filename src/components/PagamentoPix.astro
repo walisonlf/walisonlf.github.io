@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+import { pagamento } from '../config/planos';
+---
+
+<aside class="pagamento-pix" aria-label="Como você paga">
+  <span class="pagamento-pix__icone" aria-hidden="true"><Icon name="wallet" size={22} /></span>
+  <div>
+    <h3>{pagamento.titulo}</h3>
+    <p>
+      <strong>Pix, metade no início e metade na entrega, com nota fiscal.</strong>
+      A proposta é fechada por escrito antes de começar: preço, prazo e o que está
+      incluído. Nada começa no escuro.
+    </p>
+  </div>
+</aside>
+
+<style>
+  .pagamento-pix {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    max-width: 860px;
+    margin: 1.6rem auto 0;
+    padding: 1.15rem 1.3rem;
+    border: 1px solid var(--ice-200);
+    border-left: 4px solid var(--navy-900);
+    border-radius: var(--radius-lg);
+    background: var(--ice-50);
+    text-align: left;
+  }
+  .pagamento-pix__icone {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    color: #fff;
+    background: var(--navy-900);
+  }
+  .pagamento-pix h3 { margin: 0 0 .3rem; color: var(--navy-900); font-size: 1.05rem; }
+  .pagamento-pix p { margin: 0; color: var(--ink-600); line-height: 1.65; }
+  .pagamento-pix strong { color: var(--navy-900); }
+</style>

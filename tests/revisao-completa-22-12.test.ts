@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
+
+test('revisão 22/12: pagamento, título e contador visíveis', () => {
+  const home = ler('src/pages/index.astro');
+  assert.match(home, /Reforma 2027: seu preço, crédito e caixa/);
+  assert.match(home, /Pix, metade no início e metade/);
+  assert.match(home, /Já tem contador\? Ótimo\. A WLF não substitui o seu contador\./);
+  // Bloco do contador logo após os planos, antes das ferramentas.
+  assert.ok(home.indexOf('id="planos"') < home.indexOf('Já tem contador?'));
+  assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Conteúdo e ferramentas'));
+  for (const pagina of [
+    'src/pages/servicos-e-planos.astro',
+    'src/pages/diagnostico-reforma-2027.astro',
+    'src/pages/consultoria-fiscal.astro',
+  ]) {
+    assert.match(ler(pagina), /PagamentoPix/, pagina);
+  }
+  assert.match(ler('src/config/planos.ts'), /metade no início e metade na entrega, com nota fiscal/);
+});

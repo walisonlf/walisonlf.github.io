@@ -312,7 +312,7 @@ main:focus {
 .card--navy a:not(.btn),
 .ferramenta-cta a:not(.btn),
 .reforma-home a:not(.btn) {
-  color: var(--gold-300);
+  color: var(--ice-100, #eef3f9);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -400,7 +400,7 @@ main:focus {
 .card--navy .eyebrow,
 .reforma-home .eyebrow,
 .ferramenta-cta .eyebrow {
-  color: var(--gold-300);
+  color: var(--ice-100, #eef3f9);
 }
 
 .lead {

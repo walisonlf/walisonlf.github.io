@@ -3,6 +3,7 @@ import { constants } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hash, slugify, truncar } from './util.mjs';
+import { detectarTextoCorrompido } from './limpeza-fonte.mjs';
 
 export const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 export const DIR_NOTICIAS = join(RAIZ, 'src', 'content', 'news');
@@ -192,7 +193,16 @@ export async function salvarNoticia(noticia) {
     return { id, arquivo: `src/content/news/${id}.md`, criado: false };
   }
 
-  const conteudo = montarArquivoMarkdown({ ...noticia, id });
+  // Trava editorial: resumo com encoding corrompido não é publicado;
+  // entra o aviso honesto com link para a fonte oficial.
+  const limpa = { ...noticia, id };
+  for (const campo of ['resumo', 'resumoOficial', 'oQueMudou']) {
+    if (detectarTextoCorrompido(limpa[campo])) {
+      console.warn(`[radar] texto corrompido em ${campo} de ${id}; resumo substituído por aviso.`);
+      limpa[campo] = '';
+    }
+  }
+  const conteudo = montarArquivoMarkdown(limpa);
   await writeFile(arquivo, conteudo, 'utf8');
   return { id, arquivo: `src/content/news/${id}.md`, criado: true };
 }

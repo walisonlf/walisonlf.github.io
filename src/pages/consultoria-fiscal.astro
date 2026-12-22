@@ -5,6 +5,7 @@ import Icon from '../components/Icon.astro';
 import FAQ from '../components/FAQ.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import CTABand from '../components/CTABand.astro';
+import PagamentoPix from '../components/PagamentoPix.astro';
 import {
   doresFiscais,
   frentesConsultoria,
@@ -32,7 +33,7 @@ const faqJsonLd = {
   <PageHero
     eyebrow="Consultoria fiscal e tributária"
     titulo="Problema fiscal escondido custa caro. A WLF encontra e corrige."
-    lead="Cadastro errado, ICMS-ST e DIFAL confusos, crédito perdido, nota divergente ou ERP mal configurado? A consultoria fiscal da WLF procura o problema nos seus documentos e sistemas e entrega o que corrigir primeiro, com diagnóstico a partir de R$ 990 e preço fechado antes de começar."
+    lead="Cadastro errado, ICMS-ST e DIFAL confusos, crédito perdido, nota divergente ou sistema mal configurado? A consultoria fiscal da WLF procura o problema nos seus documentos e entrega o que corrigir primeiro. Diagnóstico a partir de R$ 990, no Pix: metade no início, metade na entrega, com nota fiscal."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Consultoria Fiscal' }]}
     meta={[
@@ -206,6 +207,7 @@ const faqJsonLd = {
           <span class="link-arrow">Ver a região <Icon name="arrow-right" size={15} /></span>
         </a>
       </div>
+      <PagamentoPix />
     </div>
   </section>
 

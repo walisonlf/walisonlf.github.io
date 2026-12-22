@@ -46,7 +46,7 @@
   height: 1.7rem;
   border-radius: 50%;
   background: var(--navy-900);
-  color: var(--gold-300);
+  color: var(--ice-100, #eef3f9);
   font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.02em;
@@ -104,7 +104,7 @@
   width: 24px;
   height: 24px;
   margin: 0.1rem 0 0;
-  accent-color: var(--gold-600);
+  accent-color: var(--navy-800, #102c4d);
   flex: none;
 }
 
@@ -240,7 +240,7 @@
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 800;
-  color: var(--gold-600);
+  color: var(--navy-800, #102c4d);
   padding-top: 0.15rem;
   flex: none;
 }
@@ -288,7 +288,7 @@
 }
 
 .diag-link:hover {
-  color: var(--gold-600);
+  color: var(--navy-800, #102c4d);
 }
 
 .diag-sem-prioridade {
@@ -764,7 +764,7 @@
   height: 1.8rem;
   border-radius: 50%;
   background: var(--navy-900);
-  color: var(--gold-300);
+  color: var(--ice-100, #eef3f9);
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 800;

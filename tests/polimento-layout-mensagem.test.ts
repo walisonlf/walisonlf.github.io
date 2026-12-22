@@ -12,8 +12,8 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('polimento: hero da home com promessa direta, autoridade e um próximo passo', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Cadastro errado, imposto a mais ou crédito perdido\?/);
-  assert.match(home, /Descubra onde sua empresa perde dinheiro no fiscal/);
+  assert.match(home, /Reforma 2027: seu preço, crédito e caixa/);
+  assert.match(home, /mostra o que corrigir primeiro/);
   assert.match(home, /Lucro Real e do Lucro Presumido/);
   assert.match(home, /sem promessa de economia/);
   assert.match(home, /CRC MG-132497\/O/);
