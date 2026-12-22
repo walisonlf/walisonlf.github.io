@@ -113,8 +113,8 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
         <Icon name="info" size={20} />
         <p>
           <strong>Uso interno.</strong> Esta pauta organiza publicações oficiais, análises
-          complementares e sínteses automáticas para discussão. Análises (como as da ConJur) não
-          confirmam obrigação tributária por si só. O material não substitui a leitura da fonte
+          complementares e sínteses automáticas para discussão. Conteúdos jornalísticos (como os da Agência Brasil)
+          e análises jurídicas (como as da ConJur) não confirmam obrigação tributária por si só. O material não substitui a leitura da fonte
           oficial nem constitui orientação fiscal para caso concreto.
         </p>
       </div>
@@ -275,6 +275,9 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
         if (!item) return '';
         const afetados = item.quemAfetado ?? [];
         const ehAnalise = item.naturezaFonte !== 'oficial';
+        const rotuloNatureza = item.naturezaFonte === 'analise_jornalistica'
+          ? 'Análise jornalística complementar'
+          : 'Análise jurídica complementar';
         const camadas = [
           item.oQueInforma
             ? `<div><dt>O que a publicação informa</dt><dd>${escapar(item.oQueInforma)}</dd></div>`
@@ -319,7 +322,7 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
               ? 'Não verificado'
               : 'Resumo automático por regras';
         const orientacao = ehAnalise
-          ? 'A ConJur é análise jurídica complementar e não confirma obrigação tributária por si só. Confirme a norma, o ato ou a decisão em fonte oficial competente.'
+          ? `${escapar(item.fonte)} é ${item.naturezaFonte === 'analise_jornalistica' ? 'fonte jornalística complementar' : 'fonte de análise jurídica complementar'} e não confirma obrigação tributária por si só. Confirme a norma, o ato ou a decisão em fonte oficial competente.`
           : 'Confirme prazo, abrangência e exceções no texto oficial.';
 
         return `
@@ -327,7 +330,7 @@ const dadosJson = JSON.stringify(dados).replace(/</g, '\\u003c');
             <div class="reuniao-item__topo">
               <span class="badge badge--info">${escapar(item.categoria)}</span>
               <span class="badge badge--navy">${escapar(item.relevancia)}</span>
-              ${ehAnalise ? '<span class="badge badge--info">Análise jurídica complementar</span>' : ''}
+              ${ehAnalise ? `<span class="badge badge--info">${escapar(rotuloNatureza)}</span>` : ''}
               <span class="badge badge--navy">${escapar(item.statusRotulo)}</span>
               <button
                 type="button"
