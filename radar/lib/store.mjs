@@ -176,6 +176,12 @@ export function montarCorpoMarkdown(noticia) {
   ].join('\n');
 }
 
+export function montarArquivoMarkdown(noticia) {
+  const id = noticia.id || idNoticia(noticia);
+  const corpo = montarCorpoMarkdown(noticia);
+  return `---\n${montarFrontmatter({ ...noticia, id })}\n---\n\n${corpo}`;
+}
+
 export async function salvarNoticia(noticia) {
   await mkdir(DIR_NOTICIAS, { recursive: true });
   const id = noticia.id || idNoticia(noticia);
@@ -184,8 +190,7 @@ export async function salvarNoticia(noticia) {
     return { id, arquivo: `src/content/news/${id}.md`, criado: false };
   }
 
-  const corpo = montarCorpoMarkdown(noticia);
-  const conteudo = `---\n${montarFrontmatter({ ...noticia, id })}\n---\n\n${corpo}`;
+  const conteudo = montarArquivoMarkdown({ ...noticia, id });
   await writeFile(arquivo, conteudo, 'utf8');
   return { id, arquivo: `src/content/news/${id}.md`, criado: true };
 }
