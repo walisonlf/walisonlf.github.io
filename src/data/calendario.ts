@@ -14,7 +14,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2026-01-01',
     titulo: 'Ano de teste da Reforma Tributária: CBS e IBS em destaque informativo',
     descricao:
-      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais, com compensação dos valores na apuração de PIS/Cofins. Período de adaptação de sistemas, cadastros e testes de emissão; a cobrança plena da CBS começa em 2027.',
+      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais. Por decisão individual de 21/12/2026, com eficácia imediata e pendente de referendo do Plenário do STF, o período de testes foi estendido a janeiro e fevereiro de 2027, mantendo-se nesse bimestre o regime tributário vigente em 31/12/2026. A cobrança efetiva dos novos tributos foi deslocada para 01/03/2027.',
     categoria: 'Reforma Tributária',
     status: 'regulamentacao',
     fonteNome: 'Receita Federal — Reforma Tributária do Consumo',
@@ -24,15 +24,29 @@ export const eventosCalendario: EventoCalendario[] = [
     destaque: true,
   },
   {
-    id: 'reforma-2027-cbs-fim-pis-cofins',
+    id: 'reforma-2027-periodo-teste-estendido',
     data: '2027-01-01',
-    titulo: 'Início da cobrança da CBS e extinção de PIS e Cofins',
+    titulo: 'Continuidade dos testes e manutenção do regime tributário de 2026',
     descricao:
-      'PIS e Cofins são extintos e a CBS passa a ser cobrada. A alíquota-padrão de 10,4% está fixada para 2027; para 2028, o percentual depende da alíquota de referência aplicável ao exercício, com o redutor legal de 0,1 ponto percentual. ICMS e ISS continuam sendo cobrados neste período de convivência.',
+      'A decisão individual do ministro Dias Toffoli, de 21/12/2026, homologou acordo com eficácia imediata para manter, em janeiro e fevereiro de 2027, o regime tributário vigente em 31/12/2026: PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. O bimestre será destinado à continuidade dos testes, adaptação dos sistemas e complementação normativa. A decisão foi proferida ad referendum do Plenário do STF; acompanhe o referendo e atos complementares.',
     categoria: 'Reforma Tributária',
-    status: 'publicado',
-    fonteNome: 'Planalto — LC 214/2025',
-    fonteUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+    status: 'regulamentacao',
+    fonteNome: 'Agência Brasil — decisão do STF de 21/12/2026',
+    fonteUrl: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/toffoli-homologa-acordo-que-adia-reforma-tributaria-em-dois-meses',
+    notaData: 'Marco inicial do bimestre de testes estendido; não representa início de cobrança dos novos tributos.',
+    destaque: true,
+  },
+  {
+    id: 'reforma-2027-cbs-fim-pis-cofins',
+    data: '2027-03-01',
+    titulo: 'Início previsto da cobrança efetiva de CBS, IBS e Imposto Seletivo',
+    descricao:
+      'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Até 28/02/2027, permanecem exigíveis PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. A decisão tem eficácia imediata, mas foi proferida ad referendum do Plenário do STF; acompanhe o referendo e os atos complementares antes de parametrizar sistemas e apurações.',
+    categoria: 'Reforma Tributária',
+    status: 'regulamentacao',
+    fonteNome: 'STF — decisão de 21/12/2026 (noticiada pela Agência Brasil)',
+    fonteUrl: 'https://agenciabrasil.ebc.com.br/economia/noticia/2026-12/toffoli-homologa-acordo-que-adia-reforma-tributaria-em-dois-meses',
+    notaData: 'Data definida em decisão individual com eficácia imediata, pendente de referendo do Plenário do STF.',
     destaque: true,
   },
   {
@@ -53,7 +67,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-02-02',
     titulo: 'Efeitos do Capítulo IV da Lei 15.588/2026 — Imposto Seletivo',
     descricao:
-      'O art. 40, III, da Lei 15.588/2026 estabelece que o Capítulo IV produz efeitos a partir de 02/02/2027. Na NF-e/NFC-e, a NT 2026.013 v1.00 prevê implantação dos campos do IS em produção em 02/02/2027 e implantação das regras de validação em produção em 15/03/2027. A data de vigência legal não deve ser confundida com o calendário técnico de cada validação.',
+      'O art. 40, III, da Lei 15.588/2026 estabelece produção de efeitos do Capítulo IV a partir de 02/02/2027. Separadamente, a decisão individual de 21/12/2026 deslocou para 01/03/2027 a cobrança efetiva do Imposto Seletivo, com eficácia imediata e pendente de referendo do Plenário do STF. Na NF-e/NFC-e, a NT 2026.013 v1.00 prevê campos em produção em 02/02/2027 e regras de validação em 15/03/2027. Vigência legal, cobrança efetiva e cronograma técnico são marcos distintos.',
     categoria: 'Imposto Seletivo',
     status: 'publicado',
     fonteNome: 'Planalto — Lei 15.588/2026 e Portal Nacional da NF-e — NT 2026.013',
@@ -66,10 +80,10 @@ export const eventosCalendario: EventoCalendario[] = [
     descricao:
       'O Ato Conjunto RFB/CGIBS nº 15/2026 disciplina períodos de apuração de janeiro a outubro de 2027. Prevê saldo estimado com pagamento até o último dia útil do mês seguinte e dispensa do recolhimento estimado quando o saldo definitivo do respectivo tributo é pago integralmente dentro do prazo previsto no ato. A regra não se confunde com split payment nem se aplica aos débitos sobre importação de bens materiais. Datas de pagamento do saldo definitivo variam por tributo e período.',
     categoria: 'Reforma Tributária',
-    status: 'publicado',
-    fonteNome: 'Receita Federal e CGIBS — Ato Conjunto nº 15/2026',
+    status: 'regulamentacao',
+    fonteNome: 'Receita Federal e CGIBS — Ato Conjunto nº 15/2026 e decisão STF de 21/12/2026',
     fonteUrl: 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141',
-    notaData: 'Regime transitório válido para períodos de apuração de janeiro a outubro de 2027; consulte os arts. 2º a 4º do ato para prazos por tributo e período.',
+    notaData: 'O ato foi publicado para períodos de apuração de janeiro a outubro de 2027. A aplicação aos meses de janeiro e fevereiro deve ser lida à luz da decisão individual de 21/12/2026 e de eventuais atos complementares; não presuma recolhimento de CBS/IBS nesse bimestre.',
     destaque: true,
   },
   {
@@ -92,7 +106,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-03-01',
     titulo: 'NFS-e para IBS e CBS: prazo final do escalonamento em 1º de março de 2027',
     descricao:
-      'O escalonamento publicado no Ato Conjunto RFB/CGIBS nº 7/2026 se estende até 1º de março de 2027, a depender da natureza da operação ou do serviço prestado. Confirme a data aplicável ao seu caso e o texto oficial completo antes de decidir.',
+      'O escalonamento publicado no Ato Conjunto RFB/CGIBS nº 7/2026 se estende até 1º de março de 2027, a depender da natureza da operação ou do serviço prestado. Esta data trata da obrigação de emissão e do cronograma operacional da NFS-e; não deve ser confundida com a data de início da cobrança efetiva dos novos tributos, deslocada para 01/03/2027 pela decisão individual de 21/12/2026, pendente de referendo do Plenário.',
     categoria: 'NFS-e',
     status: 'publicado',
     fonteNome: 'Portal Nacional da NFS-e — Notícias',
