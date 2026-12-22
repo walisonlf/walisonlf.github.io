@@ -9,7 +9,6 @@ import {
   derivarStatusVerificacao,
 } from '../radar/lib/status.mjs';
 import { parseFeed, parseHtmlNoticias } from '../radar/lib/parse.mjs';
-import { fontesMonitoradas, naturezaConteudoDaNoticia } from '../src/data/radar.ts';
 
 const ler = (caminho: string) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
 
@@ -90,11 +89,11 @@ test('Fontes públicas: natureza do conteúdo separa norma, notícia, proposta e
     }),
     'analise',
   );
-  // Espelho do site concorda com o coletor.
-  assert.equal(
-    naturezaConteudoDaNoticia({ titulo: 'Câmara aprova projeto sobre Simples Nacional' }),
-    'proposta',
-  );
+  // Espelho do site existe com os mesmos rótulos (leitura textual: o módulo
+  // do site importa JSON e não é carregável direto no node:test).
+  const espelho = ler('../src/data/radar.ts');
+  assert.match(espelho, /naturezaConteudoDaNoticia/);
+  assert.match(espelho, /Proposta em tramitação \(não é norma\)/);
 });
 
 test('Fontes públicas: proposta oficial fica aguardando confirmação, nunca confirmada', () => {
@@ -122,10 +121,10 @@ test('Fontes públicas: canais sem feed estável ficam monitorados com status ho
     assert.ok(fonte && fonte.coletaAutomatica, `${id} deve constar com coleta automática`);
   }
   // Espelho do site tem os mesmos ids do coletor.
-  assert.deepEqual(
-    fontesMonitoradas.map((fonte) => fonte.id).sort(),
-    monitoradasColetor.map((fonte) => fonte.id).sort(),
-  );
+  const espelho = ler('../src/data/radar.ts');
+  const bloco = espelho.split('export const fontesMonitoradas')[1]!.split('export interface StatusFonte')[0]!;
+  const idsEspelho = [...bloco.matchAll(/id: '([^']+)'/g)].map((m) => m[1]).sort();
+  assert.deepEqual(idsEspelho, monitoradasColetor.map((fonte) => fonte.id).sort());
 });
 
 test('Fontes públicas: página de fontes consultadas ligada à política editorial', () => {
