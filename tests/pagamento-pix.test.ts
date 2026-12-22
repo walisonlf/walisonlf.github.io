@@ -30,3 +30,5 @@ test('pagamento Pix metade/metade com nota nas páginas de compra', () => {
   assert.match(ler('src/data/faq.ts'), /proposta fechada por escrito/);
   assert.match(ler('src/pages/contato.astro'), /nunca pedimos sua senha nem seu certificado digital/);
 });
+
+// Condição decidida por Walison em 2026-12-22.
