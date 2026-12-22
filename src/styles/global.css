@@ -1375,16 +1375,51 @@ a.badge {
 }
 
 /* --------------------------------------------------------------------------
-   Impressão
+   Impressão / salvar em PDF pelo navegador (sem serviço externo)
    -------------------------------------------------------------------------- */
+@page {
+  margin: 1.6cm 1.4cm;
+}
+
 @media print {
   .site-header,
   .site-footer,
   .skip-link,
   .no-print,
   .btn,
-  .cta-inline {
+  .cta-inline,
+  .filter-bar,
+  .glossario-filtros,
+  .whatsapp-flutuante {
     display: none !important;
+  }
+
+  /* Tabelas longas repetem o cabeçalho em cada página e não cortam linhas. */
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  li {
+    break-inside: avoid;
+  }
+
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  img {
+    max-width: 100% !important;
+  }
+
+  /* No papel, o endereço das fontes oficiais precisa continuar legível. */
+  .ferramenta-metodologia a[href^='http']::after,
+  .ferramenta-fontes a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 8.5pt;
+    word-break: break-all;
   }
 
   body {

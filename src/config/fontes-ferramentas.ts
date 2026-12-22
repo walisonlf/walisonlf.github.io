@@ -142,6 +142,45 @@ const porSlug: Record<string, FonteFerramenta[]> = {
       descricao: 'Página institucional do IBGE sobre a classificação CNAE.',
     },
   ],
+  'calendario-obrigacoes-fiscais': [
+    {
+      nome: 'Receita Federal — Agenda Tributária',
+      url: 'https://www.gov.br/receitafederal/pt-br/assuntos/agenda-tributaria',
+      descricao: 'Prazos federais oficiais de cada mês, publicados por ato declaratório executivo.',
+    },
+    {
+      nome: 'Portal do Simples Nacional',
+      url: 'https://www8.receita.fazenda.gov.br/simplesnacional/',
+      descricao: 'PGDAS-D, DAS, DEFIS, DASN-SIMEI e opção pelo regime.',
+    },
+    {
+      nome: 'Ministério do Trabalho e Emprego — FGTS Digital',
+      url: 'https://www.gov.br/trabalho-e-emprego/pt-br/servicos/empregador/fgtsdigital/conheca-o-fgts-digital/direto-ao-ponto',
+      descricao: 'Vencimento da guia mensal do FGTS Digital.',
+    },
+    {
+      nome: 'CONFAZ',
+      url: 'https://www.confaz.fazenda.gov.br/',
+      descricao: 'Ajustes SINIEF e legislação estadual do ICMS, incluindo a EFD ICMS/IPI.',
+    },
+  ],
+  'busca-ncm-cclasstrib': [
+    {
+      nome: 'Receita Federal — Download NCM (Portal Único Siscomex)',
+      url: 'https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/classificacao-fiscal-de-mercadorias/download-ncm-nomenclatura-comum-do-mercosul',
+      descricao: 'Tabela oficial de códigos NCM de 8 dígitos vigentes.',
+    },
+    {
+      nome: 'Portal DF-e SVRS — Tabela de Classificação Tributária',
+      url: 'https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria',
+      descricao: 'Planilha oficial de CST e cClassTrib do IBS e da CBS.',
+    },
+    {
+      nome: 'WLF — Fontes e tabelas oficiais',
+      url: 'https://wlfsolucoesfiscais.online/fontes-e-tabelas/',
+      descricao: 'Origem, ato, vigência, hash e limitações das tabelas versionadas neste site.',
+    },
+  ],
   'assistente-fiscal': [
     ...FONTES_OFICIAIS_BASE,
     {

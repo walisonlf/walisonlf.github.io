@@ -4,6 +4,10 @@
  * Material educativo, sem cadastro. Não substitui legislação, apuração oficial
  * ou análise individualizada. Datas e regras devem ser confirmadas nas fontes
  * oficiais indicadas em cada guia.
+ *
+ * Convenção editorial: separar sempre o que está vigente, o que é futuro
+ * já publicado, o que ainda depende de regulamentação ou decisão e o que é
+ * apenas proposta. Nunca afirmar resultado de julgamento pendente.
  */
 
 export type BlocoGuia = {
@@ -23,22 +27,37 @@ export type ConteudoGuia = {
 export const conteudoGuias: Record<string, ConteudoGuia> = {
   'guia-decisoes-2027': {
     intro:
-      'Este guia organiza as decisões de gestão que precisam ser tomadas antes e durante a transição para IBS e CBS. A proposta não é esgotar a legislação, mas ajudar o gestor a separar o que é fato publicado, o que ainda depende de regulamentação e o que precisa ser decidido na empresa.',
+      'IBS e CBS são os dois tributos novos sobre o consumo criados pela Reforma Tributária. Este guia explica, em linguagem simples, o que já está vigente, o que começa em 2027, o que ainda depende de regulamentação e quais decisões de gestão não podem esperar: cadastro, preço, caixa, contratos e sistemas.',
     secoes: [
       {
-        titulo: '1. Entenda o que está mudando',
+        titulo: '1. O que são IBS e CBS, sem juridiquês',
         paragrafos: [
-          'A Reforma Tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS, além de criar o Imposto Seletivo (IS). Em 21/12/2026, decisão individual do ministro Dias Toffoli homologou acordo com eficácia imediata, deslocando para 01/03/2027 a cobrança efetiva de CBS, novas alíquotas do IBS e IS. Janeiro e fevereiro de 2027 permanecem como período de testes, com manutenção do regime tributário vigente em 31/12/2026. A transição de ICMS e ISS segue gradual até 2033. Em 21/12/2026, pedido de destaque do ministro Flávio Dino interrompeu a sessão virtual no STF; o julgamento seguirá no Plenário presencial, sem data definida, e a decisão individual de Toffoli continua eficaz enquanto não houver nova deliberação.',
-          'A sigla nova não é apenas troca de nome. Muda a lógica de crédito, o momento do recolhimento, a classificação do item e a forma de precificar. Por isso a decisão não pode ficar restrita ao setor fiscal: envolve compras, comercial, TI, financeiro e diretoria.',
+          'A CBS (Contribuição Social sobre Bens e Serviços) é federal e substitui PIS e Cofins. O IBS (Imposto sobre Bens e Serviços) é compartilhado entre estados, Distrito Federal e municípios e substitui, gradualmente, ICMS e ISS. Há ainda o Imposto Seletivo (IS), voltado a bens e serviços considerados prejudiciais à saúde ou ao meio ambiente, conforme a lei.',
+          'A base legal já publicada é a Emenda Constitucional 132/2023, regulamentada principalmente pela Lei Complementar 214/2025 (regras do IBS, da CBS e do IS) e pela Lei Complementar 227/2026 (Comitê Gestor do IBS, processo administrativo e distribuição da arrecadação). Isso é norma vigente, não proposta.',
+          'A lógica muda em três pontos que afetam a gestão: o crédito passa a ser amplo (o imposto pago nas compras vira crédito, com as exceções da lei), o tributo é calculado “por fora” do preço e o recolhimento pode acontecer na liquidação do pagamento, pelo split payment.',
         ],
-        checklist: [
-          'Confirmar nas fontes oficiais o cronograma e as regras aplicáveis ao seu regime.',
-          'Separar o que já está publicado do que ainda depende de regulamentação.',
-          'Listar os produtos e serviços de maior faturamento para priorizar a análise.',
+        itens: [
+          'CBS: federal, no lugar de PIS e Cofins.',
+          'IBS: estados e municípios, no lugar de ICMS e ISS, em transição gradual até 2033.',
+          'IS: Imposto Seletivo, apenas para os itens previstos em lei.',
+          'Crédito amplo: compra tributada gera crédito, salvo exceções legais.',
         ],
       },
       {
-        titulo: '2. Decisões sobre cadastro e dados',
+        titulo: '2. O que acontece em 2027 — e o que ainda está pendente',
+        paragrafos: [
+          'Pelo cronograma publicado, 2026 é o ano de teste, com alíquotas simbólicas e caráter educativo, e a cobrança efetiva começaria em 2027, com a extinção de PIS e Cofins. A transição de ICMS e ISS para o IBS segue gradual de 2029 a 2033.',
+          'Em 21/12/2026, decisão individual do ministro Dias Toffoli, no STF, homologou acordo que desloca para 01/03/2027 o início da cobrança da CBS, das novas alíquotas do IBS e do IS, mantendo em janeiro e fevereiro de 2027 o regime vigente em 31/12/2026 e usando o bimestre para testes e ajustes. A decisão tem eficácia imediata, mas foi submetida ao referendo do Plenário; o julgamento colegiado ainda está pendente e a homologação segue produzindo efeitos enquanto não houver nova deliberação. Este guia não antecipa o resultado: acompanhe o STF, a Receita Federal e o Comitê Gestor do IBS.',
+          'Também continuam pendentes atos complementares de regulamentação, como detalhes operacionais de documentos, apuração e split payment. Regra pendente não é regra revogada: planeje com o que está publicado e revise quando o ato sair.',
+        ],
+        checklist: [
+          'Tratar janeiro e fevereiro de 2027 como ensaio: concluir testes de emissão, cadastro e ERP.',
+          'Confirmar nas fontes oficiais o cronograma aplicável ao seu regime antes de mudar preço ou contrato.',
+          'Separar, em cada decisão, o que é norma vigente, o que é futuro publicado e o que ainda depende de ato complementar.',
+        ],
+      },
+      {
+        titulo: '3. Decisões sobre cadastro e dados',
         paragrafos: [
           'A apuração de IBS e CBS depende de dados limpos. NCM, CEST, CFOP e cClassTrib precisam estar coerentes com a operação real. Divergência de cadastro contamina a emissão de documentos, o aproveitamento de créditos e a leitura de margem.',
           'Antes de simular qualquer cenário, verifique se NF-e, SPED Fiscal e EFD Contribuições estão em dia e se o ERP registra a classificação tributária de cada item.',
@@ -50,10 +69,10 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
         ],
       },
       {
-        titulo: '3. Decisões sobre preço, caixa e contratos',
+        titulo: '4. Decisões sobre preço, caixa e contratos',
         paragrafos: [
-          'A mudança na base de cálculo e o split payment podem alterar tanto a margem quanto o momento de entrada do dinheiro. Simular premissas ajuda a entender o esforço de repasse necessário, mas não substitui a análise de mercado, concorrência e contratos.',
-          'Contratos de longa duração devem ser revisados para verificar cláusulas de reajuste por mudança tributária, responsabilidade por retenção e repasse de custos.',
+          'Com o tributo “por fora” e o crédito amplo, o preço de venda e o custo de compra mudam de composição. Quem compara só a alíquota nova com a antiga erra a conta: é preciso simular margem com crédito, base de cálculo e prazo de recebimento juntos.',
+          'O split payment pode antecipar a saída do dinheiro do tributo para o momento da liquidação do pagamento. Contratos de longa duração devem ser revisados para verificar cláusulas de reajuste por mudança tributária, responsabilidade por retenção e repasse de custos.',
         ],
         checklist: [
           'Simular a margem de uma linha representativa com premissas explícitas.',
@@ -62,7 +81,7 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
         ],
       },
       {
-        titulo: '4. Roteiro de 30, 60 e 90 dias',
+        titulo: '5. Roteiro de 30, 60 e 90 dias',
         paragrafos: [
           'Um plano de ação simples ajuda a sair do discurso e entrar na execução. Prazos e escopo devem ser ajustados ao porte da operação e ao calendário oficial.',
         ],
@@ -75,11 +94,81 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
     ],
     ferramenta: {
       rotulo: 'Checklist de Prontidão para a Reforma 2027',
-      href: '/ferramentas/checklist-reforma-2027',
+      href: '/ferramentas/checklist-reforma-2027/',
     },
     plano: {
       rotulo: 'Diagnóstico Completo Reforma 2027',
-      href: '/servicos-e-planos',
+      href: '/servicos-e-planos/',
+    },
+  },
+  'guia-lucro-presumido': {
+    intro:
+      'A Reforma Tributária do consumo não acaba com o lucro presumido — mas muda quase tudo ao redor dele. Este guia separa o que continua igual, o que muda já em 2027 e o que só muda na transição do IBS, para a empresa decidir com número, não com boato.',
+    secoes: [
+      {
+        titulo: '1. O que continua igual no lucro presumido',
+        paragrafos: [
+          'O lucro presumido é regime de apuração do IRPJ e da CSLL: a base é um percentual presumido da receita, conforme a atividade. A Reforma do consumo (EC 132/2023 e LC 214/2025) trata de IBS, CBS e Imposto Seletivo; ela não altera, por si só, a presunção de lucro nem as alíquotas de IRPJ e CSLL.',
+          'Portanto, a pergunta certa não é “o presumido acaba?”, e sim: “com CBS, crédito amplo e split payment, o presumido continua melhor que o lucro real para a minha operação?”.',
+        ],
+      },
+      {
+        titulo: '2. O que muda já em 2027: PIS/Cofins sai, CBS entra',
+        paragrafos: [
+          'Hoje, no lucro presumido, PIS e Cofins são em regra cumulativos: incidem sobre a receita sem gerar crédito das compras. Com a Reforma, PIS e Cofins são extintos e entra a CBS, não cumulativa, com crédito amplo sobre aquisições tributadas, nas condições da LC 214/2025.',
+          'Na prática, a empresa do presumido passa a ter crédito de CBS nas compras — algo que hoje não tem em PIS/Cofins. Isso muda custo, margem e preço: quem compra muito de fornecedores tributados tende a recuperar parte relevante do tributo; quem tem custo concentrado em mão de obra própria, com pouca compra tributada, tende a sentir mais a alíquota cheia sobre a receita. O efeito líquido depende da estrutura de cada empresa e precisa ser simulado, não chutado.',
+          'Pelo acordo homologado no STF em 21/12/2026, com eficácia imediata e referendo do Plenário ainda pendente, a cobrança efetiva da CBS começa em 01/03/2027, com janeiro e fevereiro de 2027 como período de teste e manutenção do regime vigente em 31/12/2026. Acompanhe as fontes oficiais antes de fechar preço e contrato.',
+        ],
+        checklist: [
+          'Levantar quanto a empresa compra de fornecedores que destacarão CBS e gerarão crédito.',
+          'Separar custos com crédito (mercadorias, insumos, serviços tributados) dos sem crédito direto (folha própria, por exemplo).',
+          'Simular a margem com CBS “por fora” do preço, e não apenas trocar a alíquota antiga pela nova.',
+        ],
+      },
+      {
+        titulo: '3. O que muda depois: ICMS e ISS viram IBS na transição',
+        paragrafos: [
+          'ICMS e ISS não somem em 2027. A substituição pelo IBS é gradual, de 2029 a 2033, conforme o cronograma constitucional. Nesse período, a empresa convive com os dois sistemas: apura ICMS/ISS em redução e IBS em crescimento, com cadastro, documento e ERP preparados para ambos.',
+          'Benefícios fiscais de ICMS e regimes especiais precisam ser lidos com a regra de transição e de compensação prevista na legislação. Não presuma que benefício atual vira crédito de IBS automaticamente: confira a norma aplicável ao seu caso.',
+        ],
+        itens: [
+          '2027: CBS no lugar de PIS/Cofins; IBS ainda em fase inicial.',
+          '2029 a 2033: ICMS e ISS reduzindo, IBS crescendo até substituir os dois.',
+          'Durante a transição: dois sistemas ao mesmo tempo exigem cadastro e ERP consistentes.',
+        ],
+      },
+      {
+        titulo: '4. Caixa, preço e contratos: onde o presumido sente primeiro',
+        paragrafos: [
+          'O split payment pode reter IBS e CBS na liquidação do pagamento, antecipando a saída do tributo em relação ao prazo que a empresa tem hoje para recolher. Para quem vende a prazo e compra à vista, o descasamento de caixa aparece antes de qualquer efeito de alíquota.',
+          'Contratos com preço fechado e prazo longo precisam de cláusula de revisão por mudança tributária. Sem isso, a empresa absorve sozinha a diferença entre a carga embutida no preço antigo e a nova composição com CBS e IBS.',
+        ],
+        checklist: [
+          'Projetar o fluxo de caixa com retenção na liquidação e prazo real de recebimento.',
+          'Revisar contratos de maior peso: reajuste, repasse e responsabilidade pela retenção.',
+          'Treinar comercial para explicar preço “por fora” sem prometer desconto que o crédito não sustenta.',
+        ],
+      },
+      {
+        titulo: '5. Presumido ou lucro real depois da Reforma?',
+        paragrafos: [
+          'A comparação muda porque o crédito de CBS (e, na transição, do IBS) passa a existir nos dois regimes, enquanto IRPJ e CSLL continuam seguindo a lógica de cada um. Empresa com margem real baixa, muita compra tributada ou prejuízo em alguns períodos pode encontrar no lucro real uma resposta diferente da de hoje; empresa com margem alta e pouca despesa dedutível pode seguir melhor no presumido.',
+          'Não há resposta única nem percentual mágico. A decisão pede simulação com os números da operação: receita por atividade, compras com crédito, folha, margem real e prazo de caixa. É exatamente esse tipo de conta que o diagnóstico organiza antes da virada.',
+        ],
+        checklist: [
+          'Simular presumido e lucro real com a mesma base de receita e compras.',
+          'Incluir crédito de CBS/IBS, split payment e prazo de caixa na comparação.',
+          'Revisar a decisão quando saírem os atos complementares e as alíquotas de referência.',
+        ],
+      },
+    ],
+    ferramenta: {
+      rotulo: 'Simulador Educativo CBS/IBS e Margem',
+      href: '/ferramentas/simulador-cbs-ibs-margem/',
+    },
+    plano: {
+      rotulo: 'Diagnóstico Completo Reforma 2027',
+      href: '/servicos-e-planos/',
     },
   },
   'guia-cadastro-fiscal': {
@@ -139,22 +228,23 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
     ],
     ferramenta: {
       rotulo: 'Checklist ERP e Cadastro',
-      href: '/ferramentas/checklist-erp-cadastro',
+      href: '/ferramentas/checklist-erp-cadastro/',
     },
     plano: {
       rotulo: 'Completo + Correção Assistida',
-      href: '/servicos-e-planos',
+      href: '/servicos-e-planos/',
     },
   },
   'guia-split-payment': {
     intro:
-      'O split payment altera o momento em que o tributo deixa o caixa da empresa. Este guia explica o mecanismo em linguagem de gestão e apresenta o que projetar para não ser surpreendido pela falta de fôlego financeiro.',
+      'O split payment altera o momento em que o tributo deixa o caixa da empresa. Este guia explica o mecanismo em linguagem simples, separa o que já está na lei do que ainda depende de regulamentação e apresenta o que projetar para não ser surpreendido pela falta de fôlego financeiro.',
     secoes: [
       {
-        titulo: '1. O que é o split payment',
+        titulo: '1. O que é o split payment, em uma frase',
         paragrafos: [
-          'No desenho da Reforma, o split payment é o mecanismo pelo qual parte do valor do pagamento é retida e destinada ao recolhimento de IBS e CBS no momento da liquidação financeira. A operação acontece na camada de pagamento, conforme regras e cronograma definidos na regulamentação.',
-          'A retenção não é perda definitiva: o valor retido é considerado na apuração. O efeito imediato está no prazo e na previsibilidade do dinheiro disponível para a operação.',
+          'No split payment, quando o cliente paga, o valor é dividido na liquidação financeira: uma parte vai para a empresa e a parte correspondente ao IBS e à CBS é destinada ao recolhimento do tributo, conforme as regras da LC 214/2025 e a regulamentação complementar.',
+          'A retenção não é perda definitiva nem tributo a mais: o valor retido é considerado na apuração de IBS e CBS. O efeito imediato está no prazo e na previsibilidade do dinheiro disponível para a operação.',
+          'O mecanismo está previsto em lei complementar vigente; detalhes operacionais — meios de pagamento alcançados, cronograma de implantação e procedimentos de ajuste — dependem de atos complementares. Trate como pendente o que ainda não foi publicado, sem ignorar o que já está na lei.',
         ],
       },
       {
@@ -170,7 +260,14 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
         ],
       },
       {
-        titulo: '3. O que medir e planejar',
+        titulo: '3. Um exemplo simples de descasamento',
+        paragrafos: [
+          'Imagine uma venda em que, hoje, a empresa recebe o valor cheio e recolhe o tributo semanas depois, usando esse intervalo como fôlego. Com a retenção na liquidação, ela recebe já sem a parte do IBS e da CBS. A carga total pode ser a mesma, mas o dinheiro disponível no mês cai — e é esse descasamento, multiplicado por todas as vendas, que precisa entrar no fluxo de caixa projetado.',
+          'O exemplo é ilustrativo e não usa alíquota oficial: o tamanho real do efeito depende das alíquotas de referência, dos créditos da empresa e dos prazos de recebimento e pagamento.',
+        ],
+      },
+      {
+        titulo: '4. O que medir e planejar',
         paragrafos: [
           'Antes de decidir preço ou crédito, monte um cenário simples com os seus próprios números. O objetivo é entender a ordem de grandeza do descasamento, não prever o futuro.',
         ],
@@ -183,7 +280,7 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
         ],
       },
       {
-        titulo: '4. Erros comuns ao avaliar o split payment',
+        titulo: '5. Erros comuns ao avaliar o split payment',
         paragrafos: [
           'O erro mais frequente é tratar a retenção como aumento definitivo de carga. O segundo é ignorar o efeito do prazo de restituição e dos créditos no fluxo de caixa. O terceiro é decidir preço sem simular conjuntamente margem e caixa.',
         ],
@@ -197,11 +294,11 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
     ],
     ferramenta: {
       rotulo: 'Calculadora Split Payment no Caixa',
-      href: '/ferramentas/calculadora-split-payment',
+      href: '/ferramentas/calculadora-split-payment/',
     },
     plano: {
       rotulo: 'Diagnóstico Completo Reforma 2027',
-      href: '/servicos-e-planos',
+      href: '/servicos-e-planos/',
     },
   },
 };

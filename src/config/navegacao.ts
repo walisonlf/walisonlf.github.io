@@ -123,6 +123,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
       { rotulo: 'Autor e responsável técnico', href: '/autor/' },
       { rotulo: 'Política editorial e correções', href: '/politica-editorial/' },
       { rotulo: 'Contato', href: '/contato/' },
+      { rotulo: 'Parceria comercial', href: '/parceiro-comercial/' },
       { rotulo: 'Política de Privacidade', href: '/politica-de-privacidade/' },
       { rotulo: 'Termos de Uso', href: '/termos-de-uso/' },
     ],
