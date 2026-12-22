@@ -294,6 +294,7 @@ test('conjur: interface do Radar exibe status, natureza e as quatro camadas', ()
   ]) {
     assert.ok(slug.includes(rotulo), `página de detalhe sem: ${rotulo}`);
   }
+  assert.ok(slug.includes('const sufixoIdMeta = noticia.id.slice(-6)'), 'título SEO deve conter sufixo único por notícia');
   assert.ok(card.includes('data-status-verificacao'));
   assert.ok(card.includes('rotuloNaturezaCard'));
   assert.ok(card.includes('Ler conteúdo original'));
