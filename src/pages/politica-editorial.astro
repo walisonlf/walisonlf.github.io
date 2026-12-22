@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Compartilhar from '../components/Compartilhar.astro';
+import SeloRevisao from '../components/SeloRevisao.astro';
+import { autorEditorial, feeds, politicaEditorial } from '../config/editorial';
+import { site } from '../config/site';
+import { urlWhatsApp } from '../lib/whatsapp';
+
+const url = `${site.url}/politica-editorial/`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Política editorial e de correções',
+  url,
+  inLanguage: 'pt-BR',
+  dateModified: politicaEditorial.revisao,
+  author: { '@id': `${site.url}/autor/#autor` },
+  publisher: { '@id': `${site.url}/#organizacao` },
+};
+---
+
+<BaseLayout
+  titulo="Política editorial e de correções"
+  descricao="Como a WLF escolhe fontes, revisa guias, ferramentas e o Radar Tributário, corrige erros e separa fato oficial de análise. Responsável: Walison Leopoldino Ferreira, CRC MG-132497/O."
+  tipo="article"
+  atualizadoEm={politicaEditorial.revisao}
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Confiança editorial"
+    titulo="Política editorial e de correções"
+    lead="Fonte oficial primeiro, data de revisão visível e correção registrada. É assim que o conteúdo da WLF é produzido, revisado e corrigido."
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Política editorial' },
+    ]}
+    meta={[
+      { icone: 'shield', texto: `Responsável: ${autorEditorial.nome}` },
+      { icone: 'refresh', texto: 'Data de revisão em cada conteúdo' },
+      { icone: 'book', texto: 'Fontes oficiais linkadas' },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container politica-conteudo">
+      <h2>Quem responde pelo conteúdo</h2>
+      <p>
+        O conteúdo deste site é de responsabilidade de
+        <a href={autorEditorial.caminho}>{autorEditorial.nome}</a>, {autorEditorial.registro},
+        consultor fiscal e tributário e responsável técnico da WLF Soluções Fiscais. Guias,
+        ferramentas e a curadoria do Radar Tributário levam data de revisão e link para as fontes
+        consultadas.
+      </p>
+
+      <h2>Fontes: oficial primeiro</h2>
+      <ul class="check-list">
+        <li>Normas e atos são conferidos na fonte oficial competente (Receita Federal, Comitê Gestor do IBS, Diário Oficial, secretarias de Fazenda e demais órgãos) e linkados na página.</li>
+        <li>Proposta, minuta e projeto em tramitação nunca são apresentados como regra vigente. O texto distingue o que está vigente, o que tem vigência futura e o que ainda depende de regulamentação.</li>
+        <li>Análise de fonte externa (por exemplo, jurídica) é identificada como análise, separada da publicação oficial, com autoria e link originais.</li>
+        <li>Quando uma fonte está inativa, limitada ou contraditória, isso é dito na página — não escondido.</li>
+      </ul>
+
+      <h2>Revisão e frescor do dado</h2>
+      <ul class="check-list">
+        <li>Cada guia e ferramenta mostra a data da última revisão editorial e há quanto tempo ela foi feita.</li>
+        <li>Cada notícia do Radar mostra a data da publicação oficial, a data da coleta e se houve verificação, com link para a fonte original.</li>
+        <li>Data de revisão só muda quando o conteúdo é de fato conferido. Republicar ou redesenhar a página não renova a data.</li>
+        <li>Regra tributária muda: antes de decidir, confira a redação vigente na fonte oficial linkada.</li>
+      </ul>
+
+      <h2>Correções</h2>
+      <ul class="check-list">
+        <li>Erro material (número, prazo, alíquota, vigência ou interpretação) é corrigido na página, com a data de revisão atualizada.</li>
+        <li>Quando a correção muda a conclusão do conteúdo, a página registra o que mudou e por quê, em vez de apagar o histórico em silêncio.</li>
+        <li>Erro de digitação que não muda o sentido é corrigido sem registro, para não poluir a leitura.</li>
+        <li>Conteúdo que deixou de valer é atualizado, marcado como superado ou retirado — nunca mantido como se estivesse vigente.</li>
+      </ul>
+      <p>
+        Achou um erro ou uma fonte mais recente? Avise pelo
+        <a href={urlWhatsApp('geral')} target="_blank" rel="noopener noreferrer">WhatsApp comercial da WLF</a>,
+        indicando a página e a fonte. A correção entra na próxima revisão do conteúdo.
+      </p>
+
+      <h2>O que este site não faz</h2>
+      <ul class="check-list">
+        <li>Não publica depoimento, caso de cliente, resultado ou número sem comprovação. Exemplo ilustrativo é marcado como exemplo.</li>
+        <li>Não promete economia tributária, classificação definitiva ou resultado financeiro.</li>
+        <li>Não substitui apuração oficial, análise individualizada nem orientação profissional para o caso concreto.</li>
+        <li>Ferramentas são educativas, rodam no navegador e declaram premissas, limitações e fontes.</li>
+      </ul>
+
+      <h2>Acompanhe as atualizações</h2>
+      <ul class="check-list">
+        {feeds.map((feed) => (
+          <li>
+            <a href={feed.href}>{feed.rotulo}</a> — {feed.descricao}
+          </li>
+        ))}
+        <li>
+          <a href="/fontes-e-tabelas/">Fontes e tabelas oficiais</a> — proveniência, versão e
+          limitações das tabelas usadas nas ferramentas.
+        </li>
+      </ul>
+
+      <SeloRevisao revisao={politicaEditorial.revisao} rotulo="Esta política foi revisada em" />
+      <Compartilhar url={url} titulo="Política editorial e de correções — WLF Soluções Fiscais" />
+
+      <p class="small muted" style="margin-top: 1.5rem;">
+        <Icon name="info" size={15} />
+        Atendimento 100% online para empresas de todo o Brasil. Planos e condições estão na página
+        de <a href="/servicos-e-planos/">serviços e planos</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .politica-conteudo {
+    max-width: 76ch;
+  }
+
+  .politica-conteudo h2 {
+    font-size: 1.3rem;
+    margin: 2rem 0 0.75rem;
+    color: var(--navy-900);
+  }
+
+  .politica-conteudo h2:first-child {
+    margin-top: 0;
+  }
+
+  .politica-conteudo p {
+    color: var(--ink-600);
+    line-height: 1.72;
+  }
+</style>

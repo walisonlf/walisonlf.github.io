@@ -120,6 +120,8 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     titulo: 'Institucional',
     itens: [
       { rotulo: 'Sobre a WLF', href: '/sobre/' },
+      { rotulo: 'Autor e responsável técnico', href: '/autor/' },
+      { rotulo: 'Política editorial e correções', href: '/politica-editorial/' },
       { rotulo: 'Contato', href: '/contato/' },
       { rotulo: 'Política de Privacidade', href: '/politica-de-privacidade/' },
       { rotulo: 'Termos de Uso', href: '/termos-de-uso/' },

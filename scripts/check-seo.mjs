@@ -140,8 +140,15 @@ for (const file of files) {
   if (!ogTitle || !ogDesc || !ogImage || !ogUrl || !twitterCard) {
     erros.push(`${pagina.route}: metadados Open Graph/Twitter incompletos`);
   }
-  if (ogImage !== SITE + '/og-wlf-2026-12.png') {
-    erros.push(`${pagina.route}: og:image deve usar URL absoluta versionada (${ogImage || 'ausente'})`);
+  // og:image institucional versionada ou imagem própria de guia/ferramenta
+  // gerada no build (/og/guias/<slug>.png, /og/ferramentas/<slug>.png),
+  // sempre URL absoluta e com o arquivo presente no dist/.
+  const ogPropria = new RegExp(`^${SITE.replace(/\./g, '\\.')}/og/(guias|ferramentas)/[a-z0-9-]+\\.png$`);
+  if (ogImage !== SITE + '/og-wlf-2026-12.png' && !ogPropria.test(ogImage)) {
+    erros.push(`${pagina.route}: og:image deve usar URL absoluta versionada ou própria (${ogImage || 'ausente'})`);
+  }
+  if (ogPropria.test(ogImage) && !fs.existsSync(path.join(dist, ogImage.slice(SITE.length)))) {
+    erros.push(`${pagina.route}: og:image própria sem arquivo no build (${ogImage})`);
   }
   if (ogSiteName !== 'WLF Soluções Fiscais') {
     erros.push(`${pagina.route}: og:site_name inválido (${ogSiteName || 'ausente'})`);
