@@ -41,7 +41,7 @@ export const eventosCalendario: EventoCalendario[] = [
     data: '2027-03-01',
     titulo: 'Início previsto da cobrança efetiva de CBS, IBS e Imposto Seletivo',
     descricao:
-      'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Até 28/02/2027, permanecem exigíveis PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. A decisão individual tem eficácia imediata. Em 21/12/2026, pedido de destaque do ministro Flávio Dino interrompeu a sessão virtual; o julgamento seguirá presencialmente, sem data definida. Segundo a informação pública disponível, a decisão individual continua eficaz; acompanhe a nova deliberação e os atos complementares antes de parametrizar sistemas e apurações.',
+      'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Até 28/02/2027, permanecem exigíveis PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. A decisão individual tem eficácia imediata. Em 21/12/2026, pedido de destaque do ministro Flávio Dino interrompeu a sessão virtual; o julgamento seguirá no Plenário presencial, sem data definida. Segundo a informação pública disponível, a decisão individual continua eficaz; acompanhe a nova deliberação e os atos complementares antes de parametrizar sistemas e apurações.',
     categoria: 'Reforma Tributária',
     status: 'regulamentacao',
     fonteNome: 'Agência Brasil e Folha — homologação e destaque no STF em 21/12/2026',
