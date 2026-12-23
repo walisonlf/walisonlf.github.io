@@ -228,14 +228,16 @@ const faqJsonLd = {
         </p>
       </header>
 
+      <details class="comparativo-recolhido">
+        <summary>Ver a comparação completa, critério a critério</summary>
       <p class="tabela-dica small muted">Compare critério a critério; no celular, cada critério vira um cartão.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela comparativa dos planos">
         <table class="compare-table table-cards-mobile">
           <thead>
             <tr>
               <th scope="col">Critério</th>
-              <th scope="col">Completo Reforma 2027 ★<br /><span class="small muted">R$ 2.200</span></th>
               <th scope="col">Essencial<br /><span class="small muted">R$ 990</span></th>
+              <th scope="col">Completo Reforma 2027 ★<br /><span class="small muted">R$ 2.200</span></th>
               <th scope="col">Completo + Correção<br /><span class="small muted">A partir de R$ 3.900</span></th>
             </tr>
           </thead>
@@ -243,14 +245,15 @@ const faqJsonLd = {
             {tabelaComparativa.map((linha) => (
               <tr>
                 <th scope="row">{linha.criterio}</th>
-                <td data-label="Completo · R$ 2.200">{rotuloValor(linha.completo)}</td>
                 <td data-label="Essencial · R$ 990">{rotuloValor(linha.essencial)}</td>
+                <td data-label="Completo · R$ 2.200">{rotuloValor(linha.completo)}</td>
                 <td data-label="Completo + Correção · a partir de R$ 3.900">{rotuloValor(linha.correcao)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      </details>
     </div>
   </section>
 
@@ -383,5 +386,23 @@ const faqJsonLd = {
 
   .compare-table thead th .muted {
     color: var(--white, #fff);
+  }
+
+  .comparativo-recolhido > summary {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    color: var(--navy-800);
+    font-family: var(--font-display);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .comparativo-recolhido[open] > summary {
+    margin-bottom: 1rem;
   }
 </style>
