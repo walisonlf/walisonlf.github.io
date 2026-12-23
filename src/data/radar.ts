@@ -500,7 +500,7 @@ export function statusAtualizacao(agora = new Date()): {
   const ultimaCompleta = statusRadar.ultimaExecucaoOk ?? null;
   const parcial = statusRadar.statusExecucao === 'parcial' || statusRadar.statusExecucao === 'falha';
   const ultima = parcial
-    ? statusRadar.ultimaExecucaoParcial ?? statusRadar.ultimaTentativa ?? ultimaCompleta
+    ? statusRadar.ultimaTentativa ?? statusRadar.ultimaExecucaoParcial ?? ultimaCompleta
     : ultimaCompleta ?? statusRadar.ultimaTentativa ?? null;
   const referenciaFrescor = ultimaCompleta ?? ultima;
   if (!referenciaFrescor) {
