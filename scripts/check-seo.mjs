@@ -22,6 +22,7 @@ const rotasNoindex = new Set([
   '/offline.html/',
   '/ferramentas/diagnostico-guiado/relatorio/',
   '/radar-tributario/reuniao/',
+  '/gestao-wlf/',
 ]);
 
 function walk(dir) {

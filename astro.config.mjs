@@ -57,6 +57,8 @@ export default defineConfig({
         !['/404', '/ferramentas/diagnostico-guiado/relatorio', '/radar-tributario/reuniao'].some(
           (rota) => page.includes(rota),
         ) &&
+        // Painel operacional informativo: nao indexar nem listar no sitemap.
+        new URL(page).pathname !== '/gestao-wlf/' &&
         new URL(page).pathname !== '/radar/' &&
         new URL(page).pathname !== '/consultoria/' &&
         // Paginas intermediarias de clique (/ir/whatsapp/...) sao passagem
