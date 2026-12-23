@@ -97,6 +97,28 @@ const planosOrdenados = [...planos].sort(
     });
   });
 
+  // Card inteiro selecionável: tocar em qualquer parte destaca o plano,
+  // sem atrapalhar WhatsApp, links e "Ver detalhes" internos.
+  document.querySelectorAll<HTMLElement>('[data-plano-card]').forEach((card) => {
+    const selecionar = () => {
+      const id = card.dataset.planoCard;
+      if (!id) return;
+      marcarSelecionado(id);
+      history.pushState(null, '', `#plano-${id}`);
+    };
+    card.addEventListener('click', (evento) => {
+      const alvo = evento.target as HTMLElement;
+      if (alvo.closest('a, button, summary, details, input, select, textarea, label')) return;
+      selecionar();
+    });
+    card.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Enter' && evento.key !== ' ') return;
+      if ((evento.target as HTMLElement) !== card) return;
+      evento.preventDefault();
+      selecionar();
+    });
+  });
+
   const idInicial = window.location.hash.replace('#plano-', '');
   if (idInicial && document.getElementById(`plano-${idInicial}`)) marcarSelecionado(idInicial);
   window.addEventListener('hashchange', () => {

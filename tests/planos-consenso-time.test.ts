@@ -64,10 +64,25 @@ test('planos: escolha tocável, selecionada e âncora sem ficar atrás do cabeç
   assert.match(secao, /\.secao-planos__situacao\.is-selecionado/);
   assert.match(secao, /aria-current/);
   assert.match(secao, /scrollIntoView\(\{ behavior: 'smooth', block: 'start' \}\)/);
-  assert.match(card, /tabindex="-1"/);
+  assert.match(card, /tabindex="0"/);
+  assert.match(card, /data-plano-card=\{plano\.id\}/);
+  assert.match(card, /cursor: pointer/);
+  assert.match(card, /Plano selecionado/);
+  assert.match(secao, /\[data-plano-card\]/);
+  assert.match(secao, /closest\('a, button, summary, details/);
   assert.match(card, /scroll-margin-top: calc\(var\(--header-h\) \+ 1rem\)/);
   assert.match(card, /\.plano:target/);
   assert.match(card, /\.plano--selecionado/);
   assert.match(card, /\.plano__acao :global\(\.btn\) \{[^}]*min-height: 52px/s);
   assert.match(card, /min-height: 48px;\s+cursor: pointer/);
+
+  // Radar em destaque na home com a notícia real mais recente, data e fonte.
+  const radar = ler('src/components/RadarDestaqueHome.astro');
+  assert.match(radar, /getCollection\('noticias'\)/);
+  assert.match(radar, /\.slice\(0, 3\)/);
+  assert.match(radar, /noticia\.data\.titulo/);
+  assert.match(radar, /noticia\.data\.fonte/);
+  assert.match(radar, /Ver mais notícias/);
+  assert.match(radar, /href="\/radar-tributario\/"/);
+  assert.match(ler('src/pages/index.astro'), /<RadarDestaqueHome \/>/);
 });

@@ -11,7 +11,14 @@ interface Props {
 const { plano, compacto = false } = Astro.props;
 ---
 
-<article id={`plano-${plano.id}`} tabindex="-1" class:list={['plano', { 'plano--destaque': plano.recomendado }]}>
+<article
+  id={`plano-${plano.id}`}
+  tabindex="0"
+  data-plano-card={plano.id}
+  aria-label={`Selecionar o plano ${plano.nome}`}
+  class:list={['plano', { 'plano--destaque': plano.recomendado }]}
+>
+  <span class="plano__selecionado" aria-hidden="true">✓ Plano selecionado</span>
   {plano.recomendado && (
     <div class="plano__selo">
       <Icon name="star" size={14} />
@@ -99,7 +106,31 @@ const { plano, compacto = false } = Astro.props;
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
-    transition: box-shadow var(--dur) var(--ease);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+
+  .plano:active {
+    transform: scale(0.995);
+  }
+
+  .plano__selecionado {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--navy-900);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 0.55rem 1rem;
+  }
+
+  .plano--selecionado .plano__selecionado {
+    display: flex;
   }
 
   .plano:hover {
