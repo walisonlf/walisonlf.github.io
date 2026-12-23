@@ -223,7 +223,7 @@ test('diagnóstico: renderização do mapa, prioridades, detalhes e plano', () =
   assert.match(plano, /Falar no WhatsApp sobre este resultado/);
   assert.ok(plano.includes(`href="${url}"`));
   assert.match(plano, /href="\/servicos-e-planos#plano-/);
-  assert.match(plano, /href="\/ferramentas\/diagnostico-guiado\/relatorio"/);
+  assert.match(plano, /href="\/ferramentas\/diagnostico-guiado\/relatorio\/"/);
   assert.match(plano, /Não representa contratação/);
 
   const semRelatorio = renderizarPlanoSugerido(resultado, url, false);

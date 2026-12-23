@@ -22,11 +22,13 @@ import {
 import { REGIMES_TRIBUTARIOS } from '../../lib/radar-filtros';
 import { formatarDataHora } from '../../lib/format';
 
-const noticias = (await getCollection('noticias')).sort(
-  (a, b) =>
-    Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) -
-    Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),
-);
+// Item superado por fato posterior (ex.: proposta de acordo antes da
+// homologação) não abre o Radar: perde 10 dias na ordenação, sem sumir.
+const SUPERADO = /preparam acordo|vai propor|propor ao stf adiar/i;
+const pesoData = (n: Awaited<ReturnType<typeof getCollection<'noticias'>>>[number]) =>
+  Date.parse(n.data.publicadoEm ?? n.data.coletadoEm) -
+  (SUPERADO.test(n.data.titulo ?? '') ? 10 * 24 * 60 * 60 * 1000 : 0);
+const noticias = (await getCollection('noticias')).sort((a, b) => pesoData(b) - pesoData(a));
 
 const noticiasOficiais = noticias.filter((noticia) => ehPublicacaoOficial(noticia.data));
 const noticiasAnalise = noticias.filter((noticia) => !ehPublicacaoOficial(noticia.data));
@@ -110,15 +112,25 @@ const jsonLd = {
         Ver o que afeta minha empresa
         <Icon name="arrow-right" size={16} />
       </a>
-      <a class="btn btn--ghost btn--lg" href="/ferramentas/assistente-fiscal/">Dúvida sobre a Reforma? Pesquise grátis</a>
+      <a class="btn btn--ghost btn--lg" href="/ferramentas/assistente-fiscal//">Dúvida sobre a Reforma? Pesquise grátis</a>
     </div>
 
     <ul class="hero-links">
-      <li><a href="/calendario-tributario"><Icon name="calendar" size={15} /> Calendário fiscal</a></li>
-      <li><a href="/hubs"><Icon name="layers" size={15} /> Hubs temáticos</a></li>
-      <li><a href="/diagnostico-reforma-2027/"><Icon name="target" size={15} /> Diagnóstico Reforma 2027</a></li>
+      <li><a href="/calendario-tributario/"><Icon name="calendar" size={15} /> Calendário fiscal</a></li>
+      <li><a href="/hubs/"><Icon name="layers" size={15} /> Hubs temáticos</a></li>
+      <li><a href="/diagnostico-reforma-2027//"><Icon name="target" size={15} /> Diagnóstico Reforma 2027</a></li>
     </ul>
   </PageHero>
+  <section class="section" aria-label="Situação atual da Reforma">
+    <div class="container">
+      <div class="card" style="border-left:4px solid var(--navy-800,#102c4d);">
+        <h2>Situação atual, em uma leitura só</h2>
+        <p><strong>Homologado:</strong> o acordo de adiamento foi homologado pelo ministro Dias Toffoli em 21/12/2026, com efeito imediato — janeiro e fevereiro de 2027 são período de teste e a virada está prevista para 01/03/2027.</p>
+        <p><strong>Ainda pendente:</strong> o referendo do STF foi interrompido por destaque do ministro Flávio Dino e volta ao plenário físico, sem data marcada. Até lá, vale a homologação — e o cenário ainda pode mudar. Itens anteriores ao acordo aparecem abaixo como histórico, não como regra atual.</p>
+      </div>
+    </div>
+  </section>
+
 
   <section class="section">
     <div class="container">
@@ -298,7 +310,7 @@ const jsonLd = {
             Ajuste os filtros e eles ficam salvos neste navegador.
           </p>
           <div class="radar-meu__acoes">
-            <a class="btn btn--outline btn--sm" href="/radar-tributario/reuniao">
+            <a class="btn btn--outline btn--sm" href="/radar-tributario/reuniao/">
               <Icon name="printer" size={15} />
               Modo reunião
             </a>
@@ -602,7 +614,7 @@ const jsonLd = {
               humano. A conferência automática de fidelidade não é validação jurídica nem revisão
               humana, e o Radar não promete cobertura total nem prazo legal.
             </p>
-            <a class="btn btn--gold btn--block" href="/contato">
+            <a class="btn btn--gold btn--block" href="/contato/">
               <Icon name="whatsapp" size={17} />
               Falar sobre acompanhamento
             </a>
@@ -616,7 +628,7 @@ const jsonLd = {
               <li>Não cria prazos, alíquotas ou obrigações.</li>
               <li>Não emite orientação fiscal para caso concreto.</li>
             </ul>
-            <a class="link-arrow" href="/reforma-tributaria">Contexto da Reforma Tributária</a>
+            <a class="link-arrow" href="/reforma-tributaria/">Contexto da Reforma Tributária</a>
           </div>
         </aside>
       </div>
@@ -696,7 +708,7 @@ const jsonLd = {
 
   .radar-natureza__aba[aria-pressed='true'] .radar-natureza__contagem {
     background: rgba(255, 255, 255, 0.16);
-    color: var(--gold-200, #f3d98b);
+    color: var(--white, #fff);
   }
 
   .radar-painel {

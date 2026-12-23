@@ -124,7 +124,7 @@ export function renderizarPlanoSugerido(
         </a>
         ${
           incluirLinkRelatorio
-            ? '<a class="btn btn--ghost btn--block" href="/ferramentas/diagnostico-guiado/relatorio">Abrir relatório executivo</a>'
+            ? '<a class="btn btn--ghost btn--block" href="/ferramentas/diagnostico-guiado/relatorio/">Abrir relatório executivo</a>'
             : ''
         }
       </div>
