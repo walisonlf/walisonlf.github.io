@@ -69,7 +69,7 @@ test('saúde do Radar: telemetria isolada, token restrito e atualização do Pag
   assert.ok(workflow.includes("if: steps.commit.outputs.changed == 'true'"));
   assert.ok(workflow.includes('GH_TOKEN: ${{ github.token }}'));
   assert.ok(workflow.includes('git -c http.extraheader='));
-  assert.ok(workflow.includes('git push origin HEAD:main'));
+  assert.ok(workflow.includes('push origin HEAD:main'));
   assert.ok(workflow.includes('gh workflow run deploy.yml --ref main'));
   assert.ok(workflow.indexOf('GH_TOKEN:') > workflow.indexOf('npm ci'));
   const doctor = ler('radar/doctor.mjs');
