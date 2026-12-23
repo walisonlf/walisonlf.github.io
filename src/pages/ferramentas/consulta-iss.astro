@@ -16,7 +16,7 @@ const ufs = [
   premissas={[
     'A base é o extrato oficial de alíquotas de ISSQN do Portal da NFS-e, de 03/09/2026, com as alíquotas vigentes nessa data.',
     'O extrato baixável traz 5.341 municípios dos 5.571 do país. Capitais como São Paulo, Rio de Janeiro e Belo Horizonte não estão no arquivo — nesses casos a consulta avisa, sem inventar valor.',
-    'A alíquota é por município e código de serviço da lista da LC 116, na faixa legal de 2% a 5%.',
+    'Para regimes fora do Simples Nacional, a alíquota cadastrada é apresentada por município e código de serviço da lista da LC 116, observados os limites legais. No Simples, a apuração segue regras próprias.',
     'Os dados do estado escolhido são baixados sob demanda e a busca roda no seu navegador, sem cadastro e sem enviar o que você digita.',
   ]}
   limitacoes={[
@@ -81,7 +81,7 @@ const ufs = [
               placeholder="Ex.: 01.01"
               data-iss-servico
             />
-            <p class="hint">Item da lista da LC 116. Sem filtro, mostra todos os serviços.</p>
+            <p class="hint">Código de tributação nacional. Aceita com ou sem pontos (ex.: 01.01 ou 0101). Sem filtro, mostra todos os serviços.</p>
           </div>
         </div>
 
@@ -95,6 +95,9 @@ const ufs = [
           <span class="tool-acoes__nota">Busca local, sem cadastro.</span>
         </div>
       </form>
+      <p class="iss-simples" role="note">
+        <strong>Optante pelo Simples Nacional?</strong> Não use diretamente a alíquota municipal desta consulta para calcular o DAS. O ISS é apurado no PGDAS-D e, em situações de retenção, há regras específicas. <a href="https://www.gov.br/nfse/pt-br/perguntas-frequentes" target="_blank" rel="noopener noreferrer">Consulte as orientações oficiais.</a>
+      </p>
     </section>
 
     <p class="tool-vazio" data-iss-vazio>
@@ -149,6 +152,19 @@ const ufs = [
 </FerramentaLayout>
 
 <style>
+  .iss-simples {
+    margin: 1rem 0 0;
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--gold-500, #b58a3b);
+    border-radius: 0.5rem;
+    background: var(--ice-50, #f7f9fc);
+    color: var(--ink-700, var(--ink-600));
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .iss-simples a { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
   .iss-campos {
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr) 220px;
@@ -212,11 +228,14 @@ const ufs = [
   const resumo = document.querySelector<HTMLElement>('[data-iss-resumo]');
   const corpo = document.querySelector<HTMLTableSectionElement>('[data-iss-corpo]');
   const contagem = document.querySelector<HTMLElement>('[data-iss-contagem]');
+  const botao = document.querySelector<HTMLButtonElement>('[data-iss-consultar]');
 
   const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef';
   let indice: Indice | null = null;
   let municipiosUf: Municipio[] = [];
   let ufCarregada = '';
+  let requisicaoUf = 0;
+  let consultaAtual = 0;
 
   const normalizar = (texto: string) =>
     texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -242,21 +261,29 @@ const ufs = [
 
   selUf?.addEventListener('change', async () => {
     const uf = selUf.value;
+    const requisicao = ++requisicaoUf;
+    consultaAtual += 1;
     if (erro) erro.textContent = '';
-    if (!uf || !lista || !ajuda) return;
-    ajuda.textContent = `Carregando municípios de ${uf}…`;
+    if (inpMunicipio) inpMunicipio.value = '';
+    if (lista) lista.replaceChildren();
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+    if (!uf || !lista || !ajuda) {
+      if (ajuda) ajuda.textContent = 'Escolha o estado para carregar os municípios.';
+      return;
+    }
+    ajuda.textContent = 'Carregando municípios de ' + uf + '…';
     try {
       const municipios = await carregarUf(uf);
-      lista.replaceChildren(
-        ...municipios.map(([, nome]) => {
-          const opcao = document.createElement('option');
-          opcao.value = nome;
-          return opcao;
-        }),
-      );
-      ajuda.textContent = `${municipios.length} municípios de ${uf} no extrato oficial. Digite e selecione.`;
+      if (requisicao !== requisicaoUf || selUf.value !== uf) return;
+      lista.replaceChildren(...municipios.map(([, nome]) => {
+        const opcao = document.createElement('option');
+        opcao.value = nome;
+        return opcao;
+      }));
+      ajuda.textContent = municipios.length + ' municípios de ' + uf + ' no extrato oficial. Digite o nome completo.';
     } catch {
-      ajuda.textContent = 'Não foi possível carregar os municípios agora. Tente de novo.';
+      if (requisicao === requisicaoUf) ajuda.textContent = 'Não foi possível carregar os municípios agora. Tente novamente.';
     }
   });
 
