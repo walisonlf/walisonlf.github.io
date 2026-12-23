@@ -12,14 +12,14 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('polimento: hero da home com promessa direta, autoridade e um próximo passo', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Sua empresa está preparada para a Reforma Tributária/);
-  assert.match(home, /A WLF cruza documentos, apuração, cadastros e sistemas/);
+  assert.match(home, /Prepare sua empresa para a Reforma Tributária\. Fortaleça sua gestão fiscal hoje\./);
+  assert.match(home, /A WLF analisa documentos, apuração, cadastros e sistemas/);
   assert.match(home, /diagnóstico técnico, prioridades e um plano de ação claro/);
   assert.match(home, /Lucro Real e Presumido/);
   assert.ok(home.includes('CRC MG-132497/O'));
   assert.match(home, /15\+ anos/);
   assert.match(home, /Pesquisar grátis, com fonte/);
-  assert.match(home, /Quero identificar os riscos da minha empresa/);
+  assert.match(home, /Quero preparar minha empresa para 2027/);
   assert.match(home, /ver planos e preços/);
   // Sem terceiro caminho competindo no hero.
   assert.doesNotMatch(home, /home-hero-clean__atalho/);
@@ -78,4 +78,8 @@ test('polimento: camada visual com foco, resultado e botão largo no celular', (
   assert.match(css, /prefers-reduced-motion: reduce/);
   assert.match(css, /body \.page-hero \.btn-row/);
   assert.match(css, /text-wrap: balance/);
+  const home = ler('src/pages/index.astro');
+  assert.match(home, /grid-template-columns: minmax\\(0, 1fr\\)/);
+  assert.match(home, /max-width: 960px/);
+  assert.match(home, /max-width: 560px/);
 });
