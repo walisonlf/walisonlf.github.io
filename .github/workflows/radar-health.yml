@@ -33,5 +33,5 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Diagnosticar todas as fontes ativas
-        run: npm run radar:doctor
+      - name: Diagnosticar todas as fontes ativas (modo estrito)
+        run: npm run radar:doctor -- --strict
