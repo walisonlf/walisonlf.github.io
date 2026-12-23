@@ -148,10 +148,10 @@ for (const file of files) {
   if (!ogTitle || !ogDesc || !ogImage || !ogUrl || !twitterCard) {
     erros.push(`${pagina.route}: metadados Open Graph/Twitter incompletos`);
   }
-  // og:image institucional versionada ou imagem própria de guia/ferramenta
-  // gerada no build (/og/guias/<slug>.png, /og/ferramentas/<slug>.png),
+  // og:image institucional versionada ou imagem própria de guia, ferramenta ou notícia do Radar,
+  // gerada no build (/og/guias/<slug>.png, /og/ferramentas/<slug>.png, /og/radar/<slug>.png),
   // sempre URL absoluta e com o arquivo presente no dist/.
-  const ogPropria = new RegExp(`^${SITE.replace(/\./g, '\\.')}/og/(guias|ferramentas)/[a-z0-9-]+\\.png$`);
+  const ogPropria = new RegExp(`^${SITE.replace(/\./g, '\\.')}/og/(guias|ferramentas|radar)/[a-z0-9-]+\\.png$`);
   if (ogImage !== SITE + '/og-wlf-2026-12.png' && !ogPropria.test(ogImage)) {
     erros.push(`${pagina.route}: og:image deve usar URL absoluta versionada ou própria (${ogImage || 'ausente'})`);
   }

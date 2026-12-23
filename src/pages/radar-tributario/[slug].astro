@@ -145,7 +145,8 @@ const descricaoMeta =
     : `${resumir(resumoPrincipal, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
 const dataCurta = publicadoEm ? formatarData(publicadoEm) : '';
 const sufixoIdMeta = noticia.id.slice(-6);
-const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, dataCurta ? (ehAnalise ? 28 : 34) : (ehAnalise ? 28 : 40))}${dataCurta ? ` · ${dataCurta}` : ''} · ${sufixoIdMeta} | WLF`;
+const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, ehAnalise ? 25 : 34)}${dataCurta ? ` · ${dataCurta}` : ''} · ${sufixoIdMeta} | WLF`;
+const imagemRadar = `${site.url}/og/radar/${noticia.id}.png`;
 const dataColeta = formatarDataHora(coletadoEm);
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const impacto = impactoDaCategoria(categoria);
@@ -172,12 +173,16 @@ const jsonLd = {
   '@type': 'NewsArticle',
   headline: titulo,
   description: ehAnalise && !resumoExibivel ? descricaoMeta : resumoPrincipal,
-  datePublished: publicadoEm ?? coletadoEm,
-  dateModified: coletadoEm,
+  ...(publicadoEm ? { datePublished: publicadoEm } : {}),
+  image: [imagemRadar],
   articleSection: categoria,
   genre: ehAnalise ? `${rotuloNaturezaAnalise} (fonte externa)` : 'Publicação oficial',
   inLanguage: 'pt-BR',
-  url: `${site.url}/radar-tributario/${noticia.id}`,
+  url: `${site.url}/radar-tributario/${noticia.id}/`,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': `${site.url}/radar-tributario/${noticia.id}/`,
+  },
   isBasedOn: url,
   // Análise externa: author é o veículo de origem (não apagar a autoria
   // original) e a curadoria assinada da WLF entra como editor.
@@ -200,8 +205,8 @@ const jsonLd = {
   tituloCompleto
   descricao={descricaoMeta}
   tipo="article"
-  publicadoEm={publicadoEm ?? coletadoEm}
-  atualizadoEm={coletadoEm}
+  imagem={`/og/radar/${noticia.id}.png`}
+  publicadoEm={publicadoEm ?? undefined}
   jsonLd={jsonLd}
 >
   <link
@@ -286,14 +291,15 @@ const jsonLd = {
 
         <AutorAssinado
           papel="Curadoria e organização"
-          publicadoEm={publicadoEm ?? coletadoEm}
+          publicadoEm={publicadoEm ?? undefined}
           rotuloPublicacao="Publicação original em"
-          revisadoEm={coletadoEm}
-          rotuloRevisao="Ficha atualizada em"
           nota={ehAnalise
             ? `O texto original é de ${orgao} (fonte externa); a assinatura acima é da curadoria da WLF, não da análise. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`
             : `O texto oficial é de ${orgao}; a assinatura acima é da curadoria e organização da ficha pela WLF. Revisão humana: ${revisado ? 'concluída.' : 'não realizada até o momento.'}`}
         />
+        <p class="small muted">
+          Registro coletado pela WLF em <time datetime={coletadoEm}>{dataColeta}</time>. Esta data indica a coleta da fonte, não uma revisão editorial.
+        </p>
 
         <section class:list={['news-bloco', 'news-bloco--oficial', { 'news-bloco--analise': ehAnalise }]}>
           <h2>
