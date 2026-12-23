@@ -232,8 +232,7 @@ const ufs = [
 
   const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef';
   let indice: Indice | null = null;
-  let municipiosUf: Municipio[] = [];
-  let ufCarregada = '';
+  const municipiosPorUf = new Map<string, Municipio[]>();
   let requisicaoUf = 0;
   let consultaAtual = 0;
 
@@ -250,19 +249,20 @@ const ufs = [
   }
 
   async function carregarUf(uf: string): Promise<Municipio[]> {
-    if (ufCarregada === uf) return municipiosUf;
+    const emCache = municipiosPorUf.get(uf);
+    if (emCache) return emCache;
     const resposta = await fetch(`/dados/iss/${uf}.json`);
     if (!resposta.ok) throw new Error('uf');
     const dados = (await resposta.json()) as { municipios: Municipio[] };
-    municipiosUf = dados.municipios;
-    ufCarregada = uf;
-    return municipiosUf;
+    municipiosPorUf.set(uf, dados.municipios);
+    return dados.municipios;
   }
 
   selUf?.addEventListener('change', async () => {
     const uf = selUf.value;
     const requisicao = ++requisicaoUf;
     consultaAtual += 1;
+    if (botao) { botao.disabled = false; botao.removeAttribute('aria-busy'); }
     if (erro) erro.textContent = '';
     if (inpMunicipio) inpMunicipio.value = '';
     if (lista) lista.replaceChildren();
