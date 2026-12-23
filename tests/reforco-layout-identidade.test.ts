@@ -9,7 +9,7 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('reforço: home mostra o método próprio com a correção como diferencial', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Como a WLF prepara sua empresa para 2027/);
+  assert.match(home, /Da identificação da causa à prevenção de novos erros/);
   assert.match(home, /etapasMetodo/);
   assert.match(home, /Correção orientada e validada/);
   assert.match(home, /Correção é o diferencial/);
