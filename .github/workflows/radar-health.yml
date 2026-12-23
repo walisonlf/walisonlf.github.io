@@ -42,10 +42,15 @@ jobs:
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/radar-health.json
-          if ! git diff --cached --quiet; then
+          git add -- src/data/radar-health.json
+          staged_files="$(git diff --cached --name-only)"
+          if [[ -n "$staged_files" ]]; then
+            if [[ "$staged_files" != "src/data/radar-health.json" ]]; then
+              echo "Arquivo inesperado na área de stage; publicação cancelada." >&2
+              exit 1
+            fi
             git commit -m "chore(radar): atualiza saúde independente das fontes"
-            git push
+            git push origin HEAD:main
           else
             echo "O relatório de saúde não mudou; nenhum commit necessário."
           fi
