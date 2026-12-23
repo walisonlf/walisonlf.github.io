@@ -30,3 +30,14 @@ test('Radar diferencia coleta integral, parcial e sem resposta', () => {
     { statusExecucao: 'falha', fontesAtivas: 3, fontesOk: 0, fontesFalhas: ['receita', 'cgibs', 'conjur'] },
   );
 });
+
+
+test('Radar exclui prêmios, sorteios e comunicados institucionais sem bloquear mudanças fiscais', () => {
+  assert.match(motivoForaDoEscopo('Balanço: Nota Fiscal Mineira já distribuiu 40 mil prêmios') ?? '', /nota fiscal mineira/i);
+  assert.match(motivoForaDoEscopo('Prêmio especial da Nota Fiscal Mineira sai para consumidor') ?? '', /nota fiscal mineira/i);
+  assert.match(motivoForaDoEscopo('Conselho de Contribuintes de Minas Gerais celebra 80 anos e reinaugura sede') ?? '', /conselho de contribuintes/i);
+  assert.match(motivoForaDoEscopo('Comitê Gestor do IBS publica portaria e instala comissão de ética') ?? '', /comiss[aã]o de [eé]tica/i);
+  assert.match(motivoForaDoEscopo('Receita Federal divulga resultado do Exame de Qualificação Técnica para Despachante Aduaneiro') ?? '', /exame de qualifica/i);
+  assert.equal(motivoForaDoEscopo('SEF-MG automatiza autorização para facilitar pagamento do ICMS-ST'), null);
+  assert.equal(motivoForaDoEscopo('Nova lei altera tributação de passagens aéreas e de projetos culturais'), null);
+});
