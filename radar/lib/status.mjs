@@ -18,6 +18,21 @@
 
 export const NATUREZAS_FONTE = ['oficial', 'analise_juridica', 'analise_jornalistica'];
 
+/** Resume a saúde da execução sem confundir sucesso parcial com coleta completa. */
+export function resumirStatusExecucao(fontesAtivas = [], resultados = []) {
+  const porId = new Map(resultados.map((resultado) => [resultado.id, resultado]));
+  const fontesOk = fontesAtivas.filter((fonte) => porId.get(fonte.id)?.ok === true).length;
+  const fontesFalhas = fontesAtivas
+    .filter((fonte) => porId.get(fonte.id)?.ok !== true)
+    .map((fonte) => fonte.id);
+  const statusExecucao = fontesAtivas.length > 0 && fontesOk === fontesAtivas.length
+    ? 'completa'
+    : fontesOk > 0
+      ? 'parcial'
+      : 'falha';
+  return { statusExecucao, fontesAtivas: fontesAtivas.length, fontesOk, fontesFalhas };
+}
+
 export const STATUS_VERIFICACAO = [
   'fonte_original_localizada',
   'confirmada_fonte_oficial',
