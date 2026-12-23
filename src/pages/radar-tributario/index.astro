@@ -75,7 +75,7 @@ const jsonLd = {
   '@type': 'CollectionPage',
   name: 'WLF Radar Tributário',
   description:
-    'Acompanhe atos oficiais e notícias e análises complementares sobre a Reforma Tributária, IBS, CBS, NF-e e NFS-e, com fontes, datas, status e links originais.',
+    'O que mudou na Reforma Tributária — e se afeta sua empresa do Lucro Real ou Presumido: atos oficiais separados de análise, com fonte, data e link original.',
   url: `${site.url}/radar-tributario`,
   isPartOf: { '@type': 'WebSite', name: site.nome, url: site.url },
 };
@@ -83,7 +83,7 @@ const jsonLd = {
 
 <BaseLayout
   titulo="Radar Tributário: fontes oficiais"
-  descricao="Acompanhe atos oficiais e notícias e análises complementares sobre a Reforma Tributária, IBS, CBS, NF-e e NFS-e, com fontes, datas, status e links originais."
+  descricao="O que mudou na Reforma Tributária — e se afeta sua empresa do Lucro Real ou Presumido. Atos oficiais separados de análise, com fonte, data e link original."
   jsonLd={jsonLd}
 >
   <link
@@ -95,29 +95,28 @@ const jsonLd = {
   />
   <PageHero
     eyebrow="WLF Radar Tributário"
-    titulo="O que mudou no fiscal — com a fonte de cada item."
-    lead="Publicações oficiais separadas da análise jurídica complementar (ConJur) e do contexto jornalístico (Agência Brasil). Cada item mostra fonte, data, link original e relevância — para você saber o que já é regra e o que ainda é só análise ou proposta."
+    titulo="O que mudou na Reforma — e se afeta sua empresa."
+    lead="Para quem é do Lucro Real ou Presumido e precisa decidir preço, caixa e cadastro na transição: publicações oficiais separadas da análise complementar, cada item com fonte, data e link original. Cobrança nova prevista para 01/03/2027, ainda podendo mudar — aqui você separa o que já é regra do que ainda é análise ou proposta."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Radar Tributário' }]}
     meta={[
-      { icone: 'database', texto: `${noticiasOficiais.length} publicações oficiais e ${noticiasAnalise.length} análises complementares` },
-      { icone: 'clock', texto: `Coleta nominal a cada ${site.radar.intervaloHoras} horas` },
+      { icone: 'database', texto: 'Foco: Lucro Real e Presumido na transição da Reforma' },
+      { icone: 'clock', texto: 'Última coleta mostrada logo abaixo, com data e hora' },
       { icone: 'shield', texto: 'Fontes oficiais, análise complementar e link para o original' },
     ]}
   >
     <div class="btn-row">
       <a class="btn btn--gold btn--lg" href="#publicacoes">
-        Ver publicações
+        Ver o que afeta minha empresa
         <Icon name="arrow-right" size={16} />
       </a>
-      <a class="btn btn--ghost btn--lg" href="#como-funciona">Como o Radar funciona</a>
+      <a class="btn btn--ghost btn--lg" href="/ferramentas/assistente-fiscal/">Dúvida sobre a Reforma? Pesquise grátis</a>
     </div>
 
     <ul class="hero-links">
-      <li><a href="/radar-tributario/rss.xml" type="application/rss+xml"><Icon name="rss" size={15} /> Assinar RSS</a></li>
       <li><a href="/calendario-tributario"><Icon name="calendar" size={15} /> Calendário fiscal</a></li>
       <li><a href="/hubs"><Icon name="layers" size={15} /> Hubs temáticos</a></li>
-      <li><a href="/ferramentas/assistente-fiscal"><Icon name="sparkles" size={15} /> Assistente Fiscal</a></li>
+      <li><a href="/diagnostico-reforma-2027/"><Icon name="target" size={15} /> Diagnóstico Reforma 2027</a></li>
     </ul>
   </PageHero>
 
@@ -141,11 +140,12 @@ const jsonLd = {
         </div>
 
         <div class="radar-status">
-          <span class="radar-status__rotulo">Escopo</span>
-          <strong>Só pauta fiscal e tributária</strong>
+          <span class="radar-status__rotulo">Para quem olhar primeiro</span>
+          <strong>Lucro Real e Presumido na Reforma</strong>
           <span class="small muted">
-            Avisos de manutenção, eventos, homenagens e notícias institucionais ficam de fora. O foco
-            é regra, documento fiscal, obrigação e prazo que afetam a operação da empresa.
+            Comece filtrando pela categoria da Reforma e pelo seu regime, abaixo. Se o item não é
+            do seu regime nem da sua operação, ignore; se mexe em preço, caixa ou cadastro, trate
+            como pauta. Simples e MEI também têm filtro próprio de regime.
           </span>
         </div>
 
@@ -176,13 +176,13 @@ const jsonLd = {
   <section class="section section--ice" id="publicacoes">
     <div class="container">
       <header class="section-header">
-        <span class="eyebrow">Acervo do Radar</span>
-        <h2>Filtre por natureza, tema, relevância e período.</h2>
+        <span class="eyebrow">Impacto na sua empresa</span>
+        <h2>Comece pela Reforma e pelo seu regime.</h2>
         <p class="lead">
-          Por padrão, o Radar mostra apenas publicações de fontes oficiais. As análises jurídicas
-          complementares da Agência Brasil e da ConJur (fontes externas) ficam separadas na aba “Notícias e análises”. A
-          classificação de relevância é indicativa, gerada a partir do título e da categoria, e não
-          representa urgência legal nem prazo oficial.
+          É do Lucro Real ou Presumido? Filtre pela categoria da Reforma (IBS, CBS, split payment)
+          e pelo seu regime, e em cada item confira quem é afetado, a fonte e a data antes de
+          decidir. Por padrão, o Radar mostra só publicações oficiais; análise complementar fica
+          na aba própria. Relevância é indicativa — não é urgência legal nem prazo oficial.
         </p>
       </header>
 
@@ -624,12 +624,12 @@ const jsonLd = {
   </section>
 
   <CTABand
-    titulo="Quer que o Radar dialogue com a sua operação?"
-    texto="A WLF organiza publicações oficiais e análises complementares em separado, identifica possíveis impactos e transforma o acompanhamento em pauta de decisão — com escopo claro e sem promessa de cobertura total."
+    titulo="Mudança na Reforma te deixou em dúvida?"
+    texto="O diagnóstico mostra o impacto na sua empresa: preço, caixa, cadastro e o que corrigir primeiro — conferido nos seus documentos, não só na notícia."
     contexto="radar"
-    rotulo="Falar com a WLF"
-    rotuloSecundario="Conhecer os planos"
-    hrefSecundario="/servicos-e-planos"
+    rotulo="Quero saber o impacto na minha empresa"
+    rotuloSecundario="Ver o Diagnóstico Reforma 2027"
+    hrefSecundario="/diagnostico-reforma-2027/"
   />
 
 <script is:inline>
@@ -639,7 +639,7 @@ const jsonLd = {
     const horas = (Date.now() - Date.parse(el.dataset.ultimaColeta)) / 3600000;
     if (!Number.isFinite(horas) || horas < 0) return;
     el.textContent = horas <= 6
-      ? 'Coleta dentro da janela esperada (nominal a cada 6 horas).'
+      ? 'Coleta recente registrada. Confirme a data em cada item.'
       : 'Última coleta há cerca de ' + Math.round(horas) + ' horas; a atualização pode estar pendente. Confirme a data em cada item.';
   })();
 </script>
