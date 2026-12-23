@@ -17,7 +17,7 @@ test('polimento: hero da home com promessa direta, autoridade e um próximo pass
   assert.match(home, /diagnóstico técnico, prioridades e um plano de ação claro/);
   assert.match(home, /Lucro Real e Presumido/);
   assert.ok(home.includes('CRC MG-132497/O'));
-  assert.match(home, /15\\+ anos/);
+  assert.match(home, /15\+ anos/);
   assert.match(home, /Pesquisar grátis, com fonte/);
   assert.match(home, /Quero identificar os riscos da minha empresa/);
   assert.match(home, /ver planos e preços/);
@@ -36,9 +36,9 @@ test('polimento: preços e atendimento intactos na mensagem', () => {
   );
   const home = ler('src/pages/index.astro');
   assert.match(home, /<SecaoPlanos compacto mostrarComparacao \/>/);
-  assert.match(ler('src/config/planos.ts'), /preco: 'R\\$ 990'/);
-  assert.match(ler('src/config/planos.ts'), /preco: 'R\\$ 2\\.200'/);
-  assert.match(ler('src/config/planos.ts'), /preco: 'A partir de R\\$ 3\\.900'/);
+  assert.match(ler('src/config/planos.ts'), /preco: 'R\$ 990'/);
+  assert.match(ler('src/config/planos.ts'), /preco: 'R\$ 2\.200'/);
+  assert.match(ler('src/config/planos.ts'), /preco: 'A partir de R\$ 3\.900'/);
   assert.match(home, /100% online/);
 });
 
@@ -52,20 +52,20 @@ test('polimento: toda ferramenta diz o que a pessoa leva ao terminar', () => {
     assert.ok(ferramenta.resumo.trim().length >= 30, `${ferramenta.slug} sem resumo`);
   }
   const indice = ler('src/pages/ferramentas/index.astro');
-  assert.match(indice, /A Reforma vai mudar seu preço e seu caixa\\. Por onde você quer começar\\?/);
+  assert.match(indice, /A Reforma vai mudar seu preço e seu caixa\. Por onde você quer começar\?/);
   assert.match(indice, /Você sai com:/);
   const layout = ler('src/layouts/FerramentaLayout.astro');
-  assert.match(layout, /lead=\\{ferramenta\\.resumo\\}/);
+  assert.match(layout, /lead=\{ferramenta\.resumo\}/);
   assert.match(layout, /Você sai com:/);
 });
 
 test('polimento: heróis internos diretos e consistentes', () => {
-  assert.match(ler('src/pages/radar-tributario/index.astro'), /O que mudou na Reforma — e se afeta sua empresa\\./);
+  assert.match(ler('src/pages/radar-tributario/index.astro'), /O que mudou na Reforma — e se afeta sua empresa\./);
   assert.match(ler('src/pages/radar-tributario/index.astro'), /análise jurídica complementar/);
-  assert.match(ler('src/pages/guias/index.astro'), /Preocupado com a Reforma\\? Comece pela sua pergunta\\./);
+  assert.match(ler('src/pages/guias/index.astro'), /Preocupado com a Reforma\? Comece pela sua pergunta\./);
   assert.match(ler('src/pages/regiao/index.astro'), /Consultoria fiscal em Contagem, BH e Betim/);
   assert.match(ler('src/pages/servicos-e-planos.astro'), /Quanto custa saber como a Reforma bate na sua empresa/);
-  assert.match(ler('src/pages/diagnostico-reforma-2027.astro'), /Sua empresa está pronta para a Reforma de 2027\\?/);
+  assert.match(ler('src/pages/diagnostico-reforma-2027.astro'), /Sua empresa está pronta para a Reforma de 2027\?/);
   assert.ok(ler('src/pages/consultoria-fiscal.astro').includes('CRC MG-132497/O'));
   assert.ok(ler('src/components/Footer.astro').includes('CRC MG-132497/O'));
   assert.match(ler('src/components/PlanCard.astro'), /Você recebe/);
@@ -73,9 +73,9 @@ test('polimento: heróis internos diretos e consistentes', () => {
 
 test('polimento: camada visual com foco, resultado e botão largo no celular', () => {
   const css = ler('src/styles/layout.css');
-  assert.match(css, /body \\.card-resultado \\{/);
+  assert.match(css, /body \.card-resultado \{/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /prefers-reduced-motion: reduce/);
-  assert.match(css, /body \\.page-hero \\.btn-row/);
+  assert.match(css, /body \.page-hero \.btn-row/);
   assert.match(css, /text-wrap: balance/);
 });
