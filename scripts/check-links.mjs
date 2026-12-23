@@ -55,6 +55,13 @@ for (const arquivo of htmls) {
   for (const match of conteudo.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const url = match[1];
     if (!url.startsWith('/') || url.startsWith('//')) continue;
+    // Barras duplicadas no caminho podem ser normalizadas pelo servidor e
+    // esconder URLs malformadas; trate-as como falha explícita do build.
+    const caminho = url.split(/[?#]/, 1)[0];
+    if (caminho.slice(1).includes('//')) {
+      quebrados.push({ pagina: path.relative(dist, arquivo), url, motivo: 'barra duplicada no caminho' });
+      continue;
+    }
     urls.add(url);
   }
   for (const url of urls) {
