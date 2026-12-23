@@ -1627,3 +1627,20 @@ code { overflow-wrap: anywhere; word-break: break-word; }
   input, select, textarea { font-size: 16px; min-height: 48px; }
   footer { padding-bottom: 6.5rem; }
 }
+
+
+/* Velocidade celular (23/12/2026): seções abaixo da primeira dobra e o
+   rodapé só renderizam quando se aproximam da tela. Reduz o trabalho de
+   layout/pintura inicial nas páginas longas (home, planos, diagnóstico,
+   Radar) sem esconder conteúdo: busca na página e âncoras continuam
+   funcionando, e o tamanho reservado evita salto de layout. */
+main > .section ~ .section,
+main > section ~ section,
+footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+.radar-lista > article {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
