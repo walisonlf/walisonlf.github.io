@@ -34,12 +34,13 @@ test('institucional: WLF empresa na frente, CNPJ visível e responsável técnic
 test('planos no celular: entrada curta, comparativo de relance e card enxuto', () => {
   const home = ler('src/pages/index.astro');
   assert.doesNotMatch(home, /Essencial R\$ 990 · Completo Reforma 2027 R\$ 2\.200 · Completo \+ Correção Assistida a partir de R\$ 3\.900\. O que entra/);
-  assert.match(home, /planos-atalhos/);
-  assert.doesNotMatch(home, /planos-comparacao/);
-  assert.match(home, /O plano da Reforma primeiro\. Preço fechado, escopo claro\./);
-  assert.match(home, /:global\(#plano-completo\) \{ order: -1; \}/);
+  assert.match(home, /<SecaoPlanos compacto mostrarComparacao \/>/);
+  const secao = ler('src/components/SecaoPlanos.astro');
+  assert.match(secao, /A Reforma chegou\. Sua empresa está pronta\?/);
+  assert.match(secao, /Preço fechado, escopo claro\. Escolha por onde começar\./);
+  assert.match(secao, /const ordemPlanos = \['completo', 'essencial', 'correcao-assistida'\]/);
   const card = ler('src/components/PlanCard.astro');
-  assert.match(card, /Você sai com/);
+  assert.match(card, /Você recebe/);
   assert.match(card, /plano__detalhes/);
-  assert.match(card, /Ver o que entra/);
+  assert.match(card, /Ver detalhes do escopo/);
 });
