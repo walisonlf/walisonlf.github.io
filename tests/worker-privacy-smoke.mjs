@@ -198,9 +198,9 @@ const assistantResponse = await fetch(new URL('/ferramentas/assistente-fiscal', 
 });
 assert.equal(assistantResponse.status, 200, 'Assistente Fiscal indisponível.');
 const assistantHtml = await assistantResponse.text();
-assert.match(assistantHtml, /Pesquisa protegida/i, 'Aviso de pesquisa protegida ausente na Pesquisa Tributária.');
+assert.match(assistantHtml, /pesquisa pública externa é separada, opcional e só ocorre mediante autorização específica/i, 'A autorização específica para pesquisa externa deve estar explícita na Pesquisa Tributária.');
 assert.match(assistantHtml, /pesquisa pública externa/i, 'Pesquisa externa opcional não está descrita na Pesquisa Tributária.');
-assert.match(assistantHtml, /XML, CSV e arquivos SPED são lidos exclusivamente no navegador/i, 'Processamento local de arquivos não está explícito na Pesquisa Tributária.');
+assert.match(assistantHtml, /arquivos \(XML, CSV e SPED\) permanecem neste navegador por padrão e não são armazenados nem transmitidos/i, 'O processamento local e a não transmissão de arquivos devem estar explícitos na Pesquisa Tributária.');
 assert.match(assistantHtml, /data-assistente-ia-consentimento/, 'A interface pública deve exigir autorização separada para a IA.');
 assert.match(assistantHtml, /data-assistente-ia-gerar/, 'A interface pública deve expor a ação assistida.');
 assert.match(assistantHtml, /somente minha pergunta atual e até quatro trechos públicos/i, 'A política de envio limitado da IA deve estar visível.');
