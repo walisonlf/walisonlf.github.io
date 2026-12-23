@@ -10,7 +10,8 @@ import { fontes, radar, fontesMonitoradas } from './sources.config.mjs';
 import { baixar, permitidoPorRobots } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
 
-console.log('WLF Radar Tributário — diagnóstico de fontes\n');
+const modoEstrito = process.argv.includes('--strict');
+console.log(`WLF Radar Tributário — diagnóstico de fontes${modoEstrito ? ' (modo estrito)' : ''}\n`);
 
 let avisos = 0;
 let fontesOficiaisDisponiveis = 0;
@@ -72,8 +73,13 @@ if (fontesOficiaisDisponiveis === 0) {
   console.error('\nNenhuma fonte oficial automática respondeu. O diagnóstico falhou.');
   process.exitCode = 1;
 } else if (falhasFontesOficiais > 0) {
-  console.error(`\nDiagnóstico parcial: ${falhasFontesOficiais} fonte(s) oficial(is) falharam. O workflow será marcado como falha para chamar atenção; robots.txt continua sendo respeitado.`);
-  process.exitCode = 1;
+  const mensagem = `Diagnóstico parcial: ${falhasFontesOficiais} fonte(s) oficial(is) falharam. robots.txt continua sendo respeitado.`;
+  if (modoEstrito) {
+    console.error(`\n${mensagem} O monitoramento será marcado como falha.`);
+    process.exitCode = 1;
+  } else {
+    console.warn(`\n${mensagem} Use --strict no monitoramento agendado para transformar esse aviso em falha de saúde.`);
+  }
 } else if (avisos > 0) {
   console.log(`\nFontes oficiais disponíveis; ${avisos} fonte(s) complementar(es) com aviso. O Radar respeita robots.txt e não interrompe a coleta oficial.`);
 } else {
