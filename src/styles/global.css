@@ -24,7 +24,7 @@
 
   /* Dourado (destaque) */
   --gold-700: #6b5315;
-  --gold-600: #8c6f28;
+  --gold-600: #806321;
   --gold-500: #c9a548;
   --gold-400: #dcbd6c;
   --gold-300: #ecd7a0;
@@ -215,7 +215,7 @@ hr {
   color: var(--navy-950);
 }
 
-/* Foco visível WCAG AA: gold-600 sobre fundo claro = 4,75:1 (gold-500 era
+/* Foco visível WCAG AA: gold-600 sobre fundo claro = aproximadamente 5,1:1 (gold-500 era
    2,34:1, abaixo dos 3:1 exigidos para indicador de foco). Sobre navy,
    gold-400 = 9,36:1. */
 :focus-visible {
