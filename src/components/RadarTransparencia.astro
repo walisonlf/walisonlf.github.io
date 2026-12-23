@@ -7,7 +7,7 @@ import {
   statusRadar,
   type StatusVerificacaoRadar,
 } from '../data/radar';
-import saudeFontes from '../data/radar-health.json';
+import statusSaudeFontes from '../data/radar-health.json';
 import { formatarDataHora } from '../lib/format';
 
 /**
@@ -15,7 +15,7 @@ import { formatarDataHora } from '../lib/format';
  * Explica a coleta, classificação por regras e limites de verificação do Radar.
  * Nenhum dado de cliente: apenas metadados das publicações do Radar.
  */
-const noticias = await getCollection('noticias');
+const saudeFontes = statusSaudeFontes as {\n  checkedAt: string | null;\n  status: string;\n  fontesAtivas: number;\n  fontesOficiaisDisponiveis: number;\n  falhasFontesOficiais: number;\n  avisos: number;\n  fontes: Array<{ id: string; naturezaFonte: string; ok: boolean; itens?: number; itensComData?: number; motivo?: string }>;\n};\nconst noticias = await getCollection('noticias');
 const total = noticias.length;
 const oficiais = noticias.filter(
   (noticia) => (noticia.data.naturezaFonte ?? 'oficial') === 'oficial',
