@@ -275,6 +275,22 @@ export const ferramentas: Ferramenta[] = [
     tempo: '1 minuto',
   },
   {
+    slug: 'consulta-iss',
+    nome: 'Consulta de alíquota de ISS por município e serviço',
+    nomeCurto: 'Consulta ISS',
+    tituloSeo: 'Consulta de alíquota de ISS por município',
+    descricaoSeo:
+      'Consulte a alíquota de ISS do município por código de serviço da LC 116, no extrato oficial do Portal da NFS-e de 03/09/2026. Confirme na lei municipal.',
+    resumo:
+      'Encontre a alíquota de ISS cadastrada para o município e o código de serviço, a partir do extrato oficial do Portal da NFS-e.',
+    descricao:
+      'Busca por estado, município e código de serviço da lista da LC 116 sobre o extrato oficial de alíquotas de ISSQN do Portal da NFS-e (03/09/2026), com 5.341 municípios. Mostra a faixa de alíquotas do município e o valor por serviço, com data e fonte. A base é carregada por estado, sob demanda, e a busca roda no navegador.',
+    resultado: 'alíquota de ISS do município por código de serviço, com fonte e data',
+    icone: 'analisador',
+    categoria: 'Referência',
+    tempo: '1 minuto',
+  },
+  {
     slug: 'checklist-imposto-seletivo',
     nome: 'Checklist de Preparação para o Imposto Seletivo 2027',
     nomeCurto: 'Imposto Seletivo 2027',

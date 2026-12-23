@@ -98,6 +98,8 @@ export const mensagensPorFerramenta: Record<string, string> = {
     'Olá! Gerei um Relatório Executivo Educativo na WLF e gostaria de conversar sobre os próximos passos para a minha empresa.',
   'consulta-cnae-ibge':
     'Olá! Consultei o CNAE no IBGE pela ferramenta da WLF e gostaria de conversar sobre a conferência da atividade econômica e do cadastro da minha empresa.',
+  'consulta-iss':
+    'Olá! Consultei a alíquota de ISS do meu município na ferramenta da WLF e gostaria de conversar sobre o impacto da Reforma no preço e no caixa da minha empresa.',
   'checklist-imposto-seletivo':
     'Olá! Usei o Checklist de Preparação para o Imposto Seletivo 2027 da WLF e gostaria de conversar sobre as evidências, cadastros e testes da minha empresa.',
   'assistente-fiscal':

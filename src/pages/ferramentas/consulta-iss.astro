@@ -1,0 +1,360 @@
+---
+import FerramentaLayout from '../../layouts/FerramentaLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { ferramentasPorSlug } from '../../config/ferramentas';
+
+const ferramenta = ferramentasPorSlug.get('consulta-iss')!;
+
+const ufs = [
+  'AC', 'AL', 'AM', 'AP', 'BA', 'CE', 'ES', 'GO', 'MA', 'MG', 'MS', 'MT', 'PA',
+  'PB', 'PE', 'PI', 'PR', 'RJ', 'RN', 'RO', 'RR', 'RS', 'SC', 'SE', 'SP', 'TO',
+];
+---
+
+<FerramentaLayout
+  ferramenta={ferramenta}
+  premissas={[
+    'A base é o extrato oficial de alíquotas de ISSQN do Portal da NFS-e, de 03/09/2026, com as alíquotas vigentes nessa data.',
+    'O extrato baixável traz 5.341 municípios dos 5.571 do país. Capitais como São Paulo, Rio de Janeiro e Belo Horizonte não estão no arquivo — nesses casos a consulta avisa, sem inventar valor.',
+    'A alíquota é por município e código de serviço da lista da LC 116, na faixa legal de 2% a 5%.',
+    'Os dados do estado escolhido são baixados sob demanda e a busca roda no seu navegador, sem cadastro e sem enviar o que você digita.',
+  ]}
+  limitacoes={[
+    'Alíquota cadastrada na plataforma não substitui a lei municipal: confirme sempre na legislação do município antes de emitir a nota ou fechar preço.',
+    'A consulta não decide o local de incidência, a retenção na fonte, regimes especiais nem o enquadramento do serviço — isso depende da operação.',
+    'Município ou serviço sem registro no extrato aparece como sem dado. Ausência no arquivo não significa alíquota zero nem isenção.',
+    'Com a Reforma Tributária, o ISS será substituído pelo IBS na transição. A alíquota de hoje não é a de 2027 em diante.',
+  ]}
+  revisao="2026-12-23"
+  relacionados={['consulta-cnae-ibge', 'calendario-obrigacoes-fiscais', 'assistente-fiscal']}
+>
+  <div class="wlf-tool iss-tool">
+    <section class="tool-box">
+      <div class="tool-box__cabecalho">
+        <div>
+          <h2 class="tool-box__titulo">Qual é a alíquota de ISS do município?</h2>
+          <p class="tool-box__desc">
+            Escolha o estado, digite o município e, se quiser, filtre pelo código do serviço
+            (por exemplo, <strong>01.01</strong> ou <strong>14</strong>). O resultado mostra a
+            faixa do município e a alíquota de cada serviço cadastrado.
+          </p>
+        </div>
+        <span class="tool-box__contador">Fonte oficial · extrato de 03/09/2026</span>
+      </div>
+
+      <form data-iss-form novalidate>
+        <div class="iss-campos">
+          <div class="field">
+            <label for="iss-uf">Estado (UF)</label>
+            <select class="select" id="iss-uf" data-iss-uf required>
+              <option value="">Selecione…</option>
+              {ufs.map((uf) => <option value={uf}>{uf}</option>)}
+            </select>
+            <p class="hint">O Distrito Federal não está no extrato oficial.</p>
+          </div>
+
+          <div class="field">
+            <label for="iss-municipio">Município</label>
+            <input
+              class="input"
+              id="iss-municipio"
+              type="text"
+              autocomplete="off"
+              maxlength="80"
+              placeholder="Ex.: Contagem"
+              list="iss-municipios"
+              data-iss-municipio
+              required
+            />
+            <datalist id="iss-municipios" data-iss-lista></datalist>
+            <p class="hint" data-iss-ajuda>Escolha o estado para carregar os municípios.</p>
+          </div>
+
+          <div class="field">
+            <label for="iss-servico">Código do serviço (opcional)</label>
+            <input
+              class="input"
+              id="iss-servico"
+              type="text"
+              autocomplete="off"
+              maxlength="14"
+              placeholder="Ex.: 01.01"
+              data-iss-servico
+            />
+            <p class="hint">Item da lista da LC 116. Sem filtro, mostra todos os serviços.</p>
+          </div>
+        </div>
+
+        <p class="field-error" data-iss-erro role="alert" aria-live="assertive"></p>
+
+        <div class="tool-acoes">
+          <button class="btn btn--primary" type="submit" data-iss-consultar>
+            <Icon name="search" size={17} />
+            Consultar alíquota
+          </button>
+          <span class="tool-acoes__nota">Busca local, sem cadastro.</span>
+        </div>
+      </form>
+    </section>
+
+    <p class="tool-vazio" data-iss-vazio>
+      Escolha o estado e o município para ver as alíquotas de ISS cadastradas no extrato oficial
+      do Portal da NFS-e.
+    </p>
+
+    <section class="tool-resultado" data-iss-resultado hidden aria-live="polite">
+      <div class="resultado-topo">
+        <span class="resultado-topo__rotulo" data-iss-titulo>Alíquotas de ISS</span>
+        <span class="resultado-topo__data">Extrato oficial de 03/09/2026</span>
+      </div>
+
+      <div class="iss-resumo" data-iss-resumo></div>
+
+      <div class="aviso aviso--neutral" role="note">
+        <Icon name="info" size={18} />
+        <p>
+          <strong>Confirme na lei municipal.</strong> Este é o valor cadastrado na plataforma
+          nacional da NFS-e no extrato de 03/09/2026. Antes de emitir a nota, fechar preço ou
+          reter ISS, confira a legislação do município e o enquadramento do serviço.
+        </p>
+      </div>
+
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Alíquotas por código de serviço">
+        <table class="compare-table iss-tabela">
+          <thead>
+            <tr>
+              <th scope="col">Código do serviço (LC 116)</th>
+              <th scope="col">Alíquota de ISS</th>
+            </tr>
+          </thead>
+          <tbody data-iss-corpo></tbody>
+        </table>
+      </div>
+      <p class="small muted" data-iss-contagem></p>
+
+      <p class="small muted">
+        Fonte:
+        <a
+          href="https://www.gov.br/nfse/pt-br/biblioteca/aliquotas"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Portal da NFS-e — Alíquotas de ISSQN
+          <Icon name="external-link" size={13} />
+        </a>
+        · extrato de 03/09/2026 · 5.341 municípios no arquivo oficial.
+      </p>
+    </section>
+  </div>
+</FerramentaLayout>
+
+<style>
+  .iss-campos {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) 220px;
+    gap: 1rem;
+  }
+
+  .iss-resumo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+
+  .iss-resumo :global(.iss-chip) {
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--ice-200);
+    border-radius: 999px;
+    background: var(--ice-50, #f7f9fc);
+    color: var(--ink-700, var(--ink-600));
+    font-size: 0.88rem;
+  }
+
+  .iss-resumo :global(.iss-chip strong) {
+    color: var(--navy-900);
+  }
+
+  .iss-tabela td:last-child {
+    font-weight: 700;
+    color: var(--navy-900);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 760px) {
+    .iss-campos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  type Indice = {
+    extrato: string;
+    municipios: number;
+    servicos: string[];
+    aliquotas: string[];
+    ausente: string;
+    ufs: Record<string, number>;
+  };
+  type Municipio = [string, string, string];
+
+  const form = document.querySelector<HTMLFormElement>('[data-iss-form]');
+  const selUf = document.querySelector<HTMLSelectElement>('[data-iss-uf]');
+  const inpMunicipio = document.querySelector<HTMLInputElement>('[data-iss-municipio]');
+  const inpServico = document.querySelector<HTMLInputElement>('[data-iss-servico]');
+  const lista = document.querySelector<HTMLDataListElement>('[data-iss-lista]');
+  const ajuda = document.querySelector<HTMLElement>('[data-iss-ajuda]');
+  const erro = document.querySelector<HTMLElement>('[data-iss-erro]');
+  const vazio = document.querySelector<HTMLElement>('[data-iss-vazio]');
+  const resultado = document.querySelector<HTMLElement>('[data-iss-resultado]');
+  const titulo = document.querySelector<HTMLElement>('[data-iss-titulo]');
+  const resumo = document.querySelector<HTMLElement>('[data-iss-resumo]');
+  const corpo = document.querySelector<HTMLTableSectionElement>('[data-iss-corpo]');
+  const contagem = document.querySelector<HTMLElement>('[data-iss-contagem]');
+
+  const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef';
+  let indice: Indice | null = null;
+  let municipiosUf: Municipio[] = [];
+  let ufCarregada = '';
+
+  const normalizar = (texto: string) =>
+    texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  async function carregarIndice(): Promise<Indice> {
+    if (!indice) {
+      const resposta = await fetch('/dados/iss/indice.json');
+      if (!resposta.ok) throw new Error('indice');
+      indice = (await resposta.json()) as Indice;
+    }
+    return indice;
+  }
+
+  async function carregarUf(uf: string): Promise<Municipio[]> {
+    if (ufCarregada === uf) return municipiosUf;
+    const resposta = await fetch(`/dados/iss/${uf}.json`);
+    if (!resposta.ok) throw new Error('uf');
+    const dados = (await resposta.json()) as { municipios: Municipio[] };
+    municipiosUf = dados.municipios;
+    ufCarregada = uf;
+    return municipiosUf;
+  }
+
+  selUf?.addEventListener('change', async () => {
+    const uf = selUf.value;
+    if (erro) erro.textContent = '';
+    if (!uf || !lista || !ajuda) return;
+    ajuda.textContent = `Carregando municípios de ${uf}…`;
+    try {
+      const municipios = await carregarUf(uf);
+      lista.replaceChildren(
+        ...municipios.map(([, nome]) => {
+          const opcao = document.createElement('option');
+          opcao.value = nome;
+          return opcao;
+        }),
+      );
+      ajuda.textContent = `${municipios.length} municípios de ${uf} no extrato oficial. Digite e selecione.`;
+    } catch {
+      ajuda.textContent = 'Não foi possível carregar os municípios agora. Tente de novo.';
+    }
+  });
+
+  form?.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    if (!selUf || !inpMunicipio || !resultado || !corpo || !resumo || !titulo) return;
+    if (erro) erro.textContent = '';
+
+    const uf = selUf.value;
+    const busca = normalizar(inpMunicipio.value);
+    if (!uf || !busca) {
+      if (erro) erro.textContent = 'Escolha o estado e digite o município para consultar.';
+      return;
+    }
+
+    try {
+      const [idx, municipios] = await Promise.all([carregarIndice(), carregarUf(uf)]);
+      const municipio =
+        municipios.find(([, nome]) => normalizar(nome) === busca) ??
+        municipios.find(([, nome]) => normalizar(nome).startsWith(busca));
+
+      if (!municipio) {
+        resultado.hidden = true;
+        if (vazio) vazio.hidden = false;
+        if (erro) {
+          erro.textContent =
+            `“${inpMunicipio.value.trim()}” não está no extrato oficial de ${uf}. ` +
+            'O arquivo traz 5.341 dos 5.571 municípios — confira o nome ou consulte a lei municipal.';
+        }
+        return;
+      }
+
+      const [ibge, nome, codigos] = municipio;
+      const filtro = (inpServico?.value ?? '').replace(/[\u0300-\u036f]/g, '');
+      const linhas: { servico: string; aliquota: string }[] = [];
+      const valores: number[] = [];
+      let semDado = 0;
+
+      idx.servicos.forEach((servico, posicao) => {
+        const simbolo = codigos[posicao] ?? idx.ausente;
+        const aliquota =
+          simbolo === idx.ausente ? null : idx.aliquotas[ALFABETO.indexOf(simbolo)];
+        if (aliquota) valores.push(Number(aliquota.replace(',', '.')));
+        if (filtro && !servico.startsWith(filtro)) return;
+        if (aliquota === null || aliquota === '') {
+          semDado += 1;
+          linhas.push({ servico, aliquota: 'Sem dado no extrato' });
+        } else {
+          linhas.push({ servico, aliquota: `${aliquota}%` });
+        }
+      });
+
+      titulo.textContent = `ISS em ${nome} (${uf}) · código IBGE ${ibge}`;
+      const faixa =
+        valores.length > 0
+          ? `${Math.min(...valores).toLocaleString('pt-BR')}% a ${Math.max(...valores).toLocaleString('pt-BR')}%`
+          : 'sem alíquota cadastrada';
+      const noTeto = valores.filter((valor) => valor >= 5).length;
+      resumo.replaceChildren(
+        ...[
+          `Faixa do município: <strong>${faixa}</strong>`,
+          `Serviços com alíquota: <strong>${valores.length} de ${idx.servicos.length}</strong>`,
+          `No teto de 5%: <strong>${noTeto}</strong>`,
+        ].map((html) => {
+          const chip = document.createElement('span');
+          chip.className = 'iss-chip';
+          chip.innerHTML = html;
+          return chip;
+        }),
+      );
+
+      corpo.replaceChildren(
+        ...linhas.map((linha) => {
+          const tr = document.createElement('tr');
+          const tdServico = document.createElement('td');
+          tdServico.textContent = linha.servico;
+          const tdAliquota = document.createElement('td');
+          tdAliquota.textContent = linha.aliquota;
+          tr.append(tdServico, tdAliquota);
+          return tr;
+        }),
+      );
+      if (contagem) {
+        contagem.textContent =
+          `${linhas.length} código(s) de serviço exibido(s)` +
+          (filtro ? ` para o filtro “${filtro}”` : '') +
+          (semDado > 0 ? ` · ${semDado} sem dado no extrato oficial` : '') +
+          '.';
+      }
+
+      if (vazio) vazio.hidden = true;
+      resultado.hidden = false;
+      resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch {
+      if (erro) {
+        erro.textContent =
+          'Não foi possível carregar a base oficial agora. Confira a conexão e tente de novo.';
+      }
+    }
+  });
+</script>

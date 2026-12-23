@@ -12,8 +12,7 @@ interface Props {
 const { compacto = false, mostrarComparacao = false } = Astro.props;
 
 // Padrão clássico de página de preços: entrada à esquerda, recomendado
-// no centro em destaque e plano mais completo à direita. No celular os
-// cards empilham com o recomendado primeiro (ordem via CSS no card).
+// no centro em destaque e plano mais completo à direita. Tablet em duas colunas e celular empilhado, sempre na ordem de preços.
 ---
 
 <section class="section secao-planos" id="planos">
@@ -81,12 +80,31 @@ const { compacto = false, mostrarComparacao = false } = Astro.props;
     margin-top: 1.5rem;
   }
 
+  /* Tablet: duas colunas, terceiro card ocupando a linha de baixo. */
   @media (max-width: 1023px) {
     .secao-planos__grade {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.5rem;
+    }
+
+    .secao-planos__grade > :last-child {
+      grid-column: 1 / -1;
+      width: 100%;
       max-width: 560px;
       margin-inline: auto;
+    }
+  }
+
+  /* Celular: empilhado na ordem de preços, sem rolagem horizontal. */
+  @media (max-width: 640px) {
+    .secao-planos__grade {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 560px;
+      margin-inline: auto;
+    }
+
+    .secao-planos__grade > :last-child {
+      grid-column: auto;
     }
   }
 </style>
