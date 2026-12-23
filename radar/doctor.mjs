@@ -54,20 +54,16 @@ for (const fonte of fontes) {
     });
     const itens = parseFonte(resposta.texto, fonte);
     const comData = itens.filter((item) => item.publicadoEm).length;
-    const exemplo = itens[0];
     console.log(
       `✔ ${fonte.id}: ${itens.length} itens (${comData} com data)${naturezaFonte !== 'oficial' ? ` [${naturezaFonte}]` : ''}, ${resposta.texto.length} bytes, ${Date.now() - inicio}ms`,
     );
     if (naturezaFonte === 'oficial') fontesOficiaisDisponiveis += 1;
     resultados.push({ id: fonte.id, naturezaFonte, ok: true, itens: itens.length, itensComData: comData });
-    if (exemplo) {
-      console.log(`   exemplo: ${exemplo.titulo.slice(0, 90)} | ${exemplo.publicadoEm ?? 'sem data'} | ${exemplo.url}`);
-    }
   } catch (erro) {
     avisos += 1;
     if (naturezaFonte === 'oficial') falhasFontesOficiais += 1;
     resultados.push({ id: fonte.id, naturezaFonte, ok: false, motivo: 'indisponivel' });
-    console.warn(`⚠ ${fonte.id}: indisponível nesta verificação: ${erro.message}`);
+    console.warn(`⚠ ${fonte.id}: indisponível nesta verificação; detalhes técnicos omitidos dos logs.`);
   }
   console.log('');
 }
