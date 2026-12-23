@@ -14,7 +14,7 @@ import { fontes, radar } from './sources.config.mjs';
 import { baixar } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
 import { classificarItem, itemForaDoRadar, pareceFiscal } from './lib/classify.mjs';
-import { derivarNaturezaConteudo, derivarStatusVerificacao } from './lib/status.mjs';
+import { derivarNaturezaConteudo, derivarStatusVerificacao, resumirStatusExecucao } from './lib/status.mjs';
 import { limparRodapeWordPress } from './lib/limpeza-fonte.mjs';
 import { enriquecerItem } from './lib/enrich.mjs';
 import { coletarProposicoesFiscaisCamara } from './lib/camara-proposicoes.mjs';
@@ -264,6 +264,7 @@ if (!filtroFonte || filtroFonte === 'camara-dados-abertos') {
 const algumSucesso = resultados.some((resultado) => resultado.ok);
 const todosFalharam = resultados.length > 0 && !algumSucesso;
 const falhas = resultados.filter((resultado) => !resultado.ok);
+const saudeExecucao = resumirStatusExecucao(fontesAtivas, resultados);
 
 // Numa execução parcial (`--fonte=...`), mantém no status o último resultado
 // conhecido das demais fontes para o site não exibir apenas uma fonte.
@@ -289,7 +290,17 @@ if (todosFalharam) {
 const status = {
   versao: 1,
   ultimaTentativa: agora,
-  ultimaExecucaoOk: algumSucesso ? agora : statusAnterior.ultimaExecucaoOk ?? null,
+  // Só registra coleta integral quando todas as fontes ativas responderam.
+  ultimaExecucaoOk: saudeExecucao.statusExecucao === 'completa'
+    ? agora
+    : statusAnterior.ultimaExecucaoOk ?? null,
+  ultimaExecucaoParcial: saudeExecucao.statusExecucao === 'parcial'
+    ? agora
+    : statusAnterior.ultimaExecucaoParcial ?? null,
+  statusExecucao: saudeExecucao.statusExecucao,
+  fontesAtivas: saudeExecucao.fontesAtivas,
+  fontesOk: saudeExecucao.fontesOk,
+  fontesFalhas: saudeExecucao.fontesFalhas,
   itensDeduplicados: Object.keys(estado.itens).length,
   totalNovos: novasNoticias.length,
   motor: 'classificacao_deterministica',
@@ -305,7 +316,7 @@ const status = {
 };
 
 if (!dryRun) {
-  if (algumSucesso) estado.atualizadoEm = agora;
+  if (saudeExecucao.statusExecucao === 'completa') estado.atualizadoEm = agora;
   await salvarEstado(estado);
   await salvarNoticiasStatus(status);
   console.log('Estado, status e notícias gravados.');
