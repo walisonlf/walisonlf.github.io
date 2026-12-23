@@ -17,7 +17,7 @@ for (let attempt = 1; attempt <= 20; attempt += 1) {
   });
   html = await pageResponse.text();
   if (pageResponse.status === 200
-    && html.includes('Pesquisa protegida:')
+    && html.includes('Sua pergunta não fica salva')
     && html.includes('data-assistente-xml')
     && html.includes('data-assistente-pesquisa-consentimento')
     && html.includes('data-assistente-ia-consentimento')
@@ -33,8 +33,8 @@ for (const marker of [
   'data-assistente-modo="pesquisa"',
   'data-assistente-modo="operacao"',
   'data-assistente-modo="reforma"',
-  'Pesquisar na base WLF',
-  'Pesquisa protegida:',
+  'Pesquisar legislação e fontes',
+  'Sua pergunta não fica salva',
   'Análise local de XML de NF-e',
   'data-assistente-xml',
 ]) assert.ok(html.includes(marker), 'Marcador ausente na página pública: ' + marker);
@@ -58,7 +58,7 @@ assert.ok(html.includes('data-assistente-ia-gerar'), 'A ação de geração assi
 for (const tipo of ['todas', 'legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'outros']) {
   assert.ok(html.includes('data-assistente-resultado-filtro="' + tipo + '"'), 'Filtro de referência ausente: ' + tipo);
 }
-assert.ok(html.includes('Arquivos, histórico, workspace e dados de clientes não são enviados.'), 'A interface deve declarar que histórico e arquivos não são enviados.');
+assert.match(html, /Histórico, workspace e dados de clientes não são enviados em nenhum dos casos\\./i, 'A interface deve declarar que histórico e dados de clientes não são enviados.');
 console.log('APROVADO: consulta local e leitura local de XML estão disponíveis; pesquisa externa exige autorização explícita.');
 
 // Smoke das páginas públicas de maior circulação: evita que um deploy seja
