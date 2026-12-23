@@ -67,6 +67,11 @@ export function motivoForaDoEscopo(titulo) {
   const texto = String(titulo ?? '');
   const achado = texto.match(new RegExp(FORA_DO_ESCOPO, 'i'));
   if (!achado) return null;
+  // Portarias puramente administrativas (ex.: comissão de ética) não viram
+  // pauta empresarial apenas por conterem um marcador normativo no título.
+  if (/comiss[aã]o de [eé]tica|instala[cç][aã]o de comiss[aã]o de [eé]tica/i.test(texto)) {
+    return achado[0];
+  }
   if (MARCADOR_NORMATIVO.test(texto)) return null;
   return achado[0];
 }
