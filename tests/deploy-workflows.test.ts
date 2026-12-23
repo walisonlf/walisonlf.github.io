@@ -62,8 +62,14 @@ test('saúde do Radar: publica somente telemetria técnica, sem alterar conteúd
   assert.ok(workflow.includes('contents: write'));
   assert.ok(workflow.includes('persist-credentials: true'));
   assert.ok(workflow.includes('radar:doctor -- --strict --json=src/data/radar-health.json'));
-  assert.ok(workflow.includes('git add src/data/radar-health.json'));
-  assert.ok(workflow.includes('git push'));
+  assert.ok(workflow.includes('git add -- src/data/radar-health.json'));
+  assert.ok(workflow.includes('git diff --cached --name-only'));
+  assert.ok(workflow.includes('staged_files') && workflow.includes('src/data/radar-health.json'));
+  assert.ok(workflow.includes('git push origin HEAD:main'));
+  const doctor = ler('radar/doctor.mjs');
+  assert.ok(!doctor.includes('exemplo.url'));
+  assert.ok(!doctor.includes('erro.message'));
+  assert.ok(doctor.includes('detalhes técnicos omitidos dos logs.'));
   assert.ok(!workflow.includes('src/content/news'));
   assert.ok(!workflow.includes('radar/state.json'));
   assert.ok(!workflow.includes('radar-status.json'));
