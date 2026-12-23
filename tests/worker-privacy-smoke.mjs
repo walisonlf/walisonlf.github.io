@@ -29,7 +29,7 @@ assert.match(html, /data-assistente-ia-consentimento/, 'A resposta assistida dev
 assert.match(html, /data-assistente-ia-gerar/, 'O controle de geração assistida está ausente.');
 assert.match(html, /até quatro trechos públicos selecionados da base WLF/i, 'A interface deve explicar quais dados são enviados à IA.');
 for (const marker of [
-  'PESQUISA E ANÁLISE FISCAL',
+  'PESQUISA TRIBUTÁRIA',
   'data-assistente-modo="pesquisa"',
   'data-assistente-modo="operacao"',
   'data-assistente-modo="reforma"',
