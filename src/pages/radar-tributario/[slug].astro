@@ -144,7 +144,8 @@ const descricaoMeta =
     ? `${resumir(titulo, 68)} | ${rotuloNaturezaAnalise} (${fonte}); não é ato oficial.`.slice(0, 165)
     : `${resumir(resumoPrincipal, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
 const dataCurta = publicadoEm ? formatarData(publicadoEm) : '';
-const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, ehAnalise ? 34 : 42)}${dataCurta ? ` · ${dataCurta}` : ''} | WLF`;
+const sufixoIdMeta = noticia.id.slice(-6);
+const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, ehAnalise ? 25 : 34)}${dataCurta ? ` · ${dataCurta}` : ''} · ${sufixoIdMeta} | WLF`;
 const imagemRadar = `${site.url}/og/radar/${noticia.id}.png`;
 const dataColeta = formatarDataHora(coletadoEm);
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
