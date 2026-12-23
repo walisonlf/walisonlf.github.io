@@ -26,7 +26,7 @@ const links = [
     <p class="ops-kicker">GESTÃO · AUTOMAÇÃO · INTELIGÊNCIA</p>
     <h1>Painel de Operações</h1>
     <p class="ops-lead">Uma visão organizada das rotinas que mantêm a plataforma WLF em funcionamento — com transparência sobre automações, inteligência artificial, validações e pontos que ainda exigem ação humana.</p>
-    <div class="ops-actions"><a href="#status" class="ops-btn ops-btn-gold">Ver status atual <Icon name="arrow-down" size={16}/></a><a href="https://github.com/walisonlf/walisonlf.github.io/actions" target="_blank" rel="noopener noreferrer" class="ops-btn ops-btn-outline">Histórico de execuções <Icon name="external-link" size={15}/></a></div>
+    <div class="ops-actions"><a href="#status" class="ops-btn ops-btn-gold">Ver status atual <Icon name="chevron-down" size={16}/></a><a href="https://github.com/walisonlf/walisonlf.github.io/actions" target="_blank" rel="noopener noreferrer" class="ops-btn ops-btn-outline">Histórico de execuções <Icon name="external-link" size={15}/></a></div>
   </div></section>
 
   <main class="ops-wrap ops-main">
@@ -40,7 +40,7 @@ const links = [
         <article class="ops-stat"><span class="ops-stat-label">Fontes com falha</span><strong class:list={['ops-stat-value', fontesFalha > 0 ? 'is-warning' : '']}>{fontesFalha}</strong><small>{fontesFalha > 0 ? 'Exigem acompanhamento' : 'Nenhuma falha registrada'}</small></article>
         <article class="ops-stat"><span class="ops-stat-label">Motor do Radar</span><strong class="ops-stat-text">{motorRadar}</strong><small>Não equivale a revisão jurídica automatizada</small></article>
       </div>
-      {fontesFalha > 0 && <div class="ops-alert" role="status"><Icon name="alert-triangle" size={20}/><div><strong>Há fontes com falha no último snapshot versionado.</strong><p>{fontesFalha} de {totalFontes} fontes aparecem com falha. A coleta preserva o conteúdo anterior e não deve avançar a data de última execução integral quando houver falha.</p></div></div>}
+      {fontesFalha > 0 && <div class="ops-alert" role="status"><Icon name="alert" size={20}/><div><strong>Há fontes com falha no último snapshot versionado.</strong><p>{fontesFalha} de {totalFontes} fontes aparecem com falha. A coleta preserva o conteúdo anterior e não deve avançar a data de última execução integral quando houver falha.</p></div></div>}
       <div class="ops-source-list">{fontes.map((fonte) => <div class="ops-source"><span class:list={['ops-dot', fonte.ok ? 'ok' : 'fail']}></span><span>{fonte.nome}</span><small>{fonte.ok ? 'Resposta registrada' : (fonte.erro ?? 'Falha registrada')}</small></div>)}</div>
       <p class="ops-footnote">Este quadro reflete o arquivo de status atualmente integrado à branch principal; pode ficar defasado até a integração do próximo lote editorial.</p>
     </section>
@@ -58,7 +58,7 @@ const links = [
 
     <section class="ops-section"><div class="ops-heading"><div><p class="ops-kicker">CONTROLE HUMANO</p><h2>O que ainda depende de aprovação</h2></div></div>
       <div class="ops-approval"><div><span class="ops-tag ops-tag-amber">Revisão editorial pendente</span><h3>Radar Tributário · lote de 23/12</h3><p>O PR #259 tem 8 notícias selecionadas e validação técnica aprovada. O conteúdo permanece fora da versão publicada até a revisão editorial e o merge autorizado.</p></div><a href="https://github.com/walisonlf/walisonlf.github.io/pull/259" target="_blank" rel="noopener noreferrer" class="ops-btn ops-btn-dark">Revisar lote <Icon name="arrow-up-right" size={15}/></a></div>
-      <div class="ops-principles"><div><Icon name="check-circle" size={18}/><span>Testes técnicos automáticos antes do merge</span></div><div><Icon name="user-check" size={18}/><span>Revisão humana de conteúdo tributário</span></div><div><Icon name="shield-check" size={18}/><span>Publicação só após integração aprovada</span></div></div>
+      <div class="ops-principles"><div><Icon name="check-circle" size={18}/><span>Testes técnicos automáticos antes do merge</span></div><div><Icon name="check-circle" size={18}/><span>Revisão humana de conteúdo tributário</span></div><div><Icon name="shield" size={18}/><span>Publicação só após integração aprovada</span></div></div>
     </section>
 
     <section class="ops-section"><div class="ops-heading"><div><p class="ops-kicker">PRÓXIMAS EVOLUÇÕES</p><h2>O que recomendo integrar depois</h2><p>Não estão sendo apresentados como ativos até que a conexão e os testes sejam concluídos.</p></div></div>
@@ -70,7 +70,7 @@ const links = [
       </div>
     </section>
 
-    <section class="ops-links"><a href="/central-fiscal/"><Icon name="calculator" size={18}/> Central Fiscal</a><a href="/central-inteligencia-fiscal/"><Icon name="brain" size={18}/> Central de Inteligência Fiscal</a><a href="/radar-tributario/"><Icon name="radar" size={18}/> Radar Tributário</a><a href="/ferramentas/"><Icon name="layers" size={18}/> Ferramentas WLF</a></section>
+    <section class="ops-links"><a href="/central-fiscal/"><Icon name="calculator" size={18}/> Central Fiscal</a><a href="/central-inteligencia-fiscal/"><Icon name="sparkles" size={18}/> Central de Inteligência Fiscal</a><a href="/radar-tributario/"><Icon name="rss" size={18}/> Radar Tributário</a><a href="/ferramentas/"><Icon name="layers" size={18}/> Ferramentas WLF</a></section>
     <p class="ops-disclaimer">Painel informativo baseado em configurações e registros versionados. Um status publicado não substitui a consulta ao log mais recente do GitHub Actions. Análises fiscais e respostas assistidas por IA exigem conferência técnica e consulta às fontes oficiais.</p>
   </main>
 </BaseLayout>
