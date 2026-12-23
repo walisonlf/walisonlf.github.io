@@ -58,7 +58,7 @@ assert.ok(html.includes('data-assistente-ia-gerar'), 'A ação de geração assi
 for (const tipo of ['todas', 'legislacao', 'regulamentacao', 'guia', 'glossario', 'radar', 'outros']) {
   assert.ok(html.includes('data-assistente-resultado-filtro="' + tipo + '"'), 'Filtro de referência ausente: ' + tipo);
 }
-assert.match(html, /Histórico, workspace e dados de clientes não são enviados em nenhum dos casos\\./i, 'A interface deve declarar que histórico e dados de clientes não são enviados.');
+assert.match(html, /nunca recebe arquivos, XML, CSV, SPED, histórico, dados do workspace ou dados de clientes/i, 'A interface deve declarar os limites de dados enviados à IA.');
 console.log('APROVADO: consulta local e leitura local de XML estão disponíveis; pesquisa externa exige autorização explícita.');
 
 // Smoke das páginas públicas de maior circulação: evita que um deploy seja
