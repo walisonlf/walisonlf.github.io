@@ -55,11 +55,12 @@ test('cCredPres: atualização monitorada é somente leitura e não publica snap
   assert.doesNotMatch(workflow, /contents: write|pull-requests: write|create-pull-request|git push|--apply/);
 });
 
-test('saúde do Radar: publica somente telemetria e mantém o token isolado da execução do diagnóstico', () => {
+test('saúde do Radar: telemetria isolada, token restrito e atualização do Pages após o push', () => {
   const workflow = ler('.github/workflows/radar-health.yml');
   assert.ok(workflow.includes('schedule:'));
   assert.ok(workflow.includes('workflow_dispatch:'));
   assert.ok(workflow.includes('contents: write'));
+  assert.ok(workflow.includes('actions: write'));
   assert.ok(workflow.includes('persist-credentials: false'));
   assert.ok(workflow.includes('radar:doctor -- --strict --json=src/data/radar-health.json'));
   assert.ok(workflow.includes('git add -- src/data/radar-health.json'));
@@ -69,6 +70,7 @@ test('saúde do Radar: publica somente telemetria e mantém o token isolado da e
   assert.ok(workflow.includes('GH_TOKEN: ${{ github.token }}'));
   assert.ok(workflow.includes('git -c http.extraheader='));
   assert.ok(workflow.includes('git push origin HEAD:main'));
+  assert.ok(workflow.includes('gh workflow run deploy.yml --ref main'));
   assert.ok(workflow.indexOf('GH_TOKEN:') > workflow.indexOf('npm ci'));
   const doctor = ler('radar/doctor.mjs');
   assert.ok(!doctor.includes('exemplo.url'));
