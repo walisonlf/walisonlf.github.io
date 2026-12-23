@@ -7,11 +7,12 @@ import { fileURLToPath } from 'node:url';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
-test('revisão 22/12: pagamento, título e contador visíveis', () => {
+test('revisão 22/12: pagamento, posicionamento e contador visíveis', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Sua empresa pode estar pagando imposto a mais ou acumulando riscos fiscais/);
+  assert.match(home, /Sua empresa está preparada para a Reforma Tributária/);
+  assert.match(home, /riscos fiscais de hoje/);
   assert.match(home, /Pix, metade no início e metade/);
-  assert.match(home, /Já tem contador\? Ótimo\. A WLF não substitui o seu contador\./);
+  assert.match(home, /Já tem contador\\? Ótimo\\. A WLF não substitui o seu contador\\./);
   // Bloco do contador logo após os planos, antes das ferramentas.
   assert.ok(home.indexOf('<SecaoPlanos') < home.indexOf('Já tem contador?'));
   assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Conteúdo e ferramentas'));
@@ -20,7 +21,7 @@ test('revisão 22/12: pagamento, título e contador visíveis', () => {
   assert.match(home, /home-contador-destaque/);
   assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Dúvidas frequentes'));
   assert.match(ler('src/pages/servicos-e-planos.astro'), /<SecaoPlanos>/);
-  assert.match(ler('src/components/SecaoPlanos.astro'), /<PagamentoPix \/>/);
+  assert.match(ler('src/components/SecaoPlanos.astro'), /<PagamentoPix \\/>/);
   for (const pagina of [
     'src/pages/diagnostico-reforma-2027.astro',
     'src/pages/consultoria-fiscal.astro',
