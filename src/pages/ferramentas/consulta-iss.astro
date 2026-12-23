@@ -295,7 +295,7 @@ const ufs = [
     const uf = selUf.value;
     const busca = normalizar(inpMunicipio.value);
     const filtroDigitado = (inpServico?.value ?? '').trim();
-    const filtro = filtroDigitado.replace(/\\D/g, '');
+    const filtro = filtroDigitado.replace(/\D/g, '');
     if (!uf || !busca) {
       if (erro) erro.textContent = 'Escolha o estado e digite o nome completo do município.';
       return;
@@ -337,7 +337,7 @@ const ufs = [
           if (Number.isFinite(valor)) valores.push(valor);
         }
         // Compara apenas os dígitos: aceita 01.01, 0101 e 01.01.01.000.
-        if (filtro && !servico.replace(/\\D/g, '').startsWith(filtro)) return;
+        if (filtro && !servico.replace(/\D/g, '').startsWith(filtro)) return;
         if (aliquota === null || aliquota === '') {
           semDado += 1;
           linhas.push({ servico, aliquota: 'Sem dado no extrato' });
