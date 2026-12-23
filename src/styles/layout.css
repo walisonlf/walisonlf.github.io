@@ -782,3 +782,108 @@ body .site-footer .footer__responsavel {
 }
 
 .planos-confianca { max-width: 46rem; margin: 1.4rem auto 0; text-align: center; font-size: 0.9rem; line-height: 1.6; color: var(--ink-600); }
+
+
+/* Refinamento visual da home (23/12/2026): profundidade discreta,
+   melhor separação entre promessa, prova e próximo passo. Sem alterar
+   conteúdo, preços, links, paleta institucional ou comportamento mobile. */
+body .home-hero-clean {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 88% 18%, rgba(201, 165, 72, 0.10), transparent 34%),
+    linear-gradient(180deg, #fbfcfe 0%, #ffffff 78%);
+}
+
+body .home-hero-clean__grid {
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4.25rem);
+}
+
+body .home-hero-clean .home-hero-clean__marca {
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(10, 28, 54, 0.10);
+}
+
+body .home-hero-clean .home-hero-clean__painel {
+  border: 1px solid rgba(201, 165, 72, 0.34);
+  border-top: 3px solid var(--gold-500);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(201, 165, 72, 0.12), transparent 42%),
+    linear-gradient(155deg, #ffffff 0%, #f7f9fc 100%);
+  box-shadow: 0 22px 52px -30px rgba(6, 18, 38, 0.34);
+}
+
+body .home-hero-clean .home-hero-clean__painel li {
+  align-items: flex-start;
+}
+
+body .home-hero-clean .home-hero-clean__painel li > span {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: 0 0 2.1rem;
+  border: 1px solid var(--gold-300);
+  border-radius: 50%;
+  background: var(--gold-100);
+  color: var(--navy-900);
+  font-weight: 800;
+}
+
+body .home-trust {
+  border-block: 1px solid var(--ice-200);
+  background: linear-gradient(180deg, #ffffff 0%, #f7f9fc 100%);
+}
+
+body .home-trust .home-trust__grid > div {
+  min-width: 0;
+  padding: 0.35rem 1rem;
+}
+
+body .home-trust .home-trust__grid strong {
+  display: block;
+  color: var(--navy-900);
+  line-height: 1.35;
+}
+
+body .home-solutions .card {
+  border: 1px solid var(--ice-200);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 24px rgba(10, 28, 54, 0.045);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+body .home-solutions .card--passo-um {
+  border-color: rgba(201, 165, 72, 0.48);
+  box-shadow: 0 12px 30px rgba(128, 99, 33, 0.09);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body .home-solutions .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold-400);
+    box-shadow: 0 16px 34px rgba(10, 28, 54, 0.10);
+  }
+}
+
+@media (max-width: 767px) {
+  body .home-hero-clean {
+    background: linear-gradient(180deg, #fbfcfe 0%, #ffffff 72%);
+  }
+
+  body .home-hero-clean .home-hero-clean__painel {
+    border-radius: var(--radius-lg);
+  }
+
+  body .home-trust .home-trust__grid > div {
+    padding: 0.25rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body .home-solutions .card {
+    transition: none;
+  }
+}
