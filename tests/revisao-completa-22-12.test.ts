@@ -9,26 +9,26 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('revisão 22/12: pagamento, posicionamento e contador visíveis', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Sua empresa está preparada para a Reforma Tributária/);
-  assert.match(home, /riscos fiscais de hoje/);
-  assert.match(home, /Pix, metade no início e metade/);
-  assert.match(home, /Já tem contador\\? Ótimo\\. A WLF não substitui o seu contador\\./);
+  assert.ok(home.includes('Sua empresa está preparada para a Reforma Tributária'));
+  assert.ok(home.includes('riscos fiscais de hoje'));
+  assert.ok(home.includes('Pix, metade no início e metade'));
+  assert.ok(home.includes('Já tem contador? Ótimo. A WLF não substitui o seu contador.'));
   // Bloco do contador logo após os planos, antes das ferramentas.
   assert.ok(home.indexOf('<SecaoPlanos') < home.indexOf('Já tem contador?'));
   assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Conteúdo e ferramentas'));
   // Destaque próprio, fora do FAQ.
-  assert.match(home, /id="ja-tem-contador"/);
-  assert.match(home, /home-contador-destaque/);
+  assert.ok(home.includes('id="ja-tem-contador"'));
+  assert.ok(home.includes('home-contador-destaque'));
   assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Dúvidas frequentes'));
-  assert.match(ler('src/pages/servicos-e-planos.astro'), /<SecaoPlanos>/);
-  assert.match(ler('src/components/SecaoPlanos.astro'), /<PagamentoPix \\/>/);
+  assert.ok(ler('src/pages/servicos-e-planos.astro').includes('<SecaoPlanos>'));
+  assert.ok(ler('src/components/SecaoPlanos.astro').includes('<PagamentoPix />'));
   for (const pagina of [
     'src/pages/diagnostico-reforma-2027.astro',
     'src/pages/consultoria-fiscal.astro',
   ]) {
     assert.match(ler(pagina), /PagamentoPix/, pagina);
   }
-  assert.match(ler('src/config/planos.ts'), /metade no início e metade na entrega, com nota fiscal/);
+  assert.ok(ler('src/config/planos.ts').includes('metade no início e metade na entrega, com nota fiscal'));
 });
 
 test('pendências noite: radar editorial, planos consultoria/reforma, escopo corrige', () => {
