@@ -15,6 +15,10 @@ test('revisão 22/12: pagamento, título e contador visíveis', () => {
   // Bloco do contador logo após os planos, antes das ferramentas.
   assert.ok(home.indexOf('id="planos"') < home.indexOf('Já tem contador?'));
   assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Conteúdo e ferramentas'));
+  // Destaque próprio, fora do FAQ.
+  assert.match(home, /id="ja-tem-contador"/);
+  assert.match(home, /home-contador-destaque/);
+  assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Dúvidas frequentes'));
   for (const pagina of [
     'src/pages/servicos-e-planos.astro',
     'src/pages/diagnostico-reforma-2027.astro',
