@@ -215,7 +215,7 @@ hr {
   color: var(--navy-950);
 }
 
-/* Foco visível WCAG AA: gold-600 sobre fundo claro = aproximadamente 5,1:1 (gold-500 era
+/* Foco visível WCAG AA: gold-600 sobre fundo claro = 5,64:1 (gold-500 era
    2,34:1, abaixo dos 3:1 exigidos para indicador de foco). Sobre navy,
    gold-400 = 9,36:1. */
 :focus-visible {
