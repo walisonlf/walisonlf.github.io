@@ -9,7 +9,7 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('revisão 22/12: pagamento, título e contador visíveis', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Reforma 2027: seu preço, crédito e caixa/);
+  assert.match(home, /Sua empresa pode estar pagando imposto a mais ou acumulando riscos fiscais/);
   assert.match(home, /Pix, metade no início e metade/);
   assert.match(home, /Já tem contador\? Ótimo\. A WLF não substitui o seu contador\./);
   // Bloco do contador logo após os planos, antes das ferramentas.
@@ -36,5 +36,5 @@ test('pendências noite: radar editorial, planos consultoria/reforma, escopo cor
   assert.match(radar, /SUPERADO/);
   assert.match(ler('src/pages/consultoria-fiscal.astro'), /Três caminhos, preço fechado/);
   assert.match(ler('src/pages/reforma-tributaria.astro'), /Quanto custa saber o impacto/);
-  assert.match(ler('src/pages/index.astro'), /na Correção Assistida, corrige conferindo/);
+  assert.match(ler('src/pages/index.astro'), /Da identificação da causa à prevenção de novos erros/);
 });

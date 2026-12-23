@@ -13,7 +13,7 @@ test('institucional: WLF empresa na frente, CNPJ visível e responsável técnic
   assert.match(footer, /CNPJ \{site\.cnpj\}/);
   assert.match(footer, /Responsável técnico: Walison Leopoldino Ferreira · CRC MG-132497\/O/);
   const home = ler('src/pages/index.astro');
-  assert.match(home, /levanta o problema, prioriza o que é grave, decide com você e, na Correção Assistida, corrige conferindo o resultado/);
+  assert.match(home, /Da identificação da causa à prevenção de novos erros/);
   assert.match(home, /CNPJ 70\.790\.875\/0001-10/);
   assert.match(home, /Você contrata a WLF\. Quem assina é quem analisa\./);
   assert.match(home, /Pesquisar grátis, com fonte/);
