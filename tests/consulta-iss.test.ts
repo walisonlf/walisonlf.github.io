@@ -39,3 +39,27 @@ test('consulta ISS: base oficial compacta por UF, honesta sobre ausências', () 
   assert.match(pagina, /fetch\(`\/dados\/iss\/\$\{uf\}\.json`\)/);
   assert.match(ler('src/config/ferramentas.ts'), /slug: 'consulta-iss'/);
 });
+
+
+test('consulta ISS: busca segura, filtros previsíveis e orientação por regime', () => {
+  const pagina = ler('src/pages/ferramentas/consulta-iss.astro');
+
+  // Não escolhe silenciosamente um município apenas porque o nome começa igual.
+  assert.match(pagina, /normalizar\(nome\) === busca/);
+  assert.doesNotMatch(pagina, /normalizar\(nome\)\.startsWith\(busca\)/);
+
+  // Filtro aceita códigos com pontuação ou somente dígitos.
+  assert.ok(pagina.includes("filtroDigitado.replace(/\\D/g, '')"));
+  assert.ok(pagina.includes("servico.replace(/\\D/g, '').startsWith(filtro)"));
+  assert.match(pagina, /Nenhum código de serviço corresponde ao filtro informado/);
+
+  // Contadores usam o conjunto efetivamente filtrado e há estado de carregamento.
+  assert.match(pagina, /valoresFiltrados\.length \+ ' de ' \+ linhas\.length/);
+  assert.match(pagina, /setAttribute\('aria-busy', 'true'\)/);
+  assert.match(pagina, /removeAttribute\('aria-busy'\)/);
+  assert.match(pagina, /municipiosPorUf = new Map/);
+
+  // Evita confundir alíquota municipal com a apuração do Simples Nacional.
+  assert.match(pagina, /Optante pelo Simples Nacional/);
+  assert.match(pagina, /PGDAS-D/);
+});
