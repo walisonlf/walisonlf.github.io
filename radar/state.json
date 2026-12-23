@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-22T10:12:08.191Z",
+  "atualizadoEm": "2026-12-23T12:25:36.732Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -1061,6 +1061,186 @@
       "publicadoEm": "2026-12-19T20:26:00.000Z",
       "primeiraColeta": "2026-12-22T10:12:08.191Z",
       "arquivo": "src/content/news/2026-12-19-governo-aceita-aumentar-periodo-de-testes-da-reforma-tributaria-88bc0bcc.md"
+    },
+    "2026-12-21-receita-federal-divulga-resultado-do-exame-de-qualificacao-tecnica-p-2aaa061e": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-divulga-resultado-do-exame-de-qualificacao-tecnica-para-despachante-aduaneiro",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-divulga-resultado-do-exame-de-qualificacao-tecnica-para-despachante-aduaneiro",
+      "chaveTitulo": "receita federal divulga resultado do exame de qualificacao tecnica para despachante aduaneiro",
+      "titulo": "Receita Federal divulga resultado do Exame de Qualificação Técnica para Despachante Aduaneiro",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-21T17:08:14.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-21-receita-federal-divulga-resultado-do-exame-de-qualificacao-tecnica-p-2aaa061e.md"
+    },
+    "2026-12-22-comite-gestor-do-ibs-publica-portaria-e-instala-comissao-de-etica-fo-97a06bfe": {
+      "url": "https://www.cgibs.gov.br/comite-gestor-do-ibs-publica-portaria-e-instala-comissao-de-etica-formada-por-conselheiros",
+      "urlCanonica": "https://www.cgibs.gov.br/comite-gestor-do-ibs-publica-portaria-e-instala-comissao-de-etica-formada-por-conselheiros",
+      "chaveTitulo": "comite gestor do ibs publica portaria e instala comissao de etica formada por conselheiros e servidores",
+      "titulo": "Comitê Gestor do IBS publica portaria e instala Comissão de Ética formada por Conselheiros e Servidores",
+      "fonteId": "cgibs-noticias",
+      "publicadoEm": "2026-12-22T17:49:00.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-22-comite-gestor-do-ibs-publica-portaria-e-instala-comissao-de-etica-fo-97a06bfe.md"
+    },
+    "2026-12-22-nova-lei-altera-tributacao-de-passagens-aereas-e-de-projetos-cultura-496bcf7c": {
+      "url": "https://www12.senado.leg.br/noticias/audios/2026/12/lei-preserva-incentivos-fiscais-a-cultura-ao-audiovisual-e-ao-esporte",
+      "urlCanonica": "https://www12.senado.leg.br/noticias/audios/2026/12/lei-preserva-incentivos-fiscais-a-cultura-ao-audiovisual-e-ao-esporte",
+      "chaveTitulo": "nova lei altera tributacao de passagens aereas e de projetos culturais",
+      "titulo": "Nova lei altera tributação de passagens aéreas e de projetos culturais",
+      "fonteId": "senado-noticias",
+      "publicadoEm": "2026-12-22T14:18:49.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-22-nova-lei-altera-tributacao-de-passagens-aereas-e-de-projetos-cultura-496bcf7c.md"
+    },
+    "2026-12-17-sef-mg-automatiza-autorizacao-para-facilitar-pagamento-do-icms-st-8d98f17d": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.17_ICMS_ST/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.17_ICMS_ST/index.html",
+      "chaveTitulo": "sef mg automatiza autorizacao para facilitar pagamento do icms st",
+      "titulo": "SEF/MG automatiza autorização para facilitar pagamento do ICMS/ST",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-12-17T14:00:00.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-17-sef-mg-automatiza-autorizacao-para-facilitar-pagamento-do-icms-st-8d98f17d.md"
+    },
+    "2026-12-14-premio-de-r-1-milhao-da-nota-fiscal-mineira-sai-para-morador-de-ibir-5eb72a45": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.14_NFM_1milhao/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.14_NFM_1milhao/index.html",
+      "chaveTitulo": "premio de r 1 milhao da nota fiscal mineira sai para morador de ibirite",
+      "titulo": "Prêmio de R$ 1 milhão da Nota Fiscal Mineira sai para morador de Ibirité",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-12-14T16:00:00.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-14-premio-de-r-1-milhao-da-nota-fiscal-mineira-sai-para-morador-de-ibir-5eb72a45.md"
+    },
+    "2026-12-03-juiz-forano-recebe-premio-especial-de-r-135-mil-da-nota-fiscal-minei-96597710": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.03_Entrega_premio_135mil/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.03_Entrega_premio_135mil/index.html",
+      "chaveTitulo": "juiz forano recebe premio especial de r 135 mil da nota fiscal mineira",
+      "titulo": "Juiz-forano recebe prêmio especial de R$ 135 mil da Nota Fiscal Mineira",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-12-03T13:00:00.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-03-juiz-forano-recebe-premio-especial-de-r-135-mil-da-nota-fiscal-minei-96597710.md"
+    },
+    "2026-12-01-conselho-de-contribuintes-de-minas-gerais-celebra-80-anos-e-reinaugu-b1b08f24": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.01_CCMG_Reinauguracao/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.01_CCMG_Reinauguracao/index.html",
+      "chaveTitulo": "conselho de contribuintes de minas gerais celebra 80 anos e reinaugura sede com a presenca do governador",
+      "titulo": "Conselho de Contribuintes de Minas Gerais celebra 80 anos e reinaugura sede com a presença do governador",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-12-01T17:00:00.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-01-conselho-de-contribuintes-de-minas-gerais-celebra-80-anos-e-reinaugu-b1b08f24.md"
+    },
+    "2026-12-01-balanco-2023-2026-receita-estadual-garante-r-17-4-bilhoes-de-arrecad-41a8390c": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.02_Balanco_Operacoes/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.02_Balanco_Operacoes/index.html",
+      "chaveTitulo": "balanco 2023 2026 receita estadual garante r 17 4 bilhoes de arrecadacao com combate a sonegacao fiscal em minas gerais",
+      "titulo": "Balanço 2023-2026: Receita Estadual garante R$ 17,4 bilhões de arrecadação com combate à sonegação fiscal em Minas Gerais",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-12-01T17:00:00.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-01-balanco-2023-2026-receita-estadual-garante-r-17-4-bilhoes-de-arrecad-41a8390c.md"
+    },
+    "2026-11-25-r-1-milhao-maior-premio-da-nota-fiscal-mineira-sera-sorteado-em-14-d-92d8384f": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.25_NFM_1milhao/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.25_NFM_1milhao/index.html",
+      "chaveTitulo": "r 1 milhao maior premio da nota fiscal mineira sera sorteado em 14 de dezembro",
+      "titulo": "R$ 1 milhão: Maior prêmio da Nota Fiscal Mineira será sorteado em 14 de dezembro",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-11-25T13:00:00.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-11-25-r-1-milhao-maior-premio-da-nota-fiscal-mineira-sera-sorteado-em-14-d-92d8384f.md"
+    },
+    "2026-11-23-premio-especial-de-r-135-mil-da-nota-fiscal-mineira-sai-para-consumi-7600a87b": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.23_Premio_135mil/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.23_Premio_135mil/index.html",
+      "chaveTitulo": "premio especial de r 135 mil da nota fiscal mineira sai para consumidor de juiz de fora",
+      "titulo": "Prêmio especial de R$ 135 mil da Nota Fiscal Mineira sai para consumidor de Juiz de Fora",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-11-23T16:00:00.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-11-23-premio-especial-de-r-135-mil-da-nota-fiscal-mineira-sai-para-consumi-7600a87b.md"
+    },
+    "2026-11-23-balanco-2023-2026-nota-fiscal-mineira-ja-distribuiu-40-mil-premios-e-fcb42041": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.23_Balanco_NFM/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.23_Balanco_NFM/index.html",
+      "chaveTitulo": "balanco 2023 2026 nota fiscal mineira ja distribuiu 40 mil premios e r 22 milhoes",
+      "titulo": "Balanço 2023-2026: Nota Fiscal Mineira já distribuiu 40 mil prêmios e R$ 22 milhões",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-11-23T16:00:00.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-11-23-balanco-2023-2026-nota-fiscal-mineira-ja-distribuiu-40-mil-premios-e-fcb42041.md"
+    },
+    "2026-12-23-distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda-2a25e724": {
+      "url": "https://conjur.com.br/2026-dez-23/distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-23/distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda",
+      "chaveTitulo": "distribuicao de dividendos de ganhos de valor justo configura renda",
+      "titulo": "Distribuição de dividendos de ganhos de valor justo configura renda?",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-23T11:00:08.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-23-distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda-2a25e724.md"
+    },
+    "2026-12-22-orientacoes-do-tcu-diante-da-substituicao-do-pis-cofins-pela-cbs-dfdc4164": {
+      "url": "https://conjur.com.br/2026-dez-22/orientacoes-do-tcu-diante-da-substituicao-do-pis-cofins-pela-cbs/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/orientacoes-do-tcu-diante-da-substituicao-do-pis-cofins-pela-cbs",
+      "chaveTitulo": "orientacoes do tcu diante da substituicao do pis cofins pela cbs",
+      "titulo": "Orientações do TCU diante da substituição do PIS/Cofins pela CBS",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T21:18:27.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-22-orientacoes-do-tcu-diante-da-substituicao-do-pis-cofins-pela-cbs-dfdc4164.md"
+    },
+    "2026-12-22-cnpj-tecnico-pode-alterar-custos-e-competitividade-das-pequenas-e-me-3fde2b15": {
+      "url": "https://conjur.com.br/2026-dez-22/cnpj-tecnico-pode-alterar-custos-e-competitividade-das-pequenas-e-medias-empresas-em-2027/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/cnpj-tecnico-pode-alterar-custos-e-competitividade-das-pequenas-e-medias-empresas-em-2027",
+      "chaveTitulo": "cnpj tecnico pode alterar custos e competitividade das pequenas e medias empresas em 2027",
+      "titulo": "CNPJ técnico pode alterar custos e competitividade das pequenas e médias empresas em 2027",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T20:30:55.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-22-cnpj-tecnico-pode-alterar-custos-e-competitividade-das-pequenas-e-me-3fde2b15.md"
+    },
+    "2026-12-22-reforma-tributaria-como-preparar-contratos-e-gestao-das-locacoes-287f3517": {
+      "url": "https://conjur.com.br/2026-dez-22/reforma-tributaria-como-preparar-os-contratos-e-a-gestao-das-locacoes-para-2027/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/reforma-tributaria-como-preparar-os-contratos-e-a-gestao-das-locacoes-para-2027",
+      "chaveTitulo": "reforma tributaria como preparar contratos e gestao das locacoes",
+      "titulo": "Reforma tributária: como preparar contratos e gestão das locações",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T16:17:11.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-22-reforma-tributaria-como-preparar-contratos-e-gestao-das-locacoes-287f3517.md"
+    },
+    "2026-12-22-com-pedido-de-destaque-dino-interrompe-julgamento-sobre-adiamento-da-02fd8287": {
+      "url": "https://conjur.com.br/2026-dez-22/dino-pede-destaque-e-interrompe-julgamento-sobre-adiamento-da-reforma-tributaria/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/dino-pede-destaque-e-interrompe-julgamento-sobre-adiamento-da-reforma-tributaria",
+      "chaveTitulo": "com pedido de destaque dino interrompe julgamento sobre adiamento da reforma",
+      "titulo": "Com pedido de destaque, Dino interrompe julgamento sobre adiamento da reforma",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T12:53:09.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-22-com-pedido-de-destaque-dino-interrompe-julgamento-sobre-adiamento-da-02fd8287.md"
+    },
+    "2026-12-22-cobranca-da-cbs-deve-respeitar-anterioridade-nonagesimal-decide-juiz-d34dfd71": {
+      "url": "https://conjur.com.br/2026-dez-22/cobranca-da-cbs-deve-respeitar-anterioridade-nonagesimal-decide-juiza/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/cobranca-da-cbs-deve-respeitar-anterioridade-nonagesimal-decide-juiza",
+      "chaveTitulo": "cobranca da cbs deve respeitar anterioridade nonagesimal decide juiza",
+      "titulo": "Cobrança da CBS deve respeitar anterioridade nonagesimal, decide juíza",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T11:22:20.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-22-cobranca-da-cbs-deve-respeitar-anterioridade-nonagesimal-decide-juiz-d34dfd71.md"
+    },
+    "2026-12-22-o-falso-dilema-da-responsabilidade-fiscal-e874ef1e": {
+      "url": "https://conjur.com.br/2026-dez-22/o-falso-dilema-da-responsabilidade-fiscal/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/o-falso-dilema-da-responsabilidade-fiscal",
+      "chaveTitulo": "o falso dilema da responsabilidade fiscal",
+      "titulo": "O falso dilema da responsabilidade fiscal",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T10:01:49.000Z",
+      "primeiraColeta": "2026-12-23T12:25:36.732Z",
+      "arquivo": "src/content/news/2026-12-22-o-falso-dilema-da-responsabilidade-fiscal-e874ef1e.md"
     }
   }
 }
