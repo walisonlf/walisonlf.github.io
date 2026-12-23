@@ -67,7 +67,10 @@ export const FORA_DO_ESCOPO =
   'participa de iniciativa|participa da entrega|' +
   // Conteúdo esportivo/cultural pode aparecer em editorias jurídicas amplas,
   // mas não atende ao público nem à finalidade do Radar Tributário.
-  'torcedor(?:es)?|est[aá]dio(?:s)?|futebol profissional|cadastro nacional de torcedores';
+  'torcedor(?:es)?|est[aá]dio(?:s)?|futebol profissional|cadastro nacional de torcedores|' +
+  // Sorteios de programas de cidadania fiscal não são atualizações tributárias.
+  '(?:nota fiscal mineira|programa de cidadania fiscal).*(?:sorteio|premia|ganhador|bilhete)|' +
+  '(?:sorteio|premia|ganhador|bilhete).*(?:nota fiscal mineira|programa de cidadania fiscal)';
 
 export const fontes = [
   {
