@@ -1,9 +1,14 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-22T10:12:08.191Z",
-  "ultimaExecucaoOk": "2026-12-22T10:12:08.191Z",
-  "itensDeduplicados": 107,
-  "totalNovos": 4,
+  "ultimaTentativa": "2026-12-23T12:25:36.732Z",
+  "ultimaExecucaoOk": "2026-12-23T12:25:36.732Z",
+  "ultimaExecucaoParcial": null,
+  "statusExecucao": "completa",
+  "fontesAtivas": 11,
+  "fontesOk": 11,
+  "fontesFalhas": [],
+  "itensDeduplicados": 124,
+  "totalNovos": 18,
   "motor": "classificacao_deterministica",
   "geracaoExterna": false,
   "ia": {
@@ -16,12 +21,12 @@
       "id": "rfb-noticias",
       "nome": "Receita Federal — Últimas notícias",
       "tipo": "rss",
-      "ok": false,
-      "itensLidos": 0,
-      "itensNovos": 0,
-      "duracaoMs": 3127,
-      "erro": "fetch failed",
-      "observacao": null
+      "ok": true,
+      "itensLidos": 4,
+      "itensNovos": 1,
+      "duracaoMs": 1024,
+      "erro": null,
+      "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
     {
       "id": "cgibs-noticias",
@@ -29,8 +34,8 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 8,
-      "itensNovos": 0,
-      "duracaoMs": 981,
+      "itensNovos": 1,
+      "duracaoMs": 1281,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -41,7 +46,7 @@
       "ok": true,
       "itensLidos": 23,
       "itensNovos": 0,
-      "duracaoMs": 724,
+      "duracaoMs": 957,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -52,7 +57,7 @@
       "ok": true,
       "itensLidos": 17,
       "itensNovos": 0,
-      "duracaoMs": 160,
+      "duracaoMs": 207,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -63,7 +68,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 156,
+      "duracaoMs": 1204,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -74,7 +79,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 144,
+      "duracaoMs": 191,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -82,21 +87,43 @@
       "id": "nfse-noticias",
       "nome": "Portal Nacional da NFS-e — Notícias",
       "tipo": "json",
-      "ok": false,
-      "itensLidos": 0,
+      "ok": true,
+      "itensLidos": 14,
       "itensNovos": 0,
-      "duracaoMs": 253,
-      "erro": "Acesso não permitido: robots.txt indisponível; coleta bloqueada por segurança.",
-      "observacao": null
+      "duracaoMs": 410,
+      "erro": null,
+      "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
+    },
+    {
+      "id": "senado-noticias",
+      "nome": "Agência Senado — Notícias",
+      "tipo": "rss",
+      "ok": true,
+      "itensLidos": 1,
+      "itensNovos": 1,
+      "duracaoMs": 3271,
+      "erro": null,
+      "observacao": "Feed RSS oficial da Agência Senado, ativo e verificado em 22/12/2026 por índice público de feeds; coleta só de itens com termo fiscal. Projeto em tramitação é proposta, não norma."
+    },
+    {
+      "id": "sefaz-mg-noticias",
+      "nome": "SEFAZ-MG — Notícias",
+      "tipo": "html",
+      "ok": true,
+      "itensLidos": 8,
+      "itensNovos": 8,
+      "duracaoMs": 10482,
+      "erro": null,
+      "observacao": "Listagem oficial de notícias da SEFAZ-MG (HTML, sem RSS), verificada em 22/12/2026; coleta só de itens com termo fiscal."
     },
     {
       "id": "agencia-brasil-economia",
       "nome": "Agência Brasil — Economia",
       "tipo": "rss",
       "ok": true,
-      "itensLidos": 4,
-      "itensNovos": 4,
-      "duracaoMs": 505,
+      "itensLidos": 1,
+      "itensNovos": 0,
+      "duracaoMs": 466,
       "erro": null,
       "observacao": "Feed RSS da editoria Economia; fonte jornalística complementar, não normativa. Confirme atos e obrigações na fonte oficial competente."
     },
@@ -106,11 +133,98 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 10,
-      "itensNovos": 0,
-      "duracaoMs": 546,
+      "itensNovos": 7,
+      "duracaoMs": 1669,
       "erro": null,
       "observacao": "Feed RSS oficial da seção Tributário (análise jurídica complementar; sem coleta da página do artigo e sem reprodução do texto integral)."
     }
   ],
-  "aviso": "2 de 9 fonte(s) falharam nesta execução: rfb-noticias, nfse-noticias. O conteúdo anterior foi preservado."
+  "proposicoesFiscaisCamara": {
+    "atualizadoEm": "2026-12-23T12:25:36.732Z",
+    "fonte": "Câmara dos Deputados — Dados Abertos",
+    "natureza": "proposta-em-tramitacao",
+    "itens": [
+      {
+        "id": 2668137,
+        "rotulo": "PLP 373/2026",
+        "ementa": "Altera a Lei Complementar nº 214, de 16 de janeiro de 2025, para incluir a água potável industrializada destinada ao consumo humano na Cesta Básica Nacional de Alimentos, com redução a zero das alíquotas do Imposto sobre Bens e Serviços (IBS) e da Contribuição Social sobre Bens e Serviços (CBS).",
+        "dataApresentacao": "2026-12-21",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2668137"
+      },
+      {
+        "id": 2668126,
+        "rotulo": "PLP 371/2026",
+        "ementa": "Altera as Leis Complementares nº 123, de 14 de dezembro de 2006, e nº 214, de 16 de janeiro de 2025, para reduzir a zero os percentuais efetivos do Imposto sobre Bens e Serviços (IBS) e da Contribuição Social sobre Bens e Serviços (CBS) relativos às receitas de vendas de produtos da Cesta Básica Nacional de Alimentos no Simples Nacional e dispor sobre crédito presumido da CBS relativo a estoques e",
+        "dataApresentacao": "2026-12-21",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2668126"
+      },
+      {
+        "id": 2667787,
+        "rotulo": "PLP 365/2026",
+        "ementa": "Altera a Lei Complementar nº 214, de 16 de janeiro de 2025, para incluir a água mineral natural na Cesta Básica Nacional de Alimentos e reduzir a zero as alíquotas do Imposto sobre Bens e Serviços (IBS) e da Contribuição Social sobre Bens e Serviços (CBS) incidentes sobre sua comercialização.",
+        "dataApresentacao": "2026-12-21",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2667787"
+      },
+      {
+        "id": 2667781,
+        "rotulo": "PLP 364/2026",
+        "ementa": "Altera a Lei Complementar nº 214, de 16 de janeiro de 2025, para vedar a aplicação do recolhimento na liquidação financeira da operação (split payment) às transações que envolvam consumidores.",
+        "dataApresentacao": "2026-12-21",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2667781"
+      },
+      {
+        "id": 2667780,
+        "rotulo": "PLP 363/2026",
+        "ementa": "Altera o art. 130 e o Anexo III da Lei Complementar nº 214, de 16 de janeiro de 2025, para incluir os serviços de avaliação, prescrição e orientação de exercícios físicos prestados por profissionais de educação física entre os serviços de saúde submetidos à redução de 60% (sessenta por cento) das alíquotas do Imposto sobre Bens e Serviços (IBS) e da Contribuição Social sobre Bens e Serviços (CBS),",
+        "dataApresentacao": "2026-12-21",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2667780"
+      },
+      {
+        "id": 2667180,
+        "rotulo": "PL 6385/2026",
+        "ementa": "Reduz a zero a alíquota do Imposto Seletivo (IS) aplicável aos automóveis adquiridos por representantes comerciais autônomos para o exercício de sua atividade profissional.",
+        "dataApresentacao": "2026-12-17",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2667180"
+      },
+      {
+        "id": 2666901,
+        "rotulo": "PLP 357/2026",
+        "ementa": "Altera a Lei Complementar nº 225, de 8 de janeiro de 2026, para dispor sobre a caracterização do devedor contumaz envolvido com mercadoria de origem ilícita ou irregular e sobre as medidas aplicáveis, e a Lei Complementar nº 214, de 16 de janeiro de 2025, para incluir os efeitos sobre o mercado ilegal na avaliação do Imposto Seletivo.",
+        "dataApresentacao": "2026-12-16",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2666901"
+      },
+      {
+        "id": 2666851,
+        "rotulo": "PLP 356/2026",
+        "ementa": "Altera a Lei Complementar nº 214, de 16 de janeiro de 2025, e a Lei Complementar nº 227, de 13 de janeiro de 2026, para extinguir o mecanismo de recolhimento do Imposto sobre Bens e Serviços (IBS) e da Contribuição sobre Bens e Serviços (CBS) na liquidação financeira da transação (split payment).",
+        "dataApresentacao": "2026-12-16",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2666851"
+      },
+      {
+        "id": 2659011,
+        "rotulo": "PLP 317/2026",
+        "ementa": "Altera a Lei Complementar n.º 116, de 31 de julho de 2003, e a Lei Complementar n.º 214, de 16 de janeiro de 2025, para explicitar o alcance do subitem 1.03 da Lista de Serviços anexa à Lei Complementar nº 116, de 2003, e dispor sobre o critério espacial e o local da operação relativos aos serviços de Data Centers, colocation e computação em nuvem no âmbito do Imposto Sobre Serviços de Qualquer Na",
+        "dataApresentacao": "2026-11-23",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2659011"
+      },
+      {
+        "id": 2653940,
+        "rotulo": "PLP 304/2026",
+        "ementa": "Altera a Lei Complementar nº 214, de 16 de janeiro de 2025, para instituir devolução geral progressiva da CBS e do IBS segundo a renda domiciliar per capita e ampliar os mecanismos de identificação das famílias beneficiárias e dá outras providências.",
+        "dataApresentacao": "2026-11-13",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2653940"
+      }
+    ]
+  },
+  "aviso": null
 }
