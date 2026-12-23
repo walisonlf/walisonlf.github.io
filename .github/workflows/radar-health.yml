@@ -7,7 +7,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 concurrency:
   group: radar-health-check
@@ -33,5 +34,53 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Diagnosticar todas as fontes ativas (modo estrito)
-        run: npm run radar:doctor -- --strict
+      - name: Diagnosticar fontes
+        id: doctor
+        shell: bash
+        run: |
+          set +e
+          npm run radar:doctor -- --strict --json=src/data/radar-health.json
+          doctor_status=$?
+          echo "status=$doctor_status" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Preparar commit exclusivo de telemetria
+        id: commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- src/data/radar-health.json
+          staged_files="$(git diff --cached --name-only)"
+          if [[ -n "$staged_files" ]]; then
+            if [[ "$staged_files" != "src/data/radar-health.json" ]]; then
+              echo "Arquivo inesperado na área de stage; publicação cancelada." >&2
+              exit 1
+            fi
+            git commit -m "chore(radar): atualiza saúde independente das fontes"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "O relatório de saúde não mudou; nenhum commit necessário."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publicar somente a telemetria e solicitar atualização do site
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:main
+          gh workflow run deploy.yml --ref main
+
+      - name: Aplicar resultado do diagnóstico
+        if: always()
+        shell: bash
+        run: |
+          if [[ "${{ steps.doctor.outputs.status }}" != "0" ]]; then
+            echo "O diagnóstico identificou falhas em fontes oficiais." >&2
+            exit 1
+          fi

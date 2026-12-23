@@ -55,11 +55,29 @@ test('cCredPres: atualização monitorada é somente leitura e não publica snap
   assert.doesNotMatch(workflow, /contents: write|pull-requests: write|create-pull-request|git push|--apply/);
 });
 
-test('saúde do Radar: monitoramento independente é somente leitura e executa o diagnóstico', () => {
+test('saúde do Radar: telemetria isolada, token restrito e atualização do Pages após o push', () => {
   const workflow = ler('.github/workflows/radar-health.yml');
-  assert.match(workflow, /schedule:[\s\S]*?workflow_dispatch:/);
-  assert.match(workflow, /permissions:\s+contents: read/);
-  assert.match(workflow, /run: npm run radar:doctor/);
-  assert.doesNotMatch(workflow, /contents: write|pull-requests: write|create-pull-request|git push/);
-  assert.match(workflow, /timeout-minutes: 15/);
+  assert.ok(workflow.includes('schedule:'));
+  assert.ok(workflow.includes('workflow_dispatch:'));
+  assert.ok(workflow.includes('contents: write'));
+  assert.ok(workflow.includes('actions: write'));
+  assert.ok(workflow.includes('persist-credentials: false'));
+  assert.ok(workflow.includes('radar:doctor -- --strict --json=src/data/radar-health.json'));
+  assert.ok(workflow.includes('git add -- src/data/radar-health.json'));
+  assert.ok(workflow.includes('git diff --cached --name-only'));
+  assert.ok(workflow.includes('staged_files') && workflow.includes('src/data/radar-health.json'));
+  assert.ok(workflow.includes("if: steps.commit.outputs.changed == 'true'"));
+  assert.ok(workflow.includes('GH_TOKEN: ${{ github.token }}'));
+  assert.ok(workflow.includes('git -c http.extraheader='));
+  assert.ok(workflow.includes('push origin HEAD:main'));
+  assert.ok(workflow.includes('gh workflow run deploy.yml --ref main'));
+  assert.ok(workflow.indexOf('GH_TOKEN:') > workflow.indexOf('npm ci'));
+  const doctor = ler('radar/doctor.mjs');
+  assert.ok(!doctor.includes('exemplo.url'));
+  assert.ok(!doctor.includes('erro.message'));
+  assert.ok(doctor.includes('detalhes técnicos omitidos dos logs.'));
+  assert.ok(!workflow.includes('src/content/news'));
+  assert.ok(!workflow.includes('radar/state.json'));
+  assert.ok(!workflow.includes('radar-status.json'));
+  assert.ok(workflow.includes('timeout-minutes: 15'));
 });

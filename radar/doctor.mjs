@@ -2,20 +2,25 @@
 /**
  * WLF Radar Tributário — diagnóstico de fontes.
  * Verifica acesso, robots.txt (para HTML), formato e quantidade de itens
- * sem gravar notícias, estado ou status.
+ * sem gravar notícias ou estado editorial.
  *
- * Uso: node radar/doctor.mjs
+ * Uso: node radar/doctor.mjs [--strict] [--json=src/data/radar-health.json]
  */
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { fontes, radar, fontesMonitoradas } from './sources.config.mjs';
 import { baixar, permitidoPorRobots } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
 
 const modoEstrito = process.argv.includes('--strict');
+const argumentoJson = process.argv.find((arg) => arg.startsWith('--json='));
+const caminhoJson = argumentoJson ? argumentoJson.slice('--json='.length) : null;
 console.log(`WLF Radar Tributário — diagnóstico de fontes${modoEstrito ? ' (modo estrito)' : ''}\n`);
 
 let avisos = 0;
 let fontesOficiaisDisponiveis = 0;
 let falhasFontesOficiais = 0;
+const resultados = [];
 
 for (const fonte of fontes) {
   if (!fonte.ativo) {
@@ -24,6 +29,7 @@ for (const fonte of fontes) {
   }
 
   const inicio = Date.now();
+  const naturezaFonte = fonte.naturezaFonte ?? 'oficial';
   try {
     const respeitarRobots =
       fonte.respeitarRobots ?? (fonte.tipo === 'html' || fonte.tipo === 'json');
@@ -32,7 +38,8 @@ for (const fonte of fontes) {
       console.log(`${robots.permitido ? '✔' : '✖'} ${fonte.id}: robots.txt — ${robots.motivo || 'sem restrição'}`);
       if (!robots.permitido) {
         avisos += 1;
-        if ((fonte.naturezaFonte ?? 'oficial') === 'oficial') falhasFontesOficiais += 1;
+        if (naturezaFonte === 'oficial') falhasFontesOficiais += 1;
+        resultados.push({ id: fonte.id, naturezaFonte, ok: false, motivo: 'robots_bloqueado' });
         console.log(`⚠ ${fonte.id}: fonte bloqueada por política de acesso; nenhuma coleta será feita.`);
         console.log('');
         continue;
@@ -47,20 +54,16 @@ for (const fonte of fontes) {
     });
     const itens = parseFonte(resposta.texto, fonte);
     const comData = itens.filter((item) => item.publicadoEm).length;
-    const exemplo = itens[0];
     console.log(
-      `✔ ${fonte.id}: ${itens.length} itens (${comData} com data)${fonte.naturezaFonte && fonte.naturezaFonte !== 'oficial' ? ` [${fonte.naturezaFonte}]` : ''}, ${resposta.texto.length} bytes, ${Date.now() - inicio}ms`,
+      `✔ ${fonte.id}: ${itens.length} itens (${comData} com data)${naturezaFonte !== 'oficial' ? ` [${naturezaFonte}]` : ''}, ${resposta.texto.length} bytes, ${Date.now() - inicio}ms`,
     );
-    if (!fonte.naturezaFonte || fonte.naturezaFonte === 'oficial') {
-      fontesOficiaisDisponiveis += 1;
-    }
-    if (exemplo) {
-      console.log(`   exemplo: ${exemplo.titulo.slice(0, 90)} | ${exemplo.publicadoEm ?? 'sem data'} | ${exemplo.url}`);
-    }
+    if (naturezaFonte === 'oficial') fontesOficiaisDisponiveis += 1;
+    resultados.push({ id: fonte.id, naturezaFonte, ok: true, itens: itens.length, itensComData: comData });
   } catch (erro) {
     avisos += 1;
-    if ((fonte.naturezaFonte ?? 'oficial') === 'oficial') falhasFontesOficiais += 1;
-    console.warn(`⚠ ${fonte.id}: indisponível nesta verificação: ${erro.message}`);
+    if (naturezaFonte === 'oficial') falhasFontesOficiais += 1;
+    resultados.push({ id: fonte.id, naturezaFonte, ok: false, motivo: 'indisponivel' });
+    console.warn(`⚠ ${fonte.id}: indisponível nesta verificação; detalhes técnicos omitidos dos logs.`);
   }
   console.log('');
 }
@@ -68,6 +71,26 @@ for (const fonte of fontes) {
 console.log(`Timeout: ${radar.timeoutMs}ms · tentativas: ${radar.tentativas} · intervalo: ${radar.intervaloEntreRequisicoesMs}ms`);
 console.log('Motor de classificação: regras determinísticas (sem inferência generativa).');
 console.log(`Fontes monitoradas editorialmente (sem coleta automática): ${fontesMonitoradas.filter((f) => !f.coletaAutomatica).length}`);
+
+const status = fontesOficiaisDisponiveis === 0
+  ? 'falha'
+  : falhasFontesOficiais > 0
+    ? 'parcial'
+    : 'saudavel';
+if (caminhoJson) {
+  const relatorio = {
+    checkedAt: new Date().toISOString(),
+    status,
+    fontesAtivas: resultados.length,
+    fontesOficiaisDisponiveis,
+    falhasFontesOficiais,
+    avisos,
+    fontes: resultados,
+  };
+  mkdirSync(dirname(caminhoJson), { recursive: true });
+  writeFileSync(caminhoJson, `${JSON.stringify(relatorio, null, 2)}\n`, 'utf8');
+  console.log(`Relatório técnico salvo em ${caminhoJson}.`);
+}
 
 if (fontesOficiaisDisponiveis === 0) {
   console.error('\nNenhuma fonte oficial automática respondeu. O diagnóstico falhou.');
