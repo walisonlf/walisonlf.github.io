@@ -136,18 +136,20 @@ const jsonLd = {
     <div class="container">
       <div class="radar-painel">
         <div class="radar-status">
-          <span class="radar-status__rotulo">Última coleta concluída</span>
+          <span class="radar-status__rotulo">{atualizacao.parcial ? 'Última tentativa de coleta' : 'Última coleta integral'}</span>
           <strong>
             {atualizacao.ultima
               ? formatarDataHora(atualizacao.ultima)
               : 'Ainda não há execução registrada'}
           </strong>
           <span class="small muted" data-radar-frescor data-ultima-coleta={atualizacao.ultima ?? ''}>
-            {atualizacao.nuncaAtualizado
-              ? 'O Radar ainda não possui uma coleta concluída. As publicações exibidas podem estar incompletas.'
-              : atualizacao.desatualizado
-                ? `A última coleta ocorreu há cerca de ${Math.round(atualizacao.horasDesde ?? 0)} horas. A atualização pode estar pendente; confirme a data no item.`
-                : `Coleta dentro da janela esperada. ${statusRadar.totalNovos} novos itens na última execução.`}
+            {atualizacao.parcial
+              ? `Coleta parcial: ${statusRadar.fontesOk ?? 0} de ${statusRadar.fontesAtivas ?? 0} fontes responderam. ${statusRadar.fontesFalhas?.length ? `Fontes com falha: ${statusRadar.fontesFalhas.join(', ')}.` : ''} ${statusRadar.aviso ?? 'Os itens anteriores foram preservados.'}`
+              : atualizacao.nuncaAtualizado
+                ? 'O Radar ainda não possui uma coleta integral registrada. As publicações exibidas podem estar incompletas.'
+                : atualizacao.desatualizado
+                  ? `A última coleta integral ocorreu há cerca de ${Math.round(atualizacao.horasDesde ?? 0)} horas. A atualização pode estar pendente; confirme a data no item.`
+                  : `Coleta integral dentro da janela esperada. ${statusRadar.totalNovos} novos itens na última execução.`}
           </span>
         </div>
 
@@ -172,13 +174,16 @@ const jsonLd = {
         </div>
       </div>
 
-      {atualizacao.desatualizado && (
+      {(atualizacao.desatualizado || atualizacao.parcial) && (
         <div class="aviso aviso--warn" role="alert" style="margin-top: 1rem;">
           <Icon name="alert" size={20} />
           <p>
-            <strong>Atualização pendente.</strong> O Radar não confirma coleta recente. As
-            publicações continuam disponíveis com a data original, mas podem não incluir os últimos
-            atos. Consulte sempre a fonte oficial antes de decidir.
+            {atualizacao.parcial ? (
+              <><strong>Coleta parcial.</strong> Algumas fontes não responderam. Os itens anteriores foram preservados e a atualização integral ainda não foi confirmada.</>
+            ) : (
+              <><strong>Atualização pendente.</strong> O Radar não confirma coleta integral recente. As publicações continuam disponíveis com a data original, mas podem não incluir os últimos atos.</>
+            )}
+            {' '}Consulte sempre a fonte oficial antes de decidir.
           </p>
         </div>
       )}
