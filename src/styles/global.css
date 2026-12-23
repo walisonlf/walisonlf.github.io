@@ -487,6 +487,35 @@ main:focus {
   }
 }
 
+/* Grades com exatamente três cards: distribuição equilibrada em desktop.
+   Em tablet, o terceiro card fica centralizado; no celular, a pilha é única. */
+.grid-2:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid-2:has(> :nth-child(3):last-child) > :last-child {
+  grid-column: auto;
+}
+@media (max-width: 1023px) {
+  .grid-2:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid-2:has(> :nth-child(3):last-child) > :last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 100%;
+    max-width: 32rem;
+  }
+}
+@media (max-width: 560px) {
+  .grid-2:has(> :nth-child(3):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid-2:has(> :nth-child(3):last-child) > :last-child {
+    grid-column: auto;
+    max-width: none;
+  }
+}
+
 .grid-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
