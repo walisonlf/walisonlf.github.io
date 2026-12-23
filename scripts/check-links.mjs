@@ -58,7 +58,7 @@ for (const arquivo of htmls) {
     // Barras duplicadas no caminho podem ser normalizadas pelo servidor e
     // esconder URLs malformadas; trate-as como falha explícita do build.
     const caminho = url.split(/[?#]/, 1)[0];
-    if (/\\/{2,}/.test(caminho)) {
+    if (caminho.slice(1).includes('//')) {
       quebrados.push({ pagina: path.relative(dist, arquivo), url, motivo: 'barra duplicada no caminho' });
       continue;
     }
