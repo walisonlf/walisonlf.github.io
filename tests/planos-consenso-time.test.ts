@@ -39,6 +39,9 @@ test('planos: padrão clássico de preços, sem seletor nem estado selecionado',
   const radarStyles = ler('src/styles/paginas.css');
   assert.match(radarStyles, /@media \(max-width: 860px\)[\s\S]*\.radar-lista\s*\{\s*grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(radarStyles, /\.radar-painel\s*\{\s*grid-template-columns: minmax\(0, 1fr\)/);
+  assert.match(radarStyles, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(radarStyles, /@media \(min-width: 861px\) and \(max-width: 1023px\)[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(radarPage, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
   assert.doesNotMatch(radarPage, /href="\/ferramentas\/assistente-fiscal\/\//);
   assert.doesNotMatch(radarPage, /href="\/diagnostico-reforma-2027\/\//);
 
