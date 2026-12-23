@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: radar-health-check
@@ -64,7 +65,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Publicar somente a telemetria
+      - name: Publicar somente a telemetria e solicitar atualização do site
         if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,6 +74,7 @@ jobs:
           set -euo pipefail
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:main
+          gh workflow run deploy.yml --ref main
 
       - name: Aplicar resultado do diagnóstico
         if: always()
