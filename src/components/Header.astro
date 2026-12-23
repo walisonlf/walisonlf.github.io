@@ -40,13 +40,13 @@ function ativo(href: string): boolean {
 
 <header class="site-header" id="topo">
   <div class="header__inner">
-    <a class="marca" href="/" aria-label="WLF Soluções Fiscais — página inicial">
+    <a class="marca" href="/">
       <img
         class="marca__logo"
         src="/marca/falcao-wlf-2026-12.webp"
         width="44"
         height="44"
-        alt="Falcão dourado, logotipo da WLF Soluções Fiscais"
+        alt=""
         decoding="async"
       />
       <span class="marca__texto">
@@ -141,7 +141,7 @@ function ativo(href: string): boolean {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Pedir meu diagnóstico
+          Falar com um especialista
           <Icon name="arrow-right" size={16} />
         </a>
       </div>
@@ -313,7 +313,7 @@ function ativo(href: string): boolean {
     font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--white, #fff);
+    color: var(--gold-300);
     margin-top: 0.22rem;
   }
 
@@ -332,16 +332,16 @@ function ativo(href: string): boolean {
     height: 44px;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: var(--radius-sm);
-    color: var(--white, #fff);
+    color: var(--gold-300);
     text-decoration: none;
     transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
   }
 
   .header-home-mobile:hover,
   .header-home-mobile[aria-current='page'] {
-    color: var(--white, #fff);
+    color: var(--gold-300);
     background: rgba(255, 255, 255, 0.08);
-    border-color: var(--white, #fff);
+    border-color: var(--gold-500);
   }
 
   .header-home-mobile:focus-visible {
@@ -369,7 +369,7 @@ function ativo(href: string): boolean {
     height: 46px;
     border: 1px solid rgba(255, 255, 255, 0.22);
     border-radius: var(--radius-sm);
-    color: var(--white, #fff);
+    color: var(--gold-300);
     text-decoration: none;
     transition:
       background-color 0.18s ease,
@@ -378,7 +378,7 @@ function ativo(href: string): boolean {
 
   .header-zap:hover {
     background: rgba(255, 255, 255, 0.08);
-    color: var(--white, #fff);
+    color: var(--gold-200);
   }
 
   .header-zap:focus-visible {
@@ -457,7 +457,7 @@ function ativo(href: string): boolean {
 
   .navegacao__link:hover,
   .navegacao__link.is-ativo {
-    color: var(--white, #fff);
+    color: var(--gold-300);
   }
 
   .navegacao__link.is-ativo {
@@ -502,7 +502,7 @@ function ativo(href: string): boolean {
   .submenu__link[aria-current='page'] {
     background: rgba(255, 255, 255, 0.06);
     color: var(--white);
-    border-left-color: var(--white, #fff);
+    border-left-color: var(--gold-500);
   }
 
   .submenu__rotulo {
@@ -571,7 +571,7 @@ function ativo(href: string): boolean {
 
     .navegacao__link.is-ativo {
       box-shadow: inset 0 -2px 0 var(--gold-500);
-      color: var(--white, #fff);
+      color: var(--gold-300);
     }
 
     .navegacao__item--sub {
@@ -617,7 +617,7 @@ function ativo(href: string): boolean {
 
     .submenu__link:hover,
     .submenu__link[aria-current='page'] {
-      border-left-color: var(--white, #fff);
+      border-left-color: var(--gold-500);
       background: rgba(255, 255, 255, 0.07);
     }
 
