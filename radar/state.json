@@ -1062,26 +1062,6 @@
       "primeiraColeta": "2026-12-22T10:12:08.191Z",
       "arquivo": "src/content/news/2026-12-19-governo-aceita-aumentar-periodo-de-testes-da-reforma-tributaria-88bc0bcc.md"
     },
-    "2026-12-21-receita-federal-divulga-resultado-do-exame-de-qualificacao-tecnica-p-2aaa061e": {
-      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-divulga-resultado-do-exame-de-qualificacao-tecnica-para-despachante-aduaneiro",
-      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-divulga-resultado-do-exame-de-qualificacao-tecnica-para-despachante-aduaneiro",
-      "chaveTitulo": "receita federal divulga resultado do exame de qualificacao tecnica para despachante aduaneiro",
-      "titulo": "Receita Federal divulga resultado do Exame de Qualificação Técnica para Despachante Aduaneiro",
-      "fonteId": "rfb-noticias",
-      "publicadoEm": "2026-12-21T17:08:14.000Z",
-      "primeiraColeta": "2026-12-23T12:25:36.732Z",
-      "arquivo": "src/content/news/2026-12-21-receita-federal-divulga-resultado-do-exame-de-qualificacao-tecnica-p-2aaa061e.md"
-    },
-    "2026-12-22-comite-gestor-do-ibs-publica-portaria-e-instala-comissao-de-etica-fo-97a06bfe": {
-      "url": "https://www.cgibs.gov.br/comite-gestor-do-ibs-publica-portaria-e-instala-comissao-de-etica-formada-por-conselheiros",
-      "urlCanonica": "https://www.cgibs.gov.br/comite-gestor-do-ibs-publica-portaria-e-instala-comissao-de-etica-formada-por-conselheiros",
-      "chaveTitulo": "comite gestor do ibs publica portaria e instala comissao de etica formada por conselheiros e servidores",
-      "titulo": "Comitê Gestor do IBS publica portaria e instala Comissão de Ética formada por Conselheiros e Servidores",
-      "fonteId": "cgibs-noticias",
-      "publicadoEm": "2026-12-22T17:49:00.000Z",
-      "primeiraColeta": "2026-12-23T12:25:36.732Z",
-      "arquivo": "src/content/news/2026-12-22-comite-gestor-do-ibs-publica-portaria-e-instala-comissao-de-etica-fo-97a06bfe.md"
-    },
     "2026-12-22-nova-lei-altera-tributacao-de-passagens-aereas-e-de-projetos-cultura-496bcf7c": {
       "url": "https://www12.senado.leg.br/noticias/audios/2026/12/lei-preserva-incentivos-fiscais-a-cultura-ao-audiovisual-e-ao-esporte",
       "urlCanonica": "https://www12.senado.leg.br/noticias/audios/2026/12/lei-preserva-incentivos-fiscais-a-cultura-ao-audiovisual-e-ao-esporte",
@@ -1101,76 +1081,6 @@
       "publicadoEm": "2026-12-17T14:00:00.000Z",
       "primeiraColeta": "2026-12-23T12:25:36.732Z",
       "arquivo": "src/content/news/2026-12-17-sef-mg-automatiza-autorizacao-para-facilitar-pagamento-do-icms-st-8d98f17d.md"
-    },
-    "2026-12-14-premio-de-r-1-milhao-da-nota-fiscal-mineira-sai-para-morador-de-ibir-5eb72a45": {
-      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.14_NFM_1milhao/index.html",
-      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.14_NFM_1milhao/index.html",
-      "chaveTitulo": "premio de r 1 milhao da nota fiscal mineira sai para morador de ibirite",
-      "titulo": "Prêmio de R$ 1 milhão da Nota Fiscal Mineira sai para morador de Ibirité",
-      "fonteId": "sefaz-mg-noticias",
-      "publicadoEm": "2026-12-14T16:00:00.000Z",
-      "primeiraColeta": "2026-12-23T12:25:36.732Z",
-      "arquivo": "src/content/news/2026-12-14-premio-de-r-1-milhao-da-nota-fiscal-mineira-sai-para-morador-de-ibir-5eb72a45.md"
-    },
-    "2026-12-03-juiz-forano-recebe-premio-especial-de-r-135-mil-da-nota-fiscal-minei-96597710": {
-      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.03_Entrega_premio_135mil/index.html",
-      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.03_Entrega_premio_135mil/index.html",
-      "chaveTitulo": "juiz forano recebe premio especial de r 135 mil da nota fiscal mineira",
-      "titulo": "Juiz-forano recebe prêmio especial de R$ 135 mil da Nota Fiscal Mineira",
-      "fonteId": "sefaz-mg-noticias",
-      "publicadoEm": "2026-12-03T13:00:00.000Z",
-      "primeiraColeta": "2026-12-23T12:25:36.732Z",
-      "arquivo": "src/content/news/2026-12-03-juiz-forano-recebe-premio-especial-de-r-135-mil-da-nota-fiscal-minei-96597710.md"
-    },
-    "2026-12-01-conselho-de-contribuintes-de-minas-gerais-celebra-80-anos-e-reinaugu-b1b08f24": {
-      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.01_CCMG_Reinauguracao/index.html",
-      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.01_CCMG_Reinauguracao/index.html",
-      "chaveTitulo": "conselho de contribuintes de minas gerais celebra 80 anos e reinaugura sede com a presenca do governador",
-      "titulo": "Conselho de Contribuintes de Minas Gerais celebra 80 anos e reinaugura sede com a presença do governador",
-      "fonteId": "sefaz-mg-noticias",
-      "publicadoEm": "2026-12-01T17:00:00.000Z",
-      "primeiraColeta": "2026-12-23T12:25:36.732Z",
-      "arquivo": "src/content/news/2026-12-01-conselho-de-contribuintes-de-minas-gerais-celebra-80-anos-e-reinaugu-b1b08f24.md"
-    },
-    "2026-12-01-balanco-2023-2026-receita-estadual-garante-r-17-4-bilhoes-de-arrecad-41a8390c": {
-      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.02_Balanco_Operacoes/index.html",
-      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.02_Balanco_Operacoes/index.html",
-      "chaveTitulo": "balanco 2023 2026 receita estadual garante r 17 4 bilhoes de arrecadacao com combate a sonegacao fiscal em minas gerais",
-      "titulo": "Balanço 2023-2026: Receita Estadual garante R$ 17,4 bilhões de arrecadação com combate à sonegação fiscal em Minas Gerais",
-      "fonteId": "sefaz-mg-noticias",
-      "publicadoEm": "2026-12-01T17:00:00.000Z",
-      "primeiraColeta": "2026-12-23T12:25:36.732Z",
-      "arquivo": "src/content/news/2026-12-01-balanco-2023-2026-receita-estadual-garante-r-17-4-bilhoes-de-arrecad-41a8390c.md"
-    },
-    "2026-11-25-r-1-milhao-maior-premio-da-nota-fiscal-mineira-sera-sorteado-em-14-d-92d8384f": {
-      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.25_NFM_1milhao/index.html",
-      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.25_NFM_1milhao/index.html",
-      "chaveTitulo": "r 1 milhao maior premio da nota fiscal mineira sera sorteado em 14 de dezembro",
-      "titulo": "R$ 1 milhão: Maior prêmio da Nota Fiscal Mineira será sorteado em 14 de dezembro",
-      "fonteId": "sefaz-mg-noticias",
-      "publicadoEm": "2026-11-25T13:00:00.000Z",
-      "primeiraColeta": "2026-12-23T12:25:36.732Z",
-      "arquivo": "src/content/news/2026-11-25-r-1-milhao-maior-premio-da-nota-fiscal-mineira-sera-sorteado-em-14-d-92d8384f.md"
-    },
-    "2026-11-23-premio-especial-de-r-135-mil-da-nota-fiscal-mineira-sai-para-consumi-7600a87b": {
-      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.23_Premio_135mil/index.html",
-      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.23_Premio_135mil/index.html",
-      "chaveTitulo": "premio especial de r 135 mil da nota fiscal mineira sai para consumidor de juiz de fora",
-      "titulo": "Prêmio especial de R$ 135 mil da Nota Fiscal Mineira sai para consumidor de Juiz de Fora",
-      "fonteId": "sefaz-mg-noticias",
-      "publicadoEm": "2026-11-23T16:00:00.000Z",
-      "primeiraColeta": "2026-12-23T12:25:36.732Z",
-      "arquivo": "src/content/news/2026-11-23-premio-especial-de-r-135-mil-da-nota-fiscal-mineira-sai-para-consumi-7600a87b.md"
-    },
-    "2026-11-23-balanco-2023-2026-nota-fiscal-mineira-ja-distribuiu-40-mil-premios-e-fcb42041": {
-      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.23_Balanco_NFM/index.html",
-      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.11.23_Balanco_NFM/index.html",
-      "chaveTitulo": "balanco 2023 2026 nota fiscal mineira ja distribuiu 40 mil premios e r 22 milhoes",
-      "titulo": "Balanço 2023-2026: Nota Fiscal Mineira já distribuiu 40 mil prêmios e R$ 22 milhões",
-      "fonteId": "sefaz-mg-noticias",
-      "publicadoEm": "2026-11-23T16:00:00.000Z",
-      "primeiraColeta": "2026-12-23T12:25:36.732Z",
-      "arquivo": "src/content/news/2026-11-23-balanco-2023-2026-nota-fiscal-mineira-ja-distribuiu-40-mil-premios-e-fcb42041.md"
     },
     "2026-12-23-distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda-2a25e724": {
       "url": "https://conjur.com.br/2026-dez-23/distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda/",
