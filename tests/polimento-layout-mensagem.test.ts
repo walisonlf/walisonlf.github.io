@@ -79,7 +79,7 @@ test('polimento: camada visual com foco, resultado e botão largo no celular', (
   assert.match(css, /body \.page-hero \.btn-row/);
   assert.match(css, /text-wrap: balance/);
   const home = ler('src/pages/index.astro');
-  assert.match(home, /grid-template-columns: minmax\\(0, 1fr\\)/);
+  assert.match(home, /grid-template-columns: minmax\(0, 1fr\)/);
   assert.match(home, /max-width: 960px/);
   assert.match(home, /max-width: 560px/);
 });
