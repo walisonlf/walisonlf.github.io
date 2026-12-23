@@ -82,7 +82,10 @@ test('planos: escolha tocável, selecionada e âncora sem ficar atrás do cabeç
   assert.match(radar, /\.slice\(0, 3\)/);
   assert.match(radar, /noticia\.data\.titulo/);
   assert.match(radar, /noticia\.data\.fonte/);
-  assert.match(radar, /Ver mais notícias/);
+  assert.match(radar, /Ver mais no Radar Fiscal/);
   assert.match(radar, /href="\/radar-tributario\/"/);
-  assert.match(ler('src/pages/index.astro'), /<RadarDestaqueHome \/>/);
+  const home = ler('src/pages/index.astro');
+  assert.match(home, /<RadarDestaqueHome \/>/);
+  assert.ok(home.indexOf('Reforma 2027: seu preço') < home.indexOf('<SecaoPlanos'));
+  assert.ok(home.indexOf('<SecaoPlanos') < home.indexOf('<RadarDestaqueHome'));
 });

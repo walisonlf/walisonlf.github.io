@@ -36,29 +36,27 @@ const resumoCurto = (texto?: string) => {
 
     <div class="radar-destaque__grade">
       {noticias.map((noticia) => (
-        <article class="radar-destaque__card">
+        <a class="radar-destaque__card" href={`/radar-tributario/${noticia.id}/`}>
           <p class="radar-destaque__meta">
             {formatarData(noticia.data.publicadoEm ?? noticia.data.coletadoEm)} · Fonte:{' '}
             {noticia.data.fonte}
             {noticia.data.categoria ? ` · ${noticia.data.categoria}` : ''}
           </p>
-          <a class="radar-destaque__manchete" href={`/radar-tributario/${noticia.id}/`}>
-            {noticia.data.titulo}
-          </a>
+          <span class="radar-destaque__manchete">{noticia.data.titulo}</span>
           {resumoCurto(noticia.data.resumo ?? noticia.data.resumoOficial) && (
             <p class="radar-destaque__resumo">
               {resumoCurto(noticia.data.resumo ?? noticia.data.resumoOficial)}
             </p>
           )}
-          <a class="radar-destaque__ler" href={`/radar-tributario/${noticia.id}/`}>
+          <span class="radar-destaque__ler">
             Ler a notícia <Icon name="arrow-right" size={15} />
-          </a>
-        </article>
+          </span>
+        </a>
       ))}
     </div>
 
     <a class="btn btn--outline radar-destaque__botao" href="/radar-tributario/">
-      Ver mais notícias <Icon name="arrow-right" size={17} />
+      Ver mais no Radar Fiscal <Icon name="arrow-right" size={17} />
     </a>
   </div>
 </section>
@@ -106,6 +104,9 @@ const resumoCurto = (texto?: string) => {
 
   .radar-destaque__card {
     display: flex;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     flex-direction: column;
     padding: 1.15rem;
     border: 1px solid rgba(255, 255, 255, 0.16);
@@ -136,6 +137,10 @@ const resumoCurto = (texto?: string) => {
   }
 
   .radar-destaque__resumo {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     margin: 0.65rem 0 0;
     color: rgba(255, 255, 255, 0.8);
     font-size: 0.9rem;
@@ -165,8 +170,26 @@ const resumoCurto = (texto?: string) => {
   }
 
   @media (max-width: 900px) {
+    .radar-destaque {
+      padding: 1.6rem 0;
+    }
+
     .radar-destaque__grade {
       grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .radar-destaque__card {
+      padding: 0.95rem 1rem;
+    }
+
+    .radar-destaque__manchete {
+      font-size: 1rem;
+    }
+
+    .radar-destaque__ler {
+      min-height: 40px;
+      padding-top: 0.45rem;
     }
   }
 </style>
