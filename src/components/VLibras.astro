@@ -99,6 +99,20 @@
   }
 </style>
 
+<script>
+  // Mesmo cuidado do WhatsApp flutuante: sobre planos/preço, sai da frente.
+  const vlibrasBtn = document.querySelector('[data-vlibras-acionador]');
+  const alvosPreco = document.querySelectorAll('#planos, .planos-home, .pagamento-pix');
+  if (vlibrasBtn && alvosPreco.length && 'IntersectionObserver' in window) {
+    const vis = new Set();
+    const obs = new IntersectionObserver((entradas) => {
+      for (const e of entradas) e.isIntersecting ? vis.add(e.target) : vis.delete(e.target);
+      vlibrasBtn.classList.toggle('vlibras-acionador--oculto', vis.size > 0);
+    }, { threshold: 0.15 });
+    alvosPreco.forEach((a) => obs.observe(a));
+  }
+</script>
+
 <style>
   .vlibras-acionador {
     position: fixed;
@@ -145,6 +159,7 @@
   }
 
   /* Com o menu mobile aberto, nenhum flutuante disputa a tela. */
+  .vlibras-acionador--oculto,
   :global(body.menu-aberto) .vlibras-acionador {
     opacity: 0;
     visibility: hidden;

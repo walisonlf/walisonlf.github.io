@@ -29,9 +29,9 @@ test('reforço: hero ancora preço e ferramentas da home são nomeadas com resul
     assert.ok(home.includes(`/ferramentas/${slug}`), `home sem ferramenta ${slug}`);
   }
   assert.ok((home.match(/Você sai com:/g) ?? []).length >= 6);
-  assert.ok(home.includes('href="/guias"'));
-  assert.ok(home.includes('href="/radar-tributario"'));
-  assert.ok(home.includes('href="/autor"'));
+  assert.ok(home.includes('href="/guias/"'));
+  assert.ok(home.includes('href="/radar-tributario/"'));
+  assert.ok(home.includes('href="/autor/"'));
 });
 
 test('reforço: identidade verificável no cabeçalho (rel=me) e GitHub na config', () => {

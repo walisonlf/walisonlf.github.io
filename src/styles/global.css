@@ -232,7 +232,7 @@ hr {
 .ferramenta-cta :focus-visible,
 .site-header :focus-visible,
 .site-footer :focus-visible {
-  outline-color: var(--gold-400);
+  outline-color: var(--white, #fff);
 }
 
 /* Destino do skip link: recebe foco programático sem contorno de página inteira. */
@@ -633,7 +633,7 @@ main:focus {
 .reforma-home .btn--ghost:hover,
 .ferramenta-cta .btn--ghost:hover {
   border-color: var(--gold-400);
-  color: var(--gold-300);
+  color: var(--white, #fff);
   background: rgba(255, 255, 255, 0.08);
 }
 
@@ -705,7 +705,7 @@ main:focus {
 }
 
 .page-hero--navy .hero-links a:hover {
-  color: var(--gold-300);
+  color: var(--white, #fff);
 }
 
 .link-arrow {
@@ -734,7 +734,7 @@ main:focus {
 .cta-band .link-arrow,
 .card--navy .link-arrow,
 .ferramenta-cta .link-arrow {
-  color: var(--gold-300);
+  color: var(--white, #fff);
 }
 
 /* Elementos com [hidden] precisam vencer o display dos componentes. */
@@ -842,7 +842,7 @@ main:focus {
 }
 
 .card--navy .card__link {
-  color: var(--gold-300);
+  color: var(--white, #fff);
 }
 
 .icon-tile {
@@ -865,12 +865,12 @@ main:focus {
 
 .icon-tile--gold {
   background: linear-gradient(145deg, rgba(201, 165, 72, 0.22), rgba(201, 165, 72, 0.08));
-  color: var(--gold-700);
+  color: var(--navy-800, #102c4d);
 }
 
 .icon-tile--navy {
   background: var(--navy-800);
-  color: var(--gold-300);
+  color: var(--white, #fff);
 }
 
 .icon-tile--sm {
@@ -1015,7 +1015,7 @@ a.badge {
   place-items: center;
   border-radius: 50%;
   background: var(--navy-800);
-  color: var(--gold-300);
+  color: var(--white, #fff);
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.85rem;
@@ -1053,7 +1053,7 @@ a.badge {
 }
 
 .prose ul li::marker {
-  color: var(--gold-600);
+  color: var(--navy-800, #102c4d);
 }
 
 .prose blockquote {
