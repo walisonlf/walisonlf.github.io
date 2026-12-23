@@ -453,6 +453,11 @@ export interface StatusRadar {
   versao: number;
   ultimaTentativa: string | null;
   ultimaExecucaoOk: string | null;
+  ultimaExecucaoParcial?: string | null;
+  statusExecucao?: 'completa' | 'parcial' | 'falha';
+  fontesAtivas?: number;
+  fontesOk?: number;
+  fontesFalhas?: string[];
   /** Itens únicos no estado de deduplicação; não é o total exibido no site. */
   itensDeduplicados: number;
   totalNovos: number;
@@ -486,21 +491,29 @@ export function segmentoSlug(segmento: string): string {
 
 export function statusAtualizacao(agora = new Date()): {
   ultima: string | null;
+  ultimaCompleta: string | null;
   horasDesde: number | null;
   desatualizado: boolean;
   nuncaAtualizado: boolean;
+  parcial: boolean;
 } {
-  const ultima = statusRadar.ultimaExecucaoOk;
-  if (!ultima) {
-    return { ultima: null, horasDesde: null, desatualizado: true, nuncaAtualizado: true };
+  const ultimaCompleta = statusRadar.ultimaExecucaoOk ?? null;
+  const parcial = statusRadar.statusExecucao === 'parcial' || statusRadar.statusExecucao === 'falha';
+  const ultima = parcial
+    ? statusRadar.ultimaExecucaoParcial ?? statusRadar.ultimaTentativa ?? ultimaCompleta
+    : ultimaCompleta ?? statusRadar.ultimaTentativa ?? null;
+  const referenciaFrescor = ultimaCompleta ?? ultima;
+  if (!referenciaFrescor) {
+    return { ultima: null, ultimaCompleta, horasDesde: null, desatualizado: true, nuncaAtualizado: true, parcial };
   }
-  const data = new Date(ultima);
-  const horas = (agora.getTime() - data.getTime()) / 3_600_000;
+  const horas = (agora.getTime() - new Date(referenciaFrescor).getTime()) / 3_600_000;
   return {
     ultima,
+    ultimaCompleta,
     horasDesde: horas,
-    desatualizado: horas > site.radar.atrasoAlertaHoras,
+    desatualizado: !ultimaCompleta || horas > site.radar.atrasoAlertaHoras,
     nuncaAtualizado: false,
+    parcial,
   };
 }
 
