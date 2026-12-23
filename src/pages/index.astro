@@ -5,21 +5,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import FAQ from '../components/FAQ.astro';
-import PlanCard from '../components/PlanCard.astro';
+import SecaoPlanos from '../components/SecaoPlanos.astro';
 import CTABand from '../components/CTABand.astro';
 import VideoSemanal from '../components/VideoSemanal.astro';
-import PagamentoPix from '../components/PagamentoPix.astro';
-import { planos } from '../config/planos';
 import { site } from '../config/site';
 import { faqHome } from '../data/faq';
 import { etapasMetodo } from '../data/metodo-wlf';
 
-// Reforma como gargalo central: Completo primeiro, Essencial como porta de
-// entrada menor e Correção como continuidade (ordem só de exibição nesta página).
-const ordemPlanos = ['completo', 'essencial', 'correcao-assistida'];
-const planosOrdenados = [...planos].sort(
-  (a, b) => ordemPlanos.indexOf(a.id) - ordemPlanos.indexOf(b.id),
-);
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -211,35 +203,7 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <section class="section" id="planos">
-    <div class="container">
-      <header class="section-header section-header--center">
-        <span class="eyebrow">Diagnósticos e planos</span>
-        <h2>O plano da Reforma primeiro. Preço fechado, escopo claro.</h2>
-        <p class="lead">O Completo Reforma 2027 (R$ 2.200) é o plano central para quem quer saber o impacto no preço, no crédito e no caixa. O Essencial (R$ 990) é o primeiro olhar, menor — e os R$ 990 são abatidos se você subir de plano em até 30 dias. A Correção Assistida (a partir de R$ 3.900) é a continuidade, para chegar em 2027 com tudo corrigido e conferido.</p>
-      </header>
-      <nav class="planos-atalhos" aria-label="Comparar planos de relance">
-        {planosOrdenados.map((plano) => (
-          <a href={`#plano-${plano.id}`} class={plano.recomendado ? 'planos-atalhos__item planos-atalhos__item--destaque' : 'planos-atalhos__item'}>
-            <strong>{plano.nome.replace('Diagnóstico ', '')}{plano.recomendado ? ' ★' : ''}</strong>
-            <span>{plano.preco}</span>
-          </a>
-        ))}
-      </nav>
-      <div class="grid grid-3 planos-home">
-        {planosOrdenados.map((plano) => <PlanCard plano={plano} compacto />)}
-      </div>
-      <p class="planos-confianca">
-        Responsável técnico: Walison Leopoldino Ferreira · CRC ativo MG-132497/O · 15+ anos de
-        experiência fiscal. Processo e entregável definidos antes de começar; informações da
-        empresa tratadas com confidencialidade, sem promessa de economia.
-      </p>
-      <PagamentoPix />
-      <div class="home-centered-action">
-        <a class="btn btn--outline" href="/servicos-e-planos//">Comparar escopo, prazos e condições <Icon name="arrow-right" size={16} /></a>
-      </div>
-    </div>
-  </section>
+  <SecaoPlanos compacto mostrarComparacao />
 
   <section class="section" id="ja-tem-contador">
     <div class="container home-compra">
@@ -603,20 +567,6 @@ const faqJsonLd = {
   .home-comeca strong { color: var(--navy-900); }
   .home-comeca p { margin: .3rem 0 0; color: var(--ink-600); font-size: .92rem; line-height: 1.55; }
   .home-comeca__nota { margin: 1.1rem auto .7rem !important; }
-  .planos-atalhos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0 auto 1.4rem; max-width: 760px; }
-  .planos-atalhos__item { display: flex; flex-direction: column; gap: 0.15rem; align-items: center; text-align: center; min-height: 44px; padding: 0.7rem 0.4rem; border: 1px solid var(--ice-200); border-radius: 14px; background: var(--white); color: var(--navy-900); text-decoration: none; font-size: 0.82rem; line-height: 1.3; }
-  .planos-atalhos__item span { font-weight: 800; }
-  .planos-atalhos__item--destaque { border: 1.5px solid var(--gold-500); background: rgba(201, 165, 72, 0.1); }
-  @media (max-width: 1023px) {
-    .planos-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .planos-home :global(#plano-completo) { order: -1; }
-    .planos-home :global(#plano-essencial) { order: 0; }
-    .planos-home :global(#plano-correcao-assistida) { order: 1; }
-  }
-  @media (max-width: 760px) {
-    .planos-atalhos { gap: 0.45rem; margin-bottom: 1rem; }
-    .planos-atalhos__item { padding: 0.6rem 0.25rem; font-size: 0.78rem; }
-  }
   .home-contador-destaque { max-width: 860px; margin: 0 auto 1.6rem; padding: 1.6rem 1.4rem; border: 1px solid var(--ice-200); border-top: 4px solid var(--navy-900); border-radius: var(--radius-lg); background: var(--ice-50); }
   .home-contador-destaque h2 { color: var(--navy-900); }
   .home-contador-destaque .lead { margin-bottom: 0; }

@@ -14,6 +14,9 @@ export type Plano = {
   problema: string;
   voceSaiCom: string;
   paraQuemCurto: string;
+  situacaoEscolha: string;
+  entregasDono: [string, string, string];
+  notaCard?: string;
   indicadoPara: string;
   paraQuemE: string[];
   paraQuemNaoE: string[];
@@ -37,7 +40,14 @@ export const planos: Plano[] = [
       'Um primeiro retrato da operação fiscal, para enxergar sinais de risco e entender o que a Reforma Tributária exige da sua empresa.',
     problema: 'Você não sabe se está pagando imposto a mais ou correndo risco de multa.',
     voceSaiCom: 'Um primeiro retrato: onde estão os sinais de problema e o que olhar primeiro.',
-    paraQuemCurto: 'Quem quer um primeiro olhar antes de investir mais.',
+    paraQuemCurto: 'Para quem quer uma primeira checagem gastando menos.',
+    situacaoEscolha: 'Quero uma primeira checagem gastando menos',
+    entregasDono: [
+      'Um primeiro retrato de onde estão os sinais de problema.',
+      'Até 50 produtos que mais vendem conferidos no cadastro.',
+      'O que olhar primeiro, explicado em reunião de 30 minutos.',
+    ],
+    notaCard: 'Se subir de plano em até 30 dias, os R$ 990 são abatidos.',
     indicadoPara:
       'Empresas que querem um ponto de partida objetivo antes de investir em uma revisão mais profunda.',
     paraQuemE: [
@@ -77,7 +87,13 @@ export const planos: Plano[] = [
       'O plano central da Reforma: efeito estimado em preço, margem e caixa, cadastro pronto ou não para IBS e CBS, e a lista do que corrigir em 30, 60 e 90 dias — com os outros problemas conferidos junto.',
     problema: 'Você vende para outros estados e não sabe como ficam preço, cadastro e caixa em 2027.',
     voceSaiCom: 'Problemas por ordem de importância, efeito estimado no preço e no caixa e o que corrigir primeiro.',
-    paraQuemCurto: 'Operações interestaduais, ICMS-ST, DIFAL e créditos de PIS/COFINS.',
+    paraQuemCurto: 'Para Lucro Real ou Presumido que vende para outros estados e quer saber o impacto da Reforma.',
+    situacaoEscolha: 'Quero saber o impacto da Reforma na minha empresa',
+    entregasDono: [
+      'Quanto a Reforma pode mexer no preço e no caixa, com as contas mostradas.',
+      'Quais cadastros e créditos estão errados ou em risco.',
+      'O que corrigir primeiro, em lista de 30, 60 e 90 dias.',
+    ],
     indicadoPara:
       'Empresas do Lucro Real e Lucro Presumido, indústrias, distribuidoras, atacadistas, varejistas e e-commerces com operações interestaduais.',
     paraQuemE: [
@@ -111,12 +127,19 @@ export const planos: Plano[] = [
     id: 'correcao-assistida',
     nome: 'Completo + Correção Assistida',
     preco: 'A partir de R$ 3.900',
-    precoDetalhe: 'escopo definido após o diagnóstico',
+    precoDetalhe: 'valor final após o diagnóstico',
     resumo:
       'Tudo do Diagnóstico Completo, somado a um plano de correção priorizado, orientação à equipe e validação das alterações ao longo de 30 dias — para chegar em 2027 com cadastro e regras corrigidos e conferidos, não só diagnosticados.',
     problema: 'Você já sabe onde está o problema e quer chegar na virada de 2027 com tudo corrigido e conferido.',
     voceSaiCom: 'Plano de correção priorizado, orientação à equipe e validação das alterações por 30 dias.',
-    paraQuemCurto: 'Quem já sabe onde está o erro e precisa de correção orientada e validada.',
+    paraQuemCurto: 'Para quem já sabe o problema e quer corrigir com acompanhamento.',
+    situacaoEscolha: 'Já sei o problema e quero corrigir',
+    entregasDono: [
+      'Tudo do Diagnóstico Completo, sem começar do zero.',
+      'Plano de correção e regras de cadastro prontas para sua equipe aplicar.',
+      'Orientação à equipe e até duas conferências das correções em 30 dias.',
+    ],
+    notaCard: 'Valor final fechado por escrito após o diagnóstico, conforme o que será corrigido.',
     indicadoPara:
       'Empresas que, além de diagnosticar, precisam estruturar e validar a execução das correções com a própria equipe, contador ou fornecedor de ERP.',
     paraQuemE: [
