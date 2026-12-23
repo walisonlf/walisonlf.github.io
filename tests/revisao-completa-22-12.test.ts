@@ -29,3 +29,12 @@ test('revisão 22/12: pagamento, título e contador visíveis', () => {
   }
   assert.match(ler('src/config/planos.ts'), /metade no início e metade na entrega, com nota fiscal/);
 });
+
+test('pendências noite: radar editorial, planos consultoria/reforma, escopo corrige', () => {
+  const radar = ler('src/pages/radar-tributario/index.astro');
+  assert.match(radar, /Situação atual, em uma leitura só/);
+  assert.match(radar, /SUPERADO/);
+  assert.match(ler('src/pages/consultoria-fiscal.astro'), /Três caminhos, preço fechado/);
+  assert.match(ler('src/pages/reforma-tributaria.astro'), /Quanto custa saber o impacto/);
+  assert.match(ler('src/pages/index.astro'), /na Correção Assistida, corrige conferindo/);
+});
