@@ -293,6 +293,26 @@ export const relacionadosPorFerramenta: Record<
       },
     ],
   },
+  'consulta-iss': {
+    titulo: 'Para seguir depois da alíquota',
+    links: [
+      {
+        rotulo: 'Diagnóstico Reforma 2027',
+        href: '/diagnostico-reforma-2027/',
+        descricao: 'O ISS sai de cena na transição: veja como preço, crédito e caixa mudam.',
+      },
+      {
+        rotulo: 'Planos e preços da WLF',
+        href: '/servicos-e-planos/',
+        descricao: 'Diagnóstico com preço fechado para saber o impacto na sua empresa.',
+      },
+      {
+        rotulo: 'Fontes e tabelas oficiais',
+        href: '/fontes-e-tabelas/',
+        descricao: 'Origem, data e limitações das tabelas oficiais usadas no site.',
+      },
+    ],
+  },
   'consulta-cnae-ibge': {
     titulo: 'Para contextualizar a classificação CNAE',
     links: [

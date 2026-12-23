@@ -159,6 +159,24 @@ const porSlug: Record<string, FonteFerramenta[]> = {
       descricao: 'Página institucional do IBGE sobre a classificação CNAE.',
     },
   ],
+  'consulta-iss': [
+    {
+      nome: 'Portal da NFS-e — Alíquotas de ISSQN (extrato de 03/09/2026)',
+      url: 'https://www.gov.br/nfse/pt-br/biblioteca/aliquotas',
+      descricao:
+        'Arquivo oficial com as alíquotas de ISSQN cadastradas na plataforma nacional, por município e código de serviço. O extrato baixável traz 5.341 municípios.',
+    },
+    {
+      nome: 'Lei Complementar nº 116/2003 — lista de serviços do ISSQN',
+      url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm',
+      descricao: 'Lista de serviços tributáveis pelo ISSQN e regras gerais do imposto municipal.',
+    },
+    {
+      nome: 'Portal da NFS-e — página oficial do padrão nacional',
+      url: 'https://www.gov.br/nfse/pt-br',
+      descricao: 'Biblioteca, manuais e orientações oficiais da nota fiscal de serviço eletrônica nacional.',
+    },
+  ],
   'calendario-obrigacoes-fiscais': [
     {
       nome: 'Receita Federal — Agenda Tributária',

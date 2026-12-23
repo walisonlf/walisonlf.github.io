@@ -3,7 +3,9 @@ import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
 import { formatarData } from '../lib/format';
 
-// Notícia é importante: a home mostra as 3 notícias fiscais mais recentes
+// Notícia é importante: a home mostra as notícias fiscais mais recentes em
+// carrossel horizontal (sem autoplay): desktop 3 por vez com setas, celular
+// 1 card completo e parte do próximo, com swipe e scroll-snap.
 // reais do Radar, com data, fonte e resumo curto — nunca notícia inventada.
 // Relevância editorial recente vale mais que item informativo horas depois;
 // item superado por fato posterior perde peso, igual ao próprio Radar.
@@ -16,7 +18,7 @@ const pesoData = (n: Awaited<ReturnType<typeof getCollection<'noticias'>>>[numbe
   (SUPERADO.test(n.data.titulo ?? '') ? 10 * 24 * 60 * 60 * 1000 : 0);
 const noticias = (await getCollection('noticias'))
   .sort((a, b) => pesoData(b) - pesoData(a))
-  .slice(0, 3);
+  .slice(0, 6);
 const resumoCurto = (texto?: string) => {
   if (!texto) return '';
   const limpo = texto.replace(/\s+/g, ' ').trim();
@@ -34,7 +36,22 @@ const resumoCurto = (texto?: string) => {
       <p>O que mudou e pode mexer no preço, no crédito e no caixa da sua empresa.</p>
     </header>
 
-    <div class="radar-destaque__grade">
+    <div class="radar-destaque__carrossel">
+      <button
+        class="radar-destaque__seta radar-destaque__seta--anterior"
+        type="button"
+        aria-label="Notícias anteriores"
+        data-radar-anterior
+      >
+        <Icon name="arrow-right" size={18} />
+      </button>
+      <div
+        class="radar-destaque__trilha"
+        tabindex="0"
+        role="region"
+        aria-label="Carrossel de notícias: use as setas do teclado ou deslize"
+        data-radar-trilha
+      >
       {noticias.map((noticia) => (
         <a class="radar-destaque__card" href={`/radar-tributario/${noticia.id}/`}>
           <p class="radar-destaque__meta">
@@ -53,13 +70,59 @@ const resumoCurto = (texto?: string) => {
           </span>
         </a>
       ))}
+      </div>
+      <button
+        class="radar-destaque__seta radar-destaque__seta--proxima"
+        type="button"
+        aria-label="Próximas notícias"
+        data-radar-proxima
+      >
+        <Icon name="arrow-right" size={18} />
+      </button>
     </div>
+
+    <p class="radar-destaque__indicador" aria-live="polite" data-radar-indicador>
+      1 de {noticias.length}
+    </p>
 
     <a class="btn btn--outline radar-destaque__botao" href="/radar-tributario/">
       Ver mais no Radar Fiscal <Icon name="arrow-right" size={17} />
     </a>
   </div>
 </section>
+
+<script>
+  const trilha = document.querySelector<HTMLElement>('[data-radar-trilha]');
+  const indicador = document.querySelector<HTMLElement>('[data-radar-indicador]');
+  const anterior = document.querySelector<HTMLButtonElement>('[data-radar-anterior]');
+  const proxima = document.querySelector<HTMLButtonElement>('[data-radar-proxima]');
+
+  if (trilha) {
+    const cards = [...trilha.querySelectorAll<HTMLElement>('.radar-destaque__card')];
+    const passo = () => {
+      const card = cards[0];
+      if (!card) return trilha.clientWidth;
+      const gap = parseFloat(getComputedStyle(trilha).columnGap || '16');
+      return card.offsetWidth + gap;
+    };
+    const atualizarIndicador = () => {
+      if (!indicador || cards.length === 0) return;
+      const posicao = Math.min(
+        cards.length,
+        Math.max(1, Math.round(trilha.scrollLeft / passo()) + 1),
+      );
+      indicador.textContent = `${posicao} de ${cards.length}`;
+    };
+    anterior?.addEventListener('click', () =>
+      trilha.scrollBy({ left: -passo(), behavior: 'smooth' }),
+    );
+    proxima?.addEventListener('click', () =>
+      trilha.scrollBy({ left: passo(), behavior: 'smooth' }),
+    );
+    trilha.addEventListener('scroll', atualizarIndicador, { passive: true });
+    atualizarIndicador();
+  }
+</script>
 
 <style>
   .radar-destaque {
@@ -96,13 +159,78 @@ const resumoCurto = (texto?: string) => {
     line-height: 1.55;
   }
 
-  .radar-destaque__grade {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .radar-destaque__carrossel {
+    position: relative;
+  }
+
+  .radar-destaque__trilha {
+    display: flex;
     gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.25rem;
+  }
+
+  .radar-destaque__trilha::-webkit-scrollbar {
+    display: none;
+  }
+
+  .radar-destaque__trilha:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: 3px;
+  }
+
+  .radar-destaque__seta {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    transform: translateY(-50%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    background: rgba(7, 24, 46, 0.85);
+    color: var(--gold-300, #f2d98c);
+    cursor: pointer;
+  }
+
+  .radar-destaque__seta:hover {
+    border-color: var(--gold-500);
+  }
+
+  .radar-destaque__seta:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: 2px;
+  }
+
+  .radar-destaque__seta--anterior {
+    left: -0.6rem;
+  }
+
+  .radar-destaque__seta--anterior :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  .radar-destaque__seta--proxima {
+    right: -0.6rem;
+  }
+
+  .radar-destaque__indicador {
+    margin: 0.6rem 0 0;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.82rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-align: center;
   }
 
   .radar-destaque__card {
+    flex: 0 0 calc((100% - 2rem) / 3);
+    scroll-snap-align: start;
     display: flex;
     text-decoration: none;
     cursor: pointer;
@@ -174,12 +302,17 @@ const resumoCurto = (texto?: string) => {
       padding: 1.6rem 0;
     }
 
-    .radar-destaque__grade {
-      grid-template-columns: minmax(0, 1fr);
+    .radar-destaque__seta {
+      display: none;
+    }
+
+    .radar-destaque__trilha {
       gap: 0.75rem;
     }
 
+    /* Celular: 1 card completo e parte do próximo, convidando ao swipe. */
     .radar-destaque__card {
+      flex-basis: 86%;
       padding: 0.95rem 1rem;
     }
 

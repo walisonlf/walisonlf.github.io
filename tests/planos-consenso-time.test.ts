@@ -31,7 +31,9 @@ test('planos: padrão clássico de preços, sem seletor nem estado selecionado',
   assert.match(card, />\s*Recomendado\s*</);
   assert.match(card, /\.plano--destaque \{[^}]*background: var\(--navy-900\)/s);
   assert.match(card, /\.plano--destaque \{[^}]*margin-block: -0\.9rem/s);
-  assert.match(card, /@media \(max-width: 1023px\) \{\s*\.plano--destaque \{\s*order: -1;/);
+  assert.doesNotMatch(card, /order: -1/);
+  assert.match(card, /border: 2px solid var\(--gold-500\)/);
+  assert.match(ler('src/components/SecaoPlanos.astro'), /grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
 
   assert.match(card, /variante=\{plano\.recomendado \? 'gold' : 'outline'\}/);
   assert.match(planos, /cta: 'Quero o Diagnóstico Essencial'/);
@@ -76,7 +78,13 @@ test('planos: alvos de toque e Radar em destaque na home', () => {
 
   const radar = ler('src/components/RadarDestaqueHome.astro');
   assert.match(radar, /getCollection\('noticias'\)/);
-  assert.match(radar, /\.slice\(0, 3\)/);
+  assert.match(radar, /\.slice\(0, 6\)/);
+  assert.match(radar, /scroll-snap-type: x mandatory/);
+  assert.match(radar, /scroll-snap-align: start/);
+  assert.match(radar, /overflow-x: auto/);
+  assert.match(radar, /flex-basis: 86%/);
+  assert.match(radar, /data-radar-indicador/);
+  assert.doesNotMatch(radar, /setInterval/);
   assert.match(radar, /noticia\.data\.titulo/);
   assert.match(radar, /noticia\.data\.fonte/);
   assert.match(radar, /Ver mais no Radar Fiscal/);
