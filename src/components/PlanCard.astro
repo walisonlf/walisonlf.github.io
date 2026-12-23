@@ -9,11 +9,16 @@ interface Props {
 }
 
 const { plano, compacto = false } = Astro.props;
-const lista = compacto ? plano.inclui.slice(0, 4) : plano.inclui;
-const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
 ---
 
-<article id={`plano-${plano.id}`} class:list={['plano', { 'plano--destaque': plano.recomendado }]}>
+<article
+  id={`plano-${plano.id}`}
+  tabindex="0"
+  data-plano-card={plano.id}
+  aria-label={`Selecionar o plano ${plano.nome}`}
+  class:list={['plano', { 'plano--destaque': plano.recomendado }]}
+>
+  <span class="plano__selecionado" aria-hidden="true">✓ Plano selecionado</span>
   {plano.recomendado && (
     <div class="plano__selo">
       <Icon name="star" size={14} />
@@ -21,30 +26,26 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
     </div>
   )}
 
-  <header class="plano__cabecalho">
+  <div class="plano__corpo">
     <h3 class="plano__nome">{plano.nome}</h3>
-    {plano.motivoRecomendado && <p class="plano__motivo">{plano.motivoRecomendado}</p>}
-    {compacto ? (
-      <>
-        <p class="plano__problema">{plano.problema}</p>
-        <p class="plano__sai-com"><strong>Você sai com:</strong> {plano.voceSaiCom}</p>
-      </>
-    ) : (
-      <p class="plano__resumo">{plano.resumo}</p>
-    )}
+    <p class="plano__para-quem">{plano.paraQuemCurto}</p>
+
     <div class="plano__preco">
       <span class="plano__valor">{plano.preco}</span>
       <span class="plano__detalhe">{plano.precoDetalhe}</span>
     </div>
     <p class="plano__prazo">
       <Icon name="clock" size={15} />
-      {plano.prazo}
+      <span>{plano.prazo}</span>
     </p>
-    {plano.criterioValorFinal && <p class="plano__criterio">{plano.criterioValorFinal}</p>}
-  </header>
+    {plano.notaCard && <p class="plano__nota">{plano.notaCard}</p>}
 
-  {compacto ? (
-    <div class="plano__corpo plano__corpo--compacto">
+    <p class="plano__rotulo">Você recebe</p>
+    <ul class="check-list plano__entregas">
+      {plano.entregasDono.map((item) => <li>{item}</li>)}
+    </ul>
+
+    <div class="plano__acao">
       <CTAWhatsApp
         contexto={plano.contextoWhatsApp}
         rotulo={plano.cta}
@@ -52,68 +53,52 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
         bloco
       />
       <p class="plano__micro">Sem compromisso · resposta em horário comercial</p>
-      <p class="plano__micro">Pix: metade no início, metade na entrega · com nota fiscal</p>
-      <p class="plano__para-quem"><strong>Para quem é:</strong> {plano.paraQuemCurto}</p>
-      <details class="plano__detalhes">
-        <summary>Ver o que entra</summary>
+    </div>
+
+    <details class="plano__detalhes">
+      <summary>Ver detalhes do escopo</summary>
+      <div class="plano__detalhes-corpo">
+        <p class="plano__rotulo">Tudo que entra</p>
         <ul class="check-list plano__lista">
           {plano.inclui.map((item) => <li>{item}</li>)}
         </ul>
-        <a class="link-arrow plano__escopo" href={`/servicos-e-planos#plano-${plano.id}`}>
-          Ver escopo completo, limites e condições
-        </a>
-      </details>
-    </div>
-  ) : (
-    <>
-      <div class="plano__corpo">
-        <div class="plano__perfil">
-          <p class="plano__rotulo">Para quem é</p>
-          <ul class="check-list plano__perfil-lista">
-            {paraQuemE.map((item) => <li>{item}</li>)}
-          </ul>
-          <p class="plano__rotulo plano__rotulo--nao">Para quem não é</p>
-          <ul class="check-list check-list--x plano__perfil-lista">
-            {plano.paraQuemNaoE.map((item) => <li>{item}</li>)}
-          </ul>
-        </div>
-        <p class="plano__rotulo">Você recebe</p>
+
+        <p class="plano__rotulo">Para quem é</p>
         <ul class="check-list plano__lista">
-          {lista.map((item) => <li>{item}</li>)}
+          {plano.paraQuemE.map((item) => <li>{item}</li>)}
         </ul>
+
+        <p class="plano__rotulo">Para quem não é</p>
+        <ul class="check-list check-list--x plano__lista">
+          {plano.paraQuemNaoE.map((item) => <li>{item}</li>)}
+        </ul>
+
         {plano.naoInclui.length > 0 && (
-          <details class="plano__fora">
-            <summary>O que não está incluído</summary>
-            <ul class="check-list check-list--x">
+          <>
+            <p class="plano__rotulo">O que não está incluído</p>
+            <ul class="check-list check-list--x plano__lista">
               {plano.naoInclui.map((item) => <li>{item}</li>)}
             </ul>
-          </details>
+          </>
         )}
-        <dl class="plano__meta">
-          <div>
-            <dt><Icon name="target" size={15} /> Indicado para</dt>
-            <dd>{plano.indicadoPara}</dd>
-          </div>
-        </dl>
+
+        <p class="plano__indicado"><strong>Indicado para:</strong> {plano.indicadoPara}</p>
+        {plano.criterioValorFinal && <p class="plano__indicado">{plano.criterioValorFinal}</p>}
+        {compacto && (
+          <a class="link-arrow plano__escopo" href={`/servicos-e-planos#plano-${plano.id}`}>
+            Comparar escopo, prazos e condições
+          </a>
+        )}
       </div>
-      <footer class="plano__rodape">
-        <CTAWhatsApp
-          contexto={plano.contextoWhatsApp}
-          rotulo={plano.cta}
-          variante="primary"
-          bloco
-        />
-        <p class="plano__micro">Sem compromisso · resposta em horário comercial</p>
-      <p class="plano__micro">Pix: metade no início, metade na entrega · com nota fiscal</p>
-      </footer>
-    </>
-  )}
+    </details>
+  </div>
 </article>
 
 <style>
   .plano {
     position: relative;
     scroll-margin-top: calc(var(--header-h) + 1rem);
+    scroll-margin-bottom: 6.5rem;
     display: flex;
     flex-direction: column;
     background: var(--white);
@@ -121,7 +106,31 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
-    transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+
+  .plano:active {
+    transform: scale(0.995);
+  }
+
+  .plano__selecionado {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    background: var(--navy-900);
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 0.55rem 1rem;
+  }
+
+  .plano--selecionado .plano__selecionado {
+    display: flex;
   }
 
   .plano:hover {
@@ -130,7 +139,19 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
 
   .plano--destaque {
     border: 1px solid var(--gold-500);
-    box-shadow: var(--shadow-sm);
+  }
+
+  .plano:target,
+  .plano--selecionado {
+    border-color: var(--navy-900);
+    outline: 3px solid var(--gold-500);
+    outline-offset: 3px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .plano:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: 3px;
   }
 
   .plano__selo {
@@ -148,36 +169,40 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
     padding: 0.5rem 1rem;
   }
 
-  .plano__cabecalho {
-    padding: 1.75rem 1.65rem 1.25rem;
-    border-bottom: 1px solid var(--ice-100);
+  .plano__corpo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 1.5rem 1.5rem 1.25rem;
   }
 
   .plano__nome {
     font-size: 1.2rem;
-    margin-bottom: 0.5rem;
     line-height: 1.25;
+    margin: 0 0 0.45rem;
   }
 
-  .plano__resumo {
-    font-size: 0.93rem;
+  .plano__para-quem {
+    min-height: 3.1em;
+    margin: 0 0 1rem;
     color: var(--ink-600);
-    line-height: 1.6;
-    margin-bottom: 1.2rem;
+    font-size: 0.93rem;
+    line-height: 1.55;
   }
 
   .plano__preco {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: 0.35rem 0.55rem;
   }
 
   .plano__valor {
     font-family: var(--font-display);
-    font-size: clamp(1.6rem, 1.1vw + 1.35rem, 1.95rem);
+    font-size: clamp(1.85rem, 1.2vw + 1.55rem, 2.2rem);
     font-weight: 800;
     letter-spacing: -0.03em;
+    line-height: 1.05;
     color: var(--navy-900);
   }
 
@@ -186,186 +211,143 @@ const paraQuemE = compacto ? plano.paraQuemE.slice(0, 1) : plano.paraQuemE;
     color: var(--ink-500);
   }
 
-  .plano__corpo {
-    padding: 1.35rem 1.65rem;
-    flex: 1;
+  .plano__prazo {
+    display: flex;
+    gap: 0.4rem;
+    align-items: flex-start;
+    margin: 0.55rem 0 0;
+    color: var(--ink-600);
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+
+  .plano__prazo svg {
+    flex: none;
+    margin-top: 0.12rem;
+    color: var(--navy-800, #102c4d);
+  }
+
+  .plano__nota {
+    margin: 0.65rem 0 0;
+    padding: 0.65rem 0.75rem;
+    border-left: 3px solid var(--gold-500);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--ice-50, #f7f9fc);
+    color: var(--navy-800);
+    font-size: 0.85rem;
+    font-weight: 650;
+    line-height: 1.5;
   }
 
   .plano__rotulo {
+    margin: 1.15rem 0 0.55rem;
+    color: var(--ink-500);
     font-family: var(--font-display);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--ink-500);
-    margin-bottom: 0.55rem;
   }
 
-  .plano__perfil {
-    border: 1px solid var(--ice-200);
-    background: var(--ice-50, #f7f9fc);
-    border-radius: 12px;
-    padding: 0.9rem 1rem 0.95rem;
-    margin-bottom: 1.1rem;
-  }
-
-  .plano__perfil .plano__rotulo {
-    margin-bottom: 0.4rem;
-    color: var(--navy-700);
-  }
-
-  .plano__perfil .plano__rotulo--nao {
-    margin-top: 0.7rem;
-    color: var(--ink-500);
-  }
-
-  .plano__perfil-lista {
-    margin: 0 0 0.1rem;
-  }
-
-  .plano__perfil-lista li {
-    font-size: 0.82rem;
-    line-height: 1.45;
-    margin-bottom: 0.35rem;
-    color: var(--ink-600);
-  }
-
+  .plano__entregas,
   .plano__lista {
-    margin-bottom: 0.9rem;
+    margin: 0;
+  }
+
+  .plano__entregas li {
+    margin-bottom: 0.55rem;
+    color: var(--ink-700, var(--ink-600));
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .plano__acao {
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    padding-top: 1.15rem;
+  }
+
+  .plano__acao :global(.btn) {
+    min-height: 52px;
+    width: 100%;
+  }
+
+  .plano__micro {
+    margin: 0.55rem 0 0;
+    color: var(--ink-500);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    text-align: center;
+  }
+
+  .plano__detalhes {
+    margin-top: 0.65rem;
+    border-top: 1px solid var(--ice-100);
+  }
+
+  .plano__detalhes summary {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    cursor: pointer;
+    color: var(--navy-700);
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .plano__detalhes-corpo {
+    padding-bottom: 0.5rem;
+  }
+
+  .plano__detalhes .plano__rotulo:first-child {
+    margin-top: 0.35rem;
   }
 
   .plano__lista li {
-    font-size: 0.9rem;
-    line-height: 1.5;
-    margin-bottom: 0.55rem;
-  }
-
-  .plano__mais {
-    display: block;
-    font-size: 0.84rem;
-    line-height: 1.5;
-    color: var(--navy-700);
-    font-weight: 600;
-    background: var(--ice-50, #f7f9fc);
-    border: 1px solid var(--ice-200);
-    border-left: 3px solid var(--gold-500);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    padding: 0.65rem 0.75rem;
-    margin: 0.25rem 0 0.9rem;
-  }
-
-  .plano__prazo {
-    display: flex;
-    gap: 0.4rem;
-    align-items: flex-start;
-    font-size: 0.82rem;
-    line-height: 1.5;
+    margin-bottom: 0.45rem;
     color: var(--ink-600);
-    margin: 0.2rem 0 0.8rem;
+    font-size: 0.86rem;
+    line-height: 1.5;
   }
 
-  .plano__prazo svg {
-    color: var(--navy-800, #102c4d);
-    flex: none;
-    margin-top: 0.12rem;
+  .plano__indicado {
+    margin: 0.9rem 0 0;
+    color: var(--ink-600);
+    font-size: 0.85rem;
+    line-height: 1.55;
   }
 
   .plano__escopo {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
+    min-height: 48px;
+    margin-top: 0.45rem;
     font-size: 0.85rem;
-    margin-bottom: 0.45rem;
-  }
-
-  .plano__motivo { font-size: 0.88rem; line-height: 1.5; color: var(--navy-700); margin-bottom: 0.7rem; }
-  .plano__criterio { font-size: 0.84rem; line-height: 1.55; color: var(--ink-600); margin: 0.35rem 0 0; }
-  .plano__micro { font-size: 0.8rem; line-height: 1.45; color: var(--ink-500); text-align: center; margin: 0.55rem 0 0; }
-  .plano__problema { font-size: 0.95rem; color: var(--ink-600); line-height: 1.55; margin-bottom: 0.6rem; }
-  .plano__sai-com { font-size: 0.92rem; line-height: 1.55; color: var(--navy-900); margin-bottom: 1rem; }
-  .plano__para-quem { font-size: 0.88rem; line-height: 1.55; color: var(--ink-600); margin: 0.9rem 0 0.4rem; }
-  .plano__corpo--compacto { padding-top: 1.1rem; }
-  .plano__detalhes { border-top: 1px solid var(--ice-100); margin: 0.2rem 0 0.8rem; }
-  .plano__detalhes summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 0.86rem; font-weight: 700; color: var(--navy-700); }
-  .plano__fora {
-    border-top: 1px solid var(--ice-100);
-    padding-top: 0.9rem;
-    margin-top: 0.9rem;
-  }
-
-  .plano__fora summary {
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--ink-600);
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-  }
-
-  .plano__fora ul {
-    margin-top: 0.6rem;
-  }
-
-  .plano__fora li {
-    font-size: 0.85rem;
-    color: var(--ink-500);
-  }
-
-  .plano__meta {
-    display: grid;
-    gap: 0.8rem;
-    margin: 1rem 0 0;
-    border-top: 1px solid var(--ice-100);
-    padding-top: 1rem;
-  }
-
-  .plano__meta dt {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-display);
-    font-size: 0.78rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--navy-700);
-    margin-bottom: 0.15rem;
-  }
-
-  .plano__meta dd {
-    margin: 0;
-    font-size: 0.85rem;
-    color: var(--ink-600);
-    line-height: 1.55;
-  }
-
-  .plano__rodape {
-    padding: 0 1.65rem 1.65rem;
   }
 
   @media (max-width: 640px) {
-    .plano__cabecalho {
-      padding: 1.35rem 1.15rem 1.1rem;
-    }
-
     .plano__corpo {
-      padding: 1.1rem 1.15rem;
+      padding: 1.25rem 1.15rem 1.1rem;
     }
 
-    .plano__rodape {
-      padding: 0 1.15rem 1.25rem;
+    .plano__nome {
+      font-size: 1.12rem;
     }
 
-    .plano__resumo { margin-bottom: 0.85rem; }
-    .plano__nome { font-size: 1.12rem; }
-    .plano__problema, .plano__sai-com { font-size: 0.9rem; }
-    .plano__corpo--compacto { padding-top: 0.9rem; }
-    .plano__corpo--compacto :global(.btn) { font-size: 0.92rem; padding-inline: 0.8rem; white-space: nowrap; }
-    .plano__lista li { margin-bottom: 0.4rem; }
+    .plano__para-quem {
+      min-height: 0;
+    }
+
     .plano__valor {
-      font-size: clamp(1.55rem, 7vw, 1.85rem);
+      font-size: clamp(1.75rem, 8vw, 2.05rem);
       overflow-wrap: anywhere;
+    }
+
+    .plano__acao :global(.btn) {
+      padding-inline: 0.8rem;
+      font-size: 0.92rem;
+      white-space: nowrap;
     }
   }
 </style>

@@ -9,7 +9,7 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8').repla
 
 test('pagamento Pix metade/metade com nota nas páginas de compra', () => {
   const superficies = [
-    'src/components/PlanCard.astro',
+    'src/components/PagamentoPix.astro',
     'src/config/planos.ts',
     'src/data/faq.ts',
     'src/data/consultoria.ts',
@@ -32,3 +32,10 @@ test('pagamento Pix metade/metade com nota nas páginas de compra', () => {
 });
 
 // Condição decidida por Walison em 2026-12-22.
+
+test('Pix uma vez abaixo dos cards, sem repetir em cada card', () => {
+  assert.doesNotMatch(ler('src/components/PlanCard.astro'), /Pix: metade/);
+  const secao = ler('src/components/SecaoPlanos.astro');
+  assert.equal((secao.match(/<PagamentoPix \/>/g) ?? []).length, 1);
+  assert.ok(secao.indexOf('secao-planos__grade') < secao.indexOf('<PagamentoPix />'));
+});

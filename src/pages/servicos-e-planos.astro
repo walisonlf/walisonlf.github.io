@@ -2,15 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import PlanCard from '../components/PlanCard.astro';
+import SecaoPlanos from '../components/SecaoPlanos.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import FAQ from '../components/FAQ.astro';
 import CTABand from '../components/CTABand.astro';
 import QuizPlano from '../components/QuizPlano.astro';
 import EntregaveisPreview from '../components/EntregaveisPreview.astro';
-import PagamentoPix from '../components/PagamentoPix.astro';
 import {
-  planos,
   condicoesComerciais,
   responsabilidadesCorrecao,
   foraDoEscopo,
@@ -18,12 +16,6 @@ import {
   perguntasPlanos,
 } from '../config/planos';
 
-// Reforma como gargalo central: Completo primeiro, Essencial como porta de
-// entrada menor e Correção como continuidade (ordem só de exibição nesta página).
-const ordemPlanos = ['completo', 'essencial', 'correcao-assistida'];
-const planosOrdenados = [...planos].sort(
-  (a, b) => ordemPlanos.indexOf(a.id) - ordemPlanos.indexOf(b.id),
-);
 
 function rotuloValor(valor: string | boolean): string {
   if (valor === true) return 'Incluído';
@@ -50,7 +42,7 @@ const faqJsonLd = {
   <PageHero
     eyebrow="Serviços e planos · Reforma 2027"
     titulo="Quanto custa saber como a Reforma bate na sua empresa — e o que corrigir primeiro?"
-    lead="Completo Reforma 2027 R$ 2.200, o plano central: impacto em preço, crédito, caixa e cadastro, com os outros problemas conferidos junto · Essencial R$ 990, o primeiro olhar · Correção Assistida a partir de R$ 3.900, para chegar em 2027 corrigido e conferido. Preço fechado antes de começar; Pix: metade no início, metade na entrega, com nota fiscal."
+    lead="Preço fechado, escopo claro. Escolha por onde começar: Completo Reforma 2027 R$ 2.200, Essencial R$ 990 ou Correção Assistida a partir de R$ 3.900."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Serviços e Planos' }]}
     meta={[
@@ -83,56 +75,16 @@ const faqJsonLd = {
     </ul>
   </PageHero>
 
-  <section class="section" id="planos">
-    <div class="container">
-      <header class="section-header section-header--center">
-        <span class="eyebrow">Planos</span>
-        <h2>Completo Reforma 2027 primeiro: é o plano do gargalo de agora.</h2>
-        <p class="lead">
-          Quem chegou por causa de 2027 começa pelo Completo. O Essencial é a porta de entrada
-          menor; a Correção Assistida é a continuidade até a virada. Os valores valem para o
-          escopo descrito e a contratação é precedida de conversa para confirmar se o plano faz
-          sentido para a operação.
-        </p>
-      </header>
-
-      <div class="grid grid-3 planos-grade">
-        {planosOrdenados.map((plano) => <PlanCard plano={plano} />)}
-      </div>
-
-      <p class="planos-confianca">
-        Responsável técnico: Walison Leopoldino Ferreira · CRC ativo MG-132497/O · 15+ anos de
-        experiência fiscal. Processo e entregável definidos antes de começar; informações da
-        empresa tratadas com confidencialidade.
+  <SecaoPlanos>
+    <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
+      <Icon name="info" size={20} />
+      <p>
+        <strong>Escopo, não promessa.</strong> Os diagnósticos identificam riscos, oportunidades e
+        impactos estimados. Nenhum plano garante redução de carga tributária, classificação fiscal
+        definitiva ou resultado financeiro.
       </p>
-
-      <div class="aviso aviso--neutral" role="note" style="margin-top: 1.5rem;">
-        <Icon name="check-circle" size={20} />
-        <p>
-          <strong>Pagamento por Pix, com nota fiscal:</strong> metade no início e metade na
-          entrega. A proposta é fechada por escrito antes de começar, com preço, prazo, escopo
-          e contrato.
-        </p>
-      </div>
-
-      <div class="aviso aviso--gold" role="note" style="margin-top: 0.9rem;">
-        <Icon name="check-circle" size={20} />
-        <p>
-          <strong>Abatimento visível:</strong> os R$ 990 do Diagnóstico Essencial são abatidos
-          integralmente se você contratar o Completo ou a Correção Assistida em até 30 dias.
-        </p>
-      </div>
-
-      <div class="aviso aviso--neutral" role="note" style="margin-top: 0.9rem;">
-        <Icon name="info" size={20} />
-        <p>
-          <strong>Escopo, não promessa.</strong> Os diagnósticos identificam riscos, oportunidades e
-          impactos estimados. Nenhum plano garante redução de carga tributária, classificação fiscal
-          definitiva ou resultado financeiro.
-        </p>
-      </div>
     </div>
-  </section>
+  </SecaoPlanos>
 
   <QuizPlano tituloSecao="Em dúvida? Responda três perguntas e veja o plano indicado." />
 
@@ -228,7 +180,6 @@ const faqJsonLd = {
         ))}
       </div>
 
-      <PagamentoPix />
 
       <div class="split split--2" style="margin-top: 1.5rem;">
         <article class="card card--gold-top">
@@ -376,10 +327,6 @@ const faqJsonLd = {
       display: block;
       margin: 0 0 0.55rem;
     }
-  }
-
-  .planos-grade {
-    align-items: stretch;
   }
 
   .passos-plano {

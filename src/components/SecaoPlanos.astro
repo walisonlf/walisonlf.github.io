@@ -1,0 +1,240 @@
+---
+import Icon from './Icon.astro';
+import PagamentoPix from './PagamentoPix.astro';
+import PlanCard from './PlanCard.astro';
+import { planos } from '../config/planos';
+
+interface Props {
+  compacto?: boolean;
+  mostrarComparacao?: boolean;
+}
+
+const { compacto = false, mostrarComparacao = false } = Astro.props;
+
+// Consenso do time (4/4): Completo recomendado primeiro, Essencial como
+// primeira checagem e Correção para quem já sabe o problema.
+const ordemPlanos = ['completo', 'essencial', 'correcao-assistida'];
+const planosOrdenados = [...planos].sort(
+  (a, b) => ordemPlanos.indexOf(a.id) - ordemPlanos.indexOf(b.id),
+);
+---
+
+<section class="section secao-planos" id="planos">
+  <div class="container">
+    <header class="section-header section-header--center secao-planos__cabecalho">
+      <span class="eyebrow">Diagnósticos e planos</span>
+      <h2>A Reforma chegou. Sua empresa está pronta?</h2>
+      <p class="lead">Preço fechado, escopo claro. Escolha por onde começar.</p>
+    </header>
+
+    <nav class="secao-planos__escolha" aria-label="Escolha o plano pela sua situação">
+      {planosOrdenados.map((plano) => (
+        <a
+          href={`#plano-${plano.id}`}
+          data-plano-escolha={plano.id}
+          aria-current={plano.recomendado ? 'true' : undefined}
+          class:list={['secao-planos__situacao', { 'secao-planos__situacao--destaque': plano.recomendado, 'is-selecionado': plano.recomendado }]}
+        >
+          <span>{plano.situacaoEscolha}</span>
+          <strong>
+            {plano.nome.replace('Diagnóstico ', '')}
+            {plano.recomendado ? ' ★' : ''} · {plano.preco}
+          </strong>
+        </a>
+      ))}
+    </nav>
+
+    <div class="secao-planos__grade">
+      {planosOrdenados.map((plano) => <PlanCard plano={plano} compacto={compacto} />)}
+    </div>
+
+    <p class="secao-planos__confianca">
+      Responsável técnico: Walison Leopoldino Ferreira · CRC ativo MG-132497/O · 15+ anos de
+      experiência fiscal. Processo e entregável definidos antes de começar; informações da
+      empresa tratadas com confidencialidade, sem promessa de economia.
+    </p>
+
+    <PagamentoPix />
+
+    {mostrarComparacao && (
+      <div class="secao-planos__comparacao">
+        <a class="btn btn--outline" href="/servicos-e-planos/">
+          Comparar escopo, prazos e condições <Icon name="arrow-right" size={16} />
+        </a>
+      </div>
+    )}
+
+    <slot />
+  </div>
+</section>
+
+<script>
+  const escolhas = document.querySelectorAll<HTMLAnchorElement>('[data-plano-escolha]');
+
+  function marcarSelecionado(id: string) {
+    escolhas.forEach((escolha) => {
+      const selecionado = escolha.dataset.planoEscolha === id;
+      escolha.classList.toggle('is-selecionado', selecionado);
+      if (selecionado) escolha.setAttribute('aria-current', 'true');
+      else escolha.removeAttribute('aria-current');
+    });
+    document.querySelectorAll<HTMLElement>('.plano').forEach((card) => {
+      card.classList.toggle('plano--selecionado', card.id === `plano-${id}`);
+    });
+  }
+
+  escolhas.forEach((escolha) => {
+    escolha.addEventListener('click', (evento) => {
+      const id = escolha.dataset.planoEscolha;
+      if (!id) return;
+      const card = document.getElementById(`plano-${id}`);
+      if (!card) return;
+      evento.preventDefault();
+      marcarSelecionado(id);
+      history.pushState(null, '', `#plano-${id}`);
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.focus({ preventScroll: true });
+    });
+  });
+
+  // Card inteiro selecionável: tocar em qualquer parte destaca o plano,
+  // sem atrapalhar WhatsApp, links e "Ver detalhes" internos.
+  document.querySelectorAll<HTMLElement>('[data-plano-card]').forEach((card) => {
+    const selecionar = () => {
+      const id = card.dataset.planoCard;
+      if (!id) return;
+      marcarSelecionado(id);
+      history.pushState(null, '', `#plano-${id}`);
+    };
+    card.addEventListener('click', (evento) => {
+      const alvo = evento.target as HTMLElement;
+      if (alvo.closest('a, button, summary, details, input, select, textarea, label')) return;
+      selecionar();
+    });
+    card.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Enter' && evento.key !== ' ') return;
+      if ((evento.target as HTMLElement) !== card) return;
+      evento.preventDefault();
+      selecionar();
+    });
+  });
+
+  const idInicial = window.location.hash.replace('#plano-', '');
+  if (idInicial && document.getElementById(`plano-${idInicial}`)) marcarSelecionado(idInicial);
+  window.addEventListener('hashchange', () => {
+    const id = window.location.hash.replace('#plano-', '');
+    if (id && document.getElementById(`plano-${id}`)) marcarSelecionado(id);
+  });
+</script>
+
+<style>
+  .secao-planos__cabecalho {
+    margin-bottom: 1.35rem;
+  }
+
+  .secao-planos__cabecalho .lead {
+    margin-bottom: 0;
+  }
+
+  .secao-planos__escolha {
+    display: grid;
+    gap: 0.65rem;
+    max-width: 920px;
+    margin: 0 auto 1.35rem;
+  }
+
+  .secao-planos__situacao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 64px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--ice-200);
+    border-radius: 14px;
+    background: var(--white);
+    color: var(--ink-700, var(--ink-600));
+    text-decoration: none;
+    line-height: 1.4;
+  }
+
+  .secao-planos__situacao:hover {
+    border-color: var(--navy-700);
+  }
+
+  .secao-planos__situacao:active {
+    transform: scale(0.99);
+  }
+
+  .secao-planos__situacao:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: 3px;
+  }
+
+  .secao-planos__situacao.is-selecionado {
+    border: 2px solid var(--navy-900);
+    background: var(--navy-900);
+    color: #fff;
+    box-shadow: var(--shadow-md);
+  }
+
+  .secao-planos__situacao.is-selecionado strong {
+    color: var(--gold-300, #f2d98c);
+  }
+
+  .secao-planos__situacao strong {
+    flex: none;
+    color: var(--navy-900);
+    text-align: right;
+  }
+
+  .secao-planos__situacao--destaque {
+    border-color: var(--gold-500);
+    background: rgba(201, 165, 72, 0.1);
+  }
+
+  .secao-planos__grade {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+
+  .secao-planos__confianca {
+    max-width: 860px;
+    margin: 1.4rem auto 0;
+    color: var(--ink-600);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .secao-planos__comparacao {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 1023px) {
+    .secao-planos__grade {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .secao-planos__situacao {
+      align-items: flex-start;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.25rem;
+      min-height: 72px;
+      padding: 0.9rem 1rem;
+      font-size: 1rem;
+    }
+
+    .secao-planos__situacao strong {
+      text-align: left;
+    }
+  }
+</style>

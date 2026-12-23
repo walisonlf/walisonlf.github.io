@@ -13,14 +13,15 @@ test('revisão 22/12: pagamento, título e contador visíveis', () => {
   assert.match(home, /Pix, metade no início e metade/);
   assert.match(home, /Já tem contador\? Ótimo\. A WLF não substitui o seu contador\./);
   // Bloco do contador logo após os planos, antes das ferramentas.
-  assert.ok(home.indexOf('id="planos"') < home.indexOf('Já tem contador?'));
+  assert.ok(home.indexOf('<SecaoPlanos') < home.indexOf('Já tem contador?'));
   assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Conteúdo e ferramentas'));
   // Destaque próprio, fora do FAQ.
   assert.match(home, /id="ja-tem-contador"/);
   assert.match(home, /home-contador-destaque/);
   assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Dúvidas frequentes'));
+  assert.match(ler('src/pages/servicos-e-planos.astro'), /<SecaoPlanos>/);
+  assert.match(ler('src/components/SecaoPlanos.astro'), /<PagamentoPix \/>/);
   for (const pagina of [
-    'src/pages/servicos-e-planos.astro',
     'src/pages/diagnostico-reforma-2027.astro',
     'src/pages/consultoria-fiscal.astro',
   ]) {
