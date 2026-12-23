@@ -137,6 +137,9 @@ const ehFerramenta = ferramentas.some((ferramenta) => `/ferramentas/${ferramenta
 const ehNoticiaRadar =
   /^\/radar-tributario\/[^/]+$/.test(caminhoAtual) && !caminhoAtual.endsWith('/reuniao');
 const mostrarCompartilhar = Boolean(guiaAtual) || ehFerramenta || ehNoticiaRadar;
+// Velocidade celular (23/12/2026): o script de salvar do Radar só entra
+// nas páginas do Radar; fora dele era JS baixado e executado sem uso.
+const ehRadar = caminhoAtual === '/radar-tributario' || ehNoticiaRadar;
 const urlAtual = `${site.url}${caminhoAtual}/`;
 ---
 
@@ -181,7 +184,7 @@ const urlAtual = `${site.url}${caminhoAtual}/`;
     />
     <slot name="head" />
     <meta name="google-site-verification" content="clTalc6AswWFJTPr9ZgJhY9RthqZ00EmFMBeavtUjw4" />
-    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7513c0f8303c4cf9b174be2cb2c2fad0"}'></script>
+    <!-- Medição de visitas (Cloudflare Web Analytics) carregada em tempo ocioso no fim do body: fora do caminho crítico do celular. -->
   </head>
   <body class={bodyClass}>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo principal</a>
@@ -217,7 +220,22 @@ const urlAtual = `${site.url}${caminhoAtual}/`;
     <Footer />
     <WhatsAppFlutuante />
     <VLibras />
-    <RadarSalvarScript />
+    {ehRadar && <RadarSalvarScript />}
+    <script is:inline>
+      // Visitas: beacon só depois do load, em tempo ocioso (medição agregada,
+      // sem cookies). Não disputa rede/CPU com a primeira tela no celular.
+      window.addEventListener('load', () => {
+        const carregarBeacon = () => {
+          const s = document.createElement('script');
+          s.defer = true;
+          s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+          s.dataset.cfBeacon = '{"token": "7513c0f8303c4cf9b174be2cb2c2fad0"}';
+          document.body.appendChild(s);
+        };
+        if ('requestIdleCallback' in window) requestIdleCallback(carregarBeacon, { timeout: 4000 });
+        else setTimeout(carregarBeacon, 1500);
+      });
+    </script>
     <script is:inline>
       // PWA leve: registra o service worker conservador (páginas sempre da
       // rede; cache só de assets com hash e da página offline). Falha de
