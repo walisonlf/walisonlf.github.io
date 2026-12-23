@@ -12,19 +12,19 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('polimento: hero da home com promessa direta, autoridade e um próximo passo', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Reforma 2027: seu preço, crédito e caixa estão prontos\?/);
-  assert.match(home, /mostra como o IBS e a CBS mexem no preço, no crédito e no caixa/);
+  assert.match(home, /Sua empresa pode estar pagando imposto a mais ou acumulando riscos fiscais/);
+  assert.match(home, /investiga sua operação para descobrir onde está o problema, por que ele acontece/);
   assert.match(home, /Lucro Real e do Lucro Presumido/);
   assert.match(home, /sem promessa de economia/);
   assert.match(home, /CRC MG-132497\/O/);
   assert.match(home, /15\+ anos/);
   assert.match(home, /fontes oficiais/);
-  assert.match(home, /Quero saber o impacto da Reforma/);
+  assert.match(home, /Quero identificar os riscos da minha empresa/);
   assert.match(home, /Ver planos e preços/);
   // Sem terceiro caminho competindo no hero.
   assert.doesNotMatch(home, /home-hero-clean__atalho/);
   // O que a pessoa recebe, dito no painel e nos cards.
-  assert.match(home, /Você sai sabendo como a Reforma bate no seu preço, no seu caixa e no seu cadastro/);
+  assert.match(home, /Você entende onde está o problema, por que ele acontece e qual é o próximo passo/);
   assert.match(home, /Os outros problemas, conferidos junto/);
   assert.ok((home.match(/Você sai com:/g) ?? []).length >= 3);
 });
