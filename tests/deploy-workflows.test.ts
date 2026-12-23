@@ -55,11 +55,14 @@ test('cCredPres: atualização monitorada é somente leitura e não publica snap
   assert.doesNotMatch(workflow, /contents: write|pull-requests: write|create-pull-request|git push|--apply/);
 });
 
-test('saúde do Radar: monitoramento independente é somente leitura e executa o diagnóstico', () => {
+test('saúde do Radar: publica somente telemetria técnica, sem alterar conteúdo editorial', () => {
   const workflow = ler('.github/workflows/radar-health.yml');
-  assert.match(workflow, /schedule:[\s\S]*?workflow_dispatch:/);
-  assert.match(workflow, /permissions:\s+contents: read/);
-  assert.match(workflow, /run: npm run radar:doctor/);
-  assert.doesNotMatch(workflow, /contents: write|pull-requests: write|create-pull-request|git push/);
+  assert.match(workflow, /schedule:[\\s\\S]*?workflow_dispatch:/);
+  assert.match(workflow, /permissions:\\s+contents: write/);
+  assert.match(workflow, /persist-credentials: true/);
+  assert.match(workflow, /radar:doctor -- --strict --json=src\\/data\\/radar-health\\.json/);
+  assert.match(workflow, /git add src\\/data\\/radar-health\\.json/);
+  assert.match(workflow, /git push/);
+  assert.doesNotMatch(workflow, /src\\/content\\/news|radar\\/state\\.json|radar-status\\.json/);
   assert.match(workflow, /timeout-minutes: 15/);
-});
+});;
