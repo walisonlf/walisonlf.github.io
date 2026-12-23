@@ -16,7 +16,7 @@ const regras: RegraImpacto[] = [
   {
     categorias: ['Reforma Tributária', 'IBS', 'CBS', 'Legislação federal'],
     texto:
-      'Mudança na regra geral de IBS, CBS ou transição pode afetar cadastro, apuração de créditos, precificação e obrigações acessórias. Confira o escopo e o cronograma na fonte oficial antes de alterar processos ou sistemas.',
+      'Sua empresa sabe se essa mudança altera o preço de venda, os créditos que poderá aproveitar ou as informações do cadastro fiscal? O impacto depende da operação, do regime e da vigência. Antes de mexer no ERP ou na formação de preços, confirme o alcance da regra e mapeie os processos atingidos.',
     ferramenta: {
       rotulo: 'Checklist de Prontidão para a Reforma 2027',
       href: '/ferramentas/checklist-reforma-2027',
@@ -26,7 +26,7 @@ const regras: RegraImpacto[] = [
   {
     categorias: ['Split Payment'],
     texto:
-      'Alteração nas regras de Split Payment pode mexer no momento em que o tributo sai do caixa e na previsão de recebimentos. Vale revisar o fluxo de caixa e os prazos com clientes e fornecedores.',
+      'Seu planejamento financeiro considera que parte do tributo pode ser segregada no pagamento? Mudanças no Split Payment podem alterar o valor líquido recebido e o capital de giro disponível. Simule cenários e revise prazos com clientes e fornecedores antes de ajustar o fluxo de caixa.',
     ferramenta: {
       rotulo: 'Calculadora Split Payment no Caixa',
       href: '/ferramentas/calculadora-split-payment',
@@ -35,7 +35,7 @@ const regras: RegraImpacto[] = [
   {
     categorias: ['NF-e', 'NFC-e', 'NFS-e', 'CT-e', 'MDF-e', 'Tecnologia e ERP'],
     texto:
-      'Mudança em leiaute, campos, prazos ou validação de documentos fiscais pode exigir atualização do ERP, testes de emissão e revisão de cadastros. Verifique o prazo de implantação e o impacto nos seus sistemas.',
+      'Sua empresa corre o risco de emitir notas com campos ou regras desatualizados? Mudanças em NF-e, NFC-e, NFS-e, CT-e ou MDF-e podem exigir revisão de cadastro, parametrização e testes no ERP. Confirme a versão e o prazo com o fornecedor e teste antes de levar a alteração para produção.',
     ferramenta: {
       rotulo: 'Checklist ERP e Cadastro',
       href: '/ferramentas/checklist-erp-cadastro',
@@ -44,7 +44,7 @@ const regras: RegraImpacto[] = [
   {
     categorias: ['SPED', 'EFD'],
     texto:
-      'Alteração em obrigações acessórias ou leiautes pode afetar a geração de arquivos, a conferência de dados e a apuração. Confirme o momento de vigência e os ajustes necessários no sistema.',
+      'O arquivo fiscal da sua empresa continuará sendo gerado corretamente? Mudanças em SPED e EFD podem provocar divergências entre documentos, apuração e declarações se o sistema não acompanhar o leiaute. Revise a geração, faça validações e concilie os valores antes da transmissão.',
     ferramenta: {
       rotulo: 'Organizador de Documentos',
       href: '/ferramentas/organizador-documentos',
@@ -53,7 +53,7 @@ const regras: RegraImpacto[] = [
   {
     categorias: ['ICMS', 'ICMS-ST', 'DIFAL', 'Legislação estadual'],
     texto:
-      'Mudanças estaduais podem atingir substituição tributária, diferencial de alíquota, benefícios e operações interestaduais. O impacto depende da cadeia e do regime da empresa.',
+      'Sua empresa calcula corretamente ICMS-ST e DIFAL em cada operação e estado? Uma regra estadual pode alterar custo, preço, crédito ou responsabilidade pelo recolhimento. Confira UF de origem e destino, NCM, CFOP, CST e enquadramento antes de atualizar a parametrização.',
     ferramenta: {
       rotulo: 'Radar de Complexidade Operacional',
       href: '/ferramentas/radar-complexidade-operacional',
@@ -63,7 +63,7 @@ const regras: RegraImpacto[] = [
   {
     categorias: ['PIS/COFINS'],
     texto:
-      'Alteração em PIS/COFINS pode afetar apuração, créditos e obrigações acessórias, especialmente no Lucro Real. Revise o cadastro de compras e vendas e a forma de cálculo.',
+      'Sua empresa está aproveitando os créditos de PIS/COFINS permitidos e registrando as operações corretamente? Mudanças podem afetar critérios de crédito, apuração e compensação, especialmente no Lucro Real. Cruze documentos de entrada e saída com a escrituração e confirme as regras aplicáveis.',
     ferramenta: {
       rotulo: 'Checklist de Saúde Fiscal',
       href: '/ferramentas/checklist-saude-fiscal',
@@ -72,7 +72,7 @@ const regras: RegraImpacto[] = [
   {
     categorias: ['Simples Nacional', 'Benefícios fiscais', 'Legislação municipal'],
     texto:
-      'Essa publicação pode alcançar regimes específicos, benefícios ou regras municipais. Confira se a sua empresa está abrangida e quais condições precisam ser comprovadas.',
+      'A regra realmente alcança sua atividade, município ou regime tributário? Nem toda mudança se aplica a todas as empresas. Verifique abrangência, requisitos, vigência e documentos necessários antes de alterar a rotina ou deixar de cumprir uma obrigação.',
     ferramenta: {
       rotulo: 'Checklist de Prontidão para a Reforma 2027',
       href: '/ferramentas/checklist-reforma-2027',
@@ -81,7 +81,7 @@ const regras: RegraImpacto[] = [
   {
     categorias: ['Importação e exportação'],
     texto:
-      'Operações internacionais podem ter tratamento próprio em IBS, CBS e obrigações acessórias. Verifique se o ato altera créditos, suspensão, isenção ou documentação aplicável.',
+      'Sua operação de importação ou exportação pode ter reflexos em tributos, créditos e documentação. Confira o tratamento da mercadoria, o regime aduaneiro e as condições do benefício ou suspensão antes de rever custo, preço ou escrituração.',
     ferramenta: {
       rotulo: 'Organizador de Documentos',
       href: '/ferramentas/organizador-documentos',
@@ -92,7 +92,7 @@ const regras: RegraImpacto[] = [
 
 const padrao: ImpactoRadar = {
   texto:
-    'A publicação pode afetar rotinas fiscais, cadastros ou obrigações acessórias. Leia o texto oficial, verifique vigência e abrangência e avalie se o ato alcança a operação da sua empresa.',
+    'O título da notícia não diz, sozinho, se sua empresa precisa agir. Identifique a operação alcançada, confira vigência e abrangência na fonte original e só então avalie mudanças em cadastro, apuração, documentos ou obrigações. Se a aplicação não estiver clara, faça uma análise com os dados da operação.',
   ferramenta: {
     rotulo: 'Checklist de Prontidão para a Reforma 2027',
     href: '/ferramentas/checklist-reforma-2027',

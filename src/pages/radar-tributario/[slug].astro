@@ -555,9 +555,14 @@ const jsonLd = {
         <section class="news-bloco news-bloco--impacto">
           <h2>
             <Icon name="target" size={18} />
-            {nImpacto}. O que isso pode mudar na operação
+            {nImpacto}. O que isso pode significar para a sua empresa
           </h2>
           <p>{impacto.texto}</p>
+          <p class="small muted">
+            A publicação é um ponto de partida. Para saber se a regra alcança sua empresa,
+            é necessário considerar atividade, regime tributário, operações, documentos e data
+            de vigência. Não altere preço, cadastro ou sistema apenas com base no título da notícia.
+          </p>
           <div class="btn-row">
             {impacto.ferramenta && (
               <a class="btn btn--outline btn--sm" href={impacto.ferramenta.href}>
@@ -574,6 +579,10 @@ const jsonLd = {
             <a class="btn btn--outline btn--sm" href={linkAssistente}>
               <Icon name="sparkles" size={15} />
               Perguntar ao Assistente Fiscal sobre este tema
+            </a>
+            <a class="btn btn--gold btn--sm" href="/consultoria-fiscal/">
+              <Icon name="target" size={15} />
+              Descobrir se isso afeta minha empresa
             </a>
           </div>
         </section>
