@@ -45,3 +45,16 @@ test('reforço: identidade verificável no cabeçalho (rel=me) e GitHub na confi
   // WhatsApp continua fora da identidade sameAs/rel=me.
   assert.ok(!/rel="me"[^>]*wa\.me/.test(seo));
 });
+
+
+test('hero claro da home mantém contraste entre fundo, títulos, textos e painel', () => {
+  const css = ler('src/styles/layout.css');
+  const hero = css.slice(css.lastIndexOf('/* Correção de contraste do hero claro'));
+  for (const regra of [
+    /body \.home-hero-clean h1\s*\{[^}]*color:\s*var\(--navy-950/,
+    /body \.home-hero-clean \.home-hero-clean__lead\s*\{[^}]*color:\s*var\(--ink-700/,
+    /body \.home-hero-clean \.home-hero-clean__painel h2\s*\{[^}]*color:\s*var\(--navy-950/,
+    /body \.home-hero-clean \.home-hero-clean__painel small,[\s\S]*?color:\s*var\(--ink-600/,
+    /body \.home-hero-clean \.btn--outline\s*\{[^}]*color:\s*var\(--navy-900/,
+  ]) assert.match(hero, regra);
+});

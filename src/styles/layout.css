@@ -887,3 +887,111 @@ body .home-solutions .card--passo-um {
     transition: none;
   }
 }
+
+
+/* Correção de contraste do hero claro (23/12/2026).
+   A camada visual anterior clareou o fundo, mas herdou textos brancos do
+   hero escuro original. Esta camada fecha o sistema de cores do bloco inteiro. */
+body .home-hero-clean {
+  color: var(--navy-900);
+  background:
+    radial-gradient(ellipse at 88% 12%, rgba(201, 165, 72, 0.14), transparent 32%),
+    linear-gradient(135deg, #f5f8fc 0%, #ffffff 58%, #f8f6ef 100%);
+  border-bottom: 1px solid var(--ice-200);
+}
+
+body .home-hero-clean .eyebrow {
+  color: var(--navy-700, #24415f);
+}
+
+body .home-hero-clean h1 {
+  max-width: 16ch;
+  color: var(--navy-950, #061226);
+  font-size: clamp(2.65rem, 4.2vw, 3.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+body .home-hero-clean .home-hero-clean__lead {
+  max-width: 58ch;
+  color: var(--ink-700);
+  font-size: clamp(1.02rem, 1.2vw, 1.12rem);
+  line-height: 1.72;
+}
+
+body .home-hero-clean .home-hero-clean__preco {
+  color: var(--ink-600);
+}
+
+body .home-hero-clean .home-hero-clean__preco strong,
+body .home-hero-clean .home-hero-clean__preco a {
+  color: var(--navy-900);
+}
+
+body .home-hero-clean .btn--outline {
+  color: var(--navy-900);
+  border-color: rgba(10, 28, 54, 0.28);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+body .home-hero-clean .btn--outline:hover {
+  color: var(--navy-950, #061226);
+  border-color: var(--navy-700, #24415f);
+  background: #fff;
+}
+
+body .home-hero-clean .home-hero-clean__painel {
+  color: var(--ink-700);
+  border: 1px solid rgba(10, 28, 54, 0.12);
+  border-top: 3px solid var(--gold-500);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(201, 165, 72, 0.13), transparent 42%),
+    linear-gradient(155deg, #ffffff 0%, #f4f7fb 100%);
+  box-shadow: 0 22px 48px -30px rgba(6, 18, 38, 0.28);
+  backdrop-filter: none;
+}
+
+body .home-hero-clean .home-hero-clean__selo {
+  color: var(--gold-700, #806321);
+}
+
+body .home-hero-clean .home-hero-clean__painel h2 {
+  color: var(--navy-950, #061226);
+}
+
+body .home-hero-clean .home-hero-clean__painel strong {
+  color: var(--navy-900);
+}
+
+body .home-hero-clean .home-hero-clean__painel small,
+body .home-hero-clean .home-hero-clean__painel > p {
+  color: var(--ink-600);
+}
+
+body .home-hero-clean .home-hero-clean__painel li > span {
+  color: var(--navy-900);
+  background: var(--gold-100);
+}
+
+body .home-hero-clean .home-hero-clean__painel-link {
+  color: var(--navy-800);
+}
+
+body .home-hero-clean .home-hero-clean__painel-link:hover {
+  color: var(--navy-950, #061226);
+}
+
+@media (max-width: 767px) {
+  body .home-hero-clean {
+    background: linear-gradient(160deg, #f5f8fc 0%, #ffffff 72%);
+  }
+
+  body .home-hero-clean h1 {
+    font-size: clamp(2.25rem, 9vw, 2.8rem);
+    line-height: 1.1;
+  }
+
+  body .home-hero-clean .home-hero-clean__painel {
+    box-shadow: 0 12px 28px -22px rgba(6, 18, 38, 0.3);
+  }
+}
