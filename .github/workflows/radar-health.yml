@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: radar-health-check
@@ -22,7 +22,7 @@ jobs:
       - name: Baixar código
         uses: actions/checkout@v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Configurar Node.js
         uses: actions/setup-node@v7.2.0
@@ -33,5 +33,20 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Diagnosticar todas as fontes ativas (modo estrito)
-        run: npm run radar:doctor -- --strict
+      - name: Diagnosticar fontes e registrar status técnico
+        shell: bash
+        run: |
+          set +e
+          npm run radar:doctor -- --strict --json=src/data/radar-health.json
+          doctor_status=$?
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/radar-health.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(radar): atualiza saúde independente das fontes"
+            git push
+          else
+            echo "O relatório de saúde não mudou; nenhum commit necessário."
+          fi
+          exit "$doctor_status"
