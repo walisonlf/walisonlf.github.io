@@ -12,15 +12,15 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('polimento: hero da home com promessa direta, autoridade e um próximo passo', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Sua empresa pode estar pagando imposto a mais ou acumulando riscos fiscais/);
-  assert.match(home, /investiga sua operação para descobrir onde está o problema, por que ele acontece/);
-  assert.match(home, /Lucro Real e do Lucro Presumido/);
-  assert.match(home, /sem promessa de economia/);
-  assert.match(home, /CRC MG-132497\/O/);
+  assert.match(home, /Sua empresa está preparada para a Reforma Tributária/);
+  assert.match(home, /A WLF cruza documentos, apuração, cadastros e sistemas/);
+  assert.match(home, /diagnóstico técnico, prioridades e um plano de ação claro/);
+  assert.match(home, /Lucro Real e Presumido/);
+  assert.ok(home.includes('CRC MG-132497/O'));
   assert.match(home, /15\+ anos/);
-  assert.match(home, /fontes oficiais/);
+  assert.match(home, /Pesquisar grátis, com fonte/);
   assert.match(home, /Quero identificar os riscos da minha empresa/);
-  assert.match(home, /Ver planos e preços/);
+  assert.match(home, /ver planos e preços/);
   // Sem terceiro caminho competindo no hero.
   assert.doesNotMatch(home, /home-hero-clean__atalho/);
   // O que a pessoa recebe, dito no painel e nos cards.
@@ -66,8 +66,8 @@ test('polimento: heróis internos diretos e consistentes', () => {
   assert.match(ler('src/pages/regiao/index.astro'), /Consultoria fiscal em Contagem, BH e Betim/);
   assert.match(ler('src/pages/servicos-e-planos.astro'), /Quanto custa saber como a Reforma bate na sua empresa/);
   assert.match(ler('src/pages/diagnostico-reforma-2027.astro'), /Sua empresa está pronta para a Reforma de 2027\?/);
-  assert.match(ler('src/pages/consultoria-fiscal.astro'), /CRC MG-132497\/O/);
-  assert.match(ler('src/components/Footer.astro'), /CRC MG-132497\/O/);
+  assert.ok(ler('src/pages/consultoria-fiscal.astro').includes('CRC MG-132497/O'));
+  assert.ok(ler('src/components/Footer.astro').includes('CRC MG-132497/O'));
   assert.match(ler('src/components/PlanCard.astro'), /Você recebe/);
 });
 
