@@ -9,8 +9,8 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('revisão 22/12: pagamento, posicionamento e contador visíveis', () => {
   const home = ler('src/pages/index.astro');
-  assert.ok(home.includes('Sua empresa está preparada para a Reforma Tributária'));
-  assert.ok(home.includes('riscos fiscais de hoje'));
+  assert.ok(home.includes('Prepare sua empresa para a Reforma Tributária. Fortaleça sua gestão fiscal hoje.'));
+  assert.ok(home.includes('proteger preço, margem e caixa'));
   assert.ok(home.includes('Pix, metade no início e metade'));
   assert.ok(home.includes('Já tem contador? Ótimo. A WLF não substitui o seu contador.'));
   // Bloco do contador logo após os planos, antes das ferramentas.
