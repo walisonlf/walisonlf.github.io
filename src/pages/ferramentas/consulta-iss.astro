@@ -332,13 +332,13 @@ const ufs = [
         const simbolo = codigos[posicao] ?? idx.ausente;
         const indiceAliquota = ALFABETO.indexOf(simbolo);
         const aliquota = simbolo === idx.ausente || indiceAliquota < 0 ? null : idx.aliquotas[indiceAliquota];
-        if (aliquota) {
+        if (aliquota != null && aliquota !== '') {
           const valor = Number(aliquota.replace(',', '.'));
           if (Number.isFinite(valor)) valores.push(valor);
         }
         // Compara apenas os dígitos: aceita 01.01, 0101 e 01.01.01.000.
         if (filtro && !servico.replace(/\D/g, '').startsWith(filtro)) return;
-        if (aliquota === null || aliquota === '') {
+        if (aliquota == null || aliquota === '') {
           semDado += 1;
           linhas.push({ servico, aliquota: 'Sem dado no extrato' });
         } else {

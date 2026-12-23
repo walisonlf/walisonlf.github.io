@@ -64,7 +64,10 @@ export const FORA_DO_ESCOPO =
   // Restituição/malha fina de pessoa física não muda a operação da empresa.
   'lote residual|malha fina|consulta a[ol] lote|restitui[cç][aã]o do imposto de renda|' +
   'consulta ao lote.*irpf|restitui[cç][aã]o.*irpf|irpf.*restitui[cç][aã]o|' +
-  'participa de iniciativa|participa da entrega';
+  'participa de iniciativa|participa da entrega|' +
+  // Conteúdo esportivo/cultural pode aparecer em editorias jurídicas amplas,
+  // mas não atende ao público nem à finalidade do Radar Tributário.
+  'torcedor(?:es)?|est[aá]dio(?:s)?|futebol profissional|cadastro nacional de torcedores';
 
 export const fontes = [
   {
