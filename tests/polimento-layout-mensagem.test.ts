@@ -16,7 +16,7 @@ test('polimento: hero da home com promessa direta, autoridade e um próximo pass
   assert.match(home, /A WLF cruza documentos, apuração, cadastros e sistemas/);
   assert.match(home, /diagnóstico técnico, prioridades e um plano de ação claro/);
   assert.match(home, /Lucro Real e Presumido/);
-  assert.match(home, /CRC MG-132497\\/O/);
+  assert.ok(home.includes('CRC MG-132497/O'));
   assert.match(home, /15\\+ anos/);
   assert.match(home, /Pesquisar grátis, com fonte/);
   assert.match(home, /Quero identificar os riscos da minha empresa/);
@@ -66,8 +66,8 @@ test('polimento: heróis internos diretos e consistentes', () => {
   assert.match(ler('src/pages/regiao/index.astro'), /Consultoria fiscal em Contagem, BH e Betim/);
   assert.match(ler('src/pages/servicos-e-planos.astro'), /Quanto custa saber como a Reforma bate na sua empresa/);
   assert.match(ler('src/pages/diagnostico-reforma-2027.astro'), /Sua empresa está pronta para a Reforma de 2027\\?/);
-  assert.match(ler('src/pages/consultoria-fiscal.astro'), /CRC MG-132497\\/O/);
-  assert.match(ler('src/components/Footer.astro'), /CRC MG-132497\\/O/);
+  assert.ok(ler('src/pages/consultoria-fiscal.astro').includes('CRC MG-132497/O'));
+  assert.ok(ler('src/components/Footer.astro').includes('CRC MG-132497/O'));
   assert.match(ler('src/components/PlanCard.astro'), /Você recebe/);
 });
 
