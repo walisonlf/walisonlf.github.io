@@ -58,3 +58,11 @@ test('hero claro da home mantém contraste entre fundo, títulos, textos e paine
     /body \.home-hero-clean \.btn--outline\s*\{[^}]*color:\s*var\(--navy-900/,
   ]) assert.match(hero, regra);
 });
+
+test('home evita repetir a explicação de início e mantém um único fluxo de contratação', () => {
+  const home = ler('src/pages/index.astro');
+  assert.ok(!home.includes('class="home-comeca"'), 'fluxo duplicado dentro do exemplo de achados');
+  assert.match(home, /class="home-compra__passos"/);
+  assert.match(home, /Proposta fechada por escrito/);
+  assert.match(home, /Arquivos com sigilo/);
+});
