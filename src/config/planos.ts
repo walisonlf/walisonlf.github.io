@@ -14,7 +14,6 @@ export type Plano = {
   problema: string;
   voceSaiCom: string;
   paraQuemCurto: string;
-  situacaoEscolha: string;
   entregasDono: [string, string, string];
   notaCard?: string;
   indicadoPara: string;
@@ -41,7 +40,6 @@ export const planos: Plano[] = [
     problema: 'Você não sabe se está pagando imposto a mais ou correndo risco de multa.',
     voceSaiCom: 'Um primeiro retrato: onde estão os sinais de problema e o que olhar primeiro.',
     paraQuemCurto: 'Para quem quer uma primeira checagem gastando menos.',
-    situacaoEscolha: 'Quero uma primeira checagem gastando menos',
     entregasDono: [
       'Um primeiro retrato de onde estão os sinais de problema.',
       'Até 50 produtos que mais vendem conferidos no cadastro.',
@@ -88,7 +86,6 @@ export const planos: Plano[] = [
     problema: 'Você vende para outros estados e não sabe como ficam preço, cadastro e caixa em 2027.',
     voceSaiCom: 'Problemas por ordem de importância, efeito estimado no preço e no caixa e o que corrigir primeiro.',
     paraQuemCurto: 'Para Lucro Real ou Presumido que vende para outros estados e quer saber o impacto da Reforma.',
-    situacaoEscolha: 'Quero saber o impacto da Reforma na minha empresa',
     entregasDono: [
       'Quanto a Reforma pode mexer no preço e no caixa, com as contas mostradas.',
       'Quais cadastros e créditos estão errados ou em risco.',
@@ -133,7 +130,6 @@ export const planos: Plano[] = [
     problema: 'Você já sabe onde está o problema e quer chegar na virada de 2027 com tudo corrigido e conferido.',
     voceSaiCom: 'Plano de correção priorizado, orientação à equipe e validação das alterações por 30 dias.',
     paraQuemCurto: 'Para quem já sabe o problema e quer corrigir com acompanhamento.',
-    situacaoEscolha: 'Já sei o problema e quero corrigir',
     entregasDono: [
       'Tudo do Diagnóstico Completo, sem começar do zero.',
       'Plano de correção e regras de cadastro prontas para sua equipe aplicar.',

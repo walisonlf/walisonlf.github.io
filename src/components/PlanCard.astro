@@ -13,17 +13,13 @@ const { plano, compacto = false } = Astro.props;
 
 <article
   id={`plano-${plano.id}`}
-  tabindex="0"
-  data-plano-card={plano.id}
-  aria-label={`Selecionar o plano ${plano.nome}`}
   class:list={['plano', { 'plano--destaque': plano.recomendado }]}
 >
-  <span class="plano__selecionado" aria-hidden="true">✓ Plano selecionado</span>
   {plano.recomendado && (
-    <div class="plano__selo">
-      <Icon name="star" size={14} />
+    <span class="plano__selo">
+      <Icon name="star" size={13} />
       Recomendado
-    </div>
+    </span>
   )}
 
   <div class="plano__corpo">
@@ -40,7 +36,7 @@ const { plano, compacto = false } = Astro.props;
     </p>
     {plano.notaCard && <p class="plano__nota">{plano.notaCard}</p>}
 
-    <p class="plano__rotulo">Você recebe</p>
+    <p class="plano__rotulo plano__rotulo--entregas">Você recebe</p>
     <ul class="check-list plano__entregas">
       {plano.entregasDono.map((item) => <li>{item}</li>)}
     </ul>
@@ -49,7 +45,7 @@ const { plano, compacto = false } = Astro.props;
       <CTAWhatsApp
         contexto={plano.contextoWhatsApp}
         rotulo={plano.cta}
-        variante="primary"
+        variante={plano.recomendado ? 'gold' : 'outline'}
         bloco
       />
       <p class="plano__micro">Sem compromisso · resposta em horário comercial</p>
@@ -85,7 +81,7 @@ const { plano, compacto = false } = Astro.props;
         <p class="plano__indicado"><strong>Indicado para:</strong> {plano.indicadoPara}</p>
         {plano.criterioValorFinal && <p class="plano__indicado">{plano.criterioValorFinal}</p>}
         {compacto && (
-          <a class="link-arrow plano__escopo" href={`/servicos-e-planos#plano-${plano.id}`}>
+          <a class="link-arrow plano__escopo" href={`/servicos-e-planos/#plano-${plano.id}`}>
             Comparar escopo, prazos e condições
           </a>
         )}
@@ -97,97 +93,80 @@ const { plano, compacto = false } = Astro.props;
 <style>
   .plano {
     position: relative;
-    scroll-margin-top: calc(var(--header-h) + 1rem);
-    scroll-margin-bottom: 6.5rem;
+    scroll-margin-top: calc(var(--header-h) + 1.5rem);
     display: flex;
     flex-direction: column;
     background: var(--white);
     border: 1px solid var(--ice-200);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-sm);
-    overflow: hidden;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
   }
 
-  .plano:active {
-    transform: scale(0.995);
+  .plano:target {
+    border-color: var(--gold-500);
   }
 
-  .plano__selecionado {
-    display: none;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    background: var(--navy-900);
-    color: #fff;
-    font-family: var(--font-display);
-    font-size: 0.8rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    padding: 0.55rem 1rem;
-  }
-
-  .plano--selecionado .plano__selecionado {
-    display: flex;
-  }
-
-  .plano:hover {
-    box-shadow: var(--shadow-md);
-  }
-
+  /* Recomendado: centro, navy, elevado acima dos vizinhos. */
   .plano--destaque {
-    border: 1px solid var(--gold-500);
-  }
-
-  .plano:target,
-  .plano--selecionado {
+    z-index: 1;
+    margin-block: -0.9rem;
+    background: var(--navy-900);
     border-color: var(--navy-900);
-    outline: 3px solid var(--gold-500);
-    outline-offset: 3px;
-    box-shadow: var(--shadow-md);
-  }
-
-  .plano:focus-visible {
-    outline: 3px solid var(--gold-500);
-    outline-offset: 3px;
+    box-shadow: var(--shadow-lg);
+    color: #fff;
   }
 
   .plano__selo {
-    display: flex;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
+    gap: 0.35rem;
+    padding: 0.38rem 0.95rem;
+    border-radius: 999px;
     background: var(--gold-500);
     color: var(--navy-950);
     font-family: var(--font-display);
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    padding: 0.5rem 1rem;
+    white-space: nowrap;
   }
 
   .plano__corpo {
     display: flex;
     flex: 1;
     flex-direction: column;
-    padding: 1.5rem 1.5rem 1.25rem;
+    padding: 1.6rem 1.5rem 1.25rem;
+  }
+
+  .plano--destaque .plano__corpo {
+    padding-top: 2rem;
   }
 
   .plano__nome {
-    font-size: 1.2rem;
+    font-size: 1.18rem;
     line-height: 1.25;
     margin: 0 0 0.45rem;
   }
 
+  .plano--destaque .plano__nome {
+    color: #fff;
+  }
+
   .plano__para-quem {
     min-height: 3.1em;
-    margin: 0 0 1rem;
+    margin: 0 0 1.1rem;
     color: var(--ink-600);
     font-size: 0.93rem;
     line-height: 1.55;
+  }
+
+  .plano--destaque .plano__para-quem {
+    color: var(--ice-200);
   }
 
   .plano__preco {
@@ -206,9 +185,17 @@ const { plano, compacto = false } = Astro.props;
     color: var(--navy-900);
   }
 
+  .plano--destaque .plano__valor {
+    color: #fff;
+  }
+
   .plano__detalhe {
     font-size: 0.8rem;
     color: var(--ink-500);
+  }
+
+  .plano--destaque .plano__detalhe {
+    color: var(--ice-300);
   }
 
   .plano__prazo {
@@ -221,10 +208,18 @@ const { plano, compacto = false } = Astro.props;
     line-height: 1.5;
   }
 
+  .plano--destaque .plano__prazo {
+    color: var(--ice-200);
+  }
+
   .plano__prazo svg {
     flex: none;
     margin-top: 0.12rem;
     color: var(--navy-800, #102c4d);
+  }
+
+  .plano--destaque .plano__prazo svg {
+    color: var(--gold-300);
   }
 
   .plano__nota {
@@ -239,18 +234,11 @@ const { plano, compacto = false } = Astro.props;
     line-height: 1.5;
   }
 
-  .plano__rotulo {
-    margin: 1.15rem 0 0.55rem;
-    color: var(--ink-500);
-    font-family: var(--font-display);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  .plano__rotulo--entregas {
+    margin-top: 1.35rem;
   }
 
-  .plano__entregas,
-  .plano__lista {
+  .plano__entregas {
     margin: 0;
   }
 
@@ -261,11 +249,32 @@ const { plano, compacto = false } = Astro.props;
     line-height: 1.5;
   }
 
+  .plano--destaque .plano__entregas li {
+    color: var(--ice-100, #eef3f9);
+  }
+
+  .plano--destaque .plano__entregas li::before,
+  .plano--destaque .plano__lista li::before {
+    background-color: rgba(201, 165, 72, 0.25);
+  }
+
+  .plano__rotulo {
+    margin: 1.15rem 0 0.55rem;
+    color: var(--ink-500);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .plano--destaque .plano__rotulo {
+    color: var(--gold-300);
+  }
+
   .plano__acao {
-    position: relative;
-    z-index: 1;
     margin-top: auto;
-    padding-top: 1.15rem;
+    padding-top: 1.4rem;
   }
 
   .plano__acao :global(.btn) {
@@ -281,9 +290,17 @@ const { plano, compacto = false } = Astro.props;
     text-align: center;
   }
 
+  .plano--destaque .plano__micro {
+    color: var(--ice-300);
+  }
+
   .plano__detalhes {
     margin-top: 0.65rem;
     border-top: 1px solid var(--ice-100);
+  }
+
+  .plano--destaque .plano__detalhes {
+    border-top-color: rgba(255, 255, 255, 0.18);
   }
 
   .plano__detalhes summary {
@@ -296,12 +313,20 @@ const { plano, compacto = false } = Astro.props;
     font-weight: 700;
   }
 
+  .plano--destaque .plano__detalhes summary {
+    color: var(--gold-300);
+  }
+
   .plano__detalhes-corpo {
     padding-bottom: 0.5rem;
   }
 
   .plano__detalhes .plano__rotulo:first-child {
     margin-top: 0.35rem;
+  }
+
+  .plano__lista {
+    margin: 0;
   }
 
   .plano__lista li {
@@ -311,11 +336,19 @@ const { plano, compacto = false } = Astro.props;
     line-height: 1.5;
   }
 
+  .plano--destaque .plano__lista li {
+    color: var(--ice-200);
+  }
+
   .plano__indicado {
     margin: 0.9rem 0 0;
     color: var(--ink-600);
     font-size: 0.85rem;
     line-height: 1.55;
+  }
+
+  .plano--destaque .plano__indicado {
+    color: var(--ice-200);
   }
 
   .plano__escopo {
@@ -326,9 +359,25 @@ const { plano, compacto = false } = Astro.props;
     font-size: 0.85rem;
   }
 
+  .plano--destaque .plano__escopo {
+    color: var(--gold-300);
+  }
+
+  /* Celular: empilhado, recomendado primeiro, sem elevação lateral. */
+  @media (max-width: 1023px) {
+    .plano--destaque {
+      order: -1;
+      margin-block: 0;
+    }
+  }
+
   @media (max-width: 640px) {
     .plano__corpo {
-      padding: 1.25rem 1.15rem 1.1rem;
+      padding: 1.35rem 1.15rem 1.1rem;
+    }
+
+    .plano--destaque .plano__corpo {
+      padding-top: 1.7rem;
     }
 
     .plano__nome {

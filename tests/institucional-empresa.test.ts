@@ -38,7 +38,7 @@ test('planos no celular: entrada curta, comparativo de relance e card enxuto', (
   const secao = ler('src/components/SecaoPlanos.astro');
   assert.match(secao, /A Reforma chegou\. Sua empresa está pronta\?/);
   assert.match(secao, /Preço fechado, escopo claro\. Escolha por onde começar\./);
-  assert.match(secao, /const ordemPlanos = \['completo', 'essencial', 'correcao-assistida'\]/);
+  assert.match(secao, /\{planos\.map\(\(plano\) => <PlanCard/);
   const card = ler('src/components/PlanCard.astro');
   assert.match(card, /Você recebe/);
   assert.match(card, /plano__detalhes/);
