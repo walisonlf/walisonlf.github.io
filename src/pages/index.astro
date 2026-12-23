@@ -46,17 +46,17 @@ const faqJsonLd = {
           decoding="async"
         />
         <span class="eyebrow">Reforma Tributária 2027 · IBS e CBS · consultoria fiscal 100% online</span>
-        <h1>Sua empresa está preparada para a Reforma Tributária — e para os riscos fiscais de hoje?</h1>
+        <h1>Prepare sua empresa para a Reforma Tributária. Fortaleça sua gestão fiscal hoje.</h1>
         <p class="home-hero-clean__lead">
-          A WLF cruza documentos, apuração, cadastros e sistemas para identificar riscos, créditos que merecem revisão e impactos da Reforma no preço, na margem e no caixa. Você recebe diagnóstico técnico, prioridades e um plano de ação claro. Atendimento especializado para empresas do Lucro Real e Presumido.
+          A WLF analisa documentos, apuração, cadastros e sistemas para preparar sua empresa para a Reforma Tributária, revisar oportunidades fiscais e fortalecer o controle da operação. Você recebe um diagnóstico técnico, prioridades e um plano de ação claro para proteger preço, margem e caixa. Atendimento especializado para empresas do Lucro Real e Presumido.
         </p>
         <div class="btn-row home-hero-clean__acoes">
           <CTAWhatsApp
             contexto="diagnostico"
-            rotulo="Quero identificar os riscos da minha empresa"
+            rotulo="Quero preparar minha empresa para 2027"
             variante="gold"
             tamanho="lg"
-            mensagem="Olá! Quero entender se minha empresa tem riscos fiscais, impostos apurados incorretamente ou créditos não aproveitados. Gostaria de conversar sobre um diagnóstico."
+            mensagem="Olá! Quero preparar minha empresa para a Reforma Tributária e fortalecer minha gestão fiscal. Gostaria de conversar sobre um diagnóstico."
           />
           <a class="btn btn--outline btn--lg" href="/ferramentas/assistente-fiscal/">
             Pesquisar grátis, com fonte
@@ -861,6 +861,47 @@ const faqJsonLd = {
     :global(body) .home-hero-clean .home-hero-clean__acoes > * { width: 100%; }
     :global(body) .home-founder { padding: 1.35rem; border-radius: 16px; }
     :global(body) .home-compra__passos { grid-template-columns: minmax(0,1fr); }
+  }
+
+
+  /* Hero responsivo: a partir do tablet, conteúdo e diagnóstico em coluna.
+     Evita comprimir a mensagem e o painel em telas estreitas. */
+  @media (max-width: 960px) {
+    :global(body) .home-hero-clean__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: clamp(1.75rem, 5vw, 2.5rem);
+    }
+    :global(body) .home-hero-clean__texto {
+      width: 100%;
+      max-width: 760px;
+    }
+    :global(body) .home-hero-clean .home-hero-clean__painel {
+      width: 100%;
+      max-width: 760px;
+      margin-inline: auto;
+    }
+    :global(body) .home-hero-clean h1 {
+      max-width: 20ch;
+      font-size: clamp(2.35rem, 6vw, 3.6rem);
+    }
+  }
+  @media (max-width: 560px) {
+    :global(body) .home-hero-clean {
+      padding-block: 2.75rem;
+    }
+    :global(body) .home-hero-clean h1 {
+      max-width: 17ch;
+      font-size: clamp(2.15rem, 9.5vw, 2.7rem);
+      line-height: 1.08;
+    }
+    :global(body) .home-hero-clean .home-hero-clean__acoes {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    :global(body) .home-hero-clean .home-hero-clean__acoes > * {
+      width: 100%;
+      justify-content: center;
+    }
   }
 
 </style>
