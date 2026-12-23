@@ -14,6 +14,7 @@ console.log('WLF Radar Tributário — diagnóstico de fontes\n');
 
 let avisos = 0;
 let fontesOficiaisDisponiveis = 0;
+let falhasFontesOficiais = 0;
 
 for (const fonte of fontes) {
   if (!fonte.ativo) {
@@ -30,6 +31,7 @@ for (const fonte of fontes) {
       console.log(`${robots.permitido ? '✔' : '✖'} ${fonte.id}: robots.txt — ${robots.motivo || 'sem restrição'}`);
       if (!robots.permitido) {
         avisos += 1;
+        if ((fonte.naturezaFonte ?? 'oficial') === 'oficial') falhasFontesOficiais += 1;
         console.log(`⚠ ${fonte.id}: fonte bloqueada por política de acesso; nenhuma coleta será feita.`);
         console.log('');
         continue;
@@ -56,6 +58,7 @@ for (const fonte of fontes) {
     }
   } catch (erro) {
     avisos += 1;
+    if ((fonte.naturezaFonte ?? 'oficial') === 'oficial') falhasFontesOficiais += 1;
     console.warn(`⚠ ${fonte.id}: indisponível nesta verificação: ${erro.message}`);
   }
   console.log('');
@@ -68,8 +71,11 @@ console.log(`Fontes monitoradas editorialmente (sem coleta automática): ${fonte
 if (fontesOficiaisDisponiveis === 0) {
   console.error('\nNenhuma fonte oficial automática respondeu. O diagnóstico falhou.');
   process.exitCode = 1;
+} else if (falhasFontesOficiais > 0) {
+  console.error(`\nDiagnóstico parcial: ${falhasFontesOficiais} fonte(s) oficial(is) falharam. O workflow será marcado como falha para chamar atenção; robots.txt continua sendo respeitado.`);
+  process.exitCode = 1;
 } else if (avisos > 0) {
-  console.log(`\n${avisos} fonte(s) com aviso ou bloqueio; ${fontesOficiaisDisponiveis} fonte(s) oficial(is) responderam. O Radar mantém fontes indisponíveis em aviso e respeita robots.txt.`);
+  console.log(`\nFontes oficiais disponíveis; ${avisos} fonte(s) complementar(es) com aviso. O Radar respeita robots.txt e não interrompe a coleta oficial.`);
 } else {
   console.log(`\nTodas as fontes ativas responderam; ${fontesOficiaisDisponiveis} fonte(s) oficial(is) disponíveis.`);
 }
