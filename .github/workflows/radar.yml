@@ -5,6 +5,8 @@ name: Radar Tributário
 # agendamentos do GitHub (topo da hora costuma atrasar).
 # UTC 03, 09, 15 e 21 = Brasília 00, 06, 12 e 18.
 # As notícias novas são propostas por Pull Request; o workflow nunca grava diretamente em main.
+# O status só registra coleta integral quando todas as fontes ativas respondem;
+# execuções parciais/falhas ficam identificadas e não avançam o timestamp integral.
 
 on:
   schedule:
