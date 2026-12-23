@@ -16,7 +16,7 @@ const ufs = [
   premissas={[
     'A base é o extrato oficial de alíquotas de ISSQN do Portal da NFS-e, de 03/09/2026, com as alíquotas vigentes nessa data.',
     'O extrato baixável traz 5.341 municípios dos 5.571 do país. Capitais como São Paulo, Rio de Janeiro e Belo Horizonte não estão no arquivo — nesses casos a consulta avisa, sem inventar valor.',
-    'A alíquota é por município e código de serviço da lista da LC 116, na faixa legal de 2% a 5%.',
+    'Para regimes fora do Simples Nacional, a alíquota cadastrada é apresentada por município e código de serviço da lista da LC 116, observados os limites legais. No Simples, a apuração segue regras próprias.',
     'Os dados do estado escolhido são baixados sob demanda e a busca roda no seu navegador, sem cadastro e sem enviar o que você digita.',
   ]}
   limitacoes={[
@@ -81,7 +81,7 @@ const ufs = [
               placeholder="Ex.: 01.01"
               data-iss-servico
             />
-            <p class="hint">Item da lista da LC 116. Sem filtro, mostra todos os serviços.</p>
+            <p class="hint">Código de tributação nacional. Aceita com ou sem pontos (ex.: 01.01 ou 0101). Sem filtro, mostra todos os serviços.</p>
           </div>
         </div>
 
@@ -95,6 +95,9 @@ const ufs = [
           <span class="tool-acoes__nota">Busca local, sem cadastro.</span>
         </div>
       </form>
+      <p class="iss-simples" role="note">
+        <strong>Optante pelo Simples Nacional?</strong> Não use diretamente a alíquota municipal desta consulta para calcular o DAS. O ISS é apurado no PGDAS-D e, em situações de retenção, há regras específicas. <a href="https://www.gov.br/nfse/pt-br/perguntas-frequentes" target="_blank" rel="noopener noreferrer">Consulte as orientações oficiais.</a>
+      </p>
     </section>
 
     <p class="tool-vazio" data-iss-vazio>
@@ -149,6 +152,19 @@ const ufs = [
 </FerramentaLayout>
 
 <style>
+  .iss-simples {
+    margin: 1rem 0 0;
+    padding: 0.85rem 1rem;
+    border-left: 3px solid var(--gold-500, #b58a3b);
+    border-radius: 0.5rem;
+    background: var(--ice-50, #f7f9fc);
+    color: var(--ink-700, var(--ink-600));
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .iss-simples a { font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+
   .iss-campos {
     display: grid;
     grid-template-columns: 150px minmax(0, 1fr) 220px;
@@ -212,11 +228,13 @@ const ufs = [
   const resumo = document.querySelector<HTMLElement>('[data-iss-resumo]');
   const corpo = document.querySelector<HTMLTableSectionElement>('[data-iss-corpo]');
   const contagem = document.querySelector<HTMLElement>('[data-iss-contagem]');
+  const botao = document.querySelector<HTMLButtonElement>('[data-iss-consultar]');
 
   const ALFABETO = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef';
   let indice: Indice | null = null;
-  let municipiosUf: Municipio[] = [];
-  let ufCarregada = '';
+  const municipiosPorUf = new Map<string, Municipio[]>();
+  let requisicaoUf = 0;
+  let consultaAtual = 0;
 
   const normalizar = (texto: string) =>
     texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -231,32 +249,41 @@ const ufs = [
   }
 
   async function carregarUf(uf: string): Promise<Municipio[]> {
-    if (ufCarregada === uf) return municipiosUf;
+    const emCache = municipiosPorUf.get(uf);
+    if (emCache) return emCache;
     const resposta = await fetch(`/dados/iss/${uf}.json`);
     if (!resposta.ok) throw new Error('uf');
     const dados = (await resposta.json()) as { municipios: Municipio[] };
-    municipiosUf = dados.municipios;
-    ufCarregada = uf;
-    return municipiosUf;
+    municipiosPorUf.set(uf, dados.municipios);
+    return dados.municipios;
   }
 
   selUf?.addEventListener('change', async () => {
     const uf = selUf.value;
+    const requisicao = ++requisicaoUf;
+    consultaAtual += 1;
+    if (botao) { botao.disabled = false; botao.removeAttribute('aria-busy'); }
     if (erro) erro.textContent = '';
-    if (!uf || !lista || !ajuda) return;
-    ajuda.textContent = `Carregando municípios de ${uf}…`;
+    if (inpMunicipio) inpMunicipio.value = '';
+    if (lista) lista.replaceChildren();
+    if (resultado) resultado.hidden = true;
+    if (vazio) vazio.hidden = false;
+    if (!uf || !lista || !ajuda) {
+      if (ajuda) ajuda.textContent = 'Escolha o estado para carregar os municípios.';
+      return;
+    }
+    ajuda.textContent = 'Carregando municípios de ' + uf + '…';
     try {
       const municipios = await carregarUf(uf);
-      lista.replaceChildren(
-        ...municipios.map(([, nome]) => {
-          const opcao = document.createElement('option');
-          opcao.value = nome;
-          return opcao;
-        }),
-      );
-      ajuda.textContent = `${municipios.length} municípios de ${uf} no extrato oficial. Digite e selecione.`;
+      if (requisicao !== requisicaoUf || selUf.value !== uf) return;
+      lista.replaceChildren(...municipios.map(([, nome]) => {
+        const opcao = document.createElement('option');
+        opcao.value = nome;
+        return opcao;
+      }));
+      ajuda.textContent = municipios.length + ' municípios de ' + uf + ' no extrato oficial. Digite o nome completo.';
     } catch {
-      ajuda.textContent = 'Não foi possível carregar os municípios agora. Tente de novo.';
+      if (requisicao === requisicaoUf) ajuda.textContent = 'Não foi possível carregar os municípios agora. Tente novamente.';
     }
   });
 
@@ -267,94 +294,106 @@ const ufs = [
 
     const uf = selUf.value;
     const busca = normalizar(inpMunicipio.value);
+    const filtroDigitado = (inpServico?.value ?? '').trim();
+    const filtro = filtroDigitado.replace(/\D/g, '');
     if (!uf || !busca) {
-      if (erro) erro.textContent = 'Escolha o estado e digite o município para consultar.';
+      if (erro) erro.textContent = 'Escolha o estado e digite o nome completo do município.';
+      return;
+    }
+    if (filtroDigitado && !filtro) {
+      if (erro) erro.textContent = 'Informe um código de serviço válido, com números (ex.: 01.01).';
       return;
     }
 
+    const consulta = ++consultaAtual;
+    if (botao) { botao.disabled = true; botao.setAttribute('aria-busy', 'true'); }
+    resultado.hidden = true;
     try {
       const [idx, municipios] = await Promise.all([carregarIndice(), carregarUf(uf)]);
-      const municipio =
-        municipios.find(([, nome]) => normalizar(nome) === busca) ??
-        municipios.find(([, nome]) => normalizar(nome).startsWith(busca));
+      if (consulta !== consultaAtual || selUf.value !== uf) return;
 
+      // Correspondência exata evita selecionar outra cidade por prefixo do nome.
+      const municipio = municipios.find(([, nome]) => normalizar(nome) === busca);
       if (!municipio) {
-        resultado.hidden = true;
         if (vazio) vazio.hidden = false;
-        if (erro) {
-          erro.textContent =
-            `“${inpMunicipio.value.trim()}” não está no extrato oficial de ${uf}. ` +
-            'O arquivo traz 5.341 dos 5.571 municípios — confira o nome ou consulte a lei municipal.';
-        }
+        const proximos = municipios.filter(([, nome]) => normalizar(nome).includes(busca)).slice(0, 4).map(([, nome]) => nome);
+        if (erro) erro.textContent = '“' + inpMunicipio.value.trim() + '” não foi localizado exatamente no extrato de ' + uf + '. ' +
+          (proximos.length ? 'Confira se você quis dizer: ' + proximos.join(', ') + '. ' : '') +
+          'A ausência no arquivo não significa alíquota zero ou isenção; consulte a legislação municipal.';
         return;
       }
 
       const [ibge, nome, codigos] = municipio;
-      const filtro = (inpServico?.value ?? '').replace(/[\u0300-\u036f]/g, '');
       const linhas: { servico: string; aliquota: string }[] = [];
       const valores: number[] = [];
+      const valoresFiltrados: number[] = [];
       let semDado = 0;
-
       idx.servicos.forEach((servico, posicao) => {
         const simbolo = codigos[posicao] ?? idx.ausente;
-        const aliquota =
-          simbolo === idx.ausente ? null : idx.aliquotas[ALFABETO.indexOf(simbolo)];
-        if (aliquota) valores.push(Number(aliquota.replace(',', '.')));
-        if (filtro && !servico.startsWith(filtro)) return;
+        const indiceAliquota = ALFABETO.indexOf(simbolo);
+        const aliquota = simbolo === idx.ausente || indiceAliquota < 0 ? null : idx.aliquotas[indiceAliquota];
+        if (aliquota) {
+          const valor = Number(aliquota.replace(',', '.'));
+          if (Number.isFinite(valor)) valores.push(valor);
+        }
+        // Compara apenas os dígitos: aceita 01.01, 0101 e 01.01.01.000.
+        if (filtro && !servico.replace(/\D/g, '').startsWith(filtro)) return;
         if (aliquota === null || aliquota === '') {
           semDado += 1;
           linhas.push({ servico, aliquota: 'Sem dado no extrato' });
         } else {
-          linhas.push({ servico, aliquota: `${aliquota}%` });
+          const valor = Number(aliquota.replace(',', '.'));
+          if (Number.isFinite(valor)) valoresFiltrados.push(valor);
+          linhas.push({ servico, aliquota: aliquota + '%' });
         }
       });
 
-      titulo.textContent = `ISS em ${nome} (${uf}) · código IBGE ${ibge}`;
-      const faixa =
-        valores.length > 0
-          ? `${Math.min(...valores).toLocaleString('pt-BR')}% a ${Math.max(...valores).toLocaleString('pt-BR')}%`
-          : 'sem alíquota cadastrada';
-      const noTeto = valores.filter((valor) => valor >= 5).length;
-      resumo.replaceChildren(
-        ...[
-          `Faixa do município: <strong>${faixa}</strong>`,
-          `Serviços com alíquota: <strong>${valores.length} de ${idx.servicos.length}</strong>`,
-          `No teto de 5%: <strong>${noTeto}</strong>`,
-        ].map((html) => {
-          const chip = document.createElement('span');
-          chip.className = 'iss-chip';
-          chip.innerHTML = html;
-          return chip;
-        }),
-      );
+      titulo.textContent = 'ISS em ' + nome + ' (' + uf + ') · código IBGE ' + ibge;
+      const faixa = valores.length > 0
+        ? Math.min(...valores).toLocaleString('pt-BR') + '% a ' + Math.max(...valores).toLocaleString('pt-BR') + '%'
+        : 'sem alíquota cadastrada';
+      const noTeto = valoresFiltrados.filter((valor) => valor >= 5).length;
+      resumo.replaceChildren(...[
+        'Faixa cadastrada no município: <strong>' + faixa + '</strong>',
+        'Serviços com alíquota no resultado: <strong>' + valoresFiltrados.length + ' de ' + linhas.length + '</strong>',
+        'No teto de 5% no resultado: <strong>' + noTeto + '</strong>',
+      ].map((html) => {
+        const chip = document.createElement('span');
+        chip.className = 'iss-chip';
+        chip.innerHTML = html;
+        return chip;
+      }));
 
-      corpo.replaceChildren(
-        ...linhas.map((linha) => {
-          const tr = document.createElement('tr');
-          const tdServico = document.createElement('td');
-          tdServico.textContent = linha.servico;
-          const tdAliquota = document.createElement('td');
-          tdAliquota.textContent = linha.aliquota;
-          tr.append(tdServico, tdAliquota);
-          return tr;
-        }),
-      );
-      if (contagem) {
-        contagem.textContent =
-          `${linhas.length} código(s) de serviço exibido(s)` +
-          (filtro ? ` para o filtro “${filtro}”` : '') +
-          (semDado > 0 ? ` · ${semDado} sem dado no extrato oficial` : '') +
-          '.';
+      const linhasTabela = linhas.map((linha) => {
+        const tr = document.createElement('tr');
+        const tdServico = document.createElement('td');
+        tdServico.textContent = linha.servico;
+        const tdAliquota = document.createElement('td');
+        tdAliquota.textContent = linha.aliquota;
+        tr.append(tdServico, tdAliquota);
+        return tr;
+      });
+      if (linhas.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 2;
+        td.textContent = 'Nenhum código de serviço corresponde ao filtro informado. Tente um código mais curto, como 01.01.';
+        tr.append(td);
+        linhasTabela.push(tr);
       }
+      corpo.replaceChildren(...linhasTabela);
+      if (contagem) contagem.textContent = linhas.length + ' código(s) de serviço exibido(s)' +
+        (filtro ? ' para o filtro “' + filtroDigitado + '”' : '') +
+        (semDado > 0 ? ' · ' + semDado + ' sem dado no extrato oficial' : '') + '.';
 
+      if (consulta !== consultaAtual) return;
       if (vazio) vazio.hidden = true;
       resultado.hidden = false;
       resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch {
-      if (erro) {
-        erro.textContent =
-          'Não foi possível carregar a base oficial agora. Confira a conexão e tente de novo.';
-      }
+      if (consulta === consultaAtual && erro) erro.textContent = 'Não foi possível carregar a base oficial agora. Confira a conexão e tente novamente.';
+    } finally {
+      if (consulta === consultaAtual && botao) { botao.disabled = false; botao.removeAttribute('aria-busy'); }
     }
   });
 </script>
