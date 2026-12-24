@@ -11,7 +11,7 @@ test('revisão 22/12: pagamento, posicionamento e contador visíveis', () => {
   const home = ler('src/pages/index.astro');
   assert.ok(home.includes('Prepare sua empresa para a Reforma Tributária. Fortaleça sua gestão fiscal hoje.'));
   assert.ok(home.includes('proteger preço, margem e caixa'));
-  assert.ok(home.includes('Pix, metade no início e metade'));
+  assert.ok(home.includes('50% na contratação e 50% na entrega'));
   assert.ok(home.includes('Já tem contador? Ótimo. A WLF não substitui o seu contador.'));
   // Bloco do contador após os planos; ferramentas ficam numa vitrine só, no início.
   assert.ok(home.indexOf('<SecaoPlanos') < home.indexOf('Já tem contador?'));
@@ -28,7 +28,7 @@ test('revisão 22/12: pagamento, posicionamento e contador visíveis', () => {
   ]) {
     assert.match(ler(pagina), /PagamentoPix/, pagina);
   }
-  assert.ok(ler('src/config/planos.ts').includes('metade no início e metade na entrega, com nota fiscal'));
+  assert.ok(ler('src/config/planos.ts').includes('50% na contratação e 50% na entrega, com nota fiscal'));
 });
 
 test('pendências noite: radar editorial, planos consultoria/reforma, escopo corrige', () => {
