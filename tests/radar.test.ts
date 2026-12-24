@@ -420,6 +420,8 @@ test('Radar público: só entram manchetes com assunto fiscal ou tributário dir
     { titulo: 'Empresas podem usar saldo credor de PIS e Cofins para compensar débitos da CBS' },
     { titulo: 'Ato Conjunto RFB/CGIBS nº 27, de 22 de dezembro de 2026' },
     { titulo: 'Bloqueio bancário na execução fiscal e a proteção dos 40 salários mínimos' },
+    { titulo: 'IPTU 2027: Prefeitura divulga calendário de vencimentos e desconto' },
+    { titulo: 'VRTE terá novo valor no Espírito Santo em 2027' },
     {
       titulo: 'Releases 1, 2 e 3 da Nota Técnica 009 são disponibilizadas em Ambiente de Produção',
       categoria: 'Tecnologia e ERP',
@@ -468,6 +470,17 @@ test('Radar público: só entram manchetes com assunto fiscal ou tributário dir
   for (const item of negativos) {
     assert.equal(ehNoticiaFiscalTributaria(item), false, item.titulo);
   }
+
+  assert.equal(
+    ehNoticiaFiscalTributaria({
+      titulo: 'Concilia Contagem: prazo para negociar débitos',
+      categoria: 'Fazenda',
+      categoriaPadrao: 'Legislação municipal',
+      resumo: 'Contribuintes podem regularizar débitos de ISSQN e taxas municipais inscritos em dívida ativa.',
+    }),
+    true,
+    'resumo tributário pode complementar a categoria padrão municipal mesmo quando o portal usa a editoria Fazenda',
+  );
 
   assert.equal(
     ehNoticiaFiscalTributaria({
@@ -849,6 +862,10 @@ test('classify: categoria editorial genérica não transforma assunto alheio em 
 });
 
 test('classify: concursos públicos e restituição pessoal de IRPF ficam fora do Radar empresarial', () => {
+  assert.match(
+    motivoForaDoEscopo('Nota Fiscal Amazonense sorteia prêmios em dezembro') ?? '',
+    /nota fiscal amazonense/i,
+  );
   assert.ok(
     motivoForaDoEscopo(
       'COMUNICADO: Receita Federal publica edital de concurso para a Carreira Tributária e Aduaneira',
