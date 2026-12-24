@@ -148,7 +148,7 @@ export const comoFuncionaConsultoria = [
   {
     titulo: 'Escopo e arquivos',
     texto:
-      'Definição do plano mais adequado e da lista de documentos necessários, com proposta fechada por escrito antes de começar. Pagamento por Pix: metade no início e metade na entrega, com nota fiscal. O prazo começa após o recebimento dos arquivos completos.',
+      'Definição do plano mais adequado e da lista de documentos necessários, com proposta fechada por escrito antes de começar. Pagamento em duas etapas: 50% na contratação e 50% na entrega, com nota fiscal. O prazo começa após o recebimento dos arquivos completos.',
   },
   {
     titulo: 'Análise e priorização',
@@ -186,7 +186,7 @@ export const perguntasConsultoria = [
   {
     pergunta: 'Como é o pagamento? Emite nota fiscal?',
     resposta:
-      'Sim, com nota fiscal. O pagamento é por Pix: metade no início e metade na entrega. A proposta é fechada por escrito antes de começar, com preço, prazo, escopo e contrato. Seus arquivos ficam em sigilo e nunca pedimos sua senha nem seu certificado digital.',
+      'Sim, com nota fiscal. O pagamento é dividido em duas etapas: 50% na contratação e 50% na entrega. A proposta é fechada por escrito antes de começar, com preço, prazo, escopo e contrato. Seus arquivos ficam em sigilo e nunca pedimos sua senha nem seu certificado digital.',
   },
   {
     pergunta: 'Como os dados da empresa são tratados?',
