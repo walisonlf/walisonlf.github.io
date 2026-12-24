@@ -171,9 +171,9 @@ export const planos: Plano[] = [
 ];
 
 export const pagamento = {
-  titulo: 'Como você paga',
+  titulo: 'Condição de pagamento',
   texto:
-    'Pix, metade no início e metade na entrega, com nota fiscal. A proposta é fechada por escrito antes de começar: preço, prazo e o que está incluído. Nada começa no escuro.',
+    '50% na contratação e 50% na entrega, com nota fiscal. A proposta é fechada por escrito antes de começar: preço, prazo e o que está incluído. Nada começa no escuro.',
 };
 
 export const condicoesComerciais = [
