@@ -12,6 +12,7 @@ import VideoSemanal from '../components/VideoSemanal.astro';
 import { site } from '../config/site';
 import { faqHome } from '../data/faq';
 import { etapasMetodo } from '../data/metodo-wlf';
+import { ferramentas } from '../config/ferramentas';
 
 
 const faqJsonLd = {
@@ -126,6 +127,19 @@ const faqJsonLd = {
           <a class="link-arrow" href="/metodo-wlf/">Ver o Método WLF <Icon name="arrow-right" size={15} /></a>
         </article>
       </div>
+    </div>
+  </section>
+
+  <section class="home-ferramentas-faixa" aria-label="Ferramentas gratuitas em destaque">
+    <div class="container">
+      <p class="home-ferramentas-faixa__titulo"><strong>Ferramentas gratuitas, sem cadastro:</strong> comece pela sua dúvida.</p>
+      <nav class="home-ferramentas-faixa__links" aria-label="Ferramentas principais">
+        <a href="/ferramentas/assistente-fiscal/">Pesquisa Tributária com fontes</a>
+        <a href="/ferramentas/simulador-cbs-ibs-margem/">Simulador de preço IBS/CBS</a>
+        <a href="/ferramentas/calculadora-split-payment/">Split payment no caixa</a>
+        <a href="/ferramentas/checklist-reforma-2027/">Checklist Reforma 2027</a>
+        <a class="home-ferramentas-faixa__todas" href="/ferramentas/">Todas as {ferramentas.length} ferramentas <Icon name="arrow-right" size={15} /></a>
+      </nav>
     </div>
   </section>
 
@@ -475,6 +489,22 @@ const faqJsonLd = {
     text-transform: uppercase;
   }
   .home-solutions .link-arrow { margin-top: auto; padding-top: .9rem; }
+  .home-ferramentas-faixa { padding-block: 1.4rem; background: var(--navy-900, #0a1c36); }
+  .home-ferramentas-faixa__titulo { margin: 0 0 .9rem; color: #d6e0ed; }
+  .home-ferramentas-faixa__titulo strong { color: #fff; }
+  .home-ferramentas-faixa__links { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .home-ferramentas-faixa__links a {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 44px;
+    padding: .55rem 1rem; border: 1px solid rgba(255,255,255,.4); border-radius: 999px;
+    color: #fff; font-size: .92rem; font-weight: 700; text-decoration: none;
+  }
+  .home-ferramentas-faixa__links a:hover { background: rgba(255,255,255,.1); }
+  .home-ferramentas-faixa__links a.home-ferramentas-faixa__todas {
+    border-color: var(--gold-500, #c9a548); background: var(--gold-500, #c9a548); color: var(--navy-900, #0a1c36);
+  }
+  @media (max-width: 560px) {
+    .home-ferramentas-faixa__links a { flex: 1 1 100%; justify-content: center; }
+  }
   .home-metodo__etapas {
     display: grid;
     grid-template-columns: repeat(4, minmax(0,1fr));

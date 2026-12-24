@@ -39,7 +39,7 @@ const intencoes = [
     id: 'conferir',
     titulo: 'Meu cadastro está bagunçado?: conferir arquivos e cadastros',
     descricao: 'Leitura local de XML/CSV e consulta às tabelas oficiais, sem upload e sem classificar produto por você.',
-    slugs: ['analisador-fiscal', 'busca-ncm-cclasstrib', 'consulta-cnae-ibge'],
+    slugs: ['analisador-fiscal', 'busca-ncm-cclasstrib', 'consulta-cnae-ibge', 'consulta-iss'],
   },
   {
     id: 'pesquisar',
@@ -59,6 +59,24 @@ const intencoes = [
     ],
   },
 ];
+
+// Sinônimos na linguagem do cliente: quem digita "nota", "alíquota" ou
+// "preço" encontra a ferramenta mesmo sem conhecer o nome técnico dela.
+const sinonimosBusca: Record<string, string> = {
+  'consulta-iss': 'nota fiscal de serviço nfse nfs-e issqn alíquota aliquota município municipio serviço servico lc 116',
+  'analisador-fiscal': 'xml nota nfe nf-e csv sped arquivo conferir documento',
+  'simulador-cbs-ibs-margem': 'preço preco margem ibs cbs reforma',
+  'calculadora-split-payment': 'caixa recebimento split retido pagamento',
+  'calculadora-retrabalho-fiscal': 'retrabalho custo horas equipe caixa',
+  'checklist-erp-cadastro': 'cadastro erp sistema produto ncm bagunça bagunca',
+  'busca-ncm-cclasstrib': 'cadastro ncm cclasstrib cst produto classificação classificacao',
+  'consulta-cnae-ibge': 'cadastro cnae atividade empresa',
+  'assistente-fiscal': 'dúvida duvida pergunta pesquisa fonte reforma',
+  'checklist-reforma-2027': 'reforma prontidão prontidao 2027 ibs cbs',
+  'diagnostico-guiado': 'diagnóstico diagnostico risco prioridade reforma',
+  'calendario-obrigacoes-fiscais': 'prazo vencimento obrigação obrigacao calendário calendario',
+  'glossario': 'termo significado dicionário dicionario',
+};
 
 const porSlug = new Map(ferramentas.map((f) => [f.slug, f]));
 const grupos = intencoes.map((intencao) => ({
@@ -84,6 +102,7 @@ if (restantes.length > 0) {
 const prontidao = porSlug.get('checklist-reforma-2027');
 const simulador = porSlug.get('simulador-cbs-ibs-margem');
 const cadastro = porSlug.get('checklist-erp-cadastro');
+const pesquisa = porSlug.get('assistente-fiscal');
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -117,7 +136,7 @@ const faqJsonLd = {
   <PageHero
     eyebrow="Ferramentas gratuitas"
     titulo="A Reforma vai mudar seu preço e seu caixa. Por onde você quer começar?"
-    lead="Três portas gratuitas, pela sua preocupação: estar pronto para 2027, preço e caixa que aguentam a virada, e cadastro que não repete o erro de hoje no imposto de amanhã. Sem cadastro, no seu navegador — e, se acender um alerta, o diagnóstico confere nos seus documentos."
+    lead="Quatro portas gratuitas, pela sua preocupação: estar pronto para 2027, preço e caixa que aguentam a virada, e cadastro que não repete o erro de hoje no imposto de amanhã. Sem cadastro, no seu navegador — e, se acender um alerta, o diagnóstico confere nos seus documentos."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Ferramentas' }]}
     meta={[
@@ -138,8 +157,8 @@ const faqJsonLd = {
   <section class="section" aria-labelledby="destaques-titulo">
     <div class="container">
       <header class="section-header">
-        <span class="eyebrow">Portas da Reforma</span>
-        <h2 id="destaques-titulo">Comece pela sua preocupação com 2027</h2>
+        <span class="eyebrow">Comece por aqui</span>
+        <h2 id="destaques-titulo">Quatro portas de entrada, pela sua preocupação</h2>
       </header>
 
       <div class="destaques-ferramentas">
@@ -190,6 +209,22 @@ const faqJsonLd = {
             </span>
           </a>
         )}
+
+        {pesquisa && (
+          <a class="card card--hover destaque-card" href={`/ferramentas/${pesquisa.slug}/`}>
+            <span class="icon-tile icon-tile--sm">
+              <Icon name={iconeGlifo[pesquisa.icone] ?? 'sparkles'} size={20} />
+            </span>
+            <span class="tool-index__cat">Dúvida com fonte</span>
+            <h3>4. Tenho uma dúvida fiscal agora</h3>
+            <p>{pesquisa.resumo}</p>
+            <p class="card-resultado"><strong>Você sai com:</strong> {pesquisa.resultado}.</p>
+            <span class="tool-index__meta">
+              <span><Icon name="clock" size={14} /> {pesquisa.tempo}</span>
+              <span><Icon name="arrow-right" size={14} /> Pesquisar com fonte</span>
+            </span>
+          </a>
+        )}
       </div>
 
       <p class="small muted destaques-nota">
@@ -204,7 +239,7 @@ O resultado mostra onde olhar; ele não decide pela sua empresa. Isso vale para 
         <span class="eyebrow">Catálogo</span>
         <h2>Todas as ferramentas, pela sua pergunta</h2>
         <p class="lead">
-          Depois das três portas da Reforma, o restante está agrupado pela sua pergunta. Cada card
+          Depois das quatro portas de entrada, o restante está agrupado pela sua pergunta. Cada card
           diz o que você leva ao terminar; use uma, imprima o resultado e volte quando quiser — sem criar conta.
         </p>
       </header>
@@ -215,7 +250,7 @@ O resultado mostra onde olhar; ele não decide pela sua empresa. Isso vale para 
           class="input"
           id="busca-ferramentas"
           type="search"
-          placeholder="Ex.: split payment, XML, margem, Reforma 2027..."
+          placeholder="Ex.: nota, alíquota, preço, caixa, cadastro, XML..."
           autocomplete="off"
           aria-describedby="dica-busca-ferramentas"
           data-busca-ferramentas
@@ -256,7 +291,7 @@ O resultado mostra onde olhar; ele não decide pela sua empresa. Isso vale para 
                   class="card card--hover tool-index__card"
                   href={`/ferramentas/${ferramenta.slug}/`}
                   data-grupo-card={grupo.id}
-                  data-busca-card={`${ferramenta.nome} ${ferramenta.resumo} ${ferramenta.categoria} ${grupo.titulo}`}
+                  data-busca-card={`${ferramenta.nome} ${ferramenta.resumo} ${ferramenta.categoria} ${grupo.titulo} ${sinonimosBusca[ferramenta.slug] ?? ''}`}
                 >
                   <span class="icon-tile icon-tile--sm">
                     <Icon name={iconeGlifo[ferramenta.icone] ?? 'check-circle'} size={20} />
