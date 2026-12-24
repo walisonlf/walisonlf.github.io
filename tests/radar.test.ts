@@ -380,6 +380,13 @@ test('classify: filtra assunto não fiscal sem olhar o corpo', () => {
     }),
     false,
   );
+  assert.equal(
+    pareceFiscal({ titulo: 'Crédito suplementar prevê R$ 3,15 milhões para ações em bacias hidrográficas' }),
+    false,
+    'crédito orçamentário não deve ser confundido com crédito tributário',
+  );
+  assert.ok(pareceFiscal({ titulo: 'Receita publica nova regra de crédito fiscal' }));
+  assert.ok(pareceFiscal({ titulo: 'Crédito presumido de CBS e IBS para produtor rural' }));
 });
 
 test('datas: data do ato no título prevalece sobre a disponibilização no site', () => {
