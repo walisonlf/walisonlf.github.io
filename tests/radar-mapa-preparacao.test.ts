@@ -12,8 +12,8 @@ const base: RespostasMapa = {
 
 test('mapa: prioriza a maior preocupação e organiza até três frentes', () => {
   const resultado = gerarMapaPreparacao(base);
-  assert.equal(resultado.frentes[0].codigo, 'preco-margem');
-  assert.equal(resultado.frentes[0].rotulo, 'Comece por aqui');
+  assert.equal(resultado.frentes.at(0)?.codigo, 'preco-margem');
+  assert.equal(resultado.frentes.at(0)?.rotulo, 'Comece por aqui');
   assert.equal(resultado.frentes.length, 3);
   assert.equal(new Set(resultado.frentes.map((item) => item.codigo)).size, resultado.frentes.length);
   assert.match(resultado.perfil, /Lucro Real/);
@@ -39,7 +39,7 @@ test('mapa: recomenda revisar ERP somente quando não há teste concluído', () 
 test('mapa: inclui preparação da transição quando ela não foi a preocupação principal', () => {
   const resultado = gerarMapaPreparacao({ ...base, preocupacao: 'obrigacoes', interestadual: 'nao', erp: 'testado' });
   assert.ok(resultado.frentes.some((item) => item.codigo === 'reforma-transicao'));
-  assert.equal(resultado.frentes[0].codigo, 'obrigacoes');
+  assert.equal(resultado.frentes.at(0)?.codigo, 'obrigacoes');
 });
 
 test('mapa: não presume mudança de regime para empresas do Simples Nacional', () => {
@@ -56,6 +56,6 @@ test('mapa: mantém resultado útil quando o visitante não sabe informar o regi
     erp: 'nao-sei',
   });
   assert.match(resultado.perfil, /Não sei informar/);
-  assert.equal(resultado.frentes[0].codigo, 'nao-sei');
+  assert.equal(resultado.frentes.at(0)?.codigo, 'nao-sei');
   assert.ok(resultado.frentes.length >= 2);
 });
