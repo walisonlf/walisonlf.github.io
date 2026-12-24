@@ -41,8 +41,8 @@ export function urlWhatsApp(contexto: ContextoWhatsApp = 'geral'): string {
  * Link de WhatsApp com mensagem livre (usado por ferramentas).
  * A mensagem vai no fragmento (#t=), que não chega ao servidor nem à medição.
  */
-export function urlWhatsAppComTexto(texto: string): string {
-  return `${urlIrWhatsApp('personalizado')}#t=${encodeURIComponent(texto)}`;
+export function urlWhatsAppComTexto(texto: string, contexto = 'personalizado'): string {
+  return `${urlIrWhatsApp(contexto)}#t=${encodeURIComponent(texto)}`;
 }
 
 /** Link de WhatsApp contextualizado pelo nome (e, quando houver, pelo slug) da ferramenta. */
