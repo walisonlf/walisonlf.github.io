@@ -4,9 +4,12 @@ import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import { getCollection } from 'astro:content';
 import { site } from '../../config/site';
+import { ehNoticiaFiscalTributaria } from '../../../radar/lib/classify.mjs';
 import { rotuloStatusVerificacao, statusVerificacaoDaNoticia } from '../../data/radar';
 
-const noticias = (await getCollection('noticias')).sort(
+const noticias = (await getCollection('noticias'))
+  .filter((noticia) => ehNoticiaFiscalTributaria(noticia.data))
+  .sort(
   (a, b) =>
     Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) -
     Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),

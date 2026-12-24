@@ -8,6 +8,7 @@ import {
   segmentoSlug,
 } from '../../../data/radar';
 import { gerarRss, type NoticiaRss } from '../../../lib/radar-rss';
+import { ehNoticiaFiscalTributaria } from '../../../../radar/lib/classify.mjs';
 
 interface TemaProps {
   titulo: string;
@@ -36,7 +37,9 @@ function paraRss(noticia: CollectionEntry<'noticias'>): NoticiaRss {
 }
 
 export async function getStaticPaths() {
-  const noticias = (await getCollection('noticias')).sort(
+  const noticias = (await getCollection('noticias'))
+    .filter((noticia) => ehNoticiaFiscalTributaria(noticia.data))
+    .sort(
     (a, b) =>
       Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) -
       Date.parse(a.data.publicadoEm ?? a.data.coletadoEm),

@@ -2,9 +2,11 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { site } from '../../config/site';
 import { gerarRss } from '../../lib/radar-rss';
+import { ehNoticiaFiscalTributaria } from '../../../radar/lib/classify.mjs';
 
 export const GET: APIRoute = async () => {
   const noticias = (await getCollection('noticias'))
+    .filter((noticia) => ehNoticiaFiscalTributaria(noticia.data))
     .sort(
       (a, b) =>
         Date.parse(b.data.publicadoEm ?? b.data.coletadoEm) -
@@ -17,7 +19,7 @@ export const GET: APIRoute = async () => {
     siteNome: site.nome,
     titulo: `${site.nome} — Radar Tributário`,
     descricao:
-      'Publicações oficiais e, identificadas como fonte externa, análises jurídicas complementares sobre reforma tributária, IBS, CBS, NF-e, NFS-e, ICMS e obrigações acessórias, com fonte, data e link original.',
+      'Notícias fiscais e tributárias sobre tributos federais, estaduais e municipais, Reforma Tributária, documentos e obrigações fiscais, com fonte, data e link original.',
     link: `${site.url}/radar-tributario`,
     selfLink: `${site.url}/radar-tributario/rss.xml`,
     noticias: noticias.map((noticia) => ({

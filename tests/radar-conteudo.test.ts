@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SEGMENTOS_AFETADOS } from '../radar/lib/classify.mjs';
+import { SEGMENTOS_AFETADOS, ehNoticiaFiscalTributaria } from '../radar/lib/classify.mjs';
 
 const ler = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 
@@ -57,6 +57,44 @@ test('conteúdo: notícias do acervo respeitam as regras de verificação e voca
       }
     }
   }
+});
+
+
+test('Radar público: todas as superfícies usam a mesma trava editorial fiscal', () => {
+  const superfícies = [
+    'src/pages/radar-tributario/index.astro',
+    'src/pages/radar-tributario/fragmentos/[pagina].astro',
+    'src/pages/radar-tributario/[slug].astro',
+    'src/pages/radar-tributario/categoria/[categoria].astro',
+    'src/pages/radar-tributario/rss.xml.ts',
+    'src/pages/radar-tributario/rss/[tema].xml.ts',
+    'src/pages/radar-tributario/reuniao.astro',
+    'src/components/RadarDestaqueHome.astro',
+    'radar/collect.mjs',
+    'radar/lib/trava-publicacao.mjs',
+  ];
+  for (const arquivo of superfícies) {
+    assert.match(
+      ler(arquivo),
+      /ehNoticiaFiscalTributaria/,
+      `${arquivo} precisa aplicar o filtro fiscal antes de exibir ou exportar notícias`,
+    );
+  }
+
+  assert.equal(
+    ehNoticiaFiscalTributaria({
+      titulo: 'Receita Federal comenta a arrecadação do mês',
+      categoria: 'Legislação federal',
+    }),
+    false,
+  );
+  assert.equal(
+    ehNoticiaFiscalTributaria({
+      titulo: 'Nova resolução altera obrigações do ICMS e da NF-e',
+      categoria: 'Legislação estadual',
+    }),
+    true,
+  );
 });
 
 test('status e transparência: deduplicação tem nome próprio e revisão humana não é ambígua', () => {

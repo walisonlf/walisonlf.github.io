@@ -1,5 +1,5 @@
 import { CATEGORIAS, RELEVANCIAS } from '../sources.config.mjs';
-import { itemForaDoRadar, pareceFiscal } from './classify.mjs';
+import { itemForaDoRadar, pareceFiscal, ehNoticiaFiscalTributaria } from './classify.mjs';
 import { canonizarUrl, chaveTitulo, mesmoItem } from './util.mjs';
 
 /**
@@ -102,6 +102,9 @@ function avaliarItem(item, { fontesPorId, existentes, agora }) {
   // Filtro fiscal: termo fiscal e nada fora do escopo/janela.
   if (!pareceFiscal({ titulo: campos.titulo, categoriaOficial: campos.categoria })) {
     falhar('não passou no filtro fiscal (sem termo fiscal no título/categoria)');
+  }
+  if (!ehNoticiaFiscalTributaria({ titulo: campos.titulo, categoria: campos.categoria, resumo: campos.resumo, publicadoEm: campos.publicadoEm })) {
+    falhar('fora do escopo estrito: a manchete não trata diretamente de assunto fiscal ou tributário');
   }
   const fora = itemForaDoRadar({ titulo: campos.titulo, publicadoEm: campos.publicadoEm }, agora);
   if (fora) falhar(`fora do escopo do Radar (${fora})`);

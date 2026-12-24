@@ -8,12 +8,16 @@
  */
 import NewsCard from '../../../components/NewsCard.astro';
 import { getCollection } from 'astro:content';
+import { ehNoticiaFiscalTributaria } from '../../../../radar/lib/classify.mjs';
 import { ehPublicacaoOficial } from '../../../data/radar';
 import { ordenarNoticiasRadar, paginarRadar } from '../../../lib/radar-paginacao';
 import { site } from '../../../config/site';
 
 export async function getStaticPaths() {
-  const noticias = ordenarNoticiasRadar(await getCollection('noticias'));
+  const noticiasBrutas = await getCollection('noticias');
+  const noticias = ordenarNoticiasRadar(noticiasBrutas.filter((noticia) =>
+    ehNoticiaFiscalTributaria(noticia.data),
+  ));
   const { fragmentos } = paginarRadar(noticias, (noticia) =>
     ehPublicacaoOficial(noticia.data),
   );

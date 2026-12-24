@@ -60,7 +60,7 @@ test('polimento: toda ferramenta diz o que a pessoa leva ao terminar', () => {
 });
 
 test('polimento: heróis internos diretos e consistentes', () => {
-  assert.match(ler('src/pages/radar-tributario/index.astro'), /O que mudou na Reforma — e se afeta sua empresa\./);
+  assert.match(ler('src/pages/radar-tributario/index.astro'), /Notícias fiscais e tributárias que afetam sua empresa\./);
   assert.match(ler('src/pages/radar-tributario/index.astro'), /análise jurídica complementar/);
   assert.match(ler('src/pages/guias/index.astro'), /Preocupado com a Reforma\? Comece pela sua pergunta\./);
   assert.match(ler('src/pages/regiao/index.astro'), /Consultoria fiscal em Contagem, BH e Betim/);
