@@ -21,7 +21,7 @@ export const SEGMENTOS_AFETADOS = [
  * Termos de até quatro letras que só valem como palavra inteira.
  * Sem isso, "iss" casaria com "comissão" e "mei" com "meio".
  */
-const TERMOS_COMO_TOKEN = new Set(['iss', 'pis', 'cbs', 'ibs', 'mei', 'sped', 'efd', 'icms']);
+const TERMOS_COMO_TOKEN = new Set(['iss', 'issqn', 'pis', 'cbs', 'ibs', 'mei', 'sped', 'efd', 'icms']);
 
 function contemTermo(texto, termo) {
   const alvo = chaveTitulo(termo);
@@ -37,6 +37,8 @@ const CATEGORIAS_GENERICAS = new Set([
   'tributario',
   'direito tributario',
   'legislacao federal',
+  'legislacao estadual',
+  'legislacao municipal',
   'noticias',
   'ultimas noticias',
 ]);
@@ -67,9 +69,9 @@ const ASSUNTO_FISCAL_DIRETO =
 
 /** Categorias específicas podem complementar um título curto, nunca genérico. */
 const CATEGORIAS_FISCAIS_ESPECIFICAS = new Set([
-  'reforma tributaria', 'ibs', 'cbs', 'split payment', 'icms', 'icms st',
+  'reforma tributaria', 'ibs', 'cbs', 'split payment', 'icms', 'icms st', 'issqn',
   'difal', 'pis cofins', 'nf e', 'nfc e', 'nfs e', 'ct e', 'mdf e', 'tecnologia e erp',
-  'sped', 'efd', 'beneficios fiscais', 'simples nacional', 'legislacao federal', 'legislacao estadual', 'legislacao municipal',
+  'sped', 'efd', 'beneficios fiscais', 'simples nacional',
 ]);
 
 const CONTEUDO_INSTITUCIONAL_SEM_NOTICIA =
@@ -141,10 +143,10 @@ export function foraDaJanelaTemporal(item, referencia = Date.now(), maxDias = JA
  * Motivo pelo qual o item não deve entrar no Radar, ou null quando está no escopo.
  * Reúne bloqueio editorial e janela temporal em um único ponto testável.
  */
-export function itemForaDoRadar(item, referencia = Date.now()) {
+export function itemForaDoRadar(item, referencia = Date.now(), maxDias = JANELA_MAXIMA_DIAS) {
   const motivo = motivoForaDoEscopo(item.titulo);
   if (motivo) return motivo;
-  if (foraDaJanelaTemporal(item, referencia)) return 'publicação antiga';
+  if (foraDaJanelaTemporal(item, referencia, maxDias)) return 'publicação antiga';
   return null;
 }
 
@@ -156,6 +158,7 @@ const REGRAS_CATEGORIA = [
   { categoria: 'Split Payment', padrao: /\bsplit payment\b|pagamento dividido|segrega[cç][aã]o.*pagamento|reten[cç][aã]o.*pagamento/i },
   { categoria: 'ICMS-ST', padrao: /\bicms[- ]?st\b|substitui[cç][aã]o tribut[aá]ria/i },
   { categoria: 'DIFAL', padrao: /\bdifal\b|diferencial de al[ií]quota/i },
+  { categoria: 'ISSQN', padrao: /\bissqn\b|imposto sobre servi[cç]os de qualquer natureza/i },
   { categoria: 'Simples Nacional', padrao: /simples nacional|microempreendedor|\bmei\b|das[- ]?nacional|fator r/i },
   { categoria: 'Benefícios fiscais', padrao: /benef[ií]cio fiscal|benef[ií]cios fiscais|incentivo fiscal|isen[cç][aã]o|regime especial|zona franca|redu[cç][aã]o de al[ií]quota/i },
   { categoria: 'NFC-e', padrao: /\bnfc-e\b|nota fiscal de consumidor/i },
@@ -172,9 +175,11 @@ const REGRAS_CATEGORIA = [
   { categoria: 'ICMS', padrao: /\bicms\b/i },
   { categoria: 'Tecnologia e ERP', padrao: /\berp\b|sistema(s)? de gest[aã]o|software|layout|nota t[eé]cnica|\bapi\b|integra[cç][aã]o(ões)? de sistema|homologa[cç][aã]o|release/i },
   { categoria: 'Reforma Tributária', padrao: /reforma tribut[aá]ria|transi[cç][aã]o tribut[aá]ria|ec 132|lc 214|lc 227|tributa[cç][aã]o do consumo|imposto seletivo/i },
-  { categoria: 'Legislação estadual', padrao: /estadual|\bsefaz\b|secretaria (da|de) fazenda|conv[eê]nio|\bconfaz\b|ajuste sinief|governo do estado/i },
-  { categoria: 'Legislação municipal', padrao: /\biss\b|imposto sobre servi[cç]os|municipal|prefeitura|secretaria municipal/i },
-  { categoria: 'Legislação federal', padrao: /instru[cç][aã]o normativa|portaria|decreto|lei complementar|medida provis[oó]ria|receita federal|di[aá]rio oficial|ato conjunto|solu[cç][aã]o de consulta/i },
+  // Categorias territoriais não podem ser inferidas apenas de menções à prefeitura,
+  // à Receita Federal ou a uma secretaria; exige-se um ato ou tema fiscal específico.
+  { categoria: 'Legislação estadual', padrao: /conv[eê]nio|\bconfaz\b|ajuste sinief/i },
+  { categoria: 'Legislação municipal', padrao: /decreto municipal|lei municipal|portaria municipal|resolu[cç][aã]o municipal/i },
+  { categoria: 'Legislação federal', padrao: /instru[cç][aã]o normativa|portaria|decreto|lei complementar|medida provis[oó]ria|di[aá]rio oficial|ato conjunto|solu[cç][aã]o de consulta/i },
 ];
 
 const DICAS_CATEGORIA = {
@@ -182,6 +187,8 @@ const DICAS_CATEGORIA = {
     'O que observar: se a publicação altera regras de transição, cronograma, classificação tributária ou obrigações de IBS e CBS. Verifique a vigência e a aplicabilidade ao regime e às operações da empresa.',
   IBS:
     'O que observar: se o ato muda regras do IBS, do CGIBS, de classificação tributária, alíquotas ou obrigações acessórias. Avalie o impacto em cadastro, documentos fiscais, créditos e precificação.',
+  ISSQN:
+    'O que observar: municípios, vigência e requisitos de programas de regularização do ISSQN. Confirme se o débito, a atividade e o cadastro da empresa estão abrangidos pelo ato municipal.',
   CBS:
     'O que observar: se a publicação afeta a apuração da CBS, hipóteses de crédito, alíquotas ou obrigações federais. Compare com o cronograma de transição e com o regime da empresa.',
   'Split Payment':
@@ -234,6 +241,8 @@ const DICA_GENERICA =
 const IMPACTOS_CATEGORIA = {
   'Reforma Tributária':
     'mudanças no cronograma e nas regras de transição podem exigir revisão de cadastro, documentos fiscais, precificação e sistemas.',
+  ISSQN:
+    'programas municipais de regularização podem afetar débitos de ISSQN e taxas vinculadas ao cadastro mobiliário, conforme edital, prazo e requisitos.',
   IBS:
     'regras do IBS podem afetar documentos fiscais, créditos, precificação e obrigações acessórias.',
   CBS:
