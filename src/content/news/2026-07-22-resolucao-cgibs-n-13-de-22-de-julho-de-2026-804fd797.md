@@ -23,6 +23,9 @@ impactoEmpresarial: "Pode afetar o planejamento de adequação de documentos fis
 confirmacaoOficial: "Conteúdo conferido no PDF oficial da Resolução CGIBS nº 13. A ementa publicada contém erro textual; a descrição do Radar se baseia no art. 1º e na redação dada ao art. 617. Confirme alterações posteriores e a aplicação ao caso concreto."
 quemAfetado: ["Indústria","Comércio","Serviços","Transporte","Tecnologia/ERP","Contabilidade"]
 verificado: true
+iaVerificacao: "confirmada"
+trechoApoio: "A exigência de emissão de documento fiscal de que trata o art. 112 produzirá efeitos a partir do primeiro dia do quarto mês subsequente ao de sua publicação."
+confianca: "alta"
 revisado: true
 ---
 
