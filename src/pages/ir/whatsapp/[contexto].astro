@@ -40,6 +40,12 @@ export function getStaticPaths() {
     props: { mensagem: mensagensWhatsApp.geral },
   });
 
+  // Clique no WhatsApp vindo do Mapa de Preparação Fiscal (funil agregado).
+  caminhos.push({
+    params: { contexto: 'mapa-preparacao' },
+    props: { mensagem: mensagensWhatsApp.geral },
+  });
+
   // Checklist gratuito da Reforma (captura pelo WhatsApp, sem serviço novo).
   caminhos.push({
     params: { contexto: 'checklist-gratuito' },

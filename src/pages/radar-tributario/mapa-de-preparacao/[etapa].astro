@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHero from '../../../components/PageHero.astro';
+import Icon from '../../../components/Icon.astro';
+
+export function getStaticPaths() {
+  return [
+    { params: { etapa: 'iniciado' }, props: { etapa: 'iniciado' } },
+    { params: { etapa: 'concluido' }, props: { etapa: 'concluido' } },
+  ];
+}
+
+interface Props {
+  etapa: 'iniciado' | 'concluido';
+}
+
+const { etapa } = Astro.props;
+const concluido = etapa === 'concluido';
+const titulo = concluido ? 'Etapa concluída do Mapa de Preparação' : 'Etapa iniciada do Mapa de Preparação';
+const descricao = concluido
+  ? 'Rota técnica de medição agregada do Mapa de Preparação Fiscal da WLF. O resultado não é armazenado.'
+  : 'Rota técnica de medição agregada do Mapa de Preparação Fiscal da WLF. As respostas não são armazenadas.';
+---
+
+<BaseLayout titulo={titulo} descricao={descricao} noindex={true}>
+  <PageHero
+    eyebrow="WLF Radar Tributário"
+    titulo={concluido ? 'Seu roteiro foi gerado.' : 'Você iniciou o mapa.'}
+    lead={
+      concluido
+        ? 'O roteiro foi montado no navegador e não fica salvo. Para consultá-lo novamente, responda às perguntas outra vez.'
+        : 'As respostas são processadas somente no navegador. Continue na ferramenta para gerar seu roteiro inicial.'
+    }
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Radar Tributário', href: '/radar-tributario/' },
+      { rotulo: 'Mapa de preparação', href: '/radar-tributario/mapa-de-preparacao/' },
+      { rotulo: concluido ? 'Concluído' : 'Iniciado' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="/radar-tributario/mapa-de-preparacao/">
+        Refazer o mapa
+        <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/radar-tributario/">
+        Voltar ao Radar
+      </a>
+    </div>
+  </PageHero>
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="aviso aviso--neutral" role="note">
+        <strong>Privacidade e medição:</strong> esta página é uma etapa técnica do funil agregado. Ela não guarda suas respostas nem identifica você.
+      </div>
+    </div>
+  </section>
+</BaseLayout>

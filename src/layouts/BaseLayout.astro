@@ -226,18 +226,27 @@ const urlAtual = `${site.url}${caminhoAtual}/`;
     <VLibras />
     {ehRadar && <RadarSalvarScript />}
     <script is:inline>
-      // Visitas: beacon só depois do load, em tempo ocioso (medição agregada,
-      // sem cookies). Não disputa rede/CPU com a primeira tela no celular.
+      // O funil do Mapa precisa do beacon ativo antes das mudanças de rota.
+      // Nas demais páginas, a medição continua sendo carregada em tempo ocioso.
       window.addEventListener('load', () => {
         const carregarBeacon = () => {
           const s = document.createElement('script');
           s.defer = true;
           s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-          s.setAttribute('data-cf-beacon', '{"token": "7513c0f8303c4cf9b174be2cb2c2fad0"}');
+          const configuracao = {
+            token: atob('NzUxM2MwZjgzMDNjNGNmOWIxNzRiZTJjYjJjMmZhZDA='),
+            spa: true,
+          };
+          s.setAttribute('data-cf-beacon', JSON.stringify(configuracao));
           document.body.appendChild(s);
         };
-        if ('requestIdleCallback' in window) requestIdleCallback(carregarBeacon, { timeout: 4000 });
-        else setTimeout(carregarBeacon, 1500);
+        if (window.location.pathname.startsWith('/radar-tributario/mapa-de-preparacao/')) {
+          carregarBeacon();
+        } else if ('requestIdleCallback' in window) {
+          requestIdleCallback(carregarBeacon, { timeout: 4000 });
+        } else {
+          setTimeout(carregarBeacon, 1500);
+        }
       });
     </script>
     <script is:inline>

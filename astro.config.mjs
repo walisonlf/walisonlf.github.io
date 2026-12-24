@@ -54,9 +54,13 @@ export default defineConfig({
     sitemap({
       // Mantém fora do sitemap páginas noindex ou de erro.
       filter: (page) =>
-        !['/404', '/ferramentas/diagnostico-guiado/relatorio', '/radar-tributario/reuniao'].some(
-          (rota) => page.includes(rota),
-        ) &&
+        ![
+          '/404',
+          '/ferramentas/diagnostico-guiado/relatorio',
+          '/radar-tributario/reuniao',
+          '/radar-tributario/mapa-de-preparacao/iniciado',
+          '/radar-tributario/mapa-de-preparacao/concluido',
+        ].some((rota) => page.includes(rota)) &&
         // Painel operacional informativo: nao indexar nem listar no sitemap.
         new URL(page).pathname !== '/gestao-wlf/' &&
         new URL(page).pathname !== '/radar/' &&

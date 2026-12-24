@@ -84,3 +84,18 @@ test('mapa: página é tratada como ferramenta, não como notícia individual do
   assert.match(layout, /!ehPaginaMapaPreparacao/);
   assert.match(seo, /idsNoticiasRadar\.has\(slugNoticia\)/);
 });
+
+
+test('funil do mapa: distingue início, resultado gerado e clique para WhatsApp', async () => {
+  const fs = await import('node:fs');
+  const pagina = fs.readFileSync(new URL('../src/pages/radar-tributario/mapa-de-preparacao.astro', import.meta.url), 'utf8');
+  const redirecionamento = fs.readFileSync(new URL('../src/pages/ir/whatsapp/[contexto].astro', import.meta.url), 'utf8');
+  const layout = fs.readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
+  assert.match(pagina, /history\.pushState/);
+  assert.match(pagina, /navegarEtapa\('iniciado'\)/);
+  assert.match(pagina, /navegarEtapa\('concluido'\)/);
+  assert.match(pagina, /urlWhatsAppComTexto\(mensagem, 'mapa-preparacao'\)/);
+  assert.match(redirecionamento, /contexto: 'mapa-preparacao'/);
+  assert.match(layout, /spa: true/);
+  assert.match(layout, /startsWith\('\/radar-tributario\/mapa-de-preparacao\/'\)/);
+});

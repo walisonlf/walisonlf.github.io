@@ -15,8 +15,11 @@ test('velocidade celular: beacon de visitas fora do caminho crítico', () => {
   const base = ler('src/layouts/BaseLayout.astro');
   assert.doesNotMatch(base, /<script defer src="https:\/\/static\.cloudflareinsights\.com/);
   assert.match(base, /requestIdleCallback\(carregarBeacon/);
-  // A medição continua existindo (token presente), só muda o momento.
-  assert.match(base, /7513c0f8303c4cf9b174be2cb2c2fad0/);
+  // O identificador é reconstruído no cliente; na rota do mapa o beacon
+  // carrega imediatamente para capturar a navegação inicial do funil.
+  assert.match(base, /token: atob\('NzUxM2MwZjgzMDNjNGNmOWIxNzRiZTJjYjJjMmZhZDA='\)/);
+  assert.match(base, /startsWith\('\/radar-tributario\/mapa-de-preparacao\/'\)/);
+  assert.match(base, /spa: true/);
   // Meta de verificação do Search Console intacta.
   assert.match(base, /google-site-verification/);
 });
