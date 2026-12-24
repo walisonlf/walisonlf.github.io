@@ -177,6 +177,7 @@ for (const fonte of fontesAtivas) {
         trechoApoio: verificacao?.trechoApoio ?? conteudo.trechoApoio ?? undefined,
         confianca: verificacao?.confianca ?? undefined,
         verificado: Boolean(verificacao?.verificado),
+        naturezaConteudo: null,
         statusVerificacao: null,
         revisado: false,
       };

@@ -233,7 +233,8 @@ test('resposta assistida aplica rate limit separado e fail-closed do Durable Obj
   const windows: number[] = [];
   const namespace = {
     idFromName(id: string) { ids.push(id); return id; },
-    get(id: string) {
+    // O id já foi registrado em idFromName; aqui só o payload de consume é conferido.
+    get(_id: string) {
       return { consume: async (payload: any) => {
         routes.push(payload.route);
         limits.push(payload.limit);

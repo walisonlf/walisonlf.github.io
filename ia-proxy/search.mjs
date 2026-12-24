@@ -85,7 +85,7 @@ export function classificarUrl(href) {
   try {
     const url = new URL(decodificarHtml(href), 'https://duckduckgo.com');
     const final = new URL(url.searchParams.get('uddg') || url.href);
-    if (final.protocol !== 'https:') return null;
+    if (final.protocol !== 'https:' || final.username || final.password || final.port) return null;
     const host = final.hostname.toLowerCase();
     if (DOMINIOS_OFICIAIS.some((d) => host === d || host.endsWith('.' + d))) {
       return { url: final.href, oficial: true };
@@ -95,6 +95,18 @@ export function classificarUrl(href) {
     }
     return null;
   } catch { return null; }
+}
+
+const LIMITE_CORPO_EXTERNO_BYTES = 2_000_000;
+async function lerTextoLimitado(resposta, limite = LIMITE_CORPO_EXTERNO_BYTES) {
+  const leitor = resposta.body?.getReader?.();
+  if (!leitor) return (await resposta.text()).slice(0, limite);
+  const partes = []; let total = 0;
+  for (;;) { const { done, value } = await leitor.read(); if (done) break;
+    total += value.byteLength; if (total > limite) { await leitor.cancel(); break; } partes.push(value); }
+  const bytes = new Uint8Array(partes.reduce((n, p) => n + p.byteLength, 0));
+  let pos = 0; for (const parte of partes) { bytes.set(parte, pos); pos += parte.byteLength; }
+  return new TextDecoder().decode(bytes);
 }
 async function enriquecerComConteudo(item, fetchImpl) {
   try {
@@ -111,7 +123,7 @@ async function enriquecerComConteudo(item, fetchImpl) {
     const tipo = resposta.headers.get('content-type') ?? '';
     if (!resposta.ok || !/text\/html|application\/xhtml\+xml/i.test(tipo)) return item;
 
-    const html = await resposta.text();
+    const html = await lerTextoLimitado(resposta);
     // Prioriza o corpo semântico do documento para reduzir menus e elementos
     // de navegação misturados ao texto normativo recuperado.
     const principal = html.match(/<(main|article)\b[^>]*>([\s\S]*?)<\/\1>/i)?.[2] ?? html;
@@ -230,7 +242,7 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
     return pesquisarFontesDiretasReforma(pergunta, fetchImpl);
   }
   if (!resposta.ok) return pesquisarFontesDiretasReforma(pergunta, fetchImpl);
-  const html = await resposta.text();
+  const html = await lerTextoLimitado(resposta);
   const resultados = [];
   const anchors = [...html.matchAll(/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
   for (const match of anchors) {

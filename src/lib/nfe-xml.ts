@@ -1,4 +1,7 @@
-import { XMLParser, XMLValidator } from 'fast-xml-parser';
+import { XMLParser } from 'fast-xml-parser';
+// O XMLValidator do fast-xml-parser foi depreciado em favor deste pacote
+// (tipos locais da v5.12.1); o SyntaxValidator lança em XML malformado.
+import { SyntaxValidator } from 'fast-xml-validator';
 
 export const LIMITE_XML_NFE_CARACTERES = 1_000_000;
 export const LIMITE_GRUPOS_TRIBUTARIOS_NFE = 30;
@@ -180,8 +183,9 @@ export function extrairResumoNFe(xml: string): DocumentoNFeIA {
     throw new Error('O XML contém declarações DTD/ENTITY não permitidas.');
   }
 
-  const validacao = XMLValidator.validate(xml, { allowBooleanAttributes: false });
-  if (validacao !== true) {
+  try {
+    SyntaxValidator.validate(xml, { allowBooleanAttributes: false });
+  } catch {
     throw new Error('O arquivo não contém um XML bem-formado. Verifique o arquivo exportado pelo sistema emissor.');
   }
 

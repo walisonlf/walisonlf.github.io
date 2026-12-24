@@ -46,3 +46,23 @@ test('acessibilidade: alvos de toque de pelo menos 44px', () => {
   const header = ler('src/components/Header.astro');
   assert.ok(!/\.header-home-mobile,\s*\.header-zap,\s*\.menu-botao \{\s*width: 40px/.test(header));
 });
+
+test('performance: índice de busca do card do Radar é truncado', () => {
+  const card = ler('src/components/NewsCard.astro');
+  assert.match(card, /resumo\.slice\(0, 230\)/);
+  assert.match(card, /\(oQueInforma \?\? ''\)\.slice\(0, 160\)/);
+  const indice = card.slice(card.indexOf('const busca')); assert.ok(!/^\s+resumo,$/m.test(indice), 'resumo integral voltou ao data-busca');
+});
+
+test('responsivo: cabeçalho cabe em 320px sem cortar o menu', () => {
+  const header = ler('src/components/Header.astro');
+  assert.match(header, /@media \(max-width: 380px\) \{[\s\S]*?\.marca__descritor \{\s*display: none;/);
+});
+
+test('performance: XML e SPED do Assistente carregam sob demanda', () => {
+  const script = ler('src/scripts/assistente-fiscal.ts');
+  assert.ok(!/^import .*assistente\/xml-analise/m.test(script));
+  assert.ok(!/^import .*assistente\/sped/m.test(script));
+  assert.match(script, /await import\('\.\.\/lib\/assistente\/xml-analise'\)/);
+  assert.match(script, /await import\('\.\.\/lib\/assistente\/sped'\)/);
+});
