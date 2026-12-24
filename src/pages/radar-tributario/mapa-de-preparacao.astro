@@ -36,7 +36,7 @@ const jsonLd = {
     ]}
   >
     <div class="btn-row">
-      <a class="btn btn--gold btn--lg" href="#mapa">Começar meu mapa <Icon name="arrow-right" size={16} /></a>
+      <a id="mapa-comecar" class="btn btn--gold btn--lg" href="#mapa">Começar meu mapa <Icon name="arrow-right" size={16} /></a>
       <a class="btn btn--ghost btn--lg" href="/radar-tributario/">Voltar ao Radar</a>
     </div>
   </PageHero>
@@ -169,12 +169,57 @@ const jsonLd = {
   const observacao = document.querySelector<HTMLElement>('#mapa-observacao');
   const whatsapp = document.querySelector<HTMLAnchorElement>('#mapa-whatsapp');
   const reiniciar = document.querySelector<HTMLButtonElement>('#mapa-reiniciar');
+  const comecar = document.querySelector<HTMLAnchorElement>('#mapa-comecar');
+  const rotaBase = '/radar-tributario/mapa-de-preparacao/';
+  const tituloOriginal = document.title;
 
   if (
     form && passos.length === 5 && progresso && progressoTexto && avancar && voltar &&
     gerar && resultado && perfil && frentes && observacao && whatsapp && reiniciar
   ) {
     let passoAtual = 0;
+    let inicioRegistrado = false;
+    let resultadoGerado = false;
+
+    const navegarEtapa = (etapa: 'iniciado' | 'concluido') => {
+      const destino = rotaBase + etapa + '/';
+      if (window.location.pathname !== destino) {
+        window.history.pushState({ wlfMapaEtapa: etapa }, '', destino);
+      }
+      document.title =
+        etapa === 'iniciado'
+          ? 'Mapa iniciado | WLF Soluções Fiscais'
+          : 'Roteiro gerado | WLF Soluções Fiscais';
+    };
+
+    const registrarInicio = () => {
+      if (inicioRegistrado) return;
+      inicioRegistrado = true;
+      navegarEtapa('iniciado');
+    };
+
+    const sincronizarEtapaDoHistorico = () => {
+      const caminho = window.location.pathname;
+      if (caminho.endsWith('/concluido/')) {
+        form.hidden = true;
+        resultado.hidden = !resultadoGerado;
+        document.title = 'Roteiro gerado | WLF Soluções Fiscais';
+        return;
+      }
+      form.hidden = false;
+      resultado.hidden = true;
+      if (caminho.endsWith('/iniciado/')) {
+        inicioRegistrado = true;
+        document.title = 'Mapa iniciado | WLF Soluções Fiscais';
+      } else {
+        inicioRegistrado = false;
+        document.title = tituloOriginal;
+        mostrarPasso(0);
+      }
+    };
+
+    comecar?.addEventListener('click', registrarInicio);
+    window.addEventListener('popstate', sincronizarEtapaDoHistorico);
 
     const mostrarPasso = (indice: number) => {
       passoAtual = Math.max(0, Math.min(indice, passos.length - 1));
@@ -211,7 +256,9 @@ const jsonLd = {
     voltar.addEventListener('click', () => mostrarPasso(passoAtual - 1));
 
     form.addEventListener('change', (event) => {
-      const passo = (event.target as HTMLInputElement).closest('[data-mapa-passo]');
+      const campo = event.target as HTMLInputElement;
+      if (campo.matches('input[type="radio"]') && campo.checked) registrarInicio();
+      const passo = campo.closest('[data-mapa-passo]');
       passo?.querySelector('[data-mapa-erro]')?.setAttribute('hidden', '');
     });
 
@@ -228,6 +275,7 @@ const jsonLd = {
         erp: String(dados.get('erp')),
       } as RespostasMapa;
 
+      registrarInicio();
       const mapa = gerarMapaPreparacao(respostas);
       perfil.textContent = mapa.perfil + ' · Principal preocupação: ' + mapa.preocupacao;
       observacao.textContent = mapa.observacao;
@@ -264,8 +312,10 @@ const jsonLd = {
         ...mapa.frentes.map((frente, index) => (index + 1) + '. ' + frente.titulo + ': ' + frente.primeiroPasso),
         'Gostaria de conversar para confirmar o que se aplica à minha empresa e quais documentos seriam necessários.',
       ].join('\n');
-      whatsapp.href = urlWhatsAppComTexto(mensagem);
+      whatsapp.href = urlWhatsAppComTexto(mensagem, 'mapa-preparacao');
 
+      resultadoGerado = true;
+      navegarEtapa('concluido');
       form.hidden = true;
       resultado.hidden = false;
       resultado.focus?.({ preventScroll: true });
@@ -276,6 +326,7 @@ const jsonLd = {
       form.reset();
       resultado.hidden = true;
       form.hidden = false;
+      navegarEtapa('iniciado');
       passos.forEach((passo) => passo.querySelector('[data-mapa-erro]')?.setAttribute('hidden', ''));
       mostrarPasso(0);
       form.scrollIntoView({ behavior: 'smooth', block: 'start' });
