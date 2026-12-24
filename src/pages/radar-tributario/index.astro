@@ -921,6 +921,18 @@ const jsonLd = {
   .radar-mais .btn[hidden] {
     display: none;
   }
+
+
+  @media (max-width: 760px) {
+    .radar-painel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .radar-status {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
 </style>
 
 <script>
