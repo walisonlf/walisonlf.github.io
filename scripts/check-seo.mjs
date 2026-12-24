@@ -328,7 +328,7 @@ if (!fs.existsSync(sitemapFile)) {
       ? new URL(loc).pathname.match(/^\/radar-tributario\/([^/]+)\/$/)?.[1]
       : undefined;
     if (slugNoticia && idsNoticiasRadar.has(slugNoticia) && !/<lastmod>/.test(bloco)) {
-      erros.push(\`sitemap: notícia do Radar sem lastmod (\${loc})\`);
+      erros.push('sitemap: notícia do Radar sem lastmod (' + loc + ')');
     }
   }
   if (!fs.existsSync(path.join(dist, 'sitemap-index.xml'))) erros.push('sitemap-index.xml não encontrado');
