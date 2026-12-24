@@ -27,7 +27,7 @@ import {
   type VerificacaoRadar,
 } from '../../data/radar';
 import { impactoDaCategoria } from '../../data/radar-impacto';
-import { selecionarRelacionadas } from '../../lib/radar-filtros';
+import { parametroFiltroPublicoRadar, selecionarRelacionadas } from '../../lib/radar-filtros';
 import { limparSinopseFeed } from '../../lib/radar-rss';
 import { formatarData, formatarDataLonga, formatarDataHora, resumir } from '../../lib/format';
 
@@ -502,7 +502,7 @@ const jsonLd = {
                     <ul class="ficha-impacto__tags">
                       {quemAfetado.map((segmento) => (
                         <li>
-                          <a class="tag" href={`/radar-tributario?afetado=${segmentoSlug(segmento)}`}>
+                          <a class="tag" href={`/radar-tributario?${parametroFiltroPublicoRadar(segmento)}=${segmentoSlug(segmento)}`}>
                             {segmento}
                           </a>
                         </li>
