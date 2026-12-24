@@ -95,6 +95,8 @@ const publicRoutes = [
   { path: '/ferramentas/dossie-pesquisa', label: 'dossiê de pesquisa' },
   { path: '/fontes-e-tabelas', label: 'fontes e tabelas' },
   { path: '/radar-tributario', label: 'Radar Tributário' },
+  { path: '/radar-tributario/2026-12-23-comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-so-a90f7015', label: 'comunicado conjunto RFB/CGIBS' },
+  { path: '/radar-tributario/2026-12-23-implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-b6833ea3', label: 'Emissor Nacional Web da NFS-e' },
   { path: '/reforma-tributaria', label: 'Reforma Tributária' },
   { path: '/politica-de-privacidade', label: 'política de privacidade' },
   { path: '/termos-de-uso', label: 'termos de uso' },
@@ -123,6 +125,14 @@ const paginasPublicas = await Promise.all(rotasParaVerificar.map(async ({ path, 
   assert.match(body, /<main\b[^>]*id=["']conteudo["']/i, 'Conteúdo principal/skip target ausente em ' + path);
   assert.match(body, /<nav\b[^>]*aria-label=["']Navegação principal["']/i, 'Navegação principal ausente em ' + path);
   assert.match(body, /<footer\b/i, 'Rodapé ausente em ' + path);
+  if (path.endsWith('/2026-12-23-comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-so-a90f7015')) {
+    assert.ok(body.includes('início da incidência da CBS, do IBS e do Imposto Seletivo'), 'Página do comunicado RFB/CGIBS sem título esperado.');
+    assert.ok(body.includes('1º de março de 2027'), 'Página do comunicado RFB/CGIBS sem a data de início informada.');
+  }
+  if (path.endsWith('/2026-12-23-implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-b6833ea3')) {
+    assert.ok(body.includes('quatro novos grupos de operações'), 'Página da NFS-e sem título esperado.');
+    assert.ok(body.includes('99.03'), 'Página da NFS-e não lista os códigos anunciados.');
+  }
   return { path, status: response.status };
 }));
 console.log('APROVADO: ' + paginasPublicas.length + ' páginas públicas responderam HTTP 200 com idioma, SEO, canonical, navegação, conteúdo principal e rodapé.');
