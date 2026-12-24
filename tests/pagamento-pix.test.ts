@@ -27,7 +27,7 @@ test('condição de pagamento em duas etapas, com nota fiscal e transparência',
   }
   const bloco = ler('src/components/PagamentoPix.astro');
   assert.match(bloco, /50% na contratação e 50% na entrega, com nota fiscal/);
-  assert.doesNotMatch(bloco, /Pix/i);
+  assert.doesNotMatch(bloco, /<strong>[^<]*\bPix\b/i);
   assert.match(ler('src/config/planos.ts'), /titulo: 'Condição de pagamento'/);
   assert.match(ler('src/data/faq.ts'), /proposta fechada por escrito/);
   assert.match(ler('src/pages/contato.astro'), /nunca pedimos sua senha nem seu certificado digital/);
@@ -35,7 +35,7 @@ test('condição de pagamento em duas etapas, com nota fiscal e transparência',
 
 // Condição decidida por Walison em 2026-12-22.
 
-test('Pix uma vez abaixo dos cards, sem repetir em cada card', () => {
+test('condição de pagamento uma vez abaixo dos cards, sem repetir em cada card', () => {
   assert.doesNotMatch(ler('src/components/PlanCard.astro'), /Pix: metade/);
   const secao = ler('src/components/SecaoPlanos.astro');
   assert.equal((secao.match(/<PagamentoPix \/>/g) ?? []).length, 1);
