@@ -912,3 +912,15 @@ test('classify: concursos públicos e restituição pessoal de IRPF ficam fora d
     'um ato normativo explícito não deve ser descartado pela regra editorial',
   );
 });
+
+
+test('classify: delegação administrativa de competência não cria obrigação empresarial', () => {
+  const resultado = classificarItem(
+    {
+      titulo: 'RESOLUÇÃO CGIBS Nº 16, DE 29 DE JULHO DE 2026',
+      resumoOriginal: 'Atribui competência provisória ao Presidente do Conselho Superior para decidir sobre o teor e os limites do ato relativo à obrigatoriedade de emissão de documentos fiscais eletrônicos.',
+    },
+    fonteRss,
+  );
+  assert.equal(resultado.relevancia, 'Atenção');
+});
