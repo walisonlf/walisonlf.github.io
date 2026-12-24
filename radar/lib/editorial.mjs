@@ -58,7 +58,7 @@ export function montarRascunhoBase({ noticias, tema = 'Reforma Tributária', tit
   const categorias = [...new Set(ordenadas.map((noticia) => noticia.categoria).filter(Boolean))];
   const prazoItens = ordenadas.filter((noticia) => noticia.prazo || noticia.acaoSugerida);
   const itensPublicados = ordenadas.map((noticia) => {
-    const resumo = truncar(noticia.oQueMudou || noticia.resumo || noticia.resumoOficial || '', 300);
+    const resumo = limparCampo(noticia.oQueMudou || noticia.resumo || noticia.resumoOficial || '', 300);
     const data = dataDaNoticia(noticia);
     const meta = [noticia.orgao || noticia.fonte, data ? formatarDataCurta(data) : null]
       .filter(Boolean)

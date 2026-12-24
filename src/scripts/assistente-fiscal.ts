@@ -25,8 +25,9 @@ import {
 } from '../lib/assistente/workspace';
 import { camposDaEtapa, type CampoColeta } from '../lib/assistente/coleta';
 import { executarAnalise } from '../lib/assistente/motor';
-import { analisarXmlNFe } from '../lib/assistente/xml-analise';
-import { analisarArquivoSped, LIMITE_ARQUIVO_SPED_BYTES } from '../lib/assistente/sped';
+// XML e SPED entram sob demanda (dynamic import) para não pesar o
+// carregamento inicial do Assistente no celular.
+const LIMITE_ARQUIVO_SPED_BYTES = 5 * 1024 * 1024;
 import { htmlRelatorio } from '../lib/assistente/relatorio';
 import { LIMITE_CSV_CARACTERES } from '../lib/assistente/cadastro';
 import {
@@ -1501,6 +1502,8 @@ function iniciarAssistente(): void {
     try {
       const conteudo = await arquivo.text();
       if (sequencia !== sequenciaLeituraXml) return;
+      const { analisarXmlNFe } = await import('../lib/assistente/xml-analise');
+      if (sequencia !== sequenciaLeituraXml) return;
       const analise = analisarXmlNFe(conteudo);
       xmlConteudo = conteudo;
       xmlResumo = analise.resumoTexto;
@@ -1551,6 +1554,8 @@ function iniciarAssistente(): void {
     if (arquivoSpedStatus) arquivoSpedStatus.textContent = 'Lendo e conferindo a estrutura do arquivo SPED neste navegador…';
     try {
       const conteudo = await arquivo.text();
+      if (sequencia !== sequenciaLeituraSped) return;
+      const { analisarArquivoSped } = await import('../lib/assistente/sped');
       if (sequencia !== sequenciaLeituraSped) return;
       const resultado = analisarArquivoSped(conteudo);
       const periodo = resultado.periodo ? ' · período ' + resultado.periodo.inicio + ' a ' + resultado.periodo.fim : '';

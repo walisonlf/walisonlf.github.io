@@ -76,18 +76,20 @@ const texto = temResumoProprio
   ? (compacto && !ehAnalise ? resumoOficial || resumo : resumo).slice(0, compacto ? 150 : 230)
   : '';
 const data = publicadoEm ? formatarData(publicadoEm) : 'Data não informada';
+// Índice de busca enxuto: campos longos truncados para o HTML da lista do
+// Radar não carregar o texto integral de cada publicação em atributo.
 const busca = [
   titulo,
   fonte,
   orgao,
   categoria,
-  resumo,
-  oQueInforma ?? '',
-  interpretacaoAnalise ?? '',
-  impactoEmpresarial ?? '',
-  confirmacaoOficial ?? '',
-  oQueMudou ?? '',
-  acaoSugerida ?? '',
+  resumo.slice(0, 230),
+  (oQueInforma ?? '').slice(0, 160),
+  (interpretacaoAnalise ?? '').slice(0, 160),
+  (impactoEmpresarial ?? '').slice(0, 160),
+  (confirmacaoOficial ?? '').slice(0, 120),
+  (oQueMudou ?? '').slice(0, 160),
+  (acaoSugerida ?? '').slice(0, 120),
   prazo ?? '',
   quemAfetado.join(' '),
 ]
