@@ -174,3 +174,7 @@ tests/                 testes em node:test
 ## Arquitetura do Assistente Fiscal
 
 A Pesquisa Tributária WLF opera com busca determinística na base própria, fontes rastreáveis e módulos locais de análise. A pesquisa pública externa é opcional, exige autorização explícita por consulta e retorna fontes permitidas; não gera parecer nem envia histórico ou arquivos. O Worker não possui rota generativa, binding de modelo ou credenciais de inferência.
+
+## Nota de versão — 24/12/2026
+
+O Checklist de Prontidão para a Reforma 2027 passou a exibir, em cada prioridade, o status efetivo informado (Pronto, Parcial, Pendente ou Não sei) e a orientação prática correspondente. O plano 30/60/90 também preserva o status e o detalhe da pendência, para evitar que uma resposta negativa seja apresentada como se fosse um critério já atendido. A ferramenta continua sendo educativa: não audita documentos nem confirma conformidade fiscal.
