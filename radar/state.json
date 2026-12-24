@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-22T10:12:08.191Z",
+  "atualizadoEm": "2026-12-24T00:00:00.000Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -1061,6 +1061,16 @@
       "publicadoEm": "2026-12-19T20:26:00.000Z",
       "primeiraColeta": "2026-12-22T10:12:08.191Z",
       "arquivo": "src/content/news/2026-12-19-governo-aceita-aumentar-periodo-de-testes-da-reforma-tributaria-88bc0bcc.md"
+    },
+    "2026-12-17-sef-mg-automatiza-autorizacao-para-facilitar-pagamento-do-icms-st-8d98f17d": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.17_ICMS_ST/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.17_ICMS_ST/index.html",
+      "chaveTitulo": "sef mg automatiza autorizacao para facilitar pagamento do icms st",
+      "titulo": "SEF/MG automatiza autorização para facilitar pagamento do ICMS/ST",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-12-17T14:00:00.000Z",
+      "primeiraColeta": "2026-12-24T00:00:00.000Z",
+      "arquivo": "src/content/news/2026-12-17-sef-mg-automatiza-autorizacao-para-facilitar-pagamento-do-icms-st-8d98f17d.md"
     }
   }
 }
