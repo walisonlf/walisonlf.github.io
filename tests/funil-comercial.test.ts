@@ -9,7 +9,8 @@ const read = (relativePath: string) => fs.readFileSync(path.join(root, relativeP
 
 test('funil comercial: home direciona quem está em dúvida ao quiz de planos', () => {
   const home = read('src/pages/index.astro');
-  assert.match(home, /\/servicos-e-planos\/#quiz-plano/);
+  assert.match(home, /href="\/ir\/quiz-plano-iniciar\/"/);
+  assert.match(read('src/pages/ir/quiz-plano-iniciar.astro'), /\/servicos-e-planos\/#quiz-plano/);
   assert.match(home, /Encontrar meu plano/);
   assert.match(home, /três perguntas rápidas/);
 });
