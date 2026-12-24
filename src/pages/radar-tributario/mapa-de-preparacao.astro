@@ -118,7 +118,7 @@ const jsonLd = {
           </div>
         </form>
 
-        <section id="mapa-resultado" class="radar-mapa__resultado" hidden aria-labelledby="mapa-resultado-titulo" aria-live="polite">
+        <section id="mapa-resultado" class="radar-mapa__resultado" hidden tabindex="-1" aria-labelledby="mapa-resultado-titulo" aria-live="polite">
           <span class="radar-mapa__selo">Seu roteiro inicial</span>
           <h2 id="mapa-resultado-titulo">O que vale conferir primeiro</h2>
           <p id="mapa-perfil" class="radar-mapa__perfil"></p>
@@ -186,11 +186,13 @@ const jsonLd = {
       voltar.hidden = passoAtual === 0;
       avancar.hidden = passoAtual === passos.length - 1;
       gerar.hidden = passoAtual !== passos.length - 1;
-      passos[passoAtual].querySelector('legend')?.focus({ preventScroll: true });
+      const passoVisivel = passos[passoAtual];
+      passoVisivel?.querySelector('legend')?.focus({ preventScroll: true });
     };
 
     const validarPasso = () => {
       const passo = passos[passoAtual];
+      if (!passo) return false;
       const selecionado = passo.querySelector<HTMLInputElement>('input[type="radio"]:checked');
       const erro = passo.querySelector<HTMLElement>('[data-mapa-erro]');
       if (!selecionado) {
