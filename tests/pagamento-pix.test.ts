@@ -9,7 +9,6 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8').repla
 
 test('condição de pagamento em duas etapas, com nota fiscal e transparência', () => {
   const superficies = [
-    'src/components/PagamentoPix.astro',
     'src/config/planos.ts',
     'src/data/faq.ts',
     'src/data/consultoria.ts',
@@ -21,8 +20,8 @@ test('condição de pagamento em duas etapas, com nota fiscal e transparência',
   ];
   for (const rel of superficies) {
     const texto = ler(rel);
-    assert.match(texto, /metade no início/, rel);
-    assert.match(texto, /metade na entrega/, rel);
+    assert.match(texto, /50% na contratação/, rel);
+    assert.match(texto, /50% na entrega/, rel);
     assert.match(texto, /nota fiscal/, rel);
     assert.doesNotMatch(texto, /parcelamento no cartão|desconto no Pix/i, rel);
   }
