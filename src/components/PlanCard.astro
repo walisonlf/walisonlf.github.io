@@ -52,9 +52,6 @@ const { plano, compacto = false } = Astro.props;
         variante={plano.recomendado ? 'gold' : 'outline'}
         bloco
       />
-      <p class="plano__micro plano__micro--pix">
-        Pix: metade no início, metade na entrega, com nota fiscal
-      </p>
       <p class="plano__micro">Sem compromisso · resposta em horário comercial</p>
     </div>
 
@@ -318,19 +315,6 @@ const { plano, compacto = false } = Astro.props;
 
   .plano--destaque .plano__micro {
     color: var(--ice-300);
-  }
-
-  .plano__micro--pix {
-    color: var(--ink-600);
-    font-weight: 650;
-  }
-
-  .plano--destaque .plano__micro--pix {
-    color: var(--ice-200);
-  }
-
-  .plano__micro--pix + .plano__micro {
-    margin-top: 0.15rem;
   }
 
   .plano__detalhes {
