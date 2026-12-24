@@ -18,26 +18,8 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
   { rotulo: 'Diagnóstico Reforma 2027', href: '/diagnostico-reforma-2027/' },
   { rotulo: 'Consultoria', href: '/consultoria-fiscal/' },
   { rotulo: 'Planos e preços', href: '/servicos-e-planos/' },
-  {
-    rotulo: 'Ferramentas',
-    itens: [
-      {
-        rotulo: 'Todas as ferramentas',
-        href: '/ferramentas/',
-        descricao: 'Checklists, simuladores e organizadores gratuitos.',
-      },
-      {
-        rotulo: 'Diagnósticos gratuitos',
-        href: '/ferramentas/#diagnosticos',
-        descricao: 'Entrada única: diagnóstico guiado e checklists reunidos, escolha pela pergunta.',
-      },
-      {
-        rotulo: 'Checklist gratuito da Reforma',
-        href: '/checklist-reforma-gratuito/',
-        descricao: 'Roteiro aberto para ler, imprimir e receber pelo e-mail.',
-      },
-    ],
-  },
+  // Link direto (24/12/2026): submenu escondia o catálogo atrás de um clique a mais.
+  { rotulo: 'Ferramentas', href: '/ferramentas/' },
   { rotulo: 'Radar Tributário', href: '/radar-tributario/' },
   {
     rotulo: 'Conteúdo',

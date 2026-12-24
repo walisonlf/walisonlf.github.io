@@ -562,12 +562,12 @@ const jsonLd = {
             de vigência. Não altere preço, cadastro ou sistema apenas com base no título da notícia.
           </p>
           <div class="btn-row">
-            {impacto.ferramenta && (
-              <a class="btn btn--outline btn--sm" href={impacto.ferramenta.href}>
+            {(impacto.ferramentas ?? (impacto.ferramenta ? [impacto.ferramenta] : [])).map((ferramenta) => (
+              <a class="btn btn--outline btn--sm" href={ferramenta.href}>
                 <Icon name="calculator" size={15} />
-                {impacto.ferramenta.rotulo}
+                {ferramenta.rotulo}
               </a>
-            )}
+            ))}
             {impacto.plano && (
               <a class="btn btn--ghost btn--sm" href={impacto.plano.href}>
                 {impacto.plano.rotulo}
