@@ -23,6 +23,9 @@ impactoEmpresarial: "Pode exigir avaliação de compatibilidade de emissores e E
 confirmacaoOficial: "Conteúdo conferido no PDF oficial do Ato Técnico Conjunto nº 14, de 3 de dezembro de 2026. A documentação aprovada é a listada no art. 1º; verifique nos portais oficiais as versões, regras técnicas e orientações posteriores."
 quemAfetado: ["Indústria","Comércio","Transporte","Tecnologia/ERP","Contabilidade"]
 verificado: true
+iaVerificacao: "confirmada"
+trechoApoio: "Ficam aprovadas as especificações técnicas dos documentos fiscais eletrônicos relacionados no Anexo Único, que se aplicam à CBS e ao IBS."
+confianca: "alta"
 revisado: true
 ---
 
