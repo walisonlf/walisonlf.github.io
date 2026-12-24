@@ -23,6 +23,9 @@ impactoEmpresarial: "Empresas com frota em Minas Gerais podem usar o calendário
 confirmacaoOficial: "Conteúdo conferido na notícia oficial da SEF/MG publicada em 15 de dezembro de 2026. Valores, calendário, alíquotas e descontos devem ser confirmados na consulta oficial pelo Renavam do veículo."
 quemAfetado: ["Transporte"]
 verificado: true
+iaVerificacao: "confirmada"
+trechoApoio: "A escala de vencimentos do IPVA começa em 15 de fevereiro de 2027, com desconto de 3% para pagamento em cota única."
+confianca: "alta"
 revisado: true
 ---
 
