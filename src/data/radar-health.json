@@ -1,9 +1,87 @@
 {
-  "checkedAt": null,
-  "status": "pendente",
-  "fontesAtivas": 0,
-  "fontesOficiaisDisponiveis": 0,
+  "checkedAt": "2026-12-24T00:30:57.257Z",
+  "status": "saudavel",
+  "fontesAtivas": 11,
+  "fontesOficiaisDisponiveis": 9,
   "falhasFontesOficiais": 0,
   "avisos": 0,
-  "fontes": []
+  "fontes": [
+    {
+      "id": "rfb-noticias",
+      "naturezaFonte": "oficial",
+      "ok": true,
+      "itens": 15,
+      "itensComData": 15
+    },
+    {
+      "id": "cgibs-noticias",
+      "naturezaFonte": "oficial",
+      "ok": true,
+      "itens": 10,
+      "itensComData": 10
+    },
+    {
+      "id": "cgibs-atos-conjuntos",
+      "naturezaFonte": "oficial",
+      "ok": true,
+      "itens": 23,
+      "itensComData": 23
+    },
+    {
+      "id": "cgibs-atos-tecnicos",
+      "naturezaFonte": "oficial",
+      "ok": true,
+      "itens": 17,
+      "itensComData": 17
+    },
+    {
+      "id": "cgibs-resolucoes",
+      "naturezaFonte": "oficial",
+      "ok": true,
+      "itens": 24,
+      "itensComData": 24
+    },
+    {
+      "id": "cgibs-regulamentos",
+      "naturezaFonte": "oficial",
+      "ok": true,
+      "itens": 4,
+      "itensComData": 4
+    },
+    {
+      "id": "nfse-noticias",
+      "naturezaFonte": "oficial",
+      "ok": true,
+      "itens": 24,
+      "itensComData": 24
+    },
+    {
+      "id": "senado-noticias",
+      "naturezaFonte": "oficial",
+      "ok": true,
+      "itens": 15,
+      "itensComData": 15
+    },
+    {
+      "id": "sefaz-mg-noticias",
+      "naturezaFonte": "oficial",
+      "ok": true,
+      "itens": 23,
+      "itensComData": 23
+    },
+    {
+      "id": "agencia-brasil-economia",
+      "naturezaFonte": "analise_jornalistica",
+      "ok": true,
+      "itens": 10,
+      "itensComData": 10
+    },
+    {
+      "id": "conjur-tributario",
+      "naturezaFonte": "analise_juridica",
+      "ok": true,
+      "itens": 10,
+      "itensComData": 10
+    }
+  ]
 }
