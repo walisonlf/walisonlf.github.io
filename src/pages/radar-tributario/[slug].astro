@@ -144,7 +144,7 @@ const resumoPrincipal = ehAnalise
 // Inclui um trecho distintivo do título antes do resumo. Isso evita que atos
 // publicados na mesma data e pela mesma fonte gerem meta descriptions idênticas.
 // Para títulos longos, preserva também o final (número do ato, versão ou identificador).
-const tituloDescricaoLimpo = titulo.replace(/\\s+/g, ' ').trim();
+const tituloDescricaoLimpo = titulo.replace(/\s+/g, ' ').trim();
 const tituloDescricao = tituloDescricaoLimpo.length > 56
   ? `${tituloDescricaoLimpo.slice(0, 35).trimEnd()}…${tituloDescricaoLimpo.slice(-18).trimStart()}`
   : tituloDescricaoLimpo;
