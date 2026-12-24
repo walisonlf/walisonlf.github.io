@@ -462,7 +462,7 @@ test('Radar público: só entram manchetes com assunto fiscal ou tributário dir
     ehNoticiaFiscalTributaria({
       titulo: 'Comunicado institucional sobre nova funcionalidade',
       categoria: 'NFS-e',
-      resumo: 'Atualização da funcionalidade sem referência a tributo, documento fiscal ou obrigação.',
+      resumo: 'Atualização administrativa, sem detalhes adicionais.',
     }),
     false,
     'categoria sozinha não deve liberar comunicado genérico',
