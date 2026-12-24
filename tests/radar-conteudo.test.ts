@@ -70,6 +70,8 @@ test('Radar público: todas as superfícies usam a mesma trava editorial fiscal'
     'src/pages/radar-tributario/rss/[tema].xml.ts',
     'src/pages/radar-tributario/reuniao.astro',
     'src/components/RadarDestaqueHome.astro',
+    'radar/collect.mjs',
+    'radar/lib/trava-publicacao.mjs',
   ];
   for (const arquivo of superfícies) {
     assert.match(
