@@ -49,10 +49,14 @@ publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.onlin
 - Agendamento: `.github/workflows/radar.yml` — cron `17 3,9,15,21 * * *` (UTC), ou seja,
   00h, 06h, 12h e 18h de Brasília, além de dispatch manual.
 - O próprio workflow propõe as notícias/estado/status por Pull Request; nunca faz
-  push direto em `main` nem mescla automaticamente.
+  push direto em `main`. O PR só é mesclado automaticamente quando `npm run verify`
+  passa e a trava de qualidade (`radar/trava-publicacao.mjs`, `npm run radar:trava`)
+  aprova todos os itens: fonte oficial ou externa rotulada permitida, filtro fiscal,
+  análise externa somente com revisão editorial registrada, sem duplicado/superado e
+  datas/fontes válidas. Qualquer falha mantém o PR aberto para revisão humana.
 - `RADAR_PR_TOKEN` é opcional: se existir, é usado; caso contrário, o workflow usa
   `GITHUB_TOKEN`. Antes de abrir o PR, executa `npm run verify`, auditoria de dependências
-  e dry-run do Worker. O workflow nunca publica diretamente na `main` nem faz merge.
+  e dry-run do Worker, além da trava de qualidade antes de qualquer merge automático.
 - **Permissão obrigatória para o fallback `GITHUB_TOKEN`:** no GitHub, abra
   `Settings → Actions → General → Workflow permissions` e habilite
   **Allow GitHub Actions to create and approve pull requests**. Sem essa permissão, o

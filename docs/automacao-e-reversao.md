@@ -10,7 +10,7 @@ horário de Brasília (UTC-3).
 
 | Automação | Quando | O que faz | Onde ver |
 |---|---|---|---|
-| Radar Tributário (`radar.yml`) | 4x/dia (00h, 06h, 12h, 18h) | Coleta fontes oficiais, classifica por regras e **propõe por PR**; nunca publica direto nem mescla sozinho | Actions → Radar Tributário; PRs abertos |
+| Radar Tributário (`radar.yml`) | 4x/dia (00h, 06h, 12h, 18h) | Coleta fontes, classifica por regras e propõe por PR; **mescla sozinho somente se** `npm run verify` passar e a trava de qualidade (`radar/trava-publicacao.mjs`) aprovar todos os itens — fonte oficial ou externa rotulada permitida, filtro fiscal, análise externa só com revisão editorial, sem duplicado/superado, datas/fontes válidas. Qualquer falha mantém o PR aberto para revisão humana, sem publicar | Actions → Radar Tributário; PRs abertos |
 | Saúde das fontes do Radar (`radar-health.yml`) | 2x/dia (05h23, 17h23) | Confere se as fontes respondem, sem coletar | Actions |
 | Classificação IBS/CBS (`dados-classificacao.yml`) | Seg 02h47 | Reconfere a tabela oficial CST/cClassTrib; mudança vira PR | Actions / PRs |
 | Crédito presumido (`dados-credito-presumido.yml`) | Seg 03h17 | Monitora cCredPres, somente leitura (dry-run) | Actions |
