@@ -168,6 +168,8 @@ test('Radar: cards apresentam possível impacto empresarial sem confundi-lo com 
   const card = ler('../src/components/NewsCard.astro');
   assert.match(card, /impactoEmpresarial/);
   assert.match(card, /Possível impacto na empresa:/);
+  assert.match(card, /Ponto de verificação:/);
+  assert.match(card, /Prazo citado na publicação:/);
   assert.match(card, /!compacto/);
   const pagina = ler('../src/pages/radar-tributario/index.astro');
   assert.match(pagina, /Reforma IBS/);
