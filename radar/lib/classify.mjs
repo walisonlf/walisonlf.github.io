@@ -53,6 +53,59 @@ export function pareceFiscal(item) {
   return termosFiscais.some((termo) => contemTermo(texto, termo));
 }
 
+/**
+ * Trava editorial estrita do Radar público.
+ *
+ * "Receita Federal", "arrecadação", "declaração" ou uma categoria genérica
+ * não bastam para transformar um comunicado institucional em notícia fiscal.
+ * O título precisa tratar diretamente de tributo, obrigação, documento fiscal,
+ * regime, crédito tributário ou legislação tributária. O resumo só é usado
+ * quando a categoria já é específica (IBS, NFS-e, ICMS etc.).
+ */
+const ASSUNTO_FISCAL_DIRETO =
+  /\\b(?:ibs|cbs|cgibs|icms(?:[- ]?st)?|ipi|irpj|csll|pis|cofins|difal|fcp|irrf|irpf|inss|ipva|itbi|iof|issqn|iss|cide|dasn?|dirbi|sped|efd|ecd|ecf|dctf(?:web)?|reinf|per\\s*\\/\\s*dcomp|ncm|cst|cfop|cest|nf-e|nfc-e|nfs-e|ct-e|mdf-e)\\b|\\btribut[a-z]*\\b|\\bimpostos?\\b|\\btaxa[cç][aã]o\\b|\\bcontribui[cç][aã]o(?:es)?\\b|\\b(?:cr[eé]dito|saldo) (?:tribut[aá]rio|fiscal|presumido|credor)\\b|\\bbenef[ií]cio(?:s)? fiscal(?:is)?\\b|\\bincentivo fiscal\\b|\\bsubstitui[cç][aã]o tribut[aá]ria\\b|\\bexecu[cç][aã]o fiscal\\b|\\bcontencioso tribut[aá]rio\\b|\\bobriga[cç][aã]o acess[oó]ria\\b|\\bnota fiscal\\b|\\bdocumento fiscal\\b|\\bregime tribut[aá]rio\\b|\\bsimples nacional\\b|\\blucro real\\b|\\blucro presumido\\b|\\baduaneir[oa]\\b|\\bdrawback\\b|\\bsiscomex\\b/i;
+
+/** Categorias específicas podem complementar um título curto, nunca genérico. */
+const CATEGORIAS_FISCAIS_ESPECIFICAS = new Set([
+  'reforma tributaria', 'ibs', 'cbs', 'split payment', 'icms', 'icms st',
+  'difal', 'pis cofins', 'nf e', 'nfc e', 'nfs e', 'ct e', 'mdf e',
+  'sped', 'efd', 'beneficios fiscais', 'simples nacional',
+]);
+
+const CONTEUDO_INSTITUCIONAL_SEM_NOTICIA =
+  /\\bcoletiva de imprensa\\b|\\bcomenta(?:r)? a arrecada[cç][aã]o do m[eê]s\\b|\\barrecada[cç][aã]o de novembro\\b|\\b(?:temporariamente )?indispon[ií]vel\\b|\\bportal .*?(?:indispon[ií]vel|fora do ar)\\b|\\b(?:forum|f[oó]rum) discute\\b|\\b5 tend[eê]ncias governamentais\\b/i;
+
+const TITULO_DE_EVENTO =
+  /\\b(?:f[oó]rum|semin[aá]rio|congresso|webinar|palestra|evento|encontro|confer[eê]ncia)\\b/i;
+const MARCADOR_DE_ATO_OU_MUDANCA =
+  /\\b(?:lei|decreto|portaria|resolu[cç][aã]o|ato conjunto|ato t[eé]cnico|instru[cç][aã]o normativa|conv[eê]nio|al[ií]quota|obrigatoriedade|regulamenta|entra em vigor|prorroga prazo)\\b/i;
+
+/**
+ * Decide se um item pertence ao Radar público. Recebe campos do coletor ou
+ * do frontmatter do Astro; categorias genéricas nunca são evidência suficiente.
+ */
+export function ehNoticiaFiscalTributaria(item = {}) {
+  const titulo = String(item.titulo ?? '').trim();
+  const publicadoEm = item.publicadoEm ?? null;
+  if (!titulo) return false;
+  if (itemForaDoRadar({ titulo, publicadoEm })) return false;
+  if (CONTEUDO_INSTITUCIONAL_SEM_NOTICIA.test(titulo)) return false;
+
+  const tituloFiscal = ASSUNTO_FISCAL_DIRETO.test(titulo);
+  if (tituloFiscal) {
+    // Eventos e fóruns só entram quando a manchete informa ato ou mudança concreta.
+    if (TITULO_DE_EVENTO.test(titulo) && !MARCADOR_DE_ATO_OU_MUDANCA.test(titulo)) {
+      return false;
+    }
+    return true;
+  }
+
+  const categoria = chaveTitulo(item.categoria ?? item.categoriaOficial ?? '');
+  const resumo = String(item.resumo ?? item.resumoOficial ?? item.resumoOriginal ?? '');
+  return CATEGORIAS_FISCAIS_ESPECIFICAS.has(categoria) &&
+    ASSUNTO_FISCAL_DIRETO.test(resumo);
+}
+
 /** Publicações mais antigas que esta janela não entram no Radar. */
 export const JANELA_MAXIMA_DIAS = 1095;
 
