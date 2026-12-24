@@ -1,11 +1,17 @@
 name: Publicar site
 
 # Publica o site estático no GitHub Pages a cada push na main.
+# O Radar usa GITHUB_TOKEN para mesclar PR aprovado; esse tipo de merge não dispara
+# outro evento push. Por isso, uma coleta bem-sucedida do Radar também solicita o deploy.
 # O repositório deve se chamar <usuario>.github.io para o site ficar na raiz
 # (https://usuario.github.io), porque todos os links internos são absolutos.
 
 on:
   push:
+    branches: [main]
+  workflow_run:
+    workflows: ["Radar Tributário"]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -21,11 +27,12 @@ concurrency:
 jobs:
   build:
     name: Verificar e construir
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
         with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
           persist-credentials: false
 
       - uses: actions/setup-node@v7.2.0
