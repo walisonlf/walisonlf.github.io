@@ -317,16 +317,18 @@ if (!fs.existsSync(sitemapFile)) {
     for (const arquivo of fs.readdirSync(pastaNoticiasRadar)) {
       if (!arquivo.endsWith('.md')) continue;
       const texto = fs.readFileSync(path.join(pastaNoticiasRadar, arquivo), 'utf8');
-      const id = texto.match(/^id:\\s*"?([^"\\n]+)"?/m)?.[1]?.trim();
+      const id = texto.match(/^id:\s*"?([^"\n]+)"?/m)?.[1]?.trim();
       if (id) idsNoticiasRadar.add(id);
     }
   }
-  const blocos = [...xml.matchAll(/<url>([\\s\\S]*?)<\\/url>/g)].map((m) => m[1]);
+  const blocos = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
   for (const bloco of blocos) {
-    const loc = bloco.match(/<loc>([^<]+)<\\/loc>/)?.[1] || '';
-    const slugNoticia = new URL(loc).pathname.match(/^\\/radar-tributario\\/([^/]+)\\/$/)?.[1];
+    const loc = bloco.match(/<loc>([^<]+)<\/loc>/)?.[1] || '';
+    const slugNoticia = loc
+      ? new URL(loc).pathname.match(/^\/radar-tributario\/([^/]+)\/$/)?.[1]
+      : undefined;
     if (slugNoticia && idsNoticiasRadar.has(slugNoticia) && !/<lastmod>/.test(bloco)) {
-      erros.push(`sitemap: notícia do Radar sem lastmod (${loc})`);
+      erros.push(\`sitemap: notícia do Radar sem lastmod (\${loc})\`);
     }
   }
   if (!fs.existsSync(path.join(dist, 'sitemap-index.xml'))) erros.push('sitemap-index.xml não encontrado');
