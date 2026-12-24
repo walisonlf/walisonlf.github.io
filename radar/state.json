@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-24T01:28:05.197Z",
+  "atualizadoEm": "2026-12-24T21:52:07.937Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -1091,6 +1091,336 @@
       "publicadoEm": "2026-12-23T22:56:09.000Z",
       "primeiraColeta": "2026-12-24T01:28:05.197Z",
       "arquivo": "src/content/news/2026-12-23-implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-b6833ea3.md"
+    },
+    "2026-12-17-receita-federal-esclarece-regras-cadastrais-para-produtores-rurais-d-078aea2a": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-esclarece-regras-cadastrais-para-produtores-rurais-de-sao-paulo-e-alagoas",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-esclarece-regras-cadastrais-para-produtores-rurais-de-sao-paulo-e-alagoas",
+      "chaveTitulo": "receita federal esclarece regras cadastrais para produtores rurais de sao paulo e alagoas",
+      "titulo": "Receita Federal esclarece regras cadastrais para produtores rurais de São Paulo e Alagoas",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-17T21:43:08.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-17-receita-federal-esclarece-regras-cadastrais-para-produtores-rurais-d-078aea2a.md"
+    },
+    "2026-12-22-ato-conjunto-rfb-cgibs-n-24-de-22-de-dezembro-de-2026-aeb880a1": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/23212108-cgibs-24-2212-assinado-261223-211848.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/23212108-cgibs-24-2212-assinado-261223-211848.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 24 de 22 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 24, DE 22 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-22T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-22-ato-conjunto-rfb-cgibs-n-24-de-22-de-dezembro-de-2026-aeb880a1.md"
+    },
+    "2026-12-22-ato-conjunto-rfb-cgibs-n-25-de-22-de-dezembro-de-2026-a9b4f412": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/23212139-minuta-ato-conjunto-rfb-cgibs-25-assinado-261223-211904.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/23212139-minuta-ato-conjunto-rfb-cgibs-25-assinado-261223-211904.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 25 de 22 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 25, DE 22 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-22T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-22-ato-conjunto-rfb-cgibs-n-25-de-22-de-dezembro-de-2026-a9b4f412.md"
+    },
+    "2026-12-22-ato-conjunto-rfb-cgibs-n-26-de-22-de-dezembro-de-2026-9b9e6f9d": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/23212129-minuta-ato-conjunto-rfb-cgibs-26-2212-pdf-261223-212037.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/23212129-minuta-ato-conjunto-rfb-cgibs-26-2212-pdf-261223-212037.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 26 de 22 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 26, DE 22 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-22T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-22-ato-conjunto-rfb-cgibs-n-26-de-22-de-dezembro-de-2026-9b9e6f9d.md"
+    },
+    "2026-12-22-ato-conjunto-rfb-cgibs-n-27-de-22-de-dezembro-de-2026-90b02394": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/23212123-ato-conjunto-rfb-cgibs-27pdf-261223-212048.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 27 de 22 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 27, DE 22 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-22T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-22-ato-conjunto-rfb-cgibs-n-27-de-22-de-dezembro-de-2026-90b02394.md"
+    },
+    "2026-12-18-ato-conjunto-rfb-cgibs-n-19-de-18-de-dezembro-de-2026-0c1784be": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/22064506-ato-conjunto-rfb-cgibs-19-18-12-dou-1.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/22064506-ato-conjunto-rfb-cgibs-19-18-12-dou-1.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 19 de 18 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 19, DE 18 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-18T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-18-ato-conjunto-rfb-cgibs-n-19-de-18-de-dezembro-de-2026-0c1784be.md"
+    },
+    "2026-12-18-ato-conjunto-rfb-cgibs-n-20-de-18-de-dezembro-de-2026-650ed0ec": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/22064508-ato-conjunto-rfb-cgibs-20-18-12-dou-1.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/22064508-ato-conjunto-rfb-cgibs-20-18-12-dou-1.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 20 de 18 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 20, DE 18 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-18T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-18-ato-conjunto-rfb-cgibs-n-20-de-18-de-dezembro-de-2026-650ed0ec.md"
+    },
+    "2026-12-18-ato-conjunto-rfb-cgibs-n-21-de-18-de-dezembro-de-2026-a19f2372": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/22064508-ato-conjunto-rfb-cgibs-21-18-12-dou-1.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/22064508-ato-conjunto-rfb-cgibs-21-18-12-dou-1.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 21 de 18 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 21, DE 18 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-18T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-18-ato-conjunto-rfb-cgibs-n-21-de-18-de-dezembro-de-2026-a19f2372.md"
+    },
+    "2026-12-18-ato-conjunto-rfb-cgibs-n-22-de-18-de-dezembro-de-2026-57f2e812": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/22064509-ato-conjunto-rfb-cgibs-22-18-12-dou-1.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/22064509-ato-conjunto-rfb-cgibs-22-18-12-dou-1.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 22 de 18 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 22, DE 18 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-18T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-18-ato-conjunto-rfb-cgibs-n-22-de-18-de-dezembro-de-2026-57f2e812.md"
+    },
+    "2026-12-18-ato-conjunto-rfb-cgibs-n-23-de-18-de-dezembro-de-2026-63ca8f3c": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/22064510-ato-conjunto-rfb-cgibs-23-18-12-dou-1.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/22064510-ato-conjunto-rfb-cgibs-23-18-12-dou-1.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 23 de 18 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 23, DE 18 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-18T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-18-ato-conjunto-rfb-cgibs-n-23-de-18-de-dezembro-de-2026-63ca8f3c.md"
+    },
+    "2026-12-15-ato-conjunto-rfb-cgibs-n-16-de-15-de-dezembro-de-2026-f9d19f45": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/17142120-ato-conjunto-rfb-cgibs-16-15-12-dou.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/17142120-ato-conjunto-rfb-cgibs-16-15-12-dou.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 16 de 15 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 16, DE 15 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-15T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-15-ato-conjunto-rfb-cgibs-n-16-de-15-de-dezembro-de-2026-f9d19f45.md"
+    },
+    "2026-12-15-ato-conjunto-rfb-cgibs-n-17-de-15-de-dezembro-de-2026-c12a59e8": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/17142122-ato-conjunto-rfb-cgibs-17-15-12-dou.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/17142122-ato-conjunto-rfb-cgibs-17-15-12-dou.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 17 de 15 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 17, DE 15 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-15T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-15-ato-conjunto-rfb-cgibs-n-17-de-15-de-dezembro-de-2026-c12a59e8.md"
+    },
+    "2026-12-15-ato-conjunto-rfb-cgibs-n-18-de-15-de-dezembro-de-2026-cc39f677": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/17142125-ato-conjunto-rfb-cgibs-18-15-12-dou-1.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/17142125-ato-conjunto-rfb-cgibs-18-15-12-dou-1.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 18 de 15 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 18, DE 15 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-15T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-15-ato-conjunto-rfb-cgibs-n-18-de-15-de-dezembro-de-2026-cc39f677.md"
+    },
+    "2026-12-14-ato-conjunto-rfb-cgibs-n-13-de-14-de-dezembro-de-2026-a741bb19": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/15064906-ato-conjunto-rfb-cgibs-13.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/15064906-ato-conjunto-rfb-cgibs-13.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 13 de 14 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 13, DE 14 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-14T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-14-ato-conjunto-rfb-cgibs-n-13-de-14-de-dezembro-de-2026-a741bb19.md"
+    },
+    "2026-12-14-ato-conjunto-rfb-cgibs-n-14-de-14-de-dezembro-de-2026-719c8740": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/16081726-ato-conjunto-rfb-cgibs-14.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/16081726-ato-conjunto-rfb-cgibs-14.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 14 de 14 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 14, DE 14 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-14T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-14-ato-conjunto-rfb-cgibs-n-14-de-14-de-dezembro-de-2026-719c8740.md"
+    },
+    "2026-12-14-ato-conjunto-rfb-cgibs-n-15-de-14-de-dezembro-de-2026-260a95e4": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/16081724-ato-conjunto-rfb-cgibs-15-14-12-dou.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/16081724-ato-conjunto-rfb-cgibs-15-14-12-dou.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 15 de 14 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 15, DE 14 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-14T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-14-ato-conjunto-rfb-cgibs-n-15-de-14-de-dezembro-de-2026-260a95e4.md"
+    },
+    "2026-12-09-ato-conjunto-rfb-cgibs-n-12-de-9-de-dezembro-de-2026-76368268": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/14071000-ato-conjunto-rfb-cgibs-12-09-12-dou-958751507-0-1.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/14071000-ato-conjunto-rfb-cgibs-12-09-12-dou-958751507-0-1.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 12 de 9 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 12, DE 9 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-09T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-09-ato-conjunto-rfb-cgibs-n-12-de-9-de-dezembro-de-2026-76368268.md"
+    },
+    "2026-12-04-ato-conjunto-rfb-cgibs-n-10-de-4-de-dezembro-de-2026-5ed165f3": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/08111234-ato-conjunto-rfb-cgibs-10-4-12-dou-261208-111217.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/08111234-ato-conjunto-rfb-cgibs-10-4-12-dou-261208-111217.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 10 de 4 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 10, DE 4 DE DEZEMBRO DE 2026.",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-04T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-04-ato-conjunto-rfb-cgibs-n-10-de-4-de-dezembro-de-2026-5ed165f3.md"
+    },
+    "2026-12-02-ato-conjunto-rfb-cgibs-n-9-de-1-de-dezembro-de-2026-8776eef4": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/01174348-ato-conjunto-rfb-cgibs-9-01-12-docx.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/01174348-ato-conjunto-rfb-cgibs-9-01-12-docx.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 9 de 1 de dezembro de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 9, DE 1º DE DEZEMBRO DE 2026.",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-12-02T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-02-ato-conjunto-rfb-cgibs-n-9-de-1-de-dezembro-de-2026-8776eef4.md"
+    },
+    "2026-08-12-ato-conjunto-rfb-cgibs-n-5-de-12-de-agosto-de-2026-2f215589": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202608/13065932-ato-conjunto-rfb-cgibs-n-c2-ba-5-2026-regulamenta-o-programa-nacional-de-conformidade-tributaria-docx-assinado.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202608/13065932-ato-conjunto-rfb-cgibs-n-c2-ba-5-2026-regulamenta-o-programa-nacional-de-conformidade-tributaria-docx-assinado.pdf",
+      "chaveTitulo": "ato conjunto rfb cgibs n 5 de 12 de agosto de 2026",
+      "titulo": "ATO CONJUNTO RFB/CGIBS Nº 5, DE 12 DE AGOSTO DE 2026",
+      "fonteId": "cgibs-atos-conjuntos",
+      "publicadoEm": "2026-08-12T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-08-12-ato-conjunto-rfb-cgibs-n-5-de-12-de-agosto-de-2026-2f215589.md"
+    },
+    "2026-12-15-ato-tecnico-conjunto-rfb-sufis-cgibs-diretoria-executiva-n-16-de-15-2bc85a68": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/18063654-acesse-a-nt-2025-002-v1-61-rtc-nf-e-ibs-cbs-is-atc-16-cgibs-e-rfb-1.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/18063654-acesse-a-nt-2025-002-v1-61-rtc-nf-e-ibs-cbs-is-atc-16-cgibs-e-rfb-1.pdf",
+      "chaveTitulo": "ato tecnico conjunto rfb sufis cgibs diretoria executiva n 16 de 15 de dezembro de 2026",
+      "titulo": "ATO TÉCNICO CONJUNTO RFB/SUFIS/CGIBS/DIRETORIA-EXECUTIVA Nº 16, DE 15 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-tecnicos",
+      "publicadoEm": "2026-12-15T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-15-ato-tecnico-conjunto-rfb-sufis-cgibs-diretoria-executiva-n-16-de-15-2bc85a68.md"
+    },
+    "2026-12-03-ato-tecnico-conjunto-rfb-sufis-cgibs-diretoria-executiva-n-14-de-03-58edad21": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202612/05073640-ato-tecnico-conjunto-atc-14.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202612/05073640-ato-tecnico-conjunto-atc-14.pdf",
+      "chaveTitulo": "ato tecnico conjunto rfb sufis cgibs diretoria executiva n 14 de 03 de dezembro de 2026",
+      "titulo": "ATO TÉCNICO CONJUNTO RFB/SUFIS/CGIBS/DIRETORIA-EXECUTIVA Nº 14, DE 03 DE DEZEMBRO DE 2026",
+      "fonteId": "cgibs-atos-tecnicos",
+      "publicadoEm": "2026-12-03T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-03-ato-tecnico-conjunto-rfb-sufis-cgibs-diretoria-executiva-n-14-de-03-58edad21.md"
+    },
+    "2026-11-10-ato-tecnico-conjunto-rfb-suana-cgibs-diretoria-executiva-n-12-de-10-20674914": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202611/12154837-ato-tecnico-conjunto-12-dir.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202611/12154837-ato-tecnico-conjunto-12-dir.pdf",
+      "chaveTitulo": "ato tecnico conjunto rfb suana cgibs diretoria executiva n 12 de 10 de novembro de 2026",
+      "titulo": "ATO TÉCNICO CONJUNTO RFB/SUANA/CGIBS/DIRETORIA-EXECUTIVA Nº 12, DE 10 DE NOVEMBRO DE 2026",
+      "fonteId": "cgibs-atos-tecnicos",
+      "publicadoEm": "2026-11-10T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-11-10-ato-tecnico-conjunto-rfb-suana-cgibs-diretoria-executiva-n-12-de-10-20674914.md"
+    },
+    "2026-09-29-ato-tecnico-conjunto-rfb-cgibs-n-8-de-29-de-setembro-de-2026-39a5cc8d": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202610/01120217-nfe-nfc-cte-notas-faturas-e-demais-atc-rfb-sufis-cgibs-diretoria-executiva-n-8-de-29-de-setembro-de-2026.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202610/01120217-nfe-nfc-cte-notas-faturas-e-demais-atc-rfb-sufis-cgibs-diretoria-executiva-n-8-de-29-de-setembro-de-2026.pdf",
+      "chaveTitulo": "ato tecnico conjunto rfb cgibs n 8 de 29 de setembro de 2026",
+      "titulo": "ATO TÉCNICO CONJUNTO RFB/CGIBS Nº 8, DE 29 DE SETEMBRO DE 2026",
+      "fonteId": "cgibs-atos-tecnicos",
+      "publicadoEm": "2026-09-29T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-09-29-ato-tecnico-conjunto-rfb-cgibs-n-8-de-29-de-setembro-de-2026-39a5cc8d.md"
+    },
+    "2026-09-28-ato-tecnico-conjunto-rfb-cgibs-n-6-de-28-de-setembro-de-2026-e404e4a4": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202610/01120219-dere-atc-rfb-sufis-cgibs-diretoria-executiva-n-6-de-28-de-setembro-de-2026.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202610/01120219-dere-atc-rfb-sufis-cgibs-diretoria-executiva-n-6-de-28-de-setembro-de-2026.pdf",
+      "chaveTitulo": "ato tecnico conjunto rfb cgibs n 6 de 28 de setembro de 2026",
+      "titulo": "ATO TÉCNICO CONJUNTO RFB/CGIBS Nº 6, DE 28 DE SETEMBRO DE 2026",
+      "fonteId": "cgibs-atos-tecnicos",
+      "publicadoEm": "2026-09-28T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-09-28-ato-tecnico-conjunto-rfb-cgibs-n-6-de-28-de-setembro-de-2026-e404e4a4.md"
+    },
+    "2026-09-28-ato-tecnico-conjunto-rfb-cgibs-n-7-de-28-de-setembro-de-2026-4b75dbc5": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202610/01120218-nfse-e-nfsevia-atc-rfb-sufis-cgibs-diretoria-executiva-n-7-de-28-de-setembro-de-2026.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202610/01120218-nfse-e-nfsevia-atc-rfb-sufis-cgibs-diretoria-executiva-n-7-de-28-de-setembro-de-2026.pdf",
+      "chaveTitulo": "ato tecnico conjunto rfb cgibs n 7 de 28 de setembro de 2026",
+      "titulo": "ATO TÉCNICO CONJUNTO RFB/CGIBS Nº 7, DE 28 DE SETEMBRO DE 2026",
+      "fonteId": "cgibs-atos-tecnicos",
+      "publicadoEm": "2026-09-28T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-09-28-ato-tecnico-conjunto-rfb-cgibs-n-7-de-28-de-setembro-de-2026-4b75dbc5.md"
+    },
+    "2026-09-22-ato-tecnico-conjunto-rfb-cgibs-n-5-de-22-de-setembro-de-2026-133472a7": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202609/24094106-ato-tecnico-conjunto-5-rfb-cgibs-assinado-assinado.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202609/24094106-ato-tecnico-conjunto-5-rfb-cgibs-assinado-assinado.pdf",
+      "chaveTitulo": "ato tecnico conjunto rfb cgibs n 5 de 22 de setembro de 2026",
+      "titulo": "ATO TÉCNICO CONJUNTO RFB/CGIBS Nº 5, DE 22 DE SETEMBRO DE 2026",
+      "fonteId": "cgibs-atos-tecnicos",
+      "publicadoEm": "2026-09-22T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-09-22-ato-tecnico-conjunto-rfb-cgibs-n-5-de-22-de-setembro-de-2026-133472a7.md"
+    },
+    "2026-08-21-ato-tecnico-conjunto-rfb-cgibs-n-2-de-21-de-agosto-de-2026-19fe9bbf": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202608/24185346-20260821-ato-tecnico-conjunto-n-2-assinado-cgibs.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202608/24185346-20260821-ato-tecnico-conjunto-n-2-assinado-cgibs.pdf",
+      "chaveTitulo": "ato tecnico conjunto rfb cgibs n 2 de 21 de agosto de 2026",
+      "titulo": "ATO TÉCNICO CONJUNTO RFB/CGIBS Nº 2, DE 21 DE AGOSTO DE 2026",
+      "fonteId": "cgibs-atos-tecnicos",
+      "publicadoEm": "2026-08-21T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-08-21-ato-tecnico-conjunto-rfb-cgibs-n-2-de-21-de-agosto-de-2026-19fe9bbf.md"
+    },
+    "2026-07-30-resolucao-cgibs-n-17-de-30-de-julho-de-2026-72c20d69": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202607/30184100-doc-20260730-wa0034-260730-183903.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202607/30184100-doc-20260730-wa0034-260730-183903.pdf",
+      "chaveTitulo": "resolucao cgibs n 17 de 30 de julho de 2026",
+      "titulo": "RESOLUÇÃO CGIBS Nº 17, DE 30 DE JULHO DE 2026",
+      "fonteId": "cgibs-resolucoes",
+      "publicadoEm": "2026-07-30T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-07-30-resolucao-cgibs-n-17-de-30-de-julho-de-2026-72c20d69.md"
+    },
+    "2026-07-29-resolucao-cgibs-n-16-de-29-de-julho-de-2026-ee726b88": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202607/29175824-doc-20260729-wa0035-260729-175811.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202607/29175824-doc-20260729-wa0035-260729-175811.pdf",
+      "chaveTitulo": "resolucao cgibs n 16 de 29 de julho de 2026",
+      "titulo": "RESOLUÇÃO CGIBS Nº 16, DE 29 DE JULHO DE 2026",
+      "fonteId": "cgibs-resolucoes",
+      "publicadoEm": "2026-07-29T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-07-29-resolucao-cgibs-n-16-de-29-de-julho-de-2026-ee726b88.md"
+    },
+    "2026-07-22-resolucao-cgibs-n-13-de-22-de-julho-de-2026-804fd797": {
+      "url": "https://www.cgibs.gov.br/upload/arquivos/202607/22121010-resolucao-cgibs-n-13-de-22-de-julho-de-2026.pdf",
+      "urlCanonica": "https://www.cgibs.gov.br/upload/arquivos/202607/22121010-resolucao-cgibs-n-13-de-22-de-julho-de-2026.pdf",
+      "chaveTitulo": "resolucao cgibs n 13 de 22 de julho de 2026",
+      "titulo": "RESOLUÇÃO CGIBS Nº 13, DE 22 DE JULHO DE 2026",
+      "fonteId": "cgibs-resolucoes",
+      "publicadoEm": "2026-07-22T03:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-07-22-resolucao-cgibs-n-13-de-22-de-julho-de-2026-804fd797.md"
+    },
+    "2026-12-15-governo-de-minas-divulga-datas-de-vencimentos-e-valores-do-ipva-2027-b566072f": {
+      "url": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.15_IPVA_2027/index.html",
+      "urlCanonica": "https://www.fazenda.mg.gov.br/noticias/2026/2026.12.15_IPVA_2027/index.html",
+      "chaveTitulo": "governo de minas divulga datas de vencimentos e valores do ipva 2027",
+      "titulo": "Governo de Minas divulga datas de vencimentos e valores do IPVA 2027",
+      "fonteId": "sefaz-mg-noticias",
+      "publicadoEm": "2026-12-15T09:00:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-15-governo-de-minas-divulga-datas-de-vencimentos-e-valores-do-ipva-2027-b566072f.md"
+    },
+    "2026-12-17-concilia-contagem-contribuinte-tem-ate-o-dia-30-12-para-regularizar-9fcae120": {
+      "url": "https://portal.contagem.mg.gov.br/portal/noticias/0/3/85276/concilia-contagem-contribuinte-tem-ate-o-dia-3012-para-regularizar-dividas",
+      "urlCanonica": "https://portal.contagem.mg.gov.br/portal/noticias/0/3/85276/concilia-contagem-contribuinte-tem-ate-o-dia-3012-para-regularizar-dividas",
+      "chaveTitulo": "concilia contagem contribuinte tem ate o dia 30 12 para regularizar dividas",
+      "titulo": "“Concilia Contagem”: contribuinte tem até o dia 30/12 para regularizar dívidas",
+      "fonteId": "contagem-fazenda-noticias",
+      "publicadoEm": "2026-12-17T16:59:00.000Z",
+      "primeiraColeta": "2026-12-24T21:52:07.937Z",
+      "arquivo": "src/content/news/2026-12-17-concilia-contagem-contribuinte-tem-ate-o-dia-30-12-para-regularizar-9fcae120.md"
     }
   }
 }
