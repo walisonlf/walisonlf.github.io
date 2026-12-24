@@ -19,6 +19,14 @@ export const mensagensWhatsApp = {
     'Olá! Tenho interesse no Plano Diagnóstico Completo Reforma 2027 (R$ 2.200) e gostaria de saber como iniciar.',
   planoCorrecao:
     'Olá! Tenho interesse no Plano Completo + Correção Assistida (a partir de R$ 3.900) e gostaria de saber como iniciar.',
+  // Contextos exclusivos do recomendador: distinguem o clique que parte do resultado do quiz
+  // dos cliques nos cards de preço, sem identificar a pessoa nem guardar as respostas.
+  quizPlanoEssencial:
+    'Olá! Respondi ao recomendador de planos da WLF e a indicação foi o Diagnóstico Essencial (R$ 990). Gostaria de conversar sobre esse caminho.',
+  quizPlanoCompleto:
+    'Olá! Respondi ao recomendador de planos da WLF e a indicação foi o Diagnóstico Completo Reforma 2027 (R$ 2.200). Gostaria de conversar sobre esse caminho.',
+  quizPlanoCorrecao:
+    'Olá! Respondi ao recomendador de planos da WLF e a indicação foi Completo + Correção Assistida (a partir de R$ 3.900). Gostaria de conversar sobre esse caminho.',
   ferramentas:
     'Olá! Utilizei as ferramentas gratuitas da WLF e gostaria de entender como aplicar os resultados na minha empresa.',
   radar:

@@ -35,7 +35,7 @@ test('planos no celular: entrada curta, comparativo de relance e card enxuto', (
   const home = ler('src/pages/index.astro');
   assert.doesNotMatch(home, /Essencial R\$ 990 · Completo Reforma 2027 R\$ 2\.200 · Completo \+ Correção Assistida a partir de R\$ 3\.900\. O que entra/);
   assert.match(home, /<SecaoPlanos compacto mostrarComparacao>/);
-  assert.match(home, /href="\/servicos-e-planos\/#quiz-plano"/, 'home oferece entrada direta ao quiz de planos');
+  assert.match(home, /href="\/ir\/quiz-plano-iniciar\/"/, 'home oferece entrada direta ao quiz de planos');
   const secao = ler('src/components/SecaoPlanos.astro');
   assert.match(secao, /A Reforma chegou\. Sua empresa está pronta\?/);
   assert.match(secao, /Preço fechado, escopo claro\. Escolha por onde começar\./);
