@@ -386,6 +386,46 @@ export const fontesMonitoradas: FonteRadar[] = [
       'Listagem oficial de notícias coletada automaticamente (HTML, sem RSS), filtrada por termo fiscal.',
   },
   {
+    id: 'sefaz-am-noticias',
+    nome: 'SEFAZ-AM — Notícias',
+    url: 'https://sefaz.am.gov.br/',
+    coletaAutomatica: true,
+    uso: 'Notícia oficial estadual',
+    verificadoEm: '2026-12-24',
+    observacao:
+      'RSS mencionado em publicação oficial da SEFAZ-AM; atividade do endereço atual depende de validação de acesso, robots.txt e formato pelo monitoramento do Radar.',
+  },
+  {
+    id: 'sefaz-es-noticias',
+    nome: 'SEFAZ-ES — Notícias',
+    url: 'https://sefaz.es.gov.br/Noticias',
+    coletaAutomatica: true,
+    uso: 'Notícia oficial estadual',
+    verificadoEm: '2026-12-24',
+    observacao:
+      'Listagem oficial de notícias da SEFAZ-ES; coleta HTML sujeita à validação contínua de robots.txt e seletores.',
+  },
+  {
+    id: 'contagem-fazenda-noticias',
+    nome: 'Prefeitura de Contagem — Fazenda',
+    url: 'https://portal.contagem.mg.gov.br/portal/noticias/3/1/22/0/0/0',
+    coletaAutomatica: true,
+    uso: 'Notícia oficial municipal',
+    verificadoEm: '2026-12-24',
+    observacao:
+      'RSS oficial da categoria Fazenda do portal de notícias de Contagem; itens precisam passar pelo filtro fiscal estrito.',
+  },
+  {
+    id: 'pbh-fazenda-noticias',
+    nome: 'Prefeitura de Belo Horizonte — Fazenda',
+    url: 'https://prefeitura.pbh.gov.br/estrutura-de-governo/fazenda/noticias',
+    coletaAutomatica: true,
+    uso: 'Notícia oficial municipal',
+    verificadoEm: '2026-12-24',
+    observacao:
+      'Listagem oficial da Secretaria Municipal de Fazenda; coleta HTML sujeita à validação contínua de robots.txt e seletores.',
+  },
+  {
     id: 'ibge-cnae',
     nome: 'IBGE — CNAE (API pública)',
     url: 'https://servicodados.ibge.gov.br/api/docs/CNAE?versao=2',
