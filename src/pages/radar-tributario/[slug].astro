@@ -31,6 +31,7 @@ import { avaliarPrioridadeEmpresarial } from '../../lib/radar-prioridade';
 import { parametroFiltroPublicoRadar, selecionarRelacionadas } from '../../lib/radar-filtros';
 import { limparSinopseFeed } from '../../lib/radar-rss';
 import { formatarData, formatarDataLonga, formatarDataHora, resumir } from '../../lib/format';
+import { abreviarTituloParaDescricao } from '../../lib/radar-seo.mjs';
 
 export async function getStaticPaths() {
   const noticiasBrutas = await getCollection('noticias');
@@ -144,10 +145,8 @@ const resumoPrincipal = ehAnalise
 // Inclui um trecho distintivo do título antes do resumo. Isso evita que atos
 // publicados na mesma data e pela mesma fonte gerem meta descriptions idênticas.
 // Para títulos longos, preserva também o final (número do ato, versão ou identificador).
-const tituloDescricaoLimpo = titulo.replace(/\s+/g, ' ').trim();
-const tituloDescricao = tituloDescricaoLimpo.length > 56
-  ? `${tituloDescricaoLimpo.slice(0, 35).trimEnd()}…${tituloDescricaoLimpo.slice(-18).trimStart()}`
-  : tituloDescricaoLimpo;
+// Preserva o identificador de atos (número/versão) ao abreviar títulos longos.
+const tituloDescricao = abreviarTituloParaDescricao(titulo);
 const prefixoDescricao = `${tituloDescricao}: `;
 const sufixoDescricao = ` Fonte: ${fonte}, ${dataPublicacao}.`;
 const limiteResumoDescricao = Math.max(
