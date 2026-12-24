@@ -21,6 +21,7 @@ on:
   # permitindo atualizar as fontes sem depender de uma ação manual indisponível.
   # Revisão editorial 2026-12-22: distingue análise jurídica e conteúdo jornalístico.
   # SEO: títulos e descrições do Radar preservam identificadores de atos/versões para evitar colisões entre itens semelhantes.
+  # Categorias públicas (páginas e RSS) espelham CATEGORIAS; incluir ISSQN em src/data/radar.ts quando habilitado na coleta.
   # Editorial: fontes jornalísticas/jurídicas externas ficam em acompanhamento manual; coleta automática prioriza fontes oficiais.
   # Classificação: categorias territoriais genéricas não liberam notícia sem tema fiscal específico.
   # Serialização: valida frontmatter com delimitadores Markdown em linhas reais.
