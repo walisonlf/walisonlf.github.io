@@ -420,6 +420,17 @@ test('Radar público: só entram manchetes com assunto fiscal ou tributário dir
     { titulo: 'Empresas podem usar saldo credor de PIS e Cofins para compensar débitos da CBS' },
     { titulo: 'Ato Conjunto RFB/CGIBS nº 27, de 22 de dezembro de 2026' },
     { titulo: 'Bloqueio bancário na execução fiscal e a proteção dos 40 salários mínimos' },
+    {
+      titulo: 'Releases 1, 2 e 3 da Nota Técnica 009 são disponibilizadas em Ambiente de Produção',
+      categoria: 'Tecnologia e ERP',
+      resumo: 'A Plataforma Nacional da NFS-e implantou evoluções para suportar novos fatos geradores da Reforma Tributária.',
+      fonteId: 'nfse-noticias',
+    },
+    {
+      titulo: 'Publicada Nota Técnica SE/CGNFS-e nº 007 com Atualizações e Esclarecimentos',
+      categoria: 'Tecnologia e ERP',
+      fonteId: 'nfse-noticias',
+    },
   ];
   for (const item of positivos) {
     assert.equal(ehNoticiaFiscalTributaria(item), true, item.titulo);
