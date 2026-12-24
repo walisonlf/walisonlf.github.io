@@ -21,8 +21,13 @@ export class WlfRateLimiter extends DurableObject {
   }
 }
 
+let handlerCache = null;
+let envCache = null;
 export default {
   fetch(request, env) {
-    return criarHandler({ env })(request);
+    // Instância única por env: o limitador local em memória precisa
+    // sobreviver entre requisições do mesmo isolate.
+    if (!handlerCache || envCache !== env) { handlerCache = criarHandler({ env }); envCache = env; }
+    return handlerCache(request);
   },
 };
