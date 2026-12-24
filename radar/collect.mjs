@@ -14,6 +14,7 @@ import { fontes, radar } from './sources.config.mjs';
 import { baixar } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
 import { classificarItem, itemForaDoRadar, ehNoticiaFiscalTributaria } from './lib/classify.mjs';
+import { encontrarAtoPosterior } from './lib/trava-publicacao.mjs';
 import { derivarNaturezaConteudo, derivarStatusVerificacao, resumirStatusExecucao } from './lib/status.mjs';
 import { limparRodapeWordPress } from './lib/limpeza-fonte.mjs';
 import { enriquecerItem } from './lib/enrich.mjs';
@@ -97,6 +98,7 @@ for (const fonte of fontesAtivas) {
         item.titulo.length >= 12 &&
         urlSegura(item.url) &&
         !itemForaDoRadar(item, Date.now(), fonte.maxIdadeDias) &&
+        !encontrarAtoPosterior(item, indice.registros) &&
         ehNoticiaFiscalTributaria({
           ...item,
           categoria,
