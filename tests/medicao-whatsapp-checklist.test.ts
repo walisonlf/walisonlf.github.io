@@ -49,22 +49,22 @@ test('medição WhatsApp: página intermediária é noindex, conta a visita e re
 test('medição do quiz: entrada e cliques após a recomendação têm caminhos exclusivos', () => {
   const entrada = ler('src/pages/ir/quiz-plano-iniciar.astro');
   assert.match(entrada, /noindex, nofollow/);
-  assert.match(entrada, /static\\.cloudflareinsights\\.com\\/beacon\\.min\\.js/);
-  assert.match(entrada, /location\\.replace\\(destino\\)/);
+  assert.match(entrada, /static\.cloudflareinsights\.com\/beacon\.min\.js/);
+  assert.match(entrada, /location\.replace\(destino\)/);
   assert.match(entrada, /http-equiv="refresh"/);
-  assert.match(entrada, /servicos-e-planos\\/#quiz-plano/);
+  assert.match(entrada, /servicos-e-planos\/#quiz-plano/);
   assert.match(entrada, /700/);
 
   const quiz = ler('src/components/QuizPlano.astro');
-  assert.match(quiz, /data-href-essencial=\\{urlWhatsApp\\('quizPlanoEssencial'\\)\\}/);
-  assert.match(quiz, /data-href-completo=\\{urlWhatsApp\\('quizPlanoCompleto'\\)\\}/);
-  assert.match(quiz, /data-href-correcao=\\{urlWhatsApp\\('quizPlanoCorrecao'\\)\\}/);
+  assert.match(quiz, /data-href-essencial=\{urlWhatsApp\('quizPlanoEssencial'\)\}/);
+  assert.match(quiz, /data-href-completo=\{urlWhatsApp\('quizPlanoCompleto'\)\}/);
+  assert.match(quiz, /data-href-correcao=\{urlWhatsApp\('quizPlanoCorrecao'\)\}/);
 
   const mensagens = ler('src/config/whatsapp.ts');
   for (const contexto of ['quizPlanoEssencial', 'quizPlanoCompleto', 'quizPlanoCorrecao']) {
     assert.match(mensagens, new RegExp(contexto));
   }
-  assert.match(ler('src/pages/ir/whatsapp/[contexto].astro'), /Object\\.keys\\(mensagensWhatsApp\\)/);
+  assert.match(ler('src/pages/ir/whatsapp/[contexto].astro'), /Object\.keys\(mensagensWhatsApp\)/);
 });
 
 test('checklist gratuito: entregue aberto, captura com consentimento e sem serviço novo', () => {
