@@ -69,7 +69,7 @@ const ASSUNTO_FISCAL_DIRETO =
 const CATEGORIAS_FISCAIS_ESPECIFICAS = new Set([
   'reforma tributaria', 'ibs', 'cbs', 'split payment', 'icms', 'icms st',
   'difal', 'pis cofins', 'nf e', 'nfc e', 'nfs e', 'ct e', 'mdf e',
-  'sped', 'efd', 'beneficios fiscais', 'simples nacional',
+  'sped', 'efd', 'beneficios fiscais', 'simples nacional', 'legislacao federal', 'legislacao estadual', 'legislacao municipal',
 ]);
 
 const CONTEUDO_INSTITUCIONAL_SEM_NOTICIA =
