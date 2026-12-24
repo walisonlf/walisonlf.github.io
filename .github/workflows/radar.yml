@@ -5,6 +5,12 @@ name: Radar Tributário
 # agendamentos do GitHub (topo da hora costuma atrasar).
 # UTC 03, 09, 15 e 21 = Brasília 00, 06, 12 e 18.
 # As notícias novas são propostas por Pull Request; o workflow nunca grava diretamente em main.
+# Publicação automática com trava de qualidade (aprovada por Walison em 24/12/2026):
+# o PR só é mesclado sem revisão humana se `npm run verify` passar E a trava
+# (radar/trava-publicacao.mjs) aprovar todos os itens — fonte oficial ou externa
+# rotulada permitida, filtro fiscal, análise externa só com revisão editorial,
+# sem duplicado/superado e datas/fontes válidas. Qualquer falha mantém o PR
+# aberto para revisão humana, sem publicar.
 # O status só registra coleta integral quando todas as fontes ativas respondem;
 # execuções parciais/falhas ficam identificadas e não avançam o timestamp integral.
 
@@ -100,6 +106,11 @@ jobs:
         if: steps.commit.outputs.news_changed == 'true'
         run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
 
+      - name: Aplicar trava de qualidade da publicação automática
+        id: trava
+        if: steps.commit.outputs.news_changed == 'true'
+        run: npm run radar:trava
+
       - name: Abrir ou atualizar PR do Radar
         id: abrir_pr
         if: steps.commit.outputs.news_changed == 'true'
@@ -118,8 +129,12 @@ jobs:
 
             Validação integral executada antes da abertura: tipos, testes, tabelas oficiais, build, links, SEO e dry-run do Worker.
 
-            Revise fontes, datas, natureza, status de verificação e resumos antes do merge.
-            Itens parciais ou não verificados não devem ser tratados como confirmação normativa. Este PR nunca é mesclado automaticamente.
+            Trava de qualidade da publicação automática: aprovado=${{ steps.trava.outputs.aprovado }}.
+            Motivos da trava: ${{ steps.trava.outputs.motivos }}
+
+            Se a trava aprovou, este PR é mesclado automaticamente pelo workflow e o deploy publica o Radar.
+            Se a trava barrou, revise fontes, datas, natureza, status de verificação e resumos antes do merge manual.
+            Itens parciais ou não verificados não devem ser tratados como confirmação normativa.
           add-paths: |
             src/content/news/**
             radar/state.json
@@ -132,3 +147,23 @@ jobs:
           echo "::error::Ative Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests."
           echo "::error::Alternativa: configure o secret RADAR_PR_TOKEN com token fine-grained limitado a este repositório e permissões Contents: Read and write e Pull requests: Read and write."
           exit 1
+
+      - name: Mesclar PR do Radar quando a trava aprova
+        if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'success' && steps.trava.outputs.aprovado == 'true' && steps.abrir_pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.RADAR_PR_TOKEN || github.token }}
+          PR_NUMBER: ${{ steps.abrir_pr.outputs.pull-request-number }}
+        run: |
+          echo "Trava aprovada e verify verde: mesclando PR #$PR_NUMBER para publicar o Radar."
+          if ! gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --merge; then
+            echo "::error title=Auto-merge do Radar falhou::O PR #$PR_NUMBER continua aberto para merge manual; nada foi publicado automaticamente."
+            exit 1
+          fi
+          echo "PR #$PR_NUMBER mesclado. O deploy do GitHub Pages publica a atualização."
+
+      - name: Registrar PR do Radar aguardando revisão humana
+        if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'success' && steps.trava.outputs.aprovado != 'true'
+        run: |
+          echo "::warning title=Radar aguardando revisão humana::A trava de qualidade barrou a publicação automática."
+          echo "Motivos: ${{ steps.trava.outputs.motivos }}"
+          echo "O PR continua aberto; nada foi publicado automaticamente."

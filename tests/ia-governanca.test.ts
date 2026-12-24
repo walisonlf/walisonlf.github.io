@@ -60,9 +60,13 @@ test('Worker oferece pesquisa e IA em rotas separadas, ambas protegidas por cons
   assert.match(SITE_WORKFLOW, /PUBLIC_IA_ENDPOINT/);
 });
 
-test('Radar automático mantém PR humano e não publica alterações diretamente em main', () => {
+test('Radar automático só mescla com trava de qualidade aprovada', () => {
   assert.match(RADAR_WORKFLOW, /branch: automation\/radar-update/);
   assert.match(RADAR_WORKFLOW, /base: main/);
-  assert.match(RADAR_WORKFLOW, /Este PR nunca é mesclado automaticamente/);
+  assert.match(RADAR_WORKFLOW, /npm run radar:trava/);
+  assert.match(RADAR_WORKFLOW, /steps\.trava\.outputs\.aprovado == 'true'/);
+  assert.match(RADAR_WORKFLOW, /gh pr merge/);
+  assert.match(RADAR_WORKFLOW, /aguardando revisão humana/);
+  assert.doesNotMatch(RADAR_WORKFLOW, /git push.*main/);
   assert.match(RADAR_WORKFLOW, /wrangler@4 deploy --dry-run/);
 });
