@@ -174,6 +174,18 @@ const busca = [
     </p>
   )}
 
+  {!compacto && acaoSugerida && (
+    <p class="news-card__acao">
+      <strong>Ponto de verificação:</strong> {acaoSugerida.slice(0, 170)}{acaoSugerida.length > 170 ? '…' : ''}
+    </p>
+  )}
+
+  {!compacto && prazo && (
+    <p class="news-card__prazo">
+      <strong>Prazo citado na publicação:</strong> {prazo}
+    </p>
+  )}
+
   <footer class="news-card__rodape">
     <span class="news-card__fonte">
       <Icon name="building" size={14} />
@@ -283,6 +295,19 @@ const busca = [
   }
 
   .news-card__impacto strong {
+    color: var(--navy-900);
+  }
+
+  .news-card__acao,
+  .news-card__prazo {
+    margin: 0;
+    color: var(--ink-600);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  .news-card__acao strong,
+  .news-card__prazo strong {
     color: var(--navy-900);
   }
 
