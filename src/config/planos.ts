@@ -180,7 +180,7 @@ export const condicoesComerciais = [
   {
     titulo: 'Pagamento por Pix, com nota fiscal',
     texto:
-      'Metade no início e metade na entrega, por Pix, com nota fiscal. A proposta é fechada por escrito antes de começar, com preço, prazo, escopo e contrato. Seus arquivos ficam em sigilo: nunca pedimos sua senha nem seu certificado digital.',
+      '50% na contratação e 50% na entrega, com nota fiscal. A proposta é fechada por escrito antes de começar, com preço, prazo, escopo e contrato. Seus arquivos ficam em sigilo: nunca pedimos sua senha nem seu certificado digital.',
   },
   {
     titulo: 'Abatimento do Diagnóstico Essencial',
@@ -269,7 +269,7 @@ export const perguntasPlanos = [
   {
     pergunta: 'Como é o pagamento? Emite nota fiscal?',
     resposta:
-      'Sim, com nota fiscal. O pagamento é por Pix: metade no início e metade na entrega. Antes de começar, você recebe a proposta fechada por escrito, com preço, prazo, o que está incluído e contrato — e só começa depois que você aprovar.',
+      'Sim, com nota fiscal. O pagamento é dividido em duas etapas: 50% na contratação e 50% na entrega. Antes de começar, você recebe a proposta fechada por escrito, com preço, prazo, o que está incluído e contrato — e só começa depois que você aprovar.',
   },
   {
     pergunta: 'O prazo começa a contar quando?',
