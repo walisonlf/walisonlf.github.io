@@ -74,3 +74,13 @@ test('mapa: usa atividade para adaptar a orientação complementar', () => {
   const transporte = gerarMapaPreparacao({ ...base, atividade: 'transporte' });
   assert.match(transporte.observacao, /CT-e.*MDF-e/i);
 });
+
+
+test('mapa: página é tratada como ferramenta, não como notícia individual do Radar', async () => {
+  const fs = await import('node:fs');
+  const layout = fs.readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
+  const seo = fs.readFileSync(new URL('../scripts/check-seo.mjs', import.meta.url), 'utf8');
+  assert.match(layout, /ehPaginaMapaPreparacao/);
+  assert.match(layout, /!ehPaginaMapaPreparacao/);
+  assert.match(seo, /idsNoticiasRadar\.has\(slugNoticia\)/);
+});
