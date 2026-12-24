@@ -371,7 +371,7 @@ function escolherRelevancia(item) {
   if (competenciaDelegada) {
     return {
       relevancia: 'Atenção',
-      motivo: 'Classificação automática: Atenção. A publicação trata de delegação de competência administrativa para decisão ou aprovação de atos; não altera, por si só, prazo, cálculo ou obrigação do contribuinte. Acompanhe os atos posteriores que vierem a definir as regras operacionais.',
+      motivo: 'Classificação automática: Atenção. A publicação trata de delegação de competência administrativa para decisão ou aprovação de atos; não demonstra impacto empresarial explícito nem altera, por si só, prazo, cálculo ou obrigação do contribuinte. Acompanhe os atos posteriores que vierem a definir as regras operacionais.',
     };
   }
 
