@@ -623,6 +623,30 @@ test('classify: malha fina de pessoa física fica fora; homologação de acordo 
   );
 });
 
+test('classify: forma normativa isolada não recebe Relevante sem impacto empresarial explícito', () => {
+  const administrativo = classificarItem(
+    {
+      titulo: 'RESOLUÇÃO CGIBS Nº 17, DE 30 DE JULHO DE 2026',
+      resumoOriginal: 'Atribui competências à Diretoria Executiva e às suas Diretorias para a aprovação de atos técnicos de natureza operacional relativos aos sistemas e às plataformas digitais administrados pelo Comitê Gestor do IBS.',
+      publicadoEm: null,
+    },
+    fonteRss,
+  );
+  assert.equal(administrativo.relevancia, 'Atenção');
+  assert.match(administrativo.motivoRelevancia, /sem impacto empresarial explícito/);
+
+  const empresarial = classificarItem(
+    {
+      titulo: 'ATO CONJUNTO RFB/CGIBS Nº 14',
+      resumoOriginal: 'Fixa os fatores de redução e as margens presumidas aplicáveis à base de cálculo da CBS e do IBS na importação de serviços financeiros.',
+      publicadoEm: null,
+    },
+    fonteRss,
+  );
+  assert.equal(empresarial.relevancia, 'Relevante');
+  assert.match(empresarial.motivoRelevancia, /impacto empresarial/);
+});
+
 test('classify: decisão que adia a cobrança é Relevante; reação ao adiamento, não', () => {
   const fonte = { ...fonteRss, naturezaFonte: 'analise_jornalistica' };
   const decisao = classificarItem(
