@@ -5,7 +5,7 @@ import {
   type NaturezaFonteRadar,
   type StatusVerificacaoRadar,
   type VerificacaoRadar,
-} from '../data/radar';
+} from '../data/radar.ts';
 
 export interface EntradaTriagemRadar {
   categoria: string;
