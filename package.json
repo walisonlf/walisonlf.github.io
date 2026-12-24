@@ -33,12 +33,12 @@
     "@astrojs/sitemap": "3.7.8",
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
-    "astro": "7.5.2"
+    "astro": "7.5.2",
+    "fast-xml-parser": "5.12.1",
+    "fast-xml-validator": "1.4.4"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
-    "fast-xml-parser": "5.12.1",
-    "fast-xml-validator": "1.4.4",
     "parse5": "8.1.1",
     "typescript": "5.9.3"
   },

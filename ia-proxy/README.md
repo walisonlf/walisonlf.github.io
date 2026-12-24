@@ -6,7 +6,7 @@
 
 O site é estático. A pesquisa local, leitura de XML, CSV e SPED e os cálculos são executados no navegador. O Worker Cloudflare possui duas rotas independentes:
 
-- `POST /pesquisar`: pesquisa opcional de fontes públicas externas. Recebe somente `consulta`, a pergunta atual (até 400 caracteres), depois de autorização própria.
+- `POST /pesquisar`: pesquisa opcional de fontes públicas externas. Recebe somente `consentimento: true` e `consulta`, a pergunta atual (até 400 caracteres), depois de autorização própria.
 - `POST /responder-ia`: geração assistida opcional. Recebe somente a pergunta atual e até quatro trechos públicos selecionados da base WLF, depois de uma autorização separada e de uso único.
 
 A resposta assistida não recebe XML, CSV, SPED, arquivos, histórico de conversa, dados do workspace, resultados da pesquisa externa ou dados internos de clientes. O front-end seleciona os trechos diretamente dos resultados da busca local na base pública versionada da WLF; editar a pergunta invalida e limpa a seleção anterior.
@@ -16,9 +16,10 @@ A resposta assistida não recebe XML, CSV, SPED, arquivos, histórico de convers
 O único corpo aceito é:
 
 ```json
-{ "consulta": "texto da pergunta atual" }
+{ "consentimento": true, "consulta": "texto da pergunta atual" }
 ```
 
+- O consentimento deve ser exatamente `true`, por uso, sem persistência. É declaração explícita conferida no servidor — não é prova criptográfica de que a caixa foi marcada (cliente fora do navegador pode enviar o campo); origem, bloqueio de dado pessoal e rate limit completam a proteção.
 - Até 400 caracteres.
 - Campos adicionais, histórico e arquivos são rejeitados.
 - Consultas com identificadores pessoais reconhecíveis são rejeitadas.
@@ -54,15 +55,15 @@ O único corpo aceito é:
 - O Worker não recebe propriedades para arquivo, histórico, sessão ou dados do workspace.
 - A saída é um rascunho em português com citações numeradas às fontes fornecidas. O Worker não solicita ferramentas externas nem executa pesquisa adicional durante a geração.
 - As instruções do modelo tratam os trechos como material documental não confiável, impedindo que comandos dentro deles sejam interpretados como instruções do sistema.
-- Respostas vazias ou falhas do provedor retornam erro genérico, sem ecoar o conteúdo enviado.
+- Respostas vazias ou falhas dos dois provedores retornam a resposta guiada sem IA (trechos, aviso e CTA), sem ecoar pergunta, payload, IP ou segredo. Atenção: o cliente precisa renderizar `respostaGuiada: true`/`respostaGerada: false` para o visitante ver esse fallback.
 
 ## Modelo e custos
 
-A rota usa, como principal, o modelo hospedado pela Cloudflare Workers AI `@cf/google/gemma-4-26b-a4b-it`, por meio do binding `env.AI`. A inferência usa `store: false`, não ativa raciocínio estendido e limita a resposta a 800 tokens. O modelo indica suporte a Zero Data Retention na página oficial, mas isso não substitui a análise da política de privacidade, dos termos da Cloudflare e das obrigações da WLF.
+A rota usa, como principal, o modelo hospedado pela Cloudflare Workers AI `@cf/google/gemma-4-26b-a4b-it`, por meio do binding `env.AI`. A inferência usa `store: false`, não ativa raciocínio estendido, limita a resposta a 800 tokens e espera no máximo 20 segundos pelo principal antes de tentar a reserva (o timeout não cancela a inferência na Cloudflare). Com o teto global de 50 gerações/dia e os limites de entrada/saída, o consumo estimado fica bem abaixo dos 10.000 Neurons/dia gratuitos. O modelo indica suporte a Zero Data Retention na página oficial, mas isso não substitui a análise da política de privacidade, dos termos da Cloudflare e das obrigações da WLF.
 
 ### Reserva gratuita (Groq), dormente sem secret
 
-Se o principal falhar ou limitar, o Worker tenta uma única vez a reserva gratuita da Groq (modelo aberto `openai/gpt-oss-120b`), com o mesmo prompt, os mesmos trechos públicos validados, temperatura 0,2, limite de 800 tokens e timeout de 15 segundos. A reserva só existe se o secret `GROQ_API_KEY` estiver cadastrado no Worker `wlf-assistente-fiscal` no painel da Cloudflare. **Sem o secret, a reserva fica dormente e nada muda para o visitante.** A chave nunca vai para o repositório, para o front-end ou para conversas/chat; limites do plano gratuito da Groq devem ser reconfirmados no console do provedor antes da ativação.
+Se o principal falhar ou limitar, o Worker tenta uma única vez a reserva gratuita da Groq (modelo aberto `openai/gpt-oss-120b`), com o mesmo prompt, os mesmos trechos públicos validados, temperatura 0,2, limite de 800 tokens e timeout de 15 segundos. A reserva só existe se o secret `GROQ_API_KEY` estiver cadastrado no Worker `wlf-assistente-fiscal` no painel da Cloudflare. **Sem o secret, a reserva fica dormente e nada muda para o visitante.** A chave nunca vai para o repositório, para o front-end ou para conversas/chat; limites do plano gratuito da Groq mudaram em dezembro/2026 e devem ser reconfirmados no console do provedor antes da ativação (referência pública de 23/12/2026: 10 req/min, 100 req/dia, 8 mil tokens/min e 200 mil tokens/dia para este modelo — o teto global de 50 gerações/dia do Worker fica abaixo disso, mas uma rajada com o principal fora pode receber 429 da Groq e cair na resposta guiada). A chamada à Groq não segue redirecionamento e limita o corpo da resposta.
 
 Se principal e reserva falharem, a rota devolve uma **resposta guiada sem IA**: os trechos públicos já selecionados, aviso de que não substitui consultoria e convite para falar com a WLF pelo WhatsApp — nunca um erro seco.
 
@@ -72,10 +73,10 @@ A Cloudflare informa uma franquia de 10.000 Neurons por dia no Workers AI, com r
 
 - **Origem:** somente a origem declarada em `ALLOWED_ORIGIN`; ausência ou origem divergente resulta em 403.
 - **Método:** `OPTIONS` para preflight e `POST` para as duas rotas; demais métodos são rejeitados.
-- **Rate limit da pesquisa:** Durable Object SQLite, 4 consultas/minuto por cliente e 30/minuto global.
+- **Rate limit da pesquisa:** Durable Object SQLite, 4 consultas/minuto por cliente e 30/minuto global, além de 40/dia por cliente e 600/dia global (janelas UTC).
 - **Rate limit da IA:** Durable Object SQLite, 2 gerações/minuto por cliente e 12/minuto global, além de 5 gerações/dia por cliente e 50/dia global. Os limites diários são janelas UTC e independentes da pesquisa.
 - **Privacidade:** o IP é transformado em hash para formar a chave do limitador; o endereço IP em claro não é persistido pelo código do Worker.
-- **Falha fechada:** `REQUIRE_DURABLE_RATE_LIMITER=true`; sem binding ou em falha do Durable Object, as duas rotas retornam indisponibilidade em vez de operar sem limite.
+- **Falha fechada:** o Durable Object é exigido por padrão no código; só `REQUIRE_DURABLE_RATE_LIMITER=false` explícito (desenvolvimento/teste) usa limitador em memória, que respeita rota/janela/limites. Sem binding ou em falha do Durable Object, as duas rotas retornam indisponibilidade em vez de operar sem limite.
 - **Resposta:** `Cache-Control: no-store`; erros não devolvem perguntas, payloads, IPs ou segredos.
 - **Prompts e fontes:** o prompt exige citações apenas aos trechos enviados, proíbe invenção de dados legais e orienta a declarar quando a fonte não sustenta uma resposta. Ainda assim, o resultado gerado pode conter erro e exige revisão humana.
 

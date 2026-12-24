@@ -103,8 +103,18 @@ export function chaveTitulo(titulo) {
 }
 
 export function similaridade(a, b) {
-  const tokensA = new Set(chaveTitulo(a).split(' ').filter((t) => t.length > 2));
-  const tokensB = new Set(chaveTitulo(b).split(' ').filter((t) => t.length > 2));
+  // Tokens numéricos entram mesmo curtos: sem eles, atos distintos do mesmo
+  // mês ("ATO CONJUNTO ... Nº 19, DE 18 DE DEZEMBRO" x "Nº 20, DE 18 DE
+  // DEZEMBRO") teriam similaridade 1 e o segundo seria descartado como
+  // duplicado na coleta.
+  const tokens = (texto) =>
+    new Set(
+      chaveTitulo(texto)
+        .split(' ')
+        .filter((t) => t.length > 2 || /^\d+$/.test(t)),
+    );
+  const tokensA = tokens(a);
+  const tokensB = tokens(b);
   if (tokensA.size === 0 || tokensB.size === 0) return 0;
   let intersecao = 0;
   for (const token of tokensA) if (tokensB.has(token)) intersecao += 1;

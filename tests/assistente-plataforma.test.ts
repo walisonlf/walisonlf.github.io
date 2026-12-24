@@ -111,7 +111,7 @@ test('Segurança · IA opcional com consentimento separado e envio mínimo', () 
   assert.match(trechoPesquisa, /type="checkbox"/);
   assert.equal(trechoPesquisa.includes('checked'), false, 'A pesquisa externa não pode vir pré-autorizada.');
   assert.match(trechoPesquisa, /somente o texto desta pergunta/i);
-  assert.ok(SCRIPT_ASSISTENTE.includes('body: JSON.stringify({ consulta })'));
+  assert.ok(SCRIPT_ASSISTENTE.includes('body: JSON.stringify({ consentimento: true, consulta })'));
   assert.ok(SCRIPT_ASSISTENTE.includes('pesquisaConsentimento?.checked'));
 });
 

@@ -3,9 +3,9 @@
 interface ImportMetaEnv {
   readonly SITE_URL?: string;
   readonly PUBLIC_CONTACT_EMAIL?: string;
-  /** IA externa pública: só é ativada com o valor exato "true" (padrão: desligada). */
-  readonly PUBLIC_IA_ENABLED?: string;
-  /** Endpoint HTTPS do Worker; ignorado no build enquanto PUBLIC_IA_ENABLED não for "true". */
+  /** Endpoint HTTPS público da pesquisa externa do Worker (não é segredo). */
+  readonly PUBLIC_PESQUISA_ENDPOINT?: string;
+  /** Endpoint HTTPS público da resposta assistida do Worker (não é segredo). */
   readonly PUBLIC_IA_ENDPOINT?: string;
   readonly RADAR_STALE_HOURS?: string;
 }

@@ -259,7 +259,7 @@ assert.equal(await rotaGenerativa.text().then((body) => body.includes('SENTINELA
 const searchResponse = await fetch(endpointPesquisa, {
   method: 'POST',
   headers: { 'content-type': 'application/json', origin },
-  body: JSON.stringify({ consulta: 'Lei Complementar 214/2025 IBS CBS texto oficial' }),
+  body: JSON.stringify({ consentimento: true, consulta: 'Lei Complementar 214/2025 IBS CBS texto oficial' }),
   signal: AbortSignal.timeout(45000),
 });
 const searchBody = await searchResponse.text();

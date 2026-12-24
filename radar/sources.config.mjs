@@ -56,7 +56,9 @@ export const FORA_DO_ESCOPO =
 
   'altern[aâ]ncia de perfil|representa[cç][aã]o e altern|painel administrativo|' +
   'atendimento aos contribuintes|reten[cç][aã]o de mercadorias|apreens[aã]o|apreend|' +
-  'mercadorias avaliadas|pris[aã]o em flagrante|droga|maconha|contrabando|descaminho|' +
+  // "descaminho" só como palavra inteira: "descaminhos da reforma" é metáfora
+  // de análise tributária, não crime de descaminho de mercadorias.
+  'mercadorias avaliadas|pris[aã]o em flagrante|droga|maconha|contrabando|\\bdescaminho\\b|' +
   'opera[cç][aã]o(?:\\s+[a-z0-9]+){0,3}\\s+(identifica|apreende|combate|desarticula|flagra|apura|conclui|investiga|desmantela)|' +
   '(conclui|apura|investiga|desmantela|flagra)\\s+(a\\s+)?opera[cç][aã]o|' +
   'inclus[aã]o digital|igualdade racial|' +
@@ -518,6 +520,11 @@ export const termosFiscais = [
   'aliquota',
   'governança fiscal',
   'governanca fiscal',
+  // Tributos/índices estaduais e regimes que aparecem em título sem a palavra
+  // "imposto" (ex.: IPVA 2027 e UFEMG na SEFAZ-MG; papel imune na RFB).
+  'ipva',
+  'ufemg',
+  'papel imune',
 ];
 
 export const radar = {

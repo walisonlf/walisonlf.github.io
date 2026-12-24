@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { criarHandler } from '../ia-proxy/handler.mjs';
-import { pesquisarFontesOficiais } from '../ia-proxy/search.mjs';
+import { decodificarBytesHtml, pesquisarFontesOficiais } from '../ia-proxy/search.mjs';
 
 test('POST /pesquisar consulta fontes externas separadamente e sem geração de respostas', async () => {
   let consultaRecebida = '';
   const handler = criarHandler({
-    env: { ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online', WEB_SEARCH_ENABLED: 'true' },
+    env: { ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online', WEB_SEARCH_ENABLED: 'true', REQUIRE_DURABLE_RATE_LIMITER: 'false' },
     pesquisarImpl: async (consulta) => {
       consultaRecebida = consulta;
       return [{
@@ -21,7 +21,7 @@ test('POST /pesquisar consulta fontes externas separadamente e sem geração de 
   const response = await handler(new Request('https://worker.example/pesquisar', {
     method: 'POST',
     headers: { 'content-type': 'application/json', origin: 'https://wlfsolucoesfiscais.online' },
-    body: JSON.stringify({ consulta: 'Como a CBS e o IBS afetam uma empresa em 2027?' }),
+    body: JSON.stringify({ consentimento: true, consulta: 'Como a CBS e o IBS afetam uma empresa em 2027?' }),
   }));
   assert.equal(response.status, 200);
   const json = await response.json();
@@ -69,4 +69,29 @@ test('fallback de pesquisa recupera texto de atos primários oficiais quando o �
   assert.ok(fontes.some((fonte) => fonte.id === 'web-rfb-orientacoes-reforma'));
   assert.ok(fontes.every((fonte) => fonte.fonteContexto === 'conteúdo textual da página recuperado'));
   assert.ok(chamadas.some((url) => url.includes('lcp214compilado.htm')));
+});
+
+test('tema Reforma consulta atos primários direto, sem depender do índice', async () => {
+  const chamadas: string[] = [];
+  const fetchDireto = async (url: string | URL | Request) => {
+    const destino = String(url);
+    chamadas.push(destino);
+    return new Response('<html><body><main><p>Art. 1º Ficam instituídos o IBS e a CBS, nos termos da Constituição Federal e desta Lei Complementar. Texto normativo oficial extenso para recuperação, conferência da origem documental e verificação do conteúdo principal da norma consultada pelo sistema de pesquisa pública.</p></main></body></html>', {
+      status: 200, headers: { 'content-type': 'text/html; charset=utf-8' },
+    });
+  };
+  const fontes = await pesquisarFontesOficiais('O que é o IBS na Reforma Tributária?', fetchDireto as typeof fetch);
+  assert.ok(fontes.length >= 1);
+  assert.equal(chamadas.some((url) => url.includes('duckduckgo.com')), false);
+});
+
+test('pesquisa: página oficial em ISO-8859-1 não vira caractere de substituição', () => {
+  // Regressão 24/12/2026: resumos do Planalto chegavam com "�" no lugar de
+  // acentos porque tudo era decodificado como UTF-8.
+  const texto = 'Institui o Imposto sobre Bens e Serviços e a Contribuição Social, órgão e vigência.';
+  const bytes = new Uint8Array([...texto].map((c) => c.charCodeAt(0) & 0xff));
+  assert.equal(decodificarBytesHtml(bytes, 'text/html; charset=iso-8859-1'), texto);
+  assert.equal(decodificarBytesHtml(bytes, 'text/html'), texto);
+  const utf8 = new TextEncoder().encode(texto);
+  assert.equal(decodificarBytesHtml(utf8, 'text/html; charset=utf-8'), texto);
 });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
+  LIMITE_ITENS_NFE,
   LIMITE_XML_NFE_CARACTERES,
   extrairResumoNFe,
 } from '../src/lib/nfe-xml.ts';
@@ -77,4 +78,10 @@ test('NF-e XML: rejeita conteúdo XML que não contém uma NF-e modelo 55 comple
   assert.throws(() => extrairResumoNFe('<root><mensagem>sem documento fiscal</mensagem></root>'), /não contém o grupo infNFe/i);
   const xmlSemItens = XML_NFE.replace(/<det nItem="1">[\s\S]*?<\/det>[\s\S]*?<det nItem="2">[\s\S]*?<\/det>/, '');
   assert.throws(() => extrairResumoNFe(xmlSemItens), /está incompleta/i);
+});
+
+test('NF-e XML: rejeita mais itens (det) que o teto do leiaute', () => {
+  const item = '<det nItem="1"><prod><NCM>10063021</NCM></prod></det>';
+  const xml = '<nfeProc><NFe><infNFe>' + item.repeat(LIMITE_ITENS_NFE + 1) + '</infNFe></NFe></nfeProc>';
+  assert.throws(() => extrairResumoNFe(xml), /limite de 990 itens/);
 });

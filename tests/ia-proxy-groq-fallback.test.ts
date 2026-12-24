@@ -62,6 +62,7 @@ test('principal falha e a reserva Groq responde com o mesmo contrato', async () 
   assert.equal(corpo.model, 'openai/gpt-oss-120b');
   assert.equal(corpo.max_completion_tokens, 800);
   assert.equal(corpo.temperature, 0.2);
+  assert.equal(chamadas[0].options.redirect, 'manual');
   const mensagens = JSON.stringify(corpo.messages);
   assert.ok(mensagens.includes('O que a LC 214 institui?'));
   assert.ok(mensagens.includes('O texto institui o IBS e a CBS'));
@@ -88,6 +89,7 @@ test('principal e reserva falham: handler devolve resposta guiada com trechos, a
       ALLOWED_ORIGIN: ORIGIN,
       WEB_SEARCH_ENABLED: 'true',
       AI_ENABLED: 'true',
+      REQUIRE_DURABLE_RATE_LIMITER: 'false',
       GROQ_API_KEY: 'chave-de-teste-sem-valor-real',
       AI: { run: async () => { throw new Error('workers_ai_indisponivel'); } },
     },
@@ -108,9 +110,25 @@ test('principal e reserva falham: handler devolve resposta guiada com trechos, a
 
 test('sem principal e sem secret o handler mantém indisponibilidade segura', async () => {
   const handler = criarHandler({
-    env: { ALLOWED_ORIGIN: ORIGIN, WEB_SEARCH_ENABLED: 'true', AI_ENABLED: 'true' },
+    env: { ALLOWED_ORIGIN: ORIGIN, WEB_SEARCH_ENABLED: 'true', AI_ENABLED: 'true', REQUIRE_DURABLE_RATE_LIMITER: 'false' },
   });
   const response = await handler(pedirIa(CORPO));
   assert.equal(response.status, 503);
   assert.equal((await response.json()).erro, 'modelo_indisponivel');
+});
+
+test('principal travado estoura o timeout e a reserva Groq responde', async () => {
+  const resultado = await gerarRespostaAssistida({
+    ai: { run: () => new Promise(() => {}) },
+    pergunta: CORPO.pergunta,
+    trechos: TRECHOS,
+    groqApiKey: 'chave-de-teste-sem-valor-real',
+    timeoutPrincipalMs: 10,
+    fetchImpl: (async () => ({
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify(respostaModelo('Resposta da reserva após timeout do principal. [1]')),
+    })) as unknown as typeof fetch,
+  });
+  assert.equal(resultado.provedor, 'groq-reserva');
 });

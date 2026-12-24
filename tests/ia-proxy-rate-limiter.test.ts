@@ -87,13 +87,15 @@ test('Durable Object: alarme remove janelas antigas sem zerar limite diário ati
   const consumir = criarControladorRateLimit(estado.storage);
   const agora = 10 * 86400000;
   await consumir({ route: 'assistente-ia-dia', now: agora, windowMs: 86400000, limit: 5 });
+  await consumir({ route: 'pesquisa-dia', now: agora, windowMs: 86400000, limit: 40 });
   await consumir({ route: 'assistente-ia-dia', now: agora - 3 * 86400000, windowMs: 86400000, limit: 5 });
   await consumir({ route: 'pesquisa', now: agora, windowMs: 60000, limit: 4 });
-  assert.equal(estado.linhas.size, 3);
+  assert.equal(estado.linhas.size, 4);
 
   limparContadoresRateLimit(estado.storage, agora);
-  assert.equal(estado.linhas.size, 2);
+  assert.equal(estado.linhas.size, 3);
   assert.equal(estado.linhas.has('assistente-ia-dia:' + agora), true);
+  assert.equal(estado.linhas.has('pesquisa-dia:' + agora), true);
   assert.equal(estado.linhas.has('pesquisa:' + agora), true);
   assert.equal(estado.linhas.has('assistente-ia-dia:' + (agora - 3 * 86400000)), false);
 });

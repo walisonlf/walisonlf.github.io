@@ -3,14 +3,31 @@ main = "ia-proxy/cloudflare-worker.mjs"
 compatibility_date = "2026-12-17"
 workers_dev = true
 
+# Governança (conferir painel x este arquivo a cada deploy):
+# - [vars] NÃO é segredo: são chaves liga/desliga e a origem permitida.
+#   Somente o texto exato "true" liga cada rota; qualquer outro valor desliga.
+# - O único segredo do Worker é GROQ_API_KEY (reserva opcional), cadastrado
+#   como secret no painel da Cloudflare. Nunca entra neste arquivo, no
+#   repositório ou no front-end. Sem ele, a reserva fica dormente.
+# - Modelos são fixos no código (ia-proxy/generation.mjs), não variáveis:
+#   principal Cloudflare Workers AI pelo binding AI (sem chave) e reserva
+#   Groq. AI_API_KEY/AI_MODEL/AI_PUBLIC_ENABLED são nomes antigos ou do
+#   Radar e NÃO configuram este Worker.
+# - Custo zero depende do plano: no Workers Free, exceder a franquia diária
+#   de Neurons faz a chamada falhar (sem cobrança); no Workers Paid, o
+#   excedente é cobrado. Manter Free/sem cartão ou desligar AI_ENABLED.
 [vars]
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
 WEB_SEARCH_ENABLED = "true"
 AI_ENABLED = "true"
+# Fail-closed: o código já exige o Durable Object por padrão; só "false"
+# explícito (desenvolvimento/teste) libera o limitador em memória.
 REQUIRE_DURABLE_RATE_LIMITER = "true"
 
-# A rota /pesquisar permanece independente da geração assistida.
-# A IA recebe somente pergunta atual e trechos públicos escolhidos, após consentimento.
+# As rotas /pesquisar e /responder-ia são independentes e ambas exigem o
+# campo explícito consentimento=true por uso (declaração verificável no
+# servidor, não prova criptográfica). A IA recebe somente pergunta atual e
+# trechos públicos escolhidos; a pesquisa, somente a consulta atual.
 
 [ai]
 binding = "AI"
