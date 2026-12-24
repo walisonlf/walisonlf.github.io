@@ -132,3 +132,15 @@ test('status e transparência: deduplicação tem nome próprio e revisão human
   assert.ok(!ler('src/config/ferramentas.ts').includes('base revisada'));
   assert.ok(!ler('src/config/ferramentas.ts').includes('trechos revisados'));
 });
+
+
+test('Radar público: quadro de situação atual incorpora a atualização oficial da Receita de 24/12/2026', () => {
+  const indice = ler('src/pages/radar-tributario/index.astro');
+  assert.ok(indice.includes('Atualização oficial de 24/12/2026'));
+  assert.ok(indice.includes('01/01/2027, 15/02/2027 e 01/03/2027'));
+  assert.ok(indice.includes('CBS (10,4%) e IBS (0,1%)'));
+  assert.ok(indice.includes('ambiente PILOTO continua disponível'));
+  assert.ok(indice.includes('BETA reabre para testes em 04/01/2027'));
+  assert.ok(indice.includes('créditos de PIS/Cofins apurados em janeiro e fevereiro'));
+  assert.ok(indice.includes('https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs'));
+});
