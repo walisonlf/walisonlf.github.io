@@ -20,6 +20,7 @@ export const CATEGORIAS = [
   'CBS',
   'Split Payment',
   'ICMS',
+  'ISSQN',
   'ICMS-ST',
   'DIFAL',
   'PIS/COFINS',
@@ -273,10 +274,11 @@ export const fontes = [
     categoriaPadrao: 'Legislação municipal',
     exigirTermoFiscal: true,
     maxItens: 20,
+    maxIdadeDias: 45,
     enriquecer: false,
     respeitarRobots: true,
     observacao:
-      'RSS oficial vinculado à categoria Fazenda do portal de notícias de Contagem; resumo e título passam pelo filtro fiscal estrito.',
+      'RSS oficial da Fazenda de Contagem; somente notícias com assunto tributário específico e publicação nos últimos 45 dias entram na coleta automática.',
   },
 
   {
@@ -288,7 +290,7 @@ export const fontes = [
     tipo: 'rss',
     url: 'https://agenciabrasil.ebc.com.br/rss/economia/feed.xml',
     site: 'https://agenciabrasil.ebc.com.br/economia',
-    ativo: true,
+    ativo: false,
     naturezaFonte: 'analise_jornalistica',
     categoriaPadrao: 'Legislação federal',
     exigirTermoFiscal: true,
@@ -308,7 +310,7 @@ export const fontes = [
     tipo: 'rss',
     url: 'https://www.conjur.com.br/secao/tributario/feed/',
     site: 'https://www.conjur.com.br/secao/tributario/',
-    ativo: true,
+    ativo: false,
     naturezaFonte: 'analise_juridica',
     categoriaPadrao: 'Legislação federal',
     exigirTermoFiscal: true,
@@ -486,18 +488,18 @@ export const fontesMonitoradas = [
     id: 'agencia-brasil-economia',
     nome: 'Agência Brasil — Economia',
     url: 'https://agenciabrasil.ebc.com.br/economia',
-    coletaAutomatica: true,
+    coletaAutomatica: false,
     naturezaFonte: 'analise_jornalistica',
     observacao:
-      'Feed RSS jornalístico complementar; não é fonte normativa e não confirma obrigação tributária por si só.',
+      'Acompanhamento manual. Conteúdo jornalístico só entra no Radar após revisão editorial e confirmação do fato em fonte oficial.',
   },
   {
     id: 'conjur',
     nome: 'ConJur — Consultor Jurídico (Tributário)',
     url: 'https://www.conjur.com.br/secao/tributario/',
-    coletaAutomatica: true,
+    coletaAutomatica: false,
     observacao:
-      'Feed RSS da seção Tributário ativo. Análise jurídica complementar; não confirma obrigação por si só e é sempre confrontada com a fonte oficial.',
+      'Acompanhamento manual. Análise jurídica só entra no Radar após revisão editorial e conferência da decisão ou ato em fonte oficial competente.',
   },
 ];
 
@@ -508,6 +510,7 @@ export const termosFiscais = [
   'fiscal',
   'icms',
   'iss',
+  'issqn',
   'pis',
   'cofins',
   'ibs',
