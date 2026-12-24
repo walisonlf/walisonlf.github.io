@@ -59,6 +59,7 @@ const classeStatusCard =
 const tituloStatusCard = `${rotuloStatusVerificacao[statusVerificacao]}. ${descricaoStatusVerificacao[statusVerificacao]}`;
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const temAcao = Boolean(prazo || acaoSugerida);
+const impactoResumo = impactoEmpresarial?.replace(/^Possível impacto empresarial, a avaliar no contexto da empresa:\\s*/i, '').trim();
 const rotuloLink = ehAnalise ? 'Ler conteúdo original' : ehDocumento ? 'Ver documento' : 'Ler publicação';
 
 const classeRelevancia: Record<RelevanciaRadar, string> = {
@@ -167,6 +168,12 @@ const busca = [
     </p>
   )}
 
+  {!compacto && impactoResumo && (
+    <p class="news-card__impacto">
+      <strong>Possível impacto na empresa:</strong> {impactoResumo.slice(0, 190)}{impactoResumo.length > 190 ? '…' : ''}
+    </p>
+  )}
+
   <footer class="news-card__rodape">
     <span class="news-card__fonte">
       <Icon name="building" size={14} />
@@ -262,6 +269,21 @@ const busca = [
     font-size: 0.9rem;
     line-height: 1.6;
     color: var(--ink-600);
+  }
+
+  .news-card__impacto {
+    margin: 0;
+    padding: 0.7rem 0.8rem;
+    border-left: 3px solid var(--gold-500, #c9a548);
+    border-radius: 0 var(--radius-sm, 0.45rem) var(--radius-sm, 0.45rem) 0;
+    background: var(--ice-100, #f4f7fb);
+    color: var(--ink-700, #334155);
+    font-size: 0.83rem;
+    line-height: 1.55;
+  }
+
+  .news-card__impacto strong {
+    color: var(--navy-900);
   }
 
   .news-card__afetados {
