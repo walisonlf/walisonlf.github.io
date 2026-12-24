@@ -68,3 +68,10 @@ test('SEO: sitemap declara lastmod real das notícias do Radar', () => {
   assert.match(config, /item\.lastmod/);
   assert.match(config, /serialize\(item\)/);
 });
+
+
+test('SEO: rotas internas do funil do Mapa ficam fora do sitemap', () => {
+  const config = ler('astro.config.mjs');
+  assert.match(config, /mapa-de-preparacao\/iniciado/);
+  assert.match(config, /mapa-de-preparacao\/concluido/);
+});
