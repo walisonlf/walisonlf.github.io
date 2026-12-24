@@ -27,6 +27,7 @@ import {
   type VerificacaoRadar,
 } from '../../data/radar';
 import { impactoDaCategoria } from '../../data/radar-impacto';
+import { avaliarPrioridadeEmpresarial } from '../../lib/radar-prioridade';
 import { parametroFiltroPublicoRadar, selecionarRelacionadas } from '../../lib/radar-filtros';
 import { limparSinopseFeed } from '../../lib/radar-rss';
 import { formatarData, formatarDataLonga, formatarDataHora, resumir } from '../../lib/format';
@@ -152,6 +153,8 @@ const imagemRadar = `${site.url}/og/radar/${noticia.id}.png`;
 const dataColeta = formatarDataHora(coletadoEm);
 const ehDocumento = /\.pdf(?:$|\?)/i.test(url);
 const impacto = impactoDaCategoria(categoria);
+const triagem = avaliarPrioridadeEmpresarial(noticia.data);
+const classeTriagem = triagem.nivel === 'prioritario' ? 'badge--gold' : triagem.nivel === 'validar' ? 'badge--warn' : triagem.nivel === 'contexto' ? 'badge--info' : 'badge--navy';
 
 const urlCompartilhavel = `${site.url}/radar-tributario/${noticia.id}`;
 const linkCompartilharWhatsApp = `https://wa.me/?text=${encodeURIComponent(
@@ -558,6 +561,14 @@ const jsonLd = {
             <Icon name="target" size={18} />
             {nImpacto}. O que isso pode significar para a sua empresa
           </h2>
+          <div class="aviso aviso--neutral" role="note">
+            <p><span class:list={['badge', classeTriagem]}>{triagem.rotulo}</span></p>
+            <p><strong>Problema empresarial relacionado:</strong> {triagem.problema}.</p>
+            <p><strong>Primeiro passo:</strong> {triagem.primeiroPasso}</p>
+            <p class="small muted">
+              {triagem.explicacao} Esta triagem é automática e orienta a ordem de verificação; não determina, sozinha, a aplicabilidade da regra à sua empresa.
+            </p>
+          </div>
           <p>{impacto.texto}</p>
           <p class="small muted">
             A publicação é um ponto de partida. Para saber se a regra alcança sua empresa,
