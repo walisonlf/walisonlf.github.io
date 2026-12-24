@@ -66,6 +66,41 @@ por `/ir/whatsapp/<contexto>/` e a contagem é a visualização agregada dessa
 página. Clique contado não é conversa iniciada: a conversa só existe quando
 a pessoa envia a mensagem.
 
+## Funil do recomendador de planos — medição agregada
+
+A partir do ajuste de conversão, a home encaminha o botão **Encontrar meu plano**
+pela página intermediária `/ir/quiz-plano-iniciar/`. A visualização dessa rota
+no Cloudflare Web Analytics conta uma **entrada no quiz**: um clique chegou à
+página de passagem e seguiu para o questionário.
+
+Depois de responder às três perguntas e ver uma recomendação, o botão de
+WhatsApp usa um contexto exclusivo por resultado:
+
+- `/ir/whatsapp/quiz-plano-essencial/`
+- `/ir/whatsapp/quiz-plano-completo/`
+- `/ir/whatsapp/quiz-plano-correcao/`
+
+Essas visualizações contam **cliques no WhatsApp a partir de uma recomendação**,
+separados dos cliques nos cards de preço. A mensagem também informa qual plano
+foi recomendado, dando contexto à conversa.
+
+**Leitura no Cloudflare Web Analytics → páginas mais acessadas:**
+
+1. `/ir/quiz-plano-iniciar/` = entradas no questionário pelo atalho da home.
+2. Os três caminhos `/ir/whatsapp/quiz-plano-.../` = cliques no WhatsApp depois
+   de ver a recomendação, por plano indicado.
+3. A soma dos três contextos de WhatsApp dividida pelas entradas no quiz é
+   uma **taxa agregada aproximada de clique para contato**. Não é uma taxa de
+   conclusão individual do quiz nem uma taxa de conversas iniciadas.
+
+**Limite importante:** o Cloudflare Web Analytics gratuito não oferece
+eventos personalizados. Portanto, não registra a conclusão do questionário
+quando a pessoa vê o resultado e sai sem clicar no WhatsApp. Também não permite
+vincular a entrada e o clique à mesma pessoa. Não chamar entradas de conclusões,
+nem cliques de conversas; bloqueadores de beacon podem gerar subcontagem.
+O questionário continua processado localmente, sem enviar as respostas ao
+servidor e sem guardar dados no navegador.
+
 ## Funil de clique no WhatsApp no resumo diário
 
 A contagem de clique já existe desde 22/12/2026 (página intermediária
