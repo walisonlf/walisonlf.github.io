@@ -28,9 +28,9 @@ test('reforço: hero ancora preço e ferramentas da home são nomeadas com resul
   ]) {
     assert.ok(home.includes(`/ferramentas/${slug}`), `home sem ferramenta ${slug}`);
   }
-  assert.ok((home.match(/Você sai com:/g) ?? []).length >= 6);
-  assert.ok(home.includes('href="/guias/"'));
-  assert.ok(home.includes('href="/radar-tributario/"'));
+  assert.ok((home.match(/Você sai com:/g) ?? []).length >= 3);
+  assert.ok(ler('src/config/navegacao.ts').includes('/guias/'));
+  assert.ok(ler('src/components/RadarDestaqueHome.astro').includes('href="/radar-tributario/"'));
   assert.ok(home.includes('href="/autor/"'));
 });
 

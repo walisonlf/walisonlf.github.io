@@ -224,63 +224,6 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <section class="section" aria-label="Pesquisa Tributária gratuita">
-    <div class="container">
-      <article class="card card--passo-um" style="padding:2rem">
-        <span class="eyebrow">Grátis · sem cadastro · com fonte pra conferir</span>
-        <h2>Dúvida sobre a Reforma? Pesquise grátis, com fonte.</h2>
-        <p class="lead">Pergunte do seu jeito — por exemplo: “Meu cadastro está certo para 2027?”, “O split payment muda meu caixa?” ou “Minha empresa entra na Reforma?”. A busca mostra referências de fontes oficiais com fonte e data, sem promessa de economia, e sua pergunta fica no seu navegador, salvo se você autorizar o uso de IA.</p>
-        <p><strong>Comece grátis.</strong> Se a dúvida virar problema na sua empresa, o diagnóstico mostra onde ele está.</p>
-        <div class="btn-row">
-          <a class="btn btn--gold btn--lg" href="/ferramentas/assistente-fiscal/">Abrir a Pesquisa Tributária <Icon name="arrow-right" size={17} /></a>
-          <a class="btn btn--outline btn--lg" href="#planos">Ver planos e preços</a>
-        </div>
-      </article>
-    </div>
-  </section>
-
-  <section class="section section--ice">
-    <div class="container">
-      <header class="section-header section-header--center">
-        <span class="eyebrow">Conteúdo e ferramentas</span>
-        <h2>Quer testar antes de contratar? Comece grátis.</h2>
-        <p class="lead">Ferramentas gratuitas para responder à dúvida que está na sua mesa: preço em 2027, caixa e preparo da empresa. Sem cadastro.</p>
-      </header>
-      <div class="grid grid-3 home-resources">
-        <a class="card card--hover home-resource-card" href="/ferramentas/simulador-cbs-ibs-margem/">
-          <span class="icon-tile"><Icon name="calculator" size={21} /></span>
-          <span class="home-resource-card__tag">Ferramenta gratuita</span>
-          <h3>Meu preço aguenta 2027?</h3>
-          <p>Simulador IBS/CBS: veja o efeito da Reforma na sua margem antes de mexer no preço.</p>
-          <p class="card-resultado"><strong>Você sai com:</strong> margem nos dois cenários e o preço para preservá-la.</p>
-          <span class="link-arrow">Simular agora <Icon name="arrow-right" size={15} /></span>
-        </a>
-        <a class="card card--hover home-resource-card" href="/ferramentas/calculadora-split-payment/">
-          <span class="icon-tile"><Icon name="wallet" size={21} /></span>
-          <span class="home-resource-card__tag">Ferramenta gratuita</span>
-          <h3>Quanto do meu recebimento fica preso?</h3>
-          <p>Calculadora de split payment: estime quanto fica retido para pagar o tributo.</p>
-          <p class="card-resultado"><strong>Você sai com:</strong> estimativa do caixa comprometido no pagamento.</p>
-          <span class="link-arrow">Calcular o impacto <Icon name="arrow-right" size={15} /></span>
-        </a>
-        <a class="card card--hover home-resource-card" href="/ferramentas/checklist-reforma-2027/">
-          <span class="icon-tile"><Icon name="check-circle" size={21} /></span>
-          <span class="home-resource-card__tag">Ferramenta gratuita</span>
-          <h3>Minha empresa está pronta para 2027?</h3>
-          <p>Checklist de prontidão: veja se cadastro, sistema e processo já estão preparados.</p>
-          <p class="card-resultado"><strong>Você sai com:</strong> nota de prontidão e lista do que falta preparar.</p>
-          <span class="link-arrow">Medir minha prontidão <Icon name="arrow-right" size={15} /></span>
-        </a>
-      </div>
-      <nav class="home-atalhos" aria-label="Mais conteúdo gratuito da WLF">
-        <a href="/ferramentas/">Todas as ferramentas <Icon name="arrow-right" size={15} /></a>
-        <a href="/ferramentas/assistente-fiscal/">Pesquisa Tributária com fontes <Icon name="arrow-right" size={15} /></a>
-        <a href="/guias/">Guias fiscais gratuitos <Icon name="arrow-right" size={15} /></a>
-        <a href="/radar-tributario/">Radar Tributário <Icon name="arrow-right" size={15} /></a>
-      </nav>
-    </div>
-  </section>
-
   <VideoSemanal />
 
   <section class="section">
@@ -597,37 +540,6 @@ const faqJsonLd = {
   .home-compra__passos p { margin: .3rem 0 0; color: var(--ink-600); font-size: .92rem; line-height: 1.55; }
   @media (max-width: 560px) { .home-compra__passos { grid-template-columns: minmax(0,1fr); } }
   .home-centered-action { display: flex; justify-content: center; margin-top: 1.5rem; }
-  .home-resources .card { height: 100%; }
-  .home-resource-card { display: flex; flex-direction: column; align-items: flex-start; text-decoration: none; }
-  .home-resource-card__tag {
-    margin-top: .7rem;
-    color: var(--navy-800);
-    font-size: .75rem;
-    font-weight: 750;
-    letter-spacing: .08em;
-    text-transform: uppercase;
-  }
-  .home-resource-card h3 { margin: .35rem 0; color: var(--navy-900); }
-  .home-resource-card p { color: var(--ink-600); }
-  .home-resource-card .link-arrow { margin-top: auto; padding-top: .7rem; }
-  .home-atalhos {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: .6rem 1.6rem;
-    margin-top: 1.6rem;
-  }
-  .home-atalhos a {
-    display: inline-flex;
-    align-items: center;
-    gap: .4rem;
-    min-height: 44px;
-    color: var(--navy-900);
-    font-size: .95rem;
-    font-weight: 700;
-    text-decoration: none;
-  }
-  .home-atalhos a:hover { color: var(--navy-800); text-decoration: underline; }
   .home-founder {
     display: grid;
     grid-template-columns: minmax(0,1.2fr) minmax(250px,.65fr);
@@ -660,7 +572,6 @@ const faqJsonLd = {
     .home-metodo__etapas { grid-template-columns: minmax(0,1fr); }
     .home-exemplo__item dl div { grid-template-columns: minmax(0,1fr); gap: .15rem; }
     .home-comeca ol { grid-template-columns: minmax(0,1fr); }
-    .home-atalhos { justify-content: flex-start; }
   }
   @media (max-width: 520px) {
     .home-hero-clean { padding-block: 2.7rem; }
@@ -856,7 +767,6 @@ const faqJsonLd = {
   :global(body) .home-contador-destaque .lead { margin-left: 0; }
   :global(body) .home-compra__passos { max-width: 100%; gap: .8rem; }
   :global(body) .home-compra__passos li { border: 1px solid #dce4ed; border-radius: 12px; background: #fff; }
-  :global(body) .home-resource-card { border-radius: 16px; }
   :global(body) .home-founder {
     padding: clamp(1.5rem,4vw,3rem);
     border-radius: 22px;

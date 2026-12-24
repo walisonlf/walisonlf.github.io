@@ -63,3 +63,16 @@ test('descoberta: bloco comece por aqui com 4 portas, sem inventar uso', () => {
   assert.ok(catalogo.includes('Quatro portas de entrada'));
   assert.ok(!/mais usad/i.test(catalogo), 'sem ranking de uso inventado');
 });
+
+test('consolidação: home tem uma vitrine de ferramentas, sem blocos repetidos', () => {
+  const home = ler('src/pages/index.astro');
+  assert.equal((home.match(/home-ferramentas-faixa"/g) ?? []).length, 1, 'uma faixa');
+  assert.ok(!home.includes('Quer testar antes de contratar?'), 'sem seção duplicada');
+  assert.ok(!home.includes('aria-label="Pesquisa Tributária gratuita"'), 'sem card duplicado');
+  const contar = (href: string) => (home.match(new RegExp(`href="${href}"`, 'g')) ?? []).length;
+  assert.equal(contar('/ferramentas/assistente-fiscal/'), 2, 'hero + faixa');
+  assert.equal(contar('/ferramentas/simulador-cbs-ibs-margem/'), 1);
+  assert.equal(contar('/ferramentas/calculadora-split-payment/'), 1);
+  assert.equal(contar('/ferramentas/checklist-reforma-2027/'), 1);
+  assert.equal(contar('/ferramentas/'), 1, 'catálogo uma vez na faixa');
+});
