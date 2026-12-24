@@ -95,6 +95,7 @@ const publicRoutes = [
   { path: '/ferramentas/dossie-pesquisa', label: 'dossiê de pesquisa' },
   { path: '/fontes-e-tabelas', label: 'fontes e tabelas' },
   { path: '/radar-tributario', label: 'Radar Tributário' },
+  { path: '/radar-tributario/mapa-de-preparacao', label: 'Mapa de preparação fiscal' },
   { path: '/radar-tributario/2026-12-23-comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-so-a90f7015', label: 'comunicado conjunto RFB/CGIBS' },
   { path: '/radar-tributario/2026-12-23-implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-b6833ea3', label: 'Emissor Nacional Web da NFS-e' },
   { path: '/reforma-tributaria', label: 'Reforma Tributária' },
