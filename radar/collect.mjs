@@ -88,23 +88,27 @@ for (const fonte of fontesAtivas) {
 
     let itens = parseFonte(resposta.texto, fonte);
 
-    itens = itens.filter(
-      (item) =>
+    itens = itens.filter((item) => {
+      // A classificação específica considera título e resumo; categorias territoriais
+      // genéricas não bastam para liberar notícias administrativas no Radar.
+      const categoria = classificarItem(item, fonte).categoria;
+      return (
         item.titulo &&
         item.titulo.length >= 12 &&
         urlSegura(item.url) &&
-        !itemForaDoRadar(item) &&
+        !itemForaDoRadar(item, Date.now(), fonte.maxIdadeDias) &&
         ehNoticiaFiscalTributaria({
           ...item,
-          categoria: item.categoriaOficial,
+          categoria,
           categoriaPadrao: fonte.categoriaPadrao,
           resumo: item.resumoOriginal,
         }) &&
         (!fonte.excluirConteudo ||
           !new RegExp(fonte.excluirConteudo, 'i').test(
             `${item.titulo} ${item.resumoOriginal ?? ''}`,
-          )),
-    );
+          ))
+      );
+    });
 
     for (const item of itens) {
       item.urlCanonica = item.urlCanonica || canonizarUrl(item.url);
