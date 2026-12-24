@@ -66,3 +66,13 @@ test('performance: XML e SPED do Assistente carregam sob demanda', () => {
   assert.match(script, /await import\('\.\.\/lib\/assistente\/xml-analise'\)/);
   assert.match(script, /await import\('\.\.\/lib\/assistente\/sped'\)/);
 });
+
+test('performance: motor e tabelas oficiais do Assistente carregam sob demanda', () => {
+  const script = ler('src/scripts/assistente-fiscal.ts');
+  // Regressão: import estático do motor/cadastro puxava tabelas oficiais
+  // (~106 KB de NCM) para o carregamento inicial (401 KB -> 78 KB).
+  assert.ok(!/^import .*assistente\/motor/m.test(script));
+  assert.ok(!/^import .*assistente\/cadastro/m.test(script));
+  assert.match(script, /await import\('\.\.\/lib\/assistente\/motor'\)/);
+  assert.match(script, /LIMITE_CSV_CARACTERES,[\s\S]*?from '\.\.\/lib\/assistente\/tipos'/);
+});

@@ -386,9 +386,11 @@ const ferramenta = ferramentasPorSlug.get('consulta-cnae-ibge')!;
     } catch (erro) {
       const mensagem = erro instanceof Error && erro.name === 'AbortError'
         ? 'A consulta excedeu o tempo limite. Tente novamente.'
-        : erro instanceof Error
-          ? erro.message
-          : 'Não foi possível consultar o catálogo CNAE do IBGE neste momento.';
+        : erro instanceof TypeError
+          ? 'Não foi possível conectar ao catálogo CNAE do IBGE. Confira sua conexão e tente novamente.'
+          : erro instanceof Error
+            ? erro.message
+            : 'Não foi possível consultar o catálogo CNAE do IBGE neste momento.';
       if (error) error.textContent = mensagem;
       if (empty) {
         empty.hidden = false;

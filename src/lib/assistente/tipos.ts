@@ -3,6 +3,9 @@
  * Nenhum módulo desta pasta acessa rede, storage ou DOM: a lógica é pura e testável.
  */
 
+/** Limite do CSV de cadastro lido localmente (constante leve, fora do módulo pesado de auditoria). */
+export const LIMITE_CSV_CARACTERES = 1_000_000;
+
 export type TrilhaId = 'pesquisa' | 'operacao' | 'reforma';
 
 export type AtividadeId =

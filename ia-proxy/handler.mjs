@@ -17,6 +17,12 @@ function json(status, body, headers = {}) {
   });
 }
 
+// Flags de governança: somente o texto exato "true" (sem espaços/caixa) liga
+// um recurso. Ausência ou qualquer outro valor mantém a rota desligada.
+function flagLigada(valor) {
+  return String(valor ?? '').trim().toLowerCase() === 'true';
+}
+
 function originHeaders(request, env) {
   const origin = request.headers.get('origin') ?? '';
   const allowed = String(env.ALLOWED_ORIGIN ?? '').split(',').map((v) => v.trim()).filter(Boolean);
@@ -123,21 +129,29 @@ function validarTrechosPublicos(value) {
   return { ok: true, trechos };
 }
 
-function criarLimitadorLocal({ agora = Date.now, porCliente = 4, global = 30 } = {}) {
-  const clientes = new Map();
-  const total = [];
-  return (key) => {
+// Limitador em memória SOMENTE para desenvolvimento/teste, quando
+// REQUIRE_DURABLE_RATE_LIMITER="false" explícito. Respeita rota, janela e
+// limites pedidos (antes ignorava janela/limites e misturava o total global
+// das rotas). Em produção o Durable Object é obrigatório (ver limitar()).
+function criarLimitadorLocal({ agora = Date.now } = {}) {
+  const baldes = new Map();
+  return ({ route, cliente, porCliente, global, windowMs }) => {
     const now = agora();
-    const cutoff = now - 60000;
-    while (total.length && total[0] <= cutoff) total.shift();
-    const lista = (clientes.get(key) ?? []).filter((v) => v > cutoff);
-    if (lista.length >= porCliente || total.length >= global) {
-      clientes.set(key, lista);
-      return { allowed: false, retryAfter: 60 };
+    const cutoff = now - windowMs;
+    const chaveCliente = route + ':cliente:' + cliente;
+    const chaveGlobal = route + ':global';
+    const listaCliente = (baldes.get(chaveCliente) ?? []).filter((v) => v > cutoff);
+    const listaGlobal = (baldes.get(chaveGlobal) ?? []).filter((v) => v > cutoff);
+    if (listaCliente.length >= porCliente || listaGlobal.length >= global) {
+      baldes.set(chaveCliente, listaCliente);
+      baldes.set(chaveGlobal, listaGlobal);
+      const maisAntiga = Math.min(listaCliente[0] ?? now, listaGlobal[0] ?? now);
+      return { allowed: false, retryAfter: Math.max(1, Math.ceil((maisAntiga + windowMs - now) / 1000)) };
     }
-    lista.push(now);
-    clientes.set(key, lista);
-    total.push(now);
+    listaCliente.push(now);
+    listaGlobal.push(now);
+    baldes.set(chaveCliente, listaCliente);
+    baldes.set(chaveGlobal, listaGlobal);
     return { allowed: true };
   };
 }
@@ -154,10 +168,13 @@ function ipCliente(request) {
 
 async function limitar({ request, env, agora, cryptoImpl, limitadorLocal, route = 'pesquisa', porCliente = 4, global = 30, windowMs = 60000 }) {
   const namespace = env.WLF_RATE_LIMITER;
-  const required = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? 'false').toLowerCase() === 'true';
+  // Fail-closed por padrão: só o opt-out explícito "false" (dev/teste) usa o
+  // limitador em memória. Se a variável sumir do painel/wrangler, a rota
+  // responde indisponível em vez de operar sem limite durável.
+  const required = String(env.REQUIRE_DURABLE_RATE_LIMITER ?? '').trim().toLowerCase() !== 'false';
   if (!namespace || typeof namespace.idFromName !== 'function' || typeof namespace.get !== 'function') {
     if (required) return { allowed: false, unavailable: true };
-    return limitadorLocal(route + ':' + ipCliente(request));
+    return limitadorLocal({ route, cliente: ipCliente(request), porCliente, global, windowMs });
   }
   try {
     const key = await sha256(ipCliente(request), cryptoImpl);
@@ -205,10 +222,10 @@ export function criarHandler({
       return json(405, { erro: 'metodo_nao_permitido' }, { ...cors, allow: 'POST, OPTIONS' });
     }
     const endpointIa = pathname === '/responder-ia';
-    if (endpointIa && String(env.AI_ENABLED ?? 'false').toLowerCase() !== 'true') {
+    if (endpointIa && !flagLigada(env.AI_ENABLED)) {
       return json(503, { erro: 'resposta_ia_desativada' }, cors);
     }
-    if (!endpointIa && String(env.WEB_SEARCH_ENABLED ?? 'false').toLowerCase() !== 'true') {
+    if (!endpointIa && !flagLigada(env.WEB_SEARCH_ENABLED)) {
       return json(503, { erro: 'pesquisa_externa_desativada' }, cors);
     }
 
@@ -321,9 +338,18 @@ export function criarHandler({
       }
     }
 
+    // Consentimento da pesquisa verificável no servidor: campo explícito
+    // consentimento === true, igual à rota de IA. Isto NÃO é prova
+    // criptográfica de que a pessoa marcou a caixa (um cliente fora do
+    // navegador pode enviar o campo); é a exigência de declaração explícita
+    // por uso, sem persistir nada, combinada a origem, PII e rate limit.
     if (!body || typeof body !== 'object' || Array.isArray(body)
-      || Object.keys(body).length !== 1 || !Object.hasOwn(body, 'consulta')) {
-      return json(400, { erro: 'consulta_invalida' }, cors);
+      || Object.keys(body).sort().join(',') !== 'consentimento,consulta'
+      || body.consentimento !== true) {
+      return json(400, {
+        erro: 'autorizacao_ou_contrato_invalido',
+        mensagem: 'A pesquisa externa exige autorização explícita para esta consulta. Marque a autorização e tente novamente.',
+      }, cors);
     }
 
     const consulta = sanitizarConsulta(body.consulta);
@@ -345,6 +371,22 @@ export function criarHandler({
     if (!rate.allowed) {
       return json(429, { erro: 'limite_pesquisa_excedido', mensagem: 'Aguarde antes de fazer outra pesquisa.' },
         { ...cors, 'retry-after': String(rate.retryAfter ?? 60) });
+    }
+    // Teto diário da pesquisa: protege o índice externo gratuito de abuso
+    // contínuo (bloqueio do IP do Worker) sem afetar o uso legítimo.
+    const rateDiarioPesquisa = await limitar({
+      request, env, agora, cryptoImpl, limitadorLocal,
+      route: 'pesquisa-dia', porCliente: 40, global: 600, windowMs: 86400000,
+    });
+    if (rateDiarioPesquisa.unavailable) {
+      return json(503, {
+        erro: 'limitador_diario_indisponivel',
+        mensagem: 'A pesquisa externa está temporariamente indisponível por segurança.',
+      }, cors);
+    }
+    if (!rateDiarioPesquisa.allowed) {
+      return json(429, { erro: 'limite_pesquisa_diario_excedido', mensagem: 'O limite diário de pesquisas externas foi atingido. Tente novamente no próximo dia.' },
+        { ...cors, 'retry-after': String(rateDiarioPesquisa.retryAfter ?? 86400) });
     }
 
     let fontes;

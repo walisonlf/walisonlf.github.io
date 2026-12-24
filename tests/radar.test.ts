@@ -100,6 +100,26 @@ test('util: mesmoItem deduplica por URL, chave ou similaridade', () => {
   );
 });
 
+test('util: atos normativos distintos do mesmo mês não são duplicados', () => {
+  // Regressão 24/12/2026: tokens numéricos curtos eram ignorados e todo ato
+  // do mesmo mês/ano tinha similaridade 1 com o primeiro já coletado
+  // (Atos Conjuntos 12-27 e Técnicos 14/16 nunca entravam no Radar).
+  const ato19 = 'ATO CONJUNTO RFB/CGIBS Nº 19, DE 18 DE DEZEMBRO DE 2026';
+  const ato20 = 'ATO CONJUNTO RFB/CGIBS Nº 20, DE 18 DE DEZEMBRO DE 2026';
+  const ato27 = 'ATO CONJUNTO RFB/CGIBS Nº 27, DE 22 DE DEZEMBRO DE 2026';
+  assert.ok(similaridade(ato19, ato20) < 0.9);
+  assert.equal(mesmoItem({ titulo: ato19 }, { titulo: ato20 }), false);
+  assert.equal(mesmoItem({ titulo: ato19 }, { titulo: ato27 }), false);
+  assert.equal(mesmoItem({ titulo: ato19 }, { titulo: ato19 }), true);
+  assert.equal(
+    mesmoItem(
+      { titulo: 'RESOLUÇÃO CGIBS Nº 13, DE 22 DE JULHO DE 2026' },
+      { titulo: 'RESOLUÇÃO CGIBS Nº 14, DE 29 DE JULHO DE 2026' },
+    ),
+    false,
+  );
+});
+
 test('util: dataISO aceita ISO, data brasileira e data extensa', () => {
   assert.equal(dataISO('2026-12-14T12:00:00.000Z'), '2026-12-14T12:00:00.000Z');
   assert.equal(dataISO('08/12/2026'), '2026-12-08T03:00:00.000Z');
@@ -546,6 +566,22 @@ test('classify: termos curtos não casam dentro de palavras maiores', () => {
   assert.equal(pareceFiscal({ titulo: 'Comissão aprova calendário de trabalhos' }), false);
   assert.equal(pareceFiscal({ titulo: 'Meio ambiente e infraestrutura' }), false);
   assert.ok(pareceFiscal({ titulo: 'Receita Federal publica regra sobre IBS' }));
+});
+
+test('classify: IPVA, UFEMG e papel imune são fiscais; descaminhos metafórico não é crime', () => {
+  // Exemplos reais das fontes em 24/12/2026 que o filtro descartava.
+  assert.ok(pareceFiscal({ titulo: 'Governo de Minas divulga datas de vencimentos e valores do IPVA 2027' }));
+  assert.ok(pareceFiscal({ titulo: 'Secretaria de Fazenda publica resolução que estabelece valor da UFEMG para 2027' }));
+  assert.ok(
+    pareceFiscal({
+      titulo: 'Receita Federal disponibiliza formulário eletrônico para solicitações relacionadas ao Registro Especial de Controle de Papel Imune',
+    }),
+  );
+  assert.equal(
+    itemForaDoRadar({ titulo: 'Caminhos e descaminhos da reforma: quem paga a conta de tantas surpresas?' }),
+    null,
+  );
+  assert.ok(itemForaDoRadar({ titulo: 'Descaminho de mercadorias é alvo de fiscalização na fronteira' }));
 });
 
 test('classify: categoria e relevância respeitam os vocabulários', () => {

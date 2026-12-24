@@ -106,7 +106,24 @@ async function lerTextoLimitado(resposta, limite = LIMITE_CORPO_EXTERNO_BYTES) {
     total += value.byteLength; if (total > limite) { await leitor.cancel(); break; } partes.push(value); }
   const bytes = new Uint8Array(partes.reduce((n, p) => n + p.byteLength, 0));
   let pos = 0; for (const parte of partes) { bytes.set(parte, pos); pos += parte.byteLength; }
-  return new TextDecoder().decode(bytes);
+  return decodificarBytesHtml(bytes, resposta.headers.get('content-type') ?? '');
+}
+// Páginas oficiais antigas (Planalto) ainda servem ISO-8859-1/Windows-1252;
+// decodificar tudo como UTF-8 gerava "�" nos resumos. Respeita o charset do
+// cabeçalho/meta e, sem declaração, tenta UTF-8 e recai para Windows-1252
+// quando há muitos caracteres de substituição.
+export function decodificarBytesHtml(bytes, contentType = '') {
+  const declarado = /charset=([a-z0-9_-]+)/i.exec(contentType)?.[1]
+    ?? /<meta[^>]+charset=["']?([a-z0-9_-]+)/i.exec(new TextDecoder('ascii').decode(bytes.slice(0, 2048)))?.[1];
+  const tentar = (rotulo) => { try { return new TextDecoder(rotulo).decode(bytes); } catch { return null; } };
+  if (declarado) {
+    const texto = tentar(declarado.toLowerCase().replace('iso-8859-1', 'windows-1252'));
+    if (texto !== null) return texto;
+  }
+  const utf8 = new TextDecoder('utf-8').decode(bytes);
+  const substituicoes = (utf8.match(/\uFFFD/g) ?? []).length;
+  if (substituicoes > 3) return tentar('windows-1252') ?? utf8;
+  return utf8;
 }
 async function enriquecerComConteudo(item, fetchImpl) {
   try {
@@ -185,7 +202,7 @@ const ORIENTACOES_REFORMA_RECEITA = [
     id: 'web-rfb-orientacoes-reforma',
     titulo: 'Receita Federal — Reforma Tributária: orientações oficiais sobre IBS e CBS',
     tipo: 'guia',
-    data: new Date().toISOString().slice(0, 10),
+    data: 'Data não informada',
     fonteNome: 'Receita Federal do Brasil — orientações da Reforma Tributária',
     fonteUrl: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/orientacoes-da-reforma-tributaria',
   },
@@ -217,7 +234,7 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   // oficiais consultados diretamente. Isso evita depender do índice de terceiros
   // quando as fontes normativas já respondem à pergunta e reduz a latência.
   // Se nenhuma fonte primária estiver acessível, mantém o fluxo de busca geral.
-  if (/\\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo)\\b/i.test(pergunta)) {
+  if (/\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo)\b/i.test(pergunta)) {
     const fontesDiretas = await pesquisarFontesDiretasReforma(pergunta, fetchImpl);
     if (fontesDiretas.length > 0) {
       return fontesDiretas.slice(0, 4).map(({ prioridadeOficial, conteudoPagina, ...item }) => ({
@@ -235,6 +252,8 @@ export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
   let resposta;
   try {
     resposta = await fetchImpl(url.href, {
+      // Não seguir redirecionamento do índice para destino não validado.
+      redirect: 'manual',
       headers: { 'user-agent': 'Mozilla/5.0 (compatible; WLFAssistenteFiscal/1.0)' },
       signal: AbortSignal.timeout(8500),
     });

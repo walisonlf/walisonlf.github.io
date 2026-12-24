@@ -10,7 +10,9 @@ import {
   resumoNcmOficial,
   versaoClassificacaoOficial,
 } from './tabelas-oficiais.ts';
-import type { Achado } from './tipos.ts';
+import { LIMITE_CSV_CARACTERES, type Achado } from './tipos.ts';
+
+export { LIMITE_CSV_CARACTERES };
 
 export type LinhaCadastro = {
   linha: number;
@@ -130,7 +132,6 @@ function numeroDe(valor: string): number | null {
   return Number.isFinite(numero) ? numero : null;
 }
 
-export const LIMITE_CSV_CARACTERES = 1_000_000;
 export const LIMITE_LINHAS_CADASTRO = 2000;
 
 /**

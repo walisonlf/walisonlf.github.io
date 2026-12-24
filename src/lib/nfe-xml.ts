@@ -5,6 +5,8 @@ import { SyntaxValidator } from 'fast-xml-validator';
 
 export const LIMITE_XML_NFE_CARACTERES = 1_000_000;
 export const LIMITE_GRUPOS_TRIBUTARIOS_NFE = 30;
+/** Teto de itens (det) por NF-e: o leiaute admite nItem de 1 a 990. */
+export const LIMITE_ITENS_NFE = 990;
 
 export type GrupoTributarioNFe = {
   ncm: string | null;
@@ -182,6 +184,11 @@ export function extrairResumoNFe(xml: string): DocumentoNFeIA {
   if (/<!DOCTYPE|<!ENTITY/i.test(xml)) {
     throw new Error('O XML contém declarações DTD/ENTITY não permitidas.');
   }
+  // Teto de itens antes do parse: evita gastar CPU/memória com XML abusivo.
+  const totalDet = (xml.match(/<(?:[A-Za-z_][\w.-]*:)?det[\s>]/g) ?? []).length;
+  if (totalDet > LIMITE_ITENS_NFE) {
+    throw new Error('A NF-e ultrapassa o limite de ' + LIMITE_ITENS_NFE + ' itens para leitura no navegador.');
+  }
 
   try {
     SyntaxValidator.validate(xml, { allowBooleanAttributes: false });
@@ -215,6 +222,9 @@ export function extrairResumoNFe(xml: string): DocumentoNFeIA {
   const total = filho(informacao, 'total');
   const totaisIcms = filho(total, 'ICMSTot');
   const itensBrutos = arrayDe(filho(informacao, 'det'));
+  if (itensBrutos.length > LIMITE_ITENS_NFE) {
+    throw new Error('A NF-e ultrapassa o limite de ' + LIMITE_ITENS_NFE + ' itens para leitura no navegador.');
+  }
 
   if (!registro(ide) || !registro(emitente) || !registro(destinatario)
     || !registro(totaisIcms) || itensBrutos.length === 0) {

@@ -24,18 +24,19 @@ import {
   type EstadoWorkspace,
 } from '../lib/assistente/workspace';
 import { camposDaEtapa, type CampoColeta } from '../lib/assistente/coleta';
-import { executarAnalise } from '../lib/assistente/motor';
+// Motor de análise (tabelas oficiais, XML, diagnóstico) entra sob demanda:
+// só baixa quando o usuário executa uma análise, não no carregamento inicial.
 // XML e SPED entram sob demanda (dynamic import) para não pesar o
 // carregamento inicial do Assistente no celular.
 const LIMITE_ARQUIVO_SPED_BYTES = 5 * 1024 * 1024;
 import { htmlRelatorio } from '../lib/assistente/relatorio';
-import { LIMITE_CSV_CARACTERES } from '../lib/assistente/cadastro';
 import {
   AVISO_RELATORIO,
   ROTULOS_INTENCAO,
   ROTULOS_RISCO,
   ROTULOS_STATUS_FONTE,
   ROTULOS_TIPO_ACHADO,
+  LIMITE_CSV_CARACTERES,
   type Achado,
   type DadosColetados,
   type FonteRastreavel,
@@ -680,7 +681,7 @@ function iniciarAssistente(): void {
       const dados: unknown = await resposta.json().catch(() => null);
       if (!dados || typeof dados !== 'object') throw new Error('Resposta inválida do serviço de IA.');
       const objeto = dados as Record<string, unknown>;
-      if (!resposta.ok || objeto.respostaGerada !== true || typeof objeto.resposta !== 'string'
+      if (!resposta.ok || (objeto.respostaGerada !== true && objeto.respostaGuiada !== true) || typeof objeto.resposta !== 'string'
         || !Array.isArray(objeto.fontes)) {
         const mensagem = typeof objeto.mensagem === 'string'
           ? objeto.mensagem
@@ -782,7 +783,7 @@ function iniciarAssistente(): void {
       const resposta = await fetch(pesquisaEndpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ consulta }),
+        body: JSON.stringify({ consentimento: true, consulta }),
         signal: controlador.signal,
       });
       const dados: unknown = await resposta.json().catch(() => null);
@@ -1211,9 +1212,10 @@ function iniciarAssistente(): void {
     workspaceCorpo.append(bloco);
   }
 
-  function executarWorkspace(atividade: NonNullable<ReturnType<typeof atividadePorId>>): void {
+  async function executarWorkspace(atividade: NonNullable<ReturnType<typeof atividadePorId>>): Promise<void> {
     if (!workspaceCorpo) return;
     try {
+      const { executarAnalise } = await import('../lib/assistente/motor');
       const resposta = executarAnalise({
         atividade: atividade.id,
         dados: workspace.dados,

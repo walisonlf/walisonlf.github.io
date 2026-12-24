@@ -397,7 +397,7 @@ test('pesquisa pública externa funciona separada da IA generativa e retorna ape
     env: {
       ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
       WEB_SEARCH_ENABLED: 'true',
-      AI_PUBLIC_ENABLED: 'false',
+      REQUIRE_DURABLE_RATE_LIMITER: 'false',
     },
     agora: () => Date.UTC(2026, 11, 18, 15, 0, 0),
     pesquisarImpl: async (consulta: string) => {
@@ -433,7 +433,7 @@ test('pesquisa pública externa funciona separada da IA generativa e retorna ape
       origin: 'https://wlfsolucoesfiscais.online',
       'content-type': 'application/json',
     },
-    body: JSON.stringify({ consulta: '  Quais orientações oficiais sobre IBS e CBS?  ' }),
+    body: JSON.stringify({ consentimento: true, consulta: '  Quais orientações oficiais sobre IBS e CBS?  ' }),
   }));
   assert.equal(resposta.status, 200);
   assert.equal(consultaRecebida, 'Quais orientações oficiais sobre IBS e CBS?');
@@ -460,7 +460,7 @@ test('pesquisa pública bloqueia PII e payloads com histórico/arquivos', async 
     env: {
       ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
       WEB_SEARCH_ENABLED: 'true',
-      AI_PUBLIC_ENABLED: 'false',
+      REQUIRE_DURABLE_RATE_LIMITER: 'false',
     },
     pesquisarImpl: async () => { chamadas += 1; return []; },
   });
@@ -472,7 +472,7 @@ test('pesquisa pública bloqueia PII e payloads com histórico/arquivos', async 
   const pessoal = await handler(new Request('https://worker.example/pesquisar', {
     method: 'POST',
     headers,
-    body: JSON.stringify({ consulta: 'Consultar empresa CNPJ 12.345.678/0001-90' }),
+    body: JSON.stringify({ consentimento: true, consulta: 'Consultar empresa CNPJ 12.345.678/0001-90' }),
   }));
   assert.equal(pessoal.status, 400);
   assert.equal((await pessoal.json() as { erro: string }).erro, 'consulta_com_dado_pessoal');
@@ -480,10 +480,10 @@ test('pesquisa pública bloqueia PII e payloads com histórico/arquivos', async 
   const comHistorico = await handler(new Request('https://worker.example/pesquisar', {
     method: 'POST',
     headers,
-    body: JSON.stringify({ consulta: 'regra do IBS', historico: [{ role: 'user', content: 'texto anterior' }] }),
+    body: JSON.stringify({ consentimento: true, consulta: 'regra do IBS', historico: [{ role: 'user', content: 'texto anterior' }] }),
   }));
   assert.equal(comHistorico.status, 400);
-  assert.equal((await comHistorico.json() as { erro: string }).erro, 'consulta_invalida');
+  assert.equal((await comHistorico.json() as { erro: string }).erro, 'autorizacao_ou_contrato_invalido');
   assert.equal(chamadas, 0);
 });
 
@@ -492,13 +492,13 @@ test('pesquisa pública respeita kill switch próprio, limite de uso e CORS', as
   const base = {
     ALLOWED_ORIGIN: 'https://wlfsolucoesfiscais.online',
     WEB_SEARCH_ENABLED: 'true',
-    AI_PUBLIC_ENABLED: 'false',
+    REQUIRE_DURABLE_RATE_LIMITER: 'false',
   };
   const headers = {
     origin: 'https://wlfsolucoesfiscais.online',
     'content-type': 'application/json',
   };
-  const corpo = JSON.stringify({ consulta: 'Como funciona o DIFAL?' });
+  const corpo = JSON.stringify({ consentimento: true, consulta: 'Como funciona o DIFAL?' });
 
   const desativada = criarHandler({
     env: { ...base, WEB_SEARCH_ENABLED: 'false' },

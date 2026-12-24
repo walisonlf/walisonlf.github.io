@@ -295,7 +295,11 @@ const ufs = [
     const uf = selUf.value;
     const busca = normalizar(inpMunicipio.value);
     const filtroDigitado = (inpServico?.value ?? '').trim();
-    const filtro = filtroDigitado.replace(/\D/g, '');
+    // Normaliza segmentos sem zero à esquerda: "1.01" é o item 01.01 da
+    // LC 116, não o prefixo de 10.10.01.000.
+    const filtro = filtroDigitado.includes('.')
+      ? filtroDigitado.split('.').map((parte) => parte.replace(/\D/g, '').padStart(2, '0')).join('')
+      : filtroDigitado.replace(/\D/g, '');
     if (!uf || !busca) {
       if (erro) erro.textContent = 'Escolha o estado e digite o nome completo do município.';
       return;

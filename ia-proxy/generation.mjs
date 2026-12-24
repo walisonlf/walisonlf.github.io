@@ -10,6 +10,12 @@ export const MODELO_ASSISTENTE_WLF = '@cf/google/gemma-4-26b-a4b-it';
 export const MODELO_RESERVA_GROQ = 'openai/gpt-oss-120b';
 const GROQ_CHAT_COMPLETIONS_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_TIMEOUT_MS = 15000;
+// Teto de espera do principal: sem ele, uma inferência travada segura a
+// requisição além do abort do cliente (45s) já tendo consumido o rate limit.
+// O timeout NÃO cancela a inferência na Cloudflare (custo pode ocorrer);
+// apenas libera a resposta para a reserva/guiada dentro do prazo do cliente.
+export const TIMEOUT_PRINCIPAL_MS = 20000;
+const LIMITE_CORPO_GROQ = 262144;
 
 const INSTRUCOES_SISTEMA = `Você é o Assistente Fiscal WLF, um apoio técnico em português do Brasil.
 Sua tarefa é explicar a pergunta usando exclusivamente os trechos públicos fornecidos nesta solicitação.
@@ -42,18 +48,40 @@ function extrairTextoResposta(respostaModelo) {
         : '';
 }
 
-async function gerarViaWorkersAi({ ai, mensagens }) {
+async function gerarViaWorkersAi({ ai, mensagens, timeoutMs = TIMEOUT_PRINCIPAL_MS }) {
   if (!ai || typeof ai.run !== 'function') throw new Error('ai_binding_unavailable');
-  const respostaModelo = await ai.run(MODELO_ASSISTENTE_WLF, {
-    messages: mensagens,
-    max_completion_tokens: 800,
-    temperature: 0.2,
-    store: false,
-    chat_template_kwargs: { enable_thinking: false },
-  }, { rejectIfBusy: true });
-  const resposta = extrairTextoResposta(respostaModelo);
-  if (!resposta || resposta.length < 20) throw new Error('empty_ai_response');
-  return resposta;
+  let timer;
+  const estouro = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('workers_ai_timeout')), timeoutMs);
+  });
+  try {
+    const respostaModelo = await Promise.race([
+      ai.run(MODELO_ASSISTENTE_WLF, {
+        messages: mensagens,
+        max_completion_tokens: 800,
+        temperature: 0.2,
+        store: false,
+        chat_template_kwargs: { enable_thinking: false },
+      }, { rejectIfBusy: true }),
+      estouro,
+    ]);
+    const resposta = extrairTextoResposta(respostaModelo);
+    if (!resposta || resposta.length < 20) throw new Error('empty_ai_response');
+    return resposta;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function lerJsonLimitado(httpResponse) {
+  if (typeof httpResponse.text === 'function') {
+    const texto = await httpResponse.text();
+    if (typeof texto !== 'string' || texto.length > LIMITE_CORPO_GROQ) {
+      throw new Error('groq_resposta_muito_grande');
+    }
+    return JSON.parse(texto);
+  }
+  return httpResponse.json();
 }
 
 async function gerarViaGroq({ groqApiKey, mensagens, fetchImpl }) {
@@ -66,6 +94,8 @@ async function gerarViaGroq({ groqApiKey, mensagens, fetchImpl }) {
   try {
     const httpResponse = await fetchImpl(GROQ_CHAT_COMPLETIONS_URL, {
       method: 'POST',
+      // Nunca seguir redirecionamento levando o cabeçalho de autorização.
+      redirect: 'manual',
       headers: {
         authorization: 'Bearer ' + groqApiKey.trim(),
         'content-type': 'application/json',
@@ -80,9 +110,10 @@ async function gerarViaGroq({ groqApiKey, mensagens, fetchImpl }) {
       signal: controller.signal,
     });
     if (!httpResponse || httpResponse.ok !== true) {
+      try { await httpResponse?.body?.cancel?.(); } catch {}
       throw new Error('groq_http_' + String(httpResponse?.status ?? 'sem_resposta'));
     }
-    const payload = await httpResponse.json();
+    const payload = await lerJsonLimitado(httpResponse);
     const resposta = extrairTextoResposta(payload);
     if (!resposta || resposta.length < 20) throw new Error('empty_groq_response');
     return resposta;
@@ -91,7 +122,7 @@ async function gerarViaGroq({ groqApiKey, mensagens, fetchImpl }) {
   }
 }
 
-export async function gerarRespostaAssistida({ ai, pergunta, trechos, groqApiKey, fetchImpl = globalThis.fetch }) {
+export async function gerarRespostaAssistida({ ai, pergunta, trechos, groqApiKey, fetchImpl = globalThis.fetch, timeoutPrincipalMs = TIMEOUT_PRINCIPAL_MS }) {
   if (typeof pergunta !== 'string' || pergunta.length < 3 || pergunta.length > 400) {
     throw new Error('invalid_question');
   }
@@ -128,7 +159,7 @@ export async function gerarRespostaAssistida({ ai, pergunta, trechos, groqApiKey
   const fontesPublicas = fontes.map(({ numero, titulo, orgao, data, url }) => ({ numero, titulo, orgao, data, url }));
 
   try {
-    const resposta = await gerarViaWorkersAi({ ai, mensagens });
+    const resposta = await gerarViaWorkersAi({ ai, mensagens, timeoutMs: timeoutPrincipalMs });
     return {
       resposta: resposta.slice(0, 7000),
       fontes: fontesPublicas,

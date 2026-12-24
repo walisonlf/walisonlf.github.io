@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { criarHandler } from '../ia-proxy/handler.mjs';
 
 const ORIGIN = 'https://wlfsolucoesfiscais.online';
-const ENV = { ALLOWED_ORIGIN: ORIGIN, WEB_SEARCH_ENABLED: 'true' };
+// REQUIRE=false explícito: testes usam o limitador em memória (dev/teste).
+const ENV = { ALLOWED_ORIGIN: ORIGIN, WEB_SEARCH_ENABLED: 'true', REQUIRE_DURABLE_RATE_LIMITER: 'false' };
 const pedir = (consulta: unknown, options: { method?: string; origin?: string; ip?: string; url?: string } = {}) =>
   new Request(options.url ?? 'https://worker.example/pesquisar', {
     method: options.method ?? 'POST',
@@ -37,7 +38,7 @@ test('pesquisa pública retorna fontes permitidas e classifica oficiais e comple
     },
     agora: () => Date.parse('2026-12-20T12:00:00Z'),
   });
-  const response = await handler(pedir({ consulta: 'Como a CBS e o IBS afetam uma empresa em 2027?' }));
+  const response = await handler(pedir({ consentimento: true, consulta: 'Como a CBS e o IBS afetam uma empresa em 2027?' }));
   assert.equal(response.status, 200);
   const data = await response.json();
   assert.equal(consultaRecebida, 'Como a CBS e o IBS afetam uma empresa em 2027?');
@@ -50,30 +51,59 @@ test('pesquisa pública retorna fontes permitidas e classifica oficiais e comple
 
 test('pesquisa rejeita campos extras, dados pessoais, origem inválida e método incorreto', async () => {
   const handler = criarHandler({ env: ENV, pesquisarImpl: async () => [] });
-  assert.equal((await handler(pedir({ consulta: 'IBS', historico: [] }))).status, 400);
-  assert.equal((await handler(pedir({ consulta: 'Contato walison@example.com' }))).status, 400);
-  assert.equal((await handler(pedir({ consulta: 'Consulta fiscal' }, { origin: 'https://evil.example' }))).status, 403);
+  assert.equal((await handler(pedir({ consentimento: true, consulta: 'IBS', historico: [] }))).status, 400);
+  assert.equal((await handler(pedir({ consentimento: true, consulta: 'Contato walison@example.com' }))).status, 400);
+  assert.equal((await handler(pedir({ consentimento: true, consulta: 'Consulta fiscal' }, { origin: 'https://evil.example' }))).status, 403);
   assert.equal((await handler(pedir(null, { method: 'GET' }))).status, 405);
   assert.equal((await handler(pedir(null, { url: 'https://worker.example/' }))).status, 404);
   const tipoInvalido = await handler(new Request('https://worker.example/pesquisar', {
     method: 'POST',
     headers: { origin: ORIGIN, 'content-type': 'text/plain' },
-    body: '{"consulta":"IBS"}',
+    body: '{"consentimento":true,"consulta":"IBS"}',
   }));
   assert.equal(tipoInvalido.status, 415);
   const corpoGrande = await handler(new Request('https://worker.example/pesquisar', {
     method: 'POST',
     headers: { origin: ORIGIN, 'content-type': 'application/json' },
-    body: JSON.stringify({ consulta: 'x'.repeat(3000) }),
+    body: JSON.stringify({ consentimento: true, consulta: 'x'.repeat(3000) }),
   }));
   assert.equal(corpoGrande.status, 413);
+});
+
+test('pesquisa exige consentimento explícito no servidor e não pesquisa sem ele', async () => {
+  let chamadas = 0;
+  const handler = criarHandler({ env: ENV, pesquisarImpl: async () => { chamadas++; return []; } });
+  for (const corpo of [
+    { consulta: 'IBS e CBS' },
+    { consentimento: false, consulta: 'IBS e CBS' },
+    { consentimento: 'true', consulta: 'IBS e CBS' },
+    { consentimento: true, consulta: 'IBS e CBS', historico: [] },
+  ]) {
+    const resposta = await handler(pedir(corpo));
+    assert.equal(resposta.status, 400, JSON.stringify(corpo));
+    assert.equal((await resposta.json()).erro, 'autorizacao_ou_contrato_invalido');
+  }
+  assert.equal(chamadas, 0);
+  const ok = await handler(pedir({ consentimento: true, consulta: 'IBS e CBS' }));
+  assert.equal(ok.status, 200);
+  assert.equal(chamadas, 1);
+});
+
+test('sem REQUIRE explícito o limitador durável é obrigatório (fail-closed)', async () => {
+  const handler = criarHandler({
+    env: { ALLOWED_ORIGIN: ORIGIN, WEB_SEARCH_ENABLED: 'true' },
+    pesquisarImpl: async () => { throw new Error('não deveria executar'); },
+  });
+  const resposta = await handler(pedir({ consentimento: true, consulta: 'IBS e CBS' }));
+  assert.equal(resposta.status, 503);
+  assert.equal((await resposta.json()).erro, 'limitador_indisponivel');
 });
 
 test('limita consultas e falha fechada se Durable Object obrigatório estiver ausente', async () => {
   let count = 0;
   const handler = criarHandler({ env: ENV, pesquisarImpl: async () => { count++; return []; } });
-  for (let i = 0; i < 4; i++) assert.equal((await handler(pedir({ consulta: 'Consulta tributária' }, { ip: '203.0.113.10' }))).status, 200);
-  const blocked = await handler(pedir({ consulta: 'Consulta tributária' }, { ip: '203.0.113.10' }));
+  for (let i = 0; i < 4; i++) assert.equal((await handler(pedir({ consentimento: true, consulta: 'Consulta tributária' }, { ip: '203.0.113.10' }))).status, 200);
+  const blocked = await handler(pedir({ consentimento: true, consulta: 'Consulta tributária' }, { ip: '203.0.113.10' }));
   assert.equal(blocked.status, 429);
   assert.equal(count, 4);
 
@@ -81,7 +111,7 @@ test('limita consultas e falha fechada se Durable Object obrigatório estiver au
     env: { ...ENV, REQUIRE_DURABLE_RATE_LIMITER: 'true' },
     pesquisarImpl: async () => { throw new Error('não deveria executar'); },
   });
-  const unavailable = await failClosed(pedir({ consulta: 'IBS e CBS' }));
+  const unavailable = await failClosed(pedir({ consentimento: true, consulta: 'IBS e CBS' }));
   assert.equal(unavailable.status, 503);
   assert.equal((await unavailable.json()).erro, 'limitador_indisponivel');
 });
@@ -105,10 +135,11 @@ test('rate limit durável usa hash do IP e limite global', async () => {
     env: { ...ENV, REQUIRE_DURABLE_RATE_LIMITER: 'true', WLF_RATE_LIMITER: namespace },
     pesquisarImpl: async () => [],
   });
-  const response = await handler(pedir({ consulta: 'IBS' }, { ip: '203.0.113.11' }));
+  const response = await handler(pedir({ consentimento: true, consulta: 'IBS' }, { ip: '203.0.113.11' }));
   assert.equal(response.status, 200);
   assert.ok(ids.some((id) => /cliente:[a-f0-9]{64}$/.test(id)));
   assert.ok(ids.some((id) => id === 'v1:pesquisa:global'));
+  assert.ok(ids.some((id) => id === 'v1:pesquisa-dia:global'));
   assert.ok(ids.every((id) => !id.includes('203.0.113.11')));
 });
 
