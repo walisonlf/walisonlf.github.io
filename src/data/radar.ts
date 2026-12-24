@@ -49,6 +49,22 @@ export type StatusVerificacaoRadar =
  * Vocabulário de "quem é afetado". Deve espelhar `SEGMENTOS_AFETADOS` em
  * `radar/lib/classify.mjs` — o coletor e os filtros do site compartilham esses rótulos.
  */
+export const segmentosOperacionais = [
+  'Indústria',
+  'Comércio',
+  'Serviços',
+  'Transporte',
+  'Importação',
+  'Exportação',
+  'Tecnologia/ERP',
+  'Contabilidade',
+  'Consumidor final',
+] as const;
+
+/**
+ * Vocabulário completo para feeds RSS e compatibilidade com os itens já coletados.
+ * Regimes e enquadramentos permanecem aqui, mas aparecem em filtro separado na interface.
+ */
 export const segmentosAfetados = [
   'Indústria',
   'Comércio',
