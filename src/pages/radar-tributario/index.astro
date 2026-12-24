@@ -80,7 +80,7 @@ const jsonLd = {
   '@type': 'CollectionPage',
   name: 'WLF Radar Tributário',
   description:
-    'Notícias fiscais e tributárias sobre tributos federais, estaduais e municipais, Reforma Tributária, obrigações e documentos fiscais, com fontes identificadas.',
+    'Radar fiscal com foco na Reforma Tributária e nos impactos sobre preço, margem, caixa, ERP, documentos fiscais e obrigações da empresa.',
   url: `${site.url}/radar-tributario`,
   isPartOf: { '@type': 'WebSite', name: site.nome, url: site.url },
 };
@@ -101,11 +101,11 @@ const jsonLd = {
   <PageHero
     eyebrow="WLF Radar Tributário"
     titulo="Notícias fiscais e tributárias que afetam sua empresa."
-    lead="Acompanhe mudanças em tributos federais, estaduais e municipais, Reforma Tributária, obrigações acessórias, documentos fiscais e decisões tributárias. Publicações oficiais, análises complementares e propostas aparecem identificadas, com fonte, data e link original."
+    lead="Acompanhe primeiro o que pode mudar o preço, a margem, o caixa, o ERP e as obrigações da sua empresa. A Reforma IBS/CBS é a pauta prioritária; outras mudanças entram quando exigem atenção prática. Fontes oficiais, análises e propostas ficam identificadas com data e link original."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Radar Tributário' }]}
     meta={[
-      { icone: 'database', texto: 'Foco: legislação, tributos e obrigações fiscais' },
+      { icone: 'database', texto: 'Foco: preço, caixa, ERP e obrigações' },
       { icone: 'clock', texto: 'Última coleta mostrada logo abaixo, com data e hora' },
       { icone: 'shield', texto: 'Fontes oficiais, análise complementar e link para o original' },
     ]}
@@ -158,9 +158,9 @@ const jsonLd = {
 
         <div class="radar-status">
           <span class="radar-status__rotulo">Para quem olhar primeiro</span>
-          <strong>Tributos, obrigações e regimes fiscais</strong>
+          <strong>Preço, margem, caixa e operação fiscal</strong>
           <span class="small muted">
-            Filtre por tributo, documento fiscal, obrigação acessória, segmento e regime. Cada item deve tratar diretamente de assunto fiscal ou tributário; assuntos institucionais e notícias genéricas ficam fora.
+            A prioridade é a mudança que pode exigir revisão de preço, cadastro, emissão fiscal, sistema, crédito, fluxo de caixa ou fechamento. Notícias sem consequência prática identificável não devem virar alerta ao cliente.
           </span>
         </div>
 
@@ -195,9 +195,9 @@ const jsonLd = {
     <div class="container">
       <header class="section-header">
         <span class="eyebrow">Impacto na sua empresa</span>
-        <h2>Filtre pelo assunto fiscal e pelo regime da sua empresa.</h2>
+        <h2>Encontre o que pode afetar a operação da sua empresa.</h2>
         <p class="lead">
-          Use os filtros para encontrar notícias sobre tributos federais, estaduais e municipais, Reforma Tributária, documentos fiscais, obrigações acessórias e jurisprudência tributária. Publicações oficiais e análises complementares ficam identificadas em áreas separadas. Relevância é indicativa — não é urgência legal nem prazo oficial.
+          Priorize temas que mexem com preço, margem, caixa, cadastro, documentos fiscais, ERP e obrigações. Comece pela Reforma Tributária (IBS/CBS e transição); consulte outros tributos e regras estaduais ou municipais quando houver impacto concreto para a operação. Publicações oficiais e análises complementares ficam separadas. Relevância é indicativa, não prazo legal.
         </p>
       </header>
 
