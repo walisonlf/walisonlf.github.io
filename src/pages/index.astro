@@ -203,7 +203,14 @@ const faqJsonLd = {
     </div>
   </section>
 
-  <SecaoPlanos compacto mostrarComparacao />
+  <SecaoPlanos compacto mostrarComparacao>
+    <div class="home-planos-ajuda">
+      <p><strong>Em dúvida sobre qual diagnóstico escolher?</strong> Responda três perguntas rápidas e veja uma recomendação inicial para sua empresa.</p>
+      <a class="link-arrow" href="/servicos-e-planos/#quiz-plano">
+        Encontrar meu plano <Icon name="arrow-right" size={15} />
+      </a>
+    </div>
+  </SecaoPlanos>
 
   <RadarDestaqueHome />
 
@@ -269,6 +276,28 @@ const faqJsonLd = {
 </BaseLayout>
 
 <style>
+  .home-planos-ajuda {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem 1.5rem;
+    max-width: 900px;
+    margin: 1.5rem auto 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ice-200);
+    text-align: center;
+  }
+  .home-planos-ajuda p {
+    margin: 0;
+    color: var(--ink-600);
+    font-size: 0.93rem;
+  }
+  .home-planos-ajuda .link-arrow {
+    min-height: 44px;
+    align-items: center;
+  }
+
   .home-hero-clean {
     color: #f7f9fc;
     background:

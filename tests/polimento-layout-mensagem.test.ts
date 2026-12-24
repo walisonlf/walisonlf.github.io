@@ -35,7 +35,8 @@ test('polimento: preços e atendimento intactos na mensagem', () => {
     ['R$ 990', 'R$ 2.200', 'A partir de R$ 3.900'],
   );
   const home = ler('src/pages/index.astro');
-  assert.match(home, /<SecaoPlanos compacto mostrarComparacao \/>/);
+  assert.match(home, /<SecaoPlanos compacto mostrarComparacao>/);
+  assert.match(home, /href="\/servicos-e-planos\/#quiz-plano"/);
   assert.match(ler('src/config/planos.ts'), /preco: 'R\$ 990'/);
   assert.match(ler('src/config/planos.ts'), /preco: 'R\$ 2\.200'/);
   assert.match(ler('src/config/planos.ts'), /preco: 'A partir de R\$ 3\.900'/);

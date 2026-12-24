@@ -53,11 +53,26 @@ const { tituloSecao = 'Qual plano faz sentido para a sua empresa?' } = Astro.pro
         </div>
       </form>
 
-      <div class="quiz-plano__resultado" id="quiz-plano-resultado" hidden>
+      <div class="quiz-plano__resultado" id="quiz-plano-resultado" aria-live="polite" aria-atomic="true" hidden>
         <div class="quiz-plano__resultado__card">
-          <span class="quiz-plano__selo">Recomendação</span>
+          <span class="quiz-plano__selo">Recomendação inicial</span>
           <h3 id="quiz-plano-resultado-nome">Plano recomendado</h3>
           <p id="quiz-plano-resultado-justificativa"></p>
+          <div class="quiz-plano__resultado__dados" aria-label="Investimento e prazo do plano recomendado">
+            <div class="quiz-plano__resultado__dado">
+              <span>Investimento</span>
+              <strong id="quiz-plano-resultado-preco"></strong>
+            </div>
+            <div class="quiz-plano__resultado__dado">
+              <span>Prazo</span>
+              <strong id="quiz-plano-resultado-prazo"></strong>
+            </div>
+          </div>
+          <p class="quiz-plano__resultado__entrega"><strong>Você sai com:</strong> <span id="quiz-plano-resultado-entrega"></span></p>
+          <a id="quiz-plano-escopo" class="quiz-plano__resultado__escopo" href="/servicos-e-planos/#planos">
+            Ver escopo e entregas deste plano <Icon name="arrow-right" size={15} />
+          </a>
+          <p class="quiz-plano__resultado__nota">Preço, escopo e prazo da contratação são confirmados por escrito antes do início.</p>
           <a
             id="quiz-plano-whatsapp"
             class="btn btn--gold btn--block"
@@ -216,6 +231,58 @@ const { tituloSecao = 'Qual plano faz sentido para a sua empresa?' } = Astro.pro
     color: #dbe7f2;
   }
 
+  .quiz-plano__resultado__dados {
+    display: grid;
+    gap: 0.7rem;
+    margin: 1.1rem 0;
+    padding: 0.9rem 0;
+    border-block: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .quiz-plano__resultado__dado {
+    display: grid;
+    grid-template-columns: 6.2rem minmax(0, 1fr);
+    gap: 0.6rem;
+    align-items: baseline;
+  }
+
+  .quiz-plano__resultado__dado span {
+    color: #b9c7da;
+    font-size: 0.78rem;
+    font-weight: 650;
+  }
+
+  .quiz-plano__resultado__dado strong {
+    min-width: 0;
+    color: #fff;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .quiz-plano__resultado__entrega {
+    margin-bottom: 0.8rem !important;
+  }
+
+  .quiz-plano__resultado__escopo {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 0.8rem;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .quiz-plano__resultado__nota {
+    margin: 0 0 1.1rem !important;
+    color: #b9c7da !important;
+    font-size: 0.78rem !important;
+  }
+
   @media (max-width: 768px) {
     .quiz-plano__grade {
       grid-template-columns: 1fr;
@@ -229,16 +296,21 @@ const { tituloSecao = 'Qual plano faz sentido para a sua empresa?' } = Astro.pro
 
 <script>
   import { avaliarQuiz, resultadoTexto } from '../lib/ferramentas/qual-plano';
+  import { planos } from '../config/planos';
 
   const form = document.getElementById('quiz-plano-form') as HTMLFormElement | null;
   const resultado = document.getElementById('quiz-plano-resultado');
   const nomeEl = document.getElementById('quiz-plano-resultado-nome');
   const justEl = document.getElementById('quiz-plano-resultado-justificativa');
+  const precoEl = document.getElementById('quiz-plano-resultado-preco');
+  const prazoEl = document.getElementById('quiz-plano-resultado-prazo');
+  const entregaEl = document.getElementById('quiz-plano-resultado-entrega');
+  const escopoLink = document.getElementById('quiz-plano-escopo') as HTMLAnchorElement | null;
   const btnWhatsApp = document.getElementById('quiz-plano-whatsapp');
   const btnReiniciar = document.getElementById('quiz-plano-reiniciar');
   const btnSubmit = document.getElementById('quiz-plano-botao') as HTMLButtonElement | null;
 
-  if (form && resultado && nomeEl && justEl && btnWhatsApp && btnReiniciar) {
+  if (form && resultado && nomeEl && justEl && precoEl && prazoEl && entregaEl && escopoLink && btnWhatsApp && btnReiniciar) {
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const formData = new FormData(form);
@@ -250,6 +322,7 @@ const { tituloSecao = 'Qual plano faz sentido para a sua empresa?' } = Astro.pro
       }
 
       const { plano, justificativa } = avaliarQuiz(respostas);
+      const planoConfig = planos.find((item) => item.id === plano);
       const href =
         plano === 'essencial'
           ? btnWhatsApp.dataset.hrefEssencial
@@ -258,8 +331,14 @@ const { tituloSecao = 'Qual plano faz sentido para a sua empresa?' } = Astro.pro
             : btnWhatsApp.dataset.hrefCorrecao;
       if (href) btnWhatsApp.setAttribute('href', href);
 
-      nomeEl.textContent = resultadoTexto(plano);
+      nomeEl.textContent = planoConfig?.nome ?? resultadoTexto(plano);
       justEl.textContent = justificativa;
+      if (planoConfig) {
+        precoEl.textContent = `${planoConfig.preco} · ${planoConfig.precoDetalhe}`;
+        prazoEl.textContent = planoConfig.prazo;
+        entregaEl.textContent = planoConfig.voceSaiCom;
+        escopoLink.href = `/servicos-e-planos/#plano-${planoConfig.id}`;
+      }
 
       form.hidden = true;
       resultado.hidden = false;

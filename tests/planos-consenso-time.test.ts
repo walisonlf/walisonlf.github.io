@@ -83,7 +83,9 @@ test('planos: padrão clássico de preços, sem seletor nem estado selecionado',
   assert.match(secao, /CRC ativo MG-132497\/O/);
   assert.match(secao, /15\+ anos de/);
 
-  assert.match(ler('src/pages/index.astro'), /<SecaoPlanos compacto mostrarComparacao \/>/);
+  const home = ler('src/pages/index.astro');
+  assert.match(home, /<SecaoPlanos compacto mostrarComparacao>[\s\S]*?<\/SecaoPlanos>/);
+  assert.match(home, /href="\/servicos-e-planos\/#quiz-plano"/);
   assert.match(ler('src/pages/servicos-e-planos.astro'), /<SecaoPlanos>/);
   assert.match(secao, /href="\/servicos-e-planos\/#comparativo"/);
   const servicos = ler('src/pages/servicos-e-planos.astro');
