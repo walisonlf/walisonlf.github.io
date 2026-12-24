@@ -19,6 +19,7 @@ import {
 import { parseFeed, parseHtmlNoticias, parsePlone } from '../radar/lib/parse.mjs';
 import {
   classificarItem,
+  ehNoticiaFiscalTributaria,
   foraDaJanelaTemporal,
   itemForaDoRadar,
   motivoForaDoEscopo,
@@ -407,6 +408,74 @@ test('classify: filtra assunto não fiscal sem olhar o corpo', () => {
   );
   assert.ok(pareceFiscal({ titulo: 'Receita publica nova regra de crédito fiscal' }));
   assert.ok(pareceFiscal({ titulo: 'Crédito presumido de CBS e IBS para produtor rural' }));
+});
+
+
+test('Radar público: só entram manchetes com assunto fiscal ou tributário direto', () => {
+  const positivos = [
+    { titulo: 'Comunicado conjunto define início da incidência da CBS, do IBS e do Imposto Seletivo em março de 2027' },
+    { titulo: 'SEF/MG automatiza autorização para facilitar pagamento do ICMS/ST' },
+    { titulo: 'Emissor Nacional Web da NFS-e passa a disponibilizar quatro novos grupos de operações' },
+    { titulo: 'Remuneração variável de administrador pode ser deduzida do lucro real' },
+    { titulo: 'Empresas podem usar saldo credor de PIS e Cofins para compensar débitos da CBS' },
+    { titulo: 'Ato Conjunto RFB/CGIBS nº 27, de 22 de dezembro de 2026' },
+    { titulo: 'Bloqueio bancário na execução fiscal e a proteção dos 40 salários mínimos' },
+  ];
+  for (const item of positivos) {
+    assert.equal(ehNoticiaFiscalTributaria(item), true, item.titulo);
+  }
+
+  const negativos = [
+    {
+      titulo: 'Receita Federal comenta nesta sexta-feira a arrecadação do mês',
+      categoria: 'Legislação federal',
+      resumo: 'Coletiva de imprensa para comentar os dados mensais.',
+    },
+    {
+      titulo: 'Portal Tributação sobre o Consumo fica temporariamente indisponível',
+      categoria: 'Reforma Tributária',
+    },
+    {
+      titulo: 'Fórum discute Reforma Tributária e competitividade no comércio',
+      categoria: 'Reforma Tributária',
+    },
+    {
+      titulo: 'Recurso que não contesta fundamentos da sentença é inadmissível',
+      categoria: 'Legislação federal',
+      resumo: 'A matéria trata de procedimento recursal genérico.',
+    },
+    {
+      titulo: 'Privilégios do Estado devedor e a democracia fragilizada',
+      categoria: 'Legislação federal',
+    },
+    {
+      titulo: 'Notícia institucional sobre calendário de eventos',
+      categoria: 'Tributário',
+      resumo: 'Menção incidental a temas fiscais no rodapé.',
+    },
+  ];
+  for (const item of negativos) {
+    assert.equal(ehNoticiaFiscalTributaria(item), false, item.titulo);
+  }
+
+  assert.equal(
+    ehNoticiaFiscalTributaria({
+      titulo: 'Comunicado institucional sobre nova funcionalidade',
+      categoria: 'NFS-e',
+      resumo: 'Atualização da funcionalidade sem referência a tributo, documento fiscal ou obrigação.',
+    }),
+    false,
+    'categoria sozinha não deve liberar comunicado genérico',
+  );
+  assert.equal(
+    ehNoticiaFiscalTributaria({
+      titulo: 'Atualização do sistema emissor',
+      categoria: 'NFS-e',
+      resumo: 'Nova rotina de emissão de NFS-e para operações sujeitas ao ISSQN.',
+    }),
+    true,
+    'resumo pode complementar manchete curta quando a categoria é específica',
+  );
 });
 
 test('datas: data do ato no título prevalece sobre a disponibilização no site', () => {
