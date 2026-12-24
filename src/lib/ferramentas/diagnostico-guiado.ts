@@ -322,18 +322,30 @@ function recomendarPlano(
   };
 }
 
+/**
+ * Resumo pronto para o WhatsApp: só o resultado declarado da autoavaliação
+ * (pontuação, dimensões e plano sugerido). Nenhum dado pessoal ou da empresa
+ * é coletado pela ferramenta; quem envia confere o texto antes no WhatsApp.
+ */
 export function montarMensagemDiagnostico(resultado: ResultadoDiagnostico): string {
   const prioridades =
     resultado.prioridades.length > 0
       ? resultado.prioridades.map((d) => `${d.titulo} (${d.nivelRotulo.toLowerCase()})`).join(', ')
       : 'nenhuma com exposição relevante';
-  return (
-    `Olá! Fiz o Diagnóstico guiado de exposição da WLF. ` +
-    `Resultado declarado: ${resultado.pontuacao}/${resultado.pontuacaoMaxima} pontos (exposição ${resultado.nivelRotulo.toLowerCase()}). ` +
-    `Principais dimensões: ${prioridades}. ` +
-    `Plano sugerido pelo site: ${resultado.plano.nome}. ` +
-    `Gostaria de conversar sobre os próximos passos.`
+  const principal = resultado.prioridades[0];
+  const linhas = [
+    'Olá! Fiz o Diagnóstico guiado de exposição da WLF.',
+    `Resultado declarado: ${resultado.pontuacao}/${resultado.pontuacaoMaxima} pontos (exposição ${resultado.nivelRotulo.toLowerCase()}, ${resultado.percentualExposicao}%).`,
+    `Principais dimensões: ${prioridades}.`,
+  ];
+  if (principal) {
+    linhas.push(`Prioridade principal: ${principal.titulo}. Ação sugerida: ${principal.acaoSugerida}`);
+  }
+  linhas.push(
+    `Plano sugerido pelo site: ${resultado.plano.nome}.`,
+    'Gostaria de conversar sobre os próximos passos.',
   );
+  return linhas.join('\n');
 }
 
 export function avaliarDiagnostico(

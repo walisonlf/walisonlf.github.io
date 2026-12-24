@@ -302,6 +302,25 @@
   line-height: 1.55;
 }
 
+/* Resumo pronto para WhatsApp ---------------------------------------------- */
+.diag-conversao__resumo {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--ink-700);
+  background: var(--ice-100, #f7f9fc);
+  border: 1px solid var(--ice-200);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.diag-conversao .btn {
+  min-height: 48px;
+}
+
 /* Plano sugerido ---------------------------------------------------------- */
 .diag-plano {
   display: grid;

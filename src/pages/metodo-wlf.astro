@@ -5,7 +5,13 @@ import Icon from '../components/Icon.astro';
 import FAQ from '../components/FAQ.astro';
 import CTAWhatsApp from '../components/CTAWhatsApp.astro';
 import CTABand from '../components/CTABand.astro';
-import { etapasMetodo, entregaveisMetodo, avisoMetodo, faqMetodo } from '../data/metodo-wlf';
+import {
+  etapasMetodo,
+  entregaveisMetodo,
+  avisoMetodo,
+  faqMetodo,
+  exemploDiagnosticoMetodo,
+} from '../data/metodo-wlf';
 
 const faqJsonLd = {
   '@context': 'https://schema.org',
@@ -98,6 +104,62 @@ const faqJsonLd = {
           </article>
         ))}
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="exemplo-diagnostico">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Exemplo ilustrativo</span>
+        <h2>Cada achado com risco, prova e próximo passo.</h2>
+        <p class="lead">{exemploDiagnosticoMetodo.contexto}</p>
+      </header>
+
+      <div class="aviso aviso--warn" role="note" style="margin-bottom: 1.25rem;">
+        <Icon name="alert" size={20} />
+        <p>{exemploDiagnosticoMetodo.aviso}</p>
+      </div>
+
+      <div class="grid grid-3">
+        {exemploDiagnosticoMetodo.achados.map((item) => (
+          <article class="card exemplo-achado">
+            <span
+              class:list={[
+                'badge',
+                item.gravidade === 'Crítico'
+                  ? 'badge--bad'
+                  : item.gravidade === 'Relevante'
+                    ? 'badge--gold'
+                    : 'badge--info',
+              ]}
+            >
+              {item.gravidade}
+            </span>
+            <h3>{item.achado}</h3>
+            <dl class="exemplo-achado__lista">
+              <div>
+                <dt>Risco</dt>
+                <dd>{item.risco}</dd>
+              </div>
+              <div>
+                <dt>Prova que sustenta</dt>
+                <dd>{item.prova}</dd>
+              </div>
+              <div>
+                <dt>Próximo passo</dt>
+                <dd>{item.proximoPasso}</dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+      </div>
+
+      <p class="small muted" style="margin-top: 1rem;">
+        Quer ver outros cenários demonstrativos? A <a href="/casos-praticos/">biblioteca de casos
+        práticos</a> mostra sete situações fictícias no mesmo formato. No seu diagnóstico, os
+        achados saem dos seus documentos — e o que não der para provar aparece como hipótese,
+        não como conclusão.
+      </p>
     </div>
   </section>
 
@@ -201,5 +263,31 @@ const faqJsonLd = {
 
   .etapa-detalhe p {
     margin-top: 0.5rem;
+  }
+
+  .exemplo-achado h3 {
+    margin-top: 0.65rem;
+  }
+
+  .exemplo-achado__lista {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0.9rem 0 0;
+  }
+
+  .exemplo-achado__lista dt {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--navy-800);
+  }
+
+  .exemplo-achado__lista dd {
+    margin: 0.2rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-600);
   }
 </style>

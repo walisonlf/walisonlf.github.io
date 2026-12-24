@@ -134,3 +134,46 @@ export const faqMetodo = [
       'Não. O objetivo é dar visão de riscos, oportunidades e impactos, com premissas explícitas, para que a empresa decida com informação. Nenhum diagnóstico sério promete economia garantida.',
   },
 ];
+
+export interface AchadoExemploMetodo {
+  achado: string;
+  gravidade: 'Crítico' | 'Relevante' | 'Acompanhar';
+  risco: string;
+  prova: string;
+  proximoPasso: string;
+}
+
+/**
+ * Exemplo ilustrativo de como um diagnóstico é apresentado.
+ * Cenário fictício, sem cliente real, sem valores de empresa real e sem
+ * promessa de resultado — serve só para mostrar o formato da entrega.
+ */
+export const exemploDiagnosticoMetodo = {
+  aviso:
+    'Exemplo ilustrativo com cenário fictício: não é cliente real, não usa dados de nenhuma empresa e não promete economia nem resultado. No diagnóstico contratado, cada achado vem dos seus documentos.',
+  contexto:
+    'Distribuidora fictícia no Lucro Presumido, vendendo para vários estados, com cadastro de produtos antigo e preço formado antes da Reforma.',
+  achados: [
+    {
+      achado: 'Produtos com NCM genérico e sem cClassTrib definida no cadastro',
+      gravidade: 'Crítico',
+      risco: 'Na transição para IBS/CBS, item sem classificação confiável pode tributar errado, travar crédito do cliente e exigir retrabalho em massa no ERP.',
+      prova: 'Amostra do cadastro de itens cruzada com as NF-e do período: quais códigos concentram o faturamento e quais estão incompletos.',
+      proximoPasso: 'Priorizar os itens que concentram a receita, validar NCM e cClassTrib com a contabilidade e só depois replicar a regra no ERP.',
+    },
+    {
+      achado: 'Preço de venda calculado com a carga atual, sem simulação de IBS/CBS',
+      gravidade: 'Relevante',
+      risco: 'Se a carga efetiva mudar e o preço não, a diferença sai da margem; se o crédito de entrada for maior que o previsto, a empresa pode estar cara sem saber.',
+      prova: 'Simulação por família de produto com premissas explícitas: alíquota de referência, créditos esperados e efeito no preço e no caixa.',
+      proximoPasso: 'Rodar a simulação nos itens principais, decidir a política de repasse e registrar a premissa para revisar quando a regra fechar.',
+    },
+    {
+      achado: 'Contratos longos sem cláusula de ajuste para a troca de tributos',
+      gravidade: 'Acompanhar',
+      risco: 'Contrato que atravessa 2027 sem regra de reequilíbrio pode prender a empresa ao preço antigo com custo novo.',
+      prova: 'Lista dos contratos vigentes por prazo e valor, marcando quais atravessam o início da cobrança de IBS/CBS.',
+      proximoPasso: 'Levar a lista ao jurídico e ao comercial para negociar aditivo nos contratos relevantes antes da virada.',
+    },
+  ] satisfies AchadoExemploMetodo[],
+};

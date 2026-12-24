@@ -20,15 +20,10 @@ import {
   statusRadar,
 } from '../../data/radar';
 import { REGIMES_TRIBUTARIOS } from '../../lib/radar-filtros';
+import { ordenarNoticiasRadar, paginarRadar } from '../../lib/radar-paginacao';
 import { formatarDataHora } from '../../lib/format';
 
-// Item superado por fato posterior (ex.: proposta de acordo antes da
-// homologação) não abre o Radar: perde 10 dias na ordenação, sem sumir.
-const SUPERADO = /preparam acordo|vai propor|propor ao stf adiar/i;
-const pesoData = (n: Awaited<ReturnType<typeof getCollection<'noticias'>>>[number]) =>
-  Date.parse(n.data.publicadoEm ?? n.data.coletadoEm) -
-  (SUPERADO.test(n.data.titulo ?? '') ? 10 * 24 * 60 * 60 * 1000 : 0);
-const noticias = (await getCollection('noticias')).sort((a, b) => pesoData(b) - pesoData(a));
+const noticias = ordenarNoticiasRadar(await getCollection('noticias'));
 
 const noticiasOficiais = noticias.filter((noticia) => ehPublicacaoOficial(noticia.data));
 const noticiasAnalise = noticias.filter((noticia) => !ehPublicacaoOficial(noticia.data));
@@ -44,9 +39,13 @@ noticiasOficiais.forEach((noticia) => {
 const categoriasComItens = categoriasRadar.filter((categoria) =>
   noticias.some((noticia) => noticia.data.categoria === categoria),
 );
-// Primeiro carregamento renderiza somente as 12 primeiras publicações oficiais,
-// que são o padrão do Radar. O script aplica os filtros completos depois.
-const idsOficiaisIniciais = new Set(noticiasOficiais.slice(0, 12).map((noticia) => noticia.id));
+// Paginação: o HTML inicial traz só a primeira página de publicações
+// oficiais. O restante fica em fragmentos estáticos carregados sob demanda
+// (mostrar mais, filtros e busca), sem pesar a abertura no celular.
+const { iniciais: noticiasIniciais, fragmentos: fragmentosRadar } = paginarRadar(
+  noticias,
+  (noticia) => ehPublicacaoOficial(noticia.data),
+);
 const atualizacao = statusAtualizacao();
 const fontesAutomaticas = statusRadar.fontes;
 const fonteDeAnalise = (id: string) => /conjur|agencia-brasil/i.test(id);
@@ -336,20 +335,31 @@ const jsonLd = {
       </form>
 
 
-      <div class="radar-lista" data-lista-radar>
-        {noticias.map((noticia) => (
-          <NewsCard
-            noticia={noticia}
-            oculto={!ehPublicacaoOficial(noticia.data) || !idsOficiaisIniciais.has(noticia.id)}
-          />
-        ))}
+      <div
+        class="radar-lista"
+        data-lista-radar
+        data-total-oficiais={noticiasOficiais.length}
+        data-fragmentos-radar={fragmentosRadar.length}
+      >
+        {noticiasIniciais.map((noticia) => <NewsCard noticia={noticia} />)}
       </div>
 
       <div class="radar-mais">
-        <button type="button" class="btn btn--outline" data-mais-radar hidden>
-          Mostrar mais itens
+        <button
+          type="button"
+          class="btn btn--outline"
+          data-mais-radar
+          hidden={noticiasOficiais.length <= noticiasIniciais.length}
+        >
+          {`Mostrar mais publicações oficiais (${noticiasOficiais.length - noticiasIniciais.length})`}
         </button>
       </div>
+      <noscript>
+        <p class="small muted">
+          Sem JavaScript, esta página mostra as publicações oficiais mais recentes. O acervo
+          completo continua acessível pelas categorias do Radar e pelo feed RSS.
+        </p>
+      </noscript>
 
 <details class="radar-feeds">
         <summary>
@@ -937,7 +947,8 @@ const jsonLd = {
   const checkPrazo = document.querySelector<HTMLInputElement>('[data-prazo-radar]');
   const checkAcao = document.querySelector<HTMLInputElement>('[data-acao-radar]');
   const checkSalvos = document.querySelector<HTMLInputElement>('[data-apenas-salvos-radar]');
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-noticia]'));
+  const listaRadar = document.querySelector<HTMLElement>('[data-lista-radar]');
+  let cards = Array.from(document.querySelectorAll<HTMLElement>('[data-noticia]'));
   const contador = document.querySelector<HTMLElement>('[data-contador-radar]');
   const vazio = document.querySelector<HTMLElement>('[data-vazio-radar]');
   const statusMeuRadar = document.querySelector<HTMLElement>('[data-meu-radar-status]');
@@ -953,17 +964,100 @@ const jsonLd = {
     salvos = [];
   }
 
-  const itens: ItemRadarFiltravel[] = cards.map((card) => ({
-    id: card.dataset.noticiaId ?? '',
-    categoria: card.dataset.categoria ?? '',
-    relevancia: card.dataset.relevancia ?? '',
-    naturezaFonte: card.dataset.naturezaFonte ?? 'oficial',
-    data: card.dataset.data || null,
-    busca: card.dataset.busca ?? '',
-    afetados: (card.dataset.afetados ?? '').split('|').filter(Boolean),
-    prazo: card.dataset.prazo === 'com-prazo',
-    acao: card.dataset.acao === 'com-acao',
-  }));
+  function coletarItens(): ItemRadarFiltravel[] {
+    return cards.map((card) => ({
+      id: card.dataset.noticiaId ?? '',
+      categoria: card.dataset.categoria ?? '',
+      relevancia: card.dataset.relevancia ?? '',
+      naturezaFonte: card.dataset.naturezaFonte ?? 'oficial',
+      data: card.dataset.data || null,
+      busca: card.dataset.busca ?? '',
+      afetados: (card.dataset.afetados ?? '').split('|').filter(Boolean),
+      prazo: card.dataset.prazo === 'com-prazo',
+      acao: card.dataset.acao === 'com-acao',
+    }));
+  }
+
+  let itens: ItemRadarFiltravel[] = coletarItens();
+
+  // Paginação sob demanda: a abertura traz só a primeira página de oficiais.
+  // Mostrar mais, trocar de aba ou filtrar carrega os fragmentos restantes
+  // uma única vez; depois disso filtros e contador usam o acervo completo.
+  const totalOficiais = Number(listaRadar?.dataset.totalOficiais ?? cards.length);
+  const totalFragmentos = Number(listaRadar?.dataset.fragmentosRadar ?? 0);
+  let acervoCompleto = totalFragmentos === 0;
+  let carregamentoAcervo: Promise<boolean> | null = null;
+
+  function filtrosPadrao(filtros: FiltrosRadar): boolean {
+    return (
+      naturezaRadarValida(filtros.natureza) === 'oficiais' &&
+      !filtros.busca.trim() &&
+      filtros.categoria === 'todas' &&
+      filtros.relevancia === 'todas' &&
+      filtros.periodoDias === 0 &&
+      !filtros.afetado &&
+      !filtros.regime &&
+      !filtros.comPrazo &&
+      !filtros.exigeAcao &&
+      !filtros.apenasSalvos
+    );
+  }
+
+  async function garantirAcervoCompleto(): Promise<boolean> {
+    if (acervoCompleto) return true;
+    if (!carregamentoAcervo) {
+      carregamentoAcervo = (async () => {
+        try {
+          const respostas = await Promise.all(
+            Array.from({ length: totalFragmentos }, (_, indice) =>
+              fetch(`/radar-tributario/fragmentos/${indice + 1}/`),
+            ),
+          );
+          if (respostas.some((resposta) => !resposta.ok)) return false;
+          const textos = await Promise.all(respostas.map((resposta) => resposta.text()));
+          const idsPresentes = new Set(cards.map((card) => card.dataset.noticiaId));
+          textos.forEach((texto) => {
+            const documento = new DOMParser().parseFromString(texto, 'text/html');
+            documento.querySelectorAll<HTMLElement>('[data-noticia]').forEach((card) => {
+              if (idsPresentes.has(card.dataset.noticiaId)) return;
+              listaRadar?.appendChild(document.importNode(card, true));
+            });
+          });
+          // Reordena o DOM pela data real (superados rebaixados), como no build.
+          const superado = /preparam acordo|vai propor|propor ao stf adiar/i;
+          const peso = (card: HTMLElement) =>
+            Date.parse(card.dataset.data ?? '') -
+            (superado.test(card.querySelector('.news-card__titulo')?.textContent ?? '')
+              ? 10 * 24 * 60 * 60 * 1000
+              : 0);
+          Array.from(listaRadar?.querySelectorAll<HTMLElement>('[data-noticia]') ?? [])
+            .sort((a, b) => peso(b) - peso(a))
+            .forEach((card) => listaRadar?.appendChild(card));
+          cards = Array.from(document.querySelectorAll<HTMLElement>('[data-noticia]'));
+          itens = coletarItens();
+          cards.forEach((card) => {
+            const botao = card.querySelector<HTMLButtonElement>('[data-salvar-noticia]');
+            if (!botao) return;
+            const ativo = salvos.includes(botao.dataset.noticiaId ?? '');
+            botao.setAttribute('aria-pressed', String(ativo));
+            const rotulo = botao.querySelector<HTMLElement>('[data-salvar-rotulo]');
+            if (rotulo) {
+              rotulo.textContent = ativo
+                ? botao.dataset.rotuloSalvo ?? 'Salvo'
+                : botao.dataset.rotuloInativo ?? 'Salvar';
+            }
+          });
+          acervoCompleto = true;
+          return true;
+        } catch {
+          return false;
+        } finally {
+          carregamentoAcervo = null;
+        }
+      })();
+    }
+    return carregamentoAcervo;
+  }
 
   function naturezaAtual(): FiltroNaturezaRadar {
     const ativa = abasNatureza.find((aba) => aba.getAttribute('aria-pressed') === 'true');
@@ -977,7 +1071,8 @@ const jsonLd = {
   }
 
   function atualizarRotulosCategorias(natureza: FiltroNaturezaRadar): void {
-    if (!selectCategoria) return;
+    // Antes de carregar os fragmentos, valem as contagens oficiais do build.
+    if (!selectCategoria || !acervoCompleto) return;
     const contagem = new Map<string, number>();
     itens.forEach((item) => {
       const oficial = (item.naturezaFonte ?? 'oficial') === 'oficial';
@@ -1013,6 +1108,27 @@ const jsonLd = {
     if (assinatura !== assinaturaFiltros) {
       assinaturaFiltros = assinatura;
       limiteAtual = LIMITE_PUBLICACOES;
+    }
+
+    // Abertura paginada: sem carregar o acervo, o contador usa o total do
+    // build e o botão oferece o restante das publicações oficiais.
+    if (!acervoCompleto && filtrosPadrao(filtros)) {
+      cards.forEach((card) => {
+        card.hidden = false;
+      });
+      if (contador) {
+        contador.textContent = `${totalOficiais} publicações oficiais encontradas — ${cards.length} exibidas.`;
+      }
+      if (botaoMais) {
+        const restantes = Math.max(0, totalOficiais - cards.length);
+        botaoMais.hidden = restantes === 0;
+        botaoMais.textContent =
+          restantes === 1
+            ? 'Mostrar mais 1 publicação oficial'
+            : `Mostrar mais publicações oficiais (${restantes})`;
+      }
+      if (vazio) vazio.hidden = true;
+      return;
     }
 
     const correspondentes: HTMLElement[] = [];
@@ -1080,7 +1196,15 @@ const jsonLd = {
     if (vazio) vazio.hidden = correspondentes.length > 0;
   }
 
-  botaoMais?.addEventListener('click', () => {
+  botaoMais?.addEventListener('click', async () => {
+    botaoMais.disabled = true;
+    const carregou = await garantirAcervoCompleto();
+    botaoMais.disabled = false;
+    if (!carregou) {
+      botaoMais.textContent = 'Não foi possível carregar mais itens. Toque para tentar de novo.';
+      return;
+    }
+    atualizarRotulosCategorias(naturezaAtual());
     limiteAtual += LIMITE_PUBLICACOES;
     aplicarFiltros(filtrosAtuais());
   });
@@ -1165,18 +1289,36 @@ const jsonLd = {
     aplicarFiltros(filtrosAtuais());
   }
 
-  function aoAlterar(): void {
+  async function aoAlterar(): Promise<void> {
     const filtros = filtrosAtuais();
     salvarMeuRadar(filtros);
     textoMeuRadar(true);
-    aplicarFiltros(filtros);
+    if (!acervoCompleto && !filtrosPadrao(filtros)) {
+      const carregou = await garantirAcervoCompleto();
+      if (!carregou) {
+        if (contador) {
+          contador.textContent =
+            'Não foi possível carregar o acervo completo agora. Verifique a conexão e tente de novo.';
+        }
+        return;
+      }
+      atualizarRotulosCategorias(naturezaAtual());
+    }
+    aplicarFiltros(filtrosAtuais());
   }
 
   const restaurado = restaurarMeuRadar();
   aplicarParametrosUrl();
   atualizarRotulosCategorias(naturezaAtual());
   textoMeuRadar(restaurado);
-  filtrar();
+  if (!acervoCompleto && !filtrosPadrao(filtrosAtuais())) {
+    void garantirAcervoCompleto().then((carregou) => {
+      if (carregou) atualizarRotulosCategorias(naturezaAtual());
+      filtrar();
+    });
+  } else {
+    filtrar();
+  }
 
   abasNatureza.forEach((aba) => {
     aba.addEventListener('click', () => {

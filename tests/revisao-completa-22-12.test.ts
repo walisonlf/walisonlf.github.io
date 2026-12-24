@@ -34,7 +34,9 @@ test('revisão 22/12: pagamento, posicionamento e contador visíveis', () => {
 test('pendências noite: radar editorial, planos consultoria/reforma, escopo corrige', () => {
   const radar = ler('src/pages/radar-tributario/index.astro');
   assert.match(radar, /Situação atual, em uma leitura só/);
-  assert.match(radar, /SUPERADO/);
+  // Ordenação com rebaixamento de superado vive na lib de paginação do Radar.
+  assert.match(ler('src/lib/radar-paginacao.ts'), /SUPERADO/);
+  assert.match(radar, /ordenarNoticiasRadar/);
   assert.match(ler('src/pages/consultoria-fiscal.astro'), /Três caminhos, preço fechado/);
   assert.match(ler('src/pages/reforma-tributaria.astro'), /Quanto custa saber o impacto/);
   assert.match(ler('src/pages/index.astro'), /Da identificação da causa à prevenção de novos erros/);
