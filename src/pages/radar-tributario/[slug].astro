@@ -545,10 +545,9 @@ const jsonLd = {
           </p>
           <p>{analiseWlf}</p>
           <p class="small muted">
-            Leitura de acompanhamento gerada automaticamente a partir do texto {ehAnalise ? 'da análise' : 'oficial'}.
-            {ehAnalise
-              ? `Não é análise da WLF nem confirma obrigação tributária por si só; ${fonte} é fonte externa complementar e a norma ou decisão deve ser confirmada em fonte oficial.`
-              : 'Não é parecer nem orientação fiscal para caso concreto.'}
+            {revisado
+              ? `Leitura de acompanhamento revisada por pessoa da WLF; não é parecer nem orientação fiscal para caso concreto.${ehAnalise ? ` A fonte ${fonte} é externa e complementar; confirme a norma ou decisão em fonte oficial.` : ''}`
+              : `Leitura de acompanhamento gerada automaticamente a partir do texto ${ehAnalise ? 'da análise' : 'oficial'}.${ehAnalise ? ` Não é análise da WLF nem confirma obrigação tributária por si só; ${fonte} é fonte externa complementar e a norma ou decisão deve ser confirmada em fonte oficial.` : ' Não é parecer nem orientação fiscal para caso concreto.'}`}
           </p>
         </section>
 
