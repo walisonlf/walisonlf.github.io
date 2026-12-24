@@ -257,6 +257,29 @@ test('resposta assistida bloqueia PII na pergunta e URLs não autorizadas nos tr
   assert.equal(chamadas, 0);
 });
 
+test('trecho público com números de leis e datas não é dado pessoal', async () => {
+  const handler = criarHandler({
+    env: {
+      ...ENV,
+      AI_ENABLED: 'true',
+      AI: { run: async () => ({ choices: [{ message: { content: 'Resposta fundamentada no trecho público fornecido. [1]' } }] }) },
+    },
+  });
+  const resposta = await handler(pedir({
+    consentimento: true,
+    pergunta: 'O que a LC 214/2025 institui?',
+    trechos: [{
+      id: 'lc214-2025',
+      titulo: 'Lei Complementar 214/2025 e EC 132/2023',
+      orgao: 'Planalto',
+      data: '2025-01-16',
+      url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+      trecho: 'A LC 214/2025, regulamentando a EC 132/2023, institui o IBS e a CBS a partir de 2027, com transição até 2033 e teste em 2026.',
+    }],
+  }, { url: 'https://worker.example/responder-ia' }));
+  assert.equal(resposta.status, 200);
+});
+
 test('resposta assistida aplica rate limit separado e fail-closed do Durable Object', async () => {
   const ids: string[] = [];
   const routes: string[] = [];

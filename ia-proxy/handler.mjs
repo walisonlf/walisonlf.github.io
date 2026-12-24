@@ -20,7 +20,7 @@ function json(status, body, headers = {}) {
 // Flags de governança: somente o texto exato "true" (sem espaços/caixa) liga
 // um recurso. Ausência ou qualquer outro valor mantém a rota desligada.
 function flagLigada(valor) {
-  return String(valor ?? '').trim().toLowerCase() === 'true';
+  return valor === 'true';
 }
 
 function originHeaders(request, env) {
@@ -66,12 +66,16 @@ function sanitizarConsulta(value) {
 }
 
 function contemDadoPessoal(value) {
-  const digits = value.replace(/\D/g, '');
+  // Só padrões reconhecíveis de identificador. Somar todos os dígitos do
+  // texto rejeitava trechos públicos legítimos (LC 214/2025, EC 132/2023,
+  // datas e artigos somam 11+ dígitos sem serem dado pessoal).
   return /[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(value)
     || /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/.test(value)
     || /\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/.test(value)
-    || /\b\d{5}-?\d{3}\b/.test(value)
-    || digits.length >= 11;
+    || /\b\d{5}-\d{3}\b/.test(value)
+    || /\b\d{11}\b/.test(value)
+    || /\b\d{14}\b/.test(value)
+    || /\b\d{44}\b/.test(value);
 }
 
 function limparTextoPublico(value, limite) {
