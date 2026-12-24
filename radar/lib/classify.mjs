@@ -362,26 +362,34 @@ function escolherRelevancia(item) {
     }
   }
 
-  const relevantes = [
-    { padrao: /obrigatoriedade|obrigat[oó]rio|obrigat[oó]ria/i, termo: 'obrigatoriedade' },
-    { padrao: /nota t[eé]cnica|ato conjunto|ato t[eé]cnico/i, termo: 'nota técnica ou ato conjunto' },
-    { padrao: /instru[cç][ãa]o normativa|resolu[cç][ãa]o|portaria|decreto|lei complementar|medida provis[oó]ria|conv[eê]nio/i, termo: 'ato normativo' },
-    { padrao: /al[ií]quota|cronograma|regulamenta|nova regra|novas regras|split payment|transi[cç][ãa]o/i, termo: 'regra, alíquota ou cronograma' },
-    { padrao: /homologa (o )?acordo|homologação do acordo|adia (a |o )?(reforma|cobrança|implementação|início)|prorroga (o )?(período de testes|cronograma|início)/i, termo: 'decisão que altera o cronograma de cobrança' },
-    { padrao: /rejei[cç][ãa]o|layout|vers[ãa]o|vig[eê]ncia|publicad[oa]/i, termo: 'layout, vigência ou publicação' },
-  ];
-  for (const regra of relevantes) {
-    const achado = titulo.match(regra.padrao);
-    if (achado) {
-      return {
-        relevancia: 'Relevante',
-        motivo: `Classificação automática: Relevante. O título menciona "${achado[0]}", termo associado a ${regra.termo}. A classificação é indicativa e não representa urgência legal.`,
-      };
-    }
+  // Decisão que altera o cronograma de cobrança tem impacto empresarial
+  // mesmo quando a manchete não descreve diretamente a nova obrigação.
+  const decisaoCronograma = titulo.match(
+    /homologa(?:ção)? (?:o )?acordo|adia (?:a |o )?(?:reforma|cobrança|implementação|início)|prorroga (?:o )?(?:período de testes|cronograma|início)/i,
+  );
+  if (decisaoCronograma) {
+    return {
+      relevancia: 'Relevante',
+      motivo: 'Classificação automática: Relevante. A publicação indica decisão que pode alterar o cronograma de cobrança ou implementação; confirme o alcance na fonte oficial. A classificação é indicativa e não representa urgência legal.',
+    };
+  }
+
+  // "Resolução", "ato conjunto" e "nota técnica" identificam a forma do
+  // documento, não comprovam por si só impacto operacional para empresas.
+  const sinaisImpactoDireto =
+    /obrigatoriedade|obrigat[oó]ri[oa]s?|prazo (?:final|para|de recolhimento|de entrega|de ades[aã]o|de implanta[cç][aã]o)|data[s]? de in[ií]cio|al[ií]quota|base de c[aá]lculo|cr[eé]ditos? (?:tribut[aá]rios?|fiscais?|de cbs|de ibs)|suspens[aã]o do pagamento|posterga[cç][aã]o do pagamento|regime transit[oó]rio|recolhimento|fator(?:es)? de redu[cç][aã]o|margens? presumidas?|conformidade tribut[aá]ria|valor de mercado como base de c[aá]lculo|benef[ií]cio(?:s)? fiscal(?:is)?|isen[cç][aã]o|redu[cç][aã]o de al[ií]quota|cronograma.{0,50}(?:emiss[aã]o|implanta[cç][aã]o|obriga)|(?:altera|atualiza|define|fixa).{0,60}(?:leiaute|layout|prazo|al[ií]quota|base de c[aá]lculo|cr[eé]dito|obriga[cç][aã]o)/i;
+  const textoImpacto = `${titulo} ${corpo}`;
+  const impactoDireto = textoImpacto.match(sinaisImpactoDireto);
+  if (impactoDireto) {
+    return {
+      relevancia: 'Relevante',
+      motivo: `Classificação automática: Relevante. Foi identificado sinal de impacto empresarial (" ${impactoDireto[0].trim()} "). Confira a obrigação, a vigência e a aplicabilidade na fonte oficial. A classificação é indicativa e não representa urgência legal.`,
+    };
   }
 
   const atencao = [
     { padrao: /consulta p[uú]blica|ambiente de testes|homologa[cç][ãa]o|release/i, termo: 'consulta pública, testes ou homologação' },
+    { padrao: /nota t[eé]cnica|ato conjunto|ato t[eé]cnico|instru[cç][ãa]o normativa|resolu[cç][ãa]o|portaria|decreto|lei complementar|medida provis[oó]ria|conv[eê]nio/i, termo: 'ato normativo sem impacto empresarial explícito no título ou resumo' },
     { padrao: /prazo|agenda|evento|webinar|orienta[cç][ãa]o|manual|atualiza|disponibiliz|treinamento|esclarecimento/i, termo: 'prazo, orientação ou atualização operacional' },
   ];
   for (const regra of atencao) {
@@ -394,8 +402,9 @@ function escolherRelevancia(item) {
     }
   }
 
-  // Relevância moderada identificada apenas no resumo, sem alarmar.
-  if (/entra em vigor|obrigat[oó]ri|prazo|al[ií]quota/i.test(corpo)) {
+  // Menções genéricas a prazo/vigência no resumo pedem acompanhamento,
+  // mas não bastam para afirmar impacto direto ou ação obrigatória.
+  if (/entra em vigor|obrigat[oó]ri|prazo|al[ií]quota|cr[eé]dito|base de c[aá]lculo/i.test(corpo)) {
     return {
       relevancia: 'Atenção',
       motivo: 'Classificação automática: Atenção. O resumo oficial menciona prazo, vigência, obrigação ou alíquota, sem termo equivalente no título. A classificação é indicativa e não representa urgência legal.',
