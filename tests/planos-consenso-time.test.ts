@@ -85,7 +85,7 @@ test('planos: padrão clássico de preços, sem seletor nem estado selecionado',
 
   const home = ler('src/pages/index.astro');
   assert.match(home, /<SecaoPlanos compacto mostrarComparacao>[\s\S]*?<\/SecaoPlanos>/);
-  assert.match(home, /href="\/servicos-e-planos\/#quiz-plano"/);
+  assert.match(home, /href="\/ir\/quiz-plano-iniciar\/"/);
   assert.match(ler('src/pages/servicos-e-planos.astro'), /<SecaoPlanos>/);
   assert.match(secao, /href="\/servicos-e-planos\/#comparativo"/);
   const servicos = ler('src/pages/servicos-e-planos.astro');
