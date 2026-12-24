@@ -995,3 +995,98 @@ body .home-hero-clean .home-hero-clean__painel-link:hover {
     box-shadow: 0 12px 28px -22px rgba(6, 18, 38, 0.3);
   }
 }
+
+
+/* Ajustes mobile da home (24/12/2026): preservar a leitura e a conversão
+   em telas estreitas, sem alterar conteúdo, preços ou identidade visual. */
+body .home-hero-clean__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(19rem, 0.92fr);
+  gap: clamp(2rem, 4vw, 4.25rem);
+}
+
+body .home-hero-clean__texto,
+body .home-hero-clean__painel {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  body .home-hero-clean__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    max-width: 46rem;
+  }
+
+  body .home-hero-clean .home-hero-clean__painel {
+    width: 100%;
+    max-width: 42rem;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 767px) {
+  body .home-hero-clean[class] {
+    padding-block: clamp(2.25rem, 7vw, 3.25rem);
+  }
+
+  body .home-hero-clean .home-hero-clean__marca {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 1.1rem;
+    border-radius: 12px;
+  }
+
+  body .home-hero-clean .eyebrow {
+    max-width: 34ch;
+    font-size: 0.72rem;
+    line-height: 1.55;
+    letter-spacing: 0.09em;
+  }
+
+  body .home-hero-clean h1 {
+    max-width: 18ch;
+    font-size: clamp(2.15rem, 7.8vw, 2.75rem);
+    line-height: 1.08;
+  }
+
+  body .home-hero-clean .home-hero-clean__lead {
+    margin-top: 1rem;
+    font-size: 1rem;
+    line-height: 1.68;
+  }
+
+  body .home-hero-clean .home-hero-clean__acoes {
+    margin-top: 1.4rem;
+  }
+
+  body .home-hero-clean .home-hero-clean__acoes .btn {
+    min-height: 52px;
+    padding: 0.85rem 1rem;
+    font-size: 0.96rem;
+  }
+
+  body .home-hero-clean .home-hero-clean__preco {
+    margin-top: 1rem;
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+
+  body .home-hero-clean .home-hero-clean__painel {
+    padding: 1.25rem;
+  }
+
+  body .home-hero-clean .home-hero-clean__painel h2 {
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 380px) {
+  body .home-hero-clean h1 {
+    font-size: 2.05rem;
+  }
+
+  body .home-hero-clean .home-hero-clean__painel {
+    padding: 1.05rem;
+  }
+}
