@@ -141,11 +141,23 @@ const resumoPrincipal = ehAnalise
     ? resumo
     : `${rotuloNaturezaAnalise} publicada por ${fonte}. Não é ato oficial nem confirma obrigação tributária por si só.`
   : resumoOficial || resumo;
+// Inclui um trecho distintivo do título antes do resumo. Isso evita que atos
+// publicados na mesma data e pela mesma fonte gerem meta descriptions idênticas.
+// Para títulos longos, preserva também o final (número do ato, versão ou identificador).
+const tituloDescricaoLimpo = titulo.replace(/\s+/g, ' ').trim();
+const tituloDescricao = tituloDescricaoLimpo.length > 56
+  ? `${tituloDescricaoLimpo.slice(0, 35).trimEnd()}…${tituloDescricaoLimpo.slice(-18).trimStart()}`
+  : tituloDescricaoLimpo;
+const prefixoDescricao = `${tituloDescricao}: `;
 const sufixoDescricao = ` Fonte: ${fonte}, ${dataPublicacao}.`;
+const limiteResumoDescricao = Math.max(
+  20,
+  158 - prefixoDescricao.length - sufixoDescricao.length,
+);
 const descricaoMeta =
   ehAnalise && !resumoExibivel
-    ? `${resumir(titulo, 68)} | ${rotuloNaturezaAnalise} (${fonte}); não é ato oficial.`.slice(0, 165)
-    : `${resumir(resumoPrincipal, Math.max(60, 158 - sufixoDescricao.length))}${sufixoDescricao}`;
+    ? `${resumir(titulo, 68)} | ${rotuloNaturezaAnalise} (${fonte}); não é ato oficial.`.slice(0, 160)
+    : `${prefixoDescricao}${resumir(resumoPrincipal, limiteResumoDescricao)}${sufixoDescricao}`.slice(0, 160);
 const dataCurta = publicadoEm ? formatarData(publicadoEm) : '';
 const sufixoIdMeta = noticia.id.slice(-6);
 const tituloMeta = `${ehAnalise ? '[Análise] ' : ''}${resumir(titulo, ehAnalise ? 25 : 34)}${dataCurta ? ` · ${dataCurta}` : ''} · ${sufixoIdMeta} | WLF`;
