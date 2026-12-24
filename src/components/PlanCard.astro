@@ -30,7 +30,11 @@ const { plano, compacto = false } = Astro.props;
       <span class="plano__valor">{plano.preco}</span>
       <span class="plano__detalhe">{plano.precoDetalhe}</span>
     </div>
-    {plano.notaCard && <p class="plano__nota">{plano.notaCard}</p>}
+    {plano.recomendado && plano.motivoRecomendado ? (
+      <p class="plano__nota plano__nota--motivo">{plano.motivoRecomendado}</p>
+    ) : (
+      plano.notaCard && <p class="plano__nota">{plano.notaCard}</p>
+    )}
     <p class="plano__prazo">
       <Icon name="clock" size={15} />
       <span>{plano.prazo}</span>
@@ -48,6 +52,9 @@ const { plano, compacto = false } = Astro.props;
         variante={plano.recomendado ? 'gold' : 'outline'}
         bloco
       />
+      <p class="plano__micro plano__micro--pix">
+        Pix: metade no início, metade na entrega, com nota fiscal
+      </p>
       <p class="plano__micro">Sem compromisso · resposta em horário comercial</p>
     </div>
 
@@ -235,6 +242,12 @@ const { plano, compacto = false } = Astro.props;
     line-height: 1.5;
   }
 
+  .plano--destaque .plano__nota--motivo {
+    background: rgba(201, 165, 72, 0.14);
+    color: var(--ice-100, #eef3f9);
+    font-weight: 550;
+  }
+
   .plano__rotulo--entregas {
     margin-top: 1.35rem;
     padding-top: 1.1rem;
@@ -289,8 +302,10 @@ const { plano, compacto = false } = Astro.props;
     width: 100%;
   }
 
+  /* CTA recomendado: texto azul-marinho sobre dourado (contraste 7,98:1);
+     branco sobre o mesmo dourado fica em 2,34:1 e reprova no WCAG AA. */
   .plano--destaque .plano__acao :global(.btn--gold) {
-    color: #fff;
+    color: var(--navy-950);
   }
 
   .plano__micro {
@@ -303,6 +318,19 @@ const { plano, compacto = false } = Astro.props;
 
   .plano--destaque .plano__micro {
     color: var(--ice-300);
+  }
+
+  .plano__micro--pix {
+    color: var(--ink-600);
+    font-weight: 650;
+  }
+
+  .plano--destaque .plano__micro--pix {
+    color: var(--ice-200);
+  }
+
+  .plano__micro--pix + .plano__micro {
+    margin-top: 0.15rem;
   }
 
   .plano__detalhes {
@@ -372,6 +400,32 @@ const { plano, compacto = false } = Astro.props;
 
   .plano--destaque .plano__escopo {
     color: var(--gold-300);
+  }
+
+  /* Desktop: preço, nota/motivo, prazo e entregas com alturas reservadas
+     iguais nos três cards, para as seções começarem na mesma linha.
+     Os valores cobrem o card mais alto de cada bloco (preço da Correção
+     Assistida em duas linhas, motivo do Recomendado e prazo de 30 dias). */
+  @media (min-width: 1024px) {
+    .plano__preco {
+      min-height: 5.9rem;
+      align-content: center;
+    }
+
+    .plano__nota {
+      display: flex;
+      align-items: center;
+      min-height: 6.4rem;
+    }
+
+    .plano__prazo {
+      align-items: center;
+      min-height: 3.8rem;
+    }
+
+    .plano__entregas {
+      min-height: 9.95rem;
+    }
   }
 
   /* Tablet e celular: sem elevação, ordem de preços preservada. */

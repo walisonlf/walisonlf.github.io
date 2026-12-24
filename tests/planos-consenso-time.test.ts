@@ -55,7 +55,19 @@ test('planos: padrão clássico de preços, sem seletor nem estado selecionado',
   assert.match(card, /plano__prazo/);
   assert.match(card, /<details class="plano__detalhes">/);
   assert.match(card, /Sem compromisso · resposta em horário comercial/);
-  assert.doesNotMatch(card, /Pix: metade/);
+  // Microtexto de pagamento sob o botão (aprovado em 24/12/2026).
+  assert.match(card, /Pix: metade no início, metade na entrega, com nota fiscal/);
+  // Motivo do Recomendado visível no card, vindo do cadastro de planos.
+  assert.match(card, /plano\.recomendado && plano\.motivoRecomendado/);
+  assert.match(card, /plano__nota--motivo/);
+  assert.match(planos, /motivoRecomendado:\s*\n\s*'Plano central para Lucro Real ou Presumido/);
+  // CTA recomendado: azul-marinho sobre dourado (7,98:1), nunca branco (2,34:1).
+  assert.match(card, /\.plano--destaque \.plano__acao :global\(\.btn--gold\) \{[^}]*color: var\(--navy-950\)/s);
+  assert.doesNotMatch(card, /\.plano--destaque \.plano__acao :global\(\.btn--gold\) \{[^}]*color: #fff/s);
+  // Desktop: alturas reservadas iguais de preço, nota, prazo e entregas.
+  assert.match(card, /@media \(min-width: 1024px\)[\s\S]*\.plano__preco \{[^}]*min-height: 5\.9rem/);
+  assert.match(card, /@media \(min-width: 1024px\)[\s\S]*\.plano__nota \{[^}]*min-height: 6\.4rem/);
+  assert.match(card, /@media \(min-width: 1024px\)[\s\S]*\.plano__entregas \{[^}]*min-height: 9\.95rem/);
   assert.equal((planos.match(/^    entregasDono: \[/gm) ?? []).length, 3);
   assert.match(planos, /notaCard: 'Se subir de plano em até 30 dias, os R\$ 990 são abatidos\.'/);
   assert.match(planos, /notaCard: 'Valor final fechado por escrito após o diagnóstico/);

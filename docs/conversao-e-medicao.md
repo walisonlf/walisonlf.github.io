@@ -66,6 +66,27 @@ por `/ir/whatsapp/<contexto>/` e a contagem é a visualização agregada dessa
 página. Clique contado não é conversa iniciada: a conversa só existe quando
 a pessoa envia a mensagem.
 
+## Funil de clique no WhatsApp no resumo diário
+
+A contagem de clique já existe desde 22/12/2026 (página intermediária
+`/ir/whatsapp/<contexto>/`, ver `docs/medicao-whatsapp-e-checklist.md`): a
+visualização agregada dessa página no Cloudflare Web Analytics é o clique,
+por contexto de origem (`plano-essencial`, `plano-completo`,
+`plano-correcao`, `ferramenta-<slug>`, `radar`, `geral` etc.), sem cookie e
+sem identificar o visitante. Não há Worker novo nem custo: o Worker
+`wlf-assistente-fiscal` não participa dessa contagem.
+
+Desde 24/12/2026 o resumo diário de visitas (rotina das ~09:56, registro em
+`visitas-site-registro.md` fora do repositório) traz, além de visitas e
+páginas: **cliques no WhatsApp de ontem, total e por contexto**, lidos da
+dimensão de páginas do Web Analytics filtrando os caminhos
+`/ir/whatsapp/...`. Zero é reportado como zero. Linha de base conferida em
+24/12/2026: **0 cliques registrados entre 22 e 24/12** em todos os
+contextos — ou ninguém clicou ainda, ou o beacon se perdeu no
+redirecionamento de 0,7 s; o resumo diário é o instrumento para distinguir
+isso ao longo dos dias. Clique contado não é conversa iniciada, e quem
+bloqueia o beacon não é contado (subcontagem conhecida).
+
 ## Segurança no HTML (GitHub Pages + Cloudflare)
 
 O GitHub Pages não permite definir cabeçalhos HTTP próprios. O que dá para
