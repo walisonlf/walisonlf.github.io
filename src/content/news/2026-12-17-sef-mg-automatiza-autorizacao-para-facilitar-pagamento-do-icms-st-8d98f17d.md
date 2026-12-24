@@ -23,6 +23,8 @@ impactoEmpresarial: "Pode reduzir recolhimentos operação a operação para con
 confirmacaoOficial: "Consulte a notícia e a Resolução SEF nº 6.096/2026 nos canais oficiais da SEF/MG e confirme no SIARE a concessão e a abrangência da autorização."
 verificado: true
 iaVerificacao: "confirmada"
+trechoApoio: "pagar o ICMS/ST até o dia 9 do mês seguinte à entrada da mercadoria em Minas Gerais"
+confianca: "alta"
 revisado: true
 ---
 
