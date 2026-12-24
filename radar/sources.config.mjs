@@ -462,7 +462,7 @@ export const fontesMonitoradas = [
     url: 'https://www.confaz.fazenda.gov.br/menu-de-apoio/secretarias%20de%20fazenda%20financas%20e%20tributacao',
     coletaAutomatica: false,
     observacao:
-      'Cada UF publica em formato próprio. Acompanhamento manual por estado (link do CONFAZ corrigido na auditoria de 16/12/2026).',
+      'Cobertura automática já inclui MG, ES e AM; outras UFs continuam com conferência editorial até que seus canais e permissões sejam validados.',
   },
   {
     id: 'simples',
@@ -525,6 +525,38 @@ export const fontesMonitoradas = [
     url: 'https://www.fazenda.mg.gov.br/noticias/',
     coletaAutomatica: true,
     observacao: 'Listagem oficial de notícias coletada automaticamente (HTML), filtrada por termo fiscal.',
+  },
+  {
+    id: 'sefaz-am-noticias',
+    nome: 'SEFAZ-AM — Notícias',
+    url: 'https://sefaz.am.gov.br/',
+    coletaAutomatica: true,
+    observacao:
+      'RSS histórico indicado pela própria SEFAZ-AM; a disponibilidade atual é acompanhada pelo diagnóstico de fontes.',
+  },
+  {
+    id: 'sefaz-es-noticias',
+    nome: 'SEFAZ-ES — Notícias',
+    url: 'https://sefaz.es.gov.br/Noticias',
+    coletaAutomatica: true,
+    observacao:
+      'Listagem oficial de notícias coletada em HTML, condicionada ao robots.txt e à estabilidade dos seletores.',
+  },
+  {
+    id: 'contagem-fazenda-noticias',
+    nome: 'Prefeitura de Contagem — Fazenda',
+    url: 'https://portal.contagem.mg.gov.br/portal/noticias/3/1/22/0/0/0',
+    coletaAutomatica: true,
+    observacao:
+      'RSS oficial da categoria Fazenda do portal de notícias; filtro fiscal estrito aplicado aos itens.',
+  },
+  {
+    id: 'pbh-fazenda-noticias',
+    nome: 'Prefeitura de Belo Horizonte — Fazenda',
+    url: 'https://prefeitura.pbh.gov.br/estrutura-de-governo/fazenda/noticias',
+    coletaAutomatica: true,
+    observacao:
+      'Listagem oficial da Secretaria Municipal de Fazenda coletada em HTML, condicionada ao robots.txt e à estabilidade dos seletores.',
   },
   {
     id: 'ibge-cnae',
