@@ -26,7 +26,7 @@ import {
   pareceFiscal,
 } from '../radar/lib/classify.mjs';
 import { idNoticia, indexarEstado, montarCorpoMarkdown, montarArquivoMarkdown } from '../radar/lib/store.mjs';
-import { CATEGORIAS, FORA_DO_ESCOPO, RELEVANCIAS, fontes } from '../radar/sources.config.mjs';
+import { CATEGORIAS, FORA_DO_ESCOPO, RELEVANCIAS, fontes, fontesMonitoradas } from '../radar/sources.config.mjs';
 
 const fonteRss = {
   id: 'teste-rss',
@@ -176,12 +176,13 @@ test('parse: RSS 2.0 com CDATA e categorias', () => {
   assert.match(itens[0]!.publicadoEm ?? '', /^2026-12-08/);
 });
 
-test('fontes: Agência Brasil usa RSS de Economia e permanece identificada como fonte jornalística externa', () => {
+test('fontes: Agência Brasil permanece cadastrada como fonte jornalística, mas só para revisão manual', () => {
   const fonte = fontes.find((item) => item.id === 'agencia-brasil-economia');
   assert.ok(fonte, 'fonte Agência Brasil deve estar cadastrada');
   assert.equal(fonte.tipo, 'rss');
   assert.equal(fonte.url, 'https://agenciabrasil.ebc.com.br/rss/economia/feed.xml');
-  assert.equal(fonte.ativo, true);
+  assert.equal(fonte.ativo, false);
+  assert.equal(fontesMonitoradas.find((item) => item.id === 'agencia-brasil-economia')?.coletaAutomatica, false);
   assert.equal(fonte.naturezaFonte, 'analise_jornalistica');
   assert.equal(fonte.enriquecer, false);
   assert.match(fonte.observacao, /não normativa/i);
@@ -474,12 +475,11 @@ test('Radar público: só entram manchetes com assunto fiscal ou tributário dir
   assert.equal(
     ehNoticiaFiscalTributaria({
       titulo: 'Concilia Contagem: prazo para negociar débitos',
-      categoria: 'Fazenda',
-      categoriaPadrao: 'Legislação municipal',
+      categoria: 'ISSQN',
       resumo: 'Contribuintes podem regularizar débitos de ISSQN e taxas municipais inscritos em dívida ativa.',
     }),
     true,
-    'resumo tributário pode complementar a categoria padrão municipal mesmo quando o portal usa a editoria Fazenda',
+    'resumo tributário só complementa uma categoria tributária específica, como ISSQN',
   );
 
   assert.equal(

@@ -21,7 +21,8 @@ on:
   # permitindo atualizar as fontes sem depender de uma ação manual indisponível.
   # Revisão editorial 2026-12-22: distingue análise jurídica e conteúdo jornalístico.
   # SEO: títulos e descrições do Radar preservam identificadores de atos/versões para evitar colisões entre itens semelhantes.
-  # Editorial: rótulos de conteúdo jornalístico não podem citar ConJur por padrão.
+  # Editorial: fontes jornalísticas/jurídicas externas ficam em acompanhamento manual; coleta automática prioriza fontes oficiais.
+  # Classificação: categorias territoriais genéricas não liberam notícia sem tema fiscal específico.
   # Serialização: valida frontmatter com delimitadores Markdown em linhas reais.
   push:
     branches: [main]

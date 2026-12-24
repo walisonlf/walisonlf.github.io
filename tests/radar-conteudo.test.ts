@@ -4,7 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { SEGMENTOS_AFETADOS, ehNoticiaFiscalTributaria } from '../radar/lib/classify.mjs';
+import { SEGMENTOS_AFETADOS, classificarItem, ehNoticiaFiscalTributaria, itemForaDoRadar } from '../radar/lib/classify.mjs';
+import { fontes } from '../radar/sources.config.mjs';
 
 const ler = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 
@@ -94,6 +95,42 @@ test('Radar público: todas as superfícies usam a mesma trava editorial fiscal'
       categoria: 'Legislação estadual',
     }),
     true,
+  );
+});
+
+test('Radar: categorias territoriais genéricas não liberam notícia administrativa por resumo incidental', () => {
+  for (const categoria of ['Legislação federal', 'Legislação estadual', 'Legislação municipal']) {
+    assert.equal(
+      ehNoticiaFiscalTributaria({
+        titulo: 'Prefeitura abre processo seletivo para cargo de finanças',
+        categoria,
+        resumo: 'A notícia cita arrecadação de tributos e gestão pública, sem criar obrigação fiscal para empresas.',
+      }),
+      false,
+      categoria,
+    );
+  }
+});
+
+test('Radar: pauta municipal tributária específica é classificada como ISSQN e respeita janela própria', () => {
+  const fonte = fontes.find((item) => item.id === 'contagem-fazenda-noticias');
+  assert.ok(fonte, 'fonte de Fazenda de Contagem ausente');
+  const item = {
+    titulo: '“Concilia Contagem”: contribuinte tem até o dia 30/12 para regularizar dívidas',
+    resumoOriginal: 'Contribuintes com débitos de ISSQN e taxas municipais inscritos em dívida ativa têm até 30 de dezembro para regularizar a situação.',
+    categoriaOficial: 'Fazenda',
+    publicadoEm: '2026-12-17T16:59:00.000Z',
+    url: 'https://portal.contagem.mg.gov.br/portal/noticias/0/3/85276/concilia-contagem-contribuinte-tem-ate-o-dia-3012-para-regularizar-dividas',
+  };
+  const categoria = classificarItem(item, fonte).categoria;
+  assert.equal(categoria, 'ISSQN');
+  assert.equal(ehNoticiaFiscalTributaria({ ...item, categoria, resumo: item.resumoOriginal }), true);
+
+  const referencia = Date.parse('2026-12-24T21:00:00.000Z');
+  assert.equal(itemForaDoRadar(item, referencia, 45), null);
+  assert.equal(
+    itemForaDoRadar({ ...item, publicadoEm: '2026-10-30T13:43:00.000Z' }, referencia, 45),
+    'publicação antiga',
   );
 });
 

@@ -58,7 +58,7 @@ const alterados = arquivos.map((arquivo) => {
 const resultado = avaliarTravaPublicacao({
   alterados,
   acervo,
-  fontes: fontes.filter((fonte) => fonte.ativo !== false),
+  fontes,
 });
 
 console.log(

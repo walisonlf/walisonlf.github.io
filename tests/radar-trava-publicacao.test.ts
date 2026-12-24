@@ -5,7 +5,7 @@ import { fontes } from '../radar/sources.config.mjs';
 import { avaliarTravaPublicacao, chaveAto } from '../radar/lib/trava-publicacao.mjs';
 
 const AGORA = Date.parse('2026-12-24T12:00:00.000Z');
-const FONTES_ATIVAS = fontes.filter((fonte) => fonte.ativo !== false);
+const FONTES_CONHECIDAS = fontes;
 
 function itemOficial(sobre: Record<string, unknown> = {}) {
   const campos = {
@@ -60,7 +60,7 @@ function itemExterno(sobre: Record<string, unknown> = {}) {
 }
 
 function avaliar(alterados: unknown[], acervo: unknown[] = alterados) {
-  return avaliarTravaPublicacao({ alterados, acervo, fontes: FONTES_ATIVAS, agora: AGORA });
+  return avaliarTravaPublicacao({ alterados, acervo, fontes: FONTES_CONHECIDAS, agora: AGORA });
 }
 
 test('trava aprova item oficial íntegro', () => {
