@@ -59,3 +59,18 @@ test('mapa: mantém resultado útil quando o visitante não sabe informar o regi
   assert.equal(resultado.frentes.at(0)?.codigo, 'nao-sei');
   assert.ok(resultado.frentes.length >= 2);
 });
+
+
+test('mapa: evita frentes repetidas quando ICMS ou ERP já são a preocupação principal', () => {
+  const icms = gerarMapaPreparacao({ ...base, preocupacao: 'icms-difal', interestadual: 'sim' });
+  const erp = gerarMapaPreparacao({ ...base, preocupacao: 'cadastro-erp', erp: 'nao-revisado' });
+  assert.equal(icms.frentes.filter((item) => /operações estaduais|diferentes estados/i.test(item.titulo)).length, 1);
+  assert.equal(erp.frentes.filter((item) => /cadastro fiscal|prontidão do ERP/i.test(item.titulo)).length, 1);
+});
+
+test('mapa: usa atividade para adaptar a orientação complementar', () => {
+  const servicos = gerarMapaPreparacao({ ...base, atividade: 'servicos' });
+  assert.match(servicos.observacao, /NFS-e/i);
+  const transporte = gerarMapaPreparacao({ ...base, atividade: 'transporte' });
+  assert.match(transporte.observacao, /CT-e\\/MDF-e/i);
+});
