@@ -32,8 +32,12 @@ function lerFrontmatter(texto: string): Record<string, string> {
 
 test('categorias de coleta e categorias públicas do Radar permanecem sincronizadas', () => {
   const publico = ler('src/data/radar.ts');
-  const bloco = publico.match(/export const categoriasRadar = \\[([\\s\\S]*?)\\] as const/)?.[1] ?? '';
-  const categoriasPublicas = [...bloco.matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  const bloco = publico.split('export const categoriasRadar = [')[1]?.split('] as const')[0] ?? '';
+  const categoriasPublicas = bloco
+    .split('\n')
+    .map((linha) => linha.trim())
+    .filter((linha) => linha.startsWith("'") && linha.endsWith("',"))
+    .map((linha) => linha.slice(1, -2));
   assert.deepEqual(categoriasPublicas, CATEGORIAS);
   assert.ok(categoriasPublicas.includes('ISSQN'));
 });
