@@ -60,6 +60,21 @@ test('checklist reforma: respostas parciais geram 50% e atenção moderada', () 
   assert.equal(resultado.pendencias.length, itensReforma.length);
 });
 
+test('checklist reforma: prioridades explicam a pendência e preservam o status', () => {
+  const item = itensReforma[0]!;
+  const resultado = avaliarReforma({ [item.id]: 'pendente' });
+  const prioridade = resultado.prioridades.find((p) => p.id === item.id);
+  assert.ok(prioridade);
+  assert.equal(prioridade.status, 'pendente');
+  assert.equal(prioridade.texto, item.texto);
+  assert.equal(prioridade.detalhe, item.detalhe);
+  assert.ok(
+    resultado.plano.some((etapa) =>
+      etapa.itens.some((linha) => linha.includes('Pendente —') && linha.includes(item.detalhe)),
+    ),
+  );
+});
+
 test('checklist reforma: prioridades começam pelos itens críticos', () => {
   const resultado = avaliarReforma(respostasTodos(itensReforma, 'pendente'));
   assert.equal(resultado.prioridades[0]?.critico, true);
