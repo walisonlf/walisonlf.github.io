@@ -259,48 +259,8 @@ export const fontes = [
       data: '.text-time em',
     },
   },
-  {
-    // SEFAZ do Amazonas: o órgão publicou a URL do RSS em comunicado próprio;
-    // o diagnóstico CI verifica se o endereço legado continua ativo.
-    id: 'sefaz-am-noticias',
-    nome: 'SEFAZ-AM — Notícias',
-    orgao: 'Secretaria de Estado da Fazenda do Amazonas',
-    tipo: 'rss',
-    url: 'https://www.sefaz.am.gov.br/rss',
-    site: 'https://sefaz.am.gov.br/',
-    ativo: true,
-    categoriaPadrao: 'Legislação estadual',
-    exigirTermoFiscal: true,
-    maxItens: 20,
-    enriquecer: false,
-    respeitarRobots: true,
-    observacao:
-      'Feed RSS indicado em publicação oficial da SEFAZ-AM; coleta limitada por filtro fiscal e condicionada à validação automática de acesso e formato.',
-  },
-  {
-    // SEFAZ-ES: listagem oficial de notícias do órgão.
-    id: 'sefaz-es-noticias',
-    nome: 'SEFAZ-ES — Notícias',
-    orgao: 'Secretaria de Estado da Fazenda do Espírito Santo',
-    tipo: 'html',
-    url: 'https://sefaz.es.gov.br/Noticias',
-    site: 'https://sefaz.es.gov.br/Noticias',
-    ativo: true,
-    categoriaPadrao: 'Legislação estadual',
-    exigirTermoFiscal: true,
-    maxItens: 20,
-    enriquecer: false,
-    respeitarRobots: true,
-    observacao:
-      'Listagem oficial da SEFAZ-ES; coleta HTML sujeita à validação de robots.txt, seletores e teste automático das fontes.',
-    seletores: {
-      item: 'article, .noticia, .news-item, .item-list li',
-      titulo: 'h2 a, h3 a, h4 a, .title a, .titulo a, a',
-      link: 'h2 a, h3 a, h4 a, .title a, .titulo a, a',
-      data: 'time, .date, .data, .published',
-      resumo: 'p',
-    },
-  },
+
+
   {
     // Prefeitura de Contagem: RSS próprio da categoria Fazenda.
     id: 'contagem-fazenda-noticias',
@@ -318,30 +278,7 @@ export const fontes = [
     observacao:
       'RSS oficial vinculado à categoria Fazenda do portal de notícias de Contagem; resumo e título passam pelo filtro fiscal estrito.',
   },
-  {
-    // Prefeitura de Belo Horizonte: página própria da Secretaria Municipal de Fazenda.
-    id: 'pbh-fazenda-noticias',
-    nome: 'Prefeitura de Belo Horizonte — Fazenda',
-    orgao: 'Secretaria Municipal de Fazenda de Belo Horizonte',
-    tipo: 'html',
-    url: 'https://prefeitura.pbh.gov.br/estrutura-de-governo/fazenda/noticias',
-    site: 'https://prefeitura.pbh.gov.br/estrutura-de-governo/fazenda/noticias',
-    ativo: true,
-    categoriaPadrao: 'Legislação municipal',
-    exigirTermoFiscal: true,
-    maxItens: 20,
-    enriquecer: false,
-    respeitarRobots: true,
-    observacao:
-      'Página oficial de notícias da Fazenda de Belo Horizonte; coleta HTML condicionada à validação de robots.txt, seletores e teste automático das fontes.',
-    seletores: {
-      item: '.views-row',
-      titulo: '.views-field-title a',
-      link: '.views-field-title a',
-      data: '.date-display-single, time',
-      resumo: '.views-field-body .field-content, .views-field-body p',
-    },
-  },
+
   {
     // Fonte jornalística de contexto. O feed não é normativo e nunca confirma
     // obrigação tributária por si só; atos e decisões devem ser checados no órgão competente.
@@ -526,22 +463,8 @@ export const fontesMonitoradas = [
     coletaAutomatica: true,
     observacao: 'Listagem oficial de notícias coletada automaticamente (HTML), filtrada por termo fiscal.',
   },
-  {
-    id: 'sefaz-am-noticias',
-    nome: 'SEFAZ-AM — Notícias',
-    url: 'https://sefaz.am.gov.br/',
-    coletaAutomatica: true,
-    observacao:
-      'RSS histórico indicado pela própria SEFAZ-AM; a disponibilidade atual é acompanhada pelo diagnóstico de fontes.',
-  },
-  {
-    id: 'sefaz-es-noticias',
-    nome: 'SEFAZ-ES — Notícias',
-    url: 'https://sefaz.es.gov.br/Noticias',
-    coletaAutomatica: true,
-    observacao:
-      'Listagem oficial de notícias coletada em HTML, condicionada ao robots.txt e à estabilidade dos seletores.',
-  },
+
+
   {
     id: 'contagem-fazenda-noticias',
     nome: 'Prefeitura de Contagem — Fazenda',
@@ -550,14 +473,7 @@ export const fontesMonitoradas = [
     observacao:
       'RSS oficial da categoria Fazenda do portal de notícias; filtro fiscal estrito aplicado aos itens.',
   },
-  {
-    id: 'pbh-fazenda-noticias',
-    nome: 'Prefeitura de Belo Horizonte — Fazenda',
-    url: 'https://prefeitura.pbh.gov.br/estrutura-de-governo/fazenda/noticias',
-    coletaAutomatica: true,
-    observacao:
-      'Listagem oficial da Secretaria Municipal de Fazenda coletada em HTML, condicionada ao robots.txt e à estabilidade dos seletores.',
-  },
+
   {
     id: 'ibge-cnae',
     nome: 'IBGE — CNAE (API pública)',
