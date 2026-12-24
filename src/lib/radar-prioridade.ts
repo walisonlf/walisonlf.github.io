@@ -1,22 +1,24 @@
-import {
-  naturezaConteudoDaNoticia,
-  statusVerificacaoDaNoticia,
-  type NaturezaConteudoRadar,
-  type NaturezaFonteRadar,
-  type StatusVerificacaoRadar,
-  type VerificacaoRadar,
-} from '../data/radar.ts';
+type NaturezaFonte = 'oficial' | 'analise_juridica' | 'analise_jornalistica';
+type NaturezaConteudo = 'norma' | 'noticia' | 'proposta' | 'analise';
+type StatusVerificacao =
+  | 'fonte_original_localizada'
+  | 'confirmada_fonte_oficial'
+  | 'analise_jornalistica_juridica'
+  | 'interpretacao_preliminar'
+  | 'aguardando_confirmacao';
 
 export interface EntradaTriagemRadar {
   categoria: string;
   titulo?: string;
   resumo?: string;
   resumoOficial?: string;
-  naturezaFonte?: NaturezaFonteRadar;
-  naturezaConteudo?: NaturezaConteudoRadar;
-  statusVerificacao?: StatusVerificacaoRadar;
+  naturezaFonte?: NaturezaFonte;
+  naturezaConteudo?: NaturezaConteudo;
+  statusVerificacao?: StatusVerificacao;
   verificado?: boolean;
-  iaVerificacao?: VerificacaoRadar;
+  iaVerificacao?: 'confirmada' | 'parcial' | 'nao_verificada';
+  origemResumo?: 'automatico' | 'ia';
+  url?: string;
   prazo?: string | null;
   acaoSugerida?: string;
 }
@@ -128,6 +130,28 @@ const FOCO_PADRAO: FocoCategoria = {
   passo: 'Identifique o estabelecimento, a atividade, o regime e a operação alcançada; confirme vigência e exceções na publicação original.',
 };
 
+const REGEX_PROPOSTA =
+  /projeto de lei|\bplp?\s*n?[ºo.]?\s*\d|\bpec\s*n?[ºo.]?\s*\d|proposta de emenda|anteprojeto|minuta|consulta p[uú]blica|em tramita[cç][aã]o|segue para (o senado|a c[aâ]mara|san[cç][aã]o)|vai [aà] san[cç][aã]o|aprovado (na c[aâ]mara|no senado|em comiss[aã]o)|comiss[aã]o aprova|c[aâ]mara aprova|senado aprova|proposta (prev[eê]|reserva|dispensa|altera|cria|institui)/i;
+
+function naturezaDoConteudo(item: EntradaTriagemRadar): NaturezaConteudo {
+  if (item.naturezaConteudo) return item.naturezaConteudo;
+  if ((item.naturezaFonte ?? 'oficial') !== 'oficial') return 'analise';
+  return REGEX_PROPOSTA.test(item.titulo ?? '') ? 'proposta' : 'noticia';
+}
+
+function statusDaVerificacao(item: EntradaTriagemRadar): StatusVerificacao {
+  if (item.statusVerificacao) return item.statusVerificacao;
+  if (naturezaDoConteudo(item) === 'proposta') return 'aguardando_confirmacao';
+  if ((item.naturezaFonte ?? 'oficial') !== 'oficial') return 'analise_jornalistica_juridica';
+  if (item.verificado === true && item.iaVerificacao === 'confirmada') {
+    return 'confirmada_fonte_oficial';
+  }
+  if (item.origemResumo === 'ia' && item.iaVerificacao !== 'confirmada') {
+    return 'interpretacao_preliminar';
+  }
+  return item.url ? 'fonte_original_localizada' : 'aguardando_confirmacao';
+}
+
 /**
  * Converte metadados estruturados da notícia em uma fila de verificação prática.
  * A função não calcula tributos nem presume aplicabilidade a uma empresa específica.
@@ -135,8 +159,8 @@ const FOCO_PADRAO: FocoCategoria = {
  */
 export function avaliarPrioridadeEmpresarial(item: EntradaTriagemRadar): TriagemRadar {
   const foco = FOCO_CATEGORIA[item.categoria] ?? FOCO_PADRAO;
-  const natureza = naturezaConteudoDaNoticia(item);
-  const status = statusVerificacaoDaNoticia(item);
+  const natureza = naturezaDoConteudo(item);
+  const status = statusDaVerificacao(item);
 
   if (item.naturezaFonte && item.naturezaFonte !== 'oficial') {
     return {
