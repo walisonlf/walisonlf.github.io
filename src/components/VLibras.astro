@@ -102,7 +102,7 @@
 <script>
   // Mesmo cuidado do WhatsApp flutuante: sobre planos/preço, sai da frente.
   const vlibrasBtn = document.querySelector('[data-vlibras-acionador]');
-  const alvosPreco = document.querySelectorAll('#planos, .planos-home, .pagamento-pix');
+  const alvosPreco = document.querySelectorAll('#planos, .planos-home, .pagamento-pix, .home-hero-clean__acoes');
   if (vlibrasBtn && alvosPreco.length && 'IntersectionObserver' in window) {
     const vis = new Set();
     const obs = new IntersectionObserver((entradas) => {
