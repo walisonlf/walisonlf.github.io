@@ -8,6 +8,7 @@ import {
   filtrosComPreferencias,
   parsePreferenciasMeuRadar,
   parseSalvos,
+  parametroFiltroPublicoRadar,
   pontuarRelacionada,
   selecionarRelacionadas,
   serializarPreferenciasMeuRadar,
@@ -54,6 +55,15 @@ test('filtros: combina categoria, relevância, busca, afetado, regime, prazo e a
   assert.equal(correspondeFiltros(itemBase, { exigeAcao: true }, AGORA), true);
   assert.equal(correspondeFiltros({ ...itemBase, prazo: false, acao: false }, { comPrazo: true }, AGORA), false);
   assert.equal(correspondeFiltros({ ...itemBase, prazo: false, acao: false }, { exigeAcao: true }, AGORA), false);
+});
+
+test('links por público encaminham regimes e enquadramentos ao filtro correto', () => {
+  assert.equal(parametroFiltroPublicoRadar('MEI'), 'regime');
+  assert.equal(parametroFiltroPublicoRadar('Simples Nacional'), 'regime');
+  assert.equal(parametroFiltroPublicoRadar('Lucro Presumido'), 'regime');
+  assert.equal(parametroFiltroPublicoRadar('Lucro Real'), 'regime');
+  assert.equal(parametroFiltroPublicoRadar('Indústria'), 'afetado');
+  assert.equal(parametroFiltroPublicoRadar('Serviços'), 'afetado');
 });
 
 test('filtros: período e salvos respeitam data e lista local', () => {

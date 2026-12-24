@@ -16,6 +16,7 @@ import {
   fontesMonitoradas,
   relevanciasRadar,
   segmentosAfetados,
+  segmentosOperacionais,
   segmentoSlug,
   statusAtualizacao,
   statusRadar,
@@ -274,10 +275,10 @@ const jsonLd = {
             </select>
           </div>
           <div class="field">
-            <label for="radar-afetado">Público afetado</label>
+            <label for="radar-afetado">Atividade / operação</label>
             <select class="select" id="radar-afetado" data-afetado-radar>
-              <option value="">Todos os públicos</option>
-              {segmentosAfetados.map((segmento) => (
+              <option value="">Todas as atividades</option>
+              {segmentosOperacionais.map((segmento) => (
                 <option value={segmento} data-slug={segmentoSlug(segmento)}>
                   {segmento}
                 </option>
@@ -285,10 +286,12 @@ const jsonLd = {
             </select>
           </div>
           <div class="field">
-            <label for="radar-regime">Regime tributário</label>
+            <label for="radar-regime">Regime / enquadramento</label>
             <select class="select" id="radar-regime" data-regime-radar>
-              <option value="">Todos os regimes</option>
-              {REGIMES_TRIBUTARIOS.map((regime) => <option value={regime}>{regime}</option>)}
+              <option value="">Todos os regimes / enquadramentos</option>
+              {REGIMES_TRIBUTARIOS.map((regime) => (
+                <option value={regime} data-slug={segmentoSlug(regime)}>{regime}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -1268,6 +1271,13 @@ const jsonLd = {
         (o) => o.dataset.slug === afetado || o.value === afetado,
       );
       if (opcao) selectAfetado.value = opcao.value;
+    }
+    const regime = params.get('regime');
+    if (regime && selectRegime) {
+      const opcao = Array.from(selectRegime.options).find(
+        (o) => o.dataset.slug === regime || o.value === regime,
+      );
+      if (opcao) selectRegime.value = opcao.value;
     }
     const categoria = params.get('categoria');
     if (categoria && selectCategoria) {

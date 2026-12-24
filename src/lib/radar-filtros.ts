@@ -16,6 +16,11 @@ export const REGIMES_TRIBUTARIOS = [
 
 export const PERIODOS_PERMITIDOS = [0, 7, 30, 90, 365] as const;
 
+/** Define se um público deve abrir o filtro de regime/enquadramento ou de atividade. */
+export function parametroFiltroPublicoRadar(valor: string): 'regime' | 'afetado' {
+  return (REGIMES_TRIBUTARIOS as readonly string[]).includes(valor) ? 'regime' : 'afetado';
+}
+
 export const NATUREZAS_RADAR = ['oficiais', 'analises', 'todas'] as const;
 export type FiltroNaturezaRadar = (typeof NATUREZAS_RADAR)[number];
 
