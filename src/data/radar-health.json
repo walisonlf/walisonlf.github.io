@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-24T00:30:57.257Z",
+  "checkedAt": "2026-12-24T15:46:31.495Z",
   "status": "saudavel",
   "fontesAtivas": 11,
   "fontesOficiaisDisponiveis": 9,
@@ -24,8 +24,8 @@
       "id": "cgibs-atos-conjuntos",
       "naturezaFonte": "oficial",
       "ok": true,
-      "itens": 23,
-      "itensComData": 23
+      "itens": 27,
+      "itensComData": 27
     },
     {
       "id": "cgibs-atos-tecnicos",
