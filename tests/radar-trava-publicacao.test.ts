@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { fontes } from '../radar/sources.config.mjs';
-import { avaliarTravaPublicacao, chaveAto } from '../radar/lib/trava-publicacao.mjs';
+import { avaliarTravaPublicacao, chaveAto, encontrarAtoPosterior } from '../radar/lib/trava-publicacao.mjs';
 
 const AGORA = Date.parse('2026-12-24T12:00:00.000Z');
 const FONTES_CONHECIDAS = fontes;
@@ -146,6 +146,20 @@ test('trava barra duplicado e item superado por ato posterior', () => {
   posterior.corpo = `**Fonte oficial:** [CGIBS](${posterior.campos.url})`;
   posterior.arquivo = 'src/content/news/2026-12-23-ato-21-posterior.md';
   assert.match(avaliar([antigo], [antigo, posterior]).motivos.join(' '), /superado/);
+});
+
+test('coletor e trava ignoram ato antigo quando o mesmo ato tem publicação posterior', () => {
+  const antigo = {
+    titulo: 'ATO CONJUNTO RFB/CGIBS Nº 7, DE 11 DE NOVEMBRO DE 2026',
+    publicadoEm: '2026-11-11T03:00:00.000Z',
+  };
+  const posterior = {
+    arquivo: 'src/content/news/2026-11-13-atualizacao-ato-7.md',
+    titulo: 'CGNFS-e informa: Ato Conjunto RFB/CGIBS nº 7/2026 atualiza o cronograma de obrigatoriedade da NFS-e para IBS e CBS',
+    publicadoEm: '2026-11-13T03:00:00.000Z',
+  };
+  assert.equal(encontrarAtoPosterior(antigo, [posterior]), posterior);
+  assert.equal(encontrarAtoPosterior(posterior, [antigo]), null);
 });
 
 test('chaveAto distingue atos de números diferentes', () => {

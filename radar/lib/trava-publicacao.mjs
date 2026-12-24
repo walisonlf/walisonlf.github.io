@@ -69,6 +69,26 @@ export function chaveAto(titulo) {
   return achado ? `${achado[1]} ${achado[2]}` : null;
 }
 
+/**
+ * Localiza publicação posterior do mesmo ato no acervo.
+ * Usado tanto pela trava quanto pelo coletor para não propor ato já superado.
+ */
+export function encontrarAtoPosterior(item, existentes = []) {
+  const ato = chaveAto(item?.titulo ?? '');
+  const publicado = Date.parse(item?.publicadoEm ?? '');
+  if (!ato || !Number.isFinite(publicado)) return null;
+
+  return existentes.find((outro) => {
+    if (item?.arquivo && outro.arquivo === item.arquivo) return false;
+    const outroPublicado = Date.parse(outro.publicadoEm ?? outro.campos?.publicadoEm ?? '');
+    return (
+      chaveAto(outro.titulo ?? outro.campos?.titulo ?? '') === ato &&
+      Number.isFinite(outroPublicado) &&
+      outroPublicado > publicado
+    );
+  }) ?? null;
+}
+
 function avaliarItem(item, { fontesPorId, existentes, agora }) {
   const motivos = [];
   const { arquivo, campos, corpo } = item;
@@ -172,6 +192,14 @@ function avaliarItem(item, { fontesPorId, existentes, agora }) {
   const urlCanonica = campos.url ? canonizarUrl(campos.url) : '';
   const chave = chaveTitulo(campos.titulo ?? '');
   const ato = chaveAto(campos.titulo ?? '');
+  const posterior = encontrarAtoPosterior(
+    { titulo: campos.titulo, publicadoEm: campos.publicadoEm, arquivo },
+    existentes.map((outro) => ({ arquivo: outro.arquivo, titulo: outro.campos?.titulo, publicadoEm: outro.campos?.publicadoEm })),
+  );
+  if (posterior) {
+    falhar(`superado por publicação posterior do mesmo ato (${posterior.arquivo})`);
+  }
+
   for (const outro of existentes) {
     if (outro.arquivo === arquivo) continue;
     const o = outro.campos;
@@ -187,13 +215,6 @@ function avaliarItem(item, { fontesPorId, existentes, agora }) {
     ) {
       falhar(`duplicado de ${outro.arquivo}`);
       break;
-    }
-    if (ato && chaveAto(o.titulo ?? '') === ato) {
-      const outroPublicado = Date.parse(o.publicadoEm ?? '');
-      if (Number.isFinite(publicado) && Number.isFinite(outroPublicado) && outroPublicado > publicado) {
-        falhar(`superado por publicação posterior do mesmo ato (${outro.arquivo})`);
-        break;
-      }
     }
   }
 
