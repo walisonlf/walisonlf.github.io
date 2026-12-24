@@ -72,5 +72,5 @@ test('mapa: usa atividade para adaptar a orientação complementar', () => {
   const servicos = gerarMapaPreparacao({ ...base, atividade: 'servicos' });
   assert.match(servicos.observacao, /NFS-e/i);
   const transporte = gerarMapaPreparacao({ ...base, atividade: 'transporte' });
-  assert.match(transporte.observacao, /CT-e\\/MDF-e/i);
+  assert.match(transporte.observacao, /CT-e.*MDF-e/i);
 });
