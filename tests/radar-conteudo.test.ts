@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 import { SEGMENTOS_AFETADOS, classificarItem, ehNoticiaFiscalTributaria, itemForaDoRadar } from '../radar/lib/classify.mjs';
 import { CATEGORIAS, fontes } from '../radar/sources.config.mjs';
-import { categoriasRadar } from '../src/data/radar.ts';
 
 const ler = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 
@@ -32,8 +31,11 @@ function lerFrontmatter(texto: string): Record<string, string> {
 }
 
 test('categorias de coleta e categorias públicas do Radar permanecem sincronizadas', () => {
-  assert.deepEqual([...categoriasRadar], CATEGORIAS);
-  assert.ok(categoriasRadar.includes('ISSQN'));
+  const publico = ler('src/data/radar.ts');
+  const bloco = publico.match(/export const categoriasRadar = \\[([\\s\\S]*?)\\] as const/)?.[1] ?? '';
+  const categoriasPublicas = [...bloco.matchAll(/'([^']+)'/g)].map((match) => match[1]);
+  assert.deepEqual(categoriasPublicas, CATEGORIAS);
+  assert.ok(categoriasPublicas.includes('ISSQN'));
 });
 
 test('conteúdo: notícias do acervo respeitam as regras de verificação e vocabulário', () => {
