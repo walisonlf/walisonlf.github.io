@@ -12,6 +12,7 @@ export const categoriasRadar = [
   'CBS',
   'Split Payment',
   'ICMS',
+  'ISSQN',
   'ICMS-ST',
   'DIFAL',
   'PIS/COFINS',
