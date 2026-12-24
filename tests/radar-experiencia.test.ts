@@ -18,6 +18,7 @@ import {
   type NoticiaRelacionavel,
 } from '../src/lib/radar-filtros.ts';
 import { escaparXml, gerarRss, limparSinopseFeed } from '../src/lib/radar-rss.ts';
+import { avaliarPrioridadeEmpresarial } from '../src/lib/radar-prioridade.ts';
 
 const AGORA = Date.parse('2026-12-15T12:00:00Z');
 
@@ -31,6 +32,62 @@ const itemBase: ItemRadarFiltravel = {
   prazo: true,
   acao: true,
 };
+
+test('triagem empresarial: não transforma análise externa ou proposta em obrigação', () => {
+  const analise = avaliarPrioridadeEmpresarial({
+    categoria: 'IBS',
+    naturezaFonte: 'analise_juridica',
+    naturezaConteudo: 'analise',
+  });
+  assert.equal(analise.nivel, 'contexto');
+  assert.match(analise.primeiroPasso, /fonte oficial/i);
+
+  const proposta = avaliarPrioridadeEmpresarial({
+    categoria: 'Split Payment',
+    naturezaFonte: 'oficial',
+    naturezaConteudo: 'proposta',
+    statusVerificacao: 'confirmada_fonte_oficial',
+  });
+  assert.equal(proposta.nivel, 'contexto');
+  assert.equal(proposta.rotulo, 'Monitorar tramitação');
+  assert.match(proposta.primeiroPasso, /não altere a operação/i);
+});
+
+test('triagem empresarial: exige confirmação antes de recomendar ação operacional', () => {
+  const pendente = avaliarPrioridadeEmpresarial({
+    categoria: 'NF-e',
+    naturezaFonte: 'oficial',
+    statusVerificacao: 'fonte_original_localizada',
+    prazo: 'Prazo citado no ato',
+    acaoSugerida: 'Atualizar o cadastro fiscal.',
+  });
+  assert.equal(pendente.nivel, 'validar');
+  assert.equal(pendente.rotulo, 'Confirmar antes de agir');
+  assert.match(pendente.primeiroPasso, /não altere/i);
+});
+
+test('triagem empresarial: prioriza prazo confirmado e mapeia problema por categoria', () => {
+  const prazo = avaliarPrioridadeEmpresarial({
+    categoria: 'NFS-e',
+    naturezaFonte: 'oficial',
+    naturezaConteudo: 'norma',
+    statusVerificacao: 'confirmada_fonte_oficial',
+    prazo: '1º de março de 2027',
+  });
+  assert.equal(prazo.nivel, 'prioritario');
+  assert.equal(prazo.rotulo, 'Prioridade: conferir prazo');
+  assert.match(prazo.problema, /ISS e integração/i);
+  assert.match(prazo.primeiroPasso, /prazo citado/i);
+
+  const operacional = avaliarPrioridadeEmpresarial({
+    categoria: 'Split Payment',
+    naturezaFonte: 'oficial',
+    naturezaConteudo: 'norma',
+    statusVerificacao: 'confirmada_fonte_oficial',
+  });
+  assert.equal(operacional.nivel, 'planejar');
+  assert.match(operacional.problema, /fluxo de caixa/i);
+});
 
 test('filtros: combina categoria, relevância, busca, afetado, regime, prazo e ação', () => {
   assert.equal(correspondeFiltros(itemBase, {}, AGORA), true);

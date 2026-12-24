@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import { formatarData } from '../lib/format';
+import { avaliarPrioridadeEmpresarial } from '../lib/radar-prioridade';
 import {
   categoriaSlug,
   descricaoStatusVerificacao,
@@ -42,6 +43,8 @@ const {
 } = noticia.data;
 const id = noticia.id;
 const statusVerificacao = statusVerificacaoDaNoticia(noticia.data);
+const triagem = avaliarPrioridadeEmpresarial(noticia.data);
+const classeTriagem = triagem.nivel === 'prioritario' ? 'badge--gold' : triagem.nivel === 'validar' ? 'badge--warn' : triagem.nivel === 'contexto' ? 'badge--info' : 'badge--navy';
 const natureza = naturezaFonte ?? 'oficial';
 const ehAnalise = natureza !== 'oficial';
 const rotuloNaturezaCard = rotuloNaturezaFonte[natureza];
@@ -165,6 +168,13 @@ const busca = [
     <p class="news-card__afetados">
       <Icon name="users" size={14} />
       <span>Afeta: {quemAfetado.join(' · ')}</span>
+    </p>
+  )}
+
+  {!compacto && (
+    <p class="news-card__triagem">
+      <span class:list={['badge', classeTriagem]}>{triagem.rotulo}</span>
+      <strong> Primeiro passo:</strong> {triagem.primeiroPasso.slice(0, 175)}{triagem.primeiroPasso.length > 175 ? '…' : ''}
     </p>
   )}
 
@@ -296,6 +306,18 @@ const busca = [
 
   .news-card__impacto strong {
     color: var(--navy-900);
+  }
+
+  .news-card__triagem {
+    margin: 0;
+    color: var(--ink-600);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .news-card__triagem .badge {
+    margin-right: 0.3rem;
+    vertical-align: middle;
   }
 
   .news-card__acao,
