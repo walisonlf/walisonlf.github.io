@@ -1,6 +1,6 @@
 # Fontes públicas consultadas — status de verificação
 
-Verificação de canais feita em 22/12/2026, custo zero, sem API paga e sem
+Verificação e ampliação de canais em 24/12/2026, custo zero, sem API paga e sem
 dado pessoal. Escopo estrito: só fontes que servem diretamente à
 inteligência fiscal, à Reforma Tributária, às obrigações, ao ERP fiscal ou
 à consultoria fiscal; coleta automática sempre filtrada por termo fiscal. A lista pública fica em `/fontes-consultadas/`; a configuração
@@ -16,6 +16,10 @@ do coletor fica em `radar/sources.config.mjs` e o espelho de exibição em
 | Portal Nacional da NFS-e | API oficial do portal (Plone) | Notícia oficial | Já existia; ativo |
 | Agência Senado | `https://www12.senado.leg.br/noticias/rss.xml` | Notícia oficial; tramitação = proposta | **Novo**; feed ativo confirmado por índice público de feeds, filtro por termo fiscal, robots respeitado |
 | SEFAZ-MG | `https://www.fazenda.mg.gov.br/noticias/` (HTML) | Notícia oficial estadual | **Novo**; página 200 e seletores conferidos, robots.txt 404 (sem restrição publicada), filtro por termo fiscal |
+| SEFAZ-ES | `https://sefaz.es.gov.br/Noticias` (HTML) | Notícia oficial estadual | **Novo**; listagem oficial localizada; seletores e robots em validação automática |
+| SEFAZ-AM | `https://www.sefaz.am.gov.br/rss` (RSS) | Notícia oficial estadual | **Novo candidato**; URL RSS mencionada em publicação oficial; endereço atual em validação automática |
+| Prefeitura de Contagem — Fazenda | `https://portal.contagem.mg.gov.br/portal/rss/22` (RSS) | Notícia oficial municipal | **Novo**; link RSS da categoria Fazenda identificado no portal; acesso/formato em validação automática |
+| Prefeitura de Belo Horizonte — Fazenda | página de notícias (HTML) | Notícia oficial municipal | **Novo**; listagem oficial identificada; seletores e robots em validação automática |
 | Agência Brasil — Economia | RSS | Jornalismo complementar | Já existia; sinal de pauta, nunca fato sem conferência oficial |
 | ConJur — Tributário | RSS da seção | Análise jurídica complementar | Já existia; idem |
 
@@ -32,7 +36,7 @@ do coletor fica em `radar/sources.config.mjs` e o espelho de exibição em
 | Senado — Dados Abertos | Consulta de matérias | API pública oficial; consulta editorial de proposta/tramitação |
 | STF — Notícias | Decisão | Feed oficial existe, mas o portal respondeu 403 à verificação; não forçar coleta |
 | IBGE — CNAE | Consulta de atividade | API pública oficial já usada na ferramenta Consulta CNAE; sem CNPJ nem dado pessoal |
-| NF-e / CT-e / Simples Nacional / SEFAZ (UFs) | Notas técnicas e atos | Já monitorados editorialmente |
+| NF-e / CT-e / Simples Nacional / demais SEFAZ (UFs) | Notas técnicas e atos | Conferência editorial até validação de cada feed ou página estadual |
 
 ## Natureza do conteúdo e verificação
 
