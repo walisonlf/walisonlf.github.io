@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 
-import { fontes, CATEGORIAS, RELEVANCIAS } from '../radar/sources.config.mjs';
+import { fontes, fontesMonitoradas, CATEGORIAS, RELEVANCIAS } from '../radar/sources.config.mjs';
 import { limparRodapeWordPress } from '../radar/lib/limpeza-fonte.mjs';
 import { parseFeed } from '../radar/lib/parse.mjs';
 import { classificarItem, sugerirSegmentos } from '../radar/lib/classify.mjs';
@@ -57,13 +57,16 @@ const ORIGINAIS = [
   'nfse-noticias',
 ];
 
-test('conjur: config preserva as 7 fontes atuais e adiciona só o feed oficial do Tributário', () => {
+test('conjur: feed permanece cadastrado, mas fora da coleta automática até revisão humana', () => {
   const ids = fontes.map((fonte) => fonte.id);
   for (const id of ORIGINAIS) assert.ok(ids.includes(id), `fonte preservada ausente: ${id}`);
   assert.ok(FONTE_CONJUR, 'fonte conjur-tributario ausente');
   assert.equal(FONTE_CONJUR.url, 'https://www.conjur.com.br/secao/tributario/feed/');
   assert.equal(FONTE_CONJUR.tipo, 'rss');
-  assert.equal(FONTE_CONJUR.ativo, true);
+  assert.equal(FONTE_CONJUR.ativo, false);
+  assert.equal(fontes.find((fonte) => fonte.id === 'agencia-brasil-economia')?.ativo, false);
+  assert.equal(fontesMonitoradas.find((fonte) => fonte.id === 'conjur')?.coletaAutomatica, false);
+  assert.equal(fontesMonitoradas.find((fonte) => fonte.id === 'agencia-brasil-economia')?.coletaAutomatica, false);
   assert.equal(FONTE_CONJUR.naturezaFonte, 'analise_juridica');
   assert.equal(FONTE_CONJUR.enriquecer, false, 'não deve baixar a página do artigo');
   assert.equal(FONTE_CONJUR.respeitarRobots, true);
