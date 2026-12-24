@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-24T00:00:00.000Z",
+  "atualizadoEm": "2026-12-24T01:28:05.197Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -1071,6 +1071,26 @@
       "publicadoEm": "2026-12-17T14:00:00.000Z",
       "primeiraColeta": "2026-12-24T00:00:00.000Z",
       "arquivo": "src/content/news/2026-12-17-sef-mg-automatiza-autorizacao-para-facilitar-pagamento-do-icms-st-8d98f17d.md"
+    },
+    "2026-12-23-comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-so-a90f7015": {
+      "url": "https://www.cgibs.gov.br/comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria",
+      "urlCanonica": "https://www.cgibs.gov.br/comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria",
+      "chaveTitulo": "comite gestor do ibs e receita federal emitem comunicado conjunto sobre adiamento da reforma tributaria",
+      "titulo": "Comunicado conjunto define início da incidência da CBS, do IBS e do Imposto Seletivo em março de 2027",
+      "fonteId": "cgibs-noticias",
+      "publicadoEm": "2026-12-23T18:10:00.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-23-comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-so-a90f7015.md"
+    },
+    "2026-12-23-implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-b6833ea3": {
+      "url": "https://www.gov.br/nfse/pt-br/noticias/implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-reforma-tributaria-do-consumo",
+      "urlCanonica": "https://www.gov.br/nfse/pt-br/noticias/implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-reforma-tributaria-do-consumo",
+      "chaveTitulo": "implantacao do emissor nacional web para os novos fatos geradores da reforma tributaria do consumo",
+      "titulo": "Emissor Nacional Web da NFS-e passa a disponibilizar quatro novos grupos de operações",
+      "fonteId": "nfse-noticias",
+      "publicadoEm": "2026-12-23T22:56:09.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-23-implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-b6833ea3.md"
     }
   }
 }
