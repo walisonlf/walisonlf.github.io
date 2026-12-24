@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Icon from './Icon.astro';
 import { formatarData } from '../lib/format';
+import { ehNoticiaFiscalTributaria } from '../../radar/lib/classify.mjs';
 
 // Notícia é importante: a home mostra as notícias fiscais mais recentes em
 // carrossel horizontal (sem autoplay): desktop 3 por vez com setas, celular
@@ -17,6 +18,7 @@ const pesoData = (n: Awaited<ReturnType<typeof getCollection<'noticias'>>>[numbe
     : 0) -
   (SUPERADO.test(n.data.titulo ?? '') ? 10 * 24 * 60 * 60 * 1000 : 0);
 const noticias = (await getCollection('noticias'))
+  .filter((noticia) => ehNoticiaFiscalTributaria(noticia.data))
   .sort((a, b) => pesoData(b) - pesoData(a))
   .slice(0, 6);
 const resumoCurto = (texto?: string) => {
