@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-24T00:00:00.000Z",
+  "atualizadoEm": "2026-12-24T01:28:05.197Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -1071,6 +1071,116 @@
       "publicadoEm": "2026-12-17T14:00:00.000Z",
       "primeiraColeta": "2026-12-24T00:00:00.000Z",
       "arquivo": "src/content/news/2026-12-17-sef-mg-automatiza-autorizacao-para-facilitar-pagamento-do-icms-st-8d98f17d.md"
+    },
+    "2026-12-23-comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-so-a90f7015": {
+      "url": "https://www.cgibs.gov.br/comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria",
+      "urlCanonica": "https://www.cgibs.gov.br/comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria",
+      "chaveTitulo": "comite gestor do ibs e receita federal emitem comunicado conjunto sobre adiamento da reforma tributaria",
+      "titulo": "Comitê Gestor do IBS e Receita Federal emitem comunicado conjunto sobre adiamento da Reforma Tributária",
+      "fonteId": "cgibs-noticias",
+      "publicadoEm": "2026-12-23T18:10:00.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-23-comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-so-a90f7015.md"
+    },
+    "2026-12-23-implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-b6833ea3": {
+      "url": "https://www.gov.br/nfse/pt-br/noticias/implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-reforma-tributaria-do-consumo",
+      "urlCanonica": "https://www.gov.br/nfse/pt-br/noticias/implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-reforma-tributaria-do-consumo",
+      "chaveTitulo": "implantacao do emissor nacional web para os novos fatos geradores da reforma tributaria do consumo",
+      "titulo": "Implantação do Emissor Nacional Web para os Novos Fatos Geradores da Reforma Tributária do Consumo",
+      "fonteId": "nfse-noticias",
+      "publicadoEm": "2026-12-23T22:56:09.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-23-implantacao-do-emissor-nacional-web-para-os-novos-fatos-geradores-da-b6833ea3.md"
+    },
+    "2026-12-23-credito-suplementar-preve-r-3-15-milhoes-para-acoes-em-bacias-hidrog-65183c51": {
+      "url": "https://www12.senado.leg.br/noticias/materias/2026/12/23/credito-suplementar-preve-r-3-15-milhoes-para-acoes-em-bacias-hidrograficas",
+      "urlCanonica": "https://www12.senado.leg.br/noticias/materias/2026/12/23/credito-suplementar-preve-r-3-15-milhoes-para-acoes-em-bacias-hidrograficas",
+      "chaveTitulo": "credito suplementar preve r 3 15 milhoes para acoes em bacias hidrograficas",
+      "titulo": "Crédito suplementar prevê R$ 3,15 milhões para ações em bacias hidrográficas",
+      "fonteId": "senado-noticias",
+      "publicadoEm": "2026-12-23T20:06:48.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-23-credito-suplementar-preve-r-3-15-milhoes-para-acoes-em-bacias-hidrog-65183c51.md"
+    },
+    "2026-12-23-pensao-a-filho-com-deficiencia-que-trabalha-pode-ser-deduzida-do-ir-df6d716d": {
+      "url": "https://conjur.com.br/2026-dez-23/e-dedutivel-do-ir-pensao-a-filho-pcd-maior-de-21-anos-capacitado-ao-trabalho/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-23/e-dedutivel-do-ir-pensao-a-filho-pcd-maior-de-21-anos-capacitado-ao-trabalho",
+      "chaveTitulo": "pensao a filho com deficiencia que trabalha pode ser deduzida do ir decide juiza",
+      "titulo": "Pensão a filho com deficiência que trabalha pode ser deduzida do IR, decide juíza",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-23T19:35:02.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-23-pensao-a-filho-com-deficiencia-que-trabalha-pode-ser-deduzida-do-ir-df6d716d.md"
+    },
+    "2026-12-23-distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda-2a25e724": {
+      "url": "https://conjur.com.br/2026-dez-23/distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-23/distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda",
+      "chaveTitulo": "distribuicao de dividendos de ganhos de valor justo configura renda",
+      "titulo": "Distribuição de dividendos de ganhos de valor justo configura renda?",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-23T11:00:08.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-23-distribuicao-de-dividendos-de-ganhos-de-valor-justo-configura-renda-2a25e724.md"
+    },
+    "2026-12-22-orientacoes-do-tcu-diante-da-substituicao-do-pis-cofins-pela-cbs-dfdc4164": {
+      "url": "https://conjur.com.br/2026-dez-22/orientacoes-do-tcu-diante-da-substituicao-do-pis-cofins-pela-cbs/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/orientacoes-do-tcu-diante-da-substituicao-do-pis-cofins-pela-cbs",
+      "chaveTitulo": "orientacoes do tcu diante da substituicao do pis cofins pela cbs",
+      "titulo": "Orientações do TCU diante da substituição do PIS/Cofins pela CBS",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T21:18:27.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-22-orientacoes-do-tcu-diante-da-substituicao-do-pis-cofins-pela-cbs-dfdc4164.md"
+    },
+    "2026-12-22-cnpj-tecnico-pode-alterar-custos-e-competitividade-das-pequenas-e-me-3fde2b15": {
+      "url": "https://conjur.com.br/2026-dez-22/cnpj-tecnico-pode-alterar-custos-e-competitividade-das-pequenas-e-medias-empresas-em-2027/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/cnpj-tecnico-pode-alterar-custos-e-competitividade-das-pequenas-e-medias-empresas-em-2027",
+      "chaveTitulo": "cnpj tecnico pode alterar custos e competitividade das pequenas e medias empresas em 2027",
+      "titulo": "CNPJ técnico pode alterar custos e competitividade das pequenas e médias empresas em 2027",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T20:30:55.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-22-cnpj-tecnico-pode-alterar-custos-e-competitividade-das-pequenas-e-me-3fde2b15.md"
+    },
+    "2026-12-22-reforma-tributaria-como-preparar-contratos-e-gestao-das-locacoes-287f3517": {
+      "url": "https://conjur.com.br/2026-dez-22/reforma-tributaria-como-preparar-os-contratos-e-a-gestao-das-locacoes-para-2027/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/reforma-tributaria-como-preparar-os-contratos-e-a-gestao-das-locacoes-para-2027",
+      "chaveTitulo": "reforma tributaria como preparar contratos e gestao das locacoes",
+      "titulo": "Reforma tributária: como preparar contratos e gestão das locações",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T16:17:11.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-22-reforma-tributaria-como-preparar-contratos-e-gestao-das-locacoes-287f3517.md"
+    },
+    "2026-12-22-com-pedido-de-destaque-dino-interrompe-julgamento-sobre-adiamento-da-02fd8287": {
+      "url": "https://conjur.com.br/2026-dez-22/dino-pede-destaque-e-interrompe-julgamento-sobre-adiamento-da-reforma-tributaria/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/dino-pede-destaque-e-interrompe-julgamento-sobre-adiamento-da-reforma-tributaria",
+      "chaveTitulo": "com pedido de destaque dino interrompe julgamento sobre adiamento da reforma",
+      "titulo": "Com pedido de destaque, Dino interrompe julgamento sobre adiamento da reforma",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T12:53:09.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-22-com-pedido-de-destaque-dino-interrompe-julgamento-sobre-adiamento-da-02fd8287.md"
+    },
+    "2026-12-22-cobranca-da-cbs-deve-respeitar-anterioridade-nonagesimal-decide-juiz-d34dfd71": {
+      "url": "https://conjur.com.br/2026-dez-22/cobranca-da-cbs-deve-respeitar-anterioridade-nonagesimal-decide-juiza/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/cobranca-da-cbs-deve-respeitar-anterioridade-nonagesimal-decide-juiza",
+      "chaveTitulo": "cobranca da cbs deve respeitar anterioridade nonagesimal decide juiza",
+      "titulo": "Cobrança da CBS deve respeitar anterioridade nonagesimal, decide juíza",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T11:22:20.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-22-cobranca-da-cbs-deve-respeitar-anterioridade-nonagesimal-decide-juiz-d34dfd71.md"
+    },
+    "2026-12-22-o-falso-dilema-da-responsabilidade-fiscal-e874ef1e": {
+      "url": "https://conjur.com.br/2026-dez-22/o-falso-dilema-da-responsabilidade-fiscal/",
+      "urlCanonica": "https://conjur.com.br/2026-dez-22/o-falso-dilema-da-responsabilidade-fiscal",
+      "chaveTitulo": "o falso dilema da responsabilidade fiscal",
+      "titulo": "O falso dilema da responsabilidade fiscal",
+      "fonteId": "conjur-tributario",
+      "publicadoEm": "2026-12-22T10:01:49.000Z",
+      "primeiraColeta": "2026-12-24T01:28:05.197Z",
+      "arquivo": "src/content/news/2026-12-22-o-falso-dilema-da-responsabilidade-fiscal-e874ef1e.md"
     }
   }
 }
