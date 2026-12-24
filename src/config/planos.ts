@@ -178,7 +178,7 @@ export const pagamento = {
 
 export const condicoesComerciais = [
   {
-    titulo: 'Pagamento por Pix, com nota fiscal',
+    titulo: 'Pagamento em duas etapas, com nota fiscal',
     texto:
       '50% na contratação e 50% na entrega, com nota fiscal. A proposta é fechada por escrito antes de começar, com preço, prazo, escopo e contrato. Seus arquivos ficam em sigilo: nunca pedimos sua senha nem seu certificado digital.',
   },
