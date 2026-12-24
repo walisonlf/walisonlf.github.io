@@ -63,7 +63,7 @@ export function pareceFiscal(item) {
  * quando a categoria já é específica (IBS, NFS-e, ICMS etc.).
  */
 const ASSUNTO_FISCAL_DIRETO =
-  /\\b(?:ibs|cbs|cgibs|icms(?:[- \\/]?st)?|ipi|irpj|csll|pis|cofins|difal|fcp|irrf|irpf|ir|inss|ipva|itbi|itcmd|itr|iof|issqn|iss|cide|mei|dasn?|dirbi|sped|efd|ecd|ecf|dctf(?:web)?|reinf|per\\s*\\/\\s*dcomp|ncm|cst|cfop|cest|nf-e|nfc-e|nfs-e|ct-e|mdf-e)\\b|\\btribut[a-z]*\\b|\\bimpostos?\\b|\\btaxa[cç][aã]o\\b|\\bcontribui[cç][aã]o(?:es)?\\b|\\b(?:cr[eé]dito|saldo) (?:tribut[aá]rio|fiscal|presumido|credor)\\b|\\bbenef[ií]cio(?:s)? fiscal(?:is)?\\b|\\bincentivo fiscal\\b|\\bsubstitui[cç][aã]o tribut[aá]ria\\b|\\bexecu[cç][aã]o fiscal\\b|\\bcontencioso tribut[aá]rio\\b|\\bobriga[cç][aã]o acess[oó]ria\\b|\\bnota fiscal\\b|\\bdocumento fiscal\\b|\\bregime tribut[aá]rio\\b|\\bsimples nacional\\b|\\blucro real\\b|\\blucro presumido\\b|\\baduaneir[oa]\\b|\\bdrawback\\b|\\bsiscomex\\b/i;
+  /\b(?:ibs|cbs|cgibs|icms(?:[- \/]?st)?|ipi|irpj|csll|pis|cofins|difal|fcp|irrf|irpf|ir|inss|ipva|itbi|itcmd|itr|iof|issqn|iss|cide|mei|dasn?|dirbi|sped|efd|ecd|ecf|dctf(?:web)?|reinf|per\s*\/\s*dcomp|ncm|cst|cfop|cest|nf-e|nfc-e|nfs-e|ct-e|mdf-e)\b|\btribut[a-z]*\b|\bimpostos?\b|\btaxa[cç][aã]o\b|\bcontribui[cç][aã]o(?:es)?\b|\b(?:cr[eé]dito|saldo) (?:tribut[aá]rio|fiscal|presumido|credor)\b|\bbenef[ií]cio(?:s)? fiscal(?:is)?\b|\bincentivo fiscal\b|\bsubstitui[cç][aã]o tribut[aá]ria\b|\bexecu[cç][aã]o fiscal\b|\bcontencioso tribut[aá]rio\b|\bobriga[cç][aã]o acess[oó]ria\b|\bnota fiscal\b|\bdocumento fiscal\b|\bregime tribut[aá]rio\b|\bsimples nacional\b|\blucro real\b|\blucro presumido\b|\baduaneir[oa]\b|\bdrawback\b|\bsiscomex\b/i;
 
 /** Categorias específicas podem complementar um título curto, nunca genérico. */
 const CATEGORIAS_FISCAIS_ESPECIFICAS = new Set([
@@ -73,12 +73,12 @@ const CATEGORIAS_FISCAIS_ESPECIFICAS = new Set([
 ]);
 
 const CONTEUDO_INSTITUCIONAL_SEM_NOTICIA =
-  /\\bcoletiva de imprensa\\b|\\bcomenta(?:r)? a arrecada[cç][aã]o do m[eê]s\\b|\\barrecada[cç][aã]o de novembro\\b|\\b(?:temporariamente )?indispon[ií]vel\\b|\\bportal .*?(?:indispon[ií]vel|fora do ar)\\b|\\b(?:forum|f[oó]rum) discute\\b|\\b5 tend[eê]ncias governamentais\\b/i;
+  /\bcoletiva de imprensa\b|\bcomenta(?:r)? a arrecada[cç][aã]o do m[eê]s\b|\barrecada[cç][aã]o de novembro\b|\b(?:temporariamente )?indispon[ií]vel\b|\bportal .*?(?:indispon[ií]vel|fora do ar)\b|\b(?:forum|f[oó]rum) discute\b|\b5 tend[eê]ncias governamentais\b/i;
 
 const TITULO_DE_EVENTO =
-  /\\b(?:f[oó]rum|semin[aá]rio|congresso|webinar|palestra|evento|encontro|confer[eê]ncia)\\b/i;
+  /\b(?:f[oó]rum|semin[aá]rio|congresso|webinar|palestra|evento|encontro|confer[eê]ncia)\b/i;
 const MARCADOR_DE_ATO_OU_MUDANCA =
-  /\\b(?:lei|decreto|portaria|resolu[cç][aã]o|ato conjunto|ato t[eé]cnico|instru[cç][aã]o normativa|conv[eê]nio|al[ií]quota|obrigatoriedade|regulamenta|entra em vigor|prorroga prazo)\\b/i;
+  /\b(?:lei|decreto|portaria|resolu[cç][aã]o|ato conjunto|ato t[eé]cnico|instru[cç][aã]o normativa|conv[eê]nio|al[ií]quota|obrigatoriedade|regulamenta|entra em vigor|prorroga prazo)\b/i;
 
 /**
  * Decide se um item pertence ao Radar público. Recebe campos do coletor ou
