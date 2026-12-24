@@ -1,0 +1,351 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../config/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: 'Mapa de Preparação Fiscal da WLF',
+  description: 'Roteiro inicial e gratuito para mapear pontos de atenção tributária, documentos, sistemas e próximos passos da empresa.',
+  url: site.url + '/radar-tributario/mapa-de-preparacao/',
+  isPartOf: { '@type': 'WebSite', name: site.nome, url: site.url },
+};
+---
+
+<BaseLayout
+  titulo="Mapa de Preparação Fiscal da Empresa | WLF"
+  descricao="Responda cinco perguntas e receba um roteiro inicial para organizar preço, margem, caixa, ERP, documentos e obrigações. Gratuito e sem cadastro."
+  jsonLd={jsonLd}
+>
+  <PageHero
+    eyebrow="Ferramenta gratuita · WLF Radar Tributário"
+    titulo="Descubra o que sua empresa deve mapear primeiro."
+    lead="Cinco perguntas simples para transformar dúvidas sobre Reforma Tributária e rotina fiscal em um roteiro inicial de verificação. Sem cadastro, sem CNPJ e sem enviar arquivos."
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Radar Tributário', href: '/radar-tributario/' },
+      { rotulo: 'Mapa de preparação' },
+    ]}
+    meta={[
+      { icone: 'list-checks', texto: '5 perguntas rápidas' },
+      { icone: 'shield-check', texto: 'Respostas processadas no navegador' },
+      { icone: 'clipboard-check', texto: 'Próximos passos por tema' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="#mapa">Começar meu mapa <Icon name="arrow-right" size={16} /></a>
+      <a class="btn btn--ghost btn--lg" href="/radar-tributario/">Voltar ao Radar</a>
+    </div>
+  </PageHero>
+
+  <section class="section radar-mapa" id="mapa" aria-labelledby="mapa-titulo">
+    <div class="container container--narrow">
+      <header class="section-header">
+        <span class="eyebrow">Conheça seu ponto de partida</span>
+        <h2 id="mapa-titulo">Vamos entender a sua operação.</h2>
+        <p class="lead">Escolha a opção mais próxima da realidade atual. Não precisa ter certeza absoluta: existe a opção “Não sei informar”.</p>
+      </header>
+
+      <div class="radar-mapa__painel">
+        <div class="radar-mapa__progresso">
+          <span id="mapa-progresso-texto">Pergunta 1 de 5</span>
+          <progress id="mapa-progresso" max="5" value="1">1 de 5</progress>
+        </div>
+
+        <form id="mapa-form" class="radar-mapa__form" novalidate>
+          <fieldset class="radar-mapa__passo" data-mapa-passo="0" data-mapa-nome="regime">
+            <legend tabindex="-1">1. Qual é o regime tributário da empresa?</legend>
+            <p class="radar-mapa__ajuda">É o regime utilizado atualmente, não uma recomendação de enquadramento.</p>
+            <label class="radar-mapa__opcao"><input type="radio" name="regime" value="simples" required /><span>Simples Nacional</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="regime" value="presumido" /><span>Lucro Presumido</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="regime" value="real" /><span>Lucro Real</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="regime" value="nao-sei" /><span>Não sei informar</span></label>
+            <p class="radar-mapa__erro" data-mapa-erro hidden>Selecione uma opção para continuar.</p>
+          </fieldset>
+
+          <fieldset class="radar-mapa__passo" data-mapa-passo="1" data-mapa-nome="atividade" hidden>
+            <legend tabindex="-1">2. Qual atividade melhor descreve a empresa?</legend>
+            <p class="radar-mapa__ajuda">Escolha a atividade predominante. Se houver várias, selecione “Mais de uma atividade”.</p>
+            <label class="radar-mapa__opcao"><input type="radio" name="atividade" value="industria" required /><span>Indústria e fabricação</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="atividade" value="comercio" /><span>Comércio e distribuição</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="atividade" value="servicos" /><span>Prestação de serviços</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="atividade" value="transporte" /><span>Transportes e logística</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="atividade" value="ecommerce" /><span>Comércio eletrônico</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="atividade" value="mista" /><span>Mais de uma atividade</span></label>
+            <p class="radar-mapa__erro" data-mapa-erro hidden>Selecione uma opção para continuar.</p>
+          </fieldset>
+
+          <fieldset class="radar-mapa__passo" data-mapa-passo="2" data-mapa-nome="preocupacao" hidden>
+            <legend tabindex="-1">3. Qual é a sua maior preocupação fiscal hoje?</legend>
+            <p class="radar-mapa__ajuda">Marque o problema que mais merece atenção neste momento.</p>
+            <label class="radar-mapa__opcao"><input type="radio" name="preocupacao" value="preco-margem" required /><span>Preço, margem e impactos da Reforma Tributária</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="preocupacao" value="caixa" /><span>Fluxo de caixa, recebimentos e split payment</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="preocupacao" value="cadastro-erp" /><span>Cadastro fiscal, sistema e ERP</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="preocupacao" value="creditos" /><span>Créditos e aproveitamento tributário</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="preocupacao" value="icms-difal" /><span>ICMS, ICMS-ST e DIFAL</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="preocupacao" value="documentos" /><span>Emissão de notas e documentos fiscais</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="preocupacao" value="obrigacoes" /><span>SPED, fechamento e obrigações acessórias</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="preocupacao" value="nao-sei" /><span>Ainda não sei identificar o principal ponto</span></label>
+            <p class="radar-mapa__erro" data-mapa-erro hidden>Selecione uma opção para continuar.</p>
+          </fieldset>
+
+          <fieldset class="radar-mapa__passo" data-mapa-passo="3" data-mapa-nome="interestadual" hidden>
+            <legend tabindex="-1">4. A empresa compra ou vende para outros estados?</legend>
+            <p class="radar-mapa__ajuda">Considere operações recorrentes de compra ou venda.</p>
+            <label class="radar-mapa__opcao"><input type="radio" name="interestadual" value="sim" required /><span>Sim</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="interestadual" value="nao" /><span>Não</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="interestadual" value="nao-sei" /><span>Não sei informar</span></label>
+            <p class="radar-mapa__erro" data-mapa-erro hidden>Selecione uma opção para continuar.</p>
+          </fieldset>
+
+          <fieldset class="radar-mapa__passo" data-mapa-passo="4" data-mapa-nome="erp" hidden>
+            <legend tabindex="-1">5. Como estão o ERP e os cadastros fiscais?</legend>
+            <p class="radar-mapa__ajuda">Pense na revisão de cadastros, regras fiscais e testes em ambiente de homologação.</p>
+            <label class="radar-mapa__opcao"><input type="radio" name="erp" value="testado" required /><span>Já revisamos e testamos em homologação</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="erp" value="revisando" /><span>Estamos revisando com o fornecedor ou contador</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="erp" value="nao-revisado" /><span>Ainda não começamos</span></label>
+            <label class="radar-mapa__opcao"><input type="radio" name="erp" value="nao-sei" /><span>Não sei informar</span></label>
+            <p class="radar-mapa__erro" data-mapa-erro hidden>Selecione uma opção para continuar.</p>
+          </fieldset>
+
+          <div class="radar-mapa__navegacao">
+            <button class="btn btn--outline" id="mapa-voltar" type="button" hidden>Voltar</button>
+            <button class="btn btn--gold" id="mapa-avancar" type="button">Próxima pergunta <Icon name="arrow-right" size={16} /></button>
+            <button class="btn btn--gold" id="mapa-gerar" type="submit" hidden>Ver meu roteiro <Icon name="arrow-right" size={16} /></button>
+          </div>
+        </form>
+
+        <section id="mapa-resultado" class="radar-mapa__resultado" hidden tabindex="-1" aria-labelledby="mapa-resultado-titulo" aria-live="polite">
+          <span class="radar-mapa__selo">Seu roteiro inicial</span>
+          <h2 id="mapa-resultado-titulo">O que vale conferir primeiro</h2>
+          <p id="mapa-perfil" class="radar-mapa__perfil"></p>
+          <p class="radar-mapa__ajuda">A ordem abaixo organiza os assuntos a partir das respostas. Ela não representa classificação de risco nem prazo legal.</p>
+          <div id="mapa-frentes" class="radar-mapa__frentes"></div>
+          <div class="radar-mapa__observacao" id="mapa-observacao"></div>
+          <div class="radar-mapa__privacidade">
+            <Icon name="shield-check" size={18} />
+            <p><strong>Privacidade:</strong> as respostas são processadas nesta página e não ficam salvas. Nada é enviado à WLF até você escolher abrir o WhatsApp; nesse momento, suas escolhas e o roteiro serão incluídos em uma mensagem pré-preenchida, que você ainda poderá revisar antes de enviar.</p>
+          </div>
+          <div class="btn-row radar-mapa__acoes">
+            <a class="btn btn--gold btn--lg" id="mapa-whatsapp" href="/ir/whatsapp/personalizado/" target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" size={18} /> Levar meu roteiro para o WhatsApp
+            </a>
+            <button class="btn btn--outline btn--lg" id="mapa-reiniciar" type="button">Refazer o mapa</button>
+          </div>
+          <p class="radar-mapa__limite">Este mapa é educativo e preliminar. Não calcula tributos, não valida créditos, não substitui auditoria, parecer ou análise dos documentos e não confirma que uma regra se aplica à sua empresa. Antes de qualquer mudança, confira a publicação oficial e o caso concreto.</p>
+        </section>
+      </div>
+
+      <noscript>
+        <p class="aviso aviso--neutral">Ative o JavaScript do navegador para responder às perguntas e visualizar o roteiro. Nenhuma resposta é transmitida ao servidor por esta ferramenta.</p>
+      </noscript>
+
+      <div class="radar-mapa__rodape">
+        <p>Quer conhecer o trabalho técnico por trás dessa análise?</p>
+        <a class="link-arrow" href="/diagnostico-reforma-2027/">Veja o escopo do Diagnóstico Reforma 2027 <Icon name="arrow-right" size={15} /></a>
+        <a class="link-arrow" href="/radar-tributario/">Voltar às publicações do Radar <Icon name="arrow-right" size={15} /></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { gerarMapaPreparacao, type RespostasMapa } from '../../lib/radar-mapa-preparacao';
+  import { urlWhatsAppComTexto } from '../../lib/whatsapp';
+
+  const form = document.querySelector<HTMLFormElement>('#mapa-form');
+  const passos = Array.from(document.querySelectorAll<HTMLFieldSetElement>('[data-mapa-passo]'));
+  const progresso = document.querySelector<HTMLProgressElement>('#mapa-progresso');
+  const progressoTexto = document.querySelector<HTMLElement>('#mapa-progresso-texto');
+  const avancar = document.querySelector<HTMLButtonElement>('#mapa-avancar');
+  const voltar = document.querySelector<HTMLButtonElement>('#mapa-voltar');
+  const gerar = document.querySelector<HTMLButtonElement>('#mapa-gerar');
+  const resultado = document.querySelector<HTMLElement>('#mapa-resultado');
+  const perfil = document.querySelector<HTMLElement>('#mapa-perfil');
+  const frentes = document.querySelector<HTMLElement>('#mapa-frentes');
+  const observacao = document.querySelector<HTMLElement>('#mapa-observacao');
+  const whatsapp = document.querySelector<HTMLAnchorElement>('#mapa-whatsapp');
+  const reiniciar = document.querySelector<HTMLButtonElement>('#mapa-reiniciar');
+
+  if (
+    form && passos.length === 5 && progresso && progressoTexto && avancar && voltar &&
+    gerar && resultado && perfil && frentes && observacao && whatsapp && reiniciar
+  ) {
+    let passoAtual = 0;
+
+    const mostrarPasso = (indice: number) => {
+      passoAtual = Math.max(0, Math.min(indice, passos.length - 1));
+      passos.forEach((passo, index) => {
+        passo.hidden = index !== passoAtual;
+      });
+      progresso.value = passoAtual + 1;
+      progressoTexto.textContent = 'Pergunta ' + (passoAtual + 1) + ' de ' + passos.length;
+      voltar.hidden = passoAtual === 0;
+      avancar.hidden = passoAtual === passos.length - 1;
+      gerar.hidden = passoAtual !== passos.length - 1;
+      const passoVisivel = passos[passoAtual];
+      passoVisivel?.querySelector('legend')?.focus({ preventScroll: true });
+    };
+
+    const validarPasso = () => {
+      const passo = passos[passoAtual];
+      if (!passo) return false;
+      const selecionado = passo.querySelector<HTMLInputElement>('input[type="radio"]:checked');
+      const erro = passo.querySelector<HTMLElement>('[data-mapa-erro]');
+      if (!selecionado) {
+        erro?.removeAttribute('hidden');
+        passo.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
+        return false;
+      }
+      erro?.setAttribute('hidden', '');
+      return true;
+    };
+
+    avancar.addEventListener('click', () => {
+      if (validarPasso()) mostrarPasso(passoAtual + 1);
+    });
+
+    voltar.addEventListener('click', () => mostrarPasso(passoAtual - 1));
+
+    form.addEventListener('change', (event) => {
+      const passo = (event.target as HTMLInputElement).closest('[data-mapa-passo]');
+      passo?.querySelector('[data-mapa-erro]')?.setAttribute('hidden', '');
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!validarPasso()) return;
+
+      const dados = new FormData(form);
+      const respostas: RespostasMapa = {
+        regime: String(dados.get('regime')),
+        atividade: String(dados.get('atividade')),
+        preocupacao: String(dados.get('preocupacao')),
+        interestadual: String(dados.get('interestadual')),
+        erp: String(dados.get('erp')),
+      } as RespostasMapa;
+
+      const mapa = gerarMapaPreparacao(respostas);
+      perfil.textContent = mapa.perfil + ' · Principal preocupação: ' + mapa.preocupacao;
+      observacao.textContent = mapa.observacao;
+      frentes.replaceChildren();
+
+      mapa.frentes.forEach((frente) => {
+        const cartao = document.createElement('article');
+        cartao.className = 'radar-mapa__frente';
+        const rotulo = document.createElement('span');
+        rotulo.className = 'radar-mapa__frente-rotulo';
+        rotulo.textContent = frente.rotulo;
+        const titulo = document.createElement('h3');
+        titulo.textContent = frente.titulo;
+        const problema = document.createElement('p');
+        problema.textContent = frente.problema;
+        const passo = document.createElement('p');
+        const passoLabel = document.createElement('strong');
+        passoLabel.textContent = 'Primeiro passo: ';
+        passo.append(passoLabel, document.createTextNode(frente.primeiroPasso));
+        const reunir = document.createElement('p');
+        reunir.className = 'radar-mapa__reunir';
+        const reunirLabel = document.createElement('strong');
+        reunirLabel.textContent = 'Informações úteis: ';
+        reunir.append(reunirLabel, document.createTextNode(frente.reunir));
+        cartao.append(rotulo, titulo, problema, passo, reunir);
+        frentes.append(cartao);
+      });
+
+      const mensagem = [
+        'Olá! Preenchi o Mapa de Preparação Fiscal da WLF.',
+        mapa.perfil,
+        'Principal preocupação: ' + mapa.preocupacao + '.',
+        'Roteiro inicial:',
+        ...mapa.frentes.map((frente, index) => (index + 1) + '. ' + frente.titulo + ': ' + frente.primeiroPasso),
+        'Gostaria de conversar para confirmar o que se aplica à minha empresa e quais documentos seriam necessários.',
+      ].join('\n');
+      whatsapp.href = urlWhatsAppComTexto(mensagem);
+
+      form.hidden = true;
+      resultado.hidden = false;
+      resultado.focus?.({ preventScroll: true });
+      resultado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    reiniciar.addEventListener('click', () => {
+      form.reset();
+      resultado.hidden = true;
+      form.hidden = false;
+      passos.forEach((passo) => passo.querySelector('[data-mapa-erro]')?.setAttribute('hidden', ''));
+      mostrarPasso(0);
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    mostrarPasso(0);
+  }
+</script>
+
+<style>
+  .radar-mapa { background: var(--ice-50, #f7f9fc); }
+  .radar-mapa__painel {
+    max-width: 790px;
+    margin-inline: auto;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-xl, 20px);
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+  }
+  .radar-mapa__progresso { display: grid; gap: .55rem; margin-bottom: 1.5rem; color: var(--navy-900); font-size: .88rem; font-weight: 700; }
+  .radar-mapa__progresso progress { width: 100%; height: .6rem; accent-color: var(--gold-500); }
+  .radar-mapa__passo { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .radar-mapa__passo legend { padding: 0; color: var(--navy-900); font-family: var(--font-display); font-size: clamp(1.15rem, 2.5vw, 1.45rem); font-weight: 750; line-height: 1.35; }
+  .radar-mapa__ajuda { color: var(--ink-600); line-height: 1.6; margin: .55rem 0 1rem; }
+  .radar-mapa__opcao {
+    display: flex;
+    align-items: flex-start;
+    gap: .75rem;
+    min-height: 48px;
+    padding: .85rem 1rem;
+    margin-top: .6rem;
+    border: 1px solid var(--ice-300);
+    border-radius: 12px;
+    color: var(--ink-800);
+    background: var(--white);
+    cursor: pointer;
+    transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  .radar-mapa__opcao:hover,
+  .radar-mapa__opcao:has(input:checked) { border-color: var(--gold-500); background: var(--ice-50); }
+  .radar-mapa__opcao input { width: 22px; height: 22px; margin: .1rem 0 0; accent-color: var(--navy-800); flex: 0 0 auto; }
+  .radar-mapa__opcao span { line-height: 1.5; }
+  .radar-mapa__erro { color: #a12626; font-size: .88rem; font-weight: 650; margin: .8rem 0 0; }
+  .radar-mapa__navegacao { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  .radar-mapa__navegacao button[hidden] { display: none; }
+  .radar-mapa__resultado { outline: none; }
+  .radar-mapa__resultado[hidden] { display: none; }
+  .radar-mapa__selo,
+  .radar-mapa__frente-rotulo { display: inline-flex; color: var(--navy-900); font-size: .76rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .radar-mapa__resultado h2 { margin: .45rem 0 .5rem; color: var(--navy-900); font-size: clamp(1.5rem, 3vw, 2rem); }
+  .radar-mapa__perfil { padding: .85rem 1rem; border-radius: 10px; background: var(--ice-50); color: var(--ink-700); font-size: .9rem; line-height: 1.6; }
+  .radar-mapa__frentes { display: grid; gap: .9rem; margin-top: 1.2rem; }
+  .radar-mapa__frente { padding: 1.15rem; border: 1px solid var(--ice-200); border-left: 4px solid var(--gold-500); border-radius: 12px; background: var(--white); }
+  .radar-mapa__frente h3 { margin: .35rem 0 .5rem; color: var(--navy-900); font-size: 1.08rem; }
+  .radar-mapa__frente p { margin: .55rem 0 0; color: var(--ink-700); line-height: 1.6; }
+  .radar-mapa__frente-rotulo { color: var(--gold-700, #806321); }
+  .radar-mapa__reunir { font-size: .9rem; }
+  .radar-mapa__observacao { margin-top: 1rem; padding: 1rem; border: 1px solid var(--ice-200); border-radius: 12px; color: var(--ink-700); font-size: .92rem; line-height: 1.6; }
+  .radar-mapa__privacidade { display: flex; gap: .75rem; align-items: flex-start; margin-top: 1rem; padding: 1rem; border-radius: 12px; background: var(--ice-50); color: var(--ink-700); }
+  .radar-mapa__privacidade svg { flex: 0 0 auto; color: var(--navy-800); }
+  .radar-mapa__privacidade p { margin: 0; font-size: .9rem; line-height: 1.6; }
+  .radar-mapa__acoes { margin-top: 1.2rem; }
+  .radar-mapa__limite { margin-top: 1rem; color: var(--ink-600); font-size: .82rem; line-height: 1.6; }
+  .radar-mapa__rodape { display: grid; gap: .5rem; margin-top: 1.5rem; text-align: center; }
+  .radar-mapa__rodape p { margin: 0; color: var(--ink-600); }
+  @media (max-width: 640px) {
+    .radar-mapa__painel { padding: 1rem; }
+    .radar-mapa__navegacao { align-items: stretch; }
+    .radar-mapa__navegacao .btn { flex: 1 1 100%; justify-content: center; }
+    .radar-mapa__acoes .btn { width: 100%; justify-content: center; }
+  }
+</style>

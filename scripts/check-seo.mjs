@@ -309,13 +309,26 @@ if (!fs.existsSync(sitemapFile)) {
     if (pagina.noindex || page404(pagina)) continue;
     if (!locs.includes(pagina.canonical)) erros.push(`sitemap: página indexável ausente (${pagina.canonical})`);
   }
-  // Notícias do Radar levam lastmod real (data oficial de publicação).
+  // Só os slugs existentes no acervo editorial são notícias do Radar.
+  // Ferramentas e páginas institucionais também podem usar rotas de um segmento.
+  const idsNoticiasRadar = new Set();
+  const pastaNoticiasRadar = path.join(wd, 'src/content/news');
+  if (fs.existsSync(pastaNoticiasRadar)) {
+    for (const arquivo of fs.readdirSync(pastaNoticiasRadar)) {
+      if (!arquivo.endsWith('.md')) continue;
+      const texto = fs.readFileSync(path.join(pastaNoticiasRadar, arquivo), 'utf8');
+      const id = texto.match(/^id:\s*"?([^"\n]+)"?/m)?.[1]?.trim();
+      if (id) idsNoticiasRadar.add(id);
+    }
+  }
   const blocos = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
   for (const bloco of blocos) {
     const loc = bloco.match(/<loc>([^<]+)<\/loc>/)?.[1] || '';
-    if (/\/radar-tributario\/[^/]+\/$/.test(loc) && !loc.endsWith('/categoria/') && !/<lastmod>/.test(bloco)) {
-      // Categorias do Radar não são notícias e não têm data própria.
-      if (!loc.includes('/categoria/')) erros.push(`sitemap: notícia do Radar sem lastmod (${loc})`);
+    const slugNoticia = loc
+      ? new URL(loc).pathname.match(/^\/radar-tributario\/([^/]+)\/$/)?.[1]
+      : undefined;
+    if (slugNoticia && idsNoticiasRadar.has(slugNoticia) && !/<lastmod>/.test(bloco)) {
+      erros.push('sitemap: notícia do Radar sem lastmod (' + loc + ')');
     }
   }
   if (!fs.existsSync(path.join(dist, 'sitemap-index.xml'))) erros.push('sitemap-index.xml não encontrado');
