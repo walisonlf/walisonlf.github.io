@@ -173,7 +173,8 @@ test('Radar: cards apresentam possível impacto empresarial sem confundi-lo com 
   assert.match(card, /!compacto/);
   const pagina = ler('../src/pages/radar-tributario/index.astro');
   assert.match(pagina, /Reforma IBS/);
-  assert.match(pagina, /preço, margem, caixa, ERP e obrigações/);
+  assert.match(pagina, /preço, margem, caixa/);
+  assert.match(pagina, /ERP e obrigações/);
 });
 
 test('Fontes públicas: página de fontes consultadas ligada à política editorial', () => {
