@@ -6,6 +6,7 @@ import NewsCard from '../../components/NewsCard.astro';
 import RadarTransparencia from '../../components/RadarTransparencia.astro';
 import CTABand from '../../components/CTABand.astro';
 import { getCollection } from 'astro:content';
+import { ehNoticiaFiscalTributaria } from '../../../radar/lib/classify.mjs';
 import { site } from '../../config/site';
 import {
   categoriasRadar,
@@ -23,7 +24,10 @@ import { REGIMES_TRIBUTARIOS } from '../../lib/radar-filtros';
 import { ordenarNoticiasRadar, paginarRadar } from '../../lib/radar-paginacao';
 import { formatarDataHora } from '../../lib/format';
 
-const noticias = ordenarNoticiasRadar(await getCollection('noticias'));
+const noticiasBrutas = await getCollection('noticias');
+const noticias = ordenarNoticiasRadar(noticiasBrutas.filter((noticia) =>
+  ehNoticiaFiscalTributaria({ ...noticia.data, publicadoEm: noticia.data.publicadoEm }),
+));
 
 const noticiasOficiais = noticias.filter((noticia) => ehPublicacaoOficial(noticia.data));
 const noticiasAnalise = noticias.filter((noticia) => !ehPublicacaoOficial(noticia.data));
@@ -76,15 +80,15 @@ const jsonLd = {
   '@type': 'CollectionPage',
   name: 'WLF Radar Tributário',
   description:
-    'O que mudou na Reforma Tributária — e se afeta sua empresa do Lucro Real ou Presumido: atos oficiais separados de análise, com fonte, data e link original.',
+    'Notícias fiscais e tributárias sobre tributos federais, estaduais e municipais, Reforma Tributária, obrigações e documentos fiscais, com fontes identificadas.',
   url: `${site.url}/radar-tributario`,
   isPartOf: { '@type': 'WebSite', name: site.nome, url: site.url },
 };
 ---
 
 <BaseLayout
-  titulo="Radar Tributário: fontes oficiais"
-  descricao="O que mudou na Reforma Tributária — e se afeta sua empresa do Lucro Real ou Presumido. Atos oficiais separados de análise, com fonte, data e link original."
+  titulo="Radar Tributário: notícias fiscais e tributárias"
+  descricao="Notícias fiscais e tributárias sobre tributos federais, estaduais e municipais, Reforma Tributária, obrigações e documentos fiscais, com fontes identificadas."
   jsonLd={jsonLd}
 >
   <link
@@ -96,12 +100,12 @@ const jsonLd = {
   />
   <PageHero
     eyebrow="WLF Radar Tributário"
-    titulo="O que mudou na Reforma — e se afeta sua empresa."
-    lead="Para quem é do Lucro Real ou Presumido e precisa decidir preço, caixa e cadastro na transição: publicações oficiais separadas da análise complementar, cada item com fonte, data e link original. A cobrança de CBS, IBS e Imposto Seletivo começa em 01/03/2027, conforme comunicado conjunto da Receita Federal e do CGIBS — aqui você separa o que já é regra do que ainda é análise ou proposta."
+    titulo="Notícias fiscais e tributárias que afetam sua empresa."
+    lead="Acompanhe mudanças em tributos federais, estaduais e municipais, Reforma Tributária, obrigações acessórias, documentos fiscais e decisões tributárias. Publicações oficiais, análises complementares e propostas aparecem identificadas, com fonte, data e link original."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Radar Tributário' }]}
     meta={[
-      { icone: 'database', texto: 'Foco: Lucro Real e Presumido na transição da Reforma' },
+      { icone: 'database', texto: 'Foco: legislação, tributos e obrigações fiscais' },
       { icone: 'clock', texto: 'Última coleta mostrada logo abaixo, com data e hora' },
       { icone: 'shield', texto: 'Fontes oficiais, análise complementar e link para o original' },
     ]}
@@ -156,9 +160,7 @@ const jsonLd = {
           <span class="radar-status__rotulo">Para quem olhar primeiro</span>
           <strong>Lucro Real e Presumido na Reforma</strong>
           <span class="small muted">
-            Comece filtrando pela categoria da Reforma e pelo seu regime, abaixo. Se o item não é
-            do seu regime nem da sua operação, ignore; se mexe em preço, caixa ou cadastro, trate
-            como pauta. Simples e MEI também têm filtro próprio de regime.
+            Filtre por tributo, documento fiscal, obrigação acessória, segmento e regime. Cada item deve tratar diretamente de assunto fiscal ou tributário; assuntos institucionais e notícias genéricas ficam fora.
           </span>
         </div>
 
@@ -193,12 +195,9 @@ const jsonLd = {
     <div class="container">
       <header class="section-header">
         <span class="eyebrow">Impacto na sua empresa</span>
-        <h2>Comece pela Reforma e pelo seu regime.</h2>
+        <h2>Filtre pelo assunto fiscal e pelo regime da sua empresa.</h2>
         <p class="lead">
-          É do Lucro Real ou Presumido? Filtre pela categoria da Reforma (IBS, CBS, split payment)
-          e pelo seu regime, e em cada item confira quem é afetado, a fonte e a data antes de
-          decidir. Por padrão, o Radar mostra só publicações oficiais; análise complementar fica
-          na aba própria. Relevância é indicativa — não é urgência legal nem prazo oficial.
+          Use os filtros para encontrar notícias sobre tributos federais, estaduais e municipais, Reforma Tributária, documentos fiscais, obrigações acessórias e jurisprudência tributária. Publicações oficiais e análises complementares ficam identificadas em áreas separadas. Relevância é indicativa — não é urgência legal nem prazo oficial.
         </p>
       </header>
 
@@ -217,7 +216,7 @@ const jsonLd = {
           data-natureza-radar="analises"
           aria-pressed="false"
         >
-          Notícias e análises <span class="radar-natureza__contagem">{noticiasAnalise.length}</span>
+          Análises tributárias complementares <span class="radar-natureza__contagem">{noticiasAnalise.length}</span>
         </button>
         <button
           type="button"
