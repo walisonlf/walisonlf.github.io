@@ -201,6 +201,21 @@ async function pesquisarFontesDiretasReforma(pergunta, fetchImpl) {
 }
 
 export async function pesquisarFontesOficiais(pergunta, fetchImpl = fetch) {
+  // Em consultas sobre IBS/CBS/Reforma, prioriza atos primários e orientações
+  // oficiais consultados diretamente. Isso evita depender do índice de terceiros
+  // quando as fontes normativas já respondem à pergunta e reduz a latência.
+  // Se nenhuma fonte primária estiver acessível, mantém o fluxo de busca geral.
+  if (/\\b(ibs|cbs|reforma tribut[aá]ria|imposto seletivo)\\b/i.test(pergunta)) {
+    const fontesDiretas = await pesquisarFontesDiretasReforma(pergunta, fetchImpl);
+    if (fontesDiretas.length > 0) {
+      return fontesDiretas.slice(0, 4).map(({ prioridadeOficial, conteudoPagina, ...item }) => ({
+        ...item,
+        fonteContexto: item.fonteContexto ?? (conteudoPagina
+          ? 'conteúdo textual da página recuperado'
+          : 'título e resumo do índice de busca'),
+      }));
+    }
+  }
   const plano = montarConsultaBusca(pergunta);
   const consulta = plano.consulta;
   const url = new URL('https://html.duckduckgo.com/html/');
