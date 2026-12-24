@@ -13,9 +13,9 @@ test('revisão 22/12: pagamento, posicionamento e contador visíveis', () => {
   assert.ok(home.includes('proteger preço, margem e caixa'));
   assert.ok(home.includes('Pix, metade no início e metade'));
   assert.ok(home.includes('Já tem contador? Ótimo. A WLF não substitui o seu contador.'));
-  // Bloco do contador logo após os planos, antes das ferramentas.
+  // Bloco do contador após os planos; ferramentas ficam numa vitrine só, no início.
   assert.ok(home.indexOf('<SecaoPlanos') < home.indexOf('Já tem contador?'));
-  assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Conteúdo e ferramentas'));
+  assert.ok(home.indexOf('Já tem contador?') < home.indexOf('Você contrata a WLF'));
   // Destaque próprio, fora do FAQ.
   assert.ok(home.includes('id="ja-tem-contador"'));
   assert.ok(home.includes('home-contador-destaque'));
