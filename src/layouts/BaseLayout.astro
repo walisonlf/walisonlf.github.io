@@ -134,8 +134,12 @@ const caminhoAtual = Astro.url.pathname.replace(/\/+$/, '') || '/';
 const guiaAtual = guias.find((guia) => guia.caminho === caminhoAtual);
 const outrosGuias = guiaAtual ? guias.filter((guia) => guia.id !== guiaAtual.id) : [];
 const ehFerramenta = ferramentas.some((ferramenta) => `/ferramentas/${ferramenta.slug}` === caminhoAtual);
+// Esta ferramenta usa uma rota de um segmento sob o Radar, mas não é uma notícia.
+const ehPaginaMapaPreparacao = caminhoAtual === '/radar-tributario/mapa-de-preparacao';
 const ehNoticiaRadar =
-  /^\/radar-tributario\/[^/]+$/.test(caminhoAtual) && !caminhoAtual.endsWith('/reuniao');
+  /^\/radar-tributario\/[^/]+$/.test(caminhoAtual) &&
+  !caminhoAtual.endsWith('/reuniao') &&
+  !ehPaginaMapaPreparacao;
 const mostrarCompartilhar = Boolean(guiaAtual) || ehFerramenta || ehNoticiaRadar;
 // Velocidade celular (23/12/2026): o script de salvar do Radar só entra
 // nas páginas do Radar; fora dele era JS baixado e executado sem uso.
