@@ -5,6 +5,7 @@ import Icon from '../../../components/Icon.astro';
 import NewsCard from '../../../components/NewsCard.astro';
 import CTABand from '../../../components/CTABand.astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { ehNoticiaFiscalTributaria } from '../../../../radar/lib/classify.mjs';
 import {
   categoriasRadar,
   categoriaSlug,
@@ -13,7 +14,8 @@ import {
 } from '../../../data/radar';
 
 export async function getStaticPaths() {
-  const noticias = await getCollection('noticias');
+  const noticiasBrutas = await getCollection('noticias');
+  const noticias = noticiasBrutas.filter((noticia) => ehNoticiaFiscalTributaria(noticia.data));
   return categoriasRadar.map((categoria) => ({
     params: { categoria: categoriaSlug(categoria) },
     props: {
