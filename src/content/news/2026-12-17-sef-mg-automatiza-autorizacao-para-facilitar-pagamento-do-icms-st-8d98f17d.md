@@ -22,6 +22,7 @@ interpretacaoAnalise: "A medida é uma simplificação procedimental estadual. O
 impactoEmpresarial: "Pode reduzir recolhimentos operação a operação para contribuintes mineiros que obtenham a autorização e cumpram os requisitos, com possível efeito no fluxo de caixa e nas rotinas de apuração."
 confirmacaoOficial: "Consulte a notícia e a Resolução SEF nº 6.096/2026 nos canais oficiais da SEF/MG e confirme no SIARE a concessão e a abrangência da autorização."
 verificado: true
+iaVerificacao: "confirmada"
 revisado: true
 ---
 
