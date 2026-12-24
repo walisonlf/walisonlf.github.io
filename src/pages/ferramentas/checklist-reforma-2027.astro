@@ -278,6 +278,14 @@ const opcoes = [
     }).format(new Date());
   }
 
+  const rotulosStatus: Record<string, string> = {
+    pronto: 'Pronto',
+    parcial: 'Parcial',
+    pendente: 'Pendente',
+    'nao-sei': 'Não sei',
+    'nao-avaliado': 'Não avaliado',
+  };
+
   function renderizar(r: ResultadoReforma): void {
     if (!resultado) return;
 
@@ -346,7 +354,7 @@ const opcoes = [
                 (p) => `
                   <li>
                     <strong>${p.area}</strong>
-                    <span>${p.texto}${p.critico ? '<span class="pill-critico">crítico</span>' : ''}</span>
+                    <span><strong>${rotulosStatus[p.status] ?? 'Não avaliado'}</strong> — ${p.detalhe}<small>Critério: ${p.texto}</small>${p.critico ? '<span class="pill-critico">crítico</span>' : ''}</span>
                   </li>
                 `,
               )

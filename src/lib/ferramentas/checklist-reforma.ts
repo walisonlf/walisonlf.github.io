@@ -20,6 +20,7 @@ export interface Pendencia {
   id: string;
   area: string;
   texto: string;
+  detalhe: string;
   status: StatusAvaliado;
   peso: number;
   critico: boolean;
@@ -326,6 +327,17 @@ export function classificarNivel(percentual: number): NivelAtencao {
   return 'alto';
 }
 
+function rotuloStatus(status: StatusAvaliado): string {
+  const rotulos: Record<StatusAvaliado, string> = {
+    pronto: 'Pronto',
+    parcial: 'Parcial',
+    pendente: 'Pendente',
+    'nao-sei': 'Não sei',
+    'nao-avaliado': 'Não avaliado',
+  };
+  return rotulos[status];
+}
+
 function rotuloPlano(prazo: '30' | '60' | '90'): string {
   if (prazo === '30') return 'Primeiros 30 dias — organizar o essencial';
   if (prazo === '60') return '30 a 60 dias — estruturar e testar';
@@ -357,6 +369,7 @@ export function avaliarReforma(respostas: Record<string, string | undefined>): R
         id: item.id,
         area: item.area,
         texto: item.texto,
+        detalhe: item.detalhe,
         status,
         peso: item.peso,
         critico: item.critico,
@@ -391,7 +404,9 @@ export function avaliarReforma(respostas: Record<string, string | undefined>): R
   const plano: PlanoAcao[] = prazos.map((prazo) => ({
     prazo,
     titulo: rotuloPlano(prazo),
-    itens: prioridades.filter((p) => p.plano === prazo).map((p) => `${p.area}: ${p.texto}`),
+    itens: prioridades
+      .filter((p) => p.plano === prazo)
+      .map((p) => `${p.area}: ${rotuloStatus(p.status)} — ${p.detalhe}`),
   }));
 
   const rotulo = ROTULOS_NIVEL[nivel];
