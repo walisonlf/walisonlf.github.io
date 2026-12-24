@@ -96,7 +96,8 @@ for (const fonte of fontesAtivas) {
         !itemForaDoRadar(item) &&
         ehNoticiaFiscalTributaria({
           ...item,
-          categoria: item.categoriaOficial || fonte.categoriaPadrao,
+          categoria: item.categoriaOficial,
+          categoriaPadrao: fonte.categoriaPadrao,
           resumo: item.resumoOriginal,
         }) &&
         (!fonte.excluirConteudo ||
