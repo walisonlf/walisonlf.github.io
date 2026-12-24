@@ -102,6 +102,32 @@ const ferramenta = ferramentasPorSlug.get('diagnostico-guiado')!;
 
       <div class="metricas" data-diag-metricas></div>
 
+      <div class="resultado-bloco diag-conversao">
+        <h3 class="resultado-bloco__titulo">
+          <Icon name="whatsapp" size={17} />
+          Resumo pronto para enviar
+        </h3>
+        <p class="small muted">
+          É só isto que vai na mensagem: o resultado declarado da autoavaliação, sem nome, sem
+          CNPJ e sem dado da empresa. Nada foi enviado para servidor nenhum — você confere o
+          texto no WhatsApp e decide se envia.
+        </p>
+        <pre class="diag-conversao__resumo" data-diag-resumo-whatsapp></pre>
+        <a
+          class="btn btn--gold btn--block"
+          data-diag-whatsapp
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Enviar este resumo no WhatsApp
+        </a>
+        <p class="small muted">
+          Sem compromisso · resposta em horário comercial. Prefere só olhar? O mapa completo
+          está logo abaixo.
+        </p>
+      </div>
+
       <div class="resultado-bloco">
         <h3 class="resultado-bloco__titulo">
           <Icon name="target" size={17} />
@@ -282,6 +308,11 @@ const ferramenta = ferramentasPorSlug.get('diagnostico-guiado')!;
         </div>
       `;
     }
+
+    const resumoWhatsapp = resultadoEl.querySelector<HTMLElement>('[data-diag-resumo-whatsapp]');
+    if (resumoWhatsapp) resumoWhatsapp.textContent = resultado.mensagemWhatsApp;
+    const botaoWhatsapp = resultadoEl.querySelector<HTMLAnchorElement>('[data-diag-whatsapp]');
+    if (botaoWhatsapp) botaoWhatsapp.href = urlWhatsAppComTexto(resultado.mensagemWhatsApp);
 
     if (mapa) mapa.innerHTML = renderizarMapaExposicao(resultado);
     if (prioridades) prioridades.innerHTML = renderizarPrioridades(resultado);

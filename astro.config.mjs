@@ -63,7 +63,10 @@ export default defineConfig({
         new URL(page).pathname !== '/consultoria/' &&
         // Paginas intermediarias de clique (/ir/whatsapp/...) sao passagem
         // contada, nao conteudo: noindex e fora do sitemap.
-        !new URL(page).pathname.startsWith('/ir/'),
+        !new URL(page).pathname.startsWith('/ir/') &&
+        // Fragmentos paginados da lista do Radar: noindex, canonical para
+        // /radar-tributario/ e fora do sitemap (noticias seguem indexaveis).
+        !new URL(page).pathname.startsWith('/radar-tributario/fragmentos/'),
       serialize(item) {
         const rota = new URL(item.url).pathname;
         const slugNoticia = rota.match(/^\/radar-tributario\/([^/]+)\/$/)?.[1];

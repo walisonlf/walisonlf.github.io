@@ -1,0 +1,43 @@
+---
+/**
+ * Fragmento paginado da lista do Radar: cards além da primeira página,
+ * carregados sob demanda pela página /radar-tributario/ (mostrar mais,
+ * filtros e busca). Não é página de conteúdo: noindex, canonical para o
+ * Radar e fora do sitemap (filtro em astro.config.mjs). As notícias em si
+ * continuam indexáveis nas páginas próprias, categorias, sitemap e RSS.
+ */
+import NewsCard from '../../../components/NewsCard.astro';
+import { getCollection } from 'astro:content';
+import { ehPublicacaoOficial } from '../../../data/radar';
+import { ordenarNoticiasRadar, paginarRadar } from '../../../lib/radar-paginacao';
+import { site } from '../../../config/site';
+
+export async function getStaticPaths() {
+  const noticias = ordenarNoticiasRadar(await getCollection('noticias'));
+  const { fragmentos } = paginarRadar(noticias, (noticia) =>
+    ehPublicacaoOficial(noticia.data),
+  );
+  return fragmentos.map((itens, indice) => ({
+    params: { pagina: String(indice + 1) },
+    props: { itens, pagina: indice + 1 },
+  }));
+}
+
+const { itens, pagina } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>Fragmento {pagina} da lista do Radar Tributário</title>
+    <link rel="canonical" href={`${site.url}/radar-tributario/`} />
+  </head>
+  <body>
+    <main aria-label={`Fragmento ${pagina} da lista do Radar Tributário`}>
+      {itens.map((noticia) => <NewsCard noticia={noticia} oculto />)}
+    </main>
+  </body>
+</html>

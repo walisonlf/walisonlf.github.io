@@ -123,7 +123,11 @@ for (const file of files) {
     if (!refresh.includes(destino)) erros.push(`${pagina.route}: redirect sem destino ${destino}`);
     continue;
   }
-  if (pagina.route.startsWith('/ir/') || pagina.route === '/offline.html/') {
+  if (
+    pagina.route.startsWith('/ir/') ||
+    pagina.route === '/offline.html/' ||
+    pagina.route.startsWith('/radar-tributario/fragmentos/')
+  ) {
     if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
     if (!title) erros.push(`${pagina.route}: sem title`);
     if (!noindex) erros.push(`${pagina.route}: página intermediária deveria estar noindex`);
