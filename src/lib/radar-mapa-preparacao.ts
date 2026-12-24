@@ -190,8 +190,13 @@ export function gerarMapaPreparacao(respostas: RespostasMapa): ResultadoMapa {
   const frentes: FrenteMapa[] = [];
   adicionarFrente(frentes, preocupacao);
 
-  if (interestadual === 'sim') adicionarFrente(frentes, 'interestadual');
-  if (erp === 'revisando' || erp === 'nao-revisado' || erp === 'nao-sei') {
+  if (interestadual === 'sim' && preocupacao !== 'icms-difal') {
+    adicionarFrente(frentes, 'interestadual');
+  }
+  if (
+    (erp === 'revisando' || erp === 'nao-revisado' || erp === 'nao-sei') &&
+    preocupacao !== 'cadastro-erp'
+  ) {
     adicionarFrente(frentes, 'erp-revisao');
   }
   if (preocupacao !== 'preco-margem') adicionarFrente(frentes, 'reforma-transicao');
@@ -204,12 +209,23 @@ export function gerarMapaPreparacao(respostas: RespostasMapa): ResultadoMapa {
     'ERP e cadastros: ' + SITUACAO_ERP[erp],
   ].join(' · ');
 
-  const observacao =
+  const observacaoRegime =
     regime === 'simples'
       ? 'No Simples Nacional, a leitura depende da atividade, do enquadramento e do período. Este roteiro não presume mudança automática de regime ou de tratamento tributário.'
       : regime === 'nao-sei'
         ? 'Confirme o regime com a contabilidade responsável antes de avaliar qualquer impacto ou tomar decisão.'
         : 'O tratamento depende da atividade, da operação, dos documentos, do enquadramento e do período de aplicação; o regime informado, sozinho, não fecha a análise.';
+
+  const orientacaoAtividade: Record<AtividadeMapa, string> = {
+    industria: 'Na indústria, comece separando compras de insumos, industrialização, saídas de produtos e cadastros por estabelecimento.',
+    comercio: 'No comércio, organize compras, revendas, devoluções, estoques e canais de venda para conferir documentos e cadastros.',
+    servicos: 'Em serviços, identifique o tipo de serviço, município envolvido, emissor de NFS-e, retenções e contratos, quando aplicáveis.',
+    transporte: 'Em transporte e logística, organize as operações de frete, origem e destino, documentos CT-e/MDF-e e integrações, conforme aplicável.',
+    ecommerce: 'No comércio eletrônico, separe canais e marketplaces, local de expedição, entrega, devoluções e emissão dos documentos fiscais.',
+    mista: 'Quando há várias atividades, segregue receitas, compras e documentos por atividade e estabelecimento antes de comparar regras.',
+  };
+
+  const observacao = observacaoRegime + ' ' + orientacaoAtividade[atividade];
 
   return {
     perfil,
