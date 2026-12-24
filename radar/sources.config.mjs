@@ -71,8 +71,8 @@ export const FORA_DO_ESCOPO =
   // mas não atende ao público nem à finalidade do Radar Tributário.
   'torcedor(?:es)?|est[aá]dio(?:s)?|futebol profissional|cadastro nacional de torcedores|' +
   // Sorteios de programas de cidadania fiscal não são atualizações tributárias.
-  '(?:nota fiscal mineira|programa de cidadania fiscal).*(?:sorteio|sortead|pr[eê]mios?|premia|ganhador|bilhete)|' +
-  '(?:sorteio|sortead|pr[eê]mios?|premia|ganhador|bilhete).*(?:nota fiscal mineira|programa de cidadania fiscal)|' +
+  '(?:nota fiscal mineira|nota fiscal amazonense|programa de cidadania fiscal).*(?:sorteio|sortead|pr[eê]mios?|premia|ganhador|bilhete)|' +
+  '(?:sorteio|sortead|pr[eê]mios?|premia|ganhador|bilhete).*(?:nota fiscal mineira|nota fiscal amazonense|programa de cidadania fiscal)|' +
   // Comunicados institucionais e resultados de exames não alteram a operação fiscal.
   'conselho de contribuintes.*(?:celebra|comemora|reinaugura)|' +
   'balan[cç]o.*receita estadual.*arrecada[cç][aã]o|' +
