@@ -55,8 +55,8 @@ test('planos: padrão clássico de preços, sem seletor nem estado selecionado',
   assert.match(card, /plano__prazo/);
   assert.match(card, /<details class="plano__detalhes">/);
   assert.match(card, /Sem compromisso · resposta em horário comercial/);
-  // Microtexto de pagamento sob o botão (aprovado em 24/12/2026).
-  assert.match(card, /Pix: metade no início, metade na entrega, com nota fiscal/);
+  // A condição de pagamento fica em um único bloco abaixo dos cartões.
+  assert.doesNotMatch(card, /Pix: metade/);
   // Motivo do Recomendado visível no card, vindo do cadastro de planos.
   assert.match(card, /plano\.recomendado && plano\.motivoRecomendado/);
   assert.match(card, /plano__nota--motivo/);
