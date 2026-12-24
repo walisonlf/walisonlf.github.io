@@ -348,6 +348,32 @@ function escolherCategoria(item, fonte) {
 function escolherRelevancia(item) {
   const titulo = item.titulo ?? '';
   const corpo = item.resumoOriginal ?? '';
+  const textoImpacto = [titulo, corpo].join(' ');
+
+  // Benefício tributário voltado à aquisição pessoal de veículos por público
+  // específico: informar sem promovê-lo a prioridade geral do Radar empresarial.
+  const beneficioIndividual =
+    /pessoa com defici[eê]ncia|transtorno do espectro autista/i.test(textoImpacto) &&
+    /aquisi[cç][aã]o de autom[oó]veis|compra de autom[oó]veis/i.test(textoImpacto) &&
+    /redu[cç][aã]o a zero das al[ií]quotas|al[ií]quotas? zero/i.test(textoImpacto);
+  if (beneficioIndividual) {
+    return {
+      relevancia: 'Atenção',
+      motivo: 'Classificação automática: Atenção. A regra trata de benefício tributário para aquisição pessoal de veículos por público específico; pode interessar a segmentos relacionados, mas não é uma prioridade geral de gestão fiscal empresarial. A classificação é indicativa e não representa urgência legal.',
+    };
+  }
+
+  // Delegação interna de competência para decidir ou aprovar atos futuros
+  // não equivale, por si só, à criação de obrigação para contribuintes.
+  const competenciaDelegada =
+    /atribui compet[eê]ncias?.{0,180}(?:presidente|diretoria executiva|diretorias?)/i.test(textoImpacto) &&
+    /(?:decidir|aprova[cç][aã]o de atos t[eé]cnicos|teor e limites)/i.test(textoImpacto);
+  if (competenciaDelegada) {
+    return {
+      relevancia: 'Atenção',
+      motivo: 'Classificação automática: Atenção. A publicação trata de delegação de competência administrativa para decisão ou aprovação de atos; não altera, por si só, prazo, cálculo ou obrigação do contribuinte. Acompanhe os atos posteriores que vierem a definir as regras operacionais.',
+    };
+  }
 
   const urgentes = [
     { padrao: /entra em vigor (hoje|amanh[ãa]|nesta)|prazo final|último dia|ultimo dia|suspens[ãa]o imediata|revoga[cç][ãa]o imediata|indisponibilidade|fora do ar/i, termo: 'prazo imediato ou indisponibilidade' },
@@ -357,13 +383,11 @@ function escolherRelevancia(item) {
     if (achado) {
       return {
         relevancia: 'Urgente',
-        motivo: `Classificação automática: Urgente. O título indica "${achado[0]}" — tema com potencial efeito imediato na operação. A classificação é indicativa e não representa urgência legal.`,
+        motivo: 'Classificação automática: Urgente. O título indica "' + achado[0] + '" — tema com potencial efeito imediato na operação. A classificação é indicativa e não representa urgência legal.',
       };
     }
   }
 
-  // Decisão que altera o cronograma de cobrança tem impacto empresarial
-  // mesmo quando a manchete não descreve diretamente a nova obrigação.
   const decisaoCronograma = titulo.match(
     /homologa(?:ção)? (?:o )?acordo|adia (?:a |o )?(?:reforma|cobrança|implementação|início)|prorroga (?:o )?(?:período de testes|cronograma|início)/i,
   );
@@ -374,46 +398,62 @@ function escolherRelevancia(item) {
     };
   }
 
-  // "Resolução", "ato conjunto" e "nota técnica" identificam a forma do
-  // documento, não comprovam por si só impacto operacional para empresas.
-  const sinaisImpactoDireto =
-    /obrigatoriedade|obrigat[oó]ri[oa]s?|prazo (?:final|para|de recolhimento|de entrega|de ades[aã]o|de implanta[cç][aã]o)|data[s]? de in[ií]cio|al[ií]quota|base de c[aá]lculo|cr[eé]ditos? (?:tribut[aá]rios?|fiscais?|de cbs|de ibs)|suspens[aã]o do pagamento|posterga[cç][aã]o do pagamento|regime transit[oó]rio|recolhimento|fator(?:es)? de redu[cç][aã]o|margens? presumidas?|conformidade tribut[aá]ria|valor de mercado como base de c[aá]lculo|benef[ií]cio(?:s)? fiscal(?:is)?|isen[cç][aã]o|redu[cç][aã]o de al[ií]quota|cronograma.{0,50}(?:emiss[aã]o|implanta[cç][aã]o|obriga)|(?:altera|atualiza|define|fixa).{0,60}(?:leiaute|layout|prazo|al[ií]quota|base de c[aá]lculo|cr[eé]dito|obriga[cç][aã]o)/i;
-  const textoImpacto = `${titulo} ${corpo}`;
-  const impactoDireto = textoImpacto.match(sinaisImpactoDireto);
+  // Ato oficial só é "Relevante" quando o título ou o resumo demonstram
+  // efeito operacional, financeiro ou tributário concreto. A forma do ato,
+  // sozinha, permanece em "Atenção".
+  const sinaisImpactoDireto = [
+    /\bobrigatoriedade\b.{0,90}\b(?:emiss[aã]o|entrega|apresenta[cç][aã]o|escritura[cç][aã]o|declara[cç][aã]o|recolhimento)\b/i,
+    /\b(?:emiss[aã]o|entrega|apresenta[cç][aã]o)\b.{0,80}\bdocumentos? fiscais? eletr[oô]nicos?\b/i,
+    /\bprazo\b.{0,100}\b(?:retorno|devolu[cç][aã]o|entrega|recolhimento|ades[aã]o|implanta[cç][aã]o|emiss[aã]o)\b/i,
+    /\bdata[s]? de in[ií]cio da obrigatoriedade\b/i,
+    /\bal[ií]quota\b|\bbase de c[aá]lculo\b/i,
+    /\b(?:aloca[cç][aã]o|apropria[cç][aã]o|veda[cç][aã]o|aproveitamento|compensa[cç][aã]o|transfer[eê]ncia)\b.{0,90}\bcr[eé]ditos?\b|\bcr[eé]ditos?.{0,90}\b(?:da|de|do)\s*(?:cbs|ibs)\b/i,
+    /\bsuspens[aã]o\b.{0,80}\b(?:pagamento|cbs|ibs)\b|\bposterga[cç][aã]o do pagamento\b/i,
+    /\bregime transit[oó]rio de recolhimento\b|\brecolhimento\b.{0,50}\b(?:cbs|ibs)\b/i,
+    /\bfator(?:es)? de redu[cç][aã]o\b|\bmargens? presumidas?\b|\bvalor de mercado como base de c[aá]lculo\b/i,
+    /\batualiza[cç][aã]o monet[aá]ria\b.{0,80}\bvalores?\b/i,
+    /\brec[aá]lcul[oa]\b|\bredutor de ajuste\b/i,
+    /\bn[aã]o incid[eê]ncia\b.{0,80}\b(?:cbs|ibs|tribut[aá]ria?)\b/i,
+    /\b(?:drawback|reporto)\b/i,
+    /\bprograma nacional de conformidade tribut[aá]ria\b|\bconformidade tribut[aá]ria\b/i,
+    /\btransa[cç][aã]o por ades[aã]o\b|\bregulariza[cç][aã]o de d[eé]bitos\b|\bregularizar d[ií]vidas\b|\bredu[cç][aã]o de 100% das multas\b/i,
+    /\bcronograma\b.{0,70}\b(?:emiss[aã]o|implanta[cç][aã]o|obriga[cç][aã]o)\b/i,
+  ];
+  const impactoDireto = sinaisImpactoDireto
+    .map((padrao) => textoImpacto.match(padrao))
+    .find(Boolean);
   if (impactoDireto) {
     return {
       relevancia: 'Relevante',
-      motivo: `Classificação automática: Relevante. Foi identificado sinal de impacto empresarial (" ${impactoDireto[0].trim()} "). Confira a obrigação, a vigência e a aplicabilidade na fonte oficial. A classificação é indicativa e não representa urgência legal.`,
+      motivo: 'Classificação automática: Relevante. Foi identificado sinal de impacto empresarial ("' + impactoDireto[0].trim() + '"). Confira a obrigação, a vigência e a aplicabilidade na fonte oficial. A classificação é indicativa e não representa urgência legal.',
     };
   }
 
   const atencao = [
-    { padrao: /consulta p[uú]blica|ambiente de testes|homologa[cç][ãa]o|release/i, termo: 'consulta pública, testes ou homologação' },
-    { padrao: /nota t[eé]cnica|ato conjunto|ato t[eé]cnico|instru[cç][ãa]o normativa|resolu[cç][ãa]o|portaria|decreto|lei complementar|medida provis[oó]ria|conv[eê]nio/i, termo: 'ato normativo sem impacto empresarial explícito no título ou resumo' },
-    { padrao: /prazo|agenda|evento|webinar|orienta[cç][ãa]o|manual|atualiza|disponibiliz|treinamento|esclarecimento/i, termo: 'prazo, orientação ou atualização operacional' },
+    { padrao: /consulta p[uú]blica|ambiente de testes|homologa[cç][aã]o|release/i, termo: 'consulta pública, testes ou homologação' },
+    { padrao: /nota t[eé]cnica|ato conjunto|ato t[eé]cnico|instru[cç][aã]o normativa|resolu[cç][aã]o|portaria|decreto|lei complementar|medida provis[oó]ria|conv[eê]nio/i, termo: 'ato normativo sem impacto empresarial explícito no título ou resumo' },
+    { padrao: /prazo|agenda|evento|webinar|orienta[cç][aã]o|manual|atualiza|disponibiliz|treinamento|esclarecimento/i, termo: 'prazo, orientação ou atualização operacional' },
   ];
   for (const regra of atencao) {
     const achado = titulo.match(regra.padrao);
     if (achado) {
       return {
         relevancia: 'Atenção',
-        motivo: `Classificação automática: Atenção. O título menciona "${achado[0]}", termo associado a ${regra.termo}. A classificação é indicativa e não representa urgência legal.`,
+        motivo: 'Classificação automática: Atenção. O título menciona "' + achado[0] + '", termo associado a ' + regra.termo + '. A classificação é indicativa e não representa urgência legal.',
       };
     }
   }
 
-  // Menções genéricas a prazo/vigência no resumo pedem acompanhamento,
-  // mas não bastam para afirmar impacto direto ou ação obrigatória.
-  if (/entra em vigor|obrigat[oó]ri|prazo|al[ií]quota|cr[eé]dito|base de c[aá]lculo/i.test(corpo)) {
+  if (/entra em vigor|prazo|al[ií]quota|cr[eé]dito|base de c[aá]lculo|redu[cç][aã]o|suspens[aã]o|atualiza[cç][aã]o monet[aá]ria/i.test(corpo)) {
     return {
       relevancia: 'Atenção',
-      motivo: 'Classificação automática: Atenção. O resumo oficial menciona prazo, vigência, obrigação ou alíquota, sem termo equivalente no título. A classificação é indicativa e não representa urgência legal.',
+      motivo: 'Classificação automática: Atenção. O resumo oficial menciona prazo, vigência, alíquota, crédito ou alteração operacional sem demonstrar, por si só, uma nova obrigação empresarial. A classificação é indicativa e não representa urgência legal.',
     };
   }
 
   return {
     relevancia: 'Informativo',
-    motivo: 'Classificação automática: Informativo. Não foram identificados, no título, termos de obrigação, prazo ou alteração normativa. A classificação é indicativa e não representa urgência legal.',
+    motivo: 'Classificação automática: Informativo. Não foram identificados, no título ou no resumo disponível, sinais suficientes de impacto operacional direto. A classificação é indicativa e não representa urgência legal.',
   };
 }
 
