@@ -56,36 +56,25 @@ test('Fontes públicas: parser lê feed do Senado e listagem da SEFAZ-MG (fixtur
 });
 
 
-test('Fontes públicas: canais municipais e estaduais adicionais têm configuração fiscal restrita', () => {
-  const esperadas = [
-    ['sefaz-am-noticias', 'rss', 'https://www.sefaz.am.gov.br/rss'],
-    ['sefaz-es-noticias', 'html', 'https://sefaz.es.gov.br/Noticias'],
-    ['contagem-fazenda-noticias', 'rss', 'https://portal.contagem.mg.gov.br/portal/rss/22'],
-    ['pbh-fazenda-noticias', 'html', 'https://prefeitura.pbh.gov.br/estrutura-de-governo/fazenda/noticias'],
-  ] as const;
-
-  for (const [id, tipo, url] of esperadas) {
-    const fonte: any = fontes.find((item) => item.id === id);
-    assert.ok(fonte, `${id} ausente`);
-    assert.equal(fonte.tipo, tipo, `${id}: tipo de coleta`);
-    assert.equal(fonte.url, url, `${id}: URL oficial`);
-    assert.equal(fonte.ativo, true, `${id}: deve estar ativa após validação CI`);
-    assert.equal(fonte.respeitarRobots, true, `${id}: robots.txt deve ser respeitado`);
-    assert.equal(fonte.exigirTermoFiscal, true, `${id}: filtro fiscal obrigatório`);
-    assert.ok(fonte.maxItens > 0 && fonte.maxItens <= 20, `${id}: limite de coleta`);
-  }
-
+test('Fontes públicas: cobertura municipal fica seletiva e restrita a Contagem', () => {
   const contagem: any = fontes.find((item) => item.id === 'contagem-fazenda-noticias');
-  const pbh: any = fontes.find((item) => item.id === 'pbh-fazenda-noticias');
-  const es: any = fontes.find((item) => item.id === 'sefaz-es-noticias');
+  assert.ok(contagem, 'fonte de Fazenda de Contagem ausente');
+  assert.equal(contagem.tipo, 'rss');
+  assert.equal(contagem.url, 'https://portal.contagem.mg.gov.br/portal/rss/22');
+  assert.equal(contagem.ativo, true);
+  assert.equal(contagem.respeitarRobots, true);
+  assert.equal(contagem.exigirTermoFiscal, true);
   assert.equal(contagem.categoriaPadrao, 'Legislação municipal');
-  assert.equal(pbh.categoriaPadrao, 'Legislação municipal');
-  assert.equal(es.categoriaPadrao, 'Legislação estadual');
-  assert.ok(pbh.seletores?.item && pbh.seletores?.titulo);
-  assert.ok(es.seletores?.item && es.seletores?.titulo);
+  assert.equal(contagem.maxItens, 20);
+
+  // Expansões estaduais/municipais sem utilidade estratégica ou que falharam
+  // no diagnóstico não devem permanecer ativas só para aumentar a cobertura.
+  for (const id of ['sefaz-am-noticias', 'sefaz-es-noticias', 'pbh-fazenda-noticias']) {
+    assert.equal(fontes.some((item) => item.id === id && item.ativo), false, `${id} não deve ser coleta ativa`);
+  }
 });
 
-test('Fontes públicas: parsers reconhecem fixtures RSS e HTML das novas fontes', () => {
+test('Fontes públicas: parser reconhece RSS da Fazenda de Contagem', () => {
   const contagem: any = fontes.find((item) => item.id === 'contagem-fazenda-noticias');
   const xmlContagem = `<?xml version="1.0" encoding="UTF-8"?>
   <rss version="2.0"><channel><title>Fazenda - Contagem</title>
@@ -101,29 +90,6 @@ test('Fontes públicas: parsers reconhecem fixtures RSS e HTML das novas fontes'
   assert.equal(itensContagem.length, 1);
   assert.match(itensContagem[0]!.resumoOriginal, /ISSQN/);
   assert.equal(itensContagem[0]!.fonteId, contagem.id);
-
-  const pbh: any = fontes.find((item) => item.id === 'pbh-fazenda-noticias');
-  const htmlPbh = `<div class="views-row">
-    <div class="views-field views-field-title"><span class="field-content">
-      <a href="/noticias/nota-fiscal-profissionais-cnpj">Nota fiscal de profissionais autônomos será emitida com CNPJ</a>
-    </span></div>
-    <div class="views-field views-field-created"><span class="date-display-single">30/11/2026</span></div>
-  </div>`;
-  const itensPbh = parseHtmlNoticias(htmlPbh, pbh);
-  assert.equal(itensPbh.length, 1);
-  assert.match(itensPbh[0]!.titulo, /Nota fiscal/);
-  assert.equal(itensPbh[0]!.url, 'https://prefeitura.pbh.gov.br/noticias/nota-fiscal-profissionais-cnpj');
-
-  const es: any = fontes.find((item) => item.id === 'sefaz-es-noticias');
-  const htmlEs = `<article class="noticia">
-    <h3><a href="/sefaz-alerta-emissores-de-nf-e-e-nfc-e-para-ibs-e-cbs">Sefaz alerta emissores de NF-e e NFC-e para IBS e CBS</a></h3>
-    <time>16/12/2026</time>
-    <p>Contribuintes devem adequar os sistemas emissores aos campos fiscais.</p>
-  </article>`;
-  const itensEs = parseHtmlNoticias(htmlEs, es);
-  assert.equal(itensEs.length, 1);
-  assert.match(itensEs[0]!.titulo, /NF-e e NFC-e/);
-  assert.equal(itensEs[0]!.url, 'https://sefaz.es.gov.br/sefaz-alerta-emissores-de-nf-e-e-nfc-e-para-ibs-e-cbs');
 });
 
 test('Fontes públicas: natureza do conteúdo separa norma, notícia, proposta e análise', () => {
@@ -187,7 +153,7 @@ test('Fontes públicas: canais sem feed estável ficam monitorados com status ho
     assert.equal(fonte.coletaAutomatica, false, `${id} não deve prometer coleta automática`);
     assert.match(fonte.url, /^https:\/\//);
   }
-  for (const id of ['senado', 'sefaz-mg', 'sefaz-am-noticias', 'sefaz-es-noticias', 'contagem-fazenda-noticias', 'pbh-fazenda-noticias']) {
+  for (const id of ['senado', 'sefaz-mg', 'contagem-fazenda-noticias']) {
     const fonte: any = monitoradasColetor.find((item) => item.id === id);
     assert.ok(fonte && fonte.coletaAutomatica, `${id} deve constar com coleta automática`);
   }
