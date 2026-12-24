@@ -172,57 +172,12 @@ const jsonLd = {
   const comecar = document.querySelector<HTMLAnchorElement>('#mapa-comecar');
   const rotaBase = '/radar-tributario/mapa-de-preparacao/';
   const tituloOriginal = document.title;
-  const comecar = document.querySelector<HTMLAnchorElement>('#mapa-comecar');
-  const rotaBase = '/radar-tributario/mapa-de-preparacao/';
-  const tituloOriginal = document.title;
 
   if (
     form && passos.length === 5 && progresso && progressoTexto && avancar && voltar &&
     gerar && resultado && perfil && frentes && observacao && whatsapp && reiniciar
   ) {
     let passoAtual = 0;
-    let inicioRegistrado = false;
-    let resultadoGerado = false;
-
-    const navegarEtapa = (etapa: 'iniciado' | 'concluido') => {
-      const destino = rotaBase + etapa + '/';
-      if (window.location.pathname !== destino) {
-        window.history.pushState({ wlfMapaEtapa: etapa }, '', destino);
-      }
-      document.title =
-        etapa === 'iniciado'
-          ? 'Mapa iniciado | WLF Soluções Fiscais'
-          : 'Roteiro gerado | WLF Soluções Fiscais';
-    };
-
-    const registrarInicio = () => {
-      if (inicioRegistrado) return;
-      inicioRegistrado = true;
-      navegarEtapa('iniciado');
-    };
-
-    const sincronizarEtapaDoHistorico = () => {
-      const caminho = window.location.pathname;
-      if (caminho.endsWith('/concluido/')) {
-        form.hidden = true;
-        resultado.hidden = !resultadoGerado;
-        document.title = 'Roteiro gerado | WLF Soluções Fiscais';
-        return;
-      }
-      form.hidden = false;
-      resultado.hidden = true;
-      if (caminho.endsWith('/iniciado/')) {
-        inicioRegistrado = true;
-        document.title = 'Mapa iniciado | WLF Soluções Fiscais';
-      } else {
-        inicioRegistrado = false;
-        document.title = tituloOriginal;
-        mostrarPasso(0);
-      }
-    };
-
-    comecar?.addEventListener('click', registrarInicio);
-    window.addEventListener('popstate', sincronizarEtapaDoHistorico);
     let inicioRegistrado = false;
     let resultadoGerado = false;
 
@@ -321,7 +276,6 @@ const jsonLd = {
       } as RespostasMapa;
 
       registrarInicio();
-      registrarInicio();
       const mapa = gerarMapaPreparacao(respostas);
       perfil.textContent = mapa.perfil + ' · Principal preocupação: ' + mapa.preocupacao;
       observacao.textContent = mapa.observacao;
@@ -362,8 +316,6 @@ const jsonLd = {
 
       resultadoGerado = true;
       navegarEtapa('concluido');
-      resultadoGerado = true;
-      navegarEtapa('concluido');
       form.hidden = true;
       resultado.hidden = false;
       resultado.focus?.({ preventScroll: true });
@@ -374,7 +326,6 @@ const jsonLd = {
       form.reset();
       resultado.hidden = true;
       form.hidden = false;
-      navegarEtapa('iniciado');
       navegarEtapa('iniciado');
       passos.forEach((passo) => passo.querySelector('[data-mapa-erro]')?.setAttribute('hidden', ''));
       mostrarPasso(0);
