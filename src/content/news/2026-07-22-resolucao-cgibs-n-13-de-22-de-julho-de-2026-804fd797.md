@@ -8,25 +8,25 @@ url: "https://www.cgibs.gov.br/upload/arquivos/202607/22121010-resolucao-cgibs-n
 publicadoEm: "2026-07-22T03:00:00.000Z"
 coletadoEm: "2026-12-24T21:52:07.937Z"
 categoria: "IBS"
-relevancia: "Atenção"
-motivoRelevancia: "A ementa oficial disponível apresenta redação truncada (“Altera o Regulamenta...”) e não permite identificar com segurança a alteração material no Regulamento do IBS. Manter em acompanhamento até revisão do ato integral."
-resumoOficial: "Altera o Regulamenta o Imposto sobre Bens e Serviços (IBS) e dá outras providências."
-resumo: "Resumo automático a partir do texto oficial: Altera o Regulamenta o Imposto sobre Bens e Serviços (IBS) e dá outras providências."
-analiseWlf: "O que observar: se o ato muda regras do IBS, do CGIBS, de classificação tributária, alíquotas ou obrigações acessórias. Avalie o impacto em cadastro, documentos fiscais, créditos e precificação. Comitê Gestor do IBS divulgou a publicação em data indicada na fonte oficial; confirme no link original a abrangência, a vigência e as exceções. Leitura gerada automaticamente pela WLF. Não é parecer nem orientação fiscal para caso concreto."
+relevancia: "Relevante"
+motivoRelevancia: "A Resolução altera o art. 617 do Regulamento do IBS e define marcos de produção de efeitos, inclusive para a exigência de emissão de documento fiscal e para dispositivos que passam a valer em 2027 e 2029."
+resumoOficial: "A Resolução altera o art. 617 do Regulamento do IBS. A exigência de emissão de documento fiscal prevista no art. 112 passa a produzir efeitos no primeiro dia do quarto mês subsequente à publicação. Outros dispositivos têm efeitos escalonados para 1º de janeiro de 2027 e 1º de janeiro de 2029. A ementa do PDF apresenta erro de redação; consulte a íntegra para identificar os dispositivos aplicáveis."
+resumo: "A Resolução CGIBS nº 13 altera o art. 617 do Regulamento do IBS e escalona a produção de efeitos. A regra geral vale desde a publicação; a exigência de emissão de documento fiscal do art. 112 passa a produzir efeitos no primeiro dia do quarto mês seguinte à publicação (1º/11/2026). Dispositivos enumerados nos incisos II e IV passam a produzir efeitos em 1º/1/2027, enquanto os dispositivos do inciso III passam a produzir efeitos em 1º/1/2029. A ementa do PDF contém erro de redação, mas o art. 1º explicita a alteração."
+analiseWlf: "O ponto operacional é o calendário de produção de efeitos do Regulamento do IBS, especialmente a exigência de emissão de documento fiscal do art. 112 e os dispositivos escalonados para 2027 e 2029. Empresas devem mapear os dispositivos aplicáveis à sua operação e conferir atos posteriores que possam ter ajustado o cronograma. Resumo revisado diretamente no PDF oficial; não substitui a análise da regra aplicável ao contribuinte."
 origemResumo: "automatico"
 naturezaFonte: "oficial"
 naturezaConteudo: "norma"
-statusVerificacao: "fonte_original_localizada"
-oQueInforma: "A fonte informa, em síntese: Altera o Regulamenta o Imposto sobre Bens e Serviços (IBS) e dá outras providências."
-interpretacaoAnalise: "O que observar: se o ato muda regras do IBS, do CGIBS, de classificação tributária, alíquotas ou obrigações acessórias. Avalie o impacto em cadastro, documentos fiscais, créditos e precificação. Interpretação preliminar gerada automaticamente; confirme a leitura na fonte oficial."
-impactoEmpresarial: "Possível impacto empresarial, a avaliar no contexto da empresa: regras do IBS podem afetar documentos fiscais, créditos, precificação e obrigações acessórias."
-confirmacaoOficial: "Antes de qualquer decisão, confirme na fonte oficial a íntegra, a vigência, a abrangência, as exceções e eventuais regulamentações aplicáveis."
-quemAfetado: ["Serviços"]
-verificado: false
-revisado: false
+statusVerificacao: "confirmada_fonte_oficial"
+oQueInforma: "A Resolução altera o art. 617 do Regulamento do IBS para estabelecer marcos distintos de produção de efeitos, incluindo a exigência de emissão de documento fiscal do art. 112 e disposições com início em 2027 e 2029."
+interpretacaoAnalise: "A alteração é de cronograma de vigência, não de alíquota. O efeito prático depende dos dispositivos e documentos fiscais aplicáveis à empresa; a data indicada decorre da regra do primeiro dia do quarto mês subsequente à publicação. Verifique alterações posteriores antes de tomar decisões."
+impactoEmpresarial: "Pode afetar o planejamento de adequação de documentos fiscais, sistemas e processos às datas de produção de efeitos do Regulamento do IBS. A aplicabilidade depende da atividade, dos documentos emitidos e de atos posteriores."
+confirmacaoOficial: "Conteúdo conferido no PDF oficial da Resolução CGIBS nº 13. A ementa publicada contém erro textual; a descrição do Radar se baseia no art. 1º e na redação dada ao art. 617. Confirme alterações posteriores e a aplicação ao caso concreto."
+quemAfetado: ["Indústria","Comércio","Serviços","Transporte","Tecnologia/ERP","Contabilidade"]
+verificado: true
+revisado: true
 ---
 
-Publicação monitorada pelo WLF Radar Tributário. O texto abaixo é um resumo automático do conteúdo oficial e não substitui a leitura da fonte original.
+Publicação revisada pelo WLF Radar Tributário com base no PDF oficial. O resumo identifica a alteração do cronograma de produção de efeitos e não substitui a análise da norma aplicável.
 
 **Fonte oficial:** [CGIBS — Resoluções](https://www.cgibs.gov.br/upload/arquivos/202607/22121010-resolucao-cgibs-n-13-de-22-de-julho-de-2026.pdf)
 

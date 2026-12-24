@@ -924,3 +924,16 @@ test('classify: delegação administrativa de competência não cria obrigação
   );
   assert.equal(resultado.relevancia, 'Atenção');
 });
+
+
+test('classify: cronograma de efeitos da exigência de emissão de documento fiscal é Relevante', () => {
+  const resultado = classificarItem(
+    {
+      titulo: 'RESOLUÇÃO CGIBS Nº 13, DE 22 DE JULHO DE 2026',
+      resumoOriginal: 'A exigência de emissão de documento fiscal de que trata o art. 112 produzirão efeitos a partir do primeiro dia do quarto mês subsequente ao de sua publicação.',
+    },
+    fonteRss,
+  );
+  assert.equal(resultado.relevancia, 'Relevante');
+  assert.match(resultado.motivoRelevancia, /impacto empresarial/i);
+});

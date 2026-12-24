@@ -406,6 +406,7 @@ function escolherRelevancia(item) {
     /\b(?:emiss[aã]o|entrega|apresenta[cç][aã]o)\b.{0,80}\bdocumentos? fiscais? eletr[oô]nicos?\b/i,
     /\bprazo\b.{0,100}\b(?:retorno|devolu[cç][aã]o|entrega|recolhimento|ades[aã]o|implanta[cç][aã]o|emiss[aã]o)\b/i,
     /\bdata[s]? de in[ií]cio da obrigatoriedade\b/i,
+    /\bexig[eê]ncia de emiss[aã]o de documento fiscal\b.{0,120}\bproduzir[aã]o efeitos a partir\b/i,
     /\bal[ií]quota\b|\bbase de c[aá]lculo\b/i,
     /\b(?:aloca[cç][aã]o|apropria[cç][aã]o|veda[cç][aã]o|aproveitamento|compensa[cç][aã]o|transfer[eê]ncia)\b.{0,90}\bcr[eé]ditos?\b|\bcr[eé]ditos?.{0,90}\b(?:da|de|do)\s*(?:cbs|ibs)\b/i,
     /\bsuspens[aã]o\b.{0,80}\b(?:pagamento|cbs|ibs)\b|\bposterga[cç][aã]o do pagamento\b/i,
