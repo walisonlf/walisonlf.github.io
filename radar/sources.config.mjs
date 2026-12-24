@@ -71,8 +71,8 @@ export const FORA_DO_ESCOPO =
   // mas não atende ao público nem à finalidade do Radar Tributário.
   'torcedor(?:es)?|est[aá]dio(?:s)?|futebol profissional|cadastro nacional de torcedores|' +
   // Sorteios de programas de cidadania fiscal não são atualizações tributárias.
-  '(?:nota fiscal mineira|programa de cidadania fiscal).*(?:sorteio|sortead|pr[eê]mios?|premia|ganhador|bilhete)|' +
-  '(?:sorteio|sortead|pr[eê]mios?|premia|ganhador|bilhete).*(?:nota fiscal mineira|programa de cidadania fiscal)|' +
+  '(?:nota fiscal mineira|nota fiscal amazonense|programa de cidadania fiscal).*(?:sorteio|sortead|pr[eê]mios?|premia|ganhador|bilhete)|' +
+  '(?:sorteio|sortead|pr[eê]mios?|premia|ganhador|bilhete).*(?:nota fiscal mineira|nota fiscal amazonense|programa de cidadania fiscal)|' +
   // Comunicados institucionais e resultados de exames não alteram a operação fiscal.
   'conselho de contribuintes.*(?:celebra|comemora|reinaugura)|' +
   'balan[cç]o.*receita estadual.*arrecada[cç][aã]o|' +
@@ -259,6 +259,26 @@ export const fontes = [
       data: '.text-time em',
     },
   },
+
+
+  {
+    // Prefeitura de Contagem: RSS próprio da categoria Fazenda.
+    id: 'contagem-fazenda-noticias',
+    nome: 'Prefeitura de Contagem — Fazenda',
+    orgao: 'Secretaria Municipal de Fazenda de Contagem',
+    tipo: 'rss',
+    url: 'https://portal.contagem.mg.gov.br/portal/rss/22',
+    site: 'https://portal.contagem.mg.gov.br/portal/noticias/3/1/22/0/0/0',
+    ativo: true,
+    categoriaPadrao: 'Legislação municipal',
+    exigirTermoFiscal: true,
+    maxItens: 20,
+    enriquecer: false,
+    respeitarRobots: true,
+    observacao:
+      'RSS oficial vinculado à categoria Fazenda do portal de notícias de Contagem; resumo e título passam pelo filtro fiscal estrito.',
+  },
+
   {
     // Fonte jornalística de contexto. O feed não é normativo e nunca confirma
     // obrigação tributária por si só; atos e decisões devem ser checados no órgão competente.
@@ -379,7 +399,7 @@ export const fontesMonitoradas = [
     url: 'https://www.confaz.fazenda.gov.br/menu-de-apoio/secretarias%20de%20fazenda%20financas%20e%20tributacao',
     coletaAutomatica: false,
     observacao:
-      'Cada UF publica em formato próprio. Acompanhamento manual por estado (link do CONFAZ corrigido na auditoria de 16/12/2026).',
+      'Cobertura automática já inclui MG, ES e AM; outras UFs continuam com conferência editorial até que seus canais e permissões sejam validados.',
   },
   {
     id: 'simples',
@@ -443,6 +463,17 @@ export const fontesMonitoradas = [
     coletaAutomatica: true,
     observacao: 'Listagem oficial de notícias coletada automaticamente (HTML), filtrada por termo fiscal.',
   },
+
+
+  {
+    id: 'contagem-fazenda-noticias',
+    nome: 'Prefeitura de Contagem — Fazenda',
+    url: 'https://portal.contagem.mg.gov.br/portal/noticias/3/1/22/0/0/0',
+    coletaAutomatica: true,
+    observacao:
+      'RSS oficial da categoria Fazenda do portal de notícias; filtro fiscal estrito aplicado aos itens.',
+  },
+
   {
     id: 'ibge-cnae',
     nome: 'IBGE — CNAE (API pública)',

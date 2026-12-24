@@ -385,6 +385,19 @@ export const fontesMonitoradas: FonteRadar[] = [
     observacao:
       'Listagem oficial de notícias coletada automaticamente (HTML, sem RSS), filtrada por termo fiscal.',
   },
+
+
+  {
+    id: 'contagem-fazenda-noticias',
+    nome: 'Prefeitura de Contagem — Fazenda',
+    url: 'https://portal.contagem.mg.gov.br/portal/noticias/3/1/22/0/0/0',
+    coletaAutomatica: true,
+    uso: 'Notícia oficial municipal',
+    verificadoEm: '2026-12-24',
+    observacao:
+      'RSS oficial da categoria Fazenda do portal de notícias de Contagem; itens precisam passar pelo filtro fiscal estrito.',
+  },
+
   {
     id: 'ibge-cnae',
     nome: 'IBGE — CNAE (API pública)',

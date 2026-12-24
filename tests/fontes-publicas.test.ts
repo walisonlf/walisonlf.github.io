@@ -55,6 +55,43 @@ test('Fontes públicas: parser lê feed do Senado e listagem da SEFAZ-MG (fixtur
   );
 });
 
+
+test('Fontes públicas: cobertura municipal fica seletiva e restrita a Contagem', () => {
+  const contagem: any = fontes.find((item) => item.id === 'contagem-fazenda-noticias');
+  assert.ok(contagem, 'fonte de Fazenda de Contagem ausente');
+  assert.equal(contagem.tipo, 'rss');
+  assert.equal(contagem.url, 'https://portal.contagem.mg.gov.br/portal/rss/22');
+  assert.equal(contagem.ativo, true);
+  assert.equal(contagem.respeitarRobots, true);
+  assert.equal(contagem.exigirTermoFiscal, true);
+  assert.equal(contagem.categoriaPadrao, 'Legislação municipal');
+  assert.equal(contagem.maxItens, 20);
+
+  // Expansões estaduais/municipais sem utilidade estratégica ou que falharam
+  // no diagnóstico não devem permanecer ativas só para aumentar a cobertura.
+  for (const id of ['sefaz-am-noticias', 'sefaz-es-noticias', 'pbh-fazenda-noticias']) {
+    assert.equal(fontes.some((item) => item.id === id && item.ativo), false, `${id} não deve ser coleta ativa`);
+  }
+});
+
+test('Fontes públicas: parser reconhece RSS da Fazenda de Contagem', () => {
+  const contagem: any = fontes.find((item) => item.id === 'contagem-fazenda-noticias');
+  const xmlContagem = `<?xml version="1.0" encoding="UTF-8"?>
+  <rss version="2.0"><channel><title>Fazenda - Contagem</title>
+    <item>
+      <title>Concilia Contagem: prazo para negociar débitos</title>
+      <link>https://portal.contagem.mg.gov.br/portal/noticias/0/3/85276/concilia-contagem</link>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Contribuintes podem regularizar débitos de ISSQN e taxas municipais inscritos em dívida ativa.</description>
+      <category>Fazenda</category>
+    </item>
+  </channel></rss>`;
+  const itensContagem = parseFeed(xmlContagem, contagem);
+  assert.equal(itensContagem.length, 1);
+  assert.match(itensContagem[0]!.resumoOriginal, /ISSQN/);
+  assert.equal(itensContagem[0]!.fonteId, contagem.id);
+});
+
 test('Fontes públicas: natureza do conteúdo separa norma, notícia, proposta e análise', () => {
   assert.deepEqual(NATUREZAS_CONTEUDO, ['norma', 'noticia', 'proposta', 'analise']);
   // Proposta nunca vira norma, mesmo aprovada numa Casa.
@@ -116,7 +153,7 @@ test('Fontes públicas: canais sem feed estável ficam monitorados com status ho
     assert.equal(fonte.coletaAutomatica, false, `${id} não deve prometer coleta automática`);
     assert.match(fonte.url, /^https:\/\//);
   }
-  for (const id of ['senado', 'sefaz-mg']) {
+  for (const id of ['senado', 'sefaz-mg', 'contagem-fazenda-noticias']) {
     const fonte: any = monitoradasColetor.find((item) => item.id === id);
     assert.ok(fonte && fonte.coletaAutomatica, `${id} deve constar com coleta automática`);
   }
@@ -125,6 +162,19 @@ test('Fontes públicas: canais sem feed estável ficam monitorados com status ho
   const bloco = espelho.split('export const fontesMonitoradas')[1]!.split('export interface StatusFonte')[0]!;
   const idsEspelho = [...bloco.matchAll(/id: '([^']+)'/g)].map((m) => m[1]).sort();
   assert.deepEqual(idsEspelho, monitoradasColetor.map((fonte) => fonte.id).sort());
+});
+
+test('Radar: cards apresentam possível impacto empresarial sem confundi-lo com texto oficial', () => {
+  const card = ler('../src/components/NewsCard.astro');
+  assert.match(card, /impactoEmpresarial/);
+  assert.match(card, /Possível impacto na empresa:/);
+  assert.match(card, /Ponto de verificação:/);
+  assert.match(card, /Prazo citado na publicação:/);
+  assert.match(card, /!compacto/);
+  const pagina = ler('../src/pages/radar-tributario/index.astro');
+  assert.match(pagina, /Reforma IBS/);
+  assert.match(pagina, /preço, margem, caixa/);
+  assert.match(pagina, /ERP e obrigações/);
 });
 
 test('Fontes públicas: página de fontes consultadas ligada à política editorial', () => {
