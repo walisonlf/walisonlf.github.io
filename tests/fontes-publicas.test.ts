@@ -164,6 +164,16 @@ test('Fontes públicas: canais sem feed estável ficam monitorados com status ho
   assert.deepEqual(idsEspelho, monitoradasColetor.map((fonte) => fonte.id).sort());
 });
 
+test('Radar: cards apresentam possível impacto empresarial sem confundi-lo com texto oficial', () => {
+  const card = ler('../src/components/NewsCard.astro');
+  assert.match(card, /impactoEmpresarial/);
+  assert.match(card, /Possível impacto na empresa:/);
+  assert.match(card, /!compacto/);
+  const pagina = ler('../src/pages/radar-tributario/index.astro');
+  assert.match(pagina, /Reforma IBS\\/CBS é a pauta prioritária/);
+  assert.match(pagina, /preço, margem, caixa, ERP e obrigações/);
+});
+
 test('Fontes públicas: página de fontes consultadas ligada à política editorial', () => {
   const pagina = ler('../src/pages/fontes-consultadas.astro');
   assert.match(pagina, /fontesMonitoradas/);
