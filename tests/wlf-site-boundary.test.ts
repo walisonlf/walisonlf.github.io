@@ -34,5 +34,5 @@ testCase('private admin architecture keeps sensitive operational data outside th
   assert.match(architecture, /CPF\/CNPJ/);
   assert.match(architecture, /aprovação explícita/i);
   assert.match(architecture, /gerenciado na Hostinger/i);
-  assert.match(architecture, /Não alterar ou remover registros MX\/TXT ou nameservers/i);
+  assert.match(architecture, /Não apagar ou alterar MX\\/TXT\\/nameservers por tentativa/);
 });
