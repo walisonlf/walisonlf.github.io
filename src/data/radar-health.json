@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-25T00:23:06.321Z",
-  "status": "saudavel",
+  "checkedAt": "2026-12-25T15:50:33.352Z",
+  "status": "parcial",
   "fontesAtivas": 10,
-  "fontesOficiaisDisponiveis": 10,
-  "falhasFontesOficiais": 0,
-  "avisos": 0,
+  "fontesOficiaisDisponiveis": 9,
+  "falhasFontesOficiais": 1,
+  "avisos": 1,
   "fontes": [
     {
       "id": "rfb-noticias",
@@ -58,9 +58,8 @@
     {
       "id": "senado-noticias",
       "naturezaFonte": "oficial",
-      "ok": true,
-      "itens": 15,
-      "itensComData": 15
+      "ok": false,
+      "motivo": "robots_bloqueado"
     },
     {
       "id": "sefaz-mg-noticias",
