@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+
+test('preview runbook matches the current registered-but-unobserved agent contract', async () => {
+  const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
+
+  assert.match(runbook, /9 agentes `registered_not_observed`/);
+  assert.match(runbook, /execução não observada/i);
+  assert.doesNotMatch(runbook, /registered_not_running/);
+  assert.doesNotMatch(runbook, /PR #315/);
+  assert.match(runbook, /WLF-HEALTH\/1\.0/);
+  assert.match(runbook, /auditoria `not_observed`/);
+});
+
+test('preview runbook distinguishes local validation from remote deployment evidence', async () => {
+  const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
+
+  assert.match(runbook, /simulação local de Access/);
+  assert.match(runbook, /deploy --dry-run/);
+  assert.match(runbook, /não comprova que um Worker remoto/);
+  assert.match(runbook, /nenhum deploy do Admin Worker/);
+  assert.match(runbook, /autorização para publicar o Worker, configurar Access e cadastrar o secret/);
+});
+
+test('preview remains isolated, owner-only, read-only and without remote integrations', async () => {
+  const [config, worker, auth] = await Promise.all([
+    read('wrangler.wlf-ai-os.preview.toml'),
+    read('wlf-ai-os/worker.mjs'),
+    read('wlf-ai-os/auth.mjs'),
+  ]);
+
+  assert.match(config, /name\s*=\s*"wlf-ai-os-admin-preview"/);
+  assert.match(config, /workers_dev\s*=\s*true/);
+  assert.match(config, /main\s*=\s*"wlf-ai-os\/worker\.mjs"/);
+  assert.doesNotMatch(config, /\[\[d1_databases\]\]|\[ai\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
+
+  assert.match(worker, /resolveOwnerPrincipal\(ctx\?\.access, env\?\.WLF_OWNER_EMAIL\)/);
+  assert.match(worker, /request\.method !== 'GET' && request\.method !== 'HEAD'/);
+  assert.match(worker, /externalActionsEnabled:\s*false/);
+  assert.match(auth, /access\.getIdentity\(\)/);
+  assert.match(auth, /authenticatedEmail !== expectedEmail/);
+});
+
+test('preview instructions apply Access to one Worker before adding the owner secret', async () => {
+  const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
+  const firstDeploy = runbook.indexOf('npx wrangler@4 deploy');
+  const protectWorker = runbook.indexOf('### 2. Proteger somente o Worker administrativo');
+  const addSecret = runbook.indexOf('npx wrangler@4 secret put');
+
+  assert.ok(firstDeploy >= 0);
+  assert.ok(protectWorker > firstDeploy);
+  assert.ok(addSecret > protectWorker);
+  assert.match(runbook, /\*\*All traffic\*\*/);
+  assert.match(runbook, /\*\*Allow → Include → Emails\*\*/);
+  assert.match(runbook, /Selecionar somente `wlf-ai-os-admin-preview`/);
+  assert.match(runbook, /Protect all Workers/);
+});
