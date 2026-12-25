@@ -191,6 +191,22 @@ testCase('private dashboard includes a local-only operating cash and break-even 
   assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/i);
 });
 
+testCase('private dashboard includes local-only Sales Intelligence qualification without lead storage or contact actions', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /Qualificação e prioridade comercial/i);
+  for (const id of ['sales-fit','sales-pain','sales-urgency','sales-budget','sales-access','sales-recurring','sales-evidence']) {
+    if (id === 'sales-evidence') assert.match(html, /sales-evidence/);
+    else assert.ok(html.includes('id="'+id+'"'), 'missing '+id);
+  }
+  assert.match(html, /Sem referências, a oportunidade permanece provisória/i);
+  assert.match(js, /setupSalesQualification/);
+  assert.match(js, /Anexadas · não verificadas/);
+  assert.match(js, /Nenhum lead foi salvo, enriquecido ou contatado/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie|fetch\\([^)]*(crm|lead|message)/i);
+});
+
 testCase('local Access simulation config uses only a fictitious test identity', async () => {
   const { readFile } = await import('node:fs/promises');
   const config = await readFile(new URL('../wrangler.wlf-ai-os.local.example.toml', import.meta.url), 'utf8');

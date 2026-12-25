@@ -213,6 +213,51 @@ function setupOperatingSimulator(){
   });
 }
 
+
+function setupSalesQualification(){
+  const form=document.querySelector('#sales-form');
+  const results=document.querySelector('#sales-results');
+  const feedback=document.querySelector('#sales-feedback');
+  if(!form||!results||!feedback)return;
+  const weights={fit:25,pain:20,urgency:20,budget:15,decisionAccess:10,recurringPotential:10};
+  const labels={fit:'Aderência ao serviço',pain:'Intensidade do problema',urgency:'Urgência',budget:'Compatibilidade de orçamento',decisionAccess:'Acesso ao decisor',recurringPotential:'Potencial recorrente'};
+  const actions={fit:'Validar aderência ao serviço',pain:'Entender o problema de negócio',urgency:'Confirmar prazo de decisão',budget:'Confirmar faixa de orçamento',decisionAccess:'Identificar decisor e processo',recurringPotential:'Validar necessidade recorrente'};
+  const read=(name)=>new FormData(form).get(name);
+  const show=(id,value)=>{const el=document.querySelector('#'+id);if(el)el.textContent=value;};
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const keys=Object.keys(weights);
+    const ratings=Object.fromEntries(keys.map(key=>[key,Number(read(key))]));
+    if(keys.some(key=>!Number.isInteger(ratings[key])||ratings[key]<0||ratings[key]>5)){
+      feedback.textContent='Informe uma nota inteira de 0 a 5 em cada critério.';
+      results.hidden=true;
+      return;
+    }
+    const raw=String(read('evidenceRefs')||'').split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+    if(raw.length>10||raw.some(value=>value.length>500||!/^https:\/\/[^\s]+$/i.test(value))){
+      feedback.textContent='Use no máximo 10 referências HTTPS válidas, uma por linha. Não inclua dados pessoais ou links privados.';
+      results.hidden=true;
+      return;
+    }
+    const score=Math.round(keys.reduce((sum,key)=>sum+ratings[key]*weights[key]/5,0));
+    const weakest=keys.reduce((a,b)=>ratings[b]<ratings[a]?b:a,keys[0]);
+    const tier=raw.length===0?'Provisória':score>=75?'Candidata prioritária':score>=50?'Qualificação necessária':'Nutrição';
+    show('sales-score',score+'/100');
+    show('sales-tier',tier);
+    show('sales-evidence-status',raw.length?'Anexadas · não verificadas':'Nenhuma · provisória');
+    show('sales-next-action',actions[weakest]);
+    show('sales-weakest',labels[weakest]);
+    results.hidden=false;
+    feedback.textContent='Triagem calculada localmente. Nenhum lead foi salvo, enriquecido ou contatado.';
+  });
+  form.addEventListener('reset',()=>{
+    results.hidden=true;
+    feedback.textContent='Preencha as seis notas. Não inclua dados pessoais, documentos fiscais, CPF/CNPJ ou informações confidenciais.';
+  });
+}
+
+setupSalesQualification();
 setupGrowthCalculator();
 setupRecurringForecast();
 setupOperatingSimulator();

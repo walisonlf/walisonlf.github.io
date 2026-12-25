@@ -162,6 +162,34 @@ const dashboardHtml = `<!doctype html>
           </div>
         </section>
 
+
+        <section class="sales-panel" aria-labelledby="sales-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">SALES INTELLIGENCE</p><h3 id="sales-title">Qualificação e prioridade comercial</h3></div>
+            <span class="registered-count">Triagem local · sem CRM</span>
+          </div>
+          <p class="growth-intro">Avalie oportunidades com critérios explícitos. A pontuação organiza a próxima pergunta comercial, mas não representa probabilidade de fechamento nem comprova as informações.</p>
+          <form id="sales-form" class="growth-form" novalidate>
+            <div class="form-group"><label for="sales-fit">Aderência aos serviços WLF (0–5)</label><select id="sales-fit" name="fit" required><option value="">Selecione</option><option value="0">0 · Nenhuma</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Muito alta</option></select></div>
+            <div class="form-group"><label for="sales-pain">Intensidade do problema (0–5)</label><select id="sales-pain" name="pain" required><option value="">Selecione</option><option value="0">0 · Não identificado</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Muito alta</option></select></div>
+            <div class="form-group"><label for="sales-urgency">Urgência percebida (0–5)</label><select id="sales-urgency" name="urgency" required><option value="">Selecione</option><option value="0">0 · Sem urgência</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Imediata</option></select></div>
+            <div class="form-group"><label for="sales-budget">Compatibilidade de orçamento (0–5)</label><select id="sales-budget" name="budget" required><option value="">Selecione</option><option value="0">0 · Inexistente</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Confirmada</option></select></div>
+            <div class="form-group"><label for="sales-access">Acesso ao decisor/processo (0–5)</label><select id="sales-access" name="decisionAccess" required><option value="">Selecione</option><option value="0">0 · Desconhecido</option><option value="1">1 · Muito baixo</option><option value="2">2 · Baixo</option><option value="3">3 · Médio</option><option value="4">4 · Alto</option><option value="5">5 · Direto</option></select></div>
+            <div class="form-group"><label for="sales-recurring">Potencial de recorrência (0–5)</label><select id="sales-recurring" name="recurringPotential" required><option value="">Selecione</option><option value="0">0 · Pontual</option><option value="1">1 · Muito baixo</option><option value="2">2 · Baixo</option><option value="3">3 · Médio</option><option value="4">4 · Alto</option><option value="5">5 · Contínuo</option></select></div>
+            <div class="form-group sales-reference"><label for="sales-evidence">Referências públicas HTTPS (uma URL por linha, até 10)</label><textarea id="sales-evidence" name="evidenceRefs" rows="3" maxlength="5000" placeholder="https://site-publico.example/empresa"></textarea></div>
+            <div class="growth-actions"><button type="submit" class="primary-action">Qualificar oportunidade</button><button type="reset" class="secondary-action">Limpar avaliação</button></div>
+            <p class="form-feedback" id="sales-feedback" role="status" aria-live="polite">Preencha as seis notas. Não inclua dados pessoais, documentos fiscais, CPF/CNPJ ou informações confidenciais.</p>
+          </form>
+          <div class="growth-results" id="sales-results" hidden aria-live="polite">
+            <div class="growth-kpis sales-kpis">
+              <article class="growth-kpi"><span>Pontuação ponderada</span><strong id="sales-score">—</strong></article>
+              <article class="growth-kpi"><span>Faixa de triagem</span><strong id="sales-tier">—</strong></article>
+              <article class="growth-kpi"><span>Referências</span><strong id="sales-evidence-status">—</strong></article>
+            </div>
+            <div class="growth-summary"><div><span>Próxima ação sugerida</span><strong id="sales-next-action">—</strong></div><div><span>Critério prioritário para validar</span><strong id="sales-weakest">—</strong></div></div>
+            <p class="growth-disclaimer">Fontes anexadas não são verificadas automaticamente. Sem referências, a oportunidade permanece provisória, mesmo com nota máxima. O resultado não é previsão estatística, qualificação comprovada nem autorização para contato.</p>
+          </div>
+        </section>
         <section class="operating-panel" aria-labelledby="operating-title">
           <div class="section-heading">
             <div><p class="eyebrow">CONTROLE OPERACIONAL</p><h3 id="operating-title">Resultado e ponto de equilíbrio</h3></div>
@@ -315,6 +343,16 @@ footer{padding-top:24px;color:#788da9;font-size:11px;text-align:center}
 .forecast-table tbody tr:last-child td{border-bottom:0}
 .forecast-table td:last-child{color:#f2d28d;font-weight:750}
 @media(max-width:700px){.mrr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.sales-panel{margin-top:28px;padding-top:25px;border-top:1px solid #2c425e}
+.sales-panel h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.sales-panel select,.sales-panel textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #344b67;border-radius:9px;background:#08172a;color:#f2f6fc;font:inherit;font-size:13px}
+.sales-panel select:focus,.sales-panel textarea:focus{outline:2px solid #d6b56c;outline-offset:2px}
+.sales-reference{grid-column:1/-1}
+.sales-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sales-kpis .growth-kpi strong{font-size:18px}
+@media(max-width:700px){.sales-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .operating-panel{margin-top:28px;padding-top:25px;border-top:1px solid #2c425e}
 .operating-panel h3{margin:0;font-size:22px;letter-spacing:-.02em}
@@ -569,6 +607,51 @@ function setupOperatingSimulator(){
   });
 }
 
+
+function setupSalesQualification(){
+  const form=document.querySelector('#sales-form');
+  const results=document.querySelector('#sales-results');
+  const feedback=document.querySelector('#sales-feedback');
+  if(!form||!results||!feedback)return;
+  const weights={fit:25,pain:20,urgency:20,budget:15,decisionAccess:10,recurringPotential:10};
+  const labels={fit:'Aderência ao serviço',pain:'Intensidade do problema',urgency:'Urgência',budget:'Compatibilidade de orçamento',decisionAccess:'Acesso ao decisor',recurringPotential:'Potencial recorrente'};
+  const actions={fit:'Validar aderência ao serviço',pain:'Entender o problema de negócio',urgency:'Confirmar prazo de decisão',budget:'Confirmar faixa de orçamento',decisionAccess:'Identificar decisor e processo',recurringPotential:'Validar necessidade recorrente'};
+  const read=(name)=>new FormData(form).get(name);
+  const show=(id,value)=>{const el=document.querySelector('#'+id);if(el)el.textContent=value;};
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const keys=Object.keys(weights);
+    const ratings=Object.fromEntries(keys.map(key=>[key,Number(read(key))]));
+    if(keys.some(key=>!Number.isInteger(ratings[key])||ratings[key]<0||ratings[key]>5)){
+      feedback.textContent='Informe uma nota inteira de 0 a 5 em cada critério.';
+      results.hidden=true;
+      return;
+    }
+    const raw=String(read('evidenceRefs')||'').split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+    if(raw.length>10||raw.some(value=>value.length>500||!/^https:\/\/[^\s]+$/i.test(value))){
+      feedback.textContent='Use no máximo 10 referências HTTPS válidas, uma por linha. Não inclua dados pessoais ou links privados.';
+      results.hidden=true;
+      return;
+    }
+    const score=Math.round(keys.reduce((sum,key)=>sum+ratings[key]*weights[key]/5,0));
+    const weakest=keys.reduce((a,b)=>ratings[b]<ratings[a]?b:a,keys[0]);
+    const tier=raw.length===0?'Provisória':score>=75?'Candidata prioritária':score>=50?'Qualificação necessária':'Nutrição';
+    show('sales-score',score+'/100');
+    show('sales-tier',tier);
+    show('sales-evidence-status',raw.length?'Anexadas · não verificadas':'Nenhuma · provisória');
+    show('sales-next-action',actions[weakest]);
+    show('sales-weakest',labels[weakest]);
+    results.hidden=false;
+    feedback.textContent='Triagem calculada localmente. Nenhum lead foi salvo, enriquecido ou contatado.';
+  });
+  form.addEventListener('reset',()=>{
+    results.hidden=true;
+    feedback.textContent='Preencha as seis notas. Não inclua dados pessoais, documentos fiscais, CPF/CNPJ ou informações confidenciais.';
+  });
+}
+
+setupSalesQualification();
 setupGrowthCalculator();
 setupRecurringForecast();
 setupOperatingSimulator();

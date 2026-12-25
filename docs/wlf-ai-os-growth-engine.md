@@ -15,11 +15,12 @@ O protocolo roteia build_revenue_plan, forecast_recurring_revenue e simulate_ope
 
 ## Painel privado de crescimento
 
-A Central administrativa inclui três simuladores locais:
+A Central administrativa inclui três simuladores financeiros e um módulo local de triagem comercial:
 
 - Plano de aquisição: converte meta, receita atual, ticket, conversões e capacidade em esforço comercial estimado.
 - Projeção de MRR: mostra a evolução mês a mês, aplicando churn ao MRR existente e adicionando o novo MRR recorrente informado para cada mês.
 - Resultado e ponto de equilíbrio: estima custos variáveis, reserva tributária informada, saldo antes/depois da retirada-alvo e receita necessária para cobrir custos fixos + retirada.
+- Qualificação comercial: calcula nota ponderada, faixa de triagem, critério mais fraco e próxima ação sugerida. Referências HTTPS são apenas anexadas e não verificadas.
 
 O simulador operacional considera a retirada como meta de saque, não como despesa da operação. A receita de equilíbrio operacional cobre apenas os custos fixos; a receita para cobrir a retirada-alvo soma os custos fixos e a retirada antes de dividir pela taxa restante após custos variáveis e reserva informada. A reserva tributária é exclusivamente uma premissa de planejamento, não cálculo do tributo devido.
 
@@ -54,6 +55,12 @@ A pontuação vai de 0 a 100, a partir de notas inteiras de 0 a 5:
 | Potencial recorrente | 10% |
 
 Sem referências anexadas, a oportunidade fica sempre como provisional, independentemente da nota. Com referências anexadas, as faixas são priority_candidate (75–100), qualification_needed (50–74) e nurture (0–49). O menor critério aponta a próxima pergunta/ação comercial. Uma referência anexada recebe estado references_attached_not_verified; o código não declara que a fonte foi confirmada ou que a oportunidade está qualificada.
+
+## Painel de Sales Intelligence
+
+O formulário recebe seis notas inteiras de 0 a 5, calcula os pesos publicados e identifica o critério mais fraco. Sem referências, a oportunidade fica Provisória, mesmo com nota máxima. Com referências HTTPS, a faixa pode ser Candidata prioritária (75–100), Qualificação necessária (50–74) ou Nutrição (0–49), sempre sem afirmar que a fonte foi validada.
+
+A interface não consulta URLs, não salva leads, não chama CRM e não envia mensagens. Referências são limitadas a dez URLs HTTPS e devem ser públicas; nunca inserir dados pessoais, documentos fiscais ou links privados. A triagem é local e volátil.
 
 ## Governança e privacidade
 

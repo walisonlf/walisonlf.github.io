@@ -83,3 +83,12 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
 .operating-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 .operating-panel .growth-warning{margin-top:14px}
 @media(max-width:700px){.operating-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.sales-panel{margin-top:28px;padding-top:25px;border-top:1px solid #2c425e}
+.sales-panel h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.sales-panel select,.sales-panel textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #344b67;border-radius:9px;background:#08172a;color:#f2f6fc;font:inherit;font-size:13px}
+.sales-panel select:focus,.sales-panel textarea:focus{outline:2px solid #d6b56c;outline-offset:2px}
+.sales-reference{grid-column:1/-1}
+.sales-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sales-kpis .growth-kpi strong{font-size:18px}
+@media(max-width:700px){.sales-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
