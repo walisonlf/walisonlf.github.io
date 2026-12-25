@@ -105,7 +105,7 @@ test('política: ausência de evidência bloqueia classificação fiscal automá
   assert.equal(result.reason, 'insufficient_evidence');
 });
 
-function orchestrationEvidence(now) {
+function orchestrationEvidence(now: number) {
   return [{
     type: 'url',
     ref: 'https://www.gov.br/receitafederal/pt-br',
@@ -172,7 +172,7 @@ test('orquestrador: bloqueia tentativa de rebaixar risco de deploy', () => {
 
 test('orquestrador: chave de idempotência impede planejamento duplicado', () => {
   const now = Date.now();
-  const ledger = new Set();
+  const ledger = new Set<string>();
   const task = {
     action: 'collect_public_sources',
     idempotencyKey: 'radar:collect:daily:20261225',
@@ -186,18 +186,19 @@ test('orquestrador: chave de idempotência impede planejamento duplicado', () =>
 
 test('orquestrador: ação desconhecida e campos extras são bloqueados', () => {
   const now = Date.now();
-  const ledger = new Set();
+  const ledger = new Set<string>();
   const unknown = planTask({
     action: 'invented_action',
     idempotencyKey: 'central:unknown:task:0001',
     payloadRef: 'wlf://central/tasks/unknown',
   }, { now, idempotencyKeys: ledger });
-  const extra = planTask({
+  const extraTask = {
     action: 'collect_public_sources',
     idempotencyKey: 'radar:collect:extra:0001',
     payloadRef: 'wlf://radar/jobs/extra',
     customerDocument: '12345678900',
-  }, { now, idempotencyKeys: ledger });
+  };
+  const extra = planTask(extraTask, { now, idempotencyKeys: ledger });
 
   assert.equal(unknown.state, 'BLOCKED');
   assert.equal(extra.state, 'BLOCKED');
