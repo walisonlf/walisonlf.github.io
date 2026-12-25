@@ -57,7 +57,7 @@ test('automatic category and relevance are not treated as ground truth', () => {
     revisado: true,
     statusVerificacao: 'confirmada_fonte_oficial',
   };
-  const dataset = buildReviewedDataset([item]) as {
+  const dataset = buildReviewedDataset([item]) as unknown as {
     examples: unknown[];
     exclusions: Record<string, number>;
   };
@@ -72,7 +72,7 @@ test('unverified source or missing editorial review blocks an annotation', () =>
   const editorialNotReviewed = reviewedItem('editorial-pending');
   editorialNotReviewed.revisado = false;
 
-  const dataset = buildReviewedDataset([sourceNotVerified, editorialNotReviewed]) as {
+  const dataset = buildReviewedDataset([sourceNotVerified, editorialNotReviewed]) as unknown as {
     examples: unknown[];
     exclusions: Record<string, number>;
   };
@@ -87,7 +87,7 @@ test('invalid labels, malformed evidence, and unexpected fields are excluded', (
   const extraField = reviewedItem('extra-field');
   extraField.revisaoClassificacao.autoApproved = true;
 
-  const dataset = buildReviewedDataset([badCategory, badEvidence, extraField]) as {
+  const dataset = buildReviewedDataset([badCategory, badEvidence, extraField]) as unknown as {
     examples: unknown[];
     exclusions: Record<string, number>;
   };
