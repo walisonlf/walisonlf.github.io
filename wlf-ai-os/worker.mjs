@@ -242,6 +242,89 @@ export default {
       });
     }
 
+    if (url.pathname === '/api/neuralese/tasks') {
+      const contentType = 'application/json; charset=utf-8';
+      if (!env?.DB) {
+        const body = {
+          version: 'WLF-NEURALESE-VIEW/1',
+          status: 'unavailable',
+          valid: false,
+          source: 'd1_read_only_snapshot',
+          readOnly: true,
+          executionStarted: false,
+          taskCount: null,
+          tasks: [],
+          reason: 'd1_binding_not_configured',
+        };
+        return request.method === 'HEAD'
+          ? secureResponse(null, 503, contentType)
+          : jsonResponse(body, 503);
+      }
+
+      try {
+        const snapshot = await inspectD1NeuraleseRuntime(env.DB);
+        if (!snapshot.valid) {
+          const body = {
+            version: 'WLF-NEURALESE-VIEW/1',
+            status: snapshot.status === 'invalid' ? 'invalid' : 'unavailable',
+            valid: false,
+            source: 'd1_read_only_snapshot',
+            readOnly: true,
+            executionStarted: false,
+            taskCount: null,
+            tasks: [],
+            reason: snapshot.status === 'invalid'
+              ? 'audit_or_runtime_validation_failed'
+              : 'audit_snapshot_unavailable',
+          };
+          return request.method === 'HEAD'
+            ? secureResponse(null, 503, contentType)
+            : jsonResponse(body, 503);
+        }
+
+        const tasks = snapshot.tasks.map((task) => ({
+          taskId: task.taskId,
+          state: task.state,
+          approvalStatus: task.approvalStatus,
+          executionStatus: task.execution.status,
+          executionObserved: task.executionObserved,
+          reviewRequired: task.reviewRequired,
+          lastEvent: task.lastEvent,
+          lastEventAt: task.lastEventAt,
+          eventCount: task.eventCount,
+        }));
+        const body = {
+          version: 'WLF-NEURALESE-VIEW/1',
+          status: 'valid',
+          valid: true,
+          source: 'd1_read_only_snapshot',
+          readOnly: true,
+          executionStarted: false,
+          taskCount: tasks.length,
+          totalRecords: snapshot.totalRecords,
+          tasks,
+        };
+        return request.method === 'HEAD'
+          ? secureResponse(null, 200, contentType)
+          : jsonResponse(body);
+      } catch {
+        const body = {
+          version: 'WLF-NEURALESE-VIEW/1',
+          status: 'unavailable',
+          valid: false,
+          source: 'd1_read_only_snapshot',
+          readOnly: true,
+          executionStarted: false,
+          taskCount: null,
+          tasks: [],
+          reason: 'audit_snapshot_unavailable',
+        };
+        return request.method === 'HEAD'
+          ? secureResponse(null, 503, contentType)
+          : jsonResponse(body, 503);
+      }
+    }
+
     if (url.pathname === '/api/tasks' && (request.method === 'GET' || request.method === 'HEAD')) {
       if (!env?.DB) return databaseNotProvisioned();
       let store;
