@@ -87,3 +87,19 @@ BEGIN
   SET head_hash = NEW.record_hash, version = version + 1
   WHERE singleton = 1;
 END;
+
+-- Audit history is immutable to application code. Corrections must append a
+-- compensating event; never rewrite or delete historical evidence.
+CREATE TRIGGER IF NOT EXISTS wlf_ai_audit_no_update
+BEFORE UPDATE ON wlf_ai_audit_events
+FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'wlf_audit_events_are_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS wlf_ai_audit_no_delete
+BEFORE DELETE ON wlf_ai_audit_events
+FOR EACH ROW
+BEGIN
+  SELECT RAISE(ABORT, 'wlf_audit_events_are_immutable');
+END;
