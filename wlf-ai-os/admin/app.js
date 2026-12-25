@@ -67,7 +67,7 @@ async function loadHealth() {
       ['model', 'health-model'],
     ]) {
       const known = Object.prototype.hasOwnProperty.call(labels[key], integrations[key]);
-      setHealthValue(id, known ? labels[key][integrations[key]] : 'Estado não reconhecido', known ? 'safe' : 'unknown');
+      setHealthValue(id, known ? labels[key][integrations[key]] : 'Estado não reconhecido', known ? 'neutral' : 'unknown');
     }
 
     setHealthValue(
@@ -90,7 +90,7 @@ async function loadHealth() {
       registeredKnown && executionKnown
         ? agents.registered + ' registrados · ' + (agents.executing ? 'execução detectada' : 'nenhum em execução')
         : 'Estado desconhecido',
-      registeredKnown && executionKnown && !agents.executing ? 'safe' : 'unknown',
+      registeredKnown && executionKnown ? (agents.executing ? 'warning' : 'safe') : 'unknown',
     );
 
     const approvalKnown = typeof agents.canApprove === 'boolean';
@@ -178,9 +178,11 @@ async function loadAgents() {
 
     grid.replaceChildren(fragment);
     count.textContent = agents.length + ' registrados · ' + running + ' em execução';
-    summary.textContent = unknown > 0
-      ? unknown + ' agente(s) com estado não reconhecido. Revise o catálogo antes de interpretar o diagnóstico.'
-      : approvalCapable > 0
+    summary.textContent = agents.length === 0
+      ? 'Nenhum agente foi retornado pelo catálogo. O estado deve ser investigado antes de considerar a camada operacional.'
+      : unknown > 0
+        ? unknown + ' agente(s) com estado não reconhecido. Revise o catálogo antes de interpretar o diagnóstico.'
+        : approvalCapable > 0
         ? approvalCapable + ' agente(s) declaram permissão de aprovação; isso exige revisão de governança.'
         : 'Catálogo informativo. Agentes registrados não estão autorizados a executar tarefas ou aprovar decisões.';
   } catch {

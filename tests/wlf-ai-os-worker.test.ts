@@ -346,3 +346,12 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
     assert.equal(calls.length, 1, initializer + ' must be initialized exactly once');
   }
 });
+
+
+testCase('private dashboard distinguishes disabled integrations from warnings and unknown states', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(js, /known \? 'neutral' : 'unknown'/);
+  assert.match(js, /agents\.executing \? 'warning' : 'safe'/);
+  assert.match(js, /agents\.length === 0/);
+});
