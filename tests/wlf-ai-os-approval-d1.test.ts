@@ -63,6 +63,7 @@ class FakeD1ApprovalDatabase {
   failAudit = false;
   omitChangeMetadata = false;
   lookups = 0;
+  batchOrder: string[] = [];
   batchTail: Promise<void> = Promise.resolve();
 
   prepare(sql: string) {
@@ -125,6 +126,7 @@ class FakeD1ApprovalDatabase {
     try {
       for (const statement of statements) {
         if (statement.sql.includes('INSERT INTO wlf_ai_approvals')) {
+          this.batchOrder.push('approval');
           const [approvalId, decision, actor, reasonCode, occurredAt, taskId, now] =
             statement.values as [string, string, string, string, string, string, string];
           const task = this.tasks.get(taskId);
@@ -142,6 +144,7 @@ class FakeD1ApprovalDatabase {
         }
 
         if (statement.sql.includes('INSERT INTO wlf_ai_audit_events')) {
+          this.batchOrder.push('audit');
           const [
             eventId, protocol, taskId, event, actor, decision,
             reasonCode, occurredAt, previousHash, recordHash,
@@ -180,6 +183,7 @@ class FakeD1ApprovalDatabase {
         }
 
         if (statement.sql.includes('UPDATE wlf_ai_tasks')) {
+          this.batchOrder.push('task');
           const [
             state, approvalStatus, taskId, now, approvalId, approvalTaskId,
             approvalDecision, auditTaskId, auditEvent, auditActor,
@@ -273,6 +277,7 @@ test('D1 approval: owner decision updates task and appends audit atomically', as
   assert.equal(db.approvals.size, 1);
   assert.equal(db.auditRecords.length, 1);
   assert.equal(db.auditRecords[0]?.event, 'APPROVAL.GRANTED');
+  assert.deepEqual(db.batchOrder, ['approval', 'audit', 'task']);
   assert.equal(verifyAuditChain(db.auditRecords).valid, true);
 });
 
