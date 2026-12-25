@@ -85,9 +85,11 @@ export function inspectAuditSnapshot(records, head) {
     headHashMatches,
     lastRecordHash,
     firstFailureIndex,
-    failureLocation: firstFailureIndex === null
-      ? (errors.length === 0 ? null : 'chain_head')
-      : 'record:' + firstFailureIndex,
+    failureLocation: firstFailureIndex !== null
+      ? 'record:' + firstFailureIndex
+      : errors.length === 0
+        ? null
+        : errors.some((error) => error.startsWith('audit_head_')) ? 'chain_head' : 'snapshot',
     errors: Object.freeze(errors),
   });
 }
