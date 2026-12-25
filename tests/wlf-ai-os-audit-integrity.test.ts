@@ -108,3 +108,19 @@ test('audit integrity: does not mutate the supplied snapshot', () => {
   assert.deepEqual(records, original);
   assert.deepEqual(head, originalHead);
 });
+
+
+test('audit integrity: locates a non-array snapshot failure separately from the chain head', () => {
+  const result = inspectAuditSnapshot(null, { head_hash: null, version: 0 });
+  assert.equal(result.status, 'invalid');
+  assert.equal(result.failureLocation, 'snapshot');
+  assert.ok(result.errors.includes('audit_chain_not_array'));
+});
+
+test('audit integrity: rejects a malformed persisted head hash', () => {
+  const records = auditChain();
+  const result = inspectAuditSnapshot(records, { head_hash: 'not-a-sha256', version: records.length });
+  assert.equal(result.status, 'invalid');
+  assert.equal(result.headHashMatches, null);
+  assert.ok(result.errors.includes('audit_head_hash_invalid'));
+});
