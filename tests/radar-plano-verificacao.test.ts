@@ -18,7 +18,7 @@ test('plano Radar: fonte oficial confirmada cria etapas de alcance, prazo e revi
   assert.equal(plano.etapas.length, 4);
   assert.deepEqual(plano.etapas.map((etapa) => etapa.id), ['fonte', 'alcance', 'prazo', 'acao']);
   assert.match(plano.etapas[1]!.detalhe, /Indústria · Lucro Real/);
-  assert.match(plano.etapas[1]!.detalhe, /não provam o enquadramento/i);
+  assert.match(plano.etapas[1]!.detalhe, /não prova de enquadramento/i);
   assert.match(plano.etapas[2]!.detalhe, /28\/02\/2027/);
   assert.match(plano.etapas[3]!.detalhe, /Conferir cronograma/);
   assert.match(plano.aviso, /não certifica conformidade/i);
@@ -53,7 +53,7 @@ test('plano Radar: fonte externa exige localizar confirmação oficial antes de 
   });
 
   assert.equal(plano.rotulo, 'Contexto complementar');
-  assert.match(plano.aviso, /não é ato oficial/i);
+  assert.match(plano.aviso, /não um ato oficial/i);
   assert.match(plano.etapas[0]!.titulo, /fonte oficial competente/i);
   assert.ok(!plano.etapas.some((etapa) => etapa.id === 'acao'));
 });
