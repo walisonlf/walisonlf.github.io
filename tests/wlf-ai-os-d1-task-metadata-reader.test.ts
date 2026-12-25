@@ -42,7 +42,7 @@ function row(overrides = {}) {
   };
 }
 
-function dbWith(rows, failure = false) {
+function dbWith(rows: Array<Record<string, unknown>>, failure = false) {
   return {
     prepare() {
       return {
