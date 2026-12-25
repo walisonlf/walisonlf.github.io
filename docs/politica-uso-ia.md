@@ -23,14 +23,14 @@ A documentação anterior dizia que a rota generativa pública estava bloqueada 
 
 Na configuração versionada em 25/12/2026:
 
-- `wrangler.toml` define `AI_ENABLED="true"` e o binding `AI` para Cloudflare Workers AI.
+- `wrangler.toml` define `AI_ENABLED="true"` e o binding `AI` para Cloudflare Workers AI. Define também `GROQ_ENABLED="false"`, mantendo o fallback externo desativado por padrão.
 - `ia-proxy/handler.mjs` habilita ou bloqueia `POST /responder-ia` consultando somente `AI_ENABLED`.
 - `AI_PUBLIC_ENABLED` é um nome legado e não desliga essa rota.
 - O workflow do site injeta `PUBLIC_IA_ENDPOINT` no build, portanto a interface pública pode apresentar o recurso quando essa configuração é usada.
 - A requisição exige `consentimento: true`, pergunta dentro do limite e seleção de trechos públicos permitidos. O Worker limita e valida os campos recebidos.
 - CORS restringe a origem do navegador, mas **não é autenticação** e não impede chamadas diretas por outros clientes.
 
-O provedor principal definido em `ia-proxy/generation.mjs` é Cloudflare Workers AI. Se a inferência principal falhar e o secret `GROQ_API_KEY` existir no Worker, o código tenta um fallback externo via Groq. Essa rota de fallback envia a pergunta e os trechos públicos selecionados ao provedor externo. Não presumir que a chave esteja ausente, que o fallback seja gratuito ou que a conta Cloudflare esteja no plano Free.
+O provedor principal definido em `ia-proxy/generation.mjs` é Cloudflare Workers AI. O fallback externo via Groq exige simultaneamente `GROQ_ENABLED="true"` e o secret `GROQ_API_KEY`. A flag versionada em `wrangler.toml` é `false` por padrão; a existência da chave sozinha não habilita o provedor. Quando habilitado, o fallback envia a pergunta e os trechos públicos selecionados ao provedor externo e pode gerar cobrança conforme o plano/uso. Não presumir gratuidade.
 
 **Limite da evidência:** a leitura do repositório não confirma o estado do Worker já publicado, as variáveis efetivas da conta, a presença de `GROQ_API_KEY`, o plano Cloudflare, a franquia disponível ou a existência de cobrança. Portanto, não afirmar que a IA pública está bloqueada, operacional ou com custo zero sem conferir a configuração real.
 
@@ -78,7 +78,7 @@ Os agentes lógicos da WLF AI OS ainda não estão em execução e não chamam o
 |---|---|
 | Busca determinística local | Ativo |
 | Pesquisa pública consentida | Habilitada na configuração versionada; estado do Worker publicado não verificado nesta revisão |
-| IA generativa no Assistente Fiscal público | `AI_ENABLED=true` na configuração versionada; plano, secret de fallback e estado publicado não verificados. Não aprovada para integração com WLF AI OS |
+| IA generativa no Assistente Fiscal público | `AI_ENABLED=true` na configuração versionada; plano e estado publicado não verificados. Fallback Groq desativado por padrão (`GROQ_ENABLED=false`); qualquer ativação exige validação de custo e nova autorização. Não aprovada para integração com WLF AI OS |
 | IA editorial no Radar agendado | Regras determinísticas por padrão |
 | IA editorial no Radar manual | Opt-in por execução |
 | Verificação por segundo modelo | Opt-in separado |
