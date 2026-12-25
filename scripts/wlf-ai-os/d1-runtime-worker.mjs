@@ -4,6 +4,7 @@ import { enqueueTask } from '../../wlf-ai-os/queue.mjs';
 import { inspectD1AuditSnapshot } from '../../wlf-ai-os/d1-audit-reader.mjs';
 import { inspectD1NeuraleseRuntime } from '../../wlf-ai-os/d1-neuralese-runtime.mjs';
 import { enqueueNeuraleseTask } from '../../wlf-ai-os/neuralese-queue.mjs';
+import { handleWlfMcpRequest } from '../../wlf-ai-os/mcp-server.mjs';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -19,6 +20,10 @@ function parseTaskId(url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === 'POST' && url.pathname === '/__test/mcp') {
+      return handleWlfMcpRequest(request, env, { actor: 'owner' });
+    }
+
     if (request.method === 'GET' && url.pathname === '/__test/health') {
       return json({ status: 'ready', database: Boolean(env.DB) });
     }
@@ -85,6 +90,40 @@ export default {
       const rawLimit = url.searchParams.get('maxRecords');
       const options = rawLimit === null ? {} : { maxRecords: Number(rawLimit) };
       return json(await inspectD1NeuraleseRuntime(env.DB, options));
+    }
+
+    if (request.method === 'GET' && url.pathname === '/__test/task-metadata-immutability') {
+      const taskId = parseTaskId(url);
+      const current = await env.DB.prepare(
+        'SELECT action FROM wlf_ai_tasks WHERE task_id = ?',
+      ).bind(taskId).first();
+      if (!current) return json({ error: 'task_not_found' }, 404);
+
+      let updateBlocked = false;
+      try {
+        const result = await env.DB.prepare(
+          'UPDATE wlf_ai_tasks SET action = ? WHERE task_id = ?',
+        ).bind('send_customer_message', taskId).run();
+        updateBlocked = result?.success === false || result?.meta?.changes === 0;
+      } catch (error) {
+        updateBlocked = String(error?.message ?? '').includes('wlf_ai_task_metadata_is_immutable');
+      }
+      if (!updateBlocked) {
+        await env.DB.prepare(
+          'UPDATE wlf_ai_tasks SET action = ? WHERE task_id = ?',
+        ).bind(current.action, taskId).run();
+      }
+
+      let deleteBlocked = false;
+      try {
+        const result = await env.DB.prepare(
+          'DELETE FROM wlf_ai_tasks WHERE task_id = ?',
+        ).bind(taskId).run();
+        deleteBlocked = result?.success === false || result?.meta?.changes === 0;
+      } catch (error) {
+        deleteBlocked = String(error?.message ?? '').includes('wlf_ai_task_is_immutable');
+      }
+      return json({ updateBlocked, deleteBlocked });
     }
 
     if (request.method === 'GET' && url.pathname === '/__test/state') {

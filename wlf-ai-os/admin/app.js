@@ -546,138 +546,6 @@ function setupOperatingSimulator(){
 }
 
 
-async function loadNeuraleseTasks() {
-  const summary = document.querySelector('#tasks-summary');
-  const tableBody = document.querySelector('#tasks-table-body');
-  const refresh = document.querySelector('#tasks-refresh');
-  if (!summary || !tableBody) return;
-
-  if (refresh && refresh.dataset.bound !== 'true') {
-    refresh.dataset.bound = 'true';
-    refresh.addEventListener('click', () => loadNeuraleseTasks());
-  }
-
-  summary.textContent = 'Consultando auditoria somente leitura…';
-  const placeholder = document.createElement('tr');
-  const placeholderCell = document.createElement('td');
-  placeholderCell.colSpan = 6;
-  placeholderCell.textContent = 'Consultando estado da fila…';
-  placeholder.append(placeholderCell);
-  tableBody.replaceChildren(placeholder);
-
-  try {
-    const response = await fetch('/api/neuralese/tasks', {
-      method: 'GET',
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { accept: 'application/json' },
-    });
-    const payload = await response.json();
-
-    if (payload?.version !== 'WLF-NEURALESE-VIEW/1'
-      || payload.readOnly !== true
-      || payload.executionStarted !== false
-      || !Array.isArray(payload.tasks)) {
-      throw new Error('neuralese_view_invalid');
-    }
-
-    if (!response.ok || payload.valid !== true || payload.status !== 'valid') {
-      tableBody.replaceChildren();
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
-      cell.colSpan = 6;
-      cell.textContent = payload.reason === 'd1_binding_not_configured'
-        ? 'D1 ainda não está conectado ao Worker administrativo. Nenhum estado foi presumido.'
-        : 'Auditoria indisponível ou inconsistente. Nenhum estado parcial foi exibido.';
-      row.append(cell);
-      tableBody.append(row);
-      summary.textContent = 'Leitura indisponível · sem dados presumidos';
-      return;
-    }
-
-    const stateLabels = {
-      READY: 'Pronta · não executada',
-      WAITING_APPROVAL: 'Aguardando aprovação',
-      BLOCKED: 'Bloqueada',
-      DUPLICATE: 'Duplicada',
-      RUNNING: 'Em execução · evento observado',
-      SUCCEEDED: 'Concluída · evento observado',
-      FAILED: 'Falha · evento observado',
-      REVIEW_REQUIRED: 'Revisão de auditoria',
-    };
-    const approvalLabels = {
-      pending: 'Pendente',
-      approved: 'Aprovada',
-      rejected: 'Rejeitada',
-      not_required: 'Não exigida',
-      unknown: 'Não observada',
-    };
-    const executionLabels = {
-      not_observed: 'Não observada',
-      running: 'Em andamento · observada',
-      succeeded: 'Sucesso · observado',
-      failed: 'Falha · observada',
-    };
-    const fragment = document.createDocumentFragment();
-
-    if (payload.tasks.length === 0) {
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
-      cell.colSpan = 6;
-      cell.textContent = 'Nenhuma tarefa registrada na auditoria.';
-      row.append(cell);
-      fragment.append(row);
-    } else {
-      let renderedCount = 0;
-      for (const task of payload.tasks) {
-        if (!task || typeof task.taskId !== 'string'
-          || typeof task.state !== 'string'
-          || typeof task.approvalStatus !== 'string'
-          || typeof task.executionStatus !== 'string'
-          || typeof task.lastEvent !== 'string'
-          || !Number.isSafeInteger(task.eventCount)) continue;
-
-        const row = document.createElement('tr');
-        const values = [
-          task.taskId.slice(0, 8),
-          stateLabels[task.state] || 'Estado não reconhecido',
-          approvalLabels[task.approvalStatus] || 'Não observada',
-          executionLabels[task.executionStatus] || 'Não observada',
-          task.lastEvent,
-          String(task.eventCount),
-        ];
-        for (const value of values) {
-          const cell = document.createElement('td');
-          cell.textContent = value;
-          row.append(cell);
-        }
-        fragment.append(row);
-        renderedCount += 1;
-      }
-      if (renderedCount === 0) {
-        const row = document.createElement('tr');
-        const cell = document.createElement('td');
-        cell.colSpan = 6;
-        cell.textContent = 'Nenhum registro de tarefa válido foi retornado.';
-        row.append(cell);
-        fragment.append(row);
-      }
-    }
-    tableBody.replaceChildren(fragment);
-    summary.textContent = payload.taskCount + ' tarefa(s) · ' + payload.totalRecords
-      + ' evento(s) de auditoria · leitura somente';
-  } catch {
-    tableBody.replaceChildren();
-    const row = document.createElement('tr');
-    const cell = document.createElement('td');
-    cell.colSpan = 6;
-    cell.textContent = 'Não foi possível consultar a projeção. Atualize a leitura mais tarde.';
-    row.append(cell);
-    tableBody.append(row);
-    summary.textContent = 'Falha de consulta · nenhum dado alterado';
-  }
-}
-
 function setupSalesQualification(){
   const form=document.querySelector('#sales-form');
   const results=document.querySelector('#sales-results');
@@ -796,13 +664,290 @@ function setupExecutiveSnapshot(){
   });
 }
 
+
+function setupNeuraleseQueue(){
+  const form=document.querySelector('#neuralese-form');
+  const sourceInput=document.querySelector('#neuralese-source');
+  const submit=document.querySelector('#neuralese-submit');
+  const feedback=document.querySelector('#neuralese-feedback');
+  const refresh=document.querySelector('#task-refresh');
+  const grid=document.querySelector('#task-grid');
+  const count=document.querySelector('#task-count');
+  const auditStatus=document.querySelector('#task-audit-status');
+  if(!form||!sourceInput||!submit||!feedback||!refresh||!grid||!count||!auditStatus)return;
+
+  let connected=false;
+  let loading=false;
+  const stateLabels={
+    READY:'Pronta · executor desativado',
+    WAITING_APPROVAL:'Aguardando aprovação humana',
+    BLOCKED:'Bloqueada',
+    RUNNING:'Execução observada',
+    SUCCEEDED:'Concluída · evento observado',
+    FAILED:'Falha · evento observado',
+    REVIEW_REQUIRED:'Revisão manual necessária'
+  };
+  const setFeedback=(message,state='neutral')=>{
+    feedback.textContent=message;
+    feedback.dataset.state=state;
+  };
+  const node=(tag,className,text)=>{
+    const element=document.createElement(tag);
+    if(className)element.className=className;
+    if(text!==undefined)element.textContent=String(text);
+    return element;
+  };
+  const formatDate=(value)=>{
+    const date=new Date(value);
+    return Number.isFinite(date.getTime())?date.toLocaleString('pt-BR'):'Data indisponível';
+  };
+  const disableComposer=(disabled)=>{
+    sourceInput.disabled=disabled;
+    submit.disabled=disabled;
+  };
+
+  function renderEvidence(evidence){
+    const list=node('ul','task-evidence-list');
+    for(const item of evidence){
+      const line=node('li','task-evidence-item');
+      const header=node('div','task-evidence-header',item.type==='url'?'Fonte pública':'Referência registrada');
+      line.append(header);
+      if(item.type==='url'&&typeof item.reference==='string'){
+        let safeUrl=null;
+        try{
+          const parsed=new URL(item.reference);
+          if(parsed.protocol==='https:'&&!parsed.username&&!parsed.password)safeUrl=parsed.href;
+        }catch{}
+        if(safeUrl){
+          const link=node('a','task-evidence-link',item.reference);
+          link.href=safeUrl;
+          link.target='_blank';
+          link.rel='noopener noreferrer';
+          line.append(link);
+        }else{
+          line.append(node('span','task-evidence-reference','Referência HTTPS indisponível'));
+        }
+      }else{
+        line.append(node('span','task-evidence-reference',item.reference));
+      }
+      const observed=node('small','task-evidence-meta','Observada em '+formatDate(item.observedAt));
+      if(item.sha256)observed.textContent+=' · SHA-256 '+item.sha256.slice(0,12)+'…';
+      line.append(observed);
+      list.append(line);
+    }
+    return list;
+  }
+
+  async function decideTask(task,decision,reviewed,buttons){
+    if(!reviewed.checked){
+      setFeedback('Marque a confirmação após revisar ação, risco e evidências.','warning');
+      return;
+    }
+    const verb=decision==='approve'?'aprovar':'rejeitar';
+    const confirmed=window.confirm('Confirma '+verb+' a tarefa '+task.taskId+' ('+task.action+', '+task.risk+')? A decisão será registrada na auditoria.');
+    if(!confirmed)return;
+    buttons.forEach((button)=>{button.disabled=true;});
+    try{
+      const response=await fetch('/api/tasks/'+encodeURIComponent(task.taskId)+'/approval',{
+        method:'POST',
+        credentials:'same-origin',
+        cache:'no-store',
+        headers:{'content-type':'application/json','accept':'application/json'},
+        body:JSON.stringify({decision})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok){
+        setFeedback(result.reason||result.error||'A decisão não foi aplicada. Atualize a fila e confira a auditoria.','warning');
+        await loadTasks();
+        return;
+      }
+      setFeedback(decision==='approve'?'Aprovação registrada. A tarefa permanece sem execução externa.':'Rejeição registrada na auditoria.','success');
+      await loadTasks();
+    }catch{
+      setFeedback('Não foi possível confirmar a decisão. Atualize a fila antes de tentar novamente.','warning');
+    }finally{
+      buttons.forEach((button)=>{button.disabled=false;});
+    }
+  }
+
+  function renderTasks(tasks){
+    grid.replaceChildren();
+    count.textContent=tasks.length+' tarefa(s) registrada(s)';
+    if(!tasks.length){
+      grid.append(node('p','task-empty','Nenhuma tarefa registrada. Envie uma instrução NEURALESE/1 para iniciar.'));
+      return;
+    }
+
+    for(const task of tasks){
+      const card=node('article','task-card');
+      const heading=node('div','task-card-heading');
+      const title=node('h3','task-card-title',task.action.replaceAll('_',' '));
+      const risk=node('span','task-risk',task.risk);
+      heading.append(title,risk);
+      card.append(heading);
+
+      const state=node('p','task-state',stateLabels[task.state]||task.state);
+      state.dataset.state=task.state;
+      card.append(state);
+      card.append(node('p','task-id','ID '+task.taskId));
+      card.append(node('p','task-payload','Destino: '+task.payloadRef));
+      card.append(node('p','task-meta','Criada em '+formatDate(task.createdAt)+' · expira em '+formatDate(task.expiresAt)+' · '+task.eventCount+' evento(s) auditado(s)'));
+
+      const evidenceHeading=node('h4','task-subheading','Evidências ('+task.evidence.length+')');
+      card.append(evidenceHeading);
+      if(task.evidence.length){
+        card.append(renderEvidence(task.evidence));
+      }else{
+        card.append(node('p','task-empty-evidence','Nenhuma evidência anexada.'));
+      }
+
+      if(task.reviewRequired){
+        card.append(node('p','task-warning','A auditoria sinalizou esta tarefa para revisão. Não aprove pela interface.'));
+      }else if(task.requiresApproval&&task.approvalStatus==='pending'&&task.state==='WAITING_APPROVAL'){
+        const expired=Date.parse(task.expiresAt)<=Date.now();
+        if(expired){
+          card.append(node('p','task-warning','Prazo de aprovação expirado. A decisão será recusada pelo backend.'));
+        }else{
+          const reviewLabel=node('label','task-review');
+          const reviewed=document.createElement('input');
+          reviewed.type='checkbox';
+          const reviewText=document.createTextNode('Revisei a ação, o risco, o destino e as referências de evidência.');
+          reviewLabel.append(reviewed,reviewText);
+          card.append(reviewLabel);
+
+          const actions=node('div','task-actions');
+          const approve=node('button','primary-action','Aprovar');
+          const reject=node('button','secondary-action','Rejeitar');
+          approve.type='button';
+          reject.type='button';
+          approve.disabled=true;
+          reject.disabled=true;
+          reviewed.addEventListener('change',()=>{
+            approve.disabled=!reviewed.checked;
+            reject.disabled=!reviewed.checked;
+          });
+          approve.addEventListener('click',()=>decideTask(task,'approve',reviewed,[approve,reject]));
+          reject.addEventListener('click',()=>decideTask(task,'reject',reviewed,[approve,reject]));
+          actions.append(approve,reject);
+          card.append(actions);
+        }
+      }else if(task.approvalStatus==='approved'){
+        card.append(node('p','task-approved','Aprovada pelo proprietário · executor externo desativado.'));
+      }else if(task.approvalStatus==='rejected'){
+        card.append(node('p','task-warning','Rejeitada pelo proprietário.'));
+      }else{
+        card.append(node('p','task-meta','Execução externa não habilitada neste ambiente.'));
+      }
+      grid.append(card);
+    }
+  }
+
+  async function loadTasks(){
+    if(loading)return;
+    loading=true;
+    refresh.disabled=true;
+    try{
+      const response=await fetch('/api/tasks',{
+        credentials:'same-origin',
+        cache:'no-store',
+        headers:{'accept':'application/json'}
+      });
+      const data=await response.json().catch(()=>({}));
+      if(response.status===503&&data.error==='database_not_provisioned'){
+        connected=false;
+        disableComposer(true);
+        count.textContent='D1 não provisionado';
+        auditStatus.textContent='Aguardando banco';
+        grid.replaceChildren(node('p','task-empty','O Worker está protegido, mas o banco D1 ainda não foi vinculado ao ambiente administrativo. Nenhuma tarefa foi enviada.'));
+        setFeedback('Conecte e valide o D1 remoto antes de habilitar a fila. O ambiente atual permanece sem gravações.','warning');
+        return;
+      }
+      if(!response.ok||data.valid!==true||data.readOnly!==true||data.executionStarted!==false||!Array.isArray(data.tasks)){
+        connected=false;
+        disableComposer(true);
+        count.textContent='Histórico indisponível';
+        auditStatus.textContent='Auditoria não validada';
+        grid.replaceChildren(node('p','task-empty','A leitura foi bloqueada porque o histórico ou os metadados não passaram na validação. Nenhuma tarefa parcial será exibida.'));
+        setFeedback('Corrija a integridade do histórico D1 antes de enviar ou aprovar tarefas.','warning');
+        return;
+      }
+
+      connected=true;
+      disableComposer(false);
+      renderTasks(data.tasks);
+      auditStatus.textContent='Auditoria íntegra · '+data.audit.totalRecords+' evento(s)';
+      setFeedback('Fila conectada. Instruções são validadas e persistidas; nenhuma tarefa é executada automaticamente.','success');
+    }catch{
+      connected=false;
+      disableComposer(true);
+      count.textContent='Serviço indisponível';
+      auditStatus.textContent='Sem resposta';
+      grid.replaceChildren(node('p','task-empty','Não foi possível consultar a fila autenticada.'));
+      setFeedback('Verifique o acesso ao Worker e atualize a fila.','warning');
+    }finally{
+      loading=false;
+      refresh.disabled=false;
+    }
+  }
+
+  form.addEventListener('submit',async(event)=>{
+    event.preventDefault();
+    if(!connected)return;
+    const source=sourceInput.value;
+    if(!source.trim()){
+      setFeedback('Informe uma instrução NEURALESE/1.','warning');
+      return;
+    }
+    if(new TextEncoder().encode(source).byteLength>16_384){
+      setFeedback('A instrução excede o limite de 16 KB.','warning');
+      return;
+    }
+    submit.disabled=true;
+    try{
+      const response=await fetch('/api/tasks',{
+        method:'POST',
+        credentials:'same-origin',
+        cache:'no-store',
+        headers:{'content-type':'text/plain; charset=utf-8','accept':'application/json'},
+        body:source
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok){
+        const message=result.reason==='invalid_neuralese_source'
+          ?'Sintaxe NEURALESE/1 inválida. Revise os campos e tente novamente.'
+          :result.reason==='insufficient_evidence'
+            ?'A política WLF-NX exige evidências adicionais para esta ação.'
+            :result.reason==='unknown_action_or_route'
+              ?'A ação não está cadastrada no catálogo autorizado.'
+              :result.error||result.reason||'A instrução foi bloqueada pela política de segurança.';
+        setFeedback(message,'warning');
+        return;
+      }
+      sourceInput.value='';
+      setFeedback(result.state==='WAITING_APPROVAL'
+        ?'Tarefa persistida e aguardando sua decisão. A execução permanece desativada.'
+        :result.state==='QUEUED'
+          ?'Tarefa persistida e pronta para uma etapa futura do executor; nada foi executado.'
+          :'Chave idempotente já utilizada. Nenhuma tarefa duplicada foi criada.','success');
+      await loadTasks();
+    }catch{
+      setFeedback('Falha de comunicação. Atualize a fila antes de reenviar para evitar duplicidade.','warning');
+    }finally{
+      submit.disabled=!connected;
+    }
+  });
+
+  refresh.addEventListener('click',loadTasks);
+  loadTasks();
+}
+
 setupSalesQualification();
 setupGrowthCalculator();
 setupRecurringForecast();
 setupOperatingSimulator();
 setupExecutiveSnapshot();
+setupNeuraleseQueue();
 
 loadSession();
 loadHealth();
 loadAgents();
-loadNeuraleseTasks();

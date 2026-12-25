@@ -68,24 +68,41 @@
         <p class="agent-governance" id="agent-governance" data-state="unknown" role="status" aria-live="polite">Diagnóstico de governança aguardando verificação…</p>
       </section>
 
+
       <section class="tasks-panel" aria-labelledby="tasks-title">
         <div class="health-heading">
-          <div><p class="eyebrow">NEURALESE · FILA WLF-NX</p><h2 id="tasks-title">Ciclo de vida das tarefas</h2></div>
-          <div class="tasks-toolbar">
-            <span class="health-summary" id="tasks-summary" role="status" aria-live="polite">Aguardando leitura autenticada…</span>
-            <button type="button" class="secondary-action" id="tasks-refresh">Atualizar leitura</button>
+          <div><p class="eyebrow">NEURALESE / WLF-NX</p><h2 id="tasks-title">Fila inteligente de tarefas</h2></div>
+          <span class="health-summary" id="task-count" role="status" aria-live="polite">Aguardando conexão com D1…</span>
+        </div>
+        <p class="growth-intro">Envie instruções declarativas NEURALESE/1. O sistema valida a gramática, aplica as políticas WLF-NX e registra a tarefa com idempotência e auditoria. Nenhuma ação externa é executada.</p>
+        <div class="task-console-grid">
+          <form class="neuralese-form" id="neuralese-form">
+            <label for="neuralese-source">Instrução NEURALESE/1</label>
+            <textarea id="neuralese-source" name="source" rows="11" maxlength="16384" spellcheck="false" required disabled placeholder="NEURALESE/1
+TASK publish_content
+IDEMPOTENCY wlf:chave-unica-0001
+PAYLOAD wlf://marketing/drafts/referencia
+RISK R2
+PRIORITY P2
+EVIDENCE url https://fonte-real.example/artigo AT 2026-12-25T12:00:00.000Z
+END"></textarea>
+            <div class="task-form-actions">
+              <button type="submit" class="primary-action" id="neuralese-submit" disabled>Validar e enviar para a fila</button>
+              <button type="button" class="secondary-action" id="task-refresh">Atualizar tarefas</button>
+            </div>
+            <p class="form-feedback" id="neuralese-feedback" role="status" aria-live="polite">O envio será habilitado após a conexão e validação do histórico D1.</p>
+          </form>
+          <div class="task-list-area">
+            <div class="section-heading">
+              <h3>Tarefas recentes</h3>
+              <span id="task-audit-status" class="registered-count">Auditoria não verificada</span>
+            </div>
+            <div id="task-grid" class="task-grid" aria-live="polite">
+              <p class="task-empty">Aguardando leitura autenticada do histórico.</p>
+            </div>
           </div>
         </div>
-        <p class="growth-intro">Consulta somente leitura dos estados reconstruídos a partir da auditoria persistida. A lista não aprova, inicia, altera nem remove tarefas.</p>
-        <div class="table-wrap">
-          <table class="tasks-table">
-            <thead><tr><th scope="col">Tarefa</th><th scope="col">Estado</th><th scope="col">Aprovação</th><th scope="col">Execução observada</th><th scope="col">Último evento</th><th scope="col">Eventos</th></tr></thead>
-            <tbody id="tasks-table-body">
-              <tr><td colspan="6">Consultando estado da fila…</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="growth-disclaimer">A ausência de eventos de execução significa “não observada”, não sucesso nem falha. Referências de payload, evidências e dados de clientes não são exibidos nesta visão.</p>
+        <p class="health-disclaimer">Aprovações exigem revisão humana explícita do risco, do destino e das referências apresentadas. URLs de evidência são exibidas sem parâmetros de consulta ou fragmentos. O executor externo permanece desativado.</p>
       </section>
 
       <section class="executive-panel" aria-labelledby="executive-title">

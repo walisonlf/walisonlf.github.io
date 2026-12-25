@@ -28,6 +28,51 @@ async function request(path, options) {
   return { status: response.status, body };
 }
 
+async function mcpCall(method, params, id) {
+  const response = await fetch(origin + '/__test/mcp', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+      ...(method === 'initialize' ? {} : { 'mcp-protocol-version': '2025-11-25' }),
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) }),
+  });
+  const raw = await response.text();
+  assert.equal(response.status, 200, raw);
+  const dataLine = raw.split(/\r?\n/).find((line) => line.startsWith('data:'));
+  const payload = JSON.parse(dataLine ? dataLine.slice(5).trim() : raw);
+  assert.equal(payload.jsonrpc, '2.0');
+  assert.ok(payload.result, JSON.stringify(payload.error ?? payload));
+  return payload.result;
+}
+
+async function mcpToolCall(name, args, id) {
+  const result = await mcpCall('tools/call', { name, arguments: args }, id);
+  assert.ok(Array.isArray(result.content) && result.content[0]?.type === 'text');
+  return JSON.parse(result.content[0].text);
+}
+
+async function mcpInitialize(id) {
+  const result = await mcpCall('initialize', {
+    protocolVersion: '2025-11-25',
+    capabilities: {},
+    clientInfo: { name: 'wlf-ai-os-smoke', version: '1.0.0' },
+  }, id);
+  assert.equal(typeof result.protocolVersion, 'string');
+  assert.ok(result.capabilities);
+  const notification = await fetch(origin + '/__test/mcp', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+      'mcp-protocol-version': '2025-11-25',
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
+  });
+  assert.equal(notification.status, 202);
+}
+
 function neuraleseTaskSource(idempotencyKey) {
   return [
     'NEURALESE/1',
@@ -82,6 +127,11 @@ try {
   assert.equal(queued.body.executionStarted, false);
   const taskId = queued.body.taskId;
   assert.match(taskId, /^[0-9a-f-]{36}$/i);
+
+  const immutableMetadata = await request('/__test/task-metadata-immutability?taskId=' + encodeURIComponent(taskId));
+  assert.equal(immutableMetadata.status, 200);
+  assert.equal(immutableMetadata.body.updateBlocked, true);
+  assert.equal(immutableMetadata.body.deleteBlocked, true);
 
   const duplicate = await request('/__test/neuralese-queue', {
     method: 'POST',
@@ -222,12 +272,47 @@ try {
   const stateAfterSnapshotReads = await request('/__test/state');
   assert.deepEqual(stateAfterSnapshotReads.body, state.body, 'read-only snapshot inspection must not mutate D1 state');
 
-  console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 intake, persistent idempotency, owner approval/rejection, non-owner denial, cryptographic audit verification and read-only task reconstruction passed.');
+  await mcpInitialize(100);
+  const mcpTools = await mcpCall('tools/list', undefined, 101);
+  const mcpToolNames = mcpTools.tools.map((tool) => tool.name);
+  assert.deepEqual(mcpToolNames, [
+    'wlf_neuralese_validate',
+    'wlf_neuralese_submit',
+    'wlf_neuralese_list_tasks',
+  ]);
+
+  const mcpValidation = await mcpToolCall(
+    'wlf_neuralese_validate', { source: neuraleseSource }, 102,
+  );
+  assert.equal(mcpValidation.valid, true);
+  assert.equal(mcpValidation.state, 'WAITING_APPROVAL');
+  assert.equal(mcpValidation.executionStarted, false);
+
+  const mcpDuplicate = await mcpToolCall(
+    'wlf_neuralese_submit', { source: neuraleseSource }, 103,
+  );
+  assert.equal(mcpDuplicate.state, 'DUPLICATE');
+  assert.equal(mcpDuplicate.executionStarted, false);
+
+  const mcpTasks = await mcpToolCall(
+    'wlf_neuralese_list_tasks', { limit: 5 }, 104,
+  );
+  assert.equal(mcpTasks.status, 'valid');
+  assert.equal(mcpTasks.readOnly, true);
+  assert.equal(mcpTasks.executionStarted, false);
+  assert.equal(mcpTasks.taskCount, 5);
+  assert.equal(mcpTasks.returnedCount, 5);
+  assert.ok(mcpTasks.tasks.some((task) => task.taskId === taskId));
+  assert.equal('payloadRef' in mcpTasks.tasks[0], false);
+  assert.equal('evidence' in mcpTasks.tasks[0], false);
+
+  console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 and MCP v2 intake, persistent idempotency, immutable task metadata, owner approval/rejection, cryptographic audit verification and read-only task reconstruction passed.');
 } catch (error) {
   console.error(error);
   if (logs) console.error(logs);
   process.exitCode = 1;
-} finally {
+}
+finally {
   if (child && child.exitCode === null && child.signalCode === null) {
     const childExited = new Promise((resolvePromise) => {
       child.once('exit', resolvePromise);
