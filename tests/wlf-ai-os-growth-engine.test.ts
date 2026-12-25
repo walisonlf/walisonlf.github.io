@@ -70,12 +70,12 @@ test('growth engine: returns zero acquisition activity when the target is alread
 });
 
 test('growth engine: rejects missing assumptions, unsafe conversion rates and unknown fields', () => {
-  assert.throws(() => buildRevenuePlan({ ...baseline, conversionRates: { leadToQualified: 0.5 } }));
+  assert.throws(() => buildRevenuePlan({ ...baseline, conversionRates: { leadToQualified: 0.5 } as never }));
   assert.throws(() => buildRevenuePlan({
     ...baseline,
     conversionRates: { ...baseline.conversionRates, proposalToWon: 0 },
   }));
-  assert.throws(() => buildRevenuePlan({ ...baseline, monthlyIncome: 999999 }));
+  assert.throws(() => buildRevenuePlan({ ...baseline, monthlyIncome: 999999 } as never));
   assert.throws(() => buildRevenuePlan({ ...baseline, activeClients: 1.5 }));
 });
 
@@ -136,7 +136,7 @@ test('growth engine: rejects invalid ratings, unsafe references and personal fre
   assert.throws(() => scoreSalesOpportunity({
     fit: 5, pain: 5, urgency: 5, budget: 5, decisionAccess: 5, recurringPotential: 5,
     customerDocument: '12345678900',
-  }));
+  } as never));
 });
 
 test('growth engine: Neuralese routes revenue planning to Finance and sales triage to Sales', () => {
