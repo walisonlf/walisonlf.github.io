@@ -546,6 +546,138 @@ function setupOperatingSimulator(){
 }
 
 
+async function loadNeuraleseTasks() {
+  const summary = document.querySelector('#tasks-summary');
+  const tableBody = document.querySelector('#tasks-table-body');
+  const refresh = document.querySelector('#tasks-refresh');
+  if (!summary || !tableBody) return;
+
+  if (refresh && refresh.dataset.bound !== 'true') {
+    refresh.dataset.bound = 'true';
+    refresh.addEventListener('click', () => loadNeuraleseTasks());
+  }
+
+  summary.textContent = 'Consultando auditoria somente leitura…';
+  const placeholder = document.createElement('tr');
+  const placeholderCell = document.createElement('td');
+  placeholderCell.colSpan = 6;
+  placeholderCell.textContent = 'Consultando estado da fila…';
+  placeholder.append(placeholderCell);
+  tableBody.replaceChildren(placeholder);
+
+  try {
+    const response = await fetch('/api/neuralese/tasks', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { accept: 'application/json' },
+    });
+    const payload = await response.json();
+
+    if (payload?.version !== 'WLF-NEURALESE-VIEW/1'
+      || payload.readOnly !== true
+      || payload.executionStarted !== false
+      || !Array.isArray(payload.tasks)) {
+      throw new Error('neuralese_view_invalid');
+    }
+
+    if (!response.ok || payload.valid !== true || payload.status !== 'valid') {
+      tableBody.replaceChildren();
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 6;
+      cell.textContent = payload.reason === 'd1_binding_not_configured'
+        ? 'D1 ainda não está conectado ao Worker administrativo. Nenhum estado foi presumido.'
+        : 'Auditoria indisponível ou inconsistente. Nenhum estado parcial foi exibido.';
+      row.append(cell);
+      tableBody.append(row);
+      summary.textContent = 'Leitura indisponível · sem dados presumidos';
+      return;
+    }
+
+    const stateLabels = {
+      READY: 'Pronta · não executada',
+      WAITING_APPROVAL: 'Aguardando aprovação',
+      BLOCKED: 'Bloqueada',
+      DUPLICATE: 'Duplicada',
+      RUNNING: 'Em execução · evento observado',
+      SUCCEEDED: 'Concluída · evento observado',
+      FAILED: 'Falha · evento observado',
+      REVIEW_REQUIRED: 'Revisão de auditoria',
+    };
+    const approvalLabels = {
+      pending: 'Pendente',
+      approved: 'Aprovada',
+      rejected: 'Rejeitada',
+      not_required: 'Não exigida',
+      unknown: 'Não observada',
+    };
+    const executionLabels = {
+      not_observed: 'Não observada',
+      running: 'Em andamento · observada',
+      succeeded: 'Sucesso · observado',
+      failed: 'Falha · observada',
+    };
+    const fragment = document.createDocumentFragment();
+
+    if (payload.tasks.length === 0) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 6;
+      cell.textContent = 'Nenhuma tarefa registrada na auditoria.';
+      row.append(cell);
+      fragment.append(row);
+    } else {
+      let renderedCount = 0;
+      for (const task of payload.tasks) {
+        if (!task || typeof task.taskId !== 'string'
+          || typeof task.state !== 'string'
+          || typeof task.approvalStatus !== 'string'
+          || typeof task.executionStatus !== 'string'
+          || typeof task.lastEvent !== 'string'
+          || !Number.isSafeInteger(task.eventCount)) continue;
+
+        const row = document.createElement('tr');
+        const values = [
+          task.taskId.slice(0, 8),
+          stateLabels[task.state] || 'Estado não reconhecido',
+          approvalLabels[task.approvalStatus] || 'Não observada',
+          executionLabels[task.executionStatus] || 'Não observada',
+          task.lastEvent,
+          String(task.eventCount),
+        ];
+        for (const value of values) {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.append(cell);
+        }
+        fragment.append(row);
+        renderedCount += 1;
+      }
+      if (renderedCount === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        cell.textContent = 'Nenhum registro de tarefa válido foi retornado.';
+        row.append(cell);
+        fragment.append(row);
+      }
+    }
+    tableBody.replaceChildren(fragment);
+    summary.textContent = payload.taskCount + ' tarefa(s) · ' + payload.totalRecords
+      + ' evento(s) de auditoria · leitura somente';
+  } catch {
+    tableBody.replaceChildren();
+    const row = document.createElement('tr');
+    const cell = document.createElement('td');
+    cell.colSpan = 6;
+    cell.textContent = 'Não foi possível consultar a projeção. Atualize a leitura mais tarde.';
+    row.append(cell);
+    tableBody.append(row);
+    summary.textContent = 'Falha de consulta · nenhum dado alterado';
+  }
+}
+
 function setupSalesQualification(){
   const form=document.querySelector('#sales-form');
   const results=document.querySelector('#sales-results');
@@ -673,3 +805,4 @@ setupExecutiveSnapshot();
 loadSession();
 loadHealth();
 loadAgents();
+loadNeuraleseTasks();

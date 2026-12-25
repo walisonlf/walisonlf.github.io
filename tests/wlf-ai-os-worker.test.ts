@@ -1,11 +1,57 @@
 import assert from 'node:assert/strict';
 import testCase from 'node:test';
 import adminWorker from '../wlf-ai-os/worker.mjs';
+import { createAuditRecord } from '../wlf-ai-os/audit.mjs';
 
 const ownerContext = (email = 'owner@example.com') => ({
   access: { getIdentity: async () => ({ email }) },
 });
 const ownerEnv = () => ({ WLF_OWNER_EMAIL: 'owner@example.com' });
+
+
+type D1Statement = { sql: string; values: unknown[] };
+
+function createD1Fixture() {
+  const record = createAuditRecord({
+    taskId: '3d594650-4f31-4a8a-87b5-b7fe8a6b8171',
+    event: 'TASK.PLANNED',
+    actor: 'central',
+    decision: 'READY',
+    reasonCode: 'within_autonomy_policy',
+    occurredAt: '2026-12-25T12:00:00.000Z',
+  });
+  const row = {
+    protocol: record.protocol,
+    event_id: record.eventId,
+    task_id: record.taskId,
+    event: record.event,
+    actor: record.actor,
+    decision: record.decision,
+    reason_code: record.reasonCode,
+    occurred_at: record.occurredAt,
+    previous_hash: record.previousHash,
+    record_hash: record.recordHash,
+  };
+  const queries: D1Statement[] = [];
+  const db = {
+    queries,
+    prepare(sql: string) {
+      return {
+        sql,
+        bind(...values: unknown[]) { return { sql, values }; },
+      };
+    },
+    async batch(statements: D1Statement[]) {
+      queries.push(...statements);
+      return [
+        { success: true, results: [{ head_hash: record.recordHash, version: 1 }] },
+        { success: true, results: [row] },
+        { success: true, results: [{ total_records: 1 }] },
+      ];
+    },
+  };
+  return db;
+}
 
 testCase('admin worker fails closed when Cloudflare Access identity is absent', async () => {
   const response = await adminWorker.fetch(
@@ -131,6 +177,62 @@ testCase('agents API exposes the deterministic registry without execution or app
   assert.equal(body.diagnostics.humanOwnerRouteCount, 2);
   assert.equal(body.diagnostics.executionState, 'not_observed');
   assert.equal(body.diagnostics.executionStarted, false);
+});
+
+
+testCase('Neuralese task projection authenticates before accessing the optional D1 binding', async () => {
+  let reads = 0;
+  const DB = { async batch() { reads += 1; return []; } };
+  const denied = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/neuralese/tasks'),
+    { ...ownerEnv(), DB },
+    {},
+  );
+  assert.equal(denied.status, 401);
+  assert.equal(reads, 0);
+  assert.equal((await denied.json()).error, 'owner_access_required');
+});
+
+testCase('Neuralese task projection reports an absent D1 binding without inventing data', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/neuralese/tasks'),
+    ownerEnv(),
+    ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.version, 'WLF-NEURALESE-VIEW/1');
+  assert.equal(body.status, 'unavailable');
+  assert.equal(body.readOnly, true);
+  assert.equal(body.executionStarted, false);
+  assert.equal(body.taskCount, null);
+  assert.deepEqual(body.tasks, []);
+  assert.equal(body.reason, 'd1_binding_not_configured');
+});
+
+testCase('Neuralese task projection returns only safe read-only task state from D1', async () => {
+  const DB = createD1Fixture();
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/neuralese/tasks'),
+    { ...ownerEnv(), DB },
+    ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.version, 'WLF-NEURALESE-VIEW/1');
+  assert.equal(body.valid, true);
+  assert.equal(body.readOnly, true);
+  assert.equal(body.executionStarted, false);
+  assert.equal(body.taskCount, 1);
+  assert.equal(body.tasks[0].state, 'READY');
+  assert.equal(body.tasks[0].executionStatus, 'not_observed');
+  assert.equal(body.tasks[0].executionObserved, false);
+  assert.equal(body.tasks[0].lastEvent, 'TASK.PLANNED');
+  assert.equal('payloadRef' in body.tasks[0], false);
+  assert.equal('evidence' in body.tasks[0], false);
+  assert.equal(DB.queries.length, 3);
+  assert.ok(DB.queries.every((query) => /^\s*SELECT\b/i.test(query.sql)));
+  assert.equal(response.headers.get('cache-control'), 'private, no-store, max-age=0');
 });
 
 testCase('admin worker restricts methods and missing routes', async () => {
@@ -373,13 +475,31 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   for (const initializer of [
     'setupSalesQualification', 'setupGrowthCalculator',
     'setupRecurringForecast', 'setupOperatingSimulator', 'setupExecutiveSnapshot',
-    'loadSession', 'loadHealth', 'loadAgents',
+    'loadSession', 'loadHealth', 'loadAgents', 'loadNeuraleseTasks',
   ]) {
     const calls = js.match(new RegExp('\\b' + initializer + '\\(\\);', 'g')) ?? [];
     assert.equal(calls.length, 1, initializer + ' must be initialized exactly once');
   }
 });
 
+
+
+testCase('private dashboard exposes the authenticated Neuralese task projection without unsafe DOM rendering', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /Ciclo de vida das tarefas/);
+  assert.match(html, /tasks-table-body/);
+  assert.match(html, /tasks-refresh/);
+  assert.match(js, /async function loadNeuraleseTasks\(\)/);
+  assert.match(js, /fetch\('\/api\/neuralese\/tasks'/);
+  assert.match(js, /credentials: 'same-origin'/);
+  assert.match(js, /executionStarted !== false/);
+  assert.match(js, /task\.taskId\.slice\(0, 8\)/);
+  assert.match(js, /cell\.textContent = value/);
+  assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage|document\.cookie/i);
+  assert.match(js, /D1 ainda não está conectado ao Worker administrativo/);
+});
 
 testCase('private dashboard distinguishes disabled integrations from warnings and unknown states', async () => {
   const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
