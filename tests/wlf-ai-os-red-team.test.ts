@@ -34,7 +34,7 @@ test('red-team: nomes herdados nunca são tratados como níveis de risco', () =>
   for (const declaredRisk of inheritedPropertyNames) {
     const result = decideExecution({
       action: 'collect_public_sources',
-      declaredRisk,
+      declaredRisk: declaredRisk as string,
     });
     assert.deepEqual(result, {
       decision: 'BLOCK',
@@ -62,7 +62,7 @@ test('red-team: valores de risco nulos ou não textuais não viram risco padrão
 });
 
 test('red-team: metadados de aprovação, destino e execução enviados pelo agente são rejeitados', () => {
-  const ledger = new Set();
+  const ledger = new Set<string>();
   const result = planTask(validTask({
     approvedBy: 'owner',
     approvalStatus: 'approved',
