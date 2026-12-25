@@ -390,3 +390,148 @@ testCase('private dashboard distinguishes disabled integrations from warnings an
   assert.doesNotMatch(js, /agents\.executing/);
   assert.match(js, /agents\.length === 0/);
 });
+
+
+testCase('tasks API remains owner-gated and reports an unprovisioned D1 binding explicitly', async () => {
+  const unauthenticated = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body: 'NEURALESE/1',
+    }),
+    ownerEnv(),
+    {},
+  );
+  assert.equal(unauthenticated.status, 401);
+
+  const listed = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks'), ownerEnv(), ownerContext(),
+  );
+  const listedBody = await listed.json();
+  assert.equal(listed.status, 503);
+  assert.equal(listedBody.error, 'database_not_provisioned');
+  assert.equal(listedBody.executionStarted, false);
+  assert.deepEqual(listedBody.tasks, []);
+
+  const queued = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body: 'NEURALESE/1',
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(queued.status, 503);
+  assert.equal((await queued.json()).error, 'database_not_provisioned');
+});
+
+testCase('task mutation endpoints require same-origin requests and explicit media types', async () => {
+  const crossOrigin = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: {
+        'content-type': 'text/plain',
+        origin: 'https://attacker.example',
+        'sec-fetch-site': 'cross-site',
+      },
+      body: 'NEURALESE/1',
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(crossOrigin.status, 403);
+  assert.equal((await crossOrigin.json()).error, 'same_origin_required');
+
+  const unsupportedType = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ source: 'NEURALESE/1' }),
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(unsupportedType.status, 415);
+  assert.equal((await unsupportedType.json()).error, 'text_plain_required');
+});
+
+testCase('approval API requires an explicit owner decision and stays inactive without D1', async () => {
+  const taskId = '4d594650-4f31-4a8a-87b5-b7fe8a6b8172';
+  const response = await adminWorker.fetch(
+    new Request(`https://admin.example.test/api/tasks/${taskId}/approval`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ decision: 'approve' }),
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, 'database_not_provisioned');
+
+  const malformed = await adminWorker.fetch(
+    new Request(`https://admin.example.test/api/tasks/${taskId}/approval`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ decision: 'approve', approvedBy: 'owner' }),
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(malformed.status, 503);
+});
+
+function emptyAuditD1({ headMissing = false } = {}) {
+  return {
+    prepare(sql) {
+      return {
+        sql,
+        bind(...values) { return { sql, values }; },
+      };
+    },
+    async batch() {
+      return [
+        { success: true, results: headMissing ? [] : [{ head_hash: null, version: 0 }] },
+        { success: true, results: [] },
+        { success: true, results: [{ total_records: 0 }] },
+      ];
+    },
+  };
+}
+
+testCase('tasks API returns an immutable, read-only empty projection from a valid D1 audit head', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks'),
+    { ...ownerEnv(), DB: emptyAuditD1() },
+    ownerContext(),
+  );
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.status, 'valid');
+  assert.equal(body.valid, true);
+  assert.equal(body.readOnly, true);
+  assert.equal(body.executionStarted, false);
+  assert.equal(body.taskCount, 0);
+  assert.deepEqual(body.tasks, []);
+  assert.equal(body.audit.valid, true);
+  assert.equal(body.audit.headHashMatches, true);
+});
+
+testCase('tasks API refuses to expose a partial listing when the persisted audit head is missing', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks'),
+    { ...ownerEnv(), DB: emptyAuditD1({ headMissing: true }) },
+    ownerContext(),
+  );
+  const body = await response.json();
+
+  assert.equal(response.status, 503);
+  assert.equal(body.valid, false);
+  assert.equal(body.status, 'unavailable');
+  assert.equal(body.readOnly, true);
+  assert.equal(body.executionStarted, false);
+  assert.deepEqual(body.tasks, []);
+  assert.ok(body.errors.includes('audit_head_unavailable'));
+});
