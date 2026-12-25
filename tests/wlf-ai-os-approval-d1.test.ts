@@ -254,6 +254,7 @@ test('D1 approval: rejects a persisted task below the action evidence minimum', 
   );
 
   assert.equal(result.state, 'BLOCKED');
+  assert.ok('reason' in result);
   assert.equal(result.reason, 'insufficient_evidence');
   assert.equal(result.executionStarted, false);
   assert.equal(db.tasks.get(TASK_A)?.state, 'WAITING_APPROVAL');
