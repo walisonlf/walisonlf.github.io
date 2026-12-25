@@ -1,0 +1,296 @@
+---
+import { gerarPlanoVerificacaoRadar } from '../lib/radar-plano-verificacao';
+
+interface Props {
+  id: string;
+  sourceUrl: string;
+  naturezaFonte?: string | null;
+  naturezaConteudo?: string | null;
+  statusVerificacao?: string | null;
+  quemAfetado?: readonly string[] | null;
+  prazo?: string | null;
+  acaoSugerida?: string | null;
+}
+
+const {
+  id,
+  sourceUrl,
+  naturezaFonte,
+  naturezaConteudo,
+  statusVerificacao,
+  quemAfetado,
+  prazo,
+  acaoSugerida,
+} = Astro.props;
+
+const plano = gerarPlanoVerificacaoRadar({
+  naturezaFonte,
+  naturezaConteudo,
+  statusVerificacao,
+  quemAfetado,
+  prazo,
+  acaoSugerida,
+});
+const total = plano.etapas.length;
+const storageKey = `wlf-radar-plano-verificacao:v1:${id.slice(0, 160)}`;
+---
+
+<section
+  class="news-bloco radar-plano"
+  data-radar-plano
+  data-storage-key={storageKey}
+  data-total-etapas={total}
+  aria-labelledby="radar-plano-titulo"
+>
+  <div class="radar-plano__topo">
+    <div>
+      <p class="eyebrow">Do acompanhamento à ação</p>
+      <h2 id="radar-plano-titulo">Meu plano de verificação</h2>
+    </div>
+    <span class="badge badge--navy">{plano.rotulo}</span>
+  </div>
+
+  <p>{plano.aviso}</p>
+
+  <div class="radar-plano__progresso">
+    <progress value="0" max={total} data-plano-barra aria-label="Progresso das etapas de verificação"></progress>
+    <p data-plano-status role="status" aria-live="polite">
+      0 de {total} etapas concluídas neste navegador.
+    </p>
+  </div>
+
+  <ol class="radar-plano__etapas">
+    {plano.etapas.map((etapa) => (
+      <li>
+        <label class="radar-plano__etapa">
+          <input type="checkbox" data-plano-etapa={etapa.id} />
+          <span>
+            <strong>{etapa.titulo}</strong>
+            <small>{etapa.detalhe}</small>
+          </span>
+        </label>
+      </li>
+    ))}
+  </ol>
+
+  <div class="radar-plano__acoes">
+    <a class="btn btn--outline btn--sm" href={sourceUrl} target="_blank" rel="noopener noreferrer">
+      Conferir fonte original
+    </a>
+    <button type="button" class="btn btn--ghost btn--sm" data-plano-limpar disabled>
+      Zerar marcações
+    </button>
+  </div>
+
+  <p class="small muted radar-plano__privacidade">
+    As marcações ficam somente neste navegador. O plano guarda apenas quais etapas foram marcadas — não coleta CNPJ, documentos, valores, nomes ou dados de clientes. Concluir as etapas não certifica conformidade fiscal.
+  </p>
+  <noscript>
+    <p class="small muted">Sem JavaScript, use a lista como roteiro de conferência; as marcações não serão salvas.</p>
+  </noscript>
+</section>
+
+<script>
+  const PREFIXO = 'wlf-radar-plano-verificacao:v1:';
+
+  document.querySelectorAll<HTMLElement>('[data-radar-plano]').forEach((plano) => {
+    const chave = plano.dataset.storageKey ?? '';
+    if (!chave.startsWith(PREFIXO)) return;
+
+    const caixas = Array.from(
+      plano.querySelectorAll<HTMLInputElement>('input[data-plano-etapa]'),
+    );
+    const barra = plano.querySelector<HTMLProgressElement>('[data-plano-barra]');
+    const status = plano.querySelector<HTMLElement>('[data-plano-status]');
+    const limpar = plano.querySelector<HTMLButtonElement>('[data-plano-limpar]');
+    if (!caixas.length || !barra || !status || !limpar) return;
+
+    const barraProgresso = barra;
+    const statusProgresso = status;
+    const botaoLimpar = limpar;
+
+    const idsConhecidos = new Set(
+      caixas.map((caixa) => caixa.dataset.planoEtapa).filter((valor): valor is string => Boolean(valor)),
+    );
+
+    function lerMarcacoes(): Set<string> {
+      try {
+        const valor: unknown = JSON.parse(window.localStorage.getItem(chave) ?? '[]');
+        if (!Array.isArray(valor)) return new Set();
+        return new Set(
+          valor
+            .slice(0, caixas.length)
+            .filter(
+              (item): item is string => typeof item === 'string' && idsConhecidos.has(item),
+            ),
+        );
+      } catch {
+        return new Set();
+      }
+    }
+
+    function salvarMarcacoes(marcacoes: Set<string>): void {
+      try {
+        window.localStorage.setItem(chave, JSON.stringify([...marcacoes]));
+      } catch {
+        // Sem armazenamento disponível, as caixas continuam funcionando na sessão.
+      }
+    }
+
+    function atualizar(): void {
+      const concluidas = caixas.filter((caixa) => caixa.checked).length;
+      barraProgresso.value = concluidas;
+      barraProgresso.max = caixas.length;
+      statusProgresso.textContent = concluidas === caixas.length
+        ? `${concluidas} de ${caixas.length} etapas marcadas. Isso registra sua conferência, não certifica conformidade fiscal.`
+        : `${concluidas} de ${caixas.length} etapas concluídas neste navegador.`;
+      botaoLimpar.disabled = concluidas === 0;
+    }
+
+    const salvas = lerMarcacoes();
+    caixas.forEach((caixa) => {
+      caixa.checked = salvas.has(caixa.dataset.planoEtapa ?? '');
+      caixa.addEventListener('change', () => {
+        const atuais = new Set(
+          caixas
+            .filter((item) => item.checked)
+            .map((item) => item.dataset.planoEtapa)
+            .filter((valor): valor is string => Boolean(valor)),
+        );
+        salvarMarcacoes(atuais);
+        atualizar();
+      });
+    });
+
+    limpar.addEventListener('click', () => {
+      caixas.forEach((caixa) => {
+        caixa.checked = false;
+      });
+      salvarMarcacoes(new Set());
+      atualizar();
+    });
+
+    atualizar();
+  });
+</script>
+
+<style>
+  .radar-plano {
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.4rem;
+    background: var(--white);
+  }
+
+  .radar-plano__topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+  }
+
+  .radar-plano__topo .eyebrow {
+    margin: 0 0 0.25rem;
+  }
+
+  .radar-plano__topo h2 {
+    margin: 0;
+    color: var(--navy-900);
+  }
+
+  .radar-plano__progresso {
+    display: grid;
+    grid-template-columns: minmax(110px, 190px) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin: 1rem 0;
+  }
+
+  .radar-plano__progresso progress {
+    width: 100%;
+    height: 0.65rem;
+    accent-color: var(--navy-700);
+  }
+
+  .radar-plano__progresso p {
+    margin: 0;
+    color: var(--ink-600);
+    font-size: 0.82rem;
+  }
+
+  .radar-plano__etapas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+    counter-reset: plano;
+  }
+
+  .radar-plano__etapas li {
+    counter-increment: plano;
+  }
+
+  .radar-plano__etapa {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.7rem;
+    padding: 0.8rem;
+    border: 1px solid var(--ice-200);
+    border-radius: var(--radius-sm);
+    background: var(--ice-50, #f7f9fc);
+    cursor: pointer;
+  }
+
+  .radar-plano__etapa input {
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: 0.2rem 0 0;
+    accent-color: var(--navy-700);
+  }
+
+  .radar-plano__etapa strong,
+  .radar-plano__etapa small {
+    display: block;
+  }
+
+  .radar-plano__etapa strong {
+    color: var(--navy-900);
+    font-size: 0.9rem;
+  }
+
+  .radar-plano__etapa small {
+    margin-top: 0.25rem;
+    color: var(--ink-600);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  .radar-plano__etapa:has(input:checked) {
+    border-color: var(--navy-300);
+  }
+
+  .radar-plano__etapa:has(input:checked) strong {
+    text-decoration: line-through;
+    text-decoration-color: var(--ink-400);
+  }
+
+  .radar-plano__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .radar-plano__privacidade {
+    margin: 0.9rem 0 0;
+  }
+
+  @media (max-width: 640px) {
+    .radar-plano__progresso {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
