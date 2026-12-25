@@ -170,10 +170,33 @@ try {
   assert.equal(truncatedSnapshot.body.valid, false);
   assert.ok(truncatedSnapshot.body.errors.includes('audit_snapshot_limit_exceeded'));
 
+  const neuraleseRuntime = await request('/__test/neuralese-runtime');
+  assert.equal(neuraleseRuntime.status, 200);
+  assert.equal(neuraleseRuntime.body.status, 'valid');
+  assert.equal(neuraleseRuntime.body.valid, true);
+  assert.equal(neuraleseRuntime.body.readOnly, true);
+  assert.equal(neuraleseRuntime.body.executionStarted, false);
+  assert.equal(neuraleseRuntime.body.totalRecords, 7);
+  assert.equal(neuraleseRuntime.body.taskCount, 5);
+  assert.equal(neuraleseRuntime.body.runtime.executionObservedCount, 0);
+  const projectedTasks = new Map(neuraleseRuntime.body.tasks.map((task) => [task.taskId, task]));
+  assert.equal(projectedTasks.get(taskId).state, 'READY');
+  assert.equal(projectedTasks.get(taskId).approvalStatus, 'approved');
+  assert.equal(projectedTasks.get(rejectedTaskId).state, 'BLOCKED');
+  assert.equal(projectedTasks.get(rejectedTaskId).approvalStatus, 'rejected');
+  assert.equal(neuraleseRuntime.body.tasks.filter((task) => task.state === 'WAITING_APPROVAL').length, 3);
+
+  const truncatedRuntime = await request('/__test/neuralese-runtime?maxRecords=3');
+  assert.equal(truncatedRuntime.status, 200);
+  assert.equal(truncatedRuntime.body.status, 'unavailable');
+  assert.equal(truncatedRuntime.body.valid, false);
+  assert.deepEqual(truncatedRuntime.body.tasks, []);
+  assert.ok(truncatedRuntime.body.errors.includes('audit_snapshot_limit_exceeded'));
+
   const stateAfterSnapshotReads = await request('/__test/state');
   assert.deepEqual(stateAfterSnapshotReads.body, state.body, 'read-only snapshot inspection must not mutate D1 state');
 
-  console.log('WLF AI OS D1 runtime smoke: real D1 queue, concurrent idempotency, parallel writes, owner approval/rejection, non-owner denial, cryptographic audit verification and bounded read-only snapshot inspection passed.');
+  console.log('WLF AI OS D1 runtime smoke: real D1 queue, concurrent idempotency, owner approval/rejection, non-owner denial, cryptographic audit verification and read-only Neuralese task reconstruction passed.');
 } catch (error) {
   console.error(error);
   if (logs) console.error(logs);
