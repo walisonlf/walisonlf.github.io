@@ -346,11 +346,11 @@ export const fontesMonitoradas: FonteRadar[] = [
     id: 'senado',
     nome: 'Senado Federal — Agência Senado',
     url: 'https://www12.senado.leg.br/noticias',
-    coletaAutomatica: true,
+    coletaAutomatica: false,
     uso: 'Notícia oficial e tramitação (proposta)',
     verificadoEm: '2026-12-22',
     observacao:
-      'Feed RSS oficial ativo, filtrado por termo fiscal. Projeto em tramitação é proposta, nunca norma aprovada.',
+      'Acompanhamento editorial manual. O feed RSS foi bloqueado por robots.txt na verificação de 25/12/2026; não contornar a restrição. Projeto em tramitação é proposta, nunca norma aprovada.',
   },
   {
     id: 'camara',
@@ -429,19 +429,19 @@ export const fontesMonitoradas: FonteRadar[] = [
     id: 'agencia-brasil-economia',
     nome: 'Agência Brasil — Economia',
     url: 'https://agenciabrasil.ebc.com.br/economia',
-    coletaAutomatica: true,
+    coletaAutomatica: false,
     naturezaFonte: 'analise_jornalistica',
     observacao:
-      'Fonte jornalística complementar via RSS; não é órgão normativo e não confirma obrigação tributária por si só.',
+      'Acompanhamento editorial manual; coleta automática desativada. Fonte jornalística complementar, não normativa, e não confirma obrigação tributária por si só.',
   },
   {
     id: 'conjur',
     nome: 'ConJur — Consultor Jurídico (Tributário)',
     url: 'https://www.conjur.com.br/secao/tributario/',
-    coletaAutomatica: true,
+    coletaAutomatica: false,
     naturezaFonte: 'analise_juridica',
     observacao:
-      'Fonte externa: feed RSS da seção Tributário ativo como análise jurídica complementar; não é órgão oficial e não confirma obrigação por si só.',
+      'Acompanhamento editorial manual; coleta automática desativada. Análise jurídica complementar, não é fonte normativa nem confirma obrigação por si só.',
   },
 ];
 
