@@ -169,3 +169,23 @@ test('chaveAto distingue atos de números diferentes', () => {
     chaveAto('Ato Conjunto RFB/CGIBS nº 20, de 18 de dezembro'),
   );
 });
+
+test('trava barra resumo automático genérico sem conteúdo da fonte', () => {
+  const generico = itemOficial({
+    resumo: 'Publicação oficial de Receita Federal do Brasil intitulada "COMUNICADO Conjunto". O conteúdo completo está disponível no link original. Este resumo foi montado automaticamente a partir do conteúdo coletado.',
+    resumoOficial: '',
+  });
+  const resultado = avaliar([generico]);
+  assert.equal(resultado.aprovado, false);
+  assert.match(resultado.motivos.join(' '), /resumo genérico sem conteúdo informativo/);
+});
+
+test('trava barra aviso de ausência de resumo como síntese editorial', () => {
+  const vazio = itemOficial({
+    resumo: 'A fonte não forneceu resumo textual. Consulte o link oficial.',
+    resumoOficial: '',
+  });
+  const resultado = avaliar([vazio]);
+  assert.equal(resultado.aprovado, false);
+  assert.match(resultado.motivos.join(' '), /resumo genérico sem conteúdo informativo/);
+});
