@@ -432,8 +432,6 @@ setupGrowthCalculator();
 setupRecurringForecast();
 setupOperatingSimulator();
 setupExecutiveSnapshot();
-setupGrowthCalculator();
-setupRecurringForecast();
-setupOperatingSimulator();
 
 loadSession();
+loadAgents();

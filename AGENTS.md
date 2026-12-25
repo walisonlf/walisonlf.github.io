@@ -31,6 +31,8 @@ publicação em **GitHub Pages** no repositório `walisonlf/walisonlf.github.io`
 | `npm run verify` | check + test + build + check:links + check:seo + tabelas:verificar |
 | `npm run radar:doctor` | diagnostica fontes do Radar |
 | `npm run radar:collect -- --dry-run` | simula coleta sem gravar |
+| `npm run wlf-ai-os:build-ui` | Gera `wlf-ai-os/ui.mjs` a partir dos arquivos-fonte administrativos. |
+| `npm run wlf-ai-os:check-ui` | Confere que o bundle servido pelo Worker está sincronizado com os arquivos-fonte. |
 
 ## Estrutura principal
 
@@ -41,6 +43,7 @@ publicação em **GitHub Pages** no repositório `walisonlf/walisonlf.github.io`
 - `src/lib/ferramentas/` — lógica pura testável das ferramentas e do quiz.
 - `src/content/news/` — notícias do Radar (Markdown, uma por arquivo).
 - `radar/` — coletor Node puro, fontes, estado e integração opcional com IA.
+- `wlf-ai-os/` — protocolo, política, fila, auditoria, Worker administrativo e interface privada; os arquivos-fonte da interface ficam em `wlf-ai-os/admin/` e geram `wlf-ai-os/ui.mjs`.
 - `tests/` — testes em `node:test`.
 - `docs/` — documentação operacional.
 

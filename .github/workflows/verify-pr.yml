@@ -73,6 +73,9 @@ jobs:
       - name: Verificar sintaxe do smoke de privacidade
         run: node --check tests/worker-privacy-smoke.mjs
 
+      - name: Verificar sincronização do bundle administrativo
+        run: npm run wlf-ai-os:check-ui
+
       - name: Executar testes
         run: npm run test
 

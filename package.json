@@ -35,7 +35,9 @@
     "wlf-ai-os:preview:dry-run": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.preview.toml",
     "wlf-ai-os:local:smoke": "node scripts/wlf-ai-os/local-smoke.mjs",
     "wlf-ai-os:d1:local:smoke": "node scripts/wlf-ai-os/d1-local-smoke.mjs",
-    "wlf-ai-os:d1:runtime:smoke": "node scripts/wlf-ai-os/d1-runtime-smoke.mjs"
+    "wlf-ai-os:d1:runtime:smoke": "node scripts/wlf-ai-os/d1-runtime-smoke.mjs",
+    "wlf-ai-os:build-ui": "node scripts/wlf-ai-os/build-ui.mjs",
+    "wlf-ai-os:check-ui": "node scripts/wlf-ai-os/build-ui.mjs --check"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
