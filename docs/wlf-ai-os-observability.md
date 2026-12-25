@@ -78,3 +78,10 @@ A função não tenta reparar a cadeia, repetir leituras, fazer retry, nem inter
 
 A verificação `inspectD1AuditSnapshot` lê, somente no smoke local, os eventos e a cabeça WLF-AUDIT por três consultas `SELECT` executadas em um único batch. O limite configurável impede carregar cadeias ilimitadas; snapshots truncados, incompletos ou indisponíveis nunca recebem estado válido. Essa capacidade não foi conectada ao Worker administrativo nem a D1 remoto, portanto não aparece como indicador de saúde em produção.
 
+
+
+## Diagnóstico de governança dos agentes
+
+O módulo `wlf-ai-os/agent-diagnostics.mjs` confere o catálogo estático dos nove agentes lógicos, distingue a identidade humana `owner`, valida a negação explícita de permissões de aprovação e compara as políticas de ação com as rotas. Rotas destinadas ao proprietário humano e ações R2/R3 precisam manter aprovação obrigatória e não podem ser classificadas como automáticas.
+
+O endpoint autenticado `GET /api/agents` apresenta um resumo do diagnóstico junto ao catálogo. O diagnóstico declara `executionState: not_observed`: verifica definições e regras estáticas, não observa processos em execução, não inicia agentes e não substitui os controles do runtime. O painel usa `textContent` e estados desconhecidos em caso de falha.

@@ -1,8 +1,16 @@
 export const WLF_PROTOCOL = 'WLF-NX/1.0';
 
-export const AGENT_IDS = Object.freeze([
+// Logical agents are distinct from human identities accepted by the protocol.
+export const LOGICAL_AGENT_IDS = Object.freeze([
   'central', 'fiscal', 'radar', 'sales', 'service',
-  'marketing', 'product', 'finance', 'audit', 'owner',
+  'marketing', 'product', 'finance', 'audit',
+]);
+
+export const HUMAN_ACTOR_IDS = Object.freeze(['owner']);
+
+export const AGENT_IDS = Object.freeze([
+  ...LOGICAL_AGENT_IDS,
+  ...HUMAN_ACTOR_IDS,
 ]);
 
 export const MESSAGE_KINDS = Object.freeze(['cmd', 'evt', 'res', 'approval', 'alert']);

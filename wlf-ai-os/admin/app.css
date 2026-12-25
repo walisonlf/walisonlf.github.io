@@ -150,3 +150,8 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
 .agent-authority[data-state="warning"]{color:#f0d99f}
 @media(max-width:850px){.health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.agent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.health-panel,.agents-panel{padding:16px}.health-heading{flex-direction:column}.health-summary{text-align:left}.health-grid,.agent-grid{grid-template-columns:1fr}}
+
+.agent-governance{margin:12px 0 0;padding:12px;border:1px solid #314762;border-radius:9px;color:#aebed1;font-size:11px;line-height:1.6}
+.agent-governance[data-state="safe"]{border-color:#376b5a;color:#9bdfc1}
+.agent-governance[data-state="warning"]{border-color:#7a6435;color:#f0d99f}
+.agent-governance[data-state="unknown"]{color:#aebed1}

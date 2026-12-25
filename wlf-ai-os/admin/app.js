@@ -116,6 +116,7 @@ async function loadAgents() {
   const grid = document.querySelector('#agent-grid');
   const count = document.querySelector('#agent-count');
   const summary = document.querySelector('#agent-summary');
+  const governance = document.querySelector('#agent-governance');
   if (!grid || !count || !summary) return;
 
   try {
@@ -129,6 +130,7 @@ async function loadAgents() {
 
     const payload = await response.json();
     const agents = payload?.agents;
+    const diagnostics = payload?.diagnostics;
     if (!Array.isArray(agents) || agents.length > 20
       || !agents.every((agent) => agent && typeof agent.id === 'string' && agent.id.length <= 64
         && typeof agent.name === 'string' && agent.name.length <= 120
@@ -185,10 +187,39 @@ async function loadAgents() {
         : approvalCapable > 0
         ? approvalCapable + ' agente(s) declaram permissão de aprovação; isso exige revisão de governança.'
         : 'Catálogo informativo. Agentes registrados não estão autorizados a executar tarefas ou aprovar decisões.';
+
+    if (governance) {
+      const numericFields = diagnostics
+        && Number.isSafeInteger(diagnostics.expectedAgentCount)
+        && Number.isSafeInteger(diagnostics.registeredAgentCount)
+        && Number.isSafeInteger(diagnostics.agentApprovalPermissionCount)
+        && Number.isSafeInteger(diagnostics.humanOwnerRouteCount);
+      const executionIsNotClaimed = diagnostics?.executionState === 'not_observed'
+        && diagnostics?.executionStarted === false;
+      if (diagnostics?.status === 'valid' && diagnostics.valid === true
+        && numericFields && diagnostics.ownerIsAgent === false && executionIsNotClaimed) {
+        governance.textContent = 'Governança íntegra · '
+          + diagnostics.registeredAgentCount + '/' + diagnostics.expectedAgentCount
+          + ' agentes · ' + diagnostics.agentApprovalPermissionCount
+          + ' permissões de aprovação em agentes · ' + diagnostics.humanOwnerRouteCount
+          + ' rotas reservadas ao responsável humano. Execução não observada por este diagnóstico.';
+        governance.dataset.state = 'safe';
+      } else if (diagnostics?.status === 'invalid') {
+        governance.textContent = 'Atenção: inconsistências de catálogo, permissões ou roteamento foram detectadas. Revise o diagnóstico antes de qualquer ampliação de autonomia.';
+        governance.dataset.state = 'warning';
+      } else {
+        governance.textContent = 'Não foi possível verificar a governança dos agentes. Nenhum estado íntegro foi presumido.';
+        governance.dataset.state = 'unknown';
+      }
+    }
   } catch {
     grid.replaceChildren();
     count.textContent = 'Registro indisponível';
     summary.textContent = 'Não foi possível verificar os agentes. Nenhum estado ou permissão foi presumido.';
+    if (governance) {
+      governance.textContent = 'Diagnóstico de governança indisponível. Nenhum estado íntegro foi presumido.';
+      governance.dataset.state = 'unknown';
+    }
   }
 }
 
