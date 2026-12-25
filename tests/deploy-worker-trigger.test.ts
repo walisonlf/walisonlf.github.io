@@ -14,6 +14,8 @@ test('fiscal Worker deployment watches runtime inputs, not repository metadata o
   assert.deepEqual(paths, [
     'ia-proxy/**',
     'src/lib/nfe-xml.ts',
+    'tests/fixtures/nfe-tecnica-55.xml',
+    'tests/worker-privacy-smoke.mjs',
     'package-lock.json',
     'wrangler.toml',
   ]);
