@@ -290,7 +290,7 @@ testCase('private dashboard transfers only explicitly assumed recurring MRR into
   assert.match(html, /growth-use-mrr-target/);
   assert.match(html, /Não presumimos que todos os contratos serão recorrentes/);
   assert.match(js, /estimatedNewMrrPerMonth/);
-  assert.match(js, /30\\.4375\\/days/);
+  assert.match(js, /30\.4375\/days/);
   assert.match(js, /mrr-new/);
   assert.match(js, /Sem percentual recorrente informado/);
   assert.match(js, /Novo MRR mensal copiado apenas nesta página/);
