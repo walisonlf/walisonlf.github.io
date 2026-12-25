@@ -1,0 +1,255 @@
+const REVENUE_INPUT_KEYS = new Set([
+  'targetMonthlyRevenue',
+  'currentMonthlyRevenue',
+  'averageMonthlyTicket',
+  'contributionMarginRate',
+  'activeClients',
+  'deliveryCapacityClients',
+  'conversionRates',
+  'planningHorizonDays',
+]);
+const CONVERSION_KEYS = new Set([
+  'leadToQualified',
+  'qualifiedToProposal',
+  'proposalToWon',
+]);
+const OPPORTUNITY_KEYS = Object.freeze([
+  'fit',
+  'pain',
+  'urgency',
+  'budget',
+  'decisionAccess',
+  'recurringPotential',
+]);
+const OPPORTUNITY_WEIGHTS = Object.freeze({
+  fit: 25,
+  pain: 20,
+  urgency: 20,
+  budget: 15,
+  decisionAccess: 10,
+  recurringPotential: 10,
+});
+const OPPORTUNITY_ACTIONS = Object.freeze({
+  fit: 'validate_service_fit',
+  pain: 'understand_business_problem',
+  urgency: 'confirm_decision_timing',
+  budget: 'confirm_budget_range',
+  decisionAccess: 'identify_decision_process',
+  recurringPotential: 'validate_recurring_need',
+});
+
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function assertExactKeys(value, allowed, required, code) {
+  if (!isRecord(value)) throw new TypeError(code);
+  const keys = Object.keys(value);
+  if (keys.some((key) => !allowed.has(key))
+    || required.some((key) => !Object.hasOwn(value, key))) {
+    throw new TypeError(code);
+  }
+}
+
+function finiteNumber(value, name, { min = 0, max = Number.MAX_SAFE_INTEGER, integer = false } = {}) {
+  if (typeof value !== 'number' || !Number.isFinite(value)
+    || value < min || value > max || (integer && !Number.isSafeInteger(value))) {
+    throw new RangeError('invalid_' + name);
+  }
+  return value;
+}
+
+function roundMoney(value) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+function safeCeil(value, name) {
+  const result = Math.ceil(value);
+  if (!Number.isSafeInteger(result)) throw new RangeError('unsafe_' + name);
+  return result;
+}
+
+/**
+ * Converts explicit owner-supplied assumptions into an auditable acquisition
+ * plan. It does not predict outcomes, enrich leads, or create external actions.
+ *
+ * All monetary values are BRL. Conversion rates are fractions from 0 to 1.
+ *
+ * @param {{
+ *  targetMonthlyRevenue:number,
+ *  currentMonthlyRevenue:number,
+ *  averageMonthlyTicket:number,
+ *  contributionMarginRate:number,
+ *  activeClients:number,
+ *  deliveryCapacityClients:number,
+ *  conversionRates:{leadToQualified:number,qualifiedToProposal:number,proposalToWon:number},
+ *  planningHorizonDays:number
+ * }} input
+ */
+export function buildRevenuePlan(input) {
+  assertExactKeys(input, REVENUE_INPUT_KEYS, [...REVENUE_INPUT_KEYS], 'invalid_revenue_plan_input');
+
+  const target = finiteNumber(input.targetMonthlyRevenue, 'target_monthly_revenue', { min: 0.01, max: 1_000_000_000 });
+  const current = finiteNumber(input.currentMonthlyRevenue, 'current_monthly_revenue', { min: 0, max: 1_000_000_000 });
+  const ticket = finiteNumber(input.averageMonthlyTicket, 'average_monthly_ticket', { min: 0.01, max: 1_000_000_000 });
+  const margin = finiteNumber(input.contributionMarginRate, 'contribution_margin_rate', { min: 0, max: 1 });
+  const activeClients = finiteNumber(input.activeClients, 'active_clients', { min: 0, max: 1_000_000, integer: true });
+  const capacity = finiteNumber(input.deliveryCapacityClients, 'delivery_capacity_clients', { min: 0, max: 1_000_000, integer: true });
+  const horizon = finiteNumber(input.planningHorizonDays, 'planning_horizon_days', { min: 1, max: 366, integer: true });
+
+  assertExactKeys(input.conversionRates, CONVERSION_KEYS, [...CONVERSION_KEYS], 'invalid_conversion_rates');
+  const leadToQualified = finiteNumber(input.conversionRates.leadToQualified, 'lead_to_qualified_rate', { min: 0.000001, max: 1 });
+  const qualifiedToProposal = finiteNumber(input.conversionRates.qualifiedToProposal, 'qualified_to_proposal_rate', { min: 0.000001, max: 1 });
+  const proposalToWon = finiteNumber(input.conversionRates.proposalToWon, 'proposal_to_won_rate', { min: 0.000001, max: 1 });
+
+  const revenueGap = Math.max(0, target - current);
+  const requiredNewClients = revenueGap === 0 ? 0 : safeCeil(revenueGap / ticket, 'new_clients');
+  const requiredProposals = requiredNewClients === 0 ? 0 : safeCeil(requiredNewClients / proposalToWon, 'proposals');
+  const requiredQualifiedLeads = requiredProposals === 0 ? 0 : safeCeil(requiredProposals / qualifiedToProposal, 'qualified_leads');
+  const requiredLeads = requiredQualifiedLeads === 0 ? 0 : safeCeil(requiredQualifiedLeads / leadToQualified, 'leads');
+  const availableClientSlots = Math.max(0, capacity - activeClients);
+  const capacityGapClients = Math.max(0, requiredNewClients - availableClientSlots);
+  const projectedMonthlyRevenue = roundMoney(current + requiredNewClients * ticket);
+
+  let status = 'plan_ready';
+  if (revenueGap === 0) status = 'target_already_met';
+  else if (capacityGapClients > 0) status = 'capacity_constrained';
+
+  return Object.freeze({
+    currency: 'BRL',
+    status,
+    targetMonthlyRevenue: roundMoney(target),
+    currentMonthlyRevenue: roundMoney(current),
+    revenueGap: roundMoney(revenueGap),
+    averageMonthlyTicket: roundMoney(ticket),
+    requiredNewClients,
+    projectedMonthlyRevenue,
+    contributionAmountEstimate: roundMoney(revenueGap * margin),
+    contributionMarginRate: margin,
+    funnel: Object.freeze({
+      leads: requiredLeads,
+      qualifiedLeads: requiredQualifiedLeads,
+      proposals: requiredProposals,
+      wins: requiredNewClients,
+    }),
+    activityPace: Object.freeze({
+      planningHorizonDays: horizon,
+      leadsPerWeek: safeCeil(requiredLeads * 7 / horizon, 'weekly_leads'),
+    }),
+    capacity: Object.freeze({
+      activeClients,
+      deliveryCapacityClients: capacity,
+      availableClientSlots,
+      capacityGapClients,
+    }),
+    assumptions: Object.freeze({
+      leadToQualifiedRate: leadToQualified,
+      qualifiedToProposalRate: qualifiedToProposal,
+      proposalToWonRate: proposalToWon,
+      conversionRatesAreUserSupplied: true,
+    }),
+    limitations: Object.freeze([
+      'Cenário matemático baseado exclusivamente nas premissas informadas.',
+      'Não é previsão, promessa de vendas, lucro líquido ou renda disponível ao proprietário.',
+      'Não inclui sazonalidade, inadimplência, churn, tributos ou custos não refletidos na margem informada.',
+      'Capacidade comercial e operacional deve ser validada antes de assumir novos contratos.',
+    ]),
+  });
+}
+
+/**
+ * Projects recurring revenue with monthly churn and new MRR held constant.
+ * The model is intentionally simple and transparent; it is not a valuation.
+ *
+ * @param {{startingMrr:number,newMrrPerMonth:number,monthlyChurnRate:number,months:number}} input
+ */
+export function forecastRecurringRevenue(input) {
+  const keys = new Set(['startingMrr', 'newMrrPerMonth', 'monthlyChurnRate', 'months']);
+  assertExactKeys(input, keys, [...keys], 'invalid_recurring_forecast_input');
+  const startingMrr = finiteNumber(input.startingMrr, 'starting_mrr', { min: 0, max: 1_000_000_000 });
+  const newMrr = finiteNumber(input.newMrrPerMonth, 'new_mrr_per_month', { min: 0, max: 1_000_000_000 });
+  const churn = finiteNumber(input.monthlyChurnRate, 'monthly_churn_rate', { min: 0, max: 1 });
+  const months = finiteNumber(input.months, 'forecast_months', { min: 1, max: 36, integer: true });
+
+  let previous = startingMrr;
+  const rows = [];
+  for (let month = 1; month <= months; month += 1) {
+    const retained = roundMoney(previous * (1 - churn));
+    const ending = roundMoney(retained + newMrr);
+    rows.push(Object.freeze({
+      month,
+      startingMrr: roundMoney(previous),
+      retainedMrr: retained,
+      newMrr: roundMoney(newMrr),
+      endingMrr: ending,
+      netChange: roundMoney(ending - previous),
+    }));
+    previous = ending;
+  }
+
+  return Object.freeze({
+    currency: 'BRL',
+    startingMrr: roundMoney(startingMrr),
+    monthlyNewMrrAssumption: roundMoney(newMrr),
+    monthlyChurnRate: churn,
+    endingMrr: roundMoney(previous),
+    months: Object.freeze(rows),
+    limitation: 'Projeção matemática; novas vendas e churn permanecem constantes por premissa, não por previsão.',
+  });
+}
+
+/**
+ * Scores a sales opportunity from six explicit 0-5 ratings. References are
+ * labels for later human review, not proof that a claim has been verified.
+ *
+ * @param {{
+ *  fit:number,pain:number,urgency:number,budget:number,
+ *  decisionAccess:number,recurringPotential:number,evidenceRefs?:string[]
+ * }} input
+ */
+export function scoreSalesOpportunity(input) {
+  const allowed = new Set([...OPPORTUNITY_KEYS, 'evidenceRefs']);
+  assertExactKeys(input, allowed, OPPORTUNITY_KEYS, 'invalid_opportunity_input');
+
+  const criteria = {};
+  for (const key of OPPORTUNITY_KEYS) {
+    criteria[key] = finiteNumber(input[key], 'opportunity_' + key, { min: 0, max: 5, integer: true });
+  }
+
+  const refs = input.evidenceRefs ?? [];
+  if (!Array.isArray(refs) || refs.length > 10
+    || refs.some((ref) => typeof ref !== 'string' || ref.length > 500
+      || !/^https:\/\/[^\s]+$/i.test(ref))) {
+    throw new TypeError('invalid_opportunity_evidence_refs');
+  }
+
+  const weightedScore = OPPORTUNITY_KEYS.reduce(
+    (total, key) => total + (criteria[key] * OPPORTUNITY_WEIGHTS[key]) / 5,
+    0,
+  );
+  const score = Math.round(weightedScore);
+  const weakestCriterion = OPPORTUNITY_KEYS.reduce(
+    (weakest, key) => criteria[key] < criteria[weakest] ? key : weakest,
+    OPPORTUNITY_KEYS[0],
+  );
+  const tier = score >= 75 ? 'priority_candidate'
+    : score >= 50 ? 'qualification_needed'
+      : 'nurture';
+
+  return Object.freeze({
+    score,
+    tier,
+    criteria: Object.freeze(criteria),
+    weightedCriteria: Object.freeze(Object.fromEntries(
+      OPPORTUNITY_KEYS.map((key) => [key, (criteria[key] * OPPORTUNITY_WEIGHTS[key]) / 5]),
+    )),
+    nextBestAction: OPPORTUNITY_ACTIONS[weakestCriterion],
+    evidenceStatus: refs.length > 0 ? 'references_attached_not_verified' : 'unreferenced',
+    evidenceRefs: Object.freeze([...refs]),
+    limitations: Object.freeze([
+      'Pontuação é uma triagem comercial, não probabilidade estatística de fechamento.',
+      'Referências anexadas ainda precisam de validação humana; não são consideradas verificadas.',
+      'Não usar dados sensíveis ou documentos fiscais de pessoas/clientes para pontuar oportunidades.',
+    ]),
+  });
+}

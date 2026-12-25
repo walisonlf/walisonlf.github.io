@@ -8,7 +8,7 @@ export const AGENT_REGISTRY = Object.freeze([
   { id: 'service', name: 'Customer Operations', purpose: 'Preparar checklists e organizar atendimento com dados mínimos.', mayApprove: false },
   { id: 'marketing', name: 'Marketing Intelligence', purpose: 'Preparar conteúdo, calendário e recomendações de SEO.', mayApprove: false },
   { id: 'product', name: 'Product Intelligence', purpose: 'Avaliar melhorias, executar testes e abrir propostas técnicas.', mayApprove: false },
-  { id: 'finance', name: 'Finance Intelligence', purpose: 'Consolidar indicadores e relatórios internos, sem movimentar recursos.', mayApprove: false },
+  { id: 'finance', name: 'Finance Intelligence', purpose: 'Planejar crescimento, consolidar indicadores, projetar receita recorrente e acompanhar rentabilidade sem movimentar recursos.', mayApprove: false },
   { id: 'audit', name: 'Audit Intelligence', purpose: 'Verificar evidências, políticas e riscos; pode bloquear, mas não aprovar.', mayApprove: false },
 ]);
 
@@ -19,6 +19,9 @@ export const ACTION_POLICIES = Object.freeze({
   generate_internal_draft: { minimumRisk: 'R1', requiresApproval: false, evidenceMinimum: 1, automatic: true },
   prepare_proposal: { minimumRisk: 'R1', requiresApproval: false, evidenceMinimum: 0, automatic: true },
   prepare_customer_checklist: { minimumRisk: 'R1', requiresApproval: false, evidenceMinimum: 0, automatic: true },
+  build_revenue_plan: { minimumRisk: 'R0', requiresApproval: false, evidenceMinimum: 0, automatic: true },
+  forecast_recurring_revenue: { minimumRisk: 'R0', requiresApproval: false, evidenceMinimum: 0, automatic: true },
+  prioritize_sales_opportunity: { minimumRisk: 'R1', requiresApproval: false, evidenceMinimum: 0, automatic: true },
   publish_content: { minimumRisk: 'R2', requiresApproval: true, evidenceMinimum: 1, automatic: false },
   send_customer_message: { minimumRisk: 'R2', requiresApproval: true, evidenceMinimum: 1, automatic: false },
   send_proposal: { minimumRisk: 'R2', requiresApproval: true, evidenceMinimum: 1, automatic: false },
