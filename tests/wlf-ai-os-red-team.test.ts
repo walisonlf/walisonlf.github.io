@@ -47,7 +47,7 @@ test('red-team: valores de risco nulos ou não textuais não viram risco padrão
   for (const declaredRisk of [null, 0, false, {}, []]) {
     const result = decideExecution({
       action: 'collect_public_sources',
-      declaredRisk,
+      declaredRisk: declaredRisk as string,
     });
     assert.equal(result.decision, 'BLOCK');
     assert.equal(result.reason, 'risk_cannot_be_downgraded');
