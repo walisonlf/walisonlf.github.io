@@ -20,7 +20,7 @@ test('preview runbook distinguishes local validation from remote deployment evid
 
   assert.match(runbook, /simulação local de Access/);
   assert.match(runbook, /deploy --dry-run/);
-  assert.match(runbook, /não comprova que um Worker remoto/);
+  assert.match(runbook, /\*\*não\*\* comprova que um Worker remoto/);
   assert.match(runbook, /nenhum deploy do Admin Worker/);
   assert.match(runbook, /autorização para publicar o Worker, configurar Access e cadastrar o secret/);
 });
