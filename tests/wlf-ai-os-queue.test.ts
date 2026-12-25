@@ -51,9 +51,8 @@ function validQueueTask(overrides = {}) {
 
 test('queue: persists a low-risk task and audit event atomically', async () => {
   const storage = memoryQueueStorage();
-  const result = await enqueueTask(validQueueTask(), storage, {
-    now: Date.parse('2026-12-24T12:00:00.000Z'),
-  });
+  const now = Date.now();
+  const result = await enqueueTask(validQueueTask(), storage, { now });
 
   assert.equal(result.state, 'QUEUED');
   assert.equal(result.executionStarted, false);
@@ -65,6 +64,7 @@ test('queue: persists a low-risk task and audit event atomically', async () => {
 
 test('queue: keeps externally risky tasks waiting for human approval', async () => {
   const storage = memoryQueueStorage();
+  const now = Date.now();
   const result = await enqueueTask(validQueueTask({
     action: 'publish_content',
     idempotencyKey: 'marketing:publish:post:0001',
@@ -72,9 +72,9 @@ test('queue: keeps externally risky tasks waiting for human approval', async () 
     evidence: [{
       type: 'url',
       ref: 'https://www.gov.br/receitafederal/pt-br',
-      observedAt: '2026-12-24T12:00:00.000Z',
+      observedAt: new Date(now).toISOString(),
     }],
-  }), storage, { now: Date.parse('2026-12-24T12:00:00.000Z') });
+  }), storage, { now });
 
   assert.equal(result.state, 'WAITING_APPROVAL');
   assert.equal(result.requiresApproval, true);
@@ -87,7 +87,7 @@ test('queue: keeps externally risky tasks waiting for human approval', async () 
 test('queue: rejects duplicate idempotency keys', async () => {
   const storage = memoryQueueStorage();
   const input = validQueueTask();
-  const options = { now: Date.parse('2026-12-24T12:00:00.000Z') };
+  const options = { now: Date.now() };
 
   assert.equal((await enqueueTask(input, storage, options)).state, 'QUEUED');
   assert.equal((await enqueueTask(input, storage, options)).state, 'DUPLICATE');
@@ -97,9 +97,7 @@ test('queue: rejects duplicate idempotency keys', async () => {
 
 test('queue: rolls back the task if audit append fails', async () => {
   const storage = memoryQueueStorage({ failAudit: true });
-  const result = await enqueueTask(validQueueTask(), storage, {
-    now: Date.parse('2026-12-24T12:00:00.000Z'),
-  });
+  const result = await enqueueTask(validQueueTask(), storage, { now: Date.now() });
 
   assert.equal(result.state, 'BLOCKED');
   assert.equal(result.reason, 'queue_transaction_failed');
@@ -110,15 +108,13 @@ test('queue: rolls back the task if audit append fails', async () => {
 
 test('queue: fails closed for incomplete adapters and unexpected input fields', async () => {
   const invalidStorage = { transaction: async () => null };
-  const invalidAdapter = await enqueueTask(validQueueTask(), invalidStorage, {
-    now: Date.parse('2026-12-24T12:00:00.000Z'),
-  });
+  const invalidAdapter = await enqueueTask(validQueueTask(), invalidStorage, { now: Date.now() });
   const extraInput = await enqueueTask(validQueueTask({
     customerDocument: '12345678900',
-  }), memoryQueueStorage(), { now: Date.parse('2026-12-24T12:00:00.000Z') });
+  }), memoryQueueStorage(), { now: Date.now() });
 
   assert.equal(invalidAdapter.state, 'BLOCKED');
-  assert.equal(invalidAdapter.reason, 'queue_transaction_failed');
+  assert.equal(invalidAdapter.reason, 'invalid_queue_transaction_result');
   assert.equal(extraInput.state, 'BLOCKED');
   assert.equal(extraInput.reason, 'unexpected_task_field');
 });
