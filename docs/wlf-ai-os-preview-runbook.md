@@ -1,6 +1,6 @@
 # WLF AI OS — runbook de ativação do preview protegido
 
-**Estado:** procedimento preparado; nenhum deploy, Access ou secret foi configurado pela WLF nesta etapa.
+**Estado:** procedimento preparado. Até a aprovação e execução separadas das etapas remotas abaixo, nenhum deploy do Admin Worker, política Cloudflare Access ou secret foi configurado.
 
 ## Objetivo e escopo
 
@@ -14,13 +14,27 @@ O preview não pode:
 - executar tarefas, publicar conteúdo, enviar mensagens, emitir documentos, pagar ou alterar dados fiscais;
 - ativar inferência generativa ou provedores pagos.
 
+## Evidências locais já implementadas
+
+A configuração versionada `wrangler.wlf-ai-os.preview.toml` aponta exclusivamente para `wlf-ai-os/worker.mjs`, usa o nome `wlf-ai-os-admin-preview` e habilita somente o hostname `workers.dev`. Ela não declara D1, domínio personalizado, rota, binding de IA, variável de proprietário nem credencial.
+
+O runtime:
+- exige `ctx.access.getIdentity()` e correspondência com o secret server-side `WLF_OWNER_EMAIL` antes de responder com qualquer conteúdo;
+- retorna 401 quando a identidade Access ou a configuração do proprietário está ausente ou inválida;
+- aceita somente `GET` e `HEAD`; métodos de mutação retornam 405;
+- expõe apenas a sessão mínima, o catálogo estático de agentes e o snapshot read-only de saúde;
+- não inicia agentes, não persiste dados e não habilita ações externas.
+
+A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova que um Worker remoto, uma política Access ou um secret existam ou estejam configurados.
+
 ## Condições antes do primeiro deploy
 
-- O CI mais recente do PR #315 deve estar verde no mesmo commit que será publicado.
-- A conta Cloudflare deve ter Zero Trust habilitado e o plano/limite de usuários deve ser confirmado no painel. A página pública lista o Zero Trust Free para até 50 usuários, mas não presumir que a conta esteja configurada nesse plano.
-- Confirmar que o Worker `wlf-ai-os-admin-preview` ainda não existe. Se existir, verificar no painel se há um secret `WLF_OWNER_EMAIL`; não redeployar enquanto o estado do secret não for conhecido.
-- Conferir que não há intenção de ativar uma política ampla **Protect all Workers**. Não alterar as políticas de Access existentes na conta.
+- A CI do PR que contém a versão a publicar deve estar verde no **mesmo SHA** que será usado no deploy. `npm run verify` e os smokes específicos do WLF AI OS são evidências distintas e ambos devem passar.
+- A conta Cloudflare deve ter Zero Trust habilitado e o plano/limite de usuários deve ser confirmado diretamente no painel. Não presumir que a conta esteja configurada em um plano específico.
+- Confirmar que o Worker `wlf-ai-os-admin-preview` ainda não existe. Se existir, verificar no painel o estado atual do Worker, do hostname e do secret antes de qualquer alteração.
+- Conferir que não há intenção de ativar uma política ampla **Protect all Workers**. Não alterar políticas de Access existentes na conta.
 - Não copiar e-mails, tokens, audience tags, secrets ou identificadores da conta para arquivos do repositório ou para esta documentação.
+- A autorização para publicar o Worker, configurar Access e cadastrar o secret é explícita e separada. Confiança/autonomia para decisões de engenharia não substitui essas aprovações remotas.
 
 ## Sequência de publicação fail-closed
 
@@ -52,7 +66,7 @@ No painel Cloudflare:
 - **Protect all Workers**;
 - destino `all_workers`;
 - destino `all_preview_workers`;
-- **Previews only**, porque essa opção não protege o hostname `workers.dev` de produção do Worker.
+- **Previews only**, porque essa opção não protege o hostname `workers.dev` do Worker.
 
 A política Worker-level protege o Worker selecionado em seus hostnames, rotas, custom domains e previews. Não cobre outros Workers da conta.
 
@@ -72,7 +86,7 @@ Digitar o e-mail no prompt seguro do Wrangler. Nunca colocar o valor:
 - em variável `PUBLIC_*`;
 - em log, screenshot ou issue.
 
-O e-mail cadastrado deve corresponder exatamente à identidade devolvida pelo Cloudflare Access (a comparação no Worker normaliza maiúsculas/minúsculas e espaços).
+O e-mail cadastrado deve corresponder à identidade devolvida pelo Cloudflare Access (a comparação no Worker normaliza maiúsculas/minúsculas e espaços).
 
 ## Testes de aceite após configurar Access e secret
 
@@ -83,9 +97,9 @@ Executar os testes em janela anônima e no navegador autenticado:
 | Abrir `workers.dev` sem sessão | Access solicita autenticação ou bloqueia antes de servir o painel |
 | Usuário não autorizado | Bloqueado pelo Access |
 | Proprietário autenticado | HTML da Central retornado com status 200 |
-| `GET /api/session` do proprietário | `authenticated=true`, `actor=owner`, sem campo de e-mail |
-| `GET /api/health` | `database=not_provisioned`, `queue=not_connected`, `model=not_enabled`, `externalActionsEnabled=false` |
-| `GET /api/agents` | 9 agentes `registered_not_running`, nenhum executando e nenhum com direito de aprovar |
+| `GET /api/session` do proprietário | `authenticated=true`, `actor=owner`, capacidade somente `dashboard.read` e sem campo de e-mail |
+| `GET /api/health` | `WLF-HEALTH/1.0`, fila `not_connected`, banco `not_provisioned`, Radar `read_only_not_connected`, modelo `not_enabled`, auditoria `not_observed` e ações externas desativadas |
+| `GET /api/agents` | 9 agentes `registered_not_observed`; execução não observada e nenhum agente com direito de aprovar |
 | `POST /api/session` autenticado | 405 |
 | Rota administrativa desconhecida | 404 |
 | Recursos CSS/JS | Somente depois da autenticação, com headers de segurança e `Cache-Control: private, no-store` |
@@ -100,7 +114,7 @@ O preview só é considerado protegido quando:
 - o secret server-side confere com a identidade do Access;
 - usuário anônimo e usuário não autorizado não recebem HTML/JSON;
 - proprietário vê somente a casca administrativa de leitura;
-- os indicadores de banco, fila, Radar e modelo continuam declarados como desligados;
+- os indicadores de banco, fila, Radar e modelo continuam declarados como desligados/não conectados;
 - nenhum endpoint de mutação, executor ou ação externa foi habilitado.
 
 ## Reversão segura
@@ -119,4 +133,3 @@ Não apagar a zona DNS, não trocar nameservers e não remover políticas de Acc
 - Cloudflare Access para Workers: https://developers.cloudflare.com/workers/configuration/cloudflare-access/
 - URLs e acesso `workers.dev`: https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
 - Zero Trust Free: https://www.cloudflare.com/plans/zero-trust-services/
-
