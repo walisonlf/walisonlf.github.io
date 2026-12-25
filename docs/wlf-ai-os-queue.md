@@ -76,6 +76,6 @@ A migração `0004_wlf_ai_os_task_lifecycle_guard.sql` adiciona uma segunda cama
 - a tabela não permite pular estados, reabrir tarefas terminais nem alterar `approval_status` isoladamente;
 - cada mudança de estado exige o evento imutável correspondente na cadeia WLF-AUDIT.
 
-O adaptador de aprovação foi reordenado para inserir a aprovação, anexar o evento e atualizar a tarefa nessa sequência, dentro do mesmo `D1.batch`. As guardas do banco rejeitam o batch inteiro se qualquer pré-condição não for atendida.
+O adaptador de aprovação insere a decisão e anexa o evento dentro do mesmo `D1.batch`. Um trigger `AFTER INSERT` projeta automaticamente `READY/approved` ou `BLOCKED/rejected`; o trigger de transição só permite essa mudança se a decisão do proprietário e o evento correspondente estiverem persistidos. Se a projeção falhar, SQLite reverte a inserção do evento, a decisão e a cadeia.
 
 **Limite:** o D1 agora conhece transições de execução, mas isso não é um executor. Nenhum agente chama handlers e nenhum efeito externo é iniciado. Não há retry após `RUNNING` ou `FAILED`; recuperação e idempotência de efeitos precisam de desenho e revisão próprios. Eventos `AUDIT.ALERT` persistidos ficam bloqueados até que o esquema modele `REVIEW_REQUIRED`, evitando snapshots inconsistentes.
