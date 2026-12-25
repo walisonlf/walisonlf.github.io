@@ -111,8 +111,26 @@ export function parseNeuralese(source) {
         errors.push('too_many_evidence_items');
         continue;
       }
-      const [, type, ref, observedAt, sha256] = match;
-      if (!EVIDENCE_PATTERN.test(ref)) errors.push('invalid_evidence_reference');
+      const [, type, rawRef, observedAt, sha256] = match;
+      let ref = rawRef;
+      if (type === 'url') {
+        try {
+          const url = new URL(rawRef);
+          if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
+            errors.push('invalid_evidence_reference');
+          } else {
+            // Query strings and fragments may contain tracking data or signed
+            // credentials. They are not needed to identify a public source.
+            url.search = '';
+            url.hash = '';
+            ref = url.toString();
+          }
+        } catch {
+          errors.push('invalid_evidence_reference');
+        }
+      } else if (!EVIDENCE_REFERENCE_PATTERN.test(rawRef)) {
+        errors.push('invalid_evidence_reference');
+      }
       if (!isDateTime(observedAt)) errors.push('invalid_evidence_timestamp');
       const item = { type, ref, observedAt };
       if (sha256) item.sha256 = sha256.toLowerCase();
