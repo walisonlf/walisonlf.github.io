@@ -83,6 +83,11 @@ try {
   const taskId = queued.body.taskId;
   assert.match(taskId, /^[0-9a-f-]{36}$/i);
 
+  const immutableMetadata = await request('/__test/task-metadata-immutability?taskId=' + encodeURIComponent(taskId));
+  assert.equal(immutableMetadata.status, 200);
+  assert.equal(immutableMetadata.body.updateBlocked, true);
+  assert.equal(immutableMetadata.body.deleteBlocked, true);
+
   const duplicate = await request('/__test/neuralese-queue', {
     method: 'POST',
     headers: { 'content-type': 'text/plain; charset=utf-8' },
@@ -222,7 +227,7 @@ try {
   const stateAfterSnapshotReads = await request('/__test/state');
   assert.deepEqual(stateAfterSnapshotReads.body, state.body, 'read-only snapshot inspection must not mutate D1 state');
 
-  console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 intake, persistent idempotency, owner approval/rejection, non-owner denial, cryptographic audit verification and read-only task reconstruction passed.');
+  console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 intake, persistent idempotency, immutable task metadata, owner approval/rejection, non-owner denial, cryptographic audit verification and read-only task reconstruction passed.');
 } catch (error) {
   console.error(error);
   if (logs) console.error(logs);
