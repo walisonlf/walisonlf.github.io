@@ -286,11 +286,10 @@ try {
 
   console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 and MCP v2 intake, persistent idempotency, immutable task metadata, owner approval/rejection, cryptographic audit verification and read-only task reconstruction passed.');
 } catch (error) {
-  console.error(error); NEURALESE/1 intake, persistent idempotency, immutable task metadata, owner approval/rejection, non-owner denial, cryptographic audit verification and read-only task reconstruction passed.');
-} catch (error) {
   console.error(error);
   if (logs) console.error(logs);
   process.exitCode = 1;
+}
 } finally {
   if (child && child.exitCode === null && child.signalCode === null) {
     const childExited = new Promise((resolvePromise) => {
