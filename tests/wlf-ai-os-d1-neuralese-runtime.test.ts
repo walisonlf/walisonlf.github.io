@@ -47,14 +47,16 @@ function fakeD1({
   records = makeRecords(),
   totalRecords,
   batchError,
+  headMissing = false,
 }: {
   records?: readonly AuditRecord[];
   totalRecords?: number;
   batchError?: Error;
+  headMissing?: boolean;
 } = {}) {
   const queries: D1Query[] = [];
   const rows = records.map(toD1Row);
-  const head = {
+  const head = headMissing ? null : {
     head_hash: records.at(-1)?.recordHash ?? null,
     version: records.length,
   };
@@ -74,7 +76,7 @@ function fakeD1({
       if (batchError) throw batchError;
       const eventLimit = Number(statements[1]?.values?.[0] ?? 0);
       return [
-        { success: true, results: [head] },
+        { success: true, results: head ? [head] : [] },
         { success: true, results: rows.slice(0, eventLimit) },
         { success: true, results: [{ total_records: totalRecords ?? records.length }] },
       ];
@@ -103,6 +105,16 @@ test('D1 Neuralese runtime: interpreta decisões persistidas em snapshots por ta
   assert.equal(Object.isFrozen(result.tasks[0]), true);
   assert.equal(db.queries.length, 3);
   assert.ok(db.queries.every((query) => /^\s*SELECT\b/i.test(query.sql)));
+});
+
+test('D1 Neuralese runtime: trata cabeça persistida ausente como indisponível, não como cadeia adulterada', async () => {
+  const result = await inspectD1NeuraleseRuntime(fakeD1({ headMissing: true }));
+
+  assert.equal(result.status, 'unavailable');
+  assert.equal(result.valid, false);
+  assert.equal(result.audit?.status, 'unavailable');
+  assert.ok(result.errors.includes('audit_head_unavailable'));
+  assert.deepEqual(result.tasks, []);
 });
 
 test('D1 Neuralese runtime: recusa cadeia adulterada sem expor estados parciais', async () => {
