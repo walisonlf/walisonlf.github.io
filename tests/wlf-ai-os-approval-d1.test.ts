@@ -60,6 +60,7 @@ class FakeD1ApprovalDatabase {
   headHash: string | null = null;
   version = 0;
   failAudit = false;
+  omitChangeMetadata = false;
   lookups = 0;
   batchTail: Promise<void> = Promise.resolve();
 
@@ -79,6 +80,25 @@ class FakeD1ApprovalDatabase {
         requiresApproval: task.requiresApproval,
         approvalStatus: task.approvalStatus,
         expiresAt: task.expiresAt,
+      } : null;
+    }
+    if (statement.sql.includes('FROM wlf_ai_approvals')) {
+      const [taskId, approvalId] = statement.values as [string, string];
+      const approval = this.approvals.get(taskId);
+      return approval?.approvalId === approvalId ? {
+        approvalId: approval.approvalId,
+        decision: approval.decision,
+        actor: approval.actor,
+      } : null;
+    }
+    if (statement.sql.includes('FROM wlf_ai_audit_events')) {
+      const [eventId, taskId] = statement.values as [string, string];
+      const record = this.auditRecords.find((item) => item.eventId === eventId && item.taskId === taskId);
+      return record ? {
+        eventId: record.eventId,
+        event: record.event,
+        decision: record.decision,
+        recordHash: record.recordHash,
       } : null;
     }
     if (statement.sql.includes('FROM wlf_ai_audit_chain_head')) {
@@ -165,7 +185,10 @@ class FakeD1ApprovalDatabase {
         }
         throw new Error('unexpected_fake_statement');
       }
-      return changes.map((count) => ({ success: true, meta: { changes: count } }));
+      return changes.map((count) => ({
+        success: true,
+        meta: this.omitChangeMetadata ? {} : { changes: count },
+      }));
     } catch (error) {
       this.tasks = tasksSnapshot;
       this.approvals = approvalsSnapshot;
@@ -214,6 +237,25 @@ test('D1 approval: owner decision updates task and appends audit atomically', as
   assert.equal(db.approvals.size, 1);
   assert.equal(db.auditRecords.length, 1);
   assert.equal(db.auditRecords[0]?.event, 'APPROVAL.GRANTED');
+  assert.equal(verifyAuditChain(db.auditRecords).valid, true);
+});
+
+test('D1 approval: verifies persisted decision when D1 omits change metadata', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A);
+  db.omitChangeMetadata = true;
+  const storage = createD1ApprovalStorage(db);
+  const result = await storage.decideTask(
+    { taskId: TASK_A, decision: 'approve' },
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'READY');
+  assert.equal(result.executionStarted, false);
+  assert.equal(db.tasks.get(TASK_A)?.approvalStatus, 'approved');
+  assert.equal(db.approvals.size, 1);
+  assert.equal(db.auditRecords.length, 1);
   assert.equal(verifyAuditChain(db.auditRecords).valid, true);
 });
 
