@@ -26,11 +26,13 @@ testCase('public operations page explicitly remains informational and unauthenti
   assert.match(page, /Painel privado/i);
 });
 
-testCase('private control-plane rules prohibit placing secrets and approvals in public pages', async () => {
+testCase('private admin architecture keeps sensitive operational data outside the public site', async () => {
   const architecture = await read('../docs/wlf-site-integration-architecture.md');
 
-  assert.match(architecture, /Plano de controle privado/);
-  assert.match(architecture, /Nunca deve incluir:/);
+  assert.match(architecture, /### Painel privado/);
+  assert.match(architecture, /Não deve conter tarefas administrativas/i);
   assert.match(architecture, /CPF\/CNPJ/);
-  assert.match(architecture, /aprovação explícita antes de merge, deploy, DNS/);
+  assert.match(architecture, /aprovação explícita/i);
+  assert.match(architecture, /gerenciado na Hostinger/i);
+  assert.match(architecture, /Não alterar ou remover registros MX\/TXT ou nameservers/i);
 });

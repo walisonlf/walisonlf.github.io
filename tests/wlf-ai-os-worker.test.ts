@@ -15,6 +15,19 @@ testCase('admin worker fails closed when Cloudflare Access identity is absent', 
   assert.equal((await response.json()).error, 'owner_access_required');
 });
 
+testCase('spoofed Access identity headers cannot replace ctx.access authentication', async () => {
+  const request = new Request('https://admin.example.test/', {
+    headers: {
+      'Cf-Access-Authenticated-User-Email': 'owner@example.com',
+      'X-Forwarded-Email': 'owner@example.com',
+    },
+  });
+  const response = await adminWorker.fetch(request, ownerEnv(), {});
+
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, 'owner_access_required');
+});
+
 testCase('admin worker fails closed for an authenticated identity that is not the owner', async () => {
   const response = await adminWorker.fetch(
     new Request('https://admin.example.test/'), ownerEnv(), ownerContext('other@example.com'),
@@ -32,6 +45,23 @@ testCase('admin worker authenticates before serving the dashboard HTML', async (
   assert.equal(allowed.headers.get('content-security-policy')?.includes("frame-ancestors 'none'"), true);
   assert.equal(allowed.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(allowed.headers.get('x-frame-options'), 'DENY');
+});
+
+testCase('every dashboard asset is returned with security headers', async () => {
+  for (const [path, contentType] of [
+    ['/app.css', 'text/css; charset=utf-8'],
+    ['/app.js', 'application/javascript; charset=utf-8'],
+  ]) {
+    const response = await adminWorker.fetch(
+      new Request(`https://admin.example.test${path}`),
+      ownerEnv(),
+      ownerContext(),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), contentType);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store, max-age=0');
+    assert.equal(response.headers.get('content-security-policy')?.includes("default-src 'self'"), true);
+  }
 });
 
 testCase('session API exposes only the owner role and no personal email', async () => {
