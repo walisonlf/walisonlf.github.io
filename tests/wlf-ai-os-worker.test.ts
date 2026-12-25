@@ -624,6 +624,38 @@ testCase('MCP endpoint validates host and origin before serving the tool catalog
 });
 
 testCase('MCP endpoint publishes only a small, typed Neuralese toolbox with no approval or executor tool', async () => {
+  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' };
+  const initialize = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-11-25',
+          capabilities: {},
+          clientInfo: { name: 'wlf-admin-test', version: '1.0.0' },
+        },
+      }),
+    }),
+    env,
+    ownerContext(),
+  );
+  assert.equal(initialize.status, 200);
+
+  const initialized = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
+    }),
+    env,
+    ownerContext(),
+  );
+  assert.equal(initialized.status, 202);
+
   const response = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
@@ -631,9 +663,9 @@ testCase('MCP endpoint publishes only a small, typed Neuralese toolbox with no a
         'content-type': 'application/json',
         accept: 'application/json, text/event-stream',
       },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
     }),
-    { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
+    env,
     ownerContext(),
   );
 
@@ -655,6 +687,37 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
     'PRIORITY P2',
     'END',
   ].join('\n');
+  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' };
+  const initialize = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-11-25',
+          capabilities: {},
+          clientInfo: { name: 'wlf-admin-test', version: '1.0.0' },
+        },
+      }),
+    }),
+    env,
+    ownerContext(),
+  );
+  assert.equal(initialize.status, 200);
+  const initialized = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
+    }),
+    env,
+    ownerContext(),
+  );
+  assert.equal(initialized.status, 202);
+
   const response = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
@@ -669,7 +732,7 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
         params: { name: 'wlf_neuralese_validate', arguments: { source } },
       }),
     }),
-    { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
+    env,
     ownerContext(),
   );
 
