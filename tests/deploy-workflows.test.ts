@@ -19,9 +19,18 @@ test('deploy do Worker: somente main pode publicar e validações precedem wrang
   const workflow = ler('.github/workflows/deploy-worker.yml');
   assert.match(workflow, /deploy:[\s\S]*?if: github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /run: npm run check[\s\S]*?run: npm run test[\s\S]*?run: npm run tabelas:verificar[\s\S]*?wrangler@4 deploy/);
-  assert.match(workflow, /tests\/fixtures\/nfe-tecnica-55\.xml/);
+  const pathMatch = workflow.match(/^    paths:\n((?:^      - .+\n)+)/m);
+  assert.ok(pathMatch, 'Worker deploy must keep an explicit push path filter.');
+  const pathBlock = pathMatch?.[1] ?? '';
+  assert.ok(!pathBlock.includes('tests/fixtures/nfe-tecnica-55.xml'));
+  assert.ok(!pathBlock.includes('tests/worker-privacy-smoke.mjs'));
+  assert.ok(workflow.includes('run: node --check tests/worker-privacy-smoke.mjs'));
+  assert.ok(workflow.includes('run: node tests/worker-privacy-smoke.mjs'));
+  assert.doesNotMatch(workflow, /^\s+- "tests\/fixtures\/nfe-tecnica-55\.xml"$/m);
+  assert.doesNotMatch(workflow, /^\s+- "tests\/worker-privacy-smoke\.mjs"$/m);
+  assert.match(workflow, /run: node --check tests\/worker-privacy-smoke\.mjs/);
+  assert.match(workflow, /run: node tests\/worker-privacy-smoke\.mjs/);
   assert.doesNotMatch(workflow, /nfe-ficticia-55\.xml/);
-  assert.match(workflow, /tests\/worker-privacy-smoke\.mjs/);
 });
 
 test('verificação completa inclui integridade das tabelas oficiais', () => {
