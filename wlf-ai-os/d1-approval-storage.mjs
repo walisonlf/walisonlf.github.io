@@ -31,6 +31,26 @@ const APPROVAL_INSERT_SQL = `
   ON CONFLICT(task_id) DO NOTHING
 `;
 
+const AUDIT_INSERT_IF_PENDING_SQL = `
+  INSERT INTO wlf_ai_audit_events (
+    event_id, protocol, task_id, event, actor, decision,
+    reason_code, occurred_at, previous_hash, record_hash
+  )
+  SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+  WHERE EXISTS (
+    SELECT 1 FROM wlf_ai_approvals
+    WHERE approval_id = ? AND task_id = ? AND decision = ? AND actor = 'owner'
+  )
+  AND EXISTS (
+    SELECT 1 FROM wlf_ai_tasks
+    WHERE task_id = ?
+      AND state = 'WAITING_APPROVAL'
+      AND approval_status = 'pending'
+      AND requires_approval = 1
+      AND expires_at > ?
+  )
+`;
+
 const TASK_UPDATE_SQL = `
   UPDATE wlf_ai_tasks
   SET state = ?, approval_status = ?
@@ -41,24 +61,13 @@ const TASK_UPDATE_SQL = `
     AND expires_at > ?
     AND EXISTS (
       SELECT 1 FROM wlf_ai_approvals
-      WHERE approval_id = ? AND task_id = ?
+      WHERE approval_id = ? AND task_id = ? AND decision = ? AND actor = 'owner'
     )
-`;
-
-const AUDIT_INSERT_IF_UPDATED_SQL = `
-  INSERT INTO wlf_ai_audit_events (
-    event_id, protocol, task_id, event, actor, decision,
-    reason_code, occurred_at, previous_hash, record_hash
-  )
-  SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-  WHERE EXISTS (
-    SELECT 1 FROM wlf_ai_approvals
-    WHERE approval_id = ? AND task_id = ?
-  )
-  AND EXISTS (
-    SELECT 1 FROM wlf_ai_tasks
-    WHERE task_id = ? AND state = ? AND approval_status = ?
-  )
+    AND EXISTS (
+      SELECT 1 FROM wlf_ai_audit_events
+      WHERE task_id = ? AND event = ? AND actor = ?
+        AND decision = ? AND reason_code = ? AND occurred_at = ?
+    )
 `;
 
 const AUDIT_HEAD_SELECT_SQL = `
@@ -186,6 +195,8 @@ export function createD1ApprovalStorage(db, {
             auditSnapshot.headHash,
             cryptoApi,
           );
+          // Append the immutable approval event before changing task state.
+          // Migration 0004 requires the matching event to exist for every transition.
           const statements = [
             db.prepare(APPROVAL_INSERT_SQL).bind(
               approvalId,
@@ -196,15 +207,7 @@ export function createD1ApprovalStorage(db, {
               task.taskId,
               occurredAt,
             ),
-            db.prepare(TASK_UPDATE_SQL).bind(
-              plan.state,
-              plan.approvalStatus,
-              task.taskId,
-              occurredAt,
-              approvalId,
-              task.taskId,
-            ),
-            db.prepare(AUDIT_INSERT_IF_UPDATED_SQL).bind(
+            db.prepare(AUDIT_INSERT_IF_PENDING_SQL).bind(
               auditRecord.eventId,
               auditRecord.protocol,
               auditRecord.taskId,
@@ -217,9 +220,24 @@ export function createD1ApprovalStorage(db, {
               auditRecord.recordHash,
               approvalId,
               task.taskId,
+              plan.audit.decision,
               task.taskId,
+              occurredAt,
+            ),
+            db.prepare(TASK_UPDATE_SQL).bind(
               plan.state,
               plan.approvalStatus,
+              task.taskId,
+              occurredAt,
+              approvalId,
+              task.taskId,
+              plan.audit.decision,
+              task.taskId,
+              plan.audit.event,
+              plan.audit.actor,
+              plan.audit.decision,
+              plan.audit.reasonCode,
+              occurredAt,
             ),
           ];
 
