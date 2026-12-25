@@ -4,61 +4,86 @@
 
 - Domínio público: `https://wlfsolucoesfiscais.online`.
 - O domínio está registrado/gerenciado na Hostinger (conforme informado pelo proprietário).
-- Registrar e provedor DNS são funções diferentes. O registro pode continuar na Hostinger enquanto a zona DNS usa Cloudflare.
-- O site é Astro estático e publicado pelo GitHub Pages após integração na branch `main`.
+- Registrar e provedor DNS são funções diferentes; a autoridade DNS atual ainda precisa ser confirmada por uma consulta NS e pelo painel onde a zona é gerida.
+- O site principal é Astro estático e publicado pelo GitHub Pages após integração na branch `main`.
 - `/gestao-wlf/` é uma página informativa estática, sem autenticação.
 - O Worker do Assistente Fiscal é independente do Worker administrativo.
+- O WLF AI OS Admin Worker já tem interface privada de leitura, identidade server-side por Cloudflare Access, allowlist `WLF_OWNER_EMAIL`, políticas e registro de nove agentes lógicos. Os agentes aparecem como registrados, mas não estão executando tarefas.
 
-## Arquitetura decidida
+## Arquitetura
 
 ### Site público
 O site principal continua estático e público. Pode exibir notícias aprovadas, ferramentas públicas, conteúdo institucional e métricas agregadas. Não deve conter tarefas administrativas, sessões, auditoria privada, referências internas, credenciais ou dados de clientes.
 
-### Painel privado
-O plano de controle terá Worker próprio, separado do Assistente Fiscal, proposto em `gestao.wlfsolucoesfiscais.online`.
+### Plano de controle privado
+O plano de controle usa Worker próprio, separado do Assistente Fiscal. O hostname final proposto é `gestao.wlfsolucoesfiscais.online`.
 
-O Worker deve ser invocado diretamente após autenticação Cloudflare Access e validar `ctx.access.getIdentity()` + allowlist server-side `WLF_OWNER_EMAIL` antes de devolver qualquer HTML, CSS, JavaScript ou JSON.
+O Worker valida `ctx.access.getIdentity()` e compara o e-mail autenticado com a allowlist server-side `WLF_OWNER_EMAIL` antes de devolver qualquer HTML, CSS, JavaScript ou JSON. Não confia em headers ou cookies apresentados diretamente pelo navegador.
 
-**Não usar Workers Static Assets neste Worker.** A documentação Cloudflare informa que o roteador interno de Static Assets não repassa `ctx.access` para o Worker do usuário. A primeira casca entrega os arquivos da interface por respostas do próprio Worker para manter o contexto de Access disponível em cada chamada.
+**Não usar Workers Static Assets neste Worker.** O roteador interno não repassa `ctx.access` para o Worker do usuário. Os recursos de interface são entregues pelas respostas do próprio Worker depois da autenticação.
 
-A configuração `wrangler.wlf-ai-os.toml`:
-- usa Worker separado;
-- define `workers_dev = false`;
-- não contém rotas nem custom domain;
-- não configura D1;
-- não contém e-mail, token ou segredo;
-- possui dry-run no CI.
+### Ambientes separados
 
-### Hostinger + Cloudflare DNS
+**Local, com identidade simulada**
+- Configuração: `wrangler.wlf-ai-os.local.example.toml`.
+- Comando: `npm run wlf-ai-os:dev`.
+- Endereço local: `http://127.0.0.1:8787`.
+- A identidade `owner@example.test` é fictícia e só existe para simular Access localmente.
+- Não faz deploy, não cria hostname público e não usa D1.
 
-A Cloudflare exige uma zona ativa para Custom Domains de Workers. O fato de o domínio estar registrado na Hostinger não impede isso: o registro pode permanecer lá. Para usar DNS autoritativo Cloudflare em setup completo, a delegação de nameservers deve ser alterada na Hostinger.
+**Preview protegido em workers.dev**
+- Configuração: `wrangler.wlf-ai-os.preview.toml`.
+- Nome isolado: `wlf-ai-os-admin-preview`.
+- Comando de validação: `npm run wlf-ai-os:preview:dry-run`.
+- Usa apenas a rota `workers.dev`; não altera DNS, nameservers ou o site principal.
+- Antes de um deploy de preview, cadastrar o secret `WLF_OWNER_EMAIL` no Worker e ativar Cloudflare Access para o Worker/URL. O Worker responde 401 até receber uma identidade Access válida e o e-mail corresponder à allowlist.
+- O preview só será publicado após aprovação explícita do proprietário. O CI atual valida o bundle em dry-run, mas não faz deploy.
 
-Antes de mudar nameservers:
-1. obter/exportar o inventário DNS atual completo;
-2. copiar A/AAAA/CNAME e todos os subdomínios necessários;
-3. copiar MX e TXT (SPF, DKIM, DMARC e verificações) sem alterações;
-4. confirmar qualquer serviço de e-mail, hospedagem, verificação e integração que use o domínio;
-5. importar os registros para Cloudflare e comparar um por um;
-6. só então mudar os nameservers na Hostinger e validar site, HTTPS, e-mail e DNSSEC.
+**Produção no subdomínio próprio**
+- Configuração reservada: `wrangler.wlf-ai-os.toml`, sem `workers.dev`, rota, custom domain ou D1.
+- Um Custom Domain de Worker exige uma zona ativa na Cloudflare.
+- No plano gratuito, o caminho normal para um domínio próprio é a zona completa da Cloudflare. Isso significa mudar os nameservers autoritativos no registrador (Hostinger) depois de migrar e conferir a zona DNS inteira.
+- O registro do domínio pode continuar na Hostinger; não é necessário transferir a titularidade ou o registro do domínio.
 
-Não alterar ou remover registros MX/TXT ou nameservers por tentativa. Não presumir que o DNS atual esteja na Hostinger apenas porque o domínio foi registrado ali. A alteração de nameservers muda a gestão de toda a zona e pode interromper e-mail se os registros não forem copiados corretamente.
+## DNS e Hostinger — procedimento seguro
 
-O hostname administrativo só será ativado depois de:
-- zona Cloudflare ativa;
-- aplicação Access criada e política Allow restrita ao proprietário;
-- secret `WLF_OWNER_EMAIL` configurado no Worker;
-- testes de identidade e bloqueio aprovados;
-- rota/custom domain configurado;
-- teste externo de acesso não autenticado bloqueado e acesso do proprietário permitido.
+**Não presumir que a Hostinger seja a autoridade DNS só porque o domínio está registrado lá.** Primeiro confirmar os nameservers públicos atuais e qual painel efetivamente gerencia a zona.
+
+Antes de qualquer troca:
+1. Exportar o arquivo BIND da zona DNS ativa.
+2. Conferir A/AAAA/CNAME do site e de todos os subdomínios.
+3. Copiar integralmente MX, TXT (SPF, DKIM, DMARC e verificações), CAA, SRV e quaisquer outros registros existentes.
+4. Identificar o serviço de e-mail e outros serviços vinculados ao domínio.
+5. Adicionar a zona à Cloudflare, importar os registros e comparar cada registro, nome, destino, prioridade e TTL.
+6. Conferir DNSSEC/DS e certificados antes da alteração.
+7. Só depois de uma comparação aprovada, alterar os nameservers na Hostinger.
+8. Validar site principal, e-mail, HTTPS, DNSSEC e subdomínios antes de criar o Custom Domain do Worker.
+9. Ativar Cloudflare Access no Worker e verificar por teste externo que anônimo é bloqueado e o proprietário autorizado consegue acessar.
+
+Não apagar ou alterar MX/TXT/nameservers por tentativa. A troca dos nameservers afeta a resolução do domínio inteiro; o plano é preservar integralmente os registros e apenas mudar o provedor autoritativo.
+
+## API e estado do painel
+
+O painel privado expõe apenas leituras:
+- `GET /api/session`: papel mínimo `owner`, sem propagar e-mail.
+- `GET /api/health`: integrações ainda desligadas, sem declarar operação ativa.
+- `GET /api/agents`: registro determinístico dos nove agentes, todos marcados `registered_not_running` e sem poderes de aprovação.
+
+Não há mutações de tarefas, aprovação, publicação, envio, pagamentos ou operações fiscais nessa casca inicial. O agente não aprova a própria tarefa.
 
 ## WLF-Learn e Radar
+
 A etapa atual do WLF-Learn mede prontidão de rótulos humanos. Não treina modelo nem interfere no classificador do Radar. A revisão humana futura deve guardar rótulo, revisor, data e URL de evidência oficial. Benchmark posterior deve ser offline, temporal, comparado ao baseline determinístico e permanecer em modo sombra.
 
+A integração do Radar começa somente como leitura de metadados públicos mínimos. Não deve carregar corpos completos de notícias, documentos fiscais, CPF/CNPJ, XML, SPED ou dados de clientes.
+
 ## Dados, custo e ações
-- Não inserir CPF/CNPJ, XML, SPED, documentos fiscais, credenciais ou dados de clientes no repositório, logs, artifacts ou datasets públicos.
+
+- Não inserir documentos, credenciais ou dados de clientes no repositório, logs, artifacts ou datasets públicos.
 - D1, se usado, inicialmente só poderá guardar metadados operacionais não sensíveis.
-- Preferir ferramentas gratuitas; não ativar créditos, serviços ou plano pago sem autorização.
+- Priorizar ferramentas gratuitas; não ativar créditos, serviços ou planos pagos sem autorização.
 - Agentes podem preparar e sugerir. Decisões de risco, aprovação, envio, publicação, DNS, provisionamento e deploy exigem aprovação explícita.
 
 ## Critério de sucesso
-A central estará pronta quando o subdomínio exigir Access, o Worker validar proprietário em cada requisição, as operações administrativas estiverem auditadas e o site principal continuar público sem expor conteúdo privado. "Perfeito" significa segurança verificável, rastreabilidade, testes e recuperação — não promessa de ausência absoluta de falhas.
+
+A central estará pronta quando o subdomínio exigir Access, o Worker validar o proprietário em cada requisição, as operações administrativas estiverem auditadas e o site principal continuar público sem expor conteúdo privado. "Perfeito" significa segurança verificável, rastreabilidade, testes e recuperação — não promessa de ausência absoluta de falhas.

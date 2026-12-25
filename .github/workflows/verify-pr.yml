@@ -96,6 +96,9 @@ jobs:
       - name: Validar Worker administrativo privado sem publicar
         run: npm run wlf-ai-os:dry-run
 
+      - name: Validar configuração de preview workers.dev sem publicar
+        run: npm run wlf-ai-os:preview:dry-run
+
       - name: Verificar links internos
         run: npm run check:links
 

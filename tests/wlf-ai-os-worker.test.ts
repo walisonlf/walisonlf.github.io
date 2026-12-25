@@ -138,6 +138,28 @@ testCase('admin UI has no destructive controls or browser-side credentials', asy
   assert.doesNotMatch(ADMIN_UI['/app.js'].body, /localStorage|sessionStorage|document\.cookie/i);
 });
 
+testCase('local Access simulation config uses only a fictitious test identity', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const config = await readFile(new URL('../wrangler.wlf-ai-os.local.example.toml', import.meta.url), 'utf8');
+  assert.match(config, /\[access\.dev\]/);
+  assert.match(config, /aud\s*=\s*"wlf-ai-os-local"/);
+  assert.match(config, /WLF_OWNER_EMAIL\s*=\s*"owner@example\.test"/);
+  assert.match(config, /email\s*=\s*"owner@example\.test"/);
+  assert.match(config, /workers_dev\s*=\s*false/);
+  assert.doesNotMatch(config, /\[\[d1_databases\]\]|route\s*=|custom_domain\s*=/);
+});
+
+testCase('preview config enables only workers.dev and remains fail-closed in the Worker', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const config = await readFile(new URL('../wrangler.wlf-ai-os.preview.toml', import.meta.url), 'utf8');
+  assert.match(config, /name\s*=\s*"wlf-ai-os-admin-preview"/);
+  assert.match(config, /workers_dev\s*=\s*true/);
+  assert.doesNotMatch(config, /\[\[d1_databases\]\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
+  const { default: worker } = await import('../wlf-ai-os/worker.mjs');
+  const denied = await worker.fetch(new Request('https://preview.example.workers.dev/'), {}, {});
+  assert.equal(denied.status, 401);
+});
+
 testCase('dedicated admin Worker config has no static asset router or public hostname', async () => {
   const { readFile } = await import('node:fs/promises');
   const config = await readFile(new URL('../wrangler.wlf-ai-os.toml', import.meta.url), 'utf8');

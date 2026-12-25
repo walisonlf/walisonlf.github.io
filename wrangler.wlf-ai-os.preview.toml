@@ -1,0 +1,7 @@
+# Preview isolado. Não contém rota, domínio personalizado, D1 ou credenciais.
+# Proteja o workers.dev com Cloudflare Access antes de compartilhar o endereço.
+# O Worker também falha fechado sem ctx.access + secret WLF_OWNER_EMAIL.
+name = "wlf-ai-os-admin-preview"
+main = "wlf-ai-os/worker.mjs"
+compatibility_date = "2026-12-25"
+workers_dev = true
