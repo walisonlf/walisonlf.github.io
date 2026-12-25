@@ -66,6 +66,15 @@ Adotar **Cloudflare D1 como primeiro candidato para a fila privada**, acessado e
 
 A decisão não autoriza criar banco, alterar bindings, configurar variáveis, criar credenciais, publicar Worker ou ativar qualquer integração em produção. A escolha só será efetivada após validação explícita desses pré-requisitos.
 
+
+### Consideração de localização de dados D1
+
+A revisão da documentação oficial de localização (atualizada em 8 de dezembro de 2026) identificou que D1 não oferece hint `sam` para América do Sul. As jurisdições documentadas são apenas `eu`, `fedramp` e `us`; não há jurisdição Brasil. O hint também não garante a localização exata, e a região escolhida pode ser a alternativa suportada mais próxima. Portanto, D1 **não deve ser considerado residência de dados no Brasil**. Para o protótipo, limitar o uso a metadados operacionais não sensíveis, sem documentos de cliente, CPF/CNPJ, XML, SPED ou dados pessoais. A decisão sobre qualquer dado pessoal depende de avaliação jurídica/privacidade e confirmação dos termos aplicáveis. Fonte: https://developers.cloudflare.com/d1/configuration/data-location/.
+
+### Semântica transacional D1
+
+A API do Worker usa `db.batch([...])` para executar statements em ordem dentro de uma transação SQLite; qualquer falha desfaz todas as alterações. O Worker binding não aceita controle manual `BEGIN/COMMIT/ROLLBACK`. Para a cadeia de auditoria, a proposta deve usar trigger SQLite que valide o `previous_hash` contra a cabeça atual e avance a cabeça na mesma transação. Em caso de conflito concorrente, a transação inteira falha e pode ser reintentada após reler a cabeça. Fonte: https://developers.cloudflare.com/d1/worker-api/d1-database/.
+
 ## Modelo mínimo de dados (proposta)
 
 - `tasks`: ID UUID, tipo de ação allowlisted, agente responsável, risco, estado, chave de idempotência única, referência privada ao payload, timestamps e prazo de expiração.

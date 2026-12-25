@@ -1,47 +1,46 @@
-# WLF AI OS — contrato da fila transacional (fase 4)
+# WLF AI OS — fila transacional e adaptador D1 (fase 5)
 
-**Estado:** núcleo de fila independente de banco implementado em protótipo; sem adaptador D1, autenticação administrativa ou execução externa.
+**Estado:** adaptador D1 implementado e testado com binding simulado; não conectado ao Worker, sem banco provisionado e sem dados operacionais.
 
-## Objetivo
+## Adaptador
 
-Conectar o planejador WLF-NX a um armazenamento persistente sem acoplar a regra de negócio a um fornecedor. A fila deve tratar reserva de idempotência, inserção da tarefa e registro inicial de auditoria como uma única operação atômica.
+`wlf-ai-os/d1-queue-storage.mjs` exporta `createD1QueueStorage(db, options)` e implementa o contrato usado por `enqueueTask`.
 
-## Módulo
+O adaptador:
+- pré-consulta idempotência para evitar trabalho desnecessário;
+- prepara os INSERTs de tarefa e auditoria sem executá-los separadamente;
+- calcula o hash da auditoria usando Web Crypto, sem depender de APIs Node no runtime do Worker;
+- grava tarefa e auditoria em um único `db.batch([...])`;
+- usa triggers SQLite para validar que `previous_hash` corresponde ao cabeçalho atual da cadeia;
+- se outra execução avançar a cadeia entre a leitura e o batch, o banco aborta a transação e o adaptador tenta novamente;
+- trata colisão concorrente da chave idempotente como duplicidade;
+- mantém a resposta fail-closed em falhas do banco.
 
-`wlf-ai-os/queue.mjs` exporta `enqueueTask(input, storage, options)`.
+A atomicidade do batch e a execução ordenada dos comandos são garantidas pelo próprio D1. O trigger é o controle de concorrência otimista para impedir bifurcação da cadeia de auditoria. Referências oficiais: https://developers.cloudflare.com/d1/worker-api/d1-database/ e https://developers.cloudflare.com/d1/sql-api/sql-statements/.
 
-O módulo:
-- chama o planejador determinístico existente;
-- rejeita tarefas bloqueadas ou estados inesperados;
-- cria um registro compacto com campos allowlisted e somente referência ao payload;
-- usa o contrato transacional do adaptador para gravar tarefa e auditoria;
-- usa `TASK.PLANNED/READY` para tarefas automáticas e `APPROVAL.REQUESTED/WAITING_APPROVAL` para ações externas;
-- trata chave já existente como duplicidade;
-- falha fechado em erro de persistência ou contrato inválido;
-- nunca executa tarefas, publica, envia mensagens ou acessa documentos.
+## Migração
 
-## Contrato obrigatório do adaptador
+`migrations/0001_wlf_ai_os_queue.sql` cria:
+- `wlf_ai_tasks`: metadados de tarefa e chave idempotente única;
+- `wlf_ai_audit_chain_head`: versão e hash atual;
+- `wlf_ai_audit_events`: trilha append-only por aplicação, com triggers de validação e avanço da cadeia.
 
-O objeto `storage` deve fornecer `transaction(callback)`. O callback recebe um objeto `tx` com:
+A migração não cria usuário, autenticação, endpoint ou binding. Ela ainda precisa ser aplicada em ambiente local isolado e revisada com Wrangler antes de qualquer conexão a uma conta real.
 
-- `insertTaskIfAbsent(task)`: deve inserir a tarefa usando restrição única no campo `idempotencyKey`, retornando `true` ao inserir e `false` quando já existir.
-- `appendAudit(input)`: deve serializar a gravação da cadeia de auditoria, obter o hash anterior dentro da transação, criar o registro via `createAuditRecord` e retorná-lo.
+## Limitações
 
-A transação precisa reverter a tarefa se a auditoria falhar. O adaptador deve garantir ordenação concorrente dos eventos da cadeia de auditoria, por exemplo com uma linha de cabeça/versão atualizada condicionalmente na mesma transação. Não se deve calcular o hash anterior fora da transação.
+- Testes atuais usam um binding D1 falso; não substituem teste de integração com SQLite/D1 local.
+- A fila aceita somente uma tarefa e um evento inicial por transação.
+- O adaptador não autentica nem autoriza; o chamador deve estar atrás de sessão autenticada validada no servidor.
+- Não executa tarefas ou efeitos externos.
+- Não guarda conteúdo do payload, documentos fiscais, CPF/CNPJ, XML, SPED ou credenciais.
+- O adaptador não deve ser importado por código de navegador.
+- Ainda não há painel administrativo, fluxo de aprovação nem executor.
 
-## Limites de segurança
+## Região e dados
 
-- O adaptador precisa ficar exclusivamente no servidor e nunca no bundle do navegador.
-- A implementação real deverá obter a identidade do aprovador de uma sessão autenticada e validada no servidor, não de campos enviados pelo cliente.
-- A fila não considera `approvedBy` fornecido pelo navegador como prova de aprovação.
-- Conteúdo fiscal, CPF/CNPJ, XML, SPED, arquivos e credenciais não entram em tarefas, evidências, logs ou mensagens.
-- Ausência de banco, auditoria, autorização ou integridade deve bloquear o fluxo.
-- `executionStarted` permanece `false` em todos os resultados desta fase.
+As localizações D1 publicadas não incluem América do Sul (`sam`) e as jurisdições disponíveis são `eu`, `fedramp` e `us`. Portanto, esta arquitetura não deve ser tratada como residência de dados no Brasil. O piloto futuro deve permanecer restrito a metadados operacionais não sensíveis, sujeito à análise de privacidade/LGPD e contrato. Não armazenar documentos ou dados pessoais/de clientes em D1 nesta fase.
 
-## Testes
+## Próximo passo
 
-A suíte usa um adaptador em memória exclusivamente para testar o contrato. Não é persistência real e não demonstra concorrência entre instâncias. Foram adicionados casos para tarefa normal, aprovação pendente, duplicidade, rollback de falha na auditoria, adaptador incompleto, campos extras e relógio inválido.
-
-## Próxima etapa
-
-Implementar um adaptador D1 isolado, inicialmente com testes locais e migrações SQL. Antes de usar a conta real: validar quotas Free, região, política de dados, exportação/backup e autorização administrativa. Não publicar Worker ou provisionar banco sem revisão e aprovação explícita.
+Executar `wrangler d1 migrations apply --local` em ambiente local depois de confirmar a sintaxe com `wrangler d1 --help`; testar migração e rollback em SQLite local; só depois revisar autenticação administrativa, plano de dados, backups/exportação e privacidade. Não adicionar binding no Worker de produção, não criar banco na conta real e não publicar.
