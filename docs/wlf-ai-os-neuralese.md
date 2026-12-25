@@ -158,3 +158,18 @@ ECC é uma referência para o ciclo de engenharia, não um runtime conectado ao 
 A camada inicial de observabilidade é somente leitura e usa os endpoints autenticados `GET /api/health` e `GET /api/agents`. A interface apresenta a configuração declarada do Worker, fila, D1, Radar, modelo, ações externas e os estados do catálogo de agentes. Falhas de consulta e valores desconhecidos são exibidos como não verificados; nunca são convertidos em indicadores saudáveis.
 
 O catálogo mostra capacidades e permissões declaradas, mas não executa tarefas nem altera a política R0–R3. A interface usa somente requisições same-origin, `cache: no-store` e inserção de texto por `textContent`; não persiste, transmite ou enriquece dados operacionais. O escopo, as limitações e os critérios de aceite estão em [docs/wlf-ai-os-observability.md](wlf-ai-os-observability.md) e no [ADR 0004](adr/0004-observabilidade-read-only.md).
+
+
+## Atualização de estado — 25/12/2026
+
+Os registros históricos das seções anteriores descrevem o estado no momento em que foram escritos. O estado posterior foi atualizado:
+
+- PR #315 foi mesclada à `main`; ADR 0003 está aceita.
+- PR #318 foi mesclada à `main`; ADR 0004 está aceita.
+- O painel de observabilidade read-only está integrado ao repositório e ao GitHub Pages; isso não equivale a publicar o Worker administrativo na Cloudflare.
+- A fila e os adaptadores D1 continuam validados em ambiente local; nenhum D1 remoto foi provisionado ou conectado.
+- Nenhum agente está em execução; nenhum executor externo foi habilitado.
+- A PR #319 propõe o diagnóstico puro de snapshots WLF-AUDIT. O ADR 0005 permanece proposto até revisão e merge.
+- Não houve deploy do Worker administrativo, alteração de Access, DNS ou Worker fiscal nesta etapa.
+
+O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a implementação antes de considerar qualquer leitura persistida em D1.
