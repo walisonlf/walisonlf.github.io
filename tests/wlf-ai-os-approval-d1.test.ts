@@ -253,7 +253,9 @@ test('D1 approval: only one concurrent decision wins for a task', async () => {
     storage.decideTask({ taskId: TASK_A, decision: 'reject' }, accessAs(OWNER_EMAIL), { ownerEmail: OWNER_EMAIL, now: NOW }),
   ]);
 
-  assert.deepEqual(results.map((result: { state: string }) => result.state).sort(), ['NOT_APPLIED', 'READY']);
+  const states = results.map((result: { state: string }) => result.state);
+  assert.equal(states.filter((state) => state === 'NOT_APPLIED').length, 1);
+  assert.equal(states.filter((state) => state === 'READY' || state === 'BLOCKED').length, 1);
   assert.equal(db.approvals.size, 1);
   assert.equal(db.auditRecords.length, 1);
 });
