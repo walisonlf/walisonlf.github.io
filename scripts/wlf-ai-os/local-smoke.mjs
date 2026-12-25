@@ -45,10 +45,24 @@ assert.equal(dashboard.headers.get('x-frame-options'), 'DENY');
 
 const agentsResponse = await request('/api/agents');
 assert.equal(agentsResponse.status, 200);
-const { agents } = await agentsResponse.json();
+const { agents, diagnostics: agentGovernance } = await agentsResponse.json();
 assert.equal(agents.length, 9);
-assert.ok(agents.every((agent) => agent.status === 'registered_not_running'));
+assert.ok(agents.every((agent) => agent.status === 'registered_not_observed'));
 assert.ok(agents.every((agent) => agent.mayApprove === false));
+assert.equal(agentGovernance.status, 'valid');
+assert.equal(agentGovernance.executionState, 'not_observed');
+
+const healthResponse = await request('/api/health');
+assert.equal(healthResponse.status, 200);
+const health = await healthResponse.json();
+assert.equal(health.agents.executing, false); // Legacy compatibility; not runtime telemetry.
+assert.equal(health.agents.executionState, 'not_observed');
+assert.equal(health.agents.executionObserved, false);
+assert.equal(health.diagnostics.version, 'WLF-HEALTH/1.0');
+assert.equal(health.diagnostics.status, 'partial');
+assert.equal(health.diagnostics.worker.state, 'responding_for_this_request');
+assert.equal(health.diagnostics.audit.state, 'not_observed');
+assert.equal(health.diagnostics.remoteDatabaseUsed, false);
 
 const cssResponse = await request('/app.css');
 assert.equal(cssResponse.status, 200);
@@ -64,7 +78,7 @@ assert.equal(mutation.status, 405);
 const unknown = await request('/api/not-found');
 assert.equal(unknown.status, 404);
 
-console.log('WLF AI OS local Access smoke: 8 checks passed.');
+console.log('WLF AI OS local Access smoke: 9 checks passed.');
 console.log('- Wrangler simulated Access identity and minimal owner session.');
-console.log('- Protected dashboard, nine read-only agents, CSS/JS delivery.');
+console.log('- Protected dashboard, nine registered/unobserved agents, explicit health snapshot and CSS/JS delivery.');
 console.log('- Mutations and unknown routes are rejected.');
