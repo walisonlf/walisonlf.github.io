@@ -20,7 +20,7 @@ test('fiscal Worker deployment watches runtime, dependency and configuration inp
   assert.ok(!paths.includes('tests/fixtures/nfe-tecnica-55.xml'));
   assert.ok(!paths.includes('tests/worker-privacy-smoke.mjs'));
   const monitor = await readFile(new URL('../.github/workflows/monitor-public.yml', import.meta.url), 'utf8');
-  assert.match(monitor, /run: node tests\\/worker-privacy-smoke\\.mjs/);
+  assert.ok(monitor.includes('run: node tests/worker-privacy-smoke.mjs'));
   assert.ok(!paths.includes('package.json'));
   assert.ok(!paths.includes('.github/workflows/deploy-worker.yml'));
 });
