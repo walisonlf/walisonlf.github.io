@@ -39,7 +39,7 @@ test('audit integrity: accepts an empty initialized chain', () => {
 test('audit integrity: validates records and matches the persisted chain head', () => {
   const records = auditChain();
   const result = inspectAuditSnapshot(records, {
-    head_hash: records.at(-1).recordHash,
+    head_hash: records.at(-1)!.recordHash,
     version: records.length,
   });
   assert.equal(result.status, 'valid');
@@ -47,7 +47,7 @@ test('audit integrity: validates records and matches the persisted chain head', 
   assert.equal(result.recordCount, 2);
   assert.equal(result.headVersion, 2);
   assert.equal(result.headHashMatches, true);
-  assert.equal(result.lastRecordHash, records.at(-1).recordHash);
+  assert.equal(result.lastRecordHash, records.at(-1)!.recordHash);
   assert.equal(result.firstFailureIndex, null);
 });
 
@@ -66,7 +66,7 @@ test('audit integrity: identifies a persisted head hash divergence', () => {
 test('audit integrity: identifies a persisted head version divergence', () => {
   const records = auditChain();
   const result = inspectAuditSnapshot(records, {
-    head_hash: records.at(-1).recordHash,
+    head_hash: records.at(-1)!.recordHash,
     version: records.length + 1,
   });
   assert.equal(result.status, 'invalid');
@@ -76,9 +76,9 @@ test('audit integrity: identifies a persisted head version divergence', () => {
 
 test('audit integrity: reports the first record index with a chain error', () => {
   const records = auditChain();
-  records[0] = { ...records[0], reasonCode: 'manual_audit_alert' };
+  records[0] = { ...records[0]!, reasonCode: 'manual_audit_alert' };
   const result = inspectAuditSnapshot(records, {
-    head_hash: records.at(-1).recordHash,
+    head_hash: records.at(-1)!.recordHash,
     version: records.length,
   });
   assert.equal(result.status, 'invalid');
@@ -89,7 +89,7 @@ test('audit integrity: reports the first record index with a chain error', () =>
 test('audit integrity: rejects an invalid or unavailable chain-head snapshot', () => {
   const records = auditChain();
   const invalid = inspectAuditSnapshot(records, {
-    head_hash: records.at(-1).recordHash,
+    head_hash: records.at(-1)!.recordHash,
     version: -1,
   });
   const missing = inspectAuditSnapshot(records, null);
@@ -102,7 +102,7 @@ test('audit integrity: rejects an invalid or unavailable chain-head snapshot', (
 test('audit integrity: does not mutate the supplied snapshot', () => {
   const records = auditChain();
   const original = structuredClone(records);
-  const head = { head_hash: records.at(-1).recordHash, version: records.length };
+  const head = { head_hash: records.at(-1)!.recordHash, version: records.length };
   const originalHead = { ...head };
   inspectAuditSnapshot(records, head);
   assert.deepEqual(records, original);
@@ -111,7 +111,7 @@ test('audit integrity: does not mutate the supplied snapshot', () => {
 
 
 test('audit integrity: locates a non-array snapshot failure separately from the chain head', () => {
-  const result = inspectAuditSnapshot(null, { head_hash: null, version: 0 });
+  const result = inspectAuditSnapshot(null as unknown as object[], { head_hash: null, version: 0 });
   assert.equal(result.status, 'invalid');
   assert.equal(result.failureLocation, 'snapshot');
   assert.ok(result.errors.includes('audit_chain_not_array'));
