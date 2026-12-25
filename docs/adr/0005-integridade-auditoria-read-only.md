@@ -1,6 +1,6 @@
 # ADR 0005 — Diagnóstico de integridade da auditoria sem efeitos colaterais
 
-- **Status:** Proposto (efetivo somente após revisão e merge desta PR).
+- **Status:** Aceito (efetivo a partir do merge do PR #319). A aceitação não produz efeito antes da incorporação à `main`.
 - **Data:** 2026-12-25
 - **Escopo:** verificação determinística de snapshots WLF-AUDIT já carregados por um chamador confiável.
 
