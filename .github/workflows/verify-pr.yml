@@ -132,3 +132,12 @@ jobs:
 
       - name: Verificar SEO técnico
         run: npm run check:seo
+
+      # Valida também o encadeamento real do script npm; os steps individuais acima
+      # permanecem para diagnóstico específico quando algum gate falhar.
+      - name: Executar agregador canônico npm run verify
+        run: npm run verify
+        env:
+          SITE_URL: https://wlfsolucoesfiscais.online
+          PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
+          PUBLIC_IA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/responder-ia
