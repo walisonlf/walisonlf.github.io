@@ -654,7 +654,7 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
     'RISK R0',
     'PRIORITY P2',
     'END',
-  ].join('\\n');
+  ].join('\n');
   const response = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
