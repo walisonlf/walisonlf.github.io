@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { fetchWithRetry, mapWithConcurrency } from '../scripts/public-smoke-http.mjs';
 
 // Smoke de privacidade: confere consulta e arquivos locais, pesquisa externa consentida,
 // resposta assistida com autorização de uso único e rejeição das antigas rotas genéricas.
@@ -109,11 +110,15 @@ const publicRoutes = [
 const rotasParaVerificar = verificarSiteCompleto
   ? publicRoutes
   : publicRoutes.filter(({ path }) => path !== '/ferramentas/dossie-pesquisa');
-const paginasPublicas = await Promise.all(rotasParaVerificar.map(async ({ path, label }) => {
-  const response = await fetch(new URL(path, siteOrigin), {
-    headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
-    signal: AbortSignal.timeout(20000),
-  });
+const paginasPublicas = await mapWithConcurrency(rotasParaVerificar, 4, async ({ path, label }) => {
+  const response = await fetchWithRetry(
+    new URL(path, siteOrigin),
+    () => ({
+      headers: { 'cache-control': 'no-cache', 'user-agent': 'WLF-Public-Site-Smoke/1.0' },
+      signal: AbortSignal.timeout(20000),
+    }),
+    { attempts: 3, baseDelayMs: 400 },
+  );
   const body = await response.text();
   assert.equal(response.status, 200, 'Página pública indisponível (' + label + '): HTTP ' + response.status);
   assert.match(body, /<html\b[^>]*\blang=["']pt-BR["']/i, 'Idioma ausente ou incorreto em ' + path);
@@ -137,7 +142,7 @@ const paginasPublicas = await Promise.all(rotasParaVerificar.map(async ({ path, 
     assert.ok(body.includes('99.03'), 'Página da NFS-e não lista os códigos anunciados.');
   }
   return { path, status: response.status };
-}));
+});
 console.log('APROVADO: ' + paginasPublicas.length + ' páginas públicas responderam HTTP 200 com idioma, SEO, canonical, navegação, conteúdo principal e rodapé.');
 if (verificarSiteCompleto) {
   const centralResponse = await fetch(new URL('/central-fiscal', siteOrigin), {
