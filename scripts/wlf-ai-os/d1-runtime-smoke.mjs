@@ -79,6 +79,29 @@ try {
   assert.equal(queuedForRejection.body.state, 'WAITING_APPROVAL');
   const rejectedTaskId = queuedForRejection.body.taskId;
 
+  const concurrentDuplicate = await Promise.all([
+    request('/__test/queue', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ idempotencyKey: 'runtime:approval:0003' }),
+    }),
+    request('/__test/queue', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ idempotencyKey: 'runtime:approval:0003' }),
+    }),
+  ]);
+  assert.deepEqual(concurrentDuplicate.map((item) => item.body.state).sort(), ['DUPLICATE', 'WAITING_APPROVAL']);
+
+  const concurrentUnique = await Promise.all(['0004', '0005'].map((suffix) =>
+    request('/__test/queue', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ idempotencyKey: 'runtime:approval:' + suffix }),
+    }),
+  ));
+  assert.ok(concurrentUnique.every((item) => item.status === 201 && item.body.state === 'WAITING_APPROVAL'));
+
   const denied = await request('/__test/approve-non-owner?taskId=' + encodeURIComponent(taskId), { method: 'POST' });
   assert.equal(denied.body.state, 'BLOCKED');
   assert.equal(denied.body.reason, 'approval_must_come_from_human_owner');
@@ -95,22 +118,24 @@ try {
 
   const state = await request('/__test/state');
   assert.equal(state.status, 200);
-  assert.equal(state.body.tasks.length, 2);
-  assert.equal(state.body.tasks[0].state, 'READY');
-  assert.equal(state.body.tasks[0].approval_status, 'approved');
-  assert.equal(state.body.tasks[1].state, 'BLOCKED');
-  assert.equal(state.body.tasks[1].approval_status, 'rejected');
+  assert.equal(state.body.tasks.length, 5);
+  const approvedTask = state.body.tasks.find((task) => task.task_id === taskId);
+  const rejectedTask = state.body.tasks.find((task) => task.task_id === rejectedTaskId);
+  assert.equal(approvedTask.state, 'READY');
+  assert.equal(approvedTask.approval_status, 'approved');
+  assert.equal(rejectedTask.state, 'BLOCKED');
+  assert.equal(rejectedTask.approval_status, 'rejected');
   assert.equal(state.body.approvals.length, 2);
   assert.deepEqual(state.body.approvals.map((item) => item.decision).sort(), ['APPROVED', 'REJECTED']);
   assert.ok(state.body.approvals.every((item) => item.actor === 'owner'));
-  assert.equal(state.body.audit.length, 4);
-  assert.deepEqual(state.body.audit.map((item) => item.event), [
-    'APPROVAL.REQUESTED', 'APPROVAL.REQUESTED', 'APPROVAL.GRANTED', 'APPROVAL.REJECTED',
-  ]);
+  assert.equal(state.body.audit.length, 7);
+  assert.equal(state.body.audit.filter((item) => item.event === 'APPROVAL.REQUESTED').length, 5);
+  assert.equal(state.body.audit.filter((item) => item.event === 'APPROVAL.GRANTED').length, 1);
+  assert.equal(state.body.audit.filter((item) => item.event === 'APPROVAL.REJECTED').length, 1);
   for (let index = 1; index < state.body.audit.length; index += 1) {
     assert.equal(state.body.audit[index].previous_hash, state.body.audit[index - 1].record_hash);
   }
-  assert.equal(state.body.head.version, 4);
+  assert.equal(state.body.head.version, 7);
   assert.equal(state.body.head.head_hash, state.body.audit.at(-1).record_hash);
   const verifiedChain = verifyAuditChain(state.body.audit.map((record) => ({
     protocol: record.protocol,
@@ -126,7 +151,7 @@ try {
   })));
   assert.deepEqual(verifiedChain, { valid: true, errors: [] });
 
-  console.log('WLF AI OS D1 runtime smoke: real D1 queue, idempotency, owner approval/rejection, non-owner denial and cryptographic audit verification passed.');
+  console.log('WLF AI OS D1 runtime smoke: real D1 queue, concurrent idempotency, parallel writes, owner approval/rejection, non-owner denial and cryptographic audit verification passed.');
 } catch (error) {
   console.error(error);
   if (logs) console.error(logs);
