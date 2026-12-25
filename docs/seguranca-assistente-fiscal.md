@@ -1,6 +1,6 @@
 # Segurança e privacidade da Pesquisa Tributária WLF
 
-**Revisão:** 21/12/2026  
+**Revisão:** 25/12/2026  
 **Estado de arquitetura:** busca local determinística, pesquisa pública externa opcional e resposta assistida por IA opcional, com contratos separados e consentimento específico por ação.
 
 ## Dados processados
