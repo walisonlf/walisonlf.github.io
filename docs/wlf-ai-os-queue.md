@@ -1,6 +1,6 @@
 # WLF AI OS — fila transacional e adaptadores D1
 
-**Estado:** fila de tarefas e adaptadores D1 implementados; contratos de aplicação cobertos por bindings simulados e migrações/constraints executados no SQLite local via Wrangler. Nenhuma infraestrutura remota foi provisionada, nenhum Worker conectado e nenhum dado operacional real foi armazenado.
+**Estado:** fila e adaptadores D1 implementados e validados no runtime D1 local real via Wrangler. O CI #51724737601 passou em 25/12/2026, incluindo idempotência concorrente, gravações paralelas, aprovação/rejeição, bloqueio de não proprietário e verificação SHA-256. Nenhuma infraestrutura remota foi provisionada, nenhum Worker administrativo conectado ao D1 e nenhum dado operacional real foi armazenado.
 
 ## Fila de tarefas
 
@@ -29,9 +29,11 @@ A restrição `UNIQUE(task_id)` em aprovações e a atualização condicional ga
 
 As migrações são verificadas pelo comando `npm run wlf-ai-os:d1:local:smoke`, que usa Wrangler D1 local com diretório temporário isolado e testa criação de tabelas, fluxo de aprovação, avanço da cadeia, rejeição de cabeça desatualizada e imutabilidade. O smoke não usa autenticação Cloudflare nem toca em banco remoto. As migrações devem ser testadas localmente, nunca diretamente na conta real durante esta fase.
 
+A integração dos adaptadores JavaScript com o runtime D1 é verificada por `npm run wlf-ai-os:d1:runtime:smoke`. O teste inicia um Worker isolado pelo Wrangler, aplica as migrações em um D1 local temporário e exercita `enqueueTask`, idempotência sequencial e concorrente, gravações simultâneas com chaves distintas, aprovação pelo proprietário, rejeição e bloqueio de identidade não proprietária. Ao final, verifica o estado persistido, a cabeça da cadeia e todos os campos dos eventos com `verifyAuditChain`. O teste não usa credenciais reais, `workers.dev` ou banco remoto.
+
 ## Limites e privacidade
 
-- Os testes do adaptador simulam o binding D1 e a transação; não substituem o teste local do Wrangler/D1.
+- Os testes unitários simulam o binding D1 para cobrir falhas e concorrência; o smoke de integração complementa esses testes executando os adaptadores JavaScript contra o runtime D1 local real.
 - Adaptadores não expõem endpoints, não criam autenticação, não armazenam conteúdo de payload e não chamam executores.
 - Não guardar documentos fiscais, CPF/CNPJ, XML, SPED, senhas, tokens ou dados de clientes nessas tabelas.
 - D1 não deve ser tratado como residência de dados no Brasil; o piloto deve permanecer restrito a metadados operacionais não sensíveis e sujeito à avaliação de privacidade/LGPD.
@@ -39,8 +41,10 @@ As migrações são verificadas pelo comando `npm run wlf-ai-os:d1:local:smoke`,
 
 ## Próximas etapas
 
-1. Executar as duas migrações com Wrangler em ambiente local e validar restrições, triggers e concorrência usando SQLite.
-2. Integrar o adapter exclusivamente no Worker protegido por Cloudflare Access, com configuração de proprietário no servidor.
-3. Criar painel privado de aprovação sem expor credenciais ou capacidade administrativa ao browser.
-4. Integrar Radar em modo somente leitura e rascunhos internos.
-5. Revisar governança do Worker/IA antes de conectar qualquer modelo ou executor externo.
+1. Confirmar a conta Cloudflare, o plano gratuito disponível e o e-mail exato retornado pelo Access; não salvar identidade nem credenciais em código.
+2. Configurar Worker-level Access exclusivamente no Worker administrativo de preview, com política Allow para o proprietário; nunca ativar Protect all Workers.
+3. Após aprovação explícita, publicar o Worker de preview ainda sem o secret, confirmar bloqueio anônimo, habilitar Access e só então cadastrar WLF_OWNER_EMAIL como secret.
+4. Validar login do proprietário e bloqueio anônimo. O painel continua somente leitura; não adicionar executor nessa etapa.
+5. Somente após aprovação separada, avaliar provisionamento de D1 remoto, cotas, região/localização, retenção e exportação; manter apenas metadados não sensíveis.
+6. Integrar o binding remoto e endpoints de fila depois de Access e D1 serem validados. Repetir migrações, idempotência, concorrência e auditoria em ambiente isolado antes de qualquer dado operacional.
+7. Qualquer executor futuro deve revalidar política, evidência, validade, aprovação e idempotência imediatamente antes do efeito externo; R2/R3 continuam sem execução automática nesta fase.

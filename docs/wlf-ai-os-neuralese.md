@@ -1,6 +1,6 @@
 # WLF AI OS — protocolo WLF-NX inspirado em Neuralese
 
-**Estado:** fase 1 validada e fase 2 em implementação — contrato, política e planejador central determinístico. Ainda não é um serviço de produção, fila persistente, painel administrativo ou conjunto de agentes em execução.
+**Estado:** núcleo WLF-NX, política, roteamento, auditoria, fila D1 e casca do painel administrativo implementados na branch do PR #315. CI integral passou em 25/12/2026, incluindo integração com D1 local real e smoke do Worker com Access simulado. O PR continua draft, sem merge ou deploy; não existe D1 remoto conectado, executor de tarefas ou agente em execução.
 
 ## 1. O que significa “inspirado em Neuralese” aqui
 
@@ -67,7 +67,7 @@ O site atual continua público e estático. O painel administrativo deve ser sep
 - Fluxos recorrentes começam por regras, scripts e fontes oficiais.
 - IA generativa será opcional, limitada por orçamento e ativada por tarefa somente depois de reconciliar a política atual e a configuração real do Worker.
 - Não serão introduzidos planos pagos, APIs pagas ou créditos sem autorização explícita.
-- O uso de D1/Workers para fila persistente será decidido após validar a conta, quotas Free, retenção, autenticação, backups e localização de dados.
+- A fila D1 já tem adaptadores e testes no runtime local real; o provisionamento remoto continua condicionado à validação da conta, quotas Free, retenção, exportação, localização de dados e aprovação explícita.
 
 ## 7. Pendência de governança encontrada
 
@@ -93,27 +93,49 @@ O módulo wlf-ai-os/orchestrator.mjs implementa o primeiro roteador da Central:
 
 **Limite deliberado:** planTask apenas planeja. Mesmo quando retorna READY_AUTOMATIC, executionStarted permanece false: não chama APIs, não publica conteúdo, não envia mensagens, não acessa documentos e não executa comandos. A aprovação não pode ser declarada pelo agente nesta fase.
 
-O ledger atual usa Set em memória e serve apenas para testes/protótipo. Ele não sobrevive a reinícios nem coordena múltiplas instâncias. Antes de produção, deve ser trocado por reserva transacional persistente, com autenticação e autorização verificadas no servidor, trilha de auditoria e mecanismo de recuperação.
+O Set passado ao planejador isolado é apenas um controle local de planejamento. O caminho de fila enqueueTask usa o adaptador D1 para reservar a chave idempotente com restrição UNIQUE e gravar tarefa + primeiro evento de auditoria atomicamente. Essa persistência foi exercitada no runtime D1 local real; ainda não há banco remoto nem integração do Worker administrativo com o binding.
 
-## 9. Fase 3 — trilha de auditoria encadeada
+## 9. Fase 3 — trilha de auditoria encadeada e persistência
 
-O módulo wlf-ai-os/audit.mjs acrescenta registros com protocolo, evento, tarefa, ator, decisão, código de motivo, data, hash anterior e hash SHA-256 do próprio registro.
+O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, tarefa, ator, decisão, código de motivo, data, hash anterior e hash SHA-256 do próprio registro.
 
 - Somente eventos, atores, decisões e códigos de motivo previamente permitidos são aceitos.
 - Não há texto livre, payload, CPF/CNPJ, XML, SPED ou documento de cliente nos registros.
-- verifyAuditChain detecta alteração posterior, repetição de identificador e quebra na cadeia de hashes.
-- O hash encadeado oferece evidência de integridade, mas não substitui controle de acesso, assinatura de identidade nem armazenamento inviolável.
+- verifyAuditChain detecta alteração posterior, repetição de identificador, quebra na cadeia e divergência do hash.
+- O adaptador d1-queue-storage.mjs grava metadados da tarefa e APPROVAL.REQUESTED no mesmo db.batch; triggers SQLite protegem e avançam a cabeça da cadeia.
+- O adaptador d1-approval-storage.mjs valida a identidade Access do proprietário antes da leitura da tarefa, grava decisão única, transiciona o estado e acrescenta o evento de aprovação/rejeição no mesmo batch.
+- O adaptador confirma a persistência relendo a tarefa, a decisão e o evento exato de auditoria; não depende somente de meta.changes. A gravação do evento é condicionada à existência da aprovação correspondente e ao estado final esperado.
+- npm run wlf-ai-os:d1:local:smoke valida migrações, constraints, triggers e imutabilidade. npm run wlf-ai-os:d1:runtime:smoke exercita os adaptadores JavaScript num Worker com D1 local real, incluindo concorrência, idempotência, aprovação/rejeição, bloqueio de não proprietário e verificação de toda a cadeia.
 
-**Limite deliberado:** esta fase cria e verifica registros em memória; não implementa persistência. A gravação futura deverá ocorrer apenas em armazenamento privado, autenticado e com permissão de append, nunca em Issue, artefato público ou arquivo de repositório público.
+**Limite:** hash encadeado dá evidência de integridade, mas não torna o armazenamento inviolável por si só. A proteção real depende de identidade, controle de acesso, permissões de escrita restritas, backups e recuperação. Nenhum banco remoto foi provisionado.
 
-## 10. Próximas etapas — ainda não executadas
+## 10. Estado atual e próximas etapas
 
-1. Revisar e aceitar o contrato WLF-NX e o planejador no PR antes de qualquer merge.
-2. Definir autenticação administrativa e uma fila persistente gratuita, validando quotas, retenção, backups e privacidade.
-3. Resolver a divergência entre política, código, interface e configuração do Worker; manter IA generativa e fallback pago desativados até aprovação explícita.
-4. Integrar primeiro o Radar em modo de leitura e preparação de rascunhos, preservando a trava de publicação.
-5. Integrar Comercial e Atendimento com dados mínimos, sem envio automático de mensagens ou propostas.
-6. Conectar a trilha de auditoria a armazenamento privado append-only, com autenticação e recuperação validadas.
-7. Implementar observabilidade e testes de abuso antes de conectar dados de clientes ou ações críticas.
+### Implementado e validado no PR #315
 
-**Critério de conclusão das fases 1 a 3:** contrato validável, política fail-closed, roteamento determinístico, prevenção de duplicidade e trilha de integridade verificável; nenhum efeito externo é executado.
+- Protocolo WLF-NX, catálogo determinístico e política R0–R3 fail-closed.
+- Central + oito especialistas registrados; os nove são módulos lógicos, todos registered_not_running.
+- Fila independente de fornecedor, adaptadores D1, idempotência e auditoria encadeada.
+- Aprovação do proprietário com identidade de Access obtida no servidor; agentes não aprovam.
+- Worker administrativo separado do Assistente Fiscal, autenticado antes de servir interface, com endpoints somente leitura.
+- WLF-Learn com gate de qualidade de dados; ainda sem treinamento de modelo.
+- CI integral aprovado, incluindo testes, D1 local real, Radar, tabelas, build, dry-runs, Access simulado, links e SEO.
+
+### Não ativado
+
+- PR #315 permanece draft e não foi mesclado.
+- Nenhum Worker administrativo foi publicado; nenhum D1 remoto foi criado ou conectado.
+- Cloudflare Access ainda precisa ser configurado na conta para o Worker de preview.
+- Nenhum executor, envio de mensagens, publicação, pagamento, ação fiscal ou alteração de DNS está conectado.
+- O Worker fiscal existente permanece separado e não foi alterado.
+
+### Próximas etapas — com gates explícitos
+
+1. Revisar e aprovar o PR antes do merge.
+2. Configurar Worker-level Access somente no Worker administrativo de preview, com allowlist do proprietário.
+3. Após aprovação explícita, publicar preview fail-closed, cadastrar o secret fora do repositório e testar anônimo bloqueado / proprietário autorizado.
+4. Só depois de Access validado, solicitar aprovação separada para provisionar D1 remoto e aplicar migrações num banco isolado, com metadados não sensíveis.
+5. Conectar primeiro apenas leitura e fila administrativa; não habilitar execução externa até completar testes de revalidação, idempotência, retry e recuperação.
+6. Manter WLF-Learn em modo de prontidão até reunir ao menos 60 exemplos revisados, três categorias e dez exemplos por categoria; qualquer modelo futuro será offline e em modo sombra.
+
+**Critério de conclusão desta etapa:** código validado e arquitetura pronta para um preview protegido. Isso não equivale a produção nem autoriza merge, deploy, provisionamento de banco, DNS ou execução de tarefas.

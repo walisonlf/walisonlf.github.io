@@ -1,6 +1,6 @@
 # ADR 0002 — Identidade do proprietário e aprovação WLF-NX
 
-- **Status:** contrato isolado e adaptador de persistência implementados; integração/ativação em produção não autorizadas.
+- **Status:** contrato, adaptador D1 e integração local real validados no CI; Access real, D1 remoto e ativação em produção não autorizados.
 - **Data:** 2026-12-25
 - **Escopo:** autenticação do painel privado e autorização de decisões de aprovação.
 
@@ -26,7 +26,9 @@ Proteger apenas o hostname ou caminho administrativo, sem colocar o endpoint pú
 - Só tarefas pendentes, não expiradas e R2/R3 com política explícita podem transicionar.
 - `wlf_ai_approvals.task_id` é UNIQUE: existe no máximo uma decisão por tarefa.
 - A decisão, o compare-and-set do estado e o evento de auditoria são gravados em um único D1 batch.
-- O INSERT de auditoria só ocorre quando a atualização condicional alterou exatamente uma tarefa; qualquer conflito de hash aborta o batch inteiro.
+- O INSERT de auditoria exige a existência da decisão correspondente e a tarefa no estado final esperado; qualquer conflito de hash aborta o batch inteiro.
+- Depois do batch, o adaptador relê tarefa, aprovação e evento de auditoria usando os identificadores exatos e só retorna sucesso quando os três registros persistidos coincidem com a transição planejada. Assim, não depende apenas de meta.changes do runtime.
+- A integração foi exercitada no runtime D1 local real com aprovação, rejeição, concorrência e verificação criptográfica da cadeia; isso não equivale a provisionamento ou validação de D1 remoto.
 - O estado e a decisão são imutáveis no registro de aprovações; correções futuras devem ser novos eventos compensatórios.
 - Aprovar não executa. O resultado mantém `executionStarted:false`; executor futuro deverá revalidar política, risco, evidências, expiração e aprovação imediatamente antes de qualquer efeito externo.
 

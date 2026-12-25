@@ -9,6 +9,7 @@
 - `/gestao-wlf/` é uma página informativa estática, sem autenticação.
 - O Worker do Assistente Fiscal é independente do Worker administrativo.
 - O WLF AI OS Admin Worker já tem interface privada de leitura, identidade server-side por Cloudflare Access, allowlist `WLF_OWNER_EMAIL`, políticas e registro de nove agentes lógicos. Os agentes aparecem como registrados, mas não estão executando tarefas.
+- O PR #315 permanece draft e mergeável; o CI integral passou em 25/12/2026. Não houve merge, deploy, criação de D1 remoto ou alteração do DNS.
 
 ## Arquitetura
 
@@ -44,7 +45,7 @@ Preferir **Worker-level Access** em vez de proteger somente um hostname: a polí
 - Ordem segura: fazer deploy do Worker ainda sem o secret (assim ele permanece em 401); no painel Cloudflare abrir Workers & Pages → `wlf-ai-os-admin-preview` → Access → Protect this Worker behind Access → escolher All traffic → política Allow restrita ao e-mail exato do proprietário. Não usar Protect all Workers, pois isso poderia afetar o Assistente Fiscal.
 - Depois de confirmar a proteção, cadastrar o secret no Worker com `npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.preview.toml`. O valor deve corresponder ao e-mail retornado pelo Access. Não colocar esse e-mail em código, workflow, variável pública ou log.
 - A proteção Worker-level cobre o hostname `workers.dev` e futuras rotas/domínios desse Worker. Não compartilhar o endereço antes de validar login do proprietário e bloqueio anônimo.
-- O CI valida o bundle em dry-run, executa migrações e constraints no D1/SQLite local com estado temporário e roda smoke local com identidade fictícia; não faz deploy nem conecta banco remoto.
+- O CI valida o bundle em dry-run, aplica migrações e constraints em D1/SQLite local temporário, executa os adaptadores JavaScript no runtime D1 local real (fila, idempotência concorrente, escritas paralelas, aprovação/rejeição e auditoria), roda smoke do Worker com Access simulado e valida o dry-run de preview. Não faz deploy, não conecta banco remoto e não modifica DNS.
 
 **Produção no subdomínio próprio**
 - Configuração reservada: `wrangler.wlf-ai-os.toml`, sem `workers.dev`, rota, custom domain ou D1.
