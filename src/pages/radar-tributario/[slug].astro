@@ -32,6 +32,7 @@ import { parametroFiltroPublicoRadar, selecionarRelacionadas } from '../../lib/r
 import { limparSinopseFeed } from '../../lib/radar-rss';
 import { formatarData, formatarDataLonga, formatarDataHora, resumir } from '../../lib/format';
 import { abreviarTituloParaDescricao } from '../../lib/radar-seo.mjs';
+import RadarPlanoVerificacao from '../../components/RadarPlanoVerificacao.astro';
 
 export async function getStaticPaths() {
   const noticiasBrutas = await getCollection('noticias');
@@ -609,6 +610,17 @@ const jsonLd = {
             </a>
           </div>
         </section>
+
+        <RadarPlanoVerificacao
+          id={noticia.id}
+          sourceUrl={url}
+          naturezaFonte={naturezaAtual}
+          naturezaConteudo={naturezaConteudo}
+          statusVerificacao={statusVerificacao}
+          quemAfetado={quemAfetado}
+          prazo={prazo}
+          acaoSugerida={acaoSugerida}
+        />
 
         <div class="highlight-box">
           <h2>Como usar esta publicação</h2>
