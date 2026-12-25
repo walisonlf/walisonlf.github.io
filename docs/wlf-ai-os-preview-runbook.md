@@ -4,26 +4,28 @@
 
 ## Objetivo e escopo
 
-Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access e com o painel estritamente em modo de leitura.
+Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O preview oferece painel administrativo e validação NEURALESE/1; sem binding D1, a fila e as aprovações permanecem indisponíveis.
 
 O preview não pode:
 - alterar o site Astro/GitHub Pages;
 - alterar o Worker do Assistente Fiscal;
 - usar domínio personalizado, rota DNS ou subdomínio WLF;
 - conectar D1 remoto;
+- persistir tarefas ou decisões de aprovação (os endpoints devem falhar fechados sem o binding D1);
 - executar tarefas, publicar conteúdo, enviar mensagens, emitir documentos, pagar ou alterar dados fiscais;
 - ativar inferência generativa ou provedores pagos.
 
 ## Evidências locais já implementadas
 
-A configuração versionada `wrangler.wlf-ai-os.preview.toml` aponta exclusivamente para `wlf-ai-os/worker.mjs`, usa o nome `wlf-ai-os-admin-preview` e habilita somente o hostname `workers.dev`. Ela não declara D1, domínio personalizado, rota, binding de IA, variável de proprietário nem credencial.
+A configuração versionada `wrangler.wlf-ai-os.preview.toml` aponta exclusivamente para `wlf-ai-os/worker.mjs`, usa o nome `wlf-ai-os-admin-preview` e habilita somente o hostname `workers.dev`. Ela não declara D1, domínio personalizado, rota, binding de IA, variável de proprietário, allowlist MCP nem credencial.
 
 O runtime:
 - exige `ctx.access.getIdentity()` e correspondência com o secret server-side `WLF_OWNER_EMAIL` antes de responder com qualquer conteúdo;
 - retorna 401 quando a identidade Access ou a configuração do proprietário está ausente ou inválida;
-- aceita somente `GET` e `HEAD`; métodos de mutação retornam 405;
-- expõe apenas a sessão mínima, o catálogo estático de agentes e o snapshot read-only de saúde;
-- não inicia agentes, não persiste dados e não habilita ações externas.
+- aceita `GET`/`HEAD` e somente os `POST` explicitamente roteados para fila, aprovação e MCP; outros métodos retornam 405;
+- sem D1, `POST /api/tasks` e a API de aprovação retornam 503 `database_not_provisioned`, sem persistir dados;
+- o MCP falha fechado até `WLF_AI_OS_MCP_ALLOWED_HOSTS` estar configurado; depois disso, `wlf_neuralese_validate` valida localmente, enquanto submissão e listagem permanecem indisponíveis sem D1;
+- não inicia agentes, não executa tarefas e não habilita ações externas.
 
 A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova que um Worker remoto, uma política Access ou um secret existam ou estejam configurados.
 
@@ -74,23 +76,30 @@ No painel Cloudflare:
 
 A política Worker-level protege o Worker selecionado em seus hostnames, rotas, custom domains e previews. Não cobre outros Workers da conta. A hierarquia documentada é: aplicação por hostname/caminho primeiro, política Worker-level depois e política de conta para Workers por último. Por isso, a inspeção das regras anteriores é um requisito de segurança, não uma etapa opcional.
 
-### 3. Cadastrar o e-mail do proprietário como secret
+### 3. Cadastrar os segredos server-side do Worker
 
-Somente depois de confirmar que o Access do Worker está aplicado, cadastrar o secret no terminal local:
+Somente depois de confirmar que o Access do Worker está aplicado, cadastrar os segredos no terminal local.
+
+Primeiro, a identidade individual do proprietário:
 
 ```bash
 npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.preview.toml
 ```
 
-Digitar o e-mail no prompt seguro do Wrangler. Nunca colocar o valor:
-- no chat;
-- no código-fonte;
-- em arquivo TOML/JSON;
-- em GitHub Actions;
-- em variável `PUBLIC_*`;
-- em log, screenshot ou issue.
+Depois, a allowlist MCP. O valor deve ser somente o hostname exato emitido para o Worker (sem `https://`, caminho ou barra):
 
-O e-mail cadastrado deve corresponder à identidade devolvida pelo Cloudflare Access (a comparação no Worker normaliza maiúsculas/minúsculas e espaços).
+```bash
+npx wrangler@4 secret put WLF_AI_OS_MCP_ALLOWED_HOSTS --config wrangler.wlf-ai-os.preview.toml
+```
+
+Digitar os valores nos prompts seguros do Wrangler. Nunca colocar valores:
+- no chat;
+- no código-fonte ou em arquivos TOML/JSON;
+- em GitHub Actions;
+- em variáveis `PUBLIC_*`;
+- em logs, screenshots ou issues.
+
+O e-mail deve corresponder à identidade devolvida pelo Cloudflare Access (a comparação no Worker normaliza maiúsculas/minúsculas e espaços). A allowlist deve conter somente hosts operados e protegidos por esta aplicação Access. Não usar curingas nem domínio público mais amplo.
 
 ## Testes de aceite após configurar Access e secret
 
@@ -105,6 +114,12 @@ Executar os testes em janela anônima e no navegador autenticado:
 | `GET /api/health` | `WLF-HEALTH/1.0`, fila `not_connected`, banco `not_provisioned`, Radar `read_only_not_connected`, modelo `not_enabled`, auditoria `not_observed` e ações externas desativadas |
 | `GET /api/agents` | 9 agentes `registered_not_observed`; execução não observada e nenhum agente com direito de aprovar |
 | `POST /api/session` autenticado | 405 |
+| `POST /api/tasks` com origem e tipo de conteúdo válidos | 503 `database_not_provisioned`; nenhuma tarefa é gravada |
+| `POST /api/tasks/:id/approval` autenticado | 503 `database_not_provisioned`; nenhuma decisão é gravada |
+| MCP com host fora da allowlist | 403 |
+| MCP com host permitido | Catálogo de três ferramentas; `wlf_neuralese_validate` valida sem efeitos colaterais |
+| `wlf_neuralese_submit` e `wlf_neuralese_list_tasks` sem D1 | Resultado `UNAVAILABLE`; nenhuma persistência |
+| Qualquer chamada MCP | `executionStarted=false`; nenhuma ferramenta de aprovação ou execução |
 | Rota administrativa desconhecida | 404 |
 | Recursos CSS/JS | Somente depois da autenticação, com headers de segurança e `Cache-Control: private, no-store` |
 
@@ -117,9 +132,10 @@ O preview só é considerado protegido quando:
 - política Allow admite somente o proprietário;
 - o secret server-side confere com a identidade do Access;
 - usuário anônimo e usuário não autorizado não recebem HTML/JSON;
-- proprietário vê somente a casca administrativa de leitura;
+- proprietário acessa a Central e a validação MCP somente pelo host permitido;
+- submissão, listagem persistida e aprovação continuam indisponíveis porque D1 não está conectado;
 - os indicadores de banco, fila, Radar e modelo continuam declarados como desligados/não conectados;
-- nenhum endpoint de mutação, executor ou ação externa foi habilitado.
+- nenhum executor ou ação externa foi habilitado.
 
 ## Reversão segura
 
