@@ -48,7 +48,7 @@ function memoryStorage({ fail = false }: { fail?: boolean } = {}) {
 test('Neuralese queue: interpreta NEURALESE/1 e persiste somente a tarefa tipada', async () => {
   const storage = memoryStorage();
   const result = await enqueueNeuraleseTask(SOURCE, storage, {
-    now: Date.parse('2026-12-25T12:00:00.000Z'),
+    now: Date.now(),
   });
 
   assert.equal(result.state, 'WAITING_APPROVAL');
