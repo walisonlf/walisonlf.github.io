@@ -38,7 +38,7 @@ export function inspectAuditSnapshot(records, head) {
   if (head === null || head === undefined) {
     errors.push('audit_head_unavailable');
     return Object.freeze({
-      status: 'unavailable',
+      status: chain.valid ? 'unavailable' : 'invalid',
       valid: false,
       recordCount,
       headVersion: null,
