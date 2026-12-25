@@ -26,6 +26,172 @@ async function loadSession() {
 }
 
 
+function setHealthValue(id, value, state = 'unknown') {
+  const element = document.querySelector('#' + id);
+  if (!element) return;
+  element.textContent = value;
+  element.dataset.state = state;
+}
+
+async function loadHealth() {
+  const summary = document.querySelector('#health-summary');
+  if (!summary) return;
+
+  try {
+    const response = await fetch('/api/health', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error('health_unavailable');
+
+    const health = await response.json();
+    const integrations = health?.integrations;
+    const agents = health?.agents;
+    if (!integrations || typeof integrations !== 'object'
+      || !agents || typeof agents !== 'object') {
+      throw new Error('health_payload_invalid');
+    }
+
+    const labels = {
+      queue: { not_connected: 'Não conectada' },
+      database: { not_provisioned: 'Não provisionado' },
+      radar: { read_only_not_connected: 'Somente leitura · não conectado' },
+      model: { not_enabled: 'Desativado' },
+    };
+    for (const [key, id] of [
+      ['queue', 'health-queue'],
+      ['database', 'health-database'],
+      ['radar', 'health-radar'],
+      ['model', 'health-model'],
+    ]) {
+      const known = Object.prototype.hasOwnProperty.call(labels[key], integrations[key]);
+      setHealthValue(id, known ? labels[key][integrations[key]] : 'Estado não reconhecido', known ? 'neutral' : 'unknown');
+    }
+
+    setHealthValue(
+      'health-worker',
+      health.status === 'shell_ready' ? 'Estrutura pronta' : 'Estado não reconhecido',
+      health.status === 'shell_ready' ? 'safe' : 'unknown',
+    );
+
+    const actionsKnown = typeof health.externalActionsEnabled === 'boolean';
+    setHealthValue(
+      'health-external',
+      actionsKnown ? (health.externalActionsEnabled ? 'Ativadas · revisar' : 'Desativadas') : 'Estado desconhecido',
+      actionsKnown ? (health.externalActionsEnabled ? 'warning' : 'safe') : 'unknown',
+    );
+
+    const registeredKnown = Number.isSafeInteger(agents.registered) && agents.registered >= 0;
+    const executionKnown = typeof agents.executing === 'boolean';
+    setHealthValue(
+      'health-agents',
+      registeredKnown && executionKnown
+        ? agents.registered + ' registrados · ' + (agents.executing ? 'execução detectada' : 'nenhum em execução')
+        : 'Estado desconhecido',
+      registeredKnown && executionKnown ? (agents.executing ? 'warning' : 'safe') : 'unknown',
+    );
+
+    const approvalKnown = typeof agents.canApprove === 'boolean';
+    setHealthValue(
+      'health-approvals',
+      approvalKnown
+        ? (agents.canApprove ? 'Permissão declarada · revisar' : 'Nenhum agente pode aprovar')
+        : 'Estado desconhecido',
+      approvalKnown && !agents.canApprove ? 'safe' : approvalKnown ? 'warning' : 'unknown',
+    );
+
+    summary.textContent = 'Consulta concluída. Estados exibidos conforme a resposta do Worker; não representam garantia de disponibilidade.';
+  } catch {
+    for (const id of [
+      'health-worker', 'health-queue', 'health-database', 'health-radar',
+      'health-model', 'health-external', 'health-agents', 'health-approvals',
+    ]) setHealthValue(id, 'Não foi possível verificar', 'unknown');
+    summary.textContent = 'Diagnóstico indisponível. Nenhum indicador foi presumido como saudável.';
+  }
+}
+
+async function loadAgents() {
+  const grid = document.querySelector('#agent-grid');
+  const count = document.querySelector('#agent-count');
+  const summary = document.querySelector('#agent-summary');
+  if (!grid || !count || !summary) return;
+
+  try {
+    const response = await fetch('/api/agents', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { accept: 'application/json' },
+    });
+    if (!response.ok) throw new Error('agents_unavailable');
+
+    const payload = await response.json();
+    const agents = payload?.agents;
+    if (!Array.isArray(agents) || agents.length > 20
+      || !agents.every((agent) => agent && typeof agent.id === 'string' && agent.id.length <= 64
+        && typeof agent.name === 'string' && agent.name.length <= 120
+        && typeof agent.purpose === 'string' && agent.purpose.length <= 300
+        && typeof agent.mayApprove === 'boolean' && typeof agent.status === 'string')) {
+      throw new Error('agents_payload_invalid');
+    }
+
+    const fragment = document.createDocumentFragment();
+    let running = 0;
+    let unknown = 0;
+    let approvalCapable = 0;
+
+    for (const agent of agents) {
+      const card = document.createElement('article');
+      card.className = 'agent-card';
+
+      const name = document.createElement('h3');
+      name.textContent = agent.name;
+
+      const purpose = document.createElement('p');
+      purpose.textContent = agent.purpose;
+
+      const status = document.createElement('span');
+      status.className = 'agent-status';
+      if (agent.status === 'registered_not_running') {
+        status.textContent = 'Registrado · não executando';
+      } else if (agent.status === 'running') {
+        status.textContent = 'Em execução';
+        running += 1;
+      } else {
+        status.textContent = 'Estado não reconhecido';
+        unknown += 1;
+      }
+
+      const authority = document.createElement('small');
+      authority.className = 'agent-authority';
+      authority.textContent = agent.mayApprove
+        ? 'Permissão de aprovação declarada · revisar'
+        : 'Sem permissão de aprovação';
+      authority.dataset.state = agent.mayApprove ? 'warning' : 'safe';
+      if (agent.mayApprove) approvalCapable += 1;
+
+      card.append(name, purpose, status, authority);
+      fragment.append(card);
+    }
+
+    grid.replaceChildren(fragment);
+    count.textContent = agents.length + ' registrados · ' + running + ' em execução';
+    summary.textContent = agents.length === 0
+      ? 'Nenhum agente foi retornado pelo catálogo. O estado deve ser investigado antes de considerar a camada operacional.'
+      : unknown > 0
+        ? unknown + ' agente(s) com estado não reconhecido. Revise o catálogo antes de interpretar o diagnóstico.'
+        : approvalCapable > 0
+        ? approvalCapable + ' agente(s) declaram permissão de aprovação; isso exige revisão de governança.'
+        : 'Catálogo informativo. Agentes registrados não estão autorizados a executar tarefas ou aprovar decisões.';
+  } catch {
+    grid.replaceChildren();
+    count.textContent = 'Registro indisponível';
+    summary.textContent = 'Não foi possível verificar os agentes. Nenhum estado ou permissão foi presumido.';
+  }
+}
+
 function setupGrowthCalculator(){
   const form=document.querySelector('#growth-form');
   const results=document.querySelector('#growth-results');
@@ -434,4 +600,5 @@ setupOperatingSimulator();
 setupExecutiveSnapshot();
 
 loadSession();
+loadHealth();
 loadAgents();

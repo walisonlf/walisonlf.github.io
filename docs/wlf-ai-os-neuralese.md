@@ -151,3 +151,10 @@ A ação WLF-NX `compare_sales_funnel_coverage` é classificada como R0 e encami
 A WLF adotou seletivamente práticas do repositório MIT [affaan-m/ECC](https://github.com/affaan-m/ECC): descoberta antes da edição, planejamento com critérios de aceite, TDD RED/GREEN/REFACTOR, revisão independente, revisão de segurança e verificação vinculada ao SHA exato. A decisão formal está no [ADR 0003 — Adoção seletiva de práticas ECC](adr/0003-adocao-seletiva-ecc.md); a análise técnica complementar está em [docs/wlf-ai-os-ecc-adoption.md](wlf-ai-os-ecc-adoption.md).
 
 ECC é uma referência para o ciclo de engenharia, não um runtime conectado ao WLF-NX. Nenhum catálogo de agentes foi instalado, nenhum hook de shell ou observador foi ativado e nenhum serviço pago foi adicionado. Os nove módulos WLF continuam registrados e não em execução; o executor externo continua desativado.
+
+
+## Observabilidade inicial do painel privado
+
+A camada inicial de observabilidade é somente leitura e usa os endpoints autenticados `GET /api/health` e `GET /api/agents`. A interface apresenta a configuração declarada do Worker, fila, D1, Radar, modelo, ações externas e os estados do catálogo de agentes. Falhas de consulta e valores desconhecidos são exibidos como não verificados; nunca são convertidos em indicadores saudáveis.
+
+O catálogo mostra capacidades e permissões declaradas, mas não executa tarefas nem altera a política R0–R3. A interface usa somente requisições same-origin, `cache: no-store` e inserção de texto por `textContent`; não persiste, transmite ou enriquece dados operacionais. O escopo, as limitações e os critérios de aceite estão em [docs/wlf-ai-os-observability.md](wlf-ai-os-observability.md) e no [ADR 0004](adr/0004-observabilidade-read-only.md).

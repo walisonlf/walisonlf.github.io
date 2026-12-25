@@ -38,8 +38,34 @@
         </div>
       </section>
 
+      <section class="health-panel" aria-labelledby="health-title">
+        <div class="health-heading">
+          <div><p class="eyebrow">WLF SYSTEM OBSERVABILITY</p><h2 id="health-title">Estado operacional</h2></div>
+          <span class="health-summary" id="health-summary" role="status" aria-live="polite">Consultando indicadores de leitura…</span>
+        </div>
+        <div class="health-grid" aria-live="polite">
+          <article class="health-card"><span>Worker administrativo</span><strong class="health-value" id="health-worker" data-state="unknown">Desconhecido</strong></article>
+          <article class="health-card"><span>Fila de tarefas</span><strong class="health-value" id="health-queue" data-state="unknown">Desconhecida</strong></article>
+          <article class="health-card"><span>Banco D1</span><strong class="health-value" id="health-database" data-state="unknown">Desconhecido</strong></article>
+          <article class="health-card"><span>Radar</span><strong class="health-value" id="health-radar" data-state="unknown">Desconhecido</strong></article>
+          <article class="health-card"><span>Modelo de IA</span><strong class="health-value" id="health-model" data-state="unknown">Desconhecido</strong></article>
+          <article class="health-card"><span>Ações externas</span><strong class="health-value" id="health-external" data-state="unknown">Desconhecidas</strong></article>
+          <article class="health-card"><span>Agentes registrados</span><strong class="health-value" id="health-agents" data-state="unknown">Desconhecidos</strong></article>
+          <article class="health-card"><span>Permissão de aprovação</span><strong class="health-value" id="health-approvals" data-state="unknown">Desconhecida</strong></article>
+        </div>
+        <p class="health-disclaimer">Diagnóstico somente leitura. “Desativado” ou “não provisionado” descreve a configuração consultada, não uma garantia geral de segurança ou disponibilidade.</p>
+      </section>
 
-            <section class="executive-panel" aria-labelledby="executive-title">
+      <section class="agents-panel" aria-labelledby="agents-title">
+        <div class="health-heading">
+          <div><p class="eyebrow">CATÁLOGO WLF-NX</p><h2 id="agents-title">Agentes registrados</h2></div>
+          <span class="health-summary" id="agent-count" role="status" aria-live="polite">Consultando registro…</span>
+        </div>
+        <div class="agent-grid" id="agent-grid" aria-live="polite"></div>
+        <p class="health-disclaimer" id="agent-summary">Registro informativo. Nenhum agente recebe autorização de execução ou aprovação por aparecer nesta lista.</p>
+      </section>
+
+      <section class="executive-panel" aria-labelledby="executive-title">
         <div class="section-heading">
           <div><p class="eyebrow">WLF EXECUTIVE INTELLIGENCE</p><h2 id="executive-title">Visão executiva</h2></div>
           <span class="registered-count">Consolidação local · leitura somente</span>
