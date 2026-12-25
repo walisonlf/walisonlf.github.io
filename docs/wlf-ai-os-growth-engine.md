@@ -102,3 +102,12 @@ O plano de aquisição aceita um percentual opcional de novos contratos que se e
 \`novos clientes necessários × ticket médio × percentual recorrente × 30,4375 ÷ horizonte em dias\`.
 
 O fator de 30,4375 representa a duração média mensal usada para converter o horizonte de planejamento em ritmo mensal. Um botão copia somente esse novo MRR mensal ao campo correspondente do simulador MRR. O MRR inicial, churn e horizonte da projeção permanecem separados e devem ser informados/revisados pelo responsável. A transferência ocorre apenas no navegador, por ação explícita, sem salvar ou enviar dados e sem disparar a projeção automaticamente.
+
+
+## Painel executivo de consolidação
+
+A Central Executiva lê somente resultados recentes já exibidos pelos simuladores de operação, crescimento/funil, MRR e triagem comercial. Não repete cálculos nem cria premissas. O proprietário precisa calcular cada módulo e acionar explicitamente a consolidação.
+
+Os formulários são monitorados para invalidar a leitura quando qualquer premissa muda ou é limpa. Um módulo alterado só volta a aparecer como atualizado após novo cálculo válido. A visão apresenta valores principais, notas dos módulos e alertas textuais diretamente derivados dos resultados; não cria ranking, score financeiro, previsão, probabilidade de fechamento ou recomendação automática de investimento.
+
+A consolidação é exclusivamente local e de leitura. Não persiste dados, não envia conteúdo a APIs, não acessa CRM e não dispara tarefas, mensagens, publicações ou operações fiscais. A ausência de alertas na tela não significa garantia de desempenho ou ausência de risco.

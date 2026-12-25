@@ -104,3 +104,23 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
 .coverage-kpis .growth-kpi small{display:block;margin-top:6px;color:#aebed1;font-size:10px;line-height:1.5}
 @media(max-width:700px){.pipeline-inputs,.coverage-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.pipeline-inputs{grid-template-columns:1fr}.pipeline-coverage .section-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Executive snapshot: local, read-only consolidation of existing module outputs. */
+.executive-panel{margin:24px 0;padding:24px;border:1px solid #49617d;border-radius:18px;background:linear-gradient(145deg,#142a43,#0b1b30)}
+.executive-panel h2{margin:0;font-size:25px;letter-spacing:-.025em}
+.executive-toolbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 18px}
+.executive-toolbar .form-feedback{margin:0;flex:1;min-width:220px}
+.executive-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.executive-card{min-width:0;padding:16px;border:1px solid #334b67;border-radius:12px;background:#0a1a2e}
+.executive-card-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#b9c9dc;font-size:11px;font-weight:750}
+.executive-card-heading small{color:#d9bb7a;font-size:9px;white-space:nowrap}
+.executive-card strong{display:block;margin:15px 0 8px;color:#f3d995;font-size:clamp(17px,2vw,23px);line-height:1.2;overflow-wrap:anywhere}
+.executive-card p{margin:0;color:#aebed1;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.executive-attention{margin-top:18px;padding:16px;border:1px solid #344b67;border-radius:12px;background:#0a192b}
+.executive-attention h3{margin:0 0 10px;font-size:15px}
+.executive-attention ul{margin:0;padding-left:19px;color:#c0cede;font-size:12px;line-height:1.7}
+.executive-attention li+li{margin-top:5px}
+@media(max-width:900px){.executive-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.executive-panel{padding:17px}.executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.executive-card{padding:12px}.executive-toolbar{align-items:stretch;flex-direction:column}.executive-toolbar .primary-action{width:100%}}
+@media(max-width:390px){.executive-grid{grid-template-columns:1fr}}

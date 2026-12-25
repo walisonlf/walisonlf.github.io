@@ -352,7 +352,86 @@ function setupSalesQualification(){
   });
 }
 
+
+function setupExecutiveSnapshot(){
+  const button=document.querySelector('#executive-refresh');
+  const status=document.querySelector('#executive-status');
+  const attention=document.querySelector('#executive-attention-list');
+  if(!button||!status||!attention)return;
+  const modules=[
+    {key:'operating',form:'#operating-form',results:'#operating-results',value:'#op-after-draw',details:['#op-break-even','#op-revenue-for-draw'],note:'#op-status',title:'Resultado operacional'},
+    {key:'growth',form:'#growth-form',results:'#growth-results',value:'#growth-projected',details:['#growth-gap','#growth-capacity-result'],note:'#growth-warning',title:'Meta de crescimento'},
+    {key:'funnel',form:'#growth-form',results:'#growth-results',value:'#growth-coverage-status',details:['#growth-coverage-leads','#growth-coverage-qualified','#growth-coverage-proposals'],note:null,title:'Cobertura comercial'},
+    {key:'mrr',form:'#mrr-form',results:'#mrr-results',value:'#mrr-ending',details:['#mrr-change','#mrr-churn-total'],note:null,title:'Receita recorrente'},
+    {key:'sales',form:'#sales-form',results:'#sales-results',value:'#sales-score',details:['#sales-tier','#sales-next-action'],note:'#sales-evidence-status',title:'Triagem comercial'}
+  ];
+  const dirty=new Map();
+  for(const module of modules){
+    const form=document.querySelector(module.form);
+    if(!form)continue;
+    dirty.set(module.key,true);
+    form.addEventListener('input',()=>{dirty.set(module.key,true);status.textContent='Há premissas alteradas. Recalcule os módulos e consolide novamente.';});
+    form.addEventListener('change',()=>{dirty.set(module.key,true);status.textContent='Há premissas alteradas. Recalcule os módulos e consolide novamente.';});
+    form.addEventListener('reset',()=>{dirty.set(module.key,true);status.textContent='Um ou mais módulos foram limpos. Consolide novamente após recalcular.';});
+    form.addEventListener('submit',()=>{
+      const result=document.querySelector(module.results);
+      if(result&&!result.hidden&&form.checkValidity())dirty.set(module.key,false);
+    });
+  }
+  const readText=(selector)=>{const el=document.querySelector(selector);return el?el.textContent.trim():'';};
+  const setText=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
+  const attentionItem=(text)=>{const li=document.createElement('li');li.textContent=text;attention.append(li);};
+  button.addEventListener('click',()=>{
+    const current=[];
+    const issues=[];
+    let freshCount=0;
+    for(const module of modules){
+      const result=document.querySelector(module.results);
+      const fresh=Boolean(result&&!result.hidden&&dirty.get(module.key)===false);
+      const state=fresh?'Atualizado':dirty.get(module.key)===false?'Indisponível':'Pendente';
+      setText('#exec-'+module.key+'-state',state);
+      if(!fresh){
+        setText('#exec-'+module.key+'-value','—');
+        setText('#exec-'+module.key+'-note',state==='Pendente'?'Calcule ou recalcule este módulo antes de consolidar.':'Resultado ainda não disponível.');
+        continue;
+      }
+      freshCount+=1;
+      const main=readText(module.value)||'—';
+      const detailValues=module.details.map(readText).filter(Boolean);
+      const note=module.note?readText(module.note):'';
+      setText('#exec-'+module.key+'-value',main);
+      setText('#exec-'+module.key+'-note',detailValues.concat(note?[note]:[]).join(' · ')||'Resultado atualizado.');
+      if(module.key==='operating'&&(note.includes('negativo')||note.includes('ainda não cobre'))){
+        issues.push('Resultado operacional: '+note);
+      }
+      if(module.key==='growth'&&note.includes('faltam')){
+        issues.push('Capacidade de atendimento: '+note);
+      }
+      if(module.key==='funnel'&&main.toLocaleLowerCase('pt-BR').includes('lacunas')){
+        issues.push('Cobertura comercial: '+main);
+      }
+      if(module.key==='sales'&&detailValues[0]==='Provisória'){
+        issues.push('Triagem comercial permanece provisória: as referências públicas não foram verificadas.');
+      }
+    }
+    attention.replaceChildren();
+    if(issues.length===0&&freshCount===0){
+      attentionItem('Nenhum módulo possui resultado recente. Calcule os simuladores necessários e consolide novamente.');
+    }else if(issues.length===0){
+      attentionItem('Nenhum alerta textual identificado nos resultados atualizados. Isso não garante desempenho, fechamento ou segurança financeira.');
+    }else{
+      for(const issue of issues)attentionItem(issue);
+    }
+    const pending=modules.length-freshCount;
+    status.textContent='Consolidação concluída: '+freshCount+' de '+modules.length+' visões atualizadas; '+pending+' pendentes ou desatualizadas. Leitura local, sem salvar ou enviar dados.';
+  });
+}
+
 setupSalesQualification();
+setupGrowthCalculator();
+setupRecurringForecast();
+setupOperatingSimulator();
+setupExecutiveSnapshot();
 setupGrowthCalculator();
 setupRecurringForecast();
 setupOperatingSimulator();

@@ -296,3 +296,22 @@ testCase('private dashboard transfers only explicitly assumed recurring MRR into
   assert.match(js, /Novo MRR mensal copiado apenas nesta página/);
   assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
 });
+
+
+testCase('executive snapshot consolidates only fresh local module outputs without persistence or actions', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /executive-panel/);
+  assert.match(html, /executive-refresh/);
+  assert.match(html, /executive-attention-list/);
+  assert.match(html, /exec-operating-value/);
+  assert.match(html, /exec-growth-value/);
+  assert.match(html, /exec-funnel-value/);
+  assert.match(html, /exec-mrr-value/);
+  assert.match(html, /exec-sales-value/);
+  assert.match(js, /function setupExecutiveSnapshot/);
+  assert.match(js, /Há premissas alteradas/);
+  assert.match(js, /Consolidação concluída/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
+});
