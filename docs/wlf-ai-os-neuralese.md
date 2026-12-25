@@ -169,7 +169,7 @@ Os registros históricos das seções anteriores descrevem o estado no momento e
 - O painel de observabilidade read-only está integrado ao repositório e ao GitHub Pages; isso não equivale a publicar o Worker administrativo na Cloudflare.
 - A fila e os adaptadores D1 continuam validados em ambiente local; nenhum D1 remoto foi provisionado ou conectado.
 - Nenhum agente está em execução; nenhum executor externo foi habilitado.
-- A PR #319 propõe o diagnóstico puro de snapshots WLF-AUDIT. O ADR 0005 permanece proposto até revisão e merge.
+- A PR #319 incorpora o diagnóstico puro de snapshots WLF-AUDIT. O ADR 0005 está aceito com efeito condicionado ao merge.
 - Não houve deploy do Worker administrativo, alteração de Access, DNS ou Worker fiscal nesta etapa.
 
 O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a implementação antes de considerar qualquer leitura persistida em D1.
