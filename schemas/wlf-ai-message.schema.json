@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wlfsolucoesfiscais.online/schemas/wlf-nx-message-1.0.json",
+  "title": "WLF-NX Inter-Agent Message",
+  "description": "Envelope simbólico e determinístico para troca de eventos entre módulos WLF. Não transporta payloads de clientes ou segredos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol", "messageId", "correlationId", "idempotencyKey", "createdAt", "expiresAt",
+    "source", "destination", "kind", "code", "priority", "risk", "approvalRequired",
+    "approvalStatus", "payloadRef", "evidence"
+  ],
+  "properties": {
+    "protocol": { "const": "WLF-NX/1.0" },
+    "messageId": { "type": "string", "format": "uuid" },
+    "correlationId": { "type": "string", "format": "uuid" },
+    "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128, "pattern": "^[a-zA-Z0-9:._/-]+$" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "expiresAt": { "type": "string", "format": "date-time" },
+    "source": { "enum": ["central", "fiscal", "radar", "sales", "service", "marketing", "product", "finance", "audit", "owner"] },
+    "destination": { "enum": ["central", "fiscal", "radar", "sales", "service", "marketing", "product", "finance", "audit", "owner"] },
+    "kind": { "enum": ["cmd", "evt", "res", "approval", "alert"] },
+    "code": { "enum": ["TASK.CREATE", "TASK.ASSIGNED", "TASK.RESULT", "TASK.FAILED", "APPROVAL.REQUESTED", "APPROVAL.GRANTED", "APPROVAL.REJECTED", "AUDIT.BLOCKED", "AUDIT.ALERT"] },
+    "priority": { "enum": ["P0", "P1", "P2", "P3"] },
+    "risk": { "enum": ["R0", "R1", "R2", "R3"] },
+    "approvalRequired": { "type": "boolean" },
+    "approvalStatus": { "enum": ["not_required", "pending", "approved", "rejected"] },
+    "payloadRef": { "type": "string", "pattern": "^wlf://[a-zA-Z0-9._~/-]{1,240}$" },
+    "evidence": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "ref", "observedAt"],
+        "properties": {
+          "type": { "enum": ["url", "record", "artifact"] },
+          "ref": { "type": "string", "pattern": "^(wlf://[a-zA-Z0-9._~/-]{1,240}|https://[^\\s]{1,500})$" },
+          "observedAt": { "type": "string", "format": "date-time" },
+          "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "risk": { "enum": ["R2", "R3"] } }, "required": ["risk"] },
+      "then": { "properties": { "approvalRequired": { "const": true } } }
+    },
+    {
+      "if": { "properties": { "approvalRequired": { "const": false } }, "required": ["approvalRequired"] },
+      "then": { "properties": { "approvalStatus": { "const": "not_required" } } }
+    },
+    {
+      "if": { "properties": { "approvalRequired": { "const": true } }, "required": ["approvalRequired"] },
+      "then": { "properties": { "approvalStatus": { "enum": ["pending", "approved", "rejected"] } } }
+    }
+  ]
+}
