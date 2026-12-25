@@ -79,7 +79,7 @@ export function gerarPlanoVerificacaoRadar(
     {
       id: 'fonte',
       titulo: externo || proposta
-        ? 'Localizar a publicação oficial competente'
+        ? 'Localizar a fonte oficial competente'
         : confirmado
           ? 'Conferir a versão vigente na fonte original'
           : 'Ler a publicação original antes de agir',
@@ -125,7 +125,7 @@ export function gerarPlanoVerificacaoRadar(
             ? 'Aguardar confirmação antes de alterar rotinas'
             : 'Registrar a conclusão da conferência',
           detalhe: externo || proposta || !confirmado
-            ? 'Se a fonte oficial ainda não confirmar a regra ou sua vigência, mantenha a análise em acompanhamento e não tome decisões com base apenas nesta síntese.'
+            ? 'Se a fonte oficial ainda não confirmar a regra ou sua vigência, mantenha a análise em acompanhamento e não altere a rotina com base apenas nesta síntese.'
             : 'Registre internamente se o assunto se aplica, não se aplica ou exige análise adicional. As marcações deste plano não substituem esse registro.',
         },
   ];
