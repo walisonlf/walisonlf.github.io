@@ -227,14 +227,14 @@ export const fontes = [
     tipo: 'rss',
     url: 'https://www12.senado.leg.br/noticias/rss.xml',
     site: 'https://www12.senado.leg.br/noticias',
-    ativo: true,
+    ativo: false,
     categoriaPadrao: 'Legislação federal',
     exigirTermoFiscal: true,
     maxItens: 20,
     enriquecer: false,
     respeitarRobots: true,
     observacao:
-      'Feed RSS oficial da Agência Senado, ativo e verificado em 22/12/2026 por índice público de feeds; coleta só de itens com termo fiscal. Projeto em tramitação é proposta, não norma.',
+      'Coleta automática desativada em 25/12/2026 após bloqueio pelo robots.txt. A fonte permanece em acompanhamento editorial manual; propostas em tramitação são propostas, não normas.',
   },
   {
     // SEFAZ-MG: listagem HTML oficial de notícias, sem feed RSS.
@@ -423,8 +423,8 @@ export const fontesMonitoradas = [
     id: 'senado',
     nome: 'Senado Federal — Agência Senado',
     url: 'https://www12.senado.leg.br/noticias',
-    coletaAutomatica: true,
-    observacao: 'Feed RSS oficial ativo, filtrado por termo fiscal. Tramitação é proposta, não norma aprovada.',
+    coletaAutomatica: false,
+    observacao: 'Acompanhamento editorial manual. O feed RSS foi bloqueado por robots.txt na verificação de 25/12/2026; não contornar a restrição. Tramitação é proposta, não norma aprovada.',
   },
   {
     id: 'camara',

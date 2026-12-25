@@ -12,12 +12,14 @@ import { parseFeed, parseHtmlNoticias } from '../radar/lib/parse.mjs';
 
 const ler = (caminho: string) => readFileSync(new URL(caminho, import.meta.url), 'utf8');
 
-test('Fontes públicas: Senado (RSS) e SEFAZ-MG (HTML) entram na coleta oficial filtrada', () => {
+test('Fontes públicas: Senado respeita robots.txt e SEFAZ-MG segue na coleta oficial filtrada', () => {
   const senado: any = fontes.find((fonte) => fonte.id === 'senado-noticias');
   assert.ok(senado, 'fonte senado-noticias ausente');
   assert.equal(senado.tipo, 'rss');
-  assert.equal(senado.ativo, true);
+  assert.equal(senado.ativo, false);
   assert.equal(senado.exigirTermoFiscal, true);
+  assert.equal(senado.respeitarRobots, true);
+  assert.match(senado.observacao, /robots\.txt/);
   assert.match(senado.url, /^https:\/\/www12\.senado\.leg\.br\//);
 
   const sefazMg: any = fontes.find((fonte) => fonte.id === 'sefaz-mg-noticias');
@@ -147,13 +149,13 @@ test('Fontes públicas: proposta oficial fica aguardando confirmação, nunca co
 });
 
 test('Fontes públicas: canais sem feed estável ficam monitorados com status honesto', () => {
-  for (const id of ['planalto', 'dou', 'fazenda', 'confaz', 'camara', 'stf', 'ibge-cnae']) {
+  for (const id of ['planalto', 'dou', 'fazenda', 'confaz', 'camara', 'stf', 'ibge-cnae', 'senado', 'agencia-brasil-economia', 'conjur']) {
     const fonte: any = monitoradasColetor.find((item) => item.id === id);
     assert.ok(fonte, `${id} ausente das fontes monitoradas do coletor`);
     assert.equal(fonte.coletaAutomatica, false, `${id} não deve prometer coleta automática`);
     assert.match(fonte.url, /^https:\/\//);
   }
-  for (const id of ['senado', 'sefaz-mg', 'contagem-fazenda-noticias']) {
+  for (const id of ['sefaz-mg', 'contagem-fazenda-noticias']) {
     const fonte: any = monitoradasColetor.find((item) => item.id === id);
     assert.ok(fonte && fonte.coletaAutomatica, `${id} deve constar com coleta automática`);
   }
@@ -162,6 +164,16 @@ test('Fontes públicas: canais sem feed estável ficam monitorados com status ho
   const bloco = espelho.split('export const fontesMonitoradas')[1]!.split('export interface StatusFonte')[0]!;
   const idsEspelho = [...bloco.matchAll(/id: '([^']+)'/g)].map((m) => m[1]).sort();
   assert.deepEqual(idsEspelho, monitoradasColetor.map((fonte) => fonte.id).sort());
+  // O catálogo público deve refletir exatamente o estado do coletor.
+  for (const fonte of monitoradasColetor) {
+    const inicio = bloco.indexOf(`id: '${fonte.id}'`);
+    assert.notEqual(inicio, -1, `${fonte.id} ausente no catálogo público`);
+    const fim = bloco.indexOf('\n  },', inicio);
+    const registro = bloco.slice(inicio, fim < 0 ? undefined : fim);
+    const flag = registro.match(/coletaAutomatica:\s*(true|false)/);
+    assert.ok(flag, `${fonte.id} sem flag coletaAutomatica no catálogo público`);
+    assert.equal(flag[1] === 'true', fonte.coletaAutomatica, `${fonte.id}: catálogo e coletor divergentes`);
+  }
 });
 
 test('Radar: cards apresentam possível impacto empresarial sem confundi-lo com texto oficial', () => {
