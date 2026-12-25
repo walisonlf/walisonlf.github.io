@@ -88,8 +88,26 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.integrations.model, 'not_enabled');
   assert.equal(body.externalActionsEnabled, false);
   assert.equal(body.agents.registered, 9);
-  assert.equal(body.agents.executing, false);
+  assert.equal(body.agents.executing, false); // Legacy compatibility field; see executionState below.
+  assert.equal(body.agents.executionState, 'not_observed');
+  assert.equal(body.agents.executionObserved, false);
   assert.equal(body.agents.canApprove, false);
+  assert.equal(body.diagnostics.status, 'partial');
+  assert.equal(body.diagnostics.readOnly, true);
+  assert.equal(body.diagnostics.executionStarted, false);
+  assert.equal(body.diagnostics.remoteDatabaseUsed, false);
+  assert.equal(body.diagnostics.worker.state, 'responding_for_this_request');
+  assert.equal(body.diagnostics.worker.scope, 'current_authenticated_request');
+  assert.equal(body.diagnostics.integrations.queue.state, 'not_connected');
+  assert.equal(body.diagnostics.integrations.database.state, 'not_provisioned');
+  assert.equal(body.diagnostics.integrations.radar.state, 'read_only_not_connected');
+  assert.equal(body.diagnostics.integrations.model.state, 'not_enabled');
+  assert.equal(body.diagnostics.audit.state, 'not_observed');
+  assert.equal(body.diagnostics.audit.source, 'local_d1_smoke_only');
+  assert.equal(body.diagnostics.agentGovernance.status, 'valid');
+  assert.equal(body.diagnostics.agentGovernance.executionState, 'not_observed');
+  assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.0');
+  assert.equal(body.diagnostics.checks.length, 8);
 });
 
 testCase('agents API exposes the deterministic registry without execution or approval rights', async () => {
@@ -103,7 +121,7 @@ testCase('agents API exposes the deterministic registry without execution or app
   assert.ok(agents.some((agent) => agent.id === 'central'));
   assert.ok(agents.some((agent) => agent.id === 'radar'));
   assert.ok(agents.some((agent) => agent.id === 'audit'));
-  assert.ok(agents.every((agent) => agent.status === 'registered_not_running'));
+  assert.ok(agents.every((agent) => agent.status === 'registered_not_observed'));
   assert.ok(agents.every((agent) => agent.mayApprove === false));
   assert.equal(body.diagnostics.status, 'valid');
   assert.equal(body.diagnostics.expectedAgentCount, 9);
@@ -333,18 +351,23 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   for (const id of [
     'health-summary', 'health-worker', 'health-queue', 'health-database',
     'health-radar', 'health-model', 'health-external', 'health-agents',
-    'health-approvals', 'agent-count', 'agent-grid', 'agent-summary', 'agent-governance',
+    'health-approvals', 'health-audit', 'health-governance',
+    'agent-count', 'agent-grid', 'agent-summary', 'agent-governance',
   ]) assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
 
   assert.match(js, /async function loadHealth\(\)/);
   assert.match(js, /async function loadAgents\(\)/);
   assert.match(js, /diagnostics && diagnostics\.status === 'valid'/);
+  assert.match(js, /health\.version !== 'WLF-HEALTH\/1\.0'/);
+  assert.match(js, /health-audit/);
+  assert.match(js, /health-governance/);
+  assert.match(js, /Registrado · execução não observada/);
   assert.match(js, /agent-governance/);
   assert.match(js, /fetch\('\/api\/health'/);
   assert.match(js, /fetch\('\/api\/agents'/);
   assert.match(js, /document\.createDocumentFragment\(\)/);
   assert.match(js, /textContent = agent\.purpose/);
-  assert.match(js, /Estado desconhecido/);
+  assert.match(js, /Estado não verificado/);
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage|document\.cookie/i);
 
   for (const initializer of [
@@ -362,6 +385,8 @@ testCase('private dashboard distinguishes disabled integrations from warnings an
   const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
   const js = ADMIN_UI['/app.js'].body;
   assert.match(js, /known \? 'neutral' : 'unknown'/);
-  assert.match(js, /agents\.executing \? 'warning' : 'safe'/);
+  assert.match(js, /governance\.executionState === 'not_observed'/);
+  assert.match(js, /health\.externalActions\.state === 'disabled' \? 'safe' : 'warning'/);
+  assert.doesNotMatch(js, /agents\.executing/);
   assert.match(js, /agents\.length === 0/);
 });

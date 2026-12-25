@@ -46,19 +46,30 @@ async function loadHealth() {
     });
     if (!response.ok) throw new Error('health_unavailable');
 
-    const health = await response.json();
-    const integrations = health?.integrations;
-    const agents = health?.agents;
-    if (!integrations || typeof integrations !== 'object'
-      || !agents || typeof agents !== 'object') {
+    const payload = await response.json();
+    const health = payload?.diagnostics;
+    if (!health || health.version !== 'WLF-HEALTH/1.0'
+      || !['partial', 'degraded'].includes(health.status)
+      || health.readOnly !== true || health.executionStarted !== false
+      || !health.worker || !health.integrations || !health.audit
+      || !health.agentGovernance || !health.externalActions
+      || !Array.isArray(health.checks)) {
       throw new Error('health_payload_invalid');
     }
 
-    const labels = {
-      queue: { not_connected: 'Não conectada' },
-      database: { not_provisioned: 'Não provisionado' },
+    setHealthValue(
+      'health-worker',
+      health.worker.state === 'responding_for_this_request'
+        ? 'Respondendo nesta consulta'
+        : 'Não observado',
+      health.worker.state === 'responding_for_this_request' ? 'safe' : 'unknown',
+    );
+
+    const integrationLabels = {
+      queue: { not_connected: 'Não conectada · declarado' },
+      database: { not_provisioned: 'Não provisionado · declarado' },
       radar: { read_only_not_connected: 'Somente leitura · não conectado' },
-      model: { not_enabled: 'Desativado' },
+      model: { not_enabled: 'Desativado · declarado' },
     };
     for (const [key, id] of [
       ['queue', 'health-queue'],
@@ -66,47 +77,76 @@ async function loadHealth() {
       ['radar', 'health-radar'],
       ['model', 'health-model'],
     ]) {
-      const known = Object.prototype.hasOwnProperty.call(labels[key], integrations[key]);
-      setHealthValue(id, known ? labels[key][integrations[key]] : 'Estado não reconhecido', known ? 'neutral' : 'unknown');
+      const integration = health.integrations[key];
+      const labels = integrationLabels[key];
+      const known = integration && integration.source === 'declared_configuration'
+        && Object.prototype.hasOwnProperty.call(labels, integration.state);
+      setHealthValue(
+        id,
+        known ? labels[integration.state] : 'Estado não verificado',
+        known ? 'neutral' : 'unknown',
+      );
     }
 
-    setHealthValue(
-      'health-worker',
-      health.status === 'shell_ready' ? 'Estrutura pronta' : 'Estado não reconhecido',
-      health.status === 'shell_ready' ? 'safe' : 'unknown',
-    );
-
-    const actionsKnown = typeof health.externalActionsEnabled === 'boolean';
+    const actionsKnown = health.externalActions.source === 'declared_configuration'
+      && ['disabled', 'enabled_review_required'].includes(health.externalActions.state);
     setHealthValue(
       'health-external',
-      actionsKnown ? (health.externalActionsEnabled ? 'Ativadas · revisar' : 'Desativadas') : 'Estado desconhecido',
-      actionsKnown ? (health.externalActionsEnabled ? 'warning' : 'safe') : 'unknown',
+      actionsKnown
+        ? (health.externalActions.state === 'disabled' ? 'Desativadas · declarado' : 'Ativadas · revisar')
+        : 'Estado não verificado',
+      actionsKnown
+        ? (health.externalActions.state === 'disabled' ? 'safe' : 'warning')
+        : 'unknown',
     );
 
-    const registeredKnown = Number.isSafeInteger(agents.registered) && agents.registered >= 0;
-    const executionKnown = typeof agents.executing === 'boolean';
+    const governance = health.agentGovernance;
+    const registeredKnown = Number.isSafeInteger(governance.registeredAgentCount)
+      && governance.registeredAgentCount >= 0;
     setHealthValue(
       'health-agents',
-      registeredKnown && executionKnown
-        ? agents.registered + ' registrados · ' + (agents.executing ? 'execução detectada' : 'nenhum em execução')
-        : 'Estado desconhecido',
-      registeredKnown && executionKnown ? (agents.executing ? 'warning' : 'safe') : 'unknown',
+      registeredKnown && governance.executionState === 'not_observed'
+        ? governance.registeredAgentCount + ' registrados · execução não observada'
+        : 'Estado não verificado',
+      registeredKnown && governance.executionState === 'not_observed' ? 'neutral' : 'unknown',
     );
 
-    const approvalKnown = typeof agents.canApprove === 'boolean';
+    const approvalKnown = Number.isSafeInteger(governance.agentApprovalPermissionCount)
+      && governance.agentApprovalPermissionCount >= 0;
     setHealthValue(
       'health-approvals',
       approvalKnown
-        ? (agents.canApprove ? 'Permissão declarada · revisar' : 'Nenhum agente pode aprovar')
-        : 'Estado desconhecido',
-      approvalKnown && !agents.canApprove ? 'safe' : approvalKnown ? 'warning' : 'unknown',
+        ? governance.agentApprovalPermissionCount + ' permissões declaradas'
+        : 'Estado não verificado',
+      approvalKnown && governance.agentApprovalPermissionCount === 0 ? 'safe' : 'unknown',
     );
 
-    summary.textContent = 'Consulta concluída. Estados exibidos conforme a resposta do Worker; não representam garantia de disponibilidade.';
+    setHealthValue(
+      'health-governance',
+      governance.status === 'valid'
+        ? 'Válida · contrato estático'
+        : governance.status === 'invalid'
+          ? 'Inconsistências detectadas'
+          : 'Não verificada',
+      governance.status === 'valid' ? 'safe' : governance.status === 'invalid' ? 'warning' : 'unknown',
+    );
+
+    setHealthValue(
+      'health-audit',
+      health.audit.state === 'not_observed' && health.audit.source === 'local_d1_smoke_only'
+        ? 'Não observada · D1 apenas local'
+        : 'Estado não verificado',
+      'unknown',
+    );
+
+    summary.textContent = health.status === 'partial'
+      ? 'Snapshot parcial: resposta desta consulta observada; integrações são declarações; execução e auditoria de produção não são observadas.'
+      : 'Snapshot degradado: há estados desconhecidos ou inconsistências. Revise antes de qualquer ampliação de autonomia.';
   } catch {
     for (const id of [
       'health-worker', 'health-queue', 'health-database', 'health-radar',
       'health-model', 'health-external', 'health-agents', 'health-approvals',
+      'health-governance', 'health-audit',
     ]) setHealthValue(id, 'Não foi possível verificar', 'unknown');
     summary.textContent = 'Diagnóstico indisponível. Nenhum indicador foi presumido como saudável.';
   }
@@ -156,8 +196,8 @@ async function loadAgents() {
 
       const status = document.createElement('span');
       status.className = 'agent-status';
-      if (agent.status === 'registered_not_running') {
-        status.textContent = 'Registrado · não executando';
+      if (agent.status === 'registered_not_observed') {
+        status.textContent = 'Registrado · execução não observada';
       } else if (agent.status === 'running') {
         status.textContent = 'Em execução';
         running += 1;
