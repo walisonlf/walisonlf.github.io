@@ -45,6 +45,15 @@ export default {
       return json(result);
     }
 
+    if (request.method === 'POST' && url.pathname === '/__test/reject-owner') {
+      const result = await createD1ApprovalStorage(env.DB).decideTask(
+        { taskId: parseTaskId(url), decision: 'reject' },
+        { getIdentity: async () => ({ email: env.WLF_TEST_OWNER_EMAIL }) },
+        { ownerEmail: env.WLF_TEST_OWNER_EMAIL },
+      );
+      return json(result);
+    }
+
     if (request.method === 'POST' && url.pathname === '/__test/approve-non-owner') {
       const result = await createD1ApprovalStorage(env.DB).decideTask(
         { taskId: parseTaskId(url), decision: 'approve' },
