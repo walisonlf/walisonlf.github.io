@@ -41,6 +41,36 @@ test('parser aceita evidência tipada com hash SHA-256', () => {
   assert.equal(Object.isFrozen(result.ast.evidence[0]), true);
 });
 
+test('parser remove query strings and fragments from public evidence URLs before persistence', () => {
+  const source = evidenceTask.replace(
+    'https://example.test/source',
+    'https://example.test/source?access_token=private#tracking',
+  );
+  const result = parseNeuralese(source);
+
+  assert.equal(result.valid, true);
+  assert.equal(result.ast.evidence[0]?.ref, 'https://example.test/source');
+  assert.equal(JSON.stringify(result.ast).includes('access_token'), false);
+  assert.equal(JSON.stringify(result.ast).includes('tracking'), false);
+});
+
+test('parser rejects insecure, credential-bearing and non-WLF non-URL evidence references', () => {
+  const credentialUrl = evidenceTask.replace(
+    'https://example.test/source',
+    'https://user:secret@example.test/source',
+  );
+  const nonHttpsUrl = evidenceTask.replace(
+    'https://example.test/source',
+    'http://example.test/source',
+  );
+  const externalRecord = evidenceTask.replace('EVIDENCE url ', 'EVIDENCE record ')
+    .replace('https://example.test/source', 'https://example.test/record');
+
+  assert.ok(parseNeuralese(credentialUrl).errors.includes('invalid_evidence_reference'));
+  assert.ok(parseNeuralese(nonHttpsUrl).errors.includes('invalid_evidence_reference'));
+  assert.ok(parseNeuralese(externalRecord).errors.includes('invalid_evidence_reference'));
+});
+
 test('parser ignora comentários e linhas vazias sem ampliar o contrato', () => {
   const source = '# programa\n\n' + baseTask.replace('TASK ', '# tarefa\nTASK ');
   assert.equal(parseNeuralese(source).valid, true);
