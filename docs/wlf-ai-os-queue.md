@@ -1,6 +1,6 @@
 # WLF AI OS — fila transacional e adaptadores D1
 
-**Estado:** fila e adaptadores D1 implementados e validados no runtime D1 local real via Wrangler. O CI #51731648230 passou em 25/12/2026, incluindo idempotência concorrente, gravações paralelas, aprovação/rejeição, bloqueio de não proprietário e verificação SHA-256. Nenhuma infraestrutura remota foi provisionada, nenhum Worker administrativo conectado ao D1 e nenhum dado operacional real foi armazenado.
+**Estado:** fila, aprovação, adaptadores D1 e guardas de ciclo de vida são validados em D1 local real via Wrangler. A integração MCP oficial foi mesclada pelo PR #340; a CI #51860083292 passou com 737 testes, smokes D1/MCP, build e dry-runs. Nenhuma infraestrutura D1 remota foi provisionada e nenhum Worker administrativo foi publicado.
 
 ## Fila de tarefas
 
@@ -41,7 +41,7 @@ O limite padrão é de 5.000 eventos, configurável até 10.000. A leitura busca
 
 `inspectD1AuditSnapshot` transforma as linhas SQL no contrato WLF-AUDIT e entrega o snapshot completo a `inspectAuditSnapshot`. A validação continua pura e separada do acesso ao banco. O smoke de runtime exercita essa leitura contra D1 local real e compara o estado antes/depois para provar ausência de mutação.
 
-**Limites:** nesta etapa a leitura está coberta somente pelo runtime D1 local de teste. Não há endpoint no Worker administrativo, binding remoto, banco remoto, monitoramento contínuo, armazenamento de payload ou execução de agentes. Um snapshot local válido comprova apenas a consistência dos dados consultados naquele instante; não prova resistência a um administrador privilegiado nem integridade histórica fora da janela carregada.
+**Limites:** a leitura está coberta pelo runtime D1 local e possui endpoints autenticados no Worker administrativo (`GET /api/tasks`, `GET /api/neuralese/tasks` e `wlf_neuralese_list_tasks` via MCP). Como o Worker ainda não tem binding D1 remoto, esses endpoints respondem indisponível no preview. Não há armazenamento remoto de payload nem execução de agentes. Um snapshot válido comprova apenas a consistência dos dados consultados naquele instante; não prova resistência a um administrador privilegiado nem integridade histórica fora da janela carregada.
 
 ## Limites e privacidade
 
@@ -53,14 +53,14 @@ O limite padrão é de 5.000 eventos, configurável até 10.000. A leitura busca
 
 ## Ativação do preview
 
-O passo a passo, a sequência fail-closed, os critérios de aceite e a reversão do primeiro deploy estão em `docs/wlf-ai-os-preview-runbook.md`. Não executar um deploy inicial antes de confirmar que o Worker é novo ou que não existe secret `WLF_OWNER_EMAIL` ativo; após o primeiro deploy fail-closed, aplicar Access no Worker com `All traffic` antes de cadastrar o secret.
+O passo a passo, a sequência fail-closed, os critérios de aceite e a reversão do primeiro deploy estão em `docs/wlf-ai-os-preview-runbook.md`. O preview exige Access, `WLF_OWNER_EMAIL` e `WLF_AI_OS_MCP_ALLOWED_HOSTS`; continua sem D1 e sem execução. Não executar o deploy inicial antes de confirmar que o Worker é novo ou que não existem secrets ativos; aplicar Access com `All traffic` antes de cadastrar os secrets.
 
 ## Próximas etapas
 
 1. Confirmar a conta Cloudflare, o plano gratuito disponível e o e-mail exato retornado pelo Access; não salvar identidade nem credenciais em código.
 2. Configurar Worker-level Access exclusivamente no Worker administrativo de preview, com política Allow para o proprietário; nunca ativar Protect all Workers.
 3. Após aprovação explícita, publicar o Worker de preview ainda sem o secret, confirmar bloqueio anônimo, habilitar Access e só então cadastrar WLF_OWNER_EMAIL como secret.
-4. Validar login do proprietário e bloqueio anônimo. O painel continua somente leitura; não adicionar executor nessa etapa.
+4. Validar login do proprietário e bloqueio anônimo. No preview, habilitar apenas a validação NEURALESE/1; submissão, listagem persistida e aprovação permanecem indisponíveis sem D1.
 5. Somente após aprovação separada, avaliar provisionamento de D1 remoto, cotas, região/localização, retenção e exportação; manter apenas metadados não sensíveis.
 6. Integrar o binding remoto e endpoints de fila depois de Access e D1 serem validados. Repetir migrações, idempotência, concorrência e auditoria em ambiente isolado antes de qualquer dado operacional.
 7. Qualquer executor futuro deve revalidar política, evidência, validade, aprovação e idempotência imediatamente antes do efeito externo; R2/R3 continuam sem execução automática nesta fase.
