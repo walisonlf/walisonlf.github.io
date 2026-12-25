@@ -124,3 +124,14 @@ test('audit integrity: rejects a malformed persisted head hash', () => {
   assert.equal(result.headHashMatches, null);
   assert.ok(result.errors.includes('audit_head_hash_invalid'));
 });
+
+
+test('audit integrity: does not hide a known chain failure when the head is unavailable', () => {
+  const records = auditChain();
+  records[0] = { ...records[0]!, reasonCode: 'manual_audit_alert' };
+  const result = inspectAuditSnapshot(records, null);
+  assert.equal(result.status, 'invalid');
+  assert.equal(result.firstFailureIndex, 0);
+  assert.ok(result.errors.includes('audit_head_unavailable'));
+  assert.ok(result.errors.includes('record_hash_mismatch:0'));
+});
