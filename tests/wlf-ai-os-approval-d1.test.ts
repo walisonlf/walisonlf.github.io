@@ -121,7 +121,6 @@ class FakeD1ApprovalDatabase {
     const headSnapshot = this.headHash;
     const versionSnapshot = this.version;
     const changes: number[] = [];
-    let lastChanges = 0;
 
     try {
       for (const statement of statements) {
@@ -135,42 +134,37 @@ class FakeD1ApprovalDatabase {
             this.approvals.set(taskId, {
               approvalId, taskId, decision, actor, reasonCode, occurredAt,
             });
-            lastChanges = 1;
+            changes.push(1);
           } else {
-            lastChanges = 0;
+            changes.push(0);
           }
-          changes.push(lastChanges);
-          continue;
-        }
-
-        if (statement.sql.includes('UPDATE wlf_ai_tasks')) {
-          const [state, approvalStatus, taskId, now, approvalId, expectedTaskId] =
-            statement.values as [string, string, string, string, string, string];
-          const task = this.tasks.get(taskId);
-          const approval = this.approvals.get(expectedTaskId);
-          if (task && task.state === 'WAITING_APPROVAL'
-            && task.approvalStatus === 'pending' && task.requiresApproval === 1
-            && task.expiresAt > now && approval?.approvalId === approvalId) {
-            task.state = state;
-            task.approvalStatus = approvalStatus;
-            lastChanges = 1;
-          } else {
-            lastChanges = 0;
-          }
-          changes.push(lastChanges);
           continue;
         }
 
         if (statement.sql.includes('INSERT INTO wlf_ai_audit_events')) {
-          if (lastChanges === 1) {
+          const [
+            eventId, protocol, taskId, event, actor, decision,
+            reasonCode, occurredAt, previousHash, recordHash,
+            approvalId, approvalTaskId, approvalDecision, pendingTaskId, pendingAt,
+          ] = statement.values as [
+            string, string, string, string, string, string,
+            string, string, string | null, string,
+            string, string, string, string, string
+          ];
+          const task = this.tasks.get(pendingTaskId);
+          const approval = this.approvals.get(approvalTaskId);
+          const eligible = approval?.approvalId === approvalId
+            && approval.taskId === taskId
+            && approval.decision === approvalDecision
+            && approval.actor === 'owner'
+            && task?.taskId === taskId
+            && task.state === 'WAITING_APPROVAL'
+            && task.approvalStatus === 'pending'
+            && task.requiresApproval === 1
+            && task.expiresAt > pendingAt;
+
+          if (eligible) {
             if (this.failAudit) throw new Error('simulated_audit_failure');
-            const [
-              eventId, protocol, taskId, event, actor, decision,
-              reasonCode, occurredAt, previousHash, recordHash,
-            ] = statement.values as [
-              string, string, string, string, string, string,
-              string, string, string | null, string
-            ];
             if (previousHash !== this.headHash) throw new Error('wlf_audit_chain_head_conflict');
             this.auditRecords.push({
               protocol, eventId, taskId, event, actor, decision,
@@ -178,13 +172,52 @@ class FakeD1ApprovalDatabase {
             });
             this.headHash = recordHash;
             this.version += 1;
-            lastChanges = 1;
+            changes.push(1);
           } else {
-            lastChanges = 0;
+            changes.push(0);
           }
-          changes.push(lastChanges);
           continue;
         }
+
+        if (statement.sql.includes('UPDATE wlf_ai_tasks')) {
+          const [
+            state, approvalStatus, taskId, now, approvalId, approvalTaskId,
+            approvalDecision, auditTaskId, auditEvent, auditActor,
+            auditDecision, auditReason, auditAt,
+          ] = statement.values as [
+            string, string, string, string, string, string,
+            string, string, string, string, string, string, string
+          ];
+          const task = this.tasks.get(taskId);
+          const approval = this.approvals.get(approvalTaskId);
+          const audit = this.auditRecords.find((record) =>
+            record.taskId === auditTaskId
+              && record.event === auditEvent
+              && record.actor === auditActor
+              && record.decision === auditDecision
+              && record.reasonCode === auditReason
+              && record.occurredAt === auditAt);
+          const eligible = task?.taskId === taskId
+            && task.state === 'WAITING_APPROVAL'
+            && task.approvalStatus === 'pending'
+            && task.requiresApproval === 1
+            && task.expiresAt > now
+            && approval?.approvalId === approvalId
+            && approval.taskId === taskId
+            && approval.decision === approvalDecision
+            && approval.actor === 'owner'
+            && Boolean(audit);
+
+          if (eligible) {
+            task.state = state;
+            task.approvalStatus = approvalStatus;
+            changes.push(1);
+          } else {
+            changes.push(0);
+          }
+          continue;
+        }
+
         throw new Error('unexpected_fake_statement');
       }
       return changes.map((count) => ({
