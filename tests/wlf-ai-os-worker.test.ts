@@ -659,10 +659,6 @@ testCase('MCP endpoint publishes only a small, typed Neuralese toolbox with no a
   const response = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        accept: 'application/json, text/event-stream',
-      },
       headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
     }),
