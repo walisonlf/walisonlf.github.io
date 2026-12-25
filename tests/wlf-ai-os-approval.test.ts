@@ -7,8 +7,7 @@ const OWNER_EMAIL = 'owner@example.com';
 const NOW = Date.parse('2026-12-24T12:00:00.000Z');
 const TASK_ID = '3d594650-4f31-4a8a-87b5-b7fe8a6b8171';
 
-/** @param {string} email */
-function accessAs(email) {
+function accessAs(email: string) {
   return { getIdentity: async () => ({ email }) };
 }
 function pendingTask(overrides = {}) {
