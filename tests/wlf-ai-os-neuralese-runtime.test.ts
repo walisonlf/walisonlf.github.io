@@ -6,8 +6,8 @@ import { interpretNeuraleseHistory } from '../wlf-ai-os/neuralese-runtime.mjs';
 const TASK_A = '3d594650-4f31-4a8a-87b5-b7fe8a6b8171';
 const TASK_B = '4d594650-4f31-4a8a-87b5-b7fe8a6b8172';
 
-function chain(events) {
-  let previousHash = null;
+function chain(events: Array<{taskId?: string; event: string; actor: string; decision: string; reasonCode: string; at?: string}>) {
+  let previousHash: string | null = null;
   return events.map((event, index) => {
     const record = createAuditRecord({
       taskId: event.taskId ?? TASK_A,
@@ -34,8 +34,8 @@ test('runtime: TASK.PLANNED produz READY sem alegar execução observada', () =>
   assert.equal(result.readOnly, true);
   assert.equal(result.executionStarted, false);
   assert.equal(result.taskCount, 1);
-  assert.equal(result.tasks[0].state, 'READY');
-  assert.equal(result.tasks[0].execution.status, 'not_observed');
+  assert.equal(result.tasks[0]!.state, 'READY');
+  assert.equal(result.tasks[0]!.execution.status, 'not_observed');
   assert.equal(result.executionObservedCount, 0);
   assert.equal(Object.isFrozen(result.tasks[0]), true);
 });
@@ -48,9 +48,9 @@ test('runtime: aprovação humana válida move WAITING_APPROVAL para READY', () 
   const result = interpretNeuraleseHistory(records);
 
   assert.equal(result.valid, true);
-  assert.equal(result.tasks[0].state, 'READY');
-  assert.equal(result.tasks[0].approvalStatus, 'approved');
-  assert.equal(result.tasks[0].eventCount, 2);
+  assert.equal(result.tasks[0]!.state, 'READY');
+  assert.equal(result.tasks[0]!.approvalStatus, 'approved');
+  assert.equal(result.tasks[0]!.eventCount, 2);
   assert.equal(result.executionStarted, false);
 });
 
@@ -62,8 +62,8 @@ test('runtime: rejeição humana move WAITING_APPROVAL para BLOCKED', () => {
   const result = interpretNeuraleseHistory(records);
 
   assert.equal(result.valid, true);
-  assert.equal(result.tasks[0].state, 'BLOCKED');
-  assert.equal(result.tasks[0].approvalStatus, 'rejected');
+  assert.equal(result.tasks[0]!.state, 'BLOCKED');
+  assert.equal(result.tasks[0]!.approvalStatus, 'rejected');
 });
 
 test('runtime: eventos de execução só são interpretados após READY e com ator system', () => {
@@ -75,9 +75,9 @@ test('runtime: eventos de execução só são interpretados após READY e com at
   const result = interpretNeuraleseHistory(records);
 
   assert.equal(result.valid, true);
-  assert.equal(result.tasks[0].state, 'SUCCEEDED');
-  assert.equal(result.tasks[0].execution.status, 'succeeded');
-  assert.equal(result.tasks[0].executionObserved, true);
+  assert.equal(result.tasks[0]!.state, 'SUCCEEDED');
+  assert.equal(result.tasks[0]!.execution.status, 'succeeded');
+  assert.equal(result.tasks[0]!.executionObserved, true);
   assert.equal(result.executionObservedCount, 1);
   assert.equal(result.executionStarted, false);
 });
@@ -103,8 +103,8 @@ test('runtime: falha de execução registrada só é aceita após STARTED', () =
   const result = interpretNeuraleseHistory(records);
 
   assert.equal(result.valid, true);
-  assert.equal(result.tasks[0].state, 'FAILED');
-  assert.equal(result.tasks[0].execution.status, 'failed');
+  assert.equal(result.tasks[0]!.state, 'FAILED');
+  assert.equal(result.tasks[0]!.execution.status, 'failed');
   assert.equal(result.executionObservedCount, 1);
 });
 
