@@ -92,7 +92,7 @@ test('public smoke: retries a transient network error with fresh request options
 test('public smoke: validates concurrency and retry configuration', async () => {
   await assert.rejects(mapWithConcurrency([], 0, async () => null), /invalid_concurrency_limit/);
   await assert.rejects(mapWithConcurrency([], 1.5, async () => null), /invalid_concurrency_limit/);
-  await assert.rejects(mapWithConcurrency([], 2, null), /invalid_mapper/);
+  await assert.rejects(mapWithConcurrency([1], 2, null as unknown as (item: number, index: number) => number), /invalid_mapper/);
   await assert.rejects(
     fetchWithRetry('https://site.example.test/', {}, { attempts: 0 }),
     /invalid_retry_configuration/,
