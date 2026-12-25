@@ -315,3 +315,34 @@ testCase('executive snapshot consolidates only fresh local module outputs withou
   assert.match(js, /Consolidação concluída/);
   assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
 });
+
+
+testCase('private dashboard exposes fail-closed health and agent diagnostics without unsafe DOM injection', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+
+  for (const id of [
+    'health-summary', 'health-worker', 'health-queue', 'health-database',
+    'health-radar', 'health-model', 'health-external', 'health-agents',
+    'health-approvals', 'agent-count', 'agent-grid', 'agent-summary',
+  ]) assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
+
+  assert.match(js, /async function loadHealth\(\)/);
+  assert.match(js, /async function loadAgents\(\)/);
+  assert.match(js, /fetch\('\/api\/health'/);
+  assert.match(js, /fetch\('\/api\/agents'/);
+  assert.match(js, /document\.createDocumentFragment\(\)/);
+  assert.match(js, /textContent = agent\.purpose/);
+  assert.match(js, /Estado desconhecido/);
+  assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage|document\.cookie/i);
+
+  for (const initializer of [
+    'setupSalesQualification', 'setupGrowthCalculator',
+    'setupRecurringForecast', 'setupOperatingSimulator', 'setupExecutiveSnapshot',
+    'loadSession', 'loadHealth', 'loadAgents',
+  ]) {
+    const calls = js.match(new RegExp('\\b' + initializer + '\\(\\);', 'g')) ?? [];
+    assert.equal(calls.length, 1, initializer + ' must be initialized exactly once');
+  }
+});

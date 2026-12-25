@@ -79,6 +79,9 @@ jobs:
       - name: Executar testes
         run: npm run test
 
+      - name: Verificar sincronização do bundle do painel administrativo
+        run: npm run wlf-ai-os:check-ui
+
       - name: Validar migrações, constraints e auditoria no D1 local real
         run: npm run wlf-ai-os:d1:local:smoke
 
