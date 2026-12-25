@@ -7,6 +7,7 @@ import { createD1ApprovalStorage } from './d1-approval-storage.mjs';
 import { createD1QueueStorage } from './d1-queue-storage.mjs';
 import { enqueueNeuraleseTask } from './neuralese-queue.mjs';
 import { inspectD1NeuraleseRuntime } from './d1-neuralese-runtime.mjs';
+import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
 
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
@@ -115,22 +116,23 @@ async function readLimitedTextBody(request, maxBytes) {
   }
 }
 
-function taskSnapshotResponse(snapshot) {
-  if (!snapshot.valid) {
+async function inspectTaskStore(db) {
+  const snapshot = await inspectD1NeuraleseRuntime(db, { maxRecords: 10_000 });
+  if (!snapshot.valid) return { snapshot, metadata: null };
+  const metadata = await inspectD1TaskMetadata(db, snapshot.runtime);
+  return { snapshot, metadata };
+}
+
+function taskSnapshotResponse(snapshot, metadata) {
+  if (!snapshot.valid || !metadata?.valid) {
     return jsonResponse({
-      status: snapshot.status,
+      status: snapshot.status === 'invalid' || metadata?.status === 'invalid' ? 'invalid' : 'unavailable',
       valid: false,
       readOnly: true,
       executionStarted: false,
       taskCount: null,
       tasks: [],
-      audit: snapshot.audit ? {
-        status: snapshot.audit.status,
-        recordCount: snapshot.audit.recordCount,
-        headVersion: snapshot.audit.headVersion,
-        headHashMatches: snapshot.audit.headHashMatches,
-      } : null,
-      errors: snapshot.errors,
+      errors: snapshot.errors?.length ? snapshot.errors : (metadata?.errors ?? ['task_snapshot_unavailable']),
     }, 503);
   }
 
@@ -140,7 +142,7 @@ function taskSnapshotResponse(snapshot) {
     source: 'd1_read_only_snapshot',
     readOnly: true,
     executionStarted: false,
-    taskCount: snapshot.taskCount,
+    taskCount: metadata.taskCount,
     executionObservedCount: snapshot.runtime.executionObservedCount,
     reviewRequiredCount: snapshot.runtime.reviewRequiredCount,
     audit: {
@@ -150,10 +152,15 @@ function taskSnapshotResponse(snapshot) {
       headHashMatches: snapshot.audit.headHashMatches,
       totalRecords: snapshot.totalRecords,
     },
-    tasks: snapshot.tasks.map((task) => ({
+    tasks: metadata.tasks.map((task) => ({
       taskId: task.taskId,
+      action: task.action,
+      risk: task.risk,
       state: task.state,
       approvalStatus: task.approvalStatus,
+      requiresApproval: task.requiresApproval,
+      payloadRef: task.payloadRef,
+      evidence: task.evidence,
       execution: task.execution,
       executionObserved: task.executionObserved,
       reviewRequired: task.reviewRequired,
@@ -161,11 +168,12 @@ function taskSnapshotResponse(snapshot) {
       lastEvent: task.lastEvent,
       lastEventAt: task.lastEventAt,
       eventCount: task.eventCount,
+      createdAt: task.createdAt,
+      expiresAt: task.expiresAt,
     })),
     errors: [],
   });
 }
-
 /**
  * Every request is authenticated before any UI or API response is returned.
  * Do not configure Workers Static Assets here: Cloudflare's internal asset
@@ -231,9 +239,9 @@ export default {
 
     if (url.pathname === '/api/tasks' && request.method === 'GET') {
       if (!env?.DB) return databaseNotProvisioned();
-      let snapshot;
+      let store;
       try {
-        snapshot = await inspectD1NeuraleseRuntime(env.DB, { maxRecords: 10_000 });
+        store = await inspectTaskStore(env.DB);
       } catch {
         return jsonResponse({
           error: 'task_snapshot_unavailable',
@@ -243,7 +251,7 @@ export default {
           tasks: [],
         }, 503);
       }
-      return taskSnapshotResponse(snapshot);
+      return taskSnapshotResponse(store.snapshot, store.metadata);
     }
 
     if (url.pathname === '/api/tasks' && request.method === 'POST') {
@@ -256,16 +264,16 @@ export default {
       }
       if (!env?.DB) return databaseNotProvisioned();
 
-      let snapshot;
+      let store;
       try {
-        snapshot = await inspectD1NeuraleseRuntime(env.DB, { maxRecords: 10_000 });
+        store = await inspectTaskStore(env.DB);
       } catch {
-        return jsonResponse({ error: 'audit_integrity_unavailable' }, 503);
+        return jsonResponse({ error: 'task_store_integrity_unavailable' }, 503);
       }
-      if (!snapshot.valid) {
+      if (!store.snapshot.valid || !store.metadata?.valid) {
         return jsonResponse({
-          error: 'audit_integrity_unavailable',
-          status: snapshot.status,
+          error: 'task_store_integrity_unavailable',
+          status: store.snapshot.status,
           readOnly: true,
           executionStarted: false,
         }, 503);
@@ -298,16 +306,16 @@ export default {
       }
       if (!env?.DB) return databaseNotProvisioned();
 
-      let snapshot;
+      let store;
       try {
-        snapshot = await inspectD1NeuraleseRuntime(env.DB, { maxRecords: 10_000 });
+        store = await inspectTaskStore(env.DB);
       } catch {
-        return jsonResponse({ error: 'audit_integrity_unavailable' }, 503);
+        return jsonResponse({ error: 'task_store_integrity_unavailable' }, 503);
       }
-      if (!snapshot.valid) {
+      if (!store.snapshot.valid || !store.metadata?.valid) {
         return jsonResponse({
-          error: 'audit_integrity_unavailable',
-          status: snapshot.status,
+          error: 'task_store_integrity_unavailable',
+          status: store.snapshot.status,
           readOnly: true,
           executionStarted: false,
         }, 503);
