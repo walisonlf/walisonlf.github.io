@@ -52,6 +52,25 @@ async function mcpToolCall(name, args, id) {
   return JSON.parse(result.content[0].text);
 }
 
+async function mcpInitialize(id) {
+  const result = await mcpCall('initialize', {
+    protocolVersion: '2025-11-25',
+    capabilities: {},
+    clientInfo: { name: 'wlf-ai-os-smoke', version: '1.0.0' },
+  }, id);
+  assert.equal(typeof result.protocolVersion, 'string');
+  assert.ok(result.capabilities);
+  const notification = await fetch(origin + '/__test/mcp', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
+  });
+  assert.equal(notification.status, 202);
+}
+
 function neuraleseTaskSource(idempotencyKey) {
   return [
     'NEURALESE/1',
@@ -251,6 +270,7 @@ try {
   const stateAfterSnapshotReads = await request('/__test/state');
   assert.deepEqual(stateAfterSnapshotReads.body, state.body, 'read-only snapshot inspection must not mutate D1 state');
 
+  await mcpInitialize(100);
   const mcpTools = await mcpCall('tools/list', undefined, 101);
   const mcpToolNames = mcpTools.tools.map((tool) => tool.name);
   assert.deepEqual(mcpToolNames, [
