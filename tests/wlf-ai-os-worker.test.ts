@@ -87,6 +87,23 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.integrations.queue, 'not_connected');
   assert.equal(body.integrations.model, 'not_enabled');
   assert.equal(body.externalActionsEnabled, false);
+  assert.equal(body.agents.registered, 9);
+  assert.equal(body.agents.executing, false);
+  assert.equal(body.agents.canApprove, false);
+});
+
+testCase('agents API exposes the deterministic registry without execution or approval rights', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agents'), ownerEnv(), ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.agents.length, 9);
+  assert.ok(body.agents.some((agent) => agent.id === 'central'));
+  assert.ok(body.agents.some((agent) => agent.id === 'radar'));
+  assert.ok(body.agents.some((agent) => agent.id === 'audit'));
+  assert.ok(body.agents.every((agent) => agent.status === 'registered_not_running'));
+  assert.ok(body.agents.every((agent) => agent.mayApprove === false));
 });
 
 testCase('admin worker restricts methods and missing routes', async () => {

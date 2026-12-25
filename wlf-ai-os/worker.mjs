@@ -1,5 +1,6 @@
 import { resolveOwnerPrincipal } from './auth.mjs';
 import { ADMIN_UI } from './ui.mjs';
+import { AGENT_REGISTRY } from './policy.mjs';
 
 const SECURITY_HEADERS = Object.freeze({
   'Cache-Control': 'private, no-store, max-age=0',
@@ -61,6 +62,18 @@ export default {
       });
     }
 
+    if (url.pathname === '/api/agents') {
+      return jsonResponse({
+        agents: AGENT_REGISTRY.map((agent) => ({
+          id: agent.id,
+          name: agent.name,
+          purpose: agent.purpose,
+          mayApprove: agent.mayApprove,
+          status: 'registered_not_running',
+        })),
+      });
+    }
+
     if (url.pathname === '/api/health') {
       return jsonResponse({
         status: 'shell_ready',
@@ -69,6 +82,11 @@ export default {
           database: 'not_provisioned',
           radar: 'read_only_not_connected',
           model: 'not_enabled',
+        },
+        agents: {
+          registered: AGENT_REGISTRY.length,
+          executing: false,
+          canApprove: AGENT_REGISTRY.some((agent) => agent.mayApprove),
         },
         externalActionsEnabled: false,
       });
