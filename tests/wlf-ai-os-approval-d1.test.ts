@@ -321,3 +321,39 @@ test('D1 approval: expired task and caller-forged fields are rejected', async ()
   assert.equal(db.approvals.size, 0);
   assert.equal(db.auditRecords.length, 0);
 });
+
+
+test('D1 approval: fails closed when Access identity lookup throws', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A);
+  const storage = createD1ApprovalStorage(db);
+  const brokenAccess = { getIdentity: async () => { throw new Error('access_unavailable'); } };
+  const result = await storage.decideTask(
+    { taskId: TASK_A, decision: 'approve' },
+    brokenAccess,
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'BLOCKED');
+  assert.ok('reason' in result);
+  assert.equal(result.reason, 'approval_must_come_from_human_owner');
+  assert.equal(db.lookups, 0);
+  assert.equal(db.approvals.size, 0);
+  assert.equal(db.auditRecords.length, 0);
+});
+
+test('D1 approval: verifies the complete audit chain for owner rejection', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A);
+  const storage = createD1ApprovalStorage(db);
+  const result = await storage.decideTask(
+    { taskId: TASK_A, decision: 'reject' },
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'BLOCKED');
+  assert.equal(result.executionStarted, false);
+  assert.equal(db.auditRecords[0]?.actor, 'owner');
+  assert.equal(verifyAuditChain(db.auditRecords).valid, true);
+});
