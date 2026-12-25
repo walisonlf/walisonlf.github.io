@@ -35,11 +35,16 @@ type Audit = {
 };
 
 class Statement {
-  constructor(
-    public db: FakeD1ApprovalDatabase,
-    public sql: string,
-    public values: SqlValue[] = [],
-  ) {}
+  db: FakeD1ApprovalDatabase;
+  sql: string;
+  values: SqlValue[];
+
+  constructor(db: FakeD1ApprovalDatabase, sql: string, values: SqlValue[] = []) {
+    this.db = db;
+    this.sql = sql;
+    this.values = values;
+  }
+
   bind(...values: SqlValue[]) {
     return new Statement(this.db, this.sql, values);
   }
