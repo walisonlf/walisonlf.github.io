@@ -4,12 +4,13 @@
 
 ## Capacidades
 
-O módulo wlf-ai-os/growth-engine.mjs fornece três operações puras:
+O módulo wlf-ai-os/growth-engine.mjs fornece cinco operações puras:
 
 1. buildRevenuePlan: converte uma meta de receita mensal em gap financeiro, clientes adicionais, leads, leads qualificados, propostas, vitórias esperadas, ritmo semanal e capacidade de entrega.
 2. forecastRecurringRevenue: projeta MRR mês a mês usando churn e novas vendas mensais constantes, explicitamente tratados como premissas.
 3. scoreSalesOpportunity: calcula uma pontuação comercial explicável com pesos publicados e indica a próxima informação que precisa ser validada.
 4. simulateOperatingCash: estima o saldo operacional, a reserva de caixa para tributos, o ponto de equilíbrio e a receita necessária para cobrir uma retirada-alvo com taxas informadas pelo proprietário.
+5. compareFunnelCoverage: compara contagens agregadas atuais de leads, qualificados e propostas com o volume exigido pelo plano, sem somar etapas ou converter notas em probabilidades.
 
 O protocolo roteia build_revenue_plan, forecast_recurring_revenue e simulate_operating_cash para Finance; prioritize_sales_opportunity vai para Sales. São cálculos e preparação interna; não existe integração externa ou efeito comercial.
 
@@ -21,6 +22,7 @@ A Central administrativa inclui três simuladores financeiros e um módulo local
 - Projeção de MRR: mostra a evolução mês a mês, aplicando churn ao MRR existente e adicionando o novo MRR recorrente informado para cada mês.
 - Resultado e ponto de equilíbrio: estima custos variáveis, reserva tributária informada, saldo antes/depois da retirada-alvo e receita necessária para cobrir custos fixos + retirada.
 - Qualificação comercial: calcula nota ponderada, faixa de triagem, critério mais fraco e próxima ação sugerida. Referências HTTPS são apenas anexadas e não verificadas.
+- Cobertura do funil: recebe somente quantidades agregadas, preenchidas pelo proprietário, e mostra cobertura e lacunas de leads, qualificados e propostas em relação ao plano de receita.
 
 O simulador operacional considera a retirada como meta de saque, não como despesa da operação. A receita de equilíbrio operacional cobre apenas os custos fixos; a receita para cobrir a retirada-alvo soma os custos fixos e a retirada antes de dividir pela taxa restante após custos variáveis e reserva informada. A reserva tributária é exclusivamente uma premissa de planejamento, não cálculo do tributo devido.
 
@@ -77,3 +79,12 @@ A interface não consulta URLs, não salva leads, não chama CRM e não envia me
 ## Próxima etapa operacional
 
 Quando o preview estiver autorizado e protegido, o painel poderá exibir indicadores derivados de entradas fornecidas pelo proprietário. Até lá, o código e os testes permanecem na branch de desenvolvimento, sem publicação ou operação financeira real.
+
+
+## Integração de cobertura comercial
+
+A função \`compareFunnelCoverage\` compara, por etapa, os volumes atuais informados manualmente com os volumes requeridos pelo \`buildRevenuePlan\`. Os campos agregados são: leads em aberto, oportunidades qualificadas e propostas enviadas. Cada valor representa o estoque daquela etapa e **não deve ser somado** a outras etapas.
+
+O retorno apresenta quantidade disponível, quantidade necessária, lacuna, percentual de cobertura e estado por etapa. Quando a meta de receita já foi alcançada, as etapas ficam como não exigidas. Contagens acima da necessidade podem mostrar cobertura superior a 100%, sem significar vendas futuras.
+
+A nota individual do Sales Intelligence permanece uma ferramenta de triagem qualitativa; ela não alimenta conversões, cobertura, taxa de fechamento ou projeção. O motor não calcula probabilidade de fechamento. Todos os campos são opcionais? Não: as três contagens começam em zero e precisam ser confirmadas ou alteradas pelo responsável. Os números são processados localmente, sem persistência, identificação de clientes, CRM ou envio a APIs.

@@ -157,6 +157,63 @@ export function buildRevenuePlan(input) {
   });
 }
 
+
+const PIPELINE_STAGE_KEYS = Object.freeze(['leads', 'qualifiedLeads', 'proposals']);
+
+/**
+ * Compares manually supplied aggregate pipeline counts with the funnel
+ * quantities required by a revenue plan. Counts are stage-specific, not
+ * additive, and do not estimate close probability or use opportunity scores.
+ *
+ * @param {{requiredFunnel:{leads:number,qualifiedLeads:number,proposals:number},currentPipeline:{leads:number,qualifiedLeads:number,proposals:number}}} input
+ */
+export function compareFunnelCoverage(input) {
+  assertExactKeys(input, new Set(['requiredFunnel', 'currentPipeline']), ['requiredFunnel', 'currentPipeline'], 'invalid_funnel_coverage_input');
+  const stageKeys = new Set(PIPELINE_STAGE_KEYS);
+  assertExactKeys(input.requiredFunnel, stageKeys, PIPELINE_STAGE_KEYS, 'invalid_required_funnel');
+  assertExactKeys(input.currentPipeline, stageKeys, PIPELINE_STAGE_KEYS, 'invalid_current_pipeline');
+
+  const stages = {};
+  let requiredStages = 0;
+  let coveredStages = 0;
+
+  for (const key of PIPELINE_STAGE_KEYS) {
+    const required = finiteNumber(input.requiredFunnel[key], 'required_' + key, { min: 0, max: 1_000_000, integer: true });
+    const available = finiteNumber(input.currentPipeline[key], 'current_' + key, { min: 0, max: 1_000_000, integer: true });
+    const missing = Math.max(0, required - available);
+    const status = required === 0 ? 'not_required' : missing === 0 ? 'covered' : 'gap';
+    const coveragePercent = required === 0 ? 100 : Math.round((available / required) * 1000) / 10;
+
+    if (required > 0) requiredStages += 1;
+    if (status === 'covered') coveredStages += 1;
+
+    stages[key] = Object.freeze({
+      required,
+      available,
+      missing,
+      coveragePercent,
+      status,
+    });
+  }
+
+  const status = requiredStages === 0 ? 'target_already_met'
+    : coveredStages === requiredStages ? 'covered'
+      : coveredStages > 0 ? 'partial_gap' : 'gap';
+
+  return Object.freeze({
+    status,
+    stages: Object.freeze(stages),
+    assumptions: Object.freeze({
+      countsAreOwnerSupplied: true,
+      countsAreStageSpecific: true,
+      stagesMustNotBeSummed: true,
+      opportunityScoresDoNotAffectCoverage: true,
+      closeProbabilityIsNotEstimated: true,
+    }),
+    limitation: 'Cobertura compara quantidades agregadas atuais com quantidades requeridas por etapa. Não é previsão de fechamento; não soma estágios e não usa pontuações individuais.',
+  });
+}
+
 /**
  * Projects recurring revenue with monthly churn and new MRR held constant.
  * The model is intentionally simple and transparent; it is not a valuation.

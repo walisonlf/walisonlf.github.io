@@ -47,8 +47,11 @@ function setupGrowthCalculator(){
     const q2p=read('qualifiedToProposal')/100;
     const p2w=read('proposalToWon')/100;
     const days=read('planningHorizonDays');
-    const values=[target,current,ticket,margin,active,capacity,l2q,q2p,p2w,days];
-    if(values.some((value)=>!Number.isFinite(value))||target<=0||ticket<=0||current<0||margin<0||margin>1||active<0||capacity<0||!Number.isInteger(active)||!Number.isInteger(capacity)||l2q<=0||l2q>1||q2p<=0||q2p>1||p2w<=0||p2w>1||!Number.isInteger(days)||days<1||days>366){
+    const pipelineLeads=read('currentPipelineLeads');
+    const pipelineQualified=read('currentPipelineQualified');
+    const pipelineProposals=read('currentPipelineProposals');
+    const values=[target,current,ticket,margin,active,capacity,l2q,q2p,p2w,days,pipelineLeads,pipelineQualified,pipelineProposals];
+    if(values.some((value)=>!Number.isFinite(value))||target<=0||ticket<=0||current<0||margin<0||margin>1||active<0||capacity<0||!Number.isInteger(active)||!Number.isInteger(capacity)||l2q<=0||l2q>1||q2p<=0||q2p>1||p2w<=0||p2w>1||!Number.isInteger(days)||days<1||days>366||[pipelineLeads,pipelineQualified,pipelineProposals].some(value=>!Number.isSafeInteger(value)||value<0||value>1000000)){
       feedback.textContent='Revise os valores: percentuais devem ficar acima de 0% e até 100%; clientes e prazo devem ser números válidos.';
       results.hidden=true;
       return;
@@ -69,6 +72,29 @@ function setupGrowthCalculator(){
     show('growth-projected',money.format(current+wins*ticket));
     show('growth-contribution',money.format(gap*margin));
     show('growth-capacity-result',String(slots)+' vagas disponíveis');
+    const coverageStages=[
+      {key:'leads',available:pipelineLeads,required:leads,label:'leads',ids:['growth-coverage-leads','growth-coverage-leads-note']},
+      {key:'qualifiedLeads',available:pipelineQualified,required:qualified,label:'qualificados',ids:['growth-coverage-qualified','growth-coverage-qualified-note']},
+      {key:'proposals',available:pipelineProposals,required:proposals,label:'propostas',ids:['growth-coverage-proposals','growth-coverage-proposals-note']},
+    ];
+    const coverageGaps=[];
+    let requiredStages=0;
+    let coveredStages=0;
+    for(const stage of coverageStages){
+      const missing=Math.max(0,stage.required-stage.available);
+      const pct=stage.required===0?100:Math.round((stage.available/stage.required)*1000)/10;
+      if(stage.required>0)requiredStages+=1;
+      if(stage.required===0||missing===0)coveredStages+=1;
+      show(stage.ids[0],stage.available+' / '+stage.required);
+      show(stage.ids[1],stage.required===0?'Não exigido pela meta':pct.toLocaleString('pt-BR')+'% coberto · '+missing+' faltando');
+      if(missing>0)coverageGaps.push(missing+' '+stage.label);
+    }
+    const coverageStatus=document.querySelector('#growth-coverage-status');
+    if(coverageStatus){
+      if(requiredStages===0)coverageStatus.textContent='A receita atual já alcança a meta. As etapas de aquisição não são exigidas neste cenário.';
+      else if(coverageGaps.length===0)coverageStatus.textContent='Cobertura quantitativa integral nas três etapas, conforme as contagens informadas. Isso não garante conversão nem fechamento.';
+      else coverageStatus.textContent='Lacunas de cobertura: '+coverageGaps.join(', ')+'. Revise a geração e o avanço do funil antes de assumir que a meta está coberta.';
+    }
     const warning=document.querySelector('#growth-warning');
     if(capacityGap>0){
       warning.textContent='Atenção: faltam '+capacityGap+' vagas de atendimento para comportar todos os novos clientes do cenário. Ajuste capacidade, prazo ou meta antes de acelerar vendas.';

@@ -5,6 +5,7 @@ import {
   forecastRecurringRevenue,
   simulateOperatingCash,
   scoreSalesOpportunity,
+  compareFunnelCoverage,
 } from '../wlf-ai-os/growth-engine.mjs';
 import { planTask } from '../wlf-ai-os/orchestrator.mjs';
 
@@ -235,4 +236,44 @@ test('growth engine: Neuralese routes revenue planning to Finance and sales tria
   assert.equal(sales.agent, 'sales');
   assert.equal(revenue.executionStarted, false);
   assert.equal(sales.executionStarted, false);
+});
+
+
+test('growth engine: compares aggregate funnel coverage without turning scores into close probabilities', () => {
+  const result = compareFunnelCoverage({
+    requiredFunnel: { leads: 192, qualifiedLeads: 96, proposals: 48 },
+    currentPipeline: { leads: 200, qualifiedLeads: 80, proposals: 20 },
+  });
+
+  assert.equal(result.status, 'partial_gap');
+  assert.deepEqual(result.stages.leads, {
+    required: 192, available: 200, missing: 0, coveragePercent: 104.2, status: 'covered',
+  });
+  assert.deepEqual(result.stages.qualifiedLeads, {
+    required: 96, available: 80, missing: 16, coveragePercent: 83.3, status: 'gap',
+  });
+  assert.deepEqual(result.stages.proposals, {
+    required: 48, available: 20, missing: 28, coveragePercent: 41.7, status: 'gap',
+  });
+  assert.equal(result.assumptions.opportunityScoresDoNotAffectCoverage, true);
+  assert.equal(result.assumptions.closeProbabilityIsNotEstimated, true);
+});
+
+test('growth engine: marks funnel stages not required when the revenue target is already met', () => {
+  const result = compareFunnelCoverage({
+    requiredFunnel: { leads: 0, qualifiedLeads: 0, proposals: 0 },
+    currentPipeline: { leads: 7, qualifiedLeads: 3, proposals: 1 },
+  });
+  assert.equal(result.status, 'target_already_met');
+  assert.ok(Object.values(result.stages).every((stage) => stage.status === 'not_required'));
+});
+
+test('growth engine: rejects malformed aggregate funnel counts', () => {
+  const valid = {
+    requiredFunnel: { leads: 10, qualifiedLeads: 5, proposals: 2 },
+    currentPipeline: { leads: 4, qualifiedLeads: 2, proposals: 1 },
+  };
+  assert.throws(() => compareFunnelCoverage({ ...valid, currentPipeline: { ...valid.currentPipeline, proposals: 1.5 } }));
+  assert.throws(() => compareFunnelCoverage({ ...valid, requiredFunnel: { ...valid.requiredFunnel, leads: -1 } }));
+  assert.throws(() => compareFunnelCoverage({ ...valid, currentPipeline: { ...valid.currentPipeline, customerNames: [] } }));
 });

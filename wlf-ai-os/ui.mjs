@@ -95,6 +95,24 @@ const dashboardHtml = `<!doctype html>
             <label for="growth-horizon">Prazo do plano (dias)</label>
             <input id="growth-horizon" name="planningHorizonDays" type="number" min="1" max="366" step="1" value="90" required>
           </div>
+          <div class="pipeline-inputs">
+            <div class="pipeline-inputs-heading">
+              <p class="eyebrow">COBERTURA DO FUNIL ATUAL</p>
+              <p>Informe somente quantidades agregadas por etapa, sem nomes ou dados de clientes. Cada campo representa a contagem daquela etapa; não some os estágios.</p>
+            </div>
+            <div class="form-group">
+              <label for="growth-pipeline-leads">Leads em aberto</label>
+              <input id="growth-pipeline-leads" name="currentPipelineLeads" type="number" min="0" max="1000000" step="1" value="0" required>
+            </div>
+            <div class="form-group">
+              <label for="growth-pipeline-qualified">Oportunidades qualificadas</label>
+              <input id="growth-pipeline-qualified" name="currentPipelineQualified" type="number" min="0" max="1000000" step="1" value="0" required>
+            </div>
+            <div class="form-group">
+              <label for="growth-pipeline-proposals">Propostas enviadas</label>
+              <input id="growth-pipeline-proposals" name="currentPipelineProposals" type="number" min="0" max="1000000" step="1" value="0" required>
+            </div>
+          </div>
           <div class="growth-actions">
             <button type="submit" class="primary-action">Calcular plano de crescimento</button>
             <button type="reset" class="secondary-action">Limpar campos</button>
@@ -114,6 +132,19 @@ const dashboardHtml = `<!doctype html>
             <div><span>Contribuição estimada sobre o incremento</span><strong id="growth-contribution">—</strong></div>
             <div><span>Capacidade disponível</span><strong id="growth-capacity-result">—</strong></div>
           </div>
+          <section class="pipeline-coverage" aria-labelledby="growth-coverage-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">PLANO × PIPELINE</p><h3 id="growth-coverage-title">Cobertura comercial da meta</h3></div>
+              <span class="registered-count">Contagem local · sem probabilidade</span>
+            </div>
+            <div class="growth-kpis coverage-kpis">
+              <article class="growth-kpi"><span>Leads · atual / necessário</span><strong id="growth-coverage-leads">—</strong><small id="growth-coverage-leads-note">—</small></article>
+              <article class="growth-kpi"><span>Qualificados · atual / necessário</span><strong id="growth-coverage-qualified">—</strong><small id="growth-coverage-qualified-note">—</small></article>
+              <article class="growth-kpi"><span>Propostas · atual / necessário</span><strong id="growth-coverage-proposals">—</strong><small id="growth-coverage-proposals-note">—</small></article>
+            </div>
+            <p class="growth-warning" id="growth-coverage-status" role="status"></p>
+            <p class="growth-disclaimer">A cobertura compara volumes agregados informados com quantidades exigidas pelas premissas do plano. As etapas são contagens independentes e não devem ser somadas. A nota do Sales Intelligence não altera conversões, cobertura ou previsão; nenhum fechamento é estimado.</p>
+          </section>
           <p class="growth-warning" id="growth-warning"></p>
           <p class="growth-disclaimer">Cenário matemático baseado somente nos números informados. Não é previsão de vendas, lucro líquido, renda pessoal ou promessa de resultado. Valide custos, tributos, inadimplência, churn e capacidade antes de tomar decisões.</p>
         </div>
@@ -168,7 +199,7 @@ const dashboardHtml = `<!doctype html>
             <div><p class="eyebrow">SALES INTELLIGENCE</p><h3 id="sales-title">Qualificação e prioridade comercial</h3></div>
             <span class="registered-count">Triagem local · sem CRM</span>
           </div>
-          <p class="growth-intro">Avalie oportunidades com critérios explícitos. A pontuação organiza a próxima pergunta comercial, mas não representa probabilidade de fechamento nem comprova as informações.</p>
+          <p class="growth-intro">Avalie oportunidades com critérios explícitos. A pontuação organiza a próxima pergunta comercial, mas não representa probabilidade de fechamento nem comprova as informações. A nota individual é independente da cobertura agregada do funil e nunca é convertida em taxa de fechamento.</p>
           <form id="sales-form" class="growth-form" novalidate>
             <div class="form-group"><label for="sales-fit">Aderência aos serviços WLF (0–5)</label><select id="sales-fit" name="fit" required><option value="">Selecione</option><option value="0">0 · Nenhuma</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Muito alta</option></select></div>
             <div class="form-group"><label for="sales-pain">Intensidade do problema (0–5)</label><select id="sales-pain" name="pain" required><option value="">Selecione</option><option value="0">0 · Não identificado</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Muito alta</option></select></div>
@@ -353,6 +384,18 @@ footer{padding-top:24px;color:#788da9;font-size:11px;text-align:center}
 .sales-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sales-kpis .growth-kpi strong{font-size:18px}
 @media(max-width:700px){.sales-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.pipeline-inputs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:15px;border:1px solid #314762;border-radius:11px;background:#0b1a2d}
+.pipeline-inputs-heading{grid-column:1/-1}
+.pipeline-inputs-heading p:last-child{margin:5px 0 0;color:#9fb2c9;font-size:11px;line-height:1.55}
+.pipeline-inputs .form-group{min-width:0}
+.pipeline-coverage{margin-top:22px;padding-top:20px;border-top:1px solid #2c425e}
+.pipeline-coverage h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.coverage-kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.coverage-kpis .growth-kpi strong{font-size:20px}
+.coverage-kpis .growth-kpi small{display:block;margin-top:6px;color:#aebed1;font-size:10px;line-height:1.5}
+@media(max-width:700px){.pipeline-inputs,.coverage-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pipeline-inputs{grid-template-columns:1fr}.pipeline-coverage .section-heading{align-items:flex-start;flex-direction:column}}
 
 .operating-panel{margin-top:28px;padding-top:25px;border-top:1px solid #2c425e}
 .operating-panel h3{margin:0;font-size:22px;letter-spacing:-.02em}

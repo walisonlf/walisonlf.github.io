@@ -92,3 +92,15 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
 .sales-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 .sales-kpis .growth-kpi strong{font-size:18px}
 @media(max-width:700px){.sales-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.pipeline-inputs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:15px;border:1px solid #314762;border-radius:11px;background:#0b1a2d}
+.pipeline-inputs-heading{grid-column:1/-1}
+.pipeline-inputs-heading p:last-child{margin:5px 0 0;color:#9fb2c9;font-size:11px;line-height:1.55}
+.pipeline-inputs .form-group{min-width:0}
+.pipeline-coverage{margin-top:22px;padding-top:20px;border-top:1px solid #2c425e}
+.pipeline-coverage h3{margin:0;font-size:20px;letter-spacing:-.02em}
+.coverage-kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.coverage-kpis .growth-kpi strong{font-size:20px}
+.coverage-kpis .growth-kpi small{display:block;margin-top:6px;color:#aebed1;font-size:10px;line-height:1.5}
+@media(max-width:700px){.pipeline-inputs,.coverage-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pipeline-inputs{grid-template-columns:1fr}.pipeline-coverage .section-heading{align-items:flex-start;flex-direction:column}}
