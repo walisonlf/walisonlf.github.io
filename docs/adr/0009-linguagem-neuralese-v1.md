@@ -1,6 +1,6 @@
 # ADR 0009 — Linguagem declarativa NEURALESE/1
 
-- **Status:** Proposta implementada em branch; depende de CI aprovada e merge.
+- **Status:** Aceita; implementada e integrada à `main` pela PR #334 (merge squash `18ea3431b94b0dc722c3b880bf05f471f33cd88a`).
 - **Data:** 2026-12-25
 - **Escopo:** parser, AST imutável e compilação para o planejador WLF-NX.
 
@@ -54,4 +54,4 @@ A WLF passa a ter uma primeira linguagem legível e determinística para especif
 
 ## Próxima etapa
 
-Evoluir um interpretador de estados/fluxos puramente determinístico e testável, ainda sem efeitos externos. Só depois de aprovar os contratos de segurança, idempotência e auditoria deve-se discutir qualquer executor.
+A próxima evolução é o interpretador read-only de histórico WLF-AUDIT proposto no ADR 0010. Ele deve reconstruir estados, nunca executar tarefas. Só depois de aprovar contratos adicionais de segurança, idempotência, recuperação e observabilidade será discutido qualquer executor.
