@@ -4,6 +4,7 @@ import { enqueueTask } from '../../wlf-ai-os/queue.mjs';
 import { inspectD1AuditSnapshot } from '../../wlf-ai-os/d1-audit-reader.mjs';
 import { inspectD1NeuraleseRuntime } from '../../wlf-ai-os/d1-neuralese-runtime.mjs';
 import { enqueueNeuraleseTask } from '../../wlf-ai-os/neuralese-queue.mjs';
+import { handleWlfMcpRequest } from '../../wlf-ai-os/mcp-server.mjs';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -19,6 +20,10 @@ function parseTaskId(url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === 'POST' && url.pathname === '/__test/mcp') {
+      return handleWlfMcpRequest(request, env);
+    }
+
     if (request.method === 'GET' && url.pathname === '/__test/health') {
       return json({ status: 'ready', database: Boolean(env.DB) });
     }
