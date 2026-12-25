@@ -69,9 +69,11 @@ function parseEvidence(value) {
     if (item.type === 'url') {
       let url;
       try { url = new URL(item.ref); } catch { return null; }
-      if (url.protocol !== 'https:' || url.username || url.password) return null;
+      if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) return null;
       host = url.host;
       reference = url.origin + url.pathname;
+    } else if (!/^wlf:\/\/[a-z0-9._~/-]{1,240}$/i.test(item.ref)) {
+      return null;
     }
 
     evidence.push(Object.freeze({
