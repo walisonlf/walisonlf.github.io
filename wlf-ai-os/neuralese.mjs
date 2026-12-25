@@ -5,7 +5,7 @@ const MAX_SOURCE_LENGTH = 16_384;
 const MAX_EVIDENCE_ITEMS = 10;
 const ID_PATTERN = /^[a-zA-Z0-9:._/-]{8,128}$/;
 const PAYLOAD_PATTERN = /^wlf:\/\/[a-z0-9._~/-]{1,240}$/i;
-const EVIDENCE_PATTERN = /^(?:wlf:\/\/[a-z0-9._~/-]{1,240}|https:\/\/[^\s]{1,500})$/i;
+const EVIDENCE_REFERENCE_PATTERN = /^wlf:\/\/[a-z0-9._~/-]{1,240}$/i;
 const DATETIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 const RISK_VALUES = new Set(['R0', 'R1', 'R2', 'R3']);
 const PRIORITY_VALUES = new Set(['P0', 'P1', 'P2', 'P3']);
@@ -111,8 +111,26 @@ export function parseNeuralese(source) {
         errors.push('too_many_evidence_items');
         continue;
       }
-      const [, type, ref, observedAt, sha256] = match;
-      if (!EVIDENCE_PATTERN.test(ref)) errors.push('invalid_evidence_reference');
+      const [, type, rawRef, observedAt, sha256] = match;
+      let ref = rawRef;
+      if (type === 'url') {
+        try {
+          const url = new URL(rawRef);
+          if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
+            errors.push('invalid_evidence_reference');
+          } else {
+            // Query strings and fragments may contain tracking data or signed
+            // credentials. They are not needed to identify a public source.
+            url.search = '';
+            url.hash = '';
+            ref = url.toString();
+          }
+        } catch {
+          errors.push('invalid_evidence_reference');
+        }
+      } else if (!EVIDENCE_REFERENCE_PATTERN.test(rawRef)) {
+        errors.push('invalid_evidence_reference');
+      }
       if (!isDateTime(observedAt)) errors.push('invalid_evidence_timestamp');
       const item = { type, ref, observedAt };
       if (sha256) item.sha256 = sha256.toLowerCase();
