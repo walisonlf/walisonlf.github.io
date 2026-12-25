@@ -256,7 +256,7 @@ footer{padding-top:24px;color:#788da9;font-size:11px;text-align:center}
 @media(max-width:560px){.growth-panel{padding:17px}.growth-form,.growth-summary{grid-template-columns:1fr}.growth-actions{align-items:stretch;flex-direction:column}.growth-actions button{width:100%}}
 
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.agent-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.shell{width:min(100% - 28px,1120px);padding-top:18px}.environment{font-size:8px}.hero{padding:48px 0 30px}.lead{font-size:15px}.grid,.agent-grid{grid-template-columns:1fr}.module{min-height:auto}.module p{min-height:auto}.bottom{align-items:flex-start;flex-direction:column}.section-heading{align-items:flex-start;flex-direction:column}}`;
+@media(max-width:560px){.shell{width:min(100% - 28px,1120px);padding-top:18px}.environment{font-size:8px}.hero{padding:48px 0 30px}.lead{font-size:15px}.grid,.agent-grid{grid-template-columns:1fr}.module{min-height:auto}.module p{min-height:auto}.bottom{align-items:flex-start;flex-direction:column}.section-heading{align-items:flex-start;flex-direction:column}}
 .forecast-panel{margin-top:28px;padding-top:25px;border-top:1px solid #2c425e}
 .forecast-panel h3{margin:0;font-size:22px;letter-spacing:-.02em}
 .mrr-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -268,6 +268,7 @@ footer{padding-top:24px;color:#788da9;font-size:11px;text-align:center}
 .forecast-table tbody tr:last-child td{border-bottom:0}
 .forecast-table td:last-child{color:#f2d28d;font-weight:750}
 @media(max-width:700px){.mrr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;
 
 const dashboardJs = `const statusElement=document.querySelector('#session-status');
 
