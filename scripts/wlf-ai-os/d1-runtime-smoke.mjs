@@ -93,7 +93,7 @@ try {
   const invalidNeuralese = await request('/__test/neuralese-queue', {
     method: 'POST',
     headers: { 'content-type': 'text/plain; charset=utf-8' },
-    body: neuraleseTaskSource('runtime:approval:invalid').replace('END', 'EXECUTE shell\\nEND'),
+    body: neuraleseTaskSource('runtime:approval:invalid').replace('END', 'EXECUTE shell\nEND'),
   });
   assert.equal(invalidNeuralese.status, 400);
   assert.equal(invalidNeuralese.body.state, 'BLOCKED');
