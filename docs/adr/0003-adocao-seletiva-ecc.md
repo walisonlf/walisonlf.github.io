@@ -1,6 +1,6 @@
 # ADR 0003 — Adoção seletiva de práticas ECC
 
-- **Status:** Proposto. Permanece Proposto enquanto o PR #315 estiver em draft ou aguardando revisão; passa a **Aceito** somente quando o PR for mesclado.
+- **Status:** Aceito (efetivo a partir do merge do PR #315). A aceitação não produz efeito antes de a decisão e seu conteúdo serem incorporados à `main`.
 - **Data:** 2026-12-25
 - **Decisores:** responsável pela WLF, com revisão técnica assistida.
 - **Escopo:** práticas de engenharia e governança aplicadas ao desenvolvimento do WLF AI OS e do repositório WLF.
