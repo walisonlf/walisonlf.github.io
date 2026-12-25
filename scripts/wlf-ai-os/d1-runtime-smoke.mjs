@@ -28,6 +28,19 @@ async function request(path, options) {
   return { status: response.status, body };
 }
 
+function neuraleseTaskSource(idempotencyKey) {
+  return [
+    'NEURALESE/1',
+    'TASK publish_content',
+    'IDEMPOTENCY ' + idempotencyKey,
+    'PAYLOAD wlf://test/payload',
+    'RISK R2',
+    'PRIORITY P2',
+    'EVIDENCE url https://example.test/source AT ' + new Date().toISOString(),
+    'END',
+  ].join('\\n');
+}
+
 try {
   runWrangler([
     'd1', 'migrations', 'apply', 'wlf-ai-os-runtime-test',
@@ -56,23 +69,36 @@ try {
   }
   assert.equal(ready, true, 'D1 runtime Worker did not become ready.\n' + logs);
 
-  const queued = await request('/__test/queue', {
+  const neuraleseSource = neuraleseTaskSource('runtime:approval:0001');
+  const queued = await request('/__test/neuralese-queue', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ idempotencyKey: 'runtime:approval:0001' }),
+    headers: { 'content-type': 'text/plain; charset=utf-8' },
+    body: neuraleseSource,
   });
   assert.equal(queued.status, 201);
   assert.equal(queued.body.state, 'WAITING_APPROVAL');
+  assert.equal(queued.body.languageVersion, 'NEURALESE/1');
+  assert.equal(queued.body.sourceValid, true);
   assert.equal(queued.body.executionStarted, false);
   const taskId = queued.body.taskId;
   assert.match(taskId, /^[0-9a-f-]{36}$/i);
 
-  const duplicate = await request('/__test/queue', {
+  const duplicate = await request('/__test/neuralese-queue', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ idempotencyKey: 'runtime:approval:0001' }),
+    headers: { 'content-type': 'text/plain; charset=utf-8' },
+    body: neuraleseSource,
   });
   assert.equal(duplicate.body.state, 'DUPLICATE');
+
+  const invalidNeuralese = await request('/__test/neuralese-queue', {
+    method: 'POST',
+    headers: { 'content-type': 'text/plain; charset=utf-8' },
+    body: neuraleseTaskSource('runtime:approval:invalid').replace('END', 'EXECUTE shell\\nEND'),
+  });
+  assert.equal(invalidNeuralese.status, 400);
+  assert.equal(invalidNeuralese.body.state, 'BLOCKED');
+  assert.equal(invalidNeuralese.body.reason, 'invalid_neuralese_source');
+  assert.equal(invalidNeuralese.body.executionStarted, false);
 
   const queuedForRejection = await request('/__test/queue', {
     method: 'POST',
@@ -196,7 +222,7 @@ try {
   const stateAfterSnapshotReads = await request('/__test/state');
   assert.deepEqual(stateAfterSnapshotReads.body, state.body, 'read-only snapshot inspection must not mutate D1 state');
 
-  console.log('WLF AI OS D1 runtime smoke: real D1 queue, concurrent idempotency, owner approval/rejection, non-owner denial, cryptographic audit verification and read-only Neuralese task reconstruction passed.');
+  console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 intake, persistent idempotency, owner approval/rejection, non-owner denial, cryptographic audit verification and read-only task reconstruction passed.');
 } catch (error) {
   console.error(error);
   if (logs) console.error(logs);
