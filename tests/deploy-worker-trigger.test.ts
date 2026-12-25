@@ -7,7 +7,10 @@ test('fiscal Worker deployment watches runtime inputs, not repository metadata o
   const match = workflow.match(/^    paths:\n((?:^      - .+\n)+)/m);
   assert.ok(match, 'push path filter must remain explicit');
 
-  const paths = [...match[1].matchAll(/^      - "([^"]+)"$/gm)].map((item) => item[1]);
+  const pathBlock = match?.[1] ?? '';
+  assert.ok(pathBlock.length > 0, 'push path filter must list at least one path');
+
+  const paths = [...pathBlock.matchAll(/^      - "([^"]+)"$/gm)].map((item) => item[1]);
   assert.deepEqual(paths, [
     'ia-proxy/**',
     'src/lib/nfe-xml.ts',
