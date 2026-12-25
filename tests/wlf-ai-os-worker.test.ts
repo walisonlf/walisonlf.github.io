@@ -280,3 +280,19 @@ testCase('private dashboard bridges operating cash assumptions into the growth r
   assert.match(js, /Valores copiados apenas nesta página/);
   assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
 });
+
+
+testCase('private dashboard transfers only explicitly assumed recurring MRR into the forecast locally', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /growth-recurring-share/);
+  assert.match(html, /growth-use-mrr-target/);
+  assert.match(html, /Não presumimos que todos os contratos serão recorrentes/);
+  assert.match(js, /estimatedNewMrrPerMonth/);
+  assert.match(js, /30\\.4375\\/days/);
+  assert.match(js, /mrr-new/);
+  assert.match(js, /Sem percentual recorrente informado/);
+  assert.match(js, /Novo MRR mensal copiado apenas nesta página/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
+});

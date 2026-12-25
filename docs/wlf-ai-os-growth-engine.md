@@ -19,7 +19,7 @@ O protocolo roteia build_revenue_plan, forecast_recurring_revenue, simulate_oper
 A Central administrativa inclui três simuladores financeiros e um módulo local de triagem comercial:
 
 - Plano de aquisição: converte meta, receita atual, ticket, conversões e capacidade em esforço comercial estimado.
-- Projeção de MRR: mostra a evolução mês a mês, aplicando churn ao MRR existente e adicionando o novo MRR recorrente informado para cada mês.
+- Projeção de MRR: mostra a evolução mês a mês, aplicando churn ao MRR existente e adicionando o novo MRR recorrente informado para cada mês. O plano de crescimento pode estimar o novo MRR mensal somente após o responsável informar o percentual de novos contratos recorrentes; um botão copia esse valor para a projeção sem preencher churn ou MRR atual.
 - Resultado e ponto de equilíbrio: estima custos variáveis, reserva tributária informada, saldo antes/depois da retirada-alvo e receita necessária para cobrir custos fixos + retirada. Um botão transfere a receita atual e a meta calculada para o plano de crescimento, localmente e por ação explícita do responsável.
 - Qualificação comercial: calcula nota ponderada, faixa de triagem, critério mais fraco e próxima ação sugerida. Referências HTTPS são apenas anexadas e não verificadas.
 - Cobertura do funil: recebe somente quantidades agregadas, preenchidas pelo proprietário, e mostra cobertura e lacunas de leads, qualificados e propostas em relação ao plano de receita.
@@ -93,3 +93,12 @@ A nota individual do Sales Intelligence permanece uma ferramenta de triagem qual
 ## Ponte entre caixa operacional e meta comercial
 
 Após calcular o resultado operacional, o botão de transferência copia a receita atual e a receita necessária para cobrir custos fixos, custos variáveis, reserva informada e retirada-alvo para os campos correspondentes do plano de crescimento. A ação é manual, ocorre somente no navegador e não recalcula automaticamente o plano. O responsável deve revisar ticket médio, taxas de conversão, horizonte e capacidade antes de calcular o funil. Se a receita necessária for zero, o botão fica desabilitado, pois o plano de crescimento exige uma meta positiva.
+
+
+## Ponte entre aquisição e MRR
+
+O plano de aquisição aceita um percentual opcional de novos contratos que se espera serem recorrentes. Sem esse valor, não há estimativa nem transferência para a projeção de MRR; nenhum percentual padrão é presumido. Com a premissa informada, o novo MRR mensal estimado é:
+
+\`novos clientes necessários × ticket médio × percentual recorrente × 30,4375 ÷ horizonte em dias\`.
+
+O fator de 30,4375 representa a duração média mensal usada para converter o horizonte de planejamento em ritmo mensal. Um botão copia somente esse novo MRR mensal ao campo correspondente do simulador MRR. O MRR inicial, churn e horizonte da projeção permanecem separados e devem ser informados/revisados pelo responsável. A transferência ocorre apenas no navegador, por ação explícita, sem salvar ou enviar dados e sem disparar a projeção automaticamente.

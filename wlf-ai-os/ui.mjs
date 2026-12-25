@@ -68,6 +68,10 @@ const dashboardHtml = `<!doctype html>
             <input id="growth-ticket" name="averageMonthlyTicket" type="number" min="0.01" step="0.01" placeholder="Ex.: 250" required>
           </div>
           <div class="form-group">
+            <label for="growth-recurring-share">Percentual dos novos contratos com receita recorrente (%)</label>
+            <input id="growth-recurring-share" name="recurringRevenueShare" type="number" min="0" max="100" step="0.1" placeholder="Opcional · sem percentual não há estimativa de MRR">
+          </div>
+          <div class="form-group">
             <label for="growth-margin">Margem de contribuição estimada (%)</label>
             <input id="growth-margin" name="contributionMarginRate" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 55" required>
           </div>
@@ -144,6 +148,20 @@ const dashboardHtml = `<!doctype html>
             </div>
             <p class="growth-warning" id="growth-coverage-status" role="status"></p>
             <p class="growth-disclaimer">A cobertura compara volumes agregados informados com quantidades exigidas pelas premissas do plano. As etapas são contagens independentes e não devem ser somadas. A nota do Sales Intelligence não altera conversões, cobertura ou previsão; nenhum fechamento é estimado.</p>
+          </section>
+          <section class="pipeline-coverage" aria-labelledby="growth-mrr-bridge-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">RECEITA RECORRENTE</p><h3 id="growth-mrr-bridge-title">Ponte para projeção de MRR</h3></div>
+              <span class="registered-count">Premissa explícita · sem presunção</span>
+            </div>
+            <div class="growth-summary">
+              <div><span>Novo MRR mensal estimado no ritmo do plano</span><strong id="growth-mrr-estimate">—</strong></div>
+            </div>
+            <div class="growth-actions">
+              <button type="button" class="secondary-action" id="growth-use-mrr-target" disabled>Copiar novo MRR para a projeção</button>
+            </div>
+            <p class="form-feedback" id="growth-mrr-transfer-status" role="status" aria-live="polite">Informe o percentual recorrente para habilitar a transferência. Não presumimos que todos os contratos serão recorrentes.</p>
+            <p class="growth-disclaimer">Estimativa calculada pela quantidade de novos clientes do plano, ticket médio, percentual recorrente informado e ritmo médio do horizonte em dias (30,4375 dias por mês). O MRR atual e o churn continuam sendo premissas separadas no simulador de MRR.</p>
           </section>
           <p class="growth-warning" id="growth-warning"></p>
           <p class="growth-disclaimer">Cenário matemático baseado somente nos números informados. Não é previsão de vendas, lucro líquido, renda pessoal ou promessa de resultado. Valide custos, tributos, inadimplência, churn e capacidade antes de tomar decisões.</p>
@@ -475,6 +493,7 @@ function setupGrowthCalculator(){
   const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
   const read=(name)=>Number(new FormData(form).get(name));
   const show=(id,value)=>{const element=document.querySelector('#'+id);if(element)element.textContent=value;};
+  let latestMrrBridge=null;
   form.addEventListener('submit',(event)=>{
     event.preventDefault();
     if(!form.reportValidity())return;
@@ -488,17 +507,30 @@ function setupGrowthCalculator(){
     const q2p=read('qualifiedToProposal')/100;
     const p2w=read('proposalToWon')/100;
     const days=read('planningHorizonDays');
+    const recurringShareRaw=String(new FormData(form).get('recurringRevenueShare')??'').trim();
+    const recurringShare=recurringShareRaw===''?null:Number(recurringShareRaw)/100;
     const pipelineLeads=read('currentPipelineLeads');
     const pipelineQualified=read('currentPipelineQualified');
     const pipelineProposals=read('currentPipelineProposals');
     const values=[target,current,ticket,margin,active,capacity,l2q,q2p,p2w,days,pipelineLeads,pipelineQualified,pipelineProposals];
-    if(values.some((value)=>!Number.isFinite(value))||target<=0||ticket<=0||current<0||margin<0||margin>1||active<0||capacity<0||!Number.isInteger(active)||!Number.isInteger(capacity)||l2q<=0||l2q>1||q2p<=0||q2p>1||p2w<=0||p2w>1||!Number.isInteger(days)||days<1||days>366||[pipelineLeads,pipelineQualified,pipelineProposals].some(value=>!Number.isSafeInteger(value)||value<0||value>1000000)){
+    if(values.some((value)=>!Number.isFinite(value))||target<=0||ticket<=0||current<0||margin<0||margin>1||active<0||capacity<0||!Number.isInteger(active)||!Number.isInteger(capacity)||l2q<=0||l2q>1||q2p<=0||q2p>1||p2w<=0||p2w>1||!Number.isInteger(days)||days<1||days>366||(recurringShare!==null&&(!Number.isFinite(recurringShare)||recurringShare<0||recurringShare>1))||[pipelineLeads,pipelineQualified,pipelineProposals].some(value=>!Number.isSafeInteger(value)||value<0||value>1000000)){
       feedback.textContent='Revise os valores: percentuais devem ficar acima de 0% e até 100%; clientes e prazo devem ser números válidos.';
       results.hidden=true;
       return;
     }
     const gap=Math.max(0,target-current);
     const wins=gap===0?0:Math.ceil(gap/ticket);
+    const estimatedNewMrrPerMonth=recurringShare===null?null:Math.round((wins*ticket*recurringShare*30.4375/days+Number.EPSILON)*100)/100;
+    latestMrrBridge=estimatedNewMrrPerMonth===null?null:{newMrrPerMonth:estimatedNewMrrPerMonth};
+    show('growth-mrr-estimate',estimatedNewMrrPerMonth===null?'Percentual não informado':money.format(estimatedNewMrrPerMonth));
+    const mrrBridgeButton=document.querySelector('#growth-use-mrr-target');
+    if(mrrBridgeButton)mrrBridgeButton.disabled=estimatedNewMrrPerMonth===null||estimatedNewMrrPerMonth<=0;
+    const mrrBridgeStatus=document.querySelector('#growth-mrr-transfer-status');
+    if(mrrBridgeStatus){
+      if(estimatedNewMrrPerMonth===null)mrrBridgeStatus.textContent='Sem percentual recorrente informado: nenhuma estimativa de MRR foi presumida.';
+      else if(estimatedNewMrrPerMonth<=0)mrrBridgeStatus.textContent='A premissa informada resulta em MRR novo igual a zero; não há valor positivo para transferir.';
+      else mrrBridgeStatus.textContent='Estimativa disponível com base no percentual informado e no ritmo médio do horizonte. Revise antes de transferir.';
+    }
     const proposals=wins===0?0:Math.ceil(wins/p2w);
     const qualified=wins===0?0:Math.ceil(proposals/q2p);
     const leads=wins===0?0:Math.ceil(qualified/l2q);
@@ -551,9 +583,36 @@ function setupGrowthCalculator(){
     feedback.textContent='Cenário calculado localmente. Nenhum dado foi salvo ou enviado.';
   });
   form.addEventListener('reset',()=>{
+    latestMrrBridge=null;
     results.hidden=true;
     feedback.textContent='Preencha as premissas para calcular o cenário.';
+    const button=document.querySelector('#growth-use-mrr-target');
+    if(button)button.disabled=true;
+    const status=document.querySelector('#growth-mrr-transfer-status');
+    if(status)status.textContent='Informe o percentual recorrente para habilitar a transferência. Não presumimos que todos os contratos serão recorrentes.';
   });
+  form.addEventListener('input',()=>{
+    latestMrrBridge=null;
+    const button=document.querySelector('#growth-use-mrr-target');
+    if(button)button.disabled=true;
+    const status=document.querySelector('#growth-mrr-transfer-status');
+    if(status)status.textContent='As premissas foram alteradas. Recalcule o plano antes de transferir o novo MRR.';
+  });
+  const mrrBridgeButton=document.querySelector('#growth-use-mrr-target');
+  if(mrrBridgeButton){
+    mrrBridgeButton.addEventListener('click',()=>{
+      if(!latestMrrBridge||latestMrrBridge.newMrrPerMonth<=0)return;
+      const newMrrInput=document.querySelector('#mrr-new');
+      const mrrResults=document.querySelector('#mrr-results');
+      const mrrFeedback=document.querySelector('#mrr-feedback');
+      if(!newMrrInput)return;
+      newMrrInput.value=String(latestMrrBridge.newMrrPerMonth);
+      if(mrrResults)mrrResults.hidden=true;
+      if(mrrFeedback)mrrFeedback.textContent='Novo MRR mensal copiado do plano de crescimento. Informe ou revise MRR atual, churn e horizonte antes de projetar.';
+      const status=document.querySelector('#growth-mrr-transfer-status');
+      if(status)status.textContent='Novo MRR mensal copiado apenas nesta página. Nenhum dado foi salvo ou enviado.';
+    });
+  }
 }
 
 function setupRecurringForecast(){
