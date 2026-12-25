@@ -50,7 +50,7 @@ export async function inspectD1NeuraleseRuntime(db, options = {}) {
   const audit = inspectAuditSnapshot(snapshot.records, snapshot.head);
   if (!audit.valid) {
     return Object.freeze({
-      status: 'invalid',
+      status: audit.status === 'unavailable' ? 'unavailable' : 'invalid',
       valid: false,
       source: 'd1_read_only_snapshot',
       readOnly: true,
