@@ -110,8 +110,8 @@ test('compilador bloqueia ação desconhecida e nunca inicia execução', () => 
 });
 
 test('compilador respeita validação do protocolo e bloqueia risco rebaixado', () => {
-  const invalidRisk = baseTask.replace('RISK R0', 'RISK R3');
-  const result = compileNeuralese(invalidRisk);
+  const downgradedRisk = evidenceTask.replace('RISK R2', 'RISK R0');
+  const result = compileNeuralese(downgradedRisk);
   assert.equal(result.valid, false);
   assert.ok(result.errors.includes('risk_cannot_be_downgraded'));
   assert.equal(result.executionStarted, false);
