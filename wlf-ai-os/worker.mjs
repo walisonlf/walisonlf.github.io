@@ -196,7 +196,7 @@ export default {
     }
 
     if (url.pathname === '/mcp') {
-      return handleWlfMcpRequest(request, env);
+      return handleWlfMcpRequest(request, env, principal);
     }
 
     if (url.pathname === '/api/session') {
