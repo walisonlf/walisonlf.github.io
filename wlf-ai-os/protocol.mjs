@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 export const WLF_PROTOCOL = 'WLF-NX/1.0';
 
 export const AGENT_IDS = Object.freeze([
@@ -105,7 +103,7 @@ export function createMessage(input) {
   if (!isRecord(input)) throw new TypeError('message_input_must_be_object');
   const createdAt = input.createdAt ?? new Date().toISOString();
   const creationTime = Date.parse(createdAt);
-  const messageId = input.messageId ?? randomUUID();
+  const messageId = input.messageId ?? globalThis.crypto.randomUUID();
   const message = {
     protocol: WLF_PROTOCOL,
     messageId,
