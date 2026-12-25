@@ -1,8 +1,8 @@
 {
-  "checkedAt": "2026-12-24T15:46:31.495Z",
+  "checkedAt": "2026-12-25T00:23:06.321Z",
   "status": "saudavel",
-  "fontesAtivas": 11,
-  "fontesOficiaisDisponiveis": 9,
+  "fontesAtivas": 10,
+  "fontesOficiaisDisponiveis": 10,
   "falhasFontesOficiais": 0,
   "avisos": 0,
   "fontes": [
@@ -70,18 +70,11 @@
       "itensComData": 23
     },
     {
-      "id": "agencia-brasil-economia",
-      "naturezaFonte": "analise_jornalistica",
+      "id": "contagem-fazenda-noticias",
+      "naturezaFonte": "oficial",
       "ok": true,
-      "itens": 10,
-      "itensComData": 10
-    },
-    {
-      "id": "conjur-tributario",
-      "naturezaFonte": "analise_juridica",
-      "ok": true,
-      "itens": 10,
-      "itensComData": 10
+      "itens": 5,
+      "itensComData": 5
     }
   ]
 }
