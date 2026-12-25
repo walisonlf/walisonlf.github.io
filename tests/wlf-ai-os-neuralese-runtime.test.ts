@@ -82,6 +82,32 @@ test('runtime: eventos de execução só são interpretados após READY e com at
   assert.equal(result.executionStarted, false);
 });
 
+test('runtime: bloqueio e duplicidade são estados iniciais terminais', () => {
+  const records = chain([
+    { event: 'TASK.BLOCKED', actor: 'audit', decision: 'BLOCK', reasonCode: 'unknown_action_fail_closed', taskId: TASK_A },
+    { event: 'TASK.DUPLICATE', actor: 'central', decision: 'DUPLICATE', reasonCode: 'idempotency_key_already_seen', taskId: TASK_B },
+  ]);
+  const result = interpretNeuraleseHistory(records);
+
+  assert.equal(result.valid, true);
+  assert.deepEqual(result.tasks.map((task) => task.state), ['BLOCKED', 'DUPLICATE']);
+  assert.equal(result.executionObservedCount, 0);
+});
+
+test('runtime: falha de execução registrada só é aceita após STARTED', () => {
+  const records = chain([
+    { event: 'TASK.PLANNED', actor: 'central', decision: 'READY', reasonCode: 'within_autonomy_policy' },
+    { event: 'EXECUTION.STARTED', actor: 'system', decision: 'STARTED', reasonCode: 'execution_started' },
+    { event: 'EXECUTION.FAILED', actor: 'system', decision: 'FAILED', reasonCode: 'execution_failed' },
+  ]);
+  const result = interpretNeuraleseHistory(records);
+
+  assert.equal(result.valid, true);
+  assert.equal(result.tasks[0].state, 'FAILED');
+  assert.equal(result.tasks[0].execution.status, 'failed');
+  assert.equal(result.executionObservedCount, 1);
+});
+
 test('runtime: AUDIT.ALERT suspende transições e exige revisão', () => {
   const records = chain([
     { event: 'TASK.PLANNED', actor: 'central', decision: 'READY', reasonCode: 'within_autonomy_policy' },
