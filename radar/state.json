@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-24T21:52:07.937Z",
+  "atualizadoEm": "2026-12-25T10:29:55.489Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -1421,6 +1421,26 @@
       "publicadoEm": "2026-12-17T16:59:00.000Z",
       "primeiraColeta": "2026-12-24T21:52:07.937Z",
       "arquivo": "src/content/news/2026-12-17-concilia-contagem-contribuinte-tem-ate-o-dia-30-12-para-regularizar-9fcae120.md"
+    },
+    "2026-12-24-receita-federal-abre-canal-para-receber-manifestacoes-tecnicas-de-co-f323632c": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-abre-canal-para-receber-manifestacoes-tecnicas-de-conformidade-no-ambito-do-pnct-2027",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/receita-federal-abre-canal-para-receber-manifestacoes-tecnicas-de-conformidade-no-ambito-do-pnct-2027",
+      "chaveTitulo": "receita federal abre canal para receber manifestacoes tecnicas de conformidade no ambito do pnct 2027",
+      "titulo": "Receita Federal abre canal para receber manifestações técnicas de conformidade no âmbito do PNCT 2027",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-24T14:40:37.000Z",
+      "primeiraColeta": "2026-12-25T10:29:55.489Z",
+      "arquivo": "src/content/news/2026-12-24-receita-federal-abre-canal-para-receber-manifestacoes-tecnicas-de-co-f323632c.md"
+    },
+    "2026-12-24-comunicado-conjunto-receita-federal-do-brasil-rfb-e-comite-gestor-do-63f8863b": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs",
+      "chaveTitulo": "comunicado conjunto receita federal do brasil rfb e comite gestor do ibs cgibs",
+      "titulo": "COMUNICADO Conjunto Receita Federal do Brasil – RFB e Comitê Gestor do IBS – CGIBS",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-24T10:30:20.000Z",
+      "primeiraColeta": "2026-12-25T10:29:55.489Z",
+      "arquivo": "src/content/news/2026-12-24-comunicado-conjunto-receita-federal-do-brasil-rfb-e-comite-gestor-do-63f8863b.md"
     }
   }
 }
