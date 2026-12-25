@@ -237,7 +237,7 @@ export default {
       });
     }
 
-    if (url.pathname === '/api/tasks' && request.method === 'GET') {
+    if (url.pathname === '/api/tasks' && (request.method === 'GET' || request.method === 'HEAD')) {
       if (!env?.DB) return databaseNotProvisioned();
       let store;
       try {
