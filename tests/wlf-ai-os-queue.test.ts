@@ -87,7 +87,9 @@ test('queue: persists a low-risk task and audit event atomically', async () => {
   assert.equal(result.executionStarted, false);
   assert.equal(storage.tasks.size, 1);
   assert.equal(storage.auditRecords.length, 1);
-  assert.equal(storage.auditRecords[0].event, 'TASK.PLANNED');
+  const plannedAudit = storage.auditRecords.at(0);
+  assert.ok(plannedAudit);
+  assert.equal(plannedAudit.event, 'TASK.PLANNED');
   assert.equal(verifyAuditChain(storage.auditRecords).valid, true);
 });
 
@@ -108,8 +110,12 @@ test('queue: keeps externally risky tasks waiting for human approval', async () 
   assert.equal(result.state, 'WAITING_APPROVAL');
   assert.equal(result.requiresApproval, true);
   assert.equal(result.executionStarted, false);
-  assert.equal([...storage.tasks.values()][0].approvalStatus, 'pending');
-  assert.equal(storage.auditRecords[0].event, 'APPROVAL.REQUESTED');
+  const pendingTask = [...storage.tasks.values()].at(0);
+  const approvalAudit = storage.auditRecords.at(0);
+  assert.ok(pendingTask);
+  assert.ok(approvalAudit);
+  assert.equal(pendingTask.approvalStatus, 'pending');
+  assert.equal(approvalAudit.event, 'APPROVAL.REQUESTED');
   assert.equal(verifyAuditChain(storage.auditRecords).valid, true);
 });
 
