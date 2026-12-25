@@ -65,3 +65,15 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
 .growth-disclaimer{margin:12px 0 0;color:#8fa3bb;font-size:10px;line-height:1.6}
 @media(max-width:700px){.growth-kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.growth-panel{padding:17px}.growth-form,.growth-summary{grid-template-columns:1fr}.growth-actions{align-items:stretch;flex-direction:column}.growth-actions button{width:100%}}
+
+.forecast-panel{margin-top:28px;padding-top:25px;border-top:1px solid #2c425e}
+.forecast-panel h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.mrr-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.table-wrap{width:100%;margin-top:14px;overflow-x:auto;border:1px solid #314762;border-radius:10px}
+.forecast-table{width:100%;min-width:610px;border-collapse:collapse;text-align:left}
+.forecast-table th,.forecast-table td{padding:11px 13px;border-bottom:1px solid #273c56;white-space:nowrap;font-size:11px}
+.forecast-table th{background:#132941;color:#b7c8dc;font-weight:700}
+.forecast-table td{color:#e4edf8}
+.forecast-table tbody tr:last-child td{border-bottom:0}
+.forecast-table td:last-child{color:#f2d28d;font-weight:750}
+@media(max-width:700px){.mrr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

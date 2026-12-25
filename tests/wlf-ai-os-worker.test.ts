@@ -152,6 +152,24 @@ testCase('private dashboard includes a local-only growth calculator with transpa
   assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/);
 });
 
+testCase('private dashboard includes a local-only MRR forecast with monthly churn transparency', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+
+  assert.match(html, /Projeção de MRR/i);
+  assert.match(html, /mrr-starting/);
+  assert.match(html, /mrr-new/);
+  assert.match(html, /mrr-churn/);
+  assert.match(html, /mrr-months/);
+  assert.match(html, /mrr-table-body/);
+  assert.match(html, /Simulação local · sem salvar dados/);
+  assert.match(js, /setupRecurringForecast/);
+  assert.match(js, /monthlyChurnRate/);
+  assert.match(js, /Projeção calculada localmente/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/);
+});
+
 testCase('local Access simulation config uses only a fictitious test identity', async () => {
   const { readFile } = await import('node:fs/promises');
   const config = await readFile(new URL('../wrangler.wlf-ai-os.local.example.toml', import.meta.url), 'utf8');

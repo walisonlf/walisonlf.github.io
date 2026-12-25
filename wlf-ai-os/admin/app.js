@@ -89,6 +89,74 @@ function setupGrowthCalculator(){
   });
 }
 
+function setupRecurringForecast(){
+  const form=document.querySelector('#mrr-form');
+  const results=document.querySelector('#mrr-results');
+  const feedback=document.querySelector('#mrr-feedback');
+  const tableBody=document.querySelector('#mrr-table-body');
+  if(!form||!results||!feedback||!tableBody)return;
+  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
+  const read=(name)=>Number(new FormData(form).get(name));
+  const show=(id,value)=>{const element=document.querySelector('#'+id);if(element)element.textContent=value;};
+  const round=(value)=>Math.round((value+Number.EPSILON)*100)/100;
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const startingMrr=read('startingMrr');
+    const newMrr=read('newMrrPerMonth');
+    const churnPercent=read('monthlyChurnRate');
+    const months=read('months');
+    const values=[startingMrr,newMrr,churnPercent,months];
+    if(values.some((value)=>!Number.isFinite(value)||value<0||value>1000000000)
+      ||churnPercent>100||!Number.isInteger(months)||months<1||months>36){
+      feedback.textContent='Revise os valores: MRR não pode ser negativo, churn deve ficar entre 0% e 100% e o prazo entre 1 e 36 meses.';
+      results.hidden=true;
+      return;
+    }
+    const churnRate=churnPercent/100;
+    let previous=round(startingMrr);
+    let accumulatedChurn=0;
+    const rows=[];
+    for(let month=1;month<=months;month+=1){
+      const lost=round(previous*churnRate);
+      const retained=round(previous-lost);
+      const ending=round(retained+newMrr);
+      accumulatedChurn=round(accumulatedChurn+lost);
+      rows.push({month,starting:previous,retained,newMrr,ending});
+      previous=ending;
+    }
+    const netChange=round(previous-startingMrr);
+    show('mrr-ending',money.format(previous));
+    show('mrr-change',(netChange>0?'+':'')+money.format(netChange));
+    show('mrr-churn-total',money.format(accumulatedChurn));
+    tableBody.replaceChildren();
+    for(const row of rows){
+      const tr=document.createElement('tr');
+      const cells=[
+        'Mês '+row.month,
+        money.format(row.starting),
+        money.format(row.retained),
+        money.format(row.newMrr),
+        money.format(row.ending),
+      ];
+      for(const value of cells){
+        const td=document.createElement('td');
+        td.textContent=value;
+        tr.append(td);
+      }
+      tableBody.append(tr);
+    }
+    results.hidden=false;
+    feedback.textContent='Projeção calculada localmente. Nenhum dado foi salvo ou enviado.';
+  });
+  form.addEventListener('reset',()=>{
+    results.hidden=true;
+    tableBody.replaceChildren();
+    feedback.textContent='Informe o MRR atual, a entrada mensal e o churn para simular.';
+  });
+}
+
 setupGrowthCalculator();
+setupRecurringForecast();
 
 loadSession();

@@ -12,6 +12,15 @@ O módulo wlf-ai-os/growth-engine.mjs fornece três operações puras:
 
 O protocolo roteia build_revenue_plan para Finance, forecast_recurring_revenue para Finance e prioritize_sales_opportunity para Sales. São cálculos e preparação interna; não existe integração externa ou efeito comercial.
 
+## Painel privado de crescimento
+
+A Central administrativa inclui dois simuladores locais:
+
+- Plano de aquisição: converte meta, receita atual, ticket, conversões e capacidade em esforço comercial estimado.
+- Projeção de MRR: mostra a evolução mês a mês, aplicando churn ao MRR existente e adicionando o novo MRR recorrente informado para cada mês.
+
+Os campos são processados somente no navegador, não são persistidos e não são enviados a APIs. O horizonte do MRR é limitado a 36 meses. Não há taxa de churn ou conversão padrão embutida: o proprietário informa as premissas. A projeção é um cenário, não previsão de resultado.
+
 ## Fórmulas de planejamento
 
 Seja:

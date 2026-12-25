@@ -108,6 +108,50 @@
           <p class="growth-warning" id="growth-warning"></p>
           <p class="growth-disclaimer">Cenário matemático baseado somente nos números informados. Não é previsão de vendas, lucro líquido, renda pessoal ou promessa de resultado. Valide custos, tributos, inadimplência, churn e capacidade antes de tomar decisões.</p>
         </div>
+        <section class="forecast-panel" aria-labelledby="mrr-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">RECEITA RECORRENTE</p><h3 id="mrr-title">Projeção de MRR</h3></div>
+            <span class="registered-count">Simulação local · sem salvar dados</span>
+          </div>
+          <p class="growth-intro">Simule a evolução da receita recorrente mês a mês. O cálculo aplica o churn ao MRR existente e depois soma os novos contratos recorrentes informados para cada mês.</p>
+          <form id="mrr-form" class="growth-form" novalidate>
+            <div class="form-group">
+              <label for="mrr-starting">MRR atual (R$)</label>
+              <input id="mrr-starting" name="startingMrr" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 5000" required>
+            </div>
+            <div class="form-group">
+              <label for="mrr-new">Novos contratos recorrentes por mês (R$ de MRR)</label>
+              <input id="mrr-new" name="newMrrPerMonth" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 1500" required>
+            </div>
+            <div class="form-group">
+              <label for="mrr-churn">Churn mensal (%)</label>
+              <input id="mrr-churn" name="monthlyChurnRate" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 2" required>
+            </div>
+            <div class="form-group">
+              <label for="mrr-months">Horizonte da projeção (meses)</label>
+              <input id="mrr-months" name="months" type="number" min="1" max="36" step="1" value="12" required>
+            </div>
+            <div class="growth-actions">
+              <button type="submit" class="primary-action">Projetar receita recorrente</button>
+              <button type="reset" class="secondary-action">Limpar projeção</button>
+            </div>
+            <p class="form-feedback" id="mrr-feedback" role="status" aria-live="polite">Informe o MRR atual, a entrada mensal e o churn para simular.</p>
+          </form>
+          <div class="growth-results" id="mrr-results" hidden aria-live="polite">
+            <div class="growth-kpis mrr-kpis">
+              <article class="growth-kpi"><span>MRR ao final do período</span><strong id="mrr-ending">—</strong></article>
+              <article class="growth-kpi"><span>Variação líquida do MRR</span><strong id="mrr-change">—</strong></article>
+              <article class="growth-kpi"><span>Cancelamentos acumulados</span><strong id="mrr-churn-total">—</strong></article>
+            </div>
+            <div class="table-wrap">
+              <table class="forecast-table">
+                <thead><tr><th>Mês</th><th>MRR inicial</th><th>Após churn</th><th>Novos contratos</th><th>MRR final</th></tr></thead>
+                <tbody id="mrr-table-body"></tbody>
+              </table>
+            </div>
+            <p class="growth-disclaimer">Cenário matemático, não previsão. Assume novas vendas recorrentes constantes e churn percentual constante; não considera sazonalidade, inadimplência, reajustes, custos, tributos, cancelamentos extraordinários ou capacidade de atendimento.</p>
+          </div>
+        </section>
       </section>
 
       <section class="grid" aria-label="Módulos planejados">

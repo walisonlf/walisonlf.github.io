@@ -117,6 +117,50 @@ const dashboardHtml = `<!doctype html>
           <p class="growth-warning" id="growth-warning"></p>
           <p class="growth-disclaimer">Cenário matemático baseado somente nos números informados. Não é previsão de vendas, lucro líquido, renda pessoal ou promessa de resultado. Valide custos, tributos, inadimplência, churn e capacidade antes de tomar decisões.</p>
         </div>
+        <section class="forecast-panel" aria-labelledby="mrr-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">RECEITA RECORRENTE</p><h3 id="mrr-title">Projeção de MRR</h3></div>
+            <span class="registered-count">Simulação local · sem salvar dados</span>
+          </div>
+          <p class="growth-intro">Simule a evolução da receita recorrente mês a mês. O cálculo aplica o churn ao MRR existente e depois soma os novos contratos recorrentes informados para cada mês.</p>
+          <form id="mrr-form" class="growth-form" novalidate>
+            <div class="form-group">
+              <label for="mrr-starting">MRR atual (R$)</label>
+              <input id="mrr-starting" name="startingMrr" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 5000" required>
+            </div>
+            <div class="form-group">
+              <label for="mrr-new">Novos contratos recorrentes por mês (R$ de MRR)</label>
+              <input id="mrr-new" name="newMrrPerMonth" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 1500" required>
+            </div>
+            <div class="form-group">
+              <label for="mrr-churn">Churn mensal (%)</label>
+              <input id="mrr-churn" name="monthlyChurnRate" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 2" required>
+            </div>
+            <div class="form-group">
+              <label for="mrr-months">Horizonte da projeção (meses)</label>
+              <input id="mrr-months" name="months" type="number" min="1" max="36" step="1" value="12" required>
+            </div>
+            <div class="growth-actions">
+              <button type="submit" class="primary-action">Projetar receita recorrente</button>
+              <button type="reset" class="secondary-action">Limpar projeção</button>
+            </div>
+            <p class="form-feedback" id="mrr-feedback" role="status" aria-live="polite">Informe o MRR atual, a entrada mensal e o churn para simular.</p>
+          </form>
+          <div class="growth-results" id="mrr-results" hidden aria-live="polite">
+            <div class="growth-kpis mrr-kpis">
+              <article class="growth-kpi"><span>MRR ao final do período</span><strong id="mrr-ending">—</strong></article>
+              <article class="growth-kpi"><span>Variação líquida do MRR</span><strong id="mrr-change">—</strong></article>
+              <article class="growth-kpi"><span>Cancelamentos acumulados</span><strong id="mrr-churn-total">—</strong></article>
+            </div>
+            <div class="table-wrap">
+              <table class="forecast-table">
+                <thead><tr><th>Mês</th><th>MRR inicial</th><th>Após churn</th><th>Novos contratos</th><th>MRR final</th></tr></thead>
+                <tbody id="mrr-table-body"></tbody>
+              </table>
+            </div>
+            <p class="growth-disclaimer">Cenário matemático, não previsão. Assume novas vendas recorrentes constantes e churn percentual constante; não considera sazonalidade, inadimplência, reajustes, custos, tributos, cancelamentos extraordinários ou capacidade de atendimento.</p>
+          </div>
+        </section>
       </section>
 
       <section class="grid" aria-label="Módulos planejados">
@@ -213,6 +257,17 @@ footer{padding-top:24px;color:#788da9;font-size:11px;text-align:center}
 
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.agent-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.shell{width:min(100% - 28px,1120px);padding-top:18px}.environment{font-size:8px}.hero{padding:48px 0 30px}.lead{font-size:15px}.grid,.agent-grid{grid-template-columns:1fr}.module{min-height:auto}.module p{min-height:auto}.bottom{align-items:flex-start;flex-direction:column}.section-heading{align-items:flex-start;flex-direction:column}}`;
+.forecast-panel{margin-top:28px;padding-top:25px;border-top:1px solid #2c425e}
+.forecast-panel h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.mrr-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.table-wrap{width:100%;margin-top:14px;overflow-x:auto;border:1px solid #314762;border-radius:10px}
+.forecast-table{width:100%;min-width:610px;border-collapse:collapse;text-align:left}
+.forecast-table th,.forecast-table td{padding:11px 13px;border-bottom:1px solid #273c56;white-space:nowrap;font-size:11px}
+.forecast-table th{background:#132941;color:#b7c8dc;font-weight:700}
+.forecast-table td{color:#e4edf8}
+.forecast-table tbody tr:last-child td{border-bottom:0}
+.forecast-table td:last-child{color:#f2d28d;font-weight:750}
+@media(max-width:700px){.mrr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 const dashboardJs = `const statusElement=document.querySelector('#session-status');
 
@@ -335,7 +390,75 @@ function setupGrowthCalculator(){
   });
 }
 
+function setupRecurringForecast(){
+  const form=document.querySelector('#mrr-form');
+  const results=document.querySelector('#mrr-results');
+  const feedback=document.querySelector('#mrr-feedback');
+  const tableBody=document.querySelector('#mrr-table-body');
+  if(!form||!results||!feedback||!tableBody)return;
+  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
+  const read=(name)=>Number(new FormData(form).get(name));
+  const show=(id,value)=>{const element=document.querySelector('#'+id);if(element)element.textContent=value;};
+  const round=(value)=>Math.round((value+Number.EPSILON)*100)/100;
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const startingMrr=read('startingMrr');
+    const newMrr=read('newMrrPerMonth');
+    const churnPercent=read('monthlyChurnRate');
+    const months=read('months');
+    const values=[startingMrr,newMrr,churnPercent,months];
+    if(values.some((value)=>!Number.isFinite(value)||value<0||value>1000000000)
+      ||churnPercent>100||!Number.isInteger(months)||months<1||months>36){
+      feedback.textContent='Revise os valores: MRR não pode ser negativo, churn deve ficar entre 0% e 100% e o prazo entre 1 e 36 meses.';
+      results.hidden=true;
+      return;
+    }
+    const churnRate=churnPercent/100;
+    let previous=round(startingMrr);
+    let accumulatedChurn=0;
+    const rows=[];
+    for(let month=1;month<=months;month+=1){
+      const lost=round(previous*churnRate);
+      const retained=round(previous-lost);
+      const ending=round(retained+newMrr);
+      accumulatedChurn=round(accumulatedChurn+lost);
+      rows.push({month,starting:previous,retained,newMrr,ending});
+      previous=ending;
+    }
+    const netChange=round(previous-startingMrr);
+    show('mrr-ending',money.format(previous));
+    show('mrr-change',(netChange>0?'+':'')+money.format(netChange));
+    show('mrr-churn-total',money.format(accumulatedChurn));
+    tableBody.replaceChildren();
+    for(const row of rows){
+      const tr=document.createElement('tr');
+      const cells=[
+        'Mês '+row.month,
+        money.format(row.starting),
+        money.format(row.retained),
+        money.format(row.newMrr),
+        money.format(row.ending),
+      ];
+      for(const value of cells){
+        const td=document.createElement('td');
+        td.textContent=value;
+        tr.append(td);
+      }
+      tableBody.append(tr);
+    }
+    results.hidden=false;
+    feedback.textContent='Projeção calculada localmente. Nenhum dado foi salvo ou enviado.';
+  });
+  form.addEventListener('reset',()=>{
+    results.hidden=true;
+    tableBody.replaceChildren();
+    feedback.textContent='Informe o MRR atual, a entrada mensal e o churn para simular.';
+  });
+}
+
 setupGrowthCalculator();
+setupRecurringForecast();
 
 loadSession();
 loadAgents();`;
