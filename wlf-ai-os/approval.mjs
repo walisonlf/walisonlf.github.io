@@ -17,20 +17,17 @@ function blocked(reason) {
 }
 
 /**
- * Prepara uma transição de aprovação, sem persistir nem executar a tarefa.
- * O access deve ser o ctx.access do handler Worker protegido pelo Cloudflare
- * Access. A persistência futura precisa aplicar compare-and-set no banco e
- * gravar a mudança e o evento de auditoria na mesma transação.
+ * Planeja uma transição somente depois de o chamador resolver o principal
+ * usando resolveOwnerPrincipal no servidor. Nunca aceite principal do browser.
  * @param {unknown} input
- * @param {{getIdentity?: () => Promise<{email?: string}>} | undefined} access
- * @param {{ownerEmail?: string, now?: number}} [options]
+ * @param {{actor: 'owner'} | null} principal
+ * @param {{now?: number}} [options]
  */
-export async function planApprovalTransition(input, access, {
-  ownerEmail,
-  now = Date.now(),
-} = {}) {
-  const principal = await resolveOwnerPrincipal(access, ownerEmail);
-  if (!principal) return blocked('approval_must_come_from_human_owner');
+export function planAuthorizedApprovalTransition(input, principal, { now = Date.now() } = {}) {
+  if (!isRecord(principal) || principal.actor !== 'owner'
+    || Object.keys(principal).length !== 1) {
+    return blocked('approval_must_come_from_human_owner');
+  }
 
   if (!isRecord(input)
     || Object.keys(input).some((key) => !['task', 'decision'].includes(key))
@@ -83,4 +80,17 @@ export async function planApprovalTransition(input, access, {
     }),
     executionStarted: false,
   });
+}
+
+/**
+ * API de conveniência para handlers: a identidade vem de ctx.access do
+ * Cloudflare Access, nunca de headers ou campos enviados pelo navegador.
+ * @param {unknown} input
+ * @param {{getIdentity?: () => Promise<{email?: string}>} | undefined} access
+ * @param {{ownerEmail?: string, now?: number}} [options]
+ */
+export async function planApprovalTransition(input, access, { ownerEmail, now = Date.now() } = {}) {
+  const principal = await resolveOwnerPrincipal(access, ownerEmail);
+  if (!principal) return blocked('approval_must_come_from_human_owner');
+  return planAuthorizedApprovalTransition(input, principal, { now });
 }

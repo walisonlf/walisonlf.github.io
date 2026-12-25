@@ -1,46 +1,46 @@
-# WLF AI OS — fila transacional e adaptador D1 (fase 5)
+# WLF AI OS — fila transacional e adaptadores D1
 
-**Estado:** adaptador D1 implementado e testado com binding simulado; não conectado ao Worker, sem banco provisionado e sem dados operacionais.
+**Estado:** fila de tarefas e adaptador D1 implementados; adaptador de aprovação transacional implementado com binding simulado. Nenhuma infraestrutura foi provisionada, nenhum Worker conectado e nenhum dado operacional real foi armazenado.
 
-## Adaptador
+## Fila de tarefas
 
-`wlf-ai-os/d1-queue-storage.mjs` exporta `createD1QueueStorage(db, options)` e implementa o contrato usado por `enqueueTask`.
+\`wlf-ai-os/queue.mjs\` exporta \`enqueueTask\`; \`wlf-ai-os/d1-queue-storage.mjs\` implementa o contrato no D1.
 
-O adaptador:
-- pré-consulta idempotência para evitar trabalho desnecessário;
-- prepara os INSERTs de tarefa e auditoria sem executá-los separadamente;
-- calcula o hash da auditoria usando Web Crypto, sem depender de APIs Node no runtime do Worker;
-- grava tarefa e auditoria em um único `db.batch([...])`;
-- usa triggers SQLite para validar que `previous_hash` corresponde ao cabeçalho atual da cadeia;
-- se outra execução avançar a cadeia entre a leitura e o batch, o banco aborta a transação e o adaptador tenta novamente;
-- trata colisão concorrente da chave idempotente como duplicidade;
-- mantém a resposta fail-closed em falhas do banco.
+A inclusão da tarefa e o primeiro evento de auditoria ocorrem em um único \`db.batch([...])\`. A chave idempotente tem restrição única. Triggers SQLite validam o hash anterior e avançam a cabeça da auditoria na mesma transação. Conflitos de concorrência são reintentados; falhas permanecem fail-closed.
 
-A atomicidade do batch e a execução ordenada dos comandos são garantidas pelo próprio D1. O trigger é o controle de concorrência otimista para impedir bifurcação da cadeia de auditoria. Referências oficiais: https://developers.cloudflare.com/d1/worker-api/d1-database/ e https://developers.cloudflare.com/d1/sql-api/sql-statements/.
+## Aprovação transacional
 
-## Migração
+\`wlf-ai-os/d1-approval-storage.mjs\` exporta \`createD1ApprovalStorage(db)\`. Seu método \`decideTask\`:
 
-`migrations/0001_wlf_ai_os_queue.sql` cria:
-- `wlf_ai_tasks`: metadados de tarefa e chave idempotente única;
-- `wlf_ai_audit_chain_head`: versão e hash atual;
-- `wlf_ai_audit_events`: trilha append-only por aplicação, com triggers de validação e avanço da cadeia.
+1. valida a entrada e confirma a identidade pelo \`ctx.access\` e pelo e-mail do proprietário configurado no servidor, antes de consultar a tarefa;
+2. carrega somente metadados mínimos da tarefa, sem payload ou documentos;
+3. permite apenas tarefa R2/R3 pendente, não expirada e com política explícita de aprovação;
+4. insere uma única decisão imutável em \`wlf_ai_approvals\`;
+5. aplica compare-and-set no estado da tarefa;
+6. acrescenta \`APPROVAL.GRANTED\` ou \`APPROVAL.REJECTED\` na cadeia SHA-256 somente quando a transição da tarefa ocorreu;
+7. executa as três operações no mesmo \`db.batch([...])\`, com triggers para bloquear uma cabeça de auditoria desatualizada e retry limitado.
 
-A migração não cria usuário, autenticação, endpoint ou binding. Ela ainda precisa ser aplicada em ambiente local isolado e revisada com Wrangler antes de qualquer conexão a uma conta real.
+A restrição \`UNIQUE(task_id)\` em aprovações e a atualização condicional garantem que apenas uma decisão concorrente vença. Uma decisão repetida retorna \`NOT_APPLIED\` sem gerar nova auditoria. Aprovar não executa a tarefa: \`executionStarted:false\` permanece obrigatório.
 
-## Limitações
+## Migrações
 
-- Testes atuais usam um binding D1 falso; não substituem teste de integração com SQLite/D1 local.
-- A fila aceita somente uma tarefa e um evento inicial por transação.
-- O adaptador não autentica nem autoriza; o chamador deve estar atrás de sessão autenticada validada no servidor.
-- Não executa tarefas ou efeitos externos.
-- Não guarda conteúdo do payload, documentos fiscais, CPF/CNPJ, XML, SPED ou credenciais.
-- O adaptador não deve ser importado por código de navegador.
-- Ainda não há painel administrativo, fluxo de aprovação nem executor.
+- \`0001_wlf_ai_os_queue.sql\`: metadados da fila, cabeça e eventos append-only de auditoria.
+- \`0002_wlf_ai_os_approvals.sql\`: registro único de aprovação por tarefa, com chave estrangeira e triggers de imutabilidade.
 
-## Região e dados
+As migrações devem ser aplicadas e testadas em SQLite/D1 local, nunca diretamente na conta real durante esta fase.
 
-As localizações D1 publicadas não incluem América do Sul (`sam`) e as jurisdições disponíveis são `eu`, `fedramp` e `us`. Portanto, esta arquitetura não deve ser tratada como residência de dados no Brasil. O piloto futuro deve permanecer restrito a metadados operacionais não sensíveis, sujeito à análise de privacidade/LGPD e contrato. Não armazenar documentos ou dados pessoais/de clientes em D1 nesta fase.
+## Limites e privacidade
 
-## Próximo passo
+- Os testes do adaptador simulam o binding D1 e a transação; não substituem o teste local do Wrangler/D1.
+- Adaptadores não expõem endpoints, não criam autenticação, não armazenam conteúdo de payload e não chamam executores.
+- Não guardar documentos fiscais, CPF/CNPJ, XML, SPED, senhas, tokens ou dados de clientes nessas tabelas.
+- D1 não deve ser tratado como residência de dados no Brasil; o piloto deve permanecer restrito a metadados operacionais não sensíveis e sujeito à avaliação de privacidade/LGPD.
+- Sem provisionamento de banco, bindings, secrets, configuração Access, deploy ou publicação.
 
-Executar `wrangler d1 migrations apply --local` em ambiente local depois de confirmar a sintaxe com `wrangler d1 --help`; testar migração e rollback em SQLite local; só depois revisar autenticação administrativa, plano de dados, backups/exportação e privacidade. Não adicionar binding no Worker de produção, não criar banco na conta real e não publicar.
+## Próximas etapas
+
+1. Executar as duas migrações com Wrangler em ambiente local e validar restrições, triggers e concorrência usando SQLite.
+2. Integrar o adapter exclusivamente no Worker protegido por Cloudflare Access, com configuração de proprietário no servidor.
+3. Criar painel privado de aprovação sem expor credenciais ou capacidade administrativa ao browser.
+4. Integrar Radar em modo somente leitura e rascunhos internos.
+5. Revisar governança do Worker/IA antes de conectar qualquer modelo ou executor externo.

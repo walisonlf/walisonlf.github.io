@@ -1,0 +1,314 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createD1ApprovalStorage } from '../wlf-ai-os/d1-approval-storage.mjs';
+import { verifyAuditChain } from '../wlf-ai-os/audit.mjs';
+
+type SqlValue = string | number | null;
+type Task = {
+  taskId: string;
+  action: string;
+  risk: string;
+  state: string;
+  requiresApproval: number;
+  approvalStatus: string;
+  expiresAt: string;
+};
+type Approval = {
+  approvalId: string;
+  taskId: string;
+  decision: string;
+  actor: string;
+  reasonCode: string;
+  occurredAt: string;
+};
+type Audit = {
+  protocol: string;
+  eventId: string;
+  taskId: string;
+  event: string;
+  actor: string;
+  decision: string;
+  reasonCode: string;
+  occurredAt: string;
+  previousHash: string | null;
+  recordHash: string;
+};
+
+class Statement {
+  constructor(
+    public db: FakeD1ApprovalDatabase,
+    public sql: string,
+    public values: SqlValue[] = [],
+  ) {}
+  bind(...values: SqlValue[]) {
+    return new Statement(this.db, this.sql, values);
+  }
+  first() {
+    return this.db.first(this);
+  }
+}
+
+class FakeD1ApprovalDatabase {
+  tasks = new Map<string, Task>();
+  approvals = new Map<string, Approval>();
+  auditRecords: Audit[] = [];
+  headHash: string | null = null;
+  version = 0;
+  failAudit = false;
+  lookups = 0;
+  batchTail: Promise<void> = Promise.resolve();
+
+  prepare(sql: string) {
+    return new Statement(this, sql);
+  }
+
+  async first(statement: Statement): Promise<Record<string, unknown> | null> {
+    if (statement.sql.includes('FROM wlf_ai_tasks')) {
+      this.lookups += 1;
+      const task = this.tasks.get(String(statement.values[0]));
+      return task ? {
+        taskId: task.taskId,
+        action: task.action,
+        risk: task.risk,
+        state: task.state,
+        requiresApproval: task.requiresApproval,
+        approvalStatus: task.approvalStatus,
+        expiresAt: task.expiresAt,
+      } : null;
+    }
+    if (statement.sql.includes('FROM wlf_ai_audit_chain_head')) {
+      return { head_hash: this.headHash, version: this.version };
+    }
+    throw new Error('unexpected_fake_select');
+  }
+
+  async batch(statements: Statement[]) {
+    const previous = this.batchTail;
+    let release: () => void = () => {};
+    this.batchTail = new Promise<void>((resolve) => { release = resolve; });
+    await previous;
+
+    const tasksSnapshot = new Map([...this.tasks].map(([key, value]) => [key, { ...value }]));
+    const approvalsSnapshot = new Map(this.approvals);
+    const auditSnapshot = [...this.auditRecords];
+    const headSnapshot = this.headHash;
+    const versionSnapshot = this.version;
+    const changes: number[] = [];
+    let lastChanges = 0;
+
+    try {
+      for (const statement of statements) {
+        if (statement.sql.includes('INSERT INTO wlf_ai_approvals')) {
+          const [approvalId, decision, actor, reasonCode, occurredAt, taskId, now] =
+            statement.values as [string, string, string, string, string, string, string];
+          const task = this.tasks.get(taskId);
+          if (task && task.state === 'WAITING_APPROVAL'
+            && task.approvalStatus === 'pending' && task.requiresApproval === 1
+            && task.expiresAt > now && !this.approvals.has(taskId)) {
+            this.approvals.set(taskId, {
+              approvalId, taskId, decision, actor, reasonCode, occurredAt,
+            });
+            lastChanges = 1;
+          } else {
+            lastChanges = 0;
+          }
+          changes.push(lastChanges);
+          continue;
+        }
+
+        if (statement.sql.includes('UPDATE wlf_ai_tasks')) {
+          const [state, approvalStatus, taskId, now, approvalId, expectedTaskId] =
+            statement.values as [string, string, string, string, string, string];
+          const task = this.tasks.get(taskId);
+          const approval = this.approvals.get(expectedTaskId);
+          if (task && task.state === 'WAITING_APPROVAL'
+            && task.approvalStatus === 'pending' && task.requiresApproval === 1
+            && task.expiresAt > now && approval?.approvalId === approvalId) {
+            task.state = state;
+            task.approvalStatus = approvalStatus;
+            lastChanges = 1;
+          } else {
+            lastChanges = 0;
+          }
+          changes.push(lastChanges);
+          continue;
+        }
+
+        if (statement.sql.includes('INSERT INTO wlf_ai_audit_events')) {
+          if (lastChanges === 1) {
+            if (this.failAudit) throw new Error('simulated_audit_failure');
+            const [
+              eventId, protocol, taskId, event, actor, decision,
+              reasonCode, occurredAt, previousHash, recordHash,
+            ] = statement.values as [
+              string, string, string, string, string, string,
+              string, string, string | null, string
+            ];
+            if (previousHash !== this.headHash) throw new Error('wlf_audit_chain_head_conflict');
+            this.auditRecords.push({
+              protocol, eventId, taskId, event, actor, decision,
+              reasonCode, occurredAt, previousHash, recordHash,
+            });
+            this.headHash = recordHash;
+            this.version += 1;
+            lastChanges = 1;
+          } else {
+            lastChanges = 0;
+          }
+          changes.push(lastChanges);
+          continue;
+        }
+        throw new Error('unexpected_fake_statement');
+      }
+      return changes.map((count) => ({ success: true, meta: { changes: count } }));
+    } catch (error) {
+      this.tasks = tasksSnapshot;
+      this.approvals = approvalsSnapshot;
+      this.auditRecords = auditSnapshot;
+      this.headHash = headSnapshot;
+      this.version = versionSnapshot;
+      throw error;
+    } finally {
+      release();
+    }
+  }
+
+  addTask(taskId: string, overrides: Partial<Task> = {}) {
+    this.tasks.set(taskId, {
+      taskId,
+      action: 'publish_content',
+      risk: 'R2',
+      state: 'WAITING_APPROVAL',
+      requiresApproval: 1,
+      approvalStatus: 'pending',
+      expiresAt: '2026-12-25T02:00:00.000Z',
+      ...overrides,
+    });
+  }
+}
+
+const OWNER_EMAIL = 'owner@example.com';
+const TASK_A = '3d594650-4f31-4a8a-87b5-b7fe8a6b8171';
+const TASK_B = '4e694650-4f31-4a8a-87b5-b7fe8a6b8172';
+const NOW = Date.parse('2026-12-25T01:00:00.000Z');
+const accessAs = (email: string) => ({ getIdentity: async () => ({ email }) });
+
+test('D1 approval: owner decision updates task and appends audit atomically', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A);
+  const storage = createD1ApprovalStorage(db);
+  const result = await storage.decideTask(
+    { taskId: TASK_A, decision: 'approve' },
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'READY');
+  assert.equal(result.executionStarted, false);
+  assert.equal(db.tasks.get(TASK_A)?.approvalStatus, 'approved');
+  assert.equal(db.approvals.size, 1);
+  assert.equal(db.auditRecords.length, 1);
+  assert.equal(db.auditRecords[0].event, 'APPROVAL.GRANTED');
+  assert.equal(verifyAuditChain(db.auditRecords).valid, true);
+});
+
+test('D1 approval: rejection atomically blocks the task', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A);
+  const storage = createD1ApprovalStorage(db);
+  const result = await storage.decideTask(
+    { taskId: TASK_A, decision: 'reject' },
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'BLOCKED');
+  assert.equal(db.tasks.get(TASK_A)?.approvalStatus, 'rejected');
+  assert.equal(db.auditRecords[0].event, 'APPROVAL.REJECTED');
+  assert.equal(db.auditRecords[0].actor, 'owner');
+});
+
+test('D1 approval: rejects non-owner before reading task metadata', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A);
+  const storage = createD1ApprovalStorage(db);
+  const result = await storage.decideTask(
+    { taskId: TASK_A, decision: 'approve' },
+    accessAs('agent@example.com'),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'BLOCKED');
+  assert.equal(result.reason, 'approval_must_come_from_human_owner');
+  assert.equal(db.lookups, 0);
+  assert.equal(db.auditRecords.length, 0);
+});
+
+test('D1 approval: only one concurrent decision wins for a task', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A);
+  const storage = createD1ApprovalStorage(db);
+  const results = await Promise.all([
+    storage.decideTask({ taskId: TASK_A, decision: 'approve' }, accessAs(OWNER_EMAIL), { ownerEmail: OWNER_EMAIL, now: NOW }),
+    storage.decideTask({ taskId: TASK_A, decision: 'reject' }, accessAs(OWNER_EMAIL), { ownerEmail: OWNER_EMAIL, now: NOW }),
+  ]);
+
+  assert.deepEqual(results.map((result) => result.state).sort(), ['NOT_APPLIED', 'READY']);
+  assert.equal(db.approvals.size, 1);
+  assert.equal(db.auditRecords.length, 1);
+});
+
+test('D1 approval: retries a stale audit head for different tasks', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A);
+  db.addTask(TASK_B);
+  const storage = createD1ApprovalStorage(db);
+  const results = await Promise.all([
+    storage.decideTask({ taskId: TASK_A, decision: 'approve' }, accessAs(OWNER_EMAIL), { ownerEmail: OWNER_EMAIL, now: NOW }),
+    storage.decideTask({ taskId: TASK_B, decision: 'reject' }, accessAs(OWNER_EMAIL), { ownerEmail: OWNER_EMAIL, now: NOW }),
+  ]);
+
+  assert.deepEqual(results.map((result) => result.state).sort(), ['BLOCKED', 'READY']);
+  assert.equal(db.approvals.size, 1);
+  assert.equal(db.auditRecords.length, 1);
+  assert.equal(verifyAuditChain(db.auditRecords).valid, true);
+});
+
+test('D1 approval: rolls back approval and task when audit insert fails', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A);
+  db.failAudit = true;
+  const storage = createD1ApprovalStorage(db);
+  const result = await storage.decideTask(
+    { taskId: TASK_A, decision: 'approve' },
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'BLOCKED');
+  assert.equal(result.reason, 'approval_transaction_failed');
+  assert.equal(db.tasks.get(TASK_A)?.state, 'WAITING_APPROVAL');
+  assert.equal(db.approvals.size, 0);
+  assert.equal(db.auditRecords.length, 0);
+});
+
+test('D1 approval: expired task and caller-forged fields are rejected', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A, { expiresAt: '2026-12-25T00:59:59.000Z' });
+  const storage = createD1ApprovalStorage(db);
+  const expired = await storage.decideTask(
+    { taskId: TASK_A, decision: 'approve' },
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+  const forged = await storage.decideTask(
+    { taskId: TASK_A, decision: 'approve', approvedBy: 'owner' } as never,
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(expired.state, 'BLOCKED');
+  assert.equal(forged.state, 'BLOCKED');
+  assert.equal(db.approvals.size, 0);
+  assert.equal(db.auditRecords.length, 0);
+});

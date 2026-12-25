@@ -1,7 +1,7 @@
 # ADR 0002 — Identidade do proprietário e aprovação WLF-NX
 
-- **Status:** proposta técnica implementada como contrato isolado; integração e ativação ainda não autorizadas.
-- **Data:** 2026-12-24
+- **Status:** contrato isolado e adaptador de persistência implementados; integração/ativação em produção não autorizadas.
+- **Data:** 2026-12-25
 - **Escopo:** autenticação do painel privado e autorização de decisões de aprovação.
 
 ## Decisão proposta
@@ -13,40 +13,45 @@ Proteger apenas o hostname ou caminho administrativo, sem colocar o endpoint pú
 ## Fluxo de confiança
 
 1. Cloudflare Access autentica a sessão antes de encaminhar a chamada ao Worker.
-2. O handler do Worker recebe o contexto ctx.access diretamente.
-3. resolveOwnerPrincipal consulta ctx.access.getIdentity() e compara o e-mail com WLF_OWNER_EMAIL, definido na configuração do servidor.
+2. O handler do Worker recebe o contexto \`ctx.access\` diretamente.
+3. \`resolveOwnerPrincipal\` consulta \`ctx.access.getIdentity()\` e compara o e-mail com \`WLF_OWNER_EMAIL\`, definido na configuração do servidor.
 4. Ausência de Access, identidade inválida, erro de consulta ou divergência de e-mail resulta em bloqueio.
-5. O módulo devolve somente o papel owner; não inclui e-mail em mensagens WLF-NX nem na trilha de auditoria.
-6. O browser nunca envia approvedBy, actor ou um papel como prova de identidade.
+5. O módulo devolve somente o papel \`owner\`; o e-mail não é propagado para mensagens WLF-NX nem para a trilha de auditoria.
+6. O endpoint administrativo deve ser chamado diretamente no Worker protegido, ou reautenticado na fronteira de serviço; não se deve presumir propagação de identidade por Service Bindings.
 
-A documentação Cloudflare informa que ctx.access fica indefinido quando Access não autenticou a chamada, e que a identidade é obtida por ctx.access.getIdentity(). Ela também alerta que o contexto não é propagado automaticamente por Service Bindings e que Workers com Static Assets têm limitações específicas. Portanto, o endpoint administrativo deve ser chamado diretamente no Worker protegido, ou reautenticado na fronteira de serviço; não se deve presumir propagação de identidade. Fonte: https://developers.cloudflare.com/workers/configuration/cloudflare-access/.
+## Contrato de aprovação persistente
 
-## Contrato de aprovação
+- O browser envia somente \`taskId\` e decisão (\`approve\` ou \`reject\`). Não escolhe ator, aprovador, papel ou risco.
+- A identidade é validada antes da consulta de metadados da tarefa.
+- Só tarefas pendentes, não expiradas e R2/R3 com política explícita podem transicionar.
+- \`wlf_ai_approvals.task_id\` é UNIQUE: existe no máximo uma decisão por tarefa.
+- A decisão, o compare-and-set do estado e o evento de auditoria são gravados em um único D1 batch.
+- O INSERT de auditoria só ocorre quando a atualização condicional alterou exatamente uma tarefa; qualquer conflito de hash aborta o batch inteiro.
+- O estado e a decisão são imutáveis no registro de aprovações; correções futuras devem ser novos eventos compensatórios.
+- Aprovar não executa. O resultado mantém \`executionStarted:false\`; executor futuro deverá revalidar política, risco, evidências, expiração e aprovação imediatamente antes de qualquer efeito externo.
 
-- Somente o e-mail configurado para o proprietário pode aprovar ou rejeitar tarefas.
-- Agentes e automações não têm capacidade de aprovação.
-- Apenas tarefas válidas, não expiradas, R2/R3, com política de aprovação e estado WAITING_APPROVAL/pending podem receber decisão.
-- Aprovar move a tarefa para READY/approved; rejeitar move para BLOCKED/rejected.
-- Toda decisão válida produz intenção de evento APPROVAL.GRANTED ou APPROVAL.REJECTED, com ator owner e código de motivo fixo.
-- Aprovação não executa tarefa. A saída mantém executionStarted: false; o executor futuro deverá revalidar risco, evidências, expiração, política e aprovação imediatamente antes de qualquer efeito externo.
-- Persistência futura deve aplicar compare-and-set (WHERE state = 'WAITING_APPROVAL' AND approval_status = 'pending') e gravar atualização, decisão e evento de auditoria na mesma transação. Uma segunda decisão concorrente não pode sobrescrever a primeira.
-- Falhas de autenticação/autorização devem ser negadas por padrão.
+## Implementação
 
-## O que este incremento faz e não faz
+- \`wlf-ai-os/auth.mjs\`: valida identidade runtime do Access.
+- \`wlf-ai-os/approval.mjs\`: valida transição autorizada e produz evento de auditoria.
+- \`wlf-ai-os/d1-approval-storage.mjs\`: aplica transação D1 com retry limitado para cabeça de auditoria concorrente.
+- \`migrations/0002_wlf_ai_os_approvals.sql\`: tabela de decisão única e triggers append-only.
+- \`tests/wlf-ai-os-approval-d1.test.ts\`: cobre autorização negativa, aprovação/rejeição, dupla decisão concorrente, auditoria e rollback.
 
-O código wlf-ai-os/auth.mjs lê uma identidade fornecida pelo runtime Access e aplica a allowlist de um único proprietário. wlf-ai-os/approval.mjs apenas prepara uma transição determinística e os metadados de auditoria.
+## O que não foi ativado
 
-Este incremento não configura Zero Trust, não cria a aplicação Access, não define domínio/caminho, não grava no D1, não cria sessão própria, não expõe endpoint, não armazena documentos e não executa tarefa. A conta Cloudflare e as configurações reais ainda precisam ser verificadas antes da integração.
+Este incremento não configura Zero Trust, não cria aplicação Access, não define domínio/caminho, não provisiona D1, não adiciona binding ao Worker, não cria endpoint, não cria sessão própria, não armazena documentos e não executa tarefas. A conta Cloudflare e configurações reais precisam ser verificadas antes da integração.
 
 ## Testes exigidos antes de ativar
 
-- Ausência de ctx.access, falha em getIdentity, e-mail diferente e configuração ausente.
-- Tentativa de forjar approvedBy, actor ou campos adicionais no corpo.
-- Tarefa expirada, já decidida, em estado diferente, risco inválido ou ação sem política de aprovação.
+- Ausência de \`ctx.access\`, falha em \`getIdentity\`, e-mail diferente e configuração ausente.
+- Tentativa de forjar \`approvedBy\`, \`actor\` ou campos adicionais no corpo.
+- Tarefa expirada, já decidida, em estado diferente, risco inválido ou ação sem política.
 - Duas decisões concorrentes para a mesma tarefa, com somente uma transição vencedora.
-- Atualização da tarefa, registro da decisão e evento de auditoria na mesma transação.
-- Chamadas diretas não autenticadas, chamadas via Service Binding e rota pública do Radar.
-- Verificação de que nenhuma chamada de aprovação dispara executor, mensagem externa, publicação, pagamento ou deploy.
+- Atualização da tarefa, decisão e evento de auditoria na mesma transação.
+- Falhas de banco e de integridade da auditoria, com rollback completo.
+- Chamadas diretas não autenticadas, chamadas via Service Binding e preservação da rota pública do Radar.
+- Confirmação de que nenhuma aprovação dispara executor, mensagem externa, publicação, pagamento ou deploy.
 
 ## Referências oficiais
 
