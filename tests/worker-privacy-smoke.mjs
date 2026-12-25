@@ -121,18 +121,18 @@ const paginasPublicas = await mapWithConcurrency(rotasParaVerificar, 4, async ({
   );
   const body = await response.text();
   assert.equal(response.status, 200, 'Página pública indisponível (' + label + '): HTTP ' + response.status);
-  assert.match(body, /<html\\b[^>]*\\blang=["']pt-BR["']/i, 'Idioma ausente ou incorreto em ' + path);
-  assert.match(body, /<title>\\s*[^<]+\\s*<\\/title>/i, 'Título SEO ausente em ' + path);
-  assert.match(body, /<meta\\b[^>]*name=["']description["'][^>]*content=["'][^"']{20,}["']/i, 'Descrição SEO ausente ou curta em ' + path);
-  const canonicalMatch = body.match(/<link\\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i);
+  assert.match(body, /<html\b[^>]*\blang=["']pt-BR["']/i, 'Idioma ausente ou incorreto em ' + path);
+  assert.match(body, /<title>\s*[^<]+\s*<\/title>/i, 'Título SEO ausente em ' + path);
+  assert.match(body, /<meta\b[^>]*name=["']description["'][^>]*content=["'][^"']{20,}["']/i, 'Descrição SEO ausente ou curta em ' + path);
+  const canonicalMatch = body.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["']/i);
   assert.ok(canonicalMatch, 'Canonical ausente em ' + path);
   const canonical = new URL(canonicalMatch[1]);
   assert.equal(canonical.origin, siteOrigin, 'Canonical aponta para outro domínio em ' + path);
-  const normalizar = (pathname) => pathname.replace(/\\/+$/, '') || '/';
+  const normalizar = (pathname) => pathname.replace(/\/+$/, '') || '/';
   assert.equal(normalizar(canonical.pathname), normalizar(path), 'Canonical aponta para outra rota em ' + path);
-  assert.match(body, /<main\\b[^>]*id=["']conteudo["']/i, 'Conteúdo principal/skip target ausente em ' + path);
-  assert.match(body, /<nav\\b[^>]*aria-label=["']Navegação principal["']/i, 'Navegação principal ausente em ' + path);
-  assert.match(body, /<footer\\b/i, 'Rodapé ausente em ' + path);
+  assert.match(body, /<main\b[^>]*id=["']conteudo["']/i, 'Conteúdo principal/skip target ausente em ' + path);
+  assert.match(body, /<nav\b[^>]*aria-label=["']Navegação principal["']/i, 'Navegação principal ausente em ' + path);
+  assert.match(body, /<footer\b/i, 'Rodapé ausente em ' + path);
   if (path.endsWith('/2026-12-23-comite-gestor-do-ibs-e-receita-federal-emitem-comunicado-conjunto-so-a90f7015')) {
     assert.ok(body.includes('início da incidência da CBS, do IBS e do Imposto Seletivo'), 'Página do comunicado RFB/CGIBS sem título esperado.');
     assert.ok(body.includes('1º de março de 2027'), 'Página do comunicado RFB/CGIBS sem a data de início informada.');
