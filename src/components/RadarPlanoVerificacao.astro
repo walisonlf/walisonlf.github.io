@@ -105,6 +105,10 @@ const storageKey = `wlf-radar-plano-verificacao:v1:${id.slice(0, 160)}`;
     const limpar = plano.querySelector<HTMLButtonElement>('[data-plano-limpar]');
     if (!caixas.length || !barra || !status || !limpar) return;
 
+    const barraProgresso = barra;
+    const statusProgresso = status;
+    const botaoLimpar = limpar;
+
     const idsConhecidos = new Set(
       caixas.map((caixa) => caixa.dataset.planoEtapa).filter((valor): valor is string => Boolean(valor)),
     );
@@ -135,12 +139,12 @@ const storageKey = `wlf-radar-plano-verificacao:v1:${id.slice(0, 160)}`;
 
     function atualizar(): void {
       const concluidas = caixas.filter((caixa) => caixa.checked).length;
-      barra.value = concluidas;
-      barra.max = caixas.length;
-      status.textContent = concluidas === caixas.length
+      barraProgresso.value = concluidas;
+      barraProgresso.max = caixas.length;
+      statusProgresso.textContent = concluidas === caixas.length
         ? `${concluidas} de ${caixas.length} etapas marcadas. Isso registra sua conferência, não certifica conformidade fiscal.`
         : `${concluidas} de ${caixas.length} etapas concluídas neste navegador.`;
-      limpar.disabled = concluidas === 0;
+      botaoLimpar.disabled = concluidas === 0;
     }
 
     const salvas = lerMarcacoes();
