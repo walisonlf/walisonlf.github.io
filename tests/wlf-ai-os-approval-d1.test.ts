@@ -12,6 +12,7 @@ type Task = {
   requiresApproval: number;
   approvalStatus: string;
   expiresAt: string;
+  evidenceCount: number;
 };
 type Approval = {
   approvalId: string;
@@ -80,6 +81,7 @@ class FakeD1ApprovalDatabase {
         requiresApproval: task.requiresApproval,
         approvalStatus: task.approvalStatus,
         expiresAt: task.expiresAt,
+        evidenceCount: task.evidenceCount,
       } : null;
     }
     if (statement.sql.includes('FROM wlf_ai_approvals')) {
@@ -210,6 +212,7 @@ class FakeD1ApprovalDatabase {
       requiresApproval: 1,
       approvalStatus: 'pending',
       expiresAt: '2026-12-25T02:00:00.000Z',
+      evidenceCount: 1,
       ...overrides,
     });
   }
@@ -238,6 +241,24 @@ test('D1 approval: owner decision updates task and appends audit atomically', as
   assert.equal(db.auditRecords.length, 1);
   assert.equal(db.auditRecords[0]?.event, 'APPROVAL.GRANTED');
   assert.equal(verifyAuditChain(db.auditRecords).valid, true);
+});
+
+test('D1 approval: rejects a persisted task below the action evidence minimum', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A, { evidenceCount: 0 });
+  const storage = createD1ApprovalStorage(db);
+  const result = await storage.decideTask(
+    { taskId: TASK_A, decision: 'approve' },
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'BLOCKED');
+  assert.equal(result.reason, 'insufficient_evidence');
+  assert.equal(result.executionStarted, false);
+  assert.equal(db.tasks.get(TASK_A)?.state, 'WAITING_APPROVAL');
+  assert.equal(db.approvals.size, 0);
+  assert.equal(db.auditRecords.length, 0);
 });
 
 test('D1 approval: verifies persisted decision when D1 omits change metadata', async () => {

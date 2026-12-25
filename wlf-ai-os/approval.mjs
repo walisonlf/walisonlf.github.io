@@ -3,7 +3,7 @@ import { resolveOwnerPrincipal } from './auth.mjs';
 
 const RISK_SCORE = Object.freeze({ R0: 0, R1: 1, R2: 2, R3: 3 });
 const TASK_KEYS = new Set([
-  'taskId', 'action', 'risk', 'state', 'requiresApproval', 'approvalStatus', 'expiresAt',
+  'taskId', 'action', 'risk', 'state', 'requiresApproval', 'approvalStatus', 'expiresAt', 'evidenceCount',
 ]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
@@ -47,6 +47,9 @@ export function planAuthorizedApprovalTransition(input, principal, { now = Date.
     || task.state !== 'WAITING_APPROVAL'
     || task.approvalStatus !== 'pending'
     || typeof task.expiresAt !== 'string'
+    || !Number.isSafeInteger(task.evidenceCount)
+    || task.evidenceCount < 0
+    || task.evidenceCount > 10
     || !DATE_PATTERN.test(task.expiresAt)
     || !Number.isFinite(Date.parse(task.expiresAt))) {
     return blocked('invalid_task_input');
@@ -58,6 +61,7 @@ export function planAuthorizedApprovalTransition(input, principal, { now = Date.
     || RISK_SCORE[task.risk] < minimumRisk) {
     return blocked('invalid_task_input');
   }
+  if (task.evidenceCount < policy.evidenceMinimum) return blocked('insufficient_evidence');
 
   if (Date.parse(task.expiresAt) <= now) return blocked('approval_task_expired');
 

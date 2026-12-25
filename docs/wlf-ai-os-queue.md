@@ -14,13 +14,13 @@ A inclusão da tarefa e o primeiro evento de auditoria ocorrem em um único `db.
 
 1. valida a entrada e confirma a identidade pelo `ctx.access` e pelo e-mail do proprietário configurado no servidor, antes de consultar a tarefa;
 2. carrega somente metadados mínimos da tarefa, sem payload ou documentos;
-3. permite apenas tarefa R2/R3 pendente, não expirada e com política explícita de aprovação;
+3. permite apenas tarefa R2/R3 pendente, não expirada e com política explícita de aprovação; reconta as evidências persistidas e exige o mínimo da política (máximo de 10 referências);
 4. insere uma única decisão imutável em `wlf_ai_approvals`;
 5. aplica compare-and-set no estado da tarefa;
 6. acrescenta `APPROVAL.GRANTED` ou `APPROVAL.REJECTED` na cadeia SHA-256 somente quando a transição da tarefa ocorreu;
 7. executa as três operações no mesmo `db.batch([...])`, com triggers para bloquear uma cabeça de auditoria desatualizada e retry limitado.
 
-A restrição `UNIQUE(task_id)` em aprovações e a atualização condicional garantem que apenas uma decisão concorrente vença. Uma decisão repetida retorna `NOT_APPLIED` sem gerar nova auditoria. Aprovar não executa a tarefa: `executionStarted:false` permanece obrigatório.
+A restrição `UNIQUE(task_id)` em aprovações e a atualização condicional garantem que apenas uma decisão concorrente vença. O adaptador relê `json_array_length(evidence_json)` e não aprova uma tarefa cujo registro persistido tenha menos evidências que o mínimo declarado para aquela ação. Uma decisão repetida retorna `NOT_APPLIED` sem gerar nova auditoria. Aprovar não executa a tarefa: `executionStarted:false` permanece obrigatório.
 
 ## Migrações
 

@@ -19,6 +19,7 @@ function pendingTask(overrides = {}) {
     requiresApproval: true,
     approvalStatus: 'pending',
     expiresAt: '2026-12-24T13:00:00.000Z',
+    evidenceCount: 1,
     ...overrides,
   };
 }
@@ -107,6 +108,21 @@ test('approval: only pending R2/R3 actions with an approval policy can transitio
       { ownerEmail: OWNER_EMAIL, now: NOW },
     );
     assert.equal(result.state, 'BLOCKED');
+  }
+});
+
+test('approval: revalidates the persisted minimum evidence count', async () => {
+  const invalidEvidenceCounts = [0, -1, 11, 1.5, Number.NaN];
+  for (const evidenceCount of invalidEvidenceCounts) {
+    const result = await planApprovalTransition(
+      { task: pendingTask({ evidenceCount }), decision: 'approve' },
+      accessAs(OWNER_EMAIL),
+      { ownerEmail: OWNER_EMAIL, now: NOW },
+    );
+    assert.equal(result.state, 'BLOCKED');
+    assert.ok('reason' in result);
+    assert.ok(['insufficient_evidence', 'invalid_task_input'].includes(result.reason));
+    assert.equal(result.executionStarted, false);
   }
 });
 

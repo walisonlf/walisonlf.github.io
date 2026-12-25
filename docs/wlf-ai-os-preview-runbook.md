@@ -45,7 +45,7 @@ No painel Cloudflare:
 3. Abrir a aba **Access**.
 4. Selecionar **Protect this Worker behind Access**.
 5. Escolher **All traffic** para proteger a URL `workers.dev` do Worker e os previews.
-6. Criar uma política **Allow** com correspondência ao e-mail individual exato do proprietário; não permitir todo o domínio.
+6. Criar uma política **Allow → Include → Emails** e informar somente o endereço individual do proprietário. Não usar **Emails ending in** (domínio inteiro), **Everyone** ou **Login Methods** como regra de inclusão.
 7. Aplicar e confirmar que a política está vinculada apenas a esse Worker.
 
 **Não escolher**:

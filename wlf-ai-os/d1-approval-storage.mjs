@@ -10,7 +10,8 @@ const TASK_SELECT_SQL = `
     state,
     requires_approval AS requiresApproval,
     approval_status AS approvalStatus,
-    expires_at AS expiresAt
+    expires_at AS expiresAt,
+    json_array_length(evidence_json) AS evidenceCount
   FROM wlf_ai_tasks
   WHERE task_id = ?
   LIMIT 1
@@ -166,6 +167,7 @@ export function createD1ApprovalStorage(db, {
         requiresApproval: row.requiresApproval === true || row.requiresApproval === 1,
         approvalStatus: row.approvalStatus,
         expiresAt: row.expiresAt,
+        evidenceCount: Number(row.evidenceCount),
       };
       const plan = planAuthorizedApprovalTransition(
         { task, decision: input.decision },
