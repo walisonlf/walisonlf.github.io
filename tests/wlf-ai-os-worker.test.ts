@@ -569,3 +569,112 @@ testCase('admin UI exposes the Neuralese queue, task evidence and explicit revie
   assert.match(css, /\.tasks-panel/);
   assert.match(css, /\.task-evidence-list/);
 });
+
+
+testCase('MCP endpoint is owner-gated and fail-closed until its host allowlist is configured', async () => {
+  const request = new Request('https://admin.example.test/mcp', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+  });
+
+  const unauthenticated = await adminWorker.fetch(request.clone(), ownerEnv(), {});
+  assert.equal(unauthenticated.status, 401);
+
+  const unconfigured = await adminWorker.fetch(
+    request.clone(),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(unconfigured.status, 503);
+  assert.equal((await unconfigured.json()).error, 'mcp_host_allowlist_not_configured');
+});
+
+testCase('MCP endpoint validates host and origin before serving the tool catalog', async () => {
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+
+  const invalidHost = await adminWorker.fetch(
+    new Request('https://attacker.example/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body,
+    }),
+    { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
+    ownerContext(),
+  );
+  assert.equal(invalidHost.status, 403);
+
+  const invalidOrigin = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        origin: 'https://attacker.example',
+      },
+      body,
+    }),
+    { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
+    ownerContext(),
+  );
+  assert.equal(invalidOrigin.status, 403);
+});
+
+testCase('MCP endpoint publishes only a small, typed Neuralese toolbox with no approval or executor tool', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    }),
+    { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
+    ownerContext(),
+  );
+
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.match(body, /wlf_neuralese_validate/);
+  assert.match(body, /wlf_neuralese_submit/);
+  assert.match(body, /wlf_neuralese_list_tasks/);
+  assert.doesNotMatch(body, /approve_task|execute_task|publish_content/);
+});
+
+testCase('MCP validate tool compiles NEURALESE without storage or execution side effects', async () => {
+  const source = [
+    'NEURALESE/1',
+    'TASK collect_public_sources',
+    'IDEMPOTENCY mcp:validate:0001',
+    'PAYLOAD wlf://radar/jobs/daily',
+    'RISK R0',
+    'PRIORITY P2',
+    'END',
+  ].join('\\n');
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: { name: 'wlf_neuralese_validate', arguments: { source } },
+      }),
+    }),
+    { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
+    ownerContext(),
+  );
+
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.match(body, /READY_AUTOMATIC/);
+  assert.match(body, /"executionStarted":false/);
+});
