@@ -144,3 +144,10 @@ O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, t
 ### Roteamento comercial-financeiro adicional
 
 A ação WLF-NX `compare_sales_funnel_coverage` é classificada como R0 e encaminhada ao agente Financeiro. Ela compara somente quantidades agregadas informadas pelo responsável com as quantidades exigidas pelo plano de receita. A ação prepara um plano determinístico (`READY_AUTOMATIC`), mas `executionStarted` permanece `false`; não há executor nem efeito externo. A triagem individual do Comercial continua separada e não define probabilidade de fechamento.
+
+
+## 11. Engenharia assistida — referência ECC
+
+A WLF adotou seletivamente práticas do repositório MIT [affaan-m/ECC](https://github.com/affaan-m/ECC): descoberta antes da edição, planejamento com critérios de aceite, TDD RED/GREEN/REFACTOR, revisão independente, revisão de segurança e verificação vinculada ao SHA exato. A adoção está detalhada em [docs/wlf-ai-os-ecc-adoption.md](wlf-ai-os-ecc-adoption.md).
+
+ECC é uma referência para o ciclo de engenharia, não um runtime conectado ao WLF-NX. Nenhum catálogo de agentes foi instalado, nenhum hook de shell ou observador foi ativado e nenhum serviço pago foi adicionado. Os nove módulos WLF continuam registrados e não em execução; o executor externo continua desativado.

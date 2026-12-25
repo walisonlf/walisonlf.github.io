@@ -70,3 +70,21 @@ publicação em **GitHub Pages** no repositório `walisonlf/walisonlf.github.io`
 - `user.name` deve ser `Walison Leopoldino Ferreira`.
 - Commits em lotes lógicos, mensagens descritivas em português.
 - Não faça push sem `npm run verify` verde.
+
+
+## Engenharia assistida e verificação independente
+
+O fluxo de desenvolvimento segue uma adaptação governada das práticas de engenharia do ECC. A referência e as decisões de adoção estão em [docs/wlf-ai-os-ecc-adoption.md](docs/wlf-ai-os-ecc-adoption.md).
+
+Para cada mudança de comportamento:
+1. Inspecione os arquivos afetados, chamadas, contratos, testes e documentação antes de editar.
+2. Planeje escopo, critérios de aceite, riscos e validação.
+3. Escreva um teste comportamental primeiro e confirme RED quando for viável.
+4. Faça a implementação mínima e confirme GREEN; refatore mantendo os testes verdes.
+5. Faça uma revisão independente somente leitura, cobrindo segurança, privacidade, custos e regressões.
+6. Rode \`npm run verify\`; para mudanças WLF AI OS, valide também os smokes D1/Worker previstos no workflow.
+7. Atualize documentação e PR; vincule o resultado da CI ao SHA exato do head.
+
+Papéis de explorador, planejador, implementador, revisor e revisor de segurança são checkpoints lógicos, não agentes automaticamente ativos. O revisor não altera arquivos.
+
+Não importe hooks executáveis, scripts de shell, instaladores, MCPs ou memória automática do ECC sem auditoria e aprovação explícita. Mantenha os portões de custo, privacidade e infraestrutura descritos na documentação de adoção.
