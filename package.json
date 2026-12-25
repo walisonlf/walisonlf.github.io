@@ -32,7 +32,8 @@
     "wlf-learn:readiness": "node wlf-learn/cli.mjs",
     "wlf-ai-os:dry-run": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.toml",
     "wlf-ai-os:dev": "npx --yes wrangler@4 dev --config wrangler.wlf-ai-os.local.example.toml --ip 127.0.0.1 --port 8787",
-    "wlf-ai-os:preview:dry-run": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.preview.toml"
+    "wlf-ai-os:preview:dry-run": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.preview.toml",
+    "wlf-ai-os:local:smoke": "node scripts/wlf-ai-os/local-smoke.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

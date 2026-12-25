@@ -26,10 +26,12 @@ O Worker valida `ctx.access.getIdentity()` e compara o e-mail autenticado com a 
 
 **Local, com identidade simulada**
 - Configuração: `wrangler.wlf-ai-os.local.example.toml`.
-- Comando: `npm run wlf-ai-os:dev`.
-- Endereço local: `http://127.0.0.1:8787`.
+- Comando interativo: `npm run wlf-ai-os:dev`.
+- Smoke automatizado: `npm run wlf-ai-os:local:smoke` (inicia o Wrangler, verifica sessão, dashboard, agentes, assets, métodos e rotas, e encerra o processo).
+- Endereço local interativo: `http://127.0.0.1:8787`; smoke usa `127.0.0.1:18787` por padrão.
 - A identidade `owner@example.test` é fictícia e só existe para simular Access localmente.
 - Não faz deploy, não cria hostname público e não usa D1.
+- A identidade fictícia é usada somente em ambiente local; nunca copiar esse bloco para preview ou produção.
 
 **Preview protegido em workers.dev**
 - Configuração: `wrangler.wlf-ai-os.preview.toml`.

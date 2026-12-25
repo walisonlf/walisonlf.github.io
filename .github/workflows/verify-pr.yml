@@ -96,6 +96,9 @@ jobs:
       - name: Validar Worker administrativo privado sem publicar
         run: npm run wlf-ai-os:dry-run
 
+      - name: Testar Worker administrativo no runtime local com Access simulado
+        run: npm run wlf-ai-os:local:smoke
+
       - name: Validar configuração de preview workers.dev sem publicar
         run: npm run wlf-ai-os:preview:dry-run
 
