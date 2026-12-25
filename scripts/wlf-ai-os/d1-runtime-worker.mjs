@@ -67,7 +67,21 @@ export default {
       const [tasks, approvals, audit, head] = await Promise.all([
         env.DB.prepare('SELECT task_id, state, approval_status FROM wlf_ai_tasks ORDER BY created_at').all(),
         env.DB.prepare('SELECT task_id, decision, actor FROM wlf_ai_approvals ORDER BY occurred_at').all(),
-        env.DB.prepare('SELECT event, actor, decision, previous_hash, record_hash FROM wlf_ai_audit_events ORDER BY rowid').all(),
+        env.DB.prepare(`
+          SELECT
+            protocol,
+            event_id,
+            task_id,
+            event,
+            actor,
+            decision,
+            reason_code,
+            occurred_at,
+            previous_hash,
+            record_hash
+          FROM wlf_ai_audit_events
+          ORDER BY rowid
+        `).all(),
         env.DB.prepare('SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1').first(),
       ]);
       return json({
