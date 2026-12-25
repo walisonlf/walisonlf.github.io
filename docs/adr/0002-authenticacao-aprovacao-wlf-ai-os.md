@@ -10,6 +10,8 @@ Usar Cloudflare Access como primeira barreira de identidade do painel administra
 
 Proteger apenas o hostname ou caminho administrativo, sem colocar o endpoint público do Radar/assistente atrás de login. A documentação dos Workers permite aplicações Access por hostname ou caminho específico. Fonte: https://developers.cloudflare.com/workers/configuration/cloudflare-access/.
 
+Para o preview WLF, a opção preferida é proteger **um único Worker**. No painel, selecionar Workers & Pages → `wlf-ai-os-admin-preview` → Access → Protect this Worker behind Access → **All traffic**. A documentação atual define `All traffic` como produção e preview desse Worker; a opção `Previews only` deixa o hostname `workers.dev` de produção fora dessa proteção. Não selecionar o cartão **Protect all Workers** nem criar `all_workers`/`all_preview_workers`, pois isso amplia o alcance para os demais Workers da conta. A política deve permitir somente a identidade individual do proprietário. Fonte: https://developers.cloudflare.com/workers/configuration/cloudflare-access/ (seções “Protect one Worker” e “Policy options”).
+
 ## Fluxo de confiança
 
 1. Cloudflare Access autentica a sessão antes de encaminhar a chamada ao Worker.
@@ -42,7 +44,7 @@ Proteger apenas o hostname ou caminho administrativo, sem colocar o endpoint pú
 
 ## O que não foi ativado
 
-Este incremento não configura Zero Trust, não cria aplicação Access, não define domínio/caminho, não provisiona D1, não adiciona binding ao Worker, não cria endpoint, não cria sessão própria, não armazena documentos e não executa tarefas. A conta Cloudflare e configurações reais precisam ser verificadas antes da integração.
+Este incremento não configura Zero Trust, não cria aplicação Access, não define domínio/caminho, não provisiona D1, não adiciona binding ao Worker, não cria endpoint, não cria sessão própria, não armazena documentos e não executa tarefas. A configuração real da conta precisa ser verificada antes da integração. A primeira publicação planejada é apenas o Worker de preview em `workers.dev`, que deve permanecer com o secret `WLF_OWNER_EMAIL` ausente até o Access do próprio Worker estar aplicado. Como `workers.dev` fica publicamente acessível quando habilitado, o handler permanece fail-closed (401) e o endereço não deve ser compartilhado antes da proteção externa.
 
 ## Testes exigidos antes de ativar
 

@@ -1,6 +1,6 @@
 # WLF AI OS — fila transacional e adaptadores D1
 
-**Estado:** fila e adaptadores D1 implementados e validados no runtime D1 local real via Wrangler. O CI #51724737601 passou em 25/12/2026, incluindo idempotência concorrente, gravações paralelas, aprovação/rejeição, bloqueio de não proprietário e verificação SHA-256. Nenhuma infraestrutura remota foi provisionada, nenhum Worker administrativo conectado ao D1 e nenhum dado operacional real foi armazenado.
+**Estado:** fila e adaptadores D1 implementados e validados no runtime D1 local real via Wrangler. O CI #51726107862 passou em 25/12/2026, incluindo idempotência concorrente, gravações paralelas, aprovação/rejeição, bloqueio de não proprietário e verificação SHA-256. Nenhuma infraestrutura remota foi provisionada, nenhum Worker administrativo conectado ao D1 e nenhum dado operacional real foi armazenado.
 
 ## Fila de tarefas
 
@@ -38,6 +38,10 @@ A integração dos adaptadores JavaScript com o runtime D1 é verificada por `np
 - Não guardar documentos fiscais, CPF/CNPJ, XML, SPED, senhas, tokens ou dados de clientes nessas tabelas.
 - D1 não deve ser tratado como residência de dados no Brasil; o piloto deve permanecer restrito a metadados operacionais não sensíveis e sujeito à avaliação de privacidade/LGPD.
 - Sem provisionamento de banco, bindings, secrets, configuração Access, deploy ou publicação.
+
+## Ativação do preview
+
+O passo a passo, a sequência fail-closed, os critérios de aceite e a reversão do primeiro deploy estão em `docs/wlf-ai-os-preview-runbook.md`. Não executar um deploy inicial antes de confirmar que o Worker é novo ou que não existe secret `WLF_OWNER_EMAIL` ativo; após o primeiro deploy fail-closed, aplicar Access no Worker com `All traffic` antes de cadastrar o secret.
 
 ## Próximas etapas
 
