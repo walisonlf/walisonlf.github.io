@@ -1,6 +1,11 @@
 import { verifyAuditChain } from './audit.mjs';
 
 const MAX_HISTORY_RECORDS = 10_000;
+/** @typedef {{taskId: string, state: string, approvalStatus: string, execution: Readonly<{status: string, startedAt: string | null, endedAt: string | null}>, executionObserved: boolean, reviewRequired: boolean, firstEventAt: string, lastEvent: string, lastEventAt: string, eventCount: number}} TaskSnapshot */
+/** @type {readonly string[]} */
+const NO_ERRORS = Object.freeze([]);
+/** @type {readonly TaskSnapshot[]} */
+const NO_TASKS = Object.freeze([]);
 
 const INITIAL_STATES = Object.freeze({
   'TASK.PLANNED': 'READY',
@@ -37,7 +42,7 @@ function invalid(errors) {
     readOnly: true,
     executionStarted: false,
     taskCount: null,
-    tasks: Object.freeze([]),
+    tasks: NO_TASKS,
     errors: Object.freeze([...new Set(errors)]),
   });
 }
@@ -169,6 +174,6 @@ export function interpretNeuraleseHistory(records) {
     executionObservedCount: tasks.filter((task) => task.executionObserved).length,
     reviewRequiredCount: tasks.filter((task) => task.reviewRequired).length,
     tasks,
-    errors: Object.freeze([]),
+    errors: NO_ERRORS,
   });
 }
