@@ -239,6 +239,7 @@ test('D1 approval: rejects non-owner before reading task metadata', async () => 
   );
 
   assert.equal(result.state, 'BLOCKED');
+  assert.ok('reason' in result);
   assert.equal(result.reason, 'approval_must_come_from_human_owner');
   assert.equal(db.lookups, 0);
   assert.equal(db.auditRecords.length, 0);
@@ -288,6 +289,7 @@ test('D1 approval: rolls back approval and task when audit insert fails', async 
   );
 
   assert.equal(result.state, 'BLOCKED');
+  assert.ok('reason' in result);
   assert.equal(result.reason, 'approval_transaction_failed');
   assert.equal(db.tasks.get(TASK_A)?.state, 'WAITING_APPROVAL');
   assert.equal(db.approvals.size, 0);
