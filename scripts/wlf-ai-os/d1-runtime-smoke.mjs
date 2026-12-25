@@ -38,7 +38,7 @@ function neuraleseTaskSource(idempotencyKey) {
     'PRIORITY P2',
     'EVIDENCE url https://example.test/source AT ' + new Date().toISOString(),
     'END',
-  ].join('\\n');
+  ].join('\n');
 }
 
 try {
