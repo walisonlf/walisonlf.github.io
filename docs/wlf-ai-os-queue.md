@@ -1,6 +1,6 @@
 # WLF AI OS — fila transacional e adaptadores D1
 
-**Estado:** fila e adaptadores D1 implementados e validados no runtime D1 local real via Wrangler. O CI #51726107862 passou em 25/12/2026, incluindo idempotência concorrente, gravações paralelas, aprovação/rejeição, bloqueio de não proprietário e verificação SHA-256. Nenhuma infraestrutura remota foi provisionada, nenhum Worker administrativo conectado ao D1 e nenhum dado operacional real foi armazenado.
+**Estado:** fila e adaptadores D1 implementados e validados no runtime D1 local real via Wrangler. O CI #51731648230 passou em 25/12/2026, incluindo idempotência concorrente, gravações paralelas, aprovação/rejeição, bloqueio de não proprietário e verificação SHA-256. Nenhuma infraestrutura remota foi provisionada, nenhum Worker administrativo conectado ao D1 e nenhum dado operacional real foi armazenado.
 
 ## Fila de tarefas
 

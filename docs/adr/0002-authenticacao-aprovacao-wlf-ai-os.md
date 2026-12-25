@@ -26,6 +26,7 @@ Para o preview WLF, a opção preferida é proteger **um único Worker**. No pai
 - O browser envia somente `taskId` e decisão (`approve` ou `reject`). Não escolhe ator, aprovador, papel ou risco.
 - A identidade é validada antes da consulta de metadados da tarefa.
 - Só tarefas pendentes, não expiradas e R2/R3 com política explícita podem transicionar.
+- Antes de planejar a transição, o adaptador lê `json_array_length(evidence_json)` diretamente do D1 e compara a quantidade persistida com `evidenceMinimum` da política. Registros com JSON inválido, contagem fora do intervalo ou evidência insuficiente falham fechados; o browser não fornece nem escolhe essa contagem.
 - `wlf_ai_approvals.task_id` é UNIQUE: existe no máximo uma decisão por tarefa.
 - A decisão, o compare-and-set do estado e o evento de auditoria são gravados em um único D1 batch.
 - O INSERT de auditoria exige a existência da decisão correspondente e a tarefa no estado final esperado; qualquer conflito de hash aborta o batch inteiro.
@@ -39,6 +40,7 @@ Para o preview WLF, a opção preferida é proteger **um único Worker**. No pai
 - `wlf-ai-os/auth.mjs`: valida identidade runtime do Access.
 - `wlf-ai-os/approval.mjs`: valida transição autorizada e produz evento de auditoria.
 - `wlf-ai-os/d1-approval-storage.mjs`: aplica transação D1 com retry limitado para cabeça de auditoria concorrente.
+- `tests/wlf-ai-os-approval.test.ts` e `tests/wlf-ai-os-approval-d1.test.ts`: cobrem contagem de evidências inválida/insuficiente, inclusive uma tarefa persistida sem evidências.
 - `migrations/0002_wlf_ai_os_approvals.sql`: tabela de decisão única e triggers append-only.
 - `tests/wlf-ai-os-approval-d1.test.ts`: cobre autorização negativa, aprovação/rejeição, dupla decisão concorrente, auditoria e rollback.
 
@@ -51,6 +53,7 @@ Este incremento não configura Zero Trust, não cria aplicação Access, não de
 - Ausência de `ctx.access`, falha em `getIdentity`, e-mail diferente e configuração ausente.
 - Tentativa de forjar `approvedBy`, `actor` ou campos adicionais no corpo.
 - Tarefa expirada, já decidida, em estado diferente, risco inválido ou ação sem política.
+- Contagem de evidências persistidas abaixo do mínimo da política, fora do intervalo permitido ou JSON inválido.
 - Duas decisões concorrentes para a mesma tarefa, com somente uma transição vencedora.
 - Atualização da tarefa, decisão e evento de auditoria na mesma transação.
 - Falhas de banco e de integridade da auditoria, com rollback completo.
