@@ -1,31 +1,31 @@
-const TASK_SELECT_SQL = \`
+const TASK_SELECT_SQL = `
   SELECT task_id
   FROM wlf_ai_tasks
   WHERE idempotency_key = ?
   LIMIT 1
-\`;
+`;
 
-const AUDIT_HEAD_SELECT_SQL = \`
+const AUDIT_HEAD_SELECT_SQL = `
   SELECT head_hash, version
   FROM wlf_ai_audit_chain_head
   WHERE singleton = 1
   LIMIT 1
-\`;
+`;
 
-const TASK_INSERT_SQL = \`
+const TASK_INSERT_SQL = `
   INSERT INTO wlf_ai_tasks (
     task_id, action, agent, risk, state, requires_approval,
     approval_status, idempotency_key, payload_ref, evidence_json,
     created_at, expires_at
   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-\`;
+`;
 
-const AUDIT_INSERT_SQL = \`
+const AUDIT_INSERT_SQL = `
   INSERT INTO wlf_ai_audit_events (
     event_id, protocol, task_id, event, actor, decision,
     reason_code, occurred_at, previous_hash, record_hash
   ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-\`;
+`;
 
 const AUDIT_PROTOCOL = 'WLF-AUDIT/1.0';
 const AUDIT_EVENTS = new Set([

@@ -4,28 +4,28 @@
 
 ## Fila de tarefas
 
-\`wlf-ai-os/queue.mjs\` exporta \`enqueueTask\`; \`wlf-ai-os/d1-queue-storage.mjs\` implementa o contrato no D1.
+`wlf-ai-os/queue.mjs` exporta `enqueueTask`; `wlf-ai-os/d1-queue-storage.mjs` implementa o contrato no D1.
 
-A inclusão da tarefa e o primeiro evento de auditoria ocorrem em um único \`db.batch([...])\`. A chave idempotente tem restrição única. Triggers SQLite validam o hash anterior e avançam a cabeça da auditoria na mesma transação. Conflitos de concorrência são reintentados; falhas permanecem fail-closed.
+A inclusão da tarefa e o primeiro evento de auditoria ocorrem em um único `db.batch([...])`. A chave idempotente tem restrição única. Triggers SQLite validam o hash anterior e avançam a cabeça da auditoria na mesma transação. Conflitos de concorrência são reintentados; falhas permanecem fail-closed.
 
 ## Aprovação transacional
 
-\`wlf-ai-os/d1-approval-storage.mjs\` exporta \`createD1ApprovalStorage(db)\`. Seu método \`decideTask\`:
+`wlf-ai-os/d1-approval-storage.mjs` exporta `createD1ApprovalStorage(db)`. Seu método `decideTask`:
 
-1. valida a entrada e confirma a identidade pelo \`ctx.access\` e pelo e-mail do proprietário configurado no servidor, antes de consultar a tarefa;
+1. valida a entrada e confirma a identidade pelo `ctx.access` e pelo e-mail do proprietário configurado no servidor, antes de consultar a tarefa;
 2. carrega somente metadados mínimos da tarefa, sem payload ou documentos;
 3. permite apenas tarefa R2/R3 pendente, não expirada e com política explícita de aprovação;
-4. insere uma única decisão imutável em \`wlf_ai_approvals\`;
+4. insere uma única decisão imutável em `wlf_ai_approvals`;
 5. aplica compare-and-set no estado da tarefa;
-6. acrescenta \`APPROVAL.GRANTED\` ou \`APPROVAL.REJECTED\` na cadeia SHA-256 somente quando a transição da tarefa ocorreu;
-7. executa as três operações no mesmo \`db.batch([...])\`, com triggers para bloquear uma cabeça de auditoria desatualizada e retry limitado.
+6. acrescenta `APPROVAL.GRANTED` ou `APPROVAL.REJECTED` na cadeia SHA-256 somente quando a transição da tarefa ocorreu;
+7. executa as três operações no mesmo `db.batch([...])`, com triggers para bloquear uma cabeça de auditoria desatualizada e retry limitado.
 
-A restrição \`UNIQUE(task_id)\` em aprovações e a atualização condicional garantem que apenas uma decisão concorrente vença. Uma decisão repetida retorna \`NOT_APPLIED\` sem gerar nova auditoria. Aprovar não executa a tarefa: \`executionStarted:false\` permanece obrigatório.
+A restrição `UNIQUE(task_id)` em aprovações e a atualização condicional garantem que apenas uma decisão concorrente vença. Uma decisão repetida retorna `NOT_APPLIED` sem gerar nova auditoria. Aprovar não executa a tarefa: `executionStarted:false` permanece obrigatório.
 
 ## Migrações
 
-- \`0001_wlf_ai_os_queue.sql\`: metadados da fila, cabeça e eventos append-only de auditoria.
-- \`0002_wlf_ai_os_approvals.sql\`: registro único de aprovação por tarefa, com chave estrangeira e triggers de imutabilidade.
+- `0001_wlf_ai_os_queue.sql`: metadados da fila, cabeça e eventos append-only de auditoria.
+- `0002_wlf_ai_os_approvals.sql`: registro único de aprovação por tarefa, com chave estrangeira e triggers de imutabilidade.
 
 As migrações devem ser aplicadas e testadas em SQLite/D1 local, nunca diretamente na conta real durante esta fase.
 

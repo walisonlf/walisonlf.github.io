@@ -2,7 +2,7 @@ import { resolveOwnerPrincipal } from './auth.mjs';
 import { planAuthorizedApprovalTransition } from './approval.mjs';
 import { createD1AuditRecord } from './d1-queue-storage.mjs';
 
-const TASK_SELECT_SQL = \`
+const TASK_SELECT_SQL = `
   SELECT
     task_id AS taskId,
     action,
@@ -14,9 +14,9 @@ const TASK_SELECT_SQL = \`
   FROM wlf_ai_tasks
   WHERE task_id = ?
   LIMIT 1
-\`;
+`;
 
-const APPROVAL_INSERT_SQL = \`
+const APPROVAL_INSERT_SQL = `
   INSERT INTO wlf_ai_approvals (
     approval_id, task_id, decision, actor, reason_code, occurred_at
   )
@@ -28,9 +28,9 @@ const APPROVAL_INSERT_SQL = \`
     AND requires_approval = 1
     AND expires_at > ?
   ON CONFLICT(task_id) DO NOTHING
-\`;
+`;
 
-const TASK_UPDATE_SQL = \`
+const TASK_UPDATE_SQL = `
   UPDATE wlf_ai_tasks
   SET state = ?, approval_status = ?
   WHERE task_id = ?
@@ -42,23 +42,23 @@ const TASK_UPDATE_SQL = \`
       SELECT 1 FROM wlf_ai_approvals
       WHERE approval_id = ? AND task_id = ?
     )
-\`;
+`;
 
-const AUDIT_INSERT_IF_UPDATED_SQL = \`
+const AUDIT_INSERT_IF_UPDATED_SQL = `
   INSERT INTO wlf_ai_audit_events (
     event_id, protocol, task_id, event, actor, decision,
     reason_code, occurred_at, previous_hash, record_hash
   )
   SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
   WHERE changes() = 1
-\`;
+`;
 
-const AUDIT_HEAD_SELECT_SQL = \`
+const AUDIT_HEAD_SELECT_SQL = `
   SELECT head_hash, version
   FROM wlf_ai_audit_chain_head
   WHERE singleton = 1
   LIMIT 1
-\`;
+`;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const HASH_PATTERN = /^[a-f0-9]{64}$/i;

@@ -208,7 +208,7 @@ test('D1 approval: owner decision updates task and appends audit atomically', as
   assert.equal(db.tasks.get(TASK_A)?.approvalStatus, 'approved');
   assert.equal(db.approvals.size, 1);
   assert.equal(db.auditRecords.length, 1);
-  assert.equal(db.auditRecords[0].event, 'APPROVAL.GRANTED');
+  assert.equal(db.auditRecords[0]?.event, 'APPROVAL.GRANTED');
   assert.equal(verifyAuditChain(db.auditRecords).valid, true);
 });
 
@@ -224,8 +224,8 @@ test('D1 approval: rejection atomically blocks the task', async () => {
 
   assert.equal(result.state, 'BLOCKED');
   assert.equal(db.tasks.get(TASK_A)?.approvalStatus, 'rejected');
-  assert.equal(db.auditRecords[0].event, 'APPROVAL.REJECTED');
-  assert.equal(db.auditRecords[0].actor, 'owner');
+  assert.equal(db.auditRecords[0]?.event, 'APPROVAL.REJECTED');
+  assert.equal(db.auditRecords[0]?.actor, 'owner');
 });
 
 test('D1 approval: rejects non-owner before reading task metadata', async () => {
@@ -253,7 +253,7 @@ test('D1 approval: only one concurrent decision wins for a task', async () => {
     storage.decideTask({ taskId: TASK_A, decision: 'reject' }, accessAs(OWNER_EMAIL), { ownerEmail: OWNER_EMAIL, now: NOW }),
   ]);
 
-  assert.deepEqual(results.map((result) => result.state).sort(), ['NOT_APPLIED', 'READY']);
+  assert.deepEqual(results.map((result: { state: string }) => result.state).sort(), ['NOT_APPLIED', 'READY']);
   assert.equal(db.approvals.size, 1);
   assert.equal(db.auditRecords.length, 1);
 });

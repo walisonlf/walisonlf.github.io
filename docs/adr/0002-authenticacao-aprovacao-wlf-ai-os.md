@@ -13,30 +13,30 @@ Proteger apenas o hostname ou caminho administrativo, sem colocar o endpoint pú
 ## Fluxo de confiança
 
 1. Cloudflare Access autentica a sessão antes de encaminhar a chamada ao Worker.
-2. O handler do Worker recebe o contexto \`ctx.access\` diretamente.
-3. \`resolveOwnerPrincipal\` consulta \`ctx.access.getIdentity()\` e compara o e-mail com \`WLF_OWNER_EMAIL\`, definido na configuração do servidor.
+2. O handler do Worker recebe o contexto `ctx.access` diretamente.
+3. `resolveOwnerPrincipal` consulta `ctx.access.getIdentity()` e compara o e-mail com `WLF_OWNER_EMAIL`, definido na configuração do servidor.
 4. Ausência de Access, identidade inválida, erro de consulta ou divergência de e-mail resulta em bloqueio.
-5. O módulo devolve somente o papel \`owner\`; o e-mail não é propagado para mensagens WLF-NX nem para a trilha de auditoria.
+5. O módulo devolve somente o papel `owner`; o e-mail não é propagado para mensagens WLF-NX nem para a trilha de auditoria.
 6. O endpoint administrativo deve ser chamado diretamente no Worker protegido, ou reautenticado na fronteira de serviço; não se deve presumir propagação de identidade por Service Bindings.
 
 ## Contrato de aprovação persistente
 
-- O browser envia somente \`taskId\` e decisão (\`approve\` ou \`reject\`). Não escolhe ator, aprovador, papel ou risco.
+- O browser envia somente `taskId` e decisão (`approve` ou `reject`). Não escolhe ator, aprovador, papel ou risco.
 - A identidade é validada antes da consulta de metadados da tarefa.
 - Só tarefas pendentes, não expiradas e R2/R3 com política explícita podem transicionar.
-- \`wlf_ai_approvals.task_id\` é UNIQUE: existe no máximo uma decisão por tarefa.
+- `wlf_ai_approvals.task_id` é UNIQUE: existe no máximo uma decisão por tarefa.
 - A decisão, o compare-and-set do estado e o evento de auditoria são gravados em um único D1 batch.
 - O INSERT de auditoria só ocorre quando a atualização condicional alterou exatamente uma tarefa; qualquer conflito de hash aborta o batch inteiro.
 - O estado e a decisão são imutáveis no registro de aprovações; correções futuras devem ser novos eventos compensatórios.
-- Aprovar não executa. O resultado mantém \`executionStarted:false\`; executor futuro deverá revalidar política, risco, evidências, expiração e aprovação imediatamente antes de qualquer efeito externo.
+- Aprovar não executa. O resultado mantém `executionStarted:false`; executor futuro deverá revalidar política, risco, evidências, expiração e aprovação imediatamente antes de qualquer efeito externo.
 
 ## Implementação
 
-- \`wlf-ai-os/auth.mjs\`: valida identidade runtime do Access.
-- \`wlf-ai-os/approval.mjs\`: valida transição autorizada e produz evento de auditoria.
-- \`wlf-ai-os/d1-approval-storage.mjs\`: aplica transação D1 com retry limitado para cabeça de auditoria concorrente.
-- \`migrations/0002_wlf_ai_os_approvals.sql\`: tabela de decisão única e triggers append-only.
-- \`tests/wlf-ai-os-approval-d1.test.ts\`: cobre autorização negativa, aprovação/rejeição, dupla decisão concorrente, auditoria e rollback.
+- `wlf-ai-os/auth.mjs`: valida identidade runtime do Access.
+- `wlf-ai-os/approval.mjs`: valida transição autorizada e produz evento de auditoria.
+- `wlf-ai-os/d1-approval-storage.mjs`: aplica transação D1 com retry limitado para cabeça de auditoria concorrente.
+- `migrations/0002_wlf_ai_os_approvals.sql`: tabela de decisão única e triggers append-only.
+- `tests/wlf-ai-os-approval-d1.test.ts`: cobre autorização negativa, aprovação/rejeição, dupla decisão concorrente, auditoria e rollback.
 
 ## O que não foi ativado
 
@@ -44,8 +44,8 @@ Este incremento não configura Zero Trust, não cria aplicação Access, não de
 
 ## Testes exigidos antes de ativar
 
-- Ausência de \`ctx.access\`, falha em \`getIdentity\`, e-mail diferente e configuração ausente.
-- Tentativa de forjar \`approvedBy\`, \`actor\` ou campos adicionais no corpo.
+- Ausência de `ctx.access`, falha em `getIdentity`, e-mail diferente e configuração ausente.
+- Tentativa de forjar `approvedBy`, `actor` ou campos adicionais no corpo.
 - Tarefa expirada, já decidida, em estado diferente, risco inválido ou ação sem política.
 - Duas decisões concorrentes para a mesma tarefa, com somente uma transição vencedora.
 - Atualização da tarefa, decisão e evento de auditoria na mesma transação.
