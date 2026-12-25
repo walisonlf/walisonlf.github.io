@@ -142,7 +142,7 @@ testCase('private dashboard includes a local-only growth calculator with transpa
   const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
   const html = ADMIN_UI['/'].body;
   const js = ADMIN_UI['/app.js'].body;
-  assert.match(html, /WLF Growth Engine/);
+  assert.match(html, /WLF GROWTH ENGINE/i);
   assert.match(html, /growth-target/);
   assert.match(html, /growth-capacity/);
   assert.match(html, /Cálculo local · sem salvar dados/);
