@@ -65,7 +65,7 @@ test('plano Radar: publicação oficial sem confirmação prioriza conferência,
   assert.equal(plano.rotulo, 'Confirmar antes de agir');
   assert.match(plano.aviso, /ainda não foi registrada/i);
   assert.match(plano.etapas[0]!.titulo, /ler a publicação original/i);
-  assert.ok(plano.etapas.some((etapa) => /não alterar/i.test(etapa.detalhe)));
+  assert.ok(plano.etapas.some((etapa) => /não altere/i.test(etapa.detalhe)));
 });
 
 test('plano Radar: limita e normaliza rótulos e textos recebidos do frontmatter', () => {
@@ -93,7 +93,7 @@ test('artigo do Radar oferece plano de verificação local sem envio de dados', 
 
   assert.match(pagina, /<RadarPlanoVerificacao/);
   assert.match(componente, /localStorage/);
-  assert.match(componente, /não envia|não é enviado|não sai do navegador/i);
+  assert.match(componente, /somente neste navegador/i);
   assert.match(componente, /data-plano-etapa/);
   assert.match(componente, /aria-live/);
 });
