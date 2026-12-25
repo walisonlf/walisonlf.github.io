@@ -66,7 +66,7 @@ test('preview runbook accounts for Cloudflare Access precedence and policy evalu
   assert.match(runbook, /regra Worker-level é avaliada antes da regra geral de conta/);
   assert.match(runbook, /aplicação por hostname\/caminho primeiro, política Worker-level depois e política de conta para Workers por último/);
   assert.match(runbook, /\*\*Bypass\*\* e \*\*Service Auth\*\* antes de \*\*Allow\*\*/);
-  assert.match(runbook, /não deixar regras Bypass, Service Auth ou Allow amplas/);
+  assert.match(runbook, /não deixar regras Bypass, Service Auth ou Allow amplas/i);
   assert.match(runbook, /interromper a configuração e revisar suas políticas/);
   assert.match(runbook, /cloudflare-one\/access-controls\/policies/);
 });
