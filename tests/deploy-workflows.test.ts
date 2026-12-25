@@ -19,6 +19,10 @@ test('deploy do Worker: somente main pode publicar e validações precedem wrang
   const workflow = ler('.github/workflows/deploy-worker.yml');
   assert.match(workflow, /deploy:[\s\S]*?if: github\.ref == 'refs\/heads\/main'/);
   assert.match(workflow, /run: npm run check[\s\S]*?run: npm run test[\s\S]*?run: npm run tabelas:verificar[\s\S]*?wrangler@4 deploy/);
+  assert.doesNotMatch(workflow, /^\s+- "tests\/fixtures\/nfe-tecnica-55\.xml"$/m);
+  assert.doesNotMatch(workflow, /^\s+- "tests\/worker-privacy-smoke\.mjs"$/m);
+  assert.match(workflow, /run: node --check tests\/worker-privacy-smoke\.mjs/);
+  assert.match(workflow, /run: node tests\/worker-privacy-smoke\.mjs/);
   assert.match(workflow, /tests\/fixtures\/nfe-tecnica-55\.xml/);
   assert.doesNotMatch(workflow, /nfe-ficticia-55\.xml/);
   assert.match(workflow, /tests\/worker-privacy-smoke\.mjs/);
