@@ -101,8 +101,12 @@ export function gerarPlanoVerificacaoRadar(
     prazo
       ? {
           id: 'prazo',
-          titulo: 'Conferir o prazo e o período de aplicação',
-          detalhe: `Prazo registrado na ficha: ${prazo} Confirme a data e a aplicação ao seu caso na fonte original.`,
+          titulo: externo || proposta
+            ? 'Confirmar a data indicada em fonte oficial'
+            : 'Conferir o prazo e o período de aplicação',
+          detalhe: externo || proposta
+            ? `Data ou marco citado na publicação complementar: ${prazo} Trate como referência de acompanhamento, não como prazo de cumprimento confirmado.`
+            : `Prazo registrado na ficha: ${prazo} Confirme a data e a aplicação ao seu caso na fonte original.`,
         }
       : {
           id: 'prazo',
