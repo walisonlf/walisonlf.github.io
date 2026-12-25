@@ -277,8 +277,8 @@ test('D1 approval: retries a stale audit head for different tasks', async () => 
   ]);
 
   assert.deepEqual(results.map((result) => result.state).sort(), ['BLOCKED', 'READY']);
-  assert.equal(db.approvals.size, 1);
-  assert.equal(db.auditRecords.length, 1);
+  assert.equal(db.approvals.size, 2);
+  assert.equal(db.auditRecords.length, 2);
   assert.equal(verifyAuditChain(db.auditRecords).valid, true);
 });
 
