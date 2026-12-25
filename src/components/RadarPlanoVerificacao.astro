@@ -114,9 +114,11 @@ const storageKey = `wlf-radar-plano-verificacao:v1:${id.slice(0, 160)}`;
         const valor: unknown = JSON.parse(window.localStorage.getItem(chave) ?? '[]');
         if (!Array.isArray(valor)) return new Set();
         return new Set(
-          valor.filter(
-            (item): item is string => typeof item === 'string' && idsConhecidos.has(item),
-          ),
+          valor
+            .slice(0, caixas.length)
+            .filter(
+              (item): item is string => typeof item === 'string' && idsConhecidos.has(item),
+            ),
         );
       } catch {
         return new Set();
