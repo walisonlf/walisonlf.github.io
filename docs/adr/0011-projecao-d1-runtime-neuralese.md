@@ -1,6 +1,6 @@
 # ADR 0011 — Projeção read-only do runtime Neuralese a partir do D1
 
-- **Status:** Implementada em branch; depende de CI aprovada e merge.
+- **Status:** Aceita; implementação no PR #337.
 - **Data:** 2026-12-25
 - **Escopo:** composição do leitor D1 de auditoria com o interpretador determinístico Neuralese.
 
