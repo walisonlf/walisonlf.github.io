@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-pr-${{ github.event.pull_request.number || github.ref }}
+  group: verify-pr-v2-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -98,7 +98,24 @@ jobs:
 
       - name: Testar Worker administrativo no runtime local com Access simulado
         timeout-minutes: 2
-        run: npm run wlf-ai-os:local:smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/wlf-ai-os-local-wrangler.log"
+          setsid npx --yes wrangler@4 dev --local --config wrangler.wlf-ai-os.local.example.toml --ip 127.0.0.1 --port 18787 > "$log" 2>&1 &
+          server_pid=$!
+          cleanup() {
+            kill -TERM -- "-$server_pid" 2>/dev/null || true
+            for attempt in 1 2 3 4 5; do
+              if ! kill -0 -- "-$server_pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            kill -KILL -- "-$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          WLF_AI_OS_SMOKE_ORIGIN=http://127.0.0.1:18787 timeout --signal=TERM --kill-after=5s 35s node scripts/wlf-ai-os/local-smoke.mjs
+          cat "$log"
 
       - name: Validar configuração de preview workers.dev sem publicar
         run: npm run wlf-ai-os:preview:dry-run
