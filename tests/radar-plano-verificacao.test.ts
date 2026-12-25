@@ -39,6 +39,9 @@ test('plano Radar: proposta em tramitação nunca recomenda executar ação oper
   assert.ok(!plano.etapas.some((etapa) => etapa.id === 'acao'));
   assert.ok(plano.etapas.some((etapa) => /aguardar confirmação/i.test(etapa.titulo)));
   assert.ok(!plano.etapas.some((etapa) => /Alterar a parametrização fiscal/i.test(etapa.detalhe)));
+  const etapaPrazo = plano.etapas.find((etapa) => etapa.id === 'prazo')!;
+  assert.match(etapaPrazo.titulo, /data indicada/i);
+  assert.match(etapaPrazo.detalhe, /não como prazo de cumprimento confirmado/i);
 });
 
 test('plano Radar: fonte externa exige localizar confirmação oficial antes de agir', () => {
@@ -94,6 +97,7 @@ test('artigo do Radar oferece plano de verificação local sem envio de dados', 
   assert.match(pagina, /<RadarPlanoVerificacao/);
   assert.match(componente, /localStorage/);
   assert.match(componente, /somente neste navegador/i);
+  assert.match(componente, /slice\(0, caixas.length\)/);
   assert.match(componente, /data-plano-etapa/);
   assert.match(componente, /aria-live/);
 });
