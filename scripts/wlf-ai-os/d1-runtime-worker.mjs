@@ -21,7 +21,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'POST' && url.pathname === '/__test/mcp') {
-      return handleWlfMcpRequest(request, env);
+      return handleWlfMcpRequest(request, env, { actor: 'owner' });
     }
 
     if (request.method === 'GET' && url.pathname === '/__test/health') {
