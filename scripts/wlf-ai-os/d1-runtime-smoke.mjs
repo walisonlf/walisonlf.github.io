@@ -37,7 +37,11 @@ try {
   child = spawn(npx, [
     '--yes', 'wrangler@4', 'dev', '--local', '--config', config,
     '--ip', '127.0.0.1', '--port', '18788', '--persist-to', persistTo,
-  ], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+  ], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+    detached: process.platform !== 'win32',
+  });
   child.stdout.on('data', (chunk) => { logs = (logs + chunk.toString()).slice(-12000); });
   child.stderr.on('data', (chunk) => { logs = (logs + chunk.toString()).slice(-12000); });
 
@@ -157,13 +161,32 @@ try {
   if (logs) console.error(logs);
   process.exitCode = 1;
 } finally {
-  if (child && child.exitCode === null) {
-    child.kill('SIGTERM');
-    await new Promise((resolvePromise) => {
-      const timer = setTimeout(resolvePromise, 5000);
-      child.once('exit', () => { clearTimeout(timer); resolvePromise(); });
+  if (child && child.exitCode === null && child.signalCode === null) {
+    const childExited = new Promise((resolvePromise) => {
+      child.once('exit', resolvePromise);
     });
-    if (child.exitCode === null) child.kill('SIGKILL');
+    const signalWorker = (signal) => {
+      if (process.platform !== 'win32' && child.pid) {
+        try {
+          process.kill(-child.pid, signal);
+          return;
+        } catch {}
+      }
+      try { child.kill(signal); } catch {}
+    };
+
+    signalWorker('SIGTERM');
+    await Promise.race([
+      childExited,
+      new Promise((resolvePromise) => setTimeout(resolvePromise, 5000)),
+    ]);
+    if (child.exitCode === null && child.signalCode === null) {
+      signalWorker('SIGKILL');
+      await Promise.race([
+        childExited,
+        new Promise((resolvePromise) => setTimeout(resolvePromise, 1000)),
+      ]);
+    }
   }
   rmSync(persistTo, { recursive: true, force: true });
 }
