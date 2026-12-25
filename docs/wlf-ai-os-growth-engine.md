@@ -20,7 +20,7 @@ A Central administrativa inclui três simuladores financeiros e um módulo local
 
 - Plano de aquisição: converte meta, receita atual, ticket, conversões e capacidade em esforço comercial estimado.
 - Projeção de MRR: mostra a evolução mês a mês, aplicando churn ao MRR existente e adicionando o novo MRR recorrente informado para cada mês.
-- Resultado e ponto de equilíbrio: estima custos variáveis, reserva tributária informada, saldo antes/depois da retirada-alvo e receita necessária para cobrir custos fixos + retirada.
+- Resultado e ponto de equilíbrio: estima custos variáveis, reserva tributária informada, saldo antes/depois da retirada-alvo e receita necessária para cobrir custos fixos + retirada. Um botão transfere a receita atual e a meta calculada para o plano de crescimento, localmente e por ação explícita do responsável.
 - Qualificação comercial: calcula nota ponderada, faixa de triagem, critério mais fraco e próxima ação sugerida. Referências HTTPS são apenas anexadas e não verificadas.
 - Cobertura do funil: recebe somente quantidades agregadas, preenchidas pelo proprietário, e mostra cobertura e lacunas de leads, qualificados e propostas em relação ao plano de receita.
 
@@ -88,3 +88,8 @@ A função \`compareFunnelCoverage\` compara, por etapa, os volumes atuais infor
 O retorno apresenta quantidade disponível, quantidade necessária, lacuna, percentual de cobertura e estado por etapa. Quando a meta de receita já foi alcançada, as etapas ficam como não exigidas. Contagens acima da necessidade podem mostrar cobertura superior a 100%, sem significar vendas futuras.
 
 A nota individual do Sales Intelligence permanece uma ferramenta de triagem qualitativa; ela não alimenta conversões, cobertura, taxa de fechamento ou projeção. O motor não calcula probabilidade de fechamento. Todos os campos são opcionais? Não: as três contagens começam em zero e precisam ser confirmadas ou alteradas pelo responsável. Os números são processados localmente, sem persistência, identificação de clientes, CRM ou envio a APIs.
+
+
+## Ponte entre caixa operacional e meta comercial
+
+Após calcular o resultado operacional, o botão de transferência copia a receita atual e a receita necessária para cobrir custos fixos, custos variáveis, reserva informada e retirada-alvo para os campos correspondentes do plano de crescimento. A ação é manual, ocorre somente no navegador e não recalcula automaticamente o plano. O responsável deve revisar ticket médio, taxas de conversão, horizonte e capacidade antes de calcular o funil. Se a receita necessária for zero, o botão fica desabilitado, pois o plano de crescimento exige uma meta positiva.

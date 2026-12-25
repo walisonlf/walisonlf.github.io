@@ -266,3 +266,17 @@ testCase('preview runbook preserves Worker-scoped Access, individual email and f
   assert.match(config, /workers_dev\s*=\s*true/);
   assert.doesNotMatch(config, /\[\[d1_databases\]\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
 });
+
+
+testCase('private dashboard bridges operating cash assumptions into the growth revenue target locally', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /op-use-growth-target/);
+  assert.match(html, /op-growth-transfer-status/);
+  assert.match(js, /latestGrowthBridge/);
+  assert.match(js, /growth-target/);
+  assert.match(js, /growth-current/);
+  assert.match(js, /Valores copiados apenas nesta página/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
+});

@@ -263,6 +263,10 @@ const dashboardHtml = `<!doctype html>
               <article class="growth-kpi"><span>Ponto de equilíbrio operacional</span><strong id="op-break-even">—</strong></article>
               <article class="growth-kpi"><span>Receita necessária para cobrir operação + retirada</span><strong id="op-revenue-for-draw">—</strong></article>
             </div>
+            <div class="growth-actions operating-bridge-actions">
+              <button type="button" class="secondary-action" id="op-use-growth-target" disabled>Copiar receita atual e meta para o plano de crescimento</button>
+            </div>
+            <p class="form-feedback" id="op-growth-transfer-status" role="status" aria-live="polite">Após calcular, use o botão para transferir os dois valores localmente. Revise ticket, conversões e capacidade no plano.</p>
             <p class="growth-warning" id="op-status" role="status"></p>
             <p class="growth-disclaimer">A reserva tributária é apenas um percentual de planejamento informado por você: o simulador não calcula tributo devido, não substitui a apuração contábil e não determina lucro líquido ou renda pessoal disponível. O cenário não inclui capital de giro, inadimplência ou custos não informados.</p>
           </div>
@@ -628,6 +632,7 @@ function setupOperatingSimulator(){
   const read=(name)=>Number(new FormData(form).get(name));
   const show=(id,value)=>{const element=document.querySelector('#'+id);if(element)element.textContent=value;};
   const round=(value)=>Math.round((value+Number.EPSILON)*100)/100;
+  let latestGrowthBridge=null;
   form.addEventListener('submit',(event)=>{
     event.preventDefault();
     if(!form.reportValidity())return;
@@ -651,6 +656,11 @@ function setupOperatingSimulator(){
     const breakEven=round(fixed/contributionRate);
     const revenueForDraw=round((fixed+ownerDraw)/contributionRate);
     const gap=round(Math.max(0,revenueForDraw-revenue));
+    latestGrowthBridge={currentRevenue:round(revenue),targetRevenue:revenueForDraw};
+    const bridgeButton=document.querySelector('#op-use-growth-target');
+    if(bridgeButton)bridgeButton.disabled=revenueForDraw<=0;
+    const bridgeStatus=document.querySelector('#op-growth-transfer-status');
+    if(bridgeStatus)bridgeStatus.textContent=revenueForDraw>0?'Meta calculada. Copie a receita atual e a meta para o plano de crescimento quando estiver pronto.':'A receita necessária calculada é zero; informe uma meta positiva diretamente no plano de crescimento.';
     show('op-variable-costs',money.format(variableCosts));
     show('op-tax-reserve',money.format(taxReserve));
     show('op-before-draw',money.format(beforeDraw));
@@ -671,9 +681,31 @@ function setupOperatingSimulator(){
     feedback.textContent='Cenário calculado localmente. Nenhum dado foi salvo ou enviado.';
   });
   form.addEventListener('reset',()=>{
+    latestGrowthBridge=null;
     results.hidden=true;
     feedback.textContent='Preencha os valores do mês para calcular o cenário.';
+    const bridgeButton=document.querySelector('#op-use-growth-target');
+    if(bridgeButton)bridgeButton.disabled=true;
+    const bridgeStatus=document.querySelector('#op-growth-transfer-status');
+    if(bridgeStatus)bridgeStatus.textContent='Após calcular, use o botão para transferir os dois valores localmente. Revise ticket, conversões e capacidade no plano.';
   });
+  const bridgeButton=document.querySelector('#op-use-growth-target');
+  if(bridgeButton){
+    bridgeButton.addEventListener('click',()=>{
+      if(!latestGrowthBridge||latestGrowthBridge.targetRevenue<=0)return;
+      const targetInput=document.querySelector('#growth-target');
+      const currentInput=document.querySelector('#growth-current');
+      const growthResults=document.querySelector('#growth-results');
+      const growthFeedback=document.querySelector('#growth-feedback');
+      if(!targetInput||!currentInput)return;
+      targetInput.value=String(latestGrowthBridge.targetRevenue);
+      currentInput.value=String(latestGrowthBridge.currentRevenue);
+      if(growthResults)growthResults.hidden=true;
+      if(growthFeedback)growthFeedback.textContent='Receita atual e meta copiadas do simulador operacional. Revise ticket, conversões, prazo e capacidade antes de calcular.';
+      const bridgeStatus=document.querySelector('#op-growth-transfer-status');
+      if(bridgeStatus)bridgeStatus.textContent='Valores copiados apenas nesta página. Nenhum dado foi salvo ou enviado.';
+    });
+  }
 }
 
 
