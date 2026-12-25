@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { verifyAuditChain } from '../../wlf-ai-os/audit.mjs';
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -111,8 +112,21 @@ try {
   }
   assert.equal(state.body.head.version, 4);
   assert.equal(state.body.head.head_hash, state.body.audit.at(-1).record_hash);
+  const verifiedChain = verifyAuditChain(state.body.audit.map((record) => ({
+    protocol: record.protocol,
+    eventId: record.event_id,
+    taskId: record.task_id,
+    event: record.event,
+    actor: record.actor,
+    decision: record.decision,
+    reasonCode: record.reason_code,
+    occurredAt: record.occurred_at,
+    previousHash: record.previous_hash,
+    recordHash: record.record_hash,
+  })));
+  assert.deepEqual(verifiedChain, { valid: true, errors: [] });
 
-  console.log('WLF AI OS D1 runtime smoke: real D1 queue, idempotency, owner approval/rejection, non-owner denial and audit chain passed.');
+  console.log('WLF AI OS D1 runtime smoke: real D1 queue, idempotency, owner approval/rejection, non-owner denial and cryptographic audit verification passed.');
 } catch (error) {
   console.error(error);
   if (logs) console.error(logs);
