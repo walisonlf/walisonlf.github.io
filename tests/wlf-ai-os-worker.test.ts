@@ -537,3 +537,23 @@ testCase('tasks API refuses to expose a partial listing when the persisted audit
   assert.deepEqual(body.tasks, []);
   assert.ok(body.errors.includes('audit_head_unavailable'));
 });
+
+
+testCase('admin UI exposes the Neuralese queue, task evidence and explicit review controls safely', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const script = ADMIN_UI['/app.js'].body;
+  const css = ADMIN_UI['/app.css'].body;
+
+  assert.match(html, /id="tasks-title"/);
+  assert.match(html, /id="neuralese-form"/);
+  assert.match(html, /id="neuralese-source"/);
+  assert.match(html, /id="task-grid"/);
+  assert.match(script, /setupNeuraleseQueue/);
+  assert.match(script, /fetch\('\/api\/tasks'/);
+  assert.match(script, /Revisei a ação, o risco, o destino e as referências de evidência/);
+  assert.match(script, /noopener noreferrer/);
+  assert.doesNotMatch(script, /innerHTML|outerHTML/);
+  assert.match(css, /\.tasks-panel/);
+  assert.match(css, /\.task-evidence-list/);
+});
