@@ -1,6 +1,7 @@
 import { resolveOwnerPrincipal } from './auth.mjs';
 import { ADMIN_UI } from './ui.mjs';
 import { AGENT_REGISTRY } from './policy.mjs';
+import { inspectAgentGovernance } from './agent-diagnostics.mjs';
 
 const SECURITY_HEADERS = Object.freeze({
   'Cache-Control': 'private, no-store, max-age=0',
@@ -71,6 +72,7 @@ export default {
           mayApprove: agent.mayApprove,
           status: 'registered_not_running',
         })),
+        diagnostics: inspectAgentGovernance(),
       });
     }
 

@@ -183,3 +183,12 @@ O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a
 - Snapshots acima do limite ou incompletos retornam indisponibilidade; nenhuma cadeia parcial é declarada íntegra.
 - Não houve deploy do Worker, provisionamento D1 remoto, alteração de Access/DNS, ativação de agentes ou executor.
 
+
+
+## Atualização de estado — diagnóstico de governança dos agentes (25/12/2026)
+
+- A PR #321 adiciona diagnóstico determinístico e somente leitura para os nove agentes lógicos.
+- A identidade humana `owner` passa a ser explicitamente separada dos IDs dos agentes no protocolo.
+- O diagnóstico verifica integridade do catálogo, permissões de aprovação, cobertura das políticas/rotas e exigência de aprovação humana nas rotas do proprietário.
+- O diagnóstico não observa execução real; retorna `not_observed` e nunca inicia agentes.
+- Nenhum executor, D1 remoto, Worker Cloudflare, Access, DNS ou integração externa foi ativado.
