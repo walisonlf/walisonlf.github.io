@@ -1,6 +1,6 @@
 # WLF AI OS — protocolo WLF-NX inspirado em Neuralese
 
-**Estado:** núcleo WLF-NX, política, roteamento, auditoria, fila D1 e casca do painel administrativo implementados na branch do PR #315. CI integral passou em 25/12/2026, incluindo integração com D1 local real e smoke do Worker com Access simulado. O PR continua draft, sem merge ou deploy; não existe D1 remoto conectado, executor de tarefas ou agente em execução.
+**Estado:** núcleo WLF-NX, política, roteamento, auditoria, fila D1 e casca do painel administrativo incorporados à `main` pelo PR #315 (mesclado em 25/12/2026; merge commit `08d8170d806f32e4627faed1c54580120b2b1821`). A CI do head do PR (`842caf96612ebb7964955af3bee18f06a042079a`) passou na execução [#51808755292](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51808755292). O fluxo separado [#51809081903](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51809081903) publicou o Worker do Assistente Fiscal via `wrangler.toml`; não publicou o Admin Worker nem usou `wrangler.wlf-ai-os.preview.toml`. O preview administrativo permanece sem deploy e sem Access configurado; não há D1 remoto conectado, executor de tarefas ou agente em execução.
 
 ## 1. O que significa “inspirado em Neuralese” aqui
 
@@ -123,22 +123,22 @@ O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, t
 
 ### Não ativado
 
-- PR #315 permanece draft e não foi mesclado.
+- PR #315 foi mesclado na `main` em 25/12/2026; o núcleo WLF-NX não está mais pendente de merge.
 - Nenhum Worker administrativo foi publicado; nenhum D1 remoto foi criado ou conectado.
 - Cloudflare Access ainda precisa ser configurado na conta para o Worker de preview.
 - Nenhum executor, envio de mensagens, publicação, pagamento, ação fiscal ou alteração de DNS está conectado.
-- O Worker fiscal existente permanece separado e não foi alterado.
+- O Worker do Assistente Fiscal permanece separado e foi publicado pelo workflow próprio em 25/12/2026 (execução [#51809081903](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51809081903)). Esse fluxo usa `wrangler.toml`; o Admin Worker continua isolado e sem deploy.
 
 ### Próximas etapas — com gates explícitos
 
-1. Revisar e aprovar o PR antes do merge.
+1. Confirmar que a revisão e a CI do PR #315 foram concluídas (concluído); mudanças futuras devem seguir PR e CI próprios.
 2. Configurar Worker-level Access somente no Worker administrativo de preview, com allowlist do proprietário.
 3. Após aprovação explícita, publicar preview fail-closed, cadastrar o secret fora do repositório e testar anônimo bloqueado / proprietário autorizado.
 4. Só depois de Access validado, solicitar aprovação separada para provisionar D1 remoto e aplicar migrações num banco isolado, com metadados não sensíveis.
 5. Conectar primeiro apenas leitura e fila administrativa; não habilitar execução externa até completar testes de revalidação, idempotência, retry e recuperação.
 6. Manter WLF-Learn em modo de prontidão até reunir ao menos 60 exemplos revisados, três categorias e dez exemplos por categoria; qualquer modelo futuro será offline e em modo sombra.
 
-**Critério de conclusão desta etapa:** código validado e arquitetura pronta para um preview protegido. Isso não equivale a produção nem autoriza merge, deploy, provisionamento de banco, DNS ou execução de tarefas.
+**Critério de conclusão desta etapa:** código integrado e validado; a fase administrativa só se conclui após deploy isolado do preview, proteção efetiva por Access e testes de aceite. O merge do PR #315 não autoriza D1 remoto, DNS nem execução de tarefas.
 
 
 ### Roteamento comercial-financeiro adicional
