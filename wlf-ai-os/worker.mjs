@@ -8,6 +8,7 @@ import { createD1QueueStorage } from './d1-queue-storage.mjs';
 import { enqueueNeuraleseTask } from './neuralese-queue.mjs';
 import { inspectD1NeuraleseRuntime } from './d1-neuralese-runtime.mjs';
 import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
+import { handleWlfMcpRequest } from './mcp-server.mjs';
 
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
@@ -189,9 +190,13 @@ export default {
       /^\/api\/tasks\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\/approval$/i,
     );
     const supportedPost = request.method === 'POST'
-      && (url.pathname === '/api/tasks' || Boolean(approvalMatch));
+      && (url.pathname === '/api/tasks' || url.pathname === '/mcp' || Boolean(approvalMatch));
     if (request.method !== 'GET' && request.method !== 'HEAD' && !supportedPost) {
       return jsonResponse({ error: 'method_not_allowed' }, 405);
+    }
+
+    if (url.pathname === '/mcp') {
+      return handleWlfMcpRequest(request, env);
     }
 
     if (url.pathname === '/api/session') {
