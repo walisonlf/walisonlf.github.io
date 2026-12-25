@@ -10,15 +10,17 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 test('deploy do Pages: somente main pode publicar e tabelas são verificadas antes do build', () => {
   const workflow = ler('.github/workflows/deploy.yml');
   assert.match(workflow, /build:[\s\S]*?if: github\.ref == 'refs\/heads\/main'/);
-  assert.match(workflow, /deploy:[\\s\\S]*?if: github\\.ref == 'refs\\/heads\\/main' && github\\.event_name == 'workflow_dispatch'/);
+  assert.match(workflow, /deploy:[\s\S]*?if: github\.ref == 'refs\/heads\/main'/);
+  assert.match(workflow, /name: Verificar integridade das tabelas oficiais[\s\S]*?run: npm run tabelas:verificar/);
+  assert.match(workflow, /branches: \[main\]/);
+});
+
+test('deploy do Worker: somente main e dispatch manual podem publicar', () => {
+  const workflow = ler('.github/workflows/deploy-worker.yml');
+  assert.match(workflow, /deploy:[\s\S]*?if: github\.ref == 'refs\/heads\/main' && github\.event_name == 'workflow_dispatch'/);
   assert.match(workflow, /workflow_dispatch:/);
   assert.doesNotMatch(workflow, /^  push:/m, 'Worker deploy must never run automatically on push.');
-  const check = workflow.indexOf('run: npm run check');
-  const tests = workflow.indexOf('run: npm run test');
-  const tables = workflow.indexOf('run: npm run tabelas:verificar');
-  const deploy = workflow.indexOf('run: npx --yes wrangler@4 deploy');
-  assert.ok(check >= 0 && tests > check && tables > tests && deploy > tables,
-    'Worker deploy validations must precede the manual wrangler deploy.');
+  assert.match(workflow, /run: npm run check[\s\S]*?run: npm run test[\s\S]*?run: npm run tabelas:verificar[\s\S]*?wrangler@4 deploy/);
   assert.ok(workflow.includes('run: node --check tests/worker-privacy-smoke.mjs'));
   assert.ok(workflow.includes('run: node tests/worker-privacy-smoke.mjs'));
   assert.doesNotMatch(workflow, /^\s+- "tests\/fixtures\/nfe-tecnica-55\.xml"$/m);
