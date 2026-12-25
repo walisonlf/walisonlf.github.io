@@ -155,7 +155,25 @@ try {
   })));
   assert.deepEqual(verifiedChain, { valid: true, errors: [] });
 
-  console.log('WLF AI OS D1 runtime smoke: real D1 queue, concurrent idempotency, parallel writes, owner approval/rejection, non-owner denial and cryptographic audit verification passed.');
+  const auditSnapshot = await request('/__test/audit-snapshot');
+  assert.equal(auditSnapshot.status, 200);
+  assert.equal(auditSnapshot.body.status, 'valid');
+  assert.equal(auditSnapshot.body.valid, true);
+  assert.equal(auditSnapshot.body.totalRecords, 7);
+  assert.equal(auditSnapshot.body.recordCount, 7);
+  assert.equal(auditSnapshot.body.headHashMatches, true);
+  assert.equal(auditSnapshot.body.readOnly, true);
+
+  const truncatedSnapshot = await request('/__test/audit-snapshot?maxRecords=3');
+  assert.equal(truncatedSnapshot.status, 200);
+  assert.equal(truncatedSnapshot.body.status, 'unavailable');
+  assert.equal(truncatedSnapshot.body.valid, false);
+  assert.ok(truncatedSnapshot.body.errors.includes('audit_snapshot_limit_exceeded'));
+
+  const stateAfterSnapshotReads = await request('/__test/state');
+  assert.deepEqual(stateAfterSnapshotReads.body, state.body, 'read-only snapshot inspection must not mutate D1 state');
+
+  console.log('WLF AI OS D1 runtime smoke: real D1 queue, concurrent idempotency, parallel writes, owner approval/rejection, non-owner denial, cryptographic audit verification and bounded read-only snapshot inspection passed.');
 } catch (error) {
   console.error(error);
   if (logs) console.error(logs);
