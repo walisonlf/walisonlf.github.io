@@ -32,6 +32,7 @@ A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. 
 - A CI do PR que contém a versão a publicar deve estar verde no **mesmo SHA** que será usado no deploy. `npm run verify` e os smokes específicos do WLF AI OS são evidências distintas e ambos devem passar.
 - A conta Cloudflare deve ter Zero Trust habilitado e o plano/limite de usuários deve ser confirmado diretamente no painel. Não presumir que a conta esteja configurada em um plano específico.
 - Confirmar que o Worker `wlf-ai-os-admin-preview` ainda não existe. Se existir, verificar no painel o estado atual do Worker, do hostname e do secret antes de qualquer alteração.
+- Conferir, em leitura, as políticas Access já existentes que possam corresponder ao hostname do preview e a hierarquia de Access da conta. Não presumir que a aplicação esteja sem regras anteriores.
 - Conferir que não há intenção de ativar uma política ampla **Protect all Workers**. Não alterar políticas de Access existentes na conta.
 - Não copiar e-mails, tokens, audience tags, secrets ou identificadores da conta para arquivos do repositório ou para esta documentação.
 - A autorização para publicar o Worker, configurar Access e cadastrar o secret é explícita e separada. Confiança/autonomia para decisões de engenharia não substitui essas aprovações remotas.
@@ -60,7 +61,10 @@ No painel Cloudflare:
 4. Selecionar **Protect this Worker behind Access**.
 5. Escolher **All traffic** para proteger a URL `workers.dev` do Worker e os previews.
 6. Criar uma política **Allow → Include → Emails** e informar somente o endereço individual do proprietário. Não usar **Emails ending in** (domínio inteiro), **Everyone** ou **Login Methods** como regra de inclusão.
-7. Aplicar e confirmar que a política está vinculada apenas a esse Worker.
+7. Antes de aplicar, abrir **Zero Trust → Access → Applications** e verificar se já existe uma aplicação por hostname ou caminho que corresponda ao endereço `workers.dev` do preview. Uma regra por hostname/caminho tem precedência sobre a regra Worker-level. Se existir uma aplicação correspondente, interromper a configuração e revisar suas políticas; não presumir que a nova regra Worker-level irá substituí-la.
+8. Conferir também as políticas Worker-level já associadas ao preview e a política de conta **Protect all Workers**, caso exista. Para o mesmo Worker, a regra Worker-level é avaliada antes da regra geral de conta; uma regra por hostname/caminho é avaliada antes de ambas.
+9. Na aplicação que efetivamente protegerá o endereço, verificar todas as políticas existentes. O Access avalia políticas **Bypass** e **Service Auth** antes de **Allow**; políticas adicionais ou mais amplas podem conceder acesso além do proprietário. Não deixar regras Bypass, Service Auth ou Allow amplas que atinjam o painel. Se houver qualquer regra que não seja claramente restrita ao proprietário, parar e revisar antes de aplicar.
+10. Aplicar e confirmar que a política efetiva protege somente o Worker administrativo e admite apenas o endereço individual do proprietário.
 
 **Não escolher**:
 - **Protect all Workers**;
@@ -68,7 +72,7 @@ No painel Cloudflare:
 - destino `all_preview_workers`;
 - **Previews only**, porque essa opção não protege o hostname `workers.dev` do Worker.
 
-A política Worker-level protege o Worker selecionado em seus hostnames, rotas, custom domains e previews. Não cobre outros Workers da conta.
+A política Worker-level protege o Worker selecionado em seus hostnames, rotas, custom domains e previews. Não cobre outros Workers da conta. A hierarquia documentada é: aplicação por hostname/caminho primeiro, política Worker-level depois e política de conta para Workers por último. Por isso, a inspeção das regras anteriores é um requisito de segurança, não uma etapa opcional.
 
 ### 3. Cadastrar o e-mail do proprietário como secret
 
@@ -130,6 +134,7 @@ Não apagar a zona DNS, não trocar nameservers e não remover políticas de Acc
 
 ## Referências oficiais verificadas em 25/12/2026
 
-- Cloudflare Access para Workers: https://developers.cloudflare.com/workers/configuration/cloudflare-access/
+- Cloudflare Access para Workers (documentação atualizada em 02/11/2026; identidade `ctx.access`, simulação local, proteção por Worker e hierarquia de aplicações): https://developers.cloudflare.com/workers/configuration/cloudflare-access/
+- Políticas Access (documentação atualizada em 17/11/2026; seletores Emails, Include, ordem de avaliação de Bypass/Service Auth/Allow): https://developers.cloudflare.com/cloudflare-one/access-controls/policies/
 - URLs e acesso `workers.dev`: https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
 - Zero Trust Free: https://www.cloudflare.com/plans/zero-trust-services/
