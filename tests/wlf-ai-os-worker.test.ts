@@ -416,7 +416,7 @@ testCase('tasks API remains owner-gated and reports an unprovisioned D1 binding 
   const queued = await adminWorker.fetch(
     new Request('https://admin.example.test/api/tasks', {
       method: 'POST',
-      headers: { 'content-type': 'text/plain' },
+      headers: { 'content-type': 'text/plain', origin: 'https://admin.example.test' },
       body: 'NEURALESE/1',
     }),
     ownerEnv(),
@@ -458,7 +458,7 @@ testCase('task mutation endpoints require same-origin requests and explicit medi
   const unsupportedType = await adminWorker.fetch(
     new Request('https://admin.example.test/api/tasks', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', origin: 'https://admin.example.test' },
       body: JSON.stringify({ source: 'NEURALESE/1' }),
     }),
     ownerEnv(),
