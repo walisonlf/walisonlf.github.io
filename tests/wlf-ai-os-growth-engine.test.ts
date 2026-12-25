@@ -90,6 +90,18 @@ test('growth engine: recurring forecast compounds churn and fixed new MRR transp
   assert.equal(forecast.endingMrr, 12710);
 });
 
+test('growth engine: rounds retained MRR before deriving churn loss', () => {
+  const forecast = forecastRecurringRevenue({
+    startingMrr: 100.05,
+    newMrrPerMonth: 0,
+    monthlyChurnRate: 0.1,
+    months: 1,
+  });
+
+  assert.equal(forecast.months[0].retainedMrr, 90.05);
+  assert.equal(forecast.months[0].endingMrr, 90.05);
+});
+
 test('growth engine: recurring forecast validates churn and horizon', () => {
   assert.throws(() => forecastRecurringRevenue({
     startingMrr: 1000, newMrrPerMonth: 100, monthlyChurnRate: 1.1, months: 12,

@@ -19,7 +19,7 @@ A Central administrativa inclui dois simuladores locais:
 - Plano de aquisição: converte meta, receita atual, ticket, conversões e capacidade em esforço comercial estimado.
 - Projeção de MRR: mostra a evolução mês a mês, aplicando churn ao MRR existente e adicionando o novo MRR recorrente informado para cada mês.
 
-Os campos são processados somente no navegador, não são persistidos e não são enviados a APIs. O horizonte do MRR é limitado a 36 meses. Não há taxa de churn ou conversão padrão embutida: o proprietário informa as premissas. A projeção é um cenário, não previsão de resultado.
+O arredondamento mensal da interface segue a mesma ordem do motor central: primeiro calcula o MRR retido após churn, depois calcula a perda derivada e adiciona o novo MRR. Os campos são processados somente no navegador, não são persistidos e não são enviados a APIs. O horizonte do MRR é limitado a 36 meses. Não há taxa de churn ou conversão padrão embutida: o proprietário informa as premissas. A projeção é um cenário, não previsão de resultado.
 
 ## Fórmulas de planejamento
 

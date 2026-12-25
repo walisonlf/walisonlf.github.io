@@ -420,8 +420,8 @@ function setupRecurringForecast(){
     let accumulatedChurn=0;
     const rows=[];
     for(let month=1;month<=months;month+=1){
-      const lost=round(previous*churnRate);
-      const retained=round(previous-lost);
+      const retained=round(previous*(1-churnRate));
+      const lost=round(previous-retained);
       const ending=round(retained+newMrr);
       accumulatedChurn=round(accumulatedChurn+lost);
       rows.push({month,starting:previous,retained,newMrr,ending});
