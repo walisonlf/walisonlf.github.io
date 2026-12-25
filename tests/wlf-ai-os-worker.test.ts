@@ -177,7 +177,7 @@ testCase('preview runbook preserves Worker-scoped Access, individual email and f
   assert.match(runbook, /Selecionar somente `wlf-ai-os-admin-preview`/);
   assert.match(runbook, /Protect this Worker behind Access/);
   assert.match(runbook, /\*\*All traffic\*\*/);
-  assert.match(runbook, /\*\*Emails\*\*/);
+  assert.match(runbook, /\*\*Allow → Include → Emails\*\*/);
   assert.match(runbook, /\*\*Emails ending in\*\*/);
 
   const noChooseStart = runbook.indexOf('**Não escolher**');
