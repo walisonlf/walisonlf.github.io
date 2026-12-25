@@ -8,6 +8,7 @@ const TASK_KEYS = new Set([
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
+/** @param {unknown} value @returns {value is Record<string, unknown>} */
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -20,7 +21,7 @@ function blocked(reason) {
  * O access deve ser o ctx.access do handler Worker protegido pelo Cloudflare
  * Access. A persistência futura precisa aplicar compare-and-set no banco e
  * gravar a mudança e o evento de auditoria na mesma transação.
- * @param {{task: object, decision: 'approve' | 'reject'}} input
+ * @param {unknown} input
  * @param {{getIdentity?: () => Promise<{email?: string}>} | undefined} access
  * @param {{ownerEmail?: string, now?: number}} [options]
  */
@@ -33,7 +34,7 @@ export async function planApprovalTransition(input, access, {
 
   if (!isRecord(input)
     || Object.keys(input).some((key) => !['task', 'decision'].includes(key))
-    || !['approve', 'reject'].includes(input.decision)
+    || (input.decision !== 'approve' && input.decision !== 'reject')
     || !Number.isFinite(now)) {
     return blocked('invalid_task_input');
   }
@@ -44,7 +45,7 @@ export async function planApprovalTransition(input, access, {
     || [...TASK_KEYS].some((key) => !(key in task))
     || !UUID_PATTERN.test(String(task.taskId ?? ''))
     || typeof task.action !== 'string'
-    || !['R2', 'R3'].includes(task.risk)
+    || (task.risk !== 'R2' && task.risk !== 'R3')
     || task.requiresApproval !== true
     || task.state !== 'WAITING_APPROVAL'
     || task.approvalStatus !== 'pending'
@@ -73,7 +74,7 @@ export async function planApprovalTransition(input, access, {
     approvalStatus,
     expected: Object.freeze({ state: 'WAITING_APPROVAL', approvalStatus: 'pending' }),
     audit: Object.freeze({
-      taskId: task.taskId,
+      taskId: String(task.taskId),
       event: approved ? 'APPROVAL.GRANTED' : 'APPROVAL.REJECTED',
       actor: principal.actor,
       decision: approved ? 'APPROVED' : 'REJECTED',
