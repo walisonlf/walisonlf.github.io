@@ -88,10 +88,11 @@ try {
     '${now}', '${hashA}', '${hashB}'
   )`);
 
-  execute(`SELECT 'WLF_D1_MIGRATIONS_OK' AS marker
+  const verification = execute(`SELECT 'WLF_D1_MIGRATIONS_OK' AS marker
     WHERE (SELECT version FROM wlf_ai_audit_chain_head WHERE singleton = 1) = 2
       AND (SELECT state FROM wlf_ai_tasks WHERE task_id = '${taskId}') = 'READY'
       AND (SELECT decision FROM wlf_ai_approvals WHERE task_id = '${taskId}') = 'APPROVED'`);
+  assert.match(verification, /WLF_D1_MIGRATIONS_OK/, 'D1 state verification query did not return the success marker.');
 
   wrangler([
     'd1', 'execute', 'wlf-ai-os-local',
