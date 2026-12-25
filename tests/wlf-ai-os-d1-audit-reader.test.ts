@@ -29,7 +29,16 @@ function makeRecords() {
   return [first, second];
 }
 
-function toD1Row(record) {
+type AuditRecord = ReturnType<typeof createAuditRecord>;
+type D1Query = { sql: string; values: unknown[] };
+type FakeD1Options = {
+  records?: readonly AuditRecord[];
+  head?: { head_hash: string | null; version: number } | null;
+  totalRecords?: number;
+  batchError?: Error;
+};
+
+function toD1Row(record: AuditRecord): Record<string, unknown> {
   return {
     protocol: record.protocol,
     event_id: record.eventId,
@@ -44,8 +53,8 @@ function toD1Row(record) {
   };
 }
 
-function fakeD1({ records = makeRecords(), head, totalRecords, batchError } = {}) {
-  const queries = [];
+function fakeD1({ records = makeRecords(), head, totalRecords, batchError }: FakeD1Options = {}) {
+  const queries: D1Query[] = [];
   const rows = records.map(toD1Row);
   const resolvedHead = head !== undefined ? head : {
     head_hash: records.at(-1)?.recordHash ?? null,
@@ -54,19 +63,19 @@ function fakeD1({ records = makeRecords(), head, totalRecords, batchError } = {}
   const resolvedCount = totalRecords ?? records.length;
   return {
     queries,
-    prepare(sql) {
+    prepare(sql: string) {
       return {
         sql,
         values: [],
-        bind(...values) {
+        bind(...values: unknown[]) {
           return { sql, values };
         },
       };
     },
-    async batch(statements) {
+    async batch(statements: D1Query[]) {
       queries.push(...statements);
       if (batchError) throw batchError;
-      const eventLimit = statements[1]?.values?.[0] ?? 0;
+      const eventLimit = Number(statements[1]?.values?.[0] ?? 0);
       return [
         { success: true, results: resolvedHead ? [resolvedHead] : [] },
         { success: true, results: rows.slice(0, eventLimit) },
@@ -85,7 +94,7 @@ test('D1 audit reader: loads events and head in one read-only batch and maps fie
   assert.equal(snapshot.totalRecords, 2);
   assert.equal(snapshot.records.length, 2);
   assert.deepEqual(snapshot.records, records);
-  assert.equal(snapshot.head.head_hash, records.at(-1).recordHash);
+  assert.equal(snapshot.head?.head_hash, records.at(-1)?.recordHash);
   assert.equal(snapshot.head.version, 2);
   assert.equal(db.queries.length, 3);
   assert.ok(db.queries.every((query) => /^\s*SELECT\b/i.test(query.sql)));
