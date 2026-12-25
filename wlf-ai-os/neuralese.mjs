@@ -9,6 +9,8 @@ const EVIDENCE_PATTERN = /^(?:wlf:\/\/[a-z0-9._~/-]{1,240}|https:\/\/[^\s]{1,500
 const DATETIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 const RISK_VALUES = new Set(['R0', 'R1', 'R2', 'R3']);
 const PRIORITY_VALUES = new Set(['P0', 'P1', 'P2', 'P3']);
+/** @type {readonly string[]} */
+const NO_ERRORS = Object.freeze([]);
 
 function isDateTime(value) {
   return typeof value === 'string'
@@ -132,7 +134,7 @@ export function parseNeuralese(source) {
   if (ast.priority && !PRIORITY_VALUES.has(ast.priority)) errors.push('invalid_priority');
 
   if (errors.length) return invalid(errors);
-  return Object.freeze({ valid: true, errors: Object.freeze([]), ast: freezeAst(ast) });
+  return Object.freeze({ valid: true, errors: NO_ERRORS, ast: freezeAst(ast) });
 }
 
 /**
@@ -164,7 +166,7 @@ export function compileNeuralese(source, { now = Date.now() } = {}) {
 
   return Object.freeze({
     valid: true,
-    errors: Object.freeze([]),
+    errors: NO_ERRORS,
     ast: parsed.ast,
     plan,
     executionStarted: false,
