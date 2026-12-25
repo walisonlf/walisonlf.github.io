@@ -149,7 +149,7 @@ testCase('private dashboard includes a local-only growth calculator with transpa
   assert.match(html, /Não é previsão de vendas, lucro líquido/);
   assert.match(js, /setupGrowthCalculator/);
   assert.match(js, /Cenário calculado localmente/);
-  assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
 });
 
 testCase('private dashboard includes a local-only MRR forecast with monthly churn transparency', async () => {
