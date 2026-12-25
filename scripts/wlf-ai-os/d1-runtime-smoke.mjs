@@ -62,6 +62,22 @@ try {
   const taskId = queued.body.taskId;
   assert.match(taskId, /^[0-9a-f-]{36}$/i);
 
+  const duplicate = await request('/__test/queue', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idempotencyKey: 'runtime:approval:0001' }),
+  });
+  assert.equal(duplicate.body.state, 'DUPLICATE');
+
+  const queuedForRejection = await request('/__test/queue', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ idempotencyKey: 'runtime:approval:0002' }),
+  });
+  assert.equal(queuedForRejection.status, 201);
+  assert.equal(queuedForRejection.body.state, 'WAITING_APPROVAL');
+  const rejectedTaskId = queuedForRejection.body.taskId;
+
   const denied = await request('/__test/approve-non-owner?taskId=' + encodeURIComponent(taskId), { method: 'POST' });
   assert.equal(denied.body.state, 'BLOCKED');
   assert.equal(denied.body.reason, 'approval_must_come_from_human_owner');
@@ -71,21 +87,32 @@ try {
   assert.equal(approved.body.approvalStatus, 'approved');
   assert.equal(approved.body.executionStarted, false);
 
+  const rejected = await request('/__test/reject-owner?taskId=' + encodeURIComponent(rejectedTaskId), { method: 'POST' });
+  assert.equal(rejected.body.state, 'BLOCKED');
+  assert.equal(rejected.body.approvalStatus, 'rejected');
+  assert.equal(rejected.body.executionStarted, false);
+
   const state = await request('/__test/state');
   assert.equal(state.status, 200);
-  assert.equal(state.body.tasks.length, 1);
+  assert.equal(state.body.tasks.length, 2);
   assert.equal(state.body.tasks[0].state, 'READY');
   assert.equal(state.body.tasks[0].approval_status, 'approved');
-  assert.equal(state.body.approvals.length, 1);
-  assert.equal(state.body.approvals[0].actor, 'owner');
-  assert.equal(state.body.audit.length, 2);
-  assert.equal(state.body.audit[0].event, 'APPROVAL.REQUESTED');
-  assert.equal(state.body.audit[1].event, 'APPROVAL.GRANTED');
-  assert.equal(state.body.audit[1].previous_hash, state.body.audit[0].record_hash);
-  assert.equal(state.body.head.version, 2);
-  assert.equal(state.body.head.head_hash, state.body.audit[1].record_hash);
+  assert.equal(state.body.tasks[1].state, 'BLOCKED');
+  assert.equal(state.body.tasks[1].approval_status, 'rejected');
+  assert.equal(state.body.approvals.length, 2);
+  assert.deepEqual(state.body.approvals.map((item) => item.decision).sort(), ['APPROVED', 'REJECTED']);
+  assert.ok(state.body.approvals.every((item) => item.actor === 'owner'));
+  assert.equal(state.body.audit.length, 4);
+  assert.deepEqual(state.body.audit.map((item) => item.event), [
+    'APPROVAL.REQUESTED', 'APPROVAL.REQUESTED', 'APPROVAL.GRANTED', 'APPROVAL.REJECTED',
+  ]);
+  for (let index = 1; index < state.body.audit.length; index += 1) {
+    assert.equal(state.body.audit[index].previous_hash, state.body.audit[index - 1].record_hash);
+  }
+  assert.equal(state.body.head.version, 4);
+  assert.equal(state.body.head.head_hash, state.body.audit.at(-1).record_hash);
 
-  console.log('WLF AI OS D1 runtime smoke: real D1 queue, owner approval, non-owner denial and audit chain passed.');
+  console.log('WLF AI OS D1 runtime smoke: real D1 queue, idempotency, owner approval/rejection, non-owner denial and audit chain passed.');
 } catch (error) {
   console.error(error);
   if (logs) console.error(logs);
