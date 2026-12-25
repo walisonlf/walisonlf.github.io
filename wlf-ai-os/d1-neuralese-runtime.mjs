@@ -22,8 +22,8 @@ function unavailable(snapshot, errors = snapshot.errors) {
 }
 
 /**
- * Reconstructs Neuralese task states from a complete, authenticated-by-hash
- * D1 audit snapshot. Reads only; never writes, approves, or executes tasks.
+ * Reconstructs Neuralese task states from a complete, integrity-verified
+ * WLF-AUDIT snapshot. Reads only; never writes, approves, or executes tasks.
  *
  * Call only from a trusted server-side context after authenticating the caller.
  *
