@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const read = (path) => readFile(new URL('../' + path, import.meta.url), 'utf8');
+const read = (path: string) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
 test('preview runbook matches the current registered-but-unobserved agent contract', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
