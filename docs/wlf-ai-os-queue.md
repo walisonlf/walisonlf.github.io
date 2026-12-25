@@ -31,6 +31,16 @@ As migrações são verificadas pelo comando `npm run wlf-ai-os:d1:local:smoke`,
 
 A integração dos adaptadores JavaScript com o runtime D1 é verificada por `npm run wlf-ai-os:d1:runtime:smoke`. O teste inicia um Worker isolado pelo Wrangler, aplica as migrações em um D1 local temporário e exercita `enqueueTask`, idempotência sequencial e concorrente, gravações simultâneas com chaves distintas, aprovação pelo proprietário, rejeição e bloqueio de identidade não proprietária. Ao final, verifica o estado persistido, a cabeça da cadeia e todos os campos dos eventos com `verifyAuditChain`. O teste não usa credenciais reais, `workers.dev` ou banco remoto.
 
+## Leitura controlada de snapshots da auditoria
+
+O módulo `wlf-ai-os/d1-audit-reader.mjs` fornece `readD1AuditSnapshot(db)` e `inspectD1AuditSnapshot(db)`. O primeiro executa três consultas estritamente `SELECT` — cabeça, eventos por `rowid ASC` e contagem — em uma única chamada `D1.batch([...])`. O D1 executa os statements do batch em uma transação SQLite e retorna os resultados na mesma ordem das consultas.
+
+O limite padrão é de 5.000 eventos, configurável até 10.000. A leitura busca um registro adicional para detectar truncamento. Quando o total excede o limite, ou a contagem não corresponde às linhas devolvidas, o snapshot não é validado: o resultado fica indisponível, sem devolver uma cadeia parcial para verificação. Falhas do binding são convertidas em código genérico e não propagam detalhes internos.
+
+`inspectD1AuditSnapshot` transforma as linhas SQL no contrato WLF-AUDIT e entrega o snapshot completo a `inspectAuditSnapshot`. A validação continua pura e separada do acesso ao banco. O smoke de runtime exercita essa leitura contra D1 local real e compara o estado antes/depois para provar ausência de mutação.
+
+**Limites:** nesta etapa a leitura está coberta somente pelo runtime D1 local de teste. Não há endpoint no Worker administrativo, binding remoto, banco remoto, monitoramento contínuo, armazenamento de payload ou execução de agentes. Um snapshot local válido comprova apenas a consistência dos dados consultados naquele instante; não prova resistência a um administrador privilegiado nem integridade histórica fora da janela carregada.
+
 ## Limites e privacidade
 
 - Os testes unitários simulam o binding D1 para cobrir falhas e concorrência; o smoke de integração complementa esses testes executando os adaptadores JavaScript contra o runtime D1 local real.

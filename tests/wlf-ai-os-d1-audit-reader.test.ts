@@ -47,7 +47,7 @@ function toD1Row(record) {
 function fakeD1({ records = makeRecords(), head, totalRecords, batchError } = {}) {
   const queries = [];
   const rows = records.map(toD1Row);
-  const resolvedHead = head ?? {
+  const resolvedHead = head !== undefined ? head : {
     head_hash: records.at(-1)?.recordHash ?? null,
     version: records.length,
   };

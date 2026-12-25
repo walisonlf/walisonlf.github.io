@@ -72,3 +72,9 @@ A decisão está registrada no [ADR 0005 — Diagnóstico de integridade da audi
 - `errors`: códigos determinísticos, sem conteúdo livre.
 
 A função não tenta reparar a cadeia, repetir leituras, fazer retry, nem interpretar ausência de dados como cadeia íntegra.
+
+
+## Diagnóstico de snapshot D1 em ambiente local
+
+A verificação `inspectD1AuditSnapshot` lê, somente no smoke local, os eventos e a cabeça WLF-AUDIT por três consultas `SELECT` executadas em um único batch. O limite configurável impede carregar cadeias ilimitadas; snapshots truncados, incompletos ou indisponíveis nunca recebem estado válido. Essa capacidade não foi conectada ao Worker administrativo nem a D1 remoto, portanto não aparece como indicador de saúde em produção.
+

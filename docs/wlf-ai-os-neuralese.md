@@ -173,3 +173,13 @@ Os registros históricos das seções anteriores descrevem o estado no momento e
 - Não houve deploy do Worker administrativo, alteração de Access, DNS ou Worker fiscal nesta etapa.
 
 O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a implementação antes de considerar qualquer leitura persistida em D1.
+
+
+## Atualização de estado — leitura local da auditoria (25/12/2026)
+
+- PR #319 foi mesclada à `main`; ADR 0005 está aceita.
+- A PR #320 adiciona leitor limitado de snapshots WLF-AUDIT por `SELECT` em batch e teste no runtime D1 local real.
+- A leitura local não foi conectada ao Worker administrativo e não utiliza banco remoto.
+- Snapshots acima do limite ou incompletos retornam indisponibilidade; nenhuma cadeia parcial é declarada íntegra.
+- Não houve deploy do Worker, provisionamento D1 remoto, alteração de Access/DNS, ativação de agentes ou executor.
+
