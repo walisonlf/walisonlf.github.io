@@ -196,7 +196,7 @@ async function loadAgents() {
         && Number.isSafeInteger(diagnostics.humanOwnerRouteCount);
       const executionIsNotClaimed = diagnostics?.executionState === 'not_observed'
         && diagnostics?.executionStarted === false;
-      if (diagnostics?.status === 'valid' && diagnostics.valid === true
+      if (diagnostics && diagnostics.status === 'valid' && diagnostics.valid === true
         && numericFields && diagnostics.ownerIsAgent === false && executionIsNotClaimed) {
         governance.textContent = 'Governança íntegra · '
           + diagnostics.registeredAgentCount + '/' + diagnostics.expectedAgentCount

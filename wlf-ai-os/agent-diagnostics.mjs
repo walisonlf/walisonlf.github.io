@@ -54,11 +54,11 @@ function unavailableResult() {
 export function inspectAgentGovernance(options = {}) {
   if (!isRecord(options)) return unavailableResult();
 
-  const registry = options.registry ?? AGENT_REGISTRY;
-  const actionPolicies = options.actionPolicies ?? ACTION_POLICIES;
-  const actionRoutes = options.actionRoutes ?? ACTION_ROUTES;
-  const logicalAgentIds = options.logicalAgentIds ?? LOGICAL_AGENT_IDS;
-  const humanActorIds = options.humanActorIds ?? HUMAN_ACTOR_IDS;
+  const registry = Object.prototype.hasOwnProperty.call(options, 'registry') ? options.registry : AGENT_REGISTRY;
+  const actionPolicies = Object.prototype.hasOwnProperty.call(options, 'actionPolicies') ? options.actionPolicies : ACTION_POLICIES;
+  const actionRoutes = Object.prototype.hasOwnProperty.call(options, 'actionRoutes') ? options.actionRoutes : ACTION_ROUTES;
+  const logicalAgentIds = Object.prototype.hasOwnProperty.call(options, 'logicalAgentIds') ? options.logicalAgentIds : LOGICAL_AGENT_IDS;
+  const humanActorIds = Object.prototype.hasOwnProperty.call(options, 'humanActorIds') ? options.humanActorIds : HUMAN_ACTOR_IDS;
 
   if (!Array.isArray(registry) || !isRecord(actionPolicies) || !isRecord(actionRoutes)
     || !Array.isArray(logicalAgentIds) || !Array.isArray(humanActorIds)

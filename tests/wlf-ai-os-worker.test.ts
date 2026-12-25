@@ -338,7 +338,7 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
 
   assert.match(js, /async function loadHealth\(\)/);
   assert.match(js, /async function loadAgents\(\)/);
-  assert.match(js, /diagnostics\.status === 'valid'/);
+  assert.match(js, /diagnostics && diagnostics\.status === 'valid'/);
   assert.match(js, /agent-governance/);
   assert.match(js, /fetch\('\/api\/health'/);
   assert.match(js, /fetch\('\/api\/agents'/);
