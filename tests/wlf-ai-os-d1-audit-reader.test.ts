@@ -129,6 +129,20 @@ test('D1 audit reader: refuses to validate a truncated chain', async () => {
   assert.equal(result.firstFailureIndex, null);
 });
 
+test('D1 audit reader: refuses an inconsistent count instead of validating a partial result', async () => {
+  const records = makeRecords();
+  const db = fakeD1({ records, totalRecords: 1 });
+  const snapshot = await readD1AuditSnapshot(db);
+  const result = await inspectD1AuditSnapshot(db);
+
+  assert.equal(snapshot.status, 'unavailable');
+  assert.equal(snapshot.records.length, 0);
+  assert.deepEqual(snapshot.errors, ['audit_snapshot_incomplete']);
+  assert.equal(result.status, 'unavailable');
+  assert.equal(result.valid, false);
+  assert.deepEqual(result.errors, ['audit_snapshot_incomplete']);
+});
+
 test('D1 audit reader: preserves an invalid chain and locates the first failure', async () => {
   const records = makeRecords();
   const tampered = [{ ...records[0]!, reasonCode: 'manual_audit_alert' }, records[1]!];
