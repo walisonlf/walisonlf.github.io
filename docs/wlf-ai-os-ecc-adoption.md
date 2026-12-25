@@ -1,5 +1,7 @@
 # Aproveitamento seguro do ECC no WLF AI OS
 
+**ADR da decisão:** [ADR 0003 — Adoção seletiva de práticas ECC](adr/0003-adocao-seletiva-ecc.md). Este documento permanece como análise técnica e anexo da decisão formal.
+
 **Decisão:** adotar padrões de engenharia e governança do ECC, sem instalar o pacote globalmente, sem importar hooks executáveis e sem adicionar dependências ou serviços pagos.
 
 ## Referência analisada

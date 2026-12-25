@@ -74,7 +74,25 @@ publicação em **GitHub Pages** no repositório `walisonlf/walisonlf.github.io`
 
 ## Engenharia assistida e verificação independente
 
-O fluxo de desenvolvimento segue uma adaptação governada das práticas de engenharia do ECC. A referência e as decisões de adoção estão em [docs/wlf-ai-os-ecc-adoption.md](docs/wlf-ai-os-ecc-adoption.md).
+O fluxo de desenvolvimento segue a adoção seletiva registrada no [ADR 0003](docs/adr/0003-adocao-seletiva-ecc.md), com detalhamento técnico em [docs/wlf-ai-os-ecc-adoption.md](docs/wlf-ai-os-ecc-adoption.md).
+
+Para cada mudança, registre as evidências abaixo no PR ou no relatório de validação. Use **Aprovado**, **Falhou** ou **N/A com justificativa**; item obrigatório não pode ficar sem estado. O PR só está pronto para revisão quando todos os itens aplicáveis estiverem aprovados e não houver achados críticos/altos pendentes.
+
+| Evidência | Critério objetivo de conclusão |
+|---|---|
+| Escopo e baseline | Objetivo, critérios de aceite, arquivos afetados, branch/PR e SHA-base identificados. |
+| Planejamento e riscos | Plano de implementação, riscos, dependências e validações registrados antes da edição. |
+| RED | Teste comportamental falha pelo motivo esperado; se não for viável ou se a mudança não alterar comportamento (ex.: documentação), marcar N/A e justificar. |
+| GREEN e regressão | Testes relevantes executados após a alteração, com comandos e resultados registrados; nenhuma assertion foi enfraquecida para obter aprovação. |
+| Revisão independente | Diff revisado em modo somente leitura; achados classificados e corrigidos ou justificados; nenhum achado crítico/alto permanece aberto. |
+| Segurança, privacidade e custo | Permissões, autenticação/autorização, segredos, dados pessoais/fiscais, dependências, chamadas externas e custos revisados. |
+| Verificação canônica | Executar `npm run verify` antes do push. O comando agrega `check`, `test`, `build`, `check:links`, `check:seo` e `tabelas:verificar`; registrar resultado e ambiente. |
+| Smokes específicos WLF AI OS | Além de `npm run verify`, validar os smokes D1/Worker/Access aplicáveis descritos em `.github/workflows/verify-pr.yml`: D1 local e runtime D1, Worker administrativo com Access simulado, dry-runs dos Workers e preview. Registrar cada etapa; `npm run verify` isoladamente não substitui esses smokes. |
+| Auditoria de dependências e workflow | Confirmar os passos de `npm audit --omit=dev` e `npm audit --audit-level=high` na CI de PR; registrar alertas e decisões. Diagnósticos marcados `continue-on-error` são informativos, não gates aprovativos. |
+| CI no SHA exato | Workflow de PR concluído com sucesso para o SHA atual do head; registrar URL da execução e confirmar que não corresponde a commit anterior. |
+| Rollback | Quando a mudança afetar comportamento/produção, registrar estratégia concreta de reversão (revert do commit, feature flag ou equivalente) e como validar a reversão. Se não houver impacto de produção, marcar N/A e justificar. |
+| Impacto documental | Docs/ADRs afetados atualizados; quando não houver impacto documental, registrar explicitamente “sem impacto” e a justificativa. |
+| Fechamento do PR | Diff final conferido, limitações registradas, SHA e CI vinculados à descrição do PR; não declarar deploy ou produção com base apenas em build/CI. |
 
 Para cada mudança de comportamento:
 1. Inspecione os arquivos afetados, chamadas, contratos, testes e documentação antes de editar.
@@ -82,7 +100,7 @@ Para cada mudança de comportamento:
 3. Escreva um teste comportamental primeiro e confirme RED quando for viável.
 4. Faça a implementação mínima e confirme GREEN; refatore mantendo os testes verdes.
 5. Faça uma revisão independente somente leitura, cobrindo segurança, privacidade, custos e regressões.
-6. Rode \`npm run verify\`; para mudanças WLF AI OS, valide também os smokes D1/Worker previstos no workflow.
+6. Rode `npm run verify`; para mudanças WLF AI OS, valide também os smokes D1/Worker/Access específicos do workflow.
 7. Atualize documentação e PR; vincule o resultado da CI ao SHA exato do head.
 
 Papéis de explorador, planejador, implementador, revisor e revisor de segurança são checkpoints lógicos, não agentes automaticamente ativos. O revisor não altera arquivos.
