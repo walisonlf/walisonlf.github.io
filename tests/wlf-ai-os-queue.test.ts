@@ -3,23 +3,52 @@ import assert from 'node:assert/strict';
 import { enqueueTask } from '../wlf-ai-os/queue.mjs';
 import { createAuditRecord, verifyAuditChain } from '../wlf-ai-os/audit.mjs';
 
-function memoryQueueStorage({ failAudit = false } = {}) {
-  const tasks = new Map();
-  const auditRecords = [];
+type QueueTaskRecord = {
+  taskId: string;
+  action: string;
+  agent: string;
+  risk: string;
+  state: string;
+  requiresApproval: boolean;
+  approvalStatus: string;
+  idempotencyKey: string;
+  payloadRef: string;
+  evidence: Array<{ type: string; ref: string; observedAt: string; sha256?: string }>;
+  createdAt: string;
+  expiresAt: string;
+};
+
+type AuditInput = {
+  taskId: string;
+  event: string;
+  actor: string;
+  decision: string;
+  reasonCode: string;
+  occurredAt: string;
+};
+
+type AuditRecord = ReturnType<typeof createAuditRecord>;
+
+function memoryQueueStorage({ failAudit = false }: { failAudit?: boolean } = {}) {
+  const tasks = new Map<string, QueueTaskRecord>();
+  const auditRecords: AuditRecord[] = [];
 
   return {
     tasks,
     auditRecords,
-    async transaction(callback) {
-      const taskSnapshot = new Map(tasks);
-      const auditSnapshot = [...auditRecords];
+    async transaction(callback: (tx: {
+      insertTaskIfAbsent(task: QueueTaskRecord): Promise<boolean>;
+      appendAudit(input: AuditInput): Promise<AuditRecord>;
+    }) => Promise<unknown>) {
+      const taskSnapshot = new Map<string, QueueTaskRecord>(tasks);
+      const auditSnapshot: AuditRecord[] = [...auditRecords];
       const tx = {
-        async insertTaskIfAbsent(task) {
+        async insertTaskIfAbsent(task: QueueTaskRecord): Promise<boolean> {
           if (tasks.has(task.idempotencyKey)) return false;
           tasks.set(task.idempotencyKey, structuredClone(task));
           return true;
         },
-        async appendAudit(input) {
+        async appendAudit(input: AuditInput): Promise<AuditRecord> {
           if (failAudit) throw new Error('simulated_storage_failure');
           const previousHash = auditRecords.at(-1)?.recordHash ?? null;
           const record = createAuditRecord({ ...input, previousHash });
@@ -30,17 +59,17 @@ function memoryQueueStorage({ failAudit = false } = {}) {
 
       try {
         return await callback(tx);
-      } catch (error) {
+      } catch {
         tasks.clear();
         for (const [key, value] of taskSnapshot) tasks.set(key, value);
         auditRecords.splice(0, auditRecords.length, ...auditSnapshot);
-        throw error;
+        throw new Error('simulated_transaction_rollback');
       }
     },
   };
 }
 
-function validQueueTask(overrides = {}) {
+function validQueueTask(overrides: Record<string, unknown> = {}) {
   return {
     action: 'collect_public_sources',
     idempotencyKey: 'radar:collect:daily:20261224',
