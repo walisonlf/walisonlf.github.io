@@ -14,7 +14,7 @@ A migração `0004_wlf_ai_os_task_lifecycle_guard.sql` aplica três guardas no D
 
 1. **Ator por tipo de evento:** criação/planejamento e solicitação de aprovação pertencem à Central; aprovação/rejeição pertence ao proprietário; eventos de execução pertencem ao sistema; alertas pertencem à Auditoria ou ao sistema.
 2. **Pré-condições do evento:** `TASK.PLANNED`, `APPROVAL.REQUESTED`, decisões de aprovação e eventos de execução só podem ser anexados quando a tarefa e os registros persistidos estiverem no estado correspondente.
-3. **Transições de tarefa:** somente são permitidas:
+3. **Projeção e transições de tarefa:** o evento válido é anexado primeiro; um trigger `AFTER INSERT` projeta o novo estado na mesma transação. O trigger de atualização só aceita:
    - `WAITING_APPROVAL/pending → READY/approved`, com decisão imutável do proprietário e evento `APPROVAL.GRANTED`;
    - `WAITING_APPROVAL/pending → BLOCKED/rejected`, com decisão imutável do proprietário e evento `APPROVAL.REJECTED`;
    - `READY → RUNNING`, com evento `EXECUTION.STARTED`, sem aprovação apenas para risco R0/R1 e com aprovação persistida para tarefas que a exigem;
