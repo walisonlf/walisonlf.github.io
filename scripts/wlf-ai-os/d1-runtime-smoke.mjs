@@ -39,7 +39,7 @@ async function mcpCall(method, params, id) {
   });
   const raw = await response.text();
   assert.equal(response.status, 200, raw);
-  const dataLine = raw.split(/\\r?\\n/).find((line) => line.startsWith('data:'));
+  const dataLine = raw.split(/\r?\n/).find((line) => line.startsWith('data:'));
   const payload = JSON.parse(dataLine ? dataLine.slice(5).trim() : raw);
   assert.equal(payload.jsonrpc, '2.0');
   assert.ok(payload.result, JSON.stringify(payload.error ?? payload));
@@ -290,7 +290,7 @@ try {
   if (logs) console.error(logs);
   process.exitCode = 1;
 }
-} finally {
+finally {
   if (child && child.exitCode === null && child.signalCode === null) {
     const childExited = new Promise((resolvePromise) => {
       child.once('exit', resolvePromise);
