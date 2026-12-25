@@ -20,6 +20,7 @@ workers_dev = true
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
 WEB_SEARCH_ENABLED = "true"
 AI_ENABLED = "true"
+GROQ_ENABLED = "false"
 # Fail-closed: o código já exige o Durable Object por padrão; só "false"
 # explícito (desenvolvimento/teste) libera o limitador em memória.
 REQUIRE_DURABLE_RATE_LIMITER = "true"
