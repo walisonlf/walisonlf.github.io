@@ -104,7 +104,13 @@ export function inspectSystemHealth(options = {}) {
   }
 
   const errors = [];
-  const integrationDiagnostics = {};
+  /** @type {Record<'queue' | 'database' | 'radar' | 'model', Readonly<{state: string, source: string}>>} */
+  const integrationDiagnostics = {
+    queue: Object.freeze({ state: 'unknown', source: 'unavailable' }),
+    database: Object.freeze({ state: 'unknown', source: 'unavailable' }),
+    radar: Object.freeze({ state: 'unknown', source: 'unavailable' }),
+    model: Object.freeze({ state: 'unknown', source: 'unavailable' }),
+  };
   for (const [key, declaredState] of Object.entries(DECLARED_INTEGRATIONS)) {
     const suppliedState = integrationsInput[key] ?? declaredState;
     const known = suppliedState === declaredState;
