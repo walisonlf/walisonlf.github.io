@@ -29,7 +29,8 @@
     "tabelas:atualizar-classificacao": "node scripts/tabelas/atualizar-classificacao.mjs",
     "tabelas:atualizar-credito-presumido": "node scripts/tabelas/atualizar-credito-presumido.mjs",
     "fontes:monitorar": "node scripts/tabelas/monitorar-fontes.mjs",
-    "wlf-learn:readiness": "node wlf-learn/cli.mjs"
+    "wlf-learn:readiness": "node wlf-learn/cli.mjs",
+    "wlf-ai-os:dry-run": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.toml"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

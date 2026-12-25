@@ -93,6 +93,9 @@ jobs:
         run: |
           npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
 
+      - name: Validar Worker administrativo privado sem publicar
+        run: npm run wlf-ai-os:dry-run
+
       - name: Verificar links internos
         run: npm run check:links
 

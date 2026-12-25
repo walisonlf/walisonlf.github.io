@@ -33,21 +33,26 @@ Nunca deve incluir:
 
 ### 2. Plano de controle privado
 
-O WLF AI OS, a fila de aprovação e o WLF-Learn devem ficar atrás de um backend autenticado, separado do build estático. O destino de produção (por exemplo, um subdomínio administrativo) só será definido depois de verificar DNS, zona Cloudflare, Access e domínio disponível; não presumir que esteja configurado.
+O WLF AI OS, a fila de aprovação e o WLF-Learn devem ficar atrás de um backend autenticado, separado do build estático. O destino proposto é um Worker próprio, com host privado dedicado (por exemplo, `gestao.wlfsolucoesfiscais.online`), somente depois de confirmar DNS, zona Cloudflare e aplicação Access. O hostname ainda não foi configurado.
 
-Fluxo de referência:
+Fluxo:
 
 ```text
 Navegador do proprietário
-  -> Cloudflare Access
-  -> Worker administrativo separado
-  -> validação server-side de identidade e permissões
+  -> Cloudflare Access protegendo o Worker inteiro
+  -> WLF AI OS Admin Worker (wrangler.wlf-ai-os.toml)
+  -> verificação server-side ctx.access.getIdentity()
+  -> allowlist WLF_OWNER_EMAIL
   -> WLF-NX / políticas determinísticas
   -> fila + auditoria
-  -> D1 (somente metadados operacionais permitidos)
+  -> D1 somente com metadados operacionais permitidos
 ```
 
-O frontend privado não é autoridade de segurança. Toda decisão deve ser revalidada no Worker. O agente não aprova; a autorização do proprietário deve ser explícita, autenticada, vinculada à tarefa e registrada na auditoria.
+O Worker administrativo tem configuração separada do Worker do Assistente Fiscal. Seu arquivo `wrangler.wlf-ai-os.toml` mantém `workers_dev = false`, não define rota/hostname e não provisiona D1. Antes de qualquer publicação, Cloudflare Access precisa proteger o Worker e o domínio privado deve ser configurado.
+
+A interface usa Workers Static Assets e `run_worker_first = true`; dessa forma o código do Worker verifica a identidade antes de devolver HTML, CSS ou JavaScript. O próprio código volta a verificar identidade e allowlist em toda requisição. A interface não é autoridade de segurança.
+
+A primeira casca administrativa expõe apenas `GET /api/session` e `GET /api/health`; não oferece mutações, aprovação, publicação nem ações externas. A sessão retorna o papel mínimo `owner`, sem propagar e-mail.
 
 ## Integração do Radar e do WLF-Learn
 
@@ -57,7 +62,7 @@ O frontend privado não é autoridade de segurança. Toda decisão deve ser reva
 4. Predições futuras ficam em modo sombra e são comparadas ao classificador determinístico.
 5. O Radar público não muda categoria, relevância ou publicação por causa de predição de ML sem validação específica e aprovação humana.
 
-A primeira etapa WLF-Learn atual é uma ferramenta de prontidão. Ela ainda não treina modelos e não está conectada ao frontend público.
+A primeira etapa WLF-Learn é uma ferramenta de prontidão. Ela ainda não treina modelos e não está conectada ao frontend público.
 
 ## Privacidade, residência e custo
 
@@ -69,12 +74,12 @@ A primeira etapa WLF-Learn atual é uma ferramenta de prontidão. Ela ainda não
 
 ## Portões obrigatórios antes de produção
 
-1. Confirmar titularidade, DNS e arquitetura do subdomínio de administração.
-2. Configurar Cloudflare Access e identidade do proprietário; testar ausência, expiração e adulteração de sessão em fail-closed.
-3. Validar autenticação e autorização no servidor; não confiar em cabeçalhos fornecidos pelo navegador.
-4. Validar migrações e adaptadores com Wrangler/D1 local, incluindo concorrência, idempotência e rollback.
-5. Fazer teste de segurança, privacidade, acessibilidade e recuperação.
-6. Executar CI completo e revisão do diff.
+1. Confirmar DNS, zona Cloudflare e hostname administrativo.
+2. Criar aplicação Cloudflare Access para o Worker inteiro, com política Allow restrita à identidade do proprietário.
+3. Configurar `WLF_OWNER_EMAIL` como valor server-side não versionado e validar identidade e allowlist; testar ausência, expiração, identidade errada e Access indisponível em fail-closed.
+4. Validar migrações e adaptadores D1 com Wrangler/D1 local, incluindo concorrência, idempotência e rollback.
+5. Fazer testes de segurança, privacidade, acessibilidade e recuperação.
+6. Executar CI completo e revisar o diff.
 7. Obter aprovação explícita antes de merge, deploy, DNS, provisionamento ou mudança no Worker existente.
 
 ## Critério de sucesso
