@@ -87,6 +87,40 @@ export default {
       return json(await inspectD1NeuraleseRuntime(env.DB, options));
     }
 
+    if (request.method === 'GET' && url.pathname === '/__test/task-metadata-immutability') {
+      const taskId = parseTaskId(url);
+      const current = await env.DB.prepare(
+        'SELECT action FROM wlf_ai_tasks WHERE task_id = ?',
+      ).bind(taskId).first();
+      if (!current) return json({ error: 'task_not_found' }, 404);
+
+      let updateBlocked = false;
+      try {
+        const result = await env.DB.prepare(
+          'UPDATE wlf_ai_tasks SET action = ? WHERE task_id = ?',
+        ).bind('send_customer_message', taskId).run();
+        updateBlocked = result?.success === false || result?.meta?.changes === 0;
+      } catch (error) {
+        updateBlocked = String(error?.message ?? '').includes('wlf_ai_task_metadata_is_immutable');
+      }
+      if (!updateBlocked) {
+        await env.DB.prepare(
+          'UPDATE wlf_ai_tasks SET action = ? WHERE task_id = ?',
+        ).bind(current.action, taskId).run();
+      }
+
+      let deleteBlocked = false;
+      try {
+        const result = await env.DB.prepare(
+          'DELETE FROM wlf_ai_tasks WHERE task_id = ?',
+        ).bind(taskId).run();
+        deleteBlocked = result?.success === false || result?.meta?.changes === 0;
+      } catch (error) {
+        deleteBlocked = String(error?.message ?? '').includes('wlf_ai_task_is_immutable');
+      }
+      return json({ updateBlocked, deleteBlocked });
+    }
+
     if (request.method === 'GET' && url.pathname === '/__test/state') {
       const [tasks, approvals, audit, head] = await Promise.all([
         env.DB.prepare('SELECT task_id, state, approval_status FROM wlf_ai_tasks ORDER BY created_at').all(),
