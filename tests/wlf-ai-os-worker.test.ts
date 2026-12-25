@@ -599,7 +599,7 @@ testCase('MCP endpoint validates host and origin before serving the tool catalog
   const invalidHost = await adminWorker.fetch(
     new Request('https://attacker.example/mcp', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', host: 'attacker.example' },
       body,
     }),
     { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
@@ -613,6 +613,7 @@ testCase('MCP endpoint validates host and origin before serving the tool catalog
       headers: {
         'content-type': 'application/json',
         accept: 'application/json, text/event-stream',
+        host: 'admin.example.test',
         origin: 'https://attacker.example',
       },
       body,
@@ -628,7 +629,7 @@ testCase('MCP endpoint publishes only a small, typed Neuralese toolbox with no a
   const initialize = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', host: 'admin.example.test' },
       body: JSON.stringify({
         jsonrpc: '2.0',
         id: 1,
@@ -648,7 +649,7 @@ testCase('MCP endpoint publishes only a small, typed Neuralese toolbox with no a
   const initialized = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25' },
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', host: 'admin.example.test', 'mcp-protocol-version': '2025-11-25' },
       body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
     }),
     env,
@@ -659,7 +660,7 @@ testCase('MCP endpoint publishes only a small, typed Neuralese toolbox with no a
   const response = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25' },
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', host: 'admin.example.test', 'mcp-protocol-version': '2025-11-25' },
       body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
     }),
     env,
@@ -688,7 +689,7 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
   const initialize = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', host: 'admin.example.test' },
       body: JSON.stringify({
         jsonrpc: '2.0',
         id: 1,
@@ -707,7 +708,7 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
   const initialized = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25' },
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', host: 'admin.example.test', 'mcp-protocol-version': '2025-11-25' },
       body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
     }),
     env,
@@ -721,6 +722,7 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
       headers: {
         'content-type': 'application/json',
         accept: 'application/json, text/event-stream',
+        host: 'admin.example.test',
         'mcp-protocol-version': '2025-11-25',
       },
       body: JSON.stringify({
