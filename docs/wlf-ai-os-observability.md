@@ -85,3 +85,16 @@ A verificação `inspectD1AuditSnapshot` lê, somente no smoke local, os eventos
 O módulo `wlf-ai-os/agent-diagnostics.mjs` confere o catálogo estático dos nove agentes lógicos, distingue a identidade humana `owner`, valida a negação explícita de permissões de aprovação e compara as políticas de ação com as rotas. Rotas destinadas ao proprietário humano e ações R2/R3 precisam manter aprovação obrigatória e não podem ser classificadas como automáticas.
 
 O endpoint autenticado `GET /api/agents` apresenta um resumo do diagnóstico junto ao catálogo. O diagnóstico declara `executionState: not_observed`: verifica definições e regras estáticas, não observa processos em execução, não inicia agentes e não substitui os controles do runtime. O painel usa `textContent` e estados desconhecidos em caso de falha.
+
+
+## Snapshot unificado WLF-HEALTH
+
+O módulo `wlf-ai-os/system-health.mjs` compõe um snapshot versionado `WLF-HEALTH/1.0` para o endpoint autenticado `GET /api/health`. O resultado é somente leitura e diferencia explicitamente:
+
+- `responding_for_this_request`: a requisição administrativa autenticada atual chegou ao Worker e recebeu resposta; não mede uptime.
+- `declared_configuration`: fila, D1, Radar, modelo e ações externas são descrições da configuração compilada, não probes de disponibilidade.
+- `not_observed`: execução real dos agentes e auditoria persistida em produção não são observadas nesta etapa. O smoke D1 local não é apresentado como auditoria remota.
+
+O estado geral permanece `partial` quando o contrato está consistente, pois dependências e processos não são monitorados. Torna-se `degraded` diante de declarações desconhecidas, falha de observação ou governança inválida. Não existe estado `healthy` neste contrato. O snapshot não consulta serviços externos, não usa D1 remoto e não inicia execução.
+
+O painel privado exibe cada dimensão separadamente; falha de consulta, versão desconhecida ou schema inválido resulta em indicadores não verificados. O estado da governança refere-se apenas ao catálogo e às políticas estáticas.

@@ -104,6 +104,8 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.diagnostics.audit.source, 'local_d1_smoke_only');
   assert.equal(body.diagnostics.agentGovernance.status, 'valid');
   assert.equal(body.diagnostics.agentGovernance.executionState, 'not_observed');
+  assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.0');
+  assert.equal(body.diagnostics.checks.length, 8);
 });
 
 testCase('agents API exposes the deterministic registry without execution or approval rights', async () => {
@@ -354,6 +356,10 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   assert.match(js, /async function loadHealth\(\)/);
   assert.match(js, /async function loadAgents\(\)/);
   assert.match(js, /diagnostics && diagnostics\.status === 'valid'/);
+  assert.match(js, /health\.version !== 'WLF-HEALTH\/1\.0'/);
+  assert.match(js, /health-audit/);
+  assert.match(js, /health-governance/);
+  assert.match(js, /Registrado · execução não observada/);
   assert.match(js, /agent-governance/);
   assert.match(js, /fetch\('\/api\/health'/);
   assert.match(js, /fetch\('\/api\/agents'/);

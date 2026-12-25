@@ -192,3 +192,11 @@ O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a
 - O diagnóstico verifica integridade do catálogo, permissões de aprovação, cobertura das políticas/rotas e exigência de aprovação humana nas rotas do proprietário.
 - O diagnóstico não observa execução real; retorna `not_observed` e nunca inicia agentes.
 - Nenhum executor, D1 remoto, Worker Cloudflare, Access, DNS ou integração externa foi ativado.
+
+
+## Atualização de estado — snapshot unificado de saúde (25/12/2026)
+
+- A PR #324 adiciona o contrato versionado `WLF-HEALTH/1.0` ao endpoint autenticado `GET /api/health`.
+- O snapshot distingue a resposta da requisição atual, integrações declaradas e estados de execução/auditoria que não são observados.
+- O estado global não usa `healthy`; permanece parcial quando as dependências remotas e os processos não são monitorados.
+- Nenhum D1 remoto, executor, agente, provedor de IA, Access, DNS ou integração externa foi provisionado ou ativado.

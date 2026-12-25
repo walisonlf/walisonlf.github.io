@@ -31,7 +31,7 @@ test('system health: separates this authenticated response from declarations and
 test('system health: never calls an unobserved process healthy or running', () => {
   const health = inspectSystemHealth({ workerRequestObserved: false });
 
-  assert.equal(health.status, 'partial');
+  assert.equal(health.status, 'degraded');
   assert.equal(health.worker.state, 'not_observed');
   assert.equal(health.audit.state, 'not_observed');
   assert.equal(health.agentGovernance.executionState, 'not_observed');

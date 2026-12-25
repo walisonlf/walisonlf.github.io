@@ -2,6 +2,7 @@ import { resolveOwnerPrincipal } from './auth.mjs';
 import { ADMIN_UI } from './ui.mjs';
 import { AGENT_REGISTRY } from './policy.mjs';
 import { inspectAgentGovernance } from './agent-diagnostics.mjs';
+import { inspectSystemHealth } from './system-health.mjs';
 
 const SECURITY_HEADERS = Object.freeze({
   'Cache-Control': 'private, no-store, max-age=0',
@@ -91,6 +92,7 @@ export default {
           canApprove: AGENT_REGISTRY.some((agent) => agent.mayApprove),
         },
         externalActionsEnabled: false,
+        diagnostics: inspectSystemHealth({ workerRequestObserved: true }),
       });
     }
 
