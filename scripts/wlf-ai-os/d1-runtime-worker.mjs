@@ -2,6 +2,7 @@ import { createD1ApprovalStorage } from '../../wlf-ai-os/d1-approval-storage.mjs
 import { createD1QueueStorage } from '../../wlf-ai-os/d1-queue-storage.mjs';
 import { enqueueTask } from '../../wlf-ai-os/queue.mjs';
 import { inspectD1AuditSnapshot } from '../../wlf-ai-os/d1-audit-reader.mjs';
+import { inspectD1NeuraleseRuntime } from '../../wlf-ai-os/d1-neuralese-runtime.mjs';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -68,6 +69,12 @@ export default {
       const rawLimit = url.searchParams.get('maxRecords');
       const options = rawLimit === null ? {} : { maxRecords: Number(rawLimit) };
       return json(await inspectD1AuditSnapshot(env.DB, options));
+    }
+
+    if (request.method === 'GET' && url.pathname === '/__test/neuralese-runtime') {
+      const rawLimit = url.searchParams.get('maxRecords');
+      const options = rawLimit === null ? {} : { maxRecords: Number(rawLimit) };
+      return json(await inspectD1NeuraleseRuntime(env.DB, options));
     }
 
     if (request.method === 'GET' && url.pathname === '/__test/state') {
