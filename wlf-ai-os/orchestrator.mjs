@@ -54,13 +54,14 @@ export function planTask(input, { now = Date.now(), idempotencyKeys = new Set() 
   if (typeof input.action !== 'string') return blocked('invalid_action');
 
   const policy = getActionPolicy(input.action);
-  const destination = ACTION_ROUTES[input.action];
+  const hasRoute = Object.prototype.hasOwnProperty.call(ACTION_ROUTES, input.action);
+  const destination = hasRoute ? ACTION_ROUTES[input.action] : null;
   if (!policy || !destination) return blocked('unknown_action_or_route');
 
   const evidence = input.evidence ?? [];
   if (!Array.isArray(evidence)) return blocked('invalid_evidence_list');
 
-  const risk = input.declaredRisk ?? policy.minimumRisk;
+  const risk = input.declaredRisk === undefined ? policy.minimumRisk : input.declaredRisk;
   const decision = decideExecution({
     action: input.action,
     declaredRisk: risk,
