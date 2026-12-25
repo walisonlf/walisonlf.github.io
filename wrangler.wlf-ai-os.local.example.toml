@@ -1,0 +1,15 @@
+# SOMENTE DESENVOLVIMENTO LOCAL — não use para deploy.
+name = "wlf-ai-os-admin-local"
+main = "wlf-ai-os/worker.mjs"
+compatibility_date = "2026-12-25"
+workers_dev = false
+
+[vars]
+# Identidade fictícia usada somente pela simulação local do Wrangler.
+WLF_OWNER_EMAIL = "owner@example.test"
+
+[access.dev]
+aud = "wlf-ai-os-local"
+
+[access.dev.identity]
+email = "owner@example.test"

@@ -28,7 +28,16 @@
     "tabelas:atualizar-ncm": "node scripts/tabelas/atualizar-ncm.mjs",
     "tabelas:atualizar-classificacao": "node scripts/tabelas/atualizar-classificacao.mjs",
     "tabelas:atualizar-credito-presumido": "node scripts/tabelas/atualizar-credito-presumido.mjs",
-    "fontes:monitorar": "node scripts/tabelas/monitorar-fontes.mjs"
+    "fontes:monitorar": "node scripts/tabelas/monitorar-fontes.mjs",
+    "wlf-learn:readiness": "node wlf-learn/cli.mjs",
+    "wlf-ai-os:dry-run": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.toml",
+    "wlf-ai-os:dev": "npx --yes wrangler@4 dev --config wrangler.wlf-ai-os.local.example.toml --ip 127.0.0.1 --port 8787",
+    "wlf-ai-os:preview:dry-run": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.preview.toml",
+    "wlf-ai-os:local:smoke": "node scripts/wlf-ai-os/local-smoke.mjs",
+    "wlf-ai-os:d1:local:smoke": "node scripts/wlf-ai-os/d1-local-smoke.mjs",
+    "wlf-ai-os:d1:runtime:smoke": "node scripts/wlf-ai-os/d1-runtime-smoke.mjs",
+    "wlf-ai-os:build-ui": "node scripts/wlf-ai-os/build-ui.mjs",
+    "wlf-ai-os:check-ui": "node scripts/wlf-ai-os/build-ui.mjs --check"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

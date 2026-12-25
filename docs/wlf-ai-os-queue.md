@@ -1,0 +1,54 @@
+# WLF AI OS — fila transacional e adaptadores D1
+
+**Estado:** fila e adaptadores D1 implementados e validados no runtime D1 local real via Wrangler. O CI #51731648230 passou em 25/12/2026, incluindo idempotência concorrente, gravações paralelas, aprovação/rejeição, bloqueio de não proprietário e verificação SHA-256. Nenhuma infraestrutura remota foi provisionada, nenhum Worker administrativo conectado ao D1 e nenhum dado operacional real foi armazenado.
+
+## Fila de tarefas
+
+`wlf-ai-os/queue.mjs` exporta `enqueueTask`; `wlf-ai-os/d1-queue-storage.mjs` implementa o contrato no D1.
+
+A inclusão da tarefa e o primeiro evento de auditoria ocorrem em um único `db.batch([...])`. A chave idempotente tem restrição única. Triggers SQLite validam o hash anterior e avançam a cabeça da auditoria na mesma transação. Conflitos de concorrência são reintentados; falhas permanecem fail-closed.
+
+## Aprovação transacional
+
+`wlf-ai-os/d1-approval-storage.mjs` exporta `createD1ApprovalStorage(db)`. Seu método `decideTask`:
+
+1. valida a entrada e confirma a identidade pelo `ctx.access` e pelo e-mail do proprietário configurado no servidor, antes de consultar a tarefa;
+2. carrega somente metadados mínimos da tarefa, sem payload ou documentos;
+3. permite apenas tarefa R2/R3 pendente e não expirada, com ação conhecida e política válida; a aprovação é exigida tanto quando a política-base determina isso quanto quando o risco declarado é elevado para R2/R3; reconta as evidências persistidas e exige o mínimo da política (máximo de 10 referências);
+4. insere uma única decisão imutável em `wlf_ai_approvals`;
+5. aplica compare-and-set no estado da tarefa;
+6. acrescenta `APPROVAL.GRANTED` ou `APPROVAL.REJECTED` na cadeia SHA-256 somente quando a transição da tarefa ocorreu;
+7. executa as três operações no mesmo `db.batch([...])`, com triggers para bloquear uma cabeça de auditoria desatualizada e retry limitado.
+
+A restrição `UNIQUE(task_id)` em aprovações e a atualização condicional garantem que apenas uma decisão concorrente vença. O adaptador relê `json_array_length(evidence_json)` e não aprova uma tarefa cujo registro persistido tenha menos evidências que o mínimo declarado para aquela ação. Uma decisão repetida retorna `NOT_APPLIED` sem gerar nova auditoria. Aprovar não executa a tarefa: `executionStarted:false` permanece obrigatório.
+
+## Migrações
+
+- `0001_wlf_ai_os_queue.sql`: metadados da fila, cabeça e eventos append-only de auditoria.
+- `0002_wlf_ai_os_approvals.sql`: registro único de aprovação por tarefa, com chave estrangeira e triggers de imutabilidade.
+
+As migrações são verificadas pelo comando `npm run wlf-ai-os:d1:local:smoke`, que usa Wrangler D1 local com diretório temporário isolado e testa criação de tabelas, fluxo de aprovação, avanço da cadeia, rejeição de cabeça desatualizada e imutabilidade. O smoke não usa autenticação Cloudflare nem toca em banco remoto. As migrações devem ser testadas localmente, nunca diretamente na conta real durante esta fase.
+
+A integração dos adaptadores JavaScript com o runtime D1 é verificada por `npm run wlf-ai-os:d1:runtime:smoke`. O teste inicia um Worker isolado pelo Wrangler, aplica as migrações em um D1 local temporário e exercita `enqueueTask`, idempotência sequencial e concorrente, gravações simultâneas com chaves distintas, aprovação pelo proprietário, rejeição e bloqueio de identidade não proprietária. Ao final, verifica o estado persistido, a cabeça da cadeia e todos os campos dos eventos com `verifyAuditChain`. O teste não usa credenciais reais, `workers.dev` ou banco remoto.
+
+## Limites e privacidade
+
+- Os testes unitários simulam o binding D1 para cobrir falhas e concorrência; o smoke de integração complementa esses testes executando os adaptadores JavaScript contra o runtime D1 local real.
+- Adaptadores não expõem endpoints, não criam autenticação, não armazenam conteúdo de payload e não chamam executores.
+- Não guardar documentos fiscais, CPF/CNPJ, XML, SPED, senhas, tokens ou dados de clientes nessas tabelas.
+- D1 não deve ser tratado como residência de dados no Brasil; o piloto deve permanecer restrito a metadados operacionais não sensíveis e sujeito à avaliação de privacidade/LGPD.
+- Sem provisionamento de banco, bindings, secrets, configuração Access, deploy ou publicação.
+
+## Ativação do preview
+
+O passo a passo, a sequência fail-closed, os critérios de aceite e a reversão do primeiro deploy estão em `docs/wlf-ai-os-preview-runbook.md`. Não executar um deploy inicial antes de confirmar que o Worker é novo ou que não existe secret `WLF_OWNER_EMAIL` ativo; após o primeiro deploy fail-closed, aplicar Access no Worker com `All traffic` antes de cadastrar o secret.
+
+## Próximas etapas
+
+1. Confirmar a conta Cloudflare, o plano gratuito disponível e o e-mail exato retornado pelo Access; não salvar identidade nem credenciais em código.
+2. Configurar Worker-level Access exclusivamente no Worker administrativo de preview, com política Allow para o proprietário; nunca ativar Protect all Workers.
+3. Após aprovação explícita, publicar o Worker de preview ainda sem o secret, confirmar bloqueio anônimo, habilitar Access e só então cadastrar WLF_OWNER_EMAIL como secret.
+4. Validar login do proprietário e bloqueio anônimo. O painel continua somente leitura; não adicionar executor nessa etapa.
+5. Somente após aprovação separada, avaliar provisionamento de D1 remoto, cotas, região/localização, retenção e exportação; manter apenas metadados não sensíveis.
+6. Integrar o binding remoto e endpoints de fila depois de Access e D1 serem validados. Repetir migrações, idempotência, concorrência e auditoria em ambiente isolado antes de qualquer dado operacional.
+7. Qualquer executor futuro deve revalidar política, evidência, validade, aprovação e idempotência imediatamente antes do efeito externo; R2/R3 continuam sem execução automática nesta fase.

@@ -1,0 +1,317 @@
+import assert from 'node:assert/strict';
+import testCase from 'node:test';
+import adminWorker from '../wlf-ai-os/worker.mjs';
+
+const ownerContext = (email = 'owner@example.com') => ({
+  access: { getIdentity: async () => ({ email }) },
+});
+const ownerEnv = () => ({ WLF_OWNER_EMAIL: 'owner@example.com' });
+
+testCase('admin worker fails closed when Cloudflare Access identity is absent', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/'), ownerEnv(), {},
+  );
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, 'owner_access_required');
+});
+
+testCase('spoofed Access identity headers cannot replace ctx.access authentication', async () => {
+  const request = new Request('https://admin.example.test/', {
+    headers: {
+      'Cf-Access-Authenticated-User-Email': 'owner@example.com',
+      'X-Forwarded-Email': 'owner@example.com',
+    },
+  });
+  const response = await adminWorker.fetch(request, ownerEnv(), {});
+
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, 'owner_access_required');
+});
+
+testCase('admin worker fails closed for an authenticated identity that is not the owner', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/'), ownerEnv(), ownerContext('other@example.com'),
+  );
+  assert.equal(response.status, 401);
+});
+
+testCase('admin worker authenticates before serving the dashboard HTML', async () => {
+  const denied = await adminWorker.fetch(new Request('https://admin.example.test/'), ownerEnv(), {});
+  const allowed = await adminWorker.fetch(new Request('https://admin.example.test/'), ownerEnv(), ownerContext());
+  assert.equal(denied.status, 401);
+  assert.equal(allowed.status, 200);
+  assert.match(await allowed.text(), /Central de Operações/);
+  assert.equal(allowed.headers.get('cache-control'), 'private, no-store, max-age=0');
+  assert.equal(allowed.headers.get('content-security-policy')?.includes("frame-ancestors 'none'"), true);
+  assert.equal(allowed.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(allowed.headers.get('x-frame-options'), 'DENY');
+});
+
+testCase('every dashboard asset is returned with security headers', async () => {
+  for (const [path, contentType] of [
+    ['/app.css', 'text/css; charset=utf-8'],
+    ['/app.js', 'application/javascript; charset=utf-8'],
+  ]) {
+    const response = await adminWorker.fetch(
+      new Request(`https://admin.example.test${path}`),
+      ownerEnv(),
+      ownerContext(),
+    );
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), contentType);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store, max-age=0');
+    assert.equal(response.headers.get('content-security-policy')?.includes("default-src 'self'"), true);
+  }
+});
+
+testCase('session API exposes only the owner role and no personal email', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/session'), ownerEnv(), ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.authenticated, true);
+  assert.equal(body.actor, 'owner');
+  assert.deepEqual(body.capabilities, ['dashboard.read']);
+  assert.equal('email' in body, false);
+});
+
+testCase('health endpoint reports integrations disabled rather than pretending to be live', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/health'), ownerEnv(), ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.status, 'shell_ready');
+  assert.equal(body.integrations.database, 'not_provisioned');
+  assert.equal(body.integrations.queue, 'not_connected');
+  assert.equal(body.integrations.model, 'not_enabled');
+  assert.equal(body.externalActionsEnabled, false);
+  assert.equal(body.agents.registered, 9);
+  assert.equal(body.agents.executing, false);
+  assert.equal(body.agents.canApprove, false);
+});
+
+testCase('agents API exposes the deterministic registry without execution or approval rights', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agents'), ownerEnv(), ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.agents.length, 9);
+  const agents = body.agents as Array<{ id: string; status: string; mayApprove: boolean }>;
+  assert.ok(agents.some((agent) => agent.id === 'central'));
+  assert.ok(agents.some((agent) => agent.id === 'radar'));
+  assert.ok(agents.some((agent) => agent.id === 'audit'));
+  assert.ok(agents.every((agent) => agent.status === 'registered_not_running'));
+  assert.ok(agents.every((agent) => agent.mayApprove === false));
+});
+
+testCase('admin worker restricts methods and missing routes', async () => {
+  const unknown = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/unknown'), ownerEnv(), ownerContext(),
+  );
+  const mutation = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/session', { method: 'POST' }), ownerEnv(), ownerContext(),
+  );
+  assert.equal(unknown.status, 404);
+  assert.equal(mutation.status, 405);
+});
+
+testCase('admin worker fails closed when owner configuration is missing or Access lookup throws', async () => {
+  const missingOwner = await adminWorker.fetch(
+    new Request('https://admin.example.test/'), {}, ownerContext(),
+  );
+  const brokenAccess = await adminWorker.fetch(
+    new Request('https://admin.example.test/'), ownerEnv(),
+    { access: { getIdentity: async () => { throw new Error('unavailable'); } } },
+  );
+  assert.equal(missingOwner.status, 401);
+  assert.equal(brokenAccess.status, 401);
+});
+
+testCase('admin UI has no destructive controls or browser-side credentials', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  assert.match(ADMIN_UI['/'].body, /noindex, nofollow, noarchive/);
+  assert.match(ADMIN_UI['/'].body, /Nenhuma tarefa real, aprovação, publicação/i);
+  assert.match(ADMIN_UI['/'].body, /Sem dados de clientes nesta versão/);
+  assert.doesNotMatch(ADMIN_UI['/app.js'].body, /localStorage|sessionStorage|document\.cookie/i);
+});
+
+testCase('private dashboard includes a local-only growth calculator with transparent assumptions', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /WLF GROWTH ENGINE/i);
+  assert.match(html, /growth-target/);
+  assert.match(html, /growth-capacity/);
+  assert.match(html, /Cálculo local · sem salvar dados/);
+  assert.match(html, /Não é previsão de vendas, lucro líquido/);
+  assert.match(js, /setupGrowthCalculator/);
+  assert.match(js, /Cenário calculado localmente/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
+});
+
+testCase('private dashboard includes a local-only MRR forecast with monthly churn transparency', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+
+  assert.match(html, /Projeção de MRR/i);
+  assert.match(html, /mrr-starting/);
+  assert.match(html, /mrr-new/);
+  assert.match(html, /mrr-churn/);
+  assert.match(html, /mrr-months/);
+  assert.match(html, /mrr-table-body/);
+  assert.match(html, /Simulação local · sem salvar dados/);
+  assert.match(js, /setupRecurringForecast/);
+  assert.match(js, /monthlyChurnRate/);
+  assert.ok(js.includes('const retained=round(previous*(1-churnRate));'));
+  assert.ok(js.includes('const lost=round(previous-retained);'));
+  assert.match(js, /Projeção calculada localmente/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/);
+});
+
+testCase('private dashboard includes a local-only operating cash and break-even simulator', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+
+  assert.match(html, /Resultado e ponto de equilíbrio/i);
+  assert.match(html, /op-revenue/);
+  assert.match(html, /op-fixed/);
+  assert.match(html, /op-variable-rate/);
+  assert.match(html, /op-tax-rate/);
+  assert.match(html, /op-owner-draw/);
+  assert.match(html, /A reserva tributária é apenas um percentual de planejamento/i);
+  assert.match(js, /setupOperatingSimulator/);
+  assert.ok(js.includes('const beforeDraw=round(revenue-variableCosts-taxReserve-fixed);'));
+  assert.ok(js.includes('const revenueForDraw=round((fixed+ownerDraw)/contributionRate);'));
+  assert.match(js, /Cenário calculado localmente/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/i);
+});
+
+testCase('private dashboard includes local-only Sales Intelligence qualification without lead storage or contact actions', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /Qualificação e prioridade comercial/i);
+  for (const id of ['sales-fit','sales-pain','sales-urgency','sales-budget','sales-access','sales-recurring','sales-evidence']) {
+    if (id === 'sales-evidence') assert.match(html, /sales-evidence/);
+    else assert.ok(html.includes('id="'+id+'"'), 'missing '+id);
+  }
+  assert.match(html, /Sem referências, a oportunidade permanece provisória/i);
+  assert.match(js, /setupSalesQualification/);
+  assert.match(js, /Anexadas · não verificadas/);
+  assert.match(js, /Nenhum lead foi salvo, enriquecido ou contatado/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
+});
+
+testCase('local Access simulation config uses only a fictitious test identity', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const config = await readFile(new URL('../wrangler.wlf-ai-os.local.example.toml', import.meta.url), 'utf8');
+  assert.match(config, /\[access\.dev\]/);
+  assert.match(config, /aud\s*=\s*"wlf-ai-os-local"/);
+  assert.match(config, /WLF_OWNER_EMAIL\s*=\s*"owner@example\.test"/);
+  assert.match(config, /email\s*=\s*"owner@example\.test"/);
+  assert.match(config, /workers_dev\s*=\s*false/);
+  assert.doesNotMatch(config, /\[\[d1_databases\]\]|route\s*=|custom_domain\s*=/);
+});
+
+testCase('preview config enables only workers.dev and remains fail-closed in the Worker', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const config = await readFile(new URL('../wrangler.wlf-ai-os.preview.toml', import.meta.url), 'utf8');
+  assert.match(config, /name\s*=\s*"wlf-ai-os-admin-preview"/);
+  assert.match(config, /workers_dev\s*=\s*true/);
+  assert.doesNotMatch(config, /\[\[d1_databases\]\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
+  const { default: worker } = await import('../wlf-ai-os/worker.mjs');
+  const denied = await worker.fetch(new Request('https://preview.example.workers.dev/'), {}, {});
+  assert.equal(denied.status, 401);
+});
+
+testCase('dedicated admin Worker config has no static asset router or public hostname', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const config = await readFile(new URL('../wrangler.wlf-ai-os.toml', import.meta.url), 'utf8');
+  assert.match(config, /workers_dev\s*=\s*false/);
+  assert.doesNotMatch(config, /\[assets\]|\[\[d1_databases\]\]|routes\s*=|custom_domain\s*=|WLF_OWNER_EMAIL\s*=/);
+});
+
+testCase('preview runbook preserves Worker-scoped Access, individual email and fail-closed deployment order', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const [runbook, config] = await Promise.all([
+    readFile(new URL('../docs/wlf-ai-os-preview-runbook.md', import.meta.url), 'utf8'),
+    readFile(new URL('../wrangler.wlf-ai-os.preview.toml', import.meta.url), 'utf8'),
+  ]);
+
+  assert.match(runbook, /Selecionar somente `wlf-ai-os-admin-preview`/);
+  assert.match(runbook, /Protect this Worker behind Access/);
+  assert.match(runbook, /\*\*All traffic\*\*/);
+  assert.match(runbook, /\*\*Allow → Include → Emails\*\*/);
+  assert.match(runbook, /\*\*Emails ending in\*\*/);
+
+  const noChooseStart = runbook.indexOf('**Não escolher**');
+  const policyScopeStart = runbook.indexOf('A política Worker-level protege');
+  assert.ok(noChooseStart >= 0 && policyScopeStart > noChooseStart);
+  const forbiddenChoices = runbook.slice(noChooseStart, policyScopeStart);
+  assert.match(forbiddenChoices, /Protect all Workers/);
+  assert.match(forbiddenChoices, /`all_workers`/);
+  assert.match(forbiddenChoices, /`all_preview_workers`/);
+  assert.match(forbiddenChoices, /Previews only/);
+
+  const firstDeploy = runbook.indexOf('npx wrangler@4 deploy');
+  const protectWorker = runbook.indexOf('### 2. Proteger somente o Worker administrativo');
+  const addSecret = runbook.indexOf('npx wrangler@4 secret put');
+  assert.ok(firstDeploy >= 0 && protectWorker > firstDeploy && addSecret > protectWorker);
+
+  assert.match(config, /workers_dev\s*=\s*true/);
+  assert.doesNotMatch(config, /\[\[d1_databases\]\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
+});
+
+
+testCase('private dashboard bridges operating cash assumptions into the growth revenue target locally', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /op-use-growth-target/);
+  assert.match(html, /op-growth-transfer-status/);
+  assert.match(js, /latestGrowthBridge/);
+  assert.match(js, /growth-target/);
+  assert.match(js, /growth-current/);
+  assert.match(js, /Valores copiados apenas nesta página/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
+});
+
+
+testCase('private dashboard transfers only explicitly assumed recurring MRR into the forecast locally', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /growth-recurring-share/);
+  assert.match(html, /growth-use-mrr-target/);
+  assert.match(html, /Não presumimos que todos os contratos serão recorrentes/);
+  assert.match(js, /estimatedNewMrrPerMonth/);
+  assert.ok(js.includes('30.4375/days'));
+  assert.match(js, /mrr-new/);
+  assert.match(js, /Sem percentual recorrente informado/);
+  assert.match(js, /Novo MRR mensal copiado apenas nesta página/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
+});
+
+
+testCase('executive snapshot consolidates only fresh local module outputs without persistence or actions', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /executive-panel/);
+  assert.match(html, /executive-refresh/);
+  assert.match(html, /executive-attention-list/);
+  assert.match(html, /exec-operating-value/);
+  assert.match(html, /exec-growth-value/);
+  assert.match(html, /exec-funnel-value/);
+  assert.match(html, /exec-mrr-value/);
+  assert.match(html, /exec-sales-value/);
+  assert.match(js, /function setupExecutiveSnapshot/);
+  assert.match(js, /Há premissas alteradas/);
+  assert.match(js, /Consolidação concluída/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
+});

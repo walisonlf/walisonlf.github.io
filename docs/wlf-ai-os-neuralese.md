@@ -1,0 +1,153 @@
+# WLF AI OS — protocolo WLF-NX inspirado em Neuralese
+
+**Estado:** núcleo WLF-NX, política, roteamento, auditoria, fila D1 e casca do painel administrativo implementados na branch do PR #315. CI integral passou em 25/12/2026, incluindo integração com D1 local real e smoke do Worker com Access simulado. O PR continua draft, sem merge ou deploy; não existe D1 remoto conectado, executor de tarefas ou agente em execução.
+
+## 1. O que significa “inspirado em Neuralese” aqui
+
+A WLF usará um protocolo simbólico compacto, tipado e orientado a eventos para a comunicação entre módulos. O nome interno é **WLF-NX (WLF Neural Exchange)**.
+
+Na pesquisa “Translating Neuralese” (ACL 2017), Neuralese descreve mensagens internas aprendidas por agentes de políticas profundas descentralizadas, incluindo vetores recorrentes reais e um canal de comunicação diferenciável. O WLF-NX não reproduz esse mecanismo: é um contrato simbólico e determinístico, legível por pessoas. A inspiração prática é reduzir conversas longas e ambíguas a sinais curtos, campos padronizados, referências e estados verificáveis. Referência: https://aclanthology.org/P17-1022/.
+
+## 2. Unidade de comunicação
+
+Cada mensagem tem:
+
+- protocol, messageId e correlationId: versão, identidade e encadeamento;
+- idempotencyKey: evita executar a mesma tarefa duas vezes;
+- source e destination: emissor e destinatário autorizados;
+- kind e code: tipo e evento/ação padronizados;
+- priority e risk: urgência e risco;
+- approvalRequired e approvalStatus: trava de aprovação;
+- payloadRef: referência a conteúdo controlado, nunca o conteúdo sensível dentro da mensagem;
+- evidence: fontes, artefatos e horários de verificação.
+
+O envelope não aceita campos adicionais. Dados de clientes, CPF/CNPJ, XML, SPED, senhas, tokens, prompts completos e documentos não podem ser colocados na mensagem nem no GitHub. Futuro payload privado só poderá ser lido por uma referência autenticada e autorizada.
+
+## 3. Agentes previstos
+
+1. Central — recebe e distribui tarefas; não aprova a própria execução.
+2. Fiscal — pesquisa fontes e prepara análises documentadas.
+3. Radar — coleta, deduplica e prepara rascunhos a partir de fontes públicas.
+4. Comercial — qualifica oportunidades e prepara propostas.
+5. Atendimento — prepara checklists e organiza etapas de onboarding.
+6. Marketing — prepara conteúdo, calendário e sugestões de SEO.
+7. Produto — propõe melhorias e executa testes em ambientes isolados.
+8. Financeiro — planeja metas, compara a cobertura agregada do funil e projeta MRR; não movimenta dinheiro.
+9. Auditoria — verifica evidências, políticas e riscos; pode bloquear, mas não aprovar.
+
+Os oito agentes especializados são módulos, não oito contas ou assinaturas de IA.
+
+## 4. Política de autonomia
+
+| Risco | Exemplos | Comportamento |
+|---|---|---|
+| R0 — baixo | Monitorar fonte pública, coletar, deduplicar, testar | Automático, com log e idempotência |
+| R1 — interno | Preparar rascunho, relatório ou proposta não enviada | Automático dentro do ambiente interno; nunca publicar/enviar |
+| R2 — externo | Publicar, enviar proposta ou mensagem a cliente | Fila central e aprovação humana individual |
+| R3 — crítico | Acessar documentos de clientes, emitir documento fiscal, alterar dado tributário, pagar, mexer em credencial ou produção | Bloqueado até aprovação humana explícita; evidência obrigatória |
+
+A política está em wlf-ai-os/policy.mjs. Ações desconhecidas, risco rebaixado, evidência insuficiente e aprovações dadas por agentes são bloqueados. A auditoria pode vetar, mas não liberar. A função de política não autentica ninguém: na implantação, a identidade do aprovador deverá ser obtida da sessão autenticada no servidor, nunca de um campo informado pelo navegador.
+
+## 5. Arquitetura-alvo
+
+Fontes públicas, site, Radar e oportunidades
+→ WLF-NX Event Envelope
+→ Central de Orquestração
+→ agentes especializados + política + auditoria
+→ fila de aprovação
+→ aprovação do responsável
+→ executor com idempotência
+→ registro de auditoria
+
+O site atual continua público e estático. O painel administrativo deve ser separado e protegido por autenticação. O Worker fiscal atual não será transformado em orquestrador sem revisão de segurança e custo.
+
+## 6. Estratégia de custo
+
+- Fase 1 não chama provedores de IA e não adiciona dependências.
+- Fluxos recorrentes começam por regras, scripts e fontes oficiais.
+- IA generativa será opcional, limitada por orçamento e ativada por tarefa somente depois de reconciliar a política atual e a configuração real do Worker.
+- Não serão introduzidos planos pagos, APIs pagas ou créditos sem autorização explícita.
+- A fila D1 já tem adaptadores e testes no runtime local real; o provisionamento remoto continua condicionado à validação da conta, quotas Free, retenção, exportação, localização de dados e aprovação explícita.
+
+## 7. Pendência de governança encontrada
+
+Há uma divergência concreta entre a política escrita e o código versionado:
+
+- wrangler.toml define AI_ENABLED = "true" e declara o binding AI;
+- ia-proxy/handler.mjs usa AI_ENABLED como chave da rota /responder-ia. A rota exige consentimento explícito por consulta, bloqueio de dados pessoais, trechos públicos validados e limitador durável; também exige um binding AI funcional ou a chave opcional GROQ_API_KEY;
+- os workflows de verificação e implantação do site injetam PUBLIC_IA_ENDPOINT, e a página do Assistente Fiscal mostra a seção opcional quando esse endpoint está presente;
+- docs/politica-uso-ia.md afirma que a rota pública está bloqueada por AI_PUBLIC_ENABLED=false, mas wrangler.toml documenta que AI_PUBLIC_ENABLED é um nome antigo e não controla este Worker.
+
+Portanto, a política escrita está desatualizada: o código/configuração versionados permitem a rota generativa pública sob consentimento e controles. Isso não comprova que a rota esteja operacional no ambiente publicado, nem revela o plano, os segredos ou os limites efetivos da conta Cloudflare. Como a regra do projeto é usar somente recursos gratuitos, nenhum agente WLF-NX será conectado a essa rota até conferir o plano e uso real da conta, remover qualquer possibilidade de fallback pago e alinhar a política com a configuração. Não alterar a configuração de produção como parte desta fase.
+
+## 8. Fase 2 — planejador central determinístico
+
+O módulo wlf-ai-os/orchestrator.mjs implementa o primeiro roteador da Central:
+
+- recebe somente os campos permitidos para uma tarefa;
+- associa ações conhecidas ao agente responsável;
+- consulta a política antes de criar o envelope WLF-NX;
+- mantém ações R2/R3 em estado WAITING_APPROVAL;
+- aplica chave de idempotência para impedir planejamento repetido;
+- rejeita ações desconhecidas, campos extras e tentativas de rebaixar o risco.
+
+**Limite deliberado:** planTask apenas planeja. Mesmo quando retorna READY_AUTOMATIC, executionStarted permanece false: não chama APIs, não publica conteúdo, não envia mensagens, não acessa documentos e não executa comandos. A aprovação não pode ser declarada pelo agente nesta fase.
+
+O Set passado ao planejador isolado é apenas um controle local de planejamento. O caminho de fila enqueueTask usa o adaptador D1 para reservar a chave idempotente com restrição UNIQUE e gravar tarefa + primeiro evento de auditoria atomicamente. Essa persistência foi exercitada no runtime D1 local real; ainda não há banco remoto nem integração do Worker administrativo com o binding.
+
+## 9. Fase 3 — trilha de auditoria encadeada e persistência
+
+O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, tarefa, ator, decisão, código de motivo, data, hash anterior e hash SHA-256 do próprio registro.
+
+- Somente eventos, atores, decisões e códigos de motivo previamente permitidos são aceitos.
+- Não há texto livre, payload, CPF/CNPJ, XML, SPED ou documento de cliente nos registros.
+- verifyAuditChain detecta alteração posterior, repetição de identificador, quebra na cadeia e divergência do hash.
+- O adaptador d1-queue-storage.mjs grava metadados da tarefa e APPROVAL.REQUESTED no mesmo db.batch; triggers SQLite protegem e avançam a cabeça da cadeia.
+- O adaptador d1-approval-storage.mjs valida a identidade Access do proprietário antes da leitura da tarefa, grava decisão única, transiciona o estado e acrescenta o evento de aprovação/rejeição no mesmo batch.
+- O adaptador confirma a persistência relendo a tarefa, a decisão e o evento exato de auditoria; não depende somente de meta.changes. A gravação do evento é condicionada à existência da aprovação correspondente e ao estado final esperado.
+- npm run wlf-ai-os:d1:local:smoke valida migrações, constraints, triggers e imutabilidade. npm run wlf-ai-os:d1:runtime:smoke exercita os adaptadores JavaScript num Worker com D1 local real, incluindo concorrência, idempotência, aprovação/rejeição, bloqueio de não proprietário e verificação de toda a cadeia.
+
+**Limite:** hash encadeado dá evidência de integridade, mas não torna o armazenamento inviolável por si só. A proteção real depende de identidade, controle de acesso, permissões de escrita restritas, backups e recuperação. Nenhum banco remoto foi provisionado.
+
+## 10. Estado atual e próximas etapas
+
+### Implementado e validado no PR #315
+
+- Protocolo WLF-NX, catálogo determinístico e política R0–R3 fail-closed.
+- Central + oito especialistas registrados; os nove são módulos lógicos, todos registered_not_running.
+- Fila independente de fornecedor, adaptadores D1, idempotência e auditoria encadeada.
+- Aprovação do proprietário com identidade de Access obtida no servidor; agentes não aprovam.
+- Worker administrativo separado do Assistente Fiscal, autenticado antes de servir interface, com endpoints somente leitura.
+- WLF-Learn com gate de qualidade de dados; ainda sem treinamento de modelo.
+- CI integral aprovado, incluindo testes, D1 local real, Radar, tabelas, build, dry-runs, Access simulado, links e SEO.
+
+### Não ativado
+
+- PR #315 permanece draft e não foi mesclado.
+- Nenhum Worker administrativo foi publicado; nenhum D1 remoto foi criado ou conectado.
+- Cloudflare Access ainda precisa ser configurado na conta para o Worker de preview.
+- Nenhum executor, envio de mensagens, publicação, pagamento, ação fiscal ou alteração de DNS está conectado.
+- O Worker fiscal existente permanece separado e não foi alterado.
+
+### Próximas etapas — com gates explícitos
+
+1. Revisar e aprovar o PR antes do merge.
+2. Configurar Worker-level Access somente no Worker administrativo de preview, com allowlist do proprietário.
+3. Após aprovação explícita, publicar preview fail-closed, cadastrar o secret fora do repositório e testar anônimo bloqueado / proprietário autorizado.
+4. Só depois de Access validado, solicitar aprovação separada para provisionar D1 remoto e aplicar migrações num banco isolado, com metadados não sensíveis.
+5. Conectar primeiro apenas leitura e fila administrativa; não habilitar execução externa até completar testes de revalidação, idempotência, retry e recuperação.
+6. Manter WLF-Learn em modo de prontidão até reunir ao menos 60 exemplos revisados, três categorias e dez exemplos por categoria; qualquer modelo futuro será offline e em modo sombra.
+
+**Critério de conclusão desta etapa:** código validado e arquitetura pronta para um preview protegido. Isso não equivale a produção nem autoriza merge, deploy, provisionamento de banco, DNS ou execução de tarefas.
+
+
+### Roteamento comercial-financeiro adicional
+
+A ação WLF-NX `compare_sales_funnel_coverage` é classificada como R0 e encaminhada ao agente Financeiro. Ela compara somente quantidades agregadas informadas pelo responsável com as quantidades exigidas pelo plano de receita. A ação prepara um plano determinístico (`READY_AUTOMATIC`), mas `executionStarted` permanece `false`; não há executor nem efeito externo. A triagem individual do Comercial continua separada e não define probabilidade de fechamento.
+
+
+## 11. Engenharia assistida — referência ECC
+
+A WLF adotou seletivamente práticas do repositório MIT [affaan-m/ECC](https://github.com/affaan-m/ECC): descoberta antes da edição, planejamento com critérios de aceite, TDD RED/GREEN/REFACTOR, revisão independente, revisão de segurança e verificação vinculada ao SHA exato. A decisão formal está no [ADR 0003 — Adoção seletiva de práticas ECC](adr/0003-adocao-seletiva-ecc.md); a análise técnica complementar está em [docs/wlf-ai-os-ecc-adoption.md](wlf-ai-os-ecc-adoption.md).
+
+ECC é uma referência para o ciclo de engenharia, não um runtime conectado ao WLF-NX. Nenhum catálogo de agentes foi instalado, nenhum hook de shell ou observador foi ativado e nenhum serviço pago foi adicionado. Os nove módulos WLF continuam registrados e não em execução; o executor externo continua desativado.

@@ -1,6 +1,6 @@
 # Segurança e privacidade da Pesquisa Tributária WLF
 
-**Revisão:** 21/12/2026  
+**Revisão:** 25/12/2026  
 **Estado de arquitetura:** busca local determinística, pesquisa pública externa opcional e resposta assistida por IA opcional, com contratos separados e consentimento específico por ação.
 
 ## Dados processados
@@ -64,6 +64,14 @@ A pesquisa local e as ferramentas de arquivos não substituem validação profis
 ## Configuração
 
 O `wrangler.toml` declara `AI_ENABLED`, binding Workers AI `AI`, binding Durable Object `WLF_RATE_LIMITER`, além das variáveis de origem, pesquisa externa e falha fechada do limitador. Nenhuma chave de IA é enviada ao navegador. Os workflows de Pages e Worker publicam separadamente e cada um deve ser conferido após o merge.
+
+### Verificação de configuração — 25/12/2026
+
+A leitura do código versionado encontrou um ponto de governança importante: `wrangler.toml` define `AI_ENABLED="true"`, e `ia-proxy/handler.mjs` usa essa variável para habilitar `POST /responder-ia`. A variável antiga `AI_PUBLIC_ENABLED` não é consultada por esse handler. O workflow de Pages também injeta `PUBLIC_IA_ENDPOINT` no build do site.
+
+O código de geração usa Cloudflare Workers AI como provedor principal e tenta Groq como fallback quando o secret `GROQ_API_KEY` está presente e a chamada principal falha. A leitura do repositório não confirma as variáveis do Worker publicado, a presença desse secret, o plano da conta, a franquia disponível nem o custo efetivo. Por isso, o estado publicado não pode ser declarado bloqueado nem de custo zero sem conferência no painel da Cloudflare.
+
+CORS não é autenticação. O consentimento exigido pelo endpoint limita o fluxo da interface, mas não constitui prova de identidade. Não conectar esta rota a agentes autônomos nem enviar dados de clientes. Para assegurar bloqueio absoluto, a variável efetiva a revisar é `AI_ENABLED`; qualquer alteração no Worker existente deve ocorrer em mudança separada, com testes e aprovação explícita.
 
 ## Validação exigida
 

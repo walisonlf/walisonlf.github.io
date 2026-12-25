@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
+    <meta name="description" content="Central privada de operações da WLF Soluções Fiscais.">
+    <title>WLF AI OS · Central privada</title>
+    <link rel="stylesheet" href="/app.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="WLF AI OS início">
+          <span class="brand-mark">W</span>
+          <span><strong>WLF</strong><small>AI OPERATING SYSTEM</small></span>
+        </a>
+        <span class="environment">AMBIENTE PRIVADO</span>
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow">GESTÃO · INTELIGÊNCIA · GOVERNANÇA</p>
+        <h1>Central de Operações</h1>
+        <p class="lead">Um único ambiente para acompanhar as operações, os agentes e as decisões da WLF — com rastreabilidade e controle do proprietário.</p>
+        <div class="session" id="session-status" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          Verificando sessão protegida…
+        </div>
+      </section>
+
+      <section class="notice" aria-labelledby="notice-title">
+        <span class="notice-icon" aria-hidden="true">✓</span>
+        <div>
+          <h2 id="notice-title">Base administrativa inicial</h2>
+          <p>Esta versão é somente uma estrutura autenticada. Nenhuma tarefa real, aprovação, publicação, movimentação financeira ou operação fiscal está habilitada.</p>
+        </div>
+      </section>
+
+
+            <section class="executive-panel" aria-labelledby="executive-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">WLF EXECUTIVE INTELLIGENCE</p><h2 id="executive-title">Visão executiva</h2></div>
+          <span class="registered-count">Consolidação local · leitura somente</span>
+        </div>
+        <p class="growth-intro">Reúne os resultados calculados nos simuladores. Este painel não cria premissas, não recalcula projeções e não substitui a análise do responsável.</p>
+        <div class="executive-toolbar">
+          <button type="button" class="primary-action" id="executive-refresh">Consolidar visão executiva</button>
+          <p class="form-feedback" id="executive-status" role="status" aria-live="polite">Calcule os módulos desejados e consolide para visualizar os indicadores. Nenhum valor é presumido.</p>
+        </div>
+        <div class="executive-grid" aria-live="polite">
+          <article class="executive-card"><div class="executive-card-heading"><span>Resultado operacional</span><small id="exec-operating-state">Aguardando</small></div><strong id="exec-operating-value">—</strong><p id="exec-operating-note">Saldo após retirada-alvo e ponto de equilíbrio aparecerão após o cálculo.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Meta de crescimento</span><small id="exec-growth-state">Aguardando</small></div><strong id="exec-growth-value">—</strong><p id="exec-growth-note">Receita projetada, diferença até a meta e capacidade.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Cobertura comercial</span><small id="exec-funnel-state">Aguardando</small></div><strong id="exec-funnel-value">—</strong><p id="exec-funnel-note">Cobertura por etapa, sem somar estoques ou estimar fechamentos.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Receita recorrente</span><small id="exec-mrr-state">Aguardando</small></div><strong id="exec-mrr-value">—</strong><p id="exec-mrr-note">MRR final, variação e churn acumulado da simulação.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Triagem comercial</span><small id="exec-sales-state">Aguardando</small></div><strong id="exec-sales-value">—</strong><p id="exec-sales-note">Pontuação e próxima validação comercial sugerida.</p></article>
+        </div>
+        <section class="executive-attention" aria-labelledby="executive-attention-title">
+          <h3 id="executive-attention-title">Pontos para revisar</h3>
+          <ul id="executive-attention-list"><li>Calcule os módulos necessários e consolide a visão para identificar pontos de atenção.</li></ul>
+        </section>
+        <p class="growth-disclaimer">A consolidação apenas lê resultados recentes dos módulos nesta página. Alterar ou limpar premissas invalida a leitura daquele módulo até novo cálculo e nova consolidação. Nenhum dado é salvo, transmitido ou usado para executar ações.</p>
+      </section>
+
+      <section class="growth-panel" aria-labelledby="growth-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">WLF GROWTH ENGINE</p><h2 id="growth-title">Simulador de crescimento</h2></div>
+          <span class="registered-count">Cálculo local · sem salvar dados</span>
+        </div>
+        <p class="growth-intro">Informe suas premissas reais. O simulador calcula o esforço comercial necessário e mostra se a capacidade atual comporta a meta. Nenhum valor é enviado ou armazenado.</p>
+        <form id="growth-form" class="growth-form" novalidate>
+          <div class="form-group">
+            <label for="growth-target">Meta de receita mensal (R$)</label>
+            <input id="growth-target" name="targetMonthlyRevenue" type="number" min="0.01" step="0.01" placeholder="Ex.: 30000" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-current">Receita mensal atual (R$)</label>
+            <input id="growth-current" name="currentMonthlyRevenue" type="number" min="0" step="0.01" placeholder="Ex.: 5000" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-ticket">Ticket médio mensal por cliente (R$)</label>
+            <input id="growth-ticket" name="averageMonthlyTicket" type="number" min="0.01" step="0.01" placeholder="Ex.: 250" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-recurring-share">Percentual dos novos contratos com receita recorrente (%)</label>
+            <input id="growth-recurring-share" name="recurringRevenueShare" type="number" min="0" max="100" step="0.1" placeholder="Opcional · sem percentual não há estimativa de MRR">
+          </div>
+          <div class="form-group">
+            <label for="growth-margin">Margem de contribuição estimada (%)</label>
+            <input id="growth-margin" name="contributionMarginRate" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 55" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-clients">Clientes ativos</label>
+            <input id="growth-clients" name="activeClients" type="number" min="0" step="1" placeholder="Ex.: 12" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-capacity">Capacidade total de clientes</label>
+            <input id="growth-capacity" name="deliveryCapacityClients" type="number" min="0" step="1" placeholder="Ex.: 40" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-l2q">Leads que viram qualificados (%)</label>
+            <input id="growth-l2q" name="leadToQualified" type="number" min="0.01" max="100" step="0.1" placeholder="Ex.: 40" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-q2p">Qualificados que recebem proposta (%)</label>
+            <input id="growth-q2p" name="qualifiedToProposal" type="number" min="0.01" max="100" step="0.1" placeholder="Ex.: 60" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-p2w">Propostas que fecham (%)</label>
+            <input id="growth-p2w" name="proposalToWon" type="number" min="0.01" max="100" step="0.1" placeholder="Ex.: 25" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-horizon">Prazo do plano (dias)</label>
+            <input id="growth-horizon" name="planningHorizonDays" type="number" min="1" max="366" step="1" value="90" required>
+          </div>
+          <div class="pipeline-inputs">
+            <div class="pipeline-inputs-heading">
+              <p class="eyebrow">COBERTURA DO FUNIL ATUAL</p>
+              <p>Informe somente quantidades agregadas por etapa, sem nomes ou dados de clientes. Cada campo representa a contagem daquela etapa; não some os estágios.</p>
+            </div>
+            <div class="form-group">
+              <label for="growth-pipeline-leads">Leads em aberto</label>
+              <input id="growth-pipeline-leads" name="currentPipelineLeads" type="number" min="0" max="1000000" step="1" value="0" required>
+            </div>
+            <div class="form-group">
+              <label for="growth-pipeline-qualified">Oportunidades qualificadas</label>
+              <input id="growth-pipeline-qualified" name="currentPipelineQualified" type="number" min="0" max="1000000" step="1" value="0" required>
+            </div>
+            <div class="form-group">
+              <label for="growth-pipeline-proposals">Propostas enviadas</label>
+              <input id="growth-pipeline-proposals" name="currentPipelineProposals" type="number" min="0" max="1000000" step="1" value="0" required>
+            </div>
+          </div>
+          <div class="growth-actions">
+            <button type="submit" class="primary-action">Calcular plano de crescimento</button>
+            <button type="reset" class="secondary-action">Limpar campos</button>
+          </div>
+          <p class="form-feedback" id="growth-feedback" role="status" aria-live="polite">Preencha as premissas para calcular o cenário.</p>
+        </form>
+        <div class="growth-results" id="growth-results" hidden aria-live="polite">
+          <div class="growth-kpis">
+            <article class="growth-kpi"><span>Novos clientes necessários</span><strong id="growth-wins">—</strong></article>
+            <article class="growth-kpi"><span>Leads necessários</span><strong id="growth-leads">—</strong></article>
+            <article class="growth-kpi"><span>Propostas necessárias</span><strong id="growth-proposals">—</strong></article>
+            <article class="growth-kpi"><span>Leads por semana</span><strong id="growth-weekly">—</strong></article>
+          </div>
+          <div class="growth-summary">
+            <div><span>Diferença até a meta</span><strong id="growth-gap">—</strong></div>
+            <div><span>Receita mensal estimada após as novas vendas</span><strong id="growth-projected">—</strong></div>
+            <div><span>Contribuição estimada sobre o incremento</span><strong id="growth-contribution">—</strong></div>
+            <div><span>Capacidade disponível</span><strong id="growth-capacity-result">—</strong></div>
+          </div>
+          <section class="pipeline-coverage" aria-labelledby="growth-coverage-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">PLANO × PIPELINE</p><h3 id="growth-coverage-title">Cobertura comercial da meta</h3></div>
+              <span class="registered-count">Contagem local · sem probabilidade</span>
+            </div>
+            <div class="growth-kpis coverage-kpis">
+              <article class="growth-kpi"><span>Leads · atual / necessário</span><strong id="growth-coverage-leads">—</strong><small id="growth-coverage-leads-note">—</small></article>
+              <article class="growth-kpi"><span>Qualificados · atual / necessário</span><strong id="growth-coverage-qualified">—</strong><small id="growth-coverage-qualified-note">—</small></article>
+              <article class="growth-kpi"><span>Propostas · atual / necessário</span><strong id="growth-coverage-proposals">—</strong><small id="growth-coverage-proposals-note">—</small></article>
+            </div>
+            <p class="growth-warning" id="growth-coverage-status" role="status"></p>
+            <p class="growth-disclaimer">A cobertura compara volumes agregados informados com quantidades exigidas pelas premissas do plano. As etapas são contagens independentes e não devem ser somadas. A nota do Sales Intelligence não altera conversões, cobertura ou previsão; nenhum fechamento é estimado.</p>
+          </section>
+          <section class="pipeline-coverage" aria-labelledby="growth-mrr-bridge-title">
+            <div class="section-heading">
+              <div><p class="eyebrow">RECEITA RECORRENTE</p><h3 id="growth-mrr-bridge-title">Ponte para projeção de MRR</h3></div>
+              <span class="registered-count">Premissa explícita · sem presunção</span>
+            </div>
+            <div class="growth-summary">
+              <div><span>Novo MRR mensal estimado no ritmo do plano</span><strong id="growth-mrr-estimate">—</strong></div>
+            </div>
+            <div class="growth-actions">
+              <button type="button" class="secondary-action" id="growth-use-mrr-target" disabled>Copiar novo MRR para a projeção</button>
+            </div>
+            <p class="form-feedback" id="growth-mrr-transfer-status" role="status" aria-live="polite">Informe o percentual recorrente para habilitar a transferência. Não presumimos que todos os contratos serão recorrentes.</p>
+            <p class="growth-disclaimer">Estimativa calculada pela quantidade de novos clientes do plano, ticket médio, percentual recorrente informado e ritmo médio do horizonte em dias (30,4375 dias por mês). O MRR atual e o churn continuam sendo premissas separadas no simulador de MRR.</p>
+          </section>
+          <p class="growth-warning" id="growth-warning"></p>
+          <p class="growth-disclaimer">Cenário matemático baseado somente nos números informados. Não é previsão de vendas, lucro líquido, renda pessoal ou promessa de resultado. Valide custos, tributos, inadimplência, churn e capacidade antes de tomar decisões.</p>
+        </div>
+        <section class="forecast-panel" aria-labelledby="mrr-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">RECEITA RECORRENTE</p><h3 id="mrr-title">Projeção de MRR</h3></div>
+            <span class="registered-count">Simulação local · sem salvar dados</span>
+          </div>
+          <p class="growth-intro">Simule a evolução da receita recorrente mês a mês. O cálculo aplica o churn ao MRR existente e depois soma os novos contratos recorrentes informados para cada mês.</p>
+          <form id="mrr-form" class="growth-form" novalidate>
+            <div class="form-group">
+              <label for="mrr-starting">MRR atual (R$)</label>
+              <input id="mrr-starting" name="startingMrr" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 5000" required>
+            </div>
+            <div class="form-group">
+              <label for="mrr-new">Novos contratos recorrentes por mês (R$ de MRR)</label>
+              <input id="mrr-new" name="newMrrPerMonth" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 1500" required>
+            </div>
+            <div class="form-group">
+              <label for="mrr-churn">Churn mensal (%)</label>
+              <input id="mrr-churn" name="monthlyChurnRate" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 2" required>
+            </div>
+            <div class="form-group">
+              <label for="mrr-months">Horizonte da projeção (meses)</label>
+              <input id="mrr-months" name="months" type="number" min="1" max="36" step="1" value="12" required>
+            </div>
+            <div class="growth-actions">
+              <button type="submit" class="primary-action">Projetar receita recorrente</button>
+              <button type="reset" class="secondary-action">Limpar projeção</button>
+            </div>
+            <p class="form-feedback" id="mrr-feedback" role="status" aria-live="polite">Informe o MRR atual, a entrada mensal e o churn para simular.</p>
+          </form>
+          <div class="growth-results" id="mrr-results" hidden aria-live="polite">
+            <div class="growth-kpis mrr-kpis">
+              <article class="growth-kpi"><span>MRR ao final do período</span><strong id="mrr-ending">—</strong></article>
+              <article class="growth-kpi"><span>Variação líquida do MRR</span><strong id="mrr-change">—</strong></article>
+              <article class="growth-kpi"><span>Cancelamentos acumulados</span><strong id="mrr-churn-total">—</strong></article>
+            </div>
+            <div class="table-wrap">
+              <table class="forecast-table">
+                <thead><tr><th>Mês</th><th>MRR inicial</th><th>Após churn</th><th>Novos contratos</th><th>MRR final</th></tr></thead>
+                <tbody id="mrr-table-body"></tbody>
+              </table>
+            </div>
+            <p class="growth-disclaimer">Cenário matemático, não previsão. Assume novas vendas recorrentes constantes e churn percentual constante; não considera sazonalidade, inadimplência, reajustes, custos, tributos, cancelamentos extraordinários ou capacidade de atendimento.</p>
+          </div>
+        </section>
+
+
+        <section class="sales-panel" aria-labelledby="sales-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">SALES INTELLIGENCE</p><h3 id="sales-title">Qualificação e prioridade comercial</h3></div>
+            <span class="registered-count">Triagem local · sem CRM</span>
+          </div>
+          <p class="growth-intro">Avalie oportunidades com critérios explícitos. A pontuação organiza a próxima pergunta comercial, mas não representa probabilidade de fechamento nem comprova as informações. A nota individual é independente da cobertura agregada do funil e nunca é convertida em taxa de fechamento.</p>
+          <form id="sales-form" class="growth-form" novalidate>
+            <div class="form-group"><label for="sales-fit">Aderência aos serviços WLF (0–5)</label><select id="sales-fit" name="fit" required><option value="">Selecione</option><option value="0">0 · Nenhuma</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Muito alta</option></select></div>
+            <div class="form-group"><label for="sales-pain">Intensidade do problema (0–5)</label><select id="sales-pain" name="pain" required><option value="">Selecione</option><option value="0">0 · Não identificado</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Muito alta</option></select></div>
+            <div class="form-group"><label for="sales-urgency">Urgência percebida (0–5)</label><select id="sales-urgency" name="urgency" required><option value="">Selecione</option><option value="0">0 · Sem urgência</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Imediata</option></select></div>
+            <div class="form-group"><label for="sales-budget">Compatibilidade de orçamento (0–5)</label><select id="sales-budget" name="budget" required><option value="">Selecione</option><option value="0">0 · Inexistente</option><option value="1">1 · Muito baixa</option><option value="2">2 · Baixa</option><option value="3">3 · Média</option><option value="4">4 · Alta</option><option value="5">5 · Confirmada</option></select></div>
+            <div class="form-group"><label for="sales-access">Acesso ao decisor/processo (0–5)</label><select id="sales-access" name="decisionAccess" required><option value="">Selecione</option><option value="0">0 · Desconhecido</option><option value="1">1 · Muito baixo</option><option value="2">2 · Baixo</option><option value="3">3 · Médio</option><option value="4">4 · Alto</option><option value="5">5 · Direto</option></select></div>
+            <div class="form-group"><label for="sales-recurring">Potencial de recorrência (0–5)</label><select id="sales-recurring" name="recurringPotential" required><option value="">Selecione</option><option value="0">0 · Pontual</option><option value="1">1 · Muito baixo</option><option value="2">2 · Baixo</option><option value="3">3 · Médio</option><option value="4">4 · Alto</option><option value="5">5 · Contínuo</option></select></div>
+            <div class="form-group sales-reference"><label for="sales-evidence">Referências públicas HTTPS (uma URL por linha, até 10)</label><textarea id="sales-evidence" name="evidenceRefs" rows="3" maxlength="5000" placeholder="https://site-publico.example/empresa"></textarea></div>
+            <div class="growth-actions"><button type="submit" class="primary-action">Qualificar oportunidade</button><button type="reset" class="secondary-action">Limpar avaliação</button></div>
+            <p class="form-feedback" id="sales-feedback" role="status" aria-live="polite">Preencha as seis notas. Não inclua dados pessoais, documentos fiscais, CPF/CNPJ ou informações confidenciais.</p>
+          </form>
+          <div class="growth-results" id="sales-results" hidden aria-live="polite">
+            <div class="growth-kpis sales-kpis">
+              <article class="growth-kpi"><span>Pontuação ponderada</span><strong id="sales-score">—</strong></article>
+              <article class="growth-kpi"><span>Faixa de triagem</span><strong id="sales-tier">—</strong></article>
+              <article class="growth-kpi"><span>Referências</span><strong id="sales-evidence-status">—</strong></article>
+            </div>
+            <div class="growth-summary"><div><span>Próxima ação sugerida</span><strong id="sales-next-action">—</strong></div><div><span>Critério prioritário para validar</span><strong id="sales-weakest">—</strong></div></div>
+            <p class="growth-disclaimer">Fontes anexadas não são verificadas automaticamente. Sem referências, a oportunidade permanece provisória, mesmo com nota máxima. O resultado não é previsão estatística, qualificação comprovada nem autorização para contato.</p>
+          </div>
+        </section>
+        <section class="operating-panel" aria-labelledby="operating-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">CONTROLE OPERACIONAL</p><h3 id="operating-title">Resultado e ponto de equilíbrio</h3></div>
+            <span class="registered-count">Cálculo local · sem salvar dados</span>
+          </div>
+          <p class="growth-intro">Informe receita, custos, reserva de caixa para tributos e sua retirada-alvo. O simulador mostra quanto sobra antes e depois da retirada e qual receita mensal seria necessária para cobrir a operação.</p>
+          <form id="operating-form" class="growth-form" novalidate>
+            <div class="form-group">
+              <label for="op-revenue">Receita total mensal (R$)</label>
+              <input id="op-revenue" name="monthlyRevenue" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 12000" required>
+            </div>
+            <div class="form-group">
+              <label for="op-fixed">Custos fixos mensais (R$)</label>
+              <input id="op-fixed" name="fixedMonthlyCosts" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 2500" required>
+            </div>
+            <div class="form-group">
+              <label for="op-variable-rate">Custos variáveis sobre a receita (%)</label>
+              <input id="op-variable-rate" name="variableCostRate" type="number" min="0" max="99.9999" step="0.1" placeholder="Ex.: 12" required>
+            </div>
+            <div class="form-group">
+              <label for="op-tax-rate">Reserva estimada para tributos sobre a receita (%)</label>
+              <input id="op-tax-rate" name="taxReserveRate" type="number" min="0" max="99.9999" step="0.1" placeholder="Ex.: 8" required>
+            </div>
+            <div class="form-group">
+              <label for="op-owner-draw">Retirada mensal desejada (R$)</label>
+              <input id="op-owner-draw" name="ownerDrawTarget" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 4000" required>
+            </div>
+            <div class="growth-actions">
+              <button type="submit" class="primary-action">Calcular resultado operacional</button>
+              <button type="reset" class="secondary-action">Limpar cenário</button>
+            </div>
+            <p class="form-feedback" id="operating-feedback" role="status" aria-live="polite">Preencha os valores do mês para calcular o cenário.</p>
+          </form>
+          <div class="growth-results" id="operating-results" hidden aria-live="polite">
+            <div class="growth-kpis operating-kpis">
+              <article class="growth-kpi"><span>Custos variáveis estimados</span><strong id="op-variable-costs">—</strong></article>
+              <article class="growth-kpi"><span>Reserva estimada para tributos</span><strong id="op-tax-reserve">—</strong></article>
+              <article class="growth-kpi"><span>Saldo antes da retirada</span><strong id="op-before-draw">—</strong></article>
+              <article class="growth-kpi"><span>Saldo após retirada-alvo</span><strong id="op-after-draw">—</strong></article>
+              <article class="growth-kpi"><span>Ponto de equilíbrio operacional</span><strong id="op-break-even">—</strong></article>
+              <article class="growth-kpi"><span>Receita necessária para cobrir operação + retirada</span><strong id="op-revenue-for-draw">—</strong></article>
+            </div>
+            <div class="growth-actions operating-bridge-actions">
+              <button type="button" class="secondary-action" id="op-use-growth-target" disabled>Copiar receita atual e meta para o plano de crescimento</button>
+            </div>
+            <p class="form-feedback" id="op-growth-transfer-status" role="status" aria-live="polite">Após calcular, use o botão para transferir os dois valores localmente. Revise ticket, conversões e capacidade no plano.</p>
+            <p class="growth-warning" id="op-status" role="status"></p>
+            <p class="growth-disclaimer">A reserva tributária é apenas um percentual de planejamento informado por você: o simulador não calcula tributo devido, não substitui a apuração contábil e não determina lucro líquido ou renda pessoal disponível. O cenário não inclui capital de giro, inadimplência ou custos não informados.</p>
+          </div>
+        </section>
+      </section>
+
+      <section class="grid" aria-label="Módulos planejados">
+        <article class="module">
+          <span class="module-number">01</span>
+          <h2>WLF Central</h2>
+          <p>Orquestração de agentes, tarefas, prioridades e estado da operação.</p>
+          <span class="tag">Estrutura em desenvolvimento</span>
+        </article>
+        <article class="module">
+          <span class="module-number">02</span>
+          <h2>Radar Tributário</h2>
+          <p>Leitura das fontes públicas, curadoria, revisão e aprovação editorial.</p>
+          <span class="tag">Somente leitura planejada</span>
+        </article>
+        <article class="module">
+          <span class="module-number">03</span>
+          <h2>WLF-Learn</h2>
+          <p>Base de rótulos humanos, benchmark offline e previsões em modo sombra.</p>
+          <span class="tag">Prontidão implementada</span>
+        </article>
+        <article class="module">
+          <span class="module-number">04</span>
+          <h2>Auditoria e aprovações</h2>
+          <p>Trilha de evidências, decisões do proprietário e histórico imutável.</p>
+          <span class="tag">Backend ainda não conectado</span>
+        </article>
+      </section>
+
+      <section class="bottom">
+        <div>
+          <p class="eyebrow">PRINCÍPIO DE SEGURANÇA</p>
+          <h2>Automação com limites claros.</h2>
+          <p>Os agentes podem preparar e analisar. Ações externas e decisões de maior risco permanecem sob aprovação humana explícita.</p>
+        </div>
+        <a href="https://wlfsolucoesfiscais.online/" rel="noopener noreferrer">Voltar ao site WLF <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <footer>WLF Soluções Fiscais · Ambiente administrativo privado · Sem dados de clientes nesta versão.</footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+name = "wlf-ai-os-admin"
+main = "wlf-ai-os/worker.mjs"
+compatibility_date = "2026-12-25"
+
+# Sem URL workers.dev e sem rota/hostname enquanto Cloudflare Access,
+# allowlist e DNS ainda não estiverem configurados e aprovados.
+workers_dev = false
+
+# Identidade do proprietário deve ser cadastrada como secret fora do Git:
+# npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.toml
+# Não adicionar rotas nem custom_domain antes de validar o DNS e o Access.

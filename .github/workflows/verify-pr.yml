@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-pr-${{ github.event.pull_request.number || github.ref }}
+  group: verify-pr-v2-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -73,8 +73,18 @@ jobs:
       - name: Verificar sintaxe do smoke de privacidade
         run: node --check tests/worker-privacy-smoke.mjs
 
+      - name: Verificar sincronização do bundle administrativo
+        run: npm run wlf-ai-os:check-ui
+
       - name: Executar testes
         run: npm run test
+
+      - name: Validar migrações, constraints e auditoria no D1 local real
+        run: npm run wlf-ai-os:d1:local:smoke
+
+      - name: Integrar adaptadores JavaScript com o runtime D1 local real
+        timeout-minutes: 3
+        run: npm run wlf-ai-os:d1:runtime:smoke
 
       - name: Verificar disponibilidade e interpretação das fontes do Radar
         run: npm run radar:doctor
@@ -93,8 +103,44 @@ jobs:
         run: |
           npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
 
+      - name: Validar Worker administrativo privado sem publicar
+        run: npm run wlf-ai-os:dry-run
+
+      - name: Testar Worker administrativo no runtime local com Access simulado
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/wlf-ai-os-local-wrangler.log"
+          setsid npx --yes wrangler@4 dev --local --config wrangler.wlf-ai-os.local.example.toml --ip 127.0.0.1 --port 18787 > "$log" 2>&1 &
+          server_pid=$!
+          cleanup() {
+            kill -TERM -- "-$server_pid" 2>/dev/null || true
+            for attempt in 1 2 3 4 5; do
+              if ! kill -0 -- "-$server_pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            kill -KILL -- "-$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          WLF_AI_OS_SMOKE_ORIGIN=http://127.0.0.1:18787 timeout --signal=TERM --kill-after=5s 35s node scripts/wlf-ai-os/local-smoke.mjs
+          cat "$log"
+
+      - name: Validar configuração de preview workers.dev sem publicar
+        run: npm run wlf-ai-os:preview:dry-run
+
       - name: Verificar links internos
         run: npm run check:links
 
       - name: Verificar SEO técnico
         run: npm run check:seo
+
+      # Valida também o encadeamento real do script npm; os steps individuais acima
+      # permanecem para diagnóstico específico quando algum gate falhar.
+      - name: Executar agregador canônico npm run verify
+        run: npm run verify
+        env:
+          SITE_URL: https://wlfsolucoesfiscais.online
+          PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
+          PUBLIC_IA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/responder-ia

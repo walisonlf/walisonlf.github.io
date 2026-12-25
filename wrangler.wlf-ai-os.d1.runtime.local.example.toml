@@ -1,0 +1,14 @@
+# SOMENTE TESTE DE INTEGRAÇÃO LOCAL. Nunca usar para deploy.
+name = "wlf-ai-os-d1-runtime-test"
+main = "scripts/wlf-ai-os/d1-runtime-worker.mjs"
+compatibility_date = "2026-12-25"
+workers_dev = false
+
+[vars]
+WLF_TEST_OWNER_EMAIL = "owner@example.test"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wlf-ai-os-runtime-test"
+database_id = "00000000-0000-4000-8000-000000000002"
+migrations_dir = "migrations"
