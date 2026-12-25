@@ -29,7 +29,7 @@ testCase('public operations page explicitly remains informational and unauthenti
 testCase('private admin architecture keeps sensitive operational data outside the public site', async () => {
   const architecture = await read('../docs/wlf-site-integration-architecture.md');
 
-  assert.match(architecture, /### Painel privado/);
+  assert.match(architecture, /### Plano de controle privado/);
   assert.match(architecture, /Não deve conter tarefas administrativas/i);
   assert.match(architecture, /CPF\/CNPJ/);
   assert.match(architecture, /aprovação explícita/i);
