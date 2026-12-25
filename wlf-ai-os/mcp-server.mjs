@@ -225,7 +225,15 @@ function createWlfMcpServer(env) {
  * WLF_AI_OS_MCP_ALLOWED_HOSTS is a comma-separated hostname allowlist.
  * The endpoint deliberately stays unavailable until that allowlist is set.
  */
-export async function handleWlfMcpRequest(request, env) {
+export async function handleWlfMcpRequest(request, env, principal) {
+  // Defence in depth: require the owner principal resolved by the Worker
+  // after Cloudflare Access verification; do not trust request headers here.
+  if (principal?.actor !== 'owner') {
+    return new Response(JSON.stringify({ error: 'owner_access_required' }), {
+      status: 401,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' },
+    });
+  }
   if (request.method !== 'POST') {
     return new Response('Method Not Allowed', {
       status: 405,
