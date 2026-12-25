@@ -58,3 +58,17 @@ O resultado distingue `valid`, `invalid` e `unavailable`, informa erros determin
 **Limite importante:** nesta etapa ainda não há diagnóstico ao vivo do D1 nem consulta da cadeia persistida no Worker administrativo. A integração remota permanece bloqueada até existir D1 isolado e revisão específica de autenticação, autorização, custo e privacidade. O diagnóstico não repara registros e não torna a cadeia inviolável contra administrador privilegiado.
 
 A decisão está registrada no [ADR 0005 — Diagnóstico de integridade da auditoria sem efeitos colaterais](adr/0005-integridade-auditoria-read-only.md).
+
+
+### Contrato do diagnóstico
+
+`inspectAuditSnapshot(records, head)` retorna:
+
+- `status`: `valid`, `invalid` ou `unavailable`;
+- `recordCount` e `headVersion`: contagem observada e versão declarada;
+- `headHashMatches`: comparação da cabeça com o hash do último evento;
+- `lastRecordHash`: hash do último evento válido em formato;
+- `firstFailureIndex` e `failureLocation`: posição inicial da divergência, quando identificável;
+- `errors`: códigos determinísticos, sem conteúdo livre.
+
+A função não tenta reparar a cadeia, repetir leituras, fazer retry, nem interpretar ausência de dados como cadeia íntegra.
