@@ -168,9 +168,9 @@ test('Fontes públicas: canais sem feed estável ficam monitorados com status ho
   for (const fonte of monitoradasColetor) {
     const inicio = bloco.indexOf(`id: '${fonte.id}'`);
     assert.notEqual(inicio, -1, `${fonte.id} ausente no catálogo público`);
-    const fim = bloco.indexOf('\\n  },', inicio);
+    const fim = bloco.indexOf('\n  },', inicio);
     const registro = bloco.slice(inicio, fim < 0 ? undefined : fim);
-    const flag = registro.match(/coletaAutomatica:\\s*(true|false)/);
+    const flag = registro.match(/coletaAutomatica:\s*(true|false)/);
     assert.ok(flag, `${fonte.id} sem flag coletaAutomatica no catálogo público`);
     assert.equal(flag[1] === 'true', fonte.coletaAutomatica, `${fonte.id}: catálogo e coletor divergentes`);
   }
