@@ -68,6 +68,26 @@
         <p class="agent-governance" id="agent-governance" data-state="unknown" role="status" aria-live="polite">Diagnóstico de governança aguardando verificação…</p>
       </section>
 
+      <section class="tasks-panel" aria-labelledby="tasks-title">
+        <div class="health-heading">
+          <div><p class="eyebrow">NEURALESE · FILA WLF-NX</p><h2 id="tasks-title">Ciclo de vida das tarefas</h2></div>
+          <div class="tasks-toolbar">
+            <span class="health-summary" id="tasks-summary" role="status" aria-live="polite">Aguardando leitura autenticada…</span>
+            <button type="button" class="secondary-action" id="tasks-refresh">Atualizar leitura</button>
+          </div>
+        </div>
+        <p class="growth-intro">Consulta somente leitura dos estados reconstruídos a partir da auditoria persistida. A lista não aprova, inicia, altera nem remove tarefas.</p>
+        <div class="table-wrap">
+          <table class="tasks-table">
+            <thead><tr><th scope="col">Tarefa</th><th scope="col">Estado</th><th scope="col">Aprovação</th><th scope="col">Execução observada</th><th scope="col">Último evento</th><th scope="col">Eventos</th></tr></thead>
+            <tbody id="tasks-table-body">
+              <tr><td colspan="6">Consultando estado da fila…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="growth-disclaimer">A ausência de eventos de execução significa “não observada”, não sucesso nem falha. Referências de payload, evidências e dados de clientes não são exibidos nesta visão.</p>
+      </section>
+
       <section class="executive-panel" aria-labelledby="executive-title">
         <div class="section-heading">
           <div><p class="eyebrow">WLF EXECUTIVE INTELLIGENCE</p><h2 id="executive-title">Visão executiva</h2></div>
