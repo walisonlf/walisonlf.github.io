@@ -8,6 +8,8 @@ on:
     paths:
       - "ia-proxy/**"
       - "src/lib/nfe-xml.ts"
+      - "tests/fixtures/nfe-tecnica-55.xml"
+      - "tests/worker-privacy-smoke.mjs"
       - "package-lock.json"
       - "wrangler.toml"
   workflow_dispatch:
