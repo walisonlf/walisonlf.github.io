@@ -365,7 +365,7 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   assert.match(js, /fetch\('\/api\/agents'/);
   assert.match(js, /document\.createDocumentFragment\(\)/);
   assert.match(js, /textContent = agent\.purpose/);
-  assert.match(js, /Estado desconhecido/);
+  assert.match(js, /Estado não verificado/);
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage|document\.cookie/i);
 
   for (const initializer of [
@@ -383,6 +383,8 @@ testCase('private dashboard distinguishes disabled integrations from warnings an
   const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
   const js = ADMIN_UI['/app.js'].body;
   assert.match(js, /known \? 'neutral' : 'unknown'/);
-  assert.match(js, /agents\.executing \? 'warning' : 'safe'/);
+  assert.match(js, /governance\.executionState === 'not_observed'/);
+  assert.match(js, /health\.externalActions\.state === 'disabled' \? 'safe' : 'warning'/);
+  assert.doesNotMatch(js, /agents\.executing/);
   assert.match(js, /agents\.length === 0/);
 });
