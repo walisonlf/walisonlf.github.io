@@ -267,7 +267,7 @@ test('auditoria: detecta quebra de encadeamento e identificador duplicado', () =
 });
 
 test('auditoria: rejeita texto livre e campos que poderiam conter dados de cliente', () => {
-  assert.throws(() => createAuditRecord({
+  const unsafeInput = {
     taskId: 'e8c2d61c-b392-4db8-84d3-5f3fc1bc9a44',
     event: 'TASK.PLANNED',
     actor: 'central',
@@ -275,5 +275,6 @@ test('auditoria: rejeita texto livre e campos que poderiam conter dados de clien
     reasonCode: 'within_autonomy_policy',
     occurredAt: '2026-12-24T12:00:00.000Z',
     customerDocument: '12345678900',
-  }), /audit_input_contains_unexpected_field/);
+  };
+  assert.throws(() => createAuditRecord(unsafeInput), /audit_input_contains_unexpected_field/);
 });
