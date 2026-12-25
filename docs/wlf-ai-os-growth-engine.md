@@ -40,7 +40,7 @@ A pontuação vai de 0 a 100, a partir de notas inteiras de 0 a 5:
 | Acesso ao processo decisório | 10% |
 | Potencial recorrente | 10% |
 
-Faixas: priority_candidate (75–100), qualification_needed (50–74) e nurture (0–49). O menor critério aponta a próxima pergunta/ação comercial. Uma referência anexada recebe estado references_attached_not_verified; o código não declara que a fonte foi confirmada ou que a oportunidade está qualificada.
+Sem referências anexadas, a oportunidade fica sempre como provisional, independentemente da nota. Com referências anexadas, as faixas são priority_candidate (75–100), qualification_needed (50–74) e nurture (0–49). O menor critério aponta a próxima pergunta/ação comercial. Uma referência anexada recebe estado references_attached_not_verified; o código não declara que a fonte foi confirmada ou que a oportunidade está qualificada.
 
 ## Governança e privacidade
 

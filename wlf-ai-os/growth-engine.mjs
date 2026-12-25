@@ -232,9 +232,10 @@ export function scoreSalesOpportunity(input) {
     (weakest, key) => criteria[key] < criteria[weakest] ? key : weakest,
     OPPORTUNITY_KEYS[0],
   );
-  const tier = score >= 75 ? 'priority_candidate'
-    : score >= 50 ? 'qualification_needed'
-      : 'nurture';
+  const tier = refs.length === 0 ? 'provisional'
+    : score >= 75 ? 'priority_candidate'
+      : score >= 50 ? 'qualification_needed'
+        : 'nurture';
 
   return Object.freeze({
     score,

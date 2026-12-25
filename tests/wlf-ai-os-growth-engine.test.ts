@@ -122,7 +122,7 @@ test('growth engine: does not turn unreferenced subjective scores into verified 
   });
   assert.equal(result.score, 100);
   assert.equal(result.evidenceStatus, 'unreferenced');
-  assert.equal(result.tier, 'priority_candidate');
+  assert.equal(result.tier, 'provisional');
 });
 
 test('growth engine: rejects invalid ratings, unsafe references and personal free-form fields', () => {
