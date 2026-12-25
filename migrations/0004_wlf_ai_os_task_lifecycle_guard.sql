@@ -29,6 +29,7 @@ WHEN
       AND state = 'READY'
       AND requires_approval = 0
       AND approval_status = 'not_required'
+      AND expires_at > NEW.occurred_at
   ))
   OR (NEW.event = 'APPROVAL.REQUESTED' AND NOT EXISTS (
     SELECT 1 FROM wlf_ai_tasks
@@ -36,6 +37,7 @@ WHEN
       AND state = 'WAITING_APPROVAL'
       AND requires_approval = 1
       AND approval_status = 'pending'
+      AND expires_at > NEW.occurred_at
   ))
   OR (NEW.event = 'APPROVAL.GRANTED' AND NOT EXISTS (
     SELECT 1
@@ -45,6 +47,7 @@ WHEN
       AND task.state = 'WAITING_APPROVAL'
       AND task.requires_approval = 1
       AND task.approval_status = 'pending'
+      AND task.expires_at > NEW.occurred_at
       AND approval.decision = 'APPROVED'
       AND approval.actor = 'owner'
       AND approval.reason_code = 'approval_granted'
@@ -60,6 +63,7 @@ WHEN
       AND task.state = 'WAITING_APPROVAL'
       AND task.requires_approval = 1
       AND task.approval_status = 'pending'
+      AND task.expires_at > NEW.occurred_at
       AND approval.decision = 'REJECTED'
       AND approval.actor = 'owner'
       AND approval.reason_code = 'approval_rejected'
@@ -72,6 +76,7 @@ WHEN
     FROM wlf_ai_tasks AS task
     WHERE task.task_id = NEW.task_id
       AND task.state = 'READY'
+      AND task.expires_at > NEW.occurred_at
       AND (
         (
           task.requires_approval = 0
