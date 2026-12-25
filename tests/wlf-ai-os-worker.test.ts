@@ -770,3 +770,14 @@ testCase('legacy Neuralese task projection remains fail-closed when D1 is not co
   assert.deepEqual(body.tasks, []);
   assert.equal(body.reason, 'd1_binding_not_configured');
 });
+
+
+testCase('MCP handler rejects calls that do not carry the verified owner principal', async () => {
+  const { handleWlfMcpRequest } = await import('../wlf-ai-os/mcp-server.mjs');
+  const response = await handleWlfMcpRequest(
+    new Request('https://admin.example.test/mcp', { method: 'POST' }),
+    { WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
+  );
+  assert.equal(response.status, 401);
+  assert.equal((await response.json()).error, 'owner_access_required');
+});
