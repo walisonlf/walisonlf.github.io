@@ -1,57 +1,11 @@
 import assert from 'node:assert/strict';
 import testCase from 'node:test';
 import adminWorker from '../wlf-ai-os/worker.mjs';
-import { createAuditRecord } from '../wlf-ai-os/audit.mjs';
 
 const ownerContext = (email = 'owner@example.com') => ({
   access: { getIdentity: async () => ({ email }) },
 });
 const ownerEnv = () => ({ WLF_OWNER_EMAIL: 'owner@example.com' });
-
-
-type D1Statement = { sql: string; values: unknown[] };
-
-function createD1Fixture() {
-  const record = createAuditRecord({
-    taskId: '3d594650-4f31-4a8a-87b5-b7fe8a6b8171',
-    event: 'TASK.PLANNED',
-    actor: 'central',
-    decision: 'READY',
-    reasonCode: 'within_autonomy_policy',
-    occurredAt: '2026-12-25T12:00:00.000Z',
-  });
-  const row = {
-    protocol: record.protocol,
-    event_id: record.eventId,
-    task_id: record.taskId,
-    event: record.event,
-    actor: record.actor,
-    decision: record.decision,
-    reason_code: record.reasonCode,
-    occurred_at: record.occurredAt,
-    previous_hash: record.previousHash,
-    record_hash: record.recordHash,
-  };
-  const queries: D1Statement[] = [];
-  const db = {
-    queries,
-    prepare(sql: string) {
-      return {
-        sql,
-        bind(...values: unknown[]) { return { sql, values }; },
-      };
-    },
-    async batch(statements: D1Statement[]) {
-      queries.push(...statements);
-      return [
-        { success: true, results: [{ head_hash: record.recordHash, version: 1 }] },
-        { success: true, results: [row] },
-        { success: true, results: [{ total_records: 1 }] },
-      ];
-    },
-  };
-  return db;
-}
 
 testCase('admin worker fails closed when Cloudflare Access identity is absent', async () => {
   const response = await adminWorker.fetch(
@@ -177,62 +131,6 @@ testCase('agents API exposes the deterministic registry without execution or app
   assert.equal(body.diagnostics.humanOwnerRouteCount, 2);
   assert.equal(body.diagnostics.executionState, 'not_observed');
   assert.equal(body.diagnostics.executionStarted, false);
-});
-
-
-testCase('Neuralese task projection authenticates before accessing the optional D1 binding', async () => {
-  let reads = 0;
-  const DB = { async batch() { reads += 1; return []; } };
-  const denied = await adminWorker.fetch(
-    new Request('https://admin.example.test/api/neuralese/tasks'),
-    { ...ownerEnv(), DB },
-    {},
-  );
-  assert.equal(denied.status, 401);
-  assert.equal(reads, 0);
-  assert.equal((await denied.json()).error, 'owner_access_required');
-});
-
-testCase('Neuralese task projection reports an absent D1 binding without inventing data', async () => {
-  const response = await adminWorker.fetch(
-    new Request('https://admin.example.test/api/neuralese/tasks'),
-    ownerEnv(),
-    ownerContext(),
-  );
-  const body = await response.json();
-  assert.equal(response.status, 503);
-  assert.equal(body.version, 'WLF-NEURALESE-VIEW/1');
-  assert.equal(body.status, 'unavailable');
-  assert.equal(body.readOnly, true);
-  assert.equal(body.executionStarted, false);
-  assert.equal(body.taskCount, null);
-  assert.deepEqual(body.tasks, []);
-  assert.equal(body.reason, 'd1_binding_not_configured');
-});
-
-testCase('Neuralese task projection returns only safe read-only task state from D1', async () => {
-  const DB = createD1Fixture();
-  const response = await adminWorker.fetch(
-    new Request('https://admin.example.test/api/neuralese/tasks'),
-    { ...ownerEnv(), DB },
-    ownerContext(),
-  );
-  const body = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(body.version, 'WLF-NEURALESE-VIEW/1');
-  assert.equal(body.valid, true);
-  assert.equal(body.readOnly, true);
-  assert.equal(body.executionStarted, false);
-  assert.equal(body.taskCount, 1);
-  assert.equal(body.tasks[0].state, 'READY');
-  assert.equal(body.tasks[0].executionStatus, 'not_observed');
-  assert.equal(body.tasks[0].executionObserved, false);
-  assert.equal(body.tasks[0].lastEvent, 'TASK.PLANNED');
-  assert.equal('payloadRef' in body.tasks[0], false);
-  assert.equal('evidence' in body.tasks[0], false);
-  assert.equal(DB.queries.length, 3);
-  assert.ok(DB.queries.every((query) => /^\s*SELECT\b/i.test(query.sql)));
-  assert.equal(response.headers.get('cache-control'), 'private, no-store, max-age=0');
 });
 
 testCase('admin worker restricts methods and missing routes', async () => {
@@ -475,31 +373,13 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   for (const initializer of [
     'setupSalesQualification', 'setupGrowthCalculator',
     'setupRecurringForecast', 'setupOperatingSimulator', 'setupExecutiveSnapshot',
-    'loadSession', 'loadHealth', 'loadAgents', 'loadNeuraleseTasks',
+    'loadSession', 'loadHealth', 'loadAgents',
   ]) {
     const calls = js.match(new RegExp('\\b' + initializer + '\\(\\);', 'g')) ?? [];
     assert.equal(calls.length, 1, initializer + ' must be initialized exactly once');
   }
 });
 
-
-
-testCase('private dashboard exposes the authenticated Neuralese task projection without unsafe DOM rendering', async () => {
-  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
-  const html = ADMIN_UI['/'].body;
-  const js = ADMIN_UI['/app.js'].body;
-  assert.match(html, /Ciclo de vida das tarefas/);
-  assert.match(html, /tasks-table-body/);
-  assert.match(html, /tasks-refresh/);
-  assert.match(js, /async function loadNeuraleseTasks\(\)/);
-  assert.match(js, /fetch\('\/api\/neuralese\/tasks'/);
-  assert.match(js, /credentials: 'same-origin'/);
-  assert.match(js, /executionStarted !== false/);
-  assert.match(js, /task\.taskId\.slice\(0, 8\)/);
-  assert.match(js, /cell\.textContent = value/);
-  assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|localStorage|sessionStorage|document\.cookie/i);
-  assert.match(js, /D1 ainda não está conectado ao Worker administrativo/);
-});
 
 testCase('private dashboard distinguishes disabled integrations from warnings and unknown states', async () => {
   const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
@@ -509,4 +389,353 @@ testCase('private dashboard distinguishes disabled integrations from warnings an
   assert.match(js, /health\.externalActions\.state === 'disabled' \? 'safe' : 'warning'/);
   assert.doesNotMatch(js, /agents\.executing/);
   assert.match(js, /agents\.length === 0/);
+});
+
+
+testCase('tasks API remains owner-gated and reports an unprovisioned D1 binding explicitly', async () => {
+  const unauthenticated = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain', origin: 'https://admin.example.test' },
+      body: 'NEURALESE/1',
+    }),
+    ownerEnv(),
+    {},
+  );
+  assert.equal(unauthenticated.status, 401);
+
+  const listed = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks'), ownerEnv(), ownerContext(),
+  );
+  const listedBody = await listed.json();
+  assert.equal(listed.status, 503);
+  assert.equal(listedBody.error, 'database_not_provisioned');
+  assert.equal(listedBody.executionStarted, false);
+  assert.deepEqual(listedBody.tasks, []);
+
+  const queued = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain', origin: 'https://admin.example.test' },
+      body: 'NEURALESE/1',
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(queued.status, 503);
+  assert.equal((await queued.json()).error, 'database_not_provisioned');
+});
+
+testCase('task mutation endpoints require same-origin requests and explicit media types', async () => {
+  const crossOrigin = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: {
+        'content-type': 'text/plain',
+        origin: 'https://attacker.example',
+        'sec-fetch-site': 'cross-site',
+      },
+      body: 'NEURALESE/1',
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(crossOrigin.status, 403);
+  assert.equal((await crossOrigin.json()).error, 'same_origin_required');
+
+  const missingOrigin = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body: 'NEURALESE/1',
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(missingOrigin.status, 403);
+  assert.equal((await missingOrigin.json()).error, 'same_origin_required');
+
+  const unsupportedType = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'https://admin.example.test' },
+      body: JSON.stringify({ source: 'NEURALESE/1' }),
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(unsupportedType.status, 415);
+  assert.equal((await unsupportedType.json()).error, 'text_plain_required');
+});
+
+testCase('approval API requires an explicit owner decision and stays inactive without D1', async () => {
+  const taskId = '4d594650-4f31-4a8a-87b5-b7fe8a6b8172';
+  const response = await adminWorker.fetch(
+    new Request(`https://admin.example.test/api/tasks/${taskId}/approval`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'https://admin.example.test' },
+      body: JSON.stringify({ decision: 'approve' }),
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, 'database_not_provisioned');
+
+  const malformed = await adminWorker.fetch(
+    new Request(`https://admin.example.test/api/tasks/${taskId}/approval`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'https://admin.example.test' },
+      body: JSON.stringify({ decision: 'approve', approvedBy: 'owner' }),
+    }),
+    { ...ownerEnv(), DB: emptyAuditD1() },
+    ownerContext(),
+  );
+  assert.equal(malformed.status, 400);
+  assert.equal((await malformed.json()).error, 'invalid_approval_request');
+});
+
+function emptyAuditD1({ headMissing = false } = {}) {
+  return {
+    prepare(sql) {
+      return {
+        sql,
+        bind(...values) { return { sql, values }; },
+        async all() { return { success: true, results: [] }; },
+      };
+    },
+    async batch() {
+      return [
+        { success: true, results: headMissing ? [] : [{ head_hash: null, version: 0 }] },
+        { success: true, results: [] },
+        { success: true, results: [{ total_records: 0 }] },
+      ];
+    },
+  };
+}
+
+testCase('tasks API returns an immutable, read-only empty projection from a valid D1 audit head', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks'),
+    { ...ownerEnv(), DB: emptyAuditD1() },
+    ownerContext(),
+  );
+  const body = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(body.status, 'valid');
+  assert.equal(body.valid, true);
+  assert.equal(body.readOnly, true);
+  assert.equal(body.executionStarted, false);
+  assert.equal(body.taskCount, 0);
+  assert.deepEqual(body.tasks, []);
+  assert.equal(body.audit.valid, true);
+  assert.equal(body.audit.headHashMatches, true);
+});
+
+testCase('tasks API refuses to expose a partial listing when the persisted audit head is missing', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks'),
+    { ...ownerEnv(), DB: emptyAuditD1({ headMissing: true }) },
+    ownerContext(),
+  );
+  const body = await response.json();
+
+  assert.equal(response.status, 503);
+  assert.equal(body.valid, false);
+  assert.equal(body.status, 'unavailable');
+  assert.equal(body.readOnly, true);
+  assert.equal(body.executionStarted, false);
+  assert.deepEqual(body.tasks, []);
+  assert.ok(body.errors.includes('audit_head_unavailable'));
+});
+
+
+testCase('admin UI exposes the Neuralese queue, task evidence and explicit review controls safely', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const script = ADMIN_UI['/app.js'].body;
+  const css = ADMIN_UI['/app.css'].body;
+
+  assert.match(html, /id="tasks-title"/);
+  assert.match(html, /id="neuralese-form"/);
+  assert.match(html, /id="neuralese-source"/);
+  assert.match(html, /id="task-grid"/);
+  assert.match(script, /setupNeuraleseQueue/);
+  assert.match(script, /fetch\('\/api\/tasks'/);
+  assert.match(script, /Revisei a ação, o risco, o destino e as referências de evidência/);
+  assert.match(script, /noopener noreferrer/);
+  assert.doesNotMatch(script, /innerHTML|outerHTML/);
+  assert.match(css, /\.tasks-panel/);
+  assert.match(css, /\.task-evidence-list/);
+});
+
+
+testCase('MCP endpoint is owner-gated and fail-closed until its host allowlist is configured', async () => {
+  const request = new Request('https://admin.example.test/mcp', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+  });
+
+  const unauthenticated = await adminWorker.fetch(request.clone(), ownerEnv(), {});
+  assert.equal(unauthenticated.status, 401);
+
+  const unconfigured = await adminWorker.fetch(
+    request.clone(),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(unconfigured.status, 503);
+  assert.equal((await unconfigured.json()).error, 'mcp_host_allowlist_not_configured');
+});
+
+testCase('MCP endpoint validates host and origin before serving the tool catalog', async () => {
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+
+  const invalidHost = await adminWorker.fetch(
+    new Request('https://attacker.example/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body,
+    }),
+    { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
+    ownerContext(),
+  );
+  assert.equal(invalidHost.status, 403);
+
+  const invalidOrigin = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        origin: 'https://attacker.example',
+      },
+      body,
+    }),
+    { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' },
+    ownerContext(),
+  );
+  assert.equal(invalidOrigin.status, 403);
+});
+
+testCase('MCP endpoint publishes only a small, typed Neuralese toolbox with no approval or executor tool', async () => {
+  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' };
+  const initialize = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-11-25',
+          capabilities: {},
+          clientInfo: { name: 'wlf-admin-test', version: '1.0.0' },
+        },
+      }),
+    }),
+    env,
+    ownerContext(),
+  );
+  assert.equal(initialize.status, 200);
+
+  const initialized = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25' },
+      body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
+    }),
+    env,
+    ownerContext(),
+  );
+  assert.equal(initialized.status, 202);
+
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
+    }),
+    env,
+    ownerContext(),
+  );
+
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.match(body, /wlf_neuralese_validate/);
+  assert.match(body, /wlf_neuralese_submit/);
+  assert.match(body, /wlf_neuralese_list_tasks/);
+  assert.doesNotMatch(body, /approve_task|execute_task|publish_content/);
+});
+
+testCase('MCP validate tool compiles NEURALESE without storage or execution side effects', async () => {
+  const source = [
+    'NEURALESE/1',
+    'TASK collect_public_sources',
+    'IDEMPOTENCY mcp:validate:0001',
+    'PAYLOAD wlf://radar/jobs/daily',
+    'RISK R0',
+    'PRIORITY P2',
+    'END',
+  ].join('\n');
+  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' };
+  const initialize = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'initialize',
+        params: {
+          protocolVersion: '2025-11-25',
+          capabilities: {},
+          clientInfo: { name: 'wlf-admin-test', version: '1.0.0' },
+        },
+      }),
+    }),
+    env,
+    ownerContext(),
+  );
+  assert.equal(initialize.status, 200);
+  const initialized = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2025-11-25' },
+      body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
+    }),
+    env,
+    ownerContext(),
+  );
+  assert.equal(initialized.status, 202);
+
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/mcp', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        'mcp-protocol-version': '2025-11-25',
+      },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: { name: 'wlf_neuralese_validate', arguments: { source } },
+      }),
+    }),
+    env,
+    ownerContext(),
+  );
+
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  assert.match(body, /READY_AUTOMATIC/);
+  assert.match(body, /"executionStarted":false/);
 });
