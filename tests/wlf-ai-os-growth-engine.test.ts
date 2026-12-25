@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   buildRevenuePlan,
   forecastRecurringRevenue,
+  simulateOperatingCash,
   scoreSalesOpportunity,
 } from '../wlf-ai-os/growth-engine.mjs';
 import { planTask } from '../wlf-ai-os/orchestrator.mjs';
@@ -113,6 +114,53 @@ test('growth engine: recurring forecast validates churn and horizon', () => {
   }));
 });
 
+
+test('growth engine: calculates operating balance, tax reserve and owner draw threshold', () => {
+  const result = simulateOperatingCash({
+    monthlyRevenue: 10000, fixedMonthlyCosts: 3000, variableCostRate: 0.1,
+    taxReserveRate: 0.08, ownerDrawTarget: 2500,
+  });
+  assert.equal(result.variableCosts, 1000);
+  assert.equal(result.taxReserveEstimate, 800);
+  assert.equal(result.totalOperatingOutflows, 4800);
+  assert.equal(result.operatingSurplusBeforeOwnerDraw, 5200);
+  assert.equal(result.surplusAfterOwnerDraw, 2700);
+  assert.equal(result.breakEvenRevenue, 3658.54);
+  assert.equal(result.revenueRequiredForOwnerDrawTarget, 6707.32);
+  assert.equal(result.revenueGapToOwnerDrawTarget, 0);
+  assert.equal(result.status, 'surplus_after_owner_draw');
+  assert.equal(result.assumptions.taxReserveIsOnlyCashPlanningAssumption, true);
+});
+
+test('growth engine: identifies operating deficit and owner draw shortfall', () => {
+  const deficit = simulateOperatingCash({
+    monthlyRevenue: 4000, fixedMonthlyCosts: 3000, variableCostRate: 0.2,
+    taxReserveRate: 0.1, ownerDrawTarget: 0,
+  });
+  assert.equal(deficit.status, 'operating_deficit');
+  assert.equal(deficit.operatingSurplusBeforeOwnerDraw, -200);
+
+  const shortfall = simulateOperatingCash({
+    monthlyRevenue: 4285.71, fixedMonthlyCosts: 3000, variableCostRate: 0.2,
+    taxReserveRate: 0.1, ownerDrawTarget: 1500,
+  });
+  assert.equal(shortfall.operatingSurplusBeforeOwnerDraw, 0);
+  assert.equal(shortfall.surplusAfterOwnerDraw, -1500);
+  assert.equal(shortfall.revenueRequiredForOwnerDrawTarget, 6428.57);
+  assert.equal(shortfall.revenueGapToOwnerDrawTarget, 2142.86);
+  assert.equal(shortfall.status, 'owner_draw_shortfall');
+});
+
+test('growth engine: rejects invalid operating cash inputs and combined rates at 100 percent', () => {
+  const valid = {
+    monthlyRevenue: 10000, fixedMonthlyCosts: 2000, variableCostRate: 0.1,
+    taxReserveRate: 0.05, ownerDrawTarget: 3000,
+  };
+  assert.throws(() => simulateOperatingCash({ ...valid, taxReserveRate: 0.9 }));
+  assert.throws(() => simulateOperatingCash({ ...valid, monthlyRevenue: -1 }));
+  assert.throws(() => simulateOperatingCash({ ...valid, unknown: 1 } as never));
+});
+
 test('growth engine: scores sales opportunities with visible weights and next action', () => {
   const result = scoreSalesOpportunity({
     fit: 5,
@@ -160,6 +208,11 @@ test('growth engine: Neuralese routes revenue planning to Finance and sales tria
     idempotencyKey: 'finance:growth-plan:monthly:0001',
     payloadRef: 'wlf://finance/growth-plans/monthly',
   }, { now, idempotencyKeys: new Set() });
+  const operating = planTask({
+    action: 'simulate_operating_cash',
+    idempotencyKey: 'finance:operating-cash:monthly:0001',
+    payloadRef: 'wlf://finance/operating-cash/monthly',
+  }, { now, idempotencyKeys: new Set() });
   const forecast = planTask({
     action: 'forecast_recurring_revenue',
     idempotencyKey: 'finance:mrr-forecast:monthly:0001',
@@ -173,6 +226,9 @@ test('growth engine: Neuralese routes revenue planning to Finance and sales tria
 
   assert.equal(revenue.state, 'READY_AUTOMATIC');
   assert.equal(revenue.agent, 'finance');
+  assert.equal(operating.state, 'READY_AUTOMATIC');
+  assert.equal(operating.agent, 'finance');
+  assert.equal(operating.executionStarted, false);
   assert.equal(forecast.state, 'READY_AUTOMATIC');
   assert.equal(forecast.agent, 'finance');
   assert.equal(sales.state, 'READY_AUTOMATIC');

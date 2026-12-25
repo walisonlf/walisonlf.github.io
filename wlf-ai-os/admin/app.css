@@ -77,3 +77,9 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
 .forecast-table tbody tr:last-child td{border-bottom:0}
 .forecast-table td:last-child{color:#f2d28d;font-weight:750}
 @media(max-width:700px){.mrr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.operating-panel{margin-top:28px;padding-top:25px;border-top:1px solid #2c425e}
+.operating-panel h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.operating-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.operating-panel .growth-warning{margin-top:14px}
+@media(max-width:700px){.operating-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

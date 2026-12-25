@@ -199,6 +199,68 @@ export function forecastRecurringRevenue(input) {
 }
 
 /**
+ * Estimates monthly operating cash after fixed costs and owner-supplied
+ * variable-cost and tax-reserve rates. The tax reserve is not a tax calculation.
+ * All monetary values are BRL; rates are fractions from 0 to 1.
+ *
+ * @param {{monthlyRevenue:number,fixedMonthlyCosts:number,variableCostRate:number,taxReserveRate:number,ownerDrawTarget:number}} input
+ */
+export function simulateOperatingCash(input) {
+  const keys = new Set(['monthlyRevenue','fixedMonthlyCosts','variableCostRate','taxReserveRate','ownerDrawTarget']);
+  assertExactKeys(input, keys, [...keys], 'invalid_operating_cash_input');
+  const revenue = finiteNumber(input.monthlyRevenue, 'monthly_revenue', { min: 0, max: 1_000_000_000 });
+  const fixedCosts = finiteNumber(input.fixedMonthlyCosts, 'fixed_monthly_costs', { min: 0, max: 1_000_000_000 });
+  const variableRate = finiteNumber(input.variableCostRate, 'variable_cost_rate', { min: 0, max: 0.999999 });
+  const taxReserveRate = finiteNumber(input.taxReserveRate, 'tax_reserve_rate', { min: 0, max: 0.999999 });
+  const ownerDrawTarget = finiteNumber(input.ownerDrawTarget, 'owner_draw_target', { min: 0, max: 1_000_000_000 });
+  const contributionRate = 1 - variableRate - taxReserveRate;
+  if (contributionRate <= 0) throw new RangeError('invalid_combined_cost_and_reserve_rates');
+
+  const variableCosts = roundMoney(revenue * variableRate);
+  const taxReserveEstimate = roundMoney(revenue * taxReserveRate);
+  const totalOperatingOutflows = roundMoney(fixedCosts + variableCosts + taxReserveEstimate);
+  const operatingSurplusBeforeOwnerDraw = roundMoney(revenue - variableCosts - taxReserveEstimate - fixedCosts);
+  const surplusAfterOwnerDraw = roundMoney(operatingSurplusBeforeOwnerDraw - ownerDrawTarget);
+  const breakEvenRevenue = roundMoney(fixedCosts / contributionRate);
+  const revenueRequiredForOwnerDrawTarget = roundMoney((fixedCosts + ownerDrawTarget) / contributionRate);
+  const revenueGapToOwnerDrawTarget = roundMoney(Math.max(0, revenueRequiredForOwnerDrawTarget - revenue));
+
+  let status = 'surplus_after_owner_draw';
+  if (operatingSurplusBeforeOwnerDraw < 0) status = 'operating_deficit';
+  else if (surplusAfterOwnerDraw < 0) status = 'owner_draw_shortfall';
+  else if (surplusAfterOwnerDraw === 0) status = 'owner_draw_target_met';
+
+  return Object.freeze({
+    currency: 'BRL',
+    monthlyRevenue: roundMoney(revenue),
+    fixedMonthlyCosts: roundMoney(fixedCosts),
+    variableCostRate: variableRate,
+    variableCosts,
+    taxReserveRate,
+    taxReserveEstimate,
+    totalOperatingOutflows,
+    operatingSurplusBeforeOwnerDraw,
+    ownerDrawTarget: roundMoney(ownerDrawTarget),
+    surplusAfterOwnerDraw,
+    breakEvenRevenue,
+    revenueRequiredForOwnerDrawTarget,
+    revenueGapToOwnerDrawTarget,
+    status,
+    assumptions: Object.freeze({
+      ratesAreOwnerSupplied: true,
+      taxReserveIsOnlyCashPlanningAssumption: true,
+      ownerDrawIsWithdrawalTargetNotOperatingExpense: true,
+    }),
+    limitations: Object.freeze([
+      'Cenário matemático baseado somente nos valores e percentuais informados.',
+      'A reserva tributária é uma premissa de caixa; não calcula tributos devidos nem substitui apuração contábil.',
+      'O saldo após retirada-alvo não representa lucro líquido, renda pessoal disponível ou fluxo de caixa completo.',
+      'Não inclui inadimplência, capital de giro, sazonalidade, juros, depreciação ou custos omitidos.',
+    ]),
+  });
+}
+
+/**
  * Scores a sales opportunity from six explicit 0-5 ratings. References are
  * labels for later human review, not proof that a claim has been verified.
  *

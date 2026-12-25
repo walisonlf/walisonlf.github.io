@@ -156,7 +156,65 @@ function setupRecurringForecast(){
   });
 }
 
+function setupOperatingSimulator(){
+  const form=document.querySelector('#operating-form');
+  const results=document.querySelector('#operating-results');
+  const feedback=document.querySelector('#operating-feedback');
+  if(!form||!results||!feedback)return;
+  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
+  const read=(name)=>Number(new FormData(form).get(name));
+  const show=(id,value)=>{const element=document.querySelector('#'+id);if(element)element.textContent=value;};
+  const round=(value)=>Math.round((value+Number.EPSILON)*100)/100;
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const revenue=read('monthlyRevenue');
+    const fixed=read('fixedMonthlyCosts');
+    const variableRate=read('variableCostRate')/100;
+    const taxReserveRate=read('taxReserveRate')/100;
+    const ownerDraw=read('ownerDrawTarget');
+    const values=[revenue,fixed,variableRate,taxReserveRate,ownerDraw];
+    if(values.some((value)=>!Number.isFinite(value)||value<0||value>1000000000)
+      ||variableRate+taxReserveRate>=1){
+      feedback.textContent='Revise os valores: custos e receita não podem ser negativos e a soma das taxas de custo variável e reserva tributária deve ser inferior a 100%.';
+      results.hidden=true;
+      return;
+    }
+    const contributionRate=1-variableRate-taxReserveRate;
+    const variableCosts=round(revenue*variableRate);
+    const taxReserve=round(revenue*taxReserveRate);
+    const beforeDraw=round(revenue-variableCosts-taxReserve-fixed);
+    const afterDraw=round(beforeDraw-ownerDraw);
+    const breakEven=round(fixed/contributionRate);
+    const revenueForDraw=round((fixed+ownerDraw)/contributionRate);
+    const gap=round(Math.max(0,revenueForDraw-revenue));
+    show('op-variable-costs',money.format(variableCosts));
+    show('op-tax-reserve',money.format(taxReserve));
+    show('op-before-draw',money.format(beforeDraw));
+    show('op-after-draw',money.format(afterDraw));
+    show('op-break-even',money.format(breakEven));
+    show('op-revenue-for-draw',money.format(revenueForDraw));
+    const status=document.querySelector('#op-status');
+    if(beforeDraw<0){
+      status.textContent='Resultado operacional negativo antes da retirada-alvo. Revise custos, receita e premissas antes de assumir compromissos.';
+    }else if(afterDraw<0){
+      status.textContent='A operação cobre os custos estimados, mas ainda não cobre integralmente a retirada-alvo. Falta '+money.format(gap)+' de receita mensal no cenário informado.';
+    }else if(afterDraw===0){
+      status.textContent='A receita do cenário cobre os custos estimados e atinge exatamente a retirada-alvo, sem sobra adicional.';
+    }else{
+      status.textContent='A operação cobre os custos estimados e a retirada-alvo, com saldo adicional de '+money.format(afterDraw)+'.';
+    }
+    results.hidden=false;
+    feedback.textContent='Cenário calculado localmente. Nenhum dado foi salvo ou enviado.';
+  });
+  form.addEventListener('reset',()=>{
+    results.hidden=true;
+    feedback.textContent='Preencha os valores do mês para calcular o cenário.';
+  });
+}
+
 setupGrowthCalculator();
 setupRecurringForecast();
+setupOperatingSimulator();
 
 loadSession();

@@ -161,6 +161,53 @@ const dashboardHtml = `<!doctype html>
             <p class="growth-disclaimer">Cenário matemático, não previsão. Assume novas vendas recorrentes constantes e churn percentual constante; não considera sazonalidade, inadimplência, reajustes, custos, tributos, cancelamentos extraordinários ou capacidade de atendimento.</p>
           </div>
         </section>
+
+        <section class="operating-panel" aria-labelledby="operating-title">
+          <div class="section-heading">
+            <div><p class="eyebrow">CONTROLE OPERACIONAL</p><h3 id="operating-title">Resultado e ponto de equilíbrio</h3></div>
+            <span class="registered-count">Cálculo local · sem salvar dados</span>
+          </div>
+          <p class="growth-intro">Informe receita, custos, reserva de caixa para tributos e sua retirada-alvo. O simulador mostra quanto sobra antes e depois da retirada e qual receita mensal seria necessária para cobrir a operação.</p>
+          <form id="operating-form" class="growth-form" novalidate>
+            <div class="form-group">
+              <label for="op-revenue">Receita total mensal (R$)</label>
+              <input id="op-revenue" name="monthlyRevenue" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 12000" required>
+            </div>
+            <div class="form-group">
+              <label for="op-fixed">Custos fixos mensais (R$)</label>
+              <input id="op-fixed" name="fixedMonthlyCosts" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 2500" required>
+            </div>
+            <div class="form-group">
+              <label for="op-variable-rate">Custos variáveis sobre a receita (%)</label>
+              <input id="op-variable-rate" name="variableCostRate" type="number" min="0" max="99.9999" step="0.1" placeholder="Ex.: 12" required>
+            </div>
+            <div class="form-group">
+              <label for="op-tax-rate">Reserva estimada para tributos sobre a receita (%)</label>
+              <input id="op-tax-rate" name="taxReserveRate" type="number" min="0" max="99.9999" step="0.1" placeholder="Ex.: 8" required>
+            </div>
+            <div class="form-group">
+              <label for="op-owner-draw">Retirada mensal desejada (R$)</label>
+              <input id="op-owner-draw" name="ownerDrawTarget" type="number" min="0" max="1000000000" step="0.01" placeholder="Ex.: 4000" required>
+            </div>
+            <div class="growth-actions">
+              <button type="submit" class="primary-action">Calcular resultado operacional</button>
+              <button type="reset" class="secondary-action">Limpar cenário</button>
+            </div>
+            <p class="form-feedback" id="operating-feedback" role="status" aria-live="polite">Preencha os valores do mês para calcular o cenário.</p>
+          </form>
+          <div class="growth-results" id="operating-results" hidden aria-live="polite">
+            <div class="growth-kpis operating-kpis">
+              <article class="growth-kpi"><span>Custos variáveis estimados</span><strong id="op-variable-costs">—</strong></article>
+              <article class="growth-kpi"><span>Reserva estimada para tributos</span><strong id="op-tax-reserve">—</strong></article>
+              <article class="growth-kpi"><span>Saldo antes da retirada</span><strong id="op-before-draw">—</strong></article>
+              <article class="growth-kpi"><span>Saldo após retirada-alvo</span><strong id="op-after-draw">—</strong></article>
+              <article class="growth-kpi"><span>Ponto de equilíbrio operacional</span><strong id="op-break-even">—</strong></article>
+              <article class="growth-kpi"><span>Receita necessária para cobrir operação + retirada</span><strong id="op-revenue-for-draw">—</strong></article>
+            </div>
+            <p class="growth-warning" id="op-status" role="status"></p>
+            <p class="growth-disclaimer">A reserva tributária é apenas um percentual de planejamento informado por você: o simulador não calcula tributo devido, não substitui a apuração contábil e não determina lucro líquido ou renda pessoal disponível. O cenário não inclui capital de giro, inadimplência ou custos não informados.</p>
+          </div>
+        </section>
       </section>
 
       <section class="grid" aria-label="Módulos planejados">
@@ -268,6 +315,13 @@ footer{padding-top:24px;color:#788da9;font-size:11px;text-align:center}
 .forecast-table tbody tr:last-child td{border-bottom:0}
 .forecast-table td:last-child{color:#f2d28d;font-weight:750}
 @media(max-width:700px){.mrr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.operating-panel{margin-top:28px;padding-top:25px;border-top:1px solid #2c425e}
+.operating-panel h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.operating-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.operating-panel .growth-warning{margin-top:14px}
+@media(max-width:700px){.operating-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 `;
 
 const dashboardJs = `const statusElement=document.querySelector('#session-status');
@@ -458,8 +512,66 @@ function setupRecurringForecast(){
   });
 }
 
+function setupOperatingSimulator(){
+  const form=document.querySelector('#operating-form');
+  const results=document.querySelector('#operating-results');
+  const feedback=document.querySelector('#operating-feedback');
+  if(!form||!results||!feedback)return;
+  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
+  const read=(name)=>Number(new FormData(form).get(name));
+  const show=(id,value)=>{const element=document.querySelector('#'+id);if(element)element.textContent=value;};
+  const round=(value)=>Math.round((value+Number.EPSILON)*100)/100;
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const revenue=read('monthlyRevenue');
+    const fixed=read('fixedMonthlyCosts');
+    const variableRate=read('variableCostRate')/100;
+    const taxReserveRate=read('taxReserveRate')/100;
+    const ownerDraw=read('ownerDrawTarget');
+    const values=[revenue,fixed,variableRate,taxReserveRate,ownerDraw];
+    if(values.some((value)=>!Number.isFinite(value)||value<0||value>1000000000)
+      ||variableRate+taxReserveRate>=1){
+      feedback.textContent='Revise os valores: custos e receita não podem ser negativos e a soma das taxas de custo variável e reserva tributária deve ser inferior a 100%.';
+      results.hidden=true;
+      return;
+    }
+    const contributionRate=1-variableRate-taxReserveRate;
+    const variableCosts=round(revenue*variableRate);
+    const taxReserve=round(revenue*taxReserveRate);
+    const beforeDraw=round(revenue-variableCosts-taxReserve-fixed);
+    const afterDraw=round(beforeDraw-ownerDraw);
+    const breakEven=round(fixed/contributionRate);
+    const revenueForDraw=round((fixed+ownerDraw)/contributionRate);
+    const gap=round(Math.max(0,revenueForDraw-revenue));
+    show('op-variable-costs',money.format(variableCosts));
+    show('op-tax-reserve',money.format(taxReserve));
+    show('op-before-draw',money.format(beforeDraw));
+    show('op-after-draw',money.format(afterDraw));
+    show('op-break-even',money.format(breakEven));
+    show('op-revenue-for-draw',money.format(revenueForDraw));
+    const status=document.querySelector('#op-status');
+    if(beforeDraw<0){
+      status.textContent='Resultado operacional negativo antes da retirada-alvo. Revise custos, receita e premissas antes de assumir compromissos.';
+    }else if(afterDraw<0){
+      status.textContent='A operação cobre os custos estimados, mas ainda não cobre integralmente a retirada-alvo. Falta '+money.format(gap)+' de receita mensal no cenário informado.';
+    }else if(afterDraw===0){
+      status.textContent='A receita do cenário cobre os custos estimados e atinge exatamente a retirada-alvo, sem sobra adicional.';
+    }else{
+      status.textContent='A operação cobre os custos estimados e a retirada-alvo, com saldo adicional de '+money.format(afterDraw)+'.';
+    }
+    results.hidden=false;
+    feedback.textContent='Cenário calculado localmente. Nenhum dado foi salvo ou enviado.';
+  });
+  form.addEventListener('reset',()=>{
+    results.hidden=true;
+    feedback.textContent='Preencha os valores do mês para calcular o cenário.';
+  });
+}
+
 setupGrowthCalculator();
 setupRecurringForecast();
+setupOperatingSimulator();
 
 loadSession();
 loadAgents();`;

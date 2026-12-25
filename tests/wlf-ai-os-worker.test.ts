@@ -172,6 +172,25 @@ testCase('private dashboard includes a local-only MRR forecast with monthly chur
   assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/);
 });
 
+testCase('private dashboard includes a local-only operating cash and break-even simulator', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+
+  assert.match(html, /Resultado e ponto de equilíbrio/i);
+  assert.match(html, /op-revenue/);
+  assert.match(html, /op-fixed/);
+  assert.match(html, /op-variable-rate/);
+  assert.match(html, /op-tax-rate/);
+  assert.match(html, /op-owner-draw/);
+  assert.match(html, /A reserva tributária é apenas um percentual de planejamento/i);
+  assert.match(js, /setupOperatingSimulator/);
+  assert.ok(js.includes('const beforeDraw=round(revenue-variableCosts-taxReserve-fixed);'));
+  assert.ok(js.includes('const revenueForDraw=round((fixed+ownerDraw)/contributionRate);'));
+  assert.match(js, /Cenário calculado localmente/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/i);
+});
+
 testCase('local Access simulation config uses only a fictitious test identity', async () => {
   const { readFile } = await import('node:fs/promises');
   const config = await readFile(new URL('../wrangler.wlf-ai-os.local.example.toml', import.meta.url), 'utf8');

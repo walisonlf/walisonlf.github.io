@@ -9,15 +9,19 @@ O módulo wlf-ai-os/growth-engine.mjs fornece três operações puras:
 1. buildRevenuePlan: converte uma meta de receita mensal em gap financeiro, clientes adicionais, leads, leads qualificados, propostas, vitórias esperadas, ritmo semanal e capacidade de entrega.
 2. forecastRecurringRevenue: projeta MRR mês a mês usando churn e novas vendas mensais constantes, explicitamente tratados como premissas.
 3. scoreSalesOpportunity: calcula uma pontuação comercial explicável com pesos publicados e indica a próxima informação que precisa ser validada.
+4. simulateOperatingCash: estima o saldo operacional, a reserva de caixa para tributos, o ponto de equilíbrio e a receita necessária para cobrir uma retirada-alvo com taxas informadas pelo proprietário.
 
-O protocolo roteia build_revenue_plan para Finance, forecast_recurring_revenue para Finance e prioritize_sales_opportunity para Sales. São cálculos e preparação interna; não existe integração externa ou efeito comercial.
+O protocolo roteia build_revenue_plan, forecast_recurring_revenue e simulate_operating_cash para Finance; prioritize_sales_opportunity vai para Sales. São cálculos e preparação interna; não existe integração externa ou efeito comercial.
 
 ## Painel privado de crescimento
 
-A Central administrativa inclui dois simuladores locais:
+A Central administrativa inclui três simuladores locais:
 
 - Plano de aquisição: converte meta, receita atual, ticket, conversões e capacidade em esforço comercial estimado.
 - Projeção de MRR: mostra a evolução mês a mês, aplicando churn ao MRR existente e adicionando o novo MRR recorrente informado para cada mês.
+- Resultado e ponto de equilíbrio: estima custos variáveis, reserva tributária informada, saldo antes/depois da retirada-alvo e receita necessária para cobrir custos fixos + retirada.
+
+O simulador operacional considera a retirada como meta de saque, não como despesa da operação. A receita de equilíbrio operacional cobre apenas os custos fixos; a receita para cobrir a retirada-alvo soma os custos fixos e a retirada antes de dividir pela taxa restante após custos variáveis e reserva informada. A reserva tributária é exclusivamente uma premissa de planejamento, não cálculo do tributo devido.
 
 O arredondamento mensal da interface segue a mesma ordem do motor central: primeiro calcula o MRR retido após churn, depois calcula a perda derivada e adiciona o novo MRR. Os campos são processados somente no navegador, não são persistidos e não são enviados a APIs. O horizonte do MRR é limitado a 36 meses. Não há taxa de churn ou conversão padrão embutida: o proprietário informa as premissas. A projeção é um cenário, não previsão de resultado.
 
@@ -61,6 +65,7 @@ Sem referências anexadas, a oportunidade fica sempre como provisional, independ
 - A IA pode explicar resultados e sugerir perguntas, mas não pode inventar premissas ou alterar números informados pelo proprietário.
 - CRM, mensagens, propostas, anúncios, publicações, contratação e pagamentos continuam fora deste módulo e exigem seus próprios controles e aprovação humana quando houver efeitos externos.
 - O módulo não acessa provedores pagos, APIs externas, banco remoto ou modelos de IA.
+- O simulador de resultado não determina alíquota, enquadramento ou tributo devido; o percentual de reserva é informado pelo responsável e precisa ser validado fora do simulador.
 
 ## Próxima etapa operacional
 

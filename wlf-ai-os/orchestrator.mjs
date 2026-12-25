@@ -11,6 +11,7 @@ export const ACTION_ROUTES = Object.freeze({
   prepare_customer_checklist: 'service',
   build_revenue_plan: 'finance',
   forecast_recurring_revenue: 'finance',
+  simulate_operating_cash: 'finance',
   prioritize_sales_opportunity: 'sales',
   publish_content: 'marketing',
   send_customer_message: 'service',
