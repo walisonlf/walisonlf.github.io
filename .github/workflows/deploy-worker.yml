@@ -3,8 +3,8 @@ name: Publicar Worker do Assistente Fiscal
 on:
   push:
     branches: [main]
-    # Publica somente quando entradas de runtime do Worker ou dependências mudarem.
-    # Scripts e metadados do package.json não alteram o bundle; dependências atualizam o lockfile.
+    # Publica quando código/configuração, dependências ou fixtures de privacidade do Worker mudarem.
+    # Scripts e metadados isolados do package.json e mudanças no próprio workflow não publicam o Worker.
     paths:
       - "ia-proxy/**"
       - "src/lib/nfe-xml.ts"

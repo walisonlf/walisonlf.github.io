@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-test('fiscal Worker deployment watches runtime inputs, not repository metadata or tests', async () => {
+test('fiscal Worker deployment watches runtime, dependency and required privacy-test inputs only', async () => {
   const workflow = await readFile(new URL('../.github/workflows/deploy-worker.yml', import.meta.url), 'utf8');
   const match = workflow.match(/^    paths:\n((?:^      - .+\n)+)/m);
   assert.ok(match, 'push path filter must remain explicit');
