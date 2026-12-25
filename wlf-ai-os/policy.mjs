@@ -38,14 +38,17 @@ export function getActionPolicy(action) {
  * Avalia uma decisão de política. Em produção, approvedBy deve vir de uma
  * sessão autenticada verificada no servidor; nunca aceite esse valor do corpo
  * enviado pelo navegador. Esta função, isoladamente, não autentica usuários.
+ *
+ * @param {{action: string, declaredRisk?: string, approvalStatus?: string, approvedBy?: string | null, evidenceCount?: number}} options
  */
-export function decideExecution({
-  action,
-  declaredRisk,
-  approvalStatus = 'not_required',
-  approvedBy = null,
-  evidenceCount = 0,
-} = {}) {
+export function decideExecution(options) {
+  const {
+    action,
+    declaredRisk,
+    approvalStatus = 'not_required',
+    approvedBy = null,
+    evidenceCount = 0,
+  } = options ?? {};
   const policy = getActionPolicy(action);
   if (!policy) return { decision: 'BLOCK', reason: 'unknown_action_fail_closed' };
 
