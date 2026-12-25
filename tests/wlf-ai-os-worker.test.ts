@@ -138,6 +138,20 @@ testCase('admin UI has no destructive controls or browser-side credentials', asy
   assert.doesNotMatch(ADMIN_UI['/app.js'].body, /localStorage|sessionStorage|document\.cookie/i);
 });
 
+testCase('private dashboard includes a local-only growth calculator with transparent assumptions', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  const html = ADMIN_UI['/'].body;
+  const js = ADMIN_UI['/app.js'].body;
+  assert.match(html, /WLF Growth Engine/);
+  assert.match(html, /growth-target/);
+  assert.match(html, /growth-capacity/);
+  assert.match(html, /Cálculo local · sem salvar dados/);
+  assert.match(html, /Não é previsão de vendas, lucro líquido/);
+  assert.match(js, /setupGrowthCalculator/);
+  assert.match(js, /Cenário calculado localmente/);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/);
+});
+
 testCase('local Access simulation config uses only a fictitious test identity', async () => {
   const { readFile } = await import('node:fs/promises');
   const config = await readFile(new URL('../wrangler.wlf-ai-os.local.example.toml', import.meta.url), 'utf8');

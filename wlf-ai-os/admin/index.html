@@ -38,6 +38,78 @@
         </div>
       </section>
 
+
+      <section class="growth-panel" aria-labelledby="growth-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">WLF GROWTH ENGINE</p><h2 id="growth-title">Simulador de crescimento</h2></div>
+          <span class="registered-count">Cálculo local · sem salvar dados</span>
+        </div>
+        <p class="growth-intro">Informe suas premissas reais. O simulador calcula o esforço comercial necessário e mostra se a capacidade atual comporta a meta. Nenhum valor é enviado ou armazenado.</p>
+        <form id="growth-form" class="growth-form" novalidate>
+          <div class="form-group">
+            <label for="growth-target">Meta de receita mensal (R$)</label>
+            <input id="growth-target" name="targetMonthlyRevenue" type="number" min="0.01" step="0.01" placeholder="Ex.: 30000" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-current">Receita mensal atual (R$)</label>
+            <input id="growth-current" name="currentMonthlyRevenue" type="number" min="0" step="0.01" placeholder="Ex.: 5000" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-ticket">Ticket médio mensal por cliente (R$)</label>
+            <input id="growth-ticket" name="averageMonthlyTicket" type="number" min="0.01" step="0.01" placeholder="Ex.: 250" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-margin">Margem de contribuição estimada (%)</label>
+            <input id="growth-margin" name="contributionMarginRate" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 55" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-clients">Clientes ativos</label>
+            <input id="growth-clients" name="activeClients" type="number" min="0" step="1" placeholder="Ex.: 12" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-capacity">Capacidade total de clientes</label>
+            <input id="growth-capacity" name="deliveryCapacityClients" type="number" min="0" step="1" placeholder="Ex.: 40" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-l2q">Leads que viram qualificados (%)</label>
+            <input id="growth-l2q" name="leadToQualified" type="number" min="0.01" max="100" step="0.1" placeholder="Ex.: 40" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-q2p">Qualificados que recebem proposta (%)</label>
+            <input id="growth-q2p" name="qualifiedToProposal" type="number" min="0.01" max="100" step="0.1" placeholder="Ex.: 60" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-p2w">Propostas que fecham (%)</label>
+            <input id="growth-p2w" name="proposalToWon" type="number" min="0.01" max="100" step="0.1" placeholder="Ex.: 25" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-horizon">Prazo do plano (dias)</label>
+            <input id="growth-horizon" name="planningHorizonDays" type="number" min="1" max="366" step="1" value="90" required>
+          </div>
+          <div class="growth-actions">
+            <button type="submit" class="primary-action">Calcular plano de crescimento</button>
+            <button type="reset" class="secondary-action">Limpar campos</button>
+          </div>
+          <p class="form-feedback" id="growth-feedback" role="status" aria-live="polite">Preencha as premissas para calcular o cenário.</p>
+        </form>
+        <div class="growth-results" id="growth-results" hidden aria-live="polite">
+          <div class="growth-kpis">
+            <article class="growth-kpi"><span>Novos clientes necessários</span><strong id="growth-wins">—</strong></article>
+            <article class="growth-kpi"><span>Leads necessários</span><strong id="growth-leads">—</strong></article>
+            <article class="growth-kpi"><span>Propostas necessárias</span><strong id="growth-proposals">—</strong></article>
+            <article class="growth-kpi"><span>Leads por semana</span><strong id="growth-weekly">—</strong></article>
+          </div>
+          <div class="growth-summary">
+            <div><span>Diferença até a meta</span><strong id="growth-gap">—</strong></div>
+            <div><span>Receita mensal estimada após as novas vendas</span><strong id="growth-projected">—</strong></div>
+            <div><span>Contribuição estimada sobre o incremento</span><strong id="growth-contribution">—</strong></div>
+            <div><span>Capacidade disponível</span><strong id="growth-capacity-result">—</strong></div>
+          </div>
+          <p class="growth-warning" id="growth-warning"></p>
+          <p class="growth-disclaimer">Cenário matemático baseado somente nos números informados. Não é previsão de vendas, lucro líquido, renda pessoal ou promessa de resultado. Valide custos, tributos, inadimplência, churn e capacidade antes de tomar decisões.</p>
+        </div>
+      </section>
+
       <section class="grid" aria-label="Módulos planejados">
         <article class="module">
           <span class="module-number">01</span>

@@ -47,6 +47,78 @@ const dashboardHtml = `<!doctype html>
         </div>
       </section>
 
+
+      <section class="growth-panel" aria-labelledby="growth-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">WLF GROWTH ENGINE</p><h2 id="growth-title">Simulador de crescimento</h2></div>
+          <span class="registered-count">Cálculo local · sem salvar dados</span>
+        </div>
+        <p class="growth-intro">Informe suas premissas reais. O simulador calcula o esforço comercial necessário e mostra se a capacidade atual comporta a meta. Nenhum valor é enviado ou armazenado.</p>
+        <form id="growth-form" class="growth-form" novalidate>
+          <div class="form-group">
+            <label for="growth-target">Meta de receita mensal (R$)</label>
+            <input id="growth-target" name="targetMonthlyRevenue" type="number" min="0.01" step="0.01" placeholder="Ex.: 30000" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-current">Receita mensal atual (R$)</label>
+            <input id="growth-current" name="currentMonthlyRevenue" type="number" min="0" step="0.01" placeholder="Ex.: 5000" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-ticket">Ticket médio mensal por cliente (R$)</label>
+            <input id="growth-ticket" name="averageMonthlyTicket" type="number" min="0.01" step="0.01" placeholder="Ex.: 250" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-margin">Margem de contribuição estimada (%)</label>
+            <input id="growth-margin" name="contributionMarginRate" type="number" min="0" max="100" step="0.1" placeholder="Ex.: 55" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-clients">Clientes ativos</label>
+            <input id="growth-clients" name="activeClients" type="number" min="0" step="1" placeholder="Ex.: 12" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-capacity">Capacidade total de clientes</label>
+            <input id="growth-capacity" name="deliveryCapacityClients" type="number" min="0" step="1" placeholder="Ex.: 40" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-l2q">Leads que viram qualificados (%)</label>
+            <input id="growth-l2q" name="leadToQualified" type="number" min="0.01" max="100" step="0.1" placeholder="Ex.: 40" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-q2p">Qualificados que recebem proposta (%)</label>
+            <input id="growth-q2p" name="qualifiedToProposal" type="number" min="0.01" max="100" step="0.1" placeholder="Ex.: 60" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-p2w">Propostas que fecham (%)</label>
+            <input id="growth-p2w" name="proposalToWon" type="number" min="0.01" max="100" step="0.1" placeholder="Ex.: 25" required>
+          </div>
+          <div class="form-group">
+            <label for="growth-horizon">Prazo do plano (dias)</label>
+            <input id="growth-horizon" name="planningHorizonDays" type="number" min="1" max="366" step="1" value="90" required>
+          </div>
+          <div class="growth-actions">
+            <button type="submit" class="primary-action">Calcular plano de crescimento</button>
+            <button type="reset" class="secondary-action">Limpar campos</button>
+          </div>
+          <p class="form-feedback" id="growth-feedback" role="status" aria-live="polite">Preencha as premissas para calcular o cenário.</p>
+        </form>
+        <div class="growth-results" id="growth-results" hidden aria-live="polite">
+          <div class="growth-kpis">
+            <article class="growth-kpi"><span>Novos clientes necessários</span><strong id="growth-wins">—</strong></article>
+            <article class="growth-kpi"><span>Leads necessários</span><strong id="growth-leads">—</strong></article>
+            <article class="growth-kpi"><span>Propostas necessárias</span><strong id="growth-proposals">—</strong></article>
+            <article class="growth-kpi"><span>Leads por semana</span><strong id="growth-weekly">—</strong></article>
+          </div>
+          <div class="growth-summary">
+            <div><span>Diferença até a meta</span><strong id="growth-gap">—</strong></div>
+            <div><span>Receita mensal estimada após as novas vendas</span><strong id="growth-projected">—</strong></div>
+            <div><span>Contribuição estimada sobre o incremento</span><strong id="growth-contribution">—</strong></div>
+            <div><span>Capacidade disponível</span><strong id="growth-capacity-result">—</strong></div>
+          </div>
+          <p class="growth-warning" id="growth-warning"></p>
+          <p class="growth-disclaimer">Cenário matemático baseado somente nos números informados. Não é previsão de vendas, lucro líquido, renda pessoal ou promessa de resultado. Valide custos, tributos, inadimplência, churn e capacidade antes de tomar decisões.</p>
+        </div>
+      </section>
+
       <section class="grid" aria-label="Módulos planejados">
         <article class="module"><span class="module-number">01</span><h2>WLF Central</h2><p>Orquestração de agentes, tarefas, prioridades e estado da operação.</p><span class="tag">Estrutura em desenvolvimento</span></article>
         <article class="module"><span class="module-number">02</span><h2>Radar Tributário</h2><p>Leitura das fontes públicas, curadoria, revisão e aprovação editorial.</p><span class="tag">Somente leitura planejada</span></article>
@@ -114,6 +186,31 @@ h1{margin:0;font-size:clamp(36px,7vw,62px);line-height:1.03;letter-spacing:-.045
 .bottom h2{font-size:20px}
 .bottom a{color:#e0c17e;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
 footer{padding-top:24px;color:#788da9;font-size:11px;text-align:center}
+
+.growth-panel{margin:30px 0;padding:24px;border:1px solid #35506e;border-radius:18px;background:linear-gradient(145deg,#10243c,#0b1b30)}
+.growth-intro{max-width:760px;margin:0 0 20px;color:#b4c4d8;font-size:13px;line-height:1.65}
+.growth-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.form-group label{display:block;margin-bottom:7px;color:#c7d5e5;font-size:11px;font-weight:650}
+.form-group input{width:100%;min-height:42px;padding:10px 12px;border:1px solid #344b67;border-radius:9px;background:#08172a;color:#f2f6fc;font:inherit;font-size:13px}
+.form-group input:focus{outline:2px solid #d6b56c;outline-offset:2px}
+.growth-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.primary-action,.secondary-action{min-height:40px;padding:10px 14px;border:0;border-radius:8px;font-weight:750;font-size:12px;cursor:pointer}
+.primary-action{background:#d6b56c;color:#13233a}
+.secondary-action{border:1px solid #415773;background:#172b43;color:#d5e0ed}
+.form-feedback{grid-column:1/-1;margin:0;color:#9fb2c9;font-size:11px}
+.growth-results{margin-top:20px;padding-top:20px;border-top:1px solid #2c425e}
+.growth-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.growth-kpi{padding:15px;border:1px solid #314762;border-radius:11px;background:#0b1a2d}
+.growth-kpi span,.growth-summary span{display:block;color:#9fb2c9;font-size:10px;line-height:1.5}
+.growth-kpi strong{display:block;margin-top:7px;color:#f2d28d;font-size:24px}
+.growth-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.growth-summary>div{padding:13px;border-radius:9px;background:#132941}
+.growth-summary strong{display:block;margin-top:5px;color:#e7eef8;font-size:15px}
+.growth-warning{margin:13px 0 0;padding:12px;border:1px solid #715c31;border-radius:9px;background:#30291c;color:#f0d99f;font-size:12px;line-height:1.55}
+.growth-disclaimer{margin:12px 0 0;color:#8fa3bb;font-size:10px;line-height:1.6}
+@media(max-width:700px){.growth-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.growth-panel{padding:17px}.growth-form,.growth-summary{grid-template-columns:1fr}.growth-actions{align-items:stretch;flex-direction:column}.growth-actions button{width:100%}}
+
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.agent-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.shell{width:min(100% - 28px,1120px);padding-top:18px}.environment{font-size:8px}.hero{padding:48px 0 30px}.lead{font-size:15px}.grid,.agent-grid{grid-template-columns:1fr}.module{min-height:auto}.module p{min-height:auto}.bottom{align-items:flex-start;flex-direction:column}.section-heading{align-items:flex-start;flex-direction:column}}`;
 
@@ -173,6 +270,72 @@ async function loadAgents(){
     grid.append(error);
   }
 }
+
+
+function setupGrowthCalculator(){
+  const form=document.querySelector('#growth-form');
+  const results=document.querySelector('#growth-results');
+  const feedback=document.querySelector('#growth-feedback');
+  if(!form||!results||!feedback)return;
+  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
+  const read=(name)=>Number(new FormData(form).get(name));
+  const show=(id,value)=>{const element=document.querySelector('#'+id);if(element)element.textContent=value;};
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const target=read('targetMonthlyRevenue');
+    const current=read('currentMonthlyRevenue');
+    const ticket=read('averageMonthlyTicket');
+    const margin=read('contributionMarginRate')/100;
+    const active=read('activeClients');
+    const capacity=read('deliveryCapacityClients');
+    const l2q=read('leadToQualified')/100;
+    const q2p=read('qualifiedToProposal')/100;
+    const p2w=read('proposalToWon')/100;
+    const days=read('planningHorizonDays');
+    const values=[target,current,ticket,margin,active,capacity,l2q,q2p,p2w,days];
+    if(values.some((value)=>!Number.isFinite(value))||target<=0||ticket<=0||current<0||margin<0||margin>1||active<0||capacity<0||!Number.isInteger(active)||!Number.isInteger(capacity)||l2q<=0||l2q>1||q2p<=0||q2p>1||p2w<=0||p2w>1||!Number.isInteger(days)||days<1||days>366){
+      feedback.textContent='Revise os valores: percentuais devem ficar acima de 0% e até 100%; clientes e prazo devem ser números válidos.';
+      results.hidden=true;
+      return;
+    }
+    const gap=Math.max(0,target-current);
+    const wins=gap===0?0:Math.ceil(gap/ticket);
+    const proposals=wins===0?0:Math.ceil(wins/p2w);
+    const qualified=wins===0?0:Math.ceil(proposals/q2p);
+    const leads=wins===0?0:Math.ceil(qualified/l2q);
+    const slots=Math.max(0,capacity-active);
+    const capacityGap=Math.max(0,wins-slots);
+    const weekly=Math.ceil(leads*7/days);
+    show('growth-wins',String(wins));
+    show('growth-leads',String(leads));
+    show('growth-proposals',String(proposals));
+    show('growth-weekly',String(weekly));
+    show('growth-gap',money.format(gap));
+    show('growth-projected',money.format(current+wins*ticket));
+    show('growth-contribution',money.format(gap*margin));
+    show('growth-capacity-result',String(slots)+' vagas disponíveis');
+    const warning=document.querySelector('#growth-warning');
+    if(capacityGap>0){
+      warning.textContent='Atenção: faltam '+capacityGap+' vagas de atendimento para comportar todos os novos clientes do cenário. Ajuste capacidade, prazo ou meta antes de acelerar vendas.';
+      warning.hidden=false;
+    }else if(gap===0){
+      warning.textContent='A meta informada já foi alcançada pela receita atual. Revise retenção, margem e capacidade antes de definir a próxima meta.';
+      warning.hidden=false;
+    }else{
+      warning.textContent='A capacidade informada comporta o cenário, desde que a estimativa de horas, equipe e complexidade por cliente esteja correta.';
+      warning.hidden=false;
+    }
+    results.hidden=false;
+    feedback.textContent='Cenário calculado localmente. Nenhum dado foi salvo ou enviado.';
+  });
+  form.addEventListener('reset',()=>{
+    results.hidden=true;
+    feedback.textContent='Preencha as premissas para calcular o cenário.';
+  });
+}
+
+setupGrowthCalculator();
 
 loadSession();
 loadAgents();`;

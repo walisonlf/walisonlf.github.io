@@ -25,4 +25,70 @@ async function loadSession() {
   }
 }
 
+
+function setupGrowthCalculator(){
+  const form=document.querySelector('#growth-form');
+  const results=document.querySelector('#growth-results');
+  const feedback=document.querySelector('#growth-feedback');
+  if(!form||!results||!feedback)return;
+  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
+  const read=(name)=>Number(new FormData(form).get(name));
+  const show=(id,value)=>{const element=document.querySelector('#'+id);if(element)element.textContent=value;};
+  form.addEventListener('submit',(event)=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const target=read('targetMonthlyRevenue');
+    const current=read('currentMonthlyRevenue');
+    const ticket=read('averageMonthlyTicket');
+    const margin=read('contributionMarginRate')/100;
+    const active=read('activeClients');
+    const capacity=read('deliveryCapacityClients');
+    const l2q=read('leadToQualified')/100;
+    const q2p=read('qualifiedToProposal')/100;
+    const p2w=read('proposalToWon')/100;
+    const days=read('planningHorizonDays');
+    const values=[target,current,ticket,margin,active,capacity,l2q,q2p,p2w,days];
+    if(values.some((value)=>!Number.isFinite(value))||target<=0||ticket<=0||current<0||margin<0||margin>1||active<0||capacity<0||!Number.isInteger(active)||!Number.isInteger(capacity)||l2q<=0||l2q>1||q2p<=0||q2p>1||p2w<=0||p2w>1||!Number.isInteger(days)||days<1||days>366){
+      feedback.textContent='Revise os valores: percentuais devem ficar acima de 0% e até 100%; clientes e prazo devem ser números válidos.';
+      results.hidden=true;
+      return;
+    }
+    const gap=Math.max(0,target-current);
+    const wins=gap===0?0:Math.ceil(gap/ticket);
+    const proposals=wins===0?0:Math.ceil(wins/p2w);
+    const qualified=wins===0?0:Math.ceil(proposals/q2p);
+    const leads=wins===0?0:Math.ceil(qualified/l2q);
+    const slots=Math.max(0,capacity-active);
+    const capacityGap=Math.max(0,wins-slots);
+    const weekly=Math.ceil(leads*7/days);
+    show('growth-wins',String(wins));
+    show('growth-leads',String(leads));
+    show('growth-proposals',String(proposals));
+    show('growth-weekly',String(weekly));
+    show('growth-gap',money.format(gap));
+    show('growth-projected',money.format(current+wins*ticket));
+    show('growth-contribution',money.format(gap*margin));
+    show('growth-capacity-result',String(slots)+' vagas disponíveis');
+    const warning=document.querySelector('#growth-warning');
+    if(capacityGap>0){
+      warning.textContent='Atenção: faltam '+capacityGap+' vagas de atendimento para comportar todos os novos clientes do cenário. Ajuste capacidade, prazo ou meta antes de acelerar vendas.';
+      warning.hidden=false;
+    }else if(gap===0){
+      warning.textContent='A meta informada já foi alcançada pela receita atual. Revise retenção, margem e capacidade antes de definir a próxima meta.';
+      warning.hidden=false;
+    }else{
+      warning.textContent='A capacidade informada comporta o cenário, desde que a estimativa de horas, equipe e complexidade por cliente esteja correta.';
+      warning.hidden=false;
+    }
+    results.hidden=false;
+    feedback.textContent='Cenário calculado localmente. Nenhum dado foi salvo ou enviado.';
+  });
+  form.addEventListener('reset',()=>{
+    results.hidden=true;
+    feedback.textContent='Preencha as premissas para calcular o cenário.';
+  });
+}
+
+setupGrowthCalculator();
+
 loadSession();
