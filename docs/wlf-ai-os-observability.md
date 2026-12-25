@@ -47,3 +47,14 @@ Os dados continuam limitados a metadados operacionais. Não inclua CPF/CNPJ, XML
 ## Limitações
 
 O endpoint `/api/health` é declarativo e não mede disponibilidade do D1 remoto, Radar ou provedor de IA, que permanecem não conectados/desativados. O endpoint `/api/agents` reflete o catálogo compilado, não um runtime de agentes. O painel é uma visualização de estado no instante da leitura, não uma auditoria externa nem garantia de segurança operacional.
+
+
+## Integridade da cadeia WLF-AUDIT — diagnóstico de snapshot
+
+O módulo `wlf-ai-os/audit-integrity.mjs` adiciona `inspectAuditSnapshot(records, head)`, uma verificação pura e somente leitura. Ele reutiliza `verifyAuditChain`, compara o último hash com `head_hash` e compara `version` com a quantidade de eventos. A cadeia vazia válida exige cabeça nula e versão zero.
+
+O resultado distingue `valid`, `invalid` e `unavailable`, informa erros determinísticos, o primeiro índice de registro com falha e se a cabeça corresponde ao último evento. A função não lê D1: recebe um snapshot já carregado por um chamador confiável e não deve ser exposta diretamente como rota pública.
+
+**Limite importante:** nesta etapa ainda não há diagnóstico ao vivo do D1 nem consulta da cadeia persistida no Worker administrativo. A integração remota permanece bloqueada até existir D1 isolado e revisão específica de autenticação, autorização, custo e privacidade. O diagnóstico não repara registros e não torna a cadeia inviolável contra administrador privilegiado.
+
+A decisão está registrada no [ADR 0005 — Diagnóstico de integridade da auditoria sem efeitos colaterais](adr/0005-integridade-auditoria-read-only.md).
