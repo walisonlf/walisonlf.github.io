@@ -95,13 +95,25 @@ O módulo wlf-ai-os/orchestrator.mjs implementa o primeiro roteador da Central:
 
 O ledger atual usa Set em memória e serve apenas para testes/protótipo. Ele não sobrevive a reinícios nem coordena múltiplas instâncias. Antes de produção, deve ser trocado por reserva transacional persistente, com autenticação e autorização verificadas no servidor, trilha de auditoria e mecanismo de recuperação.
 
-## 9. Próximas etapas — ainda não executadas
+## 9. Fase 3 — trilha de auditoria encadeada
+
+O módulo wlf-ai-os/audit.mjs acrescenta registros com protocolo, evento, tarefa, ator, decisão, código de motivo, data, hash anterior e hash SHA-256 do próprio registro.
+
+- Somente eventos, atores, decisões e códigos de motivo previamente permitidos são aceitos.
+- Não há texto livre, payload, CPF/CNPJ, XML, SPED ou documento de cliente nos registros.
+- verifyAuditChain detecta alteração posterior, repetição de identificador e quebra na cadeia de hashes.
+- O hash encadeado oferece evidência de integridade, mas não substitui controle de acesso, assinatura de identidade nem armazenamento inviolável.
+
+**Limite deliberado:** esta fase cria e verifica registros em memória; não implementa persistência. A gravação futura deverá ocorrer apenas em armazenamento privado, autenticado e com permissão de append, nunca em Issue, artefato público ou arquivo de repositório público.
+
+## 10. Próximas etapas — ainda não executadas
 
 1. Revisar e aceitar o contrato WLF-NX e o planejador no PR antes de qualquer merge.
 2. Definir autenticação administrativa e uma fila persistente gratuita, validando quotas, retenção, backups e privacidade.
 3. Resolver a divergência entre política, código, interface e configuração do Worker; manter IA generativa e fallback pago desativados até aprovação explícita.
 4. Integrar primeiro o Radar em modo de leitura e preparação de rascunhos, preservando a trava de publicação.
 5. Integrar Comercial e Atendimento com dados mínimos, sem envio automático de mensagens ou propostas.
-6. Implementar auditoria, observabilidade, recuperação e testes de abuso antes de conectar dados de clientes ou ações críticas.
+6. Conectar a trilha de auditoria a armazenamento privado append-only, com autenticação e recuperação validadas.
+7. Implementar observabilidade e testes de abuso antes de conectar dados de clientes ou ações críticas.
 
-**Critério de conclusão desta etapa:** tarefas conhecidas são roteadas deterministicamente; riscos são avaliados antes do planejamento; duplicidades e entradas inesperadas são bloqueadas; nenhuma ação externa é executada.
+**Critério de conclusão das fases 1 a 3:** contrato validável, política fail-closed, roteamento determinístico, prevenção de duplicidade e trilha de integridade verificável; nenhum efeito externo é executado.

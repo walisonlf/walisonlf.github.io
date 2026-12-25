@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createMessage, validateMessage } from '../wlf-ai-os/protocol.mjs';
 import { AGENT_REGISTRY, decideExecution } from '../wlf-ai-os/policy.mjs';
 import { planTask } from '../wlf-ai-os/orchestrator.mjs';
+import { createAuditRecord, verifyAuditChain } from '../wlf-ai-os/audit.mjs';
 
 function validDraft(overrides = {}) {
   const createdAt = '2026-12-24T12:00:00.000Z';
@@ -203,4 +204,76 @@ test('orquestrador: ação desconhecida e campos extras são bloqueados', () => 
   assert.equal(unknown.state, 'BLOCKED');
   assert.equal(extra.state, 'BLOCKED');
   assert.equal(ledger.size, 0);
+});
+
+
+test('auditoria: cria cadeia encadeada e valida registros íntegros', () => {
+  const taskId = 'e8c2d61c-b392-4db8-84d3-5f3fc1bc9a44';
+  const first = createAuditRecord({
+    taskId,
+    event: 'TASK.PLANNED',
+    actor: 'central',
+    decision: 'READY',
+    reasonCode: 'within_autonomy_policy',
+    occurredAt: '2026-12-24T12:00:00.000Z',
+  });
+  const second = createAuditRecord({
+    taskId,
+    event: 'APPROVAL.REQUESTED',
+    actor: 'central',
+    decision: 'WAITING_APPROVAL',
+    reasonCode: 'human_approval_required',
+    occurredAt: '2026-12-24T12:01:00.000Z',
+    previousHash: first.recordHash,
+  });
+
+  assert.equal(verifyAuditChain([first, second]).valid, true);
+  assert.equal(first.previousHash, null);
+  assert.equal(second.previousHash, first.recordHash);
+});
+
+test('auditoria: detecta alteração de conteúdo após a gravação', () => {
+  const record = createAuditRecord({
+    taskId: 'e8c2d61c-b392-4db8-84d3-5f3fc1bc9a44',
+    event: 'TASK.BLOCKED',
+    actor: 'audit',
+    decision: 'BLOCK',
+    reasonCode: 'unknown_action_fail_closed',
+    occurredAt: '2026-12-24T12:00:00.000Z',
+  });
+  const tampered = { ...record, reasonCode: 'manual_audit_alert' };
+
+  assert.equal(verifyAuditChain([tampered]).valid, false);
+  assert.ok(verifyAuditChain([tampered]).errors.includes('record_hash_mismatch:0'));
+});
+
+test('auditoria: detecta quebra de encadeamento e identificador duplicado', () => {
+  const taskId = 'e8c2d61c-b392-4db8-84d3-5f3fc1bc9a44';
+  const first = createAuditRecord({
+    taskId, event: 'TASK.PLANNED', actor: 'central', decision: 'READY',
+    reasonCode: 'within_autonomy_policy', occurredAt: '2026-12-24T12:00:00.000Z',
+  });
+  const second = createAuditRecord({
+    eventId: first.eventId,
+    taskId, event: 'TASK.BLOCKED', actor: 'audit', decision: 'BLOCK',
+    reasonCode: 'unknown_action_fail_closed', occurredAt: '2026-12-24T12:01:00.000Z',
+    previousHash: 'a'.repeat(64),
+  });
+
+  const result = verifyAuditChain([first, second]);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes('duplicate_event_id:1'));
+  assert.ok(result.errors.includes('broken_previous_hash:1'));
+});
+
+test('auditoria: rejeita texto livre e campos que poderiam conter dados de cliente', () => {
+  assert.throws(() => createAuditRecord({
+    taskId: 'e8c2d61c-b392-4db8-84d3-5f3fc1bc9a44',
+    event: 'TASK.PLANNED',
+    actor: 'central',
+    decision: 'READY',
+    reasonCode: 'within_autonomy_policy',
+    occurredAt: '2026-12-24T12:00:00.000Z',
+    customerDocument: '12345678900',
+  }), /audit_input_contains_unexpected_field/);
 });
