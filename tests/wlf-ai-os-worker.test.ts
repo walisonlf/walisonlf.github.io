@@ -497,10 +497,10 @@ testCase('approval API requires an explicit owner decision and stays inactive wi
 
 function emptyAuditD1({ headMissing = false } = {}) {
   return {
-    prepare(sql) {
+    prepare(sql: string) {
       return {
         sql,
-        bind(...values) { return { sql, values }; },
+        bind(...values: unknown[]) { return { sql, values }; },
         async all() { return { success: true, results: [] }; },
       };
     },
