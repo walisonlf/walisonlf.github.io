@@ -738,8 +738,12 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
 
   assert.equal(response.status, 200);
   const body = await response.text();
-  assert.match(body, /READY_AUTOMATIC/);
-  assert.match(body, /"executionStarted":false/);
+  const dataLine = body.split(/\r?\n/).find((line) => line.startsWith('data:'));
+  assert.ok(dataLine, 'MCP response must contain an SSE data event');
+  const envelope = JSON.parse(dataLine.slice(5).trim());
+  const result = JSON.parse(envelope.result.content[0].text);
+  assert.equal(result.state, 'READY_AUTOMATIC');
+  assert.equal(result.executionStarted, false);
 });
 
 
