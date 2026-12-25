@@ -1,6 +1,7 @@
 import { createMessage } from './protocol.mjs';
 import { getActionPolicy, decideExecution } from './policy.mjs';
 
+/** @type {Readonly<Record<string, string>>} */
 export const ACTION_ROUTES = Object.freeze({
   collect_public_sources: 'radar',
   monitor_source_health: 'radar',
@@ -37,8 +38,8 @@ function blocked(reason) {
  * idempotencyKeys é somente um ledger em memória para testes e protótipos.
  * Em produção, substitua-o por uma reserva transacional persistente no servidor.
  *
- * @param {object} input
- * @param {{now?: number | Date, idempotencyKeys?: Set<string>}} options
+ * @param {{action: string, idempotencyKey: string, payloadRef: string, declaredRisk?: string, priority?: string, evidence?: Array<{type: string, ref: string, observedAt: string, sha256?: string}>}} input
+ * @param {{now?: number | Date, idempotencyKeys?: Set<string>}} [options]
  */
 export function planTask(input, { now = Date.now(), idempotencyKeys = new Set() } = {}) {
   if (!isRecord(input)) return blocked('invalid_task_input');
@@ -64,8 +65,9 @@ export function planTask(input, { now = Date.now(), idempotencyKeys = new Set() 
   if (!(idempotencyKeys instanceof Set)) return blocked('invalid_idempotency_ledger');
 
   const timestamp = now instanceof Date ? now.getTime() : Number(now);
-  if (!Number.isFinite(timestamp)) return blocked('invalid_clock');
-  const createdAt = new Date(timestamp).toISOString();
+  const clockDate = new Date(timestamp);
+  if (!Number.isFinite(timestamp) || !Number.isFinite(clockDate.getTime())) return blocked('invalid_clock');
+  const createdAt = clockDate.toISOString();
   const requiresApproval = decision.decision === 'WAIT_APPROVAL';
 
   let message;
