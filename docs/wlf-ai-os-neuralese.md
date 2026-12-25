@@ -6,7 +6,7 @@
 
 A WLF usará um protocolo simbólico compacto, tipado e orientado a eventos para a comunicação entre módulos. O nome interno é **WLF-NX (WLF Neural Exchange)**.
 
-Isto não é Neuralese no sentido estrito de códigos latentes emergentes aprendidos por redes neurais. Não treinaremos um idioma neural próprio nem fingiremos que mensagens JSON são vetores latentes. A inspiração prática é reduzir conversas longas e ambíguas a sinais curtos, campos padronizados, referências e estados verificáveis.
+Na pesquisa “Translating Neuralese” (ACL 2017), Neuralese descreve mensagens internas aprendidas por agentes de políticas profundas descentralizadas, incluindo vetores recorrentes reais e um canal de comunicação diferenciável. O WLF-NX não reproduz esse mecanismo: é um contrato simbólico e determinístico, legível por pessoas. A inspiração prática é reduzir conversas longas e ambíguas a sinais curtos, campos padronizados, referências e estados verificáveis. Referência: https://aclanthology.org/P17-1022/.
 
 ## 2. Unidade de comunicação
 
@@ -71,18 +71,23 @@ O site atual continua público e estático. O painel administrativo deve ser sep
 
 ## 7. Pendência de governança encontrada
 
-A configuração versionada não está alinhada em todos os documentos: wrangler.toml declara AI_ENABLED = "true", o workflow de Pages injeta PUBLIC_IA_ENDPOINT, enquanto docs/politica-uso-ia.md ainda descreve a geração pública como bloqueada por AI_PUBLIC_ENABLED=false. Os arquivos atuais do Worker implementam a rota /responder-ia. Isso não confirma, por si só, os valores ativos no painel Cloudflare nem o estado atual publicado. Antes de conectar qualquer agente a um modelo, reconciliar código, painel, interface, política, limites e custo, com smoke controlado sem inferência.
+Há uma divergência concreta entre a política escrita e o código versionado:
 
-Há também descrições operacionais antigas sobre publicação do Radar que devem ser conciliadas com o workflow atual, que abre PR e pode mesclá-lo quando a trava automática aprova.
+- wrangler.toml define AI_ENABLED = "true" e declara o binding AI;
+- ia-proxy/handler.mjs usa AI_ENABLED como chave da rota /responder-ia. A rota exige consentimento explícito por consulta, bloqueio de dados pessoais, trechos públicos validados e limitador durável; também exige um binding AI funcional ou a chave opcional GROQ_API_KEY;
+- os workflows de verificação e implantação do site injetam PUBLIC_IA_ENDPOINT, e a página do Assistente Fiscal mostra a seção opcional quando esse endpoint está presente;
+- docs/politica-uso-ia.md afirma que a rota pública está bloqueada por AI_PUBLIC_ENABLED=false, mas wrangler.toml documenta que AI_PUBLIC_ENABLED é um nome antigo e não controla este Worker.
+
+Portanto, a política escrita está desatualizada: o código/configuração versionados permitem a rota generativa pública sob consentimento e controles. Isso não comprova que a rota esteja operacional no ambiente publicado, nem revela o plano, os segredos ou os limites efetivos da conta Cloudflare. Como a regra do projeto é usar somente recursos gratuitos, nenhum agente WLF-NX será conectado a essa rota até conferir o plano e uso real da conta, remover qualquer possibilidade de fallback pago e alinhar a política com a configuração. Não alterar a configuração de produção como parte desta fase.
 
 ## 8. Próximas etapas — ainda não executadas
 
-1. Resolver a divergência de governança da IA no Worker.
-2. Criar o serviço privado da Central e o armazenamento mínimo de eventos/aprovações.
-3. Criar autenticação, papéis e trilha de auditoria antes de armazenar qualquer dado pessoal.
-4. Integrar primeiro o Radar, reaproveitando coleta e travas existentes.
-5. Integrar comercial com dados mínimos e propostas que nunca saem sem aprovação.
-6. Construir o painel separado de aprovações.
-7. Rodar testes de abuso, duplicidade, expiração, falha de provedor e recuperação antes de ativar execução automática.
+1. Conferir plano, limites e segredos do Worker; manter qualquer fallback pago desativado.
+2. Alinhar política, código, interface e configuração do Assistente Fiscal, com aprovação antes de qualquer deploy.
+3. Criar o serviço privado da Central e o armazenamento mínimo de eventos/aprovações.
+4. Criar autenticação, papéis e trilha de auditoria antes de armazenar qualquer dado pessoal.
+5. Integrar primeiro o Radar, reaproveitando coleta e travas existentes.
+6. Integrar comercial com dados mínimos e propostas que nunca saem sem aprovação.
+7. Construir o painel separado de aprovações e rodar testes de abuso, duplicidade, expiração, falha de provedor e recuperação.
 
 **Critério de conclusão da fase 1:** contrato versionado, política fail-closed e testes automatizados. Nenhuma publicação, mensagem a cliente, operação fiscal, pagamento, deploy de produção ou ativação de IA generativa ocorre nesta fase.
