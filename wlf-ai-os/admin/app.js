@@ -196,7 +196,7 @@ async function loadAgents() {
 
       const status = document.createElement('span');
       status.className = 'agent-status';
-      if (agent.status === 'registered_not_running') {
+      if (agent.status === 'registered_not_observed') {
         status.textContent = 'Registrado · execução não observada';
       } else if (agent.status === 'running') {
         status.textContent = 'Em execução';

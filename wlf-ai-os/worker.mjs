@@ -71,7 +71,7 @@ export default {
           name: agent.name,
           purpose: agent.purpose,
           mayApprove: agent.mayApprove,
-          status: 'registered_not_running',
+          status: 'registered_not_observed',
         })),
         diagnostics: inspectAgentGovernance(),
       });
@@ -89,6 +89,8 @@ export default {
         agents: {
           registered: AGENT_REGISTRY.length,
           executing: false,
+          executionState: 'not_observed',
+          executionObserved: false,
           canApprove: AGENT_REGISTRY.some((agent) => agent.mayApprove),
         },
         externalActionsEnabled: false,

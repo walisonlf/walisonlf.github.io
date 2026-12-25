@@ -17,7 +17,7 @@ O Worker continua exigindo identidade do Cloudflare Access e correspondência co
 
 - **Pronto/estrutura:** significa apenas que o Worker respondeu com o estado `shell_ready`.
 - **Não conectado/não provisionado/desativado:** reflete os valores declarados pela configuração atual. Não garante que uma dependência externa esteja saudável.
-- **Registrado, não executando:** o agente existe no catálogo; não é processo ativo, serviço em execução ou executor.
+- **Registrado, execução não observada:** o agente existe no catálogo, mas esta camada não observa o estado real do processo. Não significa que o agente esteja ativo nem comprova que esteja parado.
 - **Permissão de aprovação:** é uma capacidade declarada pelo registro. Nenhum agente pode aprovar uma decisão no desenho atual.
 - **Desconhecido/não verificado:** usado quando a consulta falha, o schema é inválido ou aparece um valor que a interface não reconhece.
 

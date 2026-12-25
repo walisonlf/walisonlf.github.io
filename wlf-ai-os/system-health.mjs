@@ -99,7 +99,12 @@ export function inspectSystemHealth(options = {}) {
     || !isRecord(integrationsInput)
     || typeof externalActionsEnabled !== 'boolean'
     || !isRecord(governance)
-    || !['valid', 'invalid', 'unavailable'].includes(governance.status)) {
+    || !['valid', 'invalid', 'unavailable'].includes(governance.status)
+    || typeof governance.valid !== 'boolean'
+    || governance.valid !== (governance.status === 'valid')
+    || governance.readOnly !== true
+    || governance.executionState !== 'not_observed'
+    || governance.executionStarted !== false) {
     return unavailableResult();
   }
 

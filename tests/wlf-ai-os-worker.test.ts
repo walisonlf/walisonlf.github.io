@@ -88,7 +88,9 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.integrations.model, 'not_enabled');
   assert.equal(body.externalActionsEnabled, false);
   assert.equal(body.agents.registered, 9);
-  assert.equal(body.agents.executing, false);
+  assert.equal(body.agents.executing, false); // Legacy compatibility field; see executionState below.
+  assert.equal(body.agents.executionState, 'not_observed');
+  assert.equal(body.agents.executionObserved, false);
   assert.equal(body.agents.canApprove, false);
   assert.equal(body.diagnostics.status, 'partial');
   assert.equal(body.diagnostics.readOnly, true);
@@ -119,7 +121,7 @@ testCase('agents API exposes the deterministic registry without execution or app
   assert.ok(agents.some((agent) => agent.id === 'central'));
   assert.ok(agents.some((agent) => agent.id === 'radar'));
   assert.ok(agents.some((agent) => agent.id === 'audit'));
-  assert.ok(agents.every((agent) => agent.status === 'registered_not_running'));
+  assert.ok(agents.every((agent) => agent.status === 'registered_not_observed'));
   assert.ok(agents.every((agent) => agent.mayApprove === false));
   assert.equal(body.diagnostics.status, 'valid');
   assert.equal(body.diagnostics.expectedAgentCount, 9);
