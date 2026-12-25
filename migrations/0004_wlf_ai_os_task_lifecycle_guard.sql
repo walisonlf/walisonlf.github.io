@@ -118,13 +118,9 @@ WHEN
           AND NEW.reason_code = 'execution_failed')
       )
   ))
-  OR (NEW.event = 'AUDIT.ALERT' AND (
-    NOT EXISTS (SELECT 1 FROM wlf_ai_tasks WHERE task_id = NEW.task_id)
-    OR EXISTS (
-      SELECT 1 FROM wlf_ai_audit_events
-      WHERE task_id = NEW.task_id AND event = 'AUDIT.ALERT'
-    )
-  ))
+  -- Persisted AUDIT.ALERT is deferred: the current task table has no
+  -- REVIEW_REQUIRED state, so accepting it would make the D1 projection diverge.
+  OR NEW.event = 'AUDIT.ALERT'
 BEGIN
   SELECT RAISE(ABORT, 'wlf_audit_event_lifecycle_precondition_failed');
 END;
