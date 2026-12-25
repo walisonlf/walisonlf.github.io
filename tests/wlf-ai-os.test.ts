@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createMessage, validateMessage } from '../wlf-ai-os/protocol.mjs';
 import { AGENT_REGISTRY, decideExecution } from '../wlf-ai-os/policy.mjs';
+import { planTask } from '../wlf-ai-os/orchestrator.mjs';
 
 function validDraft(overrides = {}) {
   const createdAt = '2026-12-24T12:00:00.000Z';
@@ -102,4 +103,103 @@ test('política: ausência de evidência bloqueia classificação fiscal automá
   const result = decideExecution({ action: 'classify_public_item', evidenceCount: 0 });
   assert.equal(result.decision, 'BLOCK');
   assert.equal(result.reason, 'insufficient_evidence');
+});
+
+function orchestrationEvidence(now) {
+  return [{
+    type: 'url',
+    ref: 'https://www.gov.br/receitafederal/pt-br',
+    observedAt: new Date(now).toISOString(),
+  }];
+}
+
+test('orquestrador: roteia coleta pública para Radar sem executar efeitos externos', () => {
+  const now = Date.now();
+  const plan = planTask({
+    action: 'collect_public_sources',
+    idempotencyKey: 'radar:collect:daily:20261224',
+    payloadRef: 'wlf://radar/jobs/collect-daily',
+  }, { now, idempotencyKeys: new Set() });
+
+  assert.equal(plan.state, 'READY_AUTOMATIC');
+  assert.equal(plan.agent, 'radar');
+  assert.equal(plan.message.destination, 'radar');
+  assert.equal(plan.executionStarted, false);
+});
+
+test('orquestrador: encaminha proposta ao Comercial como preparação interna', () => {
+  const now = Date.now();
+  const plan = planTask({
+    action: 'prepare_proposal',
+    idempotencyKey: 'sales:proposal:lead:0001',
+    payloadRef: 'wlf://sales/proposals/0001',
+  }, { now, idempotencyKeys: new Set() });
+
+  assert.equal(plan.state, 'READY_AUTOMATIC');
+  assert.equal(plan.agent, 'sales');
+  assert.equal(plan.requiresApproval, false);
+});
+
+test('orquestrador: conteúdo externo fica aguardando aprovação humana', () => {
+  const now = Date.now();
+  const plan = planTask({
+    action: 'publish_content',
+    idempotencyKey: 'marketing:publish:post:0001',
+    payloadRef: 'wlf://marketing/posts/0001',
+    evidence: orchestrationEvidence(now),
+  }, { now, idempotencyKeys: new Set() });
+
+  assert.equal(plan.state, 'WAITING_APPROVAL');
+  assert.equal(plan.agent, 'marketing');
+  assert.equal(plan.message.approvalRequired, true);
+  assert.equal(plan.message.approvalStatus, 'pending');
+  assert.equal(plan.executionStarted, false);
+});
+
+test('orquestrador: bloqueia tentativa de rebaixar risco de deploy', () => {
+  const now = Date.now();
+  const plan = planTask({
+    action: 'deploy_production',
+    idempotencyKey: 'product:deploy:release:0001',
+    payloadRef: 'wlf://product/releases/0001',
+    declaredRisk: 'R0',
+    evidence: orchestrationEvidence(now),
+  }, { now, idempotencyKeys: new Set() });
+
+  assert.equal(plan.state, 'BLOCKED');
+  assert.equal(plan.reason, 'risk_cannot_be_downgraded');
+});
+
+test('orquestrador: chave de idempotência impede planejamento duplicado', () => {
+  const now = Date.now();
+  const ledger = new Set();
+  const task = {
+    action: 'collect_public_sources',
+    idempotencyKey: 'radar:collect:daily:20261225',
+    payloadRef: 'wlf://radar/jobs/collect-daily',
+  };
+
+  assert.equal(planTask(task, { now, idempotencyKeys: ledger }).state, 'READY_AUTOMATIC');
+  assert.equal(planTask(task, { now, idempotencyKeys: ledger }).state, 'DUPLICATE');
+  assert.equal(ledger.size, 1);
+});
+
+test('orquestrador: ação desconhecida e campos extras são bloqueados', () => {
+  const now = Date.now();
+  const ledger = new Set();
+  const unknown = planTask({
+    action: 'invented_action',
+    idempotencyKey: 'central:unknown:task:0001',
+    payloadRef: 'wlf://central/tasks/unknown',
+  }, { now, idempotencyKeys: ledger });
+  const extra = planTask({
+    action: 'collect_public_sources',
+    idempotencyKey: 'radar:collect:extra:0001',
+    payloadRef: 'wlf://radar/jobs/extra',
+    customerDocument: '12345678900',
+  }, { now, idempotencyKeys: ledger });
+
+  assert.equal(unknown.state, 'BLOCKED');
+  assert.equal(extra.state, 'BLOCKED');
+  assert.equal(ledger.size, 0);
 });

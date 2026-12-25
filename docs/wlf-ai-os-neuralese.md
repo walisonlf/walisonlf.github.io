@@ -1,6 +1,6 @@
 # WLF AI OS — protocolo WLF-NX inspirado em Neuralese
 
-**Estado:** fase 1 — contrato de mensagens e política de autonomia. Ainda não é um serviço de produção, painel administrativo, banco de dados ou conjunto de agentes em execução.
+**Estado:** fase 1 validada e fase 2 em implementação — contrato, política e planejador central determinístico. Ainda não é um serviço de produção, fila persistente, painel administrativo ou conjunto de agentes em execução.
 
 ## 1. O que significa “inspirado em Neuralese” aqui
 
@@ -80,14 +80,28 @@ Há uma divergência concreta entre a política escrita e o código versionado:
 
 Portanto, a política escrita está desatualizada: o código/configuração versionados permitem a rota generativa pública sob consentimento e controles. Isso não comprova que a rota esteja operacional no ambiente publicado, nem revela o plano, os segredos ou os limites efetivos da conta Cloudflare. Como a regra do projeto é usar somente recursos gratuitos, nenhum agente WLF-NX será conectado a essa rota até conferir o plano e uso real da conta, remover qualquer possibilidade de fallback pago e alinhar a política com a configuração. Não alterar a configuração de produção como parte desta fase.
 
-## 8. Próximas etapas — ainda não executadas
+## 8. Fase 2 — planejador central determinístico
 
-1. Conferir plano, limites e segredos do Worker; manter qualquer fallback pago desativado.
-2. Alinhar política, código, interface e configuração do Assistente Fiscal, com aprovação antes de qualquer deploy.
-3. Criar o serviço privado da Central e o armazenamento mínimo de eventos/aprovações.
-4. Criar autenticação, papéis e trilha de auditoria antes de armazenar qualquer dado pessoal.
-5. Integrar primeiro o Radar, reaproveitando coleta e travas existentes.
-6. Integrar comercial com dados mínimos e propostas que nunca saem sem aprovação.
-7. Construir o painel separado de aprovações e rodar testes de abuso, duplicidade, expiração, falha de provedor e recuperação.
+O módulo wlf-ai-os/orchestrator.mjs implementa o primeiro roteador da Central:
 
-**Critério de conclusão da fase 1:** contrato versionado, política fail-closed e testes automatizados. Nenhuma publicação, mensagem a cliente, operação fiscal, pagamento, deploy de produção ou ativação de IA generativa ocorre nesta fase.
+- recebe somente os campos permitidos para uma tarefa;
+- associa ações conhecidas ao agente responsável;
+- consulta a política antes de criar o envelope WLF-NX;
+- mantém ações R2/R3 em estado WAITING_APPROVAL;
+- aplica chave de idempotência para impedir planejamento repetido;
+- rejeita ações desconhecidas, campos extras e tentativas de rebaixar o risco.
+
+**Limite deliberado:** planTask apenas planeja. Mesmo quando retorna READY_AUTOMATIC, executionStarted permanece false: não chama APIs, não publica conteúdo, não envia mensagens, não acessa documentos e não executa comandos. A aprovação não pode ser declarada pelo agente nesta fase.
+
+O ledger atual usa Set em memória e serve apenas para testes/protótipo. Ele não sobrevive a reinícios nem coordena múltiplas instâncias. Antes de produção, deve ser trocado por reserva transacional persistente, com autenticação e autorização verificadas no servidor, trilha de auditoria e mecanismo de recuperação.
+
+## 9. Próximas etapas — ainda não executadas
+
+1. Revisar e aceitar o contrato WLF-NX e o planejador no PR antes de qualquer merge.
+2. Definir autenticação administrativa e uma fila persistente gratuita, validando quotas, retenção, backups e privacidade.
+3. Resolver a divergência entre política, código, interface e configuração do Worker; manter IA generativa e fallback pago desativados até aprovação explícita.
+4. Integrar primeiro o Radar em modo de leitura e preparação de rascunhos, preservando a trava de publicação.
+5. Integrar Comercial e Atendimento com dados mínimos, sem envio automático de mensagens ou propostas.
+6. Implementar auditoria, observabilidade, recuperação e testes de abuso antes de conectar dados de clientes ou ações críticas.
+
+**Critério de conclusão desta etapa:** tarefas conhecidas são roteadas deterministicamente; riscos são avaliados antes do planejamento; duplicidades e entradas inesperadas são bloqueadas; nenhuma ação externa é executada.
