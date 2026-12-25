@@ -105,6 +105,14 @@ testCase('agents API exposes the deterministic registry without execution or app
   assert.ok(agents.some((agent) => agent.id === 'audit'));
   assert.ok(agents.every((agent) => agent.status === 'registered_not_running'));
   assert.ok(agents.every((agent) => agent.mayApprove === false));
+  assert.equal(body.diagnostics.status, 'valid');
+  assert.equal(body.diagnostics.expectedAgentCount, 9);
+  assert.equal(body.diagnostics.registeredAgentCount, 9);
+  assert.equal(body.diagnostics.ownerIsAgent, false);
+  assert.equal(body.diagnostics.agentApprovalPermissionCount, 0);
+  assert.equal(body.diagnostics.humanOwnerRouteCount, 2);
+  assert.equal(body.diagnostics.executionState, 'not_observed');
+  assert.equal(body.diagnostics.executionStarted, false);
 });
 
 testCase('admin worker restricts methods and missing routes', async () => {
@@ -325,11 +333,13 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   for (const id of [
     'health-summary', 'health-worker', 'health-queue', 'health-database',
     'health-radar', 'health-model', 'health-external', 'health-agents',
-    'health-approvals', 'agent-count', 'agent-grid', 'agent-summary',
+    'health-approvals', 'agent-count', 'agent-grid', 'agent-summary', 'agent-governance',
   ]) assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
 
   assert.match(js, /async function loadHealth\(\)/);
   assert.match(js, /async function loadAgents\(\)/);
+  assert.match(js, /diagnostics\.status === 'valid'/);
+  assert.match(js, /agent-governance/);
   assert.match(js, /fetch\('\/api\/health'/);
   assert.match(js, /fetch\('\/api\/agents'/);
   assert.match(js, /document\.createDocumentFragment\(\)/);
