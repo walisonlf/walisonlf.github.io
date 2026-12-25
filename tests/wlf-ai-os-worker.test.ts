@@ -166,8 +166,8 @@ testCase('private dashboard includes a local-only MRR forecast with monthly chur
   assert.match(html, /Simulação local · sem salvar dados/);
   assert.match(js, /setupRecurringForecast/);
   assert.match(js, /monthlyChurnRate/);
-  assert.match(js, /const retained=round\\(previous\\*\\(1-churnRate\\)\\);/);
-  assert.match(js, /const lost=round\\(previous-retained\\);/);
+  assert.ok(js.includes('const retained=round(previous*(1-churnRate));'));
+  assert.ok(js.includes('const lost=round(previous-retained);'));
   assert.match(js, /Projeção calculada localmente/);
   assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie/);
 });

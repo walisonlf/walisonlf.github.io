@@ -98,8 +98,10 @@ test('growth engine: rounds retained MRR before deriving churn loss', () => {
     months: 1,
   });
 
-  assert.equal(forecast.months[0].retainedMrr, 90.05);
-  assert.equal(forecast.months[0].endingMrr, 90.05);
+  const firstMonth = forecast.months[0];
+  assert.ok(firstMonth);
+  assert.equal(firstMonth.retainedMrr, 90.05);
+  assert.equal(firstMonth.endingMrr, 90.05);
 });
 
 test('growth engine: recurring forecast validates churn and horizon', () => {
