@@ -1,4 +1,5 @@
 import { resolveOwnerPrincipal } from './auth.mjs';
+import { ADMIN_UI } from './ui.mjs';
 
 const SECURITY_HEADERS = Object.freeze({
   'Cache-Control': 'private, no-store, max-age=0',
@@ -19,20 +20,14 @@ const SECURITY_HEADERS = Object.freeze({
   'X-Frame-Options': 'DENY',
 });
 
-function withSecurityHeaders(response) {
-  const headers = new Headers(response.headers);
-  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
-    headers.set(key, value);
-  }
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+function secureResponse(body, status, contentType) {
+  const headers = new Headers(SECURITY_HEADERS);
+  if (contentType) headers.set('Content-Type', contentType);
+  return new Response(body, { status, headers });
 }
 
 function jsonResponse(body, status = 200) {
-  return withSecurityHeaders(Response.json(body, { status }));
+  return secureResponse(JSON.stringify(body), status, 'application/json; charset=utf-8');
 }
 
 function unauthorized() {
@@ -43,14 +38,9 @@ function unauthorized() {
 }
 
 /**
- * Private WLF AI OS dashboard shell.
- *
- * Cloudflare Access must protect the entire Worker before it is attached to a
- * public hostname. This handler independently verifies the Access identity
- * and the owner allowlist before serving either API responses or static assets.
- *
- * No D1 binding, task execution, approval mutation, customer data, or external
- * side effect is enabled in this first shell.
+ * Every request is authenticated before any UI or API response is returned.
+ * Do not configure Workers Static Assets here: Cloudflare's internal asset
+ * router does not pass ctx.access to the user Worker.
  */
 export default {
   async fetch(request, env, ctx) {
@@ -58,51 +48,38 @@ export default {
     if (!principal) return unauthorized();
 
     const url = new URL(request.url);
-    const isApiPath = url.pathname === '/api' || url.pathname.startsWith('/api/');
-
-    if (isApiPath) {
-      if (request.method !== 'GET') {
-        return jsonResponse({ error: 'method_not_allowed' }, 405);
-      }
-
-      if (url.pathname === '/api/session') {
-        return jsonResponse({
-          app: 'WLF AI OS',
-          authenticated: true,
-          actor: principal.actor,
-          capabilities: ['dashboard.read'],
-        });
-      }
-
-      if (url.pathname === '/api/health') {
-        return jsonResponse({
-          status: 'shell_ready',
-          integrations: {
-            queue: 'not_connected',
-            database: 'not_provisioned',
-            radar: 'read_only_not_connected',
-            model: 'not_enabled',
-          },
-          externalActionsEnabled: false,
-        });
-      }
-
-      return jsonResponse({ error: 'not_found' }, 404);
-    }
-
-    if (!['GET', 'HEAD'].includes(request.method)) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
       return jsonResponse({ error: 'method_not_allowed' }, 405);
     }
 
-    if (!env?.ASSETS || typeof env.ASSETS.fetch !== 'function') {
-      return jsonResponse({ error: 'admin_assets_unavailable' }, 503);
+    if (url.pathname === '/api/session') {
+      return jsonResponse({
+        app: 'WLF AI OS',
+        authenticated: true,
+        actor: principal.actor,
+        capabilities: ['dashboard.read'],
+      });
     }
 
-    try {
-      const response = await env.ASSETS.fetch(request);
-      return withSecurityHeaders(response);
-    } catch {
-      return jsonResponse({ error: 'admin_assets_unavailable' }, 503);
+    if (url.pathname === '/api/health') {
+      return jsonResponse({
+        status: 'shell_ready',
+        integrations: {
+          queue: 'not_connected',
+          database: 'not_provisioned',
+          radar: 'read_only_not_connected',
+          model: 'not_enabled',
+        },
+        externalActionsEnabled: false,
+      });
     }
+
+    if (url.pathname.startsWith('/api/')) {
+      return jsonResponse({ error: 'not_found' }, 404);
+    }
+
+    const asset = ADMIN_UI[url.pathname];
+    if (!asset) return secureResponse('Not Found', 404, 'text/plain; charset=utf-8');
+    return secureResponse(request.method === 'HEAD' ? null : asset.body, 200, asset.type);
   },
 };
