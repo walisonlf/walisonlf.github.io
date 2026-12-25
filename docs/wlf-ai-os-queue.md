@@ -16,9 +16,9 @@ A inclusão da tarefa e o primeiro evento de auditoria ocorrem em um único `db.
 2. carrega somente metadados mínimos da tarefa, sem payload ou documentos;
 3. permite apenas tarefa R2/R3 pendente e não expirada, com ação conhecida e política válida; a aprovação é exigida tanto quando a política-base determina isso quanto quando o risco declarado é elevado para R2/R3; reconta as evidências persistidas e exige o mínimo da política (máximo de 10 referências);
 4. insere uma única decisão imutável em `wlf_ai_approvals`;
-5. aplica compare-and-set no estado da tarefa;
-6. acrescenta `APPROVAL.GRANTED` ou `APPROVAL.REJECTED` na cadeia SHA-256 somente quando a transição da tarefa ocorreu;
-7. executa as três operações no mesmo `db.batch([...])`, com triggers para bloquear uma cabeça de auditoria desatualizada e retry limitado.
+5. acrescenta `APPROVAL.GRANTED` ou `APPROVAL.REJECTED` na cadeia SHA-256 antes da mudança de estado;
+6. aplica compare-and-set no estado da tarefa somente quando a linha de aprovação e o evento de auditoria correspondentes existem;
+7. executa as três operações no mesmo `db.batch([...])`, com triggers para bloquear uma cabeça de auditoria desatualizada, validar a sequência e limitar retries.
 
 A restrição `UNIQUE(task_id)` em aprovações e a atualização condicional garantem que apenas uma decisão concorrente vença. O adaptador relê `json_array_length(evidence_json)` e não aprova uma tarefa cujo registro persistido tenha menos evidências que o mínimo declarado para aquela ação. Uma decisão repetida retorna `NOT_APPLIED` sem gerar nova auditoria. Aprovar não executa a tarefa: `executionStarted:false` permanece obrigatório.
 
@@ -26,8 +26,10 @@ A restrição `UNIQUE(task_id)` em aprovações e a atualização condicional ga
 
 - `0001_wlf_ai_os_queue.sql`: metadados da fila, cabeça e eventos append-only de auditoria.
 - `0002_wlf_ai_os_approvals.sql`: registro único de aprovação por tarefa, com chave estrangeira e triggers de imutabilidade.
+- `0003_wlf_ai_task_metadata_immutable.sql`: congela ação, risco, agente, payloadRef, evidências e demais metadados após a inclusão.
+- `0004_wlf_ai_os_task_lifecycle_guard.sql`: valida ator por evento, pré-condições de aprovação/execução e transições `WAITING_APPROVAL → READY/BLOCKED`, `READY → RUNNING` e `RUNNING → SUCCEEDED/FAILED`. O evento imutável precisa ser anexado antes da mudança de estado, dentro do mesmo batch.
 
-As migrações são verificadas pelo comando `npm run wlf-ai-os:d1:local:smoke`, que usa Wrangler D1 local com diretório temporário isolado e testa criação de tabelas, fluxo de aprovação, avanço da cadeia, rejeição de cabeça desatualizada e imutabilidade. O smoke não usa autenticação Cloudflare nem toca em banco remoto. As migrações devem ser testadas localmente, nunca diretamente na conta real durante esta fase.
+As migrações são verificadas pelo comando `npm run wlf-ai-os:d1:local:smoke`, que usa Wrangler D1 local com diretório temporário isolado e testa criação de tabelas, fluxo de aprovação audit-first, início/conclusão de execução exclusivamente com eventos correspondentes, bloqueio de transições forjadas, avanço da cadeia, rejeição de cabeça desatualizada e imutabilidade. O smoke não usa autenticação Cloudflare nem toca em banco remoto. As migrações devem ser testadas localmente, nunca diretamente na conta real durante esta fase.
 
 A integração dos adaptadores JavaScript com o runtime D1 é verificada por `npm run wlf-ai-os:d1:runtime:smoke`. O teste inicia um Worker isolado pelo Wrangler, aplica as migrações em um D1 local temporário e exercita `enqueueTask`, idempotência sequencial e concorrente, gravações simultâneas com chaves distintas, aprovação pelo proprietário, rejeição e bloqueio de identidade não proprietária. Ao final, verifica o estado persistido, a cabeça da cadeia e todos os campos dos eventos com `verifyAuditChain`. O teste não usa credenciais reais, `workers.dev` ou banco remoto.
 
@@ -62,3 +64,18 @@ O passo a passo, a sequência fail-closed, os critérios de aceite e a reversão
 5. Somente após aprovação separada, avaliar provisionamento de D1 remoto, cotas, região/localização, retenção e exportação; manter apenas metadados não sensíveis.
 6. Integrar o binding remoto e endpoints de fila depois de Access e D1 serem validados. Repetir migrações, idempotência, concorrência e auditoria em ambiente isolado antes de qualquer dado operacional.
 7. Qualquer executor futuro deve revalidar política, evidência, validade, aprovação e idempotência imediatamente antes do efeito externo; R2/R3 continuam sem execução automática nesta fase.
+
+
+## Guardas de ciclo de vida no D1
+
+A migração `0004_wlf_ai_os_task_lifecycle_guard.sql` adiciona uma segunda camada de proteção além dos adaptadores:
+
+- eventos de aprovação só são aceitos com a decisão imutável do proprietário já persistida e a tarefa ainda pendente;
+- `EXECUTION.STARTED` só é aceito para tarefa `READY`, com R0/R1 sem aprovação ou com aprovação humana persistida quando exigida;
+- `EXECUTION.SUCCEEDED` e `EXECUTION.FAILED` só são aceitos depois de `EXECUTION.STARTED`, enquanto a tarefa está `RUNNING`, e apenas um evento terminal é aceito;
+- a tabela não permite pular estados, reabrir tarefas terminais nem alterar `approval_status` isoladamente;
+- cada mudança de estado exige o evento imutável correspondente na cadeia WLF-AUDIT.
+
+O adaptador de aprovação foi reordenado para inserir a aprovação, anexar o evento e atualizar a tarefa nessa sequência, dentro do mesmo `D1.batch`. As guardas do banco rejeitam o batch inteiro se qualquer pré-condição não for atendida.
+
+**Limite:** o D1 agora conhece transições de execução, mas isso não é um executor. Nenhum agente chama handlers e nenhum efeito externo é iniciado. Não há retry após `RUNNING` ou `FAILED`; recuperação e idempotência de efeitos precisam de desenho e revisão próprios. Eventos `AUDIT.ALERT` persistidos ficam bloqueados até que o esquema modele `REVIEW_REQUIRED`, evitando snapshots inconsistentes.
