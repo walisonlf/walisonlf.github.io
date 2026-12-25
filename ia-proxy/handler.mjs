@@ -269,7 +269,8 @@ export function criarHandler({
       const validacaoTrechos = validarTrechosPublicos(body.trechos);
       if (!validacaoTrechos.ok) return json(400, { erro: 'trechos_publicos_invalidos', mensagem: validacaoTrechos.mensagem }, cors);
       const temPrincipal = Boolean(env.AI && typeof env.AI.run === 'function');
-      const temReserva = typeof env.GROQ_API_KEY === 'string' && env.GROQ_API_KEY.trim().length > 0;
+      const groqHabilitado = flagLigada(env.GROQ_ENABLED);
+      const temReserva = groqHabilitado && typeof env.GROQ_API_KEY === 'string' && env.GROQ_API_KEY.trim().length > 0;
       if (!temPrincipal && !temReserva) {
         return json(503, { erro: 'modelo_indisponivel', mensagem: 'A geração assistida está temporariamente indisponível.' }, cors);
       }
@@ -301,6 +302,7 @@ export function criarHandler({
           pergunta,
           trechos: validacaoTrechos.trechos,
           groqApiKey: env.GROQ_API_KEY,
+          groqEnabled: groqHabilitado,
           fetchImpl,
         });
         return json(200, {

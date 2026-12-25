@@ -45,6 +45,7 @@ test('principal falha e a reserva Groq responde com o mesmo contrato', async () 
     pergunta: CORPO.pergunta,
     trechos: TRECHOS,
     groqApiKey: 'chave-de-teste-sem-valor-real',
+    groqEnabled: true,
     fetchImpl: (async (url: string, options: any) => {
       chamadas.push({ url, options });
       return {
@@ -66,6 +67,21 @@ test('principal falha e a reserva Groq responde com o mesmo contrato', async () 
   const mensagens = JSON.stringify(corpo.messages);
   assert.ok(mensagens.includes('O que a LC 214 institui?'));
   assert.ok(mensagens.includes('O texto institui o IBS e a CBS'));
+});
+
+test('a chave Groq sozinha não habilita fallback; a flag explícita é obrigatória', async () => {
+  let chamadasGroq = 0;
+  await assert.rejects(
+    gerarRespostaAssistida({
+      ai: { run: async () => { throw new Error('workers_ai_indisponivel'); } },
+      pergunta: CORPO.pergunta,
+      trechos: TRECHOS,
+      groqApiKey: 'chave-de-teste-sem-valor-real',
+      fetchImpl: (async () => { chamadasGroq += 1; throw new Error('não deveria chamar'); }) as unknown as typeof fetch,
+    }),
+    /workers_ai_indisponivel/,
+  );
+  assert.equal(chamadasGroq, 0);
 });
 
 test('sem secret GROQ_API_KEY a reserva fica dormente e o erro do principal prevalece', async () => {
@@ -90,6 +106,7 @@ test('principal e reserva falham: handler devolve resposta guiada com trechos, a
       WEB_SEARCH_ENABLED: 'true',
       AI_ENABLED: 'true',
       REQUIRE_DURABLE_RATE_LIMITER: 'false',
+      GROQ_ENABLED: 'true',
       GROQ_API_KEY: 'chave-de-teste-sem-valor-real',
       AI: { run: async () => { throw new Error('workers_ai_indisponivel'); } },
     },
@@ -117,12 +134,28 @@ test('sem principal e sem secret o handler mantém indisponibilidade segura', as
   assert.equal((await response.json()).erro, 'modelo_indisponivel');
 });
 
+test('sem principal, a chave Groq sem GROQ_ENABLED não libera o provedor externo', async () => {
+  const handler = criarHandler({
+    env: {
+      ALLOWED_ORIGIN: ORIGIN,
+      WEB_SEARCH_ENABLED: 'true',
+      AI_ENABLED: 'true',
+      REQUIRE_DURABLE_RATE_LIMITER: 'false',
+      GROQ_API_KEY: 'chave-de-teste-sem-valor-real',
+    },
+  });
+  const response = await handler(pedirIa(CORPO));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).erro, 'modelo_indisponivel');
+});
+
 test('principal travado estoura o timeout e a reserva Groq responde', async () => {
   const resultado = await gerarRespostaAssistida({
     ai: { run: () => new Promise(() => {}) },
     pergunta: CORPO.pergunta,
     trechos: TRECHOS,
     groqApiKey: 'chave-de-teste-sem-valor-real',
+    groqEnabled: true,
     timeoutPrincipalMs: 10,
     fetchImpl: (async () => ({
       ok: true,
