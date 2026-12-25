@@ -95,10 +95,10 @@ test('D1 audit reader: loads events and head in one read-only batch and maps fie
   assert.equal(snapshot.records.length, 2);
   assert.deepEqual(snapshot.records, records);
   assert.equal(snapshot.head?.head_hash, records.at(-1)?.recordHash);
-  assert.equal(snapshot.head.version, 2);
+  assert.equal(snapshot.head?.version, 2);
   assert.equal(db.queries.length, 3);
   assert.ok(db.queries.every((query) => /^\s*SELECT\b/i.test(query.sql)));
-  assert.equal(db.queries[1].values[0], 5001);
+  assert.equal(db.queries[1]?.values?.[0], 5001);
 });
 
 test('D1 audit reader: verifies the real WLF-AUDIT snapshot and persisted head together', async () => {
@@ -131,7 +131,7 @@ test('D1 audit reader: refuses to validate a truncated chain', async () => {
 
 test('D1 audit reader: preserves an invalid chain and locates the first failure', async () => {
   const records = makeRecords();
-  const tampered = [{ ...records[0], reasonCode: 'manual_audit_alert' }, records[1]];
+  const tampered = [{ ...records[0]!, reasonCode: 'manual_audit_alert' }, records[1]!];
   const result = await inspectD1AuditSnapshot(fakeD1({ records: tampered }));
 
   assert.equal(result.status, 'invalid');
