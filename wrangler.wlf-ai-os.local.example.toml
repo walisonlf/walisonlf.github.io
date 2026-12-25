@@ -7,6 +7,8 @@ workers_dev = false
 [vars]
 # Identidade fictícia usada somente pela simulação local do Wrangler.
 WLF_OWNER_EMAIL = "owner@example.test"
+# Allowlist restrita ao host local; nunca adicionar um domínio público neste arquivo.
+WLF_AI_OS_MCP_ALLOWED_HOSTS = "127.0.0.1"
 
 [access.dev]
 aud = "wlf-ai-os-local"
