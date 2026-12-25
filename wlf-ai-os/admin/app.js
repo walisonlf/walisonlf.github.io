@@ -626,7 +626,9 @@ async function loadNeuraleseTasks() {
       cell.colSpan = 6;
       cell.textContent = 'Nenhuma tarefa registrada na auditoria.';
       row.append(cell);
+      fragment.append(row);
     } else {
+      let renderedCount = 0;
       for (const task of payload.tasks) {
         if (!task || typeof task.taskId !== 'string'
           || typeof task.state !== 'string'
@@ -650,15 +652,16 @@ async function loadNeuraleseTasks() {
           row.append(cell);
         }
         fragment.append(row);
+        renderedCount += 1;
       }
-    }
-    if (payload.tasks.length === 0) {
-      const row = document.createElement('tr');
-      const cell = document.createElement('td');
-      cell.colSpan = 6;
-      cell.textContent = 'Nenhuma tarefa registrada na auditoria.';
-      row.append(cell);
-      fragment.append(row);
+      if (renderedCount === 0) {
+        const row = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 6;
+        cell.textContent = 'Nenhum registro de tarefa válido foi retornado.';
+        row.append(cell);
+        fragment.append(row);
+      }
     }
     tableBody.replaceChildren(fragment);
     summary.textContent = payload.taskCount + ' tarefa(s) · ' + payload.totalRecords

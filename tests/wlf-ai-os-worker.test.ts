@@ -9,6 +9,8 @@ const ownerContext = (email = 'owner@example.com') => ({
 const ownerEnv = () => ({ WLF_OWNER_EMAIL: 'owner@example.com' });
 
 
+type D1Statement = { sql: string; values: unknown[] };
+
 function createD1Fixture() {
   const record = createAuditRecord({
     taskId: '3d594650-4f31-4a8a-87b5-b7fe8a6b8171',
@@ -30,16 +32,16 @@ function createD1Fixture() {
     previous_hash: record.previousHash,
     record_hash: record.recordHash,
   };
-  const queries = [];
+  const queries: D1Statement[] = [];
   const db = {
     queries,
-    prepare(sql) {
+    prepare(sql: string) {
       return {
         sql,
-        bind(...values) { return { sql, values }; },
+        bind(...values: unknown[]) { return { sql, values }; },
       };
     },
-    async batch(statements) {
+    async batch(statements: D1Statement[]) {
       queries.push(...statements);
       return [
         { success: true, results: [{ head_hash: record.recordHash, version: 1 }] },
