@@ -8,63 +8,78 @@ const config = 'wrangler.wlf-ai-os.local.example.toml';
 const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
 let output = '';
+let closed = false;
+let spawnError = null;
 const append = (chunk) => {
   output = (output + chunk.toString()).slice(-12000);
 };
 
 const child = spawn(npx, [
-  '--yes',
-  'wrangler@4',
-  'dev',
-  '--local',
-  '--config',
-  config,
-  '--ip',
-  host,
-  '--port',
-  String(port),
+  '--yes', 'wrangler@4', 'dev', '--local',
+  '--config', config,
+  '--ip', host,
+  '--port', String(port),
 ], {
   stdio: ['ignore', 'pipe', 'pipe'],
   env: { ...process.env, NO_COLOR: '1' },
+  detached: process.platform !== 'win32',
 });
 
 child.stdout.on('data', append);
 child.stderr.on('data', append);
-
-let closed = false;
+child.once('error', (error) => {
+  spawnError = error;
+  closed = true;
+});
 child.once('exit', () => { closed = true; });
 
+function signalProcessTree(signal) {
+  if (child.pid === undefined) return;
+  try {
+    if (process.platform === 'win32') child.kill(signal);
+    else process.kill(-child.pid, signal);
+  } catch (error) {
+    if (error?.code !== 'ESRCH') throw error;
+  }
+}
+
 async function stopServer() {
-  if (closed || child.exitCode !== null) return;
-  child.kill('SIGTERM');
+  if (closed || child.exitCode !== null || child.pid === undefined) return;
+  signalProcessTree('SIGTERM');
   await Promise.race([
     new Promise((resolve) => child.once('exit', resolve)),
-    new Promise((resolve) => setTimeout(resolve, 4000)),
+    new Promise((resolve) => setTimeout(resolve, 2500)),
   ]);
-  if (!closed && child.exitCode === null) child.kill('SIGKILL');
+  if (!closed && child.exitCode === null) {
+    signalProcessTree('SIGKILL');
+    await Promise.race([
+      new Promise((resolve) => child.once('exit', resolve)),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]);
+  }
 }
 
 async function fetchWithRetry(path, options = {}) {
-  const deadline = Date.now() + 45_000;
+  const deadline = Date.now() + 30_000;
   let lastError;
   while (Date.now() < deadline) {
-    if (closed || child.exitCode !== null) {
-      throw new Error(`Wrangler encerrou antes de responder.\n${output}`);
+    if (closed || child.exitCode !== null || spawnError) {
+      throw new Error(`Wrangler encerrou antes de responder: ${spawnError?.message ?? child.exitCode}.\n${output}`);
     }
     try {
       return await fetch(`${origin}${path}`, {
         ...options,
-        signal: AbortSignal.timeout(5_000),
+        signal: AbortSignal.timeout(3_000),
       });
     } catch (error) {
       lastError = error;
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await new Promise((resolve) => setTimeout(resolve, 250));
     }
   }
-  throw new Error(`Worker local não iniciou a tempo: ${lastError?.message ?? 'timeout'}\n${output}`);
+  throw new Error(`Worker local não iniciou em 30 segundos: ${lastError?.message ?? 'timeout'}\n${output}`);
 }
 
-try {
+async function runChecks() {
   const sessionResponse = await fetchWithRetry('/api/session');
   assert.equal(sessionResponse.status, 200, 'Access local deve autenticar o proprietário simulado');
   const session = await sessionResponse.json();
@@ -104,15 +119,25 @@ try {
 
   const unknown = await fetchWithRetry('/api/not-found');
   assert.equal(unknown.status, 404);
+}
 
+const timeout = setTimeout(() => {
+  console.error('WLF AI OS local Access smoke excedeu 50 segundos.');
+  process.exitCode = 1;
+  signalProcessTree('SIGKILL');
+}, 50_000);
+
+try {
+  await runChecks();
   console.log('WLF AI OS local Access smoke: 8 checks passed.');
-  console.log('- Owner identity simulated by Wrangler, session minimal, dashboard private headers.');
-  console.log('- Nine registered agents are read-only, none can approve or execute.');
-  console.log('- HTML/CSS/JS delivery, mutation rejection and unknown-route rejection.');
+  console.log('- Owner identity simulated by Wrangler; minimal owner session; private dashboard headers.');
+  console.log('- Nine registered agents are read-only; none can approve or execute.');
+  console.log('- HTML/CSS/JS delivery; mutation and unknown-route rejection.');
 } catch (error) {
   console.error(error?.stack ?? String(error));
   console.error(output);
   process.exitCode = 1;
 } finally {
+  clearTimeout(timeout);
   await stopServer();
 }
