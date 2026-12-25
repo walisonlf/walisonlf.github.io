@@ -476,10 +476,11 @@ testCase('approval API requires an explicit owner decision and stays inactive wi
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ decision: 'approve', approvedBy: 'owner' }),
     }),
-    ownerEnv(),
+    { ...ownerEnv(), DB: emptyAuditD1() },
     ownerContext(),
   );
-  assert.equal(malformed.status, 503);
+  assert.equal(malformed.status, 400);
+  assert.equal((await malformed.json()).error, 'invalid_approval_request');
 });
 
 function emptyAuditD1({ headMissing = false } = {}) {
@@ -488,6 +489,7 @@ function emptyAuditD1({ headMissing = false } = {}) {
       return {
         sql,
         bind(...values) { return { sql, values }; },
+        async all() { return { success: true, results: [] }; },
       };
     },
     async batch() {
