@@ -1,0 +1,11 @@
+# SOMENTE D1 LOCAL — não usar para deploy nem conectar banco remoto.
+name = "wlf-ai-os-d1-local"
+main = "wlf-ai-os/worker.mjs"
+compatibility_date = "2026-12-25"
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wlf-ai-os-local"
+database_id = "00000000-0000-4000-8000-000000000001"
+migrations_dir = "migrations"
