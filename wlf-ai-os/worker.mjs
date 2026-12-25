@@ -3,7 +3,16 @@ import { ADMIN_UI } from './ui.mjs';
 import { AGENT_REGISTRY } from './policy.mjs';
 import { inspectAgentGovernance } from './agent-diagnostics.mjs';
 import { inspectSystemHealth } from './system-health.mjs';
+import { createD1ApprovalStorage } from './d1-approval-storage.mjs';
+import { createD1QueueStorage } from './d1-queue-storage.mjs';
+import { enqueueNeuraleseTask } from './neuralese-queue.mjs';
 import { inspectD1NeuraleseRuntime } from './d1-neuralese-runtime.mjs';
+import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
+import { handleWlfMcpRequest } from './mcp-server.mjs';
+
+const MAX_NEURALESE_SOURCE_BYTES = 16_384;
+const MAX_APPROVAL_BODY_BYTES = 1_024;
+const TASK_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const SECURITY_HEADERS = Object.freeze({
   'Cache-Control': 'private, no-store, max-age=0',
@@ -41,6 +50,131 @@ function unauthorized() {
   }, 401);
 }
 
+function databaseNotProvisioned() {
+  return jsonResponse({
+    error: 'database_not_provisioned',
+    status: 'unavailable',
+    readOnly: true,
+    executionStarted: false,
+    tasks: [],
+  }, 503);
+}
+
+function sameOriginMutation(request, url) {
+  const origin = request.headers.get('origin');
+  const fetchSite = request.headers.get('sec-fetch-site');
+  return origin === url.origin
+    && (fetchSite === null || fetchSite === 'same-origin' || fetchSite === 'none');
+}
+
+async function readLimitedTextBody(request, maxBytes) {
+  const rawLength = request.headers.get('content-length');
+  if (rawLength !== null) {
+    const declaredLength = Number(rawLength);
+    if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) {
+      return Object.freeze({ ok: false, status: 400, error: 'invalid_content_length' });
+    }
+    if (declaredLength > maxBytes) {
+      return Object.freeze({ ok: false, status: 413, error: 'payload_too_large' });
+    }
+  }
+
+  if (!request.body) return Object.freeze({ ok: true, text: '' });
+
+  const chunks = [];
+  let size = 0;
+  const reader = request.body.getReader();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        return Object.freeze({ ok: false, status: 413, error: 'payload_too_large' });
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return Object.freeze({ ok: false, status: 400, error: 'invalid_request_body' });
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return Object.freeze({
+      ok: true,
+      text: new TextDecoder('utf-8', { fatal: true }).decode(bytes),
+    });
+  } catch {
+    return Object.freeze({ ok: false, status: 400, error: 'invalid_utf8' });
+  }
+}
+
+async function inspectTaskStore(db) {
+  const snapshot = await inspectD1NeuraleseRuntime(db, { maxRecords: 10_000 });
+  if (!snapshot.valid) return { snapshot, metadata: null };
+  const metadata = await inspectD1TaskMetadata(db, snapshot.runtime);
+  return { snapshot, metadata };
+}
+
+function taskSnapshotResponse(snapshot, metadata) {
+  if (!snapshot.valid || !metadata?.valid) {
+    return jsonResponse({
+      status: snapshot.status === 'invalid' || metadata?.status === 'invalid' ? 'invalid' : 'unavailable',
+      valid: false,
+      readOnly: true,
+      executionStarted: false,
+      taskCount: null,
+      tasks: [],
+      errors: snapshot.errors?.length ? snapshot.errors : (metadata?.errors ?? ['task_snapshot_unavailable']),
+    }, 503);
+  }
+
+  return jsonResponse({
+    status: 'valid',
+    valid: true,
+    source: 'd1_read_only_snapshot',
+    readOnly: true,
+    executionStarted: false,
+    taskCount: metadata.taskCount,
+    executionObservedCount: snapshot.runtime.executionObservedCount,
+    reviewRequiredCount: snapshot.runtime.reviewRequiredCount,
+    audit: {
+      valid: true,
+      recordCount: snapshot.audit.recordCount,
+      headVersion: snapshot.audit.headVersion,
+      headHashMatches: snapshot.audit.headHashMatches,
+      totalRecords: snapshot.totalRecords,
+    },
+    tasks: metadata.tasks.map((task) => ({
+      taskId: task.taskId,
+      action: task.action,
+      risk: task.risk,
+      state: task.state,
+      approvalStatus: task.approvalStatus,
+      requiresApproval: task.requiresApproval,
+      payloadRef: task.payloadRef,
+      evidence: task.evidence,
+      execution: task.execution,
+      executionObserved: task.executionObserved,
+      reviewRequired: task.reviewRequired,
+      firstEventAt: task.firstEventAt,
+      lastEvent: task.lastEvent,
+      lastEventAt: task.lastEventAt,
+      eventCount: task.eventCount,
+      createdAt: task.createdAt,
+      expiresAt: task.expiresAt,
+    })),
+    errors: [],
+  });
+}
 /**
  * Every request is authenticated before any UI or API response is returned.
  * Do not configure Workers Static Assets here: Cloudflare's internal asset
@@ -52,8 +186,17 @@ export default {
     if (!principal) return unauthorized();
 
     const url = new URL(request.url);
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
+    const approvalMatch = url.pathname.match(
+      /^\/api\/tasks\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\/approval$/i,
+    );
+    const supportedPost = request.method === 'POST'
+      && (url.pathname === '/api/tasks' || url.pathname === '/mcp' || Boolean(approvalMatch));
+    if (request.method !== 'GET' && request.method !== 'HEAD' && !supportedPost) {
       return jsonResponse({ error: 'method_not_allowed' }, 405);
+    }
+
+    if (url.pathname === '/mcp') {
+      return handleWlfMcpRequest(request, env);
     }
 
     if (url.pathname === '/api/session') {
@@ -99,87 +242,120 @@ export default {
       });
     }
 
-    if (url.pathname === '/api/neuralese/tasks') {
-      const contentType = 'application/json; charset=utf-8';
-      if (!env?.DB) {
-        const body = {
-          version: 'WLF-NEURALESE-VIEW/1',
-          status: 'unavailable',
-          valid: false,
-          source: 'd1_read_only_snapshot',
-          readOnly: true,
-          executionStarted: false,
-          taskCount: null,
-          tasks: [],
-          reason: 'd1_binding_not_configured',
-        };
-        return request.method === 'HEAD'
-          ? secureResponse(null, 503, contentType)
-          : jsonResponse(body, 503);
-      }
-
+    if (url.pathname === '/api/tasks' && (request.method === 'GET' || request.method === 'HEAD')) {
+      if (!env?.DB) return databaseNotProvisioned();
+      let store;
       try {
-        const snapshot = await inspectD1NeuraleseRuntime(env.DB);
-        if (!snapshot.valid) {
-          const body = {
-            version: 'WLF-NEURALESE-VIEW/1',
-            status: snapshot.status === 'invalid' ? 'invalid' : 'unavailable',
-            valid: false,
-            source: 'd1_read_only_snapshot',
-            readOnly: true,
-            executionStarted: false,
-            taskCount: null,
-            tasks: [],
-            reason: snapshot.status === 'invalid'
-              ? 'audit_or_runtime_validation_failed'
-              : 'audit_snapshot_unavailable',
-          };
-          return request.method === 'HEAD'
-            ? secureResponse(null, 503, contentType)
-            : jsonResponse(body, 503);
-        }
-
-        const tasks = snapshot.tasks.map((task) => ({
-          taskId: task.taskId,
-          state: task.state,
-          approvalStatus: task.approvalStatus,
-          executionStatus: task.execution.status,
-          executionObserved: task.executionObserved,
-          reviewRequired: task.reviewRequired,
-          lastEvent: task.lastEvent,
-          lastEventAt: task.lastEventAt,
-          eventCount: task.eventCount,
-        }));
-        const body = {
-          version: 'WLF-NEURALESE-VIEW/1',
-          status: 'valid',
-          valid: true,
-          source: 'd1_read_only_snapshot',
-          readOnly: true,
-          executionStarted: false,
-          taskCount: tasks.length,
-          totalRecords: snapshot.totalRecords,
-          tasks,
-        };
-        return request.method === 'HEAD'
-          ? secureResponse(null, 200, contentType)
-          : jsonResponse(body);
+        store = await inspectTaskStore(env.DB);
       } catch {
-        const body = {
-          version: 'WLF-NEURALESE-VIEW/1',
+        return jsonResponse({
+          error: 'task_snapshot_unavailable',
           status: 'unavailable',
-          valid: false,
-          source: 'd1_read_only_snapshot',
           readOnly: true,
           executionStarted: false,
-          taskCount: null,
           tasks: [],
-          reason: 'audit_snapshot_unavailable',
-        };
-        return request.method === 'HEAD'
-          ? secureResponse(null, 503, contentType)
-          : jsonResponse(body, 503);
+        }, 503);
       }
+      return taskSnapshotResponse(store.snapshot, store.metadata);
+    }
+
+    if (url.pathname === '/api/tasks' && request.method === 'POST') {
+      if (!sameOriginMutation(request, url)) {
+        return jsonResponse({ error: 'same_origin_required' }, 403);
+      }
+      const contentType = request.headers.get('content-type')?.split(';')[0]?.trim();
+      if (contentType !== 'text/plain') {
+        return jsonResponse({ error: 'text_plain_required' }, 415);
+      }
+      if (!env?.DB) return databaseNotProvisioned();
+
+      let store;
+      try {
+        store = await inspectTaskStore(env.DB);
+      } catch {
+        return jsonResponse({ error: 'task_store_integrity_unavailable' }, 503);
+      }
+      if (!store.snapshot.valid || !store.metadata?.valid) {
+        return jsonResponse({
+          error: 'task_store_integrity_unavailable',
+          status: store.snapshot.status,
+          readOnly: true,
+          executionStarted: false,
+        }, 503);
+      }
+
+      const source = await readLimitedTextBody(request, MAX_NEURALESE_SOURCE_BYTES);
+      if (!source.ok) return jsonResponse({ error: source.error }, source.status);
+
+      let result;
+      try {
+        result = await enqueueNeuraleseTask(source.text, createD1QueueStorage(env.DB));
+      } catch {
+        return jsonResponse({ error: 'queue_storage_unavailable' }, 503);
+      }
+      if (result.state === 'DUPLICATE') return jsonResponse(result, 200);
+      if (result.state !== 'BLOCKED') return jsonResponse(result, 201);
+      const status = result.reason === 'invalid_neuralese_source' ? 400
+        : result.reason === 'queue_transaction_failed' ? 503
+          : 409;
+      return jsonResponse(result, status);
+    }
+
+    if (approvalMatch && request.method === 'POST') {
+      if (!sameOriginMutation(request, url)) {
+        return jsonResponse({ error: 'same_origin_required' }, 403);
+      }
+      const contentType = request.headers.get('content-type')?.split(';')[0]?.trim();
+      if (contentType !== 'application/json') {
+        return jsonResponse({ error: 'application_json_required' }, 415);
+      }
+      if (!env?.DB) return databaseNotProvisioned();
+
+      let store;
+      try {
+        store = await inspectTaskStore(env.DB);
+      } catch {
+        return jsonResponse({ error: 'task_store_integrity_unavailable' }, 503);
+      }
+      if (!store.snapshot.valid || !store.metadata?.valid) {
+        return jsonResponse({
+          error: 'task_store_integrity_unavailable',
+          status: store.snapshot.status,
+          readOnly: true,
+          executionStarted: false,
+        }, 503);
+      }
+
+      const bodyText = await readLimitedTextBody(request, MAX_APPROVAL_BODY_BYTES);
+      if (!bodyText.ok) return jsonResponse({ error: bodyText.error }, bodyText.status);
+      let body;
+      try { body = JSON.parse(bodyText.text); } catch {
+        return jsonResponse({ error: 'invalid_approval_request' }, 400);
+      }
+      if (body === null || typeof body !== 'object' || Array.isArray(body)
+        || Object.keys(body).some((key) => key !== 'decision')
+        || (body.decision !== 'approve' && body.decision !== 'reject')) {
+        return jsonResponse({ error: 'invalid_approval_request' }, 400);
+      }
+
+      let result;
+      try {
+        result = await createD1ApprovalStorage(env.DB).decideTask(
+          { taskId: approvalMatch[1], decision: body.decision },
+          ctx?.access,
+          { ownerEmail: env?.WLF_OWNER_EMAIL },
+        );
+      } catch {
+        return jsonResponse({ error: 'approval_storage_unavailable' }, 503);
+      }
+      if (result.taskId && (result.state === 'READY'
+        || (result.state === 'BLOCKED' && result.approvalStatus === 'rejected'))) {
+        return jsonResponse(result, 200);
+      }
+      const status = result.reason === 'approval_task_not_found' ? 404
+        : result.reason?.includes('storage') || result.reason?.includes('transaction')
+          || result.reason === 'approval_audit_retry_exhausted' ? 503 : 409;
+      return jsonResponse(result, status);
     }
 
     if (url.pathname.startsWith('/api/')) {
