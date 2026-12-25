@@ -178,6 +178,27 @@ try {
     '--command', `UPDATE wlf_ai_tasks SET state = 'READY', approval_status = 'approved' WHERE task_id = '${taskId2}'`,
   ], { expectFailure: true });
 
+  // Owner approval alone does not start execution: the STARTED event is required.
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `UPDATE wlf_ai_tasks SET state = 'RUNNING' WHERE task_id = '${taskId}'`,
+  ], { expectFailure: true });
+
+  // The current D1 schema cannot persist AUDIT.ALERT until REVIEW_REQUIRED is modeled.
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `INSERT INTO wlf_ai_audit_events (
+      event_id, protocol, task_id, event, actor, decision, reason_code,
+      occurred_at, previous_hash, record_hash
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000207', 'WLF-AUDIT/1.0', '${taskId2}',
+      'AUDIT.ALERT', 'audit', 'ALERT', 'manual_audit_alert',
+      '${now}', '${hashE}', '${hashF}'
+    )`,
+  ], { expectFailure: true });
+
   // Terminal state cannot be skipped or replayed after the audited completion.
   wrangler([
     'd1', 'execute', 'wlf-ai-os-local',
