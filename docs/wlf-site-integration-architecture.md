@@ -44,7 +44,7 @@ Preferir **Worker-level Access** em vez de proteger somente um hostname: a polí
 - Ordem segura: fazer deploy do Worker ainda sem o secret (assim ele permanece em 401); no painel Cloudflare abrir Workers & Pages → `wlf-ai-os-admin-preview` → Access → Protect this Worker behind Access → escolher All traffic → política Allow restrita ao e-mail exato do proprietário. Não usar Protect all Workers, pois isso poderia afetar o Assistente Fiscal.
 - Depois de confirmar a proteção, cadastrar o secret no Worker com `npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.preview.toml`. O valor deve corresponder ao e-mail retornado pelo Access. Não colocar esse e-mail em código, workflow, variável pública ou log.
 - A proteção Worker-level cobre o hostname `workers.dev` e futuras rotas/domínios desse Worker. Não compartilhar o endereço antes de validar login do proprietário e bloqueio anônimo.
-- O CI atual valida o bundle em dry-run e roda smoke local com identidade fictícia; não faz deploy.
+- O CI valida o bundle em dry-run, executa migrações e constraints no D1/SQLite local com estado temporário e roda smoke local com identidade fictícia; não faz deploy nem conecta banco remoto.
 
 **Produção no subdomínio próprio**
 - Configuração reservada: `wrangler.wlf-ai-os.toml`, sem `workers.dev`, rota, custom domain ou D1.
