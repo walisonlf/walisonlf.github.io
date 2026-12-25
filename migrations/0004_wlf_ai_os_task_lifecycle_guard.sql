@@ -224,3 +224,31 @@ BEGIN
     )
   ) THEN RAISE(ABORT, 'wlf_ai_task_state_transition_not_authorized') END;
 END;
+
+
+-- The accepted audit event is also the atomic command for its state projection.
+-- If the transition guard rejects the update, SQLite rolls back the event insert.
+CREATE TRIGGER IF NOT EXISTS wlf_ai_audit_apply_task_lifecycle
+AFTER INSERT ON wlf_ai_audit_events
+FOR EACH ROW
+WHEN NEW.event IN (
+  'APPROVAL.GRANTED', 'APPROVAL.REJECTED',
+  'EXECUTION.STARTED', 'EXECUTION.SUCCEEDED', 'EXECUTION.FAILED'
+)
+BEGIN
+  UPDATE wlf_ai_tasks
+  SET
+    state = CASE NEW.event
+      WHEN 'APPROVAL.GRANTED' THEN 'READY'
+      WHEN 'APPROVAL.REJECTED' THEN 'BLOCKED'
+      WHEN 'EXECUTION.STARTED' THEN 'RUNNING'
+      WHEN 'EXECUTION.SUCCEEDED' THEN 'SUCCEEDED'
+      WHEN 'EXECUTION.FAILED' THEN 'FAILED'
+    END,
+    approval_status = CASE NEW.event
+      WHEN 'APPROVAL.GRANTED' THEN 'approved'
+      WHEN 'APPROVAL.REJECTED' THEN 'rejected'
+      ELSE approval_status
+    END
+  WHERE task_id = NEW.task_id;
+END;
