@@ -158,6 +158,9 @@ export function buildRevenuePlan(input) {
 }
 
 
+/** @typedef {'leads' | 'qualifiedLeads' | 'proposals'} PipelineStageKey */
+/** @typedef {{required:number,available:number,missing:number,coveragePercent:number,status:'not_required'|'covered'|'gap'}} PipelineStageCoverage */
+/** @type {ReadonlyArray<PipelineStageKey>} */
 const PIPELINE_STAGE_KEYS = Object.freeze(['leads', 'qualifiedLeads', 'proposals']);
 
 /**
@@ -173,7 +176,8 @@ export function compareFunnelCoverage(input) {
   assertExactKeys(input.requiredFunnel, stageKeys, PIPELINE_STAGE_KEYS, 'invalid_required_funnel');
   assertExactKeys(input.currentPipeline, stageKeys, PIPELINE_STAGE_KEYS, 'invalid_current_pipeline');
 
-  const stages = {};
+  /** @type {Record<PipelineStageKey, PipelineStageCoverage>} */
+  const stages = /** @type {Record<PipelineStageKey, PipelineStageCoverage>} */ ({});
   let requiredStages = 0;
   let coveredStages = 0;
 
@@ -181,6 +185,7 @@ export function compareFunnelCoverage(input) {
     const required = finiteNumber(input.requiredFunnel[key], 'required_' + key, { min: 0, max: 1_000_000, integer: true });
     const available = finiteNumber(input.currentPipeline[key], 'current_' + key, { min: 0, max: 1_000_000, integer: true });
     const missing = Math.max(0, required - available);
+    /** @type {PipelineStageCoverage['status']} */
     const status = required === 0 ? 'not_required' : missing === 0 ? 'covered' : 'gap';
     const coveragePercent = required === 0 ? 100 : Math.round((available / required) * 1000) / 10;
 

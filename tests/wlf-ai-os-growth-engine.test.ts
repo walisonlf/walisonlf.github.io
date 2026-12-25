@@ -275,5 +275,5 @@ test('growth engine: rejects malformed aggregate funnel counts', () => {
   };
   assert.throws(() => compareFunnelCoverage({ ...valid, currentPipeline: { ...valid.currentPipeline, proposals: 1.5 } }));
   assert.throws(() => compareFunnelCoverage({ ...valid, requiredFunnel: { ...valid.requiredFunnel, leads: -1 } }));
-  assert.throws(() => compareFunnelCoverage({ ...valid, currentPipeline: { ...valid.currentPipeline, customerNames: [] } }));
+  assert.throws(() => compareFunnelCoverage({ ...valid, currentPipeline: { ...valid.currentPipeline, customerNames: [] } as never }));
 });
