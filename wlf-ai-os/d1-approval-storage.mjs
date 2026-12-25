@@ -51,24 +51,6 @@ const AUDIT_INSERT_IF_PENDING_SQL = `
   )
 `;
 
-const TASK_UPDATE_SQL = `
-  UPDATE wlf_ai_tasks
-  SET state = ?, approval_status = ?
-  WHERE task_id = ?
-    AND state = 'WAITING_APPROVAL'
-    AND approval_status = 'pending'
-    AND requires_approval = 1
-    AND expires_at > ?
-    AND EXISTS (
-      SELECT 1 FROM wlf_ai_approvals
-      WHERE approval_id = ? AND task_id = ? AND decision = ? AND actor = 'owner'
-    )
-    AND EXISTS (
-      SELECT 1 FROM wlf_ai_audit_events
-      WHERE task_id = ? AND event = ? AND actor = ?
-        AND decision = ? AND reason_code = ? AND occurred_at = ?
-    )
-`;
 
 const AUDIT_HEAD_SELECT_SQL = `
   SELECT head_hash, version
@@ -195,8 +177,8 @@ export function createD1ApprovalStorage(db, {
             auditSnapshot.headHash,
             cryptoApi,
           );
-          // Append the immutable approval event before changing task state.
-          // Migration 0004 requires the matching event to exist for every transition.
+          // The accepted audit event drives the task-state projection via
+          // migration 0004's AFTER INSERT trigger, in this same D1 transaction.
           const statements = [
             db.prepare(APPROVAL_INSERT_SQL).bind(
               approvalId,
@@ -222,21 +204,6 @@ export function createD1ApprovalStorage(db, {
               task.taskId,
               plan.audit.decision,
               task.taskId,
-              occurredAt,
-            ),
-            db.prepare(TASK_UPDATE_SQL).bind(
-              plan.state,
-              plan.approvalStatus,
-              task.taskId,
-              occurredAt,
-              approvalId,
-              task.taskId,
-              plan.audit.decision,
-              task.taskId,
-              plan.audit.event,
-              plan.audit.actor,
-              plan.audit.decision,
-              plan.audit.reasonCode,
               occurredAt,
             ),
           ];
