@@ -12,7 +12,7 @@ O módulo wlf-ai-os/growth-engine.mjs fornece cinco operações puras:
 4. simulateOperatingCash: estima o saldo operacional, a reserva de caixa para tributos, o ponto de equilíbrio e a receita necessária para cobrir uma retirada-alvo com taxas informadas pelo proprietário.
 5. compareFunnelCoverage: compara contagens agregadas atuais de leads, qualificados e propostas com o volume exigido pelo plano, sem somar etapas ou converter notas em probabilidades.
 
-O protocolo roteia build_revenue_plan, forecast_recurring_revenue e simulate_operating_cash para Finance; prioritize_sales_opportunity vai para Sales. São cálculos e preparação interna; não existe integração externa ou efeito comercial.
+O protocolo roteia build_revenue_plan, forecast_recurring_revenue, simulate_operating_cash e compare_sales_funnel_coverage para Finance; prioritize_sales_opportunity vai para Sales. São cálculos e preparação interna; não existe integração externa ou efeito comercial.
 
 ## Painel privado de crescimento
 

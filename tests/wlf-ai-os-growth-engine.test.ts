@@ -219,6 +219,11 @@ test('growth engine: Neuralese routes revenue planning to Finance and sales tria
     idempotencyKey: 'finance:mrr-forecast:monthly:0001',
     payloadRef: 'wlf://finance/mrr-forecasts/monthly',
   }, { now, idempotencyKeys: new Set() });
+  const coverage = planTask({
+    action: 'compare_sales_funnel_coverage',
+    idempotencyKey: 'finance:sales-funnel-coverage:monthly:0001',
+    payloadRef: 'wlf://finance/funnel-coverage/monthly',
+  }, { now, idempotencyKeys: new Set() });
   const sales = planTask({
     action: 'prioritize_sales_opportunity',
     idempotencyKey: 'sales:opportunity-score:0001',
@@ -232,6 +237,9 @@ test('growth engine: Neuralese routes revenue planning to Finance and sales tria
   assert.equal(operating.executionStarted, false);
   assert.equal(forecast.state, 'READY_AUTOMATIC');
   assert.equal(forecast.agent, 'finance');
+  assert.equal(coverage.state, 'READY_AUTOMATIC');
+  assert.equal(coverage.agent, 'finance');
+  assert.equal(coverage.executionStarted, false);
   assert.equal(sales.state, 'READY_AUTOMATIC');
   assert.equal(sales.agent, 'sales');
   assert.equal(revenue.executionStarted, false);

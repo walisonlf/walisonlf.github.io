@@ -22,6 +22,7 @@ export const ACTION_POLICIES = Object.freeze({
   build_revenue_plan: { minimumRisk: 'R0', requiresApproval: false, evidenceMinimum: 0, automatic: true },
   forecast_recurring_revenue: { minimumRisk: 'R0', requiresApproval: false, evidenceMinimum: 0, automatic: true },
   simulate_operating_cash: { minimumRisk: 'R0', requiresApproval: false, evidenceMinimum: 0, automatic: true },
+  compare_sales_funnel_coverage: { minimumRisk: 'R0', requiresApproval: false, evidenceMinimum: 0, automatic: true },
   prioritize_sales_opportunity: { minimumRisk: 'R1', requiresApproval: false, evidenceMinimum: 0, automatic: true },
   publish_content: { minimumRisk: 'R2', requiresApproval: true, evidenceMinimum: 1, automatic: false },
   send_customer_message: { minimumRisk: 'R2', requiresApproval: true, evidenceMinimum: 1, automatic: false },

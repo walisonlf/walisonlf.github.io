@@ -32,7 +32,7 @@ O envelope não aceita campos adicionais. Dados de clientes, CPF/CNPJ, XML, SPED
 5. Atendimento — prepara checklists e organiza etapas de onboarding.
 6. Marketing — prepara conteúdo, calendário e sugestões de SEO.
 7. Produto — propõe melhorias e executa testes em ambientes isolados.
-8. Financeiro — consolida indicadores; não movimenta dinheiro.
+8. Financeiro — planeja metas, compara a cobertura agregada do funil e projeta MRR; não movimenta dinheiro.
 9. Auditoria — verifica evidências, políticas e riscos; pode bloquear, mas não aprovar.
 
 Os oito agentes especializados são módulos, não oito contas ou assinaturas de IA.
@@ -139,3 +139,8 @@ O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, t
 6. Manter WLF-Learn em modo de prontidão até reunir ao menos 60 exemplos revisados, três categorias e dez exemplos por categoria; qualquer modelo futuro será offline e em modo sombra.
 
 **Critério de conclusão desta etapa:** código validado e arquitetura pronta para um preview protegido. Isso não equivale a produção nem autoriza merge, deploy, provisionamento de banco, DNS ou execução de tarefas.
+
+
+### Roteamento comercial-financeiro adicional
+
+A ação WLF-NX `compare_sales_funnel_coverage` é classificada como R0 e encaminhada ao agente Financeiro. Ela compara somente quantidades agregadas informadas pelo responsável com as quantidades exigidas pelo plano de receita. A ação prepara um plano determinístico (`READY_AUTOMATIC`), mas `executionStarted` permanece `false`; não há executor nem efeito externo. A triagem individual do Comercial continua separada e não define probabilidade de fechamento.
