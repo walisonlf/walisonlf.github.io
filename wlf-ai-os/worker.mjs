@@ -62,7 +62,7 @@ function databaseNotProvisioned() {
 function sameOriginMutation(request, url) {
   const origin = request.headers.get('origin');
   const fetchSite = request.headers.get('sec-fetch-site');
-  return (origin === null || origin === url.origin)
+  return origin === url.origin
     && (fetchSite === null || fetchSite === 'same-origin' || fetchSite === 'none');
 }
 
