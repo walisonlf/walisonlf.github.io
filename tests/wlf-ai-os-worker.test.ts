@@ -739,3 +739,34 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
   assert.match(body, /READY_AUTOMATIC/);
   assert.match(body, /"executionStarted":false/);
 });
+
+
+testCase('legacy Neuralese task projection authenticates before reading the optional D1 binding', async () => {
+  let reads = 0;
+  const DB = { async batch() { reads += 1; return []; } };
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/neuralese/tasks'),
+    { ...ownerEnv(), DB },
+    {},
+  );
+  assert.equal(response.status, 401);
+  assert.equal(reads, 0);
+  assert.equal((await response.json()).error, 'owner_access_required');
+});
+
+testCase('legacy Neuralese task projection remains fail-closed when D1 is not configured', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/neuralese/tasks'),
+    ownerEnv(),
+    ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.version, 'WLF-NEURALESE-VIEW/1');
+  assert.equal(body.status, 'unavailable');
+  assert.equal(body.readOnly, true);
+  assert.equal(body.executionStarted, false);
+  assert.equal(body.taskCount, null);
+  assert.deepEqual(body.tasks, []);
+  assert.equal(body.reason, 'd1_binding_not_configured');
+});
