@@ -35,7 +35,12 @@ export const ACTION_POLICIES = Object.freeze({
   change_credentials_or_permissions: { minimumRisk: 'R3', requiresApproval: true, evidenceMinimum: 1, automatic: false },
 });
 
+function hasOwn(record, key) {
+  return Object.prototype.hasOwnProperty.call(record, key);
+}
+
 export function getActionPolicy(action) {
+  if (typeof action !== 'string' || !hasOwn(ACTION_POLICIES, action)) return null;
   return ACTION_POLICIES[action] ?? null;
 }
 
@@ -57,8 +62,15 @@ export function decideExecution(options) {
   const policy = getActionPolicy(action);
   if (!policy) return { decision: 'BLOCK', reason: 'unknown_action_fail_closed' };
 
+  if (!hasOwn(RISK_SCORE, policy.minimumRisk)) {
+    return { decision: 'BLOCK', reason: 'invalid_policy_risk_fail_closed' };
+  }
   const minimum = RISK_SCORE[policy.minimumRisk];
-  const declared = declaredRisk === undefined ? minimum : RISK_SCORE[declaredRisk];
+  const declared = declaredRisk === undefined
+    ? minimum
+    : (typeof declaredRisk === 'string' && hasOwn(RISK_SCORE, declaredRisk)
+      ? RISK_SCORE[declaredRisk]
+      : undefined);
   if (declared === undefined || declared < minimum) {
     return { decision: 'BLOCK', reason: 'risk_cannot_be_downgraded' };
   }
