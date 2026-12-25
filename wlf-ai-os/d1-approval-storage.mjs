@@ -50,13 +50,34 @@ const AUDIT_INSERT_IF_UPDATED_SQL = `
     reason_code, occurred_at, previous_hash, record_hash
   )
   SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-  WHERE changes() = 1
+  WHERE EXISTS (
+    SELECT 1 FROM wlf_ai_approvals
+    WHERE approval_id = ? AND task_id = ?
+  )
+  AND EXISTS (
+    SELECT 1 FROM wlf_ai_tasks
+    WHERE task_id = ? AND state = ? AND approval_status = ?
+  )
 `;
 
 const AUDIT_HEAD_SELECT_SQL = `
   SELECT head_hash, version
   FROM wlf_ai_audit_chain_head
   WHERE singleton = 1
+  LIMIT 1
+`;
+
+const APPROVAL_CONFIRM_SQL = `
+  SELECT approval_id AS approvalId, decision, actor
+  FROM wlf_ai_approvals
+  WHERE task_id = ? AND approval_id = ?
+  LIMIT 1
+`;
+
+const AUDIT_CONFIRM_SQL = `
+  SELECT event_id AS eventId, event, decision, record_hash AS recordHash
+  FROM wlf_ai_audit_events
+  WHERE event_id = ? AND task_id = ?
   LIMIT 1
 `;
 
@@ -192,6 +213,11 @@ export function createD1ApprovalStorage(db, {
               auditRecord.occurredAt,
               auditRecord.previousHash,
               auditRecord.recordHash,
+              approvalId,
+              task.taskId,
+              task.taskId,
+              plan.state,
+              plan.approvalStatus,
             ),
           ];
 
@@ -201,8 +227,26 @@ export function createD1ApprovalStorage(db, {
             throw new Error('d1_approval_batch_not_successful');
           }
 
-          const changes = results.map((result) => Number(result.meta?.changes));
-          if (changes.every((count) => count === 1)) {
+          const [persistedTask, persistedApproval, persistedAudit] = await Promise.all([
+            db.prepare(TASK_SELECT_SQL).bind(task.taskId).first(),
+            db.prepare(APPROVAL_CONFIRM_SQL).bind(task.taskId, approvalId).first(),
+            db.prepare(AUDIT_CONFIRM_SQL).bind(auditRecord.eventId, task.taskId).first(),
+          ]);
+
+          const applied = isRecord(persistedTask)
+            && persistedTask.state === plan.state
+            && persistedTask.approvalStatus === plan.approvalStatus
+            && isRecord(persistedApproval)
+            && persistedApproval.approvalId === approvalId
+            && persistedApproval.decision === plan.audit.decision
+            && persistedApproval.actor === 'owner'
+            && isRecord(persistedAudit)
+            && persistedAudit.eventId === auditRecord.eventId
+            && persistedAudit.event === plan.audit.event
+            && persistedAudit.decision === plan.audit.decision
+            && persistedAudit.recordHash === auditRecord.recordHash;
+
+          if (applied) {
             return Object.freeze({
               state: plan.state,
               approvalStatus: plan.approvalStatus,
