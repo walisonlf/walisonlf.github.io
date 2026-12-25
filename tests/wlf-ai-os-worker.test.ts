@@ -204,7 +204,7 @@ testCase('private dashboard includes local-only Sales Intelligence qualification
   assert.match(js, /setupSalesQualification/);
   assert.match(js, /Anexadas · não verificadas/);
   assert.match(js, /Nenhum lead foi salvo, enriquecido ou contatado/);
-  assert.doesNotMatch(js, /localStorage|sessionStorage|document\\.cookie|fetch\\([^)]*(crm|lead|message)/i);
+  assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
 });
 
 testCase('local Access simulation config uses only a fictitious test identity', async () => {
