@@ -1,6 +1,6 @@
 # WLF AI OS — fila transacional e adaptadores D1
 
-**Estado:** fila de tarefas e adaptador D1 implementados; adaptador de aprovação transacional implementado com binding simulado. Nenhuma infraestrutura foi provisionada, nenhum Worker conectado e nenhum dado operacional real foi armazenado.
+**Estado:** fila de tarefas e adaptadores D1 implementados; contratos de aplicação cobertos por bindings simulados e migrações/constraints executados no SQLite local via Wrangler. Nenhuma infraestrutura remota foi provisionada, nenhum Worker conectado e nenhum dado operacional real foi armazenado.
 
 ## Fila de tarefas
 
@@ -27,7 +27,7 @@ A restrição `UNIQUE(task_id)` em aprovações e a atualização condicional ga
 - `0001_wlf_ai_os_queue.sql`: metadados da fila, cabeça e eventos append-only de auditoria.
 - `0002_wlf_ai_os_approvals.sql`: registro único de aprovação por tarefa, com chave estrangeira e triggers de imutabilidade.
 
-As migrações devem ser aplicadas e testadas em SQLite/D1 local, nunca diretamente na conta real durante esta fase.
+As migrações são verificadas pelo comando `npm run wlf-ai-os:d1:local:smoke`, que usa Wrangler D1 local com diretório temporário isolado e testa criação de tabelas, fluxo de aprovação, avanço da cadeia, rejeição de cabeça desatualizada e imutabilidade. O smoke não usa autenticação Cloudflare nem toca em banco remoto. As migrações devem ser testadas localmente, nunca diretamente na conta real durante esta fase.
 
 ## Limites e privacidade
 
