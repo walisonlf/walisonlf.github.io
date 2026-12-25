@@ -48,6 +48,7 @@ jobs:
         run: npm run tabelas:verificar
 
       - name: Verificar sintaxe do smoke de privacidade
+        run: node --check tests/worker-privacy-smoke.mjs
 
       - name: Publicar Worker
         run: npx --yes wrangler@4 deploy --config wrangler.toml
@@ -56,6 +57,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Verificar bloqueio seguro do Worker e interface pública
+        run: node tests/worker-privacy-smoke.mjs
         env:
           ASSISTANT_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev
           ASSISTANT_PAGE: https://wlfsolucoesfiscais.online/ferramentas/assistente-fiscal
