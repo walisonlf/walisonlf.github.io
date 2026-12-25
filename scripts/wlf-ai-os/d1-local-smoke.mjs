@@ -82,8 +82,8 @@ try {
     'approval_granted', '${now}'
   )`);
 
-  // The approval event is appended before the state change. Migration 0004
-  // requires both records to exist in the same atomic transaction.
+  // The approval event triggers the guarded READY/approved projection in the
+  // same SQLite transaction. No second UPDATE is issued by application code.
   execute(`INSERT INTO wlf_ai_audit_events (
     event_id, protocol, task_id, event, actor, decision, reason_code,
     occurred_at, previous_hash, record_hash
@@ -93,11 +93,10 @@ try {
     '${now}', '${hashA}', '${hashB}'
   )`);
 
-  execute(`UPDATE wlf_ai_tasks SET state = 'READY', approval_status = 'approved'
-    WHERE task_id = '${taskId}' AND state = 'WAITING_APPROVAL'`);
 
   // A low-risk task is permitted to transition only with its TASK.PLANNED
-  // record followed by EXECUTION.STARTED in the immutable audit chain.
+  // record followed by EXECUTION.STARTED in the immutable audit chain. The
+  // AFTER INSERT trigger applies RUNNING and terminal states atomically.
   execute(`INSERT INTO wlf_ai_tasks (
     task_id, action, agent, risk, state, requires_approval, approval_status,
     idempotency_key, payload_ref, evidence_json, created_at, expires_at
@@ -124,8 +123,6 @@ try {
     '${now}', '${hashC}', '${hashD}'
   )`);
 
-  execute(`UPDATE wlf_ai_tasks SET state = 'RUNNING'
-    WHERE task_id = '${taskId3}' AND state = 'READY'`);
 
   execute(`INSERT INTO wlf_ai_audit_events (
     event_id, protocol, task_id, event, actor, decision, reason_code,
@@ -136,8 +133,6 @@ try {
     '${now}', '${hashD}', '${hashE}'
   )`);
 
-  execute(`UPDATE wlf_ai_tasks SET state = 'SUCCEEDED'
-    WHERE task_id = '${taskId3}' AND state = 'RUNNING'`);
 
   const verification = execute(`SELECT 'WLF_D1_MIGRATIONS_OK' AS marker
     WHERE (SELECT version FROM wlf_ai_audit_chain_head WHERE singleton = 1) = 5
