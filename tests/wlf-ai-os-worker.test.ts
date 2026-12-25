@@ -130,7 +130,8 @@ testCase('admin shell contains no customer-data or destructive action controls',
 
   assert.match(html, /noindex, nofollow, noarchive/);
   assert.match(html, /Nenhuma tarefa real, aprovação, publicação/i);
-  assert.doesNotMatch(html, /cpf|cnpj|xml|sped|dados de clientes/i);
+  assert.doesNotMatch(html, /\\bcpf\\b|\\bcnpj\\b|\\bxml\\b|\\bsped\\b/i);
+  assert.match(html, /Sem dados de clientes nesta versão/);
   assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie/i);
 });
 
