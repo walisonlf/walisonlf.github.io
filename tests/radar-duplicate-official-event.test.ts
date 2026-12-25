@@ -27,4 +27,5 @@ test('comunicado RFB de 24/12 fica no arquivo histórico, não duplica o item p�
   const record = state.itens?.[duplicateId];
   assert.ok(record, 'a URL arquivada deve permanecer no índice de deduplicação');
   assert.match(record.url, /gov\.br\/receitafederal/);
+  assert.equal(record.arquivo, 'radar/arquivo/noticias/' + duplicateId + '.md');
 });
