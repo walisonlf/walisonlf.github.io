@@ -4,39 +4,71 @@ import { enqueueTask } from '../wlf-ai-os/queue.mjs';
 import { createD1QueueStorage } from '../wlf-ai-os/d1-queue-storage.mjs';
 import { verifyAuditChain } from '../wlf-ai-os/audit.mjs';
 
+type SqlValue = string | number | null;
+
+type FakeTask = {
+  taskId: string;
+  action: string;
+  agent: string;
+  risk: string;
+  state: string;
+  requiresApproval: number;
+  approvalStatus: string;
+  idempotencyKey: string;
+  payloadRef: string;
+  evidence: unknown[];
+  createdAt: string;
+  expiresAt: string;
+};
+
+type FakeAuditRecord = {
+  protocol: string;
+  eventId: string;
+  taskId: string;
+  event: string;
+  actor: string;
+  decision: string;
+  reasonCode: string;
+  occurredAt: string;
+  previousHash: string | null;
+  recordHash: string;
+};
+
 class FakeD1Statement {
-  constructor(db, sql, values = []) {
+  db: FakeD1Database;
+  sql: string;
+  values: SqlValue[];
+
+  constructor(db: FakeD1Database, sql: string, values: SqlValue[] = []) {
     this.db = db;
     this.sql = sql;
     this.values = values;
   }
 
-  bind(...values) {
+  bind(...values: SqlValue[]): FakeD1Statement {
     return new FakeD1Statement(this.db, this.sql, values);
   }
 
-  first() {
+  first(): Promise<Record<string, unknown> | null> {
     return this.db.first(this);
   }
 }
 
 class FakeD1Database {
-  constructor() {
-    this.tasks = new Map();
-    this.auditRecords = [];
-    this.headHash = null;
-    this.version = 0;
-    this.failAudit = false;
-    this.batchTail = Promise.resolve();
+  tasks: Map<string, FakeTask> = new Map();
+  auditRecords: FakeAuditRecord[] = [];
+  headHash: string | null = null;
+  version = 0;
+  failAudit = false;
+  batchTail: Promise<void> = Promise.resolve();
+
+  prepare(sql: string): FakeD1Statement {
+    return new FakeD1Statement(this, sql);
   }
 
-  prepare(sql) {
-    return new FakeD1Statement(this, sql, []);
-  }
-
-  async first(statement) {
+  async first(statement: FakeD1Statement): Promise<Record<string, unknown> | null> {
     if (statement.sql.includes('FROM wlf_ai_tasks')) {
-      const [idempotencyKey] = statement.values;
+      const idempotencyKey = String(statement.values[0]);
       const task = this.tasks.get(idempotencyKey);
       return task ? { task_id: task.taskId } : null;
     }
@@ -46,10 +78,10 @@ class FakeD1Database {
     throw new Error('unexpected_fake_select');
   }
 
-  async batch(statements) {
+  async batch(statements: FakeD1Statement[]): Promise<Array<{ success: boolean; meta: { changes: number } }>> {
     const previous = this.batchTail;
-    let release;
-    this.batchTail = new Promise((resolve) => { release = resolve; });
+    let release: () => void = () => {};
+    this.batchTail = new Promise<void>((resolve) => { release = resolve; });
     await previous;
 
     const taskSnapshot = new Map(this.tasks);
@@ -60,13 +92,17 @@ class FakeD1Database {
     try {
       for (const statement of statements) {
         if (statement.sql.includes('INSERT INTO wlf_ai_tasks')) {
-          const [taskId, action, agent, risk, state, requiresApproval,
-            approvalStatus, idempotencyKey, payloadRef, evidenceJson,
-            createdAt, expiresAt] = statement.values;
+          const [
+            taskId, action, agent, risk, state, requiresApproval, approvalStatus,
+            idempotencyKey, payloadRef, evidenceJson, createdAt, expiresAt,
+          ] = statement.values as [
+            string, string, string, string, string, number, string,
+            string, string, string, string, string
+          ];
           if (this.tasks.has(idempotencyKey)) throw new Error('UNIQUE constraint failed');
           this.tasks.set(idempotencyKey, {
             taskId, action, agent, risk, state, requiresApproval, approvalStatus,
-            idempotencyKey, payloadRef, evidence: JSON.parse(evidenceJson),
+            idempotencyKey, payloadRef, evidence: JSON.parse(evidenceJson) as unknown[],
             createdAt, expiresAt,
           });
           continue;
@@ -74,10 +110,15 @@ class FakeD1Database {
 
         if (statement.sql.includes('INSERT INTO wlf_ai_audit_events')) {
           if (this.failAudit) throw new Error('simulated_audit_insert_failure');
-          const [eventId, protocol, taskId, event, actor, decision,
-            reasonCode, occurredAt, previousHash, recordHash] = statement.values;
+          const [
+            eventId, protocol, taskId, event, actor, decision,
+            reasonCode, occurredAt, previousHash, recordHash,
+          ] = statement.values as [
+            string, string, string, string, string, string,
+            string, string, string | null, string
+          ];
           if (previousHash !== this.headHash) throw new Error('wlf_audit_chain_head_conflict');
-          const record = {
+          const record: FakeAuditRecord = {
             protocol, eventId, taskId, event, actor, decision,
             reasonCode, occurredAt, previousHash, recordHash,
           };
@@ -103,7 +144,7 @@ class FakeD1Database {
   }
 }
 
-function makeTask(key, overrides = {}) {
+function makeTask(key: string, overrides: Record<string, unknown> = {}) {
   return {
     action: 'collect_public_sources',
     idempotencyKey: key,
