@@ -1,6 +1,6 @@
 # ADR 0010 — Interpretador determinístico de eventos Neuralese
 
-- **Status:** Proposta implementada em branch; depende de CI aprovada e merge.
+- **Status:** Aceita; implementada e integrada à `main` pela PR #335 (merge squash `67809952179644a51dbae9add86aec10ea3b1d5a`).
 - **Data:** 2026-12-25
 - **Escopo:** interpretação read-only de eventos WLF-AUDIT em snapshots por tarefa.
 

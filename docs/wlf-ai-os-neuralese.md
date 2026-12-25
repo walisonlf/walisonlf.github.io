@@ -200,3 +200,14 @@ O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a
 - O snapshot distingue a resposta da requisição atual, integrações declaradas e estados de execução/auditoria que não são observados.
 - O estado global não usa `healthy`; permanece parcial quando as dependências remotas e os processos não são monitorados.
 - Nenhum D1 remoto, executor, agente, provedor de IA, Access, DNS ou integração externa foi provisionado ou ativado.
+
+## Atualização de estado — NEURALESE/1 e interpretador de histórico (25/12/2026)
+
+- A PR #334 integrou à `main` a linguagem declarativa `NEURALESE/1`, com parser estrito, AST imutável e compilação para o planejador WLF-NX. O compilador não executa tarefas.
+- A PR #335 integrou `interpretNeuraleseHistory(records)`, interpretador read-only que valida a cadeia SHA-256 WLF-AUDIT, aplica transições determinísticas, verifica atores autorizados e monotonicidade temporal por tarefa e retorna snapshots imutáveis.
+- Aprovação e rejeição exigem evento do ator humano `owner`; eventos `EXECUTION.*` são apenas observações de registros existentes, e não comandos que iniciam execução.
+- Alertas de auditoria movem a tarefa para `REVIEW_REQUIRED`; histórico adulterado, transição inválida, ator não autorizado ou regressão temporal invalida a interpretação inteira, sem snapshots parciais.
+- A CI da PR #334 passou no run [#51854509672](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51854509672); a CI da PR #335 passou no run [#51855345107](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51855345107).
+- Nenhum executor, agente, D1 remoto, Worker administrativo, Access, DNS, secret ou integração externa foi ativado. Os testes D1 continuam locais e isolados.
+
+**Próximo gate:** estudar uma leitura autenticada e estritamente read-only dos snapshots persistidos, apenas após revisão separada de Access e D1 remoto. Isso não autoriza provisionamento, publicação de Worker ou execução de ações.
