@@ -25,7 +25,7 @@ test('public smoke: bounds concurrent work and preserves input order', async () 
 
 test('public smoke: retries transient HTTP statuses and succeeds on a later attempt', async () => {
   const statuses = [503, 502, 200];
-  const delays = [];
+  const delays: number[] = [];
   let calls = 0;
 
   const response = await fetchWithRetry(
@@ -35,7 +35,7 @@ test('public smoke: retries transient HTTP statuses and succeeds on a later atte
       fetchImpl: async () => new Response('ok', { status: statuses[calls++] }),
       attempts: 3,
       baseDelayMs: 250,
-      sleep: async (ms) => { delays.push(ms); },
+      sleep: async (ms: number) => { delays.push(ms); },
     },
   );
 
@@ -46,7 +46,7 @@ test('public smoke: retries transient HTTP statuses and succeeds on a later atte
 
 test('public smoke: does not retry permanent HTTP failures', async () => {
   let calls = 0;
-  const delays = [];
+  const delays: number[] = [];
 
   const response = await fetchWithRetry(
     'https://site.example.test/missing',
@@ -57,7 +57,7 @@ test('public smoke: does not retry permanent HTTP failures', async () => {
         return new Response('missing', { status: 404 });
       },
       attempts: 4,
-      sleep: async (ms) => { delays.push(ms); },
+      sleep: async (ms: number) => { delays.push(ms); },
     },
   );
 
@@ -72,15 +72,15 @@ test('public smoke: retries a transient network error with fresh request options
 
   const response = await fetchWithRetry(
     'https://site.example.test/',
-    () => ({ attempt: ++optionBuilds }),
+    () => ({ headers: { 'x-attempt': String(++optionBuilds) } }),
     {
-      fetchImpl: async (_url, options) => {
+      fetchImpl: async (_url: RequestInfo | URL, options?: RequestInit) => {
         calls += 1;
-        if (options.attempt === 1) throw new Error('temporary network error');
+        if (new Headers(options?.headers).get('x-attempt') === '1') throw new Error('temporary network error');
         return new Response('ok', { status: 200 });
       },
       attempts: 2,
-      sleep: async () => {},
+      sleep: async (_ms: number) => {},
     },
   );
 
