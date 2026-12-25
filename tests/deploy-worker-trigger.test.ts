@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+
+test('fiscal Worker deployment watches runtime inputs, not repository metadata or tests', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/deploy-worker.yml', import.meta.url), 'utf8');
+  const match = workflow.match(/^    paths:\n((?:^      - .+\n)+)/m);
+  assert.ok(match, 'push path filter must remain explicit');
+
+  const paths = [...match[1].matchAll(/^      - "([^"]+)"$/gm)].map((item) => item[1]);
+  assert.deepEqual(paths, [
+    'ia-proxy/**',
+    'src/lib/nfe-xml.ts',
+    'package-lock.json',
+    'wrangler.toml',
+  ]);
+  assert.ok(!paths.includes('package.json'));
+  assert.ok(!paths.includes('.github/workflows/deploy-worker.yml'));
+});
