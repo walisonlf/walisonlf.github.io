@@ -243,6 +243,28 @@ test('D1 approval: owner decision updates task and appends audit atomically', as
   assert.equal(verifyAuditChain(db.auditRecords).valid, true);
 });
 
+test('D1 approval: allows owner decision for an action escalated to R2', async () => {
+  const db = new FakeD1ApprovalDatabase();
+  db.addTask(TASK_A, {
+    action: 'prepare_proposal',
+    risk: 'R2',
+    evidenceCount: 0,
+  });
+  const storage = createD1ApprovalStorage(db);
+  const result = await storage.decideTask(
+    { taskId: TASK_A, decision: 'approve' },
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'READY');
+  assert.equal(result.approvalStatus, 'approved');
+  assert.equal(result.executionStarted, false);
+  assert.equal(db.approvals.size, 1);
+  assert.equal(db.auditRecords[0]?.event, 'APPROVAL.GRANTED');
+  assert.equal(verifyAuditChain(db.auditRecords).valid, true);
+});
+
 test('D1 approval: rejects a persisted task below the action evidence minimum', async () => {
   const db = new FakeD1ApprovalDatabase();
   db.addTask(TASK_A, { evidenceCount: 0 });

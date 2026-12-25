@@ -14,7 +14,7 @@ A inclusão da tarefa e o primeiro evento de auditoria ocorrem em um único `db.
 
 1. valida a entrada e confirma a identidade pelo `ctx.access` e pelo e-mail do proprietário configurado no servidor, antes de consultar a tarefa;
 2. carrega somente metadados mínimos da tarefa, sem payload ou documentos;
-3. permite apenas tarefa R2/R3 pendente, não expirada e com política explícita de aprovação; reconta as evidências persistidas e exige o mínimo da política (máximo de 10 referências);
+3. permite apenas tarefa R2/R3 pendente e não expirada, com ação conhecida e política válida; a aprovação é exigida tanto quando a política-base determina isso quanto quando o risco declarado é elevado para R2/R3; reconta as evidências persistidas e exige o mínimo da política (máximo de 10 referências);
 4. insere uma única decisão imutável em `wlf_ai_approvals`;
 5. aplica compare-and-set no estado da tarefa;
 6. acrescenta `APPROVAL.GRANTED` ou `APPROVAL.REJECTED` na cadeia SHA-256 somente quando a transição da tarefa ocorreu;

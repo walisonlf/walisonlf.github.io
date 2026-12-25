@@ -25,7 +25,7 @@ Para o preview WLF, a opção preferida é proteger **um único Worker**. No pai
 
 - O browser envia somente `taskId` e decisão (`approve` ou `reject`). Não escolhe ator, aprovador, papel ou risco.
 - A identidade é validada antes da consulta de metadados da tarefa.
-- Só tarefas pendentes, não expiradas e R2/R3 com política explícita podem transicionar.
+- Só tarefas pendentes e não expiradas, R2/R3, com ação conhecida e política válida podem transicionar. A aprovação humana é exigida quando a política-base da ação exige aprovação ou quando o risco declarado é elevado para R2/R3, mesmo que a ação seja normalmente automática.
 - Antes de planejar a transição, o adaptador lê `json_array_length(evidence_json)` diretamente do D1 e compara a quantidade persistida com `evidenceMinimum` da política. Registros com JSON inválido, contagem fora do intervalo ou evidência insuficiente falham fechados; o browser não fornece nem escolhe essa contagem.
 - `wlf_ai_approvals.task_id` é UNIQUE: existe no máximo uma decisão por tarefa.
 - A decisão, o compare-and-set do estado e o evento de auditoria são gravados em um único D1 batch.
@@ -53,6 +53,7 @@ Este incremento não configura Zero Trust, não cria aplicação Access, não de
 - Ausência de `ctx.access`, falha em `getIdentity`, e-mail diferente e configuração ausente.
 - Tentativa de forjar `approvedBy`, `actor` ou campos adicionais no corpo.
 - Tarefa expirada, já decidida, em estado diferente, risco inválido ou ação sem política.
+- Ação normalmente automática com risco elevado R2/R3: deve permanecer pendente de aprovação e aceitar decisão do proprietário; a política-base não pode bloquear essa decisão apenas por ter `requiresApproval=false`.
 - Contagem de evidências persistidas abaixo do mínimo da política, fora do intervalo permitido ou JSON inválido.
 - Duas decisões concorrentes para a mesma tarefa, com somente uma transição vencedora.
 - Atualização da tarefa, decisão e evento de auditoria na mesma transação.

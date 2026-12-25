@@ -57,7 +57,10 @@ export function planAuthorizedApprovalTransition(input, principal, { now = Date.
 
   const policy = getActionPolicy(task.action);
   const minimumRisk = policy ? RISK_SCORE[policy.minimumRisk] : undefined;
-  if (!policy || minimumRisk === undefined || !policy.requiresApproval
+  const riskRequiresApproval = policy
+    ? policy.requiresApproval || RISK_SCORE[task.risk] >= RISK_SCORE.R2
+    : false;
+  if (!policy || minimumRisk === undefined || !riskRequiresApproval
     || RISK_SCORE[task.risk] < minimumRisk) {
     return blocked('invalid_task_input');
   }

@@ -99,7 +99,7 @@ test('approval: only pending R2/R3 actions with an approval policy can transitio
     pendingTask({ approvalStatus: 'approved' }),
     pendingTask({ requiresApproval: false }),
     pendingTask({ risk: 'R1' }),
-    pendingTask({ action: 'collect_public_sources' }),
+    pendingTask({ action: 'unknown_action' }),
   ];
   for (const task of invalidCases) {
     const result = await planApprovalTransition(
@@ -109,6 +109,27 @@ test('approval: only pending R2/R3 actions with an approval policy can transitio
     );
     assert.equal(result.state, 'BLOCKED');
   }
+});
+
+test('approval: elevated R2 risk on a normally automatic action still requires owner approval', async () => {
+  const result = await planApprovalTransition(
+    {
+      task: pendingTask({
+        action: 'prepare_proposal',
+        risk: 'R2',
+        evidenceCount: 0,
+      }),
+      decision: 'approve',
+    },
+    accessAs(OWNER_EMAIL),
+    { ownerEmail: OWNER_EMAIL, now: NOW },
+  );
+
+  assert.equal(result.state, 'READY');
+  assert.equal(result.approvalStatus, 'approved');
+  assert.equal(result.audit.event, 'APPROVAL.GRANTED');
+  assert.equal(result.audit.actor, 'owner');
+  assert.equal(result.executionStarted, false);
 });
 
 test('approval: revalidates the persisted minimum evidence count', async () => {
