@@ -25,6 +25,21 @@ const STATUS_BLOQUEADOS = new Set([
   'superada',
   'revogada',
 ]);
+/**
+ * Resumos-placeholder não são conteúdo editorial. A origem oficial localizada
+ * permanece registrada, mas o item precisa aguardar enriquecimento ou revisão
+ * humana antes de entrar no Radar público.
+ */
+function resumoSemConteudoInformativo(valor) {
+  const resumo = String(valor ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+  return (
+    /^publicacao oficial\b.*\bintitulad[ao]\b/i.test(resumo) ||
+    /^a fonte nao forneceu resumo textual\b/i.test(resumo)
+  );
+}
 
 /** Extrai os campos brutos do frontmatter (valores JSON em uma linha). */
 export function parseCamposNoticia(texto) {
@@ -116,6 +131,9 @@ function avaliarItem(item, { fontesPorId, existentes, agora }) {
   // Conteúdo mínimo e classificação válida.
   if (!String(campos.titulo ?? '').trim()) falhar('sem título');
   if (!String(campos.resumo ?? '').trim()) falhar('sem resumo');
+  else if (resumoSemConteudoInformativo(campos.resumo)) {
+    falhar('resumo genérico sem conteúdo informativo');
+  }
   if (!CATEGORIAS.includes(campos.categoria)) falhar(`categoria inválida (${campos.categoria})`);
   if (!RELEVANCIAS.includes(campos.relevancia)) falhar(`relevância inválida (${campos.relevancia})`);
 
