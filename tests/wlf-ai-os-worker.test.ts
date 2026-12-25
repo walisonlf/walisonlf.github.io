@@ -99,11 +99,12 @@ testCase('agents API exposes the deterministic registry without execution or app
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.agents.length, 9);
-  assert.ok(body.agents.some((agent) => agent.id === 'central'));
-  assert.ok(body.agents.some((agent) => agent.id === 'radar'));
-  assert.ok(body.agents.some((agent) => agent.id === 'audit'));
-  assert.ok(body.agents.every((agent) => agent.status === 'registered_not_running'));
-  assert.ok(body.agents.every((agent) => agent.mayApprove === false));
+  const agents = body.agents as Array<{ id: string; status: string; mayApprove: boolean }>;
+  assert.ok(agents.some((agent) => agent.id === 'central'));
+  assert.ok(agents.some((agent) => agent.id === 'radar'));
+  assert.ok(agents.some((agent) => agent.id === 'audit'));
+  assert.ok(agents.every((agent) => agent.status === 'registered_not_running'));
+  assert.ok(agents.every((agent) => agent.mayApprove === false));
 });
 
 testCase('admin worker restricts methods and missing routes', async () => {
