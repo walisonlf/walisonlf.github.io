@@ -17,7 +17,7 @@ test('comunicado RFB de 24/12 fica no arquivo histórico, não duplica o item p�
     { code: 'ENOENT' },
   );
 
-  assert.match(archive, /Destino editorial \(25\/12\/2026\): arquivado por duplicidade do mesmo fato/i);
+  assert.match(archive, /\*\*Destino editorial \(25\/12\/2026\): arquivado por duplicidade do mesmo fato/i);
   assert.match(primary, /Complemento oficial da Receita Federal publicado em 24\/12\/2026/);
   assert.match(primary, /https:\/\/www\.gov\.br\/receitafederal\/pt-br\/assuntos\/noticias\/2026\/dezembro\/comunicado-conjunto/);
   assert.match(primary, /01\/03\/2027/);
