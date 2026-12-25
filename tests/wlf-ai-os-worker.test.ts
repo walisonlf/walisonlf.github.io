@@ -90,6 +90,20 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.agents.registered, 9);
   assert.equal(body.agents.executing, false);
   assert.equal(body.agents.canApprove, false);
+  assert.equal(body.diagnostics.status, 'partial');
+  assert.equal(body.diagnostics.readOnly, true);
+  assert.equal(body.diagnostics.executionStarted, false);
+  assert.equal(body.diagnostics.remoteDatabaseUsed, false);
+  assert.equal(body.diagnostics.worker.state, 'responding_for_this_request');
+  assert.equal(body.diagnostics.worker.scope, 'current_authenticated_request');
+  assert.equal(body.diagnostics.integrations.queue.state, 'not_connected');
+  assert.equal(body.diagnostics.integrations.database.state, 'not_provisioned');
+  assert.equal(body.diagnostics.integrations.radar.state, 'read_only_not_connected');
+  assert.equal(body.diagnostics.integrations.model.state, 'not_enabled');
+  assert.equal(body.diagnostics.audit.state, 'not_observed');
+  assert.equal(body.diagnostics.audit.source, 'local_d1_smoke_only');
+  assert.equal(body.diagnostics.agentGovernance.status, 'valid');
+  assert.equal(body.diagnostics.agentGovernance.executionState, 'not_observed');
 });
 
 testCase('agents API exposes the deterministic registry without execution or approval rights', async () => {
@@ -333,7 +347,8 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   for (const id of [
     'health-summary', 'health-worker', 'health-queue', 'health-database',
     'health-radar', 'health-model', 'health-external', 'health-agents',
-    'health-approvals', 'agent-count', 'agent-grid', 'agent-summary', 'agent-governance',
+    'health-approvals', 'health-audit', 'health-governance',
+    'agent-count', 'agent-grid', 'agent-summary', 'agent-governance',
   ]) assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
 
   assert.match(js, /async function loadHealth\(\)/);
