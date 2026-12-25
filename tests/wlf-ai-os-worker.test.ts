@@ -396,7 +396,7 @@ testCase('tasks API remains owner-gated and reports an unprovisioned D1 binding 
   const unauthenticated = await adminWorker.fetch(
     new Request('https://admin.example.test/api/tasks', {
       method: 'POST',
-      headers: { 'content-type': 'text/plain' },
+      headers: { 'content-type': 'text/plain', origin: 'https://admin.example.test' },
       body: 'NEURALESE/1',
     }),
     ownerEnv(),
@@ -443,6 +443,18 @@ testCase('task mutation endpoints require same-origin requests and explicit medi
   assert.equal(crossOrigin.status, 403);
   assert.equal((await crossOrigin.json()).error, 'same_origin_required');
 
+  const missingOrigin = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/tasks', {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body: 'NEURALESE/1',
+    }),
+    ownerEnv(),
+    ownerContext(),
+  );
+  assert.equal(missingOrigin.status, 403);
+  assert.equal((await missingOrigin.json()).error, 'same_origin_required');
+
   const unsupportedType = await adminWorker.fetch(
     new Request('https://admin.example.test/api/tasks', {
       method: 'POST',
@@ -461,7 +473,7 @@ testCase('approval API requires an explicit owner decision and stays inactive wi
   const response = await adminWorker.fetch(
     new Request(`https://admin.example.test/api/tasks/${taskId}/approval`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', origin: 'https://admin.example.test' },
       body: JSON.stringify({ decision: 'approve' }),
     }),
     ownerEnv(),
@@ -473,7 +485,7 @@ testCase('approval API requires an explicit owner decision and stays inactive wi
   const malformed = await adminWorker.fetch(
     new Request(`https://admin.example.test/api/tasks/${taskId}/approval`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', origin: 'https://admin.example.test' },
       body: JSON.stringify({ decision: 'approve', approvedBy: 'owner' }),
     }),
     { ...ownerEnv(), DB: emptyAuditD1() },
