@@ -1,9 +1,9 @@
 /**
  * Geração assistida fiscal WLF.
  * Principal: Cloudflare Workers AI (binding env.AI, sem chave).
- * Reserva gratuita: Groq (modelo aberto), acionada somente se o principal
- * falhar ou limitar, e somente quando o secret GROQ_API_KEY existir no
- * Worker. Sem o secret, a reserva fica dormente e nada muda para o visitante.
+ * Fallback externo opcional: Groq (pode gerar cobrança conforme o plano/uso).
+ * Só é acionado se o principal falhar, GROQ_ENABLED === true e GROQ_API_KEY
+ * existir no Worker. A flag é false por padrão; a chave sozinha não habilita.
  * Recebe somente a pergunta atual e trechos públicos escolhidos na base WLF.
  */
 export const MODELO_ASSISTENTE_WLF = '@cf/google/gemma-4-26b-a4b-it';
@@ -122,7 +122,7 @@ async function gerarViaGroq({ groqApiKey, mensagens, fetchImpl }) {
   }
 }
 
-export async function gerarRespostaAssistida({ ai, pergunta, trechos, groqApiKey, fetchImpl = globalThis.fetch, timeoutPrincipalMs = TIMEOUT_PRINCIPAL_MS }) {
+export async function gerarRespostaAssistida({ ai, pergunta, trechos, groqApiKey, groqEnabled = false, fetchImpl = globalThis.fetch, timeoutPrincipalMs = TIMEOUT_PRINCIPAL_MS }) {
   if (typeof pergunta !== 'string' || pergunta.length < 3 || pergunta.length > 400) {
     throw new Error('invalid_question');
   }
@@ -167,9 +167,9 @@ export async function gerarRespostaAssistida({ ai, pergunta, trechos, groqApiKey
       modelo: MODELO_ASSISTENTE_WLF,
     };
   } catch (erroPrincipal) {
-    // Reserva gratuita: só tenta se o secret existir. Sem secret, relança o
-    // erro do principal e o comportamento para o visitante não muda.
-    if (typeof groqApiKey !== 'string' || !groqApiKey.trim()) throw erroPrincipal;
+    // Fallback externo fail-closed: exige habilitação explícita e secret.
+    // Nunca inferir gratuidade a partir do nome do modelo ou da existência da chave.
+    if (groqEnabled !== true || typeof groqApiKey !== 'string' || !groqApiKey.trim()) throw erroPrincipal;
     const resposta = await gerarViaGroq({ groqApiKey, mensagens, fetchImpl });
     return {
       resposta: resposta.slice(0, 7000),
