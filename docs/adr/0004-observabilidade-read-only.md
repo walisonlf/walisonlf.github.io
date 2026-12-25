@@ -1,6 +1,6 @@
 # ADR 0004 — Observabilidade somente leitura do WLF AI OS
 
-- **Status:** Proposto.
+- **Status:** Aceito (efetivo a partir do merge do PR #318). A aceitação não produz efeito antes de a decisão e seu conteúdo serem incorporados à `main`.
 - **Data:** 2026-12-25
 - **Decisores:** responsável pela WLF, com condução técnica delegada.
 - **Escopo:** painel administrativo privado, diagnóstico operacional e catálogo de agentes.
