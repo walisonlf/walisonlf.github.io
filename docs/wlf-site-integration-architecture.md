@@ -20,6 +20,8 @@ O plano de controle usa Worker próprio, separado do Assistente Fiscal. O hostna
 
 O Worker valida `ctx.access.getIdentity()` e compara o e-mail autenticado com a allowlist server-side `WLF_OWNER_EMAIL` antes de devolver qualquer HTML, CSS, JavaScript ou JSON. Não confia em headers ou cookies apresentados diretamente pelo navegador.
 
+Preferir **Worker-level Access** em vez de proteger somente um hostname: a política do Worker cobre `workers.dev`, Custom Domains e previews do mesmo Worker. Configurar apenas o Worker administrativo; não ativar Protect all Workers na conta.
+
 **Não usar Workers Static Assets neste Worker.** O roteador interno não repassa `ctx.access` para o Worker do usuário. Os recursos de interface são entregues pelas respostas do próprio Worker depois da autenticação.
 
 ### Ambientes separados
@@ -38,8 +40,11 @@ O Worker valida `ctx.access.getIdentity()` e compara o e-mail autenticado com a 
 - Nome isolado: `wlf-ai-os-admin-preview`.
 - Comando de validação: `npm run wlf-ai-os:preview:dry-run`.
 - Usa apenas a rota `workers.dev`; não altera DNS, nameservers ou o site principal.
-- Antes de um deploy de preview, cadastrar o secret `WLF_OWNER_EMAIL` no Worker e ativar Cloudflare Access para o Worker/URL. O Worker responde 401 até receber uma identidade Access válida e o e-mail corresponder à allowlist.
-- O preview só será publicado após aprovação explícita do proprietário. O CI atual valida o bundle em dry-run, mas não faz deploy.
+- O preview só será publicado após aprovação explícita do proprietário.
+- Ordem segura: fazer deploy do Worker ainda sem o secret (assim ele permanece em 401); no painel Cloudflare abrir Workers & Pages → `wlf-ai-os-admin-preview` → Access → Protect this Worker behind Access → escolher All traffic → política Allow restrita ao e-mail exato do proprietário. Não usar Protect all Workers, pois isso poderia afetar o Assistente Fiscal.
+- Depois de confirmar a proteção, cadastrar o secret no Worker com `npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.preview.toml`. O valor deve corresponder ao e-mail retornado pelo Access. Não colocar esse e-mail em código, workflow, variável pública ou log.
+- A proteção Worker-level cobre o hostname `workers.dev` e futuras rotas/domínios desse Worker. Não compartilhar o endereço antes de validar login do proprietário e bloqueio anônimo.
+- O CI atual valida o bundle em dry-run e roda smoke local com identidade fictícia; não faz deploy.
 
 **Produção no subdomínio próprio**
 - Configuração reservada: `wrangler.wlf-ai-os.toml`, sem `workers.dev`, rota, custom domain ou D1.
