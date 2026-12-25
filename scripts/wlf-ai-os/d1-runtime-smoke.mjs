@@ -34,6 +34,7 @@ async function mcpCall(method, params, id) {
     headers: {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
+      ...(method === 'initialize' ? {} : { 'mcp-protocol-version': '2025-11-25' }),
     },
     body: JSON.stringify({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) }),
   });
@@ -65,6 +66,7 @@ async function mcpInitialize(id) {
     headers: {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
+      'mcp-protocol-version': '2025-11-25',
     },
     body: JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }),
   });
