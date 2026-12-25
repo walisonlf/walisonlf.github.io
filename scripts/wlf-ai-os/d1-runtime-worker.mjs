@@ -1,0 +1,74 @@
+import { createD1ApprovalStorage } from '../../wlf-ai-os/d1-approval-storage.mjs';
+import { createD1QueueStorage } from '../../wlf-ai-os/d1-queue-storage.mjs';
+import { enqueueTask } from '../../wlf-ai-os/queue.mjs';
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+}
+
+function parseTaskId(url) {
+  return url.searchParams.get('taskId') ?? '';
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (request.method === 'GET' && url.pathname === '/__test/health') {
+      return json({ status: 'ready', database: Boolean(env.DB) });
+    }
+
+    if (request.method === 'POST' && url.pathname === '/__test/queue') {
+      let body;
+      try { body = await request.json(); } catch { return json({ error: 'invalid_json' }, 400); }
+      const result = await enqueueTask({
+        action: 'publish_content',
+        idempotencyKey: body.idempotencyKey,
+        payloadRef: 'wlf://test/payload',
+        evidence: [{
+          type: 'url',
+          ref: 'https://example.test/source',
+          observedAt: new Date().toISOString(),
+        }],
+      }, createD1QueueStorage(env.DB));
+      return json(result, result.state === 'BLOCKED' ? 400 : 201);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/__test/approve-owner') {
+      const result = await createD1ApprovalStorage(env.DB).decideTask(
+        { taskId: parseTaskId(url), decision: 'approve' },
+        { getIdentity: async () => ({ email: env.WLF_TEST_OWNER_EMAIL }) },
+        { ownerEmail: env.WLF_TEST_OWNER_EMAIL },
+      );
+      return json(result);
+    }
+
+    if (request.method === 'POST' && url.pathname === '/__test/approve-non-owner') {
+      const result = await createD1ApprovalStorage(env.DB).decideTask(
+        { taskId: parseTaskId(url), decision: 'approve' },
+        { getIdentity: async () => ({ email: 'agent@example.test' }) },
+        { ownerEmail: env.WLF_TEST_OWNER_EMAIL },
+      );
+      return json(result);
+    }
+
+    if (request.method === 'GET' && url.pathname === '/__test/state') {
+      const [tasks, approvals, audit, head] = await Promise.all([
+        env.DB.prepare('SELECT task_id, state, approval_status FROM wlf_ai_tasks ORDER BY created_at').all(),
+        env.DB.prepare('SELECT task_id, decision, actor FROM wlf_ai_approvals ORDER BY occurred_at').all(),
+        env.DB.prepare('SELECT event, actor, decision, previous_hash, record_hash FROM wlf_ai_audit_events ORDER BY rowid').all(),
+        env.DB.prepare('SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1').first(),
+      ]);
+      return json({
+        tasks: tasks.results ?? [],
+        approvals: approvals.results ?? [],
+        audit: audit.results ?? [],
+        head,
+      });
+    }
+
+    return json({ error: 'not_found' }, 404);
+  },
+};
