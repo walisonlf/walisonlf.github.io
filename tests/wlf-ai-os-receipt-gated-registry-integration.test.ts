@@ -177,6 +177,20 @@ test('falha intermediária reverte mutação, consumo do recibo e evento de audi
  }finally{f.close();}
 });
 
+test('replay sequencial do recibo não executa uma segunda mutação',async()=>{
+ const f=fixture();try{
+  await registered(f);
+  const scope={keyId:'ed25519-main',validFrom:'2026-12-26T14:00:00.000Z',validUntil:'2026-12-26T17:00:00.000Z'};
+  const i=await issue(f.services[0],{action:'ROTATE_PROVIDER_KEY',keyFingerprint:await hash(KEY_B),scope});
+  const input={providerId:'synthetic-provider',keyId:'ed25519-main',publicKeyPem:KEY_B,...scope,authorizationToken:i.token};
+  assert.equal((await f.registries[0].rotateKey(input)).rotated,true);
+  const replay=await f.registries[0].rotateKey(input);
+  assert.equal(replay.status,'BLOCKED');assert.equal(replay.reason,'authorization_receipt_already_consumed');
+  assert.equal(f.connections[0].sqlite.prepare('SELECT MAX(key_version) v FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=?')
+   .get('synthetic-provider','ed25519-main').v,2);
+ }finally{f.close();}
+});
+
 test('replay concorrente cross-isolate consome um recibo e aplica uma única rotação',async()=>{
  const f=fixture();try{
   await registered(f);
@@ -205,7 +219,9 @@ test('falha de fencing token e RESERVED/UNKNOWN preservam todos os bloqueios ope
   assert.equal(valid.registered,true);
   const states=f.connections[0].sqlite.prepare('SELECT effect_key,state FROM effect_fixture ORDER BY effect_key').all();
   assert.deepEqual(states.map(x=>({effect_key:x.effect_key,state:x.state})),[{effect_key:'r',state:'RESERVED'},{effect_key:'u',state:'UNKNOWN'}]);
-  assert.equal(valid.requeueEligible,undefined);
+  assert.equal(valid.requeueEligible,false);
+  assert.equal(valid.executionStarted,false);
+  assert.equal(valid.automaticRetry,false);
   assert.equal((await f.services[0].inspect()).requeueEligible,false);
   assert.equal((await f.services[0].inspect()).executionStarted,false);
   assert.equal((await f.services[0].inspect()).automaticRetry,false);
