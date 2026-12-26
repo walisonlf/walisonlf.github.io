@@ -166,48 +166,50 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       });
     },
 
-    async revokeKey({ providerId, keyId, keyVersion } = {}) {
-      if (!await authorized('REVOKE_PROVIDER_KEY', { providerId, keyId, keyVersion })) {
-        return safeResult('BLOCKED', 'explicit_owner_authorization_required');
-      }
+    async revokeKey({ providerId, keyId, keyVersion, authorizationToken } = {}) {
+      const currentKey = await db.prepare('SELECT public_key_hash FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=? AND key_version=? AND status=?')
+        .bind(providerId, keyId, keyVersion, 'ACTIVE').first();
+      if (!currentKey) return safeResult('BLOCKED', 'key_not_authorized');
+      const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REVOKE_PROVIDER_KEY', providerId,
+        keyFingerprint: currentKey.public_key_hash, scope: { keyId, keyVersion } });
+      if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
       const now = clock();
-      const committed = await auditCoordinator.commit({
-        statements: [db.prepare(
-          'UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? ' +
-          'WHERE provider_id = ? AND key_id = ? AND key_version = ? AND status = ?',
-        ).bind('REVOKED', now.toISOString(), providerId, keyId, keyVersion, 'ACTIVE')],
-        events: [{
-          eventType: 'KEY_REVOKED', providerId, keyId, keyVersion,
-          reasonCode: 'key_revoked', detail: { keyVersion },
-        }],
-      });
-      if (Number(committed.batchResult?.[0]?.meta?.changes ?? 0) !== 1) {
-        return safeResult('BLOCKED', 'key_not_authorized');
-      }
-      return Object.freeze({ revoked: true, auditEventId: committed.events[0].eventId });
+      const committed = await commitAuthorizedMutation(authorization, [db.prepare(
+        'UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? ' +
+        'WHERE provider_id = ? AND key_id = ? AND key_version = ? AND status = ?',
+      ).bind('REVOKED', now.toISOString(), providerId, keyId, keyVersion, 'ACTIVE')], [{
+        eventType: 'KEY_REVOKED', providerId, keyId, keyVersion,
+        reasonCode: 'key_revoked', detail: { keyVersion, keyFingerprint: currentKey.public_key_hash },
+      }]);
+      if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
+      if (Number(committed.batchResult?.[0]?.meta?.changes ?? 0) !== 1) return safeResult('BLOCKED', 'key_not_authorized');
+      return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId });
     },
 
-    async revokeProvider({ providerId } = {}) {
-      if (!await authorized('REVOKE_PROVIDER', { providerId })) {
-        return safeResult('BLOCKED', 'explicit_owner_authorization_required');
-      }
-      const now = clock();
+    async revokeProvider({ providerId, authorizationToken } = {}) {
       const provider = await db.prepare('SELECT status FROM wlf_ai_evidence_providers WHERE provider_id = ?')
         .bind(providerId).first();
       if (!provider || provider.status !== 'ACTIVE') return safeResult('BLOCKED', 'provider_not_authorized');
-      const committed = await auditCoordinator.commit({
-        statements: [
-          db.prepare('UPDATE wlf_ai_evidence_providers SET status = ?, updated_at = ? WHERE provider_id = ? AND status = ?')
-            .bind('REVOKED', now.toISOString(), providerId, 'ACTIVE'),
-          db.prepare('UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? WHERE provider_id = ? AND status = ?')
-            .bind('REVOKED', now.toISOString(), providerId, 'ACTIVE'),
-        ],
-        events: [{
-          eventType: 'PROVIDER_REVOKED', providerId,
-          reasonCode: 'provider_revoked', detail: { providerId },
-        }],
-      });
-      return Object.freeze({ revoked: true, auditEventId: committed.events[0].eventId });
+      const activeKeys = await db.prepare('SELECT public_key_hash FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND status=? ORDER BY public_key_hash')
+        .bind(providerId, 'ACTIVE').all();
+      if (!activeKeys.results.length) return safeResult('BLOCKED', 'provider_has_no_active_keys');
+      const fingerprints = activeKeys.results.map((key) => key.public_key_hash);
+      const providerFingerprint = await sha256(fingerprints.join(':'), cryptoApi);
+      const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REVOKE_PROVIDER', providerId,
+        keyFingerprint: providerFingerprint, scope: { activeKeyFingerprints: fingerprints } });
+      if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
+      const now = clock();
+      const committed = await commitAuthorizedMutation(authorization, [
+        db.prepare('UPDATE wlf_ai_evidence_providers SET status = ?, updated_at = ? WHERE provider_id = ? AND status = ?')
+          .bind('REVOKED', now.toISOString(), providerId, 'ACTIVE'),
+        db.prepare('UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? WHERE provider_id = ? AND status = ?')
+          .bind('REVOKED', now.toISOString(), providerId, 'ACTIVE'),
+      ], [{
+        eventType: 'PROVIDER_REVOKED', providerId,
+        reasonCode: 'provider_revoked', detail: { providerId, activeKeyFingerprints: fingerprints },
+      }]);
+      if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
+      return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId });
     },
 
     async verifyAndRecordEvidence(envelope) {
