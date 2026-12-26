@@ -89,6 +89,7 @@ export function validateAgentSkills(registry = AGENT_SKILLS, contracts = AGENT_C
     if (!contract || skill.agentId !== agentId) { errors.push('unknown_agent:' + agentId); continue; }
     if (!/^wlf\.[a-z0-9-]+\.core$/.test(skill.id) || !/^\d+\.\d+\.\d+$/.test(skill.version)) errors.push('invalid_skill_identity:' + agentId);
     if (skill.status !== 'catalog_only_not_runtime_attached') errors.push('skill_runtime_attachment_not_reviewed:' + agentId);
+    if (skill.riskCeiling !== 'R1') errors.push('skill_risk_ceiling_invalid:' + agentId);
     if (!Array.isArray(skill.procedure) || skill.procedure.length < 3 || !Array.isArray(skill.qualityCriteria) || skill.qualityCriteria.length < 3) errors.push('incomplete_playbook:' + agentId);
     if (!skill.examples.length || !skill.evals.length || [...skill.examples, ...skill.evals].some((item) => item.synthetic !== true)) errors.push('non_synthetic_or_missing_examples:' + agentId);
     if (skill.allowedTools.some((tool) => !contract.toolsAllowlist.includes(tool))) errors.push('skill_tool_outside_capability_contract:' + agentId);
