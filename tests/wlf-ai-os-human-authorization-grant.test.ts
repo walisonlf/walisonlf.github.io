@@ -42,7 +42,7 @@ function fixture() {
     expiresAtMs: NOW + 60_000,
     subject: { ...subject },
   };
-  return { grant, subject, evidenceGate };
+  return { grant, expectedSubject: subject, evidenceGate };
 }
 
 function evaluate(overrides = {}) {
@@ -68,7 +68,7 @@ test('grant válido registra decisão sem permitir execução ou requeue', () =>
 
 test('subject divergente ou com campo extra falha fechado', () => {
   const input = fixture();
-  input.grant.subject.unexpected = 'extra';
+  Object.assign(input.grant.subject, { unexpected: 'extra' });
   const result = evaluate(input);
   assert.equal(result.status, 'GRANT_INVALID_OR_MISMATCHED');
   assert.equal(result.executionPermitted, false);
