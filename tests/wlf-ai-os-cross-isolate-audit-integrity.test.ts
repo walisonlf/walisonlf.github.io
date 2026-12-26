@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { webcrypto } from 'node:crypto';
 import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-transaction-coordinator.mjs';
+import { createD1EvidenceProviderTrustRegistry } from '../wlf-ai-os/d1-evidence-provider-trust-registry.mjs';
 
 const MIGRATION = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
 const MIGRATION_0011 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
@@ -226,5 +227,110 @@ test('verificador independente detecta alteração indevida no histórico', asyn
     const audit = await state.coordinators[1].verify();
     assert.equal(audit.valid, false);
     assert.equal(audit.reason, 'record_hash_mismatch');
+  } finally { state.close(); }
+});
+
+
+function createRegistry(db) {
+  return createD1EvidenceProviderTrustRegistry(db, {
+    authorizeRegistryChange: async () => true,
+    verifySignature: async ({ publicKeyPem, signature, payload }) =>
+      publicKeyPem.includes('PUBLIC KEY') && signature === 'S'.repeat(86) && payload.length > 0,
+    verifySubjectBinding: async (subject) =>
+      subject.taskId === '21111111-1111-4111-8111-000000000010'
+      && subject.attemptId === '21111111-1111-4111-8111-000000000011'
+      && subject.fencingToken === 7,
+    cryptoApi: webcrypto,
+    clock: NOW,
+  });
+}
+
+function signedEvidence(evidenceId) {
+  return {
+    providerId: 'cross-isolate-provider',
+    evidenceId,
+    keyId: 'cross-isolate-key',
+    keyVersion: 1,
+    evidence: {
+      protocol: 'WLF-EVIDENCE/1.0',
+      providerId: 'cross-isolate-provider',
+      evidenceId,
+      issuedAt: '2026-12-26T13:59:00.000Z',
+      expiresAt: '2026-12-26T14:05:00.000Z',
+      subject: {
+        taskId: '21111111-1111-4111-8111-000000000010',
+        attemptId: '21111111-1111-4111-8111-000000000011',
+        fencingToken: 7,
+        effectKeyHash: HASH,
+        ownerAttestationEventId: '21111111-1111-4111-8111-000000000012',
+        ownerAttestationRecordHash: 'b'.repeat(64),
+        independentReviewEventId: '21111111-1111-4111-8111-000000000013',
+        independentReviewRecordHash: 'c'.repeat(64),
+        decision: 'NOT_APPLIED',
+        evidenceHash: 'd'.repeat(64),
+      },
+      signatureAlgorithm: 'Ed25519',
+      signature: 'S'.repeat(86),
+    },
+  };
+}
+
+test('duas instâncias reais do registry conciliam replay simultâneo cross-isolate', async () => {
+  const state = fixture();
+  try {
+    const registries = state.connections.slice(0, 2).map(({ db }) => createRegistry(db));
+    await registries[0].registerProvider({
+      providerId: 'cross-isolate-provider',
+      keyId: 'cross-isolate-key',
+      publicKeyPem: '-----BEGIN PUBLIC KEY-----\\nCROSS-ISOLATE\\n-----END PUBLIC KEY-----',
+      validFrom: '2026-12-26T13:00:00.000Z',
+      validUntil: '2026-12-26T15:00:00.000Z',
+    });
+    const input = signedEvidence('21111111-1111-4111-8111-000000000014');
+    const results = await Promise.all([
+      registries[0].verifyAndRecordEvidence(input),
+      registries[1].verifyAndRecordEvidence(input),
+    ]);
+    assert.deepEqual(results.map((result) => result.status).sort(), ['ACCEPTED', 'REJECTED']);
+    const snapshot = await registries[0].inspect();
+    assert.equal(snapshot.replay.length, 1);
+    assert.equal(snapshot.replay[0].status, 'ACCEPTED');
+    assert.equal(snapshot.auditVerification.valid, true);
+    assert.equal(snapshot.events.filter((item) => item.event_type === 'EVIDENCE_ACCEPTED').length, 1);
+    assert.equal(snapshot.events.filter((item) => item.event_type === 'EVIDENCE_REJECTED').length, 1);
+  } finally { state.close(); }
+});
+
+test('rotação, revogação do provedor e submissão concorrem sem reativar chave revogada', async () => {
+  const state = fixture();
+  try {
+    const registries = state.connections.slice(0, 3).map(({ db }) => createRegistry(db));
+    await registries[0].registerProvider({
+      providerId: 'cross-isolate-provider',
+      keyId: 'cross-isolate-key',
+      publicKeyPem: '-----BEGIN PUBLIC KEY-----\\nCROSS-ISOLATE\\n-----END PUBLIC KEY-----',
+      validFrom: '2026-12-26T13:00:00.000Z',
+      validUntil: '2026-12-26T15:00:00.000Z',
+    });
+    const operations = await Promise.allSettled([
+      registries[0].rotateKey({
+        providerId: 'cross-isolate-provider',
+        keyId: 'cross-isolate-key',
+        publicKeyPem: '-----BEGIN PUBLIC KEY-----\\nROTATED-CROSS-ISOLATE\\n-----END PUBLIC KEY-----',
+        validFrom: '2026-12-26T14:00:00.000Z',
+        validUntil: '2026-12-26T16:00:00.000Z',
+      }),
+      registries[1].revokeProvider({ providerId: 'cross-isolate-provider' }),
+      registries[2].verifyAndRecordEvidence(signedEvidence('21111111-1111-4111-8111-000000000015')),
+    ]);
+    assert.equal(operations[1].status, 'fulfilled');
+    const snapshot = await registries[0].inspect();
+    assert.equal(snapshot.providers[0].status, 'REVOKED');
+    assert.equal(snapshot.keys.filter((key) => key.status === 'ACTIVE').length, 0);
+    assert.equal(snapshot.replay.length, 1);
+    assert.ok(['ACCEPTED', 'REJECTED'].includes(snapshot.replay[0].status));
+    assert.equal(snapshot.auditVerification.valid, true);
+    assert.equal(snapshot.head.version, snapshot.events.length);
+    assert.equal(operations[0].status === 'rejected' || operations[0].status === 'fulfilled', true);
   } finally { state.close(); }
 });
