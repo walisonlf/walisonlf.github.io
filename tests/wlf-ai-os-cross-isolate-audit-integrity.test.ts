@@ -156,7 +156,8 @@ test('replay cross-isolate mantém a primeira decisão e audita a tentativa conc
       'SELECT status, fencing_token FROM wlf_ai_evidence_replay_ledger WHERE provider_id = ? AND evidence_id = ?',
     ).get(providerId, evidenceId);
     assert.equal(row.status, 'ACCEPTED');
-    assert.equal(row.fencing_token, 7);
+    const winnerIndex = attempts.findIndex((result) => result.status === 'fulfilled');
+    assert.equal(row.fencing_token, winnerIndex === 0 ? 7 : 6);
     const audit = await state.coordinators[0].verify();
     assert.equal(audit.valid, true);
     assert.equal(audit.eventCount, 2);
