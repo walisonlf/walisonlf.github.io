@@ -66,15 +66,7 @@ function createDb() {
     all: async () => ({ results: sqlite.prepare(sql).all(...(values as never[])) }),
     run: async () => {
       if (/^\s*(SELECT|WITH|PRAGMA)\b/i.
-// Explicit synthetic-only bypass for isolated persistence lifecycle tests.
-// Production/default storage always uses authorizeExecutorRequest.
-const allowSyntheticExecution = () => ({
-  allowed: true,
-  reason: 'synthetic_test_only',
-  executionStarted: false,
-});
-
-test(sql)) {
+if (/^\\s*(SELECT|WITH|PRAGMA)\\b/i.test(sql)) {
         return { success: true, results: sqlite.prepare(sql).all(...(values as never[])) };
       }
       const info = sqlite.prepare(sql).run(...(values as never[]));
@@ -141,6 +133,14 @@ async function readState(sqlite: DatabaseSync, taskId: string): Promise<{
   assert.ok(row);
   return row;
 }
+
+// Explicit synthetic-only bypass for isolated persistence lifecycle tests.
+// Production/default storage always uses authorizeExecutorRequest.
+const allowSyntheticExecution = (): { allowed: true; reason: string; executionStarted: false } => ({
+  allowed: true,
+  reason: 'synthetic_test_only',
+  executionStarted: false,
+});
 
 test('lease lifecycle is projected into task state and a mixed WLF-AUDIT 1.0/1.1 chain', async () => {
   const { sqlite, db } = createDb();
