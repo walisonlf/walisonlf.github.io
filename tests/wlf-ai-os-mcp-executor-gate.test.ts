@@ -19,7 +19,7 @@ const source = [
   'END',
 ].join('\n');
 
-async function call(method: string, id: number | undefined, params: Record<string, unknown> | undefined, initialized = false) {
+async function call(method: string, id: number | undefined, params: Record<string, unknown> | undefined, initialized = false, targetEnv = env) {
   const headers: Record<string, string> = {
     'content-type': 'application/json',
     accept: 'application/json, text/event-stream',
@@ -30,7 +30,7 @@ async function call(method: string, id: number | undefined, params: Record<strin
     method: 'POST',
     headers,
     body: JSON.stringify({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) }),
-  }), env, principal);
+  }), targetEnv, principal);
 }
 
 test('Worker MCP submit remains unavailable while D1 and the queue are disconnected', async () => {
@@ -69,19 +69,19 @@ test('MCP endpoint is disabled by default even for an authenticated owner', asyn
 });
 
 test('MCP submit requires its separate kill switch', async () => {
+  const envWithoutSubmit = { ...env, WLF_AI_OS_MCP_SUBMIT_ENABLED: 'false' };
   const initialize = await call('initialize', 11, {
     protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'synthetic-test', version: '1' },
-  });
+  }, false, envWithoutSubmit);
   assert.equal(initialize.status, 200);
-  await call('notifications/initialized', undefined, undefined, true);
-  const envWithoutSubmit = { ...env, WLF_AI_OS_MCP_SUBMIT_ENABLED: 'false' };
-  const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', host: 'admin.example.test', 'mcp-protocol-version': '2025-11-25' };
-  const response = await handleWlfMcpRequest(new Request('https://admin.example.test/mcp', {
-    method: 'POST', headers, body: JSON.stringify({ jsonrpc: '2.0', id: 12, method: 'tools/call', params: { name: 'wlf_neuralese_submit', arguments: { source } } }),
-  }), envWithoutSubmit, principal);
+  await call('notifications/initialized', undefined, undefined, true, envWithoutSubmit);
+  const response = await call('tools/call', 12, {
+    name: 'wlf_neuralese_submit', arguments: { source },
+  }, true, envWithoutSubmit);
   assert.equal(response.status, 200);
-  const dataLine = (await response.text()).split(/\\r?\\n/).find((line) => line.startsWith('data:'));
-  const envelope = JSON.parse(dataLine!.slice(5).trim());
+  const dataLine = (await response.text()).split(/\r?\n/).find((line) => line.startsWith('data:'));
+  assert.ok(dataLine);
+  const envelope = JSON.parse(dataLine.slice(5).trim());
   const result = JSON.parse(envelope.result.content[0].text);
   assert.equal(result.state, 'BLOCKED');
   assert.equal(result.reason, 'mcp_submit_switch_off');
