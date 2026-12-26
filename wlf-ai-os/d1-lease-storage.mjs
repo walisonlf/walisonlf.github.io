@@ -263,6 +263,7 @@ export function createD1LeaseStorage(db, {
       const fencingToken = Number(head?.max_token ?? 0) + 1;
       const attemptId = cryptoApi.randomUUID();
       let reservationStatement = null;
+      let reservationMetadata = null;
       if (durableReservationsRequired && !durableReservationsEnabled) {
         return Object.freeze({ claimed: false, reason: 'durable_reservation_required_but_disabled', executionStarted: false });
       }
@@ -298,6 +299,7 @@ export function createD1LeaseStorage(db, {
             leaseMs,
           });
           reservationStatement = prepared.statement;
+          reservationMetadata = prepared.metadata;
         } catch {
           return Object.freeze({ claimed: false, reason: 'durable_reservation_preparation_denied', executionStarted: false });
         }
@@ -320,6 +322,8 @@ export function createD1LeaseStorage(db, {
         return Object.freeze({
           claimed: true, taskId, attemptId, fencingToken,
           claimedAt, leaseExpiresAt: expiresAt, auditHash: auditRecord.recordHash,
+          reservationId: reservationMetadata?.reservationId ?? null,
+          reservationExpiresAt: reservationMetadata?.expiresAt ?? null,
         });
       } catch {
         return Object.freeze({ claimed: false, reason: 'lease_conflict_or_task_not_claimable' });
@@ -419,19 +423,28 @@ export function createD1LeaseStorage(db, {
         const auditRecord = await commitAudited({
           taskId: attempt.task_id, attemptId, fencingToken,
           leaseEvent: event, occurredAt: finishedAt,
-        }, async () => [
-          db.prepare(
-            "INSERT INTO wlf_ai_task_results " +
-            "(task_id, attempt_id, fencing_token, outcome, reason_code, recorded_at) " +
-            "VALUES (?, ?, ?, ?, ?, ?)"
-          ).bind(attempt.task_id, attemptId, fencingToken,
-            succeeded ? 'SUCCEEDED' : 'FAILED',
-            succeeded ? 'execution_succeeded' : 'execution_failed', finishedAt),
-          db.prepare(
-            "UPDATE wlf_ai_task_attempts SET state = ?, finished_at = ? " +
-            "WHERE attempt_id = ? AND fencing_token = ? AND state = 'ACTIVE'"
-          ).bind(outcome, finishedAt, attemptId, fencingToken),
-        ]);
+        }, async () => {
+          const statements = [
+            db.prepare(
+              "INSERT INTO wlf_ai_task_results " +
+              "(task_id, attempt_id, fencing_token, outcome, reason_code, recorded_at) " +
+              "VALUES (?, ?, ?, ?, ?, ?)"
+            ).bind(attempt.task_id, attemptId, fencingToken,
+              succeeded ? 'SUCCEEDED' : 'FAILED',
+              succeeded ? 'execution_succeeded' : 'execution_failed', finishedAt),
+            db.prepare(
+              "UPDATE wlf_ai_task_attempts SET state = ?, finished_at = ? " +
+              "WHERE attempt_id = ? AND fencing_token = ? AND state = 'ACTIVE'"
+            ).bind(outcome, finishedAt, attemptId, fencingToken),
+          ];
+          if (durableReservationsEnabled) {
+            statements.push(db.prepare(
+              "UPDATE wlf_ai_executor_reservations SET state = 'RELEASED', released_at_ms = ? " +
+              "WHERE attempt_id = ? AND fencing_token = ? AND state = 'ACTIVE'"
+            ).bind(Date.parse(finishedAt), attemptId, fencingToken));
+          }
+          return statements;
+        });
         return Object.freeze({ finished: true, outcome, auditHash: auditRecord.recordHash });
       } catch {
         return Object.freeze({ finished: false, reason: 'lease_not_current_expired_or_result_exists' });
