@@ -813,6 +813,25 @@ test('ledger D1 persiste grant, consome uma única vez e mantém a tarefa bloque
   assert.equal(verifiedAfterIssue.valid, true, JSON.stringify(verifiedAfterIssue.errors));
   assert.equal(verifiedAfterIssue.eventCount, 1);
 
+  const duplicateIssue = await storage.issueGrant({
+    grant: fixture.grant,
+    expectedSubject: fixture.expectedSubject,
+    accessToken: fixture.ownerToken,
+  });
+  assert.equal(duplicateIssue.status, 'GRANT_REPLAY_DETECTED');
+  assert.equal(state.sqlite.prepare(
+    'SELECT COUNT(*) AS total FROM wlf_ai_authorization_events_v1',
+  ).get() && (state.sqlite.prepare(
+    'SELECT COUNT(*) AS total FROM wlf_ai_authorization_events_v1',
+  ).get() as { total: number }).total, 1);
+
+  assert.throws(() => state.sqlite.prepare(
+    "UPDATE wlf_ai_authorization_events_v1 SET decision = 'REJECT' WHERE grant_id = ?",
+  ).run(fixture.grant.grantId), /wlf_authorization_events_are_immutable/);
+  assert.throws(() => state.sqlite.prepare(
+    'DELETE FROM wlf_ai_authorization_events_v1 WHERE grant_id = ?',
+  ).run(fixture.grant.grantId), /wlf_authorization_events_are_immutable/);
+
   const consumedAt = at(63_000);
   const consumed = await createD1HumanAuthorizationLedgerStorage(state.db, {
     ownerAccess: TEST_OWNER_ACCESS_CONFIG,
@@ -854,6 +873,52 @@ test('ledger D1 persiste grant, consome uma única vez e mantém a tarefa bloque
   ).get(fixture.review.effectKey) as { state: string };
   assert.deepEqual({ ...task }, { state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED' });
   assert.equal(effect.state, 'UNKNOWN');
+});
+
+
+test('ledger D1 recusa consumo expirado mas mantém revogação segura disponível', async () => {
+  const state = createDb();
+  const fixture = await prepareAuthorizationGrant(state);
+  const issued = await createD1HumanAuthorizationLedgerStorage(state.db, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    evidenceGateVerifier: async () => fixture.evidenceGate,
+    clock: () => fixture.now,
+  }).issueGrant({
+    grant: fixture.grant,
+    expectedSubject: fixture.expectedSubject,
+    accessToken: fixture.ownerToken,
+  });
+  assert.equal(issued.status, 'HUMAN_AUTHORIZATION_PERSISTED');
+
+  const expiredAt = at(123_000);
+  const expiredStorage = createD1HumanAuthorizationLedgerStorage(state.db, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    evidenceGateVerifier: async () => fixture.evidenceGate,
+    clock: () => expiredAt,
+  });
+  const expiredConsume = await expiredStorage.consumeGrant({
+    grantId: fixture.grant.grantId,
+    expectedSubject: fixture.expectedSubject,
+    accessToken: await createTestOwnerAccessJwt({ now: expiredAt }),
+  });
+  assert.equal(expiredConsume.status, 'GRANT_EXPIRED');
+  assert.equal(expiredConsume.executionPermitted, false);
+
+  const revoked = await expiredStorage.revokeGrant({
+    grantId: fixture.grant.grantId,
+    expectedSubject: fixture.expectedSubject,
+    accessToken: await createTestOwnerAccessJwt({ now: expiredAt }),
+  });
+  assert.equal(revoked.status, 'HUMAN_AUTHORIZATION_REVOKED');
+  assert.equal(revoked.executionPermitted, false);
+  assert.equal(revoked.requeueEligible, false);
+
+  const ledger = await inspectD1HumanAuthorizationLedger(state.db);
+  assert.equal(ledger.valid, true, JSON.stringify(ledger.errors));
+  assert.deepEqual(ledger.events.map((item: { event: string }) => item.event), [
+    'AUTHORIZATION.GRANT_ISSUED',
+    'AUTHORIZATION.GRANT_REVOKED',
+  ]);
 });
 
 test('ledger D1 serializa consumo e revogação concorrentes em uma única transição terminal', async () => {
