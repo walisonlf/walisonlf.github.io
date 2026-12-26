@@ -26,99 +26,19 @@ export function buildPreviewConfig(base, databaseId) {
     'WLF_AI_OS_SENSITIVE_HANDLERS_ENABLED','WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED',
   ];
   for (const flag of requiredOff) {
-    if (!new RegExp('^' + flag + '\\s*=\\s*"false"\\s*  return base.trimEnd()
-    + '\n\n# Gerado em tempo de build; não versionar este arquivo.\n'
-    + '[[d1_databases]]\n'
-    + 'binding = "DB"\n'
-    + 'database_name = "wlf-ai-os-preview"\n'
-    + 'database_id = "' + databaseId + '"\n'
-    + 'migrations_dir = "migrations"\n';
-}
-
-async function main() {
-  const databaseId = process.env[DATABASE_ID_ENV];
-  if (!databaseId) {
-    process.stderr.write(DATABASE_ID_ENV + ' não configurada no ambiente de Workers Builds; deploy bloqueado sem alterar o Worker.\n');
-    process.exitCode = 2;
-    return;
-  }
-  const base = await readFile(resolve(ROOT, VERSIONED_CONFIG), 'utf8');
-  const generated = buildPreviewConfig(base, databaseId);
-  const configPath = resolve(ROOT, GENERATED_CONFIG);
-  await writeFile(configPath, generated, { encoding: 'utf8', mode: 0o600, flag: 'wx' }).catch((error) => {
-    if (error.code === 'EEXIST') throw new Error('Config temporária já existe; interrompa e investigue antes de novo deploy.');
-    throw error;
-  });
-  try {
-    const result = spawnSync('npx', ['--yes', 'wrangler@4', 'deploy', '--config', configPath], {
-      cwd: ROOT, env: process.env, stdio: 'inherit',
-    });
-    if (result.error) throw result.error;
-    if (result.status !== 0) process.exitCode = result.status ?? 1;
-  } finally {
-    await rm(configPath, { force: true });
-  }
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main().catch((error) => {
-    process.stderr.write('Deploy preview interrompido: ' + error.message + '\n');
-    process.exitCode = 1;
-  });
-}
-, 'm').test(base)) {
+    if (!new RegExp('^' + flag + '\\s*=\\s*"false"\\s*$', 'm').test(base)) {
       throw new Error('Kill switch ausente ou ligado (' + flag + '); deploy bloqueado.');
     }
   }
   for (const flag of ['WLF_AI_OS_ROUTINES_ENABLED','WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED']) {
-    if (!new RegExp('^' + flag + '\\s*=\\s*"true"\\s*  return base.trimEnd()
-    + '\n\n# Gerado em tempo de build; não versionar este arquivo.\n'
-    + '[[d1_databases]]\n'
-    + 'binding = "DB"\n'
-    + 'database_name = "wlf-ai-os-preview"\n'
-    + 'database_id = "' + databaseId + '"\n'
-    + 'migrations_dir = "migrations"\n';
-}
-
-async function main() {
-  const databaseId = process.env[DATABASE_ID_ENV];
-  if (!databaseId) {
-    process.stderr.write(DATABASE_ID_ENV + ' não configurada no ambiente de Workers Builds; deploy bloqueado sem alterar o Worker.\n');
-    process.exitCode = 2;
-    return;
-  }
-  const base = await readFile(resolve(ROOT, VERSIONED_CONFIG), 'utf8');
-  const generated = buildPreviewConfig(base, databaseId);
-  const configPath = resolve(ROOT, GENERATED_CONFIG);
-  await writeFile(configPath, generated, { encoding: 'utf8', mode: 0o600, flag: 'wx' }).catch((error) => {
-    if (error.code === 'EEXIST') throw new Error('Config temporária já existe; interrompa e investigue antes de novo deploy.');
-    throw error;
-  });
-  try {
-    const result = spawnSync('npx', ['--yes', 'wrangler@4', 'deploy', '--config', configPath], {
-      cwd: ROOT, env: process.env, stdio: 'inherit',
-    });
-    if (result.error) throw result.error;
-    if (result.status !== 0) process.exitCode = result.status ?? 1;
-  } finally {
-    await rm(configPath, { force: true });
-  }
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main().catch((error) => {
-    process.stderr.write('Deploy preview interrompido: ' + error.message + '\n');
-    process.exitCode = 1;
-  });
-}
-, 'm').test(base)) {
+    if (!new RegExp('^' + flag + '\\s*=\\s*"true"\\s*$', 'm').test(base)) {
       throw new Error('Capacidade de rotina preview ausente (' + flag + '); deploy bloqueado.');
     }
   }
-  if (!/^WLF_AI_OS_ROUTINES_KILL_SWITCH\\s*=\\s*"true"\\s*$/m.test(base)) {
+  if (!/^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=\s*"true"\s*$/m.test(base)) {
     throw new Error('Kill switch das rotinas precisa permanecer ON durante o deploy.');
   }
-  if (!/^\\[triggers\\]\\s*\\ncrons\\s*=\\s*\\["0 \\* \\* \\* \\*"]\\s*$/m.test(base)) {
+  if (!/^\[triggers\]\s*$/m.test(base) || !/^crons\s*=\s*\["0 \* \* \* \*"]\s*$/m.test(base)) {
     throw new Error('Agendamento preview fora do cron horário aprovado; deploy bloqueado.');
   }
   return base.trimEnd()
