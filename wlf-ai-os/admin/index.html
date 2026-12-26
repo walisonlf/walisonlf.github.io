@@ -69,6 +69,22 @@
       </section>
 
 
+      <section class="demo-panel" aria-labelledby="demo-title">
+        <div class="health-heading">
+          <div><p class="eyebrow">PILOTO ISOLADO · R0</p><h2 id="demo-title">Radar · demonstração sintética</h2></div>
+          <span class="demo-badge">SEM EXECUÇÃO REAL</span>
+        </div>
+        <p class="demo-intro">Fluxo determinístico e somente leitura para visualizar a classificação. O agente Radar permanece desativado: isto não coleta notícias, não consulta fontes externas e não cria tarefas.</p>
+        <div class="demo-controls">
+          <button class="primary-action" id="demo-run" type="button">Executar demonstração</button>
+          <span id="demo-status" role="status" aria-live="polite">Aguardando comando do proprietário.</span>
+        </div>
+        <div id="demo-output" class="demo-output" aria-live="polite">
+          <p class="task-empty">Nenhuma demonstração executada nesta sessão.</p>
+        </div>
+        <p class="health-disclaimer">Fixture: WLF-DEMO-RADAR-001 · conteúdo fictício · sem dados reais · sem persistência. O hash SHA-256 identifica o payload fixo. Repetir a consulta é idempotente e não cria uma execução.</p>
+      </section>
+
       <section class="tasks-panel" aria-labelledby="tasks-title">
         <div class="health-heading">
           <div><p class="eyebrow">NEURALESE / WLF-NX</p><h2 id="tasks-title">Fila inteligente de tarefas</h2></div>
