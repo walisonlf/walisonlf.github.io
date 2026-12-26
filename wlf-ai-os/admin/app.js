@@ -151,7 +151,7 @@ async function loadHealth() {
     const boundarySafe = boundary?.protocol === 'WLF-OWNER-APPROVAL/1'
       && boundary.state === 'prepared_not_routed'
       && boundary.nonceIssueEnabled === false && boundary.nonceConsumeEnabled === false
-      && boundary.sensitiveHandlersEnabled === false && boundary.endpointExposed === false
+      && boundary.sensitiveHandlersEnabled === false && boundary.executorNonceEndpointExposed === false
       && boundary.humanOwnerRequired === true && boundary.agentSelfApprovalAllowed === false
       && boundary.accessBoundNonce === true && boundary.payloadHashBound === true;
     setHealthValue('health-approvals', boundarySafe
@@ -169,7 +169,7 @@ async function loadHealth() {
     for (const id of [
       'health-worker', 'health-queue', 'health-database', 'health-radar',
       'health-model', 'health-external', 'health-agents', 'health-approvals',
-      'health-governance', 'health-audit',
+      'health-governance', 'health-audit', 'health-approval-atomicity', 'health-agent-approval',
     ]) setHealthValue(id, 'Não foi possível verificar', 'unknown');
     summary.textContent = 'Diagnóstico indisponível. Nenhum indicador foi presumido como saudável.';
   }
