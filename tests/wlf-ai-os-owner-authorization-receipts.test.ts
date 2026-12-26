@@ -12,6 +12,7 @@ import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-trans
 const M10 = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
 const M11 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
 const M12 = readFileSync(new URL('../migrations/0012_wlf_ai_os_owner_authorization_receipts.sql', import.meta.url), 'utf8');
+const M13 = readFileSync(new URL('../migrations/0013_wlf_ai_os_owner_authorization_revocations.sql', import.meta.url), 'utf8');
 const KEY = 'a'.repeat(64), NOW = () => new Date('2026-12-26T14:00:00.000Z');
 function openDb(file) {
   const sqlite = new DatabaseSync(file);
@@ -33,7 +34,7 @@ function openDb(file) {
 }
 function fixture() {
   const directory=mkdtempSync(join(tmpdir(),'wlf-owner-receipts-')), file=join(directory,'owner.sqlite');
-  const first=openDb(file); first.sqlite.exec(M10); first.sqlite.exec(M11); first.sqlite.exec(M12);
+  const first=openDb(file); first.sqlite.exec(M10); first.sqlite.exec(M11); first.sqlite.exec(M12); first.sqlite.exec(M13);
   const connections=[first,openDb(file),openDb(file),openDb(file)]; let now=NOW();
   const services=connections.map(({db})=>createD1OwnerAuthorizationReceipts(db,{cryptoApi:webcrypto,clock:()=>new Date(now)}));
   return {connections,services,setNow(v){now=new Date(v);},close(){connections.forEach(c=>c.close());rmSync(directory,{recursive:true,force:true});}};
@@ -139,6 +140,22 @@ test('migration mantém a continuidade do hash-chain de auditoria já existente'
     assert.equal(verified.eventCount,1);
     await after.commit({statements:[],events:[{eventType:'OWNER_AUTHORIZATION_RECEIPT_ISSUED',reasonCode:'owner_authorization_receipt_issued',detail:{receiptId:'migration-continuity'}}]});
     assert.equal((await after.verify()).eventCount,2);
+    connection.sqlite.exec(M13);
+    assert.equal((await after.verify()).valid,true);
     assert.equal((await before.inspect()).auditVerification.valid,true);
   } finally {connection.close();rmSync(directory,{recursive:true,force:true});}
+});
+
+test('recibo revogado é bloqueado e revogação fica auditada e append-only',async()=>{
+ const s=fixture(); try {
+  const issued=await s.services[0].issue(input());
+  const revoked=await s.services[1].revoke({receiptId:issued.receiptId,revokedByPrincipal:'synthetic-owner-c'});
+  assert.equal(revoked.status,'REVOKED');
+  const consumed=await s.services[2].consume({token:issued.token,...input()});
+  assert.equal(consumed.status,'BLOCKED'); assert.equal(consumed.reason,'authorization_receipt_revoked');
+  const snapshot=await s.services[3].inspect();
+  assert.equal(snapshot.revocations.length,1); assert.equal(snapshot.auditVerification.valid,true);
+  assert.equal(snapshot.auditVerification.eventCount,2);
+  assert.throws(()=>s.connections[0].sqlite.prepare('DELETE FROM wlf_ai_owner_authorization_revocations WHERE receipt_id=?').run(issued.receiptId),/immutable/);
+ } finally {s.close();}
 });
