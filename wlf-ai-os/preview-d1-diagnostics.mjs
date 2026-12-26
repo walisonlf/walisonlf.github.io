@@ -6,7 +6,11 @@ function unavailable(state, extra = {}) {
     remoteWrites:false, migrationCount:null, requiredMigrationCount:REQUIRED_MIGRATIONS.length,
     missingMigrations:Object.freeze([...REQUIRED_MIGRATIONS]), auditValid:false, ...extra });
 }
-/** Read-only preview probe: never writes, applies migrations, claims tasks or consumes approval. */
+/**
+ * Read-only preview probe: never writes, applies migrations, claims tasks or consumes approval.
+ * @param {any} db
+ * @param {{inspectRuntime?: (db: any, options?: any) => Promise<any>}} [options]
+ */
 export async function inspectPreviewD1(db, { inspectRuntime = inspectD1NeuraleseRuntime } = {}) {
   if (!db || typeof db.prepare !== 'function') return unavailable('not_bound');
   try {
