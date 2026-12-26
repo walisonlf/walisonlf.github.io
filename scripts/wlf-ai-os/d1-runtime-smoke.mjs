@@ -338,11 +338,17 @@ try {
     reviewDossierManualReviewRequired: true,
     reviewDossierEffectCount: 1,
     reviewDossierReadOnly: true,
+    ownerEffectReconciliationRecorded: true,
+    reconciliationDecision: 'UNRESOLVED',
+    reconciliationNo: 1,
+    reviewStillBlockedAfterReconciliation: true,
+    requeueStillBlockedAfterReconciliation: true,
+    reviewDossierReconciliationCount: 1,
   });
   assert.equal(leaseFlow.body.runtime.valid, true);
   assert.equal(leaseFlow.body.runtime.taskCount, 8);
   assert.equal(leaseFlow.body.executionStarted, false);
-  console.log('WLF AI OS D1 runtime lease smoke: Access JWT owner identity, audited requeue, monotonic fencing, ambiguous-effect denial, read-only recovery review dossier, canonical projection and no execution side effect passed.');
+  console.log('WLF AI OS D1 runtime lease smoke: Access JWT owner identity, audited requeue, monotonic fencing, ambiguous-effect denial, owner effect reconciliation, persistent review block, read-only dossier and no execution side effect passed.');
 
     console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 and MCP v2 intake, persistent idempotency, immutable task metadata, owner approval/rejection, cryptographic audit verification and read-only task reconstruction passed.');
 } catch (error) {

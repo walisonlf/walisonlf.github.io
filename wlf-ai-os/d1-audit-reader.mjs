@@ -7,20 +7,26 @@ const HEAD_SQL = "SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE s
 
 const EVENTS_SQL = "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, " +
   "occurred_at, previous_hash, record_hash, NULL AS attempt_id, NULL AS fencing_token, NULL AS effect_key, " +
-  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count " +
+  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no " +
   "FROM wlf_ai_audit_events UNION ALL " +
   "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
   "previous_hash, record_hash, attempt_id, fencing_token, effect_key, " +
-  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count " +
+  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no " +
   "FROM wlf_ai_audit_events_v11 UNION ALL " +
   "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
   "previous_hash, record_hash, attempt_id, fencing_token, NULL AS effect_key, " +
-  "next_fencing_token, owner_principal_hash, effect_count " +
-  "FROM wlf_ai_audit_events_v12 LIMIT ?";
+  "next_fencing_token, owner_principal_hash, effect_count, " +
+  "NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no " +
+  "FROM wlf_ai_audit_events_v12 UNION ALL " +
+  "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
+  "previous_hash, record_hash, attempt_id, fencing_token, effect_key, " +
+  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, " +
+  "evidence_hash, evidence_kind, reconciliation_no " +
+  "FROM wlf_ai_audit_events_v13 LIMIT ?";
 
 const COUNT_SQL = "SELECT (SELECT COUNT(*) FROM wlf_ai_audit_events) + " +
   "(SELECT COUNT(*) FROM wlf_ai_audit_events_v11) + " +
-  "(SELECT COUNT(*) FROM wlf_ai_audit_events_v12) AS total_records";
+  "(SELECT COUNT(*) FROM wlf_ai_audit_events_v12) + (SELECT COUNT(*) FROM wlf_ai_audit_events_v13) AS total_records";
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -57,6 +63,15 @@ function mapAuditRow(row) {
     record.nextFencingToken = row.next_fencing_token;
     record.ownerPrincipalHash = row.owner_principal_hash;
     record.effectCount = row.effect_count;
+  }
+  if (row.protocol === 'WLF-AUDIT/1.3') {
+    record.attemptId = row.attempt_id;
+    record.fencingToken = row.fencing_token;
+    record.effectKey = row.effect_key;
+    record.ownerPrincipalHash = row.owner_principal_hash;
+    record.evidenceHash = row.evidence_hash;
+    record.evidenceKind = row.evidence_kind;
+    record.reconciliationNo = row.reconciliation_no;
   }
   record.recordHash = row.record_hash;
   return Object.freeze(record);

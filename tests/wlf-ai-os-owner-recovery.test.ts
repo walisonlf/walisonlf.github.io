@@ -39,6 +39,7 @@ function createDb() {
     '0005_wlf_ai_os_execution_leases.sql',
     '0006_wlf_ai_lease_queue_audit_integration.sql',
     '0007_wlf_ai_os_owner_recovery_controlled_requeue.sql',
+    '0008_wlf_ai_os_owner_effect_reconciliation.sql',
   ]) {
     sqlite.exec(readFileSync(new URL('../migrations/' + name, import.meta.url), 'utf8'));
   }

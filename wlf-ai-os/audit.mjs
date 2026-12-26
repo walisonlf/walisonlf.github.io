@@ -250,7 +250,9 @@ export function verifyAuditChain(records) {
         || (isV11 && record.actor === 'system')
         || (isV12 && record.actor === 'owner'))
       && DECISIONS.has(record.decision)
-      && EVENT_DECISIONS[record.event] === record.decision
+      && (isV13
+        ? Object.prototype.hasOwnProperty.call(EVENT_REASONS_V13[record.event] ?? {}, record.decision)
+        : EVENT_DECISIONS[record.event] === record.decision)
       && REASON_CODES.has(record.reasonCode)
       && (isV10
         || (isV11 && EVENT_REASONS_V11[record.event] === record.reasonCode)
