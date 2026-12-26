@@ -1,5 +1,6 @@
 import { resolveExecutorActionBinding } from './executor-action-bindings.mjs';
 import { hashExecutorPayload, createD1ExecutorReservationStore } from './d1-executor-reservation-storage.mjs';
+import { verifyCloudflareAccessIdentity } from './cloudflare-access-identity.mjs';
 
 function isRecord(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 
@@ -30,6 +31,16 @@ export async function issuePrivateExecutorApproval({
     throw new TypeError('private_approval_dependencies_invalid');
   }
   if (environment !== 'preview') throw new Error('executor_approval_environment_not_enabled');
+  if (!ownerAccess || typeof accessToken !== 'string' || accessToken.length < 20) {
+    throw new Error('owner_access_assertion_required');
+  }
+  const date = clock();
+  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) throw new TypeError('invalid_server_clock');
+  try {
+    await verifyCloudflareAccessIdentity(accessToken, { ...ownerAccess, now: date, cryptoApi });
+  } catch {
+    throw new Error('owner_access_assertion_invalid');
+  }
   if (!Number.isSafeInteger(ttlMs) || ttlMs < 5_000 || ttlMs > 900_000) {
     throw new TypeError('invalid_approval_expiry');
   }
@@ -38,7 +49,7 @@ export async function issuePrivateExecutorApproval({
   }
 
   const row = await db.prepare(
-    'SELECT task_id, action, agent, risk, state, approval_status, payload_ref, evidence_json ' +
+    'SELECT task_id, action, agent, risk, state, approval_status, payload_ref, evidence_json, expires_at ' +
     'FROM wlf_ai_tasks WHERE task_id = ? LIMIT 1'
   ).bind(taskId).first();
   if (!isRecord(row)) throw new Error('approval_task_not_found');
@@ -46,12 +57,10 @@ export async function issuePrivateExecutorApproval({
   if (row.state !== 'READY' || row.approval_status !== 'approved') {
     throw new Error('owner_task_approval_required_before_executor_nonce');
   }
+  if (typeof row.expires_at !== 'string' || !Number.isFinite(Date.parse(row.expires_at))
+    || Date.parse(row.expires_at) <= date.getTime()) throw new Error('approval_task_expired');
   const binding = resolveExecutorActionBinding(row.action, row.agent);
   if (!binding || binding.agentId !== row.agent) throw new Error('executor_action_not_allowlisted');
-  if (!ownerAccess || typeof accessToken !== 'string' || accessToken.length < 20) {
-    throw new Error('owner_access_assertion_required');
-  }
-
   // Payload bytes are loaded only by a trusted server-side resolver. The
   // immutable task reference and evidence are included in the hash envelope.
   const payload = await loadCanonicalPayload({
@@ -66,13 +75,12 @@ export async function issuePrivateExecutorApproval({
     agentId: row.agent,
     action: row.action,
     risk: row.risk,
+    expiresAt: row.expires_at,
     payloadRef: row.payload_ref,
     evidenceJson: String(row.evidence_json ?? '[]'),
     payload,
   }, cryptoApi);
 
-  const date = clock();
-  if (!(date instanceof Date) || !Number.isFinite(date.getTime())) throw new TypeError('invalid_server_clock');
   const store = createD1ExecutorReservationStore(db, {
     cryptoApi,
     ownerAccess,
