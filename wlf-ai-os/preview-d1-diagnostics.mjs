@@ -18,7 +18,7 @@ export async function inspectPreviewD1(db, { inspectRuntime = inspectD1Neuralese
     if (Number(probe?.ok) !== 1) return unavailable('probe_failed');
     const ledger = await db.prepare('SELECT name FROM d1_migrations ORDER BY name').all();
     if (!ledger?.success || !Array.isArray(ledger.results)) return unavailable('migration_ledger_unavailable');
-    const migrationKey = (name) => name.replace(/\\.sql$/i, '');
+    const migrationKey = (name) => name.endsWith('.sql') ? name.slice(0, -4) : name;
     const applied = new Set(ledger.results.map((row) => row?.name).filter((name) => typeof name === 'string').map(migrationKey));
     const missing = REQUIRED_MIGRATIONS.filter((name) => !applied.has(migrationKey(name)));
     if (missing.length) return unavailable('migrations_incomplete', { migrationCount:applied.size, missingMigrations:Object.freeze(missing) });
