@@ -61,7 +61,7 @@ function highRiskRequest(overrides = {}) {
     ...overrides,
   });
 }
-function verify(record) {
+function verify(record: unknown) {
   return () => record;
 }
 
