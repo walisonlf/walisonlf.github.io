@@ -13,24 +13,37 @@ function scopeFor({action,providerId,keyFingerprint,fencingToken=null,scope={}})
 }
 function blocked(reason){return Object.freeze({status:'BLOCKED',reason,blocked:true,requeueEligible:false,executionStarted:false,automaticRetry:false});}
 function uuid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);}
-export function createD1OwnerAuthorizationReceipts(db,{cryptoApi=globalThis.crypto,clock=()=>new Date()}={}){
+export function createD1OwnerAuthorizationReceipts(db,{cryptoApi=globalThis.crypto,clock=()=>new Date(),principalAttestationVerifier}={}){
  if(!isRecord(db)||typeof db.prepare!=='function'||typeof db.batch!=='function')throw new TypeError('invalid_d1_binding');
  if(!cryptoApi||typeof cryptoApi.randomUUID!=='function'||typeof cryptoApi.subtle?.digest!=='function')throw new TypeError('web_crypto_unavailable');
+ if(!isRecord(principalAttestationVerifier)||typeof principalAttestationVerifier.verify!=='function')throw new TypeError('owner_principal_attestation_verifier_required');
  const coordinator=createD1AuditTransactionCoordinator(db,{cryptoApi,clock});
- async function issue({action,providerId,keyFingerprint,fencingToken=null,scope={},registeredByPrincipal,approvedByPrincipal,ttlMs=300000}={}){
+ async function issue({action,providerId,keyFingerprint,fencingToken=null,scope={},registrarAttestation,approverAttestation,ttlMs=300000}={}){
   const target=scopeFor({action,providerId,keyFingerprint,fencingToken,scope});
-  if(typeof registeredByPrincipal!=='string'||!registeredByPrincipal||typeof approvedByPrincipal!=='string'||!approvedByPrincipal
-   ||!Number.isSafeInteger(ttlMs)||ttlMs<1000||ttlMs>900000)throw new TypeError('invalid_owner_authorization_approval');
-  const registeredByHash=await sha256(registeredByPrincipal,cryptoApi),approvedByHash=await sha256(approvedByPrincipal,cryptoApi);
+  if(typeof registrarAttestation!=='string'||typeof approverAttestation!=='string'||!Number.isSafeInteger(ttlMs)||ttlMs<1000||ttlMs>900000)
+   throw new TypeError('invalid_owner_authorization_approval');
+  const [registrar,approver]=await Promise.all([
+   principalAttestationVerifier.verify(registrarAttestation,{action:target.action}),
+   principalAttestationVerifier.verify(approverAttestation,{action:target.action}),
+  ]);
+  if(registrar.status!=='VERIFIED'||approver.status!=='VERIFIED')return blocked('owner_principal_attestation_invalid');
+  const registeredByHash=await sha256(registrar.principal,cryptoApi),approvedByHash=await sha256(approver.principal,cryptoApi);
   if(registeredByHash===approvedByHash)return blocked('separation_of_duties_violation');
   const now=clock();if(!(now instanceof Date)||!Number.isFinite(now.getTime()))throw new TypeError('invalid_owner_authorization_clock');
   const issuedAt=now.toISOString(),expiresAt=new Date(now.getTime()+ttlMs).toISOString();
   const receiptId=cryptoApi.randomUUID(),nonce=cryptoApi.randomUUID(),nonceHash=await sha256(nonce,cryptoApi);
   const scopeHash=await sha256(JSON.stringify(target),cryptoApi);
-  const committed=await coordinator.commit({statements:[db.prepare('INSERT INTO wlf_ai_owner_authorization_receipts(receipt_id,action,provider_id,key_fingerprint,scope_hash,nonce_hash,registered_by_hash,approved_by_hash,issued_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
+  const attestationRows=[registrar,approver].map((identity)=>db.prepare(
+   'INSERT INTO wlf_ai_owner_principal_attestation_consumptions(jti,principal_hash,issuer,audience,action,attestation_hash,consumed_at,expires_at) VALUES (?,?,?,?,?,?,?,?)')
+   .bind(identity.jti,await sha256(identity.principal,cryptoApi),identity.issuer,identity.audience,identity.action,identity.attestationHash,issuedAt,identity.expiresAt));
+  let committed;
+  try{committed=await coordinator.commit({statements:[...attestationRows,db.prepare('INSERT INTO wlf_ai_owner_authorization_receipts(receipt_id,action,provider_id,key_fingerprint,scope_hash,nonce_hash,registered_by_hash,approved_by_hash,issued_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
    .bind(receiptId,target.action,target.providerId,target.keyFingerprint,scopeHash,nonceHash,registeredByHash,approvedByHash,issuedAt,expiresAt)],
    events:[{eventType:'OWNER_AUTHORIZATION_RECEIPT_ISSUED',providerId:target.providerId,reasonCode:'owner_authorization_receipt_issued',
-    detail:{receiptId,action:target.action,keyFingerprint:target.keyFingerprint,scopeHash,registeredByHash,approvedByHash,issuedAt,expiresAt}}]});
+    detail:{receiptId,action:target.action,keyFingerprint:target.keyFingerprint,scopeHash,registeredByHash,approvedByHash,
+     registrarAttestationHash:registrar.attestationHash,approverAttestationHash:approver.attestationHash,
+     registrarJti:registrar.jti,approverJti:approver.jti,issuedAt,expiresAt}}]});}
+  catch(error){const message=String(error?.message??error).toLowerCase();if(message.includes('wlf_ai_owner_principal_attestation_consumptions.jti')||message.includes('unique constraint failed'))return blocked('owner_principal_attestation_replayed');throw error;}
   return Object.freeze({status:'ISSUED',receiptId,token:receiptId+'.'+nonce,action:target.action,providerId:target.providerId,
    keyFingerprint:target.keyFingerprint,scopeHash,issuedAt,expiresAt,auditEventId:committed.events[0].eventId,
    requeueEligible:false,executionStarted:false,automaticRetry:false});
