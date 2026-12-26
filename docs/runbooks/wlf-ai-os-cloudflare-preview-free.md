@@ -104,7 +104,7 @@ O script recusa qualquer host fora do Worker de preview e executa GET sem cookie
 
 Depois de migrations e publicação do Worker administrativo de preview (somente se Access e `WLF_OWNER_EMAIL` estiverem confirmados), entre como Walison e abra o painel. O endpoint read-only `/api/health` deve confirmar `runtime.database.state=connected_audited`, `migrationCount >= 18`, `missingMigrations=[]`, `auditValid=true`, `executionStarted=false` e `remoteWrites=false`. O painel deve mostrar as migrations e auditoria como válidas. A fronteira R2/R3 deve mostrar nonce/handlers OFF, autoaprovação de agente bloqueada e atomicidade ainda pendente.
 
-Não existe endpoint de emissão/consumo de nonce nem handler sensível habilitado nesta fase. Por isso, replay, concorrência, payload/owner mismatch e rollback remoto não devem ser simulados por chamadas inventadas. A suíte SQLite/D1 local em CI cobre replay, expiração, mismatch, fencing, rollback e concorrência adversarial; a validação remota de consumo atômico só será permitida após endpoint privado e transação única serem implementados e revisados.
+Não existe endpoint de emissão/consumo de nonce nem handler sensível habilitado nesta fase. Por isso, replay, concorrência, payload/owner mismatch e rollback remoto não devem ser simulados por chamadas inventadas. A suíte SQLite/D1 local em CI cobre emissão Access-bound, replay, expiração, owner/payload/action/resource mismatch, fencing stale, concorrência, rollback e integração real de claimTask: lease + reserva + consumo de nonce + quota + WLF-AUDIT em um único D1 batch. O que ainda falta é rotear o endpoint privado de emissão e habilitar qualquer runtime no Worker; esses caminhos permanecem OFF. A validação remota só será permitida após a publicação protegida e revisão humana.
 
 Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do passo manual, validar antes de qualquer deploy de preview:
 
@@ -125,7 +125,7 @@ Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do p
 - Worker administrativo preview: **Access e binding confirmados pelo proprietário; conectividade D1 e resposta autenticada ainda dependem do preflight e smoke no ambiente autenticado**.
 - Preflight local: **template versionado, config real ignorado e validador fail-closed**.
 - Smoke remoto: **script preparado; não executado nesta sessão**.
-- Fronteira R2/R3: **painel integrado em modo somente leitura; nonce, consumo, handlers e executor OFF; atomicidade lease+reserva+auditoria ainda não concluída**.
+- Fronteira R2/R3: **nonce Access-bound, hash do payload, reserva, consumo por trigger D1 e inclusão da reserva na mesma transação de lease + WLF-AUDIT já têm primitives e testes SQLite locais; endpoint Worker de nonce e runtime executor continuam não roteados, com kill switches OFF**.
 - Worker fiscal de produção: **intocado**.
 - Admin público: **não**.
 - DNS: **nenhum registro criado ou alterado**.
