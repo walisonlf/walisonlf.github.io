@@ -163,7 +163,7 @@ test('migration mantém a continuidade do hash-chain de auditoria já existente'
     applyBaseMigrations(connection.sqlite);
     connection.sqlite.exec(M10); connection.sqlite.exec(M11);
     const before=createD1OwnerAuthorizationReceipts(connection.db,{cryptoApi:webcrypto,clock:NOW});
-    // Seed a legacy registry event, then apply ADR 0029 and ADR 0031 in sequence.
+    // Seed a legacy registry event, then apply ADR 0029, ADR 0031 and ADR 0032 in sequence.
     const {createD1AuditTransactionCoordinator}=await import('../wlf-ai-os/d1-audit-transaction-coordinator.mjs');
     const coordinator=createD1AuditTransactionCoordinator(connection.db,{cryptoApi:webcrypto,clock:NOW});
     await coordinator.commit({statements:[],events:[{eventType:'PROVIDER_REGISTERED',reasonCode:'provider_registered',detail:{providerId:'legacy-fixture'}}]});
@@ -175,6 +175,8 @@ test('migration mantém a continuidade do hash-chain de auditoria já existente'
     assert.equal(verified.eventCount,1);
     await after.commit({statements:[],events:[{eventType:'OWNER_AUTHORIZATION_RECEIPT_ISSUED',reasonCode:'owner_authorization_receipt_issued',detail:{receiptId:'migration-continuity'}}]});
     assert.equal((await after.verify()).eventCount,2);
+    connection.sqlite.exec(M14);
+    assert.equal((await after.verify()).valid,true);
     assert.equal((await before.inspect()).auditVerification.valid,true);
   } finally {connection.close();rmSync(directory,{recursive:true,force:true});}
 });
