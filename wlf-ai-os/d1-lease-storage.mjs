@@ -47,10 +47,6 @@ function assertAttemptRef(attemptId, fencingToken) {
   }
 }
 
-function changesOf(result) {
-  return Number(result?.meta?.changes ?? 0);
-}
-
 function auditInsert(db, record) {
   return db.prepare(AUDIT_INSERT_SQL).bind(
     record.eventId,
@@ -103,6 +99,7 @@ function mapAuditEvent(event) {
   return mapping[event] ?? null;
 }
 
+/** @param {any} db @param {any} options */
 export function createD1LeaseStorage(db, {
   maxAuditRetries = 3,
   cryptoApi = globalThis.crypto,
