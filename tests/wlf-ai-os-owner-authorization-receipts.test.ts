@@ -15,7 +15,7 @@ const M11 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_tru
 const M12 = readFileSync(new URL('../migrations/0012_wlf_ai_os_human_authorization_ledger.sql', import.meta.url), 'utf8');
 const M13 = readFileSync(new URL('../migrations/0013_wlf_ai_os_owner_authorization_receipts.sql', import.meta.url), 'utf8');
 const M14 = readFileSync(new URL('../migrations/0014_wlf_ai_os_owner_authorization_revocations.sql', import.meta.url), 'utf8');
-const M15 = readFileSync(new URL('../migrations/0015_wlf_ai_os_owner_principal_attestations.sql', import.meta.url), 'utf8');
+const M15 = readFileSync(new URL('../migrations/0016_wlf_ai_os_owner_principal_attestations.sql', import.meta.url), 'utf8');
 
 const BASE_MIGRATIONS = [
   '0001_wlf_ai_os_queue.sql',
