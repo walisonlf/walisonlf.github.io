@@ -109,29 +109,29 @@ test('separação de funções bloqueia autoaprovação',async()=>{
   } finally {s.close();}
 });
 test('recibo expirado não pode ser consumido',async()=>{
-  const s=fixture(); try { const i=await s.services[0].issue(input()); s.setNow('2026-12-26T14:06:00.000Z');
+  const s=fixture(); try { const i=await s.services[0].issue(await input()); s.setNow('2026-12-26T14:06:00.000Z');
     const r=await s.services[1].consume({token:i.token,...await input()}); assert.equal(r.status,'BLOCKED');
     assert.equal(r.reason,'authorization_receipt_expired');
   } finally {s.close();}
 });
 test('divergência de ação, provedor, fingerprint, escopo ou fencing token bloqueia',async()=>{
-  const s=fixture(); try { const i=await s.services[0].issue(input());
+  const s=fixture(); try { const i=await s.services[0].issue(await input());
     for (const change of [{action:'REVOKE_PROVIDER_KEY'},{providerId:'other-provider'},{keyFingerprint:'b'.repeat(64)},
       {scope:{environment:'LOCAL_TEST',change:'different'}},{fencingToken:42}]) {
-      const r=await s.services[1].consume({token:i.token,...input(change)});
+      const r=await s.services[1].consume({token:i.token,...await input(change)});
       assert.equal(r.status,'BLOCKED'); assert.equal(r.reason,'authorization_receipt_scope_mismatch');
     }
   } finally {s.close();}
 });
 test('token adulterado é recusado',async()=>{
-  const s=fixture(); try { const i=await s.services[0].issue(input());
-    const r=await s.services[1].consume({token:i.token.slice(0,-1)+'0',...input()});
+  const s=fixture(); try { const i=await s.services[0].issue(await input());
+    const r=await s.services[1].consume({token:i.token.slice(0,-1)+'0',...await input()});
     assert.equal(r.status,'BLOCKED'); assert.equal(r.reason,'authorization_receipt_invalid');
   } finally {s.close();}
 });
 test('duas instâncias concorrentes só consomem um recibo uma vez',async()=>{
-  const s=fixture(); try { const i=await s.services[0].issue(input());
-    const results=await Promise.all([s.services[1].consume({token:i.token,...input()}),s.services[2].consume({token:i.token,...input()})]);
+  const s=fixture(); try { const i=await s.services[0].issue(await input());
+    const results=await Promise.all([s.services[1].consume({token:i.token,...await input()}),s.services[2].consume({token:i.token,...await input()})]);
     assert.deepEqual(results.map(x=>x.status).sort(),['AUTHORIZED','BLOCKED']);
     assert.equal(results.filter(x=>x.reason==='authorization_receipt_already_consumed').length,1);
     const snap=await s.services[3].inspect(); assert.equal(snap.consumptions.length,1);
@@ -139,7 +139,7 @@ test('duas instâncias concorrentes só consomem um recibo uma vez',async()=>{
   } finally {s.close();}
 });
 test('recibo e consumo são append-only',async()=>{
-  const s=fixture(); try { const i=await s.services[0].issue(input()); await s.services[0].consume({token:i.token,...input()});
+  const s=fixture(); try { const i=await s.services[0].issue(await input()); await s.services[0].consume({token:i.token,...await input()});
     assert.throws(()=>s.connections[0].sqlite.prepare('UPDATE wlf_ai_owner_authorization_receipts SET expires_at=? WHERE receipt_id=?').run('2027-01-01T00:00:00.000Z',i.receiptId),/immutable/);
     assert.throws(()=>s.connections[0].sqlite.prepare('DELETE FROM wlf_ai_owner_authorization_consumptions WHERE receipt_id=?').run(i.receiptId),/immutable/);
     assert.equal((await s.services[0].inspect()).auditVerification.valid,true);
@@ -147,10 +147,10 @@ test('recibo e consumo são append-only',async()=>{
 });
 test('recibo revogado é bloqueado e revogação fica auditada e append-only',async()=>{
  const s=fixture(); try {
-  const issued=await s.services[0].issue(input());
+  const issued=await s.services[0].issue(await input());
   const revoked=await s.services[1].revoke({receiptId:issued.receiptId,revokedByPrincipal:'synthetic-owner-c'});
   assert.equal(revoked.status,'REVOKED');
-  const consumed=await s.services[2].consume({token:issued.token,...input()});
+  const consumed=await s.services[2].consume({token:issued.token,...await input()});
   assert.equal(consumed.status,'BLOCKED'); assert.equal(consumed.reason,'authorization_receipt_revoked');
   const snapshot=await s.services[3].inspect();
   assert.equal(snapshot.revocations.length,1); assert.equal(snapshot.auditVerification.valid,true);
@@ -160,10 +160,10 @@ test('recibo revogado é bloqueado e revogação fica auditada e append-only',as
 });
 
 test('fencing token não pode ser reutilizado e flags de execução permanecem fechadas',async()=>{
-  const s=fixture(); try { const i=await s.services[0].issue(input()); const a=await s.services[0].consume({token:i.token,...input()});
+  const s=fixture(); try { const i=await s.services[0].issue(await input()); const a=await s.services[0].consume({token:i.token,...await input()});
     assert.equal(a.status,'AUTHORIZED'); assert.equal(a.fencingToken,41); assert.equal(a.requeueEligible,false);
     assert.equal(a.executionStarted,false); assert.equal(a.automaticRetry,false);
-    const r=await s.services[1].consume({token:i.token,...input()}); assert.equal(r.status,'BLOCKED');
+    const r=await s.services[1].consume({token:i.token,...await input()}); assert.equal(r.status,'BLOCKED');
     assert.equal(r.reason,'authorization_receipt_already_consumed');
   } finally {s.close();}
 });
@@ -172,8 +172,8 @@ test('recibos não alteram efeitos RESERVED/UNKNOWN nem liberam requeue ou execu
   const s=fixture(); try {
     s.connections[0].sqlite.exec('CREATE TABLE wlf_ai_effect_ledger_fixture(effect_key TEXT PRIMARY KEY,state TEXT NOT NULL)');
     s.connections[0].sqlite.exec("INSERT INTO wlf_ai_effect_ledger_fixture VALUES ('reserved-effect','RESERVED'),('unknown-effect','UNKNOWN')");
-    const issued=await s.services[0].issue(input());
-    const consumed=await s.services[1].consume({token:issued.token,...input()});
+    const issued=await s.services[0].issue(await input());
+    const consumed=await s.services[1].consume({token:issued.token,...await input()});
     assert.equal(consumed.status,'AUTHORIZED');
     const states=s.connections[0].sqlite.prepare('SELECT effect_key,state FROM wlf_ai_effect_ledger_fixture ORDER BY effect_key').all();
     assert.deepEqual(states.map(({effect_key,state})=>({effect_key,state})),[{effect_key:'reserved-effect',state:'RESERVED'},{effect_key:'unknown-effect',state:'UNKNOWN'}]);
