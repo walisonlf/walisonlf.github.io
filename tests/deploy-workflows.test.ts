@@ -62,10 +62,10 @@ test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
   assert.ok(passo.includes("steps.commit.outputs.telemetry_changed == 'true'"));
   assert.ok(passo.includes('git add -- radar/state.json src/data/radar-status.json'));
   assert.ok(passo.includes('staged_files'));
-  assert.ok(passo.includes("grep -Ev '^(radar/state.json|src/data/radar-status.json)"));
+  assert.ok(passo.includes('while IFS= read -r file'));
+  assert.ok(passo.includes('git rebase FETCH_HEAD'));
   const expectedTokenLine = '          GH_TOKEN: ' + String.fromCharCode(36) + '{{ github.token }}';
   assert.ok(passo.includes(expectedTokenLine));
-  assert.ok(passo.includes('git rebase FETCH_HEAD'));
   assert.ok(passo.includes('git -c http.extraheader='));
   assert.ok(passo.includes('push origin HEAD:main'));
   assert.ok(!passo.includes('src/content/news'));

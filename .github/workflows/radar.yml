@@ -100,9 +100,9 @@ jobs:
           echo "A telemetria da coleta será registrada separadamente quando houver alteração."
           echo "A disponibilidade das fontes continua sendo verificada pelo workflow independente de saúde do Radar."
 
-      # Uma coleta sem novidades também precisa atualizar o horário integral e o
-      # diagnóstico das fontes. O deploy.yml publica a main após a conclusão bem-sucedida
-      # deste workflow; este commit nunca inclui conteúdo editorial.
+      # Coleta sem novidades também atualiza o horário integral e o diagnóstico das fontes.
+      # O deploy.yml publica a main após a conclusão bem-sucedida deste workflow.
+      # Este commit operacional nunca inclui conteúdo editorial.
       - name: Registrar telemetria da coleta sem novas notícias
         if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true' && steps.commit.outputs.telemetry_changed == 'true'
         env:
@@ -119,89 +119,12 @@ jobs:
             echo "Nenhuma telemetria mudou; nenhum commit necessário."
             exit 0
           fi
-          unexpected="$(printf '%s\n' "$staged_files" | grep -Ev '^(radar/state.json|src/data/radar-status.json)
-
-      - name: Validar integralmente o site antes de propor PR
-        if: steps.commit.outputs.news_changed == 'true'
-        run: npm run verify
-        env:
-          SITE_URL: https://wlfsolucoesfiscais.online
-          PUBLIC_PESQUISA_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev/pesquisar
-
-      - name: Auditar dependências de produção antes do PR
-        if: steps.commit.outputs.news_changed == 'true'
-        run: npm audit --omit=dev
-
-      - name: Validar configuração e bundle do Worker sem publicar
-        if: steps.commit.outputs.news_changed == 'true'
-        run: npx --yes wrangler@4 deploy --dry-run --config wrangler.toml
-
-      - name: Aplicar trava de qualidade da publicação automática
-        id: trava
-        if: steps.commit.outputs.news_changed == 'true'
-        run: npm run radar:trava
-
-      - name: Abrir ou atualizar PR do Radar
-        id: abrir_pr
-        if: steps.commit.outputs.news_changed == 'true'
-        continue-on-error: true
-        uses: peter-evans/create-pull-request@v8.1.4
-        with:
-          # RADAR_PR_TOKEN opcional: quando ausente, usa GITHUB_TOKEN.
-          token: ${{ secrets.RADAR_PR_TOKEN || github.token }}
-          branch: automation/radar-update
-          base: main
-          delete-branch: false
-          commit-message: "radar: atualizar notícias e status"
-          title: "Radar Tributário: atualização automática"
-          body: |
-            Atualização automática do Radar Tributário.
-
-            Validação integral executada antes da abertura: tipos, testes, tabelas oficiais, build, links, SEO e dry-run do Worker.
-
-            Trava de qualidade da publicação automática: aprovado=${{ steps.trava.outputs.aprovado }}.
-            Motivos da trava: ${{ steps.trava.outputs.motivos }}
-
-            Se a trava aprovou, este PR é mesclado automaticamente pelo workflow e o deploy publica o Radar.
-            Se a trava barrou, revise fontes, datas, natureza, status de verificação e resumos antes do merge manual.
-            Itens parciais ou não verificados não devem ser tratados como confirmação normativa.
-          add-paths: |
-            src/content/news/**
-            radar/state.json
-            src/data/radar-status.json
-
-      - name: Explicar bloqueio de permissão ao abrir PR
-        if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'failure'
-        run: |
-          echo "::error title=GitHub bloqueou a criação do PR::O token usado pelo workflow não tem permissão para abrir Pull Requests."
-          echo "::error::Ative Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests."
-          echo "::error::Alternativa: configure o secret RADAR_PR_TOKEN com token fine-grained limitado a este repositório e permissões Contents: Read and write e Pull requests: Read and write."
-          exit 1
-
-      - name: Mesclar PR do Radar quando a trava aprova
-        if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'success' && steps.trava.outputs.aprovado == 'true' && steps.abrir_pr.outputs.pull-request-number != ''
-        env:
-          GH_TOKEN: ${{ secrets.RADAR_PR_TOKEN || github.token }}
-          PR_NUMBER: ${{ steps.abrir_pr.outputs.pull-request-number }}
-        run: |
-          echo "Trava aprovada e verify verde: mesclando PR #$PR_NUMBER para publicar o Radar."
-          if ! gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --merge; then
-            echo "::error title=Auto-merge do Radar falhou::O PR #$PR_NUMBER continua aberto para merge manual; nada foi publicado automaticamente."
-            exit 1
-          fi
-          echo "PR #$PR_NUMBER mesclado. O deploy do GitHub Pages publica a atualização."
-
-      - name: Registrar PR do Radar aguardando revisão humana
-        if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'success' && steps.trava.outputs.aprovado != 'true'
-        run: |
-          echo "::warning title=Radar aguardando revisão humana::A trava de qualidade barrou a publicação automática."
-          echo "Motivos: ${{ steps.trava.outputs.motivos }}"
-          echo "O PR continua aberto; nada foi publicado automaticamente."
- || true)"
-          if [[ -n "$unexpected" ]]; then
-            echo "Arquivo fora da lista de telemetria; publicação cancelada: $unexpected" >&2
-            exit 1
-          fi
+          while IFS= read -r file; do
+            if [[ "$file" != "radar/state.json" && "$file" != "src/data/radar-status.json" ]]; then
+              echo "Arquivo fora da lista de telemetria; publicação cancelada: $file" >&2
+              exit 1
+            fi
+          done <<< "$staged_files"
 
           git commit -m "chore(radar): registrar resultado da coleta sem novas notícias"
           git fetch origin main
