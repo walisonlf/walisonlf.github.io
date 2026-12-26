@@ -418,6 +418,7 @@ test('real SQLite integration: owner-bound R2 nonce, lease, reservation, fencing
   const claimed = await storage.claimTask({ taskId, leaseMs: 10_000, now: new Date(now) });
   assert.equal(claimed.claimed, true);
   assert.equal(claimed.fencingToken, 1);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_approval_events WHERE task_id = ? AND event = ? AND actor = ?').get(taskId, 'OWNER.APPROVAL_NONCE_ISSUED', 'owner')?.n, 1);
   const reservation = sqlite.prepare('SELECT * FROM wlf_ai_executor_reservations WHERE task_id = ?').get(taskId) as Record<string, unknown>;
   assert.equal(reservation.risk, 'R2');
   assert.equal(reservation.fencing_token, 1);
@@ -481,5 +482,31 @@ test('real SQLite integration: audit failure rolls back attempt, reservation, qu
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_reservations WHERE task_id = ?').get(taskId)?.n, 0);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_quota_events WHERE task_id = ?').get(taskId)?.n, 0);
   assert.equal(sqlite.prepare('SELECT consumed_at_ms FROM wlf_ai_executor_approval_nonces').get()?.consumed_at_ms, null);
+  sqlite.close();
+});
+
+
+test('real SQLite: approval nonce issuance and immutable audit event roll back together', async () => {
+  const { sqlite, db } = realSqliteD1();
+  const now = 1_800_000_000_000;
+  const taskId = seedPendingR2Task(sqlite, now);
+  const approved = await createD1ApprovalStorage(db).decideTask(
+    { taskId, decision: 'approve' }, accessAsOwner(),
+    { ownerEmail: 'owner@example.test', now },
+  );
+  assert.equal(approved.state, 'READY');
+  sqlite.exec(\`
+    CREATE TRIGGER synthetic_fail_nonce_audit
+    BEFORE INSERT ON wlf_ai_executor_approval_events
+    BEGIN SELECT RAISE(ABORT, 'synthetic_nonce_audit_failure'); END;
+  \`);
+  const auth = await ownerAuth(now);
+  await assert.rejects(issuePrivateExecutorApproval({
+    db, taskId, accessToken: auth.accessToken, ownerAccess: auth.ownerAccess,
+    environment: 'preview', clock: () => new Date(now),
+    loadCanonicalPayload: async () => ({ synthetic: true, proposal: 'fictional-only' }),
+  }), /approval_nonce_issue_failed/);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_approval_nonces').get()?.n, 0);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_approval_events').get()?.n, 0);
   sqlite.close();
 });
