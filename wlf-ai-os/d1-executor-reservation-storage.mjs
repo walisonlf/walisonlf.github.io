@@ -54,6 +54,10 @@ export async function hashExecutorPayload(payload, cryptoApi = globalThis.crypto
  * principal and MUST commit the returned reservation in the same logical lease
  * workflow. This module never selects or invokes a handler.
  */
+/**
+ * @param {object} db Cloudflare D1 binding.
+ * @param {{cryptoApi?: Crypto, maxLeaseMs?: number, ownerAccess?: {issuer: string, audience: string, ownerEmail: string, jwks: {keys: readonly object[]}}, clock?: () => Date}} [options]
+ */
 export function createD1ExecutorReservationStore(db, {
   cryptoApi = globalThis.crypto,
   maxLeaseMs = 15 * 60_000,
