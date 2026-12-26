@@ -79,3 +79,8 @@ A migração `0004_wlf_ai_os_task_lifecycle_guard.sql` adiciona uma segunda cama
 O adaptador de aprovação insere a decisão e anexa o evento dentro do mesmo `D1.batch`. Um trigger `AFTER INSERT` projeta automaticamente `READY/approved` ou `BLOCKED/rejected`; o trigger de transição só permite essa mudança se a decisão do proprietário e o evento correspondente estiverem persistidos. Se a projeção falhar, SQLite reverte a inserção do evento, a decisão e a cadeia.
 
 **Limite:** o D1 agora conhece transições de execução, mas isso não é um executor. Nenhum agente chama handlers e nenhum efeito externo é iniciado. Não há retry após `RUNNING` ou `FAILED`; recuperação e idempotência de efeitos precisam de desenho e revisão próprios. Eventos `AUDIT.ALERT` persistidos ficam bloqueados até que o esquema modele `REVIEW_REQUIRED`, evitando snapshots inconsistentes.
+
+
+## Desenho da próxima etapa — leases e recuperação
+
+O ADR 0016 define a proposta de leases, fencing tokens, heartbeat, recuperação de tentativas abandonadas, idempotência por efeito e persistência sanitizada de resultados. O documento está em estado **proposto**, não implementado. A próxima alteração funcional deve ser uma migration aditiva e adaptadores locais, acompanhados de testes concorrentes no D1 local real. Não alterar a migration 0004 nem introduzir executor, cron, chamada externa, Worker publicado ou D1 remoto nessa etapa. Timeout sozinho nunca autoriza retry: se não houver prova de que a tentativa anterior não produziu efeito, a tarefa deve exigir revisão manual. A semântica exactly-once não será prometida para efeitos distribuídos.
