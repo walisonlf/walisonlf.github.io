@@ -63,46 +63,7 @@ test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
   assert.ok(passo.includes('git add -- radar/state.json src/data/radar-status.json'));
   assert.ok(passo.includes('staged_files'));
   assert.ok(passo.includes("grep -Ev '^(radar/state.json|src/data/radar-status.json)"));
-  const expectedTokenLine = '          GH_TOKEN: ' + '
-
-test('cCredPres: atualização monitorada é somente leitura e não publica snapshot automaticamente', () => {
-  const workflow = ler('.github/workflows/dados-credito-presumido.yml');
-  assert.ok(workflow.includes('schedule:'));
-  assert.ok(workflow.includes('workflow_dispatch:'));
-  assert.ok(workflow.includes('contents: read'));
-  assert.ok(workflow.includes('run: npm run tabelas:atualizar-credito-presumido'));
-  assert.ok(workflow.includes('dry-run'));
-  assert.ok(workflow.includes('revisão humana'));
-  assert.doesNotMatch(workflow, /contents: write|pull-requests: write|create-pull-request|git push|--apply/);
-});
-
-test('saúde do Radar: telemetria isolada, token restrito e atualização do Pages após o push', () => {
-  const workflow = ler('.github/workflows/radar-health.yml');
-  assert.ok(workflow.includes('schedule:'));
-  assert.ok(workflow.includes('workflow_dispatch:'));
-  assert.ok(workflow.includes('contents: write'));
-  assert.ok(workflow.includes('actions: write'));
-  assert.ok(workflow.includes('persist-credentials: false'));
-  assert.ok(workflow.includes('radar:doctor -- --strict --json=src/data/radar-health.json'));
-  assert.ok(workflow.includes('git add -- src/data/radar-health.json'));
-  assert.ok(workflow.includes('git diff --cached --name-only'));
-  assert.ok(workflow.includes('staged_files') && workflow.includes('src/data/radar-health.json'));
-  assert.ok(workflow.includes("if: steps.commit.outputs.changed == 'true'"));
-  assert.ok(workflow.includes('GH_TOKEN: ${{ github.token }}'));
-  assert.ok(workflow.includes('git -c http.extraheader='));
-  assert.ok(workflow.includes('push origin HEAD:main'));
-  assert.ok(workflow.includes('gh workflow run deploy.yml --ref main'));
-  assert.ok(workflow.indexOf('GH_TOKEN:') > workflow.indexOf('npm ci'));
-  const doctor = ler('radar/doctor.mjs');
-  assert.ok(!doctor.includes('exemplo.url'));
-  assert.ok(!doctor.includes('erro.message'));
-  assert.ok(doctor.includes('detalhes técnicos omitidos dos logs.'));
-  assert.ok(!workflow.includes('src/content/news'));
-  assert.ok(!workflow.includes('radar/state.json'));
-  assert.ok(!workflow.includes('radar-status.json'));
-  assert.ok(workflow.includes('timeout-minutes: 15'));
-});
- + '{{ github.token }}';
+  const expectedTokenLine = '          GH_TOKEN: ' + String.fromCharCode(36) + '{{ github.token }}';
   assert.ok(passo.includes(expectedTokenLine));
   assert.ok(passo.includes('git rebase FETCH_HEAD'));
   assert.ok(passo.includes('git -c http.extraheader='));
