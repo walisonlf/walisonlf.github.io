@@ -14,6 +14,22 @@ const bindings = {
   prioritize_sales_opportunity: { agentId: 'sales', tool: 'score_synthetic_opportunity', resource: 'ephemeral_proposal_draft', operation: 'write' },
 };
 
+// Explicit inventory of known actions that intentionally have no executor binding.
+// Adding an action to ACTION_ROUTES without classifying it here or in bindings fails CI.
+export const EXECUTOR_ACTION_DENYLIST = Object.freeze({
+  collect_public_sources: 'external_collection_not_enabled',
+  compare_sales_funnel_coverage: 'no_allowlisted_tool_for_action',
+  publish_content: 'external_publication_requires_owner_approval_and_handler',
+  send_customer_message: 'external_messaging_requires_owner_approval_and_handler',
+  send_proposal: 'external_messaging_requires_owner_approval_and_handler',
+  access_customer_documents: 'sensitive_customer_data_out_of_scope',
+  issue_fiscal_document: 'regulated_fiscal_effect_out_of_scope',
+  alter_customer_tax_data: 'sensitive_customer_data_mutation_out_of_scope',
+  transfer_or_pay_money: 'financial_effect_out_of_scope',
+  deploy_production: 'production_change_out_of_scope',
+  change_credentials_or_permissions: 'security_control_change_out_of_scope',
+});
+
 export const EXECUTOR_ACTION_BINDINGS = Object.freeze(Object.fromEntries(
   Object.entries(bindings).map(([action, binding]) => [action, Object.freeze({
     ...binding,
