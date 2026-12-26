@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { webcrypto } from 'node:crypto';
 import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-authorization-receipts.mjs';
+import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-transaction-coordinator.mjs';
 
 const M10 = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
 const M11 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
@@ -104,4 +105,40 @@ test('fencing token não pode ser reutilizado e flags de execução permanecem f
     const r=await s.services[1].consume({token:i.token,...input()}); assert.equal(r.status,'BLOCKED');
     assert.equal(r.reason,'authorization_receipt_already_consumed');
   } finally {s.close();}
+});
+
+test('recibos não alteram efeitos RESERVED/UNKNOWN nem liberam requeue ou execução',async()=>{
+  const s=fixture(); try {
+    s.connections[0].sqlite.exec('CREATE TABLE wlf_ai_effect_ledger_fixture(effect_key TEXT PRIMARY KEY,state TEXT NOT NULL)');
+    s.connections[0].sqlite.exec("INSERT INTO wlf_ai_effect_ledger_fixture VALUES ('reserved-effect','RESERVED'),('unknown-effect','UNKNOWN')");
+    const issued=await s.services[0].issue(input());
+    const consumed=await s.services[1].consume({token:issued.token,...input()});
+    assert.equal(consumed.status,'AUTHORIZED');
+    const states=s.connections[0].sqlite.prepare('SELECT effect_key,state FROM wlf_ai_effect_ledger_fixture ORDER BY effect_key').all();
+    assert.deepEqual(states,[{effect_key:'reserved-effect',state:'RESERVED'},{effect_key:'unknown-effect',state:'UNKNOWN'}]);
+    assert.equal(consumed.requeueEligible,false);
+    assert.equal(consumed.executionStarted,false);
+    assert.equal(consumed.automaticRetry,false);
+  } finally {s.close();}
+});
+
+test('migration mantém a continuidade do hash-chain de auditoria já existente',async()=>{
+  const directory=mkdtempSync(join(tmpdir(),'wlf-owner-chain-upgrade-')),file=join(directory,'before-after.sqlite');
+  const connection=openDb(file);
+  try {
+    connection.sqlite.exec(M10); connection.sqlite.exec(M11);
+    const before=createD1OwnerAuthorizationReceipts(connection.db,{cryptoApi:webcrypto,clock:NOW});
+    // Seed a legacy registry event using the shared coordinator before applying ADR 0028.
+    const {createD1AuditTransactionCoordinator}=await import('../wlf-ai-os/d1-audit-transaction-coordinator.mjs');
+    const coordinator=createD1AuditTransactionCoordinator(connection.db,{cryptoApi:webcrypto,clock:NOW});
+    await coordinator.commit({statements:[],events:[{eventType:'PROVIDER_REGISTERED',reasonCode:'provider_registered',detail:{providerId:'legacy-fixture'}}]});
+    connection.sqlite.exec(M12);
+    const after=createD1AuditTransactionCoordinator(connection.db,{cryptoApi:webcrypto,clock:NOW});
+    const verified=await after.verify();
+    assert.equal(verified.valid,true);
+    assert.equal(verified.eventCount,1);
+    await after.commit({statements:[],events:[{eventType:'OWNER_AUTHORIZATION_RECEIPT_ISSUED',reasonCode:'owner_authorization_receipt_issued',detail:{receiptId:'migration-continuity'}}]});
+    assert.equal((await after.verify()).eventCount,2);
+    assert.equal((await before.inspect()).auditVerification.valid,true);
+  } finally {connection.close();rmSync(directory,{recursive:true,force:true});}
 });
