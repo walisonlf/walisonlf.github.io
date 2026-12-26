@@ -24,6 +24,7 @@ function blocked(status, reasonCode) {
     reasonCode,
     blocked: true,
     manualReviewRequired: true,
+    authorizationDecisionRecorded: false,
     executionPermitted: false,
     requeueEligible: false,
     sideEffects: false,
