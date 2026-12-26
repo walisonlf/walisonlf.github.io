@@ -29,8 +29,8 @@ test('valid owner-local config passes without printing the Database ID', () => {
 test('wrong worker, production route and extra database binding fail closed', () => {
   for (const invalid of [
     configured.replace('wlf-ai-os-admin-preview','wlf-fiscal-production'),
-    configured+'\\nroute = "example.com/*"\\n',
-    configured+'\\n[[d1_databases]]\\nbinding = "OTHER"\\n',
+    configured+'\nroute = "example.com/*"\n',
+    configured+'\n[[d1_databases]]\nbinding = "OTHER"\n',
   ]) assert.equal(validatePreviewConfig(invalid,files).status,'blocked');
 });
 test('any enabled kill switch blocks preflight', () => {
