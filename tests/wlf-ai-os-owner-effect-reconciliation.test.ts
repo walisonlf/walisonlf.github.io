@@ -10,6 +10,8 @@ import { createD1LeaseStorage } from '../wlf-ai-os/d1-lease-storage.mjs';
 import { createD1OwnerRecoveryStorage } from '../wlf-ai-os/d1-owner-recovery-storage.mjs';
 import { createD1OwnerEffectReconciliationStorage } from '../wlf-ai-os/d1-owner-effect-reconciliation-storage.mjs';
 import { createD1IndependentEffectReviewStorage } from '../wlf-ai-os/d1-independent-effect-review-storage.mjs';
+import { evaluateRecoveryEvidenceGate } from '../wlf-ai-os/recovery-evidence-gate.mjs';
+import { EVIDENCE_PROVIDER_PROTOCOL, normalizeEvidenceProviderEnvelope } from '../wlf-ai-os/evidence-provider-contract.mjs';
 import {
   TEST_OWNER_ACCESS_CONFIG,
   TEST_REVIEWER_ACCESS_CONFIG,
@@ -680,4 +682,114 @@ test('revisões concorrentes do mesmo evento produzem um único registro WLF-AUD
   assert.equal(dossier.blocked, true);
   assert.equal(dossier.effectIndependentReview.requeueEligible, false);
   assert.equal(dossier.effects[0].state, 'UNKNOWN');
+});
+
+
+test('integração D1 WLF-AUDIT/1.4 + provider contract exige duas revisões e mantém RESERVED/UNKNOWN bloqueados', async () => {
+  for (const ledgerState of ['UNKNOWN', 'RESERVED'] as const) {
+    const state = createDb();
+    const review = await prepareReview(state, ledgerState);
+    let now = at(62_000);
+    const ownerResult = await createReconciler(state, () => now).recordReconciliation({
+      taskId: review.taskId,
+      attemptId: review.attemptId,
+      effectKey: review.effectKey,
+      decision: 'NOT_APPLIED',
+      evidenceHash: 'a'.repeat(64),
+      evidenceKind: 'INTERNAL_TRACE',
+      accessToken: await createTestOwnerAccessJwt({ now }),
+    });
+    assert.equal(ownerResult.recorded, true);
+
+    const ownerEvent = state.sqlite.prepare(
+      'SELECT event_id, record_hash FROM wlf_ai_audit_events_v13 WHERE task_id = ? AND effect_key = ?',
+    ).get(review.taskId, review.effectKey) as { event_id: string; record_hash: string };
+    now = at(63_000);
+    const reviewerResult = await createD1IndependentEffectReviewStorage(state.db, {
+      reviewerAccess: TEST_REVIEWER_ACCESS_CONFIG,
+      clock: () => now,
+    }).reviewEffect({
+      taskId: review.taskId,
+      attemptId: review.attemptId,
+      effectKey: review.effectKey,
+      targetEventId: ownerEvent.event_id,
+      targetRecordHash: ownerEvent.record_hash,
+      decision: 'CONFIRMED',
+      evidenceHash: 'b'.repeat(64),
+      evidenceKind: 'PROVIDER_CONFIRMATION',
+      accessToken: await createTestReviewerAccessJwt({ now }),
+    });
+    assert.equal(reviewerResult.recorded, true);
+
+    const dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
+    assert.equal(dossier.valid, true);
+    assert.equal(dossier.effects[0].independentReview.latest.decision, 'CONFIRMED');
+    const effect = dossier.effects[0];
+    const evidenceHash = 'c'.repeat(64);
+    const subject = {
+      taskId: review.taskId,
+      attemptId: effect.attemptId,
+      fencingToken: effect.fencingToken,
+      effectKeyHash: effect.effectKeyHash,
+      ownerAttestationEventId: effect.ownerReconciliation.latest.eventId,
+      ownerAttestationRecordHash: effect.ownerReconciliation.latest.recordHash,
+      independentReviewEventId: effect.independentReview.latest.eventId,
+      independentReviewRecordHash: effect.independentReview.latest.recordHash,
+      decision: 'NOT_APPLIED',
+      evidenceHash,
+    };
+    const providerEnvelope = {
+      protocol: EVIDENCE_PROVIDER_PROTOCOL,
+      providerId: 'local-fixture-provider',
+      evidenceId: '21111111-1111-4111-8111-' + (ledgerState === 'UNKNOWN' ? '000000000091' : '000000000092'),
+      issuedAt: at(63_000).toISOString(),
+      expiresAt: at(68_000).toISOString(),
+      subject,
+      signatureAlgorithm: 'Ed25519',
+      signature: 'A'.repeat(86),
+    };
+    const normalized = await normalizeEvidenceProviderEnvelope(providerEnvelope, {
+      allowedProviderIds: ['local-fixture-provider'],
+      verifySignature: async ({ payload, signature }) =>
+        payload.length > 0 && signature === providerEnvelope.signature,
+      clock: () => at(64_000),
+    });
+    assert.equal(normalized.valid, true);
+    if (!normalized.valid) continue;
+
+    const result = await evaluateRecoveryEvidenceGate({
+      dossier,
+      evidence: [{
+        effectKeyHash: effect.effectKeyHash,
+        attemptId: effect.attemptId,
+        fencingToken: effect.fencingToken,
+        decision: 'NOT_APPLIED',
+        evidenceHash,
+        ownerAttestationHash: effect.ownerReconciliation.latest.evidenceHash,
+        independentReviewEventId: effect.independentReview.latest.eventId,
+        independentReviewRecordHash: effect.independentReview.latest.recordHash,
+      }],
+      verifyEvidence: async (_item, gateSubject) => ({
+        verified: JSON.stringify(normalized.evidence.subject) === JSON.stringify(gateSubject),
+        subject: normalized.evidence.subject,
+      }),
+    });
+    assert.equal(result.status, 'TECHNICAL_LEDGER_UNRESOLVED');
+    assert.equal(result.verifiedEvidenceCount, 1);
+    assert.equal(result.blocked, true);
+    assert.equal(result.requeueEligible, false);
+    assert.equal(result.ownerAuthorizationRequired, true);
+    assert.equal(result.executionStarted, false);
+    assert.equal(result.sideEffects, false);
+    assert.equal(result.automaticRetry, false);
+
+    const persistedTask = state.sqlite.prepare(
+      'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?',
+    ).get(review.taskId) as { state: string; recovery_status: string };
+    const persistedEffect = state.sqlite.prepare(
+      'SELECT state FROM wlf_ai_effect_ledger WHERE effect_key = ?',
+    ).get(review.effectKey) as { state: string };
+    assert.deepEqual({ ...persistedTask }, { state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED' });
+    assert.equal(persistedEffect.state, ledgerState);
+  }
 });
