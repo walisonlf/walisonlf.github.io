@@ -33,6 +33,10 @@ test('wrong worker, production route and extra database binding fail closed', ()
     configured+'\n[[d1_databases]]\nbinding = "OTHER"\n',
   ]) assert.equal(validatePreviewConfig(invalid,files).status,'blocked');
 });
+test('secrets and external bindings block preflight', () => {
+  assert.equal(validatePreviewConfig(configured+'\\nAPI_KEY = "not-a-secret"\\n',files).status,'blocked');
+  assert.equal(validatePreviewConfig(configured+'\\n[[services]]\\n',files).status,'blocked');
+});
 test('any enabled kill switch blocks preflight', () => {
   assert.equal(validatePreviewConfig(configured.replace('WLF_AI_OS_MCP_ENABLED = "false"','WLF_AI_OS_MCP_ENABLED = "true"'),files).status,'blocked');
   assert.equal(validatePreviewConfig(configured.replace('WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "false"','WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "true"'),files).status,'blocked');
