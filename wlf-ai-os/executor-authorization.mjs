@@ -35,7 +35,7 @@ export function authorizeExecutorRequest(request, context = {}) {
   ].includes(key))) return deny('invalid_executor_request');
 
   const contract = AGENT_CAPABILITY_CONTRACTS[request.agentId];
-  if (!contract) return deny('unknown_agent');
+  if (!Object.hasOwn(AGENT_CAPABILITY_CONTRACTS, request.agentId) || !contract) return deny('unknown_agent');
   if (typeof request.tool !== 'string' || !contract.toolsAllowlist.includes(request.tool)
     || matchesDenylist(request.tool, contract.toolsDenylist)) return deny('tool_not_allowlisted');
   if (!['read', 'write'].includes(request.operation)) return deny('unknown_operation');
@@ -95,7 +95,7 @@ export function authorizeExecutorRequest(request, context = {}) {
     } catch {
       return deny('human_approval_verification_failed');
     }
-    if (!isRecord(approval)) return deny('human_approval_invalid');
+    if (!isRecord(approval)) return deny('human_approval_invalid');\n    verifiedApproval = approval;
     if (approval.actor !== 'owner') return deny('approval_not_human_owner');
     const expected = {
       agentId: request.agentId, action: request.action, resource: request.resource,
