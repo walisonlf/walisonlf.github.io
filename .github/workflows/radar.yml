@@ -106,7 +106,7 @@ jobs:
       - name: Registrar telemetria da coleta sem novas notícias
         if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true' && steps.commit.outputs.telemetry_changed == 'true'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail

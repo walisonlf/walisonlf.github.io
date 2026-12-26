@@ -52,17 +52,27 @@ test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () =>
 
 test('Radar: registra telemetria de coleta mesmo quando não há notícia nova', () => {
   const workflow = ler('.github/workflows/radar.yml');
-  assert.match(workflow, /telemetry_changed=true/);
-  assert.match(workflow, /git status --short -- radar\/state\.json src\/data\/radar-status\.json/);
+  assert.ok(workflow.includes('telemetry_changed=true'));
+  assert.ok(workflow.includes('git status --short -- radar/state.json src/data/radar-status.json'));
   const inicio = workflow.indexOf('name: Registrar telemetria da coleta sem novas notícias');
   const fim = workflow.indexOf('      - name:', inicio + 10);
   assert.ok(inicio >= 0 && fim > inicio, 'o passo de telemetria precisa existir');
   const passo = workflow.slice(inicio, fim);
-  assert.match(passo, /steps\.commit\.outputs\.news_changed != 'true'/);
-  assert.match(passo, /steps\.commit\.outputs\.telemetry_changed == 'true'/);
-  assert.match(passo, /git add -- radar\/state\.json src\/data\/radar-status\.json/);
-  assert.match(passo, /staged_files/);
-  assert.ok(passo.includes("grep -Ev '^(radar/state.json|src/data/radar-status.json)
+  assert.ok(passo.includes("steps.commit.outputs.news_changed != 'true'"));
+  assert.ok(passo.includes("steps.commit.outputs.telemetry_changed == 'true'"));
+  assert.ok(passo.includes('git add -- radar/state.json src/data/radar-status.json'));
+  assert.ok(passo.includes('staged_files'));
+  assert.ok(passo.includes("grep -Ev '^(radar/state.json|src/data/radar-status.json)"));
+  const expectedTokenLine = '          GH_TOKEN: ' + '$' + '{{ github.token }}';
+  assert.ok(passo.includes(expectedTokenLine));
+  assert.ok(passo.includes('git rebase FETCH_HEAD'));
+  assert.ok(passo.includes('git -c http.extraheader='));
+  assert.ok(passo.includes('push origin HEAD:main'));
+  assert.ok(!passo.includes('src/content/news'));
+  const deploy = ler('.github/workflows/deploy.yml');
+  assert.ok(deploy.includes('workflow_run:'));
+  assert.ok(deploy.includes('workflows: ["Radar Tributário"]'));
+});
 
 test('cCredPres: atualização monitorada é somente leitura e não publica snapshot automaticamente', () => {
   const workflow = ler('.github/workflows/dados-credito-presumido.yml');
