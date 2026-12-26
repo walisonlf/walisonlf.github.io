@@ -3,13 +3,15 @@ import test from 'node:test';
 import { webcrypto } from 'node:crypto';
 import { runSyntheticRadarDemo } from '../wlf-ai-os/synthetic-radar-demo.mjs';
 
+const runDemo = (options: any = {}) => runSyntheticRadarDemo(options) as Promise<any>;
+
 test('synthetic Radar demo is disabled by default and fails closed without crypto', async () => {
-  assert.equal((await runSyntheticRadarDemo({ cryptoApi: webcrypto })).reason, 'demo_kill_switch_disabled');
-  assert.equal((await runSyntheticRadarDemo({ enabled: true, cryptoApi: {} })).reason, 'cryptographic_hash_unavailable');
+  assert.equal((await runDemo({ cryptoApi: webcrypto })).reason, 'demo_kill_switch_disabled');
+  assert.equal((await runDemo({ enabled: true, cryptoApi: {} })).reason, 'cryptographic_hash_unavailable');
 });
 
 test('synthetic Radar demo uses one fixed R0 allowlisted fixture and no real agent activation', async () => {
-  const result = await runSyntheticRadarDemo({ enabled: true, cryptoApi: webcrypto });
+  const result = await runDemo({ enabled: true, cryptoApi: webcrypto });
   assert.equal(result.status, 'SIMULATED');
   assert.equal(result.synthetic, true);
   assert.equal(result.agent.id, 'radar');
@@ -42,7 +44,7 @@ test('synthetic Radar demo uses one fixed R0 allowlisted fixture and no real age
 
 test('synthetic Radar demo is deterministic and safe under concurrent requests and replay', async () => {
   const results = await Promise.all(Array.from({ length: 32 }, () =>
-    runSyntheticRadarDemo({ enabled: true, cryptoApi: webcrypto })));
+    runDemo({ enabled: true, cryptoApi: webcrypto })));
   assert.ok(results.every((result) => result.status === 'SIMULATED'));
   assert.equal(new Set(results.map((result) => result.payloadHash)).size, 1);
   assert.equal(new Set(results.map((result) => result.input.demoId)).size, 1);
@@ -51,7 +53,7 @@ test('synthetic Radar demo is deterministic and safe under concurrent requests a
 });
 
 test('synthetic Radar demo output is bounded to one fixture and declares a hard response ceiling', async () => {
-  const result = await runSyntheticRadarDemo({ enabled: true, cryptoApi: webcrypto });
+  const result = await runDemo({ enabled: true, cryptoApi: webcrypto });
   assert.equal(result.controls.maxItemsPerRequest, 1);
   assert.equal(result.controls.maxInputBytes, 0);
   assert.equal(result.controls.maxOutputBytes, 4096);
@@ -59,7 +61,7 @@ test('synthetic Radar demo output is bounded to one fixture and declares a hard 
 });
 
 test('synthetic Radar demo kill switch overrides the same valid request', async () => {
-  const result = await runSyntheticRadarDemo({ enabled: false, cryptoApi: webcrypto });
+  const result = await runDemo({ enabled: false, cryptoApi: webcrypto });
   assert.deepEqual(result, {
     status: 'unavailable',
     allowed: false,
