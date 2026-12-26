@@ -13,6 +13,7 @@ const SUBJECT_FIELDS = Object.freeze([
   'evidenceHash',
 ]);
 const MAX_GRANT_LIFETIME_MS = 15 * 60 * 1000;
+const GRANT_FIELDS = Object.freeze(['grantId', 'operation', 'decision', 'revoked', 'nonce', 'ownerIdentity', 'reviewerIdentity', 'independentReviewActorIdentity', 'authorizationEvidenceHash', 'issuedAtMs', 'expiresAtMs', 'subject']);
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -24,7 +25,7 @@ function blocked(status, reasonCode) {
     reasonCode,
     blocked: true,
     manualReviewRequired: true,
-    authorizationDecisionRecorded: false,
+    authorizationDecisionValidated: false,
     executionPermitted: false,
     requeueEligible: false,
     sideEffects: false,
@@ -35,9 +36,12 @@ function blocked(status, reasonCode) {
 function exactSubject(actual, expected) {
   if (!isRecord(actual) || !isRecord(expected)) return false;
   const actualKeys = Object.keys(actual).sort();
-  const expectedKeys = [...SUBJECT_FIELDS].sort();
-  if (actualKeys.length !== expectedKeys.length
-    || actualKeys.some((key, index) => key !== expectedKeys[index])) return false;
+  const expectedActualKeys = [...SUBJECT_FIELDS].sort();
+  const expectedKeys = Object.keys(expected).sort();
+  if (actualKeys.length !== expectedActualKeys.length
+    || actualKeys.some((key, index) => key !== expectedActualKeys[index])
+    || expectedKeys.length !== expectedActualKeys.length
+    || expectedKeys.some((key, index) => key !== expectedActualKeys[index])) return false;
   return SUBJECT_FIELDS.every((field) => actual[field] === expected[field]);
 }
 
@@ -45,7 +49,8 @@ function exactSubject(actual, expected) {
  * Validates a narrowly scoped, short-lived human authorization decision.
  *
  * Replay observations must come from a trusted append-only ledger. This pure
- * evaluator does not persist, consume, revoke, or execute anything.
+ * evaluator does not persist, consume, revoke, or execute anything. A valid
+ * result is a policy validation only, not a durable authorization record.
  *
  * @param {object} input
  * @param {object} input.grant Explicit human grant record.
@@ -79,7 +84,11 @@ export function evaluateHumanAuthorizationGrant({
     return blocked('EVIDENCE_GATE_NOT_READY', 'verified_evidence_gate_is_not_in_authorization_state');
   }
 
-  if (grant.operation !== 'RECOVERY_REQUEUE'
+  const grantKeys = Object.keys(grant).sort();
+  const expectedGrantKeys = [...GRANT_FIELDS].sort();
+  if (grantKeys.length !== expectedGrantKeys.length
+    || grantKeys.some((key, index) => key !== expectedGrantKeys[index])
+    || grant.operation !== 'RECOVERY_REQUEUE'
     || grant.decision !== 'APPROVE'
     || grant.revoked !== false
     || typeof grant.grantId !== 'string' || grant.grantId.length < 16
@@ -119,11 +128,11 @@ export function evaluateHumanAuthorizationGrant({
     subject: Object.freeze({ ...grant.subject }),
     blocked: true,
     manualReviewRequired: true,
-    authorizationDecisionRecorded: true,
+    authorizationDecisionValidated: true,
     executionPermitted: false,
     requeueEligible: false,
     sideEffects: false,
     automaticRetry: false,
-    reasonCode: 'authorization_validated_but_execution_is_not_implemented',
+    reasonCode: 'authorization_validated_but_not_persisted_or_executable',
   });
 }
