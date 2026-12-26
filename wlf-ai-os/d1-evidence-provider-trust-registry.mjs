@@ -1,4 +1,5 @@
 import { normalizeEvidenceProviderEnvelope } from './evidence-provider-contract.mjs';
+import { createD1AuditTransactionCoordinator } from './d1-audit-transaction-coordinator.mjs';
 
 const PROVIDER_ID = /^[a-z0-9][a-z0-9._-]{1,79}$/;
 const KEY_ID = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,79}$/;
@@ -66,67 +67,36 @@ export function createD1EvidenceProviderTrustRegistry(db, {
     throw new TypeError('web_crypto_unavailable');
   }
 
-  let auditTail = Promise.resolve();
-  function serializeAudit(operation) {
-    const result = auditTail.then(operation, operation);
-    auditTail = result.then(() => undefined, () => undefined);
-    return result;
-  }
+  const auditCoordinator = createD1AuditTransactionCoordinator(db, { cryptoApi, clock });
   async function authorized(action, details) {
     try { return await authorizeRegistryChange(Object.freeze({ action, details: Object.freeze({ ...details }) })) === true; }
     catch { return false; }
   }
   async function appendEvent(input) {
-    return serializeAudit(async () => appendEventUnlocked(input));
-  }
-  async function appendEventUnlocked({
-    eventType, providerId = null, keyId = null, keyVersion = null,
-    evidenceId = null, reasonCode, detail,
-  }) {
-    if (!EVENT_TYPES.has(eventType) || !REASONS.has(reasonCode)) throw new TypeError('invalid_registry_event');
-    const now = clock();
-    if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError('invalid_registry_clock');
-    const occurredAt = now.toISOString();
-    const head = await db.prepare(
-      'SELECT head_hash, version FROM wlf_ai_evidence_registry_head WHERE singleton = 1',
-    ).first();
-    if (!head) throw new Error('evidence_registry_head_missing');
-    const previousHash = head.head_hash ?? null;
-    const detailHash = await sha256(JSON.stringify(detail ?? {}), cryptoApi);
-    const event = {
-      eventId: cryptoApi.randomUUID(), eventType, providerId, keyId, keyVersion,
-      evidenceId, occurredAt, reasonCode, detailHash, previousHash,
-    };
-    const recordHash = await sha256(JSON.stringify(event), cryptoApi);
-    const statement = db.prepare(
-      'INSERT INTO wlf_ai_evidence_registry_events (' +
-      'event_id, event_type, provider_id, key_id, key_version, evidence_id, occurred_at, ' +
-      'reason_code, detail_hash, previous_hash, record_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    ).bind(event.eventId, event.eventType, event.providerId, event.keyId, event.keyVersion,
-      event.evidenceId, event.occurredAt, event.reasonCode, event.detailHash, event.previousHash, recordHash);
-    await db.batch([statement]);
-    return Object.freeze({ eventId: event.eventId, recordHash, version: Number(head.version) + 1 });
+    const committed = await auditCoordinator.commit({ statements: [], events: [input] });
+    const event = committed.events[0];
+    return Object.freeze({ eventId: event.eventId, recordHash: event.recordHash, version: committed.headVersion });
   }
 
   async function insertRejected({ providerId, evidenceId, keyId = null, keyVersion = null, reasonCode, detail = {} }) {
+    const statements = [];
     if (providerId && evidenceId && UUID.test(evidenceId)) {
-      try {
-        await db.batch([db.prepare(
-          'INSERT INTO wlf_ai_evidence_replay_ledger (' +
-          'provider_id, evidence_id, key_id, key_version, evidence_hash, task_id, attempt_id, fencing_token, ' +
-          'decision, status, reason_code, first_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-        ).bind(providerId, evidenceId, keyId, keyVersion, detail.evidenceHash ?? null,
-          detail.taskId ?? null, detail.attemptId ?? null, detail.fencingToken ?? null,
-          detail.decision ?? null, 'REJECTED', reasonCode, clock().toISOString())]);
-      } catch {
-        // A unique provider/evidence ID already exists: retain the original immutable ledger row.
-      }
+      statements.push(db.prepare(
+        'INSERT OR IGNORE INTO wlf_ai_evidence_replay_ledger (' +
+        'provider_id, evidence_id, key_id, key_version, evidence_hash, task_id, attempt_id, fencing_token, ' +
+        'decision, status, reason_code, first_seen_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      ).bind(providerId, evidenceId, keyId, keyVersion, detail.evidenceHash ?? null,
+        detail.taskId ?? null, detail.attemptId ?? null, detail.fencingToken ?? null,
+        detail.decision ?? null, 'REJECTED', reasonCode, clock().toISOString()));
     }
-    const event = await appendEvent({
-      eventType: 'EVIDENCE_REJECTED', providerId, keyId, keyVersion, evidenceId,
-      reasonCode, detail,
+    const committed = await auditCoordinator.commit({
+      statements,
+      events: [{
+        eventType: 'EVIDENCE_REJECTED', providerId, keyId, keyVersion, evidenceId,
+        reasonCode, detail,
+      }],
     });
-    return safeResult('REJECTED', reasonCode, { auditEventId: event.eventId });
+    return safeResult('REJECTED', reasonCode, { auditEventId: committed.events[0].eventId });
   }
 
   return Object.freeze({
@@ -142,24 +112,25 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       const now = clock();
       if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError('invalid_registry_clock');
       const publicKeyHash = await sha256(publicKeyPem, cryptoApi);
-      const event1 = await appendEvent({
-        eventType: 'PROVIDER_REGISTERED', providerId, reasonCode: 'provider_registered',
-        detail: { providerId },
+      const committed = await auditCoordinator.commit({
+        statements: [
+          db.prepare('INSERT INTO wlf_ai_evidence_providers(provider_id, status, created_at, updated_at) VALUES (?, ?, ?, ?)')
+            .bind(providerId, 'ACTIVE', now.toISOString(), now.toISOString()),
+          db.prepare(
+            'INSERT INTO wlf_ai_evidence_provider_keys(' +
+            'provider_id, key_id, key_version, algorithm, public_key_pem, public_key_hash, status, valid_from, valid_until, created_at, revoked_at' +
+            ') VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, NULL)',
+          ).bind(providerId, keyId, 'Ed25519', publicKeyPem, publicKeyHash, 'ACTIVE', validFrom, validUntil, now.toISOString()),
+        ],
+        events: [
+          { eventType: 'PROVIDER_REGISTERED', providerId, reasonCode: 'provider_registered', detail: { providerId } },
+          { eventType: 'KEY_PINNED', providerId, keyId, keyVersion: 1, reasonCode: 'key_pinned', detail: { publicKeyHash, keyVersion: 1 } },
+        ],
       });
-      await db.batch([
-        db.prepare('INSERT INTO wlf_ai_evidence_providers(provider_id, status, created_at, updated_at) VALUES (?, ?, ?, ?)')
-          .bind(providerId, 'ACTIVE', now.toISOString(), now.toISOString()),
-        db.prepare(
-          'INSERT INTO wlf_ai_evidence_provider_keys(' +
-          'provider_id, key_id, key_version, algorithm, public_key_pem, public_key_hash, status, valid_from, valid_until, created_at, revoked_at' +
-          ') VALUES (?, ?, 1, ?, ?, ?, ?, ?, ?, ?, NULL)',
-        ).bind(providerId, keyId, 'Ed25519', publicKeyPem, publicKeyHash, 'ACTIVE', validFrom, validUntil, now.toISOString()),
-      ]);
-      const event2 = await appendEvent({
-        eventType: 'KEY_PINNED', providerId, keyId, keyVersion: 1,
-        reasonCode: 'key_pinned', detail: { publicKeyHash, keyVersion: 1 },
+      return Object.freeze({
+        registered: true, providerId, keyId, keyVersion: 1, publicKeyHash,
+        auditEventIds: committed.events.map((event) => event.eventId),
       });
-      return Object.freeze({ registered: true, providerId, keyId, keyVersion: 1, publicKeyHash, auditEventIds: [event1.eventId, event2.eventId] });
     },
 
     async rotateKey({ providerId, keyId, publicKeyPem, validFrom, validUntil } = {}) {
@@ -194,12 +165,17 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)',
       ).bind(providerId, keyId, nextVersion, 'Ed25519', publicKeyPem, publicKeyHash, 'ACTIVE',
         validFrom, validUntil, now.toISOString()));
-      await db.batch(statements);
-      const event = await appendEvent({
-        eventType: 'KEY_ROTATED', providerId, keyId, keyVersion: nextVersion,
-        reasonCode: 'key_rotated', detail: { previousVersion, nextVersion, publicKeyHash },
+      const committed = await auditCoordinator.commit({
+        statements,
+        events: [{
+          eventType: 'KEY_ROTATED', providerId, keyId, keyVersion: nextVersion,
+          reasonCode: 'key_rotated', detail: { previousVersion, nextVersion, publicKeyHash },
+        }],
       });
-      return Object.freeze({ rotated: true, providerId, keyId, previousVersion, keyVersion: nextVersion, publicKeyHash, auditEventId: event.eventId });
+      return Object.freeze({
+        rotated: true, providerId, keyId, previousVersion, keyVersion: nextVersion,
+        publicKeyHash, auditEventId: committed.events[0].eventId,
+      });
     },
 
     async revokeKey({ providerId, keyId, keyVersion } = {}) {
@@ -207,16 +183,20 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         return safeResult('BLOCKED', 'explicit_owner_authorization_required');
       }
       const now = clock();
-      const result = await db.prepare(
-        'UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? ' +
-        'WHERE provider_id = ? AND key_id = ? AND key_version = ? AND status = ?',
-      ).bind('REVOKED', now.toISOString(), providerId, keyId, keyVersion, 'ACTIVE').run();
-      if (Number(result?.meta?.changes ?? 0) !== 1) return safeResult('BLOCKED', 'key_not_authorized');
-      const event = await appendEvent({
-        eventType: 'KEY_REVOKED', providerId, keyId, keyVersion,
-        reasonCode: 'key_revoked', detail: { keyVersion },
+      const committed = await auditCoordinator.commit({
+        statements: [db.prepare(
+          'UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? ' +
+          'WHERE provider_id = ? AND key_id = ? AND key_version = ? AND status = ?',
+        ).bind('REVOKED', now.toISOString(), providerId, keyId, keyVersion, 'ACTIVE')],
+        events: [{
+          eventType: 'KEY_REVOKED', providerId, keyId, keyVersion,
+          reasonCode: 'key_revoked', detail: { keyVersion },
+        }],
       });
-      return Object.freeze({ revoked: true, auditEventId: event.eventId });
+      if (Number(committed.batchResult?.[0]?.meta?.changes ?? 0) !== 1) {
+        return safeResult('BLOCKED', 'key_not_authorized');
+      }
+      return Object.freeze({ revoked: true, auditEventId: committed.events[0].eventId });
     },
 
     async revokeProvider({ providerId } = {}) {
@@ -227,17 +207,19 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       const provider = await db.prepare('SELECT status FROM wlf_ai_evidence_providers WHERE provider_id = ?')
         .bind(providerId).first();
       if (!provider || provider.status !== 'ACTIVE') return safeResult('BLOCKED', 'provider_not_authorized');
-      await db.batch([
-        db.prepare('UPDATE wlf_ai_evidence_providers SET status = ?, updated_at = ? WHERE provider_id = ? AND status = ?')
-          .bind('REVOKED', now.toISOString(), providerId, 'ACTIVE'),
-        db.prepare('UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? WHERE provider_id = ? AND status = ?')
-          .bind('REVOKED', now.toISOString(), providerId, 'ACTIVE'),
-      ]);
-      const event = await appendEvent({
-        eventType: 'PROVIDER_REVOKED', providerId,
-        reasonCode: 'provider_revoked', detail: { providerId },
+      const committed = await auditCoordinator.commit({
+        statements: [
+          db.prepare('UPDATE wlf_ai_evidence_providers SET status = ?, updated_at = ? WHERE provider_id = ? AND status = ?')
+            .bind('REVOKED', now.toISOString(), providerId, 'ACTIVE'),
+          db.prepare('UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? WHERE provider_id = ? AND status = ?')
+            .bind('REVOKED', now.toISOString(), providerId, 'ACTIVE'),
+        ],
+        events: [{
+          eventType: 'PROVIDER_REVOKED', providerId,
+          reasonCode: 'provider_revoked', detail: { providerId },
+        }],
       });
-      return Object.freeze({ revoked: true, auditEventId: event.eventId });
+      return Object.freeze({ revoked: true, auditEventId: committed.events[0].eventId });
     },
 
     async verifyAndRecordEvidence(envelope) {
@@ -291,26 +273,21 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         decision: normalized.evidence.subject.decision,
       };
       try {
-        return await serializeAudit(async () => {
-          const head = await db.prepare('SELECT head_hash, version FROM wlf_ai_evidence_registry_head WHERE singleton = 1').first();
-          const occurredAt = clock().toISOString();
-          const event = await buildEventRow({
+        const occurredAt = clock().toISOString();
+        const committed = await auditCoordinator.commit({
+          statements: [db.prepare(
+            'INSERT INTO wlf_ai_evidence_replay_ledger(' +
+            'provider_id, evidence_id, key_id, key_version, evidence_hash, task_id, attempt_id, fencing_token, decision, status, reason_code, first_seen_at' +
+            ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          ).bind(providerId, evidenceId, envelope.keyId, envelope.keyVersion, detail.evidenceHash,
+            detail.taskId, detail.attemptId, detail.fencingToken, detail.decision, 'ACCEPTED', 'evidence_verified', occurredAt)],
+          events: [{
             eventType: 'EVIDENCE_ACCEPTED', providerId, keyId: envelope.keyId,
-            keyVersion: envelope.keyVersion, evidenceId, occurredAt,
-            reasonCode: 'evidence_verified', detail, previousHash: head.head_hash ?? null,
-          }, cryptoApi);
-          await db.batch([
-            db.prepare(
-              'INSERT INTO wlf_ai_evidence_replay_ledger(' +
-              'provider_id, evidence_id, key_id, key_version, evidence_hash, task_id, attempt_id, fencing_token, decision, status, reason_code, first_seen_at' +
-              ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            ).bind(providerId, evidenceId, envelope.keyId, envelope.keyVersion, detail.evidenceHash,
-              detail.taskId, detail.attemptId, detail.fencingToken, detail.decision, 'ACCEPTED', 'evidence_verified', occurredAt),
-            eventStatement(db, event),
-          ]);
-          return safeResult('ACCEPTED', 'evidence_verified', {
-            auditEventId: event.eventId, evidenceId, providerId,
-          });
+            keyVersion: envelope.keyVersion, evidenceId, reasonCode: 'evidence_verified', detail,
+          }],
+        });
+        return safeResult('ACCEPTED', 'evidence_verified', {
+          auditEventId: committed.events[0].eventId, evidenceId, providerId,
         });
       } catch {
         return insertRejected({
@@ -334,25 +311,4 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       });
     },
   });
-}
-
-async function buildEventRow(input, cryptoApi) {
-  const event = {
-    eventId: cryptoApi.randomUUID(), eventType: input.eventType,
-    providerId: input.providerId ?? null, keyId: input.keyId ?? null,
-    keyVersion: input.keyVersion ?? null, evidenceId: input.evidenceId ?? null,
-    occurredAt: input.occurredAt, reasonCode: input.reasonCode,
-    detailHash: await sha256(JSON.stringify(input.detail ?? {}), cryptoApi),
-    previousHash: input.previousHash ?? null,
-  };
-  event.recordHash = await sha256(JSON.stringify(event), cryptoApi);
-  return event;
-}
-function eventStatement(db, event) {
-  return db.prepare(
-    'INSERT INTO wlf_ai_evidence_registry_events(' +
-    'event_id, event_type, provider_id, key_id, key_version, evidence_id, occurred_at, reason_code, detail_hash, previous_hash, record_hash' +
-    ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-  ).bind(event.eventId, event.eventType, event.providerId, event.keyId, event.keyVersion,
-    event.evidenceId, event.occurredAt, event.reasonCode, event.detailHash, event.previousHash, event.recordHash);
 }
