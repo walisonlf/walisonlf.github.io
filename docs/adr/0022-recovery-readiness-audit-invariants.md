@@ -19,3 +19,7 @@ The readiness assessment derives the current owner decision from an append-only 
 ## Scope
 
 Tests and documentation only. No schema or migration change, runtime behavior change, endpoint, cron, executor, remote D1, Worker production change or deployment.
+
+## Validation
+
+The assertions run in the existing full pull-request verification workflow and use the synthetic SQLite/D1 test fixture only.
