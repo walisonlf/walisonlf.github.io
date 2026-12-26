@@ -58,6 +58,7 @@ function highRiskRequest(overrides = {}) {
     resource: 'ephemeral_proposal_draft',
     action: 'send_proposal',
     risk: 'R2',
+    dataClasses: undefined,
     ...overrides,
   });
 }
