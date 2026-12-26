@@ -50,29 +50,20 @@ test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () =>
   assert.doesNotMatch(workflow, /steps\.commit\.outputs\.changed/);
 });
 
-test('Radar: registra telemetria de coleta mesmo quando não há notícia nova', () => {
+test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
   const workflow = ler('.github/workflows/radar.yml');
   assert.ok(workflow.includes('telemetry_changed=true'));
   assert.ok(workflow.includes('git status --short -- radar/state.json src/data/radar-status.json'));
   const inicio = workflow.indexOf('name: Registrar telemetria da coleta sem novas notícias');
   const fim = workflow.indexOf('      - name:', inicio + 10);
-  assert.ok(inicio >= 0 && fim > inicio, 'o passo de telemetria precisa existir');
+  assert.ok(inicio >= 0 && fim > inicio, 'passo de telemetria ausente');
   const passo = workflow.slice(inicio, fim);
   assert.ok(passo.includes("steps.commit.outputs.news_changed != 'true'"));
   assert.ok(passo.includes("steps.commit.outputs.telemetry_changed == 'true'"));
   assert.ok(passo.includes('git add -- radar/state.json src/data/radar-status.json'));
   assert.ok(passo.includes('staged_files'));
   assert.ok(passo.includes("grep -Ev '^(radar/state.json|src/data/radar-status.json)"));
-  const expectedTokenLine = '          GH_TOKEN: ' + '$' + '{{ github.token }}';
-  assert.ok(passo.includes(expectedTokenLine));
-  assert.ok(passo.includes('git rebase FETCH_HEAD'));
-  assert.ok(passo.includes('git -c http.extraheader='));
-  assert.ok(passo.includes('push origin HEAD:main'));
-  assert.ok(!passo.includes('src/content/news'));
-  const deploy = ler('.github/workflows/deploy.yml');
-  assert.ok(deploy.includes('workflow_run:'));
-  assert.ok(deploy.includes('workflows: ["Radar Tributário"]'));
-});
+  const expectedTokenLine = '          GH_TOKEN: ' + '
 
 test('cCredPres: atualização monitorada é somente leitura e não publica snapshot automaticamente', () => {
   const workflow = ler('.github/workflows/dados-credito-presumido.yml');
@@ -111,14 +102,15 @@ test('saúde do Radar: telemetria isolada, token restrito e atualização do Pag
   assert.ok(!workflow.includes('radar-status.json'));
   assert.ok(workflow.includes('timeout-minutes: 15'));
 });
-"));
-  assert.match(passo, /GH_TOKEN: \$\{\{ github\.token \}\}/);
-  assert.match(passo, /git rebase FETCH_HEAD/);
-  assert.match(passo, /git -c http\.extraheader=/);
-  assert.match(passo, /push origin HEAD:main/);
-  assert.doesNotMatch(passo, /src\/content\/news/);
+ + '{{ github.token }}';
+  assert.ok(passo.includes(expectedTokenLine));
+  assert.ok(passo.includes('git rebase FETCH_HEAD'));
+  assert.ok(passo.includes('git -c http.extraheader='));
+  assert.ok(passo.includes('push origin HEAD:main'));
+  assert.ok(!passo.includes('src/content/news'));
   const deploy = ler('.github/workflows/deploy.yml');
-  assert.match(deploy, /workflow_run:[\s\S]*?workflows: \["Radar Tributário"\]/);
+  assert.ok(deploy.includes('workflow_run:'));
+  assert.ok(deploy.includes('workflows: ["Radar Tributário"]'));
 });
 
 test('cCredPres: atualização monitorada é somente leitura e não publica snapshot automaticamente', () => {
