@@ -253,7 +253,7 @@ function reservationInput(overrides: Record<string, unknown> = {}) {
     reservationId: randomUUID(), taskId: '', attemptId: '', fencingToken: 1,
     agentId: 'radar', action: 'classify_public_item', tool: 'classify_cached_public_item',
     resource: 'ephemeral_classification_buffer', operation: 'write', risk: 'R1',
-    environment: 'preview', payloadHash: 'a'.repeat(64), ownerPrincipalHash: owner,
+    environment: 'preview', payloadHash: 'a'.repeat(64), ownerPrincipalHash: owner, approvalNonce: undefined as string | undefined,
     maxCallsPerMinute: 5, maxCallsPerTask: 3, maxConcurrency: 1,
     now, leaseMs: 60_000, ...overrides,
   };
