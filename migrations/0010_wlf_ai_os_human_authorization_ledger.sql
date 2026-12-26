@@ -31,6 +31,12 @@ CREATE TABLE IF NOT EXISTS wlf_ai_authorization_events_v1 (
   subject_hash TEXT NOT NULL CHECK (
     length(subject_hash) = 64 AND subject_hash NOT GLOB '*[^0-9a-f]*'
   ),
+  task_id TEXT NOT NULL REFERENCES wlf_ai_tasks(task_id),
+  attempt_id TEXT NOT NULL REFERENCES wlf_ai_task_attempts(attempt_id),
+  fencing_token INTEGER NOT NULL CHECK (fencing_token >= 1),
+  effect_key_hash TEXT NOT NULL CHECK (
+    length(effect_key_hash) = 64 AND effect_key_hash NOT GLOB '*[^0-9a-f]*'
+  ),
   authorization_evidence_hash TEXT NOT NULL CHECK (
     length(authorization_evidence_hash) = 64
       AND authorization_evidence_hash NOT GLOB '*[^0-9a-f]*'
@@ -126,7 +132,10 @@ CREATE TRIGGER IF NOT EXISTS wlf_ai_authorization_event_guard
 BEFORE INSERT ON wlf_ai_authorization_events_v1
 FOR EACH ROW
 WHEN
-  (
+  NEW.occurred_at_ms < COALESCE((
+    SELECT MAX(prior.occurred_at_ms) FROM wlf_ai_authorization_events_v1 AS prior
+  ), 0)
+  OR (
     NEW.event = 'AUTHORIZATION.GRANT_ISSUED'
     AND (
       EXISTS (
@@ -160,10 +169,16 @@ WHEN
           AND review_event.target_record_hash = owner_event.record_hash
         JOIN wlf_ai_tasks AS task
           ON task.task_id = owner_event.task_id
+          AND task.task_id = NEW.task_id
         JOIN wlf_ai_task_attempts AS attempt
           ON attempt.task_id = task.task_id
           AND attempt.attempt_id = owner_event.attempt_id
           AND attempt.fencing_token = owner_event.fencing_token
+          AND attempt.attempt_id = NEW.attempt_id
+          AND attempt.fencing_token = NEW.fencing_token
+          AND owner_event.task_id = NEW.task_id
+          AND owner_event.attempt_id = NEW.attempt_id
+          AND owner_event.fencing_token = NEW.fencing_token
         JOIN wlf_ai_effect_ledger AS effect
           ON effect.task_id = task.task_id
           AND effect.attempt_id = attempt.attempt_id
@@ -221,6 +236,10 @@ WHEN
           AND issued.effect_decision = NEW.effect_decision
           AND issued.nonce_hash = NEW.nonce_hash
           AND issued.subject_hash = NEW.subject_hash
+          AND issued.task_id = NEW.task_id
+          AND issued.attempt_id = NEW.attempt_id
+          AND issued.fencing_token = NEW.fencing_token
+          AND issued.effect_key_hash = NEW.effect_key_hash
           AND issued.authorization_evidence_hash = NEW.authorization_evidence_hash
           AND issued.owner_event_id = NEW.owner_event_id
           AND issued.owner_record_hash = NEW.owner_record_hash
