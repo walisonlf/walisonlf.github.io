@@ -9,6 +9,8 @@ import {
 import { createD1LeaseStorage } from '../wlf-ai-os/d1-lease-storage.mjs';
 import { createD1ApprovalStorage } from '../wlf-ai-os/d1-approval-storage.mjs';
 import { issuePrivateExecutorApproval } from '../wlf-ai-os/private-executor-approval.mjs';
+import { createIsolatedSkillRuntime } from '../wlf-ai-os/skills/runtime.mjs';
+import { authorizeSyntheticR0D1Request } from '../wlf-ai-os/synthetic-r0-executor.mjs';
 
 const HASH = 'a'.repeat(64);
 const UUID_A = '00000000-0000-4000-8000-000000000101';
@@ -509,4 +511,78 @@ test('real SQLite: approval nonce issuance and immutable audit event roll back t
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_approval_nonces').get()?.n, 0);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_approval_events').get()?.n, 0);
   sqlite.close();
+});
+
+
+test('real SQLite: synthetic R0 prepares a skill through the D1 gate, lease, reservation, fencing and audit, then releases it', async () => {
+  const { sqlite, db } = realSqliteD1();
+  const now = 1_800_000_000_000;
+  const taskId = randomUUID();
+  const fixture = { synthetic: true, fixtureId: 'r0-d1-local-001', scenario: 'classify_fixture_only' };
+  sqlite.prepare(\`
+    INSERT INTO wlf_ai_tasks (
+      task_id, action, agent, risk, state, requires_approval, approval_status,
+      idempotency_key, payload_ref, evidence_json, created_at, expires_at
+    ) VALUES (?, 'classify_public_item', 'radar', 'R0', 'READY', 0, 'not_required',
+      ?, 'wlf://synthetic/r0-local', '[]', ?, ?)
+  \`).run(taskId, 'synthetic-r0-' + taskId, new Date(now).toISOString(),
+    new Date(now + 600_000).toISOString());
+  const payloadHash = await hashExecutorPayload({
+    taskId, agentId: 'radar', action: 'classify_public_item', risk: 'R0',
+    payloadRef: 'wlf://synthetic/r0-local', evidenceJson: '[]', fixture,
+  });
+  const payloadHashByTask = { [taskId]: payloadHash };
+  const ownerPrincipalHash = '0'.repeat(64); // synthetic sandbox principal; never an owner identity
+  const storage = createD1LeaseStorage(db, {
+    authorizeExecution: authorizeSyntheticR0D1Request,
+    authorizationContext: {
+      environment: 'preview', payloadHashByTask,
+      inputBytesByTask: { [taskId]: 128 }, outputBytesByTask: { [taskId]: 256 },
+    },
+    durableReservations: {
+      required: true, enabled: true, environment: 'preview',
+      ownerPrincipalHash, payloadHashByTask,
+    },
+  });
+  const claim = await storage.claimTask({ taskId, leaseMs: 5_000, now: new Date(now) });
+  assert.equal(claim.claimed, true);
+  assert.equal(claim.fencingToken, 1);
+  assert.ok(claim.reservationId);
+  const runtime = createIsolatedSkillRuntime({
+    env: { WLF_AI_OS_SKILLS_RUNTIME_ENABLED: 'true' },
+    clock: () => now,
+  });
+  const prepared = await runtime.run({
+    agentId: 'radar', skillId: 'wlf.radar.core', version: '1.0.0', input: fixture,
+  });
+  assert.equal(prepared.state, 'PREPARED');
+  const finished = await storage.finishAttempt({
+    attemptId: claim.attemptId, fencingToken: claim.fencingToken,
+    outcome: 'COMPLETED', now: new Date(now + 1),
+  });
+  assert.equal(finished.finished, true);
+  const reservation = sqlite.prepare('SELECT * FROM wlf_ai_executor_reservations WHERE reservation_id = ?').get(claim.reservationId) as Record<string, unknown>;
+  assert.equal(reservation.state, 'RELEASED');
+  assert.equal(reservation.fencing_token, 1);
+  assert.equal(reservation.payload_hash, payloadHash);
+  assert.equal(reservation.owner_principal_hash, ownerPrincipalHash);
+  assert.equal(sqlite.prepare('SELECT state FROM wlf_ai_task_attempts WHERE attempt_id = ?').get(claim.attemptId)?.state, 'COMPLETED');
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_quota_events WHERE task_id = ?').get(taskId)?.n, 1);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_effect_ledger WHERE task_id = ?').get(taskId)?.n, 0);
+  assert.equal((await storage.verifyAuditChain()).valid, true);
+  sqlite.close();
+});
+
+test('synthetic R0 D1 sandbox gate rejects production, higher risk and any non-Radar action', () => {
+  const base = {
+    agentId: 'radar', action: 'classify_public_item', tool: 'classify_cached_public_item',
+    resource: 'ephemeral_classification_buffer', operation: 'write', risk: 'R0',
+    environment: 'preview', paidSpendUsd: 0, externalRequests: 0, modelCalls: 0,
+    inputBytes: 128, outputBytes: 256,
+  };
+  assert.equal(authorizeSyntheticR0D1Request(base).allowed, true);
+  assert.equal(authorizeSyntheticR0D1Request({ ...base, environment: 'production' }).allowed, false);
+  assert.equal(authorizeSyntheticR0D1Request({ ...base, risk: 'R2' }).allowed, false);
+  assert.equal(authorizeSyntheticR0D1Request({ ...base, agentId: 'sales' }).allowed, false);
+  assert.equal(authorizeSyntheticR0D1Request({ ...base, action: 'send_customer_message' }).allowed, false);
 });
