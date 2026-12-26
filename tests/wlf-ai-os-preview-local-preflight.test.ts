@@ -16,7 +16,7 @@ const files = [
 ];
 const configured = template.replace('SUBSTITUIR_PELO_DATABASE_ID','123e4567-e89b-42d3-a456-426614174000');
 const context = { productionConfig: 'name = "wlf-ai-os-prod"', gitignore: 'wrangler.wlf-ai-os.*.local.toml', template, gitIgnored: true };
-const validate = (source, migrationFiles = files, overrides = {}) => validatePreviewConfig(source, migrationFiles, { ...context, ...overrides });
+const validate = (source: string, migrationFiles: string[] = files, overrides: { productionConfig?: string; gitignore?: string; template?: string; gitIgnored?: boolean } = {}) => validatePreviewConfig(source, migrationFiles, { ...context, ...overrides });
 
 test('template uses a placeholder and cannot be treated as deployable config', () => {
   assert.match(template,/SUBSTITUIR_PELO_DATABASE_ID/);
