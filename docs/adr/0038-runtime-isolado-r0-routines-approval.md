@@ -30,7 +30,7 @@ Adotar um runtime de skills puramente declarativo e um executor sintético em me
 ### Rotinas R0/R1
 
 - Duas rotinas fixas, sintéticas: saúde do catálogo e revisão de fixture de auditoria.
-- `tick()` explícito; sem timer, Cron Trigger, fila, D1 remoto ou agendamento externo.
+- `tick()` explícito; o comando local executa e valida as duas fixtures no processo, sem timer, Cron Trigger, fila, D1 remoto ou agendamento externo. A CI executa esse smoke com flags temporárias; isso não é um agendamento de produção.
 - No máximo 2 rotinas por tick, 6 por hora por padrão, cooldown de 60 s.
 - Pausa e kill switch independentes.
 - Sem publicação, mensagem, coleta, escrita persistente ou dados reais.
@@ -62,6 +62,10 @@ Para parar, definir qualquer uma das flags `*_KILL_SWITCH=true` ou remover a res
 - O executor em memória não substitui D1 nem fornece concorrência distribuída. A integração local SQLite agora prova também o caminho R0: gate sandbox estrito, claim D1, reserva, fencing, preparação da skill, finish e liberação atômica da reserva; isso é teste local, não ativação do Worker.
 - Skills não concedem capabilities e não treinam pesos do modelo.
 - Não publicar o Worker nem alterar DNS, Access, site público ou produção.
+
+## Provisionamento Cloudflare
+
+O runbook `docs/runbooks/wlf-ai-os-cloudflare-preview-free.md` registra os passos exatos para o proprietário: confirmar Workers Free, proteger o Worker administrativo de preview com Access antes de expor qualquer URL, criar um D1 descartável, aplicar migrations 0001–0018 e validar. Nenhuma dessas ações remotas foi executada. O projeto mantém a fila lógica no D1; Cloudflare Queues não é necessário enquanto não houver consumidor idempotente e DLQ validados.
 
 ## Próximos gates
 
