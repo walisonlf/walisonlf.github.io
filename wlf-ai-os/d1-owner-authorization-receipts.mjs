@@ -34,9 +34,10 @@ export function createD1OwnerAuthorizationReceipts(db,{cryptoApi=globalThis.cryp
   const receiptId=cryptoApi.randomUUID(),nonce=cryptoApi.randomUUID(),nonceHash=await sha256(nonce,cryptoApi);
   const scopeHash=await sha256(JSON.stringify(target),cryptoApi);
   const principalHashes=await Promise.all([registrar,approver].map((identity)=>sha256(identity.principal,cryptoApi)));
-  const attestationRows=[registrar,approver].map((identity,index)=>db.prepare(
-   'INSERT INTO wlf_ai_owner_principal_attestation_consumptions(jti,principal_hash,issuer,audience,action,attestation_hash,consumed_at,expires_at) VALUES (?,?,?,?,?,?,?,?)')
-   .bind(identity.jti,principalHashes[index],identity.issuer,identity.audience,identity.action,identity.attestationHash,issuedAt,identity.expiresAt));
+  const attestationRows=await Promise.all([registrar,approver].map(async(identity,index)=>db.prepare(
+   'INSERT INTO wlf_ai_owner_principal_attestation_consumptions(jti_hash,principal_hash,issuer_hash,audience_hash,action_hash,attestation_hash,consumed_at,expires_at) VALUES (?,?,?,?,?,?,?,?)')
+   .bind(await sha256(identity.jti,cryptoApi),principalHashes[index],await sha256(identity.issuer,cryptoApi),
+    await sha256(identity.audience,cryptoApi),await sha256(identity.action,cryptoApi),identity.attestationHash,issuedAt,identity.expiresAt)));
   let committed;
   try{committed=await coordinator.commit({statements:[...attestationRows,db.prepare('INSERT INTO wlf_ai_owner_authorization_receipts(receipt_id,action,provider_id,key_fingerprint,scope_hash,nonce_hash,registered_by_hash,approved_by_hash,issued_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?,?)')
    .bind(receiptId,target.action,target.providerId,target.keyFingerprint,scopeHash,nonceHash,registeredByHash,approvedByHash,issuedAt,expiresAt)],
