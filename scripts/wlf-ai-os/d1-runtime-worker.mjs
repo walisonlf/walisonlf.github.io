@@ -197,7 +197,7 @@ async function runLeaseIntegrationSmoke(env) {
     "WHERE lease.task_id IN (?, ?, ?) ORDER BY lease.rowid"
   ).bind(successTaskId, abandonedTaskId, reviewTaskId).all();
   const mirrors = mirrorResult.results ?? [];
-  if (mirrors.length !== 10 || mirrors.some((row) =>
+  if (mirrors.length !== 11 || mirrors.some((row) =>
     row.protocol !== 'WLF-AUDIT/1.1'
     || row.audit_record_hash !== row.record_hash
     || typeof row.audit_event_id !== 'string')) {

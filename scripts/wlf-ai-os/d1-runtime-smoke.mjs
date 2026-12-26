@@ -312,7 +312,7 @@ try {
   assert.equal(leaseFlow.body.taskCount, 3);
   assert.equal(leaseFlow.body.audit.valid, true);
   assert.equal(leaseFlow.body.audit.headHashMatches, true);
-  assert.equal(leaseFlow.body.audit.leaseMirrorRecords, 10);
+  assert.equal(leaseFlow.body.audit.leaseMirrorRecords, 11);
   assert.equal(leaseFlow.body.audit.allLeaseMirrorsLinked, true);
   assert.deepEqual(leaseFlow.body.completed, {
     state: 'SUCCEEDED',
