@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = fileURLToPathSafeRoot();
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const VERSIONED_CONFIG = 'wrangler.wlf-ai-os.preview.toml';
 const GENERATED_CONFIG = 'wrangler.wlf-ai-os.preview.generated.local.toml';
 const DATABASE_ID_ENV = 'WLF_PREVIEW_D1_DATABASE_ID';
