@@ -63,6 +63,7 @@ function fixture() {
   first.sqlite.exec(MIGRATION_0012);
   first.sqlite.exec(MIGRATION_0013);
   first.sqlite.exec(MIGRATION_0014);
+  first.sqlite.exec(readFileSync(new URL('../migrations/0015_wlf_ai_os_registry_mutation_idempotency.sql', import.meta.url), 'utf8'));
   const connections = [first, openD1(filename), openD1(filename), openD1(filename)];
   const coordinators = connections.map(({ db }) => createD1AuditTransactionCoordinator(db, {
     cryptoApi: webcrypto,

@@ -11,13 +11,13 @@ import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-author
 import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-transaction-coordinator.mjs';
 
 const M = ['0010_wlf_ai_os_provider_trust_registry.sql','0011_wlf_ai_os_cross_isolate_trust_guards.sql',
- '0012_wlf_ai_os_human_authorization_ledger.sql','0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql'];
+ '0012_wlf_ai_os_human_authorization_ledger.sql','0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql','0015_wlf_ai_os_registry_mutation_idempotency.sql'];
 const NOW = '2026-12-26T14:00:00.000Z';
 const KEY_A = '-----BEGIN PUBLIC KEY-----\n'+'A'.repeat(48)+'\n-----END PUBLIC KEY-----';
 const KEY_B = '-----BEGIN PUBLIC KEY-----\n'+'B'.repeat(48)+'\n-----END PUBLIC KEY-----';
 const hash = async value => Array.from(new Uint8Array(await webcrypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
 
-function connection(file, fault = { after: -1 }) {
+function connection(file, fault = { after: -1, afterCommit: false }) {
  const sqlite = new DatabaseSync(file);
  sqlite.exec('PRAGMA busy_timeout=5000'); sqlite.exec('PRAGMA journal_mode=WAL'); sqlite.exec('PRAGMA foreign_keys=ON');
  const wrap=(sql,values=[])=>({bind:(...next)=>wrap(sql,next),first:async()=>sqlite.prepare(sql).get(...values)??null,
@@ -25,15 +25,18 @@ function connection(file, fault = { after: -1 }) {
   run:()=>{const r=sqlite.prepare(sql).run(...values);return {success:true,meta:{changes:Number(r.changes)}};}});
  const db={prepare:sql=>wrap(sql),batch:statements=>{
   sqlite.exec('BEGIN IMMEDIATE');
+  let committed=false;
   try{const out=[];for(let i=0;i<statements.length;i++){out.push(statements[i].run());if(fault.after===i){fault.after=-1;throw new Error('injected_mid_transaction_failure');}}
-   sqlite.exec('COMMIT');return out;
-  }catch(error){sqlite.exec('ROLLBACK');throw error;}
+   sqlite.exec('COMMIT');committed=true;
+   if(fault.afterCommit){fault.afterCommit=false;throw new Error('injected_post_commit_response_loss');}
+   return out;
+  }catch(error){if(!committed)sqlite.exec('ROLLBACK');throw error;}
  }};
  return {sqlite,db,close:()=>sqlite.close()};
 }
-function fixture({shared=false}={}) {
+function fixture({shared=false,fault={after:-1,afterCommit:false}}={}) {
  const dir=mkdtempSync(join(tmpdir(),'wlf-receipt-gated-registry-')),file=join(dir,'registry.sqlite');
- const first=connection(file); for(const migration of ["0001_wlf_ai_os_queue.sql","0002_wlf_ai_os_approvals.sql","0003_wlf_ai_task_metadata_immutable.sql","0004_wlf_ai_os_task_lifecycle_guard.sql","0005_wlf_ai_os_execution_leases.sql","0006_wlf_ai_lease_queue_audit_integration.sql","0007_wlf_ai_os_owner_recovery_controlled_requeue.sql","0008_wlf_ai_os_owner_effect_reconciliation.sql","0009_wlf_ai_os_independent_effect_review.sql"]) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8')); if(!shared) for(const migration of M) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
+ const first=connection(file,fault); for(const migration of ["0001_wlf_ai_os_queue.sql","0002_wlf_ai_os_approvals.sql","0003_wlf_ai_task_metadata_immutable.sql","0004_wlf_ai_os_task_lifecycle_guard.sql","0005_wlf_ai_os_execution_leases.sql","0006_wlf_ai_lease_queue_audit_integration.sql","0007_wlf_ai_os_owner_recovery_controlled_requeue.sql","0008_wlf_ai_os_owner_effect_reconciliation.sql","0009_wlf_ai_os_independent_effect_review.sql"]) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8')); if(!shared) for(const migration of M) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
  else for(const migration of M) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
  const connections=[first],clocks=[new Date(NOW)];
  const add=()=>{const c=connection(file);connections.push(c);clocks.push(new Date(NOW));return c;};
@@ -126,7 +129,7 @@ test('recibo expirado, revogado ou token inválido não altera o registry',async
   let token=i.token;
   if(mode==='expired')f.clocks[0]=new Date('2026-12-26T14:06:00.000Z');
   if(mode==='revoked'){const r=await f.services[0].revoke({receiptId:i.receiptId,revokedByPrincipal:'synthetic-owner-c'});assert.equal(r.status,'REVOKED');}
-  if(mode==='invalid')token=token.slice(0,-1)+'0';
+  if(mode==='invalid')token=token.slice(0,-1)+(token.endsWith('0')?'1':'0');
   const result=await f.registries[0].registerProvider({...registration(),authorizationToken:token});
   assert.equal(result.status,'BLOCKED');
   assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_evidence_providers').get().n,0);
@@ -203,7 +206,7 @@ test('replay sequencial do recibo não executa uma segunda mutação',async()=>{
   const input={providerId:'synthetic-provider',keyId:'ed25519-main',publicKeyPem:KEY_B,...scope,authorizationToken:i.token};
   assert.equal((await f.registries[0].rotateKey(input)).rotated,true);
   const replay=await f.registries[0].rotateKey(input);
-  assert.equal(replay.status,'BLOCKED');assert.equal(replay.reason,'authorization_receipt_already_consumed');
+  assert.equal(replay.rotated,true);assert.equal(replay.keyVersion,2);
   assert.equal(f.connections[0].sqlite.prepare('SELECT MAX(key_version) v FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=?')
    .get('synthetic-provider','ed25519-main').v,2);
  }finally{f.close();}
@@ -217,7 +220,7 @@ test('replay concorrente cross-isolate consome um recibo e aplica uma única rot
   const i=await issue(f.services[0],{action:'ROTATE_PROVIDER_KEY',keyFingerprint:await hash(KEY_B),scope});
   const input={providerId:'synthetic-provider',keyId:'ed25519-main',publicKeyPem:KEY_B,...scope,authorizationToken:i.token};
   const results=await Promise.all([f.registries[0].rotateKey(input),second.registry.rotateKey(input)]);
-  assert.deepEqual(results.map(x=>x.rotated===true?'ROTATED':'BLOCKED').sort(),['BLOCKED','ROTATED']);
+  assert.ok(results.every(x=>x.rotated===true));
   assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_owner_authorization_consumptions').get().n,2);
   assert.equal(f.connections[0].sqlite.prepare('SELECT MAX(key_version) v FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=?')
    .get('synthetic-provider','ed25519-main').v,2);
@@ -256,5 +259,44 @@ test('verificador independente detecta adulteração da cadeia append-only',asyn
   f.connections[0].sqlite.prepare('UPDATE wlf_ai_evidence_registry_events SET reason_code=? WHERE event_type=?').run('tampered','PROVIDER_REGISTERED');
   const result=await verifier.verify();
   assert.equal(result.valid,false);assert.equal(result.reason,'record_hash_mismatch');
+ }finally{f.close();}
+});
+
+test('retry após perda da resposta recupera resultado sem consumir novamente o recibo',async()=>{
+ const fault={after:-1,afterCommit:false},f=fixture({fault});
+ try{
+  const receipt=await issue(f.services[0]),input={...registration(),authorizationToken:receipt.token};
+  fault.afterCommit=true;
+  await assert.rejects(()=>f.registries[0].registerProvider(input),/injected_post_commit_response_loss/);
+  const replay=await f.registries[0].registerProvider(input);
+  assert.equal(replay.registered,true);
+  assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_evidence_providers').get().n,1);
+  assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_owner_authorization_consumptions').get().n,1);
+  assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_registry_mutation_idempotency').get().n,1);
+  assert.equal((await f.registries[0].inspect()).auditVerification.valid,true);
+ }finally{f.close();}
+});
+test('replay concorrente cross-isolate não duplica mutação nem consumo',async()=>{
+ const f=fixture();try{
+  const second=f.add(),receipt=await issue(f.services[0]),input={...registration(),authorizationToken:receipt.token};
+  const results=await Promise.all([f.registries[0].registerProvider(input),second.registry.registerProvider(input)]);
+  assert.ok(results.every(result=>result.registered===true));
+  assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_evidence_providers').get().n,1);
+  assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_owner_authorization_consumptions').get().n,1);
+  assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_registry_mutation_idempotency').get().n,1);
+  assert.equal((await second.registry.inspect()).auditVerification.valid,true);
+ }finally{f.close();}
+});
+test('mesmo recibo com fingerprint diferente falha fechado',async()=>{
+ const f=fixture();try{
+  const receipt=await issue(f.services[0]);
+  assert.equal((await f.registries[0].registerProvider({...registration(),authorizationToken:receipt.token})).registered,true);
+  const alteredToken=receipt.token.slice(0,-1)+(receipt.token.endsWith('0')?'1':'0');
+  const forgedReplay=await f.registries[0].registerProvider({...registration(),authorizationToken:alteredToken});
+  assert.equal(forgedReplay.status,'BLOCKED');assert.equal(forgedReplay.reason,'authorization_receipt_invalid');
+  const changed=await f.registries[0].registerProvider({...registration({publicKeyPem:KEY_B}),authorizationToken:receipt.token});
+  assert.equal(changed.status,'BLOCKED');assert.equal(changed.reason,'registry_mutation_idempotency_conflict');
+  assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_evidence_providers').get().n,1);
+  assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_owner_authorization_consumptions').get().n,1);
  }finally{f.close();}
 });
