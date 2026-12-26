@@ -2,7 +2,6 @@ import { verifyCloudflareAccessIdentity } from './cloudflare-access-identity.mjs
 import { evaluateHumanAuthorizationGrant } from './human-authorization-grant.mjs';
 
 const HASH_PATTERN = /^[a-f0-9]{64}$/;
-const NONCE_PATTERN = /^[a-f0-9]{32,}$/i;
 const MAX_EVENTS = 10_000;
 const MAX_GRANT_LIFETIME_MS = 15 * 60 * 1000;
 const GRANT_FIELDS = Object.freeze([
@@ -418,13 +417,24 @@ function activeGrant(events, grantId) {
 
 /**
  * Creates a local D1 adapter for durable authorization decisions.
+ * The evidence verifier is configured by trusted server code, never per request.
  * No route, executor, queue mutation, effect mutation or retry is exposed.
+ * @param {object} db Cloudflare D1-compatible binding.
+ * @param {{
+ *   ownerAccess: {issuer: string, audience: string, ownerEmail: string, jwks: {keys: readonly object[]}},
+ *   evidenceGateVerifier: (input: {db: object, expectedSubject: object, now: Date}) => Promise<object> | object,
+ *   cryptoApi?: Crypto,
+ *   clock?: () => Date
+ * }} options
  */
 export function createD1HumanAuthorizationLedgerStorage(db, {
-  ownerAccess, cryptoApi = globalThis.crypto, clock = () => new Date(),
+  ownerAccess, evidenceGateVerifier, cryptoApi = globalThis.crypto, clock = () => new Date(),
 } = {}) {
   assertDb(db);
   assertOwnerAccessConfig(ownerAccess);
+  if (typeof evidenceGateVerifier !== 'function') {
+    throw new TypeError('trusted_evidence_gate_verifier_required');
+  }
   if (!cryptoApi || typeof cryptoApi.randomUUID !== 'function'
     || typeof cryptoApi.subtle?.digest !== 'function') {
     throw new TypeError('web_crypto_unavailable');
@@ -449,10 +459,9 @@ export function createD1HumanAuthorizationLedgerStorage(db, {
 
   return Object.freeze({
     async issueGrant(input) {
-      const allowed = ['grant', 'expectedSubject', 'evidenceGate', 'accessToken'];
+      const allowed = ['grant', 'expectedSubject', 'accessToken'];
       if (!exactKeys(input, allowed) || !exactKeys(input.grant, GRANT_FIELDS)
-        || !exactKeys(input.expectedSubject, SUBJECT_FIELDS)
-        || !isRecord(input.evidenceGate)) {
+        || !exactKeys(input.expectedSubject, SUBJECT_FIELDS)) {
         return failClosed('INVALID_GRANT_INPUT', 'authorization_grant_input_schema_invalid');
       }
       const now = await currentTime();
@@ -526,10 +535,25 @@ export function createD1HumanAuthorizationLedgerStorage(db, {
         event.event === 'AUTHORIZATION.GRANT_CONSUMED' && event.nonceHash === nonceHash)
         ? [input.grant.nonce] : [];
 
+      let evidenceGate;
+      try {
+        evidenceGate = await evidenceGateVerifier({
+          db,
+          expectedSubject: Object.freeze({ ...derivedSubject }),
+          now: new Date(now.getTime()),
+        });
+      } catch {
+        return failClosed('EVIDENCE_GATE_UNAVAILABLE',
+          'trusted_recovery_evidence_verification_failed');
+      }
+      if (!isRecord(evidenceGate)) {
+        return failClosed('EVIDENCE_GATE_UNAVAILABLE',
+          'trusted_recovery_evidence_verifier_returned_invalid_result');
+      }
       const validation = evaluateHumanAuthorizationGrant({
         grant: input.grant,
         expectedSubject: derivedSubject,
-        evidenceGate: input.evidenceGate,
+        evidenceGate,
         nowMs: now.getTime(),
         consumedGrantIds,
         consumedNonces,
