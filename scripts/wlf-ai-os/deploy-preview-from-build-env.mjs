@@ -35,8 +35,8 @@ export function buildPreviewConfig(base, databaseId) {
       throw new Error('Capacidade de rotina preview ausente (' + flag + '); deploy bloqueado.');
     }
   }
-  if (!/^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=\s*"true"\s*$/m.test(base)) {
-    throw new Error('Kill switch das rotinas precisa permanecer ON durante o deploy.');
+  if (/^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/m.test(base)) {
+    throw new Error('O kill switch deve permanecer fora do TOML e ser configurado como Secret no Cloudflare.');
   }
   if (!/^\[triggers\]\s*$/m.test(base) || !/^crons\s*=\s*\["0 \* \* \* \*"]\s*$/m.test(base)) {
     throw new Error('Agendamento preview fora do cron horário aprovado; deploy bloqueado.');
