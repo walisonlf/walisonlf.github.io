@@ -18,7 +18,7 @@
     "check:a11y": "node scripts/check-acessibilidade.mjs",
     "check:velocidade": "node scripts/check-velocidade.mjs",
     "assets": "node scripts/generate-assets.mjs",
-    "verify": "npm run check && npm run test && npm run build && npm run check:links && npm run check:seo && npm run tabelas:verificar",
+    "verify": "npm run check && npm run test && npm run build && npm run check:links && npm run check:seo && npm run tabelas:verificar && npm run wlf-ai-os:validate-capabilities && npm run wlf-ai-os:validate-skills",
     "radar:collect": "node radar/collect.mjs",
     "radar:doctor": "node radar/doctor.mjs",
     "radar:resumo-semanal": "node radar/resumo-semanal.mjs",
