@@ -189,7 +189,10 @@ test('proprietário registra reconciliação append-only, sem alterar ledger, de
   const snapshot = await readD1AuditSnapshot(state.db);
   assert.equal(snapshot.status, 'complete');
   const chainVerification = verifyAuditChain(snapshot.records);
-  assert.equal(chainVerification.valid, true, JSON.stringify(chainVerification.errors));
+  assert.equal(chainVerification.valid, true, JSON.stringify({
+    errors: chainVerification.errors,
+    v13: snapshot.records.filter((item: Record<string, unknown>) => item.protocol === 'WLF-AUDIT/1.3'),
+  }));
   const records = (snapshot.records as Array<Record<string, unknown>>)
     .filter((item: Record<string, unknown>) => item.protocol === 'WLF-AUDIT/1.3');
   assert.equal(records.length, 2);
