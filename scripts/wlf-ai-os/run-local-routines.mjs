@@ -11,6 +11,7 @@ const env = {
 const executor = createSyntheticR0Executor({ env });
 const scheduler = createInternalRoutineScheduler({ env, executor });
 const result = await scheduler.tick();
+const audit = await executor.verifyAudit();
 const expectedRoutineIds = ['routine.r0.skill-catalog-health', 'routine.r1.audit-fixture-review'];
 const safeRun = result.state === 'COMPLETED'
   && result.runCount === expectedRoutineIds.length
@@ -24,7 +25,7 @@ const report = {
   mode: 'local_synthetic_only',
   result,
   runtime: executor.inspect(),
-  audit: await executor.verifyAudit(),
+  audit,
   remotePersistence: false,
   network: false,
   externalEffects: false,
