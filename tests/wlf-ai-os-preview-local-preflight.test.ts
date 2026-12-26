@@ -51,6 +51,7 @@ test('missing, reordered or unexpected migrations block preflight', () => {
 
 test('preview D1 cannot leak into production and local IDs must be ignored', () => {
   assert.equal(validate(configured, files, { productionConfig: '[[d1_databases]]\nbinding = "DB"\ndatabase_name = "wlf-ai-os-preview"' }).status, 'blocked');
+  assert.equal(validate(configured, files, { productionConfig: '[[env.preview.d1_databases]]\nbinding = "DB"' }).status, 'blocked');
   assert.equal(validate(configured, files, { gitIgnored: false }).status, 'blocked');
   assert.equal(validate(configured, files, { gitignore: '' }).status, 'blocked');
 });
