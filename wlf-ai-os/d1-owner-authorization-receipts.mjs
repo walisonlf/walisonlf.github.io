@@ -49,6 +49,8 @@ export function createD1OwnerAuthorizationReceipts(db,{cryptoApi=globalThis.cryp
   const consumedAt=now.toISOString();if(consumedAt>=receipt.expires_at)return blocked('authorization_receipt_expired');
   const revoked=await db.prepare('SELECT receipt_id FROM wlf_ai_owner_authorization_revocations WHERE receipt_id=?').bind(receiptId).first();
   if(revoked)return blocked('authorization_receipt_revoked');
+  const consumed=await db.prepare('SELECT receipt_id FROM wlf_ai_owner_authorization_consumptions WHERE receipt_id=?').bind(receiptId).first();
+  if(consumed)return blocked('authorization_receipt_already_consumed');
   return Object.freeze({status:'AUTHORIZED',receiptId,action:target.action,providerId:target.providerId,keyFingerprint:target.keyFingerprint,
    fencingToken:target.fencingToken,requeueEligible:false,executionStarted:false,automaticRetry:false,
    statement:db.prepare('INSERT INTO wlf_ai_owner_authorization_consumptions(receipt_id,consumed_at,action,provider_id,key_fingerprint,scope_hash,fencing_token) VALUES (?,?,?,?,?,?,?)')
