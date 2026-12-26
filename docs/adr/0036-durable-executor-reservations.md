@@ -24,7 +24,9 @@ The D1 batch operation executes the reservation insert and trigger effects atomi
 
 ## Security boundaries
 
-- issueApprovalNonce requires ownerVerified: true; this is a server-side precondition, not a value to accept from a browser request. The caller must derive it from resolveOwnerPrincipal / verified Cloudflare Access identity.
+- issueApprovalNonce now verifies the Cloudflare Access JWT inside the D1 adapter using server-configured issuer, audience, owner email and JWKS. It does not accept ownerVerified, ownerPrincipalHash, nonce, or timestamps from the caller.
+- The server generates the nonce with Web Crypto, persists only its SHA-256 hash, and returns the raw nonce once to the trusted caller. The identity hash is derived from the verified Access issuer + subject.
+- Access token material is never persisted or included in audit records. A missing Access configuration or invalid token fails closed.
 - R0/R1 reservations must not carry an approval nonce. R2/R3 reservations must carry one.
 - The database compares all approval bindings and expiry at consumption time.
 - Unknown action/tool/resource, disabled contract, missing D1 binding, invalid principal, missing approval or failed audit must deny.
