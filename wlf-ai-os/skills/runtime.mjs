@@ -40,6 +40,7 @@ function safeAudit(event) {
  * Data-only skill runtime. It never evaluates code or invokes a tool/model.
  * A skill supplies a bounded checklist, not permissions or executable handlers.
  */
+/** @param {any} options @returns {any} */
 export function createIsolatedSkillRuntime({
   env = {},
   cryptoApi = globalThis.crypto,
