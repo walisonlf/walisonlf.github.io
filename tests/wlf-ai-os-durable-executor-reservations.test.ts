@@ -12,7 +12,7 @@ const UUID_B = '00000000-0000-4000-8000-000000000102';
 const UUID_C = '00000000-0000-4000-8000-000000000103';
 
 function fakeDb() {
-  const calls: Array<Record<string, unknown>> = [];
+  const calls: Array<{ kind?: string; sql?: string; values?: unknown[]; statements?: Array<{ sql: string }> }> = [];
   return {
     calls,
     prepare(sql: string) {
@@ -69,8 +69,8 @@ test('approval nonce binds owner, action, resource, environment and payload hash
   });
   assert.match(issued.nonceHash, /^[a-f0-9]{64}$/);
   assert.equal(issued.reusable, false);
-  assert.match(db.calls[0].sql, /INSERT INTO wlf_ai_executor_approval_nonces/);
-  assert.equal(db.calls[0].values[0], issued.nonceHash);
+  assert.match(db.calls[0]?.sql ?? '', /INSERT INTO wlf_ai_executor_approval_nonces/);
+  assert.equal(db.calls[0]?.values?.[0], issued.nonceHash);
 });
 
 test('R2/R3 reservation requires a nonce and returns no execution claim', async () => {
@@ -90,8 +90,8 @@ test('R2/R3 reservation requires a nonce and returns no execution claim', async 
   assert.equal(result.reserved, true);
   assert.equal(result.nonceConsumed, true);
   assert.equal(result.executionStarted, false);
-  assert.equal(db.calls[0].kind, 'batch');
-  assert.match(db.calls[0].statements[0].sql, /INSERT INTO wlf_ai_executor_reservations/);
+  assert.equal(db.calls[0]?.kind, 'batch');
+  assert.match(db.calls[0]?.statements?.[0]?.sql ?? '', /INSERT INTO wlf_ai_executor_reservations/);
 });
 
 test('R0/R1 reservation rejects approval nonce and still reserves atomically', async () => {
