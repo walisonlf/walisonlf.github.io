@@ -60,7 +60,7 @@ BEGIN
   SELECT RAISE(ABORT, 'wlf_audit_events_are_immutable');
 END;
 
--- Database-level validation remains authoritative even if callers bypass the adapter.
+-- D1 rechecks durable task, attempt, fencing and effect facts; the owner adapter verifies the Access JWT signature and claims.
 CREATE TRIGGER IF NOT EXISTS wlf_ai_audit_v12_event_guard
 BEFORE INSERT ON wlf_ai_audit_events_v12
 FOR EACH ROW
