@@ -422,6 +422,21 @@ test('segundo revisor confirma ou contesta a última atestação sem desbloquear
     'WHERE task_id = ? AND effect_key = ? ORDER BY reconciliation_no DESC LIMIT 1',
   ).get(review.taskId, review.effectKey) as { event_id: string; record_hash: string };
   now = at(65_000);
+  const staleTarget = await reviewerStorage.reviewEffect({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    targetEventId: firstOwnerEvent.event_id,
+    targetRecordHash: firstOwnerEvent.record_hash,
+    decision: 'CONFIRMED',
+    evidenceHash: '3'.repeat(64),
+    evidenceKind: 'MANUAL_REVIEW',
+    accessToken: await createTestReviewerAccessJwt({ now }),
+  });
+  assert.deepEqual({ ...staleTarget }, {
+    recorded: false, reason: 'target_reconciliation_not_latest',
+  });
+
   const challenged = await reviewerStorage.reviewEffect({
     taskId: review.taskId,
     attemptId: review.attemptId,
@@ -446,6 +461,12 @@ test('segundo revisor confirma ou contesta a última atestação sem desbloquear
   assert.ok(v14.every((record) => record.actor === 'reviewer'
     && record.event === 'EFFECT.INDEPENDENTLY_REVIEWED'
     && record.ownerPrincipalHash !== record.reviewerPrincipalHash));
+  assert.throws(() => state.sqlite.prepare(
+    "UPDATE wlf_ai_audit_events_v14 SET decision = 'CONFIRMED'",
+  ).run(), /wlf_audit_events_are_immutable/);
+  assert.throws(() => state.sqlite.prepare(
+    'DELETE FROM wlf_ai_audit_events_v14',
+  ).run(), /wlf_audit_events_are_immutable/);
   assert.equal(snapshot.head?.version, snapshot.records.length);
 
   const dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
