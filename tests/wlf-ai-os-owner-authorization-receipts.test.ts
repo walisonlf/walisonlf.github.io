@@ -8,12 +8,14 @@ import { DatabaseSync } from 'node:sqlite';
 import { webcrypto } from 'node:crypto';
 import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-authorization-receipts.mjs';
 import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-transaction-coordinator.mjs';
+import { createSyntheticOwnerAttestationFixture } from './helpers/owner-principal-attestation-fixture.mjs';
 
 const M10 = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
 const M11 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
 const M12 = readFileSync(new URL('../migrations/0012_wlf_ai_os_human_authorization_ledger.sql', import.meta.url), 'utf8');
 const M13 = readFileSync(new URL('../migrations/0013_wlf_ai_os_owner_authorization_receipts.sql', import.meta.url), 'utf8');
 const M14 = readFileSync(new URL('../migrations/0014_wlf_ai_os_owner_authorization_revocations.sql', import.meta.url), 'utf8');
+const M15 = readFileSync(new URL('../migrations/0015_wlf_ai_os_owner_principal_attestations.sql', import.meta.url), 'utf8');
 
 const BASE_MIGRATIONS = [
   '0001_wlf_ai_os_queue.sql',
@@ -33,6 +35,7 @@ function applyBaseMigrations(sqlite) {
 }
 
 const KEY = 'a'.repeat(64), NOW = () => new Date('2026-12-26T14:00:00.000Z');
+const identity = await createSyntheticOwnerAttestationFixture({clock:NOW});
 function openDb(file) {
   const sqlite = new DatabaseSync(file);
   sqlite.exec('PRAGMA busy_timeout=5000'); sqlite.exec('PRAGMA journal_mode=WAL');
@@ -53,20 +56,22 @@ function openDb(file) {
 }
 function fixture() {
   const directory=mkdtempSync(join(tmpdir(),'wlf-owner-receipts-')), file=join(directory,'owner.sqlite');
-  const first=openDb(file); applyBaseMigrations(first.sqlite); first.sqlite.exec(M10); first.sqlite.exec(M11); first.sqlite.exec(M12); first.sqlite.exec(M13); first.sqlite.exec(M14);
+  const first=openDb(file); applyBaseMigrations(first.sqlite); first.sqlite.exec(M10); first.sqlite.exec(M11); first.sqlite.exec(M12); first.sqlite.exec(M13); first.sqlite.exec(M14); first.sqlite.exec(M15);
   const connections=[first,openDb(file),openDb(file),openDb(file)]; let now=NOW();
-  const services=connections.map(({db})=>createD1OwnerAuthorizationReceipts(db,{cryptoApi:webcrypto,clock:()=>new Date(now)}));
+  const services=connections.map(({db})=>createD1OwnerAuthorizationReceipts(db,{cryptoApi:webcrypto,clock:()=>new Date(now),principalAttestationVerifier:identity.verifier}));
   return {connections,services,setNow(v){now=new Date(v);},close(){connections.forEach(c=>c.close());rmSync(directory,{recursive:true,force:true});}};
 }
-const input=(extra={})=>({
-  action:'ROTATE_PROVIDER_KEY',providerId:'synthetic-provider',keyFingerprint:KEY,
-  fencingToken:41,scope:{environment:'LOCAL_TEST',change:'rotation-2'},
-  registeredByPrincipal:'synthetic-operator-a',approvedByPrincipal:'synthetic-owner-b',...extra,
-});
+async function input(extra={}){
+ const action=extra.action??'ROTATE_PROVIDER_KEY';
+ const registrarSubject=extra.registrarSubject??'synthetic-operator-a';
+ const approverSubject=extra.approverSubject??'synthetic-owner-b';
+ return {action,providerId:'synthetic-provider',keyFingerprint:KEY,fencingToken:41,scope:{environment:'LOCAL_TEST',change:'rotation-2'},
+  registrarAttestation:await identity.attest(registrarSubject,action),approverAttestation:await identity.attest(approverSubject,action),...extra};
+}
 
 test('emite recibo durável vinculado a ação, provedor, fingerprint, escopo e fencing token',async()=>{
   const s=fixture(); try {
-    const issued=await s.services[0].issue(input()); assert.equal(issued.status,'ISSUED');
+    const issued=await s.services[0].issue(await input()); assert.equal(issued.status,'ISSUED');
     assert.equal(issued.action,'ROTATE_PROVIDER_KEY'); assert.equal(issued.providerId,'synthetic-provider');
     assert.equal(issued.keyFingerprint,KEY); assert.equal(issued.requeueEligible,false);
     assert.equal(issued.executionStarted,false); assert.equal(issued.automaticRetry,false);
@@ -76,14 +81,14 @@ test('emite recibo durável vinculado a ação, provedor, fingerprint, escopo e 
   } finally {s.close();}
 });
 test('separação de funções bloqueia autoaprovação',async()=>{
-  const s=fixture(); try { const r=await s.services[0].issue(input({approvedByPrincipal:'synthetic-operator-a'}));
+  const s=fixture(); try { const r=await s.services[0].issue(await input({approverSubject:'synthetic-operator-a'}));
     assert.equal(r.status,'BLOCKED'); assert.equal(r.reason,'separation_of_duties_violation');
     assert.equal((await s.services[0].inspect()).receipts.length,0);
   } finally {s.close();}
 });
 test('recibo expirado não pode ser consumido',async()=>{
   const s=fixture(); try { const i=await s.services[0].issue(input()); s.setNow('2026-12-26T14:06:00.000Z');
-    const r=await s.services[1].consume({token:i.token,...input()}); assert.equal(r.status,'BLOCKED');
+    const r=await s.services[1].consume({token:i.token,...await input()}); assert.equal(r.status,'BLOCKED');
     assert.equal(r.reason,'authorization_receipt_expired');
   } finally {s.close();}
 });
@@ -162,7 +167,7 @@ test('migration mantém a continuidade do hash-chain de auditoria já existente'
   try {
     applyBaseMigrations(connection.sqlite);
     connection.sqlite.exec(M10); connection.sqlite.exec(M11);
-    const before=createD1OwnerAuthorizationReceipts(connection.db,{cryptoApi:webcrypto,clock:NOW});
+    const before=createD1OwnerAuthorizationReceipts(connection.db,{cryptoApi:webcrypto,clock:NOW,principalAttestationVerifier:identity.verifier});
     // Seed a legacy registry event, then apply ADR 0029, ADR 0031 and ADR 0032 in sequence.
     const {createD1AuditTransactionCoordinator}=await import('../wlf-ai-os/d1-audit-transaction-coordinator.mjs');
     const coordinator=createD1AuditTransactionCoordinator(connection.db,{cryptoApi:webcrypto,clock:NOW});
