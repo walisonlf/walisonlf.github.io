@@ -78,8 +78,6 @@ function createWlfMcpServer(env, principal) {
       },
     },
     async ({ source }) => {
-      const permission = authorizeInternalMcpTool({ toolName: 'wlf_neuralese_submit', env, principal, hostAllowed: true });
-      if (!permission.allowed) return jsonText({ state: 'BLOCKED', reason: permission.reason, executionStarted: false }, true);
       const compiled = compileNeuralese(source);
       const result = {
         languageVersion: NEURALESE_VERSION,
@@ -112,6 +110,8 @@ function createWlfMcpServer(env, principal) {
       },
     },
     async ({ source }) => {
+      const permission = authorizeInternalMcpTool({ toolName: 'wlf_neuralese_submit', env, principal, hostAllowed: true });
+      if (!permission.allowed) return jsonText({ state: 'BLOCKED', reason: permission.reason, executionStarted: false }, true);
       const compiled = compileNeuralese(source);
       if (!compiled.valid) {
         return jsonText({
