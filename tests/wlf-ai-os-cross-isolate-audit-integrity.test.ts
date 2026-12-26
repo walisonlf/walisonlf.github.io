@@ -57,6 +57,7 @@ function fixture() {
   const directory = mkdtempSync(join(tmpdir(), 'wlf-cross-isolate-'));
   const filename = join(directory, 'registry.sqlite');
   const first = openD1(filename);
+  for (const migration of ["0001_wlf_ai_os_queue.sql","0002_wlf_ai_os_approvals.sql","0003_wlf_ai_task_metadata_immutable.sql","0004_wlf_ai_os_task_lifecycle_guard.sql","0005_wlf_ai_os_execution_leases.sql","0006_wlf_ai_lease_queue_audit_integration.sql","0007_wlf_ai_os_owner_recovery_controlled_requeue.sql","0008_wlf_ai_os_owner_effect_reconciliation.sql","0009_wlf_ai_os_independent_effect_review.sql"]) first.sqlite.exec(readFileSync(new URL('../migrations/' + migration, import.meta.url), 'utf8'));
   first.sqlite.exec(MIGRATION);
   first.sqlite.exec(MIGRATION_0011);
   first.sqlite.exec(MIGRATION_0012);
