@@ -189,18 +189,19 @@ test('proprietário registra reconciliação append-only, sem alterar ledger, de
   const snapshot = await readD1AuditSnapshot(state.db);
   assert.equal(snapshot.status, 'complete');
   assert.equal(verifyAuditChain(snapshot.records).valid, true);
-  const records = snapshot.records.filter((item) => item.protocol === 'WLF-AUDIT/1.3');
+  const records = (snapshot.records as Array<Record<string, unknown>>)
+    .filter((item: Record<string, unknown>) => item.protocol === 'WLF-AUDIT/1.3');
   assert.equal(records.length, 2);
-  assert.deepEqual(records.map((item) => item.reconciliationNo), [1, 2]);
-  assert.ok(records.every((item) => item.event === 'EFFECT.OWNER_RECONCILED'
+  assert.deepEqual(records.map((item: Record<string, unknown>) => item.reconciliationNo), [1, 2]);
+  assert.ok(records.every((item: Record<string, unknown>) => item.event === 'EFFECT.OWNER_RECONCILED'
     && item.actor === 'owner' && item.effectKey === review.effectKey));
-  assert.ok(records.every((item) => item.ownerPrincipalHash !== TEST_OWNER_ACCESS_CONFIG.ownerEmail));
+  assert.ok(records.every((item: Record<string, unknown>) => item.ownerPrincipalHash !== TEST_OWNER_ACCESS_CONFIG.ownerEmail));
   assert.equal(snapshot.head?.version, snapshot.records.length);
 
   const dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
   assert.equal(dossier.valid, true);
   assert.equal(dossier.audit.reconciliationCount, 2);
-  assert.deepEqual(dossier.audit.reconciliations.map((item) => item.reconciliationNo), [1, 2]);
+  assert.deepEqual(dossier.audit.reconciliations.map((item: { reconciliationNo: number }) => item.reconciliationNo), [1, 2]);
   assert.equal(dossier.blocked, true);
   assert.equal(dossier.manualReviewRequired, true);
 

@@ -29,6 +29,8 @@ function isOwnerAccessConfig(config) {
 /**
  * Appends an owner attestation about one effect in a REVIEW_REQUIRED task.
  * It never changes the effect ledger, task state, queue state or execution state.
+ * @param {object} db Cloudflare D1 database binding.
+ * @param {{ownerAccess: {issuer: string, audience: string, ownerEmail: string, jwks: {keys: object[]}}, cryptoApi?: Crypto, clock?: () => Date}} options
  */
 export function createD1OwnerEffectReconciliationStorage(db, {
   ownerAccess, cryptoApi = globalThis.crypto, clock = () => new Date(),
