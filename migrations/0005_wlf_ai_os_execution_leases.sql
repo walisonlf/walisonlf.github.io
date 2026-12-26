@@ -391,6 +391,7 @@ WHEN NOT (
     WHERE prior.attempt_id = NEW.attempt_id
       AND prior.event = NEW.event
       AND prior.occurred_at = NEW.occurred_at
+      AND prior.effect_key IS NEW.effect_key
   )
 )
 BEGIN
