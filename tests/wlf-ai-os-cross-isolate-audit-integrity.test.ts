@@ -20,7 +20,7 @@ function openD1(filename) {
     bind: (...next) => wrap(sql, next),
     first: async () => sqlite.prepare(sql).get(...values) ?? null,
     all: async () => ({ success: true, results: sqlite.prepare(sql).all(...values) }),
-    run: async () => {
+    run: () => {
       const result = sqlite.prepare(sql).run(...values);
       return { success: true, meta: { changes: Number(result.changes) } };
     },
@@ -29,11 +29,11 @@ function openD1(filename) {
     sqlite,
     db: {
       prepare: (sql) => wrap(sql),
-      batch: async (statements) => {
+      batch: (statements) => {
         sqlite.exec('BEGIN IMMEDIATE');
         try {
           const results = [];
-          for (const statement of statements) results.push(await statement.run());
+          for (const statement of statements) results.push(statement.run());
           sqlite.exec('COMMIT');
           return results;
         } catch (error) {
