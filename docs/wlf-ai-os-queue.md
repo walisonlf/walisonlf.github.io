@@ -84,3 +84,31 @@ O adaptador de aprovação insere a decisão e anexa o evento dentro do mesmo `D
 ## Desenho da próxima etapa — leases e recuperação
 
 O ADR 0016 define a proposta de leases, fencing tokens, heartbeat, recuperação de tentativas abandonadas, idempotência por efeito e persistência sanitizada de resultados. O documento está em estado **proposto**, não implementado. A próxima alteração funcional deve ser uma migration aditiva e adaptadores locais, acompanhados de testes concorrentes no D1 local real. Não alterar a migration 0004 nem introduzir executor, cron, chamada externa, Worker publicado ou D1 remoto nessa etapa. Timeout sozinho nunca autoriza retry: se não houver prova de que a tentativa anterior não produziu efeito, a tarefa deve exigir revisão manual. A semântica exactly-once não será prometida para efeitos distribuídos.
+
+## Execution Lease & Recovery — implementado localmente
+
+A migration aditiva `0005_wlf_ai_os_execution_leases.sql` e o adaptador
+`wlf-ai-os/d1-lease-storage.mjs` implementam o ADR 0016 sem executor,
+endpoint, cron, handler, D1 remoto ou deploy:
+
+- tentativas com lease e fencing token monotônico por tarefa, nunca
+  reutilizado; índice parcial garante no máximo uma tentativa `ACTIVE`;
+- claim somente para tarefa `READY`, elegível e não expirada; heartbeat,
+  conclusão, falha, reserva/resolução de efeito e gravação de resultado
+  somente pelo detentor do token atual antes da expiração — worker antigo
+  não grava depois de perder a lease;
+- ledger de idempotência por efeito com chave estável única, reservada
+  antes de qualquer chamada futura;
+- resultado sanitizado único por tarefa, sem payload ou conteúdo fiscal;
+- recuperação de tentativa expirada classifica sem retry automático:
+  sem nenhum efeito reservado, `ABANDONED/recoverable_no_effects` (novo
+  claim é sempre decisão explícita); com qualquer efeito presente,
+  `REVIEW_REQUIRED/review_effects_present`, pois timeout não prova que a
+  tentativa anterior não produziu efeito;
+- transições registradas em `wlf_ai_lease_events` (append-only).
+
+Limite explícito desta fase: o adaptador não é importado pelo Worker
+administrativo e não projeta estado em `wlf_ai_tasks` nem anexa eventos à
+cadeia WLF-AUDIT; essa integração exige atualização coordenada de parser,
+interpretador, constraints e triggers em fase própria revisada. Exactly-once
+continua não prometido para efeitos distribuídos.
