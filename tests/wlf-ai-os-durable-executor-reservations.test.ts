@@ -26,7 +26,7 @@ async function ownerAuth(now: number) {
 }
 
 function fakeDb() {
-  const calls: Array<{ kind?: string; sql?: string; values?: unknown[]; statements?: Array<{ sql: string }> }> = [];
+  const calls: Array<{ kind?: string; sql?: string; values?: unknown[]; statements?: Array<{ sql: string; values?: unknown[] }> }> = [];
   return {
     calls,
     prepare(sql: string) {
