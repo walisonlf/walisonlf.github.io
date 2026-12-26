@@ -9,8 +9,40 @@ import { createD1LeaseStorage } from '../wlf-ai-os/d1-lease-storage.mjs';
 import { interpretNeuraleseHistory } from '../wlf-ai-os/neuralese-runtime.mjs';
 
 const T0 = new Date('2026-12-26T12:00:00.000Z');
-const at = (ms) => new Date(T0.getTime() + ms);
+const at = (ms: number) => new Date(T0.getTime() + ms);
 let taskSequence = 0;
+
+type FakeStatement = {
+  bind: (...values: unknown[]) => FakeStatement;
+  first: () => Promise<unknown>;
+  all: () => Promise<{ results: unknown[] }>;
+  run: () => Promise<{ success: true; meta?: { changes: number }; results?: unknown[] }>;
+};
+type FakeD1 = {
+  prepare: (sql: string) => FakeStatement;
+  batch: (statements: FakeStatement[]) => Promise<unknown[]>;
+};
+type AuditRecord = {
+  protocol: string;
+  eventId: string;
+  taskId: string;
+  event: string;
+  actor: string;
+  decision: string;
+  reasonCode: string;
+  occurredAt: string;
+  previousHash: string | null;
+  recordHash: string;
+  attemptId?: string;
+  fencingToken?: number;
+  effectKey?: string | null;
+};
+type AuditSnapshot = {
+  status: string;
+  records: AuditRecord[];
+  head: { head_hash: string | null; version: number } | null;
+  totalRecords: number;
+};
 
 function createDb() {
   const sqlite = new DatabaseSync(':memory:');
@@ -57,7 +89,7 @@ function createDb() {
   return { sqlite, db };
 }
 
-function seedTask(sqlite, suffix = '') {
+function seedTask(sqlite: DatabaseSync, suffix = '') {
   taskSequence += 1;
   const id = '11111111-1111-4111-8111-' + String(taskSequence).padStart(12, '0');
   const createdAt = T0.toISOString();
@@ -89,10 +121,14 @@ function seedTask(sqlite, suffix = '') {
   return { taskId: id, legacyHash: legacy.recordHash };
 }
 
-async function readState(sqlite, taskId) {
-  return sqlite.prepare(
+async function readState(sqlite: DatabaseSync, taskId: string): Promise<{
+  state: string; recovery_status: string; approval_status: string;
+}> {
+  const row = sqlite.prepare(
     "SELECT state, recovery_status, approval_status FROM wlf_ai_tasks WHERE task_id = ?"
-  ).get(taskId);
+  ).get(taskId) as { state: string; recovery_status: string; approval_status: string } | undefined;
+  assert.ok(row);
+  return row;
 }
 
 test('lease lifecycle is projected into task state and a mixed WLF-AUDIT 1.0/1.1 chain', async () => {
@@ -134,23 +170,28 @@ test('lease lifecycle is projected into task state and a mixed WLF-AUDIT 1.0/1.1
 
   const mirror = sqlite.prepare(
     "SELECT event, audit_event_id, audit_record_hash FROM wlf_ai_lease_events WHERE task_id = ? ORDER BY rowid"
-  ).all(taskId);
+  ).all(taskId) as Array<{ event: string; audit_event_id: string | null; audit_record_hash: string | null }>;
   assert.equal(mirror.length, 5);
   assert.ok(mirror.every((row) => typeof row.audit_event_id === 'string'
     && /^[a-f0-9]{64}$/i.test(row.audit_record_hash)));
 
-  const snapshot = await readD1AuditSnapshot(db);
+  const snapshot = await readD1AuditSnapshot(db) as unknown as AuditSnapshot;
   assert.equal(snapshot.status, 'complete');
   assert.equal(snapshot.totalRecords, 6);
-  assert.equal(snapshot.records[0].protocol, 'WLF-AUDIT/1.0');
-  assert.equal(snapshot.records[0].recordHash, legacyHash);
+  assert.equal(snapshot.records[0]!.protocol, 'WLF-AUDIT/1.0');
+  assert.equal(snapshot.records[0]!.recordHash, legacyHash);
   assert.ok(snapshot.records.slice(1).every((record) => record.protocol === 'WLF-AUDIT/1.1'));
   assert.deepEqual(verifyAuditChain(snapshot.records), { valid: true, errors: [] });
   assert.equal(inspectAuditSnapshot(snapshot.records, snapshot.head).valid, true);
-  assert.equal(snapshot.records.at(-1).recordHash, snapshot.head.head_hash);
+  assert.ok(snapshot.head);
+  const lastRecord = snapshot.records.at(-1);
+  assert.ok(lastRecord);
+  assert.equal(lastRecord.recordHash, snapshot.head.head_hash);
 
-  const started = snapshot.records.find((record) => record.event === 'EXECUTION.STARTED');
-  const effect = snapshot.records.find((record) => record.event === 'EFFECT.RESERVED');
+  const started = snapshot.records.find((record: AuditRecord) => record.event === 'EXECUTION.STARTED');
+  const effect = snapshot.records.find((record: AuditRecord) => record.event === 'EFFECT.RESERVED');
+  assert.ok(started);
+  assert.ok(effect);
   assert.equal(started.attemptId, claim.attemptId);
   assert.equal(started.fencingToken, 1);
   assert.equal(started.effectKey, null);
@@ -160,9 +201,11 @@ test('lease lifecycle is projected into task state and a mixed WLF-AUDIT 1.0/1.1
 
   const runtime = interpretNeuraleseHistory(snapshot.records);
   assert.equal(runtime.valid, true);
-  assert.equal(runtime.tasks[0].state, 'SUCCEEDED');
-  assert.equal(runtime.tasks[0].recoveryStatus, 'NONE');
-  assert.equal(runtime.tasks[0].execution.status, 'succeeded');
+  const succeededTask = runtime.tasks[0];
+  assert.ok(succeededTask);
+  assert.equal(succeededTask.state, 'SUCCEEDED');
+  assert.equal(succeededTask.recoveryStatus, 'NONE');
+  assert.equal(succeededTask.execution.status, 'succeeded');
 });
 
 test('recovery without effects is audited and leaves the canonical task BLOCKED', async () => {
@@ -174,8 +217,10 @@ test('recovery without effects is audited and leaves the canonical task BLOCKED'
 
   const recovered = await leases.recoverExpiredAttempts({ now: at(61_000) });
   assert.equal(recovered.length, 1);
-  assert.equal(recovered[0].state, 'ABANDONED');
-  assert.equal(recovered[0].automaticRetry, false);
+  const recoveredAttempt = recovered[0];
+  assert.ok(recoveredAttempt);
+  assert.equal(recoveredAttempt.state, 'ABANDONED');
+  assert.equal(recoveredAttempt.automaticRetry, false);
   assert.deepEqual({ ...await readState(sqlite, taskId) }, {
     state: 'BLOCKED', recovery_status: 'RECOVERABLE_NO_EFFECTS', approval_status: 'not_required',
   });
@@ -183,13 +228,15 @@ test('recovery without effects is audited and leaves the canonical task BLOCKED'
   const attemptedRequeue = await leases.claimTask({ taskId, leaseMs: 60_000, now: at(62_000) });
   assert.equal(attemptedRequeue.claimed, false);
 
-  const snapshot = await readD1AuditSnapshot(db);
+  const snapshot = await readD1AuditSnapshot(db) as unknown as AuditSnapshot;
   assert.equal(verifyAuditChain(snapshot.records).valid, true);
   const runtime = interpretNeuraleseHistory(snapshot.records);
   assert.equal(runtime.valid, true);
-  assert.equal(runtime.tasks[0].state, 'BLOCKED');
-  assert.equal(runtime.tasks[0].recoveryStatus, 'RECOVERABLE_NO_EFFECTS');
-  assert.equal(runtime.tasks[0].reviewRequired, false);
+  const blockedTask = runtime.tasks[0];
+  assert.ok(blockedTask);
+  assert.equal(blockedTask.state, 'BLOCKED');
+  assert.equal(blockedTask.recoveryStatus, 'RECOVERABLE_NO_EFFECTS');
+  assert.equal(blockedTask.reviewRequired, false);
 });
 
 test('recovery with a reserved effect requires review and cannot be re-claimed', async () => {
@@ -205,7 +252,9 @@ test('recovery with a reserved effect requires review and cannot be re-claimed',
 
   const recovered = await leases.recoverExpiredAttempts({ now: at(61_000) });
   assert.equal(recovered.length, 1);
-  assert.equal(recovered[0].state, 'REVIEW_REQUIRED');
+  const reviewAttempt = recovered[0];
+  assert.ok(reviewAttempt);
+  assert.equal(reviewAttempt.state, 'REVIEW_REQUIRED');
   assert.deepEqual({ ...await readState(sqlite, taskId) }, {
     state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED', approval_status: 'not_required',
   });
@@ -213,12 +262,14 @@ test('recovery with a reserved effect requires review and cannot be re-claimed',
 
   const snapshot = await readD1AuditSnapshot(db);
   assert.equal(verifyAuditChain(snapshot.records).valid, true);
-  assert.ok(snapshot.records.some((record) => record.event === 'EXECUTION.REVIEW_REQUIRED'));
+  assert.ok(snapshot.records.some((record: AuditRecord) => record.event === 'EXECUTION.REVIEW_REQUIRED'));
   const runtime = interpretNeuraleseHistory(snapshot.records);
   assert.equal(runtime.valid, true);
-  assert.equal(runtime.tasks[0].state, 'BLOCKED');
-  assert.equal(runtime.tasks[0].recoveryStatus, 'REVIEW_REQUIRED');
-  assert.equal(runtime.tasks[0].reviewRequired, true);
+  const reviewTask = runtime.tasks[0];
+  assert.ok(reviewTask);
+  assert.equal(reviewTask.state, 'BLOCKED');
+  assert.equal(reviewTask.recoveryStatus, 'REVIEW_REQUIRED');
+  assert.equal(reviewTask.reviewRequired, true);
 });
 
 test('the 1.1 hash binds attempt and fencing metadata; tampering is detected', async () => {
@@ -228,8 +279,8 @@ test('the 1.1 hash binds attempt and fencing metadata; tampering is detected', a
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(claim.claimed, true);
   const snapshot = await readD1AuditSnapshot(db);
-  const startedIndex = snapshot.records.findIndex((record) => record.event === 'EXECUTION.STARTED');
-  const changed = snapshot.records.map((record) => ({ ...record }));
+  const startedIndex = snapshot.records.findIndex((record: AuditRecord) => record.event === 'EXECUTION.STARTED');
+  const changed = snapshot.records.map((record: AuditRecord) => ({ ...record }));
   changed[startedIndex].fencingToken = 99;
   assert.equal(verifyAuditChain(changed).valid, false);
 });
@@ -242,7 +293,8 @@ test('a forged terminal event cannot project a task whose attempt is still ACTIV
   assert.equal(claim.claimed, true);
   const head = sqlite.prepare(
     'SELECT head_hash FROM wlf_ai_audit_chain_head WHERE singleton = 1'
-  ).get();
+  ).get() as { head_hash: string | null } | undefined;
+  assert.ok(head);
   assert.throws(() => sqlite.prepare(
     "INSERT INTO wlf_ai_audit_events_v11 (" +
     "event_id, protocol, task_id, event, actor, decision, reason_code, occurred_at, " +
@@ -253,7 +305,7 @@ test('a forged terminal event cannot project a task whose attempt is still ACTIV
     '22222222-2222-4222-8222-222222222222',
     taskId,
     at(5_000).toISOString(),
-    head.head_hash,
+    head.head_hash ?? null,
     'a'.repeat(64),
     claim.attemptId,
   ), /wlf_audit_v11_event_not_corresponding_to_transition/);

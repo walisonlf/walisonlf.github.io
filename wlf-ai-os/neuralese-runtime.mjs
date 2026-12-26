@@ -1,7 +1,7 @@
 import { verifyAuditChain } from './audit.mjs';
 
 const MAX_HISTORY_RECORDS = 10_000;
-/** @typedef {{taskId: string, state: string, approvalStatus: string, execution: Readonly<{status: string, startedAt: string | null, endedAt: string | null}>, executionObserved: boolean, reviewRequired: boolean, firstEventAt: string, lastEvent: string, lastEventAt: string, eventCount: number}} TaskSnapshot */
+/** @typedef {{taskId: string, state: string, approvalStatus: string, recoveryStatus: string, execution: Readonly<{status: string, startedAt: string | null, endedAt: string | null}>, executionObserved: boolean, reviewRequired: boolean, firstEventAt: string, lastEvent: string, lastEventAt: string, eventCount: number}} TaskSnapshot */
 /** @type {readonly string[]} */
 const NO_ERRORS = Object.freeze([]);
 /** @type {readonly TaskSnapshot[]} */
