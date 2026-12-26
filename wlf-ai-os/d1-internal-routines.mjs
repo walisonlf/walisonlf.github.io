@@ -153,6 +153,7 @@ async function executeRoutine(db, routine, now, slotKey, cryptoApi) {
         if (reviewRequiredCount > 0) status = 'REVIEW_REQUIRED';
       }
     }
+  }
 
   const completedAtMs = Date.now();
   const record = await appendLedgerRun(db, {
