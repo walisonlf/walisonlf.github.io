@@ -19,11 +19,12 @@ function hasOrdered(text, first, second) {
 }
 
 async function main() {
-  const [config, worker, auth, mcp] = await Promise.all([
+  const [config, worker, auth, mcp, routines] = await Promise.all([
     source('wrangler.wlf-ai-os.preview.toml'),
     source('wlf-ai-os/worker.mjs'),
     source('wlf-ai-os/auth.mjs'),
     source('wlf-ai-os/mcp-server.mjs'),
+    source('wlf-ai-os/d1-internal-routines.mjs'),
   ]);
 
   const toolNames = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)]
@@ -103,7 +104,7 @@ async function main() {
         && /^WLF_AI_OS_ROUTINES_ENABLED\s*=\s*"true"\s*$/m.test(config)
         && /^WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED\s*=\s*"true"\s*$/m.test(config)
         && !/^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/m.test(config)
-        && worker.includes("WLF_AI_OS_ROUTINES_KILL_SWITCH === 'false'")
+        && routines.includes("WLF_AI_OS_ROUTINES_KILL_SWITCH === 'false'")
         && worker.includes('async scheduled(controller, env, ctx)')
         && worker.includes("controller?.cron !== '0 * * * *'"),
       'Cron horário preparado; executor R0/R1 só inicia após desligar manualmente o kill switch no painel Cloudflare.',
