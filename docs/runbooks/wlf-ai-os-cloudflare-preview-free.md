@@ -9,7 +9,7 @@
 ## 1. O que já está pronto
 
 - Worker administrativo separado: `wlf-ai-os-admin-preview`.
-- Preflight e dry-run locais: `npm run wlf-ai-os:preview:preflight` e `npm run wlf-ai-os:preview:dry-run`.
+- Preflight e dry-run locais: `npm run wlf-ai-os:preview:local-preflight` e `npm run wlf-ai-os:preview:dry-run:local`. Os aliases sem `:local` usam o TOML versionado sem D1 e não substituem a validação do binding privado.
 - Migrations versionadas em `migrations/`, incluindo 0017 (reserva/nonce) e 0018 (auditoria imutável de emissão).
 - Fila lógica transacional em D1: tarefas, aprovações, lease, reserva, quota e auditoria usam o mesmo banco.
 - O binding D1 foi confirmado pelo proprietário no Dashboard, somente no Worker administrativo de preview. O TOML versionado continua sem `DB` intencionalmente; o ID deve ficar apenas no TOML local ignorado. Sem Queue binding, sem cron e sem secrets no repositório.
@@ -100,7 +100,7 @@ Com a URL workers.dev do preview já protegida por Access, execute somente os ca
 WLF_PREVIEW_URL="https://wlf-ai-os-admin-preview.SEU-SUBDOMINIO.workers.dev" npm run wlf-ai-os:preview:remote-smoke
 ```
 
-O script recusa qualquer host fora do Worker de preview e executa GET sem cookies para os casos anônimo, header de proprietário forjado e header de outra identidade. Todos devem receber redirect de Access (3xx) ou bloqueio (401/403); qualquer 2xx reprova o smoke. O script não usa token, não envia dados e não grava nada. Ele não prova que uma pessoa real com outra conta foi autenticada; faça esse teste em janela privada usando outra identidade, sem compartilhar cookies.
+O script aceita somente a origem HTTPS exata no padrão `wlf-ai-os-admin-preview.SUBDOMINIO.workers.dev` (sem porta não padrão, caminho, query ou fragmento) e executa GET sem cookies para os casos anônimo, header de proprietário forjado e header de outra identidade. O guard compara o hostname inteiro, não uma substring. Todos devem receber redirect de Access (3xx) ou bloqueio (401/403); qualquer 2xx reprova o smoke. O script não usa token, não envia dados e não grava nada. Ele não prova que uma pessoa real com outra conta foi autenticada; faça esse teste em janela privada usando outra identidade, sem compartilhar cookies.
 
 Depois de migrations e publicação do Worker administrativo de preview (somente se Access e `WLF_OWNER_EMAIL` estiverem confirmados), entre como Walison e abra o painel. O endpoint read-only `/api/health` deve confirmar `runtime.database.state=connected_audited`, `migrationCount >= 18`, `missingMigrations=[]`, `auditValid=true`, `executionStarted=false` e `remoteWrites=false`. O painel deve mostrar as migrations e auditoria como válidas. A fronteira R2/R3 deve mostrar nonce/handlers OFF, autoaprovação de agente bloqueada e atomicidade D1 preparada, porém runtime OFF.
 

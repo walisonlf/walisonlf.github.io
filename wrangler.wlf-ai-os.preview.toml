@@ -1,5 +1,6 @@
-# Preview isolado. Não contém rota, domínio personalizado, D1 ou credenciais.
-# Proteja o workers.dev com Cloudflare Access antes de compartilhar o endereço.
+# Preview isolado. Sem D1, account ID, secret, rota ou domínio personalizado.
+# O binding DB e o Database ID existem somente no TOML local ignorado.
+# Proteja o workers.dev e todas as Version/Preview URLs com Cloudflare Access.
 # O Worker também falha fechado sem ctx.access + secret WLF_OWNER_EMAIL.
 name = "wlf-ai-os-admin-preview"
 main = "wlf-ai-os/worker.mjs"
@@ -7,5 +8,12 @@ compatibility_date = "2026-12-25"
 workers_dev = true
 
 [vars]
-# Demonstração sintética, sem execução de agentes. Desligue com false antes de qualquer deploy de reversão.
-WLF_SYNTHETIC_DEMO_ENABLED = "true"
+# Todos os recursos de demonstração, MCP, nonce e execução permanecem desligados.
+WLF_SYNTHETIC_DEMO_ENABLED = "false"
+WLF_AI_OS_MCP_ENABLED = "false"
+WLF_AI_OS_MCP_SUBMIT_ENABLED = "false"
+WLF_AI_OS_APPROVAL_NONCE_ISSUE_ENABLED = "false"
+WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "false"
+WLF_AI_OS_SENSITIVE_HANDLERS_ENABLED = "false"
+WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "false"
+WLF_AI_OS_ROUTINES_ENABLED = "false"
