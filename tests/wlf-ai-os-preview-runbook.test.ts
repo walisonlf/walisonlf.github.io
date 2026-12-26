@@ -52,7 +52,7 @@ test('preview remains isolated, owner-only and without remote integrations', asy
 test('preview instructions apply Access to one Worker before adding the owner secret', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
   const preflight = runbook.indexOf('npm run wlf-ai-os:preview:preflight');
-  const firstDeploy = runbook.indexOf('npm run wlf-ai-os:preview:deploy:build');
+  const firstDeploy = runbook.indexOf('npm run wlf-ai-os:preview:deploy:build', preflight);
   const protectWorker = runbook.indexOf('### 2. Proteger somente o Worker administrativo');
   const addOwnerSecret = runbook.indexOf('secret put WLF_OWNER_EMAIL');
   const addMcpAllowlist = runbook.indexOf('secret put WLF_AI_OS_MCP_ALLOWED_HOSTS');
