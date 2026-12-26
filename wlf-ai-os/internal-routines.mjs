@@ -65,11 +65,11 @@ export function createInternalRoutineScheduler({
     },
     async tick() {
       const now = clock();
-      if (!enabled()) return Object.freeze({ state: 'PAUSED', reason: 'routine_scheduler_disabled', runs: [] });
+      if (!enabled()) return Object.freeze({ state: 'PAUSED', reason: 'routine_scheduler_disabled', runCount: 0, runs: [] });
       for (let i = hourlyRuns.length - 1; i >= 0; i -= 1) if (hourlyRuns[i] <= now - 3_600_000) hourlyRuns.splice(i, 1);
       if (hourlyRuns.length >= maxRunsPerHour) {
         emit('ROUTINE.TICK.DENIED', 'scheduler', 'hourly_quota_exceeded');
-        return Object.freeze({ state: 'THROTTLED', reason: 'hourly_quota_exceeded', runs: [] });
+        return Object.freeze({ state: 'THROTTLED', reason: 'hourly_quota_exceeded', runCount: 0, runs: [] });
       }
       const runs = [];
       for (const routine of ROUTINES.slice(0, maxRunsPerTick)) {
