@@ -38,7 +38,8 @@
     "wlf-ai-os:d1:local:smoke": "node scripts/wlf-ai-os/d1-local-smoke.mjs",
     "wlf-ai-os:d1:runtime:smoke": "node scripts/wlf-ai-os/d1-runtime-smoke.mjs",
     "wlf-ai-os:build-ui": "node scripts/wlf-ai-os/build-ui.mjs",
-    "wlf-ai-os:check-ui": "node scripts/wlf-ai-os/build-ui.mjs --check"
+    "wlf-ai-os:check-ui": "node scripts/wlf-ai-os/build-ui.mjs --check",
+    "wlf-ai-os:validate-capabilities": "node scripts/wlf-ai-os/validate-agent-capability-contract.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
