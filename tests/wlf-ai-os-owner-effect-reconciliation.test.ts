@@ -1,0 +1,303 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { createAuditRecord, verifyAuditChain } from '../wlf-ai-os/audit.mjs';
+import { readD1AuditSnapshot } from '../wlf-ai-os/d1-audit-reader.mjs';
+import { interpretNeuraleseHistory } from '../wlf-ai-os/neuralese-runtime.mjs';
+import { inspectD1RecoveryReviewDossier } from '../wlf-ai-os/d1-recovery-review-reader.mjs';
+import { createD1LeaseStorage } from '../wlf-ai-os/d1-lease-storage.mjs';
+import { createD1OwnerRecoveryStorage } from '../wlf-ai-os/d1-owner-recovery-storage.mjs';
+import { createD1OwnerEffectReconciliationStorage } from '../wlf-ai-os/d1-owner-effect-reconciliation-storage.mjs';
+import { TEST_OWNER_ACCESS_CONFIG, createTestOwnerAccessJwt } from '../scripts/wlf-ai-os/access-jwt-fixture.mjs';
+
+const T0 = new Date('2026-12-26T12:00:00.000Z');
+const at = (ms: number) => new Date(T0.getTime() + ms);
+let sequence = 0;
+
+function createDb() {
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec('PRAGMA foreign_keys = ON;');
+  for (const name of [
+    '0001_wlf_ai_os_queue.sql',
+    '0002_wlf_ai_os_approvals.sql',
+    '0003_wlf_ai_task_metadata_immutable.sql',
+    '0004_wlf_ai_os_task_lifecycle_guard.sql',
+    '0005_wlf_ai_os_execution_leases.sql',
+    '0006_wlf_ai_lease_queue_audit_integration.sql',
+    '0007_wlf_ai_os_owner_recovery_controlled_requeue.sql',
+    '0008_wlf_ai_os_owner_effect_reconciliation.sql',
+  ]) {
+    sqlite.exec(readFileSync(new URL('../migrations/' + name, import.meta.url), 'utf8'));
+  }
+  const wrap = (sql: string, values: unknown[] = []) => ({
+    bind: (...next: unknown[]) => wrap(sql, next),
+    first: async () => sqlite.prepare(sql).get(...(values as never[])) ?? null,
+    all: async () => ({ success: true, results: sqlite.prepare(sql).all(...(values as never[])) }),
+    run: async () => {
+      const normalizedSql = sql.trimStart().toUpperCase();
+      if (normalizedSql.startsWith('SELECT') || normalizedSql.startsWith('WITH') || normalizedSql.startsWith('PRAGMA')) {
+        return { success: true, results: sqlite.prepare(sql).all(...(values as never[])) };
+      }
+      const info = sqlite.prepare(sql).run(...(values as never[]));
+      return { success: true, meta: { changes: Number(info.changes) } };
+    },
+  });
+  const db = {
+    prepare: (sql: string) => wrap(sql),
+    batch: async (statements: Array<ReturnType<typeof wrap>>) => {
+      sqlite.exec('BEGIN');
+      try {
+        const results = [];
+        for (const statement of statements) results.push(await statement.run());
+        sqlite.exec('COMMIT');
+        return results;
+      } catch (error) {
+        sqlite.exec('ROLLBACK');
+        throw error;
+      }
+    },
+  };
+  return { sqlite, db };
+}
+
+function seedTask(sqlite: DatabaseSync) {
+  sequence += 1;
+  const taskId = '21111111-1111-4111-8111-' + String(sequence).padStart(12, '0');
+  const createdAt = T0.toISOString();
+  sqlite.prepare(
+    "INSERT INTO wlf_ai_tasks (" +
+    "task_id, action, agent, risk, state, requires_approval, approval_status, " +
+    "idempotency_key, payload_ref, evidence_json, created_at, expires_at" +
+    ") VALUES (?, 'test_action', 'central', 'R1', 'READY', 0, 'not_required', ?, 'wlf://test/payload', '[]', ?, '2026-12-27T12:00:00.000Z')",
+  ).run(taskId, 'owner-effect-reconciliation-' + sequence, createdAt);
+
+  const head = sqlite.prepare(
+    'SELECT head_hash FROM wlf_ai_audit_chain_head WHERE singleton = 1 LIMIT 1',
+  ).get() as { head_hash: string | null } | undefined;
+  const planned = createAuditRecord({
+    taskId,
+    event: 'TASK.PLANNED',
+    actor: 'central',
+    decision: 'READY',
+    reasonCode: 'within_autonomy_policy',
+    occurredAt: createdAt,
+    previousHash: head?.head_hash ?? null,
+  });
+  sqlite.prepare(
+    'INSERT INTO wlf_ai_audit_events (event_id, protocol, task_id, event, actor, decision, reason_code, ' +
+    'occurred_at, previous_hash, record_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  ).run(
+    planned.eventId, planned.protocol, planned.taskId, planned.event, planned.actor,
+    planned.decision, planned.reasonCode, planned.occurredAt, planned.previousHash, planned.recordHash,
+  );
+  return taskId;
+}
+
+async function prepareReview(state: ReturnType<typeof createDb>, ledgerState: 'RESERVED' | 'UNKNOWN' | 'COMMITTED') {
+  const taskId = seedTask(state.sqlite);
+  const effectKey = 'owner-effect-recon-' + String(sequence).padStart(4, '0');
+  const leases = createD1LeaseStorage(state.db);
+  const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
+  assert.equal(claim.claimed, true);
+  assert.equal((await leases.reserveEffect({
+    attemptId: claim.attemptId,
+    fencingToken: claim.fencingToken,
+    effectKey,
+    now: at(1_000),
+  })).reserved, true);
+  if (ledgerState !== 'RESERVED') {
+    assert.equal((await leases.resolveEffect({
+      attemptId: claim.attemptId,
+      fencingToken: claim.fencingToken,
+      effectKey,
+      outcome: ledgerState,
+      now: at(2_000),
+    })).resolved, true);
+  }
+  const recovery = await leases.recoverExpiredAttempts({ now: at(61_000) });
+  assert.ok(recovery.some((item) => item.taskId === taskId && item.state === 'REVIEW_REQUIRED'));
+  return { taskId, attemptId: claim.attemptId, fencingToken: claim.fencingToken, effectKey, leases };
+}
+
+function createReconciler(state: ReturnType<typeof createDb>, clock: () => Date) {
+  return createD1OwnerEffectReconciliationStorage(state.db, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock,
+  });
+}
+
+test('proprietário registra reconciliação append-only, sem alterar ledger, desbloquear ou executar', async () => {
+  const state = createDb();
+  const review = await prepareReview(state, 'UNKNOWN');
+  let now = at(62_000);
+  const token = await createTestOwnerAccessJwt({ now });
+  const reconciler = createReconciler(state, () => now);
+  const first = await reconciler.recordReconciliation({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    decision: 'UNRESOLVED',
+    evidenceHash: 'a'.repeat(64),
+    evidenceKind: 'MANUAL_REVIEW',
+    accessToken: token,
+  });
+  assert.equal(first.recorded, true);
+  assert.equal(first.reconciliationNo, 1);
+  assert.equal(first.state, 'BLOCKED');
+  assert.equal(first.recoveryStatus, 'REVIEW_REQUIRED');
+  assert.equal(first.requeueAuthorized, false);
+  assert.equal(first.executionStarted, false);
+  assert.equal(first.sideEffects, false);
+  assert.equal('effectKey' in first, false);
+
+  now = at(63_000);
+  const secondToken = await createTestOwnerAccessJwt({ now });
+  const second = await reconciler.recordReconciliation({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    decision: 'NOT_APPLIED',
+    evidenceHash: 'b'.repeat(64),
+    evidenceKind: 'PROVIDER_CONFIRMATION',
+    accessToken: secondToken,
+  });
+  assert.equal(second.recorded, true);
+  assert.equal(second.reconciliationNo, 2);
+
+  const task = state.sqlite.prepare(
+    'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?',
+  ).get(review.taskId) as { state: string; recovery_status: string };
+  assert.deepEqual({ ...task }, { state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED' });
+  const effect = state.sqlite.prepare(
+    'SELECT state, resolved_at FROM wlf_ai_effect_ledger WHERE effect_key = ?',
+  ).get(review.effectKey) as { state: string; resolved_at: string | null };
+  assert.deepEqual({ ...effect }, { state: 'UNKNOWN', resolved_at: at(2_000).toISOString() });
+
+  const ownerRequeue = createD1OwnerRecoveryStorage(state.db, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => at(64_000),
+  });
+  const requeue = await ownerRequeue.requeueTask({
+    taskId: review.taskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: secondToken,
+  });
+  assert.equal(requeue.requeued, false);
+  assert.equal(requeue.reason, 'recovery_review_required');
+
+  const snapshot = await readD1AuditSnapshot(state.db);
+  assert.equal(snapshot.status, 'complete');
+  const chainVerification = verifyAuditChain(snapshot.records);
+  assert.equal(chainVerification.valid, true, JSON.stringify({
+    errors: chainVerification.errors,
+    v13: snapshot.records.filter((item: Record<string, unknown>) => item.protocol === 'WLF-AUDIT/1.3'),
+  }));
+  const records = (snapshot.records as Array<Record<string, unknown>>)
+    .filter((item: Record<string, unknown>) => item.protocol === 'WLF-AUDIT/1.3');
+  assert.equal(records.length, 2);
+  assert.deepEqual(records.map((item: Record<string, unknown>) => item.reconciliationNo), [1, 2]);
+  assert.ok(records.every((item: Record<string, unknown>) => item.event === 'EFFECT.OWNER_RECONCILED'
+    && item.actor === 'owner' && item.effectKey === review.effectKey));
+  assert.ok(records.every((item: Record<string, unknown>) => item.ownerPrincipalHash !== TEST_OWNER_ACCESS_CONFIG.ownerEmail));
+  assert.equal(snapshot.head?.version, snapshot.records.length);
+
+  const dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
+  assert.equal(dossier.valid, true);
+  assert.equal(dossier.audit.reconciliationCount, 2);
+  assert.deepEqual(dossier.audit.reconciliations.map((item: { reconciliationNo: number }) => item.reconciliationNo), [1, 2]);
+  assert.equal(dossier.blocked, true);
+  assert.equal(dossier.manualReviewRequired, true);
+
+  const runtime = interpretNeuraleseHistory(snapshot.records);
+  assert.equal(runtime.valid, true);
+  const projected = runtime.tasks.find((item) => item.taskId === review.taskId);
+  assert.equal(projected?.state, 'BLOCKED');
+  assert.equal(projected?.recoveryStatus, 'REVIEW_REQUIRED');
+  assert.equal(projected?.reviewRequired, true);
+});
+
+test('identidade não autorizada e evidência inválida falham sem gravar evento', async () => {
+  const state = createDb();
+  const review = await prepareReview(state, 'RESERVED');
+  const reconciler = createReconciler(state, () => at(62_000));
+  const before = state.sqlite.prepare(
+    'SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1',
+  ).get();
+
+  const nonOwnerToken = await createTestOwnerAccessJwt({
+    now: at(62_000), email: 'not-owner@example.test',
+  });
+  const denied = await reconciler.recordReconciliation({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    decision: 'UNRESOLVED',
+    evidenceHash: 'c'.repeat(64),
+    evidenceKind: 'MANUAL_REVIEW',
+    accessToken: nonOwnerToken,
+  });
+  assert.equal(denied.recorded, false);
+  assert.equal(denied.reason, 'owner_access_identity_invalid');
+
+  await assert.rejects(reconciler.recordReconciliation({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    decision: 'UNRESOLVED',
+    evidenceHash: 'not-a-hash',
+    evidenceKind: 'MANUAL_REVIEW',
+    accessToken: nonOwnerToken,
+  }), /invalid_owner_effect_reconciliation_fields/);
+
+  const after = state.sqlite.prepare(
+    'SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1',
+  ).get();
+  assert.deepEqual(after, before);
+  assert.equal(state.sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_audit_events_v13').get()
+    && (state.sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_audit_events_v13').get() as { n: number }).n, 0);
+});
+
+test('efeito COMMITTED não pode ser declarado NOT_APPLIED e permanece bloqueado', async () => {
+  const state = createDb();
+  const review = await prepareReview(state, 'COMMITTED');
+  const now = at(62_000);
+  const token = await createTestOwnerAccessJwt({ now });
+  const reconciler = createReconciler(state, () => now);
+
+  const conflict = await reconciler.recordReconciliation({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    decision: 'NOT_APPLIED',
+    evidenceHash: 'd'.repeat(64),
+    evidenceKind: 'PROVIDER_CONFIRMATION',
+    accessToken: token,
+  });
+  assert.deepEqual({ ...conflict }, {
+    recorded: false, reason: 'committed_effect_cannot_be_reclassified',
+  });
+
+  const applied = await reconciler.recordReconciliation({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    decision: 'APPLIED',
+    evidenceHash: 'e'.repeat(64),
+    evidenceKind: 'PROVIDER_CONFIRMATION',
+    accessToken: token,
+  });
+  assert.equal(applied.recorded, true);
+  assert.equal(applied.reconciliationNo, 1);
+
+  assert.throws(() => state.sqlite.prepare(
+    "UPDATE wlf_ai_audit_events_v13 SET decision = 'UNRESOLVED'",
+  ).run(), /wlf_audit_events_are_immutable/);
+  assert.throws(() => state.sqlite.prepare(
+    'DELETE FROM wlf_ai_audit_events_v13',
+  ).run(), /wlf_audit_events_are_immutable/);
+  const task = state.sqlite.prepare(
+    'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?',
+  ).get(review.taskId) as { state: string; recovery_status: string };
+  assert.deepEqual({ ...task }, { state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED' });
+});

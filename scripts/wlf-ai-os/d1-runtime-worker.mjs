@@ -1,6 +1,7 @@
 import { createD1ApprovalStorage } from '../../wlf-ai-os/d1-approval-storage.mjs';
 import { createD1LeaseStorage } from '../../wlf-ai-os/d1-lease-storage.mjs';
 import { createD1OwnerRecoveryStorage } from '../../wlf-ai-os/d1-owner-recovery-storage.mjs';
+import { createD1OwnerEffectReconciliationStorage } from '../../wlf-ai-os/d1-owner-effect-reconciliation-storage.mjs';
 import { inspectD1RecoveryReviewDossier } from '../../wlf-ai-os/d1-recovery-review-reader.mjs';
 import { TEST_OWNER_ACCESS_CONFIG, createTestOwnerAccessJwt } from './access-jwt-fixture.mjs';
 import { createD1QueueStorage } from '../../wlf-ai-os/d1-queue-storage.mjs';
@@ -53,10 +54,11 @@ async function runLeaseIntegrationSmoke(env) {
   });
   if (!reviewClaim.claimed) throw new Error('lease_smoke_review_claim_failed');
 
+  const reviewEffectKey = 'runtime-effect-ambiguous-0001';
   const reviewEffect = await leases.reserveEffect({
     attemptId: reviewClaim.attemptId,
     fencingToken: reviewClaim.fencingToken,
-    effectKey: 'runtime-effect-ambiguous-0001',
+    effectKey: reviewEffectKey,
     now: new Date(now + 4_000),
   });
   if (!reviewEffect.reserved) throw new Error('lease_smoke_review_effect_reservation_failed');
@@ -161,6 +163,61 @@ async function runLeaseIntegrationSmoke(env) {
     || reviewHeadBefore?.head_hash !== reviewHeadAfter?.head_hash
     || reviewHeadBefore?.version !== reviewHeadAfter?.version) {
     throw new Error('lease_smoke_review_dossier_invalid_or_mutating');
+  }
+
+  const reconciliation = await createD1OwnerEffectReconciliationStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 10_003),
+  }).recordReconciliation({
+    taskId: reviewTaskId,
+    attemptId: reviewClaim.attemptId,
+    effectKey: reviewEffectKey,
+    decision: 'UNRESOLVED',
+    evidenceHash: 'a'.repeat(64),
+    evidenceKind: 'MANUAL_REVIEW',
+    accessToken: ownerToken,
+  });
+  if (!reconciliation.recorded
+    || reconciliation.reconciliationNo !== 1
+    || reconciliation.state !== 'BLOCKED'
+    || reconciliation.recoveryStatus !== 'REVIEW_REQUIRED'
+    || reconciliation.requeueAuthorized
+    || reconciliation.executionStarted
+    || reconciliation.sideEffects) {
+    throw new Error('lease_smoke_owner_effect_reconciliation_failed');
+  }
+  const taskAfterReconciliation = await env.DB.prepare(
+    'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?'
+  ).bind(reviewTaskId).first();
+  const effectAfterReconciliation = await env.DB.prepare(
+    'SELECT state, resolved_at FROM wlf_ai_effect_ledger WHERE effect_key = ?'
+  ).bind(reviewEffectKey).first();
+  if (taskAfterReconciliation?.state !== 'BLOCKED'
+    || taskAfterReconciliation?.recovery_status !== 'REVIEW_REQUIRED'
+    || effectAfterReconciliation?.state !== 'RESERVED'
+    || effectAfterReconciliation?.resolved_at !== null) {
+    throw new Error('lease_smoke_owner_reconciliation_mutated_operational_state');
+  }
+  const requeueAfterReconciliation = await createD1OwnerRecoveryStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 10_004),
+  }).requeueTask({
+    taskId: reviewTaskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: ownerToken,
+  });
+  if (requeueAfterReconciliation.requeued
+    || requeueAfterReconciliation.reason !== 'recovery_review_required') {
+    throw new Error('lease_smoke_reconciliation_unblocked_ambiguous_effect');
+  }
+  const reconciledDossier = await inspectD1RecoveryReviewDossier(env.DB, {
+    taskId: reviewTaskId,
+  });
+  if (!reconciledDossier.valid
+    || reconciledDossier.audit?.reconciliationCount !== 1
+    || reconciledDossier.audit?.reconciliations?.[0]?.decision !== 'UNRESOLVED'
+    || reconciledDossier.audit?.reconciliations?.[0]?.reconciliationNo !== 1) {
+    throw new Error('lease_smoke_reconciliation_missing_from_review_dossier');
   }
 
   const heartbeat = await leases.heartbeat({
@@ -288,6 +345,13 @@ async function runLeaseIntegrationSmoke(env) {
       reviewDossierEffectCount: reviewDossier.effectCounts.total,
       reviewDossierReadOnly: reviewHeadBefore?.head_hash === reviewHeadAfter?.head_hash
         && reviewHeadBefore?.version === reviewHeadAfter?.version,
+      ownerEffectReconciliationRecorded: reconciliation.recorded,
+      reconciliationDecision: reconciliation.decision,
+      reconciliationNo: reconciliation.reconciliationNo,
+      reviewStillBlockedAfterReconciliation: taskAfterReconciliation?.state === 'BLOCKED'
+        && taskAfterReconciliation?.recovery_status === 'REVIEW_REQUIRED',
+      requeueStillBlockedAfterReconciliation: requeueAfterReconciliation.requeued === false,
+      reviewDossierReconciliationCount: reconciledDossier.audit.reconciliationCount,
     },
     runtime: { valid: runtime.valid, taskCount: runtime.taskCount },
     executionStarted: false,

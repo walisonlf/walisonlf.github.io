@@ -18,20 +18,26 @@ const EFFECTS_SQL =
 const AUDIT_SQL =
   "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
   "previous_hash, record_hash, NULL AS attempt_id, NULL AS fencing_token, NULL AS effect_key, " +
-  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count " +
+  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no " +
   "FROM wlf_ai_audit_events UNION ALL " +
   "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
   "previous_hash, record_hash, attempt_id, fencing_token, effect_key, " +
-  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count " +
+  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no " +
   "FROM wlf_ai_audit_events_v11 UNION ALL " +
   "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
   "previous_hash, record_hash, attempt_id, fencing_token, NULL AS effect_key, " +
-  "next_fencing_token, owner_principal_hash, effect_count " +
-  "FROM wlf_ai_audit_events_v12 LIMIT ?";
+  "next_fencing_token, owner_principal_hash, effect_count, " +
+  "NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no " +
+  "FROM wlf_ai_audit_events_v12 UNION ALL " +
+  "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
+  "previous_hash, record_hash, attempt_id, fencing_token, effect_key, " +
+  "NULL AS next_fencing_token, owner_principal_hash, NULL AS effect_count, " +
+  "evidence_hash, evidence_kind, reconciliation_no " +
+  "FROM wlf_ai_audit_events_v13 LIMIT ?";
 const COUNT_SQL =
   'SELECT (SELECT COUNT(*) FROM wlf_ai_audit_events) + ' +
   '(SELECT COUNT(*) FROM wlf_ai_audit_events_v11) + ' +
-  '(SELECT COUNT(*) FROM wlf_ai_audit_events_v12) AS total_records';
+  '(SELECT COUNT(*) FROM wlf_ai_audit_events_v12) + (SELECT COUNT(*) FROM wlf_ai_audit_events_v13) AS total_records';
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -68,6 +74,14 @@ function mapAuditRow(row) {
     record.nextFencingToken = row.next_fencing_token;
     record.ownerPrincipalHash = row.owner_principal_hash;
     record.effectCount = row.effect_count;
+  } else if (row.protocol === 'WLF-AUDIT/1.3') {
+    record.attemptId = row.attempt_id;
+    record.fencingToken = row.fencing_token;
+    record.effectKey = row.effect_key;
+    record.ownerPrincipalHash = row.owner_principal_hash;
+    record.evidenceHash = row.evidence_hash;
+    record.evidenceKind = row.evidence_kind;
+    record.reconciliationNo = row.reconciliation_no;
   }
   return Object.freeze(record);
 }
@@ -123,6 +137,10 @@ function publicAuditEvent(record) {
     ...(record.attemptId ? { attemptId: record.attemptId } : {}),
     ...(Number.isSafeInteger(record.fencingToken)
       ? { fencingToken: record.fencingToken } : {}),
+    ...(Number.isSafeInteger(record.reconciliationNo)
+      ? { reconciliationNo: record.reconciliationNo } : {}),
+    ...(typeof record.evidenceKind === 'string' ? { evidenceKind: record.evidenceKind } : {}),
+    ...(typeof record.evidenceHash === 'string' ? { evidenceHash: record.evidenceHash } : {}),
   });
 }
 
@@ -350,6 +368,28 @@ export async function inspectD1RecoveryReviewDossier(db, {
     }
   }
 
+  const reconciliationAudit = taskAudit.filter((record) => record.event === 'EFFECT.OWNER_RECONCILED');
+  const reconciliationSequence = new Map();
+  for (const record of reconciliationAudit) {
+    const effect = effects.find((item) => isRecord(item)
+      && item.effect_key === record.effectKey
+      && item.task_id === record.taskId
+      && item.attempt_id === record.attemptId
+      && item.fencing_token === record.fencingToken);
+    if (!effect || !['APPLIED', 'NOT_APPLIED', 'UNRESOLVED'].includes(record.decision)
+      || !Number.isSafeInteger(record.reconciliationNo) || record.reconciliationNo < 1
+      || (effect.state === 'COMMITTED' && record.decision !== 'APPLIED')) {
+      errors.push('recovery_review_owner_reconciliation_mismatch');
+      continue;
+    }
+    const key = [record.taskId, record.attemptId, record.effectKey].join('|');
+    const expectedNo = reconciliationSequence.get(key) ?? 1;
+    if (record.reconciliationNo !== expectedNo) {
+      errors.push('recovery_review_owner_reconciliation_sequence_mismatch');
+    }
+    reconciliationSequence.set(key, Math.max(expectedNo, record.reconciliationNo + 1));
+  }
+
   const effectCounts = Object.freeze({
     total: effects.length,
     reserved: effects.filter((effect) => effect?.state === 'RESERVED').length,
@@ -402,6 +442,8 @@ export async function inspectD1RecoveryReviewDossier(db, {
       headVersion: auditIntegrity.headVersion,
       taskEventCount: taskEvents.length,
       taskEvents,
+      reconciliationCount: reconciliationAudit.length,
+      reconciliations: Object.freeze(reconciliationAudit.map(publicAuditEvent)),
     }),
     errors: Object.freeze([...new Set(errors)]),
   });
