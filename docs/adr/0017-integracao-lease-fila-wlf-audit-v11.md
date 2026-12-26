@@ -1,0 +1,103 @@
+# ADR 0017 — Integração Execution Lease, fila e WLF-AUDIT/1.1
+
+- **Status:** Implementação em PR draft (#345); ainda não integrada à main.
+- **Data:** 26/12/2026
+- **Escopo:** projetar o ciclo de vida das leases no estado canônico da fila e anexar todos os eventos de execução à cadeia criptográfica WLF-AUDIT.
+- **Dependência:** PR #344 / ADR 0016 (leases, fencing e recuperação segura).
+
+## Contexto
+
+A PR #344 introduz tentativas, fencing tokens, ledger de idempotência por efeito e recuperação sem retry automático. Naquela fase, o adaptador grava eventos em wlf_ai_lease_events, mas ainda não projeta as transições em wlf_ai_tasks e não anexa os eventos de lease à cadeia WLF-AUDIT.
+
+Uma segunda trilha operacional sem vínculo criptográfico com a cadeia oficial não é suficiente para provar o estado histórico da tarefa. A fila, o controle de posse e a auditoria devem convergir em uma única transação, sem alterar os registros 1.0 existentes.
+
+## Decisões
+
+### 1. Manter a tarefa como fonte canônica
+
+- wlf_ai_tasks permanece a fonte canônica de estado e metadados.
+- wlf_ai_task_attempts permanece a fonte de posse e fencing.
+- wlf_ai_effect_ledger permanece a fonte de idempotência por efeito.
+- wlf_ai_audit_events mantém os registros WLF-AUDIT/1.0, sem update, delete, rehash ou backfill.
+- wlf_ai_audit_events_v11 recebe somente novos eventos WLF-AUDIT/1.1.
+- wlf_ai_lease_events continua como espelho operacional, mas cada nova linha deve referenciar o eventId e hash do evento 1.1 correspondente.
+
+### 2. Evoluir a auditoria sem reescrever o histórico
+
+WLF-AUDIT/1.1 mantém os campos centrais do registro 1.0 e acrescenta attemptId, fencingToken e effectKey, obrigatório somente para eventos de efeito.
+
+A ordem canônica do objeto usado em SHA-256 é fixa e implementada igualmente no criador e no verificador. O campo effectKey é incluído como null para eventos sem efeito. Os eventos de lease são emitidos por system, com decisão e reason code fechados.
+
+Os registros 1.0 preservam exatamente o objeto-base, o JSON serializado e o hash já existentes. Os novos registros 1.1 compartilham a mesma cabeça global (wlf_ai_audit_chain_head), de modo que previousHash conecta as duas versões em uma única cadeia.
+
+### 3. Reconstruir a ordem pelo encadeamento criptográfico
+
+Como os registros 1.0 e 1.1 ficam em tabelas distintas, seus rowids não definem uma ordem global. O leitor D1 combina os registros e segue a relação previousHash = hash anterior e recordHash = hash atual.
+
+Se houver bifurcação, duplicação ou elo ausente, o verificador falha fechado. Snapshot truncado ou incompleto não é entregue como cadeia válida.
+
+### 4. Projeção transacional
+
+A migration aditiva 0006:
+- adiciona recovery_status a wlf_ai_tasks;
+- cria a tabela 1.1, os índices e os triggers de cadeia, estado e imutabilidade;
+- mantém a antiga tabela 1.0 e as migrations anteriores intactas;
+- exige que cada novo evento 1.1 corresponda a tentativa, fencing token, estado, timestamp e efeito persistidos;
+- faz o evento 1.1 projetar o estado da tarefa via trigger;
+- exige que o espelho wlf_ai_lease_events aponte para o evento 1.1 e hash correspondentes.
+
+Cada operação de lease escreve, em um único D1 batch:
+1. a mutação condicional de attempt/effect/result;
+2. o evento WLF-AUDIT/1.1 (que atualiza a cabeça e projeta o estado);
+3. a linha de espelho operacional vinculada ao evento 1.1.
+
+Se qualquer trigger, constraint, projeção ou elo de auditoria falhar, toda a transação deve ser revertida.
+
+### 5. Estados de recuperação
+
+recovery_status usa apenas NONE, RECOVERABLE_NO_EFFECTS e REVIEW_REQUIRED.
+
+Projeções:
+- claim: READY → RUNNING;
+- heartbeat e eventos de efeito: permanece RUNNING;
+- sucesso/falha: RUNNING → SUCCEEDED/FAILED;
+- tentativa abandonada sem efeitos: RUNNING → BLOCKED, RECOVERABLE_NO_EFFECTS;
+- efeito presente ou ambíguo: RUNNING → BLOCKED, REVIEW_REQUIRED.
+
+Recuperação não reabre tarefa. O claim guard exige recovery_status='NONE', logo nenhum novo claim é permitido após abandono/revisão nesta fase. Uma futura reabertura deverá ser uma operação distinta, autenticada, autorizada pelo proprietário, auditada e explicitamente aprovada. Timeout não é aprovação e não autoriza retry.
+
+### 6. Executor permanece desativado
+
+O adaptador permanece uma biblioteca. Esta ADR não cria endpoint de execução, registry de handlers, cron, chamadas externas ou retry automático. O adaptador não é importado pelo Worker administrativo.
+
+A aprovação humana continua separada de execução. Nenhum MCP aprova ou executa tarefas.
+
+## Plano de validação
+
+A PR #345 deve provar:
+- cadeia mista 1.0/1.1 válida e hashes 1.0 preservados;
+- cabeça e versão correspondentes ao total de eventos das duas tabelas;
+- claim, heartbeat, reserva/resolução de efeitos e conclusão com projeção canônica;
+- recuperação sem efeitos e com efeitos;
+- tarefa recuperada permanece BLOCKED e não pode ser reivindicada;
+- evento forjado, tentativa obsoleta, efeito incompatível, duplicação e conflito de cabeça são rejeitados;
+- falha em qualquer parte não deixa escrita parcial;
+- runtime de leitura e metadados retornam exatamente o estado auditado;
+- migrations e adaptadores executam em D1 local real/SQLite compatível;
+- suíte completa, build, dry-runs e CI verde no SHA exato.
+
+## Consequências e limites
+
+A fila, a tentativa, o ledger e a auditoria passam a compartilhar uma transação e uma cadeia criptográfica. O histórico 1.0 não é reescrito.
+
+Leases e fencing não garantem exactly-once para efeitos distribuídos. Efeitos cujo estado seja ambíguo continuam exigindo revisão humana e nunca serão repetidos automaticamente.
+
+## Segurança e operação
+
+- Nenhum D1 remoto será criado ou migrado nesta fase.
+- Nenhum Worker será publicado.
+- Nenhum secret, Access, DNS ou domínio será alterado.
+- O Worker de produção wlf-assistente-fiscal permanece intocado.
+- Não usar dados reais de clientes, CPF/CNPJ, XML, SPED, credenciais ou documentos fiscais.
+- Utilizar somente ferramentas/serviços gratuitos e ambientes locais.
+- A PR #345 permanece separada e dependente da revisão/integração da PR #344.

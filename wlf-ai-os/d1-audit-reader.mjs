@@ -3,34 +3,17 @@ import { inspectAuditSnapshot } from './audit-integrity.mjs';
 export const DEFAULT_AUDIT_SNAPSHOT_LIMIT = 5000;
 export const MAX_AUDIT_SNAPSHOT_LIMIT = 10000;
 
-const HEAD_SQL = `
-  SELECT head_hash, version
-  FROM wlf_ai_audit_chain_head
-  WHERE singleton = 1
-  LIMIT 2
-`;
+const HEAD_SQL = "SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1 LIMIT 2";
 
-const EVENTS_SQL = `
-  SELECT
-    protocol,
-    event_id,
-    task_id,
-    event,
-    actor,
-    decision,
-    reason_code,
-    occurred_at,
-    previous_hash,
-    record_hash
-  FROM wlf_ai_audit_events
-  ORDER BY rowid ASC
-  LIMIT ?
-`;
+const EVENTS_SQL = "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, " +
+  "occurred_at, previous_hash, record_hash, NULL AS attempt_id, NULL AS fencing_token, NULL AS effect_key " +
+  "FROM wlf_ai_audit_events UNION ALL " +
+  "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
+  "previous_hash, record_hash, attempt_id, fencing_token, effect_key " +
+  "FROM wlf_ai_audit_events_v11 LIMIT ?";
 
-const COUNT_SQL = `
-  SELECT COUNT(*) AS total_records
-  FROM wlf_ai_audit_events
-`;
+const COUNT_SQL = "SELECT (SELECT COUNT(*) FROM wlf_ai_audit_events) + " +
+  "(SELECT COUNT(*) FROM wlf_ai_audit_events_v11) AS total_records";
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -45,7 +28,7 @@ function readRows(result) {
 
 function mapAuditRow(row) {
   if (!isRecord(row)) return row;
-  return Object.freeze({
+  const record = {
     protocol: row.protocol,
     eventId: row.event_id,
     taskId: row.task_id,
@@ -55,17 +38,47 @@ function mapAuditRow(row) {
     reasonCode: row.reason_code,
     occurredAt: row.occurred_at,
     previousHash: row.previous_hash,
-    recordHash: row.record_hash,
-  });
+  };
+  if (row.protocol === 'WLF-AUDIT/1.1') {
+    record.attemptId = row.attempt_id;
+    record.fencingToken = row.fencing_token;
+    record.effectKey = row.effect_key ?? null;
+  }
+  record.recordHash = row.record_hash;
+  return Object.freeze(record);
+}
+
+/** Reconstructs global append order across tables using the previousHash links. */
+function orderAuditRecords(records) {
+  if (records.length < 2) return records;
+  const byPrevious = new Map();
+  for (const record of records) {
+    const key = record.previousHash === null ? '__ROOT__' : record.previousHash;
+    const list = byPrevious.get(key) ?? [];
+    list.push(record);
+    byPrevious.set(key, list);
+  }
+  if ([...byPrevious.values()].some((items) => items.length !== 1)) return records;
+
+  const ordered = [];
+  const used = new Set();
+  let previousHash = null;
+  while (ordered.length < records.length) {
+    const key = previousHash === null ? '__ROOT__' : previousHash;
+    const next = byPrevious.get(key)?.[0];
+    if (!next || used.has(next.eventId)) break;
+    ordered.push(next);
+    used.add(next.eventId);
+    previousHash = next.recordHash;
+  }
+  if (ordered.length !== records.length) {
+    for (const record of records) if (!used.has(record.eventId)) ordered.push(record);
+  }
+  return ordered;
 }
 
 /**
- * Loads a bounded, consistent WLF-AUDIT snapshot using SELECT statements only.
- * All three reads run in one D1 batch transaction: head, ordered events, count.
- *
- * A truncated snapshot intentionally contains no records, so callers cannot
- * accidentally pass a partial chain to verifyAuditChain().
- *
+ * Loads a bounded, consistent snapshot of both WLF-AUDIT protocol versions.
  * @param {object} db Cloudflare D1Database binding.
  * @param {{maxRecords?: number}} options
  */
@@ -87,10 +100,7 @@ export async function readD1AuditSnapshot(db, { maxRecords = DEFAULT_AUDIT_SNAPS
   } catch {
     throw new Error('audit_snapshot_read_failed');
   }
-
-  if (!Array.isArray(batch) || batch.length !== 3) {
-    throw new Error('audit_snapshot_read_failed');
-  }
+  if (!Array.isArray(batch) || batch.length !== 3) throw new Error('audit_snapshot_read_failed');
 
   let headRows;
   let eventRows;
@@ -118,57 +128,33 @@ export async function readD1AuditSnapshot(db, { maxRecords = DEFAULT_AUDIT_SNAPS
 
   if (totalRecords > maxRecords || eventRows.length > maxRecords) {
     return Object.freeze({
-      status: 'truncated',
-      records: Object.freeze([]),
-      head,
-      totalRecords,
-      maxRecords,
+      status: 'truncated', records: Object.freeze([]), head, totalRecords, maxRecords,
       errors: Object.freeze(['audit_snapshot_limit_exceeded']),
     });
   }
-
   if (eventRows.length !== totalRecords) {
     return Object.freeze({
-      status: 'unavailable',
-      records: Object.freeze([]),
-      head,
-      totalRecords,
-      maxRecords,
+      status: 'unavailable', records: Object.freeze([]), head, totalRecords, maxRecords,
       errors: Object.freeze(['audit_snapshot_incomplete']),
     });
   }
 
-  const records = Object.freeze(eventRows.map(mapAuditRow));
+  const records = Object.freeze(orderAuditRecords(eventRows.map(mapAuditRow)));
   return Object.freeze({
-    status: 'complete',
-    records,
-    head,
-    totalRecords,
-    maxRecords,
-    errors: Object.freeze([]),
+    status: 'complete', records, head, totalRecords, maxRecords, errors: Object.freeze([]),
   });
 }
 
-/**
- * Reads and inspects a local or otherwise explicitly supplied D1 snapshot.
- * This adapter does not expose an endpoint, write data, or start execution.
- */
+/** Read-only integrity inspection of a complete mixed-version snapshot. */
 export async function inspectD1AuditSnapshot(db, options = {}) {
   let snapshot;
   try {
     snapshot = await readD1AuditSnapshot(db, options);
   } catch {
     return Object.freeze({
-      status: 'unavailable',
-      valid: false,
-      recordCount: null,
-      headVersion: null,
-      headHashMatches: null,
-      lastRecordHash: null,
-      firstFailureIndex: null,
-      failureLocation: 'snapshot',
-      source: 'd1_read_only_snapshot',
-      readOnly: true,
+      status: 'unavailable', valid: false, recordCount: null, headVersion: null,
+      headHashMatches: null, lastRecordHash: null, firstFailureIndex: null,
+      failureLocation: 'snapshot', source: 'd1_read_only_snapshot', readOnly: true,
       totalRecords: null,
       maxRecords: options?.maxRecords ?? DEFAULT_AUDIT_SNAPSHOT_LIMIT,
       errors: Object.freeze(['audit_snapshot_read_failed']),
@@ -177,18 +163,11 @@ export async function inspectD1AuditSnapshot(db, options = {}) {
 
   if (snapshot.status !== 'complete') {
     return Object.freeze({
-      status: 'unavailable',
-      valid: false,
-      recordCount: snapshot.totalRecords,
+      status: 'unavailable', valid: false, recordCount: snapshot.totalRecords,
       headVersion: Number.isSafeInteger(snapshot.head?.version) ? snapshot.head.version : null,
-      headHashMatches: null,
-      lastRecordHash: null,
-      firstFailureIndex: null,
-      failureLocation: 'snapshot',
-      source: 'd1_read_only_snapshot',
-      readOnly: true,
-      totalRecords: snapshot.totalRecords,
-      maxRecords: snapshot.maxRecords,
+      headHashMatches: null, lastRecordHash: null, firstFailureIndex: null,
+      failureLocation: 'snapshot', source: 'd1_read_only_snapshot', readOnly: true,
+      totalRecords: snapshot.totalRecords, maxRecords: snapshot.maxRecords,
       errors: snapshot.errors,
     });
   }

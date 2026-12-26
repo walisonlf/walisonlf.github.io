@@ -35,7 +35,7 @@ A integração dos adaptadores JavaScript com o runtime D1 é verificada por `np
 
 ## Leitura controlada de snapshots da auditoria
 
-O módulo `wlf-ai-os/d1-audit-reader.mjs` fornece `readD1AuditSnapshot(db)` e `inspectD1AuditSnapshot(db)`. O primeiro executa três consultas estritamente `SELECT` — cabeça, eventos por `rowid ASC` e contagem — em uma única chamada `D1.batch([...])`. O D1 executa os statements do batch em uma transação SQLite e retorna os resultados na mesma ordem das consultas.
+O módulo wlf-ai-os/d1-audit-reader.mjs fornece readD1AuditSnapshot(db) e inspectD1AuditSnapshot(db). Para WLF-AUDIT/1.0, a tabela legada permanece append-only. Na integração 1.1, o leitor combina a tabela 1.0 e a tabela 1.1 em uma única consulta read-only e reconstrói a ordem global seguindo os ponteiros previousHash → recordHash; rowid de tabelas distintas não é usado como ordenação global. Cabeça, eventos combinados e contagem são lidos em uma única chamada D1.batch([...]).
 
 O limite padrão é de 5.000 eventos, configurável até 10.000. A leitura busca um registro adicional para detectar truncamento. Quando o total excede o limite, ou a contagem não corresponde às linhas devolvidas, o snapshot não é validado: o resultado fica indisponível, sem devolver uma cadeia parcial para verificação. Falhas do binding são convertidas em código genérico e não propagam detalhes internos.
 
@@ -50,6 +50,45 @@ O limite padrão é de 5.000 eventos, configurável até 10.000. A leitura busca
 - Não guardar documentos fiscais, CPF/CNPJ, XML, SPED, senhas, tokens ou dados de clientes nessas tabelas.
 - D1 não deve ser tratado como residência de dados no Brasil; o piloto deve permanecer restrito a metadados operacionais não sensíveis e sujeito à avaliação de privacidade/LGPD.
 - Sem provisionamento de banco, bindings, secrets, configuração Access, deploy ou publicação.
+
+
+## Lease-to-Queue & WLF-AUDIT/1.1 — implementação em PR #345
+
+A fase de integração está na branch empilhada feat/wlf-lease-queue-audit-integration, na PR https://github.com/walisonlf/walisonlf.github.io/pull/345, cuja base é a branch da PR #344. A PR #345 permanece draft e ainda não foi integrada à main.
+
+### Compatibilidade de auditoria
+
+- WLF-AUDIT/1.0 permanece imutável em wlf_ai_audit_events; nenhum registro nem hash histórico é reescrito.
+- Novos eventos de lease são gravados como WLF-AUDIT/1.1 em wlf_ai_audit_events_v11, usando a mesma wlf_ai_audit_chain_head global.
+- O hash 1.1 incorpora attemptId, fencingToken e effectKey quando o evento se refere a um efeito.
+- O leitor D1 combina os dois formatos e reconstrói a ordem pelo encadeamento previousHash → recordHash.
+- A verificação valida registros mistos 1.0/1.1, identificadores únicos, ponteiros de hash, conteúdo canônico e cabeça/versão global.
+
+### Projeção canônica
+
+A migration aditiva 0006_wlf_ai_lease_queue_audit_integration.sql adiciona recovery_status à tarefa e os triggers que fazem cada evento de lease projetar o estado de wlf_ai_tasks:
+
+| Evento WLF-AUDIT/1.1 | Estado projetado | recovery_status |
+|---|---|---|
+| EXECUTION.STARTED | RUNNING | NONE |
+| EXECUTION.HEARTBEAT | RUNNING | NONE |
+| EFFECT.RESERVED / COMMITTED / UNKNOWN | RUNNING | NONE |
+| EXECUTION.SUCCEEDED | SUCCEEDED | NONE |
+| EXECUTION.FAILED | FAILED | NONE |
+| EXECUTION.ABANDONED | BLOCKED | RECOVERABLE_NO_EFFECTS |
+| EXECUTION.REVIEW_REQUIRED | BLOCKED | REVIEW_REQUIRED |
+
+A gravação da tentativa/efeito/resultado, o evento 1.1, a projeção da tarefa, o avanço da cabeça criptográfica e o espelho operacional wlf_ai_lease_events são feitos em um único D1 batch. O espelho contém audit_event_id e audit_record_hash, e trigger exige vínculo exato com o evento 1.1 correspondente. Uma falha ou conflito de cadeia reverte a transação.
+
+Recuperação é terminal nesta fase: a tarefa permanece BLOCKED mesmo quando a tentativa foi abandonada sem efeitos. O claim guard exige recovery_status='NONE'; não existe requeue automático nem reabertura manual nesta PR. Um fluxo autenticado e autorizado de reanálise/reabertura será desenhado separadamente.
+
+### Limites atuais
+
+- O adaptador permanece biblioteca sem endpoint, handler, executor, cron ou chamada externa; não é importado pelo Worker administrativo.
+- A migration 0006 e todos os smokes são locais; nenhum banco remoto foi criado ou alterado.
+- WLF-AUDIT/1.1 adiciona eventos operacionais; não introduz retry automático nem promete exactly-once para efeitos distribuídos.
+- Dados persistidos continuam limitados a metadados operacionais e referências opacas; nenhum dado fiscal ou pessoal real deve ser usado.
+- PR #345 depende da revisão/integração de #344. Nenhuma das duas PRs foi mesclada.
 
 ## Ativação do preview
 
