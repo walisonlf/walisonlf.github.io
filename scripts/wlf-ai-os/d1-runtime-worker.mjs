@@ -1,6 +1,7 @@
 import { createD1ApprovalStorage } from '../../wlf-ai-os/d1-approval-storage.mjs';
 import { createD1LeaseStorage } from '../../wlf-ai-os/d1-lease-storage.mjs';
 import { createD1OwnerRecoveryStorage } from '../../wlf-ai-os/d1-owner-recovery-storage.mjs';
+import { inspectD1RecoveryReviewDossier } from '../../wlf-ai-os/d1-recovery-review-reader.mjs';
 import { TEST_OWNER_ACCESS_CONFIG, createTestOwnerAccessJwt } from './access-jwt-fixture.mjs';
 import { createD1QueueStorage } from '../../wlf-ai-os/d1-queue-storage.mjs';
 import { enqueueTask } from '../../wlf-ai-os/queue.mjs';
@@ -139,6 +140,29 @@ async function runLeaseIntegrationSmoke(env) {
     throw new Error('lease_smoke_ambiguous_effect_was_requeued');
   }
 
+  const reviewHeadBefore = await env.DB.prepare(
+    'SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1'
+  ).first();
+  const reviewDossier = await inspectD1RecoveryReviewDossier(env.DB, {
+    taskId: reviewTaskId,
+  });
+  const reviewHeadAfter = await env.DB.prepare(
+    'SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1'
+  ).first();
+  if (!reviewDossier.valid
+    || reviewDossier.status !== 'valid'
+    || !reviewDossier.blocked
+    || !reviewDossier.manualReviewRequired
+    || !reviewDossier.historyConsistent
+    || reviewDossier.effectCounts?.total !== 1
+    || reviewDossier.effectCounts?.reserved !== 1
+    || reviewDossier.latestAttempt?.recoveryClassification !== 'review_effects_present'
+    || JSON.stringify(reviewDossier).includes('runtime-effect-ambiguous-0001')
+    || reviewHeadBefore?.head_hash !== reviewHeadAfter?.head_hash
+    || reviewHeadBefore?.version !== reviewHeadAfter?.version) {
+    throw new Error('lease_smoke_review_dossier_invalid_or_mutating');
+  }
+
   const heartbeat = await leases.heartbeat({
     attemptId: successClaim.attemptId,
     fencingToken: successClaim.fencingToken,
@@ -258,6 +282,12 @@ async function runLeaseIntegrationSmoke(env) {
       reviewReclaimBlocked: reviewReclaim.claimed === false,
       reviewRequeueBlocked: ambiguousRequeue.requeued === false,
       nonOwnerDenied: nonOwnerDecision.requeued === false,
+      reviewDossierValid: reviewDossier.valid,
+      reviewDossierBlocked: reviewDossier.blocked,
+      reviewDossierManualReviewRequired: reviewDossier.manualReviewRequired,
+      reviewDossierEffectCount: reviewDossier.effectCounts.total,
+      reviewDossierReadOnly: reviewHeadBefore?.head_hash === reviewHeadAfter?.head_hash
+        && reviewHeadBefore?.version === reviewHeadAfter?.version,
     },
     runtime: { valid: runtime.valid, taskCount: runtime.taskCount },
     executionStarted: false,
