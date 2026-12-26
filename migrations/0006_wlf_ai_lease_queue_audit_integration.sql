@@ -73,6 +73,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_wlf_ai_audit_v11_attempt_terminal
     'EXECUTION.ABANDONED', 'EXECUTION.REVIEW_REQUIRED'
   );
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_wlf_ai_audit_v11_unique_transition
+  ON wlf_ai_audit_events_v11 (attempt_id, event, occurred_at, COALESCE(effect_key, ''));
+
 -- One global chain is shared by both protocol versions. We never backfill,
 -- rewrite or rehash 1.0 records; the hash pointer is the ordering authority.
 CREATE TRIGGER IF NOT EXISTS wlf_ai_audit_v11_guard_head
