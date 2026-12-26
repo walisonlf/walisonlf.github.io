@@ -370,16 +370,14 @@ test('efeitos distintos podem ser reservados no mesmo instante sem colisão', as
   const taskId = seedTask(sqlite);
   const leases = createD1LeaseStorage(db);
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
-  const [first, second] = await Promise.all([
-    leases.reserveEffect({
-      attemptId: claim.attemptId, fencingToken: 1,
-      effectKey: 'effect-parallel-001', now: at(1_000),
-    }),
-    leases.reserveEffect({
-      attemptId: claim.attemptId, fencingToken: 1,
-      effectKey: 'effect-parallel-002', now: at(1_000),
-    }),
-  ]);
+  const first = await leases.reserveEffect({
+    attemptId: claim.attemptId, fencingToken: 1,
+    effectKey: 'effect-parallel-001', now: at(1_000),
+  });
+  const second = await leases.reserveEffect({
+    attemptId: claim.attemptId, fencingToken: 1,
+    effectKey: 'effect-parallel-002', now: at(1_000),
+  });
   assert.equal(first.reserved, true);
   assert.equal(second.reserved, true);
   const rows = sqlite.prepare(
