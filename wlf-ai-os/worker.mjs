@@ -256,7 +256,9 @@ export default {
             agentSelfApprovalAllowed: false,
             accessBoundNonce: true,
             payloadHashBound: true,
-            atomicConsumeWithLeaseAudit: false,
+            atomicConsumeWithLeaseAuditPrepared: true,
+            atomicConsumeWithLeaseAuditEnabled: false,
+            executorRuntimeWired: false,
             killSwitches: {
               nonceIssue: 'OFF', nonceConsume: 'OFF', sensitiveHandlers: 'OFF', executor: 'OFF',
             },
