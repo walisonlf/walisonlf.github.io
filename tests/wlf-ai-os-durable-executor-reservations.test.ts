@@ -325,7 +325,6 @@ test('real SQLite: a failed batch rolls back reservation and nonce consumption',
     agentId: base.agentId, action: base.action, resource: base.resource, environment: base.environment,
     nonce, now, expiresAt: now + 30_000,
   });
-  const nonceHash = await hashExecutorPayload({ nonce });
   const prepared = db.prepare('INSERT INTO wlf_ai_executor_reservations ' +
     '(reservation_id,task_id,attempt_id,fencing_token,agent_id,action,tool,resource,operation,risk,environment,payload_hash,owner_principal_hash,nonce_hash,max_calls_per_minute,max_calls_per_task,max_concurrency,created_at_ms,expires_at_ms,state) ' +
     "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'ACTIVE')").bind(
