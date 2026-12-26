@@ -59,6 +59,29 @@ test('evidência independente completa não libera ledger UNKNOWN nem autoriza r
   assert.equal(result.automaticRetry, false);
 });
 
+test('evidência órfã ou sem efeito correspondente falha fechada', async () => {
+  const input = fixture();
+  input.evidence.push({
+    effectKeyHash: 'e'.repeat(64), attemptId: 'orphan-attempt', fencingToken: 99,
+    decision: 'NOT_APPLIED', evidenceHash: HASH_B,
+  });
+  const result = await evaluateRecoveryEvidenceGate({ ...input, verifyEvidence: verifier });
+  assert.equal(result.status, 'EVIDENCE_NOT_VERIFIED');
+  assert.equal(result.requeueEligible, false);
+});
+
+test('verificador com campos extras no subject não satisfaz binding exato', async () => {
+  const input = fixture();
+  const result = await evaluateRecoveryEvidenceGate({
+    ...input,
+    verifyEvidence: async (_item: object, subject: object) => ({
+      verified: true, subject: { ...subject, unexpected: 'extra' },
+    }),
+  });
+  assert.equal(result.status, 'EVIDENCE_NOT_VERIFIED');
+  assert.equal(result.requeueEligible, false);
+});
+
 test('evidência faltante mantém bloqueio', async () => {
   const input = fixture({ states: ['UNKNOWN', 'RESERVED'] });
   input.evidence.pop();
