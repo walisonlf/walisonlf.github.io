@@ -33,7 +33,7 @@ function connection(file, fault = { after: -1 }) {
 }
 function fixture({shared=false}={}) {
  const dir=mkdtempSync(join(tmpdir(),'wlf-receipt-gated-registry-')),file=join(dir,'registry.sqlite');
- const first=connection(file); if(!shared) for(const migration of M) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
+ const first=connection(file); for(const migration of ["0001_wlf_ai_os_queue.sql","0002_wlf_ai_os_approvals.sql","0003_wlf_ai_task_metadata_immutable.sql","0004_wlf_ai_os_task_lifecycle_guard.sql","0005_wlf_ai_os_execution_leases.sql","0006_wlf_ai_lease_queue_audit_integration.sql","0007_wlf_ai_os_owner_recovery_controlled_requeue.sql","0008_wlf_ai_os_owner_effect_reconciliation.sql","0009_wlf_ai_os_independent_effect_review.sql"]) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8')); if(!shared) for(const migration of M) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
  else for(const migration of M) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
  const connections=[first],clocks=[new Date(NOW)];
  const add=()=>{const c=connection(file);connections.push(c);clocks.push(new Date(NOW));return c;};
