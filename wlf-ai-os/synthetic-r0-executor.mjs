@@ -1,4 +1,4 @@
-import { AGENT_SKILLS } from './registry.mjs';
+import { AGENT_SKILLS } from './skills/registry.mjs';
 import { createIsolatedSkillRuntime } from './runtime.mjs';
 
 const ACTIONS = Object.freeze({
