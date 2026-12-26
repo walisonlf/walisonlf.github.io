@@ -235,7 +235,7 @@ try {
     '--command', `DELETE FROM wlf_ai_routine_runs WHERE run_id = '${routineRunId}'`,
   ], { expectFailure: true });
 
-  console.log('WLF AI OS D1 local smoke: audited approvals, lifecycle transitions, execution state guards immutable metadata and R0/R1 routine ledger passed.');
+  console.log('WLF AI OS D1 local smoke: audited approvals, lifecycle transitions, execution state guards, immutable metadata, and the R0/R1 routine ledger passed.');
 } finally {
   rmSync(persistTo, { recursive: true, force: true });
 }
