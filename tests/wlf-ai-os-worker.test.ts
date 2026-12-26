@@ -685,7 +685,7 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
     'PRIORITY P2',
     'END',
   ].join('\n');
-  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' };
+  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test', WLF_AI_OS_MCP_ENABLED: 'true' };
   const initialize = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
