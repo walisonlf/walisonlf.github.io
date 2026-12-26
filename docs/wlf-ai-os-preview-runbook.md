@@ -172,3 +172,50 @@ Não apagar a zona DNS, não trocar nameservers e não remover políticas de Acc
 - Políticas Access (documentação atualizada em 17/11/2026; seletores Emails, Include, ordem de avaliação de Bypass/Service Auth/Allow): https://developers.cloudflare.com/cloudflare-one/access-controls/policies/
 - URLs e acesso `workers.dev`: https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
 - Zero Trust Free: https://www.cloudflare.com/plans/zero-trust-services/
+
+## Primeiro build Git conectado ao preview (26/12/2026)
+
+O build Git do Worker administrativo de preview está conectado ao repositório e, conforme confirmação operacional do proprietário, não há botão de primeiro build no painel. O primeiro build será solicitado por um novo commit na branch `main`.
+
+**Escopo do commit-gatilho:** esta atualização documental não altera código do site, Worker, configuração Wrangler, rotas, DNS, secrets, D1, fila, agentes ou modelos. O efeito colateral autorizado é o push/merge na `main`, que também aciona o workflow normal de GitHub Pages definido em `.github/workflows/deploy.yml`.
+
+Antes do merge:
+- confirmar CI verde no SHA exato do PR;
+- confirmar que a única alteração é este runbook;
+- não usar `[skip ci]`, pois o build Git conectado precisa receber o evento de push;
+- não executar `deploy-worker.yml` nem qualquer deploy manual do Worker fiscal.
+
+Após o merge:
+1. acompanhar o workflow **Publicar site** e seu monitor/smoke normal, sem disparar deploy adicional;
+2. verificar no painel Cloudflare que o build Git recebido tem como destino somente `wlf-ai-os-admin-preview`, branch `main` e o SHA do merge;
+3. confirmar o hostname `workers.dev` atribuído ao preview;
+4. confirmar a política Access efetiva antes de acessar ou compartilhar o hostname: somente o e-mail individual do proprietário, sem Bypass, Service Auth ou Allow amplo;
+5. testar a seção **Piloto isolado · R0**, o botão **Executar demonstração** e a fixture `WLF-DEMO-RADAR-001`.
+
+**Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, nem a política Access efetiva. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
+
+O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, D1 remoto, filas ou ações externas.
+
+## Primeiro build Git conectado ao preview (26/12/2026)
+
+O build Git do Worker administrativo de preview está conectado ao repositório e, conforme confirmação operacional do proprietário, não há botão de primeiro build no painel. O primeiro build será solicitado por um novo commit na branch `main`.
+
+**Escopo do commit-gatilho:** esta atualização documental não altera código do site, Worker, configuração Wrangler, rotas, DNS, secrets, D1, fila, agentes ou modelos. O efeito colateral autorizado é o push/merge na `main`, que também aciona o workflow normal de GitHub Pages definido em `.github/workflows/deploy.yml`.
+
+Antes do merge:
+- confirmar CI verde no SHA exato do PR;
+- confirmar que a única alteração é este runbook;
+- não usar `[skip ci]`, pois o build Git conectado precisa receber o evento de push;
+- não executar `deploy-worker.yml` nem qualquer deploy manual do Worker fiscal.
+
+Após o merge:
+1. acompanhar o workflow **Publicar site** e seu monitor/smoke normal, sem disparar deploy adicional;
+2. verificar no painel Cloudflare que o build Git recebido tem como destino somente `wlf-ai-os-admin-preview`, branch `main` e o SHA do merge;
+3. confirmar o hostname `workers.dev` atribuído ao preview;
+4. confirmar a política Access efetiva antes de acessar ou compartilhar o hostname: somente o e-mail individual do proprietário, sem Bypass, Service Auth ou Allow amplo;
+5. testar a seção **Piloto isolado · R0**, o botão **Executar demonstração** e a fixture `WLF-DEMO-RADAR-001`.
+
+**Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, nem a política Access efetiva. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
+
+O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, D1 remoto, filas ou ações externas.
+
