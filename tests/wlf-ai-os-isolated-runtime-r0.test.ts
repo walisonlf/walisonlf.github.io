@@ -25,7 +25,7 @@ test('skills runtime is disabled by default and exposes zero capabilities', () =
 test('skills runtime prepares a versioned data-only checklist without invoking tools or models', async () => {
   const env = enabledEnv();
   const audit: any[] = [];
-  const runtime = createIsolatedSkillRuntime({ env, audit: (event) => audit.push(event) });
+  const runtime = createIsolatedSkillRuntime({ env, audit: (event: any) => { audit.push(event); } });
   const result: any = await runtime.run({
     agentId: 'radar', skillId: 'wlf.radar.core', version: '1.0.0',
     input: synthetic(),
@@ -107,7 +107,7 @@ test('synthetic R0 executor enforces per-agent concurrency under concurrent task
     executor.run({ taskId: 'r0-concurrent-a', fixture: synthetic('a') }),
     executor.run({ taskId: 'r0-concurrent-b', fixture: synthetic('b') }),
   ]);
-  assert.equal(results.filter((item) => item.state === 'SIMULATED').length, 1);
+  assert.equal(results.filter((item: any) => item.state === 'SIMULATED').length, 1);
   assert.equal(results.filter((item) => item.reason === 'synthetic_concurrency_limit').length, 1);
   assert.equal((await executor.verifyAudit()).valid, true);
 });
@@ -116,7 +116,7 @@ test('synthetic R0 executor interrupts on kill switch and releases the reservati
   const env = enabledEnv();
   const executor = createSyntheticR0Executor({
     env,
-    audit: (event) => {
+    audit: (event: any) => {
       if (event.event === 'R0.RESERVATION.CREATED') env.WLF_AI_OS_R0_EXECUTOR_KILL_SWITCH = 'true';
     },
   });
@@ -210,9 +210,9 @@ test('private R2/R3 approval nonce requires owner Access, an already-approved ta
   assert.equal(result.executionStarted, false);
   assert.equal(result.expiresAt - result.issuedAt, 300_000);
   assert.equal(db.writes.length, 2);
-  assert.match(db.writes[0].sql, /INSERT INTO wlf_ai_executor_approval_nonces/);
-  assert.match(db.writes[1].sql, /INSERT INTO wlf_ai_executor_approval_events/);
-  const persistedValues = db.writes.flatMap((write) => write.values);
+  assert.match(db.writes[0]?.sql ?? '', /INSERT INTO wlf_ai_executor_approval_nonces/);
+  assert.match(db.writes[1]?.sql ?? '', /INSERT INTO wlf_ai_executor_approval_events/);
+  const persistedValues = db.writes.flatMap((write) => write.values ?? []);
   assert.equal(persistedValues.includes(token), false);
   assert.equal(persistedValues.includes(result.nonce), false);
 });
