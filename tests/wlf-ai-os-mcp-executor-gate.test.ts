@@ -17,8 +17,8 @@ const source = [
   'END',
 ].join('\n');
 
-async function call(method, id, params, initialized = false) {
-  const headers = {
+async function call(method: string, id: number | undefined, params: Record<string, unknown> | undefined, initialized = false) {
+  const headers: Record<string, string> = {
     'content-type': 'application/json',
     accept: 'application/json, text/event-stream',
     host: 'admin.example.test',
