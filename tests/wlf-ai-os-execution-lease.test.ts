@@ -19,6 +19,7 @@ function createDb() {
     '0006_wlf_ai_lease_queue_audit_integration.sql',
     '0007_wlf_ai_os_owner_recovery_controlled_requeue.sql',
     '0008_wlf_ai_os_owner_effect_reconciliation.sql',
+    '0017_wlf_ai_os_durable_executor_reservations.sql',
   ]) {
     sqlite.exec(readFileSync(new URL(`../migrations/${name}`, import.meta.url), 'utf8'));
   }
@@ -460,4 +461,74 @@ test('efeitos distintos podem ser reservados no mesmo instante sem colisão', as
     "SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE attempt_id = ? AND event = 'EFFECT.RESERVED'",
   ).get(claim.attemptId) as { n: number };
   assert.equal(rows.n, 2);
+});
+
+
+test('durable reservation, lease, fencing and audit commit in one D1 batch', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const payloadHash = 'a'.repeat(64);
+  const ownerPrincipalHash = 'b'.repeat(64);
+  const leases = createD1LeaseStorage(db, {
+    authorizeExecution: allowSyntheticExecution,
+    authorizationContext: {
+      environment: 'preview',
+      payloadHashByTask: { [taskId]: payloadHash },
+    },
+    durableReservations: {
+      enabled: true,
+      required: true,
+      environment: 'preview',
+      ownerPrincipalHash,
+    },
+  });
+  const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
+  const reservation = sqlite.prepare(
+    'SELECT task_id, attempt_id, fencing_token, payload_hash, owner_principal_hash, state FROM wlf_ai_executor_reservations WHERE task_id = ?',
+  ).get(taskId) as Record<string, unknown>;
+  assert.equal(reservation.task_id, taskId);
+  assert.equal(reservation.attempt_id, claim.attemptId);
+  assert.equal(reservation.fencing_token, claim.fencingToken);
+  assert.equal(reservation.payload_hash, payloadHash);
+  assert.equal(reservation.owner_principal_hash, ownerPrincipalHash);
+  assert.equal(reservation.state, 'ACTIVE');
+  const quota = sqlite.prepare(
+    'SELECT COUNT(*) AS n FROM wlf_ai_executor_quota_events WHERE task_id = ?',
+  ).get(taskId) as { n: number };
+  const audit = sqlite.prepare(
+    "SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE task_id = ? AND event = 'LEASE.CLAIMED'",
+  ).get(taskId) as { n: number };
+  assert.equal(quota.n, 1);
+  assert.equal(audit.n, 1);
+  sqlite.close();
+});
+
+test('durable reservation denial rolls back attempt, task projection and audit together', async () => {
+  const { sqlite, db } = createDb();
+  const firstTask = seedTask(sqlite);
+  const secondTask = seedTask(sqlite);
+  const payloadHashByTask = { [firstTask]: 'a'.repeat(64), [secondTask]: 'c'.repeat(64) };
+  const leases = createD1LeaseStorage(db, {
+    authorizeExecution: allowSyntheticExecution,
+    authorizationContext: { environment: 'preview', payloadHashByTask },
+    durableReservations: {
+      enabled: true,
+      required: true,
+      environment: 'preview',
+      ownerPrincipalHash: 'b'.repeat(64),
+    },
+  });
+  const first = await leases.claimTask({ taskId: firstTask, leaseMs: 60_000, now: T0 });
+  assert.equal(first.claimed, true);
+  const second = await leases.claimTask({ taskId: secondTask, leaseMs: 60_000, now: T0 });
+  assert.equal(second.claimed, false);
+  const attempts = sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_task_attempts WHERE task_id = ?').get(secondTask) as { n: number };
+  const reservations = sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_reservations WHERE task_id = ?').get(secondTask) as { n: number };
+  const audit = sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE task_id = ?').get(secondTask) as { n: number };
+  const task = sqlite.prepare('SELECT state FROM wlf_ai_tasks WHERE task_id = ?').get(secondTask) as { state: string };
+  assert.equal(attempts.n, 0);
+  assert.equal(reservations.n, 0);
+  assert.equal(audit.n, 0);
+  assert.equal(task.state, 'READY');
+  sqlite.close();
 });
