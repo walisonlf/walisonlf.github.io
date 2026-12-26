@@ -79,6 +79,7 @@ export async function issuePrivateExecutorApproval({
   });
   const issued = await store.issueApprovalNonce({
     accessToken,
+    taskId: row.task_id,
     payloadHash,
     agentId: binding.agentId,
     action: row.action,
