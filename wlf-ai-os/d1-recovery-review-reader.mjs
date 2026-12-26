@@ -320,6 +320,7 @@ export async function inspectD1RecoveryReviewDossier(db, {
   const taskAudit = auditRecords.filter((record) => record.taskId === taskId);
   const effectAudit = taskAudit.filter((record) => EFFECT_EVENTS.has(record.event));
   const reconciliationAudit = taskAudit.filter((record) => record.event === 'EFFECT.OWNER_RECONCILED');
+  const independentReviewAudit = taskAudit.filter((record) => record.event === 'EFFECT.INDEPENDENTLY_REVIEWED');
   const reconciliationSequence = new Map();
   const publicEffects = [];
   const seenAuditEffectEvents = new Set();
@@ -379,6 +380,14 @@ export async function inspectD1RecoveryReviewDossier(db, {
       && record.fencingToken === effect.fencing_token
       && record.effectKey === effect.effect_key);
     const latestOwnerReconciliation = effectReconciliations.at(-1) ?? null;
+    const effectIndependentReviews = independentReviewAudit.filter((record) =>
+      record.taskId === taskId
+      && record.attemptId === effect.attempt_id
+      && record.fencingToken === effect.fencing_token
+      && record.effectKey === effect.effect_key);
+    const latestIndependentReview = latestOwnerReconciliation
+      ? effectIndependentReviews.find((record) => record.targetEventId === latestOwnerReconciliation.eventId) ?? null
+      : null;
     publicEffects.push(Object.freeze({
       effectKeyHash: await hashEffectKey(effect.effect_key, cryptoApi),
       state: effect.state,
@@ -396,6 +405,19 @@ export async function inspectD1RecoveryReviewDossier(db, {
           evidenceHash: latestOwnerReconciliation.evidenceHash,
           reconciliationNo: latestOwnerReconciliation.reconciliationNo,
           recordHash: latestOwnerReconciliation.recordHash,
+        }) : null,
+      }),
+      independentReview: Object.freeze({
+        count: effectIndependentReviews.length,
+        latest: latestIndependentReview ? Object.freeze({
+          eventId: latestIndependentReview.eventId,
+          targetEventId: latestIndependentReview.targetEventId,
+          decision: latestIndependentReview.decision,
+          occurredAt: latestIndependentReview.occurredAt,
+          evidenceKind: latestIndependentReview.evidenceKind,
+          evidenceHash: latestIndependentReview.evidenceHash,
+          targetRecordHash: latestIndependentReview.targetRecordHash,
+          recordHash: latestIndependentReview.recordHash,
         }) : null,
       }),
       audit: Object.freeze({
@@ -429,6 +451,37 @@ export async function inspectD1RecoveryReviewDossier(db, {
       errors.push('recovery_review_owner_reconciliation_sequence_mismatch');
     }
     reconciliationSequence.set(key, Math.max(expectedNo, record.reconciliationNo + 1));
+  }
+
+  const reviewedOwnerEventIds = new Set();
+  for (const record of independentReviewAudit) {
+    const ownerEvent = reconciliationAudit.find((item) => item.eventId === record.targetEventId);
+    const effect = effects.find((item) => isRecord(item)
+      && item.effect_key === record.effectKey
+      && item.task_id === record.taskId
+      && item.attempt_id === record.attemptId
+      && item.fencing_token === record.fencingToken);
+    if (!ownerEvent || !effect
+      || record.protocol !== 'WLF-AUDIT/1.4'
+      || record.actor !== 'reviewer'
+      || !['CONFIRMED', 'CHALLENGED'].includes(record.decision)
+      || ownerEvent.recordHash !== record.targetRecordHash
+      || ownerEvent.ownerPrincipalHash !== record.ownerPrincipalHash
+      || record.reviewerPrincipalHash === record.ownerPrincipalHash
+      || ownerEvent.taskId !== record.taskId
+      || ownerEvent.attemptId !== record.attemptId
+      || ownerEvent.fencingToken !== record.fencingToken
+      || ownerEvent.effectKey !== record.effectKey
+      || Date.parse(record.occurredAt) < Date.parse(ownerEvent.occurredAt)
+      || !HASH_PATTERN.test(String(record.reviewerPrincipalHash))
+      || !HASH_PATTERN.test(String(record.targetRecordHash))
+      || !HASH_PATTERN.test(String(record.evidenceHash))
+      || !['PROVIDER_CONFIRMATION', 'INTERNAL_TRACE', 'MANUAL_REVIEW'].includes(record.evidenceKind)
+      || reviewedOwnerEventIds.has(record.targetEventId)) {
+      errors.push('recovery_review_independent_reviewer_attestation_mismatch');
+      continue;
+    }
+    reviewedOwnerEventIds.add(record.targetEventId);
   }
 
   const effectCounts = Object.freeze({
@@ -471,6 +524,39 @@ export async function inspectD1RecoveryReviewDossier(db, {
     sideEffects: false,
     reasonCode: 'owner_attestation_does_not_resolve_technical_effect_ledger',
   });
+  const latestIndependentDecisions = publicEffects.map((effect) =>
+    effect.ownerReconciliation.latest
+      ? effect.independentReview.latest?.decision ?? null
+      : null);
+  const awaitingIndependentReviewCount = latestIndependentDecisions.filter((decision) => decision === null).length;
+  const independentConfirmedCount = latestIndependentDecisions.filter((decision) => decision === 'CONFIRMED').length;
+  const independentChallengedCount = latestIndependentDecisions.filter((decision) => decision === 'CHALLENGED').length;
+  const allLatestOwnerAttestationsReviewed = publicEffects.length > 0
+    && awaitingIndependentReviewCount === 0
+    && publicEffects.every((effect) => effect.ownerReconciliation.latest !== null);
+  let independentReviewStatus = 'INDEPENDENT_REVIEW_INCOMPLETE';
+  if (!historyConsistent) independentReviewStatus = 'AUDIT_INCONSISTENT';
+  else if (publicEffects.length === 0) independentReviewStatus = 'NO_EFFECT_RECORDS';
+  else if (independentChallengedCount > 0) independentReviewStatus = 'INDEPENDENT_REVIEW_CHALLENGED';
+  else if (allLatestOwnerAttestationsReviewed
+    && independentConfirmedCount === publicEffects.length) {
+    independentReviewStatus = 'INDEPENDENT_REVIEW_CONFIRMED_OWNER_ATTESTATIONS_ONLY';
+  }
+  const effectIndependentReview = Object.freeze({
+    status: independentReviewStatus,
+    effectCount: publicEffects.length,
+    reviewedCount: independentConfirmedCount + independentChallengedCount,
+    awaitingIndependentReviewCount,
+    confirmedCount: independentConfirmedCount,
+    challengedCount: independentChallengedCount,
+    allLatestOwnerAttestationsReviewed,
+    blocked: true,
+    manualReviewRequired: true,
+    requeueEligible: false,
+    executionStarted: false,
+    sideEffects: false,
+    reasonCode: 'independent_review_does_not_resolve_technical_effect_ledger',
+  });
   const taskEvents = Object.freeze(taskAudit.map(publicAuditEvent));
   const attemptSummary = Object.freeze(attempts.filter(isRecord).map((attempt) =>
     Object.freeze({
@@ -510,6 +596,7 @@ export async function inspectD1RecoveryReviewDossier(db, {
     effects: Object.freeze(publicEffects),
     effectCounts,
     effectReconciliation,
+    effectIndependentReview,
     audit: Object.freeze({
       chainValid: auditIntegrity.valid,
       headHashMatches: auditIntegrity.headHashMatches,
@@ -519,6 +606,8 @@ export async function inspectD1RecoveryReviewDossier(db, {
       taskEvents,
       reconciliationCount: reconciliationAudit.length,
       reconciliations: Object.freeze(reconciliationAudit.map(publicAuditEvent)),
+      independentReviewCount: independentReviewAudit.length,
+      independentReviews: Object.freeze(independentReviewAudit.map(publicAuditEvent)),
     }),
     errors: Object.freeze([...new Set(errors)]),
   });
