@@ -26,18 +26,23 @@ function sameBinding(record, expected) {
 
 /**
  * Single fail-closed authorization gate for any future executor.
- * The context is server-owned dependency injection; never construct it from
- * request headers/body. This function authorizes only and never executes work.
+ * Context is server-owned dependency injection, never request data.
+ * This function authorizes only; it never executes work or performs I/O.
  */
 export function authorizeExecutorRequest(request, context = {}) {
-  if (!isRecord(request) || Object.keys(request).some((key) => ![
+  const allowedKeys = [
     'agentId', 'tool', 'resource', 'operation', 'action', 'risk', 'taskId',
-    'environment', 'payloadHash', 'approvalRef', 'inputBytes', 'outputBytes', 'evidenceRefs', 'dataClasses',
-    'paidSpendUsd', 'externalRequests', 'modelCalls',
-  ].includes(key))) return deny('invalid_executor_request');
-
+    'environment', 'payloadHash', 'approvalRef', 'inputBytes', 'outputBytes',
+    'evidenceRefs', 'dataClasses', 'paidSpendUsd', 'externalRequests', 'modelCalls',
+  ];
+  if (!isRecord(request) || Object.keys(request).some((key) => !allowedKeys.includes(key))) {
+    return deny('invalid_executor_request');
+  }
+  if (typeof request.agentId !== 'string' || !Object.hasOwn(AGENT_CAPABILITY_CONTRACTS, request.agentId)) {
+    return deny('unknown_agent');
+  }
   const contract = AGENT_CAPABILITY_CONTRACTS[request.agentId];
-  if (!Object.hasOwn(AGENT_CAPABILITY_CONTRACTS, request.agentId) || !contract) return deny('unknown_agent');
+  if (!contract) return deny('unknown_agent');
   if (typeof request.tool !== 'string' || !contract.toolsAllowlist.includes(request.tool)
     || matchesDenylist(request.tool, contract.toolsDenylist)) return deny('tool_not_allowlisted');
   if (!['read', 'write'].includes(request.operation)) return deny('unknown_operation');
@@ -45,11 +50,19 @@ export function authorizeExecutorRequest(request, context = {}) {
   if (!Array.isArray(scope) || typeof request.resource !== 'string' || !scope.includes(request.resource)) {
     return deny('resource_out_of_scope');
   }
-  if (typeof request.action !== 'string' || !RISK_LEVELS.has(request.risk)
+
+  const actionPolicy = getActionPolicy(request.action);
+  if (!actionPolicy || ACTION_ROUTES[request.action] !== request.agentId
+    || !Object.hasOwn(RISK_SCORE, request.risk)
+    || RISK_SCORE[request.risk] < RISK_SCORE[actionPolicy.minimumRisk]
     || typeof request.taskId !== 'string' || request.taskId.length < 8
     || typeof request.environment !== 'string' || request.environment.length === 0
     || typeof request.payloadHash !== 'string' || !SHA256.test(request.payloadHash)) {
     return deny('invalid_execution_binding');
+  }
+  if (request.dataClasses !== undefined && (!Array.isArray(request.dataClasses)
+    || request.dataClasses.some((item) => typeof item !== 'string' || !contract.data.mayReceive.includes(item)))) {
+    return deny('data_classification_denied');
   }
   if (context.signal?.aborted) return deny('execution_interrupted');
   if (context.dependenciesReady !== true) return deny('dependency_unavailable');
@@ -61,18 +74,21 @@ export function authorizeExecutorRequest(request, context = {}) {
 
   const now = Number.isFinite(context.now) ? context.now : Date.now();
   const limits = contract.limits;
-  const calls = context.quotaState.calls.filter((entry) => entry.agentId === request.agentId && entry.at > now - 60_000);
+  const calls = context.quotaState.calls.filter((entry) =>
+    entry.agentId === request.agentId && entry.at > now - 60_000);
   if (calls.length >= limits.maxCallsPerMinute) return deny('calls_per_minute_exceeded');
-  if ((context.quotaState.taskCalls[request.taskId] ?? 0) >= limits.maxCallsPerTask) return deny('calls_per_task_exceeded');
-  if ((context.quotaState.activeByAgent[request.agentId] ?? 0) >= limits.concurrency) return deny('concurrency_limit_exceeded');
+  if ((context.quotaState.taskCalls[request.taskId] ?? 0) >= limits.maxCallsPerTask) {
+    return deny('calls_per_task_exceeded');
+  }
+  if ((context.quotaState.activeByAgent[request.agentId] ?? 0) >= limits.concurrency) {
+    return deny('concurrency_limit_exceeded');
+  }
   const startedAt = context.quotaState.startedAtByTask[request.taskId] ?? now;
   if (!Number.isFinite(startedAt) || now - startedAt > limits.maxTaskDurationMs) return deny('execution_timeout');
-  if (request.inputBytes !== undefined && (!Number.isSafeInteger(request.inputBytes) || request.inputBytes < 0 || request.inputBytes > limits.maxInputBytes)) {
-    return deny('input_limit_exceeded');
-  }
-  if (request.outputBytes !== undefined && (!Number.isSafeInteger(request.outputBytes) || request.outputBytes < 0 || request.outputBytes > limits.maxOutputBytes)) {
-    return deny('output_limit_exceeded');
-  }
+  if (request.inputBytes !== undefined && (!Number.isSafeInteger(request.inputBytes)
+    || request.inputBytes < 0 || request.inputBytes > limits.maxInputBytes)) return deny('input_limit_exceeded');
+  if (request.outputBytes !== undefined && (!Number.isSafeInteger(request.outputBytes)
+    || request.outputBytes < 0 || request.outputBytes > limits.maxOutputBytes)) return deny('output_limit_exceeded');
   if (request.paidSpendUsd !== undefined && request.paidSpendUsd !== 0) return deny('paid_budget_exceeded');
   if (request.externalRequests !== undefined && request.externalRequests !== 0) return deny('external_budget_exceeded');
   if (request.modelCalls !== undefined && request.modelCalls !== 0) return deny('model_budget_exceeded');
@@ -81,50 +97,47 @@ export function authorizeExecutorRequest(request, context = {}) {
     return deny('unsafe_budget_configuration');
   }
 
+  if (request.evidenceRefs !== undefined && (!Array.isArray(request.evidenceRefs)
+    || request.evidenceRefs.length < actionPolicy.evidenceMinimum
+    || request.evidenceRefs.some((ref) => typeof ref !== 'string' || ref.length === 0 || ref.length > 512))) {
+    return deny('evidence_missing_or_invalid');
+  }
+  if (actionPolicy.evidenceMinimum > 0 && (!Array.isArray(request.evidenceRefs)
+    || request.evidenceRefs.length < actionPolicy.evidenceMinimum)) return deny('evidence_missing_or_invalid');
+
+  let verifiedApproval = null;
   if (request.risk === 'R2' || request.risk === 'R3') {
     if (typeof context.verifyApproval !== 'function' || typeof request.approvalRef !== 'string') {
       return deny('human_approval_missing');
     }
-    let approval;
+    const expected = Object.freeze({
+      agentId: request.agentId,
+      action: request.action,
+      resource: request.resource,
+      environment: request.environment,
+      payloadHash: request.payloadHash,
+    });
     try {
-      approval = context.verifyApproval(request.approvalRef, Object.freeze({
-        agentId: request.agentId,
-        action: request.action,
-        resource: request.resource,
-        environment: request.environment,
-        payloadHash: request.payloadHash,
-      }));
+      verifiedApproval = context.verifyApproval(request.approvalRef, expected);
     } catch {
       return deny('human_approval_verification_failed');
     }
-    if (!isRecord(approval)) return deny('human_approval_invalid');\n    verifiedApproval = approval;
-    if (approval.actor !== 'owner') return deny('approval_not_human_owner');
-    const expected = {
-      agentId: request.agentId, action: request.action, resource: request.resource,
-      environment: request.environment, payloadHash: request.payloadHash,
-    };
-    if (!sameBinding(approval, expected)) return deny('approval_binding_mismatch');
-    if (!Number.isFinite(Date.parse(approval.expiresAt)) || Date.parse(approval.expiresAt) <= now) {
-      return deny('human_approval_expired');
+    if (!isRecord(verifiedApproval)) return deny('human_approval_invalid');
+    if (verifiedApproval.actor !== 'owner') return deny('approval_not_human_owner');
+    if (!sameBinding(verifiedApproval, expected)) return deny('approval_binding_mismatch');
+    if (!Number.isFinite(Date.parse(verifiedApproval.expiresAt))
+      || Date.parse(verifiedApproval.expiresAt) <= now) return deny('human_approval_expired');
+    if (typeof verifiedApproval.nonce !== 'string' || verifiedApproval.nonce.length < 12) {
+      return deny('approval_nonce_invalid');
     }
-    if (typeof approval.nonce !== 'string' || approval.nonce.length < 12) return deny('approval_nonce_invalid');
-    if (context.quotaState.usedApprovalNonces.has(approval.nonce)) return deny('approval_reused');
+    if (context.quotaState.usedApprovalNonces.has(verifiedApproval.nonce)) return deny('approval_reused');
   }
 
-  // Registered agents deliberately remain disabled. A valid contract match
-  // and a valid owner approval never turn this gate on by themselves.
+  // Contracts and activation remain disabled. No valid approval can activate an agent.
   if (contract.mode !== 'enabled_by_explicit_owner_authorization'
-    || context.activationRegistry?.[request.agentId] !== true) {
-    return deny('agent_disabled');
-  }
+    || context.activationRegistry?.[request.agentId] !== true) return deny('agent_disabled');
 
-  if (request.risk === 'R2' || request.risk === 'R3') {
-    const approval = context.verifyApproval(request.approvalRef, {
-      agentId: request.agentId, action: request.action, resource: request.resource,
-      environment: request.environment, payloadHash: request.payloadHash,
-    });
-    context.quotaState.usedApprovalNonces.add(approval.nonce);
-  }
+  if (verifiedApproval) context.quotaState.usedApprovalNonces.add(verifiedApproval.nonce);
   context.quotaState.calls.push({ agentId: request.agentId, at: now });
   context.quotaState.taskCalls[request.taskId] = (context.quotaState.taskCalls[request.taskId] ?? 0) + 1;
   context.quotaState.activeByAgent[request.agentId] = (context.quotaState.activeByAgent[request.agentId] ?? 0) + 1;
