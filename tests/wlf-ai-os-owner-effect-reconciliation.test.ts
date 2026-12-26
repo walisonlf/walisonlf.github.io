@@ -263,7 +263,7 @@ test('parecer de recuperação cobre todos os efeitos e nunca converte atestaç�
     });
   };
 
-  assert.equal((await record(review.effectKeys[0], 'NOT_APPLIED', 0)).recorded, true);
+  assert.equal((await record(review.effectKeys[0]!, 'NOT_APPLIED', 0)).recorded, true);
   let dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
   assert.equal(dossier.valid, true);
   assert.equal(dossier.effectReconciliation.status, 'OWNER_RECONCILIATION_INCOMPLETE');
@@ -272,14 +272,14 @@ test('parecer de recuperação cobre todos os efeitos e nunca converte atestaç�
   assert.equal(dossier.effectReconciliation.awaitingOwnerDecisionCount, 1);
   assert.equal(dossier.effectReconciliation.requeueEligible, false);
 
-  assert.equal((await record(review.effectKeys[1], 'UNRESOLVED', 1)).recorded, true);
+  assert.equal((await record(review.effectKeys[1]!, 'UNRESOLVED', 1)).recorded, true);
   dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
   assert.equal(dossier.effectReconciliation.status, 'OWNER_REVIEW_UNRESOLVED');
   assert.equal(dossier.effectReconciliation.unresolvedCount, 1);
   assert.equal(dossier.effectReconciliation.awaitingOwnerDecisionCount, 0);
   assert.equal(dossier.effectReconciliation.requeueEligible, false);
 
-  assert.equal((await record(review.effectKeys[1], 'NOT_APPLIED', 2)).recorded, true);
+  assert.equal((await record(review.effectKeys[1]!, 'NOT_APPLIED', 2)).recorded, true);
   dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
   assert.equal(dossier.effectReconciliation.status,
     'OWNER_ATTESTED_NOT_APPLIED_TECHNICAL_LEDGER_UNRESOLVED');
