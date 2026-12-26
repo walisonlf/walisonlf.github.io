@@ -95,7 +95,7 @@ test('ação, provedor, fingerprint, escopo e fencing token divergentes falham f
   {fencingToken:9},
  ];
  for(const change of cases){const f=fixture();try{
-  const i=await issue(f.services[0],{fencingToken:7});
+  const i=await issue(f.services[0],{action:change.action??'REGISTER_PROVIDER',fencingToken:7});
   const r=await f.registries[0].registerProvider({...registration(),authorizationToken:i.token,...(change.providerId?{providerId:change.providerId}:{}),
    ...(change.keyFingerprint?{publicKeyPem:KEY_B}:{}),fencingToken:change.fencingToken??7,
    ...(change.scope?{keyId:'other-key'}:{})});
