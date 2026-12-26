@@ -37,7 +37,7 @@ O executor só inicia quando as duas flags de capacidade estão `true` e o Secre
 1. Entre no painel Cloudflare com uma conta autorizada.
 2. Abra **Workers & Pages** → **wlf-ai-os-admin-preview** → **Settings** → **Variables and Secrets**.
 3. Confirme que o D1 binding `DB` aponta para `wlf-ai-os-preview` e que Cloudflare Access continua protegendo o Worker.
-4. Abra o D1 **wlf-ai-os-preview** → **Console**. Aplique o conteúdo integral de `migrations/0019_wlf_ai_os_internal_routine_ledger.sql`. Faça isso somente depois de confirmar que as migrations 0001–0018 já estão aplicadas. Não reaplique as migrations anteriores.
+4. No GitHub, abra **Actions** → **WLF AI OS preview migration 0019** → **Run workflow**. Selecione somente `wlf-ai-os-preview`. O workflow valida que 0001–0018 estão aplicadas e que 0019 é a única pendente antes de aplicar; depois confirma 19/19 e as duas tabelas. Ele usa o token Cloudflare já cadastrado (`TMP_CF_D1_TOKEN`) e não publica o Worker.
 5. Volte ao Worker → **Settings** → **Variables and Secrets** → **Add** → **Secret**. Crie `WLF_AI_OS_ROUTINES_KILL_SWITCH` com valor `false`. Mantenha `WLF_AI_OS_ROUTINES_ENABLED=true` e `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED=true`. Não grave esse segredo no repositório.
 6. Salve e faça o deploy da nova configuração, se o painel solicitar.
 7. Com a sessão Cloudflare Access do proprietário, abra `https://wlf-ai-os-admin-preview.<seu-subdominio>.workers.dev/api/health` e confirme `runtime.internalRoutines.enabled=true` e `killSwitch="OFF"`.
