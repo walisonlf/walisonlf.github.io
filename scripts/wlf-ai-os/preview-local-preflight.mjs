@@ -97,7 +97,7 @@ async function main() {
   const migrationFiles = migrationEntries.filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
   const ignored = spawnSync('git', ['check-ignore', '--quiet', CONFIG], { cwd: ROOT, stdio: 'ignore' });
   const report = validatePreviewConfig(config, migrationFiles, {
-    productionConfig: productionAdminConfig + '\\n' + productionFiscalConfig,
+    productionConfig: productionAdminConfig + '\n' + productionFiscalConfig,
     gitignore, template, gitIgnored: ignored.status === 0,
   });
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
