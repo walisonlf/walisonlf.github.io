@@ -1,7 +1,7 @@
 import { verifyAuditChain } from './audit.mjs';
 
 const MAX_HISTORY_RECORDS = 10_000;
-/** @typedef {{taskId: string, state: string, approvalStatus: string, execution: Readonly<{status: string, startedAt: string | null, endedAt: string | null}>, executionObserved: boolean, reviewRequired: boolean, firstEventAt: string, lastEvent: string, lastEventAt: string, eventCount: number}} TaskSnapshot */
+/** @typedef {{taskId: string, state: string, approvalStatus: string, recoveryStatus: string, execution: Readonly<{status: string, startedAt: string | null, endedAt: string | null}>, executionObserved: boolean, reviewRequired: boolean, firstEventAt: string, lastEvent: string, lastEventAt: string, eventCount: number}} TaskSnapshot */
 /** @type {readonly string[]} */
 const NO_ERRORS = Object.freeze([]);
 /** @type {readonly TaskSnapshot[]} */
@@ -22,6 +22,12 @@ const EVENT_ACTORS = Object.freeze({
   'APPROVAL.GRANTED': Object.freeze(['owner']),
   'APPROVAL.REJECTED': Object.freeze(['owner']),
   'EXECUTION.STARTED': Object.freeze(['system']),
+  'EXECUTION.HEARTBEAT': Object.freeze(['system']),
+  'EFFECT.RESERVED': Object.freeze(['system']),
+  'EFFECT.COMMITTED': Object.freeze(['system']),
+  'EFFECT.UNKNOWN': Object.freeze(['system']),
+  'EXECUTION.ABANDONED': Object.freeze(['system']),
+  'EXECUTION.REVIEW_REQUIRED': Object.freeze(['system']),
   'EXECUTION.SUCCEEDED': Object.freeze(['system']),
   'EXECUTION.FAILED': Object.freeze(['system']),
   'AUDIT.ALERT': Object.freeze(['audit', 'system']),
@@ -33,6 +39,8 @@ const TRANSITIONS = Object.freeze({
   'EXECUTION.STARTED': Object.freeze({ from: 'READY', to: 'RUNNING' }),
   'EXECUTION.SUCCEEDED': Object.freeze({ from: 'RUNNING', to: 'SUCCEEDED' }),
   'EXECUTION.FAILED': Object.freeze({ from: 'RUNNING', to: 'FAILED' }),
+  'EXECUTION.ABANDONED': Object.freeze({ from: 'RUNNING', to: 'BLOCKED' }),
+  'EXECUTION.REVIEW_REQUIRED': Object.freeze({ from: 'RUNNING', to: 'BLOCKED' }),
 });
 
 function invalid(errors) {
@@ -58,6 +66,7 @@ function createTaskState(record) {
     state: INITIAL_STATES[record.event],
     approvalStatus: isApproval ? 'pending'
       : (record.event === 'TASK.PLANNED' ? 'not_required' : 'unknown'),
+    recoveryStatus: 'NONE',
     execution: {
       status: 'not_observed',
       startedAt: null,
@@ -81,10 +90,13 @@ function applyRecord(task, record) {
     return 'task_event_time_regression';
   }
 
-  if (record.event === 'AUDIT.ALERT') {
+  if (['EXECUTION.HEARTBEAT', 'EFFECT.RESERVED', 'EFFECT.COMMITTED', 'EFFECT.UNKNOWN'].includes(record.event)) {
+    if (task.state !== 'RUNNING') return 'lease_event_without_running_task';
+  } else if (record.event === 'AUDIT.ALERT') {
     if (task.reviewRequired) return 'duplicate_audit_alert';
     task.reviewRequired = true;
     task.state = 'REVIEW_REQUIRED';
+    task.recoveryStatus = 'REVIEW_REQUIRED';
   } else {
     const transition = Object.prototype.hasOwnProperty.call(TRANSITIONS, record.event)
       ? TRANSITIONS[record.event]
@@ -106,6 +118,17 @@ function applyRecord(task, record) {
       task.execution.status = 'failed';
       task.execution.endedAt = record.occurredAt;
     }
+    if (record.event === 'EXECUTION.ABANDONED') {
+      task.recoveryStatus = 'RECOVERABLE_NO_EFFECTS';
+      task.execution.status = 'abandoned';
+      task.execution.endedAt = record.occurredAt;
+    }
+    if (record.event === 'EXECUTION.REVIEW_REQUIRED') {
+      task.recoveryStatus = 'REVIEW_REQUIRED';
+      task.reviewRequired = true;
+      task.execution.status = 'review_required';
+      task.execution.endedAt = record.occurredAt;
+    }
   }
 
   task.lastEvent = record.event;
@@ -119,6 +142,7 @@ function snapshotTask(task) {
     taskId: task.taskId,
     state: task.state,
     approvalStatus: task.approvalStatus,
+    recoveryStatus: task.recoveryStatus,
     execution: Object.freeze({ ...task.execution }),
     executionObserved: task.execution.status !== 'not_observed',
     reviewRequired: task.reviewRequired,

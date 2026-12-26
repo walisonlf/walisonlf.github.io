@@ -6,6 +6,7 @@ const TASKS_SQL = `
     state,
     requires_approval AS requiresApproval,
     approval_status AS approvalStatus,
+    recovery_status AS recoveryStatus,
     payload_ref AS payloadRef,
     evidence_json AS evidenceJson,
     created_at AS createdAt,
@@ -22,6 +23,7 @@ const HASH_PATTERN = /^[a-f0-9]{64}$/i;
 const RISKS = new Set(['R0', 'R1', 'R2', 'R3']);
 const STATES = new Set(['READY', 'WAITING_APPROVAL', 'RUNNING', 'SUCCEEDED', 'FAILED', 'BLOCKED']);
 const APPROVAL_STATES = new Set(['not_required', 'pending', 'approved', 'rejected']);
+const RECOVERY_STATES = new Set(['NONE', 'RECOVERABLE_NO_EFFECTS', 'REVIEW_REQUIRED']);
 const EVIDENCE_TYPES = new Set(['url', 'record', 'artifact']);
 
 function isRecord(value) {
@@ -153,7 +155,8 @@ export async function inspectD1TaskMetadata(db, runtime) {
 
     const projected = runtimeById.get(row.taskId);
     if (!projected || projected.state !== row.state
-      || projected.approvalStatus !== row.approvalStatus) {
+      || projected.approvalStatus !== row.approvalStatus
+      || (projected.recoveryStatus ?? 'NONE') !== row.recoveryStatus) {
       return unavailable('task_metadata_projection_mismatch');
     }
 
@@ -163,6 +166,7 @@ export async function inspectD1TaskMetadata(db, runtime) {
       risk: row.risk,
       requiresApproval,
       approvalStatus: row.approvalStatus,
+      recoveryStatus: row.recoveryStatus,
       payloadRef: row.payloadRef,
       evidence,
       createdAt: row.createdAt,

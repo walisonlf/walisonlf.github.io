@@ -306,7 +306,33 @@ try {
   assert.equal('payloadRef' in mcpTasks.tasks[0], false);
   assert.equal('evidence' in mcpTasks.tasks[0], false);
 
-  console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 and MCP v2 intake, persistent idempotency, immutable task metadata, owner approval/rejection, cryptographic audit verification and read-only task reconstruction passed.');
+  const leaseFlow = await request('/__test/lease-integration-smoke', { method: 'POST' });
+  assert.equal(leaseFlow.status, 200, JSON.stringify(leaseFlow.body));
+  assert.equal(leaseFlow.body.status, 'valid');
+  assert.equal(leaseFlow.body.taskCount, 3);
+  assert.equal(leaseFlow.body.audit.valid, true);
+  assert.equal(leaseFlow.body.audit.headHashMatches, true);
+  assert.equal(leaseFlow.body.audit.leaseMirrorRecords, 10);
+  assert.equal(leaseFlow.body.audit.allLeaseMirrorsLinked, true);
+  assert.deepEqual(leaseFlow.body.completed, {
+    state: 'SUCCEEDED',
+    heartbeat: true,
+    effectCommitted: true,
+  });
+  assert.deepEqual(leaseFlow.body.recovery, {
+    abandoned: 'ABANDONED',
+    abandonedTaskState: 'BLOCKED',
+    abandonedReclaimBlocked: true,
+    reviewRequired: 'REVIEW_REQUIRED',
+    reviewTaskState: 'BLOCKED',
+    reviewReclaimBlocked: true,
+  });
+  assert.equal(leaseFlow.body.runtime.valid, true);
+  assert.equal(leaseFlow.body.runtime.taskCount, 8);
+  assert.equal(leaseFlow.body.executionStarted, false);
+  console.log('WLF AI OS D1 runtime lease smoke: audited completion, abandoned recovery, ambiguous-effect review, canonical task projection and re-claim blocking passed.');
+
+    console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 and MCP v2 intake, persistent idempotency, immutable task metadata, owner approval/rejection, cryptographic audit verification and read-only task reconstruction passed.');
 } catch (error) {
   console.error(error);
   if (logs) console.error(logs);

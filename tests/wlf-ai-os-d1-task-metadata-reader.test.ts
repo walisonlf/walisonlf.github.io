@@ -10,6 +10,7 @@ function runtimeSnapshot(overrides = {}) {
     taskId: TASK_ID,
     state: 'WAITING_APPROVAL',
     approvalStatus: 'pending',
+    recoveryStatus: 'NONE',
     execution: { status: 'not_observed', startedAt: null, endedAt: null },
     executionObserved: false,
     reviewRequired: false,
@@ -29,6 +30,7 @@ function row(overrides = {}) {
     state: 'WAITING_APPROVAL',
     requiresApproval: 1,
     approvalStatus: 'pending',
+    recoveryStatus: 'NONE',
     payloadRef: 'wlf://marketing/drafts/weekly',
     evidenceJson: JSON.stringify([{
       type: 'url',

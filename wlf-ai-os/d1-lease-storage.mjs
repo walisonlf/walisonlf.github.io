@@ -1,28 +1,17 @@
-/**
- * Execution Lease & Recovery adapter (ADR 0016).
- *
- * Library only: no endpoint, no handler registry, no executor and no
- * external effect is started by this module. It is not imported by the
- * administrative Worker. All timestamps come from the caller-provided
- * trusted server clock (`now`); client-supplied clocks are never accepted
- * by any route because no route exposes this adapter.
- *
- * Safety rules enforced here and again by migration 0005 triggers:
- * - one ACTIVE attempt per task; fencing tokens are monotonic per task and
- *   never reused;
- * - heartbeat/complete/fail/effect writes only by the current token holder
- *   before lease expiry (a stale worker cannot write after losing lease);
- * - expiry never authorizes repeating effects: recovery classifies the
- *   abandoned attempt as recoverable only when no effect was ever reserved,
- *   otherwise it requires human review;
- * - no automatic retry: a new claim after recovery is an explicit caller
- *   decision, never performed by recoverExpiredAttempts().
- */
+import { createD1AuditRecordV11 } from './d1-audit-record-v11.mjs';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EFFECT_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/;
+const HASH_PATTERN = /^[a-f0-9]{64}$/i;
 const MIN_LEASE_MS = 5_000;
 const MAX_LEASE_MS = 15 * 60_000;
+
+const AUDIT_INSERT_SQL = "INSERT INTO wlf_ai_audit_events_v11 (" +
+  "event_id, protocol, task_id, event, actor, decision, reason_code, occurred_at, " +
+  "previous_hash, record_hash, attempt_id, fencing_token, effect_key" +
+  ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+const AUDIT_HEAD_SQL = "SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1 LIMIT 1";
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -54,132 +43,224 @@ function assertAttemptRef(attemptId, fencingToken) {
   }
 }
 
-async function runBatch(db, statements) {
-  const results = await db.batch(statements);
-  if (!Array.isArray(results) || results.length !== statements.length
-    || results.some((result) => !isRecord(result) || result.success !== true)) {
-    throw new Error('d1_batch_not_successful');
-  }
-  return results;
-}
-
 function changesOf(result) {
   return Number(result?.meta?.changes ?? 0);
 }
 
-export function createD1LeaseStorage(db, { cryptoApi = globalThis.crypto } = {}) {
+function auditInsert(db, record) {
+  return db.prepare(AUDIT_INSERT_SQL).bind(
+    record.eventId,
+    record.protocol,
+    record.taskId,
+    record.event,
+    record.actor,
+    record.decision,
+    record.reasonCode,
+    record.occurredAt,
+    record.previousHash,
+    record.recordHash,
+    record.attemptId,
+    record.fencingToken,
+    record.effectKey,
+  );
+}
+
+function leaseEvent(db, cryptoApi, taskId, attemptId, fencingToken, event, occurredAt, effectKey, auditRecord) {
+  return db.prepare(
+    "INSERT INTO wlf_ai_lease_events (" +
+    "event_id, task_id, attempt_id, fencing_token, event, effect_key, occurred_at, " +
+    "audit_event_id, audit_record_hash" +
+    ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+  ).bind(
+    cryptoApi.randomUUID(),
+    taskId,
+    attemptId,
+    fencingToken,
+    event,
+    effectKey ?? null,
+    occurredAt,
+    auditRecord.eventId,
+    auditRecord.recordHash,
+  );
+}
+
+function mapAuditEvent(event) {
+  const mapping = {
+    'LEASE.CLAIMED': ['EXECUTION.STARTED', 'STARTED', 'execution_started'],
+    'LEASE.HEARTBEAT': ['EXECUTION.HEARTBEAT', 'HEARTBEAT', 'execution_heartbeat'],
+    'EFFECT.RESERVED': ['EFFECT.RESERVED', 'RESERVED', 'effect_reserved'],
+    'EFFECT.COMMITTED': ['EFFECT.COMMITTED', 'COMMITTED', 'effect_committed'],
+    'EFFECT.UNKNOWN': ['EFFECT.UNKNOWN', 'UNKNOWN', 'effect_unknown'],
+    'LEASE.ABANDONED': ['EXECUTION.ABANDONED', 'ABANDONED', 'execution_abandoned'],
+    'LEASE.REVIEW_REQUIRED': ['EXECUTION.REVIEW_REQUIRED', 'REVIEW_REQUIRED', 'execution_review_required'],
+    'LEASE.COMPLETED': ['EXECUTION.SUCCEEDED', 'SUCCEEDED', 'execution_succeeded'],
+    'LEASE.FAILED': ['EXECUTION.FAILED', 'FAILED', 'execution_failed'],
+  };
+  return mapping[event] ?? null;
+}
+
+export function createD1LeaseStorage(db, {
+  maxAuditRetries = 3,
+  cryptoApi = globalThis.crypto,
+} = {}) {
   assertDb(db);
-  if (!cryptoApi || typeof cryptoApi.randomUUID !== 'function') {
+  if (!Number.isSafeInteger(maxAuditRetries) || maxAuditRetries < 1 || maxAuditRetries > 5) {
+    throw new TypeError('invalid_audit_retry_limit');
+  }
+  if (!cryptoApi || typeof cryptoApi.randomUUID !== 'function'
+    || typeof cryptoApi.subtle?.digest !== 'function') {
     throw new TypeError('web_crypto_unavailable');
   }
 
-  function leaseEvent(taskId, attemptId, fencingToken, event, occurredAt, effectKey = null) {
-    return db.prepare(`
-      INSERT INTO wlf_ai_lease_events (
-        event_id, task_id, attempt_id, fencing_token, event, effect_key, occurred_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?)
-    `).bind(cryptoApi.randomUUID(), taskId, attemptId, fencingToken, event, effectKey, occurredAt);
+  async function readAuditHead() {
+    const head = await db.prepare(AUDIT_HEAD_SQL).first();
+    if (!isRecord(head) || !Number.isSafeInteger(Number(head.version))) {
+      throw new Error('wlf_lease_audit_schema_not_initialized');
+    }
+    const headHash = head.head_hash ?? null;
+    if (headHash !== null && !HASH_PATTERN.test(String(headHash))) {
+      throw new Error('wlf_audit_head_invalid');
+    }
+    return { version: Number(head.version), headHash };
+  }
+
+  async function commitAudited(input, statementsFactory) {
+    const mapped = mapAuditEvent(input.leaseEvent);
+    if (!mapped) throw new TypeError('unsupported_lease_audit_event');
+
+    for (let attempt = 0; attempt < maxAuditRetries; attempt += 1) {
+      const snapshot = await readAuditHead();
+      const auditRecord = await createD1AuditRecordV11({
+        taskId: input.taskId,
+        event: mapped[0],
+        actor: 'system',
+        decision: mapped[1],
+        reasonCode: mapped[2],
+        occurredAt: input.occurredAt,
+        attemptId: input.attemptId,
+        fencingToken: input.fencingToken,
+        effectKey: input.effectKey ?? null,
+      }, snapshot.headHash, cryptoApi);
+
+      const statements = await statementsFactory(auditRecord);
+      statements.push(auditInsert(db, auditRecord));
+      statements.push(leaseEvent(
+        db, cryptoApi, input.taskId, input.attemptId, input.fencingToken,
+        input.leaseEvent, input.occurredAt, input.effectKey, auditRecord,
+      ));
+
+      try {
+        const results = await db.batch(statements);
+        if (!Array.isArray(results) || results.length !== statements.length
+          || results.some((result) => !isRecord(result) || result.success !== true)) {
+          throw new Error('d1_lease_batch_not_successful');
+        }
+        return auditRecord;
+      } catch (error) {
+        const current = await readAuditHead();
+        if (current.version !== snapshot.version || current.headHash !== snapshot.headHash) {
+          continue;
+        }
+        throw error;
+      }
+    }
+    throw new Error('wlf_lease_audit_retry_exhausted');
+  }
+
+  async function getAttempt(attemptId) {
+    const attempt = await db.prepare(
+      "SELECT task_id FROM wlf_ai_task_attempts WHERE attempt_id = ? LIMIT 1"
+    ).bind(attemptId).first();
+    return isRecord(attempt) ? attempt : null;
   }
 
   return Object.freeze({
     /**
-     * Claims a READY, eligible, unexpired task. Returns the attempt with its
-     * fencing token, or a conflict result when another ACTIVE lease exists
-     * or the task is not claimable. Never retries automatically.
+     * Claims an eligible READY task. The attempt, WLF-AUDIT/1.1 event,
+     * task projection to RUNNING and operational lease mirror commit together.
+     * No handler is selected or invoked.
      */
     async claimTask({ taskId, leaseMs, now }) {
       if (!UUID_PATTERN.test(String(taskId))) throw new TypeError('invalid_task_id');
       assertLeaseMs(leaseMs);
       const claimedAt = assertClock(now);
       const expiresAt = new Date(now.getTime() + leaseMs).toISOString();
-
-      const head = await db.prepare(`
-        SELECT COALESCE(MAX(fencing_token), 0) AS max_token
-        FROM wlf_ai_task_attempts WHERE task_id = ?
-      `).bind(taskId).first();
+      const head = await db.prepare(
+        "SELECT COALESCE(MAX(fencing_token), 0) AS max_token FROM wlf_ai_task_attempts WHERE task_id = ?"
+      ).bind(taskId).first();
       const fencingToken = Number(head?.max_token ?? 0) + 1;
       const attemptId = cryptoApi.randomUUID();
 
       try {
-        await runBatch(db, [
-          db.prepare(`
-            INSERT INTO wlf_ai_task_attempts (
-              attempt_id, task_id, fencing_token, state,
-              claimed_at, heartbeat_at, lease_expires_at
-            ) VALUES (?, ?, ?, 'ACTIVE', ?, ?, ?)
-          `).bind(attemptId, taskId, fencingToken, claimedAt, claimedAt, expiresAt),
-          leaseEvent(taskId, attemptId, fencingToken, 'LEASE.CLAIMED', claimedAt),
+        const auditRecord = await commitAudited({
+          taskId, attemptId, fencingToken, leaseEvent: 'LEASE.CLAIMED', occurredAt: claimedAt,
+        }, async () => [
+          db.prepare(
+            "INSERT INTO wlf_ai_task_attempts (" +
+            "attempt_id, task_id, fencing_token, state, claimed_at, heartbeat_at, lease_expires_at" +
+            ") VALUES (?, ?, ?, 'ACTIVE', ?, ?, ?)"
+          ).bind(attemptId, taskId, fencingToken, claimedAt, claimedAt, expiresAt),
         ]);
+        return Object.freeze({
+          claimed: true, taskId, attemptId, fencingToken,
+          claimedAt, leaseExpiresAt: expiresAt, auditHash: auditRecord.recordHash,
+        });
       } catch {
-        // Claim guard / one-active index rejected: concurrent claim, stale
-        // token computation or ineligible task. Fail closed as conflict.
         return Object.freeze({ claimed: false, reason: 'lease_conflict_or_task_not_claimable' });
       }
-      return Object.freeze({
-        claimed: true, attemptId, taskId, fencingToken,
-        claimedAt, leaseExpiresAt: expiresAt,
-      });
     },
 
-    /** Renews the lease only for the current token holder before expiry. */
+    /** Renews only the current ACTIVE lease; heartbeat and audit append are atomic. */
     async heartbeat({ attemptId, fencingToken, leaseMs, now }) {
       assertAttemptRef(attemptId, fencingToken);
       assertLeaseMs(leaseMs);
       const heartbeatAt = assertClock(now);
       const expiresAt = new Date(now.getTime() + leaseMs).toISOString();
-      const attempt = await db.prepare(`
-        SELECT task_id FROM wlf_ai_task_attempts WHERE attempt_id = ?
-      `).bind(attemptId).first();
+      const attempt = await getAttempt(attemptId);
       if (!attempt) return Object.freeze({ renewed: false, reason: 'attempt_unknown' });
       try {
-        const results = await runBatch(db, [
-          db.prepare(`
-            UPDATE wlf_ai_task_attempts
-            SET heartbeat_at = ?, lease_expires_at = ?
-            WHERE attempt_id = ? AND fencing_token = ? AND state = 'ACTIVE'
-              AND heartbeat_at < ? AND ? < lease_expires_at
-              AND lease_expires_at < ?
-          `).bind(heartbeatAt, expiresAt, attemptId, fencingToken,
+        const auditRecord = await commitAudited({
+          taskId: attempt.task_id, attemptId, fencingToken,
+          leaseEvent: 'LEASE.HEARTBEAT', occurredAt: heartbeatAt,
+        }, async () => [
+          db.prepare(
+            "UPDATE wlf_ai_task_attempts SET heartbeat_at = ?, lease_expires_at = ? " +
+            "WHERE attempt_id = ? AND fencing_token = ? AND state = 'ACTIVE' " +
+            "AND heartbeat_at < ? AND ? < lease_expires_at AND lease_expires_at < ?"
+          ).bind(heartbeatAt, expiresAt, attemptId, fencingToken,
             heartbeatAt, heartbeatAt, expiresAt),
-          leaseEvent(attempt.task_id, attemptId, fencingToken, 'LEASE.HEARTBEAT', heartbeatAt),
         ]);
-        if (changesOf(results[0]) !== 1) throw new Error('heartbeat_not_applied');
+        return Object.freeze({ renewed: true, leaseExpiresAt: expiresAt, auditHash: auditRecord.recordHash });
       } catch {
         return Object.freeze({ renewed: false, reason: 'lease_not_current_or_expired' });
       }
-      return Object.freeze({ renewed: true, leaseExpiresAt: expiresAt });
     },
 
-    /**
-     * Reserves a per-effect idempotency key before any future external
-     * call. Duplicate keys and stale token holders are rejected.
-     */
+    /** Reserves one stable effect key before any future external call. */
     async reserveEffect({ attemptId, fencingToken, effectKey, now }) {
       assertAttemptRef(attemptId, fencingToken);
-      if (!EFFECT_KEY_PATTERN.test(String(effectKey))) {
-        throw new TypeError('invalid_effect_key');
-      }
+      if (!EFFECT_KEY_PATTERN.test(String(effectKey))) throw new TypeError('invalid_effect_key');
       const reservedAt = assertClock(now);
-      const attempt = await db.prepare(`
-        SELECT task_id FROM wlf_ai_task_attempts WHERE attempt_id = ?
-      `).bind(attemptId).first();
+      const attempt = await getAttempt(attemptId);
       if (!attempt) return Object.freeze({ reserved: false, reason: 'attempt_unknown' });
       try {
-        await runBatch(db, [
-          db.prepare(`
-            INSERT INTO wlf_ai_effect_ledger (
-              effect_key, task_id, attempt_id, fencing_token, state, reserved_at
-            ) VALUES (?, ?, ?, ?, 'RESERVED', ?)
-          `).bind(effectKey, attempt.task_id, attemptId, fencingToken, reservedAt),
-          leaseEvent(attempt.task_id, attemptId, fencingToken, 'EFFECT.RESERVED', reservedAt, effectKey),
+        const auditRecord = await commitAudited({
+          taskId: attempt.task_id, attemptId, fencingToken,
+          leaseEvent: 'EFFECT.RESERVED', effectKey, occurredAt: reservedAt,
+        }, async () => [
+          db.prepare(
+            "INSERT INTO wlf_ai_effect_ledger " +
+            "(effect_key, task_id, attempt_id, fencing_token, state, reserved_at) " +
+            "VALUES (?, ?, ?, ?, 'RESERVED', ?)"
+          ).bind(effectKey, attempt.task_id, attemptId, fencingToken, reservedAt),
         ]);
+        return Object.freeze({ reserved: true, effectKey, auditHash: auditRecord.recordHash });
       } catch {
         return Object.freeze({ reserved: false, reason: 'effect_duplicate_or_lease_not_current' });
       }
-      return Object.freeze({ reserved: true, effectKey });
     },
 
-    /** Resolves a reserved effect as COMMITTED or UNKNOWN (ambiguous). */
+    /** Resolves a reserved effect and appends its WLF-AUDIT/1.1 event atomically. */
     async resolveEffect({ attemptId, fencingToken, effectKey, outcome, now }) {
       assertAttemptRef(attemptId, fencingToken);
       if (!EFFECT_KEY_PATTERN.test(String(effectKey))
@@ -187,119 +268,115 @@ export function createD1LeaseStorage(db, { cryptoApi = globalThis.crypto } = {})
         throw new TypeError('invalid_effect_resolution');
       }
       const resolvedAt = assertClock(now);
-      const attempt = await db.prepare(`
-        SELECT task_id FROM wlf_ai_task_attempts WHERE attempt_id = ?
-      `).bind(attemptId).first();
+      const attempt = await getAttempt(attemptId);
       if (!attempt) return Object.freeze({ resolved: false, reason: 'attempt_unknown' });
+      const event = outcome === 'COMMITTED' ? 'EFFECT.COMMITTED' : 'EFFECT.UNKNOWN';
       try {
-        const results = await runBatch(db, [
-          db.prepare(`
-            UPDATE wlf_ai_effect_ledger
-            SET state = ?, resolved_at = ?
-            WHERE effect_key = ? AND attempt_id = ? AND fencing_token = ?
-              AND state = 'RESERVED'
-          `).bind(outcome, resolvedAt, effectKey, attemptId, fencingToken),
-          leaseEvent(attempt.task_id, attemptId, fencingToken,
-            outcome === 'COMMITTED' ? 'EFFECT.COMMITTED' : 'EFFECT.UNKNOWN', resolvedAt, effectKey),
+        const auditRecord = await commitAudited({
+          taskId: attempt.task_id, attemptId, fencingToken,
+          leaseEvent: event, effectKey, occurredAt: resolvedAt,
+        }, async () => [
+          db.prepare(
+            "UPDATE wlf_ai_effect_ledger SET state = ?, resolved_at = ? " +
+            "WHERE effect_key = ? AND attempt_id = ? AND fencing_token = ? AND state = 'RESERVED'"
+          ).bind(outcome, resolvedAt, effectKey, attemptId, fencingToken),
         ]);
-        if (changesOf(results[0]) !== 1) throw new Error('resolve_not_applied');
+        return Object.freeze({ resolved: true, effectKey, outcome, auditHash: auditRecord.recordHash });
       } catch {
         return Object.freeze({ resolved: false, reason: 'effect_not_reserved_or_lease_not_current' });
       }
-      return Object.freeze({ resolved: true, effectKey, outcome });
     },
 
     /**
-     * Finishes the attempt (COMPLETED/FAILED) and records the sanitized
-     * result atomically. Only the current token holder before expiry; a
-     * stale worker's late write is rejected and nothing is overwritten.
+     * Persists a sanitized result, closes the attempt, projects the task
+     * terminal state, appends WLF-AUDIT/1.1 and mirrors the operational event.
      */
     async finishAttempt({ attemptId, fencingToken, outcome, now }) {
       assertAttemptRef(attemptId, fencingToken);
-      if (!['COMPLETED', 'FAILED'].includes(outcome)) {
-        throw new TypeError('invalid_attempt_outcome');
-      }
+      if (!['COMPLETED', 'FAILED'].includes(outcome)) throw new TypeError('invalid_attempt_outcome');
       const finishedAt = assertClock(now);
-      const attempt = await db.prepare(`
-        SELECT task_id FROM wlf_ai_task_attempts WHERE attempt_id = ?
-      `).bind(attemptId).first();
+      const attempt = await getAttempt(attemptId);
       if (!attempt) return Object.freeze({ finished: false, reason: 'attempt_unknown' });
       const succeeded = outcome === 'COMPLETED';
+      const event = succeeded ? 'LEASE.COMPLETED' : 'LEASE.FAILED';
       try {
-        const results = await runBatch(db, [
-          db.prepare(`
-            INSERT INTO wlf_ai_task_results (
-              task_id, attempt_id, fencing_token, outcome, reason_code, recorded_at
-            ) VALUES (?, ?, ?, ?, ?, ?)
-          `).bind(attempt.task_id, attemptId, fencingToken,
+        const auditRecord = await commitAudited({
+          taskId: attempt.task_id, attemptId, fencingToken,
+          leaseEvent: event, occurredAt: finishedAt,
+        }, async () => [
+          db.prepare(
+            "INSERT INTO wlf_ai_task_results " +
+            "(task_id, attempt_id, fencing_token, outcome, reason_code, recorded_at) " +
+            "VALUES (?, ?, ?, ?, ?, ?)"
+          ).bind(attempt.task_id, attemptId, fencingToken,
             succeeded ? 'SUCCEEDED' : 'FAILED',
             succeeded ? 'execution_succeeded' : 'execution_failed', finishedAt),
-          db.prepare(`
-            UPDATE wlf_ai_task_attempts
-            SET state = ?, finished_at = ?
-            WHERE attempt_id = ? AND fencing_token = ? AND state = 'ACTIVE'
-          `).bind(outcome, finishedAt, attemptId, fencingToken),
-          leaseEvent(attempt.task_id, attemptId, fencingToken,
-            succeeded ? 'LEASE.COMPLETED' : 'LEASE.FAILED', finishedAt),
+          db.prepare(
+            "UPDATE wlf_ai_task_attempts SET state = ?, finished_at = ? " +
+            "WHERE attempt_id = ? AND fencing_token = ? AND state = 'ACTIVE'"
+          ).bind(outcome, finishedAt, attemptId, fencingToken),
         ]);
-        if (changesOf(results[1]) !== 1) throw new Error('finish_not_applied');
+        return Object.freeze({ finished: true, outcome, auditHash: auditRecord.recordHash });
       } catch {
         return Object.freeze({ finished: false, reason: 'lease_not_current_expired_or_result_exists' });
       }
-      return Object.freeze({ finished: true, outcome });
     },
 
     /**
-     * Detects expired ACTIVE attempts and classifies each one:
-     * - no effect ever reserved  -> ABANDONED / recoverable_no_effects
-     *   (a later explicit claim may create a new attempt; never automatic);
-     * - any effect present       -> REVIEW_REQUIRED / review_effects_present
-     *   (cannot prove the previous attempt produced no effect).
-     * Returns the classification of every recovered attempt.
+     * Expired attempts are closed and projected to BLOCKED. No automatic
+     * retry or requeue is performed. Effects are counted per attempt, not task.
      */
     async recoverExpiredAttempts({ now, limit = 50 }) {
       const recoveredAt = assertClock(now);
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 200) {
         throw new TypeError('invalid_recovery_limit');
       }
-      const { results: expired } = await db.prepare(`
-        SELECT a.attempt_id, a.task_id, a.fencing_token,
-          (SELECT COUNT(*) FROM wlf_ai_effect_ledger e
-            WHERE e.task_id = a.task_id) AS effect_count
-        FROM wlf_ai_task_attempts a
-        WHERE a.state = 'ACTIVE' AND a.lease_expires_at <= ?
-        ORDER BY a.lease_expires_at ASC
-        LIMIT ?
-      `).bind(recoveredAt, limit).all();
+      const query = await db.prepare(
+        "SELECT attempt.attempt_id, attempt.task_id, attempt.fencing_token, " +
+        "(SELECT COUNT(*) FROM wlf_ai_effect_ledger AS effect " +
+        " WHERE effect.attempt_id = attempt.attempt_id) AS effect_count " +
+        "FROM wlf_ai_task_attempts AS attempt " +
+        "WHERE attempt.state = 'ACTIVE' AND attempt.lease_expires_at <= ? " +
+        "ORDER BY attempt.lease_expires_at ASC LIMIT ?"
+      ).bind(recoveredAt, limit).all();
+      if (!isRecord(query) || !Array.isArray(query.results)) {
+        throw new Error('lease_recovery_query_failed');
+      }
 
       const classifications = [];
-      for (const row of expired ?? []) {
+      for (const row of query.results) {
         const hasEffects = Number(row.effect_count) > 0;
         const state = hasEffects ? 'REVIEW_REQUIRED' : 'ABANDONED';
-        const classification = hasEffects
-          ? 'review_effects_present' : 'recoverable_no_effects';
+        const classification = hasEffects ? 'review_effects_present' : 'recoverable_no_effects';
+        const event = hasEffects ? 'LEASE.REVIEW_REQUIRED' : 'LEASE.ABANDONED';
         try {
-          const results = await runBatch(db, [
-            db.prepare(`
-              UPDATE wlf_ai_task_attempts
-              SET state = ?, finished_at = ?, recovery_classification = ?
-              WHERE attempt_id = ? AND fencing_token = ? AND state = 'ACTIVE'
-            `).bind(state, recoveredAt, classification, row.attempt_id, row.fencing_token),
-            leaseEvent(row.task_id, row.attempt_id, row.fencing_token,
-              hasEffects ? 'LEASE.REVIEW_REQUIRED' : 'LEASE.ABANDONED', recoveredAt),
+          const auditRecord = await commitAudited({
+            taskId: row.task_id,
+            attemptId: row.attempt_id,
+            fencingToken: Number(row.fencing_token),
+            leaseEvent: event,
+            occurredAt: recoveredAt,
+          }, async () => [
+            db.prepare(
+              "UPDATE wlf_ai_task_attempts " +
+              "SET state = ?, finished_at = ?, recovery_classification = ? " +
+              "WHERE attempt_id = ? AND fencing_token = ? AND state = 'ACTIVE' " +
+              "AND lease_expires_at <= ?"
+            ).bind(state, recoveredAt, classification,
+              row.attempt_id, row.fencing_token, recoveredAt),
           ]);
-          if (changesOf(results[0]) !== 1) continue;
           classifications.push(Object.freeze({
             taskId: row.task_id,
             attemptId: row.attempt_id,
             fencingToken: Number(row.fencing_token),
             state,
             classification,
-            // A new claim is always an explicit human/policy decision.
+            taskState: 'BLOCKED',
             automaticRetry: false,
+            auditHash: auditRecord.recordHash,
           }));
         } catch {
-          // Another recovery won the race; the attempt is no longer ACTIVE.
+          // A concurrent recovery or state transition won; no partial event remains.
           continue;
         }
       }

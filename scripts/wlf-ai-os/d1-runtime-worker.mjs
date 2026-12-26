@@ -1,4 +1,5 @@
 import { createD1ApprovalStorage } from '../../wlf-ai-os/d1-approval-storage.mjs';
+import { createD1LeaseStorage } from '../../wlf-ai-os/d1-lease-storage.mjs';
 import { createD1QueueStorage } from '../../wlf-ai-os/d1-queue-storage.mjs';
 import { enqueueTask } from '../../wlf-ai-os/queue.mjs';
 import { inspectD1AuditSnapshot } from '../../wlf-ai-os/d1-audit-reader.mjs';
@@ -11,6 +12,179 @@ function json(data, status = 200) {
     status,
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
+}
+
+
+async function runLeaseIntegrationSmoke(env) {
+  const now = Date.now();
+  const storage = createD1QueueStorage(env.DB);
+  async function seed(suffix) {
+    const queued = await enqueueTask({
+      action: 'collect_public_sources',
+      idempotencyKey: 'runtime:lease:' + suffix,
+      payloadRef: 'wlf://test/lease/' + suffix,
+    }, storage, { now });
+    if (queued.state !== 'QUEUED' || typeof queued.taskId !== 'string') {
+      throw new Error('lease_smoke_task_seed_failed');
+    }
+    return queued.taskId;
+  }
+
+  const successTaskId = await seed('success');
+  const abandonedTaskId = await seed('abandoned');
+  const reviewTaskId = await seed('review');
+  const leases = createD1LeaseStorage(env.DB);
+
+  const successClaim = await leases.claimTask({
+    taskId: successTaskId, leaseMs: 60_000, now: new Date(now + 1_000),
+  });
+  if (!successClaim.claimed) throw new Error('lease_smoke_success_claim_failed');
+
+  const abandonedClaim = await leases.claimTask({
+    taskId: abandonedTaskId, leaseMs: 5_000, now: new Date(now + 2_000),
+  });
+  if (!abandonedClaim.claimed) throw new Error('lease_smoke_abandoned_claim_failed');
+
+  const reviewClaim = await leases.claimTask({
+    taskId: reviewTaskId, leaseMs: 5_000, now: new Date(now + 3_000),
+  });
+  if (!reviewClaim.claimed) throw new Error('lease_smoke_review_claim_failed');
+
+  const reviewEffect = await leases.reserveEffect({
+    attemptId: reviewClaim.attemptId,
+    fencingToken: reviewClaim.fencingToken,
+    effectKey: 'runtime-effect-ambiguous-0001',
+    now: new Date(now + 4_000),
+  });
+  if (!reviewEffect.reserved) throw new Error('lease_smoke_review_effect_reservation_failed');
+
+  const recovered = await leases.recoverExpiredAttempts({
+    now: new Date(now + 8_000),
+    limit: 10,
+  });
+  if (recovered.length !== 2) throw new Error('lease_smoke_recovery_count_mismatch');
+
+  const abandonedAttempt = recovered.find((item) => item.taskId === abandonedTaskId);
+  const reviewAttempt = recovered.find((item) => item.taskId === reviewTaskId);
+  if (abandonedAttempt?.state !== 'ABANDONED'
+    || abandonedAttempt.classification !== 'recoverable_no_effects') {
+    throw new Error('lease_smoke_abandoned_classification_mismatch');
+  }
+  if (reviewAttempt?.state !== 'REVIEW_REQUIRED'
+    || reviewAttempt.classification !== 'review_effects_present') {
+    throw new Error('lease_smoke_review_classification_mismatch');
+  }
+
+  const abandonedReclaim = await leases.claimTask({
+    taskId: abandonedTaskId, leaseMs: 5_000, now: new Date(now + 9_000),
+  });
+  const reviewReclaim = await leases.claimTask({
+    taskId: reviewTaskId, leaseMs: 5_000, now: new Date(now + 9_001),
+  });
+  if (abandonedReclaim.claimed || reviewReclaim.claimed) {
+    throw new Error('lease_smoke_recovery_must_not_requeue');
+  }
+
+  const heartbeat = await leases.heartbeat({
+    attemptId: successClaim.attemptId,
+    fencingToken: successClaim.fencingToken,
+    leaseMs: 60_000,
+    now: new Date(now + 10_000),
+  });
+  if (!heartbeat.renewed) throw new Error('lease_smoke_heartbeat_failed');
+
+  const successEffectKey = 'runtime-effect-success-0001';
+  const reservedSuccess = await leases.reserveEffect({
+    attemptId: successClaim.attemptId,
+    fencingToken: successClaim.fencingToken,
+    effectKey: successEffectKey,
+    now: new Date(now + 20_000),
+  });
+  if (!reservedSuccess.reserved) throw new Error('lease_smoke_success_effect_reservation_failed');
+
+  const resolvedSuccess = await leases.resolveEffect({
+    attemptId: successClaim.attemptId,
+    fencingToken: successClaim.fencingToken,
+    effectKey: successEffectKey,
+    outcome: 'COMMITTED',
+    now: new Date(now + 30_000),
+  });
+  if (!resolvedSuccess.resolved) throw new Error('lease_smoke_success_effect_resolution_failed');
+
+  const finished = await leases.finishAttempt({
+    attemptId: successClaim.attemptId,
+    fencingToken: successClaim.fencingToken,
+    outcome: 'COMPLETED',
+    now: new Date(now + 40_000),
+  });
+  if (!finished.finished) throw new Error('lease_smoke_success_finish_failed');
+
+  const taskRows = await env.DB.prepare(
+    "SELECT task_id, state, recovery_status FROM wlf_ai_tasks WHERE task_id IN (?, ?, ?) ORDER BY task_id"
+  ).bind(successTaskId, abandonedTaskId, reviewTaskId).all();
+  const tasks = taskRows.results ?? [];
+  const taskById = new Map(tasks.map((task) => [task.task_id, task]));
+  const expected = [
+    [successTaskId, 'SUCCEEDED', 'NONE'],
+    [abandonedTaskId, 'BLOCKED', 'RECOVERABLE_NO_EFFECTS'],
+    [reviewTaskId, 'BLOCKED', 'REVIEW_REQUIRED'],
+  ];
+  for (const [taskId, state, recoveryStatus] of expected) {
+    const row = taskById.get(taskId);
+    if (!row || row.state !== state || row.recovery_status !== recoveryStatus) {
+      throw new Error('lease_smoke_task_projection_mismatch');
+    }
+  }
+
+  const mirrorResult = await env.DB.prepare(
+    "SELECT lease.event, lease.audit_event_id, lease.audit_record_hash, audit.protocol, audit.record_hash " +
+    "FROM wlf_ai_lease_events AS lease " +
+    "LEFT JOIN wlf_ai_audit_events_v11 AS audit ON audit.event_id = lease.audit_event_id " +
+    "WHERE lease.task_id IN (?, ?, ?) ORDER BY lease.rowid"
+  ).bind(successTaskId, abandonedTaskId, reviewTaskId).all();
+  const mirrors = mirrorResult.results ?? [];
+  if (mirrors.length !== 10 || mirrors.some((row) =>
+    row.protocol !== 'WLF-AUDIT/1.1'
+    || row.audit_record_hash !== row.record_hash
+    || typeof row.audit_event_id !== 'string')) {
+    throw new Error('lease_smoke_audit_mirror_mismatch');
+  }
+
+  const audit = await inspectD1AuditSnapshot(env.DB);
+  if (!audit.valid) throw new Error('lease_smoke_audit_chain_invalid');
+  const runtime = await inspectD1NeuraleseRuntime(env.DB);
+  if (!runtime.valid) throw new Error('lease_smoke_neuralese_projection_invalid');
+
+  const runtimeById = new Map(runtime.tasks.map((task) => [task.taskId, task]));
+  for (const [taskId, state, recoveryStatus] of expected) {
+    const task = runtimeById.get(taskId);
+    if (!task || task.state !== state || task.recoveryStatus !== recoveryStatus) {
+      throw new Error('lease_smoke_runtime_projection_mismatch');
+    }
+  }
+
+  return {
+    status: 'valid',
+    taskCount: 3,
+    audit: {
+      valid: audit.valid,
+      headHashMatches: audit.headHashMatches,
+      totalRecords: audit.totalRecords,
+      leaseMirrorRecords: mirrors.length,
+      allLeaseMirrorsLinked: true,
+    },
+    completed: { state: taskById.get(successTaskId).state, heartbeat: heartbeat.renewed, effectCommitted: resolvedSuccess.resolved },
+    recovery: {
+      abandoned: abandonedAttempt.state,
+      abandonedTaskState: taskById.get(abandonedTaskId).state,
+      abandonedReclaimBlocked: abandonedReclaim.claimed === false,
+      reviewRequired: reviewAttempt.state,
+      reviewTaskState: taskById.get(reviewTaskId).state,
+      reviewReclaimBlocked: reviewReclaim.claimed === false,
+    },
+    runtime: { valid: runtime.valid, taskCount: runtime.taskCount },
+    executionStarted: false,
+  };
 }
 
 function parseTaskId(url) {
@@ -90,6 +264,18 @@ export default {
       const rawLimit = url.searchParams.get('maxRecords');
       const options = rawLimit === null ? {} : { maxRecords: Number(rawLimit) };
       return json(await inspectD1NeuraleseRuntime(env.DB, options));
+    }
+
+    if (request.method === 'POST' && url.pathname === '/__test/lease-integration-smoke') {
+      try {
+        return json(await runLeaseIntegrationSmoke(env));
+      } catch (error) {
+        return json({
+          status: 'invalid',
+          error: 'lease_integration_smoke_failed',
+          reason: String(error?.message ?? 'unknown').replace(/[\r\n]+/g, ' ').slice(0, 180),
+        }, 500);
+      }
     }
 
     if (request.method === 'GET' && url.pathname === '/__test/task-metadata-immutability') {
