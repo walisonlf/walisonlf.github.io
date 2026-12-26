@@ -840,7 +840,7 @@ test('integração D1 WLF-AUDIT/1.4 + provider contract exige duas revisões e m
     };
     const normalized = await normalizeEvidenceProviderEnvelope(providerEnvelope, {
       allowedProviderIds: ['local-fixture-provider'],
-      verifySignature: async ({ payload, signature }) =>
+      verifySignature: async ({ payload, signature }: { providerId: string; algorithm: string; payload: string; signature: string }) =>
         payload.length > 0 && signature === providerEnvelope.signature,
       clock: () => at(64_000),
     });
