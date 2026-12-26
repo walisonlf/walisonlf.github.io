@@ -1,0 +1,137 @@
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+
+async function source(path) {
+  return readFile(resolve(ROOT, path), 'utf8');
+}
+
+function result(id, passed, detail) {
+  return Object.freeze({ id, passed: Boolean(passed), detail });
+}
+
+function hasOrdered(text, first, second) {
+  const a = text.indexOf(first);
+  const b = text.indexOf(second);
+  return a >= 0 && b > a;
+}
+
+async function main() {
+  const [config, worker, auth, mcp] = await Promise.all([
+    source('wrangler.wlf-ai-os.preview.toml'),
+    source('wlf-ai-os/worker.mjs'),
+    source('wlf-ai-os/auth.mjs'),
+    source('wlf-ai-os/mcp-server.mjs'),
+  ]);
+
+  const toolNames = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)]
+    .map((match) => match[1]);
+  const expectedTools = [
+    'wlf_neuralese_list_tasks',
+    'wlf_neuralese_submit',
+    'wlf_neuralese_validate',
+  ];
+
+  const authCall = 'resolveOwnerPrincipal(ctx?.access, env?.WLF_OWNER_EMAIL)';
+  const hostGuard = 'const hosts = configuredHosts(env?.WLF_AI_OS_MCP_ALLOWED_HOSTS)';
+  const hostCheck = "if (hosts.length === 0)";
+  const checks = [
+    result(
+      'preview_worker_identity',
+      /name\s*=\s*"wlf-ai-os-admin-preview"/.test(config),
+      'Nome do Worker isolado.',
+    ),
+    result(
+      'preview_entrypoint',
+      /main\s*=\s*"wlf-ai-os\/worker\.mjs"/.test(config),
+      'Entrypoint aponta exclusivamente ao Worker administrativo.',
+    ),
+    result(
+      'workers_dev_only',
+      /workers_dev\s*=\s*true/.test(config)
+        && !/custom_domain\s*=|\broutes?\s*=|\[\[routes\]\]/.test(config),
+      'Somente workers.dev; sem domínio personalizado ou rotas.',
+    ),
+    result(
+      'no_remote_bindings_or_credentials',
+      !/\[\[d1_databases\]\]|\[ai\]|\baccount_id\s*=|\b(?:WLF_OWNER_EMAIL|WLF_AI_OS_MCP_ALLOWED_HOSTS)\s*=/.test(config),
+      'Sem D1, binding de IA, account id ou secrets no TOML.',
+    ),
+    result(
+      'owner_authentication_before_routing',
+      hasOrdered(worker, authCall, 'const url = new URL(request.url)')
+        && worker.includes('if (!principal) return unauthorized();'),
+      'Cloudflare Access e principal owner são verificados antes da seleção de rotas.',
+    ),
+    result(
+      'mcp_requires_owner_principal',
+      mcp.includes("if (principal?.actor !== 'owner')")
+        && hasOrdered(mcp, "if (principal?.actor !== 'owner')", hostGuard),
+      'O handler MCP exige o principal owner verificado pelo Worker.',
+    ),
+    result(
+      'mcp_host_and_origin_allowlist',
+      mcp.includes(hostGuard)
+        && mcp.includes(hostCheck)
+        && mcp.includes('hostHeaderValidationResponse(request, hosts)')
+        && mcp.includes('originValidationResponse(request, hosts)'),
+      'Host e Origin precisam corresponder à allowlist; ausência da allowlist falha fechado.',
+    ),
+    result(
+      'only_expected_mcp_tools',
+      toolNames.length === expectedTools.length
+        && [...toolNames].sort().every((name, index) => name === [...expectedTools].sort()[index]),
+      'Catálogo contém somente validate, submit e list_tasks.',
+    ),
+    result(
+      'no_approval_or_executor_tool',
+      !toolNames.some((name) => /approve|execute|publish|send|payment|invoice/i.test(name)),
+      'Nenhuma ferramenta MCP aprova, executa ou produz efeitos externos.',
+    ),
+    result(
+      'database_missing_fails_closed',
+      worker.includes('if (!env?.DB) return databaseNotProvisioned();')
+        && mcp.includes('inspectTaskStore(env?.DB)'),
+      'Fila e aprovação exigem D1; sem binding, submissão/listagem ficam indisponíveis.',
+    ),
+    result(
+      'external_actions_disabled',
+      worker.includes('externalActionsEnabled: false')
+        && mcp.includes('executionStarted: false'),
+      'Ações externas e execução permanecem desativadas.',
+    ),
+    result(
+      'owner_identity_server_side_only',
+      auth.includes('access.getIdentity()')
+        && auth.includes('authenticatedEmail !== expectedEmail')
+        && !/localStorage|sessionStorage|document\.cookie/.test(worker + mcp),
+      'A identidade é resolvida no servidor; não há credenciais de browser.',
+    ),
+  ];
+
+  const failed = checks.filter((check) => !check.passed);
+  const report = {
+    protocol: 'WLF-PREVIEW-PREFLIGHT/1',
+    status: failed.length === 0 ? 'ready_for_manual_access_setup' : 'blocked',
+    passed: checks.length - failed.length,
+    failed: failed.length,
+    checks,
+    remoteVerification: {
+      performed: false,
+      access: 'not_verified',
+      d1: 'not_connected',
+      workerDeployment: 'not_performed',
+    },
+    deploymentStarted: false,
+  };
+
+  process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+  if (failed.length > 0) process.exitCode = 1;
+}
+
+main().catch((error) => {
+  process.stderr.write('WLF preview preflight failed: ' + error.message + '\n');
+  process.exitCode = 1;
+});
