@@ -40,7 +40,7 @@ test('capability contract: every agent has explicit tool allowlist, denylist and
 test('capability contract: all per-agent quotas are finite, concurrency is one, paid and external budgets are zero', () => {
   for (const contract of Object.values(AGENT_CAPABILITY_CONTRACTS)) {
     for (const value of Object.values(contract.limits)) {
-      assert.ok(Number.isSafeInteger(value) && value > 0);
+      assert.ok(typeof value === 'number' && Number.isSafeInteger(value) && value > 0);
     }
     assert.equal(contract.limits.concurrency, 1);
     assert.equal(contract.externalRequestsPerMinute, 0);
