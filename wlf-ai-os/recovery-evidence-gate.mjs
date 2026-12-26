@@ -63,6 +63,27 @@ export async function evaluateRecoveryEvidenceGate({
     return blocked('NO_EFFECT_RECORDS', { reasonCode: 'no_effect_records_to_verify' });
   }
 
+  // Reject evidence that does not map to exactly one dossier effect. Orphan
+  // evidence must not be silently ignored while the remaining effects pass.
+  for (const item of evidence) {
+    if (!isRecord(item)) {
+      return blocked('EVIDENCE_NOT_VERIFIED', {
+        effectCount: dossier.effects.length, rejectedEvidenceCount: 1,
+        reasonCode: 'malformed_or_unmatched_evidence_record',
+      });
+    }
+    const matchingEffects = dossier.effects.filter((effect) => isRecord(effect)
+      && item.effectKeyHash === effect.effectKeyHash
+      && item.attemptId === effect.attemptId
+      && item.fencingToken === effect.fencingToken);
+    if (matchingEffects.length !== 1) {
+      return blocked('EVIDENCE_NOT_VERIFIED', {
+        effectCount: dossier.effects.length, rejectedEvidenceCount: 1,
+        reasonCode: 'evidence_does_not_map_to_exactly_one_effect',
+      });
+    }
+  }
+
   const seen = new Set();
   const outcomes = [];
   for (const effect of dossier.effects) {
@@ -130,6 +151,7 @@ export async function evaluateRecoveryEvidenceGate({
       continue;
     }
     const subjectMatches = isRecord(verification?.subject)
+      && Object.keys(verification.subject).length === Object.keys(subject).length
       && Object.keys(subject).every((field) => verification.subject[field] === subject[field]);
     if (verification?.verified !== true || !subjectMatches) {
       outcomes.push({ status: 'EVIDENCE_NOT_VERIFIED' });
