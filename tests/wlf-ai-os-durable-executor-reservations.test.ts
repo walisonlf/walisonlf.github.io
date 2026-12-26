@@ -275,23 +275,26 @@ test('real SQLite: concurrent reservations enforce cross-task concurrency=1', as
   sqlite.close();
 });
 
-test('real SQLite: approval nonce is bound, single-use and replay is denied', async () => {
+test('real SQLite: Access-bound approval nonce is single-use and replay is denied', async () => {
   const { sqlite, db } = realSqliteD1();
   const now = 1_800_000_000_000;
   const lease = seedLease(sqlite, now);
-  const store = createD1ExecutorReservationStore(db);
-  const nonce = 'synthetic-approval-nonce-' + randomUUID();
-  const base = reservationInput({ ...lease, risk: 'R2', now, approvalNonce: nonce });
-  await store.issueApprovalNonce({
-    ownerVerified: true, ownerPrincipalHash: base.ownerPrincipalHash, payloadHash: base.payloadHash,
-    agentId: base.agentId, action: base.action, resource: base.resource, environment: base.environment,
-    nonce, now, expiresAt: now + 30_000,
+  const auth = await ownerAuth(now);
+  const store = createD1ExecutorReservationStore(db, { ownerAccess: auth.ownerAccess, clock: auth.clock });
+  const base = reservationInput({ ...lease, risk: 'R2', now });
+  const issued = await store.issueApprovalNonce({
+    accessToken: auth.accessToken, payloadHash: base.payloadHash,
+    agentId: base.agentId, action: base.action, resource: base.resource,
+    environment: base.environment, ttlMs: 30_000,
   });
+  base.ownerPrincipalHash = issued.ownerPrincipalHash;
+  base.approvalNonce = issued.nonce;
   const accepted = await store.reserve(base);
   assert.equal(accepted.nonceConsumed, true);
   const secondLease = seedLease(sqlite, now);
   await assert.rejects(store.reserve(reservationInput({
-    ...secondLease, risk: 'R2', approvalNonce: nonce, now,
+    ...secondLease, risk: 'R2', ownerPrincipalHash: issued.ownerPrincipalHash,
+    approvalNonce: issued.nonce, now,
   })), /executor_reservation_denied/);
   sqlite.close();
 });
@@ -306,14 +309,16 @@ test('real SQLite: expired approval, owner mismatch and payload mismatch fail cl
     const { sqlite, db } = realSqliteD1();
     const now = 1_800_000_000_000;
     const lease = seedLease(sqlite, now);
-    const store = createD1ExecutorReservationStore(db);
-    const nonce = 'synthetic-' + scenario.name + '-' + randomUUID();
-    const base = reservationInput({ ...lease, risk: 'R2', approvalNonce: nonce, now });
-    await store.issueApprovalNonce({
-      ownerVerified: true, ownerPrincipalHash: base.ownerPrincipalHash, payloadHash: base.payloadHash,
-      agentId: base.agentId, action: base.action, resource: base.resource, environment: base.environment,
-      nonce, now, expiresAt: now + 30_000,
+    const auth = await ownerAuth(now);
+    const store = createD1ExecutorReservationStore(db, { ownerAccess: auth.ownerAccess, clock: auth.clock });
+    const base = reservationInput({ ...lease, risk: 'R2', now });
+    const issued = await store.issueApprovalNonce({
+      accessToken: auth.accessToken, payloadHash: base.payloadHash,
+      agentId: base.agentId, action: base.action, resource: base.resource,
+      environment: base.environment, ttlMs: 30_000,
     });
+    base.ownerPrincipalHash = issued.ownerPrincipalHash;
+    base.approvalNonce = issued.nonce;
     await assert.rejects(store.reserve(scenario.mutate(base)), /executor_reservation_denied/);
     sqlite.close();
   }
@@ -333,32 +338,22 @@ test('real SQLite: stale fencing token and per-minute quota are denied', async (
   sqlite.close();
 });
 
-test('real SQLite: a failed batch rolls back reservation and nonce consumption', async () => {
+test('real SQLite: a failed batch rolls back reservation and Access-bound nonce consumption', async () => {
   const { sqlite, db } = realSqliteD1();
   const now = 1_800_000_000_000;
   const lease = seedLease(sqlite, now);
-  const store = createD1ExecutorReservationStore(db);
-  const nonce = 'synthetic-rollback-' + randomUUID();
-  const base = reservationInput({ ...lease, risk: 'R2', approvalNonce: nonce, now });
-  await store.issueApprovalNonce({
-    ownerVerified: true, ownerPrincipalHash: base.ownerPrincipalHash, payloadHash: base.payloadHash,
-    agentId: base.agentId, action: base.action, resource: base.resource, environment: base.environment,
-    nonce, now, expiresAt: now + 30_000,
+  const auth = await ownerAuth(now);
+  const store = createD1ExecutorReservationStore(db, { ownerAccess: auth.ownerAccess, clock: auth.clock });
+  const base = reservationInput({ ...lease, risk: 'R2', now });
+  const issued = await store.issueApprovalNonce({
+    accessToken: auth.accessToken, payloadHash: base.payloadHash,
+    agentId: base.agentId, action: base.action, resource: base.resource,
+    environment: base.environment, ttlMs: 30_000,
   });
-  const prepared = db.prepare('INSERT INTO wlf_ai_executor_reservations ' +
-    '(reservation_id,task_id,attempt_id,fencing_token,agent_id,action,tool,resource,operation,risk,environment,payload_hash,owner_principal_hash,nonce_hash,max_calls_per_minute,max_calls_per_task,max_concurrency,created_at_ms,expires_at_ms,state) ' +
-    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'ACTIVE')").bind(
-      base.reservationId, base.taskId, base.attemptId, base.fencingToken, base.agentId, base.action,
-      base.tool, base.resource, base.operation, base.risk, base.environment, base.payloadHash,
-      base.ownerPrincipalHash, await (async () => {
-        // The store hashes approval nonces internally; derive the same SHA-256 digest.
-        const bytes = new TextEncoder().encode(nonce);
-        const digest = await crypto.subtle.digest('SHA-256', bytes);
-        return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-      })(),
-      base.maxCallsPerMinute, base.maxCallsPerTask, base.maxConcurrency, base.now, base.now + base.leaseMs,
-    );
-  await assert.rejects(db.batch([prepared, db.prepare('INSERT INTO table_that_does_not_exist VALUES (1)')]), /no such table/);
+  base.ownerPrincipalHash = issued.ownerPrincipalHash;
+  base.approvalNonce = issued.nonce;
+  const prepared = await store.prepareReservation(base);
+  await assert.rejects(db.batch([prepared.statement, db.prepare('INSERT INTO table_that_does_not_exist VALUES (1)')]), /no such table/);
   assert.equal((sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_reservations').get() as { n: number }).n, 0);
   assert.equal((sqlite.prepare('SELECT consumed_at_ms FROM wlf_ai_executor_approval_nonces').get() as { consumed_at_ms: number | null }).consumed_at_ms, null);
   sqlite.close();
