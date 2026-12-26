@@ -267,3 +267,99 @@ test('token de fencing nunca é reutilizado, mesmo após expiração repetida', 
   }
   assert.deepEqual(tokens, [1, 2, 3]);
 });
+
+
+test('heartbeat sem alteração não deixa evento órfão nem duplica transição', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const leases = createD1LeaseStorage(db);
+  const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
+  const first = await leases.heartbeat({
+    attemptId: claim.attemptId, fencingToken: 1, leaseMs: 60_000, now: at(30_000),
+  });
+  assert.equal(first.renewed, true);
+  const before = Number((sqlite.prepare(
+    'SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE attempt_id = ?',
+  ).get(claim.attemptId) as { n: number }).n);
+  const duplicate = await leases.heartbeat({
+    attemptId: claim.attemptId, fencingToken: 1, leaseMs: 60_000, now: at(30_000),
+  });
+  assert.equal(duplicate.renewed, false);
+  const after = Number((sqlite.prepare(
+    'SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE attempt_id = ?',
+  ).get(claim.attemptId) as { n: number }).n);
+  assert.equal(after, before);
+});
+
+test('resolução repetida de efeito não cria evento sem transição', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const leases = createD1LeaseStorage(db);
+  const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
+  assert.equal((await leases.reserveEffect({
+    attemptId: claim.attemptId, fencingToken: 1, effectKey: 'effect-repeat-001', now: at(1_000),
+  })).reserved, true);
+  assert.equal((await leases.resolveEffect({
+    attemptId: claim.attemptId, fencingToken: 1, effectKey: 'effect-repeat-001',
+    outcome: 'UNKNOWN', now: at(2_000),
+  })).resolved, true);
+  const before = Number((sqlite.prepare(
+    'SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE attempt_id = ?',
+  ).get(claim.attemptId) as { n: number }).n);
+  const again = await leases.resolveEffect({
+    attemptId: claim.attemptId, fencingToken: 1, effectKey: 'effect-repeat-001',
+    outcome: 'COMMITTED', now: at(3_000),
+  });
+  assert.equal(again.resolved, false);
+  const after = Number((sqlite.prepare(
+    'SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE attempt_id = ?',
+  ).get(claim.attemptId) as { n: number }).n);
+  assert.equal(after, before);
+});
+
+test('recuperação concorrente emite exatamente uma transição e um evento', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const leases = createD1LeaseStorage(db);
+  const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
+  const [one, two] = await Promise.all([
+    leases.recoverExpiredAttempts({ now: at(61_000) }),
+    leases.recoverExpiredAttempts({ now: at(61_000) }),
+  ]);
+  assert.equal(one.length + two.length, 1);
+  const attempt = sqlite.prepare(
+    'SELECT state FROM wlf_ai_task_attempts WHERE attempt_id = ?',
+  ).get(claim.attemptId) as { state: string };
+  assert.equal(attempt.state, 'ABANDONED');
+  const event = sqlite.prepare(
+    "SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE attempt_id = ? AND event = 'LEASE.ABANDONED'",
+  ).get(claim.attemptId) as { n: number };
+  assert.equal(event.n, 1);
+});
+
+test('trigger rejeita evento terminal forjado para tentativa ainda ACTIVE', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const leases = createD1LeaseStorage(db);
+  const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
+  assert.throws(() => sqlite.prepare(`
+    INSERT INTO wlf_ai_lease_events (
+      event_id, task_id, attempt_id, fencing_token, event, effect_key, occurred_at
+    ) VALUES (?, ?, ?, ?, 'LEASE.COMPLETED', NULL, ?)
+  `).run('22222222-2222-4222-8222-222222222222', taskId, claim.attemptId, 1, at(5_000).toISOString()),
+  /not_corresponding_to_transition/);
+});
+
+test('trigger rejeita evento de efeito sem registro correspondente no ledger', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const leases = createD1LeaseStorage(db);
+  const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
+  assert.throws(() => sqlite.prepare(`
+    INSERT INTO wlf_ai_lease_events (
+      event_id, task_id, attempt_id, fencing_token, event, effect_key, occurred_at
+    ) VALUES (?, ?, ?, ?, 'EFFECT.COMMITTED', ?, ?)
+  `).run('33333333-3333-4333-8333-333333333333', taskId, claim.attemptId, 1,
+    'effect-does-not-exist-001', at(5_000).toISOString()),
+  /not_corresponding_to_transition/);
+});

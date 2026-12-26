@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS wlf_ai_effect_ledger (
   resolved_at TEXT,
   CHECK (
     (state = 'RESERVED' AND resolved_at IS NULL)
-    OR (state <> 'RESERVED' AND resolved_at IS NOT NULL)
+    OR (state <> 'RESERVED' AND resolved_at IS NOT NULL AND resolved_at >= reserved_at)
   )
 );
 
@@ -221,7 +221,11 @@ CREATE TABLE IF NOT EXISTS wlf_ai_task_results (
   reason_code TEXT NOT NULL CHECK (reason_code IN (
     'execution_succeeded', 'execution_failed'
   )),
-  recorded_at TEXT NOT NULL
+  recorded_at TEXT NOT NULL,
+  CHECK (
+    (outcome = 'SUCCEEDED' AND reason_code = 'execution_succeeded')
+    OR (outcome = 'FAILED' AND reason_code = 'execution_failed')
+  )
 );
 
 CREATE TRIGGER IF NOT EXISTS wlf_ai_result_guard
@@ -258,6 +262,9 @@ BEGIN
 END;
 
 -- Append-only lease transition log (operational audit for this phase).
+-- Append-only operational lease log. Each event must correspond to
+-- the persisted state of its attempt/effect. The unique transition index
+-- prevents a no-op operation from appending a duplicate timestamped event.
 CREATE TABLE IF NOT EXISTS wlf_ai_lease_events (
   event_id TEXT PRIMARY KEY NOT NULL,
   task_id TEXT NOT NULL REFERENCES wlf_ai_tasks(task_id),
@@ -268,23 +275,126 @@ CREATE TABLE IF NOT EXISTS wlf_ai_lease_events (
     'LEASE.REVIEW_REQUIRED', 'LEASE.COMPLETED', 'LEASE.FAILED',
     'EFFECT.RESERVED', 'EFFECT.COMMITTED', 'EFFECT.UNKNOWN'
   )),
-  occurred_at TEXT NOT NULL
+  effect_key TEXT REFERENCES wlf_ai_effect_ledger(effect_key),
+  occurred_at TEXT NOT NULL,
+  CHECK (
+    (event IN ('EFFECT.RESERVED', 'EFFECT.COMMITTED', 'EFFECT.UNKNOWN')
+      AND effect_key IS NOT NULL)
+    OR (event NOT IN ('EFFECT.RESERVED', 'EFFECT.COMMITTED', 'EFFECT.UNKNOWN')
+      AND effect_key IS NULL)
+  )
 );
 
 CREATE INDEX IF NOT EXISTS idx_wlf_ai_lease_events_task
   ON wlf_ai_lease_events (task_id, occurred_at);
 
+CREATE UNIQUE INDEX IF NOT EXISTS idx_wlf_ai_lease_events_unique_transition
+  ON wlf_ai_lease_events (attempt_id, event, occurred_at);
+
+-- The event is accepted only if the corresponding transition is already
+-- reflected by the attempt or effect row. Because the adapter writes the
+-- transition first and this event second in one D1 batch, a failed/no-op
+-- transition causes this trigger to abort the entire batch.
 CREATE TRIGGER IF NOT EXISTS wlf_ai_lease_event_guard
 BEFORE INSERT ON wlf_ai_lease_events
 FOR EACH ROW
-WHEN NOT EXISTS (
-  SELECT 1 FROM wlf_ai_task_attempts
-  WHERE attempt_id = NEW.attempt_id
-    AND task_id = NEW.task_id
-    AND fencing_token = NEW.fencing_token
+WHEN NOT (
+  EXISTS (
+    SELECT 1 FROM wlf_ai_task_attempts a
+    WHERE a.attempt_id = NEW.attempt_id
+      AND a.task_id = NEW.task_id
+      AND a.fencing_token = NEW.fencing_token
+  )
+  AND (
+    (NEW.event = 'LEASE.CLAIMED' AND EXISTS (
+      SELECT 1 FROM wlf_ai_task_attempts a
+      WHERE a.attempt_id = NEW.attempt_id AND a.task_id = NEW.task_id
+        AND a.fencing_token = NEW.fencing_token AND a.state = 'ACTIVE'
+        AND a.claimed_at = NEW.occurred_at
+    ))
+    OR (NEW.event = 'LEASE.HEARTBEAT' AND EXISTS (
+      SELECT 1 FROM wlf_ai_task_attempts a
+      WHERE a.attempt_id = NEW.attempt_id AND a.task_id = NEW.task_id
+        AND a.fencing_token = NEW.fencing_token AND a.state = 'ACTIVE'
+        AND a.heartbeat_at = NEW.occurred_at
+        AND a.heartbeat_at > a.claimed_at
+        AND a.lease_expires_at > NEW.occurred_at
+    ))
+    OR (NEW.event = 'LEASE.ABANDONED' AND EXISTS (
+      SELECT 1 FROM wlf_ai_task_attempts a
+      WHERE a.attempt_id = NEW.attempt_id AND a.task_id = NEW.task_id
+        AND a.fencing_token = NEW.fencing_token AND a.state = 'ABANDONED'
+        AND a.finished_at = NEW.occurred_at
+        AND a.recovery_classification = 'recoverable_no_effects'
+        AND NOT EXISTS (
+          SELECT 1 FROM wlf_ai_effect_ledger e WHERE e.task_id = NEW.task_id
+        )
+    ))
+    OR (NEW.event = 'LEASE.REVIEW_REQUIRED' AND EXISTS (
+      SELECT 1 FROM wlf_ai_task_attempts a
+      WHERE a.attempt_id = NEW.attempt_id AND a.task_id = NEW.task_id
+        AND a.fencing_token = NEW.fencing_token AND a.state = 'REVIEW_REQUIRED'
+        AND a.finished_at = NEW.occurred_at
+        AND a.recovery_classification IN ('review_effects_present', 'review_ambiguous')
+        AND (a.recovery_classification = 'review_ambiguous' OR EXISTS (
+          SELECT 1 FROM wlf_ai_effect_ledger e WHERE e.task_id = NEW.task_id
+        ))
+    ))
+    OR (NEW.event = 'LEASE.COMPLETED' AND EXISTS (
+      SELECT 1 FROM wlf_ai_task_attempts a
+      JOIN wlf_ai_task_results r ON r.attempt_id = a.attempt_id
+        AND r.task_id = a.task_id AND r.fencing_token = a.fencing_token
+      WHERE a.attempt_id = NEW.attempt_id AND a.task_id = NEW.task_id
+        AND a.fencing_token = NEW.fencing_token AND a.state = 'COMPLETED'
+        AND a.finished_at = NEW.occurred_at
+        AND r.outcome = 'SUCCEEDED' AND r.recorded_at = NEW.occurred_at
+    ))
+    OR (NEW.event = 'LEASE.FAILED' AND EXISTS (
+      SELECT 1 FROM wlf_ai_task_attempts a
+      JOIN wlf_ai_task_results r ON r.attempt_id = a.attempt_id
+        AND r.task_id = a.task_id AND r.fencing_token = a.fencing_token
+      WHERE a.attempt_id = NEW.attempt_id AND a.task_id = NEW.task_id
+        AND a.fencing_token = NEW.fencing_token AND a.state = 'FAILED'
+        AND a.finished_at = NEW.occurred_at
+        AND r.outcome = 'FAILED' AND r.recorded_at = NEW.occurred_at
+    ))
+    OR (NEW.event = 'EFFECT.RESERVED' AND EXISTS (
+      SELECT 1 FROM wlf_ai_effect_ledger e
+      JOIN wlf_ai_task_attempts a ON a.attempt_id = e.attempt_id
+        AND a.task_id = e.task_id AND a.fencing_token = e.fencing_token
+      WHERE e.effect_key = NEW.effect_key AND e.task_id = NEW.task_id
+        AND e.attempt_id = NEW.attempt_id AND e.fencing_token = NEW.fencing_token
+        AND e.state = 'RESERVED' AND e.reserved_at = NEW.occurred_at
+        AND a.state = 'ACTIVE'
+    ))
+    OR (NEW.event = 'EFFECT.COMMITTED' AND EXISTS (
+      SELECT 1 FROM wlf_ai_effect_ledger e
+      JOIN wlf_ai_task_attempts a ON a.attempt_id = e.attempt_id
+        AND a.task_id = e.task_id AND a.fencing_token = e.fencing_token
+      WHERE e.effect_key = NEW.effect_key AND e.task_id = NEW.task_id
+        AND e.attempt_id = NEW.attempt_id AND e.fencing_token = NEW.fencing_token
+        AND e.state = 'COMMITTED' AND e.resolved_at = NEW.occurred_at
+        AND a.state = 'ACTIVE'
+    ))
+    OR (NEW.event = 'EFFECT.UNKNOWN' AND EXISTS (
+      SELECT 1 FROM wlf_ai_effect_ledger e
+      JOIN wlf_ai_task_attempts a ON a.attempt_id = e.attempt_id
+        AND a.task_id = e.task_id AND a.fencing_token = e.fencing_token
+      WHERE e.effect_key = NEW.effect_key AND e.task_id = NEW.task_id
+        AND e.attempt_id = NEW.attempt_id AND e.fencing_token = NEW.fencing_token
+        AND e.state = 'UNKNOWN' AND e.resolved_at = NEW.occurred_at
+        AND a.state = 'ACTIVE'
+    ))
+  )
+  AND NOT EXISTS (
+    SELECT 1 FROM wlf_ai_lease_events prior
+    WHERE prior.attempt_id = NEW.attempt_id
+      AND prior.event = NEW.event
+      AND prior.occurred_at = NEW.occurred_at
+  )
 )
 BEGIN
-  SELECT RAISE(ABORT, 'wlf_lease_event_not_authorized');
+  SELECT RAISE(ABORT, 'wlf_lease_event_not_corresponding_to_transition');
 END;
 
 CREATE TRIGGER IF NOT EXISTS wlf_ai_lease_event_no_update

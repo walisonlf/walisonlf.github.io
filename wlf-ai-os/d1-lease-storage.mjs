@@ -73,12 +73,12 @@ export function createD1LeaseStorage(db, { cryptoApi = globalThis.crypto } = {})
     throw new TypeError('web_crypto_unavailable');
   }
 
-  function leaseEvent(taskId, attemptId, fencingToken, event, occurredAt) {
+  function leaseEvent(taskId, attemptId, fencingToken, event, occurredAt, effectKey = null) {
     return db.prepare(`
       INSERT INTO wlf_ai_lease_events (
-        event_id, task_id, attempt_id, fencing_token, event, occurred_at
-      ) VALUES (?, ?, ?, ?, ?, ?)
-    `).bind(cryptoApi.randomUUID(), taskId, attemptId, fencingToken, event, occurredAt);
+        event_id, task_id, attempt_id, fencing_token, event, effect_key, occurred_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).bind(cryptoApi.randomUUID(), taskId, attemptId, fencingToken, event, effectKey, occurredAt);
   }
 
   return Object.freeze({
@@ -171,7 +171,7 @@ export function createD1LeaseStorage(db, { cryptoApi = globalThis.crypto } = {})
               effect_key, task_id, attempt_id, fencing_token, state, reserved_at
             ) VALUES (?, ?, ?, ?, 'RESERVED', ?)
           `).bind(effectKey, attempt.task_id, attemptId, fencingToken, reservedAt),
-          leaseEvent(attempt.task_id, attemptId, fencingToken, 'EFFECT.RESERVED', reservedAt),
+          leaseEvent(attempt.task_id, attemptId, fencingToken, 'EFFECT.RESERVED', reservedAt, effectKey),
         ]);
       } catch {
         return Object.freeze({ reserved: false, reason: 'effect_duplicate_or_lease_not_current' });
@@ -200,7 +200,7 @@ export function createD1LeaseStorage(db, { cryptoApi = globalThis.crypto } = {})
               AND state = 'RESERVED'
           `).bind(outcome, resolvedAt, effectKey, attemptId, fencingToken),
           leaseEvent(attempt.task_id, attemptId, fencingToken,
-            outcome === 'COMMITTED' ? 'EFFECT.COMMITTED' : 'EFFECT.UNKNOWN', resolvedAt),
+            outcome === 'COMMITTED' ? 'EFFECT.COMMITTED' : 'EFFECT.UNKNOWN', resolvedAt, effectKey),
         ]);
         if (changesOf(results[0]) !== 1) throw new Error('resolve_not_applied');
       } catch {
