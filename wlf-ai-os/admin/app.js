@@ -148,10 +148,19 @@ async function loadHealth() {
       setHealthValue('health-audit', d1?.auditValid === false ? 'Não validada · falha fechada' : 'Não verificada', 'unknown');
     }
     const boundary = runtime?.approvalBoundary;
-    setHealthValue('health-approvals',
-      boundary?.state === 'prepared_not_routed' && boundary.nonceIssueEnabled === false
-        && boundary.nonceConsumeEnabled === false && boundary.sensitiveHandlersEnabled === false
-        ? 'R2/R3 preparadas · endpoint desativado' : 'Fronteira R2/R3 não verificada', 'unknown');
+    const boundarySafe = boundary?.protocol === 'WLF-OWNER-APPROVAL/1'
+      && boundary.state === 'prepared_not_routed'
+      && boundary.nonceIssueEnabled === false && boundary.nonceConsumeEnabled === false
+      && boundary.sensitiveHandlersEnabled === false && boundary.endpointExposed === false
+      && boundary.humanOwnerRequired === true && boundary.agentSelfApprovalAllowed === false
+      && boundary.accessBoundNonce === true && boundary.payloadHashBound === true;
+    setHealthValue('health-approvals', boundarySafe
+      ? 'Preparada · nonce e handlers OFF' : 'Fronteira R2/R3 não verificada', 'unknown');
+    setHealthValue('health-approval-atomicity', boundarySafe
+      && boundary.atomicConsumeWithLeaseAudit === false
+      ? 'Pendente · não habilitada' : 'Não verificada', 'unknown');
+    setHealthValue('health-agent-approval', boundarySafe
+      ? 'Bloqueada · somente Walison aprova' : 'Não verificada', 'unknown');
 
     summary.textContent = d1?.state === 'connected_audited'
       ? 'D1 de preview verificado em leitura: migrations, tabelas de reserva e cadeia de auditoria. Nenhuma execução ou gravação foi iniciada.'
