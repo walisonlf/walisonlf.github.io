@@ -27,10 +27,10 @@ O TOML de preview prepara o cron e as duas flags de capacidade, mas mantém:
 ```toml
 WLF_AI_OS_ROUTINES_ENABLED = "true"
 WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED = "true"
-WLF_AI_OS_ROUTINES_KILL_SWITCH = "true"
+# WLF_AI_OS_ROUTINES_KILL_SWITCH não é versionado; ausente = bloqueado (ON)
 ```
 
-O executor só inicia quando as três flags estão coerentes e o kill switch passa explicitamente para `false`. Ausência de qualquer flag, binding D1 ou schema faz o executor falhar fechado. Não existe endpoint HTTP para disparar rotinas manualmente; apenas o evento Cron horário as inicia.
+O executor só inicia quando as duas flags de capacidade estão `true` e o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` existe com valor `false`. Secret ausente ou valor `true` mantém o kill switch ativo; binding D1 ou schema ausente também falha fechado. O segredo fica fora do TOML para que o próximo build não sobrescreva a decisão manual. Não existe endpoint HTTP para disparar rotinas manualmente; apenas o evento Cron horário as inicia.
 
 ## Ativação autenticada — depois do deploy e da migration 0019
 
@@ -38,12 +38,12 @@ O executor só inicia quando as três flags estão coerentes e o kill switch pas
 2. Abra **Workers & Pages** → **wlf-ai-os-admin-preview** → **Settings** → **Variables and Secrets**.
 3. Confirme que o D1 binding `DB` aponta para `wlf-ai-os-preview` e que Cloudflare Access continua protegendo o Worker.
 4. Abra o D1 **wlf-ai-os-preview** → **Console**. Aplique o conteúdo integral de `migrations/0019_wlf_ai_os_internal_routine_ledger.sql`. Faça isso somente depois de confirmar que as migrations 0001–0018 já estão aplicadas. Não reaplique as migrations anteriores.
-5. Volte ao Worker → **Settings** → **Variables and Secrets** → **Edit**. Altere somente `WLF_AI_OS_ROUTINES_KILL_SWITCH` de `true` para `false`. Mantenha `WLF_AI_OS_ROUTINES_ENABLED=true` e `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED=true`.
+5. Volte ao Worker → **Settings** → **Variables and Secrets** → **Add** → **Secret**. Crie `WLF_AI_OS_ROUTINES_KILL_SWITCH` com valor `false`. Mantenha `WLF_AI_OS_ROUTINES_ENABLED=true` e `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED=true`. Não grave esse segredo no repositório.
 6. Salve e faça o deploy da nova configuração, se o painel solicitar.
 7. Com a sessão Cloudflare Access do proprietário, abra `https://wlf-ai-os-admin-preview.<seu-subdominio>.workers.dev/api/health` e confirme `runtime.internalRoutines.enabled=true` e `killSwitch="OFF"`.
 8. Consulte `/api/routines` para verificar `ledger.valid=true`, a cadeia de hashes e os registros R0/R1. A primeira execução ocorre no próximo disparo horário do cron.
 
-**Desligamento imediato:** no mesmo painel, retorne `WLF_AI_OS_ROUTINES_KILL_SWITCH` para `true` e publique a configuração. Não altere as flags de nonce, MCP, handlers sensíveis ou executor R2/R3.
+**Desligamento imediato:** no mesmo painel, edite o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` para `true` e salve/publica a nova versão. Não altere as flags de nonce, MCP, handlers sensíveis ou executor R2/R3.
 
 ## Verificações
 
