@@ -26,6 +26,31 @@ testCase('public operations page explicitly remains informational and unauthenti
   assert.match(page, /Painel privado/i);
 });
 
+testCase('public operations page never links or embeds the private admin Worker', async () => {
+  const page = await read('../src/pages/gestao-wlf.astro');
+  const layout = await read('../src/layouts/BaseLayout.astro');
+  const navigation = await read('../src/config/navegacao.ts');
+  const publicSources = [page, layout, navigation].join('\n');
+
+  for (const forbidden of [
+    'wlf-ai-os-admin',
+    'wlf-ai-os-admin-preview',
+    '/api/session',
+    '/api/agents',
+    '/api/tasks',
+    '/mcp',
+  ]) {
+    assert.equal(
+      publicSources.includes(forbidden),
+      false,
+      `Public source must not reference private admin surface: ${forbidden}`,
+    );
+  }
+
+  assert.match(page, /sem autenticação/i);
+  assert.match(page, /Painel privado/i);
+});
+
 testCase('private admin architecture keeps sensitive operational data outside the public site', async () => {
   const architecture = await read('../docs/wlf-site-integration-architecture.md');
 
