@@ -1,4 +1,4 @@
--- ADR 0033: durable idempotency records commit atomically with receipt consumption and registry mutation.
+-- ADR 0034: durable idempotency records commit atomically with receipt consumption and registry mutation.
 CREATE TABLE IF NOT EXISTS wlf_ai_registry_mutation_idempotency (
  idempotency_key TEXT PRIMARY KEY NOT NULL CHECK(length(idempotency_key)=64 AND idempotency_key NOT GLOB '*[^0-9a-f]*'),
  receipt_id TEXT NOT NULL UNIQUE REFERENCES wlf_ai_owner_authorization_receipts(receipt_id),
