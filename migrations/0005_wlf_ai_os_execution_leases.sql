@@ -289,7 +289,7 @@ CREATE INDEX IF NOT EXISTS idx_wlf_ai_lease_events_task
   ON wlf_ai_lease_events (task_id, occurred_at);
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_wlf_ai_lease_events_unique_transition
-  ON wlf_ai_lease_events (attempt_id, event, occurred_at);
+  ON wlf_ai_lease_events (attempt_id, event, occurred_at, COALESCE(effect_key, ''));
 
 -- The event is accepted only if the corresponding transition is already
 -- reflected by the attempt or effect row. Because the adapter writes the
@@ -365,7 +365,7 @@ WHEN NOT (
       WHERE e.effect_key = NEW.effect_key AND e.task_id = NEW.task_id
         AND e.attempt_id = NEW.attempt_id AND e.fencing_token = NEW.fencing_token
         AND e.state = 'RESERVED' AND e.reserved_at = NEW.occurred_at
-        AND a.state = 'ACTIVE'
+        AND a.state = 'ACTIVE' AND a.lease_expires_at > NEW.occurred_at
     ))
     OR (NEW.event = 'EFFECT.COMMITTED' AND EXISTS (
       SELECT 1 FROM wlf_ai_effect_ledger e
@@ -374,7 +374,7 @@ WHEN NOT (
       WHERE e.effect_key = NEW.effect_key AND e.task_id = NEW.task_id
         AND e.attempt_id = NEW.attempt_id AND e.fencing_token = NEW.fencing_token
         AND e.state = 'COMMITTED' AND e.resolved_at = NEW.occurred_at
-        AND a.state = 'ACTIVE'
+        AND a.state = 'ACTIVE' AND a.lease_expires_at > NEW.occurred_at
     ))
     OR (NEW.event = 'EFFECT.UNKNOWN' AND EXISTS (
       SELECT 1 FROM wlf_ai_effect_ledger e
@@ -383,7 +383,7 @@ WHEN NOT (
       WHERE e.effect_key = NEW.effect_key AND e.task_id = NEW.task_id
         AND e.attempt_id = NEW.attempt_id AND e.fencing_token = NEW.fencing_token
         AND e.state = 'UNKNOWN' AND e.resolved_at = NEW.occurred_at
-        AND a.state = 'ACTIVE'
+        AND a.state = 'ACTIVE' AND a.lease_expires_at > NEW.occurred_at
     ))
   )
   AND NOT EXISTS (

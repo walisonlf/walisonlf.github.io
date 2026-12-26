@@ -363,3 +363,27 @@ test('trigger rejeita evento de efeito sem registro correspondente no ledger', a
     'effect-does-not-exist-001', at(5_000).toISOString()),
   /not_corresponding_to_transition/);
 });
+
+
+test('efeitos distintos podem ser reservados no mesmo instante sem colisão', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const leases = createD1LeaseStorage(db);
+  const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
+  const [first, second] = await Promise.all([
+    leases.reserveEffect({
+      attemptId: claim.attemptId, fencingToken: 1,
+      effectKey: 'effect-parallel-001', now: at(1_000),
+    }),
+    leases.reserveEffect({
+      attemptId: claim.attemptId, fencingToken: 1,
+      effectKey: 'effect-parallel-002', now: at(1_000),
+    }),
+  ]);
+  assert.equal(first.reserved, true);
+  assert.equal(second.reserved, true);
+  const rows = sqlite.prepare(
+    "SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE attempt_id = ? AND event = 'EFFECT.RESERVED'",
+  ).get(claim.attemptId) as { n: number };
+  assert.equal(rows.n, 2);
+});
