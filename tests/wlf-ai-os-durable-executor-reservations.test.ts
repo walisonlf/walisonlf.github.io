@@ -323,7 +323,7 @@ test('real SQLite: expired approval, owner mismatch and payload mismatch fail cl
     const store = createD1ExecutorReservationStore(db, { ownerAccess: auth.ownerAccess, clock: auth.clock });
     const base = reservationInput({ ...lease, risk: 'R2', now });
     const issued = await store.issueApprovalNonce({
-      accessToken: auth.accessToken, payloadHash: base.payloadHash,
+      accessToken: auth.accessToken, taskId: base.taskId, payloadHash: base.payloadHash,
       agentId: base.agentId, action: base.action, resource: base.resource,
       environment: base.environment, ttlMs: 30_000,
     });
@@ -356,7 +356,7 @@ test('real SQLite: a failed batch rolls back reservation and Access-bound nonce 
   const store = createD1ExecutorReservationStore(db, { ownerAccess: auth.ownerAccess, clock: auth.clock });
   const base = reservationInput({ ...lease, risk: 'R2', now });
   const issued = await store.issueApprovalNonce({
-    accessToken: auth.accessToken, payloadHash: base.payloadHash,
+    accessToken: auth.accessToken, taskId: base.taskId, payloadHash: base.payloadHash,
     agentId: base.agentId, action: base.action, resource: base.resource,
     environment: base.environment, ttlMs: 30_000,
   });
