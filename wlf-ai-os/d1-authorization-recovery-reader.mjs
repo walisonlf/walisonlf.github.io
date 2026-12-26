@@ -233,10 +233,13 @@ export async function inspectD1AuthorizationRecoveryDossier(db, {
   return Object.freeze({
     status,
     reasonCode,
-    valid: true,
+    valid: orphanAuthorizationCount === 0,
     readOnly: true,
     blocked: true,
     manualReviewRequired: true,
+    snapshotConsistency: 'sequential_independent_snapshots',
+    crossLedgerAtomic: false,
+    freshReviewRequiredBeforeHumanDecision: true,
     task: recovery.task,
     recoveryStatus: recovery.status,
     recoveryEvidence: Object.freeze({
@@ -255,7 +258,8 @@ export async function inspectD1AuthorizationRecoveryDossier(db, {
     }),
     counts: Object.freeze(counts),
     authorizations: Object.freeze(authorizations),
-    errors: Object.freeze([]),
+    errors: Object.freeze(orphanAuthorizationCount > 0
+      ? ['authorization_event_has_no_matching_recovery_effect'] : []),
     executionPermitted: false,
     requeueEligible: false,
     executionStarted: false,
