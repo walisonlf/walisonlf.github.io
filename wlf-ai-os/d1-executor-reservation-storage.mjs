@@ -2,6 +2,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const HASH = /^[a-f0-9]{64}$/;
 const RISKS = new Set(['R0','R1','R2','R3']);
 const encoder = new TextEncoder();
+import { verifyCloudflareAccessIdentity } from './cloudflare-access-identity.mjs';
 
 function isRecord(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 function assertDb(db) {
@@ -26,6 +27,18 @@ async function sha256(value, cryptoApi) {
   const digest = await cryptoApi.subtle.digest('SHA-256', encoder.encode(value));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
+function assertOwnerAccessConfig(config) {
+  if (!isRecord(config) || typeof config.issuer !== 'string' || typeof config.audience !== 'string'
+    || typeof config.ownerEmail !== 'string' || !isRecord(config.jwks) || !Array.isArray(config.jwks.keys)) {
+    throw new TypeError('owner_access_configuration_required');
+  }
+}
+function exactKeys(value, expected) {
+  if (!isRecord(value)) return false;
+  const actual = Object.keys(value).sort();
+  const allowed = [...expected].sort();
+  return actual.length === allowed.length && actual.every((key, index) => key === allowed[index]);
+}
 function assertTime(now) {
   if (!Number.isSafeInteger(now) || now < 0) throw new TypeError('invalid_server_time');
 }
@@ -44,6 +57,8 @@ export async function hashExecutorPayload(payload, cryptoApi = globalThis.crypto
 export function createD1ExecutorReservationStore(db, {
   cryptoApi = globalThis.crypto,
   maxLeaseMs = 15 * 60_000,
+  ownerAccess,
+  clock = () => new Date(),
 } = {}) {
   assertDb(db);
   if (!cryptoApi?.subtle?.digest || typeof cryptoApi.randomUUID !== 'function') {
@@ -52,6 +67,7 @@ export function createD1ExecutorReservationStore(db, {
   if (!Number.isSafeInteger(maxLeaseMs) || maxLeaseMs < 5_000 || maxLeaseMs > 15 * 60_000) {
     throw new TypeError('invalid_max_lease');
   }
+  if (typeof clock !== 'function') throw new TypeError('invalid_server_clock');
 
   async function prepareReservationStatement(input) {
     if (!isRecord(input)) throw new TypeError('invalid_reservation');
@@ -97,29 +113,46 @@ export function createD1ExecutorReservationStore(db, {
   }
 
   return Object.freeze({
-    /** Issue a single-use approval nonce only after server-side owner authentication. */
+    /** Issue a single-use nonce from a verified Cloudflare Access owner session; raw token/identity are never persisted. */
     async issueApprovalNonce(input) {
-      if (!isRecord(input) || input.ownerVerified !== true) throw new Error('owner_authentication_required');
-      assertHash(input.ownerPrincipalHash, 'owner_principal_hash');
+      const fields = ['accessToken','payloadHash','agentId','action','resource','environment','ttlMs'];
+      if (!exactKeys(input, fields)) throw new TypeError('invalid_approval_nonce_input');
+      assertOwnerAccessConfig(ownerAccess);
       assertHash(input.payloadHash, 'payload_hash');
       assertText(input.agentId, 'agent_id', 64);
       assertText(input.action, 'action', 96);
       assertText(input.resource, 'resource', 128);
       assertText(input.environment, 'environment', 32);
-      assertText(input.nonce, 'approval_nonce', 256);
-      assertTime(input.now);
-      if (!Number.isSafeInteger(input.expiresAt) || input.expiresAt <= input.now
-        || input.expiresAt - input.now > 900_000) throw new TypeError('invalid_approval_expiry');
-      const nonceHash = await sha256(input.nonce, cryptoApi);
+      if (!Number.isSafeInteger(input.ttlMs) || input.ttlMs < 5_000 || input.ttlMs > 900_000) {
+        throw new TypeError('invalid_approval_expiry');
+      }
+      const nowDate = clock();
+      if (!(nowDate instanceof Date) || !Number.isFinite(nowDate.getTime())) throw new TypeError('invalid_server_clock');
+      const now = nowDate.getTime();
+      assertTime(now);
+      let identity;
+      try {
+        identity = await verifyCloudflareAccessIdentity(input.accessToken, {
+          ...ownerAccess, now: nowDate, cryptoApi,
+        });
+      } catch {
+        throw new Error('owner_access_identity_invalid');
+      }
+      const nonce = cryptoApi.randomUUID() + cryptoApi.randomUUID();
+      const expiresAt = now + input.ttlMs;
+      const nonceHash = await sha256(nonce, cryptoApi);
       const statement = db.prepare(
         'INSERT INTO wlf_ai_executor_approval_nonces ' +
         '(nonce_hash,owner_principal_hash,agent_id,action,resource,environment,payload_hash,issued_at_ms,expires_at_ms) ' +
         'VALUES (?,?,?,?,?,?,?,?,?)'
-      ).bind(nonceHash,input.ownerPrincipalHash,input.agentId,input.action,input.resource,
-        input.environment,input.payloadHash,input.now,input.expiresAt);
+      ).bind(nonceHash,identity.ownerPrincipalHash,input.agentId,input.action,input.resource,
+        input.environment,input.payloadHash,now,expiresAt);
       const result = await statement.run();
       if (!result?.success || Number(result?.meta?.changes ?? 0) !== 1) throw new Error('approval_nonce_issue_failed');
-      return Object.freeze({ nonceHash, expiresAt: input.expiresAt, reusable: false });
+      return Object.freeze({
+        nonce, nonceHash, ownerPrincipalHash: identity.ownerPrincipalHash,
+        issuedAt: now, expiresAt, reusable: false,
+      });
     },
 
     /** Prepare a reservation statement to include in the caller's atomic lease/audit batch. */
