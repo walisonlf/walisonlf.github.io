@@ -612,3 +612,72 @@ test('efeito COMMITTED não pode ser declarado NOT_APPLIED e permanece bloqueado
   ).get(review.taskId) as { state: string; recovery_status: string };
   assert.deepEqual({ ...task }, { state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED' });
 });
+
+
+test('revisões concorrentes do mesmo evento produzem um único registro WLF-AUDIT/1.4', async () => {
+  const state = createDb();
+  const review = await prepareReview(state, 'UNKNOWN');
+  let now = at(62_000);
+  const ownerToken = await createTestOwnerAccessJwt({ now });
+  const owner = await createReconciler(state, () => now).recordReconciliation({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    decision: 'NOT_APPLIED',
+    evidenceHash: 'a'.repeat(64),
+    evidenceKind: 'INTERNAL_TRACE',
+    accessToken: ownerToken,
+  });
+  assert.equal(owner.recorded, true);
+  const target = state.sqlite.prepare(
+    'SELECT event_id, record_hash FROM wlf_ai_audit_events_v13 WHERE task_id = ? AND effect_key = ?',
+  ).get(review.taskId, review.effectKey) as { event_id: string; record_hash: string };
+
+  // D1 serializes batches. Both callers read the same head before either append;
+  // the global chain-head guard and unique target_event_id must admit one winner.
+  const originalBatch = state.db.batch.bind(state.db);
+  let batchTail: Promise<unknown> = Promise.resolve();
+  state.db.batch = (statements) => {
+    const operation = batchTail.then(() => originalBatch(statements));
+    batchTail = operation.then(() => undefined, () => undefined);
+    return operation;
+  };
+
+  now = at(63_000);
+  const reviewerStorage = createD1IndependentEffectReviewStorage(state.db, {
+    reviewerAccess: TEST_REVIEWER_ACCESS_CONFIG,
+    clock: () => now,
+  });
+  const reviewerToken = await createTestReviewerAccessJwt({ now });
+  const reviewInput = {
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    targetEventId: target.event_id,
+    targetRecordHash: target.record_hash,
+    decision: 'CONFIRMED' as const,
+    evidenceHash: 'b'.repeat(64),
+    evidenceKind: 'PROVIDER_CONFIRMATION' as const,
+    accessToken: reviewerToken,
+  };
+  const results = await Promise.all([
+    reviewerStorage.reviewEffect(reviewInput),
+    reviewerStorage.reviewEffect(reviewInput),
+  ]);
+  assert.equal(results.filter((result) => result.recorded).length, 1);
+  assert.equal(results.filter((result) => !result.recorded).length, 1);
+  assert.ok(results.some((result) => !result.recorded
+    && result.reason === 'independent_effect_review_conflict'));
+
+  const snapshot = await readD1AuditSnapshot(state.db);
+  assert.equal(snapshot.status, 'complete');
+  assert.equal(verifyAuditChain(snapshot.records).valid, true);
+  assert.equal(snapshot.records.filter((record: Record<string, unknown>) =>
+    record.protocol === 'WLF-AUDIT/1.4').length, 1);
+  const dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
+  assert.equal(dossier.valid, true);
+  assert.equal(dossier.effects[0].independentReview.count, 1);
+  assert.equal(dossier.blocked, true);
+  assert.equal(dossier.effectIndependentReview.requeueEligible, false);
+  assert.equal(dossier.effects[0].state, 'UNKNOWN');
+});
