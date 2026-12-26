@@ -1,5 +1,5 @@
 import { AGENT_SKILLS } from './skills/registry.mjs';
-import { createIsolatedSkillRuntime } from './runtime.mjs';
+import { createIsolatedSkillRuntime } from './skills/runtime.mjs';
 
 const ACTIONS = Object.freeze({
   synthetic_skill_prepare: Object.freeze({ risk: 'R0', agents: Object.freeze(['central','radar']), maxConcurrency: 1, maxCallsPerMinute: 12, maxCallsPerTask: 3, leaseMs: 5_000 }),
