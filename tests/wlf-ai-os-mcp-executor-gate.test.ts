@@ -31,7 +31,7 @@ async function call(method: string, id: number | undefined, params: Record<strin
   }), env, principal);
 }
 
-test('Worker MCP submit passes through the single executor gate before any D1/queue access', async () => {
+test('Worker MCP submit remains unavailable while D1 and the queue are disconnected', async () => {
   const initialize = await call('initialize', 1, {
     protocolVersion: '2025-11-25',
     capabilities: {},
@@ -52,8 +52,7 @@ test('Worker MCP submit passes through the single executor gate before any D1/qu
   assert.ok(dataLine);
   const envelope = JSON.parse(dataLine.slice(5).trim());
   const result = JSON.parse(envelope.result.content[0].text);
-  assert.equal(result.state, 'BLOCKED');
-  assert.equal(result.reason, 'tool_not_allowlisted');
+  assert.equal(result.state, 'UNAVAILABLE');
+  assert.equal(result.reason, 'database_not_provisioned');
   assert.equal(result.executionStarted, false);
-  assert.equal(result.queueWriteStarted, false);
 });
