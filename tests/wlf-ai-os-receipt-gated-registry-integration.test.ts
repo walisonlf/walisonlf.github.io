@@ -25,11 +25,12 @@ function connection(file, fault = { after: -1, afterCommit: false }) {
   run:()=>{const r=sqlite.prepare(sql).run(...values);return {success:true,meta:{changes:Number(r.changes)}};}});
  const db={prepare:sql=>wrap(sql),batch:statements=>{
   sqlite.exec('BEGIN IMMEDIATE');
+  let committed=false;
   try{const out=[];for(let i=0;i<statements.length;i++){out.push(statements[i].run());if(fault.after===i){fault.after=-1;throw new Error('injected_mid_transaction_failure');}}
-   sqlite.exec('COMMIT');
+   sqlite.exec('COMMIT');committed=true;
    if(fault.afterCommit){fault.afterCommit=false;throw new Error('injected_post_commit_response_loss');}
    return out;
-  }catch(error){if(sqlite.isTransaction)sqlite.exec('ROLLBACK');throw error;}
+  }catch(error){if(!committed)sqlite.exec('ROLLBACK');throw error;}
  }};
  return {sqlite,db,close:()=>sqlite.close()};
 }
