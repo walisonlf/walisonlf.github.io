@@ -90,6 +90,29 @@ const allowSyntheticExecution = () => ({
   executionStarted: false,
 });
 
+test('executor authorization blocks lease claims by default before any attempt or audit write', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const leases = createD1LeaseStorage(db);
+  const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
+
+  assert.equal(claim.claimed, false);
+  assert.equal(claim.reason, 'tool_not_allowlisted');
+  assert.equal(claim.executionStarted, false);
+  const attempts = sqlite.prepare(
+    'SELECT COUNT(*) AS n FROM wlf_ai_task_attempts WHERE task_id = ?',
+  ).get(taskId) as { n: number };
+  const events = sqlite.prepare(
+    'SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE task_id = ?',
+  ).get(taskId) as { n: number };
+  const task = sqlite.prepare(
+    'SELECT state FROM wlf_ai_tasks WHERE task_id = ?',
+  ).get(taskId) as { state: string };
+  assert.equal(attempts.n, 0);
+  assert.equal(events.n, 0);
+  assert.equal(task.state, 'READY');
+});
+
 test('claim concede lease com fencing token 1 e registra evento', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
