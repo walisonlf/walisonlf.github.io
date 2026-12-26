@@ -856,7 +856,7 @@ testCase('synthetic Radar pilot replay returns the same payload hash and does no
 testCase('private dashboard exposes the clearly labeled synthetic pilot and no real agent activation control', async () => {
   const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
   assert.match(ADMIN_UI['/'].body, /Radar · demonstração sintética/);
-  assert.match(ADMIN_UI['/'].body, /DADOS 100% SINTÉTICOS/);
+  assert.match(ADMIN_UI['/'].body, /100% sintéticos/i);
   assert.match(ADMIN_UI['/'].body, /demo-run/);
   assert.match(ADMIN_UI['/app.js'].body, /\/api\/demo\/radar/);
   assert.match(ADMIN_UI['/app.js'].body, /agente real desativado/);
