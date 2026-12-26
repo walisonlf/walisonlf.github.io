@@ -230,6 +230,18 @@ test('revogação e consumo concorrentes não podem coexistir como transições 
   assert.ok(result.errors.some((item) => item.startsWith('authorization_ledger_transition_invalid:')));
 });
 
+test('reader rejects duplicate event IDs even when the forged chain hashes are recomputed', async () => {
+  const { issued, consumed } = fixtureEvents();
+  const duplicate = {
+    ...consumed,
+    eventId: issued.eventId,
+  };
+  duplicate.recordHash = sha256(digestRecord(duplicate));
+  const result = await inspectD1HumanAuthorizationLedger(fakeD1([issued, duplicate]));
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.includes('authorization_ledger_duplicate_event_id:1'));
+});
+
 test('subject alterado é detectado mesmo quando o restante do snapshot está presente', async () => {
   const { issued } = fixtureEvents();
   const tampered = { ...issued, effectKeyHash: HASH_B };
