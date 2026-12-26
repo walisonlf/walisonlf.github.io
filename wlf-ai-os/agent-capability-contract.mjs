@@ -147,7 +147,7 @@ export const GLOBAL_CAPABILITY_DEFAULTS = Object.freeze({
  */
 export function authorizeAgentCapability({ agentId, tool, resource, operation = 'read' } = {}) {
   const contract = AGENT_CAPABILITY_CONTRACTS[agentId];
-  if (!contract || contract.mode !== 'enabled_by_explicit_owner_authorization') {
+  if (!contract) {
     return Object.freeze({ allowed: false, reason: 'unknown_or_disabled_agent' });
   }
   if (typeof tool !== 'string' || !contract.toolsAllowlist.includes(tool)
@@ -165,6 +165,9 @@ export function authorizeAgentCapability({ agentId, tool, resource, operation = 
   if (contract.externalActionsEnabled || contract.mayApprove || contract.mayDelegate
     || contract.mayUseSecrets || contract.mayCreateCredentials) {
     return Object.freeze({ allowed: false, reason: 'unsafe_contract_state' });
+  }
+  if (contract.mode !== 'enabled_by_explicit_owner_authorization') {
+    return Object.freeze({ allowed: false, reason: 'unknown_or_disabled_agent' });
   }
   return Object.freeze({ allowed: true, reason: 'explicit_contract_allowlist_match' });
 }
