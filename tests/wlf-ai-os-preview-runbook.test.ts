@@ -52,7 +52,7 @@ test('preview remains isolated, owner-only and without remote integrations', asy
 test('preview instructions apply Access to one Worker before adding the owner secret', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
   const preflight = runbook.indexOf('npm run wlf-ai-os:preview:preflight');
-  const firstDeploy = runbook.indexOf('npx wrangler@4 deploy');
+  const firstDeploy = runbook.indexOf('npm run wlf-ai-os:preview:deploy:build');
   const protectWorker = runbook.indexOf('### 2. Proteger somente o Worker administrativo');
   const addOwnerSecret = runbook.indexOf('secret put WLF_OWNER_EMAIL');
   const addMcpAllowlist = runbook.indexOf('secret put WLF_AI_OS_MCP_ALLOWED_HOSTS');
@@ -81,14 +81,14 @@ test('preview runbook accounts for Cloudflare Access precedence and policy evalu
 });
 
 
-test('preview runbook describes MCP validation without D1 persistence or execution', async () => {
+test('preview runbook keeps MCP disabled despite connected D1 and no execution', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
   const worker = await read('wlf-ai-os/worker.mjs');
   const mcp = await read('wlf-ai-os/mcp-server.mjs');
   assert.match(runbook, /WLF_AI_OS_MCP_ALLOWED_HOSTS/);
   assert.match(runbook, /wlf_neuralese_validate/);
   assert.match(runbook, /503 `database_not_provisioned`/);
-  assert.match(runbook, /UNAVAILABLE/);
+  assert.match(runbook, /MCP permanece desligado pelos kill switches do preview/);
   assert.match(worker, /handleWlfMcpRequest\(request, env, principal\)/);
   assert.match(mcp, /wlf_neuralese_validate/);
   assert.match(mcp, /executionStarted: false/);
