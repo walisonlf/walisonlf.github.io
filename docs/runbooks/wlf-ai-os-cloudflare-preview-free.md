@@ -67,7 +67,7 @@ npm run wlf-ai-os:preview:dry-run:local
 npm run wlf-ai-os:check-ui
 ```
 
-O preflight não imprime nem devolve o Database ID. Além de validar o TOML local, confere que existe exatamente um bloco D1, com um único binding `DB` para `wlf-ai-os-preview`; que o TOML de produção não contém D1 nem referência ao banco de preview; que o template versionado contém apenas placeholder; e que `git check-ignore` confirma que `wrangler.wlf-ai-os.preview.local.toml` está ignorado. Também falha se encontrar outro Worker, rota, domínio, binding extra, flag diferente de `false` ou conjunto de migrations diferente de 0001–0018. Se falhar, não aplique migrations nem publique o Worker.
+O preflight não imprime nem devolve o Database ID. Além de validar o TOML local, confere que existe exatamente um bloco D1, com um único binding `DB` para `wlf-ai-os-preview`; que os TOMLs do Worker administrativo de produção e do Worker fiscal não contêm D1 nem referência ao banco de preview; que o template versionado contém apenas placeholder; e que `git check-ignore` confirma que `wrangler.wlf-ai-os.preview.local.toml` está ignorado. Também falha se encontrar outro Worker, rota, domínio, binding extra, flag diferente de `false` ou conjunto de migrations diferente de 0001–0018. Se falhar, não aplique migrations nem publique o Worker.
 
 ## 5. Aplique e confira migrations no D1 remoto — somente depois do preflight verde
 
