@@ -148,7 +148,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       if (!active) return safeResult('BLOCKED', 'key_not_authorized');
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'ROTATE_PROVIDER_KEY', providerId,
         keyFingerprint: publicKeyHash, scope: { keyId, validFrom, validUntil }, fencingToken });
-      if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
+      if (authorization.status !== 'AUTHORIZED') return safeResult('BLOCKED', authorization.reason ?? 'authorization_receipt_required_or_invalid');
       const statements = [];
       if (active) statements.push(db.prepare(
         'UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? WHERE provider_id = ? AND key_id = ? AND status = ?',
@@ -177,7 +177,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       if (!currentKey) return safeResult('BLOCKED', 'key_not_authorized');
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REVOKE_PROVIDER_KEY', providerId,
         keyFingerprint: currentKey.public_key_hash, scope: { keyId, keyVersion }, fencingToken });
-      if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
+      if (authorization.status !== 'AUTHORIZED') return safeResult('BLOCKED', authorization.reason ?? 'authorization_receipt_required_or_invalid');
       const now = clock();
       const committed = await commitAuthorizedMutation(authorization, [db.prepare(
         'UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? ' +
@@ -203,7 +203,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       const providerFingerprint = await sha256(fingerprints.join(':'), cryptoApi);
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REVOKE_PROVIDER', providerId,
         keyFingerprint: providerFingerprint, scope: { activeKeyFingerprints: fingerprints }, fencingToken });
-      if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
+      if (authorization.status !== 'AUTHORIZED') return safeResult('BLOCKED', authorization.reason ?? 'authorization_receipt_required_or_invalid');
       const now = clock();
       const committed = await commitAuthorizedMutation(authorization, [
         db.prepare('UPDATE wlf_ai_evidence_providers SET status = ?, updated_at = ? WHERE provider_id = ? AND status = ?')
