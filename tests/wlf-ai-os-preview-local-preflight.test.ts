@@ -41,7 +41,7 @@ test('secrets and external bindings block preflight', () => {
 });
 test('any enabled kill switch blocks preflight', () => {
   assert.equal(validate(configured.replace('WLF_AI_OS_MCP_ENABLED = "false"','WLF_AI_OS_MCP_ENABLED = "true"'),files).status,'blocked');
-  assert.equal(validatePreviewConfig(configured.replace('WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "false"','WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "true"'),files).status,'blocked');
+  assert.equal(validate(configured.replace('WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "false"','WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "true"'),files).status,'blocked');
 });
 test('missing, reordered or unexpected migrations block preflight', () => {
   assert.equal(validate(configured,files.slice(0,17)).status,'blocked');
