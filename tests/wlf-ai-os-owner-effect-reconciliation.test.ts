@@ -94,9 +94,14 @@ function seedTask(sqlite: DatabaseSync) {
   return taskId;
 }
 
-async function prepareReview(state: ReturnType<typeof createDb>, ledgerState: 'RESERVED' | 'UNKNOWN' | 'COMMITTED') {
+async function prepareReview(
+  state: ReturnType<typeof createDb>,
+  ledgerState: 'RESERVED' | 'UNKNOWN' | 'COMMITTED',
+  extraEffectCount = 0,
+) {
   const taskId = seedTask(state.sqlite);
   const effectKey = 'owner-effect-recon-' + String(sequence).padStart(4, '0');
+  const effectKeys = [effectKey];
   const leases = createD1LeaseStorage(state.db);
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(claim.claimed, true);
@@ -106,18 +111,30 @@ async function prepareReview(state: ReturnType<typeof createDb>, ledgerState: 'R
     effectKey,
     now: at(1_000),
   })).reserved, true);
-  if (ledgerState !== 'RESERVED') {
-    assert.equal((await leases.resolveEffect({
+  for (let index = 1; index <= extraEffectCount; index += 1) {
+    const extraEffectKey = effectKey + '-extra-' + index;
+    assert.equal((await leases.reserveEffect({
       attemptId: claim.attemptId,
       fencingToken: claim.fencingToken,
-      effectKey,
-      outcome: ledgerState,
-      now: at(2_000),
-    })).resolved, true);
+      effectKey: extraEffectKey,
+      now: at(1_000 + index),
+    })).reserved, true);
+    effectKeys.push(extraEffectKey);
+  }
+  if (ledgerState !== 'RESERVED') {
+    for (let index = 0; index < effectKeys.length; index += 1) {
+      assert.equal((await leases.resolveEffect({
+        attemptId: claim.attemptId,
+        fencingToken: claim.fencingToken,
+        effectKey: effectKeys[index],
+        outcome: ledgerState,
+        now: at(2_000 + index),
+      })).resolved, true);
+    }
   }
   const recovery = await leases.recoverExpiredAttempts({ now: at(61_000) });
   assert.ok(recovery.some((item) => item.taskId === taskId && item.state === 'REVIEW_REQUIRED'));
-  return { taskId, attemptId: claim.attemptId, fencingToken: claim.fencingToken, effectKey, leases };
+  return { taskId, attemptId: claim.attemptId, fencingToken: claim.fencingToken, effectKey, effectKeys, leases };
 }
 
 function createReconciler(state: ReturnType<typeof createDb>, clock: () => Date) {
@@ -208,6 +225,14 @@ test('proprietário registra reconciliação append-only, sem alterar ledger, de
   assert.deepEqual(dossier.audit.reconciliations.map((item: { reconciliationNo: number }) => item.reconciliationNo), [1, 2]);
   assert.equal(dossier.blocked, true);
   assert.equal(dossier.manualReviewRequired, true);
+  assert.equal(dossier.effectReconciliation.status,
+    'OWNER_ATTESTED_NOT_APPLIED_TECHNICAL_LEDGER_UNRESOLVED');
+  assert.equal(dossier.effectReconciliation.allEffectsHaveOwnerDecision, true);
+  assert.equal(dossier.effectReconciliation.allLatestNotApplied, true);
+  assert.equal(dossier.effectReconciliation.requeueEligible, false);
+  assert.equal(dossier.effectReconciliation.blocked, true);
+  assert.equal(dossier.effects[0].ownerReconciliation.latest.decision, 'NOT_APPLIED');
+  assert.equal('effectKey' in dossier.effects[0], false);
 
   const runtime = interpretNeuraleseHistory(snapshot.records);
   assert.equal(runtime.valid, true);
@@ -215,6 +240,60 @@ test('proprietário registra reconciliação append-only, sem alterar ledger, de
   assert.equal(projected?.state, 'BLOCKED');
   assert.equal(projected?.recoveryStatus, 'REVIEW_REQUIRED');
   assert.equal(projected?.reviewRequired, true);
+});
+
+
+test('parecer de recuperação cobre todos os efeitos e nunca converte atestação em autorização', async () => {
+  const state = createDb();
+  const review = await prepareReview(state, 'UNKNOWN', 1);
+  const reconciler = createReconciler(state, () => at(62_000));
+  let now = at(62_000);
+
+  const record = async (effectKey: string, decision: 'APPLIED' | 'NOT_APPLIED' | 'UNRESOLVED', offset: number) => {
+    now = at(62_000 + offset);
+    const accessToken = await createTestOwnerAccessJwt({ now });
+    return reconciler.recordReconciliation({
+      taskId: review.taskId,
+      attemptId: review.attemptId,
+      effectKey,
+      decision,
+      evidenceHash: (String(offset).padStart(2, '0')).repeat(32),
+      evidenceKind: 'PROVIDER_CONFIRMATION',
+      accessToken,
+    });
+  };
+
+  assert.equal((await record(review.effectKeys[0], 'NOT_APPLIED', 0)).recorded, true);
+  let dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
+  assert.equal(dossier.valid, true);
+  assert.equal(dossier.effectReconciliation.status, 'OWNER_RECONCILIATION_INCOMPLETE');
+  assert.equal(dossier.effectReconciliation.effectCount, 2);
+  assert.equal(dossier.effectReconciliation.reconciledCount, 1);
+  assert.equal(dossier.effectReconciliation.awaitingOwnerDecisionCount, 1);
+  assert.equal(dossier.effectReconciliation.requeueEligible, false);
+
+  assert.equal((await record(review.effectKeys[1], 'UNRESOLVED', 1)).recorded, true);
+  dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
+  assert.equal(dossier.effectReconciliation.status, 'OWNER_REVIEW_UNRESOLVED');
+  assert.equal(dossier.effectReconciliation.unresolvedCount, 1);
+  assert.equal(dossier.effectReconciliation.awaitingOwnerDecisionCount, 0);
+  assert.equal(dossier.effectReconciliation.requeueEligible, false);
+
+  assert.equal((await record(review.effectKeys[1], 'NOT_APPLIED', 2)).recorded, true);
+  dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
+  assert.equal(dossier.effectReconciliation.status,
+    'OWNER_ATTESTED_NOT_APPLIED_TECHNICAL_LEDGER_UNRESOLVED');
+  assert.equal(dossier.effectReconciliation.allLatestNotApplied, true);
+  assert.equal(dossier.effectReconciliation.reconciledCount, 2);
+  assert.equal(dossier.effectReconciliation.requeueEligible, false);
+  assert.equal(dossier.blocked, true);
+  assert.equal(dossier.manualReviewRequired, true);
+  assert.ok(dossier.effects.every((effect: { state: string }) => effect.state === 'UNKNOWN'));
+  assert.ok(dossier.effects.every((effect: Record<string, unknown>) => !('effectKey' in effect)));
+  const task = state.sqlite.prepare(
+    'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?',
+  ).get(review.taskId) as { state: string; recovery_status: string };
+  assert.deepEqual({ ...task }, { state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED' });
 });
 
 test('identidade não autorizada e evidência inválida falham sem gravar evento', async () => {
