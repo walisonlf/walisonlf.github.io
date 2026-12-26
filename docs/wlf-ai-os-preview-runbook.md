@@ -195,3 +195,16 @@ Após o merge:
 **Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, nem a política Access efetiva. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
 
 O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, D1 remoto, filas ou ações externas.
+
+
+## Auditoria incremental e fase de mapeamento (26/12/2026)
+
+A revisão da versão `main` `fb0ceb0364059157511c5eda569fe8f87671a059` identificou que o caminho de lease encaminhava o nome da ação como se fosse ferramenta e recurso. O gate de autorização rejeitava o pedido, mas a fronteira ação→ferramenta→recurso não estava modelada explicitamente. A correção introduz `wlf-ai-os/executor-action-bindings.mjs`, validado contra rotas, allowlists e recursos dos contratos.
+
+Somente ações compatíveis com ferramentas locais/sintéticas receberam mapeamento candidato. Coleta HTTP, comparação sem ferramenta correspondente, publicação, envio, documentos fiscais, alterações cadastrais, pagamentos, deploy e permissões continuam sem mapeamento e são bloqueados antes do gate. Cada binding declara `candidate_local_only`, `handlerStatus: not_registered`, zero requisições externas, zero chamadas de modelo e custo pago zero.
+
+O módulo de mapeamento não cria handlers, não ativa agentes e não contorna o gate. O gate continua exigindo hash SHA-256 do payload, ledger de quotas server-side, dependências disponíveis e ativação explícita; os nove contratos permanecem desativados. O detalhe dos mapeamentos e critérios está em `docs/wlf-ai-os-phase-action-bindings.md`.
+
+A interface privada recebeu navegação para pular ao conteúdo, foco de teclado visível, respeito a `prefers-reduced-motion` e botão do piloto com largura total e altura mínima de 48 px em telas de até 560 px. O estilo existente foi preservado.
+
+A auditoria estática também confirmou que a Central é servida pelo Worker autenticado antes de qualquer rota; o site público não contém rota para a interface administrativa. O CI verifica a fronteira de arquivos, mas Access efetivo e o hostname remoto continuam evidências operacionais fornecidas pelo proprietário/Cloudflare, não inferíveis do repositório.
