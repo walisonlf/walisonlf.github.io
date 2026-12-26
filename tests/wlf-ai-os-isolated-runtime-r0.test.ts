@@ -231,3 +231,16 @@ test('private approval rejects missing owner token, non-approved task and produc
   }), /executor_approval_environment_not_enabled/);
   assert.equal(db.writes.length, 0);
 });
+
+
+test('synthetic executor enforces per-task quota without persistent side effects', async () => {
+  const executor = createSyntheticR0Executor({ env: enabledEnv() });
+  const first = await executor.run({ taskId: 'r0-task-quota-001', fixture: synthetic('q1') });
+  const second = await executor.run({ taskId: 'r0-task-quota-001', fixture: synthetic('q2') });
+  const third = await executor.run({ taskId: 'r0-task-quota-001', fixture: synthetic('q3') });
+  const fourth = await executor.run({ taskId: 'r0-task-quota-001', fixture: synthetic('q4') });
+  assert.deepEqual([first.state, second.state, third.state], ['SIMULATED','SIMULATED','SIMULATED']);
+  assert.equal(fourth.reason, 'synthetic_task_quota_exceeded');
+  assert.equal(executor.inspect().remotePersistence, false);
+  assert.equal((await executor.verifyAudit()).valid, true);
+});
