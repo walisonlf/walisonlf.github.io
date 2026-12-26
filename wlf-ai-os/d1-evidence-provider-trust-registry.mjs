@@ -5,17 +5,6 @@ const PROVIDER_ID = /^[a-z0-9][a-z0-9._-]{1,79}$/;
 const KEY_ID = /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,79}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PEM = /^-----BEGIN PUBLIC KEY-----[\s\S]+-----END PUBLIC KEY-----$/;
-const EVENT_TYPES = new Set([
-  'PROVIDER_REGISTERED', 'KEY_PINNED', 'KEY_ROTATED', 'KEY_REVOKED',
-  'PROVIDER_REVOKED', 'EVIDENCE_ACCEPTED', 'EVIDENCE_REJECTED',
-]);
-const REASONS = new Set([
-  'provider_registered', 'key_pinned', 'key_rotated', 'key_revoked',
-  'provider_revoked', 'evidence_verified', 'provider_not_authorized',
-  'key_not_authorized', 'key_expired_or_not_yet_valid', 'signature_invalid',
-  'invalid_evidence_envelope', 'evidence_replay_detected', 'evidence_subject_mismatch',
-]);
-
 function record(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 function toHex(buffer) {
   return Array.from(new Uint8Array(buffer), (byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -72,12 +61,6 @@ export function createD1EvidenceProviderTrustRegistry(db, {
     try { return await authorizeRegistryChange(Object.freeze({ action, details: Object.freeze({ ...details }) })) === true; }
     catch { return false; }
   }
-  async function appendEvent(input) {
-    const committed = await auditCoordinator.commit({ statements: [], events: [input] });
-    const event = committed.events[0];
-    return Object.freeze({ eventId: event.eventId, recordHash: event.recordHash, version: committed.headVersion });
-  }
-
   async function insertRejected({ providerId, evidenceId, keyId = null, keyVersion = null, reasonCode, detail = {} }) {
     const statements = [];
     if (providerId && evidenceId && UUID.test(evidenceId)) {
@@ -305,9 +288,10 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         db.prepare('SELECT event_id, event_type, provider_id, key_id, key_version, evidence_id, occurred_at, reason_code, detail_hash, previous_hash, record_hash FROM wlf_ai_evidence_registry_events ORDER BY rowid').all(),
         db.prepare('SELECT head_hash, version FROM wlf_ai_evidence_registry_head WHERE singleton = 1').first(),
       ]);
+      const auditVerification = await auditCoordinator.verify();
       return Object.freeze({
         providers: providers.results, keys: keys.results, replay: replay.results,
-        events: events.results, head,
+        events: events.results, head, auditVerification,
       });
     },
   });
