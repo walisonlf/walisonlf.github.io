@@ -146,6 +146,24 @@ test('separação de funções é obrigatória também no fluxo integrado',async
  }finally{f.close();}
 });
 
+test('jti de atestação não pode emitir dois recibos, mesmo com tokens criptograficamente válidos',async()=>{
+ const f=fixture();try{
+  const action='REGISTER_PROVIDER',registrarAttestation=await identity.attest('synthetic-registrar-a',action),
+   approverAttestation=await identity.attest('synthetic-owner-b',action);
+  const input={action,providerId:'synthetic-provider',keyFingerprint:await hash(KEY_A),
+   scope:{keyId:'ed25519-main',validFrom:'2026-12-26T13:00:00.000Z',validUntil:'2026-12-26T16:00:00.000Z'},
+   registrarAttestation,approverAttestation};
+  const first=await f.services[0].issue(input);
+  assert.equal(first.status,'ISSUED');
+  const replay=await f.services[0].issue(input);
+  assert.equal(replay.status,'BLOCKED');
+  assert.equal(replay.reason,'owner_principal_attestation_replayed');
+  const snapshot=await f.services[0].inspect();
+  assert.equal(snapshot.receipts.length,1);
+  assert.equal(snapshot.auditVerification.valid,true);
+ }finally{f.close();}
+});
+
 test('registro, rotação, revogação de chave e revogação de provedor exigem recibos próprios',async()=>{
  const f=fixture();try{
   await registered(f);
