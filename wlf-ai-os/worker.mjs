@@ -10,6 +10,7 @@ import { inspectD1NeuraleseRuntime } from './d1-neuralese-runtime.mjs';
 import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
 import { handleWlfMcpRequest } from './mcp-server.mjs';
 import { runSyntheticRadarDemo } from './synthetic-radar-demo.mjs';
+import { inspectPreviewD1 } from './preview-d1-diagnostics.mjs';
 
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
@@ -223,11 +224,12 @@ export default {
     }
 
     if (url.pathname === '/api/health') {
+      const previewD1 = await inspectPreviewD1(env?.DB);
       return jsonResponse({
         status: 'shell_ready',
         integrations: {
           queue: 'not_connected',
-          database: 'not_provisioned',
+          database: env?.DB ? 'binding_present' : 'not_provisioned',
           radar: 'read_only_not_connected',
           model: 'not_enabled',
         },
@@ -240,6 +242,16 @@ export default {
         },
         externalActionsEnabled: false,
         diagnostics: inspectSystemHealth({ workerRequestObserved: true }),
+        runtime: {
+          database: previewD1,
+          approvalBoundary: {
+            state: 'prepared_not_routed',
+            nonceIssueEnabled: false,
+            nonceConsumeEnabled: false,
+            sensitiveHandlersEnabled: false,
+            humanOwnerRequired: true,
+          },
+        },
       });
     }
 

@@ -1,7 +1,8 @@
 # Runbook — ativação privada do WLF AI OS em Cloudflare Free
 
-- **Estado:** preparado; nenhuma alteração remota executada.
-- **Pré-requisito:** sessão autenticada do proprietário no Cloudflare Dashboard.
+- **Estado em 26/12/2026:** Walison confirmou plano Workers Free sem trial/upgrade, Access restrito ao próprio Walison inclusive nos previews, D1 `wlf-ai-os-preview` criado e vinculado somente ao Worker administrativo de preview. Essa confirmação é do proprietário; não foi possível inspecionar o Dashboard por esta sessão.
+- **Ainda não comprovado:** migrations 0001–0018 aplicadas, Worker preview respondendo com o binding efetivo, auditoria remota íntegra e smoke adversarial remoto.
+- **Pré-requisito para executar comandos:** sessão Wrangler autenticada no terminal do proprietário e arquivo local ignorado com o Database ID.
 - **Objetivo:** provisionar somente um D1 descartável de preview, mantendo o painel atrás de Cloudflare Access.
 - **Proibições:** não criar DNS, não adicionar rota/custom domain, não usar plano pago, não ativar MCP, fila externa, cron, agentes reais ou handlers.
 
@@ -11,7 +12,7 @@
 - Preflight e dry-run locais: `npm run wlf-ai-os:preview:preflight` e `npm run wlf-ai-os:preview:dry-run`.
 - Migrations versionadas em `migrations/`, incluindo 0017 (reserva/nonce) e 0018 (auditoria imutável de emissão).
 - Fila lógica transacional em D1: tarefas, aprovações, lease, reserva, quota e auditoria usam o mesmo banco.
-- Sem binding remoto `DB`, sem Queue binding, sem cron e sem secrets no repositório.
+- O binding D1 foi confirmado pelo proprietário no Dashboard, somente no Worker administrativo de preview. O TOML versionado continua sem `DB` intencionalmente; o ID deve ficar apenas no TOML local ignorado. Sem Queue binding, sem cron e sem secrets no repositório.
 - Configuração local com IDs é ignorada pelo Git: `wrangler.wlf-ai-os.*.local.toml`.
 
 ## 2. Confirme custo zero antes de provisionar
@@ -64,7 +65,7 @@ migrations_dir = "migrations"
 
 O arquivo termina em `.local.toml` e já está coberto pelo `.gitignore`. Nunca comite o ID nem qualquer secret.
 
-## 5. Aplique e confira migrations — somente após confirmar Free + Access
+## 5. Aplique e confira migrations — somente após confirmar Free + Access + binding
 
 Execute no terminal autenticado do proprietário:
 
@@ -73,7 +74,13 @@ npx wrangler@4 d1 migrations apply wlf-ai-os-preview --remote --config wrangler.
 npx wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
 ```
 
-Confira que as migrations 0001–0018 estão aplicadas, sem erro. Não execute migrations em qualquer banco de produção. Não rode `wrangler deploy` como parte desta etapa.
+Em seguida, confira a lista aplicada:
+
+```bash
+npx wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
+```
+
+A lista precisa conter todas as migrations 0001–0018 com estado **Applied**. Se houver qualquer `Pending`, pare e investigue antes de qualquer deploy. Não execute migrations em qualquer banco de produção. Não rode `wrangler deploy` como parte desta etapa.
 
 ## 6. Por que não criar Cloudflare Queues agora
 
@@ -82,6 +89,10 @@ O projeto já tem uma fila lógica transacional no D1: `wlf_ai_tasks` e seus est
 Queues estão disponíveis no Free, mas limitadas a 10.000 operações/dia e 24 horas de retenção. Só considerar uma fila física em ADR separado, após implementar consumidor idempotente, retry, dead-letter, deduplicação e testes de replay. Até lá, não criar queue, producer ou consumer.
 
 ## 7. Verificações posteriores
+
+Depois das migrations, o Worker administrativo de preview precisa estar publicado sob Access para o endpoint read-only `/api/health` confirmar o binding. O painel só mostrará D1 conectado quando o probe `SELECT 1`, ledger de migrations, tabelas de reserva/nonce/auditoria e cadeia WLF-AUDIT forem válidos. Exigir `runtime.database.state=connected_audited`, `migrationCount >= 18`, `missingMigrations=[]`, `auditValid=true`, `executionStarted=false` e `remoteWrites=false`.
+
+Smoke remoto de autenticação deve ser feito com navegador: sessão anônima bloqueada, outra identidade bloqueada, proprietário permitido; cabeçalhos `Cf-Access-Authenticated-User-Email` forjados nunca substituem `ctx.access`. Não cole tokens ou cookies em terminal compartilhado, chat ou logs.
 
 Depois do passo manual, validar antes de qualquer deploy de preview:
 
@@ -96,10 +107,10 @@ Depois do passo manual, validar antes de qualquer deploy de preview:
 
 ## 8. Estado atual
 
-- D1 remoto: **não conectado**.
+- D1 remoto: **criado e vinculado segundo confirmação do proprietário; migrations e conectividade ainda não verificadas por leitura**.
 - Fila Cloudflare: **não criada** (intencional).
 - D1 local SQLite: **validado em CI**.
-- Worker administrativo preview: **dry-run validado; não publicado**.
+- Worker administrativo preview: **configuração e Access confirmados pelo proprietário; publicação/resposta autenticada não verificada nesta sessão**.
 - Worker fiscal de produção: **intocado**.
 - Admin público: **não**.
 - DNS: **nenhum registro criado ou alterado**.
