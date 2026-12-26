@@ -59,7 +59,7 @@ function evaluate(overrides = {}) {
 test('grant válido registra decisão sem permitir execução ou requeue', () => {
   const result = evaluate();
   assert.equal(result.status, 'HUMAN_AUTHORIZATION_VALIDATED');
-  assert.equal(result.authorizationDecisionRecorded, true);
+  assert.equal(result.authorizationDecisionValidated, true);
   assert.equal(result.executionPermitted, false);
   assert.equal(result.requeueEligible, false);
   assert.equal(result.sideEffects, false);
@@ -72,6 +72,15 @@ test('subject divergente ou com campo extra falha fechado', () => {
   const result = evaluate(input);
   assert.equal(result.status, 'GRANT_INVALID_OR_MISMATCHED');
   assert.equal(result.executionPermitted, false);
+});
+
+test('campo extra no grant e no expected subject falha fechado', () => {
+  const grantExtra = fixture();
+  Object.assign(grantExtra.grant, { bypass: true });
+  assert.equal(evaluate(grantExtra).status, 'GRANT_INVALID_OR_MISMATCHED');
+  const subjectExtra = fixture();
+  Object.assign(subjectExtra.subject, { bypass: true });
+  assert.equal(evaluate(subjectExtra).status, 'GRANT_INVALID_OR_MISMATCHED');
 });
 
 test('owner e reviewer iguais são rejeitados', () => {
