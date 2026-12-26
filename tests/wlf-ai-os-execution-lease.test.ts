@@ -86,7 +86,7 @@ function seedTask(sqlite: DatabaseSync, overrides: Record<string, unknown> = {})
 // Production/default storage always uses authorizeExecutorRequest.
 const allowSyntheticExecution = (): { allowed: true; reason: string; executionStarted: false } => ({
   allowed: true,
-  reason: 'synthetic_test_only',
+  reason: 'authorized_no_execution_started',
   executionStarted: false,
 });
 
