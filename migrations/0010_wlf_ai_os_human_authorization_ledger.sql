@@ -16,7 +16,11 @@ CREATE TABLE IF NOT EXISTS wlf_ai_authorization_events_v1 (
   sequence_no INTEGER PRIMARY KEY AUTOINCREMENT,
   event_id TEXT NOT NULL UNIQUE,
   protocol TEXT NOT NULL CHECK (protocol = 'WLF-AUTH/1.0'),
-  grant_id TEXT NOT NULL CHECK (length(grant_id) BETWEEN 16 AND 128),
+  grant_id TEXT NOT NULL CHECK (
+    length(grant_id) BETWEEN 16 AND 128
+    AND substr(grant_id, 1, 1) GLOB '[A-Za-z0-9]'
+    AND grant_id NOT GLOB '*[^A-Za-z0-9._:-]*'
+  ),
   event TEXT NOT NULL CHECK (event IN (
     'AUTHORIZATION.GRANT_ISSUED',
     'AUTHORIZATION.GRANT_CONSUMED',
