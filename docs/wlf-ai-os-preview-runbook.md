@@ -181,16 +181,18 @@ O build Git do Worker administrativo de preview está conectado ao repositório.
 
 Antes do merge:
 - confirmar CI verde no SHA exato do PR;
-- confirmar o Deploy command e a variável de build D1 conforme descrito acima;\n- confirmar que o script de deploy temporário está incluído no SHA do PR;
+- confirmar o Deploy command e a variável de build D1 conforme descrito acima;
+- confirmar que o script de deploy temporário está incluído no SHA do PR;
 - não usar `[skip ci]`, pois o build Git conectado precisa receber o evento de push;
 - não executar `deploy-worker.yml` nem qualquer deploy manual do Worker fiscal.
 
 Após o merge:
 1. acompanhar o workflow **Publicar site** e seu monitor/smoke normal, sem disparar deploy adicional;
 2. verificar no painel Cloudflare que o build Git recebido tem como destino somente `wlf-ai-os-admin-preview`, branch `main` e o SHA do merge;
-3. confirmar o hostname `workers.dev` atribuído ao preview;\n4. conferir que o binding `DB` continua apontando para o D1 `wlf-ai-os-preview` e que o painel continua verde;
+3. confirmar o hostname `workers.dev` atribuído ao preview;
+4. conferir que o binding `DB` continua apontando para o D1 `wlf-ai-os-preview` e que o painel continua verde;
 4. confirmar a política Access efetiva antes de acessar ou compartilhar o hostname: somente o e-mail individual do proprietário, sem Bypass, Service Auth ou Allow amplo;
-5. testar a seção **Piloto isolado · R0**, o botão **Executar demonstração** e a fixture `WLF-DEMO-RADAR-001`.
+6. executar somente o smoke remoto GET de saúde/negação, sem POST, sem fixture e sem escrita no banco.
 
 **Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, a variável de build D1, a configuração Deploy command, o binding efetivo ou a política Access. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
 
