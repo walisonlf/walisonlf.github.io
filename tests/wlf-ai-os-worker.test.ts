@@ -787,3 +787,78 @@ testCase('MCP handler rejects calls that do not carry the verified owner princip
   assert.equal(response.status, 401);
   assert.equal((await response.json()).error, 'owner_access_required');
 });
+
+testCase('synthetic Radar pilot is owner-only and fails closed when the server kill switch is off', async () => {
+  const anonymous = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/demo/radar'), ownerEnv(), {},
+  );
+  const disabled = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/demo/radar'), ownerEnv(), ownerContext(),
+  );
+  assert.equal(anonymous.status, 401);
+  assert.equal(disabled.status, 503);
+  assert.equal((await disabled.json()).error, 'demo_disabled');
+});
+
+testCase('synthetic Radar pilot returns a bounded R0 simulation without persistence or external effects', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/demo/radar'),
+    { ...ownerEnv(), WLF_SYNTHETIC_DEMO_ENABLED: 'true' },
+    ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.protocol, 'WLF-SYNTHETIC-DEMO/1');
+  assert.equal(body.status, 'SIMULATED');
+  assert.equal(body.synthetic, true);
+  assert.equal(body.agent.activated, false);
+  assert.equal(body.risk, 'R0');
+  assert.equal(body.controls.executionStarted, false);
+  assert.equal(body.controls.sideEffects, false);
+  assert.equal(body.controls.persisted, false);
+  assert.equal(body.controls.remoteD1Used, false);
+  assert.equal(body.controls.queueUsed, false);
+  assert.equal(body.controls.externalRequests, 0);
+  assert.equal(body.controls.modelCalls, 0);
+  assert.equal(body.controls.paidSpendUsd, 0);
+  assert.equal(body.payloadHash.length, 64);
+});
+
+testCase('synthetic Radar pilot rejects query parameters and every mutation method', async () => {
+  const env = { ...ownerEnv(), WLF_SYNTHETIC_DEMO_ENABLED: 'true' };
+  const query = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/demo/radar?source=https://example.com'),
+    env, ownerContext(),
+  );
+  const mutation = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/demo/radar', { method: 'POST' }),
+    env, ownerContext(),
+  );
+  assert.equal(query.status, 400);
+  assert.equal((await query.json()).error, 'demo_query_not_allowed');
+  assert.equal(mutation.status, 405);
+});
+
+testCase('synthetic Radar pilot replay returns the same payload hash and does not create task state', async () => {
+  const env = { ...ownerEnv(), WLF_SYNTHETIC_DEMO_ENABLED: 'true' };
+  const responses = await Promise.all(Array.from({ length: 12 }, () =>
+    adminWorker.fetch(
+      new Request('https://admin.example.test/api/demo/radar'),
+      env, ownerContext(),
+    )));
+  const payloads = await Promise.all(responses.map((response) => response.json()));
+  assert.ok(responses.every((response) => response.status === 200));
+  assert.equal(new Set(payloads.map((payload) => payload.payloadHash)).size, 1);
+  assert.ok(payloads.every((payload) => payload.controls.persisted === false));
+  assert.ok(payloads.every((payload) => payload.controls.executionStarted === false));
+});
+
+testCase('private dashboard exposes the clearly labeled synthetic pilot and no real agent activation control', async () => {
+  const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
+  assert.match(ADMIN_UI['/'].body, /Radar · demonstração sintética/);
+  assert.match(ADMIN_UI['/'].body, /100% sintéticos/i);
+  assert.match(ADMIN_UI['/'].body, /demo-run/);
+  assert.match(ADMIN_UI['/app.js'].body, /\/api\/demo\/radar/);
+  assert.match(ADMIN_UI['/app.js'].body, /agente real desativado/);
+  assert.doesNotMatch(ADMIN_UI['/app.js'].body, /localStorage|sessionStorage|document\.cookie/);
+});

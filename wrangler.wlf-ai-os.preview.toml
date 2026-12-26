@@ -5,3 +5,7 @@ name = "wlf-ai-os-admin-preview"
 main = "wlf-ai-os/worker.mjs"
 compatibility_date = "2026-12-25"
 workers_dev = true
+
+[vars]
+# Demonstração sintética, sem execução de agentes. Desligue com false antes de qualquer deploy de reversão.
+WLF_SYNTHETIC_DEMO_ENABLED = "true"

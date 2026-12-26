@@ -941,6 +941,103 @@ function setupNeuraleseQueue(){
   loadTasks();
 }
 
+
+function setupSyntheticDemo(){
+  const button=document.querySelector('#demo-run');
+  const status=document.querySelector('#demo-status');
+  const output=document.querySelector('#demo-output');
+  if(!button||!status||!output)return;
+
+  const addLine=(parent,label,value)=>{
+    const line=document.createElement('p');
+    const strong=document.createElement('strong');
+    strong.textContent=label+': ';
+    const span=document.createElement('span');
+    span.textContent=String(value);
+    line.append(strong,span);
+    parent.append(line);
+  };
+
+  button.addEventListener('click',async()=>{
+    button.disabled=true;
+    status.dataset.state='neutral';
+    status.textContent='Validando sessão e executando simulação local no Worker…';
+    output.replaceChildren();
+    try{
+      const response=await fetch('/api/demo/radar',{
+        method:'GET',
+        credentials:'same-origin',
+        cache:'no-store',
+        headers:{accept:'application/json'}
+      });
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok||payload.status!=='SIMULATED'||payload.synthetic!==true
+        ||payload.agent?.id!=='radar'||payload.agent?.activated!==false
+        ||payload.agent?.realAgentExecution!==false||payload.risk!=='R0'
+        ||payload.controls?.executionStarted!==false||payload.controls?.sideEffects!==false
+        ||payload.controls?.persisted!==false||payload.controls?.remoteD1Used!==false
+        ||payload.controls?.queueUsed!==false||payload.controls?.externalRequests!==0
+        ||payload.controls?.modelCalls!==0||payload.controls?.paidSpendUsd!==0
+        ||!(/^[a-f0-9]{64}$/).test(payload.payloadHash||'')){
+        throw new Error(payload.error||payload.reason||'Resposta da demonstração inválida ou indisponível.');
+      }
+
+      const card=document.createElement('article');
+      card.className='demo-result';
+      const heading=document.createElement('h3');
+      heading.textContent='Classificação concluída · somente simulação';
+      card.append(heading);
+      addLine(card,'Identificação',payload.demoLabel);
+      addLine(card,'Agente representado',payload.agent.id+' · modo '+payload.agent.mode+' · agente real desativado');
+      addLine(card,'Fixture',payload.input.demoId+' · '+payload.input.title);
+      addLine(card,'Classificação',payload.result.classification);
+      addLine(card,'Resumo',payload.result.summary);
+      addLine(card,'Risco',payload.risk);
+      addLine(card,'SHA-256 do payload',payload.payloadHash);
+
+      const flags=document.createElement('div');
+      flags.className='demo-flags';
+      const values=[
+        ['Execução real','NÃO'],
+        ['Persistência','NÃO'],
+        ['D1 remoto / fila','NÃO'],
+        ['Modelo / custo pago','0 / R$ 0'],
+        ['Requisições externas','0'],
+        ['Efeitos externos','NENHUM'],
+      ];
+      for(const [label,value] of values){
+        const item=document.createElement('div');
+        item.className='demo-flag';
+        const strong=document.createElement('strong');
+        strong.textContent=value;
+        const span=document.createElement('span');
+        span.textContent=label;
+        item.append(strong,span);
+        flags.append(item);
+      }
+      card.append(flags);
+      output.append(card);
+      status.dataset.state='success';
+      status.textContent='Demonstração concluída. Nenhuma tarefa foi criada ou executada.';
+    }catch(error){
+      status.dataset.state='warning';
+      status.textContent=error.message==='demo_disabled'
+        ?'Piloto desativado pelo kill switch.'
+        :error.message==='owner_access_required'
+          ?'Acesso do proprietário não confirmado.'
+          :'Demonstração indisponível ou bloqueada. Nenhuma execução foi iniciada.';
+      const message=document.createElement('p');
+      message.className='task-empty';
+      message.textContent='O Worker não confirmou o resultado seguro. Atualize a sessão ou mantenha o piloto desligado.';
+      output.replaceChildren(message);
+    }finally{
+      button.disabled=false;
+    }
+  });
+}
+
+setupSyntheticDemo();
+
 setupSalesQualification();
 setupGrowthCalculator();
 setupRecurringForecast();

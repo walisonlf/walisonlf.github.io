@@ -29,6 +29,22 @@ O runtime:
 
 A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova que um Worker remoto, uma política Access ou um secret existam ou estejam configurados. O preflight `wlf-ai-os:preview:preflight` complementa o dry-run com verificações estáticas explícitas da identidade do Worker, autenticação antes do roteamento, allowlist Host/Origin, catálogo MCP e ausência de ferramentas de aprovação/execução. Seu resultado `ready_for_manual_access_setup` significa apenas que o código está pronto para a etapa manual; Access, secrets, hostname e D1 continuam não verificados remotamente.
 
+
+## Piloto visual sintético — Radar (R0, simulação somente leitura)
+
+A interface inclui um botão **Executar demonstração** e o endpoint autenticado `GET /api/demo/radar`. Isto é um simulador determinístico e não ativa o agente Radar nem chama o executor.
+
+- Fixture fixa: `WLF-DEMO-RADAR-001`, conteúdo fictício com rótulos `SINTÉTICO`, `DEMONSTRAÇÃO` e `SEM VALOR OPERACIONAL`.
+- Mapeamento fixo: `radar → classify_public_item → classify_cached_public_item → cached_public_items → read → R0`.
+- O servidor calcula SHA-256 do payload canônico. Nenhum dado é aceito do navegador; query string é rejeitada.
+- O endpoint só aceita GET/HEAD, exige a identidade Cloudflare Access validada pelo Worker e o secret de proprietário já previsto no runbook.
+- Sem D1, fila, ledger, nonce, modelo, chamada externa, persistência, gravação, tarefa, lease ou efeito colateral. É stateless e idempotente; replay devolve o mesmo hash. Concorrência de chamadas não compartilha estado nem reserva recursos.
+- Limites da demonstração: um único fixture fixo, entrada do cliente de 0 bytes, resposta limitada a 4 KiB, R0, sem approval flow.
+- O kill switch server-side é `WLF_SYNTHETIC_DEMO_ENABLED`; ausência ou valor diferente de `true` devolve 503. No config de preview está definido como `true` apenas para a publicação isolada pretendida. Para parar: altere para `false` e publique novamente o Worker, ou desabilite o Worker/hostname no painel Cloudflare.
+- O cartão do painel valida a resposta e apresenta o hash e os controles. Se o endpoint estiver desativado, não mostra resultado como sucesso.
+
+**Limite importante:** este piloto prova autenticação do proprietário, roteamento protegido, hashing e apresentação de um resultado sintético. Não prova autorização transacional de execução real, ledger persistente, consumo de nonce em corrida ou execução de um agente. Esses controles continuam obrigatórios antes de qualquer ativação real.
+
 ## Condições antes do primeiro deploy
 
 - A CI do PR que contém a versão a publicar deve estar verde no **mesmo SHA** que será usado no deploy. `npm run verify` e os smokes específicos do WLF AI OS são evidências distintas e ambos devem passar.
