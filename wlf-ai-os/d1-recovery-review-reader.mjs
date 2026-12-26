@@ -226,12 +226,13 @@ export async function inspectD1RecoveryReviewDossier(db, {
         db.prepare(COUNT_SQL_WITHOUT_V14),
       ]);
     } catch {
-    return Object.freeze({
-      status: 'unavailable', valid: false, readOnly: true, blocked: true,
-      manualReviewRequired: true, historyConsistent: false,
-      executionStarted: false, sideEffects: false,
-      errors: Object.freeze(['recovery_review_read_failed']),
-    });
+      return Object.freeze({
+        status: 'unavailable', valid: false, readOnly: true, blocked: true,
+        manualReviewRequired: true, historyConsistent: false,
+        executionStarted: false, sideEffects: false,
+        errors: Object.freeze(['recovery_review_read_failed']),
+      });
+    }
   }
 
   let headRows;
