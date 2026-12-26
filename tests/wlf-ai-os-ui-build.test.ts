@@ -33,3 +33,21 @@ test('administrative UI registers each initializer exactly once', async () => {
     assert.equal(calls.length, 1, name + ' must be initialized exactly once');
   }
 });
+
+
+test('administrative console has keyboard skip navigation and visible focus affordances', async () => {
+  const [html, css] = await Promise.all([
+    readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.css', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /<a class="skip-link" href="#main-content">Pular para o conteúdo principal<\/a>/);
+  assert.match(html, /<main id="main-content" class="shell">/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /\.skip-link:focus-visible/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
+
+test('synthetic pilot primary action is thumb-friendly on narrow mobile screens', async () => {
+  const css = await readFile(new URL('../wlf-ai-os/admin/app.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(max-width:\s*560px\)[\s\S]*#demo-run\s*\{[^}]*width:\s*100%[^}]*min-height:\s*48px/);
+});
