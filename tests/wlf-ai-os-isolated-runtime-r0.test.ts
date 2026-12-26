@@ -4,6 +4,7 @@ import { createIsolatedSkillRuntime } from '../wlf-ai-os/skills/runtime.mjs';
 import { createSyntheticR0Executor } from '../wlf-ai-os/synthetic-r0-executor.mjs';
 import { createInternalRoutineScheduler } from '../wlf-ai-os/internal-routines.mjs';
 import { issuePrivateExecutorApproval } from '../wlf-ai-os/private-executor-approval.mjs';
+import { verifyCloudflareAccessIdentity } from '../wlf-ai-os/cloudflare-access-identity.mjs';
 import { TEST_OWNER_ACCESS_CONFIG, createTestOwnerAccessJwt } from '../scripts/wlf-ai-os/access-jwt-fixture.mjs';
 
 const synthetic = (fixtureId = 'fixture-001') => ({
