@@ -48,6 +48,7 @@ async function loadHealth() {
 
     const payload = await response.json();
     const health = payload?.diagnostics;
+    const runtime = payload?.runtime;
     if (!health || health.version !== 'WLF-HEALTH/1.0'
       || !['partial', 'degraded'].includes(health.status)
       || health.readOnly !== true || health.executionStarted !== false
@@ -131,17 +132,30 @@ async function loadHealth() {
       governance.status === 'valid' ? 'safe' : governance.status === 'invalid' ? 'warning' : 'unknown',
     );
 
-    setHealthValue(
-      'health-audit',
-      health.audit.state === 'not_observed' && health.audit.source === 'local_d1_smoke_only'
-        ? 'Não observada · D1 apenas local'
-        : 'Estado não verificado',
-      'unknown',
-    );
+    const d1 = runtime?.database;
+    if (d1?.state === 'connected_audited' && d1.readOnly === true
+      && d1.executionStarted === false && d1.remoteWrites === false
+      && d1.auditValid === true && d1.migrationCount >= d1.requiredMigrationCount) {
+      setHealthValue('health-database', 'Conectado · 18 migrations e auditoria válidas', 'safe');
+      setHealthValue('health-audit', d1.auditRecordCount + ' evento(s) · cadeia válida no D1 de preview', 'safe');
+    } else {
+      const labels = { not_bound:'Binding DB ausente', migrations_incomplete:'Migrations pendentes',
+        executor_schema_incomplete:'Schema executor incompleto', audit_invalid:'Auditoria inválida',
+        audit_unavailable:'Auditoria indisponível', probe_failed:'Probe D1 falhou',
+        migration_ledger_unavailable:'Ledger de migrations indisponível',
+        probe_or_schema_query_failed:'D1 indisponível' };
+      setHealthValue('health-database', labels[d1?.state] || 'Estado D1 não verificado', 'unknown');
+      setHealthValue('health-audit', d1?.auditValid === false ? 'Não validada · falha fechada' : 'Não verificada', 'unknown');
+    }
+    const boundary = runtime?.approvalBoundary;
+    setHealthValue('health-approvals',
+      boundary?.state === 'prepared_not_routed' && boundary.nonceIssueEnabled === false
+        && boundary.nonceConsumeEnabled === false && boundary.sensitiveHandlersEnabled === false
+        ? 'R2/R3 preparadas · endpoint desativado' : 'Fronteira R2/R3 não verificada', 'unknown');
 
-    summary.textContent = health.status === 'partial'
-      ? 'Snapshot parcial: resposta desta consulta observada; integrações são declarações; execução e auditoria de produção não são observadas.'
-      : 'Snapshot degradado: há estados desconhecidos ou inconsistências. Revise antes de qualquer ampliação de autonomia.';
+    summary.textContent = d1?.state === 'connected_audited'
+      ? 'D1 de preview verificado em leitura: migrations, tabelas de reserva e cadeia de auditoria. Nenhuma execução ou gravação foi iniciada.'
+      : 'Diagnóstico autenticado. D1 permanece não verificado ou incompleto; nenhuma execução ou gravação foi iniciada.';
   } catch {
     for (const id of [
       'health-worker', 'health-queue', 'health-database', 'health-radar',
