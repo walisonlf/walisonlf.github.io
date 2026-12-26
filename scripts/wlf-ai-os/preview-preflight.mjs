@@ -97,6 +97,24 @@ async function main() {
       'Fila e aprovação exigem D1; sem binding, submissão/listagem ficam indisponíveis.',
     ),
     result(
+      'routines_cron_hourly_and_kill_switch_on',
+      /^\\[triggers\\]\\s*$/m.test(config)
+        && /^crons\\s*=\\s*\\["0 \\* \\* \\* \\*"]\\s*$/m.test(config)
+        && /^WLF_AI_OS_ROUTINES_ENABLED\\s*=\\s*"true"\\s*$/m.test(config)
+        && /^WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED\\s*=\\s*"true"\\s*$/m.test(config)
+        && /^WLF_AI_OS_ROUTINES_KILL_SWITCH\\s*=\\s*"true"\\s*$/m.test(config)
+        && worker.includes('async scheduled(controller, env, ctx)')
+        && worker.includes("controller?.cron !== '0 * * * *'"),
+      'Cron horário preparado; executor R0/R1 só inicia após desligar manualmente o kill switch no painel Cloudflare.',
+    ),
+    result(
+      'routines_ledger_is_d1_backed',
+      worker.includes("url.pathname === '/api/routines'")
+        && worker.includes('inspectPreviewRoutineLedger(env.DB)')
+        && worker.includes('runPreviewRoutines({ env, db: env?.DB })'),
+      'Ledger e execução usam exclusivamente o binding D1 do preview.',
+    ),
+    result(
       'external_actions_disabled',
       worker.includes('externalActionsEnabled: false')
         && mcp.includes('executionStarted: false'),
