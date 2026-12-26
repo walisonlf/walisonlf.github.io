@@ -15,7 +15,7 @@ const files = [
 '0017_wlf_ai_os_durable_executor_reservations.sql','0018_wlf_ai_os_executor_approval_events.sql',
 ];
 const configured = template.replace('SUBSTITUIR_PELO_DATABASE_ID','123e4567-e89b-42d3-a456-426614174000');
-const context = { productionConfig: 'name = \\"wlf-ai-os-prod\\"\\nmain = \\"wlf-ai-os/worker.mjs\\"', gitignore: 'wrangler.wlf-ai-os.*.local.toml', template, gitIgnored: true };
+const context = { productionConfig: 'name = "wlf-ai-os-prod"', gitignore: 'wrangler.wlf-ai-os.*.local.toml', template, gitIgnored: true };
 const validate = (source, migrationFiles = files, overrides = {}) => validatePreviewConfig(source, migrationFiles, { ...context, ...overrides });
 
 test('template uses a placeholder and cannot be treated as deployable config', () => {
@@ -50,11 +50,11 @@ test('missing, reordered or unexpected migrations block preflight', () => {
 });
 
 test('preview D1 cannot leak into production and local IDs must be ignored', () => {
-  assert.equal(validate(configured, files, { productionConfig: '[[d1_databases]]\\nbinding = "DB"\\ndatabase_name = "wlf-ai-os-preview"' }).status, 'blocked');
+  assert.equal(validate(configured, files, { productionConfig: '[[d1_databases]]\nbinding = "DB"\ndatabase_name = "wlf-ai-os-preview"' }).status, 'blocked');
   assert.equal(validate(configured, files, { gitIgnored: false }).status, 'blocked');
   assert.equal(validate(configured, files, { gitignore: '' }).status, 'blocked');
 });
 test('additional D1 binding names are rejected even when database count is one', () => {
-  const invalid = configured.replace('binding = "DB"', 'binding = "DB"\\nbinding = "SHADOW"');
+  const invalid = configured.replace('binding = "DB"', 'binding = "DB"\nbinding = "SHADOW"');
   assert.equal(validate(invalid).status, 'blocked');
 });
