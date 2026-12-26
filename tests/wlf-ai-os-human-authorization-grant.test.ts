@@ -159,6 +159,8 @@ test('ausência de replay observations falha fechado', () => {
   const result = evaluateHumanAuthorizationGrant({
     ...input,
     nowMs: NOW,
+    consumedGrantIds: undefined as unknown as string[],
+    consumedNonces: undefined as unknown as string[],
   });
   assert.equal(result.status, 'INVALID_GRANT_INPUT');
 });
