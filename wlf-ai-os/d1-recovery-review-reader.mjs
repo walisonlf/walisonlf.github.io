@@ -296,6 +296,8 @@ export async function inspectD1RecoveryReviewDossier(db, {
 
   const taskAudit = auditRecords.filter((record) => record.taskId === taskId);
   const effectAudit = taskAudit.filter((record) => EFFECT_EVENTS.has(record.event));
+  const reconciliationAudit = taskAudit.filter((record) => record.event === 'EFFECT.OWNER_RECONCILED');
+  const reconciliationSequence = new Map();
   const publicEffects = [];
   const seenAuditEffectEvents = new Set();
 
@@ -348,6 +350,12 @@ export async function inspectD1RecoveryReviewDossier(db, {
     for (const record of [...reserved, ...committed, ...unknown]) {
       seenAuditEffectEvents.add(record.eventId);
     }
+    const effectReconciliations = reconciliationAudit.filter((record) =>
+      record.taskId === taskId
+      && record.attemptId === effect.attempt_id
+      && record.fencingToken === effect.fencing_token
+      && record.effectKey === effect.effect_key);
+    const latestOwnerReconciliation = effectReconciliations.at(-1) ?? null;
     publicEffects.push(Object.freeze({
       effectKeyHash: await hashEffectKey(effect.effect_key, cryptoApi),
       state: effect.state,
@@ -355,6 +363,18 @@ export async function inspectD1RecoveryReviewDossier(db, {
       fencingToken: effect.fencing_token,
       reservedAt: effect.reserved_at,
       resolvedAt: effect.resolved_at,
+      ownerReconciliation: Object.freeze({
+        count: effectReconciliations.length,
+        latest: latestOwnerReconciliation ? Object.freeze({
+          eventId: latestOwnerReconciliation.eventId,
+          decision: latestOwnerReconciliation.decision,
+          occurredAt: latestOwnerReconciliation.occurredAt,
+          evidenceKind: latestOwnerReconciliation.evidenceKind,
+          evidenceHash: latestOwnerReconciliation.evidenceHash,
+          reconciliationNo: latestOwnerReconciliation.reconciliationNo,
+          recordHash: latestOwnerReconciliation.recordHash,
+        }) : null,
+      }),
       audit: Object.freeze({
         reserved: reserved[0] ? publicAuditEvent(reserved[0]) : null,
         resolved: expectedTerminal[0] ? publicAuditEvent(expectedTerminal[0]) : null,
@@ -368,8 +388,6 @@ export async function inspectD1RecoveryReviewDossier(db, {
     }
   }
 
-  const reconciliationAudit = taskAudit.filter((record) => record.event === 'EFFECT.OWNER_RECONCILED');
-  const reconciliationSequence = new Map();
   for (const record of reconciliationAudit) {
     const effect = effects.find((item) => isRecord(item)
       && item.effect_key === record.effectKey
@@ -397,6 +415,39 @@ export async function inspectD1RecoveryReviewDossier(db, {
     unknown: effects.filter((effect) => effect?.state === 'UNKNOWN').length,
   });
   const historyConsistent = errors.length === 0;
+  const latestDecisions = publicEffects.map((effect) => effect.ownerReconciliation.latest?.decision ?? null);
+  const awaitingOwnerDecisionCount = latestDecisions.filter((decision) => decision === null).length;
+  const appliedCount = latestDecisions.filter((decision) => decision === 'APPLIED').length;
+  const notAppliedCount = latestDecisions.filter((decision) => decision === 'NOT_APPLIED').length;
+  const unresolvedCount = latestDecisions.filter((decision) => decision === 'UNRESOLVED').length;
+  const reconciledCount = latestDecisions.length - awaitingOwnerDecisionCount;
+  const allEffectsHaveOwnerDecision = publicEffects.length > 0 && awaitingOwnerDecisionCount === 0;
+  const allLatestNotApplied = allEffectsHaveOwnerDecision
+    && notAppliedCount === publicEffects.length;
+  let readinessStatus = 'OWNER_RECONCILIATION_INCOMPLETE';
+  if (!historyConsistent) readinessStatus = 'AUDIT_INCONSISTENT';
+  else if (publicEffects.length === 0) readinessStatus = 'NO_EFFECT_RECORDS';
+  else if (appliedCount > 0 || effectCounts.committed > 0) readinessStatus = 'EFFECT_APPLIED';
+  else if (awaitingOwnerDecisionCount > 0) readinessStatus = 'OWNER_RECONCILIATION_INCOMPLETE';
+  else if (unresolvedCount > 0) readinessStatus = 'OWNER_REVIEW_UNRESOLVED';
+  else if (allLatestNotApplied) readinessStatus = 'OWNER_ATTESTED_NOT_APPLIED_TECHNICAL_LEDGER_UNRESOLVED';
+  const effectReconciliation = Object.freeze({
+    status: readinessStatus,
+    effectCount: publicEffects.length,
+    reconciledCount,
+    awaitingOwnerDecisionCount,
+    appliedCount,
+    notAppliedCount,
+    unresolvedCount,
+    allEffectsHaveOwnerDecision,
+    allLatestNotApplied,
+    blocked: true,
+    manualReviewRequired: true,
+    requeueEligible: false,
+    executionStarted: false,
+    sideEffects: false,
+    reasonCode: 'owner_attestation_does_not_resolve_technical_effect_ledger',
+  });
   const taskEvents = Object.freeze(taskAudit.map(publicAuditEvent));
   const attemptSummary = Object.freeze(attempts.filter(isRecord).map((attempt) =>
     Object.freeze({
@@ -435,6 +486,7 @@ export async function inspectD1RecoveryReviewDossier(db, {
     attempts: Object.freeze(attemptSummary),
     effects: Object.freeze(publicEffects),
     effectCounts,
+    effectReconciliation,
     audit: Object.freeze({
       chainValid: auditIntegrity.valid,
       headHashMatches: auditIntegrity.headHashMatches,
