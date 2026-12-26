@@ -159,7 +159,9 @@ export function createD1ExecutorReservationStore(db, {
         "VALUES (?,?,?,?,?,?,?,?,?,'OWNER.APPROVAL_NONCE_ISSUED','owner',?,?)"
       ).bind(cryptoApi.randomUUID(),nonceHash,input.taskId,identity.ownerPrincipalHash,input.agentId,
         input.action,input.resource,input.environment,input.payloadHash,now,expiresAt);
-      const results = await db.batch([nonceStatement, auditStatement]);
+      let results;
+      try { results = await db.batch([nonceStatement, auditStatement]); }
+      catch { throw new Error('approval_nonce_issue_failed'); }
       if (!Array.isArray(results) || results.length !== 2
         || results.some((result) => !result?.success || Number(result?.meta?.changes ?? 0) !== 1)) {
         throw new Error('approval_nonce_issue_failed');
