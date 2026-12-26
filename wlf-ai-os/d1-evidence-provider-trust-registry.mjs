@@ -60,10 +60,10 @@ export function createD1EvidenceProviderTrustRegistry(db, {
   const auditCoordinator = createD1AuditTransactionCoordinator(db, { cryptoApi, clock });
   async function prepareAuthorization({ token, action, providerId, keyFingerprint, scope, fencingToken = null }) {
     const plan = await ownerAuthorizationReceipts.prepareConsumption({ token, action, providerId, keyFingerprint, scope, fencingToken });
-    return plan.status === 'AUTHORIZED' ? plan : null;
+    return plan;
   }
   async function commitAuthorizedMutation(plan, statements, events) {
-    try { return await auditCoordinator.commit({ statements: [...statements, plan.statement], events: [plan.event, ...events] }); }
+    try { return await auditCoordinator.commit({ statements: [plan.statement, ...statements], events: [plan.event, ...events] }); }
     catch (error) {
       const message = String(error?.message ?? error).toLowerCase();
       if (message.includes('unique constraint failed: wlf_ai_owner_authorization_consumptions.receipt_id')
@@ -102,7 +102,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       const publicKeyHash = await sha256(publicKeyPem, cryptoApi);
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REGISTER_PROVIDER', providerId,
         keyFingerprint: publicKeyHash, scope: { keyId, validFrom, validUntil }, fencingToken });
-      if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
+      if (authorization.status !== 'AUTHORIZED') return safeResult('BLOCKED', authorization.reason ?? 'authorization_receipt_required_or_invalid');
       const now = clock();
       if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError('invalid_registry_clock');
       const committed = await commitAuthorizedMutation(authorization, [
@@ -187,7 +187,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         reasonCode: 'key_revoked', detail: { keyVersion, keyFingerprint: currentKey.public_key_hash },
       }]);
       if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
-      if (Number(committed.batchResult?.[0]?.meta?.changes ?? 0) !== 1) return safeResult('BLOCKED', 'key_not_authorized');
+      if (Number(committed.batchResult?.[1]?.meta?.changes ?? 0) !== 1) return safeResult('BLOCKED', 'key_not_authorized');
       return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId,
         requeueEligible: false, executionStarted: false, automaticRetry: false });
     },
