@@ -1,5 +1,7 @@
 import { createD1ApprovalStorage } from '../../wlf-ai-os/d1-approval-storage.mjs';
 import { createD1LeaseStorage } from '../../wlf-ai-os/d1-lease-storage.mjs';
+import { createD1OwnerRecoveryStorage } from '../../wlf-ai-os/d1-owner-recovery-storage.mjs';
+import { TEST_OWNER_ACCESS_CONFIG, createTestOwnerAccessJwt } from './access-jwt-fixture.mjs';
 import { createD1QueueStorage } from '../../wlf-ai-os/d1-queue-storage.mjs';
 import { enqueueTask } from '../../wlf-ai-os/queue.mjs';
 import { inspectD1AuditSnapshot } from '../../wlf-ai-os/d1-audit-reader.mjs';
@@ -85,6 +87,58 @@ async function runLeaseIntegrationSmoke(env) {
     throw new Error('lease_smoke_recovery_must_not_requeue');
   }
 
+  const ownerRecovery = createD1OwnerRecoveryStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 9_002),
+  });
+  const ownerToken = await createTestOwnerAccessJwt({ now: new Date(now + 9_002) });
+  const ownerRequeue = await ownerRecovery.requeueTask({
+    taskId: abandonedTaskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: ownerToken,
+  });
+  if (!ownerRequeue.requeued
+    || ownerRequeue.priorFencingToken !== 1
+    || ownerRequeue.nextFencingToken !== 2) {
+    throw new Error('lease_smoke_owner_requeue_failed');
+  }
+
+  const requeuedClaim = await leases.claimTask({
+    taskId: abandonedTaskId, leaseMs: 5_000, now: new Date(now + 10_000),
+  });
+  if (!requeuedClaim.claimed || requeuedClaim.fencingToken !== 2) {
+    throw new Error('lease_smoke_fencing_token_was_not_advanced');
+  }
+
+  const nonOwnerToken = await createTestOwnerAccessJwt({
+    now: new Date(now + 10_001), email: 'not-owner@example.test',
+  });
+  const nonOwnerDecision = await createD1OwnerRecoveryStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 10_001),
+  }).requeueTask({
+    taskId: reviewTaskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: nonOwnerToken,
+  });
+  if (nonOwnerDecision.requeued
+    || nonOwnerDecision.reason !== 'owner_access_identity_invalid') {
+    throw new Error('lease_smoke_non_owner_identity_was_accepted');
+  }
+
+  const ambiguousRequeue = await createD1OwnerRecoveryStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 10_002),
+  }).requeueTask({
+    taskId: reviewTaskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: ownerToken,
+  });
+  if (ambiguousRequeue.requeued
+    || ambiguousRequeue.reason !== 'recovery_review_required') {
+    throw new Error('lease_smoke_ambiguous_effect_was_requeued');
+  }
+
   const heartbeat = await leases.heartbeat({
     attemptId: successClaim.attemptId,
     fencingToken: successClaim.fencingToken,
@@ -126,7 +180,7 @@ async function runLeaseIntegrationSmoke(env) {
   const taskById = new Map(tasks.map((task) => [task.task_id, task]));
   const expected = [
     [successTaskId, 'SUCCEEDED', 'NONE'],
-    [abandonedTaskId, 'BLOCKED', 'RECOVERABLE_NO_EFFECTS'],
+    [abandonedTaskId, 'RUNNING', 'NONE'],
     [reviewTaskId, 'BLOCKED', 'REVIEW_REQUIRED'],
   ];
   for (const [taskId, state, recoveryStatus] of expected) {
@@ -143,11 +197,27 @@ async function runLeaseIntegrationSmoke(env) {
     "WHERE lease.task_id IN (?, ?, ?) ORDER BY lease.rowid"
   ).bind(successTaskId, abandonedTaskId, reviewTaskId).all();
   const mirrors = mirrorResult.results ?? [];
-  if (mirrors.length !== 10 || mirrors.some((row) =>
+  if (mirrors.length !== 11 || mirrors.some((row) =>
     row.protocol !== 'WLF-AUDIT/1.1'
     || row.audit_record_hash !== row.record_hash
     || typeof row.audit_event_id !== 'string')) {
     throw new Error('lease_smoke_audit_mirror_mismatch');
+  }
+
+  const ownerAudit = await env.DB.prepare(
+    "SELECT protocol, event, actor, decision, attempt_id, fencing_token, next_fencing_token, " +
+    "owner_principal_hash, effect_count FROM wlf_ai_audit_events_v12 WHERE task_id = ?"
+  ).bind(abandonedTaskId).first();
+  if (!ownerAudit
+    || ownerAudit.protocol !== 'WLF-AUDIT/1.2'
+    || ownerAudit.event !== 'EXECUTION.OWNER_REQUEUE_APPROVED'
+    || ownerAudit.actor !== 'owner'
+    || ownerAudit.decision !== 'REQUEUE_APPROVED'
+    || ownerAudit.fencing_token !== 1
+    || ownerAudit.next_fencing_token !== 2
+    || ownerAudit.effect_count !== 0
+    || !/^[a-f0-9]{64}$/i.test(ownerAudit.owner_principal_hash)) {
+    throw new Error('lease_smoke_owner_audit_record_invalid');
   }
 
   const audit = await inspectD1AuditSnapshot(env.DB);
@@ -176,11 +246,18 @@ async function runLeaseIntegrationSmoke(env) {
     completed: { state: taskById.get(successTaskId).state, heartbeat: heartbeat.renewed, effectCommitted: resolvedSuccess.resolved },
     recovery: {
       abandoned: abandonedAttempt.state,
-      abandonedTaskState: taskById.get(abandonedTaskId).state,
-      abandonedReclaimBlocked: abandonedReclaim.claimed === false,
+      abandonedTaskStateAfterOwnerRequeue: taskById.get(abandonedTaskId).state,
+      abandonedReclaimBlockedBeforeOwnerDecision: abandonedReclaim.claimed === false,
+      ownerRequeueApproved: ownerRequeue.requeued,
+      priorFencingToken: ownerRequeue.priorFencingToken,
+      nextFencingToken: ownerRequeue.nextFencingToken,
+      newClaimFencingToken: requeuedClaim.fencingToken,
+      ownerAuditProtocol: ownerAudit.protocol,
       reviewRequired: reviewAttempt.state,
       reviewTaskState: taskById.get(reviewTaskId).state,
       reviewReclaimBlocked: reviewReclaim.claimed === false,
+      reviewRequeueBlocked: ambiguousRequeue.requeued === false,
+      nonOwnerDenied: nonOwnerDecision.requeued === false,
     },
     runtime: { valid: runtime.valid, taskCount: runtime.taskCount },
     executionStarted: false,
