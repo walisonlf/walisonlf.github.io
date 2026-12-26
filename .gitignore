@@ -23,3 +23,6 @@ radar/rascunhos/*
 .DS_Store
 Thumbs.db
 *.log
+
+# Wrangler configs containing account/database IDs for local preview only
+wrangler.wlf-ai-os.*.local.toml

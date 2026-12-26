@@ -11,16 +11,27 @@ const env = {
 const executor = createSyntheticR0Executor({ env });
 const scheduler = createInternalRoutineScheduler({ env, executor });
 const result = await scheduler.tick();
+const audit = await executor.verifyAudit();
+const expectedRoutineIds = ['routine.r0.skill-catalog-health', 'routine.r1.audit-fixture-review'];
+const safeRun = result.state === 'COMPLETED'
+  && result.runCount === expectedRoutineIds.length
+  && expectedRoutineIds.every((id) => result.runs.some((run) => run.routineId === id && run.state === 'SIMULATED'))
+  && result.runs.every((run) => run.risk === 'R0' || run.risk === 'R1')
+  && result.externalEffects === false
+  && result.executionStarted === false
+  && audit.valid === true
+  && audit.records >= expectedRoutineIds.length * 2;
 const report = {
   mode: 'local_synthetic_only',
   result,
   runtime: executor.inspect(),
-  audit: await executor.verifyAudit(),
+  audit,
   remotePersistence: false,
   network: false,
   externalEffects: false,
   modelCalls: 0,
   paidSpendUsd: 0,
+  validation: { passed: safeRun, expectedRoutineIds, actualRunCount: result.runCount },
 };
 process.stdout.write(JSON.stringify(report, null, 2) + '\n');
-if (result.state !== 'COMPLETED') process.exitCode = 2;
+if (!safeRun) process.exitCode = 1;
