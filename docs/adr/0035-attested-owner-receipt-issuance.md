@@ -2,7 +2,7 @@
 
 - Status: Accepted for isolated local implementation
 - Date: 2026-12-26
-- Depends on: ADR 0031 durable owner authorization receipts, ADR 0032 receipt-gated critical registry mutations, ADR 0034 cryptographic owner principal attestations
+- Depends on: ADR 0031 durable owner authorization receipts, ADR 0032 receipt-gated critical registry mutations, ADR 0033 cryptographic owner principal attestations, ADR 0034 durable registry mutation idempotency
 
 ## Context
 
@@ -13,7 +13,7 @@ ADR 0034 introduced an offline Ed25519 verifier, but a verifier primitive alone 
 1. Require a configured principal-attestation verifier when constructing the durable receipt service.
 2. Replace caller-supplied registrar/approver strings with signed attestations verified for the exact registry action.
 3. Derive principal hashes only from verified subjects and enforce registrar != approver.
-4. Persist each attestation jti, issuer, audience, action, subject hash, token fingerprint, consumption time and expiry in an immutable, unique ledger.
+4. Persist only hashes of each attestation jti, issuer, audience, action and subject, plus the token fingerprint, consumption time and expiry, in an immutable, unique ledger.
 5. Consume both jtis, insert the durable owner receipt and append the receipt-issued audit event in one cross-isolate coordinator transaction.
 6. Treat unique-jti conflicts as replay and fail closed. A failed receipt insert rolls back both attestation consumptions and the audit event.
 7. Never persist bearer attestations or private keys. Synthetic signing keys remain test-only and ephemeral.
