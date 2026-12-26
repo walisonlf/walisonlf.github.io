@@ -9,6 +9,9 @@ main = "wlf-ai-os/worker.mjs"
 compatibility_date = "2026-12-25"
 workers_dev = true
 
+[triggers]
+crons = ["0 * * * *"]
+
 [vars]
 # Todos os recursos de demonstração, MCP, nonce e execução permanecem desligados.
 WLF_SYNTHETIC_DEMO_ENABLED = "false"
@@ -18,4 +21,6 @@ WLF_AI_OS_APPROVAL_NONCE_ISSUE_ENABLED = "false"
 WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "false"
 WLF_AI_OS_SENSITIVE_HANDLERS_ENABLED = "false"
 WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "false"
-WLF_AI_OS_ROUTINES_ENABLED = "false"
+WLF_AI_OS_ROUTINES_ENABLED = "true"
+WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED = "true"
+WLF_AI_OS_ROUTINES_KILL_SWITCH = "true"
