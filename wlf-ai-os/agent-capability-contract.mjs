@@ -53,7 +53,7 @@ const define = (id, purpose, tools, read, write, data, limits, dependencies) => 
   ]),
   resources: Object.freeze({ read: Object.freeze(read), write: Object.freeze(write) }),
   data: Object.freeze({ mayReceive: Object.freeze(data), neverAccess: common.dataNever }),
-  limits: Object.freeze({ ...limits }),
+  limits: Object.freeze({ concurrency: common.concurrency, ...limits }),
   dependencyRequirements: Object.freeze(dependencies),
 });
 
@@ -147,7 +147,7 @@ export const GLOBAL_CAPABILITY_DEFAULTS = Object.freeze({
  */
 export function authorizeAgentCapability({ agentId, tool, resource, operation = 'read' } = {}) {
   const contract = AGENT_CAPABILITY_CONTRACTS[agentId];
-  if (!contract || contract.mode !== 'disabled_until_explicit_owner_authorization') {
+  if (!contract || contract.mode !== 'enabled_by_explicit_owner_authorization') {
     return Object.freeze({ allowed: false, reason: 'unknown_or_disabled_agent' });
   }
   if (typeof tool !== 'string' || !contract.toolsAllowlist.includes(tool)
