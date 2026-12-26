@@ -195,7 +195,7 @@ test('private R2/R3 approval nonce requires owner Access, an already-approved ta
   const row = {
     task_id: taskId, action: 'classify_public_item', agent: 'radar', risk: 'R2',
     state: 'READY', approval_status: 'approved', payload_ref: 'wlf://synthetic/approval',
-    evidence_json: '[]',
+    evidence_json: '[]', expires_at: '2026-12-27T12:00:00.000Z',
   };
   const db = approvalDb(row);
   const token = await createTestOwnerAccessJwt({ now });
@@ -222,7 +222,7 @@ test('private approval rejects missing owner token, non-approved task and produc
   const row = {
     task_id: taskId, action: 'classify_public_item', agent: 'radar', risk: 'R2',
     state: 'WAITING_APPROVAL', approval_status: 'pending', payload_ref: 'wlf://synthetic/x',
-    evidence_json: '[]',
+    evidence_json: '[]', expires_at: '2026-12-27T12:00:00.000Z',
   };
   const db = approvalDb(row);
   await assert.rejects(issuePrivateExecutorApproval({
