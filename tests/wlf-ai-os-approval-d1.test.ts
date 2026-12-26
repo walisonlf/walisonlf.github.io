@@ -63,6 +63,7 @@ class FakeD1ApprovalDatabase {
   failAudit = false;
   omitChangeMetadata = false;
   lookups = 0;
+  batchOrder: string[] = [];
   batchTail: Promise<void> = Promise.resolve();
 
   prepare(sql: string) {
@@ -121,11 +122,11 @@ class FakeD1ApprovalDatabase {
     const headSnapshot = this.headHash;
     const versionSnapshot = this.version;
     const changes: number[] = [];
-    let lastChanges = 0;
 
     try {
       for (const statement of statements) {
         if (statement.sql.includes('INSERT INTO wlf_ai_approvals')) {
+          this.batchOrder.push('approval');
           const [approvalId, decision, actor, reasonCode, occurredAt, taskId, now] =
             statement.values as [string, string, string, string, string, string, string];
           const task = this.tasks.get(taskId);
@@ -135,56 +136,60 @@ class FakeD1ApprovalDatabase {
             this.approvals.set(taskId, {
               approvalId, taskId, decision, actor, reasonCode, occurredAt,
             });
-            lastChanges = 1;
+            changes.push(1);
           } else {
-            lastChanges = 0;
+            changes.push(0);
           }
-          changes.push(lastChanges);
-          continue;
-        }
-
-        if (statement.sql.includes('UPDATE wlf_ai_tasks')) {
-          const [state, approvalStatus, taskId, now, approvalId, expectedTaskId] =
-            statement.values as [string, string, string, string, string, string];
-          const task = this.tasks.get(taskId);
-          const approval = this.approvals.get(expectedTaskId);
-          if (task && task.state === 'WAITING_APPROVAL'
-            && task.approvalStatus === 'pending' && task.requiresApproval === 1
-            && task.expiresAt > now && approval?.approvalId === approvalId) {
-            task.state = state;
-            task.approvalStatus = approvalStatus;
-            lastChanges = 1;
-          } else {
-            lastChanges = 0;
-          }
-          changes.push(lastChanges);
           continue;
         }
 
         if (statement.sql.includes('INSERT INTO wlf_ai_audit_events')) {
-          if (lastChanges === 1) {
+          this.batchOrder.push('audit');
+          const [
+            eventId, protocol, taskId, event, actor, decision,
+            reasonCode, occurredAt, previousHash, recordHash,
+            approvalId, approvalTaskId, approvalDecision, pendingTaskId, pendingAt,
+          ] = statement.values as [
+            string, string, string, string, string, string,
+            string, string, string | null, string,
+            string, string, string, string, string
+          ];
+          const task = this.tasks.get(pendingTaskId);
+          const approval = this.approvals.get(approvalTaskId);
+          const eligible = approval?.approvalId === approvalId
+            && approval.taskId === taskId
+            && approval.decision === approvalDecision
+            && approval.actor === 'owner'
+            && task?.taskId === taskId
+            && task.state === 'WAITING_APPROVAL'
+            && task.approvalStatus === 'pending'
+            && task.requiresApproval === 1
+            && task.expiresAt > pendingAt;
+
+          if (eligible) {
             if (this.failAudit) throw new Error('simulated_audit_failure');
-            const [
-              eventId, protocol, taskId, event, actor, decision,
-              reasonCode, occurredAt, previousHash, recordHash,
-            ] = statement.values as [
-              string, string, string, string, string, string,
-              string, string, string | null, string
-            ];
             if (previousHash !== this.headHash) throw new Error('wlf_audit_chain_head_conflict');
             this.auditRecords.push({
               protocol, eventId, taskId, event, actor, decision,
               reasonCode, occurredAt, previousHash, recordHash,
             });
+            // Simulate migration 0004's AFTER INSERT state projection trigger.
+            if (event === 'APPROVAL.GRANTED' && task) {
+              task.state = 'READY';
+              task.approvalStatus = 'approved';
+            } else if (event === 'APPROVAL.REJECTED' && task) {
+              task.state = 'BLOCKED';
+              task.approvalStatus = 'rejected';
+            }
             this.headHash = recordHash;
             this.version += 1;
-            lastChanges = 1;
+            changes.push(1);
           } else {
-            lastChanges = 0;
+            changes.push(0);
           }
-          changes.push(lastChanges);
           continue;
         }
+
         throw new Error('unexpected_fake_statement');
       }
       return changes.map((count) => ({
@@ -240,6 +245,7 @@ test('D1 approval: owner decision updates task and appends audit atomically', as
   assert.equal(db.approvals.size, 1);
   assert.equal(db.auditRecords.length, 1);
   assert.equal(db.auditRecords[0]?.event, 'APPROVAL.GRANTED');
+  assert.deepEqual(db.batchOrder, ['approval', 'audit']);
   assert.equal(verifyAuditChain(db.auditRecords).valid, true);
 });
 

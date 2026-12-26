@@ -211,3 +211,21 @@ O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a
 - Nenhum executor, agente, D1 remoto, Worker administrativo, Access, DNS, secret ou integração externa foi ativado. Os testes D1 continuam locais e isolados.
 
 **Próximo gate:** estudar uma leitura autenticada e estritamente read-only dos snapshots persistidos, apenas após revisão separada de Access e D1 remoto. Isso não autoriza provisionamento, publicação de Worker ou execução de ações.
+
+
+## Atualização de estado — MCP oficial integrado (25/12/2026)
+
+- A PR #340 foi mesclada à `main` no commit `c71c69a7e842d82b04116f12b3c08642194c04ee`.
+- O WLF AI OS agora publica no código o endpoint MCP oficial v2 e três ferramentas tipadas: `wlf_neuralese_validate`, `wlf_neuralese_submit` e `wlf_neuralese_list_tasks`. MCP é apenas uma interface; o núcleo NEURALESE/1, as políticas WLF-NX, a fila D1 e a trilha WLF-AUDIT continuam sendo a fonte de verdade.
+- A aprovação não está disponível como ferramenta MCP. Continua exclusiva do painel privado, autenticada pelo Cloudflare Access. O executor externo permanece desativado.
+- A CI #51860083292 passou com 737 testes, smokes D1/MCP, build, validação do Worker e dry-runs. O site estático foi publicado pelo workflow #51860426159 e o monitor pós-publicação #51860610250 passou.
+- Nenhum Admin Worker foi publicado; não há Access, `WLF_OWNER_EMAIL`, allowlist MCP ou D1 remoto configurados. O preview está documentado como validação NEURALESE sem persistência: submissão/listagem continuam indisponíveis sem D1.
+- LangGraph, NATS, Docker e exportação OpenTelemetry continuam adiados. Nenhum serviço pago foi adicionado.
+
+## Etapa técnica seguinte — guardas de ciclo de vida no D1
+
+A branch `feat/wlf-d1-task-lifecycle-guard` prepara uma proteção adicional antes de qualquer executor: o próprio D1 valida atores por evento e só aceita uma transição de estado quando a decisão ou o evento WLF-AUDIT correspondente já foi anexado na mesma transação. A aprovação grava a decisão e o evento antes de mudar o estado. Smokes locais exercitam os estados `READY`, `RUNNING`, `SUCCEEDED` e as transições de aprovação/rejeição.
+
+Essa etapa não implementa execução de agentes nem efeitos externos. A recuperação de tarefas interrompidas, retries e idempotência de efeitos ainda exigem desenho próprio; não liberar um executor até esses pontos serem aprovados em testes e em uma revisão separada.
+
+**Próximo gate operacional:** configurar manualmente o Worker-level Cloudflare Access exclusivamente no Worker de preview, com allowlist individual do proprietário. Essa operação depende de acesso à conta e autorização explícita; não altera DNS, Worker fiscal ou infraestrutura pública.

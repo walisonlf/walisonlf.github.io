@@ -25,7 +25,7 @@ test('preview runbook distinguishes local validation from remote deployment evid
   assert.match(runbook, /autorização para publicar o Worker, configurar Access e cadastrar o secret/);
 });
 
-test('preview remains isolated, owner-only, read-only and without remote integrations', async () => {
+test('preview remains isolated, owner-only and without remote integrations', async () => {
   const [config, worker, auth] = await Promise.all([
     read('wrangler.wlf-ai-os.preview.toml'),
     read('wlf-ai-os/worker.mjs'),
@@ -38,7 +38,10 @@ test('preview remains isolated, owner-only, read-only and without remote integra
   assert.doesNotMatch(config, /\[\[d1_databases\]\]|\[ai\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
 
   assert.match(worker, /resolveOwnerPrincipal\(ctx\?\.access, env\?\.WLF_OWNER_EMAIL\)/);
-  assert.match(worker, /request\.method !== 'GET' && request\.method !== 'HEAD'/);
+  assert.match(worker, /const supportedPost = request\.method === 'POST'/);
+  assert.match(worker, /url\.pathname === '\/api\/tasks' \|\| url\.pathname === '\/mcp'/);
+  assert.match(worker, /if \(!env\?\.DB\) return databaseNotProvisioned\(\)/);
+  assert.match(worker, /if \(url\.pathname === '\/mcp'\)/);
   assert.match(worker, /externalActionsEnabled:\s*false/);
   assert.match(auth, /access\.getIdentity\(\)/);
   assert.match(auth, /authenticatedEmail !== expectedEmail/);
@@ -48,11 +51,13 @@ test('preview instructions apply Access to one Worker before adding the owner se
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
   const firstDeploy = runbook.indexOf('npx wrangler@4 deploy');
   const protectWorker = runbook.indexOf('### 2. Proteger somente o Worker administrativo');
-  const addSecret = runbook.indexOf('npx wrangler@4 secret put');
+  const addOwnerSecret = runbook.indexOf('secret put WLF_OWNER_EMAIL');
+  const addMcpAllowlist = runbook.indexOf('secret put WLF_AI_OS_MCP_ALLOWED_HOSTS');
 
   assert.ok(firstDeploy >= 0);
   assert.ok(protectWorker > firstDeploy);
-  assert.ok(addSecret > protectWorker);
+  assert.ok(addOwnerSecret > protectWorker);
+  assert.ok(addMcpAllowlist > addOwnerSecret);
   assert.match(runbook, /\*\*All traffic\*\*/);
   assert.match(runbook, /\*\*Allow → Include → Emails\*\*/);
   assert.match(runbook, /Selecionar somente `wlf-ai-os-admin-preview`/);
@@ -69,4 +74,19 @@ test('preview runbook accounts for Cloudflare Access precedence and policy evalu
   assert.match(runbook, /não deixar regras Bypass, Service Auth ou Allow amplas/i);
   assert.match(runbook, /interromper a configuração e revisar suas políticas/);
   assert.match(runbook, /cloudflare-one\/access-controls\/policies/);
+});
+
+
+test('preview runbook describes MCP validation without D1 persistence or execution', async () => {
+  const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
+  const worker = await read('wlf-ai-os/worker.mjs');
+  const mcp = await read('wlf-ai-os/mcp-server.mjs');
+  assert.match(runbook, /WLF_AI_OS_MCP_ALLOWED_HOSTS/);
+  assert.match(runbook, /wlf_neuralese_validate/);
+  assert.match(runbook, /503 `database_not_provisioned`/);
+  assert.match(runbook, /UNAVAILABLE/);
+  assert.match(worker, /handleWlfMcpRequest\(request, env, principal\)/);
+  assert.match(mcp, /wlf_neuralese_validate/);
+  assert.match(mcp, /executionStarted: false/);
+  assert.doesNotMatch(mcp, /registerTool\(\s*'wlf_neuralese_(?:approve|execute)/);
 });

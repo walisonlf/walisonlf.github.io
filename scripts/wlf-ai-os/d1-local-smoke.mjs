@@ -40,8 +40,13 @@ try {
 
   const taskId = '00000000-0000-4000-8000-000000000101';
   const taskId2 = '00000000-0000-4000-8000-000000000102';
+  const taskId3 = '00000000-0000-4000-8000-000000000103';
   const hashA = 'a'.repeat(64);
   const hashB = 'b'.repeat(64);
+  const hashC = 'c'.repeat(64);
+  const hashD = 'd'.repeat(64);
+  const hashE = 'e'.repeat(64);
+  const hashF = 'f'.repeat(64);
   const now = '2026-12-25T00:00:00.000Z';
   const expires = '2027-01-01T00:00:00.000Z';
 
@@ -76,9 +81,9 @@ try {
     '00000000-0000-4000-8000-000000000301', '${taskId}', 'APPROVED', 'owner',
     'approval_granted', '${now}'
   )`);
-  execute(`UPDATE wlf_ai_tasks SET state = 'READY', approval_status = 'approved'
-    WHERE task_id = '${taskId}' AND state = 'WAITING_APPROVAL'`);
 
+  // The approval event triggers the guarded READY/approved projection in the
+  // same SQLite transaction. No second UPDATE is issued by application code.
   execute(`INSERT INTO wlf_ai_audit_events (
     event_id, protocol, task_id, event, actor, decision, reason_code,
     occurred_at, previous_hash, record_hash
@@ -88,10 +93,52 @@ try {
     '${now}', '${hashA}', '${hashB}'
   )`);
 
+
+  // A low-risk task is permitted to transition only with its TASK.PLANNED
+  // record followed by EXECUTION.STARTED in the immutable audit chain. The
+  // AFTER INSERT trigger applies RUNNING and terminal states atomically.
+  execute(`INSERT INTO wlf_ai_tasks (
+    task_id, action, agent, risk, state, requires_approval, approval_status,
+    idempotency_key, payload_ref, evidence_json, created_at, expires_at
+  ) VALUES (
+    '${taskId3}', 'collect_public_sources', 'radar', 'R0', 'READY', 0, 'not_required',
+    'smoke:d1:task:0003', 'wlf://smoke/task/0003', '[]', '${now}', '${expires}'
+  )`);
+
+  execute(`INSERT INTO wlf_ai_audit_events (
+    event_id, protocol, task_id, event, actor, decision, reason_code,
+    occurred_at, previous_hash, record_hash
+  ) VALUES (
+    '00000000-0000-4000-8000-000000000203', 'WLF-AUDIT/1.0', '${taskId3}',
+    'TASK.PLANNED', 'central', 'READY', 'within_autonomy_policy',
+    '${now}', '${hashB}', '${hashC}'
+  )`);
+
+  execute(`INSERT INTO wlf_ai_audit_events (
+    event_id, protocol, task_id, event, actor, decision, reason_code,
+    occurred_at, previous_hash, record_hash
+  ) VALUES (
+    '00000000-0000-4000-8000-000000000204', 'WLF-AUDIT/1.0', '${taskId3}',
+    'EXECUTION.STARTED', 'system', 'STARTED', 'execution_started',
+    '${now}', '${hashC}', '${hashD}'
+  )`);
+
+
+  execute(`INSERT INTO wlf_ai_audit_events (
+    event_id, protocol, task_id, event, actor, decision, reason_code,
+    occurred_at, previous_hash, record_hash
+  ) VALUES (
+    '00000000-0000-4000-8000-000000000205', 'WLF-AUDIT/1.0', '${taskId3}',
+    'EXECUTION.SUCCEEDED', 'system', 'SUCCEEDED', 'execution_succeeded',
+    '${now}', '${hashD}', '${hashE}'
+  )`);
+
+
   const verification = execute(`SELECT 'WLF_D1_MIGRATIONS_OK' AS marker
-    WHERE (SELECT version FROM wlf_ai_audit_chain_head WHERE singleton = 1) = 2
+    WHERE (SELECT version FROM wlf_ai_audit_chain_head WHERE singleton = 1) = 5
       AND (SELECT state FROM wlf_ai_tasks WHERE task_id = '${taskId}') = 'READY'
-      AND (SELECT decision FROM wlf_ai_approvals WHERE task_id = '${taskId}') = 'APPROVED'`);
+      AND (SELECT decision FROM wlf_ai_approvals WHERE task_id = '${taskId}') = 'APPROVED'
+      AND (SELECT state FROM wlf_ai_tasks WHERE task_id = '${taskId3}') = 'SUCCEEDED'`);
   assert.match(verification, /WLF_D1_MIGRATIONS_OK/, 'D1 state verification query did not return the success marker.');
 
   wrangler([
@@ -101,9 +148,9 @@ try {
       event_id, protocol, task_id, event, actor, decision, reason_code,
       occurred_at, previous_hash, record_hash
     ) VALUES (
-      '00000000-0000-4000-8000-000000000203', 'WLF-AUDIT/1.0', '${taskId2}',
-      'TASK.PLANNED', 'central', 'READY', 'within_autonomy_policy',
-      '${now}', '${'c'.repeat(64)}', '${'d'.repeat(64)}'
+      '00000000-0000-4000-8000-000000000206', 'WLF-AUDIT/1.0', '${taskId2}',
+      'APPROVAL.REQUESTED', 'central', 'WAITING_APPROVAL', 'human_approval_required',
+      '${now}', '${hashF}', '${'6'.repeat(64)}'
     )`,
   ], { expectFailure: true });
 
@@ -119,7 +166,49 @@ try {
     '--command', `UPDATE wlf_ai_approvals SET decision = 'REJECTED' WHERE task_id = '${taskId}'`,
   ], { expectFailure: true });
 
-  console.log('WLF AI OS D1 local smoke: migrations, approval, audit chain and immutable triggers passed.');
+  // A pending approval cannot be forged by updating the task row directly.
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `UPDATE wlf_ai_tasks SET state = 'READY', approval_status = 'approved' WHERE task_id = '${taskId2}'`,
+  ], { expectFailure: true });
+
+  // Owner approval alone does not start execution: the STARTED event is required.
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `UPDATE wlf_ai_tasks SET state = 'RUNNING' WHERE task_id = '${taskId}'`,
+  ], { expectFailure: true });
+
+  // The current D1 schema cannot persist AUDIT.ALERT until REVIEW_REQUIRED is modeled.
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `INSERT INTO wlf_ai_audit_events (
+      event_id, protocol, task_id, event, actor, decision, reason_code,
+      occurred_at, previous_hash, record_hash
+    ) VALUES (
+      '00000000-0000-4000-8000-000000000207', 'WLF-AUDIT/1.0', '${taskId2}',
+      'AUDIT.ALERT', 'audit', 'ALERT', 'manual_audit_alert',
+      '${now}', '${hashE}', '${hashF}'
+    )`,
+  ], { expectFailure: true });
+
+  // Terminal state cannot be skipped or replayed after the audited completion.
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `UPDATE wlf_ai_tasks SET state = 'RUNNING' WHERE task_id = '${taskId3}'`,
+  ], { expectFailure: true });
+
+  // The task's action, risk and payload remain immutable alongside the lifecycle.
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `UPDATE wlf_ai_tasks SET risk = 'R3' WHERE task_id = '${taskId3}'`,
+  ], { expectFailure: true });
+
+  console.log('WLF AI OS D1 local smoke: audited approvals, lifecycle transitions, execution state guards and immutable metadata passed.');
 } finally {
   rmSync(persistTo, { recursive: true, force: true });
 }
