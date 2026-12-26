@@ -10,13 +10,17 @@ import { webcrypto } from 'node:crypto';
 import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-transaction-coordinator.mjs';
 import { createD1EvidenceProviderTrustRegistry } from '../wlf-ai-os/d1-evidence-provider-trust-registry.mjs';
 import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-authorization-receipts.mjs';
+import { createSyntheticOwnerAttestationFixture } from './helpers/owner-principal-attestation-fixture.mjs';
 
 const MIGRATION = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
 const MIGRATION_0011 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
 const MIGRATION_0012 = readFileSync(new URL('../migrations/0012_wlf_ai_os_human_authorization_ledger.sql', import.meta.url), 'utf8');
 const MIGRATION_0013 = readFileSync(new URL('../migrations/0013_wlf_ai_os_owner_authorization_receipts.sql', import.meta.url), 'utf8');
 const MIGRATION_0014 = readFileSync(new URL('../migrations/0014_wlf_ai_os_owner_authorization_revocations.sql', import.meta.url), 'utf8');
+const MIGRATION_0015 = readFileSync(new URL('../migrations/0015_wlf_ai_os_registry_mutation_idempotency.sql', import.meta.url), 'utf8');
+const MIGRATION_0016 = readFileSync(new URL('../migrations/0016_wlf_ai_os_owner_principal_attestations.sql', import.meta.url), 'utf8');
 const NOW = () => new Date('2026-12-26T14:00:00.000Z');
+const OWNER_IDENTITY = await createSyntheticOwnerAttestationFixture({ clock: NOW });
 const HASH = 'a'.repeat(64);
 
 function openD1(filename) {
@@ -63,6 +67,8 @@ function fixture() {
   first.sqlite.exec(MIGRATION_0012);
   first.sqlite.exec(MIGRATION_0013);
   first.sqlite.exec(MIGRATION_0014);
+  first.sqlite.exec(MIGRATION_0015);
+  first.sqlite.exec(MIGRATION_0016);
   first.sqlite.exec(readFileSync(new URL('../migrations/0015_wlf_ai_os_registry_mutation_idempotency.sql', import.meta.url), 'utf8'));
   const connections = [first, openD1(filename), openD1(filename), openD1(filename)];
   const coordinators = connections.map(({ db }) => createD1AuditTransactionCoordinator(db, {
@@ -249,7 +255,7 @@ test('verificador independente detecta alteração indevida no histórico', asyn
 
 
 function createRegistry(db) {
-  const receipts = createD1OwnerAuthorizationReceipts(db, { cryptoApi: webcrypto, clock: NOW });
+  const receipts = createD1OwnerAuthorizationReceipts(db, { cryptoApi: webcrypto, clock: NOW, principalAttestationVerifier: OWNER_IDENTITY.verifier });
   const raw = createD1EvidenceProviderTrustRegistry(db, {
     ownerAuthorizationReceipts: receipts,
     verifySignature: async ({ publicKeyPem, signature, payload }) =>
@@ -265,7 +271,8 @@ function createRegistry(db) {
     (byte) => byte.toString(16).padStart(2, '0')).join('');
   const issue = async ({ action, providerId, keyFingerprint, scope }) => receipts.issue({
     action, providerId, keyFingerprint, scope,
-    registeredByPrincipal: 'synthetic-registrar', approvedByPrincipal: 'synthetic-owner',
+    registrarAttestation: await OWNER_IDENTITY.attest('synthetic-registrar', action),
+    approverAttestation: await OWNER_IDENTITY.attest('synthetic-owner', action),
   });
   return Object.freeze({
     ...raw,
