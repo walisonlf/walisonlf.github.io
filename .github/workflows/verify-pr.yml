@@ -8,11 +8,6 @@ on:
       - main
       - 'feat/**'
       - 'test/**'
-  # Run the same full verification for feature/test heads, without publishing.
-  push:
-    branches:
-      - 'feat/**'
-      - 'test/**'
   workflow_dispatch:
 
 permissions:
