@@ -372,13 +372,13 @@ test('real SQLite: a failed batch rolls back reservation and Access-bound nonce 
 
 function seedPendingR2Task(sqlite: DatabaseSync, now: number) {
   const taskId = randomUUID();
-  sqlite.prepare(\`
+  sqlite.prepare(`
     INSERT INTO wlf_ai_tasks (
       task_id, action, agent, risk, state, requires_approval, approval_status,
       idempotency_key, payload_ref, evidence_json, created_at, expires_at
     ) VALUES (?, 'prepare_proposal', 'sales', 'R2', 'WAITING_APPROVAL', 1, 'pending',
       ?, 'wlf://synthetic/approval', '[]', ?, ?)
-  \`).run(taskId, 'synthetic-r2-' + taskId, new Date(now).toISOString(),
+  `).run(taskId, 'synthetic-r2-' + taskId, new Date(now).toISOString(),
     new Date(now + 600_000).toISOString());
   return taskId;
 }
@@ -460,12 +460,12 @@ test('real SQLite integration: audit failure rolls back attempt, reservation, qu
   const now = 1_800_000_000_000;
   const taskId = seedPendingR2Task(sqlite, now);
   const { issued } = await approveAndIssueNonce(db, taskId, now);
-  sqlite.exec(\`
+  sqlite.exec(`
     CREATE TRIGGER synthetic_force_executor_audit_failure
     BEFORE INSERT ON wlf_ai_audit_events_v11
-    WHEN NEW.task_id = '\${taskId}' AND NEW.event = 'EXECUTION.STARTED'
+    WHEN NEW.task_id = '${taskId}' AND NEW.event = 'EXECUTION.STARTED'
     BEGIN SELECT RAISE(ABORT, 'synthetic_audit_failure'); END;
-  \`);
+  `);
   const storage = createD1LeaseStorage(db, {
     authorizeExecution: () => ({ allowed: true }),
     authorizationContext: { environment: 'preview', payloadHashByTask: { [taskId]: issued.payloadHash } },
@@ -495,11 +495,11 @@ test('real SQLite: approval nonce issuance and immutable audit event roll back t
     { ownerEmail: 'owner@example.test', now },
   );
   assert.equal(approved.state, 'READY');
-  sqlite.exec(\`
+  sqlite.exec(`
     CREATE TRIGGER synthetic_fail_nonce_audit
     BEFORE INSERT ON wlf_ai_executor_approval_events
     BEGIN SELECT RAISE(ABORT, 'synthetic_nonce_audit_failure'); END;
-  \`);
+  `);
   const auth = await ownerAuth(now);
   await assert.rejects(issuePrivateExecutorApproval({
     db, taskId, accessToken: auth.accessToken, ownerAccess: auth.ownerAccess,
