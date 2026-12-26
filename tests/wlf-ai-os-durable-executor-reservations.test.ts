@@ -25,7 +25,7 @@ function fakeDb() {
         },
       };
     },
-    async batch(statements: unknown[]) {
+    async batch(statements: Array<{ sql: string }>) {
       calls.push({ kind: 'batch', statements });
       return statements.map(() => ({ success: true, meta: { changes: 1 } }));
     },
