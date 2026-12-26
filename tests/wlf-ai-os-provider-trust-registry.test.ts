@@ -149,7 +149,7 @@ test('registro exige autorização humana explícita e não auto-registra proved
   const state = createDb();
   const result = await register(createRegistry(state, { authorized: false }));
   assert.equal(result.status, 'BLOCKED');
-  assert.equal(result.reason, 'authorization_receipt_required_or_invalid');
+  assert.equal(result.reason, 'authorization_receipt_required');
   assert.equal(state.sqlite.prepare('SELECT COUNT(*) AS count FROM wlf_ai_evidence_providers').get()!.count, 0);
 });
 
