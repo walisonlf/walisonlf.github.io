@@ -15,7 +15,7 @@ const EXPECTED_ROUTES = Object.freeze({
   product: ['deploy_production'],
   finance: ['build_revenue_plan', 'compare_sales_funnel_coverage', 'forecast_recurring_revenue', 'simulate_operating_cash'],
   audit: [],
-});
+} as const);
 
 test('agent readiness: preserves the exact nine-agent inventory and route assignment', () => {
   assert.deepEqual(LOGICAL_AGENT_IDS, Object.keys(EXPECTED_ROUTES));
@@ -28,7 +28,8 @@ test('agent readiness: preserves the exact nine-agent inventory and route assign
       .filter(([, destination]) => destination === agent.id)
       .map(([action]) => action)
       .sort();
-    assert.deepEqual(assigned, [...EXPECTED_ROUTES[agent.id]].sort(), agent.id + ' route scope changed');
+    const expected = EXPECTED_ROUTES[agent.id as keyof typeof EXPECTED_ROUTES];
+    assert.deepEqual(assigned, [...expected].sort(), agent.id + ' route scope changed');
   }
 });
 
@@ -36,7 +37,7 @@ test('agent readiness: every action has one known destination and a policy', () 
   assert.deepEqual(Object.keys(ACTION_ROUTES).sort(), Object.keys(ACTION_POLICIES).sort());
   for (const [action, destination] of Object.entries(ACTION_ROUTES)) {
     assert.ok(LOGICAL_AGENT_IDS.includes(destination) || destination === 'owner', action + ' has unknown destination');
-    const policy = ACTION_POLICIES[action];
+    const policy = ACTION_POLICIES[action as keyof typeof ACTION_POLICIES];
     assert.ok(policy, action + ' has no policy');
     assert.ok(['R0', 'R1', 'R2', 'R3'].includes(policy.minimumRisk), action + ' has invalid risk');
     assert.equal(typeof policy.requiresApproval, 'boolean');
