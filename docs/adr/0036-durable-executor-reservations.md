@@ -1,6 +1,6 @@
 # ADR 0036 — Durable cross-isolate executor reservations
 
-- **Status:** Prepared; not integrated into the live executor.
+- **Status:** Integrated in the D1 lease-claim transaction behind explicit opt-in flags; remote D1 and all execution remain disabled.
 - **Date:** 2026-12-26
 - **Decision:** Add D1 primitives for atomic execution reservations, quota accounting and single-use R2/R3 approval nonces. Keep every agent contract disabled and do not register handlers.
 
@@ -34,7 +34,7 @@ The D1 batch operation executes the reservation insert and trigger effects atomi
 
 ## Deliberately not done
 
-The adapter is not yet called by createD1LeaseStorage. It must be integrated in a single D1 batch with the lease row, fencing token and WLF-AUDIT append, otherwise a reservation could be committed without a lease or vice versa. No real executor is wired. No D1 remote binding, database creation, migration apply, queue, scheduled trigger or agent activation is configured by this ADR.
+The adapter is now called by createD1LeaseStorage.claimTask only when durableReservations.enabled=true. The reservation INSERT is appended to the same db.batch() as the attempt/lease claim, WLF-AUDIT append and lease event. Migration 0018 adds an immutable owner nonce issuance event; nonce row + issuance event are inserted in one D1 batch. R2/R3 nonce consumption is triggered by the reservation INSERT in the same lease/audit transaction. No real handler is registered. No D1 remote binding, database creation, migration apply, queue, scheduled trigger or agent activation is configured.
 
 ## Validation required before integration
 
@@ -42,8 +42,8 @@ The adapter is not yet called by createD1LeaseStorage. It must be integrated in 
 2. Prove two concurrent reservations at concurrency=1 yield exactly one winner.
 3. Prove the minute/task quota boundaries, expiry, wrong owner/action/resource/environment/payload, nonce replay and fencing mismatch all fail closed.
 4. Force a batch failure and prove the nonce remains unused and no quota event/reservation remains.
-5. Integrate reservation + lease + audit in one D1 batch, then repeat race/replay/rollback tests.
-6. Only after independent review may a synthetic local R0 executor be connected. Real contracts remain disabled until a separate owner-approved activation ADR.
+5. The code path now integrates reservation + lease + audit in one D1 batch; real SQLite integration tests verify owner-bound R2 claim, nonce consumption, missing nonce denial and rollback after forced audit failure.
+6. A separate local in-memory R0/R1 simulation is available; it is not the D1-backed production executor and never invokes a handler. Real contracts remain disabled until a separate owner-approved activation ADR.
 
 ## Rollback
 
