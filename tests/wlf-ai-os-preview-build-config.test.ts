@@ -4,6 +4,7 @@ import test from 'node:test';
 import { buildPreviewConfig } from '../scripts/wlf-ai-os/deploy-preview-from-build-env.mjs';
 
 const base = await readFile(new URL('../wrangler.wlf-ai-os.preview.toml', import.meta.url), 'utf8');
+const gitignore = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
 const id = '123e4567-e89b-42d3-a456-426614174000';
 
 test('build-time config adds exactly the existing preview D1 binding without changing the tracked TOML', () => {
@@ -14,6 +15,8 @@ test('build-time config adds exactly the existing preview D1 binding without cha
   assert.match(generated, /migrations_dir = "migrations"/);
   assert.equal((generated.match(/\[\[d1_databases\]\]/g) ?? []).length, 1);
   assert.equal(base.includes(id), false);
+  assert.match(gitignore, /^wrangler\\.wlf-ai-os\\.\\*\\.local\\.toml$/m);
+  assert.match(gitignore, /wrangler\\.wlf-ai-os\\.preview\\.generated\\.local\\.toml/);
 });
 
 test('missing or malformed Database ID blocks config generation', () => {
