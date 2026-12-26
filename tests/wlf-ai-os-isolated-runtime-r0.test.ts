@@ -24,7 +24,7 @@ test('skills runtime is disabled by default and exposes zero capabilities', () =
 
 test('skills runtime prepares a versioned data-only checklist without invoking tools or models', async () => {
   const env = enabledEnv();
-  const audit = [];
+  const audit: any[] = [];
   const runtime = createIsolatedSkillRuntime({ env, audit: (event) => audit.push(event) });
   const result: any = await runtime.run({
     agentId: 'radar', skillId: 'wlf.radar.core', version: '1.0.0',
@@ -168,13 +168,13 @@ test('internal routines enforce cooldown and hourly quotas', async () => {
   assert.equal(third.runCount, 2);
 });
 
-function approvalDb(row) {
-  const writes = [];
+function approvalDb(row: any) {
+  const writes: Array<{ sql: string; values: any[] }> = [];
   return {
     writes,
-    prepare(sql) {
+    prepare(sql: string) {
       return {
-        bind(...values) {
+        bind(...values: any[]) {
           return {
             async first() { return row; },
             async run() { writes.push({ sql, values }); return { success: true, meta: { changes: 1 } }; },
@@ -182,7 +182,7 @@ function approvalDb(row) {
         },
       };
     },
-    async batch(statements) {
+    async batch(statements: Array<{ sql: string; values: any[] }>) {
       for (const statement of statements) writes.push({ sql: statement.sql, values: statement.values });
       return statements.map(() => ({ success: true, meta: { changes: 1 } }));
     },
