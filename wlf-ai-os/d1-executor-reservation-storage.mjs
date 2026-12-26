@@ -53,6 +53,49 @@ export function createD1ExecutorReservationStore(db, {
     throw new TypeError('invalid_max_lease');
   }
 
+  async function prepareReservationStatement(input) {
+    if (!isRecord(input)) throw new TypeError('invalid_reservation');
+    if (!UUID.test(String(input.reservationId)) || !UUID.test(String(input.taskId))
+      || !UUID.test(String(input.attemptId)) || !Number.isSafeInteger(input.fencingToken)
+      || input.fencingToken < 1) throw new TypeError('invalid_reservation_identity');
+    for (const key of ['agentId','action','tool','resource','environment']) assertText(input[key], key);
+    if (!['read','write'].includes(input.operation) || !RISKS.has(input.risk)) throw new TypeError('invalid_execution_scope');
+    assertHash(input.payloadHash, 'payload_hash');
+    assertHash(input.ownerPrincipalHash, 'owner_principal_hash');
+    assertTime(input.now);
+    if (!Number.isSafeInteger(input.leaseMs) || input.leaseMs < 5_000 || input.leaseMs > maxLeaseMs) {
+      throw new TypeError('invalid_lease_duration');
+    }
+    for (const [key, min, max] of [['maxCallsPerMinute',1,1000],['maxCallsPerTask',1,100],['maxConcurrency',1,32]]) {
+      if (!Number.isSafeInteger(input[key]) || input[key] < min || input[key] > max) throw new TypeError('invalid_' + key);
+    }
+    let nonceHash = null;
+    if (input.risk === 'R2' || input.risk === 'R3') {
+      assertText(input.approvalNonce, 'approval_nonce', 256);
+      nonceHash = await sha256(input.approvalNonce, cryptoApi);
+    } else if (input.approvalNonce !== undefined && input.approvalNonce !== null) {
+      throw new TypeError('approval_not_expected_for_low_risk');
+    }
+    const statement = db.prepare(
+      'INSERT INTO wlf_ai_executor_reservations (' +
+      'reservation_id,task_id,attempt_id,fencing_token,agent_id,action,tool,resource,operation,risk,' +
+      'environment,payload_hash,owner_principal_hash,nonce_hash,max_calls_per_minute,max_calls_per_task,' +
+      'max_concurrency,created_at_ms,expires_at_ms,state) ' +
+      "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'ACTIVE')"
+    ).bind(input.reservationId,input.taskId,input.attemptId,input.fencingToken,input.agentId,input.action,
+      input.tool,input.resource,input.operation,input.risk,input.environment,input.payloadHash,
+      input.ownerPrincipalHash,nonceHash,input.maxCallsPerMinute,input.maxCallsPerTask,input.maxConcurrency,
+      input.now,input.now + input.leaseMs);
+    return Object.freeze({
+      statement,
+      metadata: Object.freeze({
+        reservationId: input.reservationId, taskId: input.taskId, attemptId: input.attemptId,
+        fencingToken: input.fencingToken, payloadHash: input.payloadHash, nonceConsumed: nonceHash !== null,
+        expiresAt: input.now + input.leaseMs,
+      }),
+    });
+  }
+
   return Object.freeze({
     /** Issue a single-use approval nonce only after server-side owner authentication. */
     async issueApprovalNonce(input) {
@@ -79,49 +122,19 @@ export function createD1ExecutorReservationStore(db, {
       return Object.freeze({ nonceHash, expiresAt: input.expiresAt, reusable: false });
     },
 
-    /** Atomic reservation: SQLite trigger checks quotas, concurrency, all bindings and consumes nonce. */
-    async reserve(input) {
-      if (!isRecord(input)) throw new TypeError('invalid_reservation');
-      if (!UUID.test(String(input.reservationId)) || !UUID.test(String(input.taskId))
-        || !UUID.test(String(input.attemptId)) || !Number.isSafeInteger(input.fencingToken)
-        || input.fencingToken < 1) throw new TypeError('invalid_reservation_identity');
-      for (const key of ['agentId','action','tool','resource','environment']) assertText(input[key], key);
-      if (!['read','write'].includes(input.operation) || !RISKS.has(input.risk)) throw new TypeError('invalid_execution_scope');
-      assertHash(input.payloadHash, 'payload_hash');
-      assertHash(input.ownerPrincipalHash, 'owner_principal_hash');
-      assertTime(input.now);
-      if (!Number.isSafeInteger(input.leaseMs) || input.leaseMs < 5_000 || input.leaseMs > maxLeaseMs) {
-        throw new TypeError('invalid_lease_duration');
-      }
-      for (const [key, min, max] of [['maxCallsPerMinute',1,1000],['maxCallsPerTask',1,100],['maxConcurrency',1,32]]) {
-        if (!Number.isSafeInteger(input[key]) || input[key] < min || input[key] > max) throw new TypeError('invalid_' + key);
-      }
-      let nonceHash = null;
-      if (input.risk === 'R2' || input.risk === 'R3') {
-        assertText(input.approvalNonce, 'approval_nonce', 256);
-        nonceHash = await sha256(input.approvalNonce, cryptoApi);
-      } else if (input.approvalNonce !== undefined && input.approvalNonce !== null) {
-        throw new TypeError('approval_not_expected_for_low_risk');
-      }
+    /** Prepare a reservation statement to include in the caller's atomic lease/audit batch. */
+    async prepareReservation(input) {
+      return prepareReservationStatement(input);
+    },
 
-      const statement = db.prepare(
-        'INSERT INTO wlf_ai_executor_reservations (' +
-        'reservation_id,task_id,attempt_id,fencing_token,agent_id,action,tool,resource,operation,risk,' +
-        'environment,payload_hash,owner_principal_hash,nonce_hash,max_calls_per_minute,max_calls_per_task,' +
-        'max_concurrency,created_at_ms,expires_at_ms,state) ' +
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'ACTIVE')"
-      ).bind(input.reservationId,input.taskId,input.attemptId,input.fencingToken,input.agentId,input.action,
-        input.tool,input.resource,input.operation,input.risk,input.environment,input.payloadHash,
-        input.ownerPrincipalHash,nonceHash,input.maxCallsPerMinute,input.maxCallsPerTask,input.maxConcurrency,
-        input.now,input.now + input.leaseMs);
-      const results = await db.batch([statement]);
+    /** Standalone atomic reservation, for isolated local tests and administration only. */
+    async reserve(input) {
+      const prepared = await prepareReservationStatement(input);
+      const results = await db.batch([prepared.statement]);
       if (!Array.isArray(results) || results.length !== 1 || results[0]?.success !== true
         || Number(results[0]?.meta?.changes ?? 0) !== 1) throw new Error('executor_reservation_denied');
       return Object.freeze({
-        reserved: true, reservationId: input.reservationId, taskId: input.taskId,
-        attemptId: input.attemptId, fencingToken: input.fencingToken,
-        payloadHash: input.payloadHash, nonceConsumed: nonceHash !== null,
-        expiresAt: input.now + input.leaseMs, executionStarted: false,
+        reserved: true, ...prepared.metadata, executionStarted: false,
       });
     },
 

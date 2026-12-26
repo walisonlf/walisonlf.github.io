@@ -1,6 +1,8 @@
 import { createD1AuditRecordV11 } from './d1-audit-record-v11.mjs';
 import { authorizeExecutorRequest } from './executor-authorization.mjs';
 import { resolveExecutorActionBinding } from './executor-action-bindings.mjs';
+import { AGENT_CAPABILITY_CONTRACTS } from './agent-capability-contract.mjs';
+import { createD1ExecutorReservationStore } from './d1-executor-reservation-storage.mjs';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EFFECT_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/;
@@ -43,10 +45,6 @@ function assertAttemptRef(attemptId, fencingToken) {
     || !Number.isSafeInteger(fencingToken) || fencingToken < 1) {
     throw new TypeError('invalid_attempt_reference');
   }
-}
-
-function changesOf(result) {
-  return Number(result?.meta?.changes ?? 0);
 }
 
 function auditInsert(db, record) {
@@ -101,11 +99,13 @@ function mapAuditEvent(event) {
   return mapping[event] ?? null;
 }
 
+/** @param {any} db @param {any} options */
 export function createD1LeaseStorage(db, {
   maxAuditRetries = 3,
   cryptoApi = globalThis.crypto,
   authorizeExecution = authorizeExecutorRequest,
   authorizationContext = {},
+  durableReservations = null,
 } = {}) {
   assertDb(db);
   if (!Number.isSafeInteger(maxAuditRetries) || maxAuditRetries < 1 || maxAuditRetries > 5) {
@@ -115,6 +115,12 @@ export function createD1LeaseStorage(db, {
     || typeof cryptoApi.subtle?.digest !== 'function') {
     throw new TypeError('web_crypto_unavailable');
   }
+
+  const durableReservationsRequired = durableReservations?.required === true;
+  const durableReservationsEnabled = durableReservations?.enabled === true;
+  const reservationStore = durableReservationsEnabled
+    ? createD1ExecutorReservationStore(db, { cryptoApi })
+    : null;
 
   async function readAuditHead() {
     const head = await db.prepare(AUDIT_HEAD_SQL).first();
@@ -256,17 +262,61 @@ export function createD1LeaseStorage(db, {
       ).bind(taskId).first();
       const fencingToken = Number(head?.max_token ?? 0) + 1;
       const attemptId = cryptoApi.randomUUID();
+      let reservationStatement = null;
+      if (durableReservationsRequired && !durableReservationsEnabled) {
+        return Object.freeze({ claimed: false, reason: 'durable_reservation_required_but_disabled', executionStarted: false });
+      }
+      if (durableReservationsEnabled) {
+        const ownerPrincipalHash = durableReservations.ownerPrincipalHash;
+        const payloadHash = durableReservations.payloadHashByTask?.[taskId]
+          ?? authorizationContext.payloadHashByTask?.[taskId];
+        const contract = AGENT_CAPABILITY_CONTRACTS[capability.agentId];
+        if (!reservationStore || !contract || typeof ownerPrincipalHash !== 'string'
+          || typeof payloadHash !== 'string') {
+          return Object.freeze({ claimed: false, reason: 'durable_reservation_context_unavailable', executionStarted: false });
+        }
+        try {
+          const prepared = await reservationStore.prepareReservation({
+            reservationId: cryptoApi.randomUUID(),
+            taskId,
+            attemptId,
+            fencingToken,
+            agentId: capability.agentId,
+            action: task.action,
+            tool: capability.tool,
+            resource: capability.resource,
+            operation: capability.operation,
+            risk: task.risk,
+            environment: durableReservations.environment ?? authorizationContext.environment ?? 'production',
+            payloadHash,
+            ownerPrincipalHash,
+            approvalNonce: durableReservations.approvalNonceByTask?.[taskId],
+            maxCallsPerMinute: contract.limits.maxCallsPerMinute,
+            maxCallsPerTask: contract.limits.maxCallsPerTask,
+            maxConcurrency: contract.limits.concurrency,
+            now: now.getTime(),
+            leaseMs,
+          });
+          reservationStatement = prepared.statement;
+        } catch {
+          return Object.freeze({ claimed: false, reason: 'durable_reservation_preparation_denied', executionStarted: false });
+        }
+      }
 
       try {
         const auditRecord = await commitAudited({
           taskId, attemptId, fencingToken, leaseEvent: 'LEASE.CLAIMED', occurredAt: claimedAt,
-        }, async () => [
-          db.prepare(
-            "INSERT INTO wlf_ai_task_attempts (" +
-            "attempt_id, task_id, fencing_token, state, claimed_at, heartbeat_at, lease_expires_at" +
-            ") VALUES (?, ?, ?, 'ACTIVE', ?, ?, ?)"
-          ).bind(attemptId, taskId, fencingToken, claimedAt, claimedAt, expiresAt),
-        ]);
+        }, async () => {
+          const statements = [
+            db.prepare(
+              "INSERT INTO wlf_ai_task_attempts (" +
+              "attempt_id, task_id, fencing_token, state, claimed_at, heartbeat_at, lease_expires_at" +
+              ") VALUES (?, ?, ?, 'ACTIVE', ?, ?, ?)"
+            ).bind(attemptId, taskId, fencingToken, claimedAt, claimedAt, expiresAt),
+          ];
+          if (reservationStatement) statements.push(reservationStatement);
+          return statements;
+        });
         return Object.freeze({
           claimed: true, taskId, attemptId, fencingToken,
           claimedAt, leaseExpiresAt: expiresAt, auditHash: auditRecord.recordHash,
