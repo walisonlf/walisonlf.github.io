@@ -139,6 +139,12 @@ export const GLOBAL_CAPABILITY_DEFAULTS = Object.freeze({
   paidSpendUsdPerTask: 0,
 });
 
+/**
+ * Evaluates an explicit allowlist match. All contracts currently remain disabled,
+ * so this function denies every request until a separately reviewed activation change.
+ * @param {{agentId?: string, tool?: string, resource?: string, operation?: string}} [request]
+ * @returns {{allowed: boolean, reason: string}}
+ */
 export function authorizeAgentCapability({ agentId, tool, resource, operation = 'read' } = {}) {
   const contract = AGENT_CAPABILITY_CONTRACTS[agentId];
   if (!contract || contract.mode !== 'disabled_until_explicit_owner_authorization') {
