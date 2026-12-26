@@ -298,7 +298,7 @@ testCase('preview runbook preserves Worker-scoped Access, individual email and f
   assert.match(forbiddenChoices, /`all_preview_workers`/);
   assert.match(forbiddenChoices, /Previews only/);
 
-  const firstDeploy = runbook.indexOf('npx wrangler@4 deploy');
+  const firstDeploy = runbook.indexOf('npm run wlf-ai-os:preview:deploy:build');
   const protectWorker = runbook.indexOf('### 2. Proteger somente o Worker administrativo');
   const addSecret = runbook.indexOf('npx wrangler@4 secret put');
   assert.ok(firstDeploy >= 0 && protectWorker > firstDeploy && addSecret > protectWorker);
