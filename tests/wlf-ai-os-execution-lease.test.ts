@@ -159,8 +159,8 @@ test('worker antigo não grava depois de perder a lease (fencing)', async () => 
   const leases = createD1LeaseStorage(db);
   const stale = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   await leases.recoverExpiredAttempts({ now: at(61_000) });
-  const current = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: at(62_000) }));
-  assert.equal(current.claimed, true);
+  const current = await leases.claimTask({ taskId, leaseMs: 60_000, now: at(62_000) });
+  assert.equal(current.claimed, false, 'recovery must block a new claim until an owner-authorized requeue exists');
   const lateFinish = await leases.finishAttempt({
     attemptId: stale.attemptId, fencingToken: 1, outcome: 'COMPLETED', now: at(63_000),
   });
