@@ -65,6 +65,8 @@ function seedTask(sqlite: DatabaseSync, overrides: Record<string, unknown> = {})
   seq += 1;
   const task = {
     taskId: `11111111-1111-4111-8111-${String(seq).padStart(12, '0')}`,
+    action: 'classify_public_item',
+    agent: 'radar',
     state: 'READY', risk: 'R1', requiresApproval: 0,
     approvalStatus: 'not_required',
     expiresAt: '2026-12-27T12:00:00.000Z',
@@ -75,8 +77,8 @@ function seedTask(sqlite: DatabaseSync, overrides: Record<string, unknown> = {})
       task_id, action, agent, risk, state, requires_approval,
       approval_status, idempotency_key, payload_ref, evidence_json,
       created_at, expires_at
-    ) VALUES (?, 'test.action', 'central', ?, ?, ?, ?, ?, 'wlf://test', '[]', ?, ?)
-  `).run(task.taskId, task.risk, task.state, task.requiresApproval,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'wlf://test', '[]', ?, ?)
+  `).run(task.taskId, task.action, task.agent, task.risk, task.state, task.requiresApproval,
     task.approvalStatus, `idem-${seq}-key`, T0.toISOString(), task.expiresAt);
   return task.taskId as string;
 }
@@ -90,6 +92,44 @@ const allowSyntheticExecution = (): { allowed: true; reason: 'authorized_no_exec
   executionStarted: false,
 });
 
+test('lease authorization receives only the explicit mapped tool and resource', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const observed: Array<Record<string, unknown>> = [];
+  const leases = createD1LeaseStorage(db, {
+    authorizeExecution: (request: Record<string, unknown>) => {
+      observed.push(request);
+      return { allowed: false, reason: 'synthetic_mapping_probe', executionStarted: false };
+    },
+  });
+  const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
+  assert.equal(claim.claimed, false);
+  assert.equal(claim.reason, 'synthetic_mapping_probe');
+  assert.equal(observed.length, 1);
+  assert.deepEqual({
+    agentId: observed[0]!.agentId, tool: observed[0]!.tool, resource: observed[0]!.resource,
+    operation: observed[0]!.operation, action: observed[0]!.action,
+  }, {
+    agentId: 'radar', tool: 'classify_cached_public_item',
+    resource: 'ephemeral_classification_buffer', operation: 'write', action: 'classify_public_item',
+  });
+});
+
+test('unmapped action is blocked by the production gate before any lease write', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite, { action: 'collect_public_sources', agent: 'radar' });
+  const leases = createD1LeaseStorage(db);
+  const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
+  assert.equal(claim.claimed, false);
+  assert.equal(claim.reason, 'action_tool_resource_mapping_missing');
+  assert.equal(claim.executionStarted, false);
+  const attempts = sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_task_attempts WHERE task_id = ?').get(taskId) as { n: number };
+  const events = sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE task_id = ?').get(taskId) as { n: number };
+  assert.equal(attempts.n, 0);
+  assert.equal(events.n, 0);
+});
+
+
 test('executor authorization blocks lease claims by default before any attempt or audit write', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
@@ -97,7 +137,7 @@ test('executor authorization blocks lease claims by default before any attempt o
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
 
   assert.equal(claim.claimed, false);
-  assert.equal(claim.reason, 'tool_not_allowlisted');
+  assert.equal(claim.reason, 'invalid_execution_binding');
   assert.equal(claim.executionStarted, false);
   const attempts = sqlite.prepare(
     'SELECT COUNT(*) AS n FROM wlf_ai_task_attempts WHERE task_id = ?',
