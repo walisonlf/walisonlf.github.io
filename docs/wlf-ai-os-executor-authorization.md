@@ -66,3 +66,12 @@ Registro de agente, nonce reutilizado, aprovação expirada ou divergência em q
 - Qualquer gasto pago ou chamada externa.
 
 Uma futura fase deverá implementar mapeamento explícito ação→ferramenta→recurso, ledger de quotas transacional, armazenamento/verificador de aprovação server-side, hash de payload persistido e reserva atômica de concorrência. Isso não autoriza ativar agentes: exige testes adicionais, revisão separada e autorização explícita do proprietário.
+
+
+## Atualização de mapeamento explícito (26/12/2026)
+
+O caminho de `claimTask()` agora resolve a ação por `resolveExecutorActionBinding()` antes de chamar o gate. O gate recebe o agente, ferramenta, recurso e operação declarados pelo contrato, em vez de reutilizar incorretamente o identificador da ação nos campos `tool` e `resource`.
+
+Os bindings são candidatos locais/sintéticos, com `handlerStatus: not_registered`. Ações sem correspondência segura retornam `action_tool_resource_mapping_missing` antes de qualquer lease, tentativa ou evento de auditoria. Isso é uma correção de rastreabilidade e de integração do gate, não uma autorização: contratos continuam desativados e a ausência de hash/ledger/dependências continua bloqueando claims.
+
+O mapa completo, incluindo ações deliberadamente não mapeadas, está em `docs/wlf-ai-os-phase-action-bindings.md`.
