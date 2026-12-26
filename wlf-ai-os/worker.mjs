@@ -9,6 +9,7 @@ import { enqueueNeuraleseTask } from './neuralese-queue.mjs';
 import { inspectD1NeuraleseRuntime } from './d1-neuralese-runtime.mjs';
 import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
 import { handleWlfMcpRequest } from './mcp-server.mjs';
+import { runSyntheticRadarDemo } from './synthetic-radar-demo.mjs';
 
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
@@ -240,6 +241,26 @@ export default {
         externalActionsEnabled: false,
         diagnostics: inspectSystemHealth({ workerRequestObserved: true }),
       });
+    }
+
+    if (url.pathname === '/api/demo/radar') {
+      if (url.search !== '') return jsonResponse({ error: 'demo_query_not_allowed' }, 400);
+      if (env?.WLF_SYNTHETIC_DEMO_ENABLED !== 'true') {
+        return jsonResponse({
+          status: 'unavailable',
+          error: 'demo_disabled',
+          synthetic: true,
+          executionStarted: false,
+          sideEffects: false,
+        }, 503);
+      }
+      const demo = await runSyntheticRadarDemo({
+        enabled: env?.WLF_SYNTHETIC_DEMO_ENABLED === 'true',
+      });
+      if (demo.status !== 'SIMULATED') return jsonResponse(demo, 503);
+      return request.method === 'HEAD'
+        ? secureResponse(null, 200, 'application/json; charset=utf-8')
+        : jsonResponse(demo);
     }
 
     if (url.pathname === '/api/neuralese/tasks') {
