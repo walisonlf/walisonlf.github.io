@@ -6,6 +6,9 @@ import {
   createD1ExecutorReservationStore,
   hashExecutorPayload,
 } from '../wlf-ai-os/d1-executor-reservation-storage.mjs';
+import { createD1LeaseStorage } from '../wlf-ai-os/d1-lease-storage.mjs';
+import { createD1ApprovalStorage } from '../wlf-ai-os/d1-approval-storage.mjs';
+import { issuePrivateExecutorApproval } from '../wlf-ai-os/private-executor-approval.mjs';
 
 const HASH = 'a'.repeat(64);
 const UUID_A = '00000000-0000-4000-8000-000000000101';
@@ -360,5 +363,120 @@ test('real SQLite: a failed batch rolls back reservation and Access-bound nonce 
   await assert.rejects(db.batch([prepared.statement, db.prepare('INSERT INTO table_that_does_not_exist VALUES (1)')]), /no such table/);
   assert.equal((sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_reservations').get() as { n: number }).n, 0);
   assert.equal((sqlite.prepare('SELECT consumed_at_ms FROM wlf_ai_executor_approval_nonces').get() as { consumed_at_ms: number | null }).consumed_at_ms, null);
+  sqlite.close();
+});
+
+
+function seedPendingR2Task(sqlite: DatabaseSync, now: number) {
+  const taskId = randomUUID();
+  sqlite.prepare(\`
+    INSERT INTO wlf_ai_tasks (
+      task_id, action, agent, risk, state, requires_approval, approval_status,
+      idempotency_key, payload_ref, evidence_json, created_at, expires_at
+    ) VALUES (?, 'prepare_proposal', 'sales', 'R2', 'WAITING_APPROVAL', 1, 'pending',
+      ?, 'wlf://synthetic/approval', '[]', ?, ?)
+  \`).run(taskId, 'synthetic-r2-' + taskId, new Date(now).toISOString(),
+    new Date(now + 600_000).toISOString());
+  return taskId;
+}
+
+const accessAsOwner = () => ({ getIdentity: async () => ({ email: 'owner@example.test' }) });
+
+async function approveAndIssueNonce(db: ReturnType<typeof realSqliteD1>['db'], taskId: string, now: number) {
+  const approval = await createD1ApprovalStorage(db).decideTask(
+    { taskId, decision: 'approve' }, accessAsOwner(),
+    { ownerEmail: 'owner@example.test', now },
+  );
+  assert.equal(approval.state, 'READY');
+  const auth = await ownerAuth(now);
+  const issued = await issuePrivateExecutorApproval({
+    db, taskId, accessToken: auth.accessToken, ownerAccess: auth.ownerAccess,
+    environment: 'preview', clock: () => new Date(now),
+    loadCanonicalPayload: async () => ({ synthetic: true, proposal: 'fictional-only' }),
+  });
+  return { auth, issued };
+}
+
+test('real SQLite integration: owner-bound R2 nonce, lease, reservation, fencing and audit commit in one D1 batch', async () => {
+  const { sqlite, db } = realSqliteD1();
+  const now = 1_800_000_000_000;
+  const taskId = seedPendingR2Task(sqlite, now);
+  const { issued } = await approveAndIssueNonce(db, taskId, now);
+  const payloadHashByTask = { [taskId]: issued.payloadHash };
+  const storage = createD1LeaseStorage(db, {
+    authorizeExecution: () => ({ allowed: true }),
+    authorizationContext: { environment: 'preview', payloadHashByTask },
+    durableReservations: {
+      required: true, enabled: true, environment: 'preview',
+      ownerPrincipalHash: issued.ownerPrincipalHash,
+      payloadHashByTask, approvalNonceByTask: { [taskId]: issued.nonce },
+    },
+  });
+  const claimed = await storage.claimTask({ taskId, leaseMs: 10_000, now: new Date(now) });
+  assert.equal(claimed.claimed, true);
+  assert.equal(claimed.fencingToken, 1);
+  const reservation = sqlite.prepare('SELECT * FROM wlf_ai_executor_reservations WHERE task_id = ?').get(taskId) as Record<string, unknown>;
+  assert.equal(reservation.risk, 'R2');
+  assert.equal(reservation.fencing_token, 1);
+  assert.equal(reservation.payload_hash, issued.payloadHash);
+  assert.equal(reservation.owner_principal_hash, issued.ownerPrincipalHash);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_quota_events WHERE task_id = ?').get(taskId)?.n, 1);
+  assert.equal(sqlite.prepare('SELECT consumed_by_attempt_id FROM wlf_ai_executor_approval_nonces').get()?.consumed_by_attempt_id, claimed.attemptId);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM wlf_ai_audit_events_v11 WHERE task_id = ? AND event = 'EXECUTION.STARTED'").get(taskId)?.n, 1);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE task_id = ? AND event = ?').get(taskId, 'LEASE.CLAIMED')?.n, 1);
+  sqlite.close();
+});
+
+test('real SQLite integration: missing R2 nonce denies before lease attempt or audit', async () => {
+  const { sqlite, db } = realSqliteD1();
+  const now = 1_800_000_000_000;
+  const taskId = seedPendingR2Task(sqlite, now);
+  const { issued } = await approveAndIssueNonce(db, taskId, now);
+  const storage = createD1LeaseStorage(db, {
+    authorizeExecution: () => ({ allowed: true }),
+    authorizationContext: { environment: 'preview', payloadHashByTask: { [taskId]: issued.payloadHash } },
+    durableReservations: {
+      required: true, enabled: true, environment: 'preview',
+      ownerPrincipalHash: issued.ownerPrincipalHash,
+      payloadHashByTask: { [taskId]: issued.payloadHash },
+    },
+  });
+  const claimed = await storage.claimTask({ taskId, leaseMs: 10_000, now: new Date(now) });
+  assert.equal(claimed.claimed, false);
+  assert.equal(claimed.reason, 'durable_reservation_preparation_denied');
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_task_attempts WHERE task_id = ?').get(taskId)?.n, 0);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_reservations WHERE task_id = ?').get(taskId)?.n, 0);
+  assert.equal(sqlite.prepare("SELECT COUNT(*) AS n FROM wlf_ai_audit_events_v11 WHERE task_id = ? AND event = 'EXECUTION.STARTED'").get(taskId)?.n, 0);
+  assert.equal(sqlite.prepare('SELECT consumed_at_ms FROM wlf_ai_executor_approval_nonces').get()?.consumed_at_ms, null);
+  sqlite.close();
+});
+
+test('real SQLite integration: audit failure rolls back attempt, reservation, quota and nonce consumption', async () => {
+  const { sqlite, db } = realSqliteD1();
+  const now = 1_800_000_000_000;
+  const taskId = seedPendingR2Task(sqlite, now);
+  const { issued } = await approveAndIssueNonce(db, taskId, now);
+  sqlite.exec(\`
+    CREATE TRIGGER synthetic_force_executor_audit_failure
+    BEFORE INSERT ON wlf_ai_audit_events_v11
+    WHEN NEW.task_id = '\${taskId}' AND NEW.event = 'EXECUTION.STARTED'
+    BEGIN SELECT RAISE(ABORT, 'synthetic_audit_failure'); END;
+  \`);
+  const storage = createD1LeaseStorage(db, {
+    authorizeExecution: () => ({ allowed: true }),
+    authorizationContext: { environment: 'preview', payloadHashByTask: { [taskId]: issued.payloadHash } },
+    durableReservations: {
+      required: true, enabled: true, environment: 'preview',
+      ownerPrincipalHash: issued.ownerPrincipalHash,
+      payloadHashByTask: { [taskId]: issued.payloadHash },
+      approvalNonceByTask: { [taskId]: issued.nonce },
+    },
+  });
+  const claimed = await storage.claimTask({ taskId, leaseMs: 10_000, now: new Date(now) });
+  assert.equal(claimed.claimed, false);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_task_attempts WHERE task_id = ?').get(taskId)?.n, 0);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_reservations WHERE task_id = ?').get(taskId)?.n, 0);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_quota_events WHERE task_id = ?').get(taskId)?.n, 0);
+  assert.equal(sqlite.prepare('SELECT consumed_at_ms FROM wlf_ai_executor_approval_nonces').get()?.consumed_at_ms, null);
   sqlite.close();
 });
