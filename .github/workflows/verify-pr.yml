@@ -3,7 +3,7 @@ name: Verificar Pull Request
 on:
   # Also validate the stacked Lease-to-Queue PR whose base is this feature branch.
   pull_request:
-    branches: [main, feat/wlf-execution-lease-recovery, feat/wlf-lease-queue-audit-integration]
+    branches: [main, feat/wlf-execution-lease-recovery, feat/wlf-lease-queue-audit-integration, feat/wlf-owner-recovery-controlled-requeue]
   workflow_dispatch:
 
 permissions:
