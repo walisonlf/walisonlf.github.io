@@ -50,6 +50,62 @@ test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () =>
   assert.doesNotMatch(workflow, /steps\.commit\.outputs\.changed/);
 });
 
+test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
+  const workflow = ler('.github/workflows/radar.yml');
+  assert.ok(workflow.includes('telemetry_changed=true'));
+  assert.ok(workflow.includes('git status --short -- radar/state.json src/data/radar-status.json'));
+  const inicio = workflow.indexOf('name: Registrar telemetria da coleta sem novas notícias');
+  const fim = workflow.indexOf('      - name:', inicio + 10);
+  assert.ok(inicio >= 0 && fim > inicio, 'passo de telemetria ausente');
+  const passo = workflow.slice(inicio, fim);
+  assert.ok(passo.includes("steps.commit.outputs.news_changed != 'true'"));
+  assert.ok(passo.includes("steps.commit.outputs.telemetry_changed == 'true'"));
+  assert.ok(passo.includes('git add -- radar/state.json src/data/radar-status.json'));
+  assert.ok(passo.includes('staged_files'));
+  assert.ok(passo.includes('while IFS= read -r file'));
+  assert.ok(passo.includes('git rebase FETCH_HEAD'));
+  const expectedTokenLine = '          GH_TOKEN: ' + String.fromCharCode(36) + '{{ github.token }}';
+  assert.ok(passo.includes(expectedTokenLine));
+  assert.ok(passo.includes('git -c http.extraheader='));
+  assert.ok(passo.includes('push origin HEAD:main'));
+  assert.ok(!passo.includes('src/content/news'));
+  const deploy = ler('.github/workflows/deploy.yml');
+  assert.ok(deploy.includes('workflow_run:'));
+  assert.ok(deploy.includes('workflows: ["Radar Tributário"]'));
+});
+
+test('Radar: snapshot da coleta integral mantém telemetria consistente', () => {
+  const status = JSON.parse(ler('src/data/radar-status.json')) as {
+    ultimaTentativa: string;
+    ultimaExecucaoOk: string | null;
+    statusExecucao: string;
+    fontesAtivas: number;
+    fontesOk: number;
+    fontesFalhas: string[];
+    fontes: Array<{ id: string; ok: boolean; itensLidos: number; itensNovos: number }>;
+  };
+  assert.ok(Number.isFinite(Date.parse(status.ultimaTentativa)));
+  assert.equal(status.statusExecucao === 'completa', status.ultimaExecucaoOk !== null);
+  if (status.statusExecucao === 'completa') {
+    assert.equal(status.ultimaTentativa, status.ultimaExecucaoOk);
+  }
+  assert.equal(status.fontesAtivas, status.fontes.length);
+  assert.equal(status.fontesOk, status.fontes.filter((fonte) => fonte.ok).length);
+  assert.deepEqual(status.fontesFalhas, status.fontes.filter((fonte) => !fonte.ok).map((fonte) => fonte.id));
+  assert.ok(status.fontes.every((fonte) =>
+    Number.isSafeInteger(fonte.itensLidos) && fonte.itensLidos >= 0
+    && Number.isSafeInteger(fonte.itensNovos) && fonte.itensNovos >= 0
+    && fonte.itensNovos <= fonte.itensLidos));
+});
+
+test('Radar: cada notícia exibe sua data de publicação, não a data da coleta', () => {
+  const card = ler('src/components/NewsCard.astro');
+  assert.ok(card.includes("const data = publicadoEm ? formatarData(publicadoEm) : 'Data não informada';"));
+  assert.ok(card.includes('data-data={publicadoEm ?? \'\'}'));
+  assert.ok(card.includes('<time datetime={publicadoEm}>Publicado em {data}</time>'));
+  assert.ok(card.includes('<span>Data não informada</span>'));
+});
+
 test('cCredPres: atualização monitorada é somente leitura e não publica snapshot automaticamente', () => {
   const workflow = ler('.github/workflows/dados-credito-presumido.yml');
   assert.ok(workflow.includes('schedule:'));
