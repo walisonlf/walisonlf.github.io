@@ -84,7 +84,7 @@ function seedTask(sqlite: DatabaseSync, overrides: Record<string, unknown> = {})
 
 // Explicit synthetic-only bypass for isolated persistence lifecycle tests.
 // Production/default storage always uses authorizeExecutorRequest.
-const allowSyntheticExecution = () => ({
+const allowSyntheticExecution = (): { allowed: true; reason: string; executionStarted: false } => ({
   allowed: true,
   reason: 'synthetic_test_only',
   executionStarted: false,
