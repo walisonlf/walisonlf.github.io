@@ -263,9 +263,10 @@ test('verificador independente detecta adulteração da cadeia append-only',asyn
 });
 
 test('retry após perda da resposta recupera resultado sem consumir novamente o recibo',async()=>{
- const fault={after:-1,afterCommit:true},f=fixture({fault});
+ const fault={after:-1,afterCommit:false},f=fixture({fault});
  try{
   const receipt=await issue(f.services[0]),input={...registration(),authorizationToken:receipt.token};
+  fault.afterCommit=true;
   await assert.rejects(()=>f.registries[0].registerProvider(input),/injected_post_commit_response_loss/);
   const replay=await f.registries[0].registerProvider(input);
   assert.equal(replay.registered,true);
