@@ -121,7 +121,7 @@ async function main() {
     remoteVerification: {
       performed: false,
       access: 'not_verified',
-      d1: 'not_connected',
+      d1: 'not_verified',
       workerDeployment: 'not_performed',
     },
     deploymentStarted: false,

@@ -1,5 +1,7 @@
-# Preview isolado. Sem D1, account ID, secret, rota ou domínio personalizado.
-# O binding DB e o Database ID existem somente no TOML local ignorado.
+# Preview isolado. O Database ID não é versionado.
+# O binding DB é injetado no deploy pelo script deploy-preview-from-build-env.mjs,
+# usando WLF_PREVIEW_D1_DATABASE_ID do ambiente Workers Builds e TOML temporário ignorado.
+# Nunca faça deploy direto com este TOML depois de conectar D1: ele não contém DB.
 # Proteja o workers.dev e todas as Version/Preview URLs com Cloudflare Access.
 # O Worker também falha fechado sem ctx.access + secret WLF_OWNER_EMAIL.
 name = "wlf-ai-os-admin-preview"

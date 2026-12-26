@@ -24,7 +24,7 @@ test('WLF preview preflight checks static safety gates without contacting Cloudf
   assert.ok(report.checks.every((check: { passed: boolean }) => check.passed));
   assert.equal(report.remoteVerification.performed, false);
   assert.equal(report.remoteVerification.access, 'not_verified');
-  assert.equal(report.remoteVerification.d1, 'not_connected');
+  assert.equal(report.remoteVerification.d1, 'not_verified');
   assert.equal(report.remoteVerification.workerDeployment, 'not_performed');
   assert.equal(report.deploymentStarted, false);
 });

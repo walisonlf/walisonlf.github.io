@@ -4,27 +4,27 @@
 
 ## Objetivo e escopo
 
-Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O preview oferece painel administrativo e validação NEURALESE/1; sem binding D1, a fila e as aprovações permanecem indisponíveis.
+Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` aponta exclusivamente para o D1 de preview `wlf-ai-os-preview`; as migrations 0001–0018 foram aplicadas no D1 de preview (18/18, conforme confirmação operacional do proprietário). Isso não autoriza uso de dados reais nem ações externas.
 
 O preview não pode:
 - alterar o site Astro/GitHub Pages;
 - alterar o Worker do Assistente Fiscal;
 - usar domínio personalizado, rota DNS ou subdomínio WLF;
-- conectar D1 remoto;
-- persistir tarefas ou decisões de aprovação (os endpoints devem falhar fechados sem o binding D1);
+- conectar qualquer D1 de produção (o único banco permitido é `wlf-ai-os-preview`);
+- criar tarefas, gravar decisões ou executar endpoints de escrita durante esta etapa; o smoke de fechamento é somente leitura;
 - executar tarefas, publicar conteúdo, enviar mensagens, emitir documentos, pagar ou alterar dados fiscais;
 - ativar inferência generativa ou provedores pagos.
 
 ## Evidências locais já implementadas
 
-A configuração versionada `wrangler.wlf-ai-os.preview.toml` aponta exclusivamente para `wlf-ai-os/worker.mjs`, usa o nome `wlf-ai-os-admin-preview` e habilita somente o hostname `workers.dev`. Ela não declara D1, domínio personalizado, rota, binding de IA, variável de proprietário, allowlist MCP nem credencial.
+A configuração versionada `wrangler.wlf-ai-os.preview.toml` aponta exclusivamente para `wlf-ai-os/worker.mjs`, usa o nome `wlf-ai-os-admin-preview` e habilita somente `workers.dev`. Ela não contém o Database ID: Wrangler exige `database_id` em cada binding D1, e não oferece referência por nome para reutilizar um banco existente. O ID permanece fora do Git. Para Workers Builds, o script `npm run wlf-ai-os:preview:deploy:build` lê a variável de build `WLF_PREVIEW_D1_DATABASE_ID`, gera um TOML temporário ignorado com o binding `DB` para `wlf-ai-os-preview`, executa o deploy e remove o arquivo. Sem variável válida, o deploy é bloqueado antes de chamar Wrangler.
 
 O runtime:
 - exige `ctx.access.getIdentity()` e correspondência com o secret server-side `WLF_OWNER_EMAIL` antes de responder com qualquer conteúdo;
 - retorna 401 quando a identidade Access ou a configuração do proprietário está ausente ou inválida;
 - aceita `GET`/`HEAD` e somente os `POST` explicitamente roteados para fila, aprovação e MCP; outros métodos retornam 405;
-- sem D1, `POST /api/tasks` e a API de aprovação retornam 503 `database_not_provisioned`, sem persistir dados;
-- o MCP falha fechado até `WLF_AI_OS_MCP_ALLOWED_HOSTS` estar configurado; depois disso, `wlf_neuralese_validate` valida localmente, enquanto submissão e listagem permanecem indisponíveis sem D1;
+- sem binding `DB`, `POST /api/tasks` e a API de aprovação retornam 503 `database_not_provisioned`; com o D1 de preview provisionado, somente os handlers explicitamente habilitados podem persistir no banco de preview;
+- o MCP permanece desligado pelos kill switches do preview; não executar submissão ou listagem persistida nesta etapa, mesmo com D1 conectado;
 - não inicia agentes, não executa tarefas e não habilita ações externas.
 
 A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova que um Worker remoto, uma política Access ou um secret existam ou estejam configurados. O preflight `wlf-ai-os:preview:preflight` complementa o dry-run com verificações estáticas explícitas da identidade do Worker, autenticação antes do roteamento, allowlist Host/Origin, catálogo MCP e ausência de ferramentas de aprovação/execução. Seu resultado `ready_for_manual_access_setup` significa apenas que o código está pronto para a etapa manual; Access, secrets, hostname e D1 continuam não verificados remotamente.
@@ -40,7 +40,7 @@ A interface inclui um botão **Executar demonstração** e o endpoint autenticad
 - O endpoint só aceita GET/HEAD, exige a identidade Cloudflare Access validada pelo Worker e o secret de proprietário já previsto no runbook.
 - Sem D1, fila, ledger, nonce, modelo, chamada externa, persistência, gravação, tarefa, lease ou efeito colateral. É stateless e idempotente; replay devolve o mesmo hash. Concorrência de chamadas não compartilha estado nem reserva recursos.
 - Limites da demonstração: um único fixture fixo, entrada do cliente de 0 bytes, resposta limitada a 4 KiB, R0, sem approval flow.
-- O kill switch server-side é `WLF_SYNTHETIC_DEMO_ENABLED`; ausência ou valor diferente de `true` devolve 503. No config de preview está definido como `true` apenas para a publicação isolada pretendida. Para parar: altere para `false` e publique novamente o Worker, ou desabilite o Worker/hostname no painel Cloudflare.
+- O kill switch server-side é `WLF_SYNTHETIC_DEMO_ENABLED`; ausência ou valor diferente de `true` devolve 503. No config de preview está definido como `false`; o piloto sintético permanece desativado nesta etapa.
 - O cartão do painel valida a resposta e apresenta o hash e os controles. Se o endpoint estiver desativado, não mostra resultado como sucesso.
 
 **Limite importante:** este piloto prova autenticação do proprietário, roteamento protegido, hashing e apresentação de um resultado sintético. Não prova autorização transacional de execução real, ledger persistente, consumo de nonce em corrida ou execução de um agente. Esses controles continuam obrigatórios antes de qualquer ativação real.
@@ -64,10 +64,10 @@ Somente após autorização explícita para publicar o preview e preflight aprov
 
 ```bash
 npm run wlf-ai-os:preview:preflight
-npx wrangler@4 deploy --config wrangler.wlf-ai-os.preview.toml
+npm run wlf-ai-os:preview:deploy:build
 ```
 
-A configuração versionada contém apenas o Worker de preview e `workers_dev = true`; não declara D1, custom domain, rota nem secrets.
+O comando de build deve ser exatamente `npm run wlf-ai-os:preview:deploy:build`. Em **Workers & Pages → wlf-ai-os-admin-preview → Settings → Build**, configurar o Deploy command com esse comando e criar a variável de build não secreta `WLF_PREVIEW_D1_DATABASE_ID` com o UUID do D1 já existente. Não colocar o UUID em arquivo versionado, secret, log ou comando salvo. O script gera um arquivo `wrangler.wlf-ai-os.preview.generated.local.toml` com permissão restrita, executa Wrangler com esse arquivo e o remove no final. Se a variável estiver ausente/inválida, o script encerra sem publicar. Não usar `wrangler.wlf-ai-os.preview.toml` diretamente para deploy depois que o binding DB existir: isso omite o binding e pode removê-lo do Worker.
 
 O Worker exige simultaneamente `ctx.access.getIdentity()` e `WLF_OWNER_EMAIL` no servidor. Sem o secret, a resposta deve ser 401 mesmo para uma identidade que tenha passado pelo Access. Isso é uma barreira adicional, não substitui o Access: a URL `workers.dev` fica publicamente acessível por padrão quando habilitada. Não enviar nem divulgar a URL.
 
@@ -101,13 +101,13 @@ Somente depois de confirmar que o Access do Worker está aplicado, cadastrar os 
 Primeiro, a identidade individual do proprietário:
 
 ```bash
-npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.preview.toml
+npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.preview.local.toml
 ```
 
 Depois, a allowlist MCP. O valor deve ser somente o hostname exato emitido para o Worker (sem `https://`, caminho ou barra):
 
 ```bash
-npx wrangler@4 secret put WLF_AI_OS_MCP_ALLOWED_HOSTS --config wrangler.wlf-ai-os.preview.toml
+npx wrangler@4 secret put WLF_AI_OS_MCP_ALLOWED_HOSTS --config wrangler.wlf-ai-os.preview.local.toml
 ```
 
 Digitar os valores nos prompts seguros do Wrangler. Nunca colocar valores:
@@ -129,19 +129,19 @@ Executar os testes em janela anônima e no navegador autenticado:
 | Usuário não autorizado | Bloqueado pelo Access |
 | Proprietário autenticado | HTML da Central retornado com status 200 |
 | `GET /api/session` do proprietário | `authenticated=true`, `actor=owner`, capacidade somente `dashboard.read` e sem campo de e-mail |
-| `GET /api/health` | `WLF-HEALTH/1.0`, fila `not_connected`, banco `not_provisioned`, Radar `read_only_not_connected`, modelo `not_enabled`, auditoria `not_observed` e ações externas desativadas |
+| `GET /api/health` | `WLF-HEALTH/1.0`, binding D1 `binding_present`, diagnóstico de leitura do banco de preview, fila `not_connected`, Radar `read_only_not_connected`, modelo `not_enabled`, auditoria `not_observed` e ações externas desativadas |
 | `GET /api/agents` | 9 agentes `registered_not_observed`; execução não observada e nenhum agente com direito de aprovar |
 | `POST /api/session` autenticado | 405 |
-| `POST /api/tasks` com origem e tipo de conteúdo válidos | 503 `database_not_provisioned`; nenhuma tarefa é gravada |
-| `POST /api/tasks/:id/approval` autenticado | 503 `database_not_provisioned`; nenhuma decisão é gravada |
+| `POST /api/tasks` | Não executar neste fechamento: endpoint de escrita, mesmo que o D1 esteja conectado |
+| `POST /api/tasks/:id/approval` autenticado | Não executar neste fechamento: endpoint de escrita/decisão |
 | MCP com host fora da allowlist | 403 |
 | MCP com host permitido | Catálogo de três ferramentas; `wlf_neuralese_validate` valida sem efeitos colaterais |
-| `wlf_neuralese_submit` e `wlf_neuralese_list_tasks` sem D1 | Resultado `UNAVAILABLE`; nenhuma persistência |
+| `wlf_neuralese_submit` e `wlf_neuralese_list_tasks` | Não executar neste fechamento: não criar tarefas nem gravar dados no D1 |
 | Qualquer chamada MCP | `executionStarted=false`; nenhuma ferramenta de aprovação ou execução |
 | Rota administrativa desconhecida | 404 |
 | Recursos CSS/JS | Somente depois da autenticação, com headers de segurança e `Cache-Control: private, no-store` |
 
-Se um teste divergir, não continuar para D1 nem para endpoints de escrita. Manter Access ativo, não compartilhar a URL e investigar o estado da conta.
+Se um teste divergir, não executar endpoints de escrita. Manter Access ativo, não compartilhar a URL e investigar o estado da conta. O smoke remoto permitido nesta etapa é somente leitura e não envia dados reais.
 
 ## Critério para encerrar o preview
 
@@ -151,7 +151,7 @@ O preview só é considerado protegido quando:
 - o secret server-side confere com a identidade do Access;
 - usuário anônimo e usuário não autorizado não recebem HTML/JSON;
 - proprietário acessa a Central e a validação MCP somente pelo host permitido;
-- submissão, listagem persistida e aprovação continuam indisponíveis porque D1 não está conectado;
+- nenhum endpoint de escrita, submissão, aprovação ou execução é acionado durante o fechamento;
 - os indicadores de banco, fila, Radar e modelo continuam declarados como desligados/não conectados;
 - nenhum executor ou ação externa foi habilitado.
 
@@ -175,13 +175,14 @@ Não apagar a zona DNS, não trocar nameservers e não remover políticas de Acc
 
 ## Primeiro build Git conectado ao preview (26/12/2026)
 
-O build Git do Worker administrativo de preview está conectado ao repositório e, conforme confirmação operacional do proprietário, não há botão de primeiro build no painel. O primeiro build será solicitado por um novo commit na branch `main`.
+O build Git do Worker administrativo de preview está conectado ao repositório. Antes de qualquer commit/merge que acione o build, o proprietário deve confirmar no painel que o Deploy command usa `npm run wlf-ai-os:preview:deploy:build` e que `WLF_PREVIEW_D1_DATABASE_ID` está configurada com o UUID do banco já vinculado. O repositório não consegue comprovar essas configurações autenticadas. Não fazer merge enquanto isso não estiver confirmado, pois o comando antigo com o TOML versionado sem D1 poderia remover o binding.
 
-**Escopo do commit-gatilho:** esta atualização documental não altera código do site, Worker, configuração Wrangler, rotas, DNS, secrets, D1, fila, agentes ou modelos. O efeito colateral autorizado é o push/merge na `main`, que também aciona o workflow normal de GitHub Pages definido em `.github/workflows/deploy.yml`.
+**Escopo do commit-gatilho:** esta PR acrescenta o wrapper de deploy com configuração temporária, testes e documentação. Não altera o runtime do Worker, o conteúdo do D1, Access, secrets, DNS, rotas, fila, agentes ou modelos. O merge na `main` também aciona GitHub Pages e o Workers Builds conectado; por isso, o Deploy command e a variável D1 devem ser conferidos antes do merge.
 
 Antes do merge:
 - confirmar CI verde no SHA exato do PR;
-- confirmar que a única alteração é este runbook;
+- confirmar o Deploy command e a variável de build D1 conforme descrito acima;
+- confirmar que o script de deploy temporário está incluído no SHA do PR;
 - não usar `[skip ci]`, pois o build Git conectado precisa receber o evento de push;
 - não executar `deploy-worker.yml` nem qualquer deploy manual do Worker fiscal.
 
@@ -189,12 +190,13 @@ Após o merge:
 1. acompanhar o workflow **Publicar site** e seu monitor/smoke normal, sem disparar deploy adicional;
 2. verificar no painel Cloudflare que o build Git recebido tem como destino somente `wlf-ai-os-admin-preview`, branch `main` e o SHA do merge;
 3. confirmar o hostname `workers.dev` atribuído ao preview;
+4. conferir que o binding `DB` continua apontando para o D1 `wlf-ai-os-preview` e que o painel continua verde;
 4. confirmar a política Access efetiva antes de acessar ou compartilhar o hostname: somente o e-mail individual do proprietário, sem Bypass, Service Auth ou Allow amplo;
-5. testar a seção **Piloto isolado · R0**, o botão **Executar demonstração** e a fixture `WLF-DEMO-RADAR-001`.
+6. executar somente o smoke remoto GET de saúde/negação, sem POST, sem fixture e sem escrita no banco.
 
-**Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, nem a política Access efetiva. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
+**Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, a variável de build D1, a configuração Deploy command, o binding efetivo ou a política Access. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
 
-O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, D1 remoto, filas ou ações externas.
+O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, outros bancos, filas ou ações externas.
 
 
 ## Auditoria incremental e fase de mapeamento (26/12/2026)
