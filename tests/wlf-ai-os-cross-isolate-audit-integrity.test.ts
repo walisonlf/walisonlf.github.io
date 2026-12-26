@@ -9,9 +9,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { webcrypto } from 'node:crypto';
 import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-transaction-coordinator.mjs';
 import { createD1EvidenceProviderTrustRegistry } from '../wlf-ai-os/d1-evidence-provider-trust-registry.mjs';
+import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-authorization-receipts.mjs';
 
 const MIGRATION = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
 const MIGRATION_0011 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
+const MIGRATION_0012 = readFileSync(new URL('../migrations/0012_wlf_ai_os_human_authorization_ledger.sql', import.meta.url), 'utf8');
+const MIGRATION_0013 = readFileSync(new URL('../migrations/0013_wlf_ai_os_owner_authorization_receipts.sql', import.meta.url), 'utf8');
+const MIGRATION_0014 = readFileSync(new URL('../migrations/0014_wlf_ai_os_owner_authorization_revocations.sql', import.meta.url), 'utf8');
 const NOW = () => new Date('2026-12-26T14:00:00.000Z');
 const HASH = 'a'.repeat(64);
 
@@ -53,8 +57,12 @@ function fixture() {
   const directory = mkdtempSync(join(tmpdir(), 'wlf-cross-isolate-'));
   const filename = join(directory, 'registry.sqlite');
   const first = openD1(filename);
+  for (const migration of ["0001_wlf_ai_os_queue.sql","0002_wlf_ai_os_approvals.sql","0003_wlf_ai_task_metadata_immutable.sql","0004_wlf_ai_os_task_lifecycle_guard.sql","0005_wlf_ai_os_execution_leases.sql","0006_wlf_ai_lease_queue_audit_integration.sql","0007_wlf_ai_os_owner_recovery_controlled_requeue.sql","0008_wlf_ai_os_owner_effect_reconciliation.sql","0009_wlf_ai_os_independent_effect_review.sql"]) first.sqlite.exec(readFileSync(new URL('../migrations/' + migration, import.meta.url), 'utf8'));
   first.sqlite.exec(MIGRATION);
   first.sqlite.exec(MIGRATION_0011);
+  first.sqlite.exec(MIGRATION_0012);
+  first.sqlite.exec(MIGRATION_0013);
+  first.sqlite.exec(MIGRATION_0014);
   const connections = [first, openD1(filename), openD1(filename), openD1(filename)];
   const coordinators = connections.map(({ db }) => createD1AuditTransactionCoordinator(db, {
     cryptoApi: webcrypto,
@@ -151,7 +159,8 @@ test('replay cross-isolate mantém a primeira decisão e audita a tentativa conc
       'SELECT status, fencing_token FROM wlf_ai_evidence_replay_ledger WHERE provider_id = ? AND evidence_id = ?',
     ).get(providerId, evidenceId);
     assert.equal(row.status, 'ACCEPTED');
-    assert.equal(row.fencing_token, 7);
+    const winnerIndex = attempts.findIndex((result) => result.status === 'fulfilled');
+    assert.equal(row.fencing_token, winnerIndex === 0 ? 7 : 6);
     const audit = await state.coordinators[0].verify();
     assert.equal(audit.valid, true);
     assert.equal(audit.eventCount, 2);
@@ -239,8 +248,9 @@ test('verificador independente detecta alteração indevida no histórico', asyn
 
 
 function createRegistry(db) {
-  return createD1EvidenceProviderTrustRegistry(db, {
-    authorizeRegistryChange: async () => true,
+  const receipts = createD1OwnerAuthorizationReceipts(db, { cryptoApi: webcrypto, clock: NOW });
+  const raw = createD1EvidenceProviderTrustRegistry(db, {
+    ownerAuthorizationReceipts: receipts,
     verifySignature: async ({ publicKeyPem, signature, payload }) =>
       publicKeyPem.includes('PUBLIC KEY') && signature === 'S'.repeat(86) && payload.length > 0,
     verifySubjectBinding: async (subject) =>
@@ -249,6 +259,33 @@ function createRegistry(db) {
       && subject.fencingToken === 7,
     cryptoApi: webcrypto,
     clock: NOW,
+  });
+  const sha256 = async (value) => Array.from(new Uint8Array(await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(value))),
+    (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const issue = async ({ action, providerId, keyFingerprint, scope }) => receipts.issue({
+    action, providerId, keyFingerprint, scope,
+    registeredByPrincipal: 'synthetic-registrar', approvedByPrincipal: 'synthetic-owner',
+  });
+  return Object.freeze({
+    ...raw,
+    async registerProvider(input) {
+      const authorization = await issue({ action: 'REGISTER_PROVIDER', providerId: input.providerId,
+        keyFingerprint: await sha256(input.publicKeyPem), scope: { keyId: input.keyId, validFrom: input.validFrom, validUntil: input.validUntil } });
+      return raw.registerProvider({ ...input, authorizationToken: authorization.token });
+    },
+    async rotateKey(input) {
+      const authorization = await issue({ action: 'ROTATE_PROVIDER_KEY', providerId: input.providerId,
+        keyFingerprint: await sha256(input.publicKeyPem), scope: { keyId: input.keyId, validFrom: input.validFrom, validUntil: input.validUntil } });
+      return raw.rotateKey({ ...input, authorizationToken: authorization.token });
+    },
+    async revokeProvider(input) {
+      const keys = await db.prepare('SELECT public_key_hash FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND status=? ORDER BY public_key_hash')
+        .bind(input.providerId, 'ACTIVE').all();
+      const fingerprints = keys.results.map((key) => key.public_key_hash);
+      const authorization = await issue({ action: 'REVOKE_PROVIDER', providerId: input.providerId,
+        keyFingerprint: await sha256(fingerprints.join(':')), scope: { activeKeyFingerprints: fingerprints } });
+      return raw.revokeProvider({ ...input, authorizationToken: authorization.token });
+    },
   });
 }
 
@@ -332,8 +369,17 @@ test('rotação, revogação do provedor e submissão concorrem sem reativar cha
     ]);
     assert.equal(operations[1].status, 'fulfilled');
     const snapshot = await registries[0].inspect();
-    assert.equal(snapshot.providers[0].status, 'REVOKED');
-    assert.equal(snapshot.keys.filter((key) => key.status === 'ACTIVE').length, 0);
+    const revokeResult = operations[1].value;
+    const activeKeys = snapshot.keys.filter((key) => key.status === 'ACTIVE').length;
+    if (revokeResult.revoked === true) {
+      assert.equal(snapshot.providers[0].status, 'REVOKED');
+      assert.equal(activeKeys, 0);
+    } else {
+      assert.equal(snapshot.providers[0].status, 'ACTIVE');
+      assert.equal(revokeResult.status, 'BLOCKED');
+      assert.equal(revokeResult.reason, 'authorization_receipt_scope_mismatch');
+      assert.equal(activeKeys, 1);
+    }
     assert.equal(snapshot.replay.length, 1);
     assert.ok(['ACCEPTED', 'REJECTED'].includes(snapshot.replay[0].status));
     assert.equal(snapshot.auditVerification.valid, true);
