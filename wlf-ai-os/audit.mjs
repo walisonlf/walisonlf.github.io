@@ -2,53 +2,51 @@ import { createHash, randomUUID } from 'node:crypto';
 import { AGENT_IDS } from './protocol.mjs';
 
 export const AUDIT_PROTOCOL = 'WLF-AUDIT/1.0';
+export const AUDIT_PROTOCOL_V11 = 'WLF-AUDIT/1.1';
 
 export const AUDIT_EVENTS = Object.freeze([
-  'TASK.PLANNED',
-  'TASK.BLOCKED',
-  'TASK.DUPLICATE',
-  'APPROVAL.REQUESTED',
-  'APPROVAL.GRANTED',
-  'APPROVAL.REJECTED',
-  'EXECUTION.STARTED',
-  'EXECUTION.SUCCEEDED',
-  'EXECUTION.FAILED',
-  'AUDIT.ALERT',
+  'TASK.PLANNED', 'TASK.BLOCKED', 'TASK.DUPLICATE',
+  'APPROVAL.REQUESTED', 'APPROVAL.GRANTED', 'APPROVAL.REJECTED',
+  'EXECUTION.STARTED', 'EXECUTION.SUCCEEDED', 'EXECUTION.FAILED', 'AUDIT.ALERT',
+]);
+
+export const AUDIT_V11_EVENTS = Object.freeze([
+  'EXECUTION.STARTED', 'EXECUTION.HEARTBEAT',
+  'EFFECT.RESERVED', 'EFFECT.COMMITTED', 'EFFECT.UNKNOWN',
+  'EXECUTION.ABANDONED', 'EXECUTION.REVIEW_REQUIRED',
+  'EXECUTION.SUCCEEDED', 'EXECUTION.FAILED',
 ]);
 
 const DECISIONS = new Set([
   'READY', 'BLOCK', 'DUPLICATE', 'WAITING_APPROVAL', 'APPROVED',
   'REJECTED', 'STARTED', 'SUCCEEDED', 'FAILED', 'ALERT',
+  'HEARTBEAT', 'RESERVED', 'COMMITTED', 'UNKNOWN', 'ABANDONED', 'REVIEW_REQUIRED',
 ]);
 const REASON_CODES = new Set([
-  'within_autonomy_policy',
-  'human_approval_required',
-  'unknown_action_fail_closed',
-  'risk_cannot_be_downgraded',
-  'insufficient_evidence',
-  'approval_must_come_from_human_owner',
-  'invalid_task_envelope',
-  'idempotency_key_already_seen',
-  'unexpected_task_field',
-  'invalid_task_input',
-  'unknown_action_or_route',
-  'invalid_clock',
-  'invalid_evidence_list',
-  'invalid_idempotency_ledger',
-  'approval_granted',
-  'approval_rejected',
-  'execution_started',
-  'execution_succeeded',
-  'execution_failed',
-  'manual_audit_alert',
+  'within_autonomy_policy', 'human_approval_required',
+  'unknown_action_fail_closed', 'risk_cannot_be_downgraded',
+  'insufficient_evidence', 'approval_must_come_from_human_owner',
+  'invalid_task_envelope', 'idempotency_key_already_seen',
+  'unexpected_task_field', 'invalid_task_input', 'unknown_action_or_route',
+  'invalid_clock', 'invalid_evidence_list', 'invalid_idempotency_ledger',
+  'approval_granted', 'approval_rejected', 'execution_started',
+  'execution_succeeded', 'execution_failed', 'manual_audit_alert',
+  'execution_heartbeat', 'effect_reserved', 'effect_committed', 'effect_unknown',
+  'execution_abandoned', 'execution_review_required',
 ]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const HASH_PATTERN = /^[a-f0-9]{64}$/i;
-const RECORD_KEYS = Object.freeze([
+const EFFECT_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/;
+const RECORD_KEYS_V10 = Object.freeze([
   'protocol', 'eventId', 'taskId', 'event', 'actor', 'decision',
   'reasonCode', 'occurredAt', 'previousHash', 'recordHash',
 ]);
-const INPUT_KEYS = new Set([
+const RECORD_KEYS_V11 = Object.freeze([
+  'protocol', 'eventId', 'taskId', 'event', 'actor', 'decision',
+  'reasonCode', 'occurredAt', 'previousHash', 'attemptId',
+  'fencingToken', 'effectKey', 'recordHash',
+]);
+const INPUT_KEYS_V10 = new Set([
   'eventId', 'taskId', 'event', 'actor', 'decision',
   'reasonCode', 'occurredAt', 'previousHash',
 ]);
@@ -64,7 +62,25 @@ const EVENT_DECISIONS = Object.freeze({
   'EXECUTION.SUCCEEDED': 'SUCCEEDED',
   'EXECUTION.FAILED': 'FAILED',
   'AUDIT.ALERT': 'ALERT',
+  'EXECUTION.HEARTBEAT': 'HEARTBEAT',
+  'EFFECT.RESERVED': 'RESERVED',
+  'EFFECT.COMMITTED': 'COMMITTED',
+  'EFFECT.UNKNOWN': 'UNKNOWN',
+  'EXECUTION.ABANDONED': 'ABANDONED',
+  'EXECUTION.REVIEW_REQUIRED': 'REVIEW_REQUIRED',
 });
+const EVENT_REASONS_V11 = Object.freeze({
+  'EXECUTION.STARTED': 'execution_started',
+  'EXECUTION.HEARTBEAT': 'execution_heartbeat',
+  'EFFECT.RESERVED': 'effect_reserved',
+  'EFFECT.COMMITTED': 'effect_committed',
+  'EFFECT.UNKNOWN': 'effect_unknown',
+  'EXECUTION.ABANDONED': 'execution_abandoned',
+  'EXECUTION.REVIEW_REQUIRED': 'execution_review_required',
+  'EXECUTION.SUCCEEDED': 'execution_succeeded',
+  'EXECUTION.FAILED': 'execution_failed',
+});
+const EFFECT_EVENTS = new Set(['EFFECT.RESERVED', 'EFFECT.COMMITTED', 'EFFECT.UNKNOWN']);
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -80,7 +96,7 @@ function digest(recordBase) {
   return createHash('sha256').update(JSON.stringify(recordBase), 'utf8').digest('hex');
 }
 
-function recordBase(record) {
+function recordBaseV10(record) {
   return {
     protocol: record.protocol,
     eventId: record.eventId,
@@ -94,15 +110,27 @@ function recordBase(record) {
   };
 }
 
-/**
- * Cria um registro de auditoria sem texto livre, payload ou dados de cliente.
- * A persistência deve ser feita por um adaptador privado e autenticado.
- *
- * @param {{eventId?: string, taskId: string, event: string, actor: string, decision: string, reasonCode: string, occurredAt?: string, previousHash?: string | null}} input
- */
+function recordBaseV11(record) {
+  return {
+    protocol: record.protocol,
+    eventId: record.eventId,
+    taskId: record.taskId,
+    event: record.event,
+    actor: record.actor,
+    decision: record.decision,
+    reasonCode: record.reasonCode,
+    occurredAt: record.occurredAt,
+    previousHash: record.previousHash,
+    attemptId: record.attemptId,
+    fencingToken: record.fencingToken,
+    effectKey: record.effectKey,
+  };
+}
+
+/** Creates a legacy WLF-AUDIT/1.0 record without free text or client data. */
 export function createAuditRecord(input) {
   if (!isRecord(input)) throw new TypeError('audit_input_must_be_object');
-  if (Object.keys(input).some((key) => !INPUT_KEYS.has(key))) {
+  if (Object.keys(input).some((key) => !INPUT_KEYS_V10.has(key))) {
     throw new TypeError('audit_input_contains_unexpected_field');
   }
 
@@ -132,18 +160,10 @@ export function createAuditRecord(input) {
     throw new TypeError('invalid_previous_audit_hash');
   }
 
-  return Object.freeze({
-    ...record,
-    recordHash: digest(record),
-  });
+  return Object.freeze({ ...record, recordHash: digest(recordBaseV10(record)) });
 }
 
-/**
- * Verifica uma cadeia já carregada pelo adaptador de armazenamento.
- * A função não lê nem grava em banco de dados.
- *
- * @param {Array<object>} records
- */
+/** Verifies a mixed, append-only WLF-AUDIT/1.0 + WLF-AUDIT/1.1 chain. */
 export function verifyAuditChain(records) {
   const errors = [];
   if (!Array.isArray(records)) return { valid: false, errors: ['audit_chain_not_array'] };
@@ -157,22 +177,34 @@ export function verifyAuditChain(records) {
       return;
     }
 
-    if (Object.keys(record).length !== RECORD_KEYS.length
-      || RECORD_KEYS.some((key) => !(key in record))) {
+    const isV10 = record.protocol === AUDIT_PROTOCOL;
+    const isV11 = record.protocol === AUDIT_PROTOCOL_V11;
+    const expectedKeys = isV10 ? RECORD_KEYS_V10 : isV11 ? RECORD_KEYS_V11 : null;
+    if (!expectedKeys || Object.keys(record).length !== expectedKeys.length
+      || expectedKeys.some((key) => !(key in record))) {
       errors.push('invalid_record_shape:' + index);
       return;
     }
 
-    const base = recordBase(record);
+    const base = isV10 ? recordBaseV10(record) : recordBaseV11(record);
     const expectedHash = digest(base);
-    const validFields = record.protocol === AUDIT_PROTOCOL
+    const allowedEvents = isV10 ? AUDIT_EVENTS : AUDIT_V11_EVENTS;
+    const metadataValid = isV10
+      || (UUID_PATTERN.test(String(record.attemptId ?? ''))
+        && Number.isSafeInteger(record.fencingToken) && record.fencingToken >= 1
+        && (EFFECT_EVENTS.has(record.event)
+          ? typeof record.effectKey === 'string' && EFFECT_KEY_PATTERN.test(record.effectKey)
+          : record.effectKey === null));
+    const validFields = (isV10 || isV11)
       && UUID_PATTERN.test(String(record.eventId ?? ''))
       && UUID_PATTERN.test(String(record.taskId ?? ''))
-      && AUDIT_EVENTS.includes(record.event)
+      && allowedEvents.includes(record.event)
       && [...AGENT_IDS, 'system'].includes(record.actor)
       && DECISIONS.has(record.decision)
       && EVENT_DECISIONS[record.event] === record.decision
       && REASON_CODES.has(record.reasonCode)
+      && (isV10 || (record.actor === 'system' && EVENT_REASONS_V11[record.event] === record.reasonCode))
+      && metadataValid
       && isDateTime(record.occurredAt)
       && (record.previousHash === null || HASH_PATTERN.test(String(record.previousHash)))
       && HASH_PATTERN.test(String(record.recordHash));
