@@ -285,6 +285,23 @@ test('parecer de recuperação cobre todos os efeitos e nunca converte atestaç�
     'OWNER_ATTESTED_NOT_APPLIED_TECHNICAL_LEDGER_UNRESOLVED');
   assert.equal(dossier.effectReconciliation.allLatestNotApplied, true);
   assert.equal(dossier.effectReconciliation.reconciledCount, 2);
+  assert.equal(dossier.audit.reconciliationCount, 3);
+  assert.deepEqual(
+    dossier.audit.reconciliations.map((item: { reconciliationNo: number; decision: string }) => ({
+      reconciliationNo: item.reconciliationNo,
+      decision: item.decision,
+    })),
+    [
+      { reconciliationNo: 1, decision: 'NOT_APPLIED' },
+      { reconciliationNo: 1, decision: 'UNRESOLVED' },
+      { reconciliationNo: 2, decision: 'NOT_APPLIED' },
+    ],
+  );
+  assert.equal(dossier.effects[0].ownerReconciliation.count, 1);
+  assert.equal(dossier.effects[0].ownerReconciliation.latest.decision, 'NOT_APPLIED');
+  assert.equal(dossier.effects[1].ownerReconciliation.count, 2);
+  assert.equal(dossier.effects[1].ownerReconciliation.latest.reconciliationNo, 2);
+  assert.equal(dossier.effects[1].ownerReconciliation.latest.decision, 'NOT_APPLIED');
   assert.equal(dossier.effectReconciliation.requeueEligible, false);
   assert.equal(dossier.blocked, true);
   assert.equal(dossier.manualReviewRequired, true);
