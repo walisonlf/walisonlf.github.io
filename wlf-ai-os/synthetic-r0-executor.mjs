@@ -2,8 +2,8 @@ import { AGENT_SKILLS } from './registry.mjs';
 import { createIsolatedSkillRuntime } from './runtime.mjs';
 
 const ACTIONS = Object.freeze({
-  synthetic_skill_prepare: Object.freeze({ risk: 'R0', maxConcurrency: 1, maxCallsPerMinute: 12, maxCallsPerTask: 3, leaseMs: 5_000 }),
-  synthetic_quality_review: Object.freeze({ risk: 'R1', maxConcurrency: 1, maxCallsPerMinute: 8, maxCallsPerTask: 2, leaseMs: 5_000 }),
+  synthetic_skill_prepare: Object.freeze({ risk: 'R0', agents: Object.freeze(['central','radar']), maxConcurrency: 1, maxCallsPerMinute: 12, maxCallsPerTask: 3, leaseMs: 5_000 }),
+  synthetic_quality_review: Object.freeze({ risk: 'R1', agents: Object.freeze(['audit']), maxConcurrency: 1, maxCallsPerMinute: 8, maxCallsPerTask: 2, leaseMs: 5_000 }),
 });
 const ID = /^[a-zA-Z0-9][a-zA-Z0-9._:-]{2,95}$/;
 const encoder = new TextEncoder();
@@ -80,18 +80,28 @@ export function createSyntheticR0Executor({
     if (!ID.test(String(taskId)) || !Object.hasOwn(AGENT_SKILLS, agentId)) return { allowed: false, reason: 'unknown_synthetic_task_or_agent' };
     const contract = ACTIONS[action];
     if (!contract || risk !== contract.risk || !['R0','R1'].includes(risk)) return { allowed: false, reason: 'synthetic_action_not_allowlisted' };
+    if (!contract.agents.includes(agentId)) return { allowed: false, reason: 'synthetic_agent_scope_mismatch' };
+    if (events.length >= 2_000 || taskCounters.size >= 500 && !taskCounters.has(taskId)) return { allowed: false, reason: 'synthetic_ledger_capacity_exceeded' };
     const now = clock();
     for (const item of reservations.values()) {
       if (item.state === 'ACTIVE' && item.expiresAt <= now) releaseReservation(item, 'EXPIRED');
     }
     const active = [...reservations.values()].filter((item) => item.state === 'ACTIVE' && item.agentId === agentId);
     if (active.length >= contract.maxConcurrency) return { allowed: false, reason: 'synthetic_concurrency_limit' };
-    const recent = calls.filter((at) => at > now - 60_000);
+    while (calls.length && calls[0] <= now - 60_000) calls.shift();
+    const recent = calls;
     if (recent.length >= contract.maxCallsPerMinute) return { allowed: false, reason: 'synthetic_minute_quota_exceeded' };
     const taskCount = taskCounters.get(taskId) ?? 0;
     if (taskCount >= contract.maxCallsPerTask) return { allowed: false, reason: 'synthetic_task_quota_exceeded' };
     const fencingToken = (fencing.get(taskId) ?? 0) + 1;
     fencing.set(taskId, fencingToken);
+    if (reservations.size >= 1_000) {
+      for (const [key, item] of reservations) {
+        if (item.state !== 'ACTIVE') reservations.delete(key);
+        if (reservations.size < 900) break;
+      }
+    }
+    if (reservations.size >= 1_000) return { allowed: false, reason: 'synthetic_reservation_capacity_exceeded' };
     const reservation = {
       reservationId: cryptoApi.randomUUID(), attemptId: cryptoApi.randomUUID(),
       taskId, agentId, action, risk, payloadHash, fencingToken,
