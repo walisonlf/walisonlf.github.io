@@ -77,7 +77,7 @@ test('executor gate: denies unknown agent, tool, resource, operation, action rou
 
 test('executor gate: denies unapproved data classes and missing server-owned ledger/dependencies', () => {
   assert.equal(authorizeExecutorRequest(request({ dataClasses: ['credentials'] }), context()).reason, 'data_classification_denied');
-  assert.equal(authorizeExecutorRequest(request(), {}).reason, 'quota_ledger_unavailable');
+  assert.equal(authorizeExecutorRequest(request(), { dependenciesReady: true }).reason, 'quota_ledger_unavailable');
   assert.equal(authorizeExecutorRequest(request(), context({ dependenciesReady: false })).reason, 'dependency_unavailable');
   const controller = new AbortController();
   controller.abort();
