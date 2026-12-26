@@ -176,6 +176,7 @@ function approvalDb(row: any) {
       return {
         bind(...values: any[]) {
           return {
+            sql, values,
             async first() { return row; },
             async run() { writes.push({ sql, values }); return { success: true, meta: { changes: 1 } }; },
           };
@@ -229,14 +230,15 @@ test('private approval rejects missing owner token, non-approved task and produc
     db, taskId, ownerAccess: TEST_OWNER_ACCESS_CONFIG,
     loadCanonicalPayload: async () => ({ synthetic: true }),
   }), /owner_access_assertion_required/);
-  const token = await createTestOwnerAccessJwt({ now: new Date('2026-12-26T12:00:00.000Z') });
+  const fixedNow = new Date('2026-12-26T12:00:00.000Z');
+  const token = await createTestOwnerAccessJwt({ now: fixedNow });
   await assert.rejects(issuePrivateExecutorApproval({
-    db, taskId, accessToken: token, ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    db, taskId, accessToken: token, ownerAccess: TEST_OWNER_ACCESS_CONFIG, clock: () => fixedNow,
     loadCanonicalPayload: async () => ({ synthetic: true }),
   }), /owner_task_approval_required_before_executor_nonce/);
   await assert.rejects(issuePrivateExecutorApproval({
     db, taskId, accessToken: token, ownerAccess: TEST_OWNER_ACCESS_CONFIG,
-    environment: 'production', loadCanonicalPayload: async () => ({ synthetic: true }),
+    environment: 'production', clock: () => fixedNow, loadCanonicalPayload: async () => ({ synthetic: true }),
   }), /executor_approval_environment_not_enabled/);
   assert.equal(db.writes.length, 0);
 });
