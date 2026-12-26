@@ -1,14 +1,14 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-25T10:29:55.489Z",
-  "ultimaExecucaoOk": "2026-12-25T10:29:55.489Z",
+  "ultimaTentativa": "2026-12-26T09:57:12.859Z",
+  "ultimaExecucaoOk": "2026-12-26T09:57:12.859Z",
   "ultimaExecucaoParcial": null,
   "statusExecucao": "completa",
-  "fontesAtivas": 10,
-  "fontesOk": 10,
+  "fontesAtivas": 9,
+  "fontesOk": 9,
   "fontesFalhas": [],
   "itensDeduplicados": 144,
-  "totalNovos": 2,
+  "totalNovos": 0,
   "motor": "classificacao_deterministica",
   "geracaoExterna": false,
   "ia": {
@@ -23,8 +23,8 @@
       "tipo": "rss",
       "ok": true,
       "itensLidos": 4,
-      "itensNovos": 2,
-      "duracaoMs": 1125,
+      "itensNovos": 0,
+      "duracaoMs": 860,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -35,7 +35,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 1154,
+      "duracaoMs": 1433,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -46,7 +46,7 @@
       "ok": true,
       "itensLidos": 26,
       "itensNovos": 0,
-      "duracaoMs": 3372,
+      "duracaoMs": 1025,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -57,7 +57,7 @@
       "ok": true,
       "itensLidos": 17,
       "itensNovos": 0,
-      "duracaoMs": 1146,
+      "duracaoMs": 222,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -68,7 +68,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 190,
+      "duracaoMs": 237,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -79,7 +79,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 171,
+      "duracaoMs": 1076,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -90,20 +90,9 @@
       "ok": true,
       "itensLidos": 12,
       "itensNovos": 0,
-      "duracaoMs": 412,
+      "duracaoMs": 480,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
-    },
-    {
-      "id": "senado-noticias",
-      "nome": "Agência Senado — Notícias",
-      "tipo": "rss",
-      "ok": true,
-      "itensLidos": 0,
-      "itensNovos": 0,
-      "duracaoMs": 3063,
-      "erro": null,
-      "observacao": "Feed RSS oficial da Agência Senado, ativo e verificado em 22/12/2026 por índice público de feeds; coleta só de itens com termo fiscal. Projeto em tramitação é proposta, não norma."
     },
     {
       "id": "sefaz-mg-noticias",
@@ -112,7 +101,7 @@
       "ok": true,
       "itensLidos": 2,
       "itensNovos": 0,
-      "duracaoMs": 5793,
+      "duracaoMs": 5987,
       "erro": null,
       "observacao": "Listagem oficial de notícias da SEFAZ-MG (HTML, sem RSS), verificada em 22/12/2026; coleta só de itens com termo fiscal."
     },
@@ -123,13 +112,13 @@
       "ok": true,
       "itensLidos": 1,
       "itensNovos": 0,
-      "duracaoMs": 809,
+      "duracaoMs": 949,
       "erro": null,
       "observacao": "RSS oficial da Fazenda de Contagem; somente notícias com assunto tributário específico e publicação nos últimos 45 dias entram na coleta automática."
     }
   ],
   "proposicoesFiscaisCamara": {
-    "atualizadoEm": "2026-12-25T10:29:55.489Z",
+    "atualizadoEm": "2026-12-26T09:57:12.859Z",
     "fonte": "Câmara dos Deputados — Dados Abertos",
     "natureza": "proposta-em-tramitacao",
     "itens": [
