@@ -27,11 +27,12 @@ O runtime:
 - o MCP falha fechado até `WLF_AI_OS_MCP_ALLOWED_HOSTS` estar configurado; depois disso, `wlf_neuralese_validate` valida localmente, enquanto submissão e listagem permanecem indisponíveis sem D1;
 - não inicia agentes, não executa tarefas e não habilita ações externas.
 
-A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova que um Worker remoto, uma política Access ou um secret existam ou estejam configurados.
+A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova que um Worker remoto, uma política Access ou um secret existam ou estejam configurados. O preflight `wlf-ai-os:preview:preflight` complementa o dry-run com verificações estáticas explícitas da identidade do Worker, autenticação antes do roteamento, allowlist Host/Origin, catálogo MCP e ausência de ferramentas de aprovação/execução. Seu resultado `ready_for_manual_access_setup` significa apenas que o código está pronto para a etapa manual; Access, secrets, hostname e D1 continuam não verificados remotamente.
 
 ## Condições antes do primeiro deploy
 
 - A CI do PR que contém a versão a publicar deve estar verde no **mesmo SHA** que será usado no deploy. `npm run verify` e os smokes específicos do WLF AI OS são evidências distintas e ambos devem passar.
+- Executar `npm run wlf-ai-os:preview:preflight` e exigir `ready_for_manual_access_setup` com todas as verificações aprovadas. O preflight lê somente arquivos versionados; não consulta Cloudflare, não comprova Access/secret remoto e nunca inicia deploy.
 - A conta Cloudflare deve ter Zero Trust habilitado e o plano/limite de usuários deve ser confirmado diretamente no painel. Não presumir que a conta esteja configurada em um plano específico.
 - Confirmar que o Worker `wlf-ai-os-admin-preview` ainda não existe. Se existir, verificar no painel o estado atual do Worker, do hostname e do secret antes de qualquer alteração.
 - Conferir, em leitura, as políticas Access já existentes que possam corresponder ao hostname do preview e a hierarquia de Access da conta. Não presumir que a aplicação esteja sem regras anteriores.
@@ -43,9 +44,10 @@ A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. 
 
 ### 1. Primeiro deploy sem o secret
 
-Somente após autorização explícita para publicar o preview, executar localmente, no diretório do repositório:
+Somente após autorização explícita para publicar o preview e preflight aprovado, executar localmente, no diretório do repositório:
 
 ```bash
+npm run wlf-ai-os:preview:preflight
 npx wrangler@4 deploy --config wrangler.wlf-ai-os.preview.toml
 ```
 
