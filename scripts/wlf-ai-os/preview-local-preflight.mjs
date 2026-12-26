@@ -1,6 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const CONFIG = 'wrangler.wlf-ai-os.preview.local.toml';
@@ -41,7 +42,7 @@ function tomlValue(source, key) {
   const match = line.match(/^\s*[^=]+\s*=\s*("([^"]*)"|([^\s#]+))\s*$/);
   return match ? (match[2] ?? match[3]) : null;
 }
-export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIONS) {
+export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIONS, context = {}) {
   const checks = [];
   const add = (id, passed, detail) => checks.push({ id, passed: Boolean(passed), detail });
   const migrationSet = new Set(migrationFiles);
@@ -56,6 +57,18 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
     && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tomlValue(source, 'database_id') ?? '')
     && tomlValue(source, 'migrations_dir') === 'migrations',
   'Um único binding DB aponta para wlf-ai-os-preview; Database ID validado e nunca impresso.');
+  add('preview_binding_not_production', typeof context.productionConfig === 'string'
+    && !/^\\s*\\[\\[d1_databases\\]\\]/m.test(context.productionConfig)
+    && !context.productionConfig.includes('wlf-ai-os-preview'),
+  'O Worker/configuração de produção não recebe D1 nem referência ao banco de preview.');
+  add('local_config_gitignored', typeof context.gitignore === 'string'
+    && /^wrangler\\.wlf-ai-os\\.\\*\\.local\\.toml$/m.test(context.gitignore)
+    && context.gitIgnored === true,
+  'Arquivo local com Database ID está coberto pelo .gitignore e git check-ignore.');
+  add('template_has_placeholder', typeof context.template === 'string'
+    && context.template.includes('SUBSTITUIR_PELO_DATABASE_ID')
+    && !/database_id\\s*=\\s*\"[0-9a-f-]{36}\"/i.test(context.template),
+  'Template versionado contém somente placeholder, sem Database ID real.');
   add('all_kill_switches_off', OFF_FLAGS.every((flag) => tomlValue(source, flag) === 'false'),
     'Demo, MCP, nonce, handlers sensíveis, executor e rotinas desligados.');
   add('no_queue_binding', !/^\s*\[\[queues\.(?:producers|consumers)\]\]/m.test(source),
