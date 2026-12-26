@@ -1,5 +1,5 @@
-import { AGENT_CAPABILITY_CONTRACTS, GLOBAL_CAPABILITY_DEFAULTS } from '../wlf-ai-os/agent-capability-contract.mjs';
-import { LOGICAL_AGENT_IDS } from '../wlf-ai-os/protocol.mjs';
+import { AGENT_CAPABILITY_CONTRACTS, GLOBAL_CAPABILITY_DEFAULTS } from '../../wlf-ai-os/agent-capability-contract.mjs';
+import { LOGICAL_AGENT_IDS } from '../../wlf-ai-os/protocol.mjs';
 
 const errors = [];
 const ids = Object.keys(AGENT_CAPABILITY_CONTRACTS);
