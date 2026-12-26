@@ -1,0 +1,107 @@
+// @ts-nocheck
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { webcrypto } from 'node:crypto';
+import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-authorization-receipts.mjs';
+
+const M10 = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
+const M11 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
+const M12 = readFileSync(new URL('../migrations/0012_wlf_ai_os_owner_authorization_receipts.sql', import.meta.url), 'utf8');
+const KEY = 'a'.repeat(64), NOW = () => new Date('2026-12-26T14:00:00.000Z');
+function openDb(file) {
+  const sqlite = new DatabaseSync(file);
+  sqlite.exec('PRAGMA busy_timeout=5000'); sqlite.exec('PRAGMA journal_mode=WAL');
+  const wrap = (sql, values=[]) => ({
+    bind: (...next) => wrap(sql,next),
+    first: async () => sqlite.prepare(sql).get(...values) ?? null,
+    all: async () => ({success:true,results:sqlite.prepare(sql).all(...values)}),
+    run: () => { const r=sqlite.prepare(sql).run(...values); return {success:true,meta:{changes:Number(r.changes)}}; },
+  });
+  return { sqlite, db: {
+    prepare: (sql) => wrap(sql),
+    batch: (statements) => {
+      sqlite.exec('BEGIN IMMEDIATE');
+      try { const result=statements.map((s)=>s.run()); sqlite.exec('COMMIT'); return result; }
+      catch(error) { sqlite.exec('ROLLBACK'); throw error; }
+    },
+  }, close:()=>sqlite.close() };
+}
+function fixture() {
+  const directory=mkdtempSync(join(tmpdir(),'wlf-owner-receipts-')), file=join(directory,'owner.sqlite');
+  const first=openDb(file); first.sqlite.exec(M10); first.sqlite.exec(M11); first.sqlite.exec(M12);
+  const connections=[first,openDb(file),openDb(file),openDb(file)]; let now=NOW();
+  const services=connections.map(({db})=>createD1OwnerAuthorizationReceipts(db,{cryptoApi:webcrypto,clock:()=>new Date(now)}));
+  return {connections,services,setNow(v){now=new Date(v);},close(){connections.forEach(c=>c.close());rmSync(directory,{recursive:true,force:true});}};
+}
+const input=(extra={})=>({
+  action:'ROTATE_PROVIDER_KEY',providerId:'synthetic-provider',keyFingerprint:KEY,
+  fencingToken:41,scope:{environment:'LOCAL_TEST',change:'rotation-2'},
+  registeredByPrincipal:'synthetic-operator-a',approvedByPrincipal:'synthetic-owner-b',...extra,
+});
+
+test('emite recibo durável vinculado a ação, provedor, fingerprint, escopo e fencing token',async()=>{
+  const s=fixture(); try {
+    const issued=await s.services[0].issue(input()); assert.equal(issued.status,'ISSUED');
+    assert.equal(issued.action,'ROTATE_PROVIDER_KEY'); assert.equal(issued.providerId,'synthetic-provider');
+    assert.equal(issued.keyFingerprint,KEY); assert.equal(issued.requeueEligible,false);
+    assert.equal(issued.executionStarted,false); assert.equal(issued.automaticRetry,false);
+    const snapshot=await s.services[1].inspect(); assert.equal(snapshot.receipts.length,1);
+    assert.notEqual(snapshot.receipts[0].registered_by_hash,snapshot.receipts[0].approved_by_hash);
+    assert.equal(snapshot.auditVerification.valid,true);
+  } finally {s.close();}
+});
+test('separação de funções bloqueia autoaprovação',async()=>{
+  const s=fixture(); try { const r=await s.services[0].issue(input({approvedByPrincipal:'synthetic-operator-a'}));
+    assert.equal(r.status,'BLOCKED'); assert.equal(r.reason,'separation_of_duties_violation');
+    assert.equal((await s.services[0].inspect()).receipts.length,0);
+  } finally {s.close();}
+});
+test('recibo expirado não pode ser consumido',async()=>{
+  const s=fixture(); try { const i=await s.services[0].issue(input()); s.setNow('2026-12-26T14:06:00.000Z');
+    const r=await s.services[1].consume({token:i.token,...input()}); assert.equal(r.status,'BLOCKED');
+    assert.equal(r.reason,'authorization_receipt_expired');
+  } finally {s.close();}
+});
+test('divergência de ação, provedor, fingerprint, escopo ou fencing token bloqueia',async()=>{
+  const s=fixture(); try { const i=await s.services[0].issue(input());
+    for (const change of [{action:'REVOKE_PROVIDER_KEY'},{providerId:'other-provider'},{keyFingerprint:'b'.repeat(64)},
+      {scope:{environment:'LOCAL_TEST',change:'different'}},{fencingToken:42}]) {
+      const r=await s.services[1].consume({token:i.token,...input(change)});
+      assert.equal(r.status,'BLOCKED'); assert.equal(r.reason,'authorization_receipt_scope_mismatch');
+    }
+  } finally {s.close();}
+});
+test('token adulterado é recusado',async()=>{
+  const s=fixture(); try { const i=await s.services[0].issue(input());
+    const r=await s.services[1].consume({token:i.token.slice(0,-1)+'0',...input()});
+    assert.equal(r.status,'BLOCKED'); assert.equal(r.reason,'authorization_receipt_invalid');
+  } finally {s.close();}
+});
+test('duas instâncias concorrentes só consomem um recibo uma vez',async()=>{
+  const s=fixture(); try { const i=await s.services[0].issue(input());
+    const results=await Promise.all([s.services[1].consume({token:i.token,...input()}),s.services[2].consume({token:i.token,...input()})]);
+    assert.deepEqual(results.map(x=>x.status).sort(),['AUTHORIZED','BLOCKED']);
+    assert.equal(results.filter(x=>x.reason==='authorization_receipt_already_consumed').length,1);
+    const snap=await s.services[3].inspect(); assert.equal(snap.consumptions.length,1);
+    assert.equal(snap.auditVerification.valid,true); assert.equal(snap.auditVerification.eventCount,2);
+  } finally {s.close();}
+});
+test('recibo e consumo são append-only',async()=>{
+  const s=fixture(); try { const i=await s.services[0].issue(input()); await s.services[0].consume({token:i.token,...input()});
+    assert.throws(()=>s.connections[0].sqlite.prepare('UPDATE wlf_ai_owner_authorization_receipts SET expires_at=? WHERE receipt_id=?').run('2027-01-01T00:00:00.000Z',i.receiptId),/immutable/);
+    assert.throws(()=>s.connections[0].sqlite.prepare('DELETE FROM wlf_ai_owner_authorization_consumptions WHERE receipt_id=?').run(i.receiptId),/immutable/);
+    assert.equal((await s.services[0].inspect()).auditVerification.valid,true);
+  } finally {s.close();}
+});
+test('fencing token não pode ser reutilizado e flags de execução permanecem fechadas',async()=>{
+  const s=fixture(); try { const i=await s.services[0].issue(input()); const a=await s.services[0].consume({token:i.token,...input()});
+    assert.equal(a.status,'AUTHORIZED'); assert.equal(a.fencingToken,41); assert.equal(a.requeueEligible,false);
+    assert.equal(a.executionStarted,false); assert.equal(a.automaticRetry,false);
+    const r=await s.services[1].consume({token:i.token,...input()}); assert.equal(r.status,'BLOCKED');
+    assert.equal(r.reason,'authorization_receipt_already_consumed');
+  } finally {s.close();}
+});
