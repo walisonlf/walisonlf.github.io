@@ -1,6 +1,8 @@
 import { AGENT_CAPABILITY_CONTRACTS } from './agent-capability-contract.mjs';
+import { getActionPolicy } from './policy.mjs';
+import { ACTION_ROUTES } from './orchestrator.mjs';
 
-const RISK_LEVELS = new Set(['R0', 'R1', 'R2', 'R3']);
+const RISK_SCORE = Object.freeze({ R0: 0, R1: 1, R2: 2, R3: 3 });
 const SHA256 = /^[a-f0-9]{64}$/i;
 const APPROVAL_BINDINGS = ['agentId', 'action', 'resource', 'environment', 'payloadHash'];
 
@@ -30,7 +32,7 @@ function sameBinding(record, expected) {
 export function authorizeExecutorRequest(request, context = {}) {
   if (!isRecord(request) || Object.keys(request).some((key) => ![
     'agentId', 'tool', 'resource', 'operation', 'action', 'risk', 'taskId',
-    'environment', 'payloadHash', 'approvalRef', 'inputBytes', 'outputBytes',
+    'environment', 'payloadHash', 'approvalRef', 'inputBytes', 'outputBytes', 'evidenceRefs', 'dataClasses',
     'paidSpendUsd', 'externalRequests', 'modelCalls',
   ].includes(key))) return deny('invalid_executor_request');
 
