@@ -61,6 +61,20 @@ CREATE TABLE IF NOT EXISTS wlf_ai_executor_reservations (
   CHECK((risk IN ('R0','R1') AND nonce_hash IS NULL) OR
         (risk IN ('R2','R3') AND nonce_hash IS NOT NULL))
 );
+
+-- Reservation must be fenced by the currently active, unexpired lease attempt.
+CREATE TRIGGER IF NOT EXISTS wlf_executor_reservation_attempt_guard
+BEFORE INSERT ON wlf_ai_executor_reservations
+FOR EACH ROW WHEN NOT EXISTS (
+  SELECT 1 FROM wlf_ai_task_attempts a
+  WHERE a.attempt_id=NEW.attempt_id
+    AND a.task_id=NEW.task_id
+    AND a.fencing_token=NEW.fencing_token
+    AND a.state='ACTIVE'
+    AND CAST(strftime('%s', a.lease_expires_at) AS INTEGER) * 1000 > NEW.created_at_ms
+)
+BEGIN SELECT RAISE(ABORT, 'wlf_executor_stale_fencing_token'); END;
+
 CREATE INDEX IF NOT EXISTS idx_wlf_executor_reservations_active
   ON wlf_ai_executor_reservations(agent_id, state, expires_at_ms);
 CREATE INDEX IF NOT EXISTS idx_wlf_executor_reservations_task
