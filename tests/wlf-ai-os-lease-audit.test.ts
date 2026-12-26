@@ -58,22 +58,22 @@ function createDb() {
     sqlite.exec(readFileSync(new URL('../migrations/' + name, import.meta.url), 'utf8'));
   }
 
-  const wrap = (sql, values = []) => ({
-    bind: (...next) => wrap(sql, next),
-    first: async () => sqlite.prepare(sql).get(...values) ?? null,
-    all: async () => ({ results: sqlite.prepare(sql).all(...values) }),
+  const wrap = (sql: string, values: unknown[] = []): FakeStatement => ({
+    bind: (...next: unknown[]) => wrap(sql, next),
+    first: async () => sqlite.prepare(sql).get(...(values as never[])) ?? null,
+    all: async () => ({ results: sqlite.prepare(sql).all(...(values as never[])) }),
     run: async () => {
       if (/^\s*(SELECT|WITH|PRAGMA)\b/i.test(sql)) {
-        return { success: true, results: sqlite.prepare(sql).all(...values) };
+        return { success: true, results: sqlite.prepare(sql).all(...(values as never[])) };
       }
-      const info = sqlite.prepare(sql).run(...values);
+      const info = sqlite.prepare(sql).run(...(values as never[]));
       return { success: true, meta: { changes: Number(info.changes) } };
     },
   });
 
-  const db = {
-    prepare: (sql) => wrap(sql),
-    batch: async (statements) => {
+  const db: FakeD1 = {
+    prepare: (sql: string) => wrap(sql),
+    batch: async (statements: FakeStatement[]) => {
       sqlite.exec('BEGIN');
       try {
         const results = [];
@@ -173,6 +173,7 @@ test('lease lifecycle is projected into task state and a mixed WLF-AUDIT 1.0/1.1
   ).all(taskId) as Array<{ event: string; audit_event_id: string | null; audit_record_hash: string | null }>;
   assert.equal(mirror.length, 5);
   assert.ok(mirror.every((row) => typeof row.audit_event_id === 'string'
+    && typeof row.audit_record_hash === 'string'
     && /^[a-f0-9]{64}$/i.test(row.audit_record_hash)));
 
   const snapshot = await readD1AuditSnapshot(db) as unknown as AuditSnapshot;
@@ -260,7 +261,7 @@ test('recovery with a reserved effect requires review and cannot be re-claimed',
   });
   assert.equal((await leases.claimTask({ taskId, leaseMs: 60_000, now: at(62_000) })).claimed, false);
 
-  const snapshot = await readD1AuditSnapshot(db);
+  const snapshot = await readD1AuditSnapshot(db) as unknown as AuditSnapshot;
   assert.equal(verifyAuditChain(snapshot.records).valid, true);
   assert.ok(snapshot.records.some((record: AuditRecord) => record.event === 'EXECUTION.REVIEW_REQUIRED'));
   const runtime = interpretNeuraleseHistory(snapshot.records);
