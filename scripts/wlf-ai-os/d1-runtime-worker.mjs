@@ -269,8 +269,12 @@ export default {
     if (request.method === 'POST' && url.pathname === '/__test/lease-integration-smoke') {
       try {
         return json(await runLeaseIntegrationSmoke(env));
-      } catch {
-        return json({ status: 'invalid', error: 'lease_integration_smoke_failed' }, 500);
+      } catch (error) {
+        return json({
+          status: 'invalid',
+          error: 'lease_integration_smoke_failed',
+          reason: String(error?.message ?? 'unknown').replace(/[\\r\\n]+/g, ' ').slice(0, 180),
+        }, 500);
       }
     }
 
