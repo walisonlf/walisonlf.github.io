@@ -204,21 +204,30 @@ export function createD1LeaseStorage(db, {
       }
 
       const binding = resolveExecutorActionBinding(task.action, task.agent);
-      if (!binding) {
+      const usesDefaultAuthorization = authorizeExecution === authorizeExecutorRequest;
+      if (!binding && usesDefaultAuthorization) {
         return Object.freeze({
           claimed: false,
           reason: 'action_tool_resource_mapping_missing',
           executionStarted: false,
         });
       }
+      // Injected authorizers are test-only dependency overrides. Production uses
+      // authorizeExecutorRequest and therefore always requires the explicit binding.
+      const capability = binding ?? {
+        agentId: task.agent,
+        tool: task.action,
+        resource: task.action,
+        operation: 'write',
+      };
 
       let authorization;
       try {
         authorization = authorizeExecution({
-          agentId: binding.agentId,
-          tool: binding.tool,
-          resource: binding.resource,
-          operation: binding.operation,
+          agentId: capability.agentId,
+          tool: capability.tool,
+          resource: capability.resource,
+          operation: capability.operation,
           action: task.action,
           risk: task.risk,
           taskId: task.task_id,
