@@ -13,6 +13,7 @@ function isRecord(value) { return value !== null && typeof value === 'object' &&
  * must keep the returned nonce in server memory and pass it only to the
  * atomic D1 lease/reservation/audit claim path.
  */
+/** @param {any} options @returns {Promise<any>} */
 export async function issuePrivateExecutorApproval({
   db,
   taskId,
