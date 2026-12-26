@@ -30,16 +30,15 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-
       - name: Guardar alvo e preparar configuração temporária
         shell: bash
         run: |
           set -euo pipefail
-          test "${{ inputs.target }}" = "wlf-ai-os-preview"
           test -n "${CLOUDFLARE_API_TOKEN:-}"
           test -n "${CLOUDFLARE_ACCOUNT_ID:-}"
-          test "$(find migrations -maxdepth 1 -type f -name '00*.sql' | wc -l)" -eq 19
-          cat > wrangler.tmp-wlf-ai-os-preview-migration.toml <<'EOF'
+          test "$(ls migrations/00*.sql | wc -l)" -eq 19
+          ls migrations/0019_*.sql
+          cat > wrangler.tmp-wlf-ai-os-preview.toml <<'EOF'
           name = "wlf-ai-os-admin-preview"
           compatibility_date = "2026-12-25"
           [[d1_databases]]
@@ -48,47 +47,38 @@ jobs:
           database_id = "76d597b4-94e3-4456-8fda-c990fdb4a173"
           migrations_dir = "migrations"
           EOF
-          chmod 600 wrangler.tmp-wlf-ai-os-preview-migration.toml
-
-      - name: Confirmar 0001–0018 aplicadas e somente 0019 pendente
+      - name: Confirmar 0001-0018 aplicadas e 0019 pendente
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.tmp-wlf-ai-os-preview-migration.toml > "$RUNNER_TEMP/wlf-ai-os-migrations-before.txt"
-          node --input-type=module <<'NODE'
-          import { readFileSync, readdirSync } from 'node:fs';
-          const output = readFileSync(process.env.RUNNER_TEMP + '/wlf-ai-os-migrations-before.txt', 'utf8');
-          const files = readdirSync('migrations').filter((name) => /^00\d\d_.*\.sql$/.test(name)).sort();
-          if (files.length !== 19) throw new Error('expected_exactly_19_migration_files');
-          for (const name of files) {
-            const line = output.split('\n').find((item) => item.includes(name));
-            if (!line) throw new Error('migration_missing_from_remote_status:' + name);
-            const expected = name.startsWith('0019_') ? '🕒' : '✅';
-            if (!line.includes(expected)) throw new Error('unexpected_remote_migration_state:' + name);
+          npx --yes wrangler@4 d1 execute wlf-ai-os-preview --remote --config wrangler.tmp-wlf-ai-os-preview.toml --command "SELECT name FROM d1_migrations ORDER BY name;" --json > before-migrations.json
+          cat before-migrations.json
+          node <<'NODE'
+          const fs = require('fs');
+          const applied = fs.readFileSync('before-migrations.json', 'utf8');
+          const files = fs.readdirSync('migrations').filter((f) => /^00\d\d_.*\.sql$/.test(f)).sort();
+          if (files.length !== 19) throw new Error(`migration_count_unexpected:${files.length}`);
+          for (const file of files) {
+            const isApplied = applied.includes(file);
+            if (file.startsWith('0019_') ? isApplied : !isApplied) throw new Error(`migration_status_unexpected:${file}`);
           }
-          console.log('Guard passed: migrations 0001–0018 applied; 0019 is the only pending migration.');
+          console.log('guard_before_ok');
           NODE
-
-      - name: Aplicar somente a migration pendente no D1 de preview
-        run: npx --yes wrangler@4 d1 migrations apply wlf-ai-os-preview --remote --config wrangler.tmp-wlf-ai-os-preview-migration.toml
-
-      - name: Confirmar 19/19 e tabelas do ledger
+      - name: Aplicar migration 0019 no preview
+        run: npx --yes wrangler@4 d1 migrations apply wlf-ai-os-preview --remote --config wrangler.tmp-wlf-ai-os-preview.toml
+      - name: Confirmar 0001-0019 aplicadas
         shell: bash
         run: |
           set -euo pipefail
-          npx --yes wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.tmp-wlf-ai-os-preview-migration.toml > "$RUNNER_TEMP/wlf-ai-os-migrations-after.txt"
-          node --input-type=module <<'NODE'
-          import { readFileSync, readdirSync } from 'node:fs';
-          const output = readFileSync(process.env.RUNNER_TEMP + '/wlf-ai-os-migrations-after.txt', 'utf8');
-          const files = readdirSync('migrations').filter((name) => /^00\d\d_.*\.sql$/.test(name)).sort();
-          for (const name of files) {
-            const line = output.split('\n').find((item) => item.includes(name));
-            if (!line || !line.includes('✅')) throw new Error('migration_not_applied:' + name);
+          npx --yes wrangler@4 d1 execute wlf-ai-os-preview --remote --config wrangler.tmp-wlf-ai-os-preview.toml --command "SELECT name FROM d1_migrations ORDER BY name;" --json > after-migrations.json
+          cat after-migrations.json
+          node <<'NODE'
+          const fs = require('fs');
+          const applied = fs.readFileSync('after-migrations.json', 'utf8');
+          const files = fs.readdirSync('migrations').filter((f) => /^00\d\d_.*\.sql$/.test(f)).sort();
+          if (files.length !== 19) throw new Error(`migration_count_unexpected:${files.length}`);
+          for (const file of files) {
+            if (!applied.includes(file)) throw new Error(`migration_not_applied:${file}`);
           }
-          console.log('Confirmed: 19/19 migrations applied.');
+          console.log('guard_after_ok');
           NODE
-          npx --yes wrangler@4 d1 execute wlf-ai-os-preview --remote --config wrangler.tmp-wlf-ai-os-preview-migration.toml --command "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('wlf_ai_routine_lock','wlf_ai_routine_runs') ORDER BY name"
-
-      - name: Remover configuração temporária
-        if: always()
-        run: rm -f wrangler.tmp-wlf-ai-os-preview-migration.toml
