@@ -1,7 +1,7 @@
 // @ts-nocheck
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { AGENT_SKILLS, AGENT_SKILLS_VERSION, validateAgentSkills } from '../wlf-ai-os/skills/registry.mjs';
+import { AGENT_SKILLS, AGENT_SKILLS_VERSION, validateAgentSkills, authorizeAgentSkillTool } from '../wlf-ai-os/skills/registry.mjs';
 import { AGENT_CAPABILITY_CONTRACTS } from '../wlf-ai-os/agent-capability-contract.mjs';
 import { INTERNAL_MCP_DEFAULTS, INTERNAL_MCP_TOOL_CATALOG, authorizeInternalMcpTool } from '../wlf-ai-os/mcp-tool-contract.mjs';
 
@@ -15,6 +15,7 @@ test('agent skill registry covers all nine logical agents with versioned catalog
     assert.equal(skill.agentId, agentId);
     assert.equal(skill.version, '1.0.0');
     assert.equal(skill.status, 'catalog_only_not_runtime_attached');
+    assert.equal(skill.riskCeiling, 'R1');
     assert.ok(skill.procedure.length >= 3);
     assert.ok(skill.qualityCriteria.length >= 3);
     assert.ok(skill.examples.every((example) => example.synthetic));
@@ -63,4 +64,16 @@ test('MCP gate denies unknown tool, absent kill switch, non-owner, host mismatch
   assert.deepEqual(authorizeInternalMcpTool({ ...base, hostAllowed: false, toolName: 'wlf_neuralese_validate' }), { allowed: false, reason: 'mcp_host_not_allowlisted' });
   assert.deepEqual(authorizeInternalMcpTool({ ...base, toolName: 'wlf_neuralese_submit' }), { allowed: false, reason: 'mcp_submit_switch_off' });
   assert.equal(authorizeInternalMcpTool({ ...base, toolName: 'wlf_neuralese_validate' }).allowed, true);
+});
+
+test('skill tool authorization is joined to capability gate and remains disabled for catalog-only agents', () => {
+  const skill = AGENT_SKILLS.radar;
+  assert.deepEqual(authorizeAgentSkillTool({
+    agentId: 'radar', skillId: skill.id, skillVersion: skill.version,
+    tool: 'classify_cached_public_item', resource: 'cached_public_items', operation: 'read',
+  }), { allowed: false, reason: 'skill_not_runtime_attached' });
+  assert.deepEqual(authorizeAgentSkillTool({
+    agentId: 'radar', skillId: skill.id, skillVersion: '99.0.0',
+    tool: 'classify_cached_public_item', resource: 'cached_public_items',
+  }), { allowed: false, reason: 'skill_identity_or_version_mismatch' });
 });
