@@ -84,6 +84,9 @@ jobs:
       - name: Executar testes
         run: npm run test
 
+      - name: Validar contrato allowlist/denylist dos nove agentes
+        run: npm run wlf-ai-os:validate-capabilities
+
       - name: Validar migrações, constraints e auditoria no D1 local real
         run: npm run wlf-ai-os:d1:local:smoke
 
