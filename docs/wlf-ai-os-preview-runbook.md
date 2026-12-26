@@ -40,7 +40,7 @@ A interface inclui um botão **Executar demonstração** e o endpoint autenticad
 - O endpoint só aceita GET/HEAD, exige a identidade Cloudflare Access validada pelo Worker e o secret de proprietário já previsto no runbook.
 - Sem D1, fila, ledger, nonce, modelo, chamada externa, persistência, gravação, tarefa, lease ou efeito colateral. É stateless e idempotente; replay devolve o mesmo hash. Concorrência de chamadas não compartilha estado nem reserva recursos.
 - Limites da demonstração: um único fixture fixo, entrada do cliente de 0 bytes, resposta limitada a 4 KiB, R0, sem approval flow.
-- O kill switch server-side é `WLF_SYNTHETIC_DEMO_ENABLED`; ausência ou valor diferente de `true` devolve 503. No config de preview está definido como `true` apenas para a publicação isolada pretendida. Para parar: altere para `false` e publique novamente o Worker, ou desabilite o Worker/hostname no painel Cloudflare.
+- O kill switch server-side é `WLF_SYNTHETIC_DEMO_ENABLED`; ausência ou valor diferente de `true` devolve 503. No config de preview está definido como `false`; o piloto sintético permanece desativado nesta etapa.
 - O cartão do painel valida a resposta e apresenta o hash e os controles. Se o endpoint estiver desativado, não mostra resultado como sucesso.
 
 **Limite importante:** este piloto prova autenticação do proprietário, roteamento protegido, hashing e apresentação de um resultado sintético. Não prova autorização transacional de execução real, ledger persistente, consumo de nonce em corrida ou execução de um agente. Esses controles continuam obrigatórios antes de qualquer ativação real.
@@ -129,19 +129,19 @@ Executar os testes em janela anônima e no navegador autenticado:
 | Usuário não autorizado | Bloqueado pelo Access |
 | Proprietário autenticado | HTML da Central retornado com status 200 |
 | `GET /api/session` do proprietário | `authenticated=true`, `actor=owner`, capacidade somente `dashboard.read` e sem campo de e-mail |
-| `GET /api/health` | `WLF-HEALTH/1.0`, fila `not_connected`, banco `not_provisioned`, Radar `read_only_not_connected`, modelo `not_enabled`, auditoria `not_observed` e ações externas desativadas |
+| `GET /api/health` | `WLF-HEALTH/1.0`, binding D1 `binding_present`, diagnóstico de leitura do banco de preview, fila `not_connected`, Radar `read_only_not_connected`, modelo `not_enabled`, auditoria `not_observed` e ações externas desativadas |
 | `GET /api/agents` | 9 agentes `registered_not_observed`; execução não observada e nenhum agente com direito de aprovar |
 | `POST /api/session` autenticado | 405 |
-| `POST /api/tasks` com origem e tipo de conteúdo válidos | 503 `database_not_provisioned`; nenhuma tarefa é gravada |
-| `POST /api/tasks/:id/approval` autenticado | 503 `database_not_provisioned`; nenhuma decisão é gravada |
+| `POST /api/tasks` | Não executar neste fechamento: endpoint de escrita, mesmo que o D1 esteja conectado |
+| `POST /api/tasks/:id/approval` autenticado | Não executar neste fechamento: endpoint de escrita/decisão |
 | MCP com host fora da allowlist | 403 |
 | MCP com host permitido | Catálogo de três ferramentas; `wlf_neuralese_validate` valida sem efeitos colaterais |
-| `wlf_neuralese_submit` e `wlf_neuralese_list_tasks` sem D1 | Resultado `UNAVAILABLE`; nenhuma persistência |
+| `wlf_neuralese_submit` e `wlf_neuralese_list_tasks` | Não executar neste fechamento: não criar tarefas nem gravar dados no D1 |
 | Qualquer chamada MCP | `executionStarted=false`; nenhuma ferramenta de aprovação ou execução |
 | Rota administrativa desconhecida | 404 |
 | Recursos CSS/JS | Somente depois da autenticação, com headers de segurança e `Cache-Control: private, no-store` |
 
-Se um teste divergir, não continuar para D1 nem para endpoints de escrita. Manter Access ativo, não compartilhar a URL e investigar o estado da conta.
+Se um teste divergir, não executar endpoints de escrita. Manter Access ativo, não compartilhar a URL e investigar o estado da conta. O smoke remoto permitido nesta etapa é somente leitura e não envia dados reais.
 
 ## Critério para encerrar o preview
 
@@ -151,7 +151,7 @@ O preview só é considerado protegido quando:
 - o secret server-side confere com a identidade do Access;
 - usuário anônimo e usuário não autorizado não recebem HTML/JSON;
 - proprietário acessa a Central e a validação MCP somente pelo host permitido;
-- submissão, listagem persistida e aprovação continuam indisponíveis porque D1 não está conectado;
+- nenhum endpoint de escrita, submissão, aprovação ou execução é acionado durante o fechamento;
 - os indicadores de banco, fila, Radar e modelo continuam declarados como desligados/não conectados;
 - nenhum executor ou ação externa foi habilitado.
 
@@ -194,7 +194,7 @@ Após o merge:
 
 **Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, a variável de build D1, a configuração Deploy command, o binding efetivo ou a política Access. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
 
-O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, D1 remoto, filas ou ações externas.
+O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, outros bancos, filas ou ações externas.
 
 
 ## Auditoria incremental e fase de mapeamento (26/12/2026)
