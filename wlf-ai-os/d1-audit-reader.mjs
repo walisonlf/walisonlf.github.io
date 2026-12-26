@@ -38,6 +38,12 @@ const COUNT_SQL = "SELECT (SELECT COUNT(*) FROM wlf_ai_audit_events) + " +
   "(SELECT COUNT(*) FROM wlf_ai_audit_events_v11) + " +
   "(SELECT COUNT(*) FROM wlf_ai_audit_events_v12) + (SELECT COUNT(*) FROM wlf_ai_audit_events_v13) + " +
   "(SELECT COUNT(*) FROM wlf_ai_audit_events_v14) AS total_records";
+const AUDIT_V14_TABLE_SQL =
+  "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'wlf_ai_audit_events_v14' LIMIT 1";
+const EVENTS_SQL_WITHOUT_V14 = EVENTS_SQL.slice(0, EVENTS_SQL.lastIndexOf(' UNION ALL ')) + ' LIMIT ?';
+const COUNT_SQL_WITHOUT_V14 = COUNT_SQL.replace(
+  ' + (SELECT COUNT(*) FROM wlf_ai_audit_events_v14)', '',
+);
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -142,11 +148,14 @@ export async function readD1AuditSnapshot(db, { maxRecords = DEFAULT_AUDIT_SNAPS
   }
 
   let batch;
+  let hasV14 = false;
   try {
+    const v14Table = await db.prepare(AUDIT_V14_TABLE_SQL).first();
+    hasV14 = isRecord(v14Table) && v14Table.name === 'wlf_ai_audit_events_v14';
     batch = await db.batch([
       db.prepare(HEAD_SQL),
-      db.prepare(EVENTS_SQL).bind(maxRecords + 1),
-      db.prepare(COUNT_SQL),
+      db.prepare((hasV14 ? EVENTS_SQL : EVENTS_SQL_WITHOUT_V14)).bind(maxRecords + 1),
+      db.prepare(hasV14 ? COUNT_SQL : COUNT_SQL_WITHOUT_V14),
     ]);
   } catch {
     throw new Error('audit_snapshot_read_failed');
