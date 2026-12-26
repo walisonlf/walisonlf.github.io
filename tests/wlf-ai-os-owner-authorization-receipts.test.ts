@@ -13,6 +13,7 @@ const M10 = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_re
 const M11 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
 const M12 = readFileSync(new URL('../migrations/0012_wlf_ai_os_human_authorization_ledger.sql', import.meta.url), 'utf8');
 const M13 = readFileSync(new URL('../migrations/0013_wlf_ai_os_owner_authorization_receipts.sql', import.meta.url), 'utf8');
+const M14 = readFileSync(new URL('../migrations/0014_wlf_ai_os_owner_authorization_revocations.sql', import.meta.url), 'utf8');
 
 const BASE_MIGRATIONS = [
   '0001_wlf_ai_os_queue.sql',
@@ -52,7 +53,7 @@ function openDb(file) {
 }
 function fixture() {
   const directory=mkdtempSync(join(tmpdir(),'wlf-owner-receipts-')), file=join(directory,'owner.sqlite');
-  const first=openDb(file); applyBaseMigrations(first.sqlite); first.sqlite.exec(M10); first.sqlite.exec(M11); first.sqlite.exec(M12); first.sqlite.exec(M13);
+  const first=openDb(file); applyBaseMigrations(first.sqlite); first.sqlite.exec(M10); first.sqlite.exec(M11); first.sqlite.exec(M12); first.sqlite.exec(M13); first.sqlite.exec(M14);
   const connections=[first,openDb(file),openDb(file),openDb(file)]; let now=NOW();
   const services=connections.map(({db})=>createD1OwnerAuthorizationReceipts(db,{cryptoApi:webcrypto,clock:()=>new Date(now)}));
   return {connections,services,setNow(v){now=new Date(v);},close(){connections.forEach(c=>c.close());rmSync(directory,{recursive:true,force:true});}};
@@ -117,6 +118,20 @@ test('recibo e consumo são append-only',async()=>{
     assert.equal((await s.services[0].inspect()).auditVerification.valid,true);
   } finally {s.close();}
 });
+test('recibo revogado é bloqueado e revogação fica auditada e append-only',async()=>{
+ const s=fixture(); try {
+  const issued=await s.services[0].issue(input());
+  const revoked=await s.services[1].revoke({receiptId:issued.receiptId,revokedByPrincipal:'synthetic-owner-c'});
+  assert.equal(revoked.status,'REVOKED');
+  const consumed=await s.services[2].consume({token:issued.token,...input()});
+  assert.equal(consumed.status,'BLOCKED'); assert.equal(consumed.reason,'authorization_receipt_revoked');
+  const snapshot=await s.services[3].inspect();
+  assert.equal(snapshot.revocations.length,1); assert.equal(snapshot.auditVerification.valid,true);
+  assert.equal(snapshot.auditVerification.eventCount,2);
+  assert.throws(()=>s.connections[0].sqlite.prepare('DELETE FROM wlf_ai_owner_authorization_revocations WHERE receipt_id=?').run(issued.receiptId),/immutable/);
+ } finally {s.close();}
+});
+
 test('fencing token não pode ser reutilizado e flags de execução permanecem fechadas',async()=>{
   const s=fixture(); try { const i=await s.services[0].issue(input()); const a=await s.services[0].consume({token:i.token,...input()});
     assert.equal(a.status,'AUTHORIZED'); assert.equal(a.fencingToken,41); assert.equal(a.requeueEligible,false);
