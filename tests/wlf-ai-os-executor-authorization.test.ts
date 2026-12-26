@@ -24,7 +24,7 @@ function request(overrides = {}) {
     outputBytes: 100,
     paidSpendUsd: 0,
     externalRequests: 0,
-    modelCalls: 0,
+    modelCalls: 0,\n    evidenceRefs: ['wlf://synthetic/evidence/1'],\n    dataClasses: ['cached_public_tax_items'],
     ...overrides,
   };
 }
@@ -67,7 +67,7 @@ test('executor gate: denies unknown agent, tool, resource, operation and malform
   assert.equal(authorizeExecutorRequest(request({ agentId: 'intruder' }), context()).reason, 'unknown_agent');
   assert.equal(authorizeExecutorRequest(request({ tool: 'shell' }), context()).reason, 'tool_not_allowlisted');
   assert.equal(authorizeExecutorRequest(request({ tool: 'x_unknown' }), context()).reason, 'tool_not_allowlisted');
-  assert.equal(authorizeExecutorRequest(request({ resource: 'production_db' }), context()).reason, 'resource_out_of_scope');
+  assert.equal(authorizeExecutorRequest(request({ resource: 'production_db' }), context()).reason, 'resource_out_of_scope');\n  assert.equal(authorizeExecutorRequest(request({ action: 'send_proposal' }), context()).reason, 'invalid_execution_binding');\n  assert.equal(authorizeExecutorRequest(request({ dataClasses: ['credentials'] }), context()).reason, 'data_classification_denied');
   assert.equal(authorizeExecutorRequest(request({ operation: 'admin' }), context()).reason, 'unknown_operation');
   assert.equal(authorizeExecutorRequest({ ...request(), approval: { actor: 'owner' } }, context()).reason, 'invalid_executor_request');
 });
@@ -82,32 +82,32 @@ test('executor gate: refuses missing or unavailable server-owned quota ledger an
 
 test('executor gate: enforces per-minute, per-task, concurrency and elapsed-time limits', () => {
   const perMinute = context();
-  perMinute.quotaState.calls = Array.from({ length: 30 }, (_, i) => ({ agentId: 'central', at: NOW - i }));
+  perMinute.quotaState.calls = Array.from({ length: 20 }, (_, i) => ({ agentId: 'radar', at: NOW - i }));
   assert.equal(authorizeExecutorRequest(request(), perMinute).reason, 'calls_per_minute_exceeded');
 
   const perTask = context();
-  perTask.quotaState.taskCalls[TASK] = 20;
+  perTask.quotaState.taskCalls[TASK] = 10;
   assert.equal(authorizeExecutorRequest(request(), perTask).reason, 'calls_per_task_exceeded');
 
   const concurrent = context();
-  concurrent.quotaState.activeByAgent.central = 1;
+  concurrent.quotaState.activeByAgent.radar = 1;
   assert.equal(authorizeExecutorRequest(request(), concurrent).reason, 'concurrency_limit_exceeded');
 
   const timedOut = context();
-  timedOut.quotaState.startedAtByTask[TASK] = NOW - 15_001;
+  timedOut.quotaState.startedAtByTask[TASK] = NOW - 20_001;
   assert.equal(authorizeExecutorRequest(request(), timedOut).reason, 'execution_timeout');
 });
 
 test('executor gate: enforces input/output size and zero paid, external and model budgets', () => {
-  assert.equal(authorizeExecutorRequest(request({ inputBytes: 8193 }), context()).reason, 'input_limit_exceeded');
-  assert.equal(authorizeExecutorRequest(request({ outputBytes: 16385 }), context()).reason, 'output_limit_exceeded');
+  assert.equal(authorizeExecutorRequest(request({ inputBytes: 12001 }), context()).reason, 'input_limit_exceeded');
+  assert.equal(authorizeExecutorRequest(request({ outputBytes: 20001 }), context()).reason, 'output_limit_exceeded');
   assert.equal(authorizeExecutorRequest(request({ paidSpendUsd: 0.01 }), context()).reason, 'paid_budget_exceeded');
   assert.equal(authorizeExecutorRequest(request({ externalRequests: 1 }), context()).reason, 'external_budget_exceeded');
   assert.equal(authorizeExecutorRequest(request({ modelCalls: 1 }), context()).reason, 'model_budget_exceeded');
 });
 
 test('executor gate: R2/R3 requires a server-verified, unexpired owner approval', () => {
-  assert.equal(authorizeExecutorRequest(highRiskRequest(), context()).reason, 'human_approval_missing');
+  assert.equal(authorizeExecutorRequest(highRiskRequest({ evidenceRefs: [] }), context()).reason, 'evidence_missing_or_invalid');\n  assert.equal(authorizeExecutorRequest(highRiskRequest(), context()).reason, 'human_approval_missing');
   assert.equal(authorizeExecutorRequest(highRiskRequest({ approvalRef: 'approval-1' }), context({
     verifyApproval: verify(null),
   })).reason, 'human_approval_invalid');
