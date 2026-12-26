@@ -30,12 +30,13 @@ function safeResult(status, reason, extra = {}) {
 }
 
 /**
- * Local D1-backed provider trust registry. All trust mutations require an
- * explicit host authorization callback. The registry stores public keys only.
+ * Local D1-backed provider trust registry. Every critical trust mutation consumes
+ * a durable, single-use owner receipt in the same transaction as its audit event.
+ * The registry stores public keys only.
  * No network calls, provider discovery, secrets, execution or retry are performed.
  * @param {object} db D1 database binding.
  * @param {object} options Registry security dependencies.
- * @param {(input: {action: string, details: object}) => boolean | Promise<boolean>} options.authorizeRegistryChange Explicit owner approval.
+ * @param {object} options.ownerAuthorizationReceipts Durable owner receipt service.
  * @param {(input: any) => boolean | Promise<boolean>} options.verifySignature Verifies with the pinned public key.
  * @param {(subject: any) => boolean | Promise<boolean>} options.verifySubjectBinding Verifies current task/attempt/fencing binding.
  * @param {Crypto} [options.cryptoApi] Web Crypto implementation.
@@ -65,7 +66,8 @@ export function createD1EvidenceProviderTrustRegistry(db, {
     try { return await auditCoordinator.commit({ statements: [...statements, plan.statement], events: [plan.event, ...events] }); }
     catch (error) {
       const message = String(error?.message ?? error).toLowerCase();
-      if (message.includes('unique') || message.includes('constraint') || message.includes('receipt_revoked')) return null;
+      if (message.includes('unique constraint failed: wlf_ai_owner_authorization_consumptions.receipt_id')
+        || message.includes('wlf_owner_authorization_receipt_revoked')) return null;
       throw error;
     }
   }
@@ -144,7 +146,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         'SELECT key_version FROM wlf_ai_evidence_provider_keys WHERE provider_id = ? AND key_id = ? AND status = ?',
       ).bind(providerId, keyId, 'ACTIVE').first();
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'ROTATE_PROVIDER_KEY', providerId,
-        keyFingerprint: publicKeyHash, scope: { keyId, validFrom, validUntil } });
+        keyFingerprint: publicKeyHash, scope: { keyId, validFrom, validUntil }, fencingToken });
       if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
       const statements = [];
       if (active) statements.push(db.prepare(
@@ -212,7 +214,8 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         reasonCode: 'provider_revoked', detail: { providerId, activeKeyFingerprints: fingerprints },
       }]);
       if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
-      return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId });
+      return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId,
+        requeueEligible: false, executionStarted: false, automaticRetry: false });
     },
 
     async verifyAndRecordEvidence(envelope) {
