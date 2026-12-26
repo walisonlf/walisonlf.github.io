@@ -11,8 +11,6 @@ import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-trans
 import { createD1EvidenceProviderTrustRegistry } from '../wlf-ai-os/d1-evidence-provider-trust-registry.mjs';
 import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-authorization-receipts.mjs';
 import { createSyntheticOwnerAttestationFixture } from './helpers/owner-principal-attestation-fixture.mjs';
-const OWNER_IDENTITY = await createSyntheticOwnerAttestationFixture({ clock: NOW });
-
 const MIGRATION = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
 const MIGRATION_0011 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
 const MIGRATION_0012 = readFileSync(new URL('../migrations/0012_wlf_ai_os_human_authorization_ledger.sql', import.meta.url), 'utf8');
@@ -20,6 +18,7 @@ const MIGRATION_0013 = readFileSync(new URL('../migrations/0013_wlf_ai_os_owner_
 const MIGRATION_0014 = readFileSync(new URL('../migrations/0014_wlf_ai_os_owner_authorization_revocations.sql', import.meta.url), 'utf8');
 const MIGRATION_0016 = readFileSync(new URL('../migrations/0016_wlf_ai_os_owner_principal_attestations.sql', import.meta.url), 'utf8');
 const NOW = () => new Date('2026-12-26T14:00:00.000Z');
+const OWNER_IDENTITY = await createSyntheticOwnerAttestationFixture({ clock: NOW });
 const HASH = 'a'.repeat(64);
 
 function openD1(filename) {
