@@ -84,6 +84,7 @@ function classifyAuthorization(issue, terminal, effect, nowMs) {
  *
  * @param {object} db Cloudflare D1 binding.
  * @param {{taskId: string, now?: Date, maxAuditRecords?: number, maxAuthorizationEvents?: number, cryptoApi?: Crypto}} options
+ * @returns {Promise<Record<string, any>>} Sanitized read-only authorization dossier.
  */
 export async function inspectD1AuthorizationRecoveryDossier(db, {
   taskId,
