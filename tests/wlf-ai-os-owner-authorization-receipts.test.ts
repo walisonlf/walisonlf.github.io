@@ -80,6 +80,28 @@ test('emite recibo durável vinculado a ação, provedor, fingerprint, escopo e 
     assert.equal(snapshot.auditVerification.valid,true);
   } finally {s.close();}
 });
+test('jti de cada principal é de uso único e impede emitir um segundo recibo',async()=>{
+  const s=await fixture();try{
+    const approval=await input(),first=await s.services[0].issue(approval);
+    assert.equal(first.status,'ISSUED');
+    const replay=await s.services[1].issue(approval);
+    assert.equal(replay.status,'BLOCKED');assert.equal(replay.reason,'owner_principal_attestation_replayed');
+    const snapshot=await s.services[2].inspect();
+    assert.equal(snapshot.receipts.length,1);
+    assert.equal(s.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_owner_principal_attestation_consumptions').get().n,2);
+    assert.equal(snapshot.auditVerification.valid,true);
+  }finally{s.close();}
+});
+test('falha ao inserir recibo reverte ambos os jtis e o evento de auditoria',async()=>{
+  const s=await fixture();try{
+    s.connections[0].sqlite.exec("CREATE TRIGGER reject_owner_receipt BEFORE INSERT ON wlf_ai_owner_authorization_receipts BEGIN SELECT RAISE(ABORT,'injected_receipt_insert_failure'); END");
+    await assert.rejects(s.services[0].issue(await input()),/injected_receipt_insert_failure/);
+    assert.equal(s.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_owner_principal_attestation_consumptions').get().n,0);
+    assert.equal(s.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_owner_authorization_receipts').get().n,0);
+    assert.equal(s.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_audit_events').get().n,0);
+  }finally{s.close();}
+});
+
 test('separação de funções bloqueia autoaprovação',async()=>{
   const s=fixture(); try { const r=await s.services[0].issue(await input({approverSubject:'synthetic-operator-a'}));
     assert.equal(r.status,'BLOCKED'); assert.equal(r.reason,'separation_of_duties_violation');
