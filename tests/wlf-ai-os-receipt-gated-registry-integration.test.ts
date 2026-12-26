@@ -166,9 +166,11 @@ test('falha intermediária reverte mutação, consumo do recibo e evento de audi
   const i=await issue(f.services[0]);
   const original=f.connections[0].db.batch;
   f.connections[0].db.batch=(statements)=>{f.connections[0].sqlite.exec('BEGIN IMMEDIATE');try{
-   const first=statements[0].run();throw new Error('injected_mid_transaction_failure');
+   const receiptConsumption=statements[0].run();
+   const registryMutation=statements[1].run();
+   throw new Error('injected_mid_transaction_failure_after_consumption_and_mutation');
   }catch(e){f.connections[0].sqlite.exec('ROLLBACK');throw e;}};
-  await assert.rejects(()=>f.registries[0].registerProvider({...registration(),authorizationToken:i.token}),/injected_mid_transaction_failure/);
+  await assert.rejects(()=>f.registries[0].registerProvider({...registration(),authorizationToken:i.token}),/injected_mid_transaction_failure_after_consumption_and_mutation/);
   f.connections[0].db.batch=original;
   assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_evidence_providers').get().n,0);
   assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_owner_authorization_consumptions').get().n,0);
