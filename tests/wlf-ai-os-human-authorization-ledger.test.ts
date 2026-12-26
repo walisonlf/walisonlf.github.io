@@ -19,6 +19,19 @@ const REVIEW_EVENT_ID = '44444444-4444-4444-8444-444444444444';
 function sha256(value: string) {
   return createHash('sha256').update(value).digest('hex');
 }
+const RECORD_FIELDS = [
+  'protocol', 'eventId', 'grantId', 'event', 'operation', 'decision',
+  'effectDecision', 'nonceHash', 'subjectHash', 'taskId', 'attemptId',
+  'fencingToken', 'effectKeyHash', 'authorizationEvidenceHash',
+  'ownerEventId', 'ownerRecordHash', 'reviewEventId', 'reviewRecordHash',
+  'ownerPrincipalHash', 'reviewerPrincipalHash', 'actorPrincipalHash',
+  'issuedAtMs', 'expiresAtMs', 'occurredAtMs', 'previousHash',
+] as const;
+function digestRecord(record: Record<string, unknown>) {
+  const canonical: Record<string, unknown> = {};
+  for (const field of RECORD_FIELDS) canonical[field] = record[field];
+  return JSON.stringify(canonical);
+}
 
 function fixtureEvents() {
   const subject = {
@@ -68,7 +81,7 @@ function fixtureEvents() {
     return {
       sequenceNo: 0,
       ...record,
-      recordHash: sha256(JSON.stringify(record)),
+      recordHash: sha256(digestRecord(record)),
     };
   };
   const issued = make('AUTHORIZATION.GRANT_ISSUED',
@@ -207,9 +220,7 @@ test('revogação e consumo concorrentes não podem coexistir como transições 
     occurredAtMs: NOW + 2_000,
     previousHash: consumed.recordHash,
   };
-  const payload = { ...revoked };
-  delete (payload as Record<string, unknown>).recordHash;
-  revoked.recordHash = sha256(JSON.stringify(payload));
+  revoked.recordHash = sha256(digestRecord(revoked));
   const result = await verifyHumanAuthorizationLedgerSnapshot(
     [issued, consumed, revoked],
     { head_hash: revoked.recordHash, version: 3 },
