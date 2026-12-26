@@ -44,7 +44,8 @@
     "wlf-ai-os:routines:local": "node scripts/wlf-ai-os/run-local-routines.mjs",
     "wlf-ai-os:preview:local-preflight": "node scripts/wlf-ai-os/preview-local-preflight.mjs",
     "wlf-ai-os:preview:remote-smoke": "node scripts/wlf-ai-os/preview-remote-smoke.mjs",
-    "wlf-ai-os:preview:dry-run:local": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.preview.local.toml"
+    "wlf-ai-os:preview:dry-run:local": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.preview.local.toml",
+    "wlf-ai-os:preview:deploy:build": "node scripts/wlf-ai-os/deploy-preview-from-build-env.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
