@@ -15,8 +15,9 @@ ADR 0026 persists human authorization decisions in an independently verified WLF
 3. Show only grant identifiers, event references, timestamps, digest values and state labels. Never show effect keys, raw nonces, Access tokens, emails or fiscal payloads.
 4. Classify an unconsumed grant as active only while its exact owner/reviewer subject is still current and its expiry has not elapsed. A newer attestation/review makes an unconsumed grant SUPERSEDED. Expiry is reported separately.
 5. Preserve terminal CONSUMED and REVOKED history as historical states; neither state grants runtime or queue permission.
-6. Missing, truncated, inconsistent or unverifiable audit/authorization history fails closed.
-7. Every output remains blocked with `executionPermitted=false`, `requeueEligible=false`, `executionStarted=false`, `sideEffects=false` and `automaticRetry=false`.
+6. Missing, truncated, inconsistent or unverifiable audit/authorization history fails closed. Cross-ledger snapshots are read sequentially and independently; they are not one atomic transaction. The projection exposes this boundary and requires a fresh human review before any decision.
+7. Orphaned authorization events make the projection invalid even when both underlying chains are individually intact.
+8. Every output remains blocked with `executionPermitted=false`, `requeueEligible=false`, `executionStarted=false`, `sideEffects=false` and `automaticRetry=false`.
 8. This ADR adds no endpoint, UI route, executor, queue mutation, technical-effect mutation, retry, provider call, D1 remote configuration, real Access credential, production Worker, merge or deployment.
 
 ## Consequences
