@@ -9,7 +9,13 @@ import { inspectD1RecoveryReviewDossier } from '../wlf-ai-os/d1-recovery-review-
 import { createD1LeaseStorage } from '../wlf-ai-os/d1-lease-storage.mjs';
 import { createD1OwnerRecoveryStorage } from '../wlf-ai-os/d1-owner-recovery-storage.mjs';
 import { createD1OwnerEffectReconciliationStorage } from '../wlf-ai-os/d1-owner-effect-reconciliation-storage.mjs';
-import { TEST_OWNER_ACCESS_CONFIG, createTestOwnerAccessJwt } from '../scripts/wlf-ai-os/access-jwt-fixture.mjs';
+import { createD1IndependentEffectReviewStorage } from '../wlf-ai-os/d1-independent-effect-review-storage.mjs';
+import {
+  TEST_OWNER_ACCESS_CONFIG,
+  TEST_REVIEWER_ACCESS_CONFIG,
+  createTestOwnerAccessJwt,
+  createTestReviewerAccessJwt,
+} from '../scripts/wlf-ai-os/access-jwt-fixture.mjs';
 
 const T0 = new Date('2026-12-26T12:00:00.000Z');
 const at = (ms: number) => new Date(T0.getTime() + ms);
@@ -27,6 +33,7 @@ function createDb() {
     '0006_wlf_ai_lease_queue_audit_integration.sql',
     '0007_wlf_ai_os_owner_recovery_controlled_requeue.sql',
     '0008_wlf_ai_os_owner_effect_reconciliation.sql',
+    '0009_wlf_ai_os_independent_effect_review.sql',
   ]) {
     sqlite.exec(readFileSync(new URL('../migrations/' + name, import.meta.url), 'utf8'));
   }
@@ -294,6 +301,193 @@ test('parecer de recuperação cobre todos os efeitos e nunca converte atestaç�
     'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?',
   ).get(review.taskId) as { state: string; recovery_status: string };
   assert.deepEqual({ ...task }, { state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED' });
+});
+
+
+test('segundo revisor confirma ou contesta a última atestação sem desbloquear a tarefa', async () => {
+  const state = createDb();
+  const review = await prepareReview(state, 'UNKNOWN');
+  let now = at(62_000);
+  const ownerToken = await createTestOwnerAccessJwt({ now });
+  const ownerStorage = createReconciler(state, () => now);
+  const firstOwnerAttestation = await ownerStorage.recordReconciliation({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    decision: 'UNRESOLVED',
+    evidenceHash: 'a'.repeat(64),
+    evidenceKind: 'MANUAL_REVIEW',
+    accessToken: ownerToken,
+  });
+  assert.equal(firstOwnerAttestation.recorded, true);
+
+  const firstOwnerEvent = state.sqlite.prepare(
+    'SELECT event_id, record_hash, owner_principal_hash FROM wlf_ai_audit_events_v13 ' +
+    'WHERE task_id = ? AND effect_key = ? ORDER BY reconciliation_no DESC LIMIT 1',
+  ).get(review.taskId, review.effectKey) as {
+    event_id: string; record_hash: string; owner_principal_hash: string;
+  };
+  const reviewerStorage = createD1IndependentEffectReviewStorage(state.db, {
+    reviewerAccess: TEST_REVIEWER_ACCESS_CONFIG,
+    clock: () => now,
+  });
+
+  const samePrincipal = await createD1IndependentEffectReviewStorage(state.db, {
+    reviewerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => now,
+  }).reviewEffect({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    targetEventId: firstOwnerEvent.event_id,
+    targetRecordHash: firstOwnerEvent.record_hash,
+    decision: 'CONFIRMED',
+    evidenceHash: 'b'.repeat(64),
+    evidenceKind: 'PROVIDER_CONFIRMATION',
+    accessToken: ownerToken,
+  });
+  assert.deepEqual({ ...samePrincipal }, {
+    recorded: false, reason: 'reviewer_must_be_independent',
+  });
+
+  const unauthorizedToken = await createTestReviewerAccessJwt({
+    now, email: 'unapproved@example.test', subject: 'wlf-test-unapproved-reviewer',
+  });
+  const unauthorized = await reviewerStorage.reviewEffect({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    targetEventId: firstOwnerEvent.event_id,
+    targetRecordHash: firstOwnerEvent.record_hash,
+    decision: 'CONFIRMED',
+    evidenceHash: 'c'.repeat(64),
+    evidenceKind: 'PROVIDER_CONFIRMATION',
+    accessToken: unauthorizedToken,
+  });
+  assert.deepEqual({ ...unauthorized }, {
+    recorded: false, reason: 'reviewer_access_identity_invalid',
+  });
+
+  const tampered = await reviewerStorage.reviewEffect({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    targetEventId: firstOwnerEvent.event_id,
+    targetRecordHash: 'f'.repeat(64),
+    decision: 'CONFIRMED',
+    evidenceHash: 'd'.repeat(64),
+    evidenceKind: 'PROVIDER_CONFIRMATION',
+    accessToken: await createTestReviewerAccessJwt({ now }),
+  });
+  assert.deepEqual({ ...tampered }, {
+    recorded: false, reason: 'owner_reconciliation_not_found',
+  });
+
+  const reviewerToken = await createTestReviewerAccessJwt({ now });
+  const confirmed = await reviewerStorage.reviewEffect({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    targetEventId: firstOwnerEvent.event_id,
+    targetRecordHash: firstOwnerEvent.record_hash,
+    decision: 'CONFIRMED',
+    evidenceHash: 'e'.repeat(64),
+    evidenceKind: 'PROVIDER_CONFIRMATION',
+    accessToken: reviewerToken,
+  });
+  assert.equal(confirmed.recorded, true);
+  assert.equal(confirmed.reviewerIsIndependent, true);
+  assert.equal(confirmed.decision, 'CONFIRMED');
+  assert.equal(confirmed.requeueAuthorized, false);
+  assert.equal(confirmed.executionStarted, false);
+  assert.equal(confirmed.sideEffects, false);
+  assert.equal('effectKey' in confirmed, false);
+
+  now = at(64_000);
+  const secondOwnerToken = await createTestOwnerAccessJwt({ now });
+  const secondOwnerAttestation = await createReconciler(state, () => now).recordReconciliation({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    decision: 'NOT_APPLIED',
+    evidenceHash: '1'.repeat(64),
+    evidenceKind: 'INTERNAL_TRACE',
+    accessToken: secondOwnerToken,
+  });
+  assert.equal(secondOwnerAttestation.recorded, true);
+  assert.equal(secondOwnerAttestation.reconciliationNo, 2);
+
+  const secondOwnerEvent = state.sqlite.prepare(
+    'SELECT event_id, record_hash FROM wlf_ai_audit_events_v13 ' +
+    'WHERE task_id = ? AND effect_key = ? ORDER BY reconciliation_no DESC LIMIT 1',
+  ).get(review.taskId, review.effectKey) as { event_id: string; record_hash: string };
+  now = at(65_000);
+  const challenged = await reviewerStorage.reviewEffect({
+    taskId: review.taskId,
+    attemptId: review.attemptId,
+    effectKey: review.effectKey,
+    targetEventId: secondOwnerEvent.event_id,
+    targetRecordHash: secondOwnerEvent.record_hash,
+    decision: 'CHALLENGED',
+    evidenceHash: '2'.repeat(64),
+    evidenceKind: 'MANUAL_REVIEW',
+    accessToken: await createTestReviewerAccessJwt({ now }),
+  });
+  assert.equal(challenged.recorded, true);
+  assert.equal(challenged.decision, 'CHALLENGED');
+
+  const snapshot = await readD1AuditSnapshot(state.db);
+  assert.equal(snapshot.status, 'complete');
+  const chain = verifyAuditChain(snapshot.records);
+  assert.equal(chain.valid, true, JSON.stringify(chain.errors));
+  const v14 = (snapshot.records as Array<Record<string, unknown>>)
+    .filter((record) => record.protocol === 'WLF-AUDIT/1.4');
+  assert.equal(v14.length, 2);
+  assert.ok(v14.every((record) => record.actor === 'reviewer'
+    && record.event === 'EFFECT.INDEPENDENTLY_REVIEWED'
+    && record.ownerPrincipalHash !== record.reviewerPrincipalHash));
+  assert.equal(snapshot.head?.version, snapshot.records.length);
+
+  const dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId: review.taskId });
+  assert.equal(dossier.valid, true);
+  assert.equal(dossier.audit.independentReviewCount, 2);
+  assert.equal(dossier.effects[0].independentReview.count, 2);
+  assert.equal(dossier.effects[0].independentReview.latest.decision, 'CHALLENGED');
+  assert.equal(dossier.effectIndependentReview.status, 'INDEPENDENT_REVIEW_CHALLENGED');
+  assert.equal(dossier.effectIndependentReview.confirmedCount, 0);
+  assert.equal(dossier.effectIndependentReview.challengedCount, 1);
+  assert.equal(dossier.effectIndependentReview.allLatestOwnerAttestationsReviewed, true);
+  assert.equal(dossier.effectIndependentReview.requeueEligible, false);
+  assert.equal(dossier.blocked, true);
+  assert.equal(dossier.manualReviewRequired, true);
+  assert.equal('effectKey' in dossier.effects[0], false);
+
+  const task = state.sqlite.prepare(
+    'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?',
+  ).get(review.taskId) as { state: string; recovery_status: string };
+  const effect = state.sqlite.prepare(
+    'SELECT state, resolved_at FROM wlf_ai_effect_ledger WHERE effect_key = ?',
+  ).get(review.effectKey) as { state: string; resolved_at: string | null };
+  assert.deepEqual({ ...task }, { state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED' });
+  assert.deepEqual({ ...effect }, { state: 'UNKNOWN', resolved_at: at(2_000).toISOString() });
+
+  const requeue = await createD1OwnerRecoveryStorage(state.db, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => at(66_000),
+  }).requeueTask({
+    taskId: review.taskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: secondOwnerToken,
+  });
+  assert.equal(requeue.requeued, false);
+  assert.equal(requeue.reason, 'recovery_review_required');
+
+  const runtime = interpretNeuraleseHistory(snapshot.records);
+  assert.equal(runtime.valid, true);
+  const projected = runtime.tasks.find((item) => item.taskId === review.taskId);
+  assert.equal(projected?.state, 'BLOCKED');
+  assert.equal(projected?.recoveryStatus, 'REVIEW_REQUIRED');
+  assert.equal(projected?.reviewRequired, true);
 });
 
 test('identidade não autorizada e evidência inválida falham sem gravar evento', async () => {
