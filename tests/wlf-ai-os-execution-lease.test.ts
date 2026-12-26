@@ -16,6 +16,7 @@ function createDb() {
     '0003_wlf_ai_task_metadata_immutable.sql',
     '0004_wlf_ai_os_task_lifecycle_guard.sql',
     '0005_wlf_ai_os_execution_leases.sql',
+    '0006_wlf_ai_lease_queue_audit_integration.sql',
   ]) {
     sqlite.exec(readFileSync(new URL(`../migrations/${name}`, import.meta.url), 'utf8'));
   }
@@ -146,9 +147,10 @@ test('recuperação sem efeitos: abandonada recuperável, novo claim com token m
   assert.equal(recovered[0]!.state, 'ABANDONED');
   assert.equal(recovered[0]!.classification, 'recoverable_no_effects');
   assert.equal(recovered[0]!.automaticRetry, false);
-  const second = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: at(62_000) }));
-  assert.equal(second.claimed, true);
-  assert.equal(second.fencingToken, 2);
+  const second = await leases.claimTask({ taskId, leaseMs: 60_000, now: at(62_000) });
+  assert.equal(second.claimed, false, 'recovery blocks requeue until an owner-authorized recovery flow exists');
+  const task = sqlite.prepare('SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?').get(taskId) as { state: string; recovery_status: string };
+  assert.deepEqual({ ...task }, { state: 'BLOCKED', recovery_status: 'RECOVERABLE_NO_EFFECTS' });
 });
 
 test('worker antigo não grava depois de perder a lease (fencing)', async () => {
@@ -252,20 +254,20 @@ test('auditoria de lease é append-only e tentativas são imutáveis após termi
   ).run(claim.attemptId), /not_authorized/);
 });
 
-test('token de fencing nunca é reutilizado, mesmo após expiração repetida', async () => {
+test('recovery é terminal nesta fase e impede reuso do fencing token', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
   const leases = createD1LeaseStorage(db);
-  const tokens: number[] = [];
-  for (let round = 0; round < 3; round += 1) {
-    const claim = claimOk(await leases.claimTask({
-      taskId, leaseMs: 60_000, now: at(round * 120_000),
-    }));
-    assert.equal(claim.claimed, true);
-    tokens.push(claim.fencingToken);
-    await leases.recoverExpiredAttempts({ now: at(round * 120_000 + 61_000) });
-  }
-  assert.deepEqual(tokens, [1, 2, 3]);
+  const first = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
+  assert.equal(first.fencingToken, 1);
+  const recovered = await leases.recoverExpiredAttempts({ now: at(61_000) });
+  assert.equal(recovered.length, 1);
+  const next = await leases.claimTask({ taskId, leaseMs: 60_000, now: at(62_000) });
+  assert.equal(next.claimed, false);
+  const attempts = sqlite.prepare(
+    'SELECT fencing_token FROM wlf_ai_task_attempts WHERE task_id = ? ORDER BY fencing_token',
+  ).all(taskId) as Array<{ fencing_token: number }>;
+  assert.deepEqual(attempts.map((row) => row.fencing_token), [1]);
 });
 
 
@@ -347,7 +349,7 @@ test('trigger rejeita evento terminal forjado para tentativa ainda ACTIVE', asyn
       event_id, task_id, attempt_id, fencing_token, event, effect_key, occurred_at
     ) VALUES (?, ?, ?, ?, 'LEASE.COMPLETED', NULL, ?)
   `).run('22222222-2222-4222-8222-222222222222', taskId, claim.attemptId, 1, at(5_000).toISOString()),
-  /not_corresponding_to_transition/);
+  /not_corresponding_to_transition|wlf_lease_event_audit_link_required/);
 });
 
 test('trigger rejeita evento de efeito sem registro correspondente no ledger', async () => {
