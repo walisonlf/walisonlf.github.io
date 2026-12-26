@@ -2,6 +2,9 @@ import { inspectAuditSnapshot } from './audit-integrity.mjs';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_AUDIT_RECORDS = 10_000;
+const HASH_PATTERN = /^[a-f0-9]{64}$/i;
+const AUDIT_V14_TABLE_SQL =
+  "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'wlf_ai_audit_events_v14' LIMIT 1";
 const EFFECT_EVENTS = new Set(['EFFECT.RESERVED', 'EFFECT.COMMITTED', 'EFFECT.UNKNOWN']);
 
 const HEAD_SQL =
@@ -49,6 +52,11 @@ const COUNT_SQL =
   '(SELECT COUNT(*) FROM wlf_ai_audit_events_v11) + ' +
   '(SELECT COUNT(*) FROM wlf_ai_audit_events_v12) + (SELECT COUNT(*) FROM wlf_ai_audit_events_v13) + ' +
   '(SELECT COUNT(*) FROM wlf_ai_audit_events_v14) AS total_records';
+const AUDIT_SQL_WITHOUT_V14 =
+  AUDIT_SQL.slice(0, AUDIT_SQL.lastIndexOf(' UNION ALL ')) + ' LIMIT ?';
+const COUNT_SQL_WITHOUT_V14 = COUNT_SQL.replace(
+  ' + (SELECT COUNT(*) FROM wlf_ai_audit_events_v14)', '',
+);
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -192,13 +200,15 @@ export async function inspectD1RecoveryReviewDossier(db, {
 
   let batch;
   try {
+    const v14Table = await db.prepare(AUDIT_V14_TABLE_SQL).first();
+    const hasV14 = isRecord(v14Table) && v14Table.name === 'wlf_ai_audit_events_v14';
     batch = await db.batch([
       db.prepare(HEAD_SQL),
       db.prepare(TASK_SQL).bind(taskId),
       db.prepare(ATTEMPTS_SQL).bind(taskId),
       db.prepare(EFFECTS_SQL).bind(taskId),
-      db.prepare(AUDIT_SQL).bind(maxAuditRecords + 1),
-      db.prepare(COUNT_SQL),
+      db.prepare(hasV14 ? AUDIT_SQL : AUDIT_SQL_WITHOUT_V14).bind(maxAuditRecords + 1),
+      db.prepare(hasV14 ? COUNT_SQL : COUNT_SQL_WITHOUT_V14),
     ]);
   } catch {
     return Object.freeze({
