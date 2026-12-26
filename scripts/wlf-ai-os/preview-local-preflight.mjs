@@ -56,7 +56,7 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
   'Arquivo local com Database ID está coberto pelo .gitignore e git check-ignore.');
   add('template_has_placeholder', typeof context.template === 'string'
     && context.template.includes('SUBSTITUIR_PELO_DATABASE_ID')
-    && !/database_id\s*=\s*"[^"]+"/i.test(context.template),
+    && !/database_id\s*=\s*"[0-9a-f-]{36}"/i.test(context.template),
   'Template versionado contém somente placeholder, sem Database ID.');
   add('all_kill_switches_off', OFF_FLAGS.every((flag) => tomlValue(source, flag) === 'false'),
     'Demo, MCP, nonce, handlers sensíveis, executor e rotinas desligados.');
