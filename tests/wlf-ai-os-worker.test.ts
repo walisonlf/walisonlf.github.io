@@ -118,7 +118,9 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.runtime.approvalBoundary.agentSelfApprovalAllowed, false);
   assert.equal(body.runtime.approvalBoundary.accessBoundNonce, true);
   assert.equal(body.runtime.approvalBoundary.payloadHashBound, true);
-  assert.equal(body.runtime.approvalBoundary.atomicConsumeWithLeaseAudit, false);
+  assert.equal(body.runtime.approvalBoundary.atomicConsumeWithLeaseAuditPrepared, true);
+  assert.equal(body.runtime.approvalBoundary.atomicConsumeWithLeaseAuditEnabled, false);
+  assert.equal(body.runtime.approvalBoundary.executorRuntimeWired, false);
   assert.equal(body.runtime.approvalBoundary.killSwitches.executor, 'OFF');
 });
 
