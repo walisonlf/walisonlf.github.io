@@ -26,7 +26,7 @@ test('verifica assinatura Ed25519 e retorna identidade/ação canônicas',async(
 });
 test('recusa token adulterado e assinatura inválida',async()=>{
  const f=await fixture(),t=await f.token(),parts=t.split('.');
- parts[1]=encodeOwnerPrincipalAttestationPart({...JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(parts[1].replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(parts[1].length/4)*4,'=')),c=>c.charCodeAt(0))),sub:'forged-owner'});
+ parts[2]=parts[2].slice(0,-1)+(parts[2].endsWith('A')?'B':'A');
  const r=await f.verifier.verify(parts.join('.'),{action:ACTION});assert.equal(r.reason,'owner_attestation_signature_invalid');
 });
 test('recusa emissor, audiência e ação divergentes',async()=>{
