@@ -1,6 +1,6 @@
 # ADR 0016 — Leases, fencing e recuperação segura de tarefas
 
-- **Status:** Proposta técnica; ainda não implementada.
+- **Status:** Implementado localmente (migration aditiva `0005_wlf_ai_os_execution_leases.sql` + adaptador `wlf-ai-os/d1-lease-storage.mjs` + testes `tests/wlf-ai-os-execution-lease.test.ts`); sem deploy, sem D1 remoto, sem executor e sem endpoint. A projeção de estado da tarefa e os eventos WLF-AUDIT de lease exigem atualização coordenada de parser/triggers e ficam para a fase seguinte; nesta fase as transições de lease são registradas na tabela append-only `wlf_ai_lease_events`.
 - **Data:** 2026-12-26
 - **Escopo:** definir a reserva temporária de tarefas e a recuperação após falha antes de introduzir qualquer executor.
 - **Dependências:** NEURALESE/1, fila D1, WLF-AUDIT e guardas da migração 0004.
