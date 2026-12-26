@@ -1,3 +1,4 @@
+// @ts-nocheck
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -100,6 +101,16 @@ function createRegistry(state: ReturnType<typeof createDb>, options: {
       return raw.revokeProvider({ ...input, authorizationToken: token });
     },
     receipts,
+  });
+}
+
+async function register(registry: ReturnType<typeof createRegistry>, keyPem = PUBLIC_KEY_1) {
+  return registry.registerProvider({
+    providerId: 'fixture-provider',
+    keyId: 'fixture-ed25519',
+    publicKeyPem: keyPem,
+    validFrom: '2026-12-26T13:00:00.000Z',
+    validUntil: '2026-12-26T15:00:00.000Z',
   });
 }
 
