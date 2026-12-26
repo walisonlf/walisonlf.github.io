@@ -9,7 +9,7 @@ import { TEST_OWNER_ACCESS_CONFIG, createTestOwnerAccessJwt } from '../scripts/w
 const synthetic = (fixtureId = 'fixture-001') => ({
   synthetic: true, fixtureId, scenario: 'health_check_synthetic',
 });
-const enabledEnv = () => ({
+const enabledEnv = (): Record<string, string> => ({
   WLF_AI_OS_SKILLS_RUNTIME_ENABLED: 'true',
   WLF_AI_OS_R0_EXECUTOR_ENABLED: 'true',
   WLF_AI_OS_ROUTINES_ENABLED: 'true',
@@ -26,7 +26,7 @@ test('skills runtime prepares a versioned data-only checklist without invoking t
   const env = enabledEnv();
   const audit = [];
   const runtime = createIsolatedSkillRuntime({ env, audit: (event) => audit.push(event) });
-  const result = await runtime.run({
+  const result: any = await runtime.run({
     agentId: 'radar', skillId: 'wlf.radar.core', version: '1.0.0',
     input: synthetic(),
   });
@@ -44,13 +44,13 @@ test('skills runtime prepares a versioned data-only checklist without invoking t
 
 test('skills runtime rejects agent/skill/version substitution and non-synthetic data', async () => {
   const runtime = createIsolatedSkillRuntime({ env: enabledEnv() });
-  const wrongVersion = await runtime.run({
+  const wrongVersion: any = await runtime.run({
     agentId: 'radar', skillId: 'wlf.radar.core', version: '9.9.9', input: synthetic(),
   });
-  const wrongAgent = await runtime.run({
+  const wrongAgent: any = await runtime.run({
     agentId: 'audit', skillId: 'wlf.radar.core', version: '1.0.0', input: synthetic(),
   });
-  const realData = await runtime.run({
+  const realData: any = await runtime.run({
     agentId: 'radar', skillId: 'wlf.radar.core', version: '1.0.0',
     input: { synthetic: false, fixtureId: 'real', scenario: 'customer-data' },
   });
@@ -73,13 +73,13 @@ test('skills runtime treats prompt injection as untrusted data and blocks the fi
 test('skills runtime enforces input bounds and kill switch', async () => {
   const env = enabledEnv();
   const runtime = createIsolatedSkillRuntime({ env });
-  const oversized = await runtime.run({
+  const oversized: any = await runtime.run({
     agentId: 'radar', skillId: 'wlf.radar.core', version: '1.0.0',
     input: { ...synthetic(), prompt: 'x'.repeat(9000) },
   });
   assert.equal(oversized.reason, 'skill_input_limit_exceeded');
   env.WLF_AI_OS_SKILLS_RUNTIME_KILL_SWITCH = 'true';
-  const stopped = await runtime.run({
+  const stopped: any = await runtime.run({
     agentId: 'radar', skillId: 'wlf.radar.core', version: '1.0.0', input: synthetic(),
   });
   assert.equal(stopped.reason, 'skill_runtime_disabled');
@@ -103,7 +103,7 @@ test('synthetic R0 executor completes only a local simulation with reservation, 
 
 test('synthetic R0 executor enforces per-agent concurrency under concurrent tasks', async () => {
   const executor = createSyntheticR0Executor({ env: enabledEnv() });
-  const results = await Promise.all([
+  const results: any[] = await Promise.all([
     executor.run({ taskId: 'r0-concurrent-a', fixture: synthetic('a') }),
     executor.run({ taskId: 'r0-concurrent-b', fixture: synthetic('b') }),
   ]);
@@ -129,8 +129,8 @@ test('synthetic R0 executor interrupts on kill switch and releases the reservati
 
 test('synthetic R0 executor rejects real payloads and unknown action names', async () => {
   const executor = createSyntheticR0Executor({ env: enabledEnv() });
-  const real = await executor.run({ taskId: 'r0-real-payload', fixture: { synthetic: false } });
-  const unknown = await executor.run({
+  const real: any = await executor.run({ taskId: 'r0-real-payload', fixture: { synthetic: false } });
+  const unknown: any = await executor.run({
     taskId: 'r0-unknown-action', action: 'send_customer_message', risk: 'R2', fixture: synthetic(),
   });
   assert.equal(real.reason, 'synthetic_fixture_required');
@@ -141,7 +141,7 @@ test('internal routines are disabled by default, pauseable, bounded and syntheti
   const env = enabledEnv();
   const executor = createSyntheticR0Executor({ env });
   const scheduler = createInternalRoutineScheduler({ env, executor });
-  const run = await scheduler.tick();
+  const run: any = await scheduler.tick();
   assert.equal(run.state, 'COMPLETED');
   assert.equal(run.runCount, 2);
   assert.ok(run.runs.every((item) => ['R0','R1'].includes(item.risk)));
@@ -159,10 +159,13 @@ test('internal routines enforce cooldown and hourly quotas', async () => {
   const scheduler = createInternalRoutineScheduler({
     env, executor, clock: () => now, maxRunsPerHour: 2, cooldownMs: 10_000,
   });
-  assert.equal((await scheduler.tick()).runCount, 2);
-  assert.equal((await scheduler.tick()).runCount, 0);
+  const first: any = await scheduler.tick();
+  const second: any = await scheduler.tick();
+  assert.equal(first.runCount, 2);
+  assert.equal(second.runCount, 0);
   now += 3_600_001;
-  assert.equal((await scheduler.tick()).runCount, 2);
+  const third: any = await scheduler.tick();
+  assert.equal(third.runCount, 2);
 });
 
 function approvalDb(row) {
@@ -178,6 +181,10 @@ function approvalDb(row) {
           };
         },
       };
+    },
+    async batch(statements) {
+      for (const statement of statements) writes.push({ sql: statement.sql, values: statement.values });
+      return statements.map(() => ({ success: true, meta: { changes: 1 } }));
     },
   };
 }
@@ -202,10 +209,12 @@ test('private R2/R3 approval nonce requires owner Access, an already-approved ta
   assert.equal(result.reusable, false);
   assert.equal(result.executionStarted, false);
   assert.equal(result.expiresAt - result.issuedAt, 300_000);
-  assert.equal(db.writes.length, 1);
+  assert.equal(db.writes.length, 2);
   assert.match(db.writes[0].sql, /INSERT INTO wlf_ai_executor_approval_nonces/);
-  assert.equal(db.writes[0].values.includes(token), false);
-  assert.equal(db.writes[0].values.includes(result.nonce), false);
+  assert.match(db.writes[1].sql, /INSERT INTO wlf_ai_executor_approval_events/);
+  const persistedValues = db.writes.flatMap((write) => write.values);
+  assert.equal(persistedValues.includes(token), false);
+  assert.equal(persistedValues.includes(result.nonce), false);
 });
 
 test('private approval rejects missing owner token, non-approved task and production environment', async () => {
@@ -238,7 +247,7 @@ test('synthetic executor enforces per-task quota without persistent side effects
   const first = await executor.run({ taskId: 'r0-task-quota-001', fixture: synthetic('q1') });
   const second = await executor.run({ taskId: 'r0-task-quota-001', fixture: synthetic('q2') });
   const third = await executor.run({ taskId: 'r0-task-quota-001', fixture: synthetic('q3') });
-  const fourth = await executor.run({ taskId: 'r0-task-quota-001', fixture: synthetic('q4') });
+  const fourth: any = await executor.run({ taskId: 'r0-task-quota-001', fixture: synthetic('q4') });
   assert.deepEqual([first.state, second.state, third.state], ['SIMULATED','SIMULATED','SIMULATED']);
   assert.equal(fourth.reason, 'synthetic_task_quota_exceeded');
   assert.equal(executor.inspect().remotePersistence, false);
