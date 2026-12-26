@@ -41,7 +41,8 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
   add('workers_dev', tomlValue(source, 'workers_dev') === 'true', 'workers.dev somente no preview protegido por Access.');
   add('no_production_routes', !/^\s*(?:routes?|custom_domain)\s*=|^\s*\[\[routes\]\]/m.test(source), 'Nenhuma rota ou domínio personalizado.');
   add('no_account_or_secret', !/^\s*account_id\s*=|^\s*[A-Z0-9_]*(?:TOKEN|SECRET|PRIVATE_KEY|API_KEY|PASSWORD)[A-Z0-9_]*\s*=/im.test(source), 'Sem account ID ou credenciais versionadas.');
-  add('single_preview_db', d1Blocks.length === 1 && bindings.length === 1 && bindings[0] === 'DB'
+  add('single_preview_db', d1Headers.length === 1 && d1Headers[0].trim() === '[[d1_databases]]'
+    && d1Blocks.length === 1 && bindings.length === 1 && bindings[0] === 'DB'
     && tomlValue(d1Blocks[0], 'database_name') === 'wlf-ai-os-preview'
     && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tomlValue(d1Blocks[0], 'database_id') ?? '')
     && tomlValue(d1Blocks[0], 'migrations_dir') === 'migrations',
@@ -87,15 +88,16 @@ async function main() {
     }, null, 2) + '\n');
     process.exitCode = 1; return;
   }
-  const [migrationEntries, productionConfig, gitignore, template] = await Promise.all([
+  const [migrationEntries, productionAdminConfig, productionFiscalConfig, gitignore, template] = await Promise.all([
     readdir(resolve(ROOT, 'migrations')), readFile(resolve(ROOT, 'wrangler.wlf-ai-os.toml'), 'utf8'),
-    readFile(resolve(ROOT, '.gitignore'), 'utf8'),
+    readFile(resolve(ROOT, 'wrangler.toml'), 'utf8'), readFile(resolve(ROOT, '.gitignore'), 'utf8'),
     readFile(resolve(ROOT, 'wrangler.wlf-ai-os.preview.local.toml.example'), 'utf8'),
   ]);
   const migrationFiles = migrationEntries.filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
   const ignored = spawnSync('git', ['check-ignore', '--quiet', CONFIG], { cwd: ROOT, stdio: 'ignore' });
   const report = validatePreviewConfig(config, migrationFiles, {
-    productionConfig, gitignore, template, gitIgnored: ignored.status === 0,
+    productionConfig: productionAdminConfig + '\\n' + productionFiscalConfig,
+    gitignore, template, gitIgnored: ignored.status === 0,
   });
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
   if (report.status !== 'ready_for_owner_remote_migration') process.exitCode = 1;
