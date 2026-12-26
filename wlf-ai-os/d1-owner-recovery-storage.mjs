@@ -37,6 +37,8 @@ function isOwnerAccessConfig(config) {
 }
 
 /**
+ * @param {object} db Cloudflare D1 database binding.
+ * @param {{ownerAccess: object, cryptoApi?: Crypto, clock?: () => Date}} [options]
  * Owner-only recovery adapter. It accepts a signed Cloudflare Access token,
  * never an actor/email supplied by the caller. The only permitted transition
  * is BLOCKED/RECOVERABLE_NO_EFFECTS -> READY/NONE with zero historical effects.

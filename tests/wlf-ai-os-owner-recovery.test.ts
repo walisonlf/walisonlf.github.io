@@ -14,6 +14,17 @@ import {
 
 const T0 = new Date('2026-12-26T12:00:00.000Z');
 const at = (ms: number) => new Date(T0.getTime() + ms);
+type AuditRecord = {
+  protocol: string;
+  event: string;
+  actor: string;
+  decision: string;
+  attemptId: string;
+  fencingToken: number;
+  nextFencingToken: number;
+  effectCount: number;
+  ownerPrincipalHash: string;
+};
 let sequence = 0;
 
 function createDb() {
@@ -147,7 +158,7 @@ test('proprietário Access reabre somente a tarefa sem efeitos e o próximo clai
   const audit = await readD1AuditSnapshot(state.db);
   assert.equal(audit.status, 'complete');
   assert.equal(verifyAuditChain(audit.records).valid, true);
-  const ownerEvent = audit.records.find((item) => item.protocol === 'WLF-AUDIT/1.2');
+  const ownerEvent = audit.records.find((item: AuditRecord) => item.protocol === 'WLF-AUDIT/1.2');
   assert.ok(ownerEvent);
   assert.equal(ownerEvent.event, 'EXECUTION.OWNER_REQUEUE_APPROVED');
   assert.equal(ownerEvent.actor, 'owner');

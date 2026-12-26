@@ -37,7 +37,10 @@ function base64Url(value) {
   return btoa(binary).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 }
 
-/** Generates signed, expiring tokens solely for local/CI tests. */
+/**
+ * Generates signed, expiring tokens solely for local/CI tests.
+ * @param {{now?: Date, email?: string, subject?: string, issuer?: string, audience?: string, cryptoApi?: Crypto}} [options]
+ */
 export async function createTestOwnerAccessJwt({
   now = new Date(),
   email = TEST_OWNER_ACCESS_CONFIG.ownerEmail,
