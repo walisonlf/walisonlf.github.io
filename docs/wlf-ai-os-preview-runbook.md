@@ -4,26 +4,26 @@
 
 ## Objetivo e escopo
 
-Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O preview oferece painel administrativo e validação NEURALESE/1; sem binding D1, a fila e as aprovações permanecem indisponíveis.
+Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` aponta exclusivamente para o D1 de preview `wlf-ai-os-preview`; as migrations 0001–0018 são gerenciadas separadamente. Isso não autoriza uso de dados reais nem ações externas.
 
 O preview não pode:
 - alterar o site Astro/GitHub Pages;
 - alterar o Worker do Assistente Fiscal;
 - usar domínio personalizado, rota DNS ou subdomínio WLF;
-- conectar D1 remoto;
+- conectar qualquer D1 de produção (o único banco permitido é `wlf-ai-os-preview`);
 - persistir tarefas ou decisões de aprovação (os endpoints devem falhar fechados sem o binding D1);
 - executar tarefas, publicar conteúdo, enviar mensagens, emitir documentos, pagar ou alterar dados fiscais;
 - ativar inferência generativa ou provedores pagos.
 
 ## Evidências locais já implementadas
 
-A configuração versionada `wrangler.wlf-ai-os.preview.toml` aponta exclusivamente para `wlf-ai-os/worker.mjs`, usa o nome `wlf-ai-os-admin-preview` e habilita somente o hostname `workers.dev`. Ela não declara D1, domínio personalizado, rota, binding de IA, variável de proprietário, allowlist MCP nem credencial.
+A configuração versionada `wrangler.wlf-ai-os.preview.toml` aponta exclusivamente para `wlf-ai-os/worker.mjs`, usa o nome `wlf-ai-os-admin-preview` e habilita somente `workers.dev`. Ela não contém o Database ID: Wrangler exige `database_id` em cada binding D1, e não oferece referência por nome para reutilizar um banco existente. O ID permanece fora do Git. Para Workers Builds, o script `npm run wlf-ai-os:preview:deploy:build` lê a variável de build `WLF_PREVIEW_D1_DATABASE_ID`, gera um TOML temporário ignorado com o binding `DB` para `wlf-ai-os-preview`, executa o deploy e remove o arquivo. Sem variável válida, o deploy é bloqueado antes de chamar Wrangler.
 
 O runtime:
 - exige `ctx.access.getIdentity()` e correspondência com o secret server-side `WLF_OWNER_EMAIL` antes de responder com qualquer conteúdo;
 - retorna 401 quando a identidade Access ou a configuração do proprietário está ausente ou inválida;
 - aceita `GET`/`HEAD` e somente os `POST` explicitamente roteados para fila, aprovação e MCP; outros métodos retornam 405;
-- sem D1, `POST /api/tasks` e a API de aprovação retornam 503 `database_not_provisioned`, sem persistir dados;
+- sem binding `DB`, `POST /api/tasks` e a API de aprovação retornam 503 `database_not_provisioned`; com o D1 de preview provisionado, somente os handlers explicitamente habilitados podem persistir no banco de preview;
 - o MCP falha fechado até `WLF_AI_OS_MCP_ALLOWED_HOSTS` estar configurado; depois disso, `wlf_neuralese_validate` valida localmente, enquanto submissão e listagem permanecem indisponíveis sem D1;
 - não inicia agentes, não executa tarefas e não habilita ações externas.
 
@@ -64,10 +64,10 @@ Somente após autorização explícita para publicar o preview e preflight aprov
 
 ```bash
 npm run wlf-ai-os:preview:preflight
-npx wrangler@4 deploy --config wrangler.wlf-ai-os.preview.toml
+npm run wlf-ai-os:preview:deploy:build
 ```
 
-A configuração versionada contém apenas o Worker de preview e `workers_dev = true`; não declara D1, custom domain, rota nem secrets.
+O comando de build deve ser exatamente `npm run wlf-ai-os:preview:deploy:build`. Em **Workers & Pages → wlf-ai-os-admin-preview → Settings → Build**, configurar o Deploy command com esse comando e criar a variável de build não secreta `WLF_PREVIEW_D1_DATABASE_ID` com o UUID do D1 já existente. Não colocar o UUID em arquivo versionado, secret, log ou comando salvo. O script gera um arquivo `wrangler.wlf-ai-os.preview.generated.local.toml` com permissão restrita, executa Wrangler com esse arquivo e o remove no final. Se a variável estiver ausente/inválida, o script encerra sem publicar. Não usar `wrangler.wlf-ai-os.preview.toml` diretamente para deploy depois que o binding DB existir: isso omite o binding e pode removê-lo do Worker.
 
 O Worker exige simultaneamente `ctx.access.getIdentity()` e `WLF_OWNER_EMAIL` no servidor. Sem o secret, a resposta deve ser 401 mesmo para uma identidade que tenha passado pelo Access. Isso é uma barreira adicional, não substitui o Access: a URL `workers.dev` fica publicamente acessível por padrão quando habilitada. Não enviar nem divulgar a URL.
 
@@ -101,13 +101,13 @@ Somente depois de confirmar que o Access do Worker está aplicado, cadastrar os 
 Primeiro, a identidade individual do proprietário:
 
 ```bash
-npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.preview.toml
+npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.preview.local.toml
 ```
 
 Depois, a allowlist MCP. O valor deve ser somente o hostname exato emitido para o Worker (sem `https://`, caminho ou barra):
 
 ```bash
-npx wrangler@4 secret put WLF_AI_OS_MCP_ALLOWED_HOSTS --config wrangler.wlf-ai-os.preview.toml
+npx wrangler@4 secret put WLF_AI_OS_MCP_ALLOWED_HOSTS --config wrangler.wlf-ai-os.preview.local.toml
 ```
 
 Digitar os valores nos prompts seguros do Wrangler. Nunca colocar valores:
@@ -175,24 +175,24 @@ Não apagar a zona DNS, não trocar nameservers e não remover políticas de Acc
 
 ## Primeiro build Git conectado ao preview (26/12/2026)
 
-O build Git do Worker administrativo de preview está conectado ao repositório e, conforme confirmação operacional do proprietário, não há botão de primeiro build no painel. O primeiro build será solicitado por um novo commit na branch `main`.
+O build Git do Worker administrativo de preview está conectado ao repositório. Antes de qualquer commit/merge que acione o build, o proprietário deve confirmar no painel que o Deploy command usa `npm run wlf-ai-os:preview:deploy:build` e que `WLF_PREVIEW_D1_DATABASE_ID` está configurada com o UUID do banco já vinculado. O repositório não consegue comprovar essas configurações autenticadas. Não fazer merge enquanto isso não estiver confirmado, pois o comando antigo com o TOML versionado sem D1 poderia remover o binding.
 
 **Escopo do commit-gatilho:** esta atualização documental não altera código do site, Worker, configuração Wrangler, rotas, DNS, secrets, D1, fila, agentes ou modelos. O efeito colateral autorizado é o push/merge na `main`, que também aciona o workflow normal de GitHub Pages definido em `.github/workflows/deploy.yml`.
 
 Antes do merge:
 - confirmar CI verde no SHA exato do PR;
-- confirmar que a única alteração é este runbook;
+- confirmar o Deploy command e a variável de build D1 conforme descrito acima;\n- confirmar que o script de deploy temporário está incluído no SHA do PR;
 - não usar `[skip ci]`, pois o build Git conectado precisa receber o evento de push;
 - não executar `deploy-worker.yml` nem qualquer deploy manual do Worker fiscal.
 
 Após o merge:
 1. acompanhar o workflow **Publicar site** e seu monitor/smoke normal, sem disparar deploy adicional;
 2. verificar no painel Cloudflare que o build Git recebido tem como destino somente `wlf-ai-os-admin-preview`, branch `main` e o SHA do merge;
-3. confirmar o hostname `workers.dev` atribuído ao preview;
+3. confirmar o hostname `workers.dev` atribuído ao preview;\n4. conferir que o binding `DB` continua apontando para o D1 `wlf-ai-os-preview` e que o painel continua verde;
 4. confirmar a política Access efetiva antes de acessar ou compartilhar o hostname: somente o e-mail individual do proprietário, sem Bypass, Service Auth ou Allow amplo;
 5. testar a seção **Piloto isolado · R0**, o botão **Executar demonstração** e a fixture `WLF-DEMO-RADAR-001`.
 
-**Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, nem a política Access efetiva. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
+**Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, a variável de build D1, a configuração Deploy command, o binding efetivo ou a política Access. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
 
 O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, D1 remoto, filas ou ações externas.
 
