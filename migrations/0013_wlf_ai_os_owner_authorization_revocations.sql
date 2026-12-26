@@ -48,3 +48,10 @@ FOR EACH ROW WHEN EXISTS (
   SELECT 1 FROM wlf_ai_owner_authorization_revocations WHERE receipt_id=NEW.receipt_id
 )
 BEGIN SELECT RAISE(ABORT,'wlf_owner_authorization_receipt_revoked'); END;
+
+CREATE TRIGGER IF NOT EXISTS wlf_ai_owner_revocation_requires_unconsumed
+BEFORE INSERT ON wlf_ai_owner_authorization_revocations
+FOR EACH ROW WHEN EXISTS (
+  SELECT 1 FROM wlf_ai_owner_authorization_consumptions WHERE receipt_id=NEW.receipt_id
+)
+BEGIN SELECT RAISE(ABORT,'wlf_owner_authorization_receipt_already_consumed'); END;
