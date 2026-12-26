@@ -2,7 +2,7 @@
 
 - **Status:** Accepted for implementation in PR #352
 - **Date:** 2026-12-26
-- **Depends on:** ADR 0018, ADR 0019, ADR 0020 and ADR 0021
+- **Depends on:** ADR 0018, ADR 0019, ADR 0020, ADR 0021 and ADR 0022
 
 ## Context
 
