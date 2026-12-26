@@ -15,6 +15,7 @@ const ROUTINES = Object.freeze([
  * Deterministic internal scheduler. No timers, remote cron, queue or network:
  * an explicitly invoked tick runs only fixed synthetic fixtures.
  */
+/** @param {any} options @returns {any} */
 export function createInternalRoutineScheduler({
   env = {},
   executor,
