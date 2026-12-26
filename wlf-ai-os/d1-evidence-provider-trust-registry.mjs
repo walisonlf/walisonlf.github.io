@@ -145,6 +145,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       const active = await db.prepare(
         'SELECT key_version FROM wlf_ai_evidence_provider_keys WHERE provider_id = ? AND key_id = ? AND status = ?',
       ).bind(providerId, keyId, 'ACTIVE').first();
+      if (!active) return safeResult('BLOCKED', 'key_not_authorized');
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'ROTATE_PROVIDER_KEY', providerId,
         keyFingerprint: publicKeyHash, scope: { keyId, validFrom, validUntil }, fencingToken });
       if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
