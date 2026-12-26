@@ -40,7 +40,7 @@ Adotar um runtime de skills puramente declarativo e um executor sintético em me
 - `issuePrivateExecutorApproval` é módulo server-only; não existe rota HTTP pública para emitir nonce.
 - Exige tarefa já aprovada pelo fluxo de aprovação do proprietário, ação mapeada, risco R2/R3, ambiente preview, JWT Access verificado e carregador de payload exclusivamente server-side.
 - Hash vincula task, agente, ação, risco, referência, evidências e payload canônico.
-- Nonce é gerado no servidor, persistido somente como hash, TTL limitado e consumo único no trigger D1.
+- Nonce é gerado no servidor, persistido somente como hash, TTL limitado e consumo único no trigger D1. A migration 0018 registra a emissão em tabela append-only, no mesmo batch da criação do nonce.
 - O `createD1LeaseStorage.claimTask` existente aceita a reserva no mesmo batch D1 da tentativa/lease, audit event e lease event. Se nonce, fencing, quota ou auditoria falhar, a transação inteira reverte.
 - A emissão de nonce ainda não é chamada pelo Worker publicado; não há rota de nonce nem executor real. O endpoint deve ser adicionado somente após revisão de UI/Access e auditoria de emissão.
 
@@ -59,13 +59,13 @@ Para parar, definir qualquer uma das flags `*_KILL_SWITCH=true` ou remover a res
 
 - Não ligar D1 remoto, Queue, cron, MCP, conectores ou agentes reais.
 - Não executar R2/R3; nonce é preparação privada e não constitui autorização genérica.
-- O executor em memória não substitui D1 nem fornece concorrência distribuída.
+- O executor em memória não substitui D1 nem fornece concorrência distribuída. A integração local SQLite agora prova também o caminho R0: gate sandbox estrito, claim D1, reserva, fencing, preparação da skill, finish e liberação atômica da reserva; isso é teste local, não ativação do Worker.
 - Skills não concedem capabilities e não treinam pesos do modelo.
 - Não publicar o Worker nem alterar DNS, Access, site público ou produção.
 
 ## Próximos gates
 
-1. Registrar/auditar emissão de nonce no mesmo batch de D1 e confirmar UI privada para exibição única.
-2. Ligar apenas em preview isolado, com D1 descartável e smoke adversarial.
+1. Revisar a UI privada/rota interna para exibição única do nonce; a emissão e o evento append-only já são atômicos no D1.
+2. Ligar apenas em preview isolado, com D1 descartável e smoke adversarial, após passo manual no Cloudflare.
 3. Validar o fluxo completo com owner Access real em Cloudflare preview, sem handler sensível.
 4. Revisão independente antes de qualquer ativação R0/R1 persistente; R2/R3 continuam exigindo aprovação humana e ação separada.

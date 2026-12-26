@@ -201,3 +201,30 @@ export function createSyntheticR0Executor({
     },
   });
 }
+
+
+/**
+ * Test/sandbox-only authorization override for a local SQLite R0 harness.
+ * It is deliberately narrower than the production capability gate and grants
+ * no capability to any live agent or Worker.
+ */
+export function authorizeSyntheticR0D1Request(request) {
+  const allowed = request?.agentId === 'radar'
+    && request?.action === 'classify_public_item'
+    && request?.tool === 'classify_cached_public_item'
+    && request?.resource === 'ephemeral_classification_buffer'
+    && request?.operation === 'write'
+    && request?.risk === 'R0'
+    && request?.environment === 'preview'
+    && request?.paidSpendUsd === 0
+    && request?.externalRequests === 0
+    && request?.modelCalls === 0
+    && Number.isSafeInteger(request?.inputBytes)
+    && request.inputBytes >= 0 && request.inputBytes <= 8_192
+    && Number.isSafeInteger(request?.outputBytes)
+    && request.outputBytes >= 0 && request.outputBytes <= 16_384;
+  return Object.freeze({
+    allowed,
+    reason: allowed ? 'synthetic_r0_local_only' : 'synthetic_r0_scope_mismatch',
+  });
+}
