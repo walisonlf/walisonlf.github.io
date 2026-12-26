@@ -1,6 +1,6 @@
 # ADR 0015 — Guardas de ciclo de vida no D1
 
-- **Status:** Aceita; implementação nesta PR.
+- **Status:** Implementada e validada na PR #341 (merge `b7e88591898bbd7ac06d15595ba97f32a8ac2644`).
 - **Data:** 2026-12-25
 - **Escopo:** proteger transições de estado de tarefas no limite do banco antes da introdução de qualquer executor.
 
@@ -20,7 +20,7 @@ A migração `0004_wlf_ai_os_task_lifecycle_guard.sql` aplica três guardas no D
    - `READY → RUNNING`, com evento `EXECUTION.STARTED`, sem aprovação apenas para risco R0/R1 e com aprovação persistida para tarefas que a exigem;
    - `RUNNING → SUCCEEDED` ou `RUNNING → FAILED`, com o evento terminal correspondente.
 
-O adaptador de aprovação passa a gravar a linha imutável da decisão, anexar o evento de auditoria e só então mudar o estado, tudo no mesmo `D1.batch`. As guardas do banco verificam a sequência. Se qualquer etapa falhar, o batch é revertido.
+O adaptador de aprovação grava a linha imutável da decisão e anexa o evento no mesmo `D1.batch`. O trigger `AFTER INSERT` projeta automaticamente o estado; a guarda de atualização exige que a decisão e o evento já estejam persistidos. Se a projeção falhar, a inserção do evento e a decisão são revertidas junto com o batch.
 
 ## Limites deliberados
 
