@@ -1,21 +1,12 @@
 import { readFile, writeFile, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPathSafeRoot();
 const VERSIONED_CONFIG = 'wrangler.wlf-ai-os.preview.toml';
 const GENERATED_CONFIG = 'wrangler.wlf-ai-os.preview.generated.local.toml';
-const DATABASE_NAME = 'wlf-ai-os-preview';
-const DATABASE_BINDING = 'DB';
 const DATABASE_ID_ENV = 'WLF_PREVIEW_D1_DATABASE_ID';
-
-function fileURLToFilePath(url) {
-  return decodeURIComponent(new URL(url).pathname);
-}
-function fileURLToFilePathSafeRoot() {
-  return resolve(fileURLToFilePath(import.meta.url), '../..');
-}
 
 export function buildPreviewConfig(base, databaseId) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(databaseId ?? '')) {
