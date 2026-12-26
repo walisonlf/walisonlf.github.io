@@ -779,16 +779,17 @@ test('ledger D1 persiste grant, consome uma única vez e mantém a tarefa bloque
   const fixture = await prepareAuthorizationGrant(state);
   const storage = createD1HumanAuthorizationLedgerStorage(state.db, {
     ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    evidenceGateVerifier: async () => fixture.evidenceGate,
     clock: () => fixture.now,
   });
   const issued = await storage.issueGrant({
     grant: fixture.grant,
     expectedSubject: fixture.expectedSubject,
-    evidenceGate: fixture.evidenceGate,
     accessToken: fixture.ownerToken,
   });
   assert.equal(issued.status, 'HUMAN_AUTHORIZATION_PERSISTED');
-  assert.equal(issued.authorizationDecisionPersisted, true);
+  assert.equal('authorizationDecisionPersisted' in issued
+    && issued.authorizationDecisionPersisted, true);
   assert.equal(issued.executionPermitted, false);
   assert.equal(issued.requeueEligible, false);
   assert.equal(issued.sideEffects, false);
@@ -815,6 +816,7 @@ test('ledger D1 persiste grant, consome uma única vez e mantém a tarefa bloque
   const consumedAt = at(63_000);
   const consumed = await createD1HumanAuthorizationLedgerStorage(state.db, {
     ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    evidenceGateVerifier: async () => fixture.evidenceGate,
     clock: () => consumedAt,
   }).consumeGrant({
     grantId: fixture.grant.grantId,
@@ -829,6 +831,7 @@ test('ledger D1 persiste grant, consome uma única vez e mantém a tarefa bloque
 
   const replay = await createD1HumanAuthorizationLedgerStorage(state.db, {
     ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    evidenceGateVerifier: async () => fixture.evidenceGate,
     clock: () => at(64_000),
   }).consumeGrant({
     grantId: fixture.grant.grantId,
@@ -858,11 +861,11 @@ test('ledger D1 serializa consumo e revogação concorrentes em uma única trans
   const fixture = await prepareAuthorizationGrant(state);
   const issued = await createD1HumanAuthorizationLedgerStorage(state.db, {
     ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    evidenceGateVerifier: async () => fixture.evidenceGate,
     clock: () => fixture.now,
   }).issueGrant({
     grant: fixture.grant,
     expectedSubject: fixture.expectedSubject,
-    evidenceGate: fixture.evidenceGate,
     accessToken: fixture.ownerToken,
   });
   assert.equal(issued.status, 'HUMAN_AUTHORIZATION_PERSISTED');
@@ -871,6 +874,7 @@ test('ledger D1 serializa consumo e revogação concorrentes em uma única trans
   const terminalToken = await createTestOwnerAccessJwt({ now: terminalAt });
   const storage = createD1HumanAuthorizationLedgerStorage(state.db, {
     ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    evidenceGateVerifier: async () => fixture.evidenceGate,
     clock: () => terminalAt,
   });
   const results = await Promise.all([
