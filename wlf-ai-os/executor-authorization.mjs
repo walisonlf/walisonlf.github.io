@@ -144,7 +144,10 @@ export function authorizeExecutorRequest(request, context = {}) {
   return Object.freeze({ allowed: true, reason: 'authorized_no_execution_started', executionStarted: false });
 }
 
-/** Creates a fresh in-memory ledger for isolated local tests only. */
+/**
+ * Creates a fresh in-memory ledger for isolated local tests only.
+ * @returns {{calls: Array<{agentId: string, at: number}>, taskCalls: Record<string, number>, startedAtByTask: Record<string, number>, activeByAgent: Record<string, number>, usedApprovalNonces: Set<string>}}
+ */
 export function createExecutorQuotaLedger() {
   return {
     calls: [],
