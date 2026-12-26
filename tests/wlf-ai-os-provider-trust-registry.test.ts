@@ -164,8 +164,10 @@ test('registro fixa fingerprint pública, versão inicial e eventos append-only'
   assert.equal(snapshot.providers[0].status, 'ACTIVE');
   assert.equal(snapshot.keys[0].status, 'ACTIVE');
   assert.equal(snapshot.keys[0].public_key_hash, result.publicKeyHash);
-  assert.equal(snapshot.head.version, 2);
-  assert.deepEqual(snapshot.events.map((item: any) => item.event_type), ['PROVIDER_REGISTERED', 'KEY_PINNED']);
+  assert.equal(snapshot.head.version, 4);
+  assert.deepEqual(snapshot.events.map((item: any) => item.event_type), [
+    'OWNER_AUTHORIZATION_RECEIPT_ISSUED','OWNER_AUTHORIZATION_RECEIPT_CONSUMED','PROVIDER_REGISTERED','KEY_PINNED',
+  ]);
   assert.throws(() => state.sqlite.prepare('UPDATE wlf_ai_evidence_registry_events SET reason_code = ?').run('tamper'));
   assert.throws(() => state.sqlite.prepare('DELETE FROM wlf_ai_evidence_registry_events').run());
 });
