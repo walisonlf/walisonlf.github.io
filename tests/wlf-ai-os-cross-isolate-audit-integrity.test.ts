@@ -59,8 +59,8 @@ function fixture() {
   const coordinators = connections.map(({ db }) => createD1AuditTransactionCoordinator(db, {
     cryptoApi: webcrypto,
     clock: NOW,
-    maxConflicts: 16,
-    sleep: async () => {},
+    maxConflicts: 32,
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, Math.min(ms, 5))),
   }));
   return {
     directory, filename, connections, coordinators,
@@ -116,6 +116,13 @@ test('replay cross-isolate mantém a primeira decisão e audita a tentativa conc
   const state = fixture();
   const providerId = 'fixture-provider';
   const evidenceId = '21111111-1111-4111-8111-000000000001';
+  const setupNow = NOW().toISOString();
+  state.connections[0].sqlite.exec(
+    "INSERT INTO wlf_ai_evidence_providers(provider_id, status, created_at, updated_at) VALUES ('fixture-provider', 'ACTIVE', '" + setupNow + "', '" + setupNow + "')",
+  );
+  state.connections[0].sqlite.prepare(
+    'INSERT INTO wlf_ai_evidence_provider_keys(provider_id, key_id, key_version, algorithm, public_key_pem, public_key_hash, status, valid_from, valid_until, created_at, revoked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)',
+  ).run(providerId, 'key-a', 1, 'Ed25519', '-----BEGIN PUBLIC KEY-----\\nPUBLIC\\n-----END PUBLIC KEY-----', HASH, 'ACTIVE', '2026-12-26T13:00:00.000Z', '2026-12-26T15:00:00.000Z', setupNow);
   const insertAccepted = state.connections[0].db.prepare(
     'INSERT INTO wlf_ai_evidence_replay_ledger(provider_id, evidence_id, key_id, key_version, evidence_hash, task_id, attempt_id, fencing_token, decision, status, reason_code, first_seen_at) ' +
     'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
