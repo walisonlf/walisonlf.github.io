@@ -5,7 +5,7 @@
 O Worker isolado `wlf-ai-os-admin-preview` contém duas rotinas internas determinísticas:
 
 - **R0 — integridade do preview:** confere o ledger de migrations, as tabelas obrigatórias e a integridade da cadeia WLF-AUDIT do D1.
-- **R1 — revisão do ciclo de vida:** reconstrói os estados auditados das tarefas e grava somente contagens agregadas por estado, quantidade de tarefas em revisão e quantidade de execuções observadas.
+- **R1 — revisão do ciclo de vida:** depois do R0 validar a cadeia WLF-AUDIT, consulta somente agregados SQL da tabela de tarefas e grava contagens por risco/estado, aprovações pendentes e itens com recuperação em revisão. Nenhuma linha individual é retornada ou armazenada no resumo.
 
 As rotinas não leem prompts nem payloads de clientes, não coletam dados externos, não chamam modelos, não usam Queue, não publicam, não enviam mensagens, não movimentam dinheiro, não alteram cadastros, não emitem documentos e não alteram credenciais. R2/R3 não possuem handler nesse executor. Agentes não aprovam ações.
 
