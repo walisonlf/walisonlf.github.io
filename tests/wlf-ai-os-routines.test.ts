@@ -33,3 +33,17 @@ test('preview routine feature flags do not override an active kill switch', asyn
   assert.equal(config.externalRequests, 0);
   assert.equal(config.paidSpendUsd, 0);
 });
+
+test('enabled preview routines still fail closed without the bound D1 database', async () => {
+  const result = await runPreviewRoutines({
+    env: {
+      WLF_AI_OS_ROUTINES_ENABLED: 'true',
+      WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED: 'true',
+      WLF_AI_OS_ROUTINES_KILL_SWITCH: 'false',
+    },
+    db: null,
+  });
+  assert.equal(result.state, 'UNAVAILABLE');
+  assert.equal(result.reason, 'preview_d1_binding_missing');
+  assert.equal(result.executionStarted, false);
+});
