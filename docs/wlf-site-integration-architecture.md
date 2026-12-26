@@ -9,9 +9,11 @@
 - `/gestao-wlf/` é uma página informativa estática, sem autenticação.
 - O Worker do Assistente Fiscal é independente do Worker administrativo.
 - O WLF AI OS Admin Worker já tem interface privada de leitura, identidade server-side por Cloudflare Access, allowlist `WLF_OWNER_EMAIL`, políticas e registro de nove agentes lógicos. Os agentes aparecem como registrados, mas não estão executando tarefas.
-- O PR #315 permanece draft e mergeável; o CI integral passou em 25/12/2026. Não houve merge, deploy, criação de D1 remoto ou alteração do DNS.
+- Estado do repositório atualizado em 26/12/2026: `main` em `acffb58833c5a80c9a83f91c951e1ce468d9d930`; PRs abertas: zero. O painel publicado é a Central de Operações. O proprietário confirmou, em sessão autenticada, nove agentes registrados, fila/D1 não conectados e ações externas desativadas. Também confirmou a política Cloudflare Access restrita ao proprietário, sem bypass, com bloqueio de acesso anônimo e de identidade forjada por header. Essa confirmação operacional é fornecida pelo proprietário; não equivale a uma inspeção independente da conta Cloudflare por esta integração.
 
 ## Arquitetura
+
+O estado operacional atual e os critérios de continuidade estão registrados em [`wlf-ai-os-operational-baseline.md`](./wlf-ai-os-operational-baseline.md). Esse documento prevalece sobre instruções históricas de primeiro deploy quando houver divergência.
 
 ### Site público
 O site principal continua estático e público. Pode exibir notícias aprovadas, ferramentas públicas, conteúdo institucional e métricas agregadas. Não deve conter tarefas administrativas, sessões, auditoria privada, referências internas, credenciais ou dados de clientes.
