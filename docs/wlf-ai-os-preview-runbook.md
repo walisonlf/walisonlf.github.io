@@ -4,7 +4,7 @@
 
 ## Objetivo e escopo
 
-Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` aponta exclusivamente para o D1 de preview `wlf-ai-os-preview`; as migrations 0001–0018 são gerenciadas separadamente. Isso não autoriza uso de dados reais nem ações externas.
+Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` aponta exclusivamente para o D1 de preview `wlf-ai-os-preview`; as migrations 0001–0018 foram aplicadas no D1 de preview (18/18, conforme confirmação operacional do proprietário). Isso não autoriza uso de dados reais nem ações externas.
 
 O preview não pode:
 - alterar o site Astro/GitHub Pages;
@@ -177,7 +177,7 @@ Não apagar a zona DNS, não trocar nameservers e não remover políticas de Acc
 
 O build Git do Worker administrativo de preview está conectado ao repositório. Antes de qualquer commit/merge que acione o build, o proprietário deve confirmar no painel que o Deploy command usa `npm run wlf-ai-os:preview:deploy:build` e que `WLF_PREVIEW_D1_DATABASE_ID` está configurada com o UUID do banco já vinculado. O repositório não consegue comprovar essas configurações autenticadas. Não fazer merge enquanto isso não estiver confirmado, pois o comando antigo com o TOML versionado sem D1 poderia remover o binding.
 
-**Escopo do commit-gatilho:** esta atualização documental não altera código do site, Worker, configuração Wrangler, rotas, DNS, secrets, D1, fila, agentes ou modelos. O efeito colateral autorizado é o push/merge na `main`, que também aciona o workflow normal de GitHub Pages definido em `.github/workflows/deploy.yml`.
+**Escopo do commit-gatilho:** esta PR acrescenta o wrapper de deploy com configuração temporária, testes e documentação. Não altera o runtime do Worker, o conteúdo do D1, Access, secrets, DNS, rotas, fila, agentes ou modelos. O merge na `main` também aciona GitHub Pages e o Workers Builds conectado; por isso, o Deploy command e a variável D1 devem ser conferidos antes do merge.
 
 Antes do merge:
 - confirmar CI verde no SHA exato do PR;
