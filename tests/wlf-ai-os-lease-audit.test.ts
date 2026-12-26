@@ -65,8 +65,7 @@ function createDb() {
     first: async () => sqlite.prepare(sql).get(...(values as never[])) ?? null,
     all: async () => ({ results: sqlite.prepare(sql).all(...(values as never[])) }),
     run: async () => {
-      if (/^\s*(SELECT|WITH|PRAGMA)\b/i.
-if (/^\\s*(SELECT|WITH|PRAGMA)\\b/i.test(sql)) {
+      if (/^\s*(SELECT|WITH|PRAGMA)\b/i.test(sql)) {
         return { success: true, results: sqlite.prepare(sql).all(...(values as never[])) };
       }
       const info = sqlite.prepare(sql).run(...(values as never[]));
@@ -138,7 +137,7 @@ async function readState(sqlite: DatabaseSync, taskId: string): Promise<{
 // Production/default storage always uses authorizeExecutorRequest.
 const allowSyntheticExecution = (): { allowed: true; reason: string; executionStarted: false } => ({
   allowed: true,
-  reason: 'synthetic_test_only',
+  reason: 'authorized_no_execution_started',
   executionStarted: false,
 });
 
