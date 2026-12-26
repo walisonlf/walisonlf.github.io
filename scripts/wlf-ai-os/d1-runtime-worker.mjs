@@ -1,5 +1,15 @@
 import { createD1ApprovalStorage } from '../../wlf-ai-os/d1-approval-storage.mjs';
 import { createD1LeaseStorage } from '../../wlf-ai-os/d1-lease-storage.mjs';
+import { createD1OwnerRecoveryStorage } from '../../wlf-ai-os/d1-owner-recovery-storage.mjs';
+import { createD1OwnerEffectReconciliationStorage } from '../../wlf-ai-os/d1-owner-effect-reconciliation-storage.mjs';
+import { createD1IndependentEffectReviewStorage } from '../../wlf-ai-os/d1-independent-effect-review-storage.mjs';
+import { inspectD1RecoveryReviewDossier } from '../../wlf-ai-os/d1-recovery-review-reader.mjs';
+import {
+  TEST_OWNER_ACCESS_CONFIG,
+  TEST_REVIEWER_ACCESS_CONFIG,
+  createTestOwnerAccessJwt,
+  createTestReviewerAccessJwt,
+} from './access-jwt-fixture.mjs';
 import { createD1QueueStorage } from '../../wlf-ai-os/d1-queue-storage.mjs';
 import { enqueueTask } from '../../wlf-ai-os/queue.mjs';
 import { inspectD1AuditSnapshot } from '../../wlf-ai-os/d1-audit-reader.mjs';
@@ -50,10 +60,11 @@ async function runLeaseIntegrationSmoke(env) {
   });
   if (!reviewClaim.claimed) throw new Error('lease_smoke_review_claim_failed');
 
+  const reviewEffectKey = 'runtime-effect-ambiguous-0001';
   const reviewEffect = await leases.reserveEffect({
     attemptId: reviewClaim.attemptId,
     fencingToken: reviewClaim.fencingToken,
-    effectKey: 'runtime-effect-ambiguous-0001',
+    effectKey: reviewEffectKey,
     now: new Date(now + 4_000),
   });
   if (!reviewEffect.reserved) throw new Error('lease_smoke_review_effect_reservation_failed');
@@ -83,6 +94,189 @@ async function runLeaseIntegrationSmoke(env) {
   });
   if (abandonedReclaim.claimed || reviewReclaim.claimed) {
     throw new Error('lease_smoke_recovery_must_not_requeue');
+  }
+
+  const ownerRecovery = createD1OwnerRecoveryStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 9_002),
+  });
+  const ownerToken = await createTestOwnerAccessJwt({ now: new Date(now + 9_002) });
+  const ownerRequeue = await ownerRecovery.requeueTask({
+    taskId: abandonedTaskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: ownerToken,
+  });
+  if (!ownerRequeue.requeued
+    || ownerRequeue.priorFencingToken !== 1
+    || ownerRequeue.nextFencingToken !== 2) {
+    throw new Error('lease_smoke_owner_requeue_failed');
+  }
+
+  const requeuedClaim = await leases.claimTask({
+    taskId: abandonedTaskId, leaseMs: 5_000, now: new Date(now + 10_000),
+  });
+  if (!requeuedClaim.claimed || requeuedClaim.fencingToken !== 2) {
+    throw new Error('lease_smoke_fencing_token_was_not_advanced');
+  }
+
+  const nonOwnerToken = await createTestOwnerAccessJwt({
+    now: new Date(now + 10_001), email: 'not-owner@example.test',
+  });
+  const nonOwnerDecision = await createD1OwnerRecoveryStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 10_001),
+  }).requeueTask({
+    taskId: reviewTaskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: nonOwnerToken,
+  });
+  if (nonOwnerDecision.requeued
+    || nonOwnerDecision.reason !== 'owner_access_identity_invalid') {
+    throw new Error('lease_smoke_non_owner_identity_was_accepted');
+  }
+
+  const ambiguousRequeue = await createD1OwnerRecoveryStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 10_002),
+  }).requeueTask({
+    taskId: reviewTaskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: ownerToken,
+  });
+  if (ambiguousRequeue.requeued
+    || ambiguousRequeue.reason !== 'recovery_review_required') {
+    throw new Error('lease_smoke_ambiguous_effect_was_requeued');
+  }
+
+  const reviewHeadBefore = await env.DB.prepare(
+    'SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1'
+  ).first();
+  const reviewDossier = await inspectD1RecoveryReviewDossier(env.DB, {
+    taskId: reviewTaskId,
+  });
+  const reviewHeadAfter = await env.DB.prepare(
+    'SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1'
+  ).first();
+  if (!reviewDossier.valid
+    || reviewDossier.status !== 'valid'
+    || !reviewDossier.blocked
+    || !reviewDossier.manualReviewRequired
+    || !reviewDossier.historyConsistent
+    || reviewDossier.effectCounts?.total !== 1
+    || reviewDossier.effectCounts?.reserved !== 1
+    || reviewDossier.latestAttempt?.recoveryClassification !== 'review_effects_present'
+    || JSON.stringify(reviewDossier).includes('runtime-effect-ambiguous-0001')
+    || reviewHeadBefore?.head_hash !== reviewHeadAfter?.head_hash
+    || reviewHeadBefore?.version !== reviewHeadAfter?.version) {
+    throw new Error('lease_smoke_review_dossier_invalid_or_mutating');
+  }
+
+  const reconciliation = await createD1OwnerEffectReconciliationStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 10_003),
+  }).recordReconciliation({
+    taskId: reviewTaskId,
+    attemptId: reviewClaim.attemptId,
+    effectKey: reviewEffectKey,
+    decision: 'UNRESOLVED',
+    evidenceHash: 'a'.repeat(64),
+    evidenceKind: 'MANUAL_REVIEW',
+    accessToken: ownerToken,
+  });
+  if (!reconciliation.recorded
+    || reconciliation.reconciliationNo !== 1
+    || reconciliation.state !== 'BLOCKED'
+    || reconciliation.recoveryStatus !== 'REVIEW_REQUIRED'
+    || reconciliation.requeueAuthorized
+    || reconciliation.executionStarted
+    || reconciliation.sideEffects) {
+    throw new Error('lease_smoke_owner_effect_reconciliation_failed');
+  }
+  const taskAfterReconciliation = await env.DB.prepare(
+    'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?'
+  ).bind(reviewTaskId).first();
+  const effectAfterReconciliation = await env.DB.prepare(
+    'SELECT state, resolved_at FROM wlf_ai_effect_ledger WHERE effect_key = ?'
+  ).bind(reviewEffectKey).first();
+  if (taskAfterReconciliation?.state !== 'BLOCKED'
+    || taskAfterReconciliation?.recovery_status !== 'REVIEW_REQUIRED'
+    || effectAfterReconciliation?.state !== 'RESERVED'
+    || effectAfterReconciliation?.resolved_at !== null) {
+    throw new Error('lease_smoke_owner_reconciliation_mutated_operational_state');
+  }
+  const ownerEvent = await env.DB.prepare(
+    'SELECT event_id, record_hash FROM wlf_ai_audit_events_v13 ' +
+    'WHERE task_id = ? AND attempt_id = ? AND effect_key = ? ORDER BY reconciliation_no DESC LIMIT 1'
+  ).bind(reviewTaskId, reviewClaim.attemptId, reviewEffectKey).first();
+  if (!ownerEvent?.event_id || !ownerEvent?.record_hash) {
+    throw new Error('lease_smoke_owner_attestation_target_missing');
+  }
+  const reviewerToken = await createTestReviewerAccessJwt({
+    now: new Date(now + 10_004),
+  });
+  const independentReview = await createD1IndependentEffectReviewStorage(env.DB, {
+    reviewerAccess: TEST_REVIEWER_ACCESS_CONFIG,
+    clock: () => new Date(now + 10_004),
+  }).reviewEffect({
+    taskId: reviewTaskId,
+    attemptId: reviewClaim.attemptId,
+    effectKey: reviewEffectKey,
+    targetEventId: ownerEvent.event_id,
+    targetRecordHash: ownerEvent.record_hash,
+    decision: 'CONFIRMED',
+    evidenceHash: 'b'.repeat(64),
+    evidenceKind: 'INTERNAL_TRACE',
+    accessToken: reviewerToken,
+  });
+  if (!independentReview.recorded
+    || independentReview.decision !== 'CONFIRMED'
+    || !independentReview.reviewerIsIndependent
+    || independentReview.requeueAuthorized
+    || independentReview.executionStarted
+    || independentReview.sideEffects) {
+    throw new Error('lease_smoke_independent_reviewer_attestation_failed');
+  }
+  const taskAfterIndependentReview = await env.DB.prepare(
+    'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?'
+  ).bind(reviewTaskId).first();
+  const effectAfterIndependentReview = await env.DB.prepare(
+    'SELECT state, resolved_at FROM wlf_ai_effect_ledger WHERE effect_key = ?'
+  ).bind(reviewEffectKey).first();
+  if (taskAfterIndependentReview?.state !== 'BLOCKED'
+    || taskAfterIndependentReview?.recovery_status !== 'REVIEW_REQUIRED'
+    || effectAfterIndependentReview?.state !== 'RESERVED'
+    || effectAfterIndependentReview?.resolved_at !== null) {
+    throw new Error('lease_smoke_independent_review_mutated_operational_state');
+  }
+  const requeueAfterReconciliation = await createD1OwnerRecoveryStorage(env.DB, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    clock: () => new Date(now + 10_005),
+  }).requeueTask({
+    taskId: reviewTaskId,
+    decision: 'APPROVE_REQUEUE',
+    accessToken: ownerToken,
+  });
+  if (requeueAfterReconciliation.requeued
+    || requeueAfterReconciliation.reason !== 'recovery_review_required') {
+    throw new Error('lease_smoke_reconciliation_unblocked_ambiguous_effect');
+  }
+  const reconciledDossier = await inspectD1RecoveryReviewDossier(env.DB, {
+    taskId: reviewTaskId,
+  });
+  if (!reconciledDossier.valid
+    || reconciledDossier.audit?.reconciliationCount !== 1
+    || reconciledDossier.audit?.independentReviewCount !== 1
+    || reconciledDossier.audit?.independentReviews?.[0]?.decision !== 'CONFIRMED'
+    || reconciledDossier.audit?.reconciliations?.[0]?.decision !== 'UNRESOLVED'
+    || reconciledDossier.audit?.reconciliations?.[0]?.reconciliationNo !== 1
+    || reconciledDossier.effectReconciliation?.status !== 'OWNER_REVIEW_UNRESOLVED'
+    || reconciledDossier.effectReconciliation?.unresolvedCount !== 1
+    || reconciledDossier.effectReconciliation?.requeueEligible !== false
+    || reconciledDossier.effectReconciliation?.blocked !== true
+    || reconciledDossier.effectIndependentReview?.status !== 'INDEPENDENT_REVIEW_CONFIRMED_OWNER_ATTESTATIONS_ONLY'
+    || reconciledDossier.effectIndependentReview?.requeueEligible !== false
+    || reconciledDossier.effectIndependentReview?.blocked !== true) {
+    throw new Error('lease_smoke_reconciliation_or_independent_review_gate_invalid');
   }
 
   const heartbeat = await leases.heartbeat({
@@ -126,7 +320,7 @@ async function runLeaseIntegrationSmoke(env) {
   const taskById = new Map(tasks.map((task) => [task.task_id, task]));
   const expected = [
     [successTaskId, 'SUCCEEDED', 'NONE'],
-    [abandonedTaskId, 'BLOCKED', 'RECOVERABLE_NO_EFFECTS'],
+    [abandonedTaskId, 'RUNNING', 'NONE'],
     [reviewTaskId, 'BLOCKED', 'REVIEW_REQUIRED'],
   ];
   for (const [taskId, state, recoveryStatus] of expected) {
@@ -143,11 +337,27 @@ async function runLeaseIntegrationSmoke(env) {
     "WHERE lease.task_id IN (?, ?, ?) ORDER BY lease.rowid"
   ).bind(successTaskId, abandonedTaskId, reviewTaskId).all();
   const mirrors = mirrorResult.results ?? [];
-  if (mirrors.length !== 10 || mirrors.some((row) =>
+  if (mirrors.length !== 11 || mirrors.some((row) =>
     row.protocol !== 'WLF-AUDIT/1.1'
     || row.audit_record_hash !== row.record_hash
     || typeof row.audit_event_id !== 'string')) {
     throw new Error('lease_smoke_audit_mirror_mismatch');
+  }
+
+  const ownerAudit = await env.DB.prepare(
+    "SELECT protocol, event, actor, decision, attempt_id, fencing_token, next_fencing_token, " +
+    "owner_principal_hash, effect_count FROM wlf_ai_audit_events_v12 WHERE task_id = ?"
+  ).bind(abandonedTaskId).first();
+  if (!ownerAudit
+    || ownerAudit.protocol !== 'WLF-AUDIT/1.2'
+    || ownerAudit.event !== 'EXECUTION.OWNER_REQUEUE_APPROVED'
+    || ownerAudit.actor !== 'owner'
+    || ownerAudit.decision !== 'REQUEUE_APPROVED'
+    || ownerAudit.fencing_token !== 1
+    || ownerAudit.next_fencing_token !== 2
+    || ownerAudit.effect_count !== 0
+    || !/^[a-f0-9]{64}$/i.test(ownerAudit.owner_principal_hash)) {
+    throw new Error('lease_smoke_owner_audit_record_invalid');
   }
 
   const audit = await inspectD1AuditSnapshot(env.DB);
@@ -176,11 +386,42 @@ async function runLeaseIntegrationSmoke(env) {
     completed: { state: taskById.get(successTaskId).state, heartbeat: heartbeat.renewed, effectCommitted: resolvedSuccess.resolved },
     recovery: {
       abandoned: abandonedAttempt.state,
-      abandonedTaskState: taskById.get(abandonedTaskId).state,
-      abandonedReclaimBlocked: abandonedReclaim.claimed === false,
+      abandonedTaskStateAfterOwnerRequeue: taskById.get(abandonedTaskId).state,
+      abandonedReclaimBlockedBeforeOwnerDecision: abandonedReclaim.claimed === false,
+      ownerRequeueApproved: ownerRequeue.requeued,
+      priorFencingToken: ownerRequeue.priorFencingToken,
+      nextFencingToken: ownerRequeue.nextFencingToken,
+      newClaimFencingToken: requeuedClaim.fencingToken,
+      ownerAuditProtocol: ownerAudit.protocol,
       reviewRequired: reviewAttempt.state,
       reviewTaskState: taskById.get(reviewTaskId).state,
       reviewReclaimBlocked: reviewReclaim.claimed === false,
+      reviewRequeueBlocked: ambiguousRequeue.requeued === false,
+      nonOwnerDenied: nonOwnerDecision.requeued === false,
+      reviewDossierValid: reviewDossier.valid,
+      reviewDossierBlocked: reviewDossier.blocked,
+      reviewDossierManualReviewRequired: reviewDossier.manualReviewRequired,
+      reviewDossierEffectCount: reviewDossier.effectCounts.total,
+      reviewDossierReadOnly: reviewHeadBefore?.head_hash === reviewHeadAfter?.head_hash
+        && reviewHeadBefore?.version === reviewHeadAfter?.version,
+      ownerEffectReconciliationRecorded: reconciliation.recorded,
+      reconciliationDecision: reconciliation.decision,
+      reconciliationNo: reconciliation.reconciliationNo,
+      reviewStillBlockedAfterReconciliation: taskAfterReconciliation?.state === 'BLOCKED'
+        && taskAfterReconciliation?.recovery_status === 'REVIEW_REQUIRED',
+      requeueStillBlockedAfterReconciliation: requeueAfterReconciliation.requeued === false,
+      reviewDossierReconciliationCount: reconciledDossier.audit.reconciliationCount,
+      recoveryReadinessStatus: reconciledDossier.effectReconciliation.status,
+      recoveryReadinessRequeueEligible: reconciledDossier.effectReconciliation.requeueEligible,
+      recoveryReadinessBlocked: reconciledDossier.effectReconciliation.blocked,
+      independentEffectReviewRecorded: independentReview.recorded,
+      independentEffectReviewDecision: independentReview.decision,
+      independentEffectReviewStillBlocked: taskAfterIndependentReview?.state === 'BLOCKED'
+        && taskAfterIndependentReview?.recovery_status === 'REVIEW_REQUIRED',
+      reviewDossierIndependentReviewCount: reconciledDossier.audit.independentReviewCount,
+      independentReviewReadinessStatus: reconciledDossier.effectIndependentReview.status,
+      independentReviewRequeueEligible: reconciledDossier.effectIndependentReview.requeueEligible,
+      independentReviewBlocked: reconciledDossier.effectIndependentReview.blocked,
     },
     runtime: { valid: runtime.valid, taskCount: runtime.taskCount },
     executionStarted: false,

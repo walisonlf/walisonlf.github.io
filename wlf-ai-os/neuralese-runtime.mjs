@@ -30,6 +30,9 @@ const EVENT_ACTORS = Object.freeze({
   'EXECUTION.REVIEW_REQUIRED': Object.freeze(['system']),
   'EXECUTION.SUCCEEDED': Object.freeze(['system']),
   'EXECUTION.FAILED': Object.freeze(['system']),
+  'EXECUTION.OWNER_REQUEUE_APPROVED': Object.freeze(['owner']),
+  'EFFECT.OWNER_RECONCILED': Object.freeze(['owner']),
+  'EFFECT.INDEPENDENTLY_REVIEWED': Object.freeze(['reviewer']),
   'AUDIT.ALERT': Object.freeze(['audit', 'system']),
 });
 
@@ -41,6 +44,7 @@ const TRANSITIONS = Object.freeze({
   'EXECUTION.FAILED': Object.freeze({ from: 'RUNNING', to: 'FAILED' }),
   'EXECUTION.ABANDONED': Object.freeze({ from: 'RUNNING', to: 'BLOCKED' }),
   'EXECUTION.REVIEW_REQUIRED': Object.freeze({ from: 'RUNNING', to: 'BLOCKED' }),
+  'EXECUTION.OWNER_REQUEUE_APPROVED': Object.freeze({ from: 'BLOCKED', to: 'READY' }),
 });
 
 function invalid(errors) {
@@ -97,6 +101,14 @@ function applyRecord(task, record) {
     task.reviewRequired = true;
     task.state = 'REVIEW_REQUIRED';
     task.recoveryStatus = 'REVIEW_REQUIRED';
+  } else if (record.event === 'EFFECT.OWNER_RECONCILED') {
+    if (task.state !== 'BLOCKED' || task.recoveryStatus !== 'REVIEW_REQUIRED' || !task.reviewRequired) {
+      return 'owner_effect_reconciliation_without_review_task';
+    }
+  } else if (record.event === 'EFFECT.INDEPENDENTLY_REVIEWED') {
+    if (task.state !== 'BLOCKED' || task.recoveryStatus !== 'REVIEW_REQUIRED' || !task.reviewRequired) {
+      return 'independent_effect_review_without_review_task';
+    }
   } else {
     const transition = Object.prototype.hasOwnProperty.call(TRANSITIONS, record.event)
       ? TRANSITIONS[record.event]
@@ -128,6 +140,14 @@ function applyRecord(task, record) {
       task.reviewRequired = true;
       task.execution.status = 'review_required';
       task.execution.endedAt = record.occurredAt;
+    }
+    if (record.event === 'EXECUTION.OWNER_REQUEUE_APPROVED') {
+      if (task.recoveryStatus !== 'RECOVERABLE_NO_EFFECTS' || task.reviewRequired) {
+        return 'owner_requeue_without_recoverable_task';
+      }
+      task.recoveryStatus = 'NONE';
+      task.reviewRequired = false;
+      task.execution.status = 'requeued';
     }
   }
 

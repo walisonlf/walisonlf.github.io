@@ -312,7 +312,7 @@ try {
   assert.equal(leaseFlow.body.taskCount, 3);
   assert.equal(leaseFlow.body.audit.valid, true);
   assert.equal(leaseFlow.body.audit.headHashMatches, true);
-  assert.equal(leaseFlow.body.audit.leaseMirrorRecords, 10);
+  assert.equal(leaseFlow.body.audit.leaseMirrorRecords, 11);
   assert.equal(leaseFlow.body.audit.allLeaseMirrorsLinked, true);
   assert.deepEqual(leaseFlow.body.completed, {
     state: 'SUCCEEDED',
@@ -321,16 +321,44 @@ try {
   });
   assert.deepEqual(leaseFlow.body.recovery, {
     abandoned: 'ABANDONED',
-    abandonedTaskState: 'BLOCKED',
-    abandonedReclaimBlocked: true,
+    abandonedTaskStateAfterOwnerRequeue: 'RUNNING',
+    abandonedReclaimBlockedBeforeOwnerDecision: true,
+    ownerRequeueApproved: true,
+    priorFencingToken: 1,
+    nextFencingToken: 2,
+    newClaimFencingToken: 2,
+    ownerAuditProtocol: 'WLF-AUDIT/1.2',
     reviewRequired: 'REVIEW_REQUIRED',
     reviewTaskState: 'BLOCKED',
     reviewReclaimBlocked: true,
+    reviewRequeueBlocked: true,
+    nonOwnerDenied: true,
+    reviewDossierValid: true,
+    reviewDossierBlocked: true,
+    reviewDossierManualReviewRequired: true,
+    reviewDossierEffectCount: 1,
+    reviewDossierReadOnly: true,
+    ownerEffectReconciliationRecorded: true,
+    reconciliationDecision: 'UNRESOLVED',
+    reconciliationNo: 1,
+    reviewStillBlockedAfterReconciliation: true,
+    requeueStillBlockedAfterReconciliation: true,
+    reviewDossierReconciliationCount: 1,
+    recoveryReadinessStatus: 'OWNER_REVIEW_UNRESOLVED',
+    recoveryReadinessRequeueEligible: false,
+    recoveryReadinessBlocked: true,
+    independentEffectReviewRecorded: true,
+    independentEffectReviewDecision: 'CONFIRMED',
+    independentEffectReviewStillBlocked: true,
+    reviewDossierIndependentReviewCount: 1,
+    independentReviewReadinessStatus: 'INDEPENDENT_REVIEW_CONFIRMED_OWNER_ATTESTATIONS_ONLY',
+    independentReviewRequeueEligible: false,
+    independentReviewBlocked: true,
   });
   assert.equal(leaseFlow.body.runtime.valid, true);
   assert.equal(leaseFlow.body.runtime.taskCount, 8);
   assert.equal(leaseFlow.body.executionStarted, false);
-  console.log('WLF AI OS D1 runtime lease smoke: audited completion, abandoned recovery, ambiguous-effect review, canonical task projection and re-claim blocking passed.');
+  console.log('WLF AI OS D1 runtime lease smoke: owner Access identity, distinct reviewer Access identity, append-only WLF-AUDIT/1.4, D1-backed double-control review, persistent ambiguous-effect block, denied requeue and no execution side effect passed.');
 
     console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 and MCP v2 intake, persistent idempotency, immutable task metadata, owner approval/rejection, cryptographic audit verification and read-only task reconstruction passed.');
 } catch (error) {
