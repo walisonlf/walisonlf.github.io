@@ -1,4 +1,3 @@
-import { inspectD1NeuraleseRuntime } from './d1-neuralese-runtime.mjs';
 import { inspectPreviewD1 } from './preview-d1-diagnostics.mjs';
 
 const HOUR_MS = 3_600_000;
@@ -22,7 +21,7 @@ export function inspectRoutineExecutionConfig(env = {}) {
     enabled,
     featureEnabled: env.WLF_AI_OS_ROUTINES_ENABLED === 'true',
     executorEnabled: env.WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED === 'true',
-    killSwitch: env.WLF_AI_OS_ROUTINES_KILL_SWITCH === 'true' ? 'ON' : 'OFF',
+    killSwitch: env.WLF_AI_OS_ROUTINES_KILL_SWITCH === 'true' ? 'ON' : env.WLF_AI_OS_ROUTINES_KILL_SWITCH === 'false' ? 'OFF' : 'UNCONFIGURED',
     schedule: '0 * * * *',
     environment: 'preview',
     risks: Object.freeze(['R0', 'R1']),
@@ -88,7 +87,7 @@ async function appendLedgerRun(db, input, cryptoApi) {
   return Object.freeze({ runId: input.runId, routineId: input.routineId, risk: input.risk, status: input.status, recordHash });
 }
 
-async function executeRoutine(db, routine, now, slotKey, cryptoApi) {
+async function executeRoutine(db, routine, now, slotKey, cryptoApi, clock) {
   const startedAtMs = now;
   let status = 'COMPLETED';
   let summary;
@@ -107,7 +106,7 @@ async function executeRoutine(db, routine, now, slotKey, cryptoApi) {
     if (probe.state !== 'connected_audited' || probe.auditValid !== true) status = 'FAILED';
   } else {
     const result = await db.prepare(
-      'SELECT risk, state, approval_status, recovery_status, COUNT(*) AS task_count FROM wlf_ai_tasks GROUP BY risk, state, approval_status, recovery_status ORDER BY risk, state, approval_status, recovery_status',
+      'SELECT risk, state, approval_status, COALESCE(recovery_status, \'NONE\') AS recovery_status, COUNT(*) AS task_count FROM wlf_ai_tasks GROUP BY risk, state, approval_status, COALESCE(recovery_status, \'NONE\') ORDER BY risk, state, approval_status, recovery_status',
     ).all();
     const risks = new Set(['R0', 'R1', 'R2', 'R3']);
     const states = new Set(['READY', 'WAITING_APPROVAL', 'RUNNING', 'SUCCEEDED', 'FAILED', 'BLOCKED']);
@@ -155,7 +154,7 @@ async function executeRoutine(db, routine, now, slotKey, cryptoApi) {
     }
   }
 
-  const completedAtMs = Date.now();
+  const completedAtMs = clock();
   const record = await appendLedgerRun(db, {
     runId: cryptoApi.randomUUID(),
     routineId: routine.id,
@@ -223,7 +222,7 @@ export async function runPreviewRoutines({ env = {}, db = env?.DB, clock = () =>
       ).bind(now - HOUR_MS, now).first();
       if (Number(count?.run_count ?? 0) >= MAX_RUNS_PER_HOUR) break;
       try {
-        results.push(await executeRoutine(db, routine, now, slotKey, cryptoApi));
+        results.push(await executeRoutine(db, routine, now, slotKey, cryptoApi, clock));
       } catch {
         // A failed routine is not retried in this hourly slot; the ledger write is retried only
         // when the failure occurred before an immutable run record could be appended.
