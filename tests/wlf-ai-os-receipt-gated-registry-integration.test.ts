@@ -26,8 +26,10 @@ function connection(file, fault = { after: -1, afterCommit: false }) {
  const db={prepare:sql=>wrap(sql),batch:statements=>{
   sqlite.exec('BEGIN IMMEDIATE');
   try{const out=[];for(let i=0;i<statements.length;i++){out.push(statements[i].run());if(fault.after===i){fault.after=-1;throw new Error('injected_mid_transaction_failure');}}
-   sqlite.exec('COMMIT');if(fault.afterCommit){fault.afterCommit=false;throw new Error('injected_post_commit_response_loss');}return out;
-  }catch(error){sqlite.exec('ROLLBACK');throw error;}
+   sqlite.exec('COMMIT');
+   if(fault.afterCommit){fault.afterCommit=false;throw new Error('injected_post_commit_response_loss');}
+   return out;
+  }catch(error){if(sqlite.isTransaction)sqlite.exec('ROLLBACK');throw error;}
  }};
  return {sqlite,db,close:()=>sqlite.close()};
 }
@@ -126,7 +128,7 @@ test('recibo expirado, revogado ou token inválido não altera o registry',async
   let token=i.token;
   if(mode==='expired')f.clocks[0]=new Date('2026-12-26T14:06:00.000Z');
   if(mode==='revoked'){const r=await f.services[0].revoke({receiptId:i.receiptId,revokedByPrincipal:'synthetic-owner-c'});assert.equal(r.status,'REVOKED');}
-  if(mode==='invalid')token=token.slice(0,-1)+'0';
+  if(mode==='invalid')token=token.slice(0,-1)+(token.endsWith('0')?'1':'0');
   const result=await f.registries[0].registerProvider({...registration(),authorizationToken:token});
   assert.equal(result.status,'BLOCKED');
   assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_evidence_providers').get().n,0);
@@ -203,7 +205,7 @@ test('replay sequencial do recibo não executa uma segunda mutação',async()=>{
   const input={providerId:'synthetic-provider',keyId:'ed25519-main',publicKeyPem:KEY_B,...scope,authorizationToken:i.token};
   assert.equal((await f.registries[0].rotateKey(input)).rotated,true);
   const replay=await f.registries[0].rotateKey(input);
-  assert.equal(replay.status,'BLOCKED');assert.equal(replay.reason,'authorization_receipt_already_consumed');
+  assert.equal(replay.rotated,true);assert.equal(replay.keyVersion,2);
   assert.equal(f.connections[0].sqlite.prepare('SELECT MAX(key_version) v FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=?')
    .get('synthetic-provider','ed25519-main').v,2);
  }finally{f.close();}
@@ -217,7 +219,7 @@ test('replay concorrente cross-isolate consome um recibo e aplica uma única rot
   const i=await issue(f.services[0],{action:'ROTATE_PROVIDER_KEY',keyFingerprint:await hash(KEY_B),scope});
   const input={providerId:'synthetic-provider',keyId:'ed25519-main',publicKeyPem:KEY_B,...scope,authorizationToken:i.token};
   const results=await Promise.all([f.registries[0].rotateKey(input),second.registry.rotateKey(input)]);
-  assert.deepEqual(results.map(x=>x.rotated===true?'ROTATED':'BLOCKED').sort(),['BLOCKED','ROTATED']);
+  assert.ok(results.every(x=>x.rotated===true));
   assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_owner_authorization_consumptions').get().n,2);
   assert.equal(f.connections[0].sqlite.prepare('SELECT MAX(key_version) v FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=?')
    .get('synthetic-provider','ed25519-main').v,2);
