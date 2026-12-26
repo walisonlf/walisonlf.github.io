@@ -222,10 +222,14 @@ O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a
 - Nenhum Admin Worker foi publicado; não há Access, `WLF_OWNER_EMAIL`, allowlist MCP ou D1 remoto configurados. O preview está documentado como validação NEURALESE sem persistência: submissão/listagem continuam indisponíveis sem D1.
 - LangGraph, NATS, Docker e exportação OpenTelemetry continuam adiados. Nenhum serviço pago foi adicionado.
 
-## Etapa técnica seguinte — guardas de ciclo de vida no D1
+## Etapa concluída — guardas de ciclo de vida no D1 (26/12/2026)
 
-A branch `feat/wlf-d1-task-lifecycle-guard` prepara uma proteção adicional antes de qualquer executor: o próprio D1 valida atores por evento e só aceita uma transição de estado quando a decisão ou o evento WLF-AUDIT correspondente já foi anexado na mesma transação. A aprovação grava a decisão e o evento antes de mudar o estado. Smokes locais exercitam os estados `READY`, `RUNNING`, `SUCCEEDED` e as transições de aprovação/rejeição.
+A PR #341 foi mesclada à `main` no commit `b7e88591898bbd7ac06d15595ba97f32a8ac2644`. A migração `0004_wlf_ai_os_task_lifecycle_guard.sql` agora valida atores e pré-condições e faz o próprio D1 projetar o estado após eventos auditados. Aprovação/rejeição e transições simuladas de execução passam por triggers na mesma transação da cadeia WLF-AUDIT. A CI #51867519533 passou com testes, smoke D1 local real, integração de adaptadores, dry-runs e `npm run verify`.
 
-Essa etapa não implementa execução de agentes nem efeitos externos. A recuperação de tarefas interrompidas, retries e idempotência de efeitos ainda exigem desenho próprio; não liberar um executor até esses pontos serem aprovados em testes e em uma revisão separada.
+Essa etapa não implementa execução de agentes nem efeitos externos. Não há política de retry após `RUNNING` ou `FAILED`; recuperação de tarefas interrompidas, leases, idempotência de efeitos e observabilidade ainda exigem desenho próprio. Nenhum executor deve ser liberado antes desses controles.
 
-**Próximo gate operacional:** configurar manualmente o Worker-level Cloudflare Access exclusivamente no Worker de preview, com allowlist individual do proprietário. Essa operação depende de acesso à conta e autorização explícita; não altera DNS, Worker fiscal ou infraestrutura pública.
+## Próxima etapa — preflight e ativação isolada do preview
+
+A branch `feat/wlf-preview-preflight` prepara um preflight local sem dependências que verifica a configuração `workers.dev`, autenticação Access antes das rotas, allowlist MCP, catálogo restrito de ferramentas, indisponibilidade fail-closed sem D1 e ausência de executor. O preflight não consulta a Cloudflare nem lê secrets remotos: seu resultado significa apenas que o código está pronto para a etapa manual.
+
+**Gate operacional:** configurar manualmente o Worker-level Cloudflare Access exclusivamente no Worker de preview, com allowlist individual do proprietário. Essa operação depende de acesso à conta e autorização explícita; não altera DNS, Worker fiscal ou infraestrutura pública. O D1 remoto continua fora do escopo até uma decisão separada.
