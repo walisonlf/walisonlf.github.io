@@ -18,13 +18,14 @@ const SUBJECT_FIELDS = Object.freeze([
 ]);
 const RECORD_FIELDS = Object.freeze([
   'protocol', 'eventId', 'grantId', 'event', 'operation', 'decision',
-  'effectDecision', 'nonceHash', 'subjectHash', 'authorizationEvidenceHash',
+  'effectDecision', 'nonceHash', 'subjectHash', 'taskId', 'attemptId',
+  'fencingToken', 'effectKeyHash', 'authorizationEvidenceHash',
   'ownerEventId', 'ownerRecordHash', 'reviewEventId', 'reviewRecordHash',
   'ownerPrincipalHash', 'reviewerPrincipalHash', 'actorPrincipalHash',
   'issuedAtMs', 'expiresAtMs', 'occurredAtMs', 'previousHash',
 ]);
 const SELECT_EVENTS_SQL = `SELECT sequence_no, event_id, protocol, grant_id, event,
-  operation, decision, effect_decision, nonce_hash, subject_hash,
+  operation, decision, effect_decision, nonce_hash, subject_hash, task_id, attempt_id, fencing_token, effect_key_hash,
   authorization_evidence_hash, owner_event_id, owner_record_hash,
   review_event_id, review_record_hash, owner_principal_hash,
   reviewer_principal_hash, actor_principal_hash, issued_at_ms, expires_at_ms,
@@ -79,11 +80,11 @@ const SOURCE_SQL = `SELECT
   LIMIT 2`;
 const INSERT_SQL = `INSERT INTO wlf_ai_authorization_events_v1 (
   event_id, protocol, grant_id, event, operation, decision, effect_decision,
-  nonce_hash, subject_hash, authorization_evidence_hash,
-  owner_event_id, owner_record_hash, review_event_id, review_record_hash,
+  nonce_hash, subject_hash, task_id, attempt_id, fencing_token, effect_key_hash,
+  authorization_evidence_hash, owner_event_id, owner_record_hash, review_event_id, review_record_hash,
   owner_principal_hash, reviewer_principal_hash, actor_principal_hash,
   issued_at_ms, expires_at_ms, occurred_at_ms, previous_hash, record_hash
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -139,6 +140,10 @@ function mapEventRow(row) {
     effectDecision: row.effect_decision,
     nonceHash: row.nonce_hash,
     subjectHash: row.subject_hash,
+    taskId: row.task_id,
+    attemptId: row.attempt_id,
+    fencingToken: row.fencing_token,
+    effectKeyHash: row.effect_key_hash,
     authorizationEvidenceHash: row.authorization_evidence_hash,
     ownerEventId: row.owner_event_id,
     ownerRecordHash: row.owner_record_hash,
@@ -172,7 +177,8 @@ async function createEventRecord(fields, previousHash, cryptoApi) {
 function sameGrantBinding(left, right) {
   return [
     'grantId', 'operation', 'decision', 'effectDecision', 'nonceHash',
-    'subjectHash', 'authorizationEvidenceHash', 'ownerEventId',
+    'subjectHash', 'taskId', 'attemptId', 'fencingToken', 'effectKeyHash',
+    'authorizationEvidenceHash', 'ownerEventId',
     'ownerRecordHash', 'reviewEventId', 'reviewRecordHash',
     'ownerPrincipalHash', 'reviewerPrincipalHash', 'actorPrincipalHash',
     'issuedAtMs', 'expiresAtMs',
@@ -231,6 +237,10 @@ export async function verifyHumanAuthorizationLedgerSnapshot(
       || !HASH_PATTERN.test(String(event.nonceHash))
       || !HASH_PATTERN.test(String(event.subjectHash))
       || !HASH_PATTERN.test(String(event.authorizationEvidenceHash))
+      || typeof event.taskId !== 'string' || event.taskId.length === 0
+      || typeof event.attemptId !== 'string' || event.attemptId.length === 0
+      || !Number.isSafeInteger(event.fencingToken) || event.fencingToken < 1
+      || !HASH_PATTERN.test(String(event.effectKeyHash))
       || !HASH_PATTERN.test(String(event.ownerRecordHash))
       || !HASH_PATTERN.test(String(event.reviewRecordHash))
       || !HASH_PATTERN.test(String(event.ownerPrincipalHash))
@@ -251,6 +261,22 @@ export async function verifyHumanAuthorizationLedgerSnapshot(
       break;
     }
 
+    const subjectDigest = await sha256(JSON.stringify({
+      taskId: event.taskId,
+      attemptId: event.attemptId,
+      fencingToken: event.fencingToken,
+      effectKeyHash: event.effectKeyHash,
+      ownerAttestationEventId: event.ownerEventId,
+      ownerAttestationRecordHash: event.ownerRecordHash,
+      independentReviewEventId: event.reviewEventId,
+      independentReviewRecordHash: event.reviewRecordHash,
+      decision: event.effectDecision,
+      evidenceHash: event.authorizationEvidenceHash,
+    }), cryptoApi);
+    if (subjectDigest !== event.subjectHash) {
+      errors.push('authorization_ledger_subject_hash_mismatch:' + index);
+      break;
+    }
     const computedHash = await sha256(digestRecord(event), cryptoApi);
     if (computedHash !== event.recordHash) {
       errors.push('authorization_ledger_record_hash_mismatch:' + index);
@@ -364,7 +390,8 @@ function insertStatement(db, record) {
   return db.prepare(INSERT_SQL).bind(
     record.eventId, record.protocol, record.grantId, record.event,
     record.operation, record.decision, record.effectDecision,
-    record.nonceHash, record.subjectHash, record.authorizationEvidenceHash,
+    record.nonceHash, record.subjectHash, record.taskId, record.attemptId,
+    record.fencingToken, record.effectKeyHash, record.authorizationEvidenceHash,
     record.ownerEventId, record.ownerRecordHash, record.reviewEventId,
     record.reviewRecordHash, record.ownerPrincipalHash,
     record.reviewerPrincipalHash, record.actorPrincipalHash,
@@ -508,10 +535,12 @@ export function createD1HumanAuthorizationLedgerStorage(db, {
         consumedNonces,
       });
       if (validation.status !== 'HUMAN_AUTHORIZATION_VALIDATED') return validation;
-      if (input.grant.issuedAtMs > now.getTime()
+      if (input.grant.issuedAtMs !== now.getTime()
         || input.grant.expiresAtMs <= now.getTime()
-        || input.grant.expiresAtMs - input.grant.issuedAtMs > MAX_GRANT_LIFETIME_MS) {
-        return failClosed('GRANT_EXPIRED_OR_INVALID_TIME', 'grant_time_window_invalid_or_expired');
+        || input.grant.expiresAtMs - input.grant.issuedAtMs > MAX_GRANT_LIFETIME_MS
+        || (ledger.events.length > 0
+          && now.getTime() < ledger.events[ledger.events.length - 1].occurredAtMs)) {
+        return failClosed('GRANT_EXPIRED_OR_INVALID_TIME', 'grant_must_use_current_server_time_and_valid_expiry');
       }
 
       const record = await createEventRecord({
@@ -522,6 +551,10 @@ export function createD1HumanAuthorizationLedgerStorage(db, {
         effectDecision: 'NOT_APPLIED',
         nonceHash,
         subjectHash: await sha256(JSON.stringify(canonicalSubject(derivedSubject)), cryptoApi),
+        taskId: derivedSubject.taskId,
+        attemptId: derivedSubject.attemptId,
+        fencingToken: derivedSubject.fencingToken,
+        effectKeyHash: derivedSubject.effectKeyHash,
         authorizationEvidenceHash: input.grant.authorizationEvidenceHash,
         ownerEventId: source.owner_event_id,
         ownerRecordHash: source.owner_record_hash,
@@ -591,6 +624,10 @@ export function createD1HumanAuthorizationLedgerStorage(db, {
     );
     if (issued.subjectHash !== expectedSubjectHash) {
       return failClosed('SUBJECT_MISMATCH', 'authorization_subject_hash_mismatch');
+    }
+    if (ledger.events.length > 0
+      && now.getTime() < ledger.events[ledger.events.length - 1].occurredAtMs) {
+      return failClosed('AUTHORIZATION_LEDGER_CLOCK_INVALID', 'authorization_ledger_clock_regression');
     }
     if (eventType === 'AUTHORIZATION.GRANT_CONSUMED' && now.getTime() >= issued.expiresAtMs) {
       return failClosed('GRANT_EXPIRED', 'grant_expired_before_consumption');
