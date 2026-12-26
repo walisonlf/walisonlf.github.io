@@ -67,7 +67,7 @@ npm run wlf-ai-os:preview:dry-run:local
 npm run wlf-ai-os:check-ui
 ```
 
-O preflight não imprime nem devolve o Database ID. Ele falha se encontrar outro Worker, rota, domínio, binding extra, flag diferente de `false` ou conjunto de migrations diferente de 0001–0018. Se falhar, não aplique migrations nem publique o Worker.
+O preflight não imprime nem devolve o Database ID. Além de validar o TOML local, confere que existe exatamente um bloco D1, com um único binding `DB` para `wlf-ai-os-preview`; que o TOML de produção não contém D1 nem referência ao banco de preview; que o template versionado contém apenas placeholder; e que `git check-ignore` confirma que `wrangler.wlf-ai-os.preview.local.toml` está ignorado. Também falha se encontrar outro Worker, rota, domínio, binding extra, flag diferente de `false` ou conjunto de migrations diferente de 0001–0018. Se falhar, não aplique migrations nem publique o Worker.
 
 ## 5. Aplique e confira migrations no D1 remoto — somente depois do preflight verde
 
@@ -82,7 +82,7 @@ npx --yes wrangler@4 d1 migrations apply wlf-ai-os-preview --remote --config wra
 npx --yes wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
 ```
 
-A lista final precisa conter todas as migrations 0001–0018 como **Applied**, sem nenhuma pendente. O comando `apply` só deve ser executado depois da inspeção inicial da lista; se já estiverem todas aplicadas, não há nada a aplicar. Não use qualquer outro nome de banco. Não execute migrations em produção.
+A primeira listagem é obrigatória. Se mostrar todas as migrations 0001–0018 como **Applied**, pule o comando `apply` e execute somente a listagem final de conferência. Se houver migrations **Pending**, execute `apply` uma única vez e confira novamente. Se a listagem mostrar qualquer versão inesperada, erro, banco diferente ou migration já aplicada com falha, pare; não tente corrigir manualmente. Não use qualquer outro nome de banco. Não execute migrations em produção.
 
 **Rollback seguro:** migrations D1 não têm rollback automático confiável. Se uma migration falhar, interrompa o procedimento, não publique o Worker e preserve os registros append-only. Para corrigir schema já aplicado, use uma migration nova, aditiva e revisada; nunca apague a cadeia de auditoria nem tente desfazer manualmente nonce/lease. Se for necessário abandonar o preview, primeiro mantenha o Worker sem publicação/rota e só remova o banco depois de confirmação humana de que nenhuma evidência precisa ser preservada.
 
@@ -104,7 +104,7 @@ O script recusa qualquer host fora do Worker de preview e executa GET sem cookie
 
 Depois de migrations e publicação do Worker administrativo de preview (somente se Access e `WLF_OWNER_EMAIL` estiverem confirmados), entre como Walison e abra o painel. O endpoint read-only `/api/health` deve confirmar `runtime.database.state=connected_audited`, `migrationCount >= 18`, `missingMigrations=[]`, `auditValid=true`, `executionStarted=false` e `remoteWrites=false`. O painel deve mostrar as migrations e auditoria como válidas. A fronteira R2/R3 deve mostrar nonce/handlers OFF, autoaprovação de agente bloqueada e atomicidade ainda pendente.
 
-Não existe endpoint de emissão/consumo de nonce nem handler sensível habilitado nesta fase. Por isso, replay, concorrência, payload/owner mismatch e rollback remoto não devem ser simulados por chamadas inventadas. A suíte SQLite/D1 local em CI cobre replay, expiração, mismatch, fencing, rollback e concorrência adversarial; a validação remota de consumo atômico só será permitida após endpoint privado e transação única serem implementados e revisados.
+Não existe endpoint de emissão/consumo de nonce nem handler sensível habilitado nesta fase. O endpoint de revisão de tarefa exige identidade Cloudflare Access validada no servidor e registra a decisão humana, mas não cria lease, não inicia execução e não substitui a aprovação R2/R3 vinculada ao nonce. Por isso, replay, concorrência, payload/owner mismatch e rollback remoto não devem ser simulados por chamadas inventadas. A suíte SQLite/D1 local em CI cobre replay, expiração, mismatch, fencing, rollback e concorrência adversarial; a validação remota de consumo atômico só será permitida após endpoint privado e transação única serem implementados e revisados.
 
 Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do passo manual, validar antes de qualquer deploy de preview:
 
@@ -123,9 +123,9 @@ Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do p
 - Fila Cloudflare: **não criada** (intencional).
 - D1 local SQLite: **validado em CI**.
 - Worker administrativo preview: **Access e binding confirmados pelo proprietário; conectividade D1 e resposta autenticada ainda dependem do preflight e smoke no ambiente autenticado**.
-- Preflight local: **template versionado, config real ignorado e validador fail-closed**.
+- Preflight local: **template versionado, config real ignorado e validador fail-closed; valida isolamento DB preview × produção, `git check-ignore`, kill switches e migrations 0001–0018**.
 - Smoke remoto: **script preparado; não executado nesta sessão**.
-- Fronteira R2/R3: **painel integrado em modo somente leitura; nonce, consumo, handlers e executor OFF; atomicidade lease+reserva+auditoria ainda não concluída**.
+- Fronteira R2/R3: **estado exibido no painel e `/api/health`; revisão humana de tarefa Access-bound separada da aprovação de execução; emissão/consumo de nonce, handlers sensíveis e executor OFF; atomicidade lease+reserva+auditoria ainda não concluída**.
 - Worker fiscal de produção: **intocado**.
 - Admin público: **não**.
 - DNS: **nenhum registro criado ou alterado**.
