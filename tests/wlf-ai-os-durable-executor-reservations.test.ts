@@ -519,13 +519,13 @@ test('real SQLite: synthetic R0 prepares a skill through the D1 gate, lease, res
   const now = 1_800_000_000_000;
   const taskId = randomUUID();
   const fixture = { synthetic: true, fixtureId: 'r0-d1-local-001', scenario: 'classify_fixture_only' };
-  sqlite.prepare(\`
+  sqlite.prepare(`
     INSERT INTO wlf_ai_tasks (
       task_id, action, agent, risk, state, requires_approval, approval_status,
       idempotency_key, payload_ref, evidence_json, created_at, expires_at
     ) VALUES (?, 'classify_public_item', 'radar', 'R0', 'READY', 0, 'not_required',
       ?, 'wlf://synthetic/r0-local', '[]', ?, ?)
-  \`).run(taskId, 'synthetic-r0-' + taskId, new Date(now).toISOString(),
+  `).run(taskId, 'synthetic-r0-' + taskId, new Date(now).toISOString(),
     new Date(now + 600_000).toISOString());
   const payloadHash = await hashExecutorPayload({
     taskId, agentId: 'radar', action: 'classify_public_item', risk: 'R0',
