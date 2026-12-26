@@ -144,7 +144,7 @@ test('internal routines are disabled by default, pauseable, bounded and syntheti
   const run: any = await scheduler.tick();
   assert.equal(run.state, 'COMPLETED');
   assert.equal(run.runCount, 2);
-  assert.ok(run.runs.every((item) => ['R0','R1'].includes(item.risk)));
+  assert.ok(run.runs.every((item: any) => ['R0','R1'].includes(item.risk)));
   assert.equal(run.executionStarted, false);
   assert.equal(scheduler.inspect().externalActions, false);
   scheduler.pause();
