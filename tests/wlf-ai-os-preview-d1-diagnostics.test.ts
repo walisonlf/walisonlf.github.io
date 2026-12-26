@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { inspectPreviewD1 } from '../wlf-ai-os/preview-d1-diagnostics.mjs';
 const MIGRATIONS=["0001_wlf_ai_os_queue.sql","0002_wlf_ai_os_approvals.sql","0003_wlf_ai_task_metadata_immutable.sql","0004_wlf_ai_os_task_lifecycle_guard.sql","0005_wlf_ai_os_execution_leases.sql","0006_wlf_ai_lease_queue_audit_integration.sql","0007_wlf_ai_os_owner_recovery_controlled_requeue.sql","0008_wlf_ai_os_owner_effect_reconciliation.sql","0009_wlf_ai_os_independent_effect_review.sql","0010_wlf_ai_os_provider_trust_registry.sql","0011_wlf_ai_os_cross_isolate_trust_guards.sql","0012_wlf_ai_os_human_authorization_ledger.sql","0013_wlf_ai_os_owner_authorization_receipts.sql","0014_wlf_ai_os_owner_authorization_revocations.sql","0015_wlf_ai_os_registry_mutation_idempotency.sql","0016_wlf_ai_os_owner_principal_attestations.sql","0017_wlf_ai_os_durable_executor_reservations.sql","0018_wlf_ai_os_executor_approval_events.sql"];
 function fakeDb({migrations=MIGRATIONS,tableCount=3,probe=1,fail=false}={}) {
- return { prepare(sql) { return { bind(){return this;},
+ return { prepare(sql: string) { return { bind(){return this;},
   async first(){if(fail)throw Error('private database error');if(sql.includes('SELECT 1'))return {ok:probe};if(sql.includes('sqlite_master'))return {count:tableCount};return null;},
   async all(){if(fail)throw Error('private database error');return {success:true,results:migrations.map(name=>({name}))};} }; } };
 }
