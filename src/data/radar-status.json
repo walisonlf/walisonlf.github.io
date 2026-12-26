@@ -1,12 +1,15 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-26T13:25:08.200Z",
+  "ultimaTentativa": "2026-12-26T19:25:40.859Z",
   "ultimaExecucaoOk": "2026-12-26T13:25:08.200Z",
-  "ultimaExecucaoParcial": null,
-  "statusExecucao": "completa",
+  "ultimaExecucaoParcial": "2026-12-26T19:25:40.859Z",
+  "statusExecucao": "parcial",
   "fontesAtivas": 9,
-  "fontesOk": 9,
-  "fontesFalhas": [],
+  "fontesOk": 7,
+  "fontesFalhas": [
+    "rfb-noticias",
+    "nfse-noticias"
+  ],
   "itensDeduplicados": 144,
   "totalNovos": 0,
   "motor": "classificacao_deterministica",
@@ -21,12 +24,12 @@
       "id": "rfb-noticias",
       "nome": "Receita Federal — Últimas notícias",
       "tipo": "rss",
-      "ok": true,
-      "itensLidos": 4,
+      "ok": false,
+      "itensLidos": 0,
       "itensNovos": 0,
-      "duracaoMs": 1604,
-      "erro": null,
-      "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
+      "duracaoMs": 2928,
+      "erro": "fetch failed",
+      "observacao": null
     },
     {
       "id": "cgibs-noticias",
@@ -35,7 +38,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 1173,
+      "duracaoMs": 1363,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -46,7 +49,7 @@
       "ok": true,
       "itensLidos": 26,
       "itensNovos": 0,
-      "duracaoMs": 1914,
+      "duracaoMs": 884,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -57,7 +60,7 @@
       "ok": true,
       "itensLidos": 17,
       "itensNovos": 0,
-      "duracaoMs": 189,
+      "duracaoMs": 1186,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -68,7 +71,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 207,
+      "duracaoMs": 2262,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -79,7 +82,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 1020,
+      "duracaoMs": 218,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -87,12 +90,12 @@
       "id": "nfse-noticias",
       "nome": "Portal Nacional da NFS-e — Notícias",
       "tipo": "json",
-      "ok": true,
-      "itensLidos": 12,
+      "ok": false,
+      "itensLidos": 0,
       "itensNovos": 0,
-      "duracaoMs": 399,
-      "erro": null,
-      "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
+      "duracaoMs": 253,
+      "erro": "Acesso não permitido: robots.txt indisponível; coleta bloqueada por segurança.",
+      "observacao": null
     },
     {
       "id": "sefaz-mg-noticias",
@@ -101,7 +104,7 @@
       "ok": true,
       "itensLidos": 2,
       "itensNovos": 0,
-      "duracaoMs": 7912,
+      "duracaoMs": 4718,
       "erro": null,
       "observacao": "Listagem oficial de notícias da SEFAZ-MG (HTML, sem RSS), verificada em 22/12/2026; coleta só de itens com termo fiscal."
     },
@@ -112,7 +115,7 @@
       "ok": true,
       "itensLidos": 1,
       "itensNovos": 0,
-      "duracaoMs": 1117,
+      "duracaoMs": 1003,
       "erro": null,
       "observacao": "RSS oficial da Fazenda de Contagem; somente notícias com assunto tributário específico e publicação nos últimos 45 dias entram na coleta automática."
     }
@@ -204,5 +207,5 @@
       }
     ]
   },
-  "aviso": null
+  "aviso": "2 de 9 fonte(s) falharam nesta execução: rfb-noticias, nfse-noticias. O conteúdo anterior foi preservado."
 }
