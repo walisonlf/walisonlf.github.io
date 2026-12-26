@@ -153,12 +153,13 @@ async function loadHealth() {
       && boundary.nonceIssueEnabled === false && boundary.nonceConsumeEnabled === false
       && boundary.sensitiveHandlersEnabled === false && boundary.executorNonceEndpointExposed === false
       && boundary.humanOwnerRequired === true && boundary.agentSelfApprovalAllowed === false
-      && boundary.accessBoundNonce === true && boundary.payloadHashBound === true;
+      && boundary.accessBoundNonce === true && boundary.payloadHashBound === true
+      && boundary.atomicConsumeWithLeaseAuditPrepared === true
+      && boundary.atomicConsumeWithLeaseAuditEnabled === false && boundary.executorRuntimeWired === false;
     setHealthValue('health-approvals', boundarySafe
       ? 'Preparada · nonce e handlers OFF' : 'Fronteira R2/R3 não verificada', 'unknown');
     setHealthValue('health-approval-atomicity', boundarySafe
-      && boundary.atomicConsumeWithLeaseAudit === false
-      ? 'Pendente · não habilitada' : 'Não verificada', 'unknown');
+      ? 'Preparada no D1 · runtime OFF' : 'Não verificada', 'unknown');
     setHealthValue('health-agent-approval', boundarySafe
       ? 'Bloqueada · somente Walison aprova' : 'Não verificada', 'unknown');
 
