@@ -31,6 +31,7 @@ function tomlValue(source, key) {
 export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIONS, context = {}) {
   const checks = [];
   const add = (id, passed, detail) => checks.push(Object.freeze({ id, passed: Boolean(passed), detail }));
+  const d1Headers = source.match(/^\s*\[[^\]]*d1_databases\]\]\s*$/gm) ?? [];
   const d1Blocks = source.split(/^\s*\[\[d1_databases\]\]\s*$/m).slice(1)
     .map((block) => block.split(/^\s*\[/m)[0]);
   const bindings = d1Blocks.flatMap((block) => [...block.matchAll(/^\s*binding\s*=\s*"([^"]+)"/gm)].map((match) => match[1]));
@@ -48,7 +49,7 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
     && tomlValue(d1Blocks[0], 'migrations_dir') === 'migrations',
   'Um único binding DB aponta para wlf-ai-os-preview; Database ID validado e nunca impresso.');
   add('preview_binding_not_production', typeof context.productionConfig === 'string'
-    && !/^\s*\[\[d1_databases\]\]/m.test(context.productionConfig)
+    && !/^\s*\[[^\]]*d1_databases\]\]/m.test(context.productionConfig)
     && !context.productionConfig.includes('wlf-ai-os-preview'),
   'O Worker/configuração de produção não recebe D1 nem referência ao banco de preview.');
   add('local_config_gitignored', typeof context.gitignore === 'string'
