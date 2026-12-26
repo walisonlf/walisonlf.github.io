@@ -8,7 +8,7 @@ function fakeDb({migrations=MIGRATIONS,tableCount=3,probe=1,fail=false}={}) {
   async all(){if(fail)throw Error('private database error');return {success:true,results:migrations.map(name=>({name}))};} }; } };
 }
 const valid=async()=>({valid:true,status:'valid',taskCount:0,audit:{valid:true,recordCount:0}});
-test('no binding fails closed',async()=>{const r=await inspectPreviewD1();assert.equal(r.state,'not_bound');assert.equal(r.remoteWrites,false);});
+test('no binding fails closed',async()=>{const r=await inspectPreviewD1(undefined);assert.equal(r.state,'not_bound');assert.equal(r.remoteWrites,false);});
 test('all 18 migrations, required tables and audit are verified read-only',async()=>{const r=await inspectPreviewD1(fakeDb(),{inspectRuntime:valid});assert.equal(r.state,'connected_audited');assert.equal(r.migrationCount,18);assert.equal(r.auditValid,true);assert.equal(r.executionStarted,false);});
 test('pending migration is reported exactly',async()=>{const r=await inspectPreviewD1(fakeDb({migrations:MIGRATIONS.slice(0,17)}),{inspectRuntime:valid});assert.equal(r.state,'migrations_incomplete');assert.deepEqual(r.missingMigrations,[MIGRATIONS[17]]);});
 test('missing executor tables fail closed',async()=>{const r=await inspectPreviewD1(fakeDb({tableCount:2}),{inspectRuntime:valid});assert.equal(r.state,'executor_schema_incomplete');});
