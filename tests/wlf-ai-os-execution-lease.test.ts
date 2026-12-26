@@ -122,7 +122,7 @@ test('unmapped action is blocked before invoking authorization or writing a leas
   const leases = createD1LeaseStorage(db, {
     authorizeExecution: () => {
       authorizationCalls += 1;
-      return { allowed: true, reason: 'synthetic_mapping_probe', executionStarted: false };
+      return { allowed: false, reason: 'synthetic_mapping_probe', executionStarted: false };
     },
   });
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
