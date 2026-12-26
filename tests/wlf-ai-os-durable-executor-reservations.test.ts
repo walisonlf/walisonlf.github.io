@@ -294,21 +294,16 @@ test('real SQLite: expired approval, owner mismatch and payload mismatch fail cl
   }
 });
 
-test('real SQLite: stale fencing token and per-task quota are denied', async () => {
+test('real SQLite: stale fencing token and per-minute quota are denied', async () => {
   const { sqlite, db } = realSqliteD1();
   const now = 1_800_000_000_000;
   const lease = seedLease(sqlite, now);
   const store = createD1ExecutorReservationStore(db);
   await assert.rejects(store.reserve(reservationInput({ ...lease, fencingToken: 2, now })), /wlf_executor_stale_fencing_token/);
-  await store.reserve(reservationInput({ ...lease, maxCallsPerTask: 1, now }));
-  const secondAttemptId = randomUUID();
-  sqlite.prepare(`
-    INSERT INTO wlf_ai_task_attempts (
-      attempt_id, task_id, fencing_token, state, claimed_at, heartbeat_at, lease_expires_at
-    ) VALUES (?, ?, 2, 'ACTIVE', ?, ?, ?)
-  `).run(secondAttemptId, lease.taskId, new Date(now).toISOString(), new Date(now).toISOString(), new Date(now + 120_000).toISOString());
+  await store.reserve(reservationInput({ ...lease, maxCallsPerMinute: 1, maxConcurrency: 2, now }));
+  const second = seedLease(sqlite, now);
   await assert.rejects(store.reserve(reservationInput({
-    ...lease, attemptId: secondAttemptId, fencingToken: 2, maxCallsPerTask: 1, now,
+    ...second, maxCallsPerMinute: 1, maxConcurrency: 2, now,
   })), /executor_reservation_denied/);
   sqlite.close();
 });
