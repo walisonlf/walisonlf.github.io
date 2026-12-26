@@ -67,8 +67,9 @@ export function createD1EvidenceProviderTrustRegistry(db, {
     if (separator < 1) return null;
     const receiptId = token.slice(0, separator), nonce = token.slice(separator + 1);
     if (!UUID.test(receiptId) || !UUID.test(nonce)) return null;
-    const receipt = await db.prepare('SELECT action, provider_id, key_fingerprint, scope_hash FROM wlf_ai_owner_authorization_receipts WHERE receipt_id = ?').bind(receiptId).first();
+    const receipt = await db.prepare('SELECT action, provider_id, key_fingerprint, scope_hash, nonce_hash FROM wlf_ai_owner_authorization_receipts WHERE receipt_id = ?').bind(receiptId).first();
     if (!receipt) return null;
+    if (receipt.nonce_hash !== await sha256(nonce, cryptoApi)) return { blocked: true, reason: 'authorization_receipt_invalid' };
     const requestFingerprint = await sha256(JSON.stringify({
       action, providerId, fingerprint, receiptAction: receipt.action,
       receiptProviderId: receipt.provider_id, receiptKeyFingerprint: receipt.key_fingerprint,
