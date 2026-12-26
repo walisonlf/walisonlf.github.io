@@ -11,6 +11,7 @@ import { enqueueNeuraleseTask } from './neuralese-queue.mjs';
 import { createD1QueueStorage } from './d1-queue-storage.mjs';
 import { inspectD1NeuraleseRuntime } from './d1-neuralese-runtime.mjs';
 import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
+import { authorizeInternalMcpTool, INTERNAL_MCP_DEFAULTS } from './mcp-tool-contract.mjs';
 
 const SOURCE_MAX_BYTES = 16_384;
 const TASK_LIST_MAX = 50;
@@ -54,7 +55,7 @@ async function inspectTaskStore(db) {
   return { valid: true, snapshot, metadata };
 }
 
-function createWlfMcpServer(env) {
+function createWlfMcpServer(env, principal) {
   const server = new McpServer({
     name: 'wlf-ai-os-neuralese',
     version: '1.0.0',
@@ -77,6 +78,8 @@ function createWlfMcpServer(env) {
       },
     },
     async ({ source }) => {
+      const permission = authorizeInternalMcpTool({ toolName: 'wlf_neuralese_submit', env, principal, hostAllowed: true });
+      if (!permission.allowed) return jsonText({ state: 'BLOCKED', reason: permission.reason, executionStarted: false }, true);
       const compiled = compileNeuralese(source);
       const result = {
         languageVersion: NEURALESE_VERSION,
@@ -258,6 +261,54 @@ export async function handleWlfMcpRequest(request, env, principal) {
     ?? originValidationResponse(request, hosts);
   if (rejected) return rejected;
 
-  const handler = createMcpHandler(() => createWlfMcpServer(env));
-  return handler.fetch(request);
+  const gate = authorizeInternalMcpTool({
+    toolName: 'wlf_neuralese_validate', env, principal, hostAllowed: true,
+  });
+  if (!gate.allowed) {
+    return new Response(JSON.stringify({ error: gate.reason }), {
+      status: 503,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' },
+    });
+  }
+
+  const declaredLength = request.headers.get('content-length');
+  if (declaredLength !== null && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > INTERNAL_MCP_DEFAULTS.maxRequestBytes)) {
+    return new Response(JSON.stringify({ error: 'mcp_request_too_large' }), {
+      status: 413,
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' },
+    });
+  }
+  const reader = request.body?.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+  if (reader) {
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        totalBytes += value.byteLength;
+        if (totalBytes > INTERNAL_MCP_DEFAULTS.maxRequestBytes) {
+          try { await reader.cancel(); } catch {}
+          return new Response(JSON.stringify({ error: 'mcp_request_too_large' }), {
+            status: 413,
+            headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' },
+          });
+        }
+        chunks.push(value);
+      }
+    } catch {
+      return new Response(JSON.stringify({ error: 'invalid_mcp_request_body' }), {
+        status: 400,
+        headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' },
+      });
+    } finally {
+      try { reader.releaseLock(); } catch {}
+    }
+  }
+  const body = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) { body.set(chunk, offset); offset += chunk.byteLength; }
+  const boundedRequest = new Request(request.url, { method: 'POST', headers: request.headers, body });
+  const handler = createMcpHandler(() => createWlfMcpServer(env, principal));
+  return handler.fetch(boundedRequest);
 }
