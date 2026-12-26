@@ -1,3 +1,4 @@
+// @ts-nocheck
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AGENT_SKILLS, AGENT_SKILLS_VERSION, validateAgentSkills } from '../wlf-ai-os/skills/registry.mjs';
