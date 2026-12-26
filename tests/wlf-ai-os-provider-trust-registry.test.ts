@@ -16,7 +16,7 @@ const PUBLIC_KEY_2 = '-----BEGIN PUBLIC KEY-----\n' + 'B'.repeat(48) + '\n-----E
 
 function createDb() {
   const sqlite = new DatabaseSync(':memory:');
-  for (const migration of ["0001_wlf_ai_os_queue.sql","0002_wlf_ai_os_approvals.sql","0003_wlf_ai_task_metadata_immutable.sql","0004_wlf_ai_os_task_lifecycle_guard.sql","0005_wlf_ai_os_execution_leases.sql","0006_wlf_ai_lease_queue_audit_integration.sql","0007_wlf_ai_os_owner_recovery_controlled_requeue.sql","0008_wlf_ai_os_owner_effect_reconciliation.sql","0009_wlf_ai_os_independent_effect_review.sql","0010_wlf_ai_os_provider_trust_registry.sql","0011_wlf_ai_os_cross_isolate_trust_guards.sql","0012_wlf_ai_os_human_authorization_ledger.sql","0013_wlf_ai_os_owner_authorization_receipts.sql","0014_wlf_ai_os_owner_authorization_revocations.sql"]) {
+  for (const migration of ["0001_wlf_ai_os_queue.sql","0002_wlf_ai_os_approvals.sql","0003_wlf_ai_task_metadata_immutable.sql","0004_wlf_ai_os_task_lifecycle_guard.sql","0005_wlf_ai_os_execution_leases.sql","0006_wlf_ai_lease_queue_audit_integration.sql","0007_wlf_ai_os_owner_recovery_controlled_requeue.sql","0008_wlf_ai_os_owner_effect_reconciliation.sql","0009_wlf_ai_os_independent_effect_review.sql","0010_wlf_ai_os_provider_trust_registry.sql","0011_wlf_ai_os_cross_isolate_trust_guards.sql","0012_wlf_ai_os_human_authorization_ledger.sql","0013_wlf_ai_os_owner_authorization_receipts.sql","0014_wlf_ai_os_owner_authorization_revocations.sql","0015_wlf_ai_os_registry_mutation_idempotency.sql"]) {
     sqlite.exec(readFileSync(new URL('../migrations/' + migration, import.meta.url), 'utf8'));
   }
   const wrap = (sql: string, values: unknown[] = []) => ({

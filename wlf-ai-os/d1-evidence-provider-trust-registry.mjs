@@ -61,12 +61,46 @@ export function createD1EvidenceProviderTrustRegistry(db, {
   async function prepareAuthorization({ token, action, providerId, keyFingerprint, scope, fencingToken = null }) {
     return ownerAuthorizationReceipts.prepareConsumption({ token, action, providerId, keyFingerprint, scope, fencingToken });
   }
-  async function commitAuthorizedMutation(plan, statements, events) {
-    try { return await auditCoordinator.commit({ statements: [plan.statement, ...statements], events: [plan.event, ...events] }); }
+  async function prepareMutationIdempotency({ token, action, providerId, fingerprint }) {
+    if (typeof token !== 'string') return null;
+    const separator = token.indexOf('.');
+    if (separator < 1) return null;
+    const receiptId = token.slice(0, separator), nonce = token.slice(separator + 1);
+    if (!UUID.test(receiptId) || !UUID.test(nonce)) return null;
+    const receipt = await db.prepare('SELECT action, provider_id, key_fingerprint, scope_hash FROM wlf_ai_owner_authorization_receipts WHERE receipt_id = ?').bind(receiptId).first();
+    if (!receipt) return null;
+    const requestFingerprint = await sha256(JSON.stringify({
+      action, providerId, fingerprint, receiptAction: receipt.action,
+      receiptProviderId: receipt.provider_id, receiptKeyFingerprint: receipt.key_fingerprint,
+      receiptScopeHash: receipt.scope_hash,
+    }), cryptoApi);
+    const idempotencyKey = await sha256(JSON.stringify({ receiptId, action, requestFingerprint }), cryptoApi);
+    const existing = await db.prepare('SELECT idempotency_key, operation, request_fingerprint, result_json FROM wlf_ai_registry_mutation_idempotency WHERE receipt_id = ?').bind(receiptId).first();
+    if (existing) {
+      if (existing.idempotency_key !== idempotencyKey || existing.operation !== action || existing.request_fingerprint !== requestFingerprint) {
+        return { blocked: true, reason: 'registry_mutation_idempotency_conflict' };
+      }
+      try { return { replay: JSON.parse(existing.result_json) }; }
+      catch { return { blocked: true, reason: 'registry_mutation_idempotency_record_invalid' }; }
+    }
+    return { receiptId, action, requestFingerprint, idempotencyKey };
+  }
+  async function commitAuthorizedMutation(plan, statements, events, idempotency, replayResult) {
+    if (!idempotency || !replayResult) throw new TypeError('registry_mutation_idempotency_required');
+    const idemStatement = db.prepare('INSERT INTO wlf_ai_registry_mutation_idempotency(idempotency_key,receipt_id,operation,request_fingerprint,result_json,committed_at) VALUES (?,?,?,?,?,?)')
+      .bind(idempotency.idempotencyKey,idempotency.receiptId,idempotency.action,idempotency.requestFingerprint,JSON.stringify(replayResult),clock().toISOString());
+    try { return await auditCoordinator.commit({ statements: [plan.statement, idemStatement, ...statements], events: [plan.event, ...events] }); }
     catch (error) {
       const message = String(error?.message ?? error).toLowerCase();
       if (message.includes('unique constraint failed: wlf_ai_owner_authorization_consumptions.receipt_id')
-        || message.includes('wlf_owner_authorization_receipt_revoked')) return null;
+        || message.includes('unique constraint failed: wlf_ai_registry_mutation_idempotency.receipt_id')
+        || message.includes('wlf_owner_authorization_receipt_revoked')) {
+        const existing = await db.prepare('SELECT idempotency_key,operation,request_fingerprint,result_json FROM wlf_ai_registry_mutation_idempotency WHERE receipt_id=?').bind(idempotency.receiptId).first();
+        if (existing && existing.idempotency_key===idempotency.idempotencyKey && existing.operation===idempotency.action && existing.request_fingerprint===idempotency.requestFingerprint) {
+          try { return { idempotentReplay:true, result:JSON.parse(existing.result_json) }; } catch { return null; }
+        }
+        return null;
+      }
       throw error;
     }
   }
@@ -99,11 +133,15 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         throw new TypeError('invalid_provider_registration');
       }
       const publicKeyHash = await sha256(publicKeyPem, cryptoApi);
+      const idempotency = await prepareMutationIdempotency({ token: authorizationToken, action: 'REGISTER_PROVIDER', providerId, fingerprint: { keyId, publicKeyHash, validFrom, validUntil, fencingToken } });
+      if (idempotency?.replay) return idempotency.replay;
+      if (idempotency?.blocked) return safeResult('BLOCKED', idempotency.reason);
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REGISTER_PROVIDER', providerId,
         keyFingerprint: publicKeyHash, scope: { keyId, validFrom, validUntil }, fencingToken });
       if (authorization.status !== 'AUTHORIZED') return safeResult('BLOCKED', authorization.reason ?? 'authorization_receipt_required_or_invalid');
       const now = clock();
       if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError('invalid_registry_clock');
+      const replayResult = { registered: true, providerId, keyId, keyVersion: 1, publicKeyHash, requeueEligible: false, executionStarted: false, automaticRetry: false };
       const committed = await commitAuthorizedMutation(authorization, [
           db.prepare('INSERT INTO wlf_ai_evidence_providers(provider_id, status, created_at, updated_at) VALUES (?, ?, ?, ?)')
             .bind(providerId, 'ACTIVE', now.toISOString(), now.toISOString()),
@@ -116,7 +154,8 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         [
           { eventType: 'PROVIDER_REGISTERED', providerId, reasonCode: 'provider_registered', detail: { providerId } },
           { eventType: 'KEY_PINNED', providerId, keyId, keyVersion: 1, reasonCode: 'key_pinned', detail: { publicKeyHash, keyVersion: 1 } },
-        ]);
+        ], idempotency, replayResult);
+      if (committed?.idempotentReplay) return committed.result;
       if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
       return Object.freeze({
         registered: true, providerId, keyId, keyVersion: 1, publicKeyHash,
@@ -145,6 +184,9 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         'SELECT key_version FROM wlf_ai_evidence_provider_keys WHERE provider_id = ? AND key_id = ? AND status = ?',
       ).bind(providerId, keyId, 'ACTIVE').first();
       if (!active) return safeResult('BLOCKED', 'key_not_authorized');
+      const idempotency = await prepareMutationIdempotency({ token: authorizationToken, action: 'ROTATE_PROVIDER_KEY', providerId, fingerprint: { keyId, publicKeyHash, validFrom, validUntil, fencingToken } });
+      if (idempotency?.replay) return idempotency.replay;
+      if (idempotency?.blocked) return safeResult('BLOCKED', idempotency.reason);
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'ROTATE_PROVIDER_KEY', providerId,
         keyFingerprint: publicKeyHash, scope: { keyId, validFrom, validUntil }, fencingToken });
       if (authorization.status !== 'AUTHORIZED') return safeResult('BLOCKED', authorization.reason ?? 'authorization_receipt_required_or_invalid');
@@ -158,10 +200,12 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         ') VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)',
       ).bind(providerId, keyId, nextVersion, 'Ed25519', publicKeyPem, publicKeyHash, 'ACTIVE',
         validFrom, validUntil, now.toISOString()));
+      const replayResult = { rotated: true, providerId, keyId, previousVersion, keyVersion: nextVersion, publicKeyHash, requeueEligible: false, executionStarted: false, automaticRetry: false };
       const committed = await commitAuthorizedMutation(authorization, statements, [{
           eventType: 'KEY_ROTATED', providerId, keyId, keyVersion: nextVersion,
           reasonCode: 'key_rotated', detail: { previousVersion, nextVersion, publicKeyHash },
-        }]);
+        }], idempotency, replayResult);
+      if (committed?.idempotentReplay) return committed.result;
       if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
       return Object.freeze({
         rotated: true, providerId, keyId, previousVersion, keyVersion: nextVersion,
@@ -171,20 +215,25 @@ export function createD1EvidenceProviderTrustRegistry(db, {
     },
 
     async revokeKey({ providerId, keyId, keyVersion, authorizationToken, fencingToken = null } = {}) {
-      const currentKey = await db.prepare('SELECT public_key_hash FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=? AND key_version=? AND status=?')
-        .bind(providerId, keyId, keyVersion, 'ACTIVE').first();
-      if (!currentKey) return safeResult('BLOCKED', 'key_not_authorized');
+      const idempotency = await prepareMutationIdempotency({ token: authorizationToken, action: 'REVOKE_PROVIDER_KEY', providerId, fingerprint: { keyId, keyVersion, fencingToken } });
+      if (idempotency?.replay) return idempotency.replay;
+      if (idempotency?.blocked) return safeResult('BLOCKED', idempotency.reason);
+      const currentKey = await db.prepare('SELECT public_key_hash, status FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=? AND key_version=?')
+        .bind(providerId, keyId, keyVersion).first();
+      if (!currentKey || currentKey.status !== 'ACTIVE') return safeResult('BLOCKED', 'key_not_authorized');
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REVOKE_PROVIDER_KEY', providerId,
         keyFingerprint: currentKey.public_key_hash, scope: { keyId, keyVersion }, fencingToken });
       if (authorization.status !== 'AUTHORIZED') return safeResult('BLOCKED', authorization.reason ?? 'authorization_receipt_required_or_invalid');
       const now = clock();
+      const replayResult = { revoked: true, providerId, keyId, keyVersion, requeueEligible: false, executionStarted: false, automaticRetry: false };
       const committed = await commitAuthorizedMutation(authorization, [db.prepare(
         'UPDATE wlf_ai_evidence_provider_keys SET status = ?, revoked_at = ? ' +
         'WHERE provider_id = ? AND key_id = ? AND key_version = ? AND status = ?',
       ).bind('REVOKED', now.toISOString(), providerId, keyId, keyVersion, 'ACTIVE')], [{
         eventType: 'KEY_REVOKED', providerId, keyId, keyVersion,
         reasonCode: 'key_revoked', detail: { keyVersion, keyFingerprint: currentKey.public_key_hash },
-      }]);
+      }], idempotency, replayResult);
+      if (committed?.idempotentReplay) return committed.result;
       if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
       if (Number(committed.batchResult?.[1]?.meta?.changes ?? 0) !== 1) return safeResult('BLOCKED', 'key_not_authorized');
       return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId,
@@ -192,6 +241,9 @@ export function createD1EvidenceProviderTrustRegistry(db, {
     },
 
     async revokeProvider({ providerId, authorizationToken, fencingToken = null } = {}) {
+      const idempotency = await prepareMutationIdempotency({ token: authorizationToken, action: 'REVOKE_PROVIDER', providerId, fingerprint: { fencingToken } });
+      if (idempotency?.replay) return idempotency.replay;
+      if (idempotency?.blocked) return safeResult('BLOCKED', idempotency.reason);
       const provider = await db.prepare('SELECT status FROM wlf_ai_evidence_providers WHERE provider_id = ?')
         .bind(providerId).first();
       if (!provider || provider.status !== 'ACTIVE') return safeResult('BLOCKED', 'provider_not_authorized');
@@ -204,6 +256,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
         keyFingerprint: providerFingerprint, scope: { activeKeyFingerprints: fingerprints }, fencingToken });
       if (authorization.status !== 'AUTHORIZED') return safeResult('BLOCKED', authorization.reason ?? 'authorization_receipt_required_or_invalid');
       const now = clock();
+      const replayResult = { revoked: true, providerId, requeueEligible: false, executionStarted: false, automaticRetry: false };
       const committed = await commitAuthorizedMutation(authorization, [
         db.prepare('UPDATE wlf_ai_evidence_providers SET status = ?, updated_at = ? WHERE provider_id = ? AND status = ?')
           .bind('REVOKED', now.toISOString(), providerId, 'ACTIVE'),
@@ -212,7 +265,8 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       ], [{
         eventType: 'PROVIDER_REVOKED', providerId,
         reasonCode: 'provider_revoked', detail: { providerId, activeKeyFingerprints: fingerprints },
-      }]);
+      }], idempotency, replayResult);
+      if (committed?.idempotentReplay) return committed.result;
       if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
       return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId,
         requeueEligible: false, executionStarted: false, automaticRetry: false });
