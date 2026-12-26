@@ -3,6 +3,7 @@ import { AGENT_IDS } from './protocol.mjs';
 
 export const AUDIT_PROTOCOL = 'WLF-AUDIT/1.0';
 export const AUDIT_PROTOCOL_V11 = 'WLF-AUDIT/1.1';
+export const AUDIT_PROTOCOL_V12 = 'WLF-AUDIT/1.2';
 
 export const AUDIT_EVENTS = Object.freeze([
   'TASK.PLANNED', 'TASK.BLOCKED', 'TASK.DUPLICATE',
@@ -17,10 +18,15 @@ export const AUDIT_V11_EVENTS = Object.freeze([
   'EXECUTION.SUCCEEDED', 'EXECUTION.FAILED',
 ]);
 
+export const AUDIT_V12_EVENTS = Object.freeze([
+  'EXECUTION.OWNER_REQUEUE_APPROVED',
+]);
+
 const DECISIONS = new Set([
   'READY', 'BLOCK', 'DUPLICATE', 'WAITING_APPROVAL', 'APPROVED',
   'REJECTED', 'STARTED', 'SUCCEEDED', 'FAILED', 'ALERT',
   'HEARTBEAT', 'RESERVED', 'COMMITTED', 'UNKNOWN', 'ABANDONED', 'REVIEW_REQUIRED',
+  'REQUEUE_APPROVED',
 ]);
 const REASON_CODES = new Set([
   'within_autonomy_policy', 'human_approval_required',
@@ -32,7 +38,7 @@ const REASON_CODES = new Set([
   'approval_granted', 'approval_rejected', 'execution_started',
   'execution_succeeded', 'execution_failed', 'manual_audit_alert',
   'execution_heartbeat', 'effect_reserved', 'effect_committed', 'effect_unknown',
-  'execution_abandoned', 'execution_review_required',
+  'execution_abandoned', 'execution_review_required', 'owner_requeue_approved',
 ]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const HASH_PATTERN = /^[a-f0-9]{64}$/i;
@@ -45,6 +51,11 @@ const RECORD_KEYS_V11 = Object.freeze([
   'protocol', 'eventId', 'taskId', 'event', 'actor', 'decision',
   'reasonCode', 'occurredAt', 'previousHash', 'attemptId',
   'fencingToken', 'effectKey', 'recordHash',
+]);
+const RECORD_KEYS_V12 = Object.freeze([
+  'protocol', 'eventId', 'taskId', 'event', 'actor', 'decision',
+  'reasonCode', 'occurredAt', 'previousHash', 'attemptId',
+  'fencingToken', 'nextFencingToken', 'ownerPrincipalHash', 'effectCount', 'recordHash',
 ]);
 const INPUT_KEYS_V10 = new Set([
   'eventId', 'taskId', 'event', 'actor', 'decision',
@@ -68,6 +79,7 @@ const EVENT_DECISIONS = Object.freeze({
   'EFFECT.UNKNOWN': 'UNKNOWN',
   'EXECUTION.ABANDONED': 'ABANDONED',
   'EXECUTION.REVIEW_REQUIRED': 'REVIEW_REQUIRED',
+  'EXECUTION.OWNER_REQUEUE_APPROVED': 'REQUEUE_APPROVED',
 });
 const EVENT_REASONS_V11 = Object.freeze({
   'EXECUTION.STARTED': 'execution_started',
@@ -80,7 +92,29 @@ const EVENT_REASONS_V11 = Object.freeze({
   'EXECUTION.SUCCEEDED': 'execution_succeeded',
   'EXECUTION.FAILED': 'execution_failed',
 });
+const EVENT_REASONS_V12 = Object.freeze({
+  'EXECUTION.OWNER_REQUEUE_APPROVED': 'owner_requeue_approved',
+});
 const EFFECT_EVENTS = new Set(['EFFECT.RESERVED', 'EFFECT.COMMITTED', 'EFFECT.UNKNOWN']);
+
+function recordBaseV12(record) {
+  return {
+    protocol: record.protocol,
+    eventId: record.eventId,
+    taskId: record.taskId,
+    event: record.event,
+    actor: record.actor,
+    decision: record.decision,
+    reasonCode: record.reasonCode,
+    occurredAt: record.occurredAt,
+    previousHash: record.previousHash,
+    attemptId: record.attemptId,
+    fencingToken: record.fencingToken,
+    nextFencingToken: record.nextFencingToken,
+    ownerPrincipalHash: record.ownerPrincipalHash,
+    effectCount: record.effectCount,
+  };
+}
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -163,7 +197,7 @@ export function createAuditRecord(input) {
   return Object.freeze({ ...record, recordHash: digest(recordBaseV10(record)) });
 }
 
-/** Verifies a mixed, append-only WLF-AUDIT/1.0 + WLF-AUDIT/1.1 chain. */
+/** Verifies a mixed, append-only WLF-AUDIT/1.0 + 1.1 + 1.2 chain. */
 export function verifyAuditChain(records) {
   const errors = [];
   if (!Array.isArray(records)) return { valid: false, errors: ['audit_chain_not_array'] };
@@ -179,31 +213,48 @@ export function verifyAuditChain(records) {
 
     const isV10 = record.protocol === AUDIT_PROTOCOL;
     const isV11 = record.protocol === AUDIT_PROTOCOL_V11;
-    const expectedKeys = isV10 ? RECORD_KEYS_V10 : isV11 ? RECORD_KEYS_V11 : null;
+    const isV12 = record.protocol === AUDIT_PROTOCOL_V12;
+    const expectedKeys = isV10 ? RECORD_KEYS_V10
+      : isV11 ? RECORD_KEYS_V11
+        : isV12 ? RECORD_KEYS_V12 : null;
     if (!expectedKeys || Object.keys(record).length !== expectedKeys.length
       || expectedKeys.some((key) => !(key in record))) {
       errors.push('invalid_record_shape:' + index);
       return;
     }
 
-    const base = isV10 ? recordBaseV10(record) : recordBaseV11(record);
+    const base = isV10 ? recordBaseV10(record)
+      : isV11 ? recordBaseV11(record) : recordBaseV12(record);
     const expectedHash = digest(base);
-    const allowedEvents = isV10 ? AUDIT_EVENTS : AUDIT_V11_EVENTS;
+    const allowedEvents = isV10 ? AUDIT_EVENTS
+      : isV11 ? AUDIT_V11_EVENTS : AUDIT_V12_EVENTS;
     const metadataValid = isV10
-      || (UUID_PATTERN.test(String(record.attemptId ?? ''))
+      || (isV11
+        && UUID_PATTERN.test(String(record.attemptId ?? ''))
         && Number.isSafeInteger(record.fencingToken) && record.fencingToken >= 1
         && (EFFECT_EVENTS.has(record.event)
           ? typeof record.effectKey === 'string' && EFFECT_KEY_PATTERN.test(record.effectKey)
-          : record.effectKey === null));
-    const validFields = (isV10 || isV11)
+          : record.effectKey === null))
+      || (isV12
+        && UUID_PATTERN.test(String(record.attemptId ?? ''))
+        && Number.isSafeInteger(record.fencingToken) && record.fencingToken >= 1
+        && Number.isSafeInteger(record.nextFencingToken)
+        && record.nextFencingToken === record.fencingToken + 1
+        && HASH_PATTERN.test(String(record.ownerPrincipalHash ?? ''))
+        && record.effectCount === 0);
+    const validFields = (isV10 || isV11 || isV12)
       && UUID_PATTERN.test(String(record.eventId ?? ''))
       && UUID_PATTERN.test(String(record.taskId ?? ''))
       && allowedEvents.includes(record.event)
-      && [...AGENT_IDS, 'system'].includes(record.actor)
+      && ((isV10 && [...AGENT_IDS, 'system'].includes(record.actor))
+        || (isV11 && record.actor === 'system')
+        || (isV12 && record.actor === 'owner'))
       && DECISIONS.has(record.decision)
       && EVENT_DECISIONS[record.event] === record.decision
       && REASON_CODES.has(record.reasonCode)
-      && (isV10 || (record.actor === 'system' && EVENT_REASONS_V11[record.event] === record.reasonCode))
+      && (isV10
+        || (isV11 && EVENT_REASONS_V11[record.event] === record.reasonCode)
+        || (isV12 && EVENT_REASONS_V12[record.event] === record.reasonCode))
       && metadataValid
       && isDateTime(record.occurredAt)
       && (record.previousHash === null || HASH_PATTERN.test(String(record.previousHash)))
