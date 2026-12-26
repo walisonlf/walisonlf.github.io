@@ -1,9 +1,11 @@
+// @ts-nocheck
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { webcrypto } from 'node:crypto';
 import { createD1EvidenceProviderTrustRegistry } from '../wlf-ai-os/d1-evidence-provider-trust-registry.mjs';
+import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-authorization-receipts.mjs';
 import { evaluateRecoveryEvidenceGate } from '../wlf-ai-os/recovery-evidence-gate.mjs';
 
 const NOW = new Date('2026-12-26T14:00:00.000Z');
@@ -14,7 +16,9 @@ const PUBLIC_KEY_2 = '-----BEGIN PUBLIC KEY-----\n' + 'B'.repeat(48) + '\n-----E
 
 function createDb() {
   const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8'));
+  for (const migration of ['0010_wlf_ai_os_provider_trust_registry.sql','0011_wlf_ai_os_cross_isolate_trust_guards.sql','0012_wlf_ai_os_human_authorization_ledger.sql','0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql']) {
+    sqlite.exec(readFileSync(new URL('../migrations/' + migration, import.meta.url), 'utf8'));
+  }
   const wrap = (sql: string, values: unknown[] = []) => ({
     bind: (...next: unknown[]) => wrap(sql, next),
     first: async () => sqlite.prepare(sql).get(...(values as never[])) ?? null,
@@ -47,8 +51,10 @@ function createRegistry(state: ReturnType<typeof createDb>, options: {
   subjectValid?: boolean;
   clock?: () => Date;
 } = {}): any {
-  return createD1EvidenceProviderTrustRegistry(state.db, {
-    authorizeRegistryChange: async () => options.authorized !== false,
+  const clock = options.clock ?? (() => NOW);
+  const receipts = createD1OwnerAuthorizationReceipts(state.db, { cryptoApi: webcrypto as unknown as Crypto, clock });
+  const raw = createD1EvidenceProviderTrustRegistry(state.db, {
+    ownerAuthorizationReceipts: receipts,
     verifySignature: async ({ publicKeyPem, signature, payload }: { publicKeyPem: string; signature: string; payload: string }) =>
       (publicKeyPem === PUBLIC_KEY_1 || publicKeyPem === PUBLIC_KEY_2)
       && signature === 'S'.repeat(86) && payload.length > 0,
@@ -56,8 +62,45 @@ function createRegistry(state: ReturnType<typeof createDb>, options: {
       options.subjectValid !== false && subject.taskId === UUID
       && subject.attemptId === '21111111-1111-4111-8111-000000000002'
       && subject.fencingToken === 7,
-    cryptoApi: webcrypto as unknown as Crypto,
-    clock: options.clock ?? (() => NOW),
+    cryptoApi: webcrypto as unknown as Crypto, clock,
+  });
+  const hash = async (value: string) => Array.from(new Uint8Array(await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(value))),
+    (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const issue = async (action: string, providerId: string, keyFingerprint: string, scope: Record<string, unknown>) => {
+    if (options.authorized === false) return null;
+    const receipt = await receipts.issue({ action, providerId, keyFingerprint, scope,
+      registeredByPrincipal: 'synthetic-registrar', approvedByPrincipal: 'synthetic-owner' });
+    return receipt.token;
+  };
+  return Object.freeze({
+    ...raw,
+    async registerProvider(input: any) {
+      const token = await issue('REGISTER_PROVIDER', input.providerId, await hash(input.publicKeyPem),
+        { keyId: input.keyId, validFrom: input.validFrom, validUntil: input.validUntil });
+      return raw.registerProvider({ ...input, authorizationToken: token });
+    },
+    async rotateKey(input: any) {
+      const token = await issue('ROTATE_PROVIDER_KEY', input.providerId, await hash(input.publicKeyPem),
+        { keyId: input.keyId, validFrom: input.validFrom, validUntil: input.validUntil });
+      return raw.rotateKey({ ...input, authorizationToken: token });
+    },
+    async revokeKey(input: any) {
+      const key = await state.db.prepare('SELECT public_key_hash FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=? AND key_version=? AND status=?')
+        .bind(input.providerId, input.keyId, input.keyVersion, 'ACTIVE').first();
+      const token = key ? await issue('REVOKE_PROVIDER_KEY', input.providerId, key.public_key_hash,
+        { keyId: input.keyId, keyVersion: input.keyVersion }) : null;
+      return raw.revokeKey({ ...input, authorizationToken: token });
+    },
+    async revokeProvider(input: any) {
+      const keys = await state.db.prepare('SELECT public_key_hash FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND status=? ORDER BY public_key_hash')
+        .bind(input.providerId, 'ACTIVE').all();
+      const fingerprints = keys.results.map((key: any) => key.public_key_hash);
+      const fingerprint = fingerprints.length ? await hash(fingerprints.join(':')) : '';
+      const token = fingerprints.length ? await issue('REVOKE_PROVIDER', input.providerId, fingerprint,
+        { activeKeyFingerprints: fingerprints }) : null;
+      return raw.revokeProvider({ ...input, authorizationToken: token });
+    },
+    receipts,
   });
 }
 
@@ -106,7 +149,7 @@ test('registro exige autorização humana explícita e não auto-registra proved
   const state = createDb();
   const result = await register(createRegistry(state, { authorized: false }));
   assert.equal(result.status, 'BLOCKED');
-  assert.equal(result.reason, 'explicit_owner_authorization_required');
+  assert.equal(result.reason, 'authorization_receipt_required');
   assert.equal(state.sqlite.prepare('SELECT COUNT(*) AS count FROM wlf_ai_evidence_providers').get()!.count, 0);
 });
 
@@ -121,8 +164,10 @@ test('registro fixa fingerprint pública, versão inicial e eventos append-only'
   assert.equal(snapshot.providers[0].status, 'ACTIVE');
   assert.equal(snapshot.keys[0].status, 'ACTIVE');
   assert.equal(snapshot.keys[0].public_key_hash, result.publicKeyHash);
-  assert.equal(snapshot.head.version, 2);
-  assert.deepEqual(snapshot.events.map((item: any) => item.event_type), ['PROVIDER_REGISTERED', 'KEY_PINNED']);
+  assert.equal(snapshot.head.version, 4);
+  assert.deepEqual(snapshot.events.map((item: any) => item.event_type), [
+    'OWNER_AUTHORIZATION_RECEIPT_ISSUED','OWNER_AUTHORIZATION_RECEIPT_CONSUMED','PROVIDER_REGISTERED','KEY_PINNED',
+  ]);
   assert.throws(() => state.sqlite.prepare('UPDATE wlf_ai_evidence_registry_events SET reason_code = ?').run('tamper'));
   assert.throws(() => state.sqlite.prepare('DELETE FROM wlf_ai_evidence_registry_events').run());
 });
