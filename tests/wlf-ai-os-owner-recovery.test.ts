@@ -7,6 +7,7 @@ import { readD1AuditSnapshot } from '../wlf-ai-os/d1-audit-reader.mjs';
 import { interpretNeuraleseHistory } from '../wlf-ai-os/neuralese-runtime.mjs';
 import { createD1LeaseStorage } from '../wlf-ai-os/d1-lease-storage.mjs';
 import { createD1OwnerRecoveryStorage } from '../wlf-ai-os/d1-owner-recovery-storage.mjs';
+import { inspectD1RecoveryReviewDossier } from '../wlf-ai-os/d1-recovery-review-reader.mjs';
 import {
   TEST_OWNER_ACCESS_CONFIG,
   createTestOwnerAccessJwt,
@@ -239,10 +240,11 @@ test('decisão ausente, identidade inválida, audiência errada e assinatura adu
   });
 });
 
-test('REVIEW_REQUIRED com efeito reservado ou UNKNOWN nunca pode voltar a READY', async () => {
+test('REVIEW_REQUIRED gera dossiê read-only consistente e mantém RESERVED, COMMITTED e UNKNOWN bloqueados', async () => {
   const state = createDb();
   const reservedTaskId = seedTask(state.sqlite);
   const unknownTaskId = seedTask(state.sqlite);
+  const committedTaskId = seedTask(state.sqlite);
   const leases = createD1LeaseStorage(state.db);
 
   const reservedClaim = await leases.claimTask({
@@ -274,8 +276,26 @@ test('REVIEW_REQUIRED com efeito reservado ou UNKNOWN nunca pode voltar a READY'
     now: at(20_000),
   })).resolved, true);
 
+  const committedClaim = await leases.claimTask({
+    taskId: committedTaskId, leaseMs: 60_000, now: T0,
+  });
+  assert.equal(committedClaim.claimed, true);
+  assert.equal((await leases.reserveEffect({
+    attemptId: committedClaim.attemptId,
+    fencingToken: committedClaim.fencingToken,
+    effectKey: 'owner-recovery-committed-0001',
+    now: at(10_000),
+  })).reserved, true);
+  assert.equal((await leases.resolveEffect({
+    attemptId: committedClaim.attemptId,
+    fencingToken: committedClaim.fencingToken,
+    effectKey: 'owner-recovery-committed-0001',
+    outcome: 'COMMITTED',
+    now: at(20_000),
+  })).resolved, true);
+
   const recovered = await leases.recoverExpiredAttempts({ now: at(61_000) });
-  assert.equal(recovered.length, 2);
+  assert.equal(recovered.length, 3);
   assert.ok(recovered.every((item) => item.state === 'REVIEW_REQUIRED'));
 
   const token = await createTestOwnerAccessJwt({ now: at(62_000) });
@@ -283,7 +303,47 @@ test('REVIEW_REQUIRED com efeito reservado ou UNKNOWN nunca pode voltar a READY'
     ownerAccess: TEST_OWNER_ACCESS_CONFIG,
     clock: () => at(62_000),
   });
-  for (const taskId of [reservedTaskId, unknownTaskId]) {
+  const headBefore = state.sqlite.prepare(
+    'SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1',
+  ).get();
+
+  for (const [taskId, expectedState] of [
+    [reservedTaskId, 'RESERVED'],
+    [unknownTaskId, 'UNKNOWN'],
+    [committedTaskId, 'COMMITTED'],
+  ] as const) {
+    const dossier = await inspectD1RecoveryReviewDossier(state.db, { taskId });
+    assert.equal(dossier.status, 'valid');
+    assert.equal(dossier.valid, true);
+    assert.equal(dossier.readOnly, true);
+    assert.equal(dossier.blocked, true);
+    assert.equal(dossier.manualReviewRequired, true);
+    assert.equal(dossier.historyConsistent, true);
+    assert.equal(dossier.executionStarted, false);
+    assert.equal(dossier.sideEffects, false);
+    assert.equal(dossier.task?.state, 'BLOCKED');
+    assert.equal(dossier.task?.recoveryStatus, 'REVIEW_REQUIRED');
+    assert.equal(dossier.latestAttempt?.state, 'REVIEW_REQUIRED');
+    assert.equal(dossier.latestAttempt?.recoveryClassification, 'review_effects_present');
+    assert.deepEqual(dossier.effectCounts, {
+      total: 1,
+      reserved: expectedState === 'RESERVED' ? 1 : 0,
+      committed: expectedState === 'COMMITTED' ? 1 : 0,
+      unknown: expectedState === 'UNKNOWN' ? 1 : 0,
+    });
+    assert.equal(dossier.effects[0]?.state, expectedState);
+    assert.match(dossier.effects[0]?.effectKeyHash ?? '', /^[a-f0-9]{64}$/i);
+    assert.ok(dossier.effects[0]?.audit.reserved);
+    assert.equal(
+      dossier.effects[0]?.audit.resolved?.event,
+      expectedState === 'UNKNOWN' ? 'EFFECT.UNKNOWN'
+        : expectedState === 'COMMITTED' ? 'EFFECT.COMMITTED' : undefined,
+    );
+    assert.equal(JSON.stringify(dossier).includes(
+      'owner-recovery-' + expectedState.toLowerCase() + '-0001',
+    ), false);
+    assert.equal(JSON.stringify(dossier).includes(TEST_OWNER_ACCESS_CONFIG.ownerEmail), false);
+
     const denied = await owner.requeueTask({
       taskId,
       decision: 'APPROVE_REQUEUE',
@@ -296,7 +356,37 @@ test('REVIEW_REQUIRED com efeito reservado ou UNKNOWN nunca pode voltar a READY'
     ).get(taskId) as { state: string; recovery_status: string };
     assert.deepEqual({ ...row }, { state: 'BLOCKED', recovery_status: 'REVIEW_REQUIRED' });
   }
+
+  const headAfter = state.sqlite.prepare(
+    'SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1',
+  ).get();
+  assert.deepEqual(headAfter, headBefore, 'read-only dossier must not mutate the audit chain');
+
+  const inconsistentDb = {
+    prepare: state.db.prepare,
+    batch: async (statements: Parameters<typeof state.db.batch>[0]) => {
+      const results = await state.db.batch(statements);
+      const effectRows = results[3] as { success: boolean; results: Array<Record<string, unknown>> };
+      results[3] = ({
+        ...effectRows,
+        results: effectRows.results.map((row, index) => index === 0
+          ? { ...row, effect_key: 'tampered-effect-key-0001' } : row),
+      }) as never;
+      return results;
+    },
+  };
+  const inconsistent = await inspectD1RecoveryReviewDossier(inconsistentDb, {
+    taskId: reservedTaskId,
+  });
+  assert.equal(inconsistent.valid, false);
+  assert.equal(inconsistent.status, 'inconsistent');
+  assert.equal(inconsistent.blocked, true);
+  assert.equal(inconsistent.manualReviewRequired, true);
+  assert.equal(inconsistent.historyConsistent, false);
+  assert.ok(inconsistent.errors.includes('recovery_review_effect_reservation_audit_mismatch'));
+  assert.ok(inconsistent.errors.includes('recovery_review_orphan_effect_audit_event'));
 });
+
 
 test('D1 impede requeue manual sem evento WLF-AUDIT/1.2 e mantém histórico append-only', async () => {
   const state = createDb();
