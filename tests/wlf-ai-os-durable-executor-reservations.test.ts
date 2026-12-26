@@ -12,12 +12,12 @@ const UUID_B = '00000000-0000-4000-8000-000000000102';
 const UUID_C = '00000000-0000-4000-8000-000000000103';
 
 function fakeDb() {
-  const calls = [];
+  const calls: Array<Record<string, unknown>> = [];
   return {
     calls,
-    prepare(sql) {
+    prepare(sql: string) {
       return {
-        bind(...values) {
+        bind(...values: unknown[]) {
           return {
             sql, values,
             async run() { calls.push({ kind: 'run', sql, values }); return { success: true, meta: { changes: 1 } }; },
@@ -25,7 +25,7 @@ function fakeDb() {
         },
       };
     },
-    async batch(statements) {
+    async batch(statements: unknown[]) {
       calls.push({ kind: 'batch', statements });
       return statements.map(() => ({ success: true, meta: { changes: 1 } }));
     },
