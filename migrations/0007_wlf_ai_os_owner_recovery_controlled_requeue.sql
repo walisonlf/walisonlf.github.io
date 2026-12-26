@@ -109,6 +109,8 @@ BEGIN
   SELECT RAISE(ABORT, 'wlf_ai_owner_requeue_precondition_failed');
 END;
 
+DROP TRIGGER IF EXISTS wlf_ai_task_state_transition_guard;
+
 CREATE TRIGGER wlf_ai_task_state_transition_guard
 BEFORE UPDATE OF state, approval_status, recovery_status ON wlf_ai_tasks
 FOR EACH ROW
