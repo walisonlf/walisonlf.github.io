@@ -85,9 +85,18 @@ test('Radar: snapshot da coleta integral mantém telemetria consistente', () => 
     fontes: Array<{ id: string; ok: boolean; itensLidos: number; itensNovos: number }>;
   };
   assert.ok(Number.isFinite(Date.parse(status.ultimaTentativa)));
-  assert.equal(status.statusExecucao === 'completa', status.ultimaExecucaoOk !== null);
+  // ultimaExecucaoOk registra a última coleta completa bem-sucedida e deve
+  // permanecer preservada quando a tentativa mais recente for parcial.
+  if (status.ultimaExecucaoOk !== null) {
+    assert.ok(Number.isFinite(Date.parse(status.ultimaExecucaoOk)));
+    assert.ok(Date.parse(status.ultimaExecucaoOk) <= Date.parse(status.ultimaTentativa));
+  }
   if (status.statusExecucao === 'completa') {
+    assert.notEqual(status.ultimaExecucaoOk, null);
     assert.equal(status.ultimaTentativa, status.ultimaExecucaoOk);
+  } else if (status.statusExecucao === 'parcial') {
+    const statusParcial = status as typeof status & { ultimaExecucaoParcial?: string | null };
+    assert.equal(statusParcial.ultimaExecucaoParcial, status.ultimaTentativa);
   }
   assert.equal(status.fontesAtivas, status.fontes.length);
   assert.equal(status.fontesOk, status.fontes.filter((fonte) => fonte.ok).length);
