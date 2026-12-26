@@ -974,6 +974,18 @@ test('projeção classifica ausência, concessão ativa e concessão superada pe
   assert.equal(activeProjection.requeueEligible, false);
   assert.equal(activeProjection.sideEffects, false);
   assert.equal(activeProjection.automaticRetry, false);
+  assert.equal(activeProjection.snapshotConsistency, 'sequential_independent_snapshots');
+  assert.equal(activeProjection.crossLedgerAtomic, false);
+  assert.equal(activeProjection.freshReviewRequiredBeforeHumanDecision, true);
+
+  const expiredProjection = await inspectD1AuthorizationRecoveryDossier(state.db, {
+    taskId: fixture.review.taskId,
+    now: at(123_000),
+  });
+  assert.equal(expiredProjection.status, 'HUMAN_AUTHORIZATION_EXPIRED');
+  assert.equal(expiredProjection.authorizations[0].authorization.status, 'EXPIRED');
+  assert.equal(expiredProjection.executionPermitted, false);
+  assert.equal(expiredProjection.requeueEligible, false);
 
   const supersedingAt = at(63_000);
   const superseding = await createReconciler(state, () => supersedingAt).recordReconciliation({
