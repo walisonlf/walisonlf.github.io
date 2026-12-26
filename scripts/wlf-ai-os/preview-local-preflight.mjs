@@ -88,20 +88,20 @@ async function main() {
       remoteAccessAttempted: false,
       migrationApplied: false,
       deploymentStarted: false,
-    }, null, 2) + '\\n');
+    }, null, 2) + '\n');
     process.exitCode = 1;
     return;
   }
   const migrationFiles = (await readdir(resolve(ROOT, 'migrations')))
     .filter((name) => /^\\d{4}_.+\\.sql$/.test(name)).sort();
   const report = validatePreviewConfig(config, migrationFiles);
-  process.stdout.write(JSON.stringify(report, null, 2) + '\\n');
+  process.stdout.write(JSON.stringify(report, null, 2) + '\n');
   if (report.status !== 'ready_for_owner_remote_migration') process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(() => {
-    process.stderr.write('WLF preview local preflight failed; details withheld.\\n');
+    process.stderr.write('WLF preview local preflight failed; details withheld.\n');
     process.exitCode = 1;
   });
 }
@@ -157,20 +157,20 @@ async function main() {
       remoteAccessAttempted: false,
       migrationApplied: false,
       deploymentStarted: false,
-    }, null, 2) + '\\n');
+    }, null, 2) + '\n');
     process.exitCode = 1;
     return;
   }
   const migrationFiles = (await readdir(resolve(ROOT, 'migrations')))
     .filter((name) => /^\\d{4}_.+\\.sql$/.test(name)).sort();
   const report = validatePreviewConfig(config, migrationFiles);
-  process.stdout.write(JSON.stringify(report, null, 2) + '\\n');
+  process.stdout.write(JSON.stringify(report, null, 2) + '\n');
   if (report.status !== 'ready_for_owner_remote_migration') process.exitCode = 1;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(() => {
-    process.stderr.write('WLF preview local preflight failed; details withheld.\\n');
+    process.stderr.write('WLF preview local preflight failed; details withheld.\n');
     process.exitCode = 1;
   });
 }
