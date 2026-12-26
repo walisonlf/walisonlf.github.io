@@ -123,7 +123,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       });
     },
 
-    async rotateKey({ providerId, keyId, publicKeyPem, validFrom, validUntil, authorizationToken } = {}) {
+    async rotateKey({ providerId, keyId, publicKeyPem, validFrom, validUntil, authorizationToken, fencingToken = null } = {}) {
       if (!PROVIDER_ID.test(String(providerId)) || !KEY_ID.test(String(keyId))
         || !PEM.test(String(publicKeyPem)) || publicKeyPem.includes('PRIVATE KEY')
         || !iso(validFrom) || !iso(validUntil) || validUntil <= validFrom) {
