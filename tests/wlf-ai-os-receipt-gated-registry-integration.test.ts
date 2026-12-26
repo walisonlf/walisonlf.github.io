@@ -291,6 +291,9 @@ test('mesmo recibo com fingerprint diferente falha fechado',async()=>{
  const f=fixture();try{
   const receipt=await issue(f.services[0]);
   assert.equal((await f.registries[0].registerProvider({...registration(),authorizationToken:receipt.token})).registered,true);
+  const alteredToken=receipt.token.slice(0,-1)+(receipt.token.endsWith('0')?'1':'0');
+  const forgedReplay=await f.registries[0].registerProvider({...registration(),authorizationToken:alteredToken});
+  assert.equal(forgedReplay.status,'BLOCKED');assert.equal(forgedReplay.reason,'authorization_receipt_invalid');
   const changed=await f.registries[0].registerProvider({...registration({publicKeyPem:KEY_B}),authorizationToken:receipt.token});
   assert.equal(changed.status,'BLOCKED');assert.equal(changed.reason,'registry_mutation_idempotency_conflict');
   assert.equal(f.connections[0].sqlite.prepare('SELECT COUNT(*) n FROM wlf_ai_evidence_providers').get().n,1);
