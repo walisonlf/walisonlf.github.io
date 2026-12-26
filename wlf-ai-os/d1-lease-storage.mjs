@@ -1,4 +1,5 @@
 import { createD1AuditRecordV11 } from './d1-audit-record-v11.mjs';
+import { authorizeExecutorRequest } from './executor-authorization.mjs';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EFFECT_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/;
@@ -102,6 +103,8 @@ function mapAuditEvent(event) {
 export function createD1LeaseStorage(db, {
   maxAuditRetries = 3,
   cryptoApi = globalThis.crypto,
+  authorizeExecution = authorizeExecutorRequest,
+  authorizationContext = {},
 } = {}) {
   assertDb(db);
   if (!Number.isSafeInteger(maxAuditRetries) || maxAuditRetries < 1 || maxAuditRetries > 5) {
@@ -184,6 +187,50 @@ export function createD1LeaseStorage(db, {
       if (!UUID_PATTERN.test(String(taskId))) throw new TypeError('invalid_task_id');
       assertLeaseMs(leaseMs);
       const claimedAt = assertClock(now);
+      const task = await db.prepare(
+        "SELECT task_id, action, agent, risk, payload_ref, evidence_json " +
+        "FROM wlf_ai_tasks WHERE task_id = ? AND state = 'READY' LIMIT 1"
+      ).bind(taskId).first();
+      if (!isRecord(task)) return Object.freeze({ claimed: false, reason: 'task_not_claimable', executionStarted: false });
+
+      let evidenceRefs = [];
+      try {
+        const evidence = JSON.parse(String(task.evidence_json ?? '[]'));
+        if (!Array.isArray(evidence)) return Object.freeze({ claimed: false, reason: 'executor_evidence_invalid', executionStarted: false });
+        evidenceRefs = evidence.map((item) => item?.ref).filter((ref) => typeof ref === 'string');
+      } catch {
+        return Object.freeze({ claimed: false, reason: 'executor_evidence_invalid', executionStarted: false });
+      }
+
+      let authorization;
+      try {
+        authorization = authorizeExecution({
+          agentId: task.agent,
+          tool: task.action,
+          resource: task.action,
+          operation: 'write',
+          action: task.action,
+          risk: task.risk,
+          taskId: task.task_id,
+          environment: authorizationContext.environment ?? 'production',
+          payloadHash: authorizationContext.payloadHashByTask?.[taskId],
+          evidenceRefs,
+          inputBytes: authorizationContext.inputBytesByTask?.[taskId] ?? 0,
+          outputBytes: authorizationContext.outputBytesByTask?.[taskId] ?? 0,
+          paidSpendUsd: 0,
+          externalRequests: 0,
+          modelCalls: 0,
+        }, authorizationContext.context ?? {});
+      } catch {
+        return Object.freeze({ claimed: false, reason: 'executor_authorization_failed', executionStarted: false });
+      }
+      if (authorization?.allowed !== true) {
+        return Object.freeze({
+          claimed: false,
+          reason: typeof authorization?.reason === 'string' ? authorization.reason : 'executor_authorization_denied',
+          executionStarted: false,
+        });
+      }
       const expiresAt = new Date(now.getTime() + leaseMs).toISOString();
       const head = await db.prepare(
         "SELECT COALESCE(MAX(fencing_token), 0) AS max_token FROM wlf_ai_task_attempts WHERE task_id = ?"
