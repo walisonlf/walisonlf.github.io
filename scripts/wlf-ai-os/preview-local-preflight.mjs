@@ -36,10 +36,11 @@ const OFF_FLAGS = Object.freeze([
 ]);
 
 function tomlValue(source, key) {
-  const match = source.match(new RegExp('^\\s*' + key + '\\s*=\\s*("([^"]*)"|([^\\s#]+))\\s*
+  const line = source.split(/\r?\n/).find((item) => new RegExp('^\\s*' + key + '\\s*=').test(item));
+  if (!line) return null;
+  const match = line.match(/^\s*[^=]+\s*=\s*("([^"]*)"|([^\s#]+))\s*$/);
   return match ? (match[2] ?? match[3]) : null;
 }
-
 export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIONS) {
   const checks = [];
   const add = (id, passed, detail) => checks.push({ id, passed: Boolean(passed), detail });
