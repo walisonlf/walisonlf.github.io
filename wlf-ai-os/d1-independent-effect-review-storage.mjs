@@ -30,6 +30,8 @@ function isReviewerAccessConfig(config) {
 /**
  * Appends a second-person review of the latest owner attestation for one effect.
  * It never changes task, attempt, lease, queue, execution or technical effect state.
+ * @param {object} db Cloudflare D1 binding.
+ * @param {{reviewerAccess: {issuer: string, audience: string, ownerEmail: string, jwks: {keys: readonly object[]}}, cryptoApi?: Crypto, clock?: () => Date}} options
  */
 export function createD1IndependentEffectReviewStorage(db, {
   reviewerAccess, cryptoApi = globalThis.crypto, clock = () => new Date(),
