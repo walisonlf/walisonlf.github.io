@@ -12,6 +12,7 @@ import { createD1OwnerRecoveryStorage } from '../wlf-ai-os/d1-owner-recovery-sto
 import { createD1OwnerEffectReconciliationStorage } from '../wlf-ai-os/d1-owner-effect-reconciliation-storage.mjs';
 import { createD1IndependentEffectReviewStorage } from '../wlf-ai-os/d1-independent-effect-review-storage.mjs';
 import { createD1HumanAuthorizationLedgerStorage, inspectD1HumanAuthorizationLedger } from '../wlf-ai-os/d1-human-authorization-ledger.mjs';
+import { inspectD1AuthorizationRecoveryDossier } from '../wlf-ai-os/d1-authorization-recovery-reader.mjs';
 import {
   TEST_OWNER_ACCESS_CONFIG,
   TEST_REVIEWER_ACCESS_CONFIG,
@@ -865,6 +866,14 @@ test('ledger D1 persiste grant, consome uma única vez e mantém a tarefa bloque
     'AUTHORIZATION.GRANT_ISSUED',
     'AUTHORIZATION.GRANT_CONSUMED',
   ]);
+  const consumedProjection = await inspectD1AuthorizationRecoveryDossier(state.db, {
+    taskId: fixture.review.taskId,
+    now: consumedAt,
+  });
+  assert.equal(consumedProjection.status, 'HUMAN_AUTHORIZATION_CONSUMED');
+  assert.equal(consumedProjection.authorizations[0].authorization.status, 'CONSUMED');
+  assert.equal(consumedProjection.executionPermitted, false);
+  assert.equal(consumedProjection.requeueEligible, false);
   const task = state.sqlite.prepare(
     'SELECT state, recovery_status FROM wlf_ai_tasks WHERE task_id = ?',
   ).get(fixture.review.taskId) as { state: string; recovery_status: string };
@@ -919,6 +928,115 @@ test('ledger D1 recusa consumo expirado mas mantém revogação segura disponív
     'AUTHORIZATION.GRANT_ISSUED',
     'AUTHORIZATION.GRANT_REVOKED',
   ]);
+  const revokedProjection = await inspectD1AuthorizationRecoveryDossier(state.db, {
+    taskId: fixture.review.taskId,
+    now: expiredAt,
+  });
+  assert.equal(revokedProjection.status, 'HUMAN_AUTHORIZATION_REVOKED');
+  assert.equal(revokedProjection.authorizations[0].authorization.status, 'REVOKED');
+  assert.equal(revokedProjection.executionPermitted, false);
+  assert.equal(revokedProjection.requeueEligible, false);
+});
+
+test('projeção classifica ausência, concessão ativa e concessão superada pela nova atestação', async () => {
+  const state = createDb();
+  const fixture = await prepareAuthorizationGrant(state);
+
+  const emptyProjection = await inspectD1AuthorizationRecoveryDossier(state.db, {
+    taskId: fixture.review.taskId,
+    now: fixture.now,
+  });
+  assert.equal(emptyProjection.status, 'NO_HUMAN_AUTHORIZATION');
+  assert.equal(emptyProjection.authorizations[0].authorization.status, 'MISSING');
+  assert.equal(emptyProjection.executionPermitted, false);
+  assert.equal(emptyProjection.requeueEligible, false);
+
+  const storage = createD1HumanAuthorizationLedgerStorage(state.db, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    evidenceGateVerifier: async () => fixture.evidenceGate,
+    clock: () => fixture.now,
+  });
+  const issued = await storage.issueGrant({
+    grant: fixture.grant,
+    expectedSubject: fixture.expectedSubject,
+    accessToken: fixture.ownerToken,
+  });
+  assert.equal(issued.status, 'HUMAN_AUTHORIZATION_PERSISTED');
+
+  const activeProjection = await inspectD1AuthorizationRecoveryDossier(state.db, {
+    taskId: fixture.review.taskId,
+    now: fixture.now,
+  });
+  assert.equal(activeProjection.status, 'HUMAN_AUTHORIZATION_ACTIVE_NON_EXECUTABLE');
+  assert.equal(activeProjection.authorizations[0].authorization.status, 'ACTIVE_NON_EXECUTABLE');
+  assert.equal(activeProjection.authorizations[0].authorization.subjectIsCurrent, true);
+  assert.equal(activeProjection.executionPermitted, false);
+  assert.equal(activeProjection.requeueEligible, false);
+  assert.equal(activeProjection.sideEffects, false);
+  assert.equal(activeProjection.automaticRetry, false);
+  assert.equal(activeProjection.snapshotConsistency, 'sequential_independent_snapshots');
+  assert.equal(activeProjection.crossLedgerAtomic, false);
+  assert.equal(activeProjection.freshReviewRequiredBeforeHumanDecision, true);
+
+  const expiredProjection = await inspectD1AuthorizationRecoveryDossier(state.db, {
+    taskId: fixture.review.taskId,
+    now: at(123_000),
+  });
+  assert.equal(expiredProjection.status, 'HUMAN_AUTHORIZATION_EXPIRED');
+  assert.equal(expiredProjection.authorizations[0].authorization.status, 'EXPIRED');
+  assert.equal(expiredProjection.executionPermitted, false);
+  assert.equal(expiredProjection.requeueEligible, false);
+
+  const supersedingAt = at(63_000);
+  const superseding = await createReconciler(state, () => supersedingAt).recordReconciliation({
+    taskId: fixture.review.taskId,
+    attemptId: fixture.review.attemptId,
+    effectKey: fixture.review.effectKey,
+    decision: 'NOT_APPLIED',
+    evidenceHash: 'd'.repeat(64),
+    evidenceKind: 'MANUAL_REVIEW',
+    accessToken: await createTestOwnerAccessJwt({ now: supersedingAt }),
+  });
+  assert.equal(superseding.recorded, true);
+
+  const supersededProjection = await inspectD1AuthorizationRecoveryDossier(state.db, {
+    taskId: fixture.review.taskId,
+    now: supersedingAt,
+  });
+  assert.equal(supersededProjection.status, 'HUMAN_AUTHORIZATION_SUPERSEDED');
+  assert.equal(supersededProjection.authorizations[0].authorization.status, 'SUPERSEDED');
+  assert.equal(supersededProjection.authorizations[0].authorization.subjectIsCurrent, false);
+  assert.equal(supersededProjection.executionPermitted, false);
+  assert.equal(supersededProjection.requeueEligible, false);
+});
+
+test('projeção falha fechada quando a integridade da cadeia de autorização não confere', async () => {
+  const state = createDb();
+  const fixture = await prepareAuthorizationGrant(state);
+  const issued = await createD1HumanAuthorizationLedgerStorage(state.db, {
+    ownerAccess: TEST_OWNER_ACCESS_CONFIG,
+    evidenceGateVerifier: async () => fixture.evidenceGate,
+    clock: () => fixture.now,
+  }).issueGrant({
+    grant: fixture.grant,
+    expectedSubject: fixture.expectedSubject,
+    accessToken: fixture.ownerToken,
+  });
+  assert.equal(issued.status, 'HUMAN_AUTHORIZATION_PERSISTED');
+
+  state.sqlite.prepare(
+    "UPDATE wlf_ai_authorization_chain_head SET head_hash = ? WHERE singleton = 1",
+  ).run('f'.repeat(64));
+  const projection = await inspectD1AuthorizationRecoveryDossier(state.db, {
+    taskId: fixture.review.taskId,
+    now: fixture.now,
+  });
+  assert.equal(projection.status, 'AUTHORIZATION_LEDGER_UNVERIFIED');
+  assert.equal(projection.valid, false);
+  assert.equal(projection.blocked, true);
+  assert.equal(projection.executionPermitted, false);
+  assert.equal(projection.requeueEligible, false);
+  assert.equal(projection.sideEffects, false);
 });
 
 test('ledger D1 serializa consumo e revogação concorrentes em uma única transição terminal', async () => {
