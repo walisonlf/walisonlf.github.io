@@ -1,9 +1,9 @@
-import { AGENT_CAPABILITY_CONTRACTS } from '../agent-capability-contract.mjs';
+import { AGENT_CAPABILITY_CONTRACTS, authorizeAgentCapability } from '../agent-capability-contract.mjs';
 
 const ZERO_PERMISSION = Object.freeze({ network: false, persistentWrites: false, secrets: false, credentials: false, externalActions: false, modelCallsPerTask: 0, paidSpendUsdPerTask: 0 });
 const defineSkill = (agentId, title, purpose, allowedTools, readScope, procedure, example, criteria, evals) => Object.freeze({
   id: 'wlf.' + agentId + '.core', version: '1.0.0', agentId, title,
-  status: 'catalog_only_not_runtime_attached', purpose,
+  status: 'catalog_only_not_runtime_attached', riskCeiling: 'R1', purpose,
   scope: Object.freeze({ read: Object.freeze(readScope), write: Object.freeze(['ephemeral_internal_result']) }),
   permissions: ZERO_PERMISSION, allowedTools: Object.freeze(allowedTools),
   forbidden: Object.freeze(['shell','exec','eval','network','secrets','credentials','publish','send','deploy','approve','delegate']),
@@ -96,4 +96,19 @@ export function validateAgentSkills(registry = AGENT_SKILLS, contracts = AGENT_C
     if (skill.forbidden.some((item) => !['shell','exec','eval','network','secrets','credentials','publish','send','deploy','approve','delegate'].includes(item))) errors.push('unknown_forbidden_marker:' + agentId);
   }
   return Object.freeze({ valid: errors.length === 0, agentCount: Object.keys(registry).length, evalCount: Object.values(registry).reduce((n, s) => n + s.evals.length, 0), errors: Object.freeze(errors) });
+}
+
+/** Combines the skill manifest with the existing capability gate; catalog-only skills always fail closed. */
+export function authorizeAgentSkillTool({ agentId, skillId, skillVersion, tool, resource, operation = 'read' } = {}) {
+  const skill = AGENT_SKILLS[agentId];
+  if (!skill || skill.id !== skillId || skill.version !== skillVersion) {
+    return Object.freeze({ allowed: false, reason: 'skill_identity_or_version_mismatch' });
+  }
+  if (skill.status !== 'runtime_attached') {
+    return Object.freeze({ allowed: false, reason: 'skill_not_runtime_attached' });
+  }
+  if (!skill.allowedTools.includes(tool)) {
+    return Object.freeze({ allowed: false, reason: 'skill_tool_not_allowlisted' });
+  }
+  return authorizeAgentCapability({ agentId, tool, resource, operation });
 }
