@@ -9,9 +9,12 @@ import { DatabaseSync } from 'node:sqlite';
 import { webcrypto } from 'node:crypto';
 import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-transaction-coordinator.mjs';
 import { createD1EvidenceProviderTrustRegistry } from '../wlf-ai-os/d1-evidence-provider-trust-registry.mjs';
+import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-authorization-receipts.mjs';
 
 const MIGRATION = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
 const MIGRATION_0011 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
+const MIGRATION_0012 = readFileSync(new URL('../migrations/0012_wlf_ai_os_owner_authorization_receipts.sql', import.meta.url), 'utf8');
+const MIGRATION_0013 = readFileSync(new URL('../migrations/0013_wlf_ai_os_owner_authorization_revocations.sql', import.meta.url), 'utf8');
 const NOW = () => new Date('2026-12-26T14:00:00.000Z');
 const HASH = 'a'.repeat(64);
 
@@ -55,6 +58,8 @@ function fixture() {
   const first = openD1(filename);
   first.sqlite.exec(MIGRATION);
   first.sqlite.exec(MIGRATION_0011);
+  first.sqlite.exec(MIGRATION_0012);
+  first.sqlite.exec(MIGRATION_0013);
   const connections = [first, openD1(filename), openD1(filename), openD1(filename)];
   const coordinators = connections.map(({ db }) => createD1AuditTransactionCoordinator(db, {
     cryptoApi: webcrypto,
@@ -239,8 +244,9 @@ test('verificador independente detecta alteração indevida no histórico', asyn
 
 
 function createRegistry(db) {
-  return createD1EvidenceProviderTrustRegistry(db, {
-    authorizeRegistryChange: async () => true,
+  const receipts = createD1OwnerAuthorizationReceipts(db, { cryptoApi: webcrypto, clock: NOW });
+  const raw = createD1EvidenceProviderTrustRegistry(db, {
+    ownerAuthorizationReceipts: receipts,
     verifySignature: async ({ publicKeyPem, signature, payload }) =>
       publicKeyPem.includes('PUBLIC KEY') && signature === 'S'.repeat(86) && payload.length > 0,
     verifySubjectBinding: async (subject) =>
@@ -249,6 +255,33 @@ function createRegistry(db) {
       && subject.fencingToken === 7,
     cryptoApi: webcrypto,
     clock: NOW,
+  });
+  const sha256 = async (value) => Array.from(new Uint8Array(await webcrypto.subtle.digest('SHA-256', new TextEncoder().encode(value))),
+    (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const issue = async ({ action, providerId, keyFingerprint, scope }) => receipts.issue({
+    action, providerId, keyFingerprint, scope,
+    registeredByPrincipal: 'synthetic-registrar', approvedByPrincipal: 'synthetic-owner',
+  });
+  return Object.freeze({
+    ...raw,
+    async registerProvider(input) {
+      const authorization = await issue({ action: 'REGISTER_PROVIDER', providerId: input.providerId,
+        keyFingerprint: await sha256(input.publicKeyPem), scope: { keyId: input.keyId, validFrom: input.validFrom, validUntil: input.validUntil } });
+      return raw.registerProvider({ ...input, authorizationToken: authorization.token });
+    },
+    async rotateKey(input) {
+      const authorization = await issue({ action: 'ROTATE_PROVIDER_KEY', providerId: input.providerId,
+        keyFingerprint: await sha256(input.publicKeyPem), scope: { keyId: input.keyId, validFrom: input.validFrom, validUntil: input.validUntil } });
+      return raw.rotateKey({ ...input, authorizationToken: authorization.token });
+    },
+    async revokeProvider(input) {
+      const keys = await db.prepare('SELECT public_key_hash FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND status=? ORDER BY public_key_hash')
+        .bind(input.providerId, 'ACTIVE').all();
+      const fingerprints = keys.results.map((key) => key.public_key_hash);
+      const authorization = await issue({ action: 'REVOKE_PROVIDER', providerId: input.providerId,
+        keyFingerprint: await sha256(fingerprints.join(':')), scope: { activeKeyFingerprints: fingerprints } });
+      return raw.revokeProvider({ ...input, authorizationToken: authorization.token });
+    },
   });
 }
 
