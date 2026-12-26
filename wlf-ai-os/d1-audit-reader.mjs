@@ -7,26 +7,37 @@ const HEAD_SQL = "SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE s
 
 const EVENTS_SQL = "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, " +
   "occurred_at, previous_hash, record_hash, NULL AS attempt_id, NULL AS fencing_token, NULL AS effect_key, " +
-  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no " +
+  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no, " +
+  "NULL AS target_event_id, NULL AS target_record_hash, NULL AS reviewer_principal_hash " +
   "FROM wlf_ai_audit_events UNION ALL " +
   "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
   "previous_hash, record_hash, attempt_id, fencing_token, effect_key, " +
-  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no " +
+  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no, " +
+  "NULL AS target_event_id, NULL AS target_record_hash, NULL AS reviewer_principal_hash " +
   "FROM wlf_ai_audit_events_v11 UNION ALL " +
   "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
   "previous_hash, record_hash, attempt_id, fencing_token, NULL AS effect_key, " +
   "next_fencing_token, owner_principal_hash, effect_count, " +
-  "NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no " +
+  "NULL AS evidence_hash, NULL AS evidence_kind, NULL AS reconciliation_no, " +
+  "NULL AS target_event_id, NULL AS target_record_hash, NULL AS reviewer_principal_hash " +
   "FROM wlf_ai_audit_events_v12 UNION ALL " +
   "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
   "previous_hash, record_hash, attempt_id, fencing_token, effect_key, " +
   "NULL AS next_fencing_token, owner_principal_hash, NULL AS effect_count, " +
-  "evidence_hash, evidence_kind, reconciliation_no " +
-  "FROM wlf_ai_audit_events_v13 LIMIT ?";
+  "evidence_hash, evidence_kind, reconciliation_no, " +
+  "NULL AS target_event_id, NULL AS target_record_hash, NULL AS reviewer_principal_hash " +
+  "FROM wlf_ai_audit_events_v13 UNION ALL " +
+  "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
+  "previous_hash, record_hash, attempt_id, fencing_token, effect_key, " +
+  "NULL AS next_fencing_token, owner_principal_hash, NULL AS effect_count, " +
+  "evidence_hash, evidence_kind, NULL AS reconciliation_no, " +
+  "target_event_id, target_record_hash, reviewer_principal_hash " +
+  "FROM wlf_ai_audit_events_v14 LIMIT ?";
 
 const COUNT_SQL = "SELECT (SELECT COUNT(*) FROM wlf_ai_audit_events) + " +
   "(SELECT COUNT(*) FROM wlf_ai_audit_events_v11) + " +
-  "(SELECT COUNT(*) FROM wlf_ai_audit_events_v12) + (SELECT COUNT(*) FROM wlf_ai_audit_events_v13) AS total_records";
+  "(SELECT COUNT(*) FROM wlf_ai_audit_events_v12) + (SELECT COUNT(*) FROM wlf_ai_audit_events_v13) + " +
+  "(SELECT COUNT(*) FROM wlf_ai_audit_events_v14) AS total_records";
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -72,6 +83,17 @@ function mapAuditRow(row) {
     record.evidenceHash = row.evidence_hash;
     record.evidenceKind = row.evidence_kind;
     record.reconciliationNo = row.reconciliation_no;
+  }
+  if (row.protocol === 'WLF-AUDIT/1.4') {
+    record.attemptId = row.attempt_id;
+    record.fencingToken = row.fencing_token;
+    record.effectKey = row.effect_key;
+    record.targetEventId = row.target_event_id;
+    record.targetRecordHash = row.target_record_hash;
+    record.ownerPrincipalHash = row.owner_principal_hash;
+    record.reviewerPrincipalHash = row.reviewer_principal_hash;
+    record.evidenceHash = row.evidence_hash;
+    record.evidenceKind = row.evidence_kind;
   }
   record.recordHash = row.record_hash;
   return Object.freeze(record);
