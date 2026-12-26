@@ -101,17 +101,18 @@ export async function inspectD1AuthorizationRecoveryDossier(db, {
     throw new TypeError('invalid_server_clock');
   }
 
-  const [recovery, ledger] = await Promise.all([
-    inspectD1RecoveryReviewDossier(db, {
-      taskId,
-      maxAuditRecords,
-      cryptoApi,
-    }),
-    inspectD1HumanAuthorizationLedger(db, {
-      maxEvents: maxAuthorizationEvents,
-      cryptoApi,
-    }),
-  ]);
+  // D1 batches are individually transactional. Serialize the two independent
+  // snapshots so adapters backed by one SQLite connection cannot overlap
+  // transactions; each reader still verifies its complete chain and head.
+  const recovery = await inspectD1RecoveryReviewDossier(db, {
+    taskId,
+    maxAuditRecords,
+    cryptoApi,
+  });
+  const ledger = await inspectD1HumanAuthorizationLedger(db, {
+    maxEvents: maxAuthorizationEvents,
+    cryptoApi,
+  });
 
   if (!recovery?.valid) {
     return blocked('RECOVERY_EVIDENCE_UNAVAILABLE',
