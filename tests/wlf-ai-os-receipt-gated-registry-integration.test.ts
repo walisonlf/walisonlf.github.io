@@ -51,9 +51,12 @@ function fixture({shared=false}={}) {
 }
 const registration = (extra={})=>({providerId:'synthetic-provider',keyId:'ed25519-main',publicKeyPem:KEY_A,
  validFrom:'2026-12-26T13:00:00.000Z',validUntil:'2026-12-26T16:00:00.000Z',...extra});
-async function issue(receipts,{action='REGISTER_PROVIDER',providerId='synthetic-provider',keyFingerprint=await hash(KEY_A),scope={keyId:'ed25519-main',validFrom:'2026-12-26T13:00:00.000Z',validUntil:'2026-12-26T16:00:00.000Z'},fencingToken=null}={}){
- return receipts.issue({action,providerId,keyFingerprint,scope,fencingToken,registeredByPrincipal:'synthetic-registrar-a',
-  approvedByPrincipal:'synthetic-owner-b'});
+async function issue(receipts,options={}){
+ const action=options.action??'REGISTER_PROVIDER',providerId=options.providerId??'synthetic-provider';
+ const keyFingerprint=options.keyFingerprint??await hash(KEY_A);
+ const scope=options.scope??{keyId:'ed25519-main',validFrom:'2026-12-26T13:00:00.000Z',validUntil:'2026-12-26T16:00:00.000Z'};
+ const fencingToken=options.fencingToken??null;
+ return receipts.issue({action,providerId,keyFingerprint,scope,fencingToken,registeredByPrincipal:'synthetic-registrar-a',approvedByPrincipal:'synthetic-owner-b'});
 }
 async function registered(f) {
  const i=await issue(f.services[0]);
