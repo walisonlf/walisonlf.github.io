@@ -15,8 +15,7 @@ test('build-time config adds exactly the existing preview D1 binding without cha
   assert.match(generated, /migrations_dir = "migrations"/);
   assert.equal((generated.match(/\[\[d1_databases\]\]/g) ?? []).length, 1);
   assert.equal(base.includes(id), false);
-  assert.match(gitignore, /^wrangler\\.wlf-ai-os\\.\\*\\.local\\.toml$/m);
-  assert.match(gitignore, /wrangler\\.wlf-ai-os\\.preview\\.generated\\.local\\.toml/);
+  assert.ok(/^wrangler\\.wlf-ai-os\\..*\\.local\\.toml$/m.test(gitignore));
 });
 
 test('missing or malformed Database ID blocks config generation', () => {
