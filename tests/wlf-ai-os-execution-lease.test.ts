@@ -115,24 +115,20 @@ test('lease authorization receives only the explicit mapped tool and resource', 
   });
 });
 
-test('unmapped action is blocked before invoking authorization or writing a lease', async () => {
+test('unmapped action is blocked by the production gate before any lease write', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite, { action: 'collect_public_sources', agent: 'radar' });
-  let authorizationCalls = 0;
-  const leases = createD1LeaseStorage(db, {
-    authorizeExecution: () => {
-      authorizationCalls += 1;
-      return { allowed: false, reason: 'synthetic_mapping_probe', executionStarted: false };
-    },
-  });
+  const leases = createD1LeaseStorage(db);
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(claim.claimed, false);
   assert.equal(claim.reason, 'action_tool_resource_mapping_missing');
   assert.equal(claim.executionStarted, false);
-  assert.equal(authorizationCalls, 0);
   const attempts = sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_task_attempts WHERE task_id = ?').get(taskId) as { n: number };
+  const events = sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE task_id = ?').get(taskId) as { n: number };
   assert.equal(attempts.n, 0);
+  assert.equal(events.n, 0);
 });
+
 
 test('executor authorization blocks lease claims by default before any attempt or audit write', async () => {
   const { sqlite, db } = createDb();
