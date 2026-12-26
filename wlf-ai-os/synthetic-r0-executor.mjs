@@ -24,6 +24,7 @@ async function hash(value, cryptoApi) {
  * executor and deliberately has no handler registry, network, persistence,
  * queue, model, credentials or external-effect interface.
  */
+/** @param {any} options @returns {any} */
 export function createSyntheticR0Executor({
   env = {},
   cryptoApi = globalThis.crypto,
