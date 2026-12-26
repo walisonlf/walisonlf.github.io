@@ -41,6 +41,7 @@ const REASON_CODES = new Set([
   'execution_succeeded', 'execution_failed', 'manual_audit_alert',
   'execution_heartbeat', 'effect_reserved', 'effect_committed', 'effect_unknown',
   'execution_abandoned', 'execution_review_required', 'owner_requeue_approved',
+  'owner_effect_applied', 'owner_effect_not_applied', 'owner_effect_unresolved',
 ]);
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const HASH_PATTERN = /^[a-f0-9]{64}$/i;
