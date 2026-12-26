@@ -272,7 +272,7 @@ export async function handleWlfMcpRequest(request, env, principal) {
   }
 
   const declaredLength = request.headers.get('content-length');
-  if (declaredLength !== null && (!/^\\d+$/.test(declaredLength) || Number(declaredLength) > INTERNAL_MCP_DEFAULTS.maxRequestBytes)) {
+  if (declaredLength !== null && (!/^\d+$/.test(declaredLength) || Number(declaredLength) > INTERNAL_MCP_DEFAULTS.maxRequestBytes)) {
     return new Response(JSON.stringify({ error: 'mcp_request_too_large' }), {
       status: 413,
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' },
