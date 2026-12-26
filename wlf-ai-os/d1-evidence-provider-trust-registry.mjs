@@ -120,6 +120,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       return Object.freeze({
         registered: true, providerId, keyId, keyVersion: 1, publicKeyHash,
         auditEventIds: committed.events.map((event) => event.eventId),
+        requeueEligible: false, executionStarted: false, automaticRetry: false,
       });
     },
 
@@ -162,7 +163,8 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
       return Object.freeze({
         rotated: true, providerId, keyId, previousVersion, keyVersion: nextVersion,
-        publicKeyHash, auditEventId: committed.events[0].eventId,
+        publicKeyHash, auditEventId: committed.events[1].eventId,
+        requeueEligible: false, executionStarted: false, automaticRetry: false,
       });
     },
 
@@ -183,7 +185,8 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       }]);
       if (!committed) return safeResult('BLOCKED', 'authorization_receipt_already_consumed');
       if (Number(committed.batchResult?.[0]?.meta?.changes ?? 0) !== 1) return safeResult('BLOCKED', 'key_not_authorized');
-      return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId });
+      return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId,
+        requeueEligible: false, executionStarted: false, automaticRetry: false });
     },
 
     async revokeProvider({ providerId, authorizationToken, fencingToken = null } = {}) {
