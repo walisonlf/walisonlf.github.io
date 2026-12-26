@@ -33,6 +33,7 @@
     "wlf-ai-os:dry-run": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.toml",
     "wlf-ai-os:dev": "npx --yes wrangler@4 dev --config wrangler.wlf-ai-os.local.example.toml --ip 127.0.0.1 --port 8787",
     "wlf-ai-os:preview:dry-run": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.preview.toml",
+    "wlf-ai-os:preview:preflight": "node scripts/wlf-ai-os/preview-preflight.mjs",
     "wlf-ai-os:local:smoke": "node scripts/wlf-ai-os/local-smoke.mjs",
     "wlf-ai-os:d1:local:smoke": "node scripts/wlf-ai-os/d1-local-smoke.mjs",
     "wlf-ai-os:d1:runtime:smoke": "node scripts/wlf-ai-os/d1-runtime-smoke.mjs",
