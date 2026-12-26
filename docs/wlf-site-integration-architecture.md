@@ -6,10 +6,10 @@
 - O domínio está registrado/gerenciado na Hostinger (conforme informado pelo proprietário).
 - Registrar e provedor DNS são funções diferentes; a autoridade DNS atual ainda precisa ser confirmada por uma consulta NS e pelo painel onde a zona é gerida.
 - O site principal é Astro estático e publicado pelo GitHub Pages após integração na branch `main`.
-- `/gestao-wlf/` é uma página informativa estática, sem autenticação.
+- `/gestao-wlf/` é uma página informativa estática, sem autenticação; ela não é a Central de Operações privada.
 - O Worker do Assistente Fiscal é independente do Worker administrativo.
-- O WLF AI OS Admin Worker já tem interface privada de leitura, identidade server-side por Cloudflare Access, allowlist `WLF_OWNER_EMAIL`, políticas e registro de nove agentes lógicos. Os agentes aparecem como registrados, mas não estão executando tarefas.
-- Estado do repositório atualizado em 26/12/2026: `main` em `acffb58833c5a80c9a83f91c951e1ce468d9d930`; PRs abertas: zero. O painel publicado é a Central de Operações. O proprietário confirmou, em sessão autenticada, nove agentes registrados, fila/D1 não conectados e ações externas desativadas. Também confirmou a política Cloudflare Access restrita ao proprietário, sem bypass, com bloqueio de acesso anônimo e de identidade forjada por header. Essa confirmação operacional é fornecida pelo proprietário; não equivale a uma inspeção independente da conta Cloudflare por esta integração.
+- O WLF AI OS Admin Worker tem interface privada de leitura, identidade server-side por Cloudflare Access, allowlist `WLF_OWNER_EMAIL`, políticas e registro de nove agentes lógicos. Os agentes aparecem como registrados, mas não estão executando tarefas.
+- Estado do repositório em 26/12/2026, após o squash merge da PR #382: `main` em `5e9f4c796c05c3de3468c7e9a1c9d5c060d835d7`; PRs abertas: zero no momento da consulta. O painel publicado é a Central de Operações. O proprietário confirmou, em sessão autenticada, nove agentes registrados, fila/D1 não conectados e ações externas desativadas. Também confirmou a política Cloudflare Access restrita ao proprietário, sem bypass, com bloqueio de acesso anônimo e de identidade forjada por header. Essa confirmação operacional é fornecida pelo proprietário; não equivale a uma inspeção independente da conta Cloudflare por esta integração.
 
 ## Arquitetura
 
@@ -18,8 +18,10 @@ O estado operacional atual e os critérios de continuidade estão registrados em
 ### Site público
 O site principal continua estático e público. Pode exibir notícias aprovadas, ferramentas públicas, conteúdo institucional e métricas agregadas. Não deve conter tarefas administrativas, sessões, auditoria privada, referências internas, credenciais ou dados de clientes.
 
+A rota `/gestao-wlf/` é apenas um painel informativo estático, sem autenticação e sem dados internos da Central de Operações. O teste `tests/wlf-site-boundary.test.ts` protege essa fronteira contra referências ao Worker administrativo e às rotas privadas de sessão, agentes, tarefas e MCP.
+
 ### Plano de controle privado
-O plano de controle usa Worker próprio, separado do Assistente Fiscal. O hostname final proposto é `gestao.wlfsolucoesfiscais.online`.
+O plano de controle usa Worker próprio, separado do Assistente Fiscal. O hostname final proposto é `gestao.wlfsolucoesfiscais.online`, mas a criação desse hostname não faz parte da fase atual e não está autorizada por este documento.
 
 O Worker valida `ctx.access.getIdentity()` e compara o e-mail autenticado com a allowlist server-side `WLF_OWNER_EMAIL` antes de devolver qualquer HTML, CSS, JavaScript ou JSON. Não confia em headers ou cookies apresentados diretamente pelo navegador.
 
@@ -52,7 +54,7 @@ Preferir **Worker-level Access** em vez de proteger somente um hostname: a polí
 **Produção no subdomínio próprio**
 - Configuração reservada: `wrangler.wlf-ai-os.toml`, sem `workers.dev`, rota, custom domain ou D1.
 - Um Custom Domain de Worker exige uma zona ativa na Cloudflare.
-- No plano gratuito, o caminho normal para um domínio próprio é a zona completa da Cloudflare. Isso significa mudar os nameservers autoritativos no registrador (Hostinger) depois de migrar e conferir a zona DNS inteira.
+- Qualquer proposta de domínio próprio exige análise separada de custo, DNS, Access, rollback e autorização explícita. Não criar registros, trocar nameservers ou alterar a zona DNS nesta fase.
 - O registro do domínio pode continuar na Hostinger; não é necessário transferir a titularidade ou o registro do domínio.
 
 ## DNS e Hostinger — procedimento seguro
@@ -70,7 +72,7 @@ Antes de qualquer troca:
 8. Validar site principal, e-mail, HTTPS, DNSSEC e subdomínios antes de criar o Custom Domain do Worker.
 9. Ativar Cloudflare Access no Worker e verificar por teste externo que anônimo é bloqueado e o proprietário autorizado consegue acessar.
 
-Não apagar ou alterar MX/TXT/nameservers por tentativa. A troca dos nameservers afeta a resolução do domínio inteiro; o plano é preservar integralmente os registros e apenas mudar o provedor autoritativo.
+Não apagar ou alterar MX/TXT/nameservers por tentativa. A troca dos nameservers afeta a resolução do domínio inteiro; o plano é preservar integralmente os registros e apenas mudar o provedor autoritativo. Esse procedimento é referência histórica para uma eventual migração futura, não uma autorização para executá-la.
 
 ## API e estado do painel
 
@@ -90,10 +92,10 @@ A integração do Radar começa somente como leitura de metadados públicos mín
 ## Dados, custo e ações
 
 - Não inserir documentos, credenciais ou dados de clientes no repositório, logs, artifacts ou datasets públicos.
-- D1, se usado, inicialmente só poderá guardar metadados operacionais não sensíveis.
+- D1, se usado, inicialmente só poderá guardar metadados operacionais não sensíveis; sua conexão remota não está autorizada nesta etapa.
 - Priorizar ferramentas gratuitas; não ativar créditos, serviços ou planos pagos sem autorização.
 - Agentes podem preparar e sugerir. Decisões de risco, aprovação, envio, publicação, DNS, provisionamento e deploy exigem aprovação explícita.
 
 ## Critério de sucesso
 
-A central estará pronta quando o subdomínio exigir Access, o Worker validar o proprietário em cada requisição, as operações administrativas estiverem auditadas e o site principal continuar público sem expor conteúdo privado. "Perfeito" significa segurança verificável, rastreabilidade, testes e recuperação — não promessa de ausência absoluta de falhas.
+A Central de Operações privada deve continuar protegida por Access e validar o proprietário em cada requisição, enquanto o site principal permanece público sem expor conteúdo privado. A rota pública `/gestao-wlf/` é apenas informativa; não é nem deve se tornar uma porta de entrada para a Central privada. "Perfeito" significa segurança verificável, rastreabilidade, testes e recuperação — não promessa de ausência absoluta de falhas.
