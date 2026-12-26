@@ -106,34 +106,53 @@ async function executeRoutine(db, routine, now, slotKey, cryptoApi) {
     };
     if (probe.state !== 'connected_audited' || probe.auditValid !== true) status = 'FAILED';
   } else {
-    const runtime = await inspectD1NeuraleseRuntime(db, { maxRecords: MAX_AUDIT_RECORDS });
-    if (runtime.valid !== true || runtime.audit?.valid !== true) {
+    const result = await db.prepare(
+      'SELECT risk, state, approval_status, recovery_status, COUNT(*) AS task_count FROM wlf_ai_tasks GROUP BY risk, state, approval_status, recovery_status ORDER BY risk, state, approval_status, recovery_status',
+    ).all();
+    const risks = new Set(['R0', 'R1', 'R2', 'R3']);
+    const states = new Set(['READY', 'WAITING_APPROVAL', 'RUNNING', 'SUCCEEDED', 'FAILED', 'BLOCKED']);
+    const approvals = new Set(['not_required', 'pending', 'approved', 'rejected']);
+    const recovery = new Set(['NONE', 'RECOVERABLE_NO_EFFECTS', 'REVIEW_REQUIRED']);
+    if (result?.success !== true || !Array.isArray(result.results)) {
       status = 'FAILED';
-      summary = {
-        check: 'audit_lifecycle_review',
-        auditValid: false,
-        taskCount: runtime.taskCount ?? null,
-        errors: Array.isArray(runtime.errors) ? runtime.errors.slice(0, 8) : ['audit_runtime_unavailable'],
-      };
+      summary = { check: 'audit_lifecycle_review', aggregateRead: false };
     } else {
+      const riskCounts = {};
       const stateCounts = {};
-      for (const task of runtime.tasks) {
-        const state = typeof task.state === 'string' ? task.state : 'UNKNOWN';
-        stateCounts[state] = (stateCounts[state] ?? 0) + 1;
+      let taskCount = 0;
+      let pendingApprovalCount = 0;
+      let reviewRequiredCount = 0;
+      let invalid = false;
+      for (const row of result.results) {
+        const count = Number(row.task_count);
+        if (!risks.has(row.risk) || !states.has(row.state) || !approvals.has(row.approval_status)
+          || !recovery.has(row.recovery_status) || !Number.isSafeInteger(count) || count < 0) {
+          invalid = true;
+          break;
+        }
+        riskCounts[row.risk] = (riskCounts[row.risk] ?? 0) + count;
+        stateCounts[row.state] = (stateCounts[row.state] ?? 0) + count;
+        taskCount += count;
+        if (row.approval_status === 'pending') pendingApprovalCount += count;
+        if (row.recovery_status === 'REVIEW_REQUIRED') reviewRequiredCount += count;
       }
-      const reviewRequiredCount = Number(runtime.runtime?.reviewRequiredCount ?? 0);
-      summary = {
-        check: 'audit_lifecycle_review',
-        auditValid: true,
-        auditRecordCount: runtime.audit.recordCount,
-        taskCount: runtime.taskCount,
-        stateCounts,
-        reviewRequiredCount,
-        executionObservedCount: Number(runtime.runtime?.executionObservedCount ?? 0),
-      };
-      if (reviewRequiredCount > 0) status = 'REVIEW_REQUIRED';
+      if (invalid) {
+        status = 'FAILED';
+        summary = { check: 'audit_lifecycle_review', aggregateRead: false, reason: 'task_metadata_shape_invalid' };
+      } else {
+        summary = {
+          check: 'audit_lifecycle_review',
+          aggregateRead: true,
+          taskCount,
+          riskCounts,
+          stateCounts,
+          pendingApprovalCount,
+          reviewRequiredCount,
+          rawTaskRowsReturned: false,
+        };
+        if (reviewRequiredCount > 0) status = 'REVIEW_REQUIRED';
+      }
     }
-  }
 
   const completedAtMs = Date.now();
   const record = await appendLedgerRun(db, {
@@ -183,6 +202,12 @@ export async function runPreviewRoutines({ env = {}, db = env?.DB, clock = () =>
 
     const slotKey = String(Math.floor(now / HOUR_MS));
     for (const routine of PREVIEW_ROUTINE_CATALOG.slice(0, MAX_RUNS_PER_TICK)) {
+      if (routine.id === 'routine.r1.audit-lifecycle-review') {
+        const prerequisite = await db.prepare(
+          "SELECT status FROM wlf_ai_routine_runs WHERE routine_id = 'routine.r0.preview-integrity' ORDER BY run_seq DESC LIMIT 1",
+        ).first();
+        if (prerequisite?.status !== 'COMPLETED') continue;
+      }
       const last = await db.prepare(
         'SELECT completed_at_ms FROM wlf_ai_routine_runs WHERE routine_id = ? ORDER BY run_seq DESC LIMIT 1',
       ).bind(routine.id).first();
