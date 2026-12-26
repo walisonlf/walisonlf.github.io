@@ -45,7 +45,7 @@ function createDb() {
   const wrap = (sql: string, values: unknown[] = []) => ({
     bind: (...next: unknown[]) => wrap(sql, next),
     first: async () => sqlite.prepare(sql).get(...(values as never[])) ?? null,
-    all: async () => ({ results: sqlite.prepare(sql).all(...(values as never[])) }),
+    all: async () => ({ success: true, results: sqlite.prepare(sql).all(...(values as never[])) }),
     run: async () => {
       if (/^\s*(SELECT|WITH|PRAGMA)\b/i.test(sql)) {
         return { success: true, results: sqlite.prepare(sql).all(...(values as never[])) };
@@ -84,6 +84,9 @@ function seedTask(sqlite: DatabaseSync) {
     ") VALUES (?, 'test_action', 'central', 'R1', 'READY', 0, 'not_required', ?, 'wlf://test/payload', '[]', ?, ?)"
   ).run(taskId, 'owner-recovery-' + sequence, createdAt, expiresAt);
 
+  const chainHead = sqlite.prepare(
+    'SELECT head_hash FROM wlf_ai_audit_chain_head WHERE singleton = 1 LIMIT 1',
+  ).get() as { head_hash: string | null } | undefined;
   const initial = createAuditRecord({
     taskId,
     event: 'TASK.PLANNED',
@@ -91,7 +94,7 @@ function seedTask(sqlite: DatabaseSync) {
     decision: 'READY',
     reasonCode: 'within_autonomy_policy',
     occurredAt: createdAt,
-    previousHash: null,
+    previousHash: chainHead?.head_hash ?? null,
   });
   sqlite.prepare(
     "INSERT INTO wlf_ai_audit_events (" +
