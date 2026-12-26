@@ -20,6 +20,8 @@ test('preview runbook distinguishes local validation from remote deployment evid
 
   assert.match(runbook, /simulação local de Access/);
   assert.match(runbook, /deploy --dry-run/);
+  assert.match(runbook, /npm run wlf-ai-os:preview:preflight/);
+  assert.match(runbook, /ready_for_manual_access_setup/);
   assert.match(runbook, /\*\*não\*\* comprova que um Worker remoto/);
   assert.match(runbook, /nenhum deploy do Admin Worker/);
   assert.match(runbook, /autorização para publicar o Worker, configurar Access e cadastrar o secret/);
@@ -49,12 +51,14 @@ test('preview remains isolated, owner-only and without remote integrations', asy
 
 test('preview instructions apply Access to one Worker before adding the owner secret', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
+  const preflight = runbook.indexOf('npm run wlf-ai-os:preview:preflight');
   const firstDeploy = runbook.indexOf('npx wrangler@4 deploy');
   const protectWorker = runbook.indexOf('### 2. Proteger somente o Worker administrativo');
   const addOwnerSecret = runbook.indexOf('secret put WLF_OWNER_EMAIL');
   const addMcpAllowlist = runbook.indexOf('secret put WLF_AI_OS_MCP_ALLOWED_HOSTS');
 
-  assert.ok(firstDeploy >= 0);
+  assert.ok(preflight >= 0 && preflight < firstDeploy);
+  assert.ok(firstDeploy > preflight);
   assert.ok(protectWorker > firstDeploy);
   assert.ok(addOwnerSecret > protectWorker);
   assert.ok(addMcpAllowlist > addOwnerSecret);
