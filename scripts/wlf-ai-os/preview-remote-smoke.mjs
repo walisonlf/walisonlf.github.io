@@ -1,13 +1,17 @@
 const raw = process.env.WLF_PREVIEW_URL;
+const EXPECTED_WORKER = 'wlf-ai-os-admin-preview';
 if (!raw) {
   process.stderr.write('Defina WLF_PREVIEW_URL com a URL workers.dev do preview protegido.\n');
   process.exitCode = 2;
 } else {
   let base;
   try { base = new URL(raw); } catch { base = null; }
-  if (!base || base.protocol !== 'https:' || !base.hostname.endsWith('.workers.dev')
-    || !base.hostname.includes('wlf-ai-os-admin-preview') || base.username || base.password) {
-    process.stderr.write('URL recusada: use exclusivamente o Worker wlf-ai-os-admin-preview em workers.dev.\n');
+  const validHost = base
+    && new RegExp('^' + EXPECTED_WORKER + '\\.[a-z0-9-]+\\.workers\\.dev$').test(base.hostname);
+  if (!base || base.protocol !== 'https:' || !validHost || base.username || base.password
+    || (base.port && base.port !== '443') || (base.pathname !== '/' && base.pathname !== '')
+    || base.search || base.hash) {
+    process.stderr.write('URL recusada: informe a origem HTTPS exata do Worker wlf-ai-os-admin-preview em workers.dev.\n');
     process.exitCode = 2;
   } else {
     const cases = [
@@ -25,7 +29,7 @@ if (!raw) {
       await response.body?.cancel();
     }
     const report = {
-      protocol: 'WLF-PREVIEW-REMOTE-ADVERSARIAL/1',
+      protocol: 'WLF-PREVIEW-REMOTE-ADVERSARIAL/2',
       target: base.hostname,
       cases: results,
       passed: results.filter((item) => item.blocked).length,
