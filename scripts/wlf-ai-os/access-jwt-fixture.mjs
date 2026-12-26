@@ -30,6 +30,12 @@ export const TEST_OWNER_ACCESS_CONFIG = Object.freeze({
   jwks: Object.freeze({ keys: Object.freeze([PUBLIC_JWK]) }),
 });
 
+// Separate allowlist identity for dual-control tests; synthetic key material only.
+export const TEST_REVIEWER_ACCESS_CONFIG = Object.freeze({
+  ...TEST_OWNER_ACCESS_CONFIG,
+  ownerEmail: 'reviewer@example.test',
+});
+
 function base64Url(value) {
   const bytes = typeof value === 'string' ? new TextEncoder().encode(value) : new Uint8Array(value);
   let binary = '';
@@ -77,4 +83,14 @@ export async function createTestOwnerAccessJwt({
     new TextEncoder().encode(signingInput),
   );
   return signingInput + '.' + base64Url(signature);
+}
+
+
+/** Generates a distinct synthetic Access identity for second-person review tests. */
+export async function createTestReviewerAccessJwt(options = {}) {
+  return createTestOwnerAccessJwt({
+    ...options,
+    email: options.email ?? TEST_REVIEWER_ACCESS_CONFIG.ownerEmail,
+    subject: options.subject ?? 'wlf-test-reviewer-subject',
+  });
 }

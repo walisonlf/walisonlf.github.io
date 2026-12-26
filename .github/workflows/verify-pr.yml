@@ -1,8 +1,9 @@
 name: Verificar Pull Request
 
 on:
-  # Also validate the stacked Lease-to-Queue PR whose base is this feature branch.
+  # Validate mainline and every stacked feature/test PR without maintaining a branch allowlist.
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - main
       - 'feat/**'

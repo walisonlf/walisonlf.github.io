@@ -32,6 +32,7 @@ const EVENT_ACTORS = Object.freeze({
   'EXECUTION.FAILED': Object.freeze(['system']),
   'EXECUTION.OWNER_REQUEUE_APPROVED': Object.freeze(['owner']),
   'EFFECT.OWNER_RECONCILED': Object.freeze(['owner']),
+  'EFFECT.INDEPENDENTLY_REVIEWED': Object.freeze(['reviewer']),
   'AUDIT.ALERT': Object.freeze(['audit', 'system']),
 });
 
@@ -103,6 +104,10 @@ function applyRecord(task, record) {
   } else if (record.event === 'EFFECT.OWNER_RECONCILED') {
     if (task.state !== 'BLOCKED' || task.recoveryStatus !== 'REVIEW_REQUIRED' || !task.reviewRequired) {
       return 'owner_effect_reconciliation_without_review_task';
+    }
+  } else if (record.event === 'EFFECT.INDEPENDENTLY_REVIEWED') {
+    if (task.state !== 'BLOCKED' || task.recoveryStatus !== 'REVIEW_REQUIRED' || !task.reviewRequired) {
+      return 'independent_effect_review_without_review_task';
     }
   } else {
     const transition = Object.prototype.hasOwnProperty.call(TRANSITIONS, record.event)
