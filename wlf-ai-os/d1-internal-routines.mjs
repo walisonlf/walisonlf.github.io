@@ -228,8 +228,7 @@ export async function runPreviewRoutines({ env = {}, db = env?.DB, clock = () =>
       try {
         results.push(await executeRoutine(db, routine, now, slotKey, cryptoApi, clock));
       } catch {
-        // A failed routine is not retried in this hourly slot; the ledger write is retried only
-        // when the failure occurred before an immutable run record could be appended.
+        // Stop the tick on an unexpected storage/runtime error; never bypass the R0 prerequisite.
         break;
       }
     }
