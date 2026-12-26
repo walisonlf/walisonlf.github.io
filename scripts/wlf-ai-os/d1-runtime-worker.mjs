@@ -50,6 +50,41 @@ async function runLeaseIntegrationSmoke(env) {
   });
   if (!reviewClaim.claimed) throw new Error('lease_smoke_review_claim_failed');
 
+  const reviewEffect = await leases.reserveEffect({
+    attemptId: reviewClaim.attemptId,
+    fencingToken: reviewClaim.fencingToken,
+    effectKey: 'runtime-effect-ambiguous-0001',
+    now: new Date(now + 4_000),
+  });
+  if (!reviewEffect.reserved) throw new Error('lease_smoke_review_effect_reservation_failed');
+
+  const recovered = await leases.recoverExpiredAttempts({
+    now: new Date(now + 8_000),
+    limit: 10,
+  });
+  if (recovered.length !== 2) throw new Error('lease_smoke_recovery_count_mismatch');
+
+  const abandonedAttempt = recovered.find((item) => item.taskId === abandonedTaskId);
+  const reviewAttempt = recovered.find((item) => item.taskId === reviewTaskId);
+  if (abandonedAttempt?.state !== 'ABANDONED'
+    || abandonedAttempt.classification !== 'recoverable_no_effects') {
+    throw new Error('lease_smoke_abandoned_classification_mismatch');
+  }
+  if (reviewAttempt?.state !== 'REVIEW_REQUIRED'
+    || reviewAttempt.classification !== 'review_effects_present') {
+    throw new Error('lease_smoke_review_classification_mismatch');
+  }
+
+  const abandonedReclaim = await leases.claimTask({
+    taskId: abandonedTaskId, leaseMs: 5_000, now: new Date(now + 9_000),
+  });
+  const reviewReclaim = await leases.claimTask({
+    taskId: reviewTaskId, leaseMs: 5_000, now: new Date(now + 9_001),
+  });
+  if (abandonedReclaim.claimed || reviewReclaim.claimed) {
+    throw new Error('lease_smoke_recovery_must_not_requeue');
+  }
+
   const heartbeat = await leases.heartbeat({
     attemptId: successClaim.attemptId,
     fencingToken: successClaim.fencingToken,
@@ -83,41 +118,6 @@ async function runLeaseIntegrationSmoke(env) {
     now: new Date(now + 40_000),
   });
   if (!finished.finished) throw new Error('lease_smoke_success_finish_failed');
-
-  const reviewEffect = await leases.reserveEffect({
-    attemptId: reviewClaim.attemptId,
-    fencingToken: reviewClaim.fencingToken,
-    effectKey: 'runtime-effect-ambiguous-0001',
-    now: new Date(now + 50_000),
-  });
-  if (!reviewEffect.reserved) throw new Error('lease_smoke_review_effect_reservation_failed');
-
-  const recovered = await leases.recoverExpiredAttempts({
-    now: new Date(now + 7_000),
-    limit: 10,
-  });
-  if (recovered.length !== 2) throw new Error('lease_smoke_recovery_count_mismatch');
-
-  const abandonedAttempt = recovered.find((item) => item.taskId === abandonedTaskId);
-  const reviewAttempt = recovered.find((item) => item.taskId === reviewTaskId);
-  if (abandonedAttempt?.state !== 'ABANDONED'
-    || abandonedAttempt.classification !== 'recoverable_no_effects') {
-    throw new Error('lease_smoke_abandoned_classification_mismatch');
-  }
-  if (reviewAttempt?.state !== 'REVIEW_REQUIRED'
-    || reviewAttempt.classification !== 'review_effects_present') {
-    throw new Error('lease_smoke_review_classification_mismatch');
-  }
-
-  const abandonedReclaim = await leases.claimTask({
-    taskId: abandonedTaskId, leaseMs: 5_000, now: new Date(now + 8_000),
-  });
-  const reviewReclaim = await leases.claimTask({
-    taskId: reviewTaskId, leaseMs: 5_000, now: new Date(now + 8_001),
-  });
-  if (abandonedReclaim.claimed || reviewReclaim.claimed) {
-    throw new Error('lease_smoke_recovery_must_not_requeue');
-  }
 
   const taskRows = await env.DB.prepare(
     "SELECT task_id, state, recovery_status FROM wlf_ai_tasks WHERE task_id IN (?, ?, ?) ORDER BY task_id"
@@ -273,7 +273,7 @@ export default {
         return json({
           status: 'invalid',
           error: 'lease_integration_smoke_failed',
-          reason: String(error?.message ?? 'unknown').replace(/[\\r\\n]+/g, ' ').slice(0, 180),
+          reason: String(error?.message ?? 'unknown').replace(/[\r\n]+/g, ' ').slice(0, 180),
         }, 500);
       }
     }
