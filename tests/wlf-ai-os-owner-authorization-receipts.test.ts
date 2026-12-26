@@ -13,6 +13,24 @@ const M10 = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_re
 const M11 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
 const M12 = readFileSync(new URL('../migrations/0012_wlf_ai_os_human_authorization_ledger.sql', import.meta.url), 'utf8');
 const M13 = readFileSync(new URL('../migrations/0013_wlf_ai_os_owner_authorization_receipts.sql', import.meta.url), 'utf8');
+
+const BASE_MIGRATIONS = [
+  '0001_wlf_ai_os_queue.sql',
+  '0002_wlf_ai_os_approvals.sql',
+  '0003_wlf_ai_task_metadata_immutable.sql',
+  '0004_wlf_ai_os_task_lifecycle_guard.sql',
+  '0005_wlf_ai_os_execution_leases.sql',
+  '0006_wlf_ai_lease_queue_audit_integration.sql',
+  '0007_wlf_ai_os_owner_recovery_controlled_requeue.sql',
+  '0008_wlf_ai_os_owner_effect_reconciliation.sql',
+  '0009_wlf_ai_os_independent_effect_review.sql',
+];
+function applyBaseMigrations(sqlite) {
+  for (const name of BASE_MIGRATIONS) {
+    sqlite.exec(readFileSync(new URL('../migrations/' + name, import.meta.url), 'utf8'));
+  }
+}
+
 const KEY = 'a'.repeat(64), NOW = () => new Date('2026-12-26T14:00:00.000Z');
 function openDb(file) {
   const sqlite = new DatabaseSync(file);
@@ -34,7 +52,7 @@ function openDb(file) {
 }
 function fixture() {
   const directory=mkdtempSync(join(tmpdir(),'wlf-owner-receipts-')), file=join(directory,'owner.sqlite');
-  const first=openDb(file); first.sqlite.exec(M10); first.sqlite.exec(M11); first.sqlite.exec(M12); first.sqlite.exec(M13);
+  const first=openDb(file); applyBaseMigrations(first.sqlite); first.sqlite.exec(M10); first.sqlite.exec(M11); first.sqlite.exec(M12); first.sqlite.exec(M13);
   const connections=[first,openDb(file),openDb(file),openDb(file)]; let now=NOW();
   const services=connections.map(({db})=>createD1OwnerAuthorizationReceipts(db,{cryptoApi:webcrypto,clock:()=>new Date(now)}));
   return {connections,services,setNow(v){now=new Date(v);},close(){connections.forEach(c=>c.close());rmSync(directory,{recursive:true,force:true});}};
@@ -127,6 +145,7 @@ test('migration mantém a continuidade do hash-chain de auditoria já existente'
   const directory=mkdtempSync(join(tmpdir(),'wlf-owner-chain-upgrade-')),file=join(directory,'before-after.sqlite');
   const connection=openDb(file);
   try {
+    applyBaseMigrations(connection.sqlite);
     connection.sqlite.exec(M10); connection.sqlite.exec(M11);
     const before=createD1OwnerAuthorizationReceipts(connection.db,{cryptoApi:webcrypto,clock:NOW});
     // Seed a legacy registry event, then apply ADR 0029 and ADR 0031 in sequence.
