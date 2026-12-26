@@ -1,13 +1,13 @@
 const raw = process.env.WLF_PREVIEW_URL;
 if (!raw) {
-  process.stderr.write('Defina WLF_PREVIEW_URL com a URL workers.dev do preview protegido.\\n');
+  process.stderr.write('Defina WLF_PREVIEW_URL com a URL workers.dev do preview protegido.\n');
   process.exitCode = 2;
 } else {
   let base;
   try { base = new URL(raw); } catch { base = null; }
   if (!base || base.protocol !== 'https:' || !base.hostname.endsWith('.workers.dev')
     || !base.hostname.includes('wlf-ai-os-admin-preview') || base.username || base.password) {
-    process.stderr.write('URL recusada: use exclusivamente o Worker wlf-ai-os-admin-preview em workers.dev.\\n');
+    process.stderr.write('URL recusada: use exclusivamente o Worker wlf-ai-os-admin-preview em workers.dev.\n');
     process.exitCode = 2;
   } else {
     const cases = [
@@ -37,7 +37,7 @@ if (!raw) {
       writesPerformed: false,
       secretsUsed: false,
     };
-    process.stdout.write(JSON.stringify(report, null, 2) + '\\n');
+    process.stdout.write(JSON.stringify(report, null, 2) + '\n');
     if (report.failed) process.exitCode = 1;
   }
 }
