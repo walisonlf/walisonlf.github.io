@@ -1,5 +1,6 @@
 import { createD1AuditRecordV11 } from './d1-audit-record-v11.mjs';
 import { authorizeExecutorRequest } from './executor-authorization.mjs';
+import { resolveExecutorActionBinding } from './executor-action-bindings.mjs';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EFFECT_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{7,199}$/;
@@ -202,13 +203,22 @@ export function createD1LeaseStorage(db, {
         return Object.freeze({ claimed: false, reason: 'executor_evidence_invalid', executionStarted: false });
       }
 
+      const binding = resolveExecutorActionBinding(task.action, task.agent);
+      if (!binding) {
+        return Object.freeze({
+          claimed: false,
+          reason: 'action_tool_resource_mapping_missing',
+          executionStarted: false,
+        });
+      }
+
       let authorization;
       try {
         authorization = authorizeExecution({
-          agentId: task.agent,
-          tool: task.action,
-          resource: task.action,
-          operation: 'write',
+          agentId: binding.agentId,
+          tool: binding.tool,
+          resource: binding.resource,
+          operation: binding.operation,
           action: task.action,
           risk: task.risk,
           taskId: task.task_id,
