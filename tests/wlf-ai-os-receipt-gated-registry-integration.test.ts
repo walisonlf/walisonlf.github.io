@@ -74,6 +74,22 @@ test('sem recibo, registro é bloqueado sem mutação nem evento',async()=>{
  }finally{f.close();}
 });
 
+test('rotação, revogação de chave e revogação de provedor também bloqueiam sem recibo',async()=>{
+ const f=fixture();try{
+  await registered(f);
+  const rotate=await f.registries[0].rotateKey({providerId:'synthetic-provider',keyId:'ed25519-main',publicKeyPem:KEY_B,
+   validFrom:'2026-12-26T14:00:00.000Z',validUntil:'2026-12-26T17:00:00.000Z'});
+  const revokeKey=await f.registries[0].revokeKey({providerId:'synthetic-provider',keyId:'ed25519-main',keyVersion:1});
+  const revokeProvider=await f.registries[0].revokeProvider({providerId:'synthetic-provider'});
+  for(const result of [rotate,revokeKey,revokeProvider]){
+   assert.equal(result.status,'BLOCKED');assert.equal(result.reason,'authorization_receipt_required');
+  }
+  const snapshot=await f.registries[0].inspect();
+  assert.equal(snapshot.providers[0].status,'ACTIVE');assert.equal(snapshot.keys[0].status,'ACTIVE');
+  assert.equal((await f.services[0].inspect()).consumptions.length,1);
+ }finally{f.close();}
+});
+
 test('recibo de escopo exato autoriza registro e consumo+mutação+auditoria ficam na mesma cadeia',async()=>{
  const f=fixture();try{
   const i=await issue(f.services[0]);
