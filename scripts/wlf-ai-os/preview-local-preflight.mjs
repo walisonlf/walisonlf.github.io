@@ -48,9 +48,9 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
   add('worker_name', tomlValue(source, 'name') === 'wlf-ai-os-admin-preview', 'Worker administrativo isolado.');
   add('entrypoint', tomlValue(source, 'main') === 'wlf-ai-os/worker.mjs', 'Entrypoint exclusivo do Worker administrativo.');
   add('workers_dev', tomlValue(source, 'workers_dev') === 'true', 'workers.dev somente no preview protegido por Access.');
-  add('no_production_routes', !/^\\s*(?:routes?|custom_domain)\\s*=|^\\s*\\[\\[routes\\]\\]/m.test(source), 'Nenhuma rota ou domínio personalizado.');
-  add('no_account_or_secret', !/^\\s*account_id\\s*=|^\\s*[A-Z0-9_]*(?:TOKEN|SECRET|PRIVATE_KEY|API_KEY|PASSWORD)[A-Z0-9_]*\\s*=/im.test(source), 'Sem account ID ou credenciais versionadas.');
-  add('single_preview_db', (source.match(/^\\s*\\[\\[d1_databases\\]\\]\\s*$/gm) ?? []).length === 1
+  add('no_production_routes', !/^\s*(?:routes?|custom_domain)\s*=|^\s*\[\[routes\]\]/m.test(source), 'Nenhuma rota ou domínio personalizado.');
+  add('no_account_or_secret', !/^\s*account_id\s*=|^\s*[A-Z0-9_]*(?:TOKEN|SECRET|PRIVATE_KEY|API_KEY|PASSWORD)[A-Z0-9_]*\s*=/im.test(source), 'Sem account ID ou credenciais versionadas.');
+  add('single_preview_db', (source.match(/^\s*\[\[d1_databases\]\]\s*$/gm) ?? []).length === 1
     && tomlValue(source, 'binding') === 'DB'
     && tomlValue(source, 'database_name') === 'wlf-ai-os-preview'
     && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(tomlValue(source, 'database_id') ?? '')
@@ -58,9 +58,9 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
   'Um único binding DB aponta para wlf-ai-os-preview; Database ID validado e nunca impresso.');
   add('all_kill_switches_off', OFF_FLAGS.every((flag) => tomlValue(source, flag) === 'false'),
     'Demo, MCP, nonce, handlers sensíveis, executor e rotinas desligados.');
-  add('no_queue_binding', !/^\\s*\\[\\[queues\\.(?:producers|consumers)\\]\\]/m.test(source),
+  add('no_queue_binding', !/^\s*\[\[queues\.(?:producers|consumers)\]\]/m.test(source),
     'Nenhuma Cloudflare Queue criada ou vinculada.');
-  add('no_other_remote_bindings', !/^\\s*\\[\\[(?:r2_buckets|kv_namespaces|services|durable_objects\\.bindings)\\]\\]|^\\s*\\[ai\\]/m.test(source),
+  add('no_other_remote_bindings', !/^\s*\[\[(?:r2_buckets|kv_namespaces|services|durable_objects\.bindings)\]\]|^\s*\[ai\]/m.test(source),
     'Nenhum binding remoto adicional além do D1 preview.');
   add('migrations_0001_0018', migrationFiles.length === EXPECTED_MIGRATIONS.length
     && EXPECTED_MIGRATIONS.every((name, index) => migrationFiles[index] === name)
@@ -96,7 +96,7 @@ async function main() {
     return;
   }
   const migrationFiles = (await readdir(resolve(ROOT, 'migrations')))
-    .filter((name) => /^\\d{4}_.+\\.sql$/.test(name)).sort();
+    .filter((name) => /^\d{4}_.+\.sql$/.test(name)).sort();
   const report = validatePreviewConfig(config, migrationFiles);
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
   if (report.status !== 'ready_for_owner_remote_migration') process.exitCode = 1;
