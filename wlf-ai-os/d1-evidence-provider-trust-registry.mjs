@@ -91,7 +91,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
   }
 
   return Object.freeze({
-    async registerProvider({ providerId, keyId, publicKeyPem, validFrom, validUntil, authorizationToken } = {}) {
+    async registerProvider({ providerId, keyId, publicKeyPem, validFrom, validUntil, authorizationToken, fencingToken = null } = {}) {
       if (!PROVIDER_ID.test(String(providerId)) || !KEY_ID.test(String(keyId))
         || !PEM.test(String(publicKeyPem)) || publicKeyPem.includes('PRIVATE KEY')
         || !iso(validFrom) || !iso(validUntil) || validUntil <= validFrom) {
@@ -99,7 +99,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       }
       const publicKeyHash = await sha256(publicKeyPem, cryptoApi);
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REGISTER_PROVIDER', providerId,
-        keyFingerprint: publicKeyHash, scope: { keyId, validFrom, validUntil } });
+        keyFingerprint: publicKeyHash, scope: { keyId, validFrom, validUntil }, fencingToken });
       if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
       const now = clock();
       if (!(now instanceof Date) || !Number.isFinite(now.getTime())) throw new TypeError('invalid_registry_clock');
@@ -166,12 +166,12 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       });
     },
 
-    async revokeKey({ providerId, keyId, keyVersion, authorizationToken } = {}) {
+    async revokeKey({ providerId, keyId, keyVersion, authorizationToken, fencingToken = null } = {}) {
       const currentKey = await db.prepare('SELECT public_key_hash FROM wlf_ai_evidence_provider_keys WHERE provider_id=? AND key_id=? AND key_version=? AND status=?')
         .bind(providerId, keyId, keyVersion, 'ACTIVE').first();
       if (!currentKey) return safeResult('BLOCKED', 'key_not_authorized');
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REVOKE_PROVIDER_KEY', providerId,
-        keyFingerprint: currentKey.public_key_hash, scope: { keyId, keyVersion } });
+        keyFingerprint: currentKey.public_key_hash, scope: { keyId, keyVersion }, fencingToken });
       if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
       const now = clock();
       const committed = await commitAuthorizedMutation(authorization, [db.prepare(
@@ -186,7 +186,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       return Object.freeze({ revoked: true, auditEventId: committed.events[1].eventId });
     },
 
-    async revokeProvider({ providerId, authorizationToken } = {}) {
+    async revokeProvider({ providerId, authorizationToken, fencingToken = null } = {}) {
       const provider = await db.prepare('SELECT status FROM wlf_ai_evidence_providers WHERE provider_id = ?')
         .bind(providerId).first();
       if (!provider || provider.status !== 'ACTIVE') return safeResult('BLOCKED', 'provider_not_authorized');
@@ -196,7 +196,7 @@ export function createD1EvidenceProviderTrustRegistry(db, {
       const fingerprints = activeKeys.results.map((key) => key.public_key_hash);
       const providerFingerprint = await sha256(fingerprints.join(':'), cryptoApi);
       const authorization = await prepareAuthorization({ token: authorizationToken, action: 'REVOKE_PROVIDER', providerId,
-        keyFingerprint: providerFingerprint, scope: { activeKeyFingerprints: fingerprints } });
+        keyFingerprint: providerFingerprint, scope: { activeKeyFingerprints: fingerprints }, fencingToken });
       if (!authorization) return safeResult('BLOCKED', 'authorization_receipt_required_or_invalid');
       const now = clock();
       const committed = await commitAuthorizedMutation(authorization, [
