@@ -46,26 +46,31 @@ export function createSyntheticR0Executor({
   const enabled = () => env.WLF_AI_OS_R0_EXECUTOR_ENABLED === 'true'
     && env.WLF_AI_OS_R0_EXECUTOR_KILL_SWITCH !== 'true' && !paused;
 
+  let auditTail = Promise.resolve();
   async function appendAudit(event, details = {}) {
-    const record = Object.freeze({
-      sequence: events.length + 1,
-      event,
-      taskId: details.taskId ?? null,
-      agentId: details.agentId ?? null,
-      attemptId: details.attemptId ?? null,
-      fencingToken: details.fencingToken ?? null,
-      reservationId: details.reservationId ?? null,
-      payloadHash: details.payloadHash ?? null,
-      decision: details.decision ?? 'RECORDED',
-      occurredAt: new Date(clock()).toISOString(),
-      previousHash: auditHead,
+    const write = auditTail.then(async () => {
+      const record = Object.freeze({
+        sequence: events.length + 1,
+        event,
+        taskId: details.taskId ?? null,
+        agentId: details.agentId ?? null,
+        attemptId: details.attemptId ?? null,
+        fencingToken: details.fencingToken ?? null,
+        reservationId: details.reservationId ?? null,
+        payloadHash: details.payloadHash ?? null,
+        decision: details.decision ?? 'RECORDED',
+        occurredAt: new Date(clock()).toISOString(),
+        previousHash: auditHead,
+      });
+      const recordHash = await hash(canonical(record), cryptoApi);
+      const committed = Object.freeze({ ...record, recordHash });
+      events.push(committed);
+      auditHead = recordHash;
+      try { audit(Object.freeze({ event, taskId: record.taskId, agentId: record.agentId, decision: record.decision, recordHash })); } catch {}
+      return committed;
     });
-    const recordHash = await hash(canonical(record), cryptoApi);
-    const committed = Object.freeze({ ...record, recordHash });
-    events.push(committed);
-    auditHead = recordHash;
-    try { audit(Object.freeze({ event, taskId: record.taskId, agentId: record.agentId, decision: record.decision, recordHash })); } catch {}
-    return committed;
+    auditTail = write.catch(() => {});
+    return write;
   }
 
   function releaseReservation(reservation, state) {
