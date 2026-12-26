@@ -216,8 +216,12 @@ async function runLeaseIntegrationSmoke(env) {
   if (!reconciledDossier.valid
     || reconciledDossier.audit?.reconciliationCount !== 1
     || reconciledDossier.audit?.reconciliations?.[0]?.decision !== 'UNRESOLVED'
-    || reconciledDossier.audit?.reconciliations?.[0]?.reconciliationNo !== 1) {
-    throw new Error('lease_smoke_reconciliation_missing_from_review_dossier');
+    || reconciledDossier.audit?.reconciliations?.[0]?.reconciliationNo !== 1
+    || reconciledDossier.effectReconciliation?.status !== 'OWNER_REVIEW_UNRESOLVED'
+    || reconciledDossier.effectReconciliation?.unresolvedCount !== 1
+    || reconciledDossier.effectReconciliation?.requeueEligible !== false
+    || reconciledDossier.effectReconciliation?.blocked !== true) {
+    throw new Error('lease_smoke_reconciliation_missing_or_readiness_gate_invalid');
   }
 
   const heartbeat = await leases.heartbeat({
@@ -352,6 +356,9 @@ async function runLeaseIntegrationSmoke(env) {
         && taskAfterReconciliation?.recovery_status === 'REVIEW_REQUIRED',
       requeueStillBlockedAfterReconciliation: requeueAfterReconciliation.requeued === false,
       reviewDossierReconciliationCount: reconciledDossier.audit.reconciliationCount,
+      recoveryReadinessStatus: reconciledDossier.effectReconciliation.status,
+      recoveryReadinessRequeueEligible: reconciledDossier.effectReconciliation.requeueEligible,
+      recoveryReadinessBlocked: reconciledDossier.effectReconciliation.blocked,
     },
     runtime: { valid: runtime.valid, taskCount: runtime.taskCount },
     executionStarted: false,

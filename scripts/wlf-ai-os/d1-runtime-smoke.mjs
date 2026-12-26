@@ -344,6 +344,9 @@ try {
     reviewStillBlockedAfterReconciliation: true,
     requeueStillBlockedAfterReconciliation: true,
     reviewDossierReconciliationCount: 1,
+    recoveryReadinessStatus: 'OWNER_REVIEW_UNRESOLVED',
+    recoveryReadinessRequeueEligible: false,
+    recoveryReadinessBlocked: true,
   });
   assert.equal(leaseFlow.body.runtime.valid, true);
   assert.equal(leaseFlow.body.runtime.taskCount, 8);
