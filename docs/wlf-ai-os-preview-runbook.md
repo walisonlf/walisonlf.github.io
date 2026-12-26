@@ -11,7 +11,7 @@ O preview não pode:
 - alterar o Worker do Assistente Fiscal;
 - usar domínio personalizado, rota DNS ou subdomínio WLF;
 - conectar qualquer D1 de produção (o único banco permitido é `wlf-ai-os-preview`);
-- persistir tarefas ou decisões de aprovação (os endpoints devem falhar fechados sem o binding D1);
+- criar tarefas, gravar decisões ou executar endpoints de escrita durante esta etapa; o smoke de fechamento é somente leitura;
 - executar tarefas, publicar conteúdo, enviar mensagens, emitir documentos, pagar ou alterar dados fiscais;
 - ativar inferência generativa ou provedores pagos.
 
@@ -24,7 +24,7 @@ O runtime:
 - retorna 401 quando a identidade Access ou a configuração do proprietário está ausente ou inválida;
 - aceita `GET`/`HEAD` e somente os `POST` explicitamente roteados para fila, aprovação e MCP; outros métodos retornam 405;
 - sem binding `DB`, `POST /api/tasks` e a API de aprovação retornam 503 `database_not_provisioned`; com o D1 de preview provisionado, somente os handlers explicitamente habilitados podem persistir no banco de preview;
-- o MCP falha fechado até `WLF_AI_OS_MCP_ALLOWED_HOSTS` estar configurado; depois disso, `wlf_neuralese_validate` valida localmente, enquanto submissão e listagem permanecem indisponíveis sem D1;
+- o MCP permanece desligado pelos kill switches do preview; não executar submissão ou listagem persistida nesta etapa, mesmo com D1 conectado;
 - não inicia agentes, não executa tarefas e não habilita ações externas.
 
 A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova que um Worker remoto, uma política Access ou um secret existam ou estejam configurados. O preflight `wlf-ai-os:preview:preflight` complementa o dry-run com verificações estáticas explícitas da identidade do Worker, autenticação antes do roteamento, allowlist Host/Origin, catálogo MCP e ausência de ferramentas de aprovação/execução. Seu resultado `ready_for_manual_access_setup` significa apenas que o código está pronto para a etapa manual; Access, secrets, hostname e D1 continuam não verificados remotamente.
