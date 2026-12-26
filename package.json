@@ -41,7 +41,10 @@
     "wlf-ai-os:check-ui": "node scripts/wlf-ai-os/build-ui.mjs --check",
     "wlf-ai-os:validate-capabilities": "node scripts/wlf-ai-os/validate-agent-capability-contract.mjs",
     "wlf-ai-os:validate-skills": "node scripts/wlf-ai-os/validate-agent-skills.mjs",
-    "wlf-ai-os:routines:local": "node scripts/wlf-ai-os/run-local-routines.mjs"
+    "wlf-ai-os:routines:local": "node scripts/wlf-ai-os/run-local-routines.mjs",
+    "wlf-ai-os:preview:local-preflight": "node scripts/wlf-ai-os/preview-local-preflight.mjs",
+    "wlf-ai-os:preview:remote-smoke": "node scripts/wlf-ai-os/preview-remote-smoke.mjs",
+    "wlf-ai-os:preview:dry-run:local": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.preview.local.toml"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
