@@ -11,12 +11,12 @@ const TASK = 'synthetic-task-0001';
 
 function request(overrides = {}) {
   return {
-    agentId: 'central',
-    tool: 'create_internal_plan',
-    resource: 'ephemeral_plan_buffer',
+    agentId: 'radar',
+    tool: 'classify_cached_public_item',
+    resource: 'ephemeral_classification_buffer',
     operation: 'write',
-    action: 'prepare_proposal',
-    risk: 'R1',
+    action: 'classify_public_item',
+    risk: 'R0',
     taskId: TASK,
     environment: 'local-test',
     payloadHash: HASH,
@@ -24,7 +24,9 @@ function request(overrides = {}) {
     outputBytes: 100,
     paidSpendUsd: 0,
     externalRequests: 0,
-    modelCalls: 0,\n    evidenceRefs: ['wlf://synthetic/evidence/1'],\n    dataClasses: ['cached_public_tax_items'],
+    modelCalls: 0,
+    evidenceRefs: ['wlf://synthetic/evidence/1'],
+    dataClasses: ['cached_public_tax_items'],
     ...overrides,
   };
 }
@@ -63,16 +65,18 @@ function verify(record) {
   return () => record;
 }
 
-test('executor gate: denies unknown agent, tool, resource, operation and malformed fields', () => {
+test('executor gate: denies unknown agent, tool, resource, operation, action route and extra fields', () => {
   assert.equal(authorizeExecutorRequest(request({ agentId: 'intruder' }), context()).reason, 'unknown_agent');
   assert.equal(authorizeExecutorRequest(request({ tool: 'shell' }), context()).reason, 'tool_not_allowlisted');
   assert.equal(authorizeExecutorRequest(request({ tool: 'x_unknown' }), context()).reason, 'tool_not_allowlisted');
-  assert.equal(authorizeExecutorRequest(request({ resource: 'production_db' }), context()).reason, 'resource_out_of_scope');\n  assert.equal(authorizeExecutorRequest(request({ action: 'send_proposal' }), context()).reason, 'invalid_execution_binding');\n  assert.equal(authorizeExecutorRequest(request({ dataClasses: ['credentials'] }), context()).reason, 'data_classification_denied');
+  assert.equal(authorizeExecutorRequest(request({ resource: 'production_db' }), context()).reason, 'resource_out_of_scope');
   assert.equal(authorizeExecutorRequest(request({ operation: 'admin' }), context()).reason, 'unknown_operation');
+  assert.equal(authorizeExecutorRequest(request({ action: 'send_proposal' }), context()).reason, 'invalid_execution_binding');
   assert.equal(authorizeExecutorRequest({ ...request(), approval: { actor: 'owner' } }, context()).reason, 'invalid_executor_request');
 });
 
-test('executor gate: refuses missing or unavailable server-owned quota ledger and dependencies', () => {
+test('executor gate: denies unapproved data classes and missing server-owned ledger/dependencies', () => {
+  assert.equal(authorizeExecutorRequest(request({ dataClasses: ['credentials'] }), context()).reason, 'data_classification_denied');
   assert.equal(authorizeExecutorRequest(request(), {}).reason, 'quota_ledger_unavailable');
   assert.equal(authorizeExecutorRequest(request(), context({ dependenciesReady: false })).reason, 'dependency_unavailable');
   const controller = new AbortController();
@@ -106,8 +110,16 @@ test('executor gate: enforces input/output size and zero paid, external and mode
   assert.equal(authorizeExecutorRequest(request({ modelCalls: 1 }), context()).reason, 'model_budget_exceeded');
 });
 
-test('executor gate: R2/R3 requires a server-verified, unexpired owner approval', () => {
-  assert.equal(authorizeExecutorRequest(highRiskRequest({ evidenceRefs: [] }), context()).reason, 'evidence_missing_or_invalid');\n  assert.equal(authorizeExecutorRequest(highRiskRequest(), context()).reason, 'human_approval_missing');
+test('executor gate: both R2 and R3 require evidence and a server-verified owner approval', () => {
+  assert.equal(authorizeExecutorRequest(highRiskRequest({ evidenceRefs: [] }), context()).reason, 'evidence_missing_or_invalid');
+  assert.equal(authorizeExecutorRequest(highRiskRequest(), context()).reason, 'human_approval_missing');
+  for (const risk of ['R2', 'R3']) {
+    const result = authorizeExecutorRequest(highRiskRequest({ risk, approvalRef: 'approval-valid' }), context({
+      verifyApproval: verify(approval()),
+    }));
+    assert.equal(result.reason, 'agent_disabled');
+    assert.equal(result.executionStarted, false);
+  }
   assert.equal(authorizeExecutorRequest(highRiskRequest({ approvalRef: 'approval-1' }), context({
     verifyApproval: verify(null),
   })).reason, 'human_approval_invalid');
@@ -133,16 +145,25 @@ test('executor gate: binds approval to agent, action, resource, environment and 
   }
 });
 
-test('executor gate: rejects reused approvals and any agent self-approval', () => {
+test('executor gate: rejects reused approval nonce, invalid nonce and agent self-approval', () => {
   const used = context({ verifyApproval: verify(approval()) });
   used.quotaState.usedApprovalNonces.add('synthetic-approval-nonce-001');
   assert.equal(authorizeExecutorRequest(highRiskRequest({ approvalRef: 'approval-used' }), used).reason, 'approval_reused');
+
+  const invalidNonce = context({ verifyApproval: verify(approval({ nonce: 'short' })) });
+  assert.equal(authorizeExecutorRequest(highRiskRequest({ approvalRef: 'approval-nonce' }), invalidNonce).reason, 'approval_nonce_invalid');
 
   const selfApproved = context({ verifyApproval: verify(approval({ actor: 'sales' })) });
   assert.equal(authorizeExecutorRequest(highRiskRequest({ approvalRef: 'approval-self' }), selfApproved).reason, 'approval_not_human_owner');
 });
 
-test('executor gate: a correctly bound approval still cannot activate a disabled agent', () => {
+test('executor gate: rejects verifier exceptions and refuses client-supplied approval fields', () => {
+  const verifierFailure = context({ verifyApproval: () => { throw new Error('synthetic verifier failure'); } });
+  assert.equal(authorizeExecutorRequest(highRiskRequest({ approvalRef: 'approval-error' }), verifierFailure).reason, 'human_approval_verification_failed');
+  assert.equal(authorizeExecutorRequest({ ...highRiskRequest(), approval: approval() }, context()).reason, 'invalid_executor_request');
+});
+
+test('executor gate: even a correctly bound approval and activation flag cannot enable a disabled contract', () => {
   const result = authorizeExecutorRequest(highRiskRequest({ approvalRef: 'approval-valid' }), context({
     verifyApproval: verify(approval()),
     activationRegistry: { sales: true },
@@ -150,7 +171,7 @@ test('executor gate: a correctly bound approval still cannot activate a disabled
   assert.deepEqual(result, { allowed: false, reason: 'agent_disabled', executionStarted: false });
 });
 
-test('executor gate: never starts execution or consumes approval while every agent remains disabled', () => {
+test('executor gate: blocked requests never start work, reserve quota or consume approval', () => {
   const state = context({ verifyApproval: verify(approval()) });
   const result = authorizeExecutorRequest(highRiskRequest({ approvalRef: 'approval-valid' }), state);
   assert.equal(result.allowed, false);
