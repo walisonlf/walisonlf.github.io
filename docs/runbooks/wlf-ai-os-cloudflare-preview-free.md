@@ -27,15 +27,19 @@ Referências oficiais consultadas em 26/12/2026:
 
 Se a interface mostrar qualquer cobrança, upgrade obrigatório ou franquia indisponível, pare. O projeto não deve migrar para Paid.
 
-## 3. Proteja o Worker antes de criar qualquer URL acessível
+## 3. Estado de proteção confirmado pelo proprietário
 
-1. Abra **Workers & Pages** e confirme que o Worker de preview não possui rota de produção, Custom Domain ou DNS.
-2. Confirme que Preview URLs e Version URLs estão desativadas ou já cobertas por Access.
-3. Publique primeiro somente com `workers_dev = false` (sem endpoint público). O arquivo principal de produção `wrangler.toml` e o Worker fiscal não fazem parte deste procedimento.
-4. No Worker administrativo de preview, abra **Access** e selecione **Protect this Worker behind Access**.
-5. Crie uma política **Allow** restrita ao e-mail exato do Walison. Não use domínio inteiro, Everyone, bypass ou service token. A proteção em nível de Worker cobre os domínios associados, inclusive workers.dev e previews.
-6. Teste em janela anônima, com outra identidade e com cabeçalhos de identidade forjados: todos devem ser bloqueados. Somente a sessão do proprietário deve abrir o painel.
-7. Só depois de confirmar Access, habilite `workers_dev = true` no arquivo local ignorado, se for necessário um endereço de preview. Não crie domínio próprio nem DNS.
+Walison confirmou que o Worker administrativo de preview já está protegido por Cloudflare Access, com política somente para o próprio Walison, inclusive nos previews. Também confirmou que não há trial/upgrade e que o D1 `wlf-ai-os-preview` está vinculado somente ao Worker administrativo de preview.
+
+Esta é uma confirmação do proprietário, não uma inspeção independente da configuração Cloudflare nesta sessão. Antes de qualquer migration remota ou deploy de preview, confira no Dashboard:
+
+1. Access permanece restrito ao e-mail exato do Walison; sem Everyone, bypass ou service token.
+2. O Worker de preview não tem rota de produção, Custom Domain ou DNS novo.
+3. O binding `DB` aponta somente para `wlf-ai-os-preview`.
+4. O secret `WLF_OWNER_EMAIL` existe no Worker de preview. Não revele nem copie seu valor.
+5. Preview URLs e Version URLs também estão protegidas por Access.
+
+Não altere nameservers, DNS, rotas ou domínio. Não publique o Worker fiscal de produção.
 
 Documentação: [Cloudflare Access para Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) e [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
 
