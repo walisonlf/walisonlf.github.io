@@ -208,7 +208,34 @@ try {
     '--command', `UPDATE wlf_ai_tasks SET risk = 'R3' WHERE task_id = '${taskId3}'`,
   ], { expectFailure: true });
 
-  console.log('WLF AI OS D1 local smoke: audited approvals, lifecycle transitions, execution state guards and immutable metadata passed.');
+  // Migration 0019: append-only ledger for real preview R0/R1 routine executions.
+  const routineRunId = '00000000-0000-4000-8000-000000000901';
+  const routineHash = '9'.repeat(64);
+  const routineSummary = JSON.stringify({ check: 'preview_d1_integrity', migrationCount: 19, auditValid: true });
+  execute(`INSERT INTO wlf_ai_routine_runs (
+    run_seq, run_id, routine_id, risk, status, slot_key, started_at_ms, completed_at_ms,
+    summary_json, previous_hash, record_hash
+  ) VALUES (
+    1, '${routineRunId}', 'routine.r0.preview-integrity', 'R0', 'COMPLETED',
+    'smoke-slot-001', 1798243200000, 1798243200001, '${routineSummary}', NULL, '${routineHash}'
+  )`);
+  const routineLedgerCheck = execute(`SELECT 'WLF_D1_ROUTINE_LEDGER_OK' AS marker
+    WHERE (SELECT COUNT(*) FROM wlf_ai_routine_runs) = 1
+      AND (SELECT risk FROM wlf_ai_routine_runs WHERE run_id = '${routineRunId}') = 'R0'
+      AND (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='wlf_ai_routine_lock') = 1`);
+  assert.match(routineLedgerCheck, /WLF_D1_ROUTINE_LEDGER_OK/);
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `UPDATE wlf_ai_routine_runs SET status = 'FAILED' WHERE run_id = '${routineRunId}'`,
+  ], { expectFailure: true });
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `DELETE FROM wlf_ai_routine_runs WHERE run_id = '${routineRunId}'`,
+  ], { expectFailure: true });
+
+  console.log('WLF AI OS D1 local smoke: audited approvals, lifecycle transitions, execution state guards, immutable metadata, and the R0/R1 routine ledger passed.');
 } finally {
   rmSync(persistTo, { recursive: true, force: true });
 }

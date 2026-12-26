@@ -11,6 +11,7 @@ import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
 import { handleWlfMcpRequest } from './mcp-server.mjs';
 import { runSyntheticRadarDemo } from './synthetic-radar-demo.mjs';
 import { inspectPreviewD1 } from './preview-d1-diagnostics.mjs';
+import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
 
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
@@ -223,6 +224,21 @@ export default {
       });
     }
 
+    if (url.pathname === '/api/routines' && (request.method === 'GET' || request.method === 'HEAD')) {
+      if (!env?.DB) return jsonResponse({ status: 'unavailable', valid: false, reason: 'preview_d1_binding_missing', records: [] }, 503);
+      const ledger = await inspectPreviewRoutineLedger(env.DB);
+      const body = {
+        protocol: 'WLF-PREVIEW-ROUTINE-LEDGER/1',
+        configuration: inspectRoutineExecutionConfig(env),
+        ledger,
+        executionStarted: false,
+        externalEffects: false,
+      };
+      return request.method === 'HEAD'
+        ? secureResponse(null, ledger.valid ? 200 : 503, 'application/json; charset=utf-8')
+        : jsonResponse(body, ledger.valid ? 200 : 503);
+    }
+
     if (url.pathname === '/api/health') {
       const previewD1 = await inspectPreviewD1(env?.DB);
       return jsonResponse({
@@ -244,6 +260,7 @@ export default {
         diagnostics: inspectSystemHealth({ workerRequestObserved: true }),
         runtime: {
           database: previewD1,
+          internalRoutines: inspectRoutineExecutionConfig(env),
           approvalBoundary: {
             protocol: 'WLF-OWNER-APPROVAL/1',
             state: 'prepared_not_routed',
@@ -493,5 +510,11 @@ export default {
     const asset = ADMIN_UI[url.pathname];
     if (!asset) return secureResponse('Not Found', 404, 'text/plain; charset=utf-8');
     return secureResponse(request.method === 'HEAD' ? null : asset.body, 200, asset.type);
+  },
+  async scheduled(controller, env, ctx) {
+    if (controller?.cron !== '0 * * * *') return;
+    if (typeof ctx?.waitUntil !== 'function') return;
+    if (!inspectRoutineExecutionConfig(env).enabled) return;
+    ctx.waitUntil(runPreviewRoutines({ env, db: env?.DB }).catch(() => undefined));
   },
 };

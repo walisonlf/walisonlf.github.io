@@ -23,12 +23,23 @@ export function buildPreviewConfig(base, databaseId) {
   const requiredOff = [
     'WLF_SYNTHETIC_DEMO_ENABLED','WLF_AI_OS_MCP_ENABLED','WLF_AI_OS_MCP_SUBMIT_ENABLED',
     'WLF_AI_OS_APPROVAL_NONCE_ISSUE_ENABLED','WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED',
-    'WLF_AI_OS_SENSITIVE_HANDLERS_ENABLED','WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED','WLF_AI_OS_ROUTINES_ENABLED',
+    'WLF_AI_OS_SENSITIVE_HANDLERS_ENABLED','WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED',
   ];
   for (const flag of requiredOff) {
     if (!new RegExp('^' + flag + '\\s*=\\s*"false"\\s*$', 'm').test(base)) {
       throw new Error('Kill switch ausente ou ligado (' + flag + '); deploy bloqueado.');
     }
+  }
+  for (const flag of ['WLF_AI_OS_ROUTINES_ENABLED','WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED']) {
+    if (!new RegExp('^' + flag + '\\s*=\\s*"true"\\s*$', 'm').test(base)) {
+      throw new Error('Capacidade de rotina preview ausente (' + flag + '); deploy bloqueado.');
+    }
+  }
+  if (/^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/m.test(base)) {
+    throw new Error('O kill switch deve permanecer fora do TOML e ser configurado como Secret no Cloudflare.');
+  }
+  if (!/^\[triggers\]\s*$/m.test(base) || !/^crons\s*=\s*\["0 \* \* \* \*"]\s*$/m.test(base)) {
+    throw new Error('Agendamento preview fora do cron horário aprovado; deploy bloqueado.');
   }
   return base.trimEnd()
     + '\n\n# Gerado em tempo de build; não versionar este arquivo.\n'

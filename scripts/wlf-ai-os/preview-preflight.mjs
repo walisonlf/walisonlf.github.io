@@ -19,11 +19,12 @@ function hasOrdered(text, first, second) {
 }
 
 async function main() {
-  const [config, worker, auth, mcp] = await Promise.all([
+  const [config, worker, auth, mcp, routines] = await Promise.all([
     source('wrangler.wlf-ai-os.preview.toml'),
     source('wlf-ai-os/worker.mjs'),
     source('wlf-ai-os/auth.mjs'),
     source('wlf-ai-os/mcp-server.mjs'),
+    source('wlf-ai-os/d1-internal-routines.mjs'),
   ]);
 
   const toolNames = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)]
@@ -95,6 +96,25 @@ async function main() {
       worker.includes('if (!env?.DB) return databaseNotProvisioned();')
         && mcp.includes('inspectTaskStore(env?.DB)'),
       'Fila e aprovação exigem D1; sem binding, submissão/listagem ficam indisponíveis.',
+    ),
+    result(
+      'routines_cron_hourly_and_kill_switch_on',
+      /^\[triggers\]\s*$/m.test(config)
+        && /^crons\s*=\s*\["0 \* \* \* \*"\]\s*$/m.test(config)
+        && /^WLF_AI_OS_ROUTINES_ENABLED\s*=\s*"true"\s*$/m.test(config)
+        && /^WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED\s*=\s*"true"\s*$/m.test(config)
+        && !/^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/m.test(config)
+        && routines.includes("WLF_AI_OS_ROUTINES_KILL_SWITCH === 'false'")
+        && worker.includes('async scheduled(controller, env, ctx)')
+        && worker.includes("controller?.cron !== '0 * * * *'"),
+      'Cron horário preparado; executor R0/R1 só inicia após desligar manualmente o kill switch no painel Cloudflare.',
+    ),
+    result(
+      'routines_ledger_is_d1_backed',
+      worker.includes("url.pathname === '/api/routines'")
+        && worker.includes('inspectPreviewRoutineLedger(env.DB)')
+        && worker.includes('runPreviewRoutines({ env, db: env?.DB })'),
+      'Ledger e execução usam exclusivamente o binding D1 do preview.',
     ),
     result(
       'external_actions_disabled',
