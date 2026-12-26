@@ -75,24 +75,64 @@ jobs:
             npm run radar:collect
           fi
 
-      - name: Detectar alterações editoriais do Radar
+      - name: Detectar alterações editoriais e de telemetria do Radar
         id: commit
         if: inputs.dry_run != true
         run: |
-          # Arquivos de estado/timestamp podem mudar mesmo quando nenhuma notícia nova
-          # foi encontrada. Só há PR quando existe conteúdo editorial novo ou revisado.
+          # Conteúdo editorial segue por PR. Estado e status operacional também
+          # precisam ser persistidos quando a coleta não encontra notícias novas.
           if git status --short -- src/content/news/ | grep -q .; then
             echo "news_changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "news_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+          if git status --short -- radar/state.json src/data/radar-status.json | grep -q .; then
+            echo "telemetry_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "telemetry_changed=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Registrar coleta sem conteúdo editorial novo
         if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true'
         run: |
           echo "Coleta concluída sem notícias novas ou alterações editoriais."
-          echo "Nenhum Pull Request será aberto apenas por atualização de timestamp ou metadados."
+          echo "Nenhum Pull Request editorial será aberto apenas por atualização de timestamp ou metadados."
+          echo "A telemetria da coleta será registrada separadamente quando houver alteração."
           echo "A disponibilidade das fontes continua sendo verificada pelo workflow independente de saúde do Radar."
+
+      # Coleta sem novidades também atualiza o horário integral e o diagnóstico das fontes.
+      # O deploy.yml publica a main após a conclusão bem-sucedida deste workflow.
+      # Este commit operacional nunca inclui conteúdo editorial.
+      - name: Registrar telemetria da coleta sem novas notícias
+        if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true' && steps.commit.outputs.telemetry_changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- radar/state.json src/data/radar-status.json
+
+          staged_files="$(git diff --cached --name-only | sort)"
+          if [[ -z "$staged_files" ]]; then
+            echo "Nenhuma telemetria mudou; nenhum commit necessário."
+            exit 0
+          fi
+          while IFS= read -r file; do
+            if [[ "$file" != "radar/state.json" && "$file" != "src/data/radar-status.json" ]]; then
+              echo "Arquivo fora da lista de telemetria; publicação cancelada: $file" >&2
+              exit 1
+            fi
+          done <<< "$staged_files"
+
+          git commit -m "chore(radar): registrar resultado da coleta sem novas notícias"
+          git fetch origin main
+          git rebase FETCH_HEAD
+
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:main
+          echo "Telemetria do Radar registrada na main; nenhum conteúdo editorial foi publicado."
 
       - name: Validar integralmente o site antes de propor PR
         if: steps.commit.outputs.news_changed == 'true'
