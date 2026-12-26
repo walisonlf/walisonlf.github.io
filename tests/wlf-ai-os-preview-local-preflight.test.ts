@@ -58,3 +58,9 @@ test('additional D1 binding names are rejected even when database count is one',
   const invalid = configured.replace('binding = "DB"', 'binding = "DB"\nbinding = "SHADOW"');
   assert.equal(validate(invalid).status, 'blocked');
 });
+
+test('wrong preview database name, binding alias and malformed UUID are rejected', () => {
+  assert.equal(validate(configured.replace('wlf-ai-os-preview','wlf-ai-os-production')).status, 'blocked');
+  assert.equal(validate(configured.replace('binding = "DB"','binding = "PROD_DB"')).status, 'blocked');
+  assert.equal(validate(configured.replace('123e4567-e89b-42d3-a456-426614174000','not-a-database-id')).status, 'blocked');
+});
