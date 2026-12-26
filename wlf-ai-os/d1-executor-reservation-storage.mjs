@@ -120,9 +120,10 @@ export function createD1ExecutorReservationStore(db, {
   return Object.freeze({
     /** Issue a single-use nonce from a verified Cloudflare Access owner session; raw token/identity are never persisted. */
     async issueApprovalNonce(input) {
-      const fields = ['accessToken','payloadHash','agentId','action','resource','environment','ttlMs'];
+      const fields = ['accessToken','taskId','payloadHash','agentId','action','resource','environment','ttlMs'];
       if (!exactKeys(input, fields)) throw new TypeError('invalid_approval_nonce_input');
       assertOwnerAccessConfig(ownerAccess);
+      if (!UUID.test(String(input.taskId))) throw new TypeError('invalid_task_id');
       assertHash(input.payloadHash, 'payload_hash');
       assertText(input.agentId, 'agent_id', 64);
       assertText(input.action, 'action', 96);
@@ -146,14 +147,25 @@ export function createD1ExecutorReservationStore(db, {
       const nonce = cryptoApi.randomUUID() + cryptoApi.randomUUID();
       const expiresAt = now + input.ttlMs;
       const nonceHash = await sha256(nonce, cryptoApi);
-      const statement = db.prepare(
+      const nonceStatement = db.prepare(
         'INSERT INTO wlf_ai_executor_approval_nonces ' +
         '(nonce_hash,owner_principal_hash,agent_id,action,resource,environment,payload_hash,issued_at_ms,expires_at_ms) ' +
         'VALUES (?,?,?,?,?,?,?,?,?)'
       ).bind(nonceHash,identity.ownerPrincipalHash,input.agentId,input.action,input.resource,
         input.environment,input.payloadHash,now,expiresAt);
-      const result = await statement.run();
-      if (!result?.success || Number(result?.meta?.changes ?? 0) !== 1) throw new Error('approval_nonce_issue_failed');
+      const auditStatement = db.prepare(
+        'INSERT INTO wlf_ai_executor_approval_events ' +
+        '(event_id,nonce_hash,task_id,owner_principal_hash,agent_id,action,resource,environment,payload_hash,event,actor,occurred_at_ms,expires_at_ms) ' +
+        "VALUES (?,?,?,?,?,?,?,?,?,'OWNER.APPROVAL_NONCE_ISSUED','owner',?,?)"
+      ).bind(cryptoApi.randomUUID(),nonceHash,input.taskId,identity.ownerPrincipalHash,input.agentId,
+        input.action,input.resource,input.environment,input.payloadHash,now,expiresAt);
+      let results;
+      try { results = await db.batch([nonceStatement, auditStatement]); }
+      catch { throw new Error('approval_nonce_issue_failed'); }
+      if (!Array.isArray(results) || results.length !== 2
+        || results.some((result) => !result?.success || Number(result?.meta?.changes ?? 0) !== 1)) {
+        throw new Error('approval_nonce_issue_failed');
+      }
       return Object.freeze({
         nonce, nonceHash, ownerPrincipalHash: identity.ownerPrincipalHash,
         issuedAt: now, expiresAt, reusable: false,
