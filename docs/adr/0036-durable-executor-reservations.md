@@ -1,0 +1,48 @@
+# ADR 0036 — Durable cross-isolate executor reservations
+
+- **Status:** Prepared; not integrated into the live executor.
+- **Date:** 2026-12-26
+- **Decision:** Add D1 primitives for atomic execution reservations, quota accounting and single-use R2/R3 approval nonces. Keep every agent contract disabled and do not register handlers.
+
+## Context
+
+The existing executor authorization gate uses an in-memory quota object (calls, taskCalls, activeByAgent, and usedApprovalNonces). This is suitable only for isolated tests. It is not a cross-isolate ledger: concurrent Workers can each observe independent counters, and a failed D1 lease commit can leave memory counters consumed.
+
+Migrations 0012–0016 already provide durable owner authorization/recovery records, one-time receipts, revocations and owner-principal attestation consumption. Those records have narrower semantics and are not the generic per-execution quota ledger.
+
+## Decision
+
+Migration 0017 adds:
+- An append-only quota event for each accepted reservation.
+- A D1 reservation row tied to task, attempt, fencing token, agent, action, tool, resource, operation, risk, environment, canonical payload SHA-256 and authenticated principal hash.
+- Database-side checks for per-agent rolling-minute quota, per-task quota and active concurrency.
+- A single-use approval nonce table bound to owner principal, agent, action, resource, environment, payload hash and expiry.
+- A database trigger that consumes an approval nonce as part of the same reservation insert; replay, expiry or any binding mismatch aborts the insert.
+- A controlled ACTIVE → RELEASED transition. Quota events remain immutable.
+
+The D1 batch operation executes the reservation insert and trigger effects atomically. A failed insert must not consume the nonce or quota event. The adapter returns executionStarted: false and never invokes a handler.
+
+## Security boundaries
+
+- issueApprovalNonce requires ownerVerified: true; this is a server-side precondition, not a value to accept from a browser request. The caller must derive it from resolveOwnerPrincipal / verified Cloudflare Access identity.
+- R0/R1 reservations must not carry an approval nonce. R2/R3 reservations must carry one.
+- The database compares all approval bindings and expiry at consumption time.
+- Unknown action/tool/resource, disabled contract, missing D1 binding, invalid principal, missing approval or failed audit must deny.
+- No model, network, queue dispatch, publication, messaging, payment, tax-document issue, production write or external handler is enabled.
+
+## Deliberately not done
+
+The adapter is not yet called by createD1LeaseStorage. It must be integrated in a single D1 batch with the lease row, fencing token and WLF-AUDIT append, otherwise a reservation could be committed without a lease or vice versa. No real executor is wired. No D1 remote binding, database creation, migration apply, queue, scheduled trigger or agent activation is configured by this ADR.
+
+## Validation required before integration
+
+1. Apply migrations 0001–0017 to a disposable local D1 database.
+2. Prove two concurrent reservations at concurrency=1 yield exactly one winner.
+3. Prove the minute/task quota boundaries, expiry, wrong owner/action/resource/environment/payload, nonce replay and fencing mismatch all fail closed.
+4. Force a batch failure and prove the nonce remains unused and no quota event/reservation remains.
+5. Integrate reservation + lease + audit in one D1 batch, then repeat race/replay/rollback tests.
+6. Only after independent review may a synthetic local R0 executor be connected. Real contracts remain disabled until a separate owner-approved activation ADR.
+
+## Rollback
+
+Do not drop append-only tables or delete audit records. Disable the future executor integration via its server-side kill switch and keep contracts disabled. Migration 0017 is additive and does not change existing task, approval, audit or production Worker behavior.
