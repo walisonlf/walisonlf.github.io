@@ -20,7 +20,7 @@ const EVENTS_SQL = "SELECT protocol, event_id, task_id, event, actor, decision, 
   "FROM wlf_ai_audit_events_v12 UNION ALL " +
   "SELECT protocol, event_id, task_id, event, actor, decision, reason_code, occurred_at, " +
   "previous_hash, record_hash, attempt_id, fencing_token, effect_key, " +
-  "NULL AS next_fencing_token, NULL AS owner_principal_hash, NULL AS effect_count, " +
+  "NULL AS next_fencing_token, owner_principal_hash, NULL AS effect_count, " +
   "evidence_hash, evidence_kind, reconciliation_no " +
   "FROM wlf_ai_audit_events_v13 LIMIT ?";
 
