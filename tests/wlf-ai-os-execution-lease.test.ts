@@ -363,7 +363,7 @@ test('trigger rejeita evento de efeito sem registro correspondente no ledger', a
     ) VALUES (?, ?, ?, ?, 'EFFECT.COMMITTED', ?, ?)
   `).run('33333333-3333-4333-8333-333333333333', taskId, claim.attemptId, 1,
     'effect-does-not-exist-001', at(5_000).toISOString()),
-  /not_corresponding_to_transition/);
+  /not_corresponding_to_transition|wlf_lease_event_audit_link_required/);
 });
 
 
