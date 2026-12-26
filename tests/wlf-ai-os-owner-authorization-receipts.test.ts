@@ -125,7 +125,8 @@ test('divergência de ação, provedor, fingerprint, escopo ou fencing token blo
 });
 test('token adulterado é recusado',async()=>{
   const s=fixture(); try { const i=await s.services[0].issue(await input());
-    const r=await s.services[1].consume({token:i.token.slice(0,-1)+'0',...await input()});
+    const [receiptId,nonce]=i.token.split('.');const alteredNonce=(nonce[0]==='a'?'b':'a')+nonce.slice(1);
+    const r=await s.services[1].consume({token:receiptId+'.'+alteredNonce,...await input()});
     assert.equal(r.status,'BLOCKED'); assert.equal(r.reason,'authorization_receipt_invalid');
   } finally {s.close();}
 });
