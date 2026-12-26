@@ -2,6 +2,7 @@ import { verifyCloudflareAccessIdentity } from './cloudflare-access-identity.mjs
 import { evaluateHumanAuthorizationGrant } from './human-authorization-grant.mjs';
 
 const HASH_PATTERN = /^[a-f0-9]{64}$/;
+const GRANT_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{15,127}$/;
 const MAX_EVENTS = 10_000;
 const MAX_GRANT_LIFETIME_MS = 15 * 60 * 1000;
 const GRANT_FIELDS = Object.freeze([
@@ -217,6 +218,7 @@ export async function verifyHumanAuthorizationLedgerSnapshot(
   });
 
   const issuedByGrant = new Map();
+  const eventIds = new Set();
   const nonceHashes = new Set();
   const reviewIds = new Set();
   const terminalByGrant = new Set();
@@ -229,8 +231,8 @@ export async function verifyHumanAuthorizationLedgerSnapshot(
       || event.protocol !== 'WLF-AUTH/1.0'
       || !['AUTHORIZATION.GRANT_ISSUED', 'AUTHORIZATION.GRANT_CONSUMED',
         'AUTHORIZATION.GRANT_REVOKED'].includes(event.event)
-      || typeof event.eventId !== 'string'
-      || typeof event.grantId !== 'string'
+      || typeof event.eventId !== 'string' || event.eventId.length === 0
+      || typeof event.grantId !== 'string' || !GRANT_ID_PATTERN.test(event.grantId)
       || event.operation !== 'RECOVERY_REQUEUE' || event.decision !== 'APPROVE'
       || event.effectDecision !== 'NOT_APPLIED'
       || !HASH_PATTERN.test(String(event.nonceHash))
@@ -276,6 +278,11 @@ export async function verifyHumanAuthorizationLedgerSnapshot(
       errors.push('authorization_ledger_subject_hash_mismatch:' + index);
       break;
     }
+    if (eventIds.has(event.eventId)) {
+      errors.push('authorization_ledger_duplicate_event_id:' + index);
+      break;
+    }
+    eventIds.add(event.eventId);
     const computedHash = await sha256(digestRecord(event), cryptoApi);
     if (computedHash !== event.recordHash) {
       errors.push('authorization_ledger_record_hash_mismatch:' + index);
@@ -461,6 +468,7 @@ export function createD1HumanAuthorizationLedgerStorage(db, {
     async issueGrant(input) {
       const allowed = ['grant', 'expectedSubject', 'accessToken'];
       if (!exactKeys(input, allowed) || !exactKeys(input.grant, GRANT_FIELDS)
+        || !GRANT_ID_PATTERN.test(String(input.grant?.grantId ?? ''))
         || !exactKeys(input.expectedSubject, SUBJECT_FIELDS)) {
         return failClosed('INVALID_GRANT_INPUT', 'authorization_grant_input_schema_invalid');
       }
