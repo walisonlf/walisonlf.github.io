@@ -210,7 +210,7 @@ function seedLease(sqlite: DatabaseSync, now: number) {
     INSERT INTO wlf_ai_tasks (
       task_id, action, agent, risk, state, requires_approval, approval_status,
       idempotency_key, payload_ref, evidence_json, created_at, expires_at
-    ) VALUES (?, 'classify_public_item', 'radar', 'R1', 'RUNNING', 0, 'not_required',
+    ) VALUES (?, 'classify_public_item', 'radar', 'R1', 'READY', 0, 'not_required',
       ?, 'wlf://synthetic', '[]', ?, ?)
   `).run(taskId, 'synthetic-' + taskId, new Date(now).toISOString(), expires);
   sqlite.prepare(`
