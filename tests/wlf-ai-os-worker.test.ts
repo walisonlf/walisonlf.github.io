@@ -108,6 +108,18 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.diagnostics.agentGovernance.executionState, 'not_observed');
   assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.0');
   assert.equal(body.diagnostics.checks.length, 8);
+  assert.equal(body.runtime.approvalBoundary.protocol, 'WLF-OWNER-APPROVAL/1');
+  assert.equal(body.runtime.approvalBoundary.state, 'prepared_not_routed');
+  assert.equal(body.runtime.approvalBoundary.nonceIssueEnabled, false);
+  assert.equal(body.runtime.approvalBoundary.nonceConsumeEnabled, false);
+  assert.equal(body.runtime.approvalBoundary.sensitiveHandlersEnabled, false);
+  assert.equal(body.runtime.approvalBoundary.executorNonceEndpointExposed, false);
+  assert.equal(body.runtime.approvalBoundary.taskReviewEndpointExposed, true);
+  assert.equal(body.runtime.approvalBoundary.agentSelfApprovalAllowed, false);
+  assert.equal(body.runtime.approvalBoundary.accessBoundNonce, true);
+  assert.equal(body.runtime.approvalBoundary.payloadHashBound, true);
+  assert.equal(body.runtime.approvalBoundary.atomicConsumeWithLeaseAudit, false);
+  assert.equal(body.runtime.approvalBoundary.killSwitches.executor, 'OFF');
 });
 
 testCase('agents API exposes the deterministic registry without execution or approval rights', async () => {

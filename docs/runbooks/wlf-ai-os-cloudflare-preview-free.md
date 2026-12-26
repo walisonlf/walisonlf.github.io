@@ -27,60 +27,64 @@ Referências oficiais consultadas em 26/12/2026:
 
 Se a interface mostrar qualquer cobrança, upgrade obrigatório ou franquia indisponível, pare. O projeto não deve migrar para Paid.
 
-## 3. Proteja o Worker antes de criar qualquer URL acessível
+## 3. Estado de proteção confirmado pelo proprietário
 
-1. Abra **Workers & Pages** e confirme que o Worker de preview não possui rota de produção, Custom Domain ou DNS.
-2. Confirme que Preview URLs e Version URLs estão desativadas ou já cobertas por Access.
-3. Publique primeiro somente com `workers_dev = false` (sem endpoint público). O arquivo principal de produção `wrangler.toml` e o Worker fiscal não fazem parte deste procedimento.
-4. No Worker administrativo de preview, abra **Access** e selecione **Protect this Worker behind Access**.
-5. Crie uma política **Allow** restrita ao e-mail exato do Walison. Não use domínio inteiro, Everyone, bypass ou service token. A proteção em nível de Worker cobre os domínios associados, inclusive workers.dev e previews.
-6. Teste em janela anônima, com outra identidade e com cabeçalhos de identidade forjados: todos devem ser bloqueados. Somente a sessão do proprietário deve abrir o painel.
-7. Só depois de confirmar Access, habilite `workers_dev = true` no arquivo local ignorado, se for necessário um endereço de preview. Não crie domínio próprio nem DNS.
+Walison confirmou que o Worker administrativo de preview já está protegido por Cloudflare Access, com política somente para o próprio Walison, inclusive nos previews. Também confirmou que não há trial/upgrade e que o D1 `wlf-ai-os-preview` está vinculado somente ao Worker administrativo de preview.
+
+Esta é uma confirmação do proprietário, não uma inspeção independente da configuração Cloudflare nesta sessão. Antes de qualquer migration remota ou deploy de preview, confira no Dashboard:
+
+1. Access permanece restrito ao e-mail exato do Walison; sem Everyone, bypass ou service token.
+2. O Worker de preview não tem rota de produção, Custom Domain ou DNS novo.
+3. O binding `DB` aponta somente para `wlf-ai-os-preview`.
+4. O secret `WLF_OWNER_EMAIL` existe no Worker de preview. Não revele nem copie seu valor.
+5. Preview URLs e Version URLs também estão protegidas por Access.
+
+Não altere nameservers, DNS, rotas ou domínio. Não publique o Worker fiscal de produção.
 
 Documentação: [Cloudflare Access para Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) e [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
 
-## 4. Crie um D1 descartável de preview
+## 4. Use o template local — não versiona o Database ID
 
-1. Em **Workers & Pages → D1 SQL**, crie um banco chamado `wlf-ai-os-preview`.
-2. Copie o Database ID retornado. Ele não é uma senha, mas deve permanecer fora do Git.
-3. Crie localmente `wrangler.wlf-ai-os.preview.local.toml` com o conteúdo abaixo, substituindo apenas o ID:
+O proprietário já confirmou que o plano é Workers Free sem trial/upgrade, Access permite somente Walison inclusive nos previews, e o D1 `wlf-ai-os-preview` foi criado e vinculado somente ao Worker administrativo de preview. Essa confirmação não equivale a uma leitura autenticada do binding.
 
-```toml
-name = "wlf-ai-os-admin-preview"
-main = "wlf-ai-os/worker.mjs"
-compatibility_date = "2026-12-25"
-workers_dev = false
-
-[vars]
-WLF_SYNTHETIC_DEMO_ENABLED = "false"
-WLF_AI_OS_MCP_ENABLED = "false"
-WLF_AI_OS_MCP_SUBMIT_ENABLED = "false"
-
-[[d1_databases]]
-binding = "DB"
-database_name = "wlf-ai-os-preview"
-database_id = "SUBSTITUIR_PELO_DATABASE_ID"
-migrations_dir = "migrations"
-```
-
-O arquivo termina em `.local.toml` e já está coberto pelo `.gitignore`. Nunca comite o ID nem qualquer secret.
-
-## 5. Aplique e confira migrations — somente após confirmar Free + Access + binding
-
-Execute no terminal autenticado do proprietário:
+No terminal local do proprietário, na raiz do repositório:
 
 ```bash
-npx wrangler@4 d1 migrations apply wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
-npx wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
+cp wrangler.wlf-ai-os.preview.local.toml.example wrangler.wlf-ai-os.preview.local.toml
 ```
 
-Em seguida, confira a lista aplicada:
+Abra somente o arquivo `wrangler.wlf-ai-os.preview.local.toml` e substitua `SUBSTITUIR_PELO_DATABASE_ID` pelo Database ID do D1 já criado. Não copie o ID para o chat, issue, log ou qualquer arquivo versionado. O `.gitignore` já ignora `wrangler.wlf-ai-os.*.local.toml`.
+
+O template configura exatamente um binding `DB` para `wlf-ai-os-preview`, `workers_dev=true` (protegido por Access conforme configuração confirmada), sem rotas/domínio/Queue, e mantém demo, MCP, submit, emissão/consumo de nonce, handlers sensíveis, executor sintético e rotinas desligados.
+
+Valide localmente sem acessar o Cloudflare remoto nem publicar o Worker (os comandos Wrangler podem baixar a CLI gratuita via npm):
 
 ```bash
-npx wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
+npm run wlf-ai-os:preview:local-preflight
+npm run wlf-ai-os:d1:local:smoke
+npm run wlf-ai-os:d1:runtime:smoke
+npm run wlf-ai-os:preview:dry-run:local
+npm run wlf-ai-os:check-ui
 ```
 
-A lista precisa conter todas as migrations 0001–0018 com estado **Applied**. Se houver qualquer `Pending`, pare e investigue antes de qualquer deploy. Não execute migrations em qualquer banco de produção. Não rode `wrangler deploy` como parte desta etapa.
+O preflight não imprime nem devolve o Database ID. Ele falha se encontrar outro Worker, rota, domínio, binding extra, flag diferente de `false` ou conjunto de migrations diferente de 0001–0018. Se falhar, não aplique migrations nem publique o Worker.
+
+## 5. Aplique e confira migrations no D1 remoto — somente depois do preflight verde
+
+Antes de qualquer gravação remota, confirme no Dashboard que o Worker administrativo de preview continua protegido por Access e que o binding `DB` aponta para `wlf-ai-os-preview`. Confirme também que o secret `WLF_OWNER_EMAIL` está configurado no Worker de preview, sem revelar ou copiar seu valor. Se qualquer confirmação falhar, pare.
+
+No terminal autenticado do proprietário:
+
+```bash
+npm run wlf-ai-os:preview:local-preflight
+npx --yes wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
+npx --yes wrangler@4 d1 migrations apply wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
+npx --yes wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
+```
+
+A lista final precisa conter todas as migrations 0001–0018 como **Applied**, sem nenhuma pendente. O comando `apply` só deve ser executado depois da inspeção inicial da lista; se já estiverem todas aplicadas, não há nada a aplicar. Não use qualquer outro nome de banco. Não execute migrations em produção.
+
+**Rollback seguro:** migrations D1 não têm rollback automático confiável. Se uma migration falhar, interrompa o procedimento, não publique o Worker e preserve os registros append-only. Para corrigir schema já aplicado, use uma migration nova, aditiva e revisada; nunca apague a cadeia de auditoria nem tente desfazer manualmente nonce/lease. Se for necessário abandonar o preview, primeiro mantenha o Worker sem publicação/rota e só remova o banco depois de confirmação humana de que nenhuma evidência precisa ser preservada.
 
 ## 6. Por que não criar Cloudflare Queues agora
 
@@ -88,13 +92,21 @@ O projeto já tem uma fila lógica transacional no D1: `wlf_ai_tasks` e seus est
 
 Queues estão disponíveis no Free, mas limitadas a 10.000 operações/dia e 24 horas de retenção. Só considerar uma fila física em ADR separado, após implementar consumidor idempotente, retry, dead-letter, deduplicação e testes de replay. Até lá, não criar queue, producer ou consumer.
 
-## 7. Verificações posteriores
+## 7. Smoke adversarial remoto e validação do painel
 
-Depois das migrations, o Worker administrativo de preview precisa estar publicado sob Access para o endpoint read-only `/api/health` confirmar o binding. O painel só mostrará D1 conectado quando o probe `SELECT 1`, ledger de migrations, tabelas de reserva/nonce/auditoria e cadeia WLF-AUDIT forem válidos. Exigir `runtime.database.state=connected_audited`, `migrationCount >= 18`, `missingMigrations=[]`, `auditValid=true`, `executionStarted=false` e `remoteWrites=false`.
+Com a URL workers.dev do preview já protegida por Access, execute somente os casos sem credenciais:
 
-Smoke remoto de autenticação deve ser feito com navegador: sessão anônima bloqueada, outra identidade bloqueada, proprietário permitido; cabeçalhos `Cf-Access-Authenticated-User-Email` forjados nunca substituem `ctx.access`. Não cole tokens ou cookies em terminal compartilhado, chat ou logs.
+```bash
+WLF_PREVIEW_URL="https://wlf-ai-os-admin-preview.SEU-SUBDOMINIO.workers.dev" npm run wlf-ai-os:preview:remote-smoke
+```
 
-Depois do passo manual, validar antes de qualquer deploy de preview:
+O script recusa qualquer host fora do Worker de preview e executa GET sem cookies para os casos anônimo, header de proprietário forjado e header de outra identidade. Todos devem receber redirect de Access (3xx) ou bloqueio (401/403); qualquer 2xx reprova o smoke. O script não usa token, não envia dados e não grava nada. Ele não prova que uma pessoa real com outra conta foi autenticada; faça esse teste em janela privada usando outra identidade, sem compartilhar cookies.
+
+Depois de migrations e publicação do Worker administrativo de preview (somente se Access e `WLF_OWNER_EMAIL` estiverem confirmados), entre como Walison e abra o painel. O endpoint read-only `/api/health` deve confirmar `runtime.database.state=connected_audited`, `migrationCount >= 18`, `missingMigrations=[]`, `auditValid=true`, `executionStarted=false` e `remoteWrites=false`. O painel deve mostrar as migrations e auditoria como válidas. A fronteira R2/R3 deve mostrar nonce/handlers OFF, autoaprovação de agente bloqueada e atomicidade ainda pendente.
+
+Não existe endpoint de emissão/consumo de nonce nem handler sensível habilitado nesta fase. Por isso, replay, concorrência, payload/owner mismatch e rollback remoto não devem ser simulados por chamadas inventadas. A suíte SQLite/D1 local em CI cobre replay, expiração, mismatch, fencing, rollback e concorrência adversarial; a validação remota de consumo atômico só será permitida após endpoint privado e transação única serem implementados e revisados.
+
+Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do passo manual, validar antes de qualquer deploy de preview:
 
 - Access: proprietário permitido; anônimo, outro usuário e identidade forjada bloqueados.
 - D1: migrations 0001–0018; integridade da cadeia de auditoria; sem dados reais.
@@ -110,7 +122,10 @@ Depois do passo manual, validar antes de qualquer deploy de preview:
 - D1 remoto: **criado e vinculado segundo confirmação do proprietário; migrations e conectividade ainda não verificadas por leitura**.
 - Fila Cloudflare: **não criada** (intencional).
 - D1 local SQLite: **validado em CI**.
-- Worker administrativo preview: **configuração e Access confirmados pelo proprietário; publicação/resposta autenticada não verificada nesta sessão**.
+- Worker administrativo preview: **Access e binding confirmados pelo proprietário; conectividade D1 e resposta autenticada ainda dependem do preflight e smoke no ambiente autenticado**.
+- Preflight local: **template versionado, config real ignorado e validador fail-closed**.
+- Smoke remoto: **script preparado; não executado nesta sessão**.
+- Fronteira R2/R3: **painel integrado em modo somente leitura; nonce, consumo, handlers e executor OFF; atomicidade lease+reserva+auditoria ainda não concluída**.
 - Worker fiscal de produção: **intocado**.
 - Admin público: **não**.
 - DNS: **nenhum registro criado ou alterado**.

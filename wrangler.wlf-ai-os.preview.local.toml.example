@@ -1,0 +1,22 @@
+# Copie para wrangler.wlf-ai-os.preview.local.toml e substitua somente o Database ID.
+# O arquivo .local.toml é ignorado pelo Git. Nunca inclua secrets ou tokens aqui.
+name = "wlf-ai-os-admin-preview"
+main = "wlf-ai-os/worker.mjs"
+compatibility_date = "2026-12-25"
+workers_dev = true
+
+[vars]
+WLF_SYNTHETIC_DEMO_ENABLED = "false"
+WLF_AI_OS_MCP_ENABLED = "false"
+WLF_AI_OS_MCP_SUBMIT_ENABLED = "false"
+WLF_AI_OS_APPROVAL_NONCE_ISSUE_ENABLED = "false"
+WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "false"
+WLF_AI_OS_SENSITIVE_HANDLERS_ENABLED = "false"
+WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "false"
+WLF_AI_OS_ROUTINES_ENABLED = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wlf-ai-os-preview"
+database_id = "SUBSTITUIR_PELO_DATABASE_ID"
+migrations_dir = "migrations"

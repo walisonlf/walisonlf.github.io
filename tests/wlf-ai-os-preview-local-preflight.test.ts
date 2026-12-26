@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { validatePreviewConfig } from '../scripts/wlf-ai-os/preview-local-preflight.mjs';
+
+const template = await readFile(new URL('../wrangler.wlf-ai-os.preview.local.toml.example', import.meta.url), 'utf8');
+const files = [
+'0001_wlf_ai_os_queue.sql','0002_wlf_ai_os_approvals.sql','0003_wlf_ai_task_metadata_immutable.sql',
+'0004_wlf_ai_os_task_lifecycle_guard.sql','0005_wlf_ai_os_execution_leases.sql','0006_wlf_ai_lease_queue_audit_integration.sql',
+'0007_wlf_ai_os_owner_recovery_controlled_requeue.sql','0008_wlf_ai_os_owner_effect_reconciliation.sql',
+'0009_wlf_ai_os_independent_effect_review.sql','0010_wlf_ai_os_provider_trust_registry.sql',
+'0011_wlf_ai_os_cross_isolate_trust_guards.sql','0012_wlf_ai_os_human_authorization_ledger.sql',
+'0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql',
+'0015_wlf_ai_os_registry_mutation_idempotency.sql','0016_wlf_ai_os_owner_principal_attestations.sql',
+'0017_wlf_ai_os_durable_executor_reservations.sql','0018_wlf_ai_os_executor_approval_events.sql',
+];
+const configured = template.replace('SUBSTITUIR_PELO_DATABASE_ID','123e4567-e89b-42d3-a456-426614174000');
+
+test('template uses a placeholder and cannot be treated as deployable config', () => {
+  assert.match(template,/SUBSTITUIR_PELO_DATABASE_ID/);
+  assert.equal(validatePreviewConfig(template,files).status,'blocked');
+});
+test('valid owner-local config passes without printing the Database ID', () => {
+  const report = validatePreviewConfig(configured,files);
+  assert.equal(report.status,'ready_for_owner_remote_migration');
+  assert.equal(report.databaseIdDisplayed,false);
+  assert.equal(JSON.stringify(report).includes('123e4567'),false);
+});
+test('wrong worker, production route and extra database binding fail closed', () => {
+  for (const invalid of [
+    configured.replace('wlf-ai-os-admin-preview','wlf-fiscal-production'),
+    configured+'\nroute = "example.com/*"\n',
+    configured+'\n[[d1_databases]]\nbinding = "OTHER"\n',
+  ]) assert.equal(validatePreviewConfig(invalid,files).status,'blocked');
+});
+test('secrets and external bindings block preflight', () => {
+  assert.equal(validatePreviewConfig(configured+'\nAPI_KEY = "not-a-secret"\n',files).status,'blocked');
+  assert.equal(validatePreviewConfig(configured+'\n[[services]]\n',files).status,'blocked');
+});
+test('any enabled kill switch blocks preflight', () => {
+  assert.equal(validatePreviewConfig(configured.replace('WLF_AI_OS_MCP_ENABLED = "false"','WLF_AI_OS_MCP_ENABLED = "true"'),files).status,'blocked');
+  assert.equal(validatePreviewConfig(configured.replace('WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "false"','WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "true"'),files).status,'blocked');
+});
+test('missing, reordered or unexpected migrations block preflight', () => {
+  assert.equal(validatePreviewConfig(configured,files.slice(0,17)).status,'blocked');
+  assert.equal(validatePreviewConfig(configured,[...files].reverse()).status,'blocked');
+  assert.equal(validatePreviewConfig(configured,[...files,'0019_unreviewed.sql']).status,'blocked');
+});

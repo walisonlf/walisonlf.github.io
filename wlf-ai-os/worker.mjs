@@ -245,11 +245,21 @@ export default {
         runtime: {
           database: previewD1,
           approvalBoundary: {
+            protocol: 'WLF-OWNER-APPROVAL/1',
             state: 'prepared_not_routed',
             nonceIssueEnabled: false,
             nonceConsumeEnabled: false,
             sensitiveHandlersEnabled: false,
+            executorNonceEndpointExposed: false,
+            taskReviewEndpointExposed: true,
             humanOwnerRequired: true,
+            agentSelfApprovalAllowed: false,
+            accessBoundNonce: true,
+            payloadHashBound: true,
+            atomicConsumeWithLeaseAudit: false,
+            killSwitches: {
+              nonceIssue: 'OFF', nonceConsume: 'OFF', sensitiveHandlers: 'OFF', executor: 'OFF',
+            },
           },
         },
       });
