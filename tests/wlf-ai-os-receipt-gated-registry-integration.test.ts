@@ -9,10 +9,12 @@ import { webcrypto } from 'node:crypto';
 import { createD1EvidenceProviderTrustRegistry } from '../wlf-ai-os/d1-evidence-provider-trust-registry.mjs';
 import { createD1OwnerAuthorizationReceipts } from '../wlf-ai-os/d1-owner-authorization-receipts.mjs';
 import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-transaction-coordinator.mjs';
+import { createSyntheticOwnerAttestationFixture } from './helpers/owner-principal-attestation-fixture.mjs';
 
 const M = ['0010_wlf_ai_os_provider_trust_registry.sql','0011_wlf_ai_os_cross_isolate_trust_guards.sql',
- '0012_wlf_ai_os_human_authorization_ledger.sql','0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql'];
+ '0012_wlf_ai_os_human_authorization_ledger.sql','0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql','0015_wlf_ai_os_owner_principal_attestations.sql'];
 const NOW = '2026-12-26T14:00:00.000Z';
+const identity = await createSyntheticOwnerAttestationFixture({clock:()=>new Date(NOW)});
 const KEY_A = '-----BEGIN PUBLIC KEY-----\n'+'A'.repeat(48)+'\n-----END PUBLIC KEY-----';
 const KEY_B = '-----BEGIN PUBLIC KEY-----\n'+'B'.repeat(48)+'\n-----END PUBLIC KEY-----';
 const hash = async value => Array.from(new Uint8Array(await webcrypto.subtle.digest('SHA-256',new TextEncoder().encode(value))),b=>b.toString(16).padStart(2,'0')).join('');
@@ -37,13 +39,13 @@ function fixture({shared=false}={}) {
  else for(const migration of M) first.sqlite.exec(readFileSync(new URL('../migrations/'+migration,import.meta.url),'utf8'));
  const connections=[first],clocks=[new Date(NOW)];
  const add=()=>{const c=connection(file);connections.push(c);clocks.push(new Date(NOW));return c;};
- const services=connections.map((c,i)=>createD1OwnerAuthorizationReceipts(c.db,{cryptoApi:webcrypto,clock:()=>new Date(clocks[i])}));
+ const services=connections.map((c,i)=>createD1OwnerAuthorizationReceipts(c.db,{cryptoApi:webcrypto,clock:()=>new Date(clocks[i]),principalAttestationVerifier:identity.verifier}));
  const registries=connections.map((c,i)=>createD1EvidenceProviderTrustRegistry(c.db,{
   ownerAuthorizationReceipts:services[i],cryptoApi:webcrypto,clock:()=>new Date(clocks[i]),
   verifySignature:async()=>true,verifySubjectBinding:async()=>true,
  }));
  return {dir,file,connections,services,registries,clocks,add(){
-  const c=add();services.push(createD1OwnerAuthorizationReceipts(c.db,{cryptoApi:webcrypto,clock:()=>new Date(clocks[connections.length-1])}));
+  const c=add();services.push(createD1OwnerAuthorizationReceipts(c.db,{cryptoApi:webcrypto,clock:()=>new Date(clocks[connections.length-1]),principalAttestationVerifier:identity.verifier}));
   registries.push(createD1EvidenceProviderTrustRegistry(c.db,{ownerAuthorizationReceipts:services[services.length-1],cryptoApi:webcrypto,
    clock:()=>new Date(clocks[connections.length-1]),verifySignature:async()=>true,verifySubjectBinding:async()=>true}));
   return {connection:c,receipts:services.at(-1),registry:registries.at(-1)};
@@ -56,7 +58,7 @@ async function issue(receipts,options={}){
  const keyFingerprint=options.keyFingerprint??await hash(KEY_A);
  const scope=options.scope??{keyId:'ed25519-main',validFrom:'2026-12-26T13:00:00.000Z',validUntil:'2026-12-26T16:00:00.000Z'};
  const fencingToken=options.fencingToken??null;
- return receipts.issue({action,providerId,keyFingerprint,scope,fencingToken,registeredByPrincipal:'synthetic-registrar-a',approvedByPrincipal:'synthetic-owner-b'});
+ return receipts.issue({action,providerId,keyFingerprint,scope,fencingToken,registrarAttestation:await identity.attest('synthetic-registrar-a',action),approverAttestation:await identity.attest('synthetic-owner-b',action)});
 }
 async function registered(f) {
  const i=await issue(f.services[0]);
@@ -137,7 +139,7 @@ test('separação de funções é obrigatória também no fluxo integrado',async
  const f=fixture();try{
   const denied=await f.services[0].issue({action:'REGISTER_PROVIDER',providerId:'synthetic-provider',keyFingerprint:await hash(KEY_A),
    scope:{keyId:'ed25519-main',validFrom:'2026-12-26T13:00:00.000Z',validUntil:'2026-12-26T16:00:00.000Z'},
-   registeredByPrincipal:'same-person',approvedByPrincipal:'same-person'});
+   registrarAttestation:await identity.attest('same-person','REGISTER_PROVIDER'),approverAttestation:await identity.attest('same-person','REGISTER_PROVIDER')});
   assert.equal(denied.status,'BLOCKED');
   const r=await f.registries[0].registerProvider({...registration(),authorizationToken:denied.token});
   assert.equal(r.status,'BLOCKED');
