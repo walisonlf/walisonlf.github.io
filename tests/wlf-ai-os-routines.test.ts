@@ -55,9 +55,9 @@ test('preview build config injects only the preview D1 binding and never version
   const generated = buildPreviewConfig(base, '76d597b4-94e3-4456-8fda-c990fdb4a173');
   assert.match(generated, /database_name = "wlf-ai-os-preview"/);
   assert.match(generated, /binding = "DB"/);
-  assert.match(generated, /crons = \["0 \* \* \* \*"]?/);
+  assert.match(generated, /crons = \["0 \* \* \* \*"\]/);
   assert.doesNotMatch(generated, /WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/);
   assert.doesNotMatch(generated, /\[\[queues\./);
-  assert.throws(() => buildPreviewConfig(base + '\\nWLF_AI_OS_ROUTINES_KILL_SWITCH = "false"\\n', '76d597b4-94e3-4456-8fda-c990fdb4a173'));
+  assert.throws(() => buildPreviewConfig(base + '\nWLF_AI_OS_ROUTINES_KILL_SWITCH = "false"\n', '76d597b4-94e3-4456-8fda-c990fdb4a173'));
   assert.throws(() => buildPreviewConfig(base, 'not-a-database-id'));
 });
