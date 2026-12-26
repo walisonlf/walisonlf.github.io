@@ -91,9 +91,9 @@ export function createD1IndependentEffectReviewStorage(db, {
           'FROM wlf_ai_audit_events_v13 WHERE event_id = ? AND task_id = ? LIMIT 1')
           .bind(input.targetEventId, input.taskId).first(),
         db.prepare('SELECT event_id, record_hash FROM wlf_ai_audit_events_v13 ' +
-          'WHERE task_id = ? AND attempt_id = ? AND fencing_token = ? AND effect_key = ? ' +
+          'WHERE task_id = ? AND attempt_id = ? AND effect_key = ? ' +
           'ORDER BY reconciliation_no DESC LIMIT 1')
-          .bind(input.taskId, input.attemptId, effect?.fencing_token ?? -1, input.effectKey).first(),
+          .bind(input.taskId, input.attemptId, input.effectKey).first(),
         db.prepare('SELECT head_hash, version FROM wlf_ai_audit_chain_head WHERE singleton = 1 LIMIT 1').first(),
       ]);
 
