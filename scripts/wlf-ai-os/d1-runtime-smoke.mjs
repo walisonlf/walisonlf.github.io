@@ -330,6 +330,7 @@ try {
   assert.equal(leaseFlow.body.runtime.valid, true);
   assert.equal(leaseFlow.body.runtime.taskCount, 8);
   assert.equal(leaseFlow.body.executionStarted, false);
+  console.log('WLF AI OS D1 runtime lease smoke: audited completion, abandoned recovery, ambiguous-effect review, canonical task projection and re-claim blocking passed.');
 
     console.log('WLF AI OS D1 runtime smoke: NEURALESE/1 and MCP v2 intake, persistent idempotency, immutable task metadata, owner approval/rejection, cryptographic audit verification and read-only task reconstruction passed.');
 } catch (error) {
