@@ -30,6 +30,7 @@ const EVENT_ACTORS = Object.freeze({
   'EXECUTION.REVIEW_REQUIRED': Object.freeze(['system']),
   'EXECUTION.SUCCEEDED': Object.freeze(['system']),
   'EXECUTION.FAILED': Object.freeze(['system']),
+  'EXECUTION.OWNER_REQUEUE_APPROVED': Object.freeze(['owner']),
   'AUDIT.ALERT': Object.freeze(['audit', 'system']),
 });
 
@@ -41,6 +42,7 @@ const TRANSITIONS = Object.freeze({
   'EXECUTION.FAILED': Object.freeze({ from: 'RUNNING', to: 'FAILED' }),
   'EXECUTION.ABANDONED': Object.freeze({ from: 'RUNNING', to: 'BLOCKED' }),
   'EXECUTION.REVIEW_REQUIRED': Object.freeze({ from: 'RUNNING', to: 'BLOCKED' }),
+  'EXECUTION.OWNER_REQUEUE_APPROVED': Object.freeze({ from: 'BLOCKED', to: 'READY' }),
 });
 
 function invalid(errors) {
@@ -128,6 +130,14 @@ function applyRecord(task, record) {
       task.reviewRequired = true;
       task.execution.status = 'review_required';
       task.execution.endedAt = record.occurredAt;
+    }
+    if (record.event === 'EXECUTION.OWNER_REQUEUE_APPROVED') {
+      if (task.recoveryStatus !== 'RECOVERABLE_NO_EFFECTS' || task.reviewRequired) {
+        return 'owner_requeue_without_recoverable_task';
+      }
+      task.recoveryStatus = 'NONE';
+      task.reviewRequired = false;
+      task.execution.status = 'requeued';
     }
   }
 
