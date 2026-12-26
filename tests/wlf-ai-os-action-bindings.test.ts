@@ -6,7 +6,7 @@ import { EXECUTOR_ACTION_BINDINGS, resolveExecutorActionBinding } from '../wlf-a
 
 test('action bindings match route, explicit tool allowlist and resource scope', () => {
   for (const [action, binding] of Object.entries(EXECUTOR_ACTION_BINDINGS)) {
-    const contract = AGENT_CAPABILITY_CONTRACTS[binding.agentId];
+    const contract = AGENT_CAPABILITY_CONTRACTS[binding.agentId as keyof typeof AGENT_CAPABILITY_CONTRACTS];
     assert.equal(ACTION_ROUTES[action], binding.agentId, action);
     assert.ok(contract.toolsAllowlist.includes(binding.tool), action);
     assert.ok(contract.resources[binding.operation].includes(binding.resource), action);
