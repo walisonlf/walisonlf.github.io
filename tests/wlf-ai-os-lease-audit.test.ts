@@ -135,7 +135,7 @@ async function readState(sqlite: DatabaseSync, taskId: string): Promise<{
 
 // Explicit synthetic-only bypass for isolated persistence lifecycle tests.
 // Production/default storage always uses authorizeExecutorRequest.
-const allowSyntheticExecution = (): { allowed: true; reason: string; executionStarted: false } => ({
+const allowSyntheticExecution = (): { allowed: true; reason: 'authorized_no_execution_started'; executionStarted: false } => ({
   allowed: true,
   reason: 'authorized_no_execution_started',
   executionStarted: false,
