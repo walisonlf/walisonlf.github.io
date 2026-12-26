@@ -54,7 +54,7 @@ function createRegistry(state: ReturnType<typeof createDb>, options: {
   clock?: () => Date;
 } = {}): any {
   const clock = options.clock ?? (() => NOW);
-  const receipts = createD1OwnerAuthorizationReceipts(state.db, { cryptoApi: webcrypto as unknown as Crypto, clock, principalAttestationVerifier: identity.verifier });
+  const receipts = createD1OwnerAuthorizationReceipts(state.db, { cryptoApi: webcrypto as unknown as Crypto, clock: () => NOW, principalAttestationVerifier: identity.verifier });
   const raw = createD1EvidenceProviderTrustRegistry(state.db, {
     ownerAuthorizationReceipts: receipts,
     verifySignature: async ({ publicKeyPem, signature, payload }: { publicKeyPem: string; signature: string; payload: string }) =>
