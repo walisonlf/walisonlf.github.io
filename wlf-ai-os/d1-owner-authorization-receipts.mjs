@@ -78,7 +78,7 @@ export function createD1OwnerAuthorizationReceipts(db,{cryptoApi=globalThis.cryp
     events:[{eventType:'OWNER_AUTHORIZATION_RECEIPT_REVOKED',providerId:exists.provider_id,reasonCode:'owner_authorization_receipt_revoked',
      detail:{receiptId,revokedAt,revokedByHash,reasonHash}}]});
    return Object.freeze({status:'REVOKED',receiptId,auditEventId:committed.events[0].eventId,requeueEligible:false,executionStarted:false,automaticRetry:false});
-  }catch(error){const m=String(error?.message??error).toLowerCase();if(m.includes('unique')||m.includes('constraint'))return blocked('authorization_receipt_already_revoked');throw error;}
+  }catch(error){const m=String(error?.message??error).toLowerCase();if(m.includes('already_consumed'))return blocked('authorization_receipt_already_consumed');if(m.includes('unique')||m.includes('constraint'))return blocked('authorization_receipt_already_revoked');throw error;}
  }
  return Object.freeze({issue,prepareConsumption,consume,revoke,async inspect(){
   const [receipts,consumptions,revocations,auditVerification]=await Promise.all([
