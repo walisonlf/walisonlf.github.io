@@ -10,6 +10,7 @@ import { webcrypto } from 'node:crypto';
 import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-transaction-coordinator.mjs';
 
 const MIGRATION = readFileSync(new URL('../migrations/0010_wlf_ai_os_provider_trust_registry.sql', import.meta.url), 'utf8');
+const MIGRATION_0011 = readFileSync(new URL('../migrations/0011_wlf_ai_os_cross_isolate_trust_guards.sql', import.meta.url), 'utf8');
 const NOW = () => new Date('2026-12-26T14:00:00.000Z');
 const HASH = 'a'.repeat(64);
 
@@ -52,6 +53,7 @@ function fixture() {
   const filename = join(directory, 'registry.sqlite');
   const first = openD1(filename);
   first.sqlite.exec(MIGRATION);
+  first.sqlite.exec(MIGRATION_0011);
   const connections = [first, openD1(filename), openD1(filename), openD1(filename)];
   const coordinators = connections.map(({ db }) => createD1AuditTransactionCoordinator(db, {
     cryptoApi: webcrypto,
