@@ -13,7 +13,7 @@ workers_dev = true
 crons = ["0 * * * *"]
 
 [vars]
-# Todos os recursos de demonstração, MCP, nonce e execução permanecem desligados.
+# Demo/MCP/nonce/handlers sensíveis permanecem OFF; R0/R1 ficam preparados com kill switch ON.
 WLF_SYNTHETIC_DEMO_ENABLED = "false"
 WLF_AI_OS_MCP_ENABLED = "false"
 WLF_AI_OS_MCP_SUBMIT_ENABLED = "false"
