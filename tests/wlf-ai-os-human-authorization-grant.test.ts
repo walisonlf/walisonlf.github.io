@@ -79,7 +79,7 @@ test('campo extra no grant e no expected subject falha fechado', () => {
   Object.assign(grantExtra.grant, { bypass: true });
   assert.equal(evaluate(grantExtra).status, 'GRANT_INVALID_OR_MISMATCHED');
   const subjectExtra = fixture();
-  Object.assign(subjectExtra.subject, { bypass: true });
+  Object.assign(subjectExtra.expectedSubject, { bypass: true });
   assert.equal(evaluate(subjectExtra).status, 'GRANT_INVALID_OR_MISMATCHED');
 });
 
