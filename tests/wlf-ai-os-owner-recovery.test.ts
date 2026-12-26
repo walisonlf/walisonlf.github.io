@@ -367,11 +367,11 @@ test('REVIEW_REQUIRED gera dossiê read-only consistente e mantém RESERVED, COM
     batch: async (statements: Parameters<typeof state.db.batch>[0]) => {
       const results = await state.db.batch(statements);
       const effectRows = results[3] as { success: boolean; results: Array<Record<string, unknown>> };
-      results[3] = {
+      results[3] = ({
         ...effectRows,
         results: effectRows.results.map((row, index) => index === 0
           ? { ...row, effect_key: 'tampered-effect-key-0001' } : row),
-      };
+      }) as never;
       return results;
     },
   };
