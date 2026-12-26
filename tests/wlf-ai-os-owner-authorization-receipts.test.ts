@@ -115,7 +115,7 @@ test('recibos não alteram efeitos RESERVED/UNKNOWN nem liberam requeue ou execu
     const consumed=await s.services[1].consume({token:issued.token,...input()});
     assert.equal(consumed.status,'AUTHORIZED');
     const states=s.connections[0].sqlite.prepare('SELECT effect_key,state FROM wlf_ai_effect_ledger_fixture ORDER BY effect_key').all();
-    assert.deepEqual(states,[{effect_key:'reserved-effect',state:'RESERVED'},{effect_key:'unknown-effect',state:'UNKNOWN'}]);
+    assert.deepEqual(states.map(({effect_key,state})=>({effect_key,state})),[{effect_key:'reserved-effect',state:'RESERVED'},{effect_key:'unknown-effect',state:'UNKNOWN'}]);
     assert.equal(consumed.requeueEligible,false);
     assert.equal(consumed.executionStarted,false);
     assert.equal(consumed.automaticRetry,false);
