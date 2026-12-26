@@ -61,7 +61,10 @@ Valide localmente sem rede nem deploy:
 
 ```bash
 npm run wlf-ai-os:preview:local-preflight
+npm run wlf-ai-os:d1:local:smoke
+npm run wlf-ai-os:d1:runtime:smoke
 npm run wlf-ai-os:preview:dry-run:local
+npm run wlf-ai-os:check-ui
 ```
 
 O preflight não imprime nem devolve o Database ID. Ele falha se encontrar outro Worker, rota, domínio, binding extra, flag diferente de `false` ou conjunto de migrations diferente de 0001–0018. Se falhar, não aplique migrations nem publique o Worker.
