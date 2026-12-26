@@ -87,6 +87,18 @@ jobs:
       - name: Validar contrato allowlist/denylist dos nove agentes
         run: npm run wlf-ai-os:validate-capabilities
 
+      - name: Executar rotinas R0/R1 somente com fixtures sintéticas
+        run: npm run wlf-ai-os:routines:local
+        env:
+          WLF_AI_OS_SKILLS_RUNTIME_ENABLED: 'true'
+          WLF_AI_OS_R0_EXECUTOR_ENABLED: 'true'
+          WLF_AI_OS_ROUTINES_ENABLED: 'true'
+          WLF_AI_OS_R0_EXECUTOR_KILL_SWITCH: 'false'
+          WLF_AI_OS_ROUTINES_KILL_SWITCH: 'false'
+
+      - name: Verificar preflight privado de preview sem publicar
+        run: npm run wlf-ai-os:preview:preflight
+
       - name: Validar migrações, constraints e auditoria no D1 local real
         run: npm run wlf-ai-os:d1:local:smoke
 
