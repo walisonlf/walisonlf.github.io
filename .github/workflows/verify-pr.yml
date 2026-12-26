@@ -1,9 +1,15 @@
 name: Verificar Pull Request
 
 on:
-  # Also validate the stacked Lease-to-Queue PR whose base is this feature branch.
+  # Validate mainline and stacked pull requests, including draft-to-ready transitions.
   pull_request:
-    branches: [main, feat/wlf-execution-lease-recovery, feat/wlf-lease-queue-audit-integration, feat/wlf-owner-recovery-controlled-requeue, feat/wlf-recovery-review-dossier, feat/wlf-owner-effect-reconciliation]
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, feat/wlf-execution-lease-recovery, feat/wlf-lease-queue-audit-integration, feat/wlf-owner-recovery-controlled-requeue, feat/wlf-recovery-review-dossier, feat/wlf-owner-effect-reconciliation, feat/wlf-owner-reconciliation-readiness]
+  # Run the same full verification for feature/test heads, without publishing.
+  push:
+    branches:
+      - 'feat/**'
+      - 'test/**'
   workflow_dispatch:
 
 permissions:
