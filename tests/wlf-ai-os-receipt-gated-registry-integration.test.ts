@@ -12,7 +12,7 @@ import { createD1AuditTransactionCoordinator } from '../wlf-ai-os/d1-audit-trans
 import { createSyntheticOwnerAttestationFixture } from './helpers/owner-principal-attestation-fixture.mjs';
 
 const M = ['0010_wlf_ai_os_provider_trust_registry.sql','0011_wlf_ai_os_cross_isolate_trust_guards.sql',
- '0012_wlf_ai_os_human_authorization_ledger.sql','0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql','0015_wlf_ai_os_owner_principal_attestations.sql'];
+ '0012_wlf_ai_os_human_authorization_ledger.sql','0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql','0015_wlf_ai_os_registry_mutation_idempotency.sql','0016_wlf_ai_os_owner_principal_attestations.sql'];
 const NOW = '2026-12-26T14:00:00.000Z';
 const identity = await createSyntheticOwnerAttestationFixture({clock:()=>new Date(NOW)});
 const KEY_A = '-----BEGIN PUBLIC KEY-----\n'+'A'.repeat(48)+'\n-----END PUBLIC KEY-----';
