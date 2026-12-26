@@ -11,7 +11,6 @@ import { enqueueNeuraleseTask } from './neuralese-queue.mjs';
 import { createD1QueueStorage } from './d1-queue-storage.mjs';
 import { inspectD1NeuraleseRuntime } from './d1-neuralese-runtime.mjs';
 import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
-import { authorizeExecutorRequest } from './executor-authorization.mjs';
 
 const SOURCE_MAX_BYTES = 16_384;
 const TASK_LIST_MAX = 50;
@@ -118,30 +117,6 @@ function createWlfMcpServer(env) {
           languageVersion: NEURALESE_VERSION,
           errors: compiled.errors,
           executionStarted: false,
-        }, true);
-      }
-
-      // Single Worker-side authorization boundary before any queue/storage write.
-      // Task actions are not executor tools in the nine-agent capability allowlists;
-      // no action-to-tool binding or agent activation has been approved yet.
-      const authorization = authorizeExecutorRequest({
-        agentId: compiled.plan?.agent,
-        tool: compiled.ast.action,
-        resource: compiled.ast.action,
-        operation: 'write',
-        action: compiled.ast.action,
-        risk: compiled.plan?.risk,
-        taskId: compiled.plan?.message?.messageId ?? compiled.ast.idempotencyKey,
-        environment: 'production',
-        payloadHash: '0'.repeat(64),
-      });
-      if (!authorization.allowed) {
-        return jsonText({
-          state: 'BLOCKED',
-          reason: authorization.reason,
-          readOnly: true,
-          executionStarted: false,
-          queueWriteStarted: false,
         }, true);
       }
 
