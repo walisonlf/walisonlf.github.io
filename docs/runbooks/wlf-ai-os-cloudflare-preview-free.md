@@ -57,7 +57,7 @@ Abra somente o arquivo `wrangler.wlf-ai-os.preview.local.toml` e substitua `SUBS
 
 O template configura exatamente um binding `DB` para `wlf-ai-os-preview`, `workers_dev=true` (protegido por Access conforme configuração confirmada), sem rotas/domínio/Queue, e mantém demo, MCP, submit, emissão/consumo de nonce, handlers sensíveis, executor sintético e rotinas desligados.
 
-Valide localmente sem rede nem deploy:
+Valide localmente sem acessar o Cloudflare remoto nem publicar o Worker (os comandos Wrangler podem baixar a CLI gratuita via npm):
 
 ```bash
 npm run wlf-ai-os:preview:local-preflight
