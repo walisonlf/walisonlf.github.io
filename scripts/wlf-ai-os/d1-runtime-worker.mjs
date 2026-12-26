@@ -43,7 +43,10 @@ async function runLeaseIntegrationSmoke(env) {
   const successTaskId = await seed('success');
   const abandonedTaskId = await seed('abandoned');
   const reviewTaskId = await seed('review');
-  const leases = createD1LeaseStorage(env.DB);
+  const leases = createD1LeaseStorage(env.DB, {
+    // Local synthetic runtime smoke only; never configured by the deployed Worker.
+    authorizeExecution: () => ({ allowed: true, reason: 'authorized_no_execution_started', executionStarted: false }),
+  });
 
   const successClaim = await leases.claimTask({
     taskId: successTaskId, leaseMs: 60_000, now: new Date(now + 1_000),

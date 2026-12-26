@@ -27,6 +27,12 @@ type AuditRecord = {
   ownerPrincipalHash: string;
 };
 let sequence = 0;
+const allowSyntheticExecution = (): { allowed: true; reason: 'authorized_no_execution_started'; executionStarted: false } => ({
+  allowed: true,
+  reason: 'authorized_no_execution_started',
+  executionStarted: false,
+});
+
 
 function createDb() {
   const sqlite = new DatabaseSync(':memory:');
@@ -111,7 +117,7 @@ function seedTask(sqlite: DatabaseSync) {
 }
 
 async function prepareAbandoned(db: ReturnType<typeof createDb>, taskId: string) {
-  const leases = createD1LeaseStorage(db.db);
+  const leases = createD1LeaseStorage(db.db, { authorizeExecution: allowSyntheticExecution });
   const first = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(first.claimed, true);
   const recovered = await leases.recoverExpiredAttempts({ now: at(61_000) });
@@ -246,7 +252,7 @@ test('REVIEW_REQUIRED gera dossiê read-only consistente e mantém RESERVED, COM
   const reservedTaskId = seedTask(state.sqlite);
   const unknownTaskId = seedTask(state.sqlite);
   const committedTaskId = seedTask(state.sqlite);
-  const leases = createD1LeaseStorage(state.db);
+  const leases = createD1LeaseStorage(state.db, { authorizeExecution: allowSyntheticExecution });
 
   const reservedClaim = await leases.claimTask({
     taskId: reservedTaskId, leaseMs: 60_000, now: T0,

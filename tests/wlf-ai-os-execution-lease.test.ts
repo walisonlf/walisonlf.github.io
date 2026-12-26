@@ -81,10 +81,42 @@ function seedTask(sqlite: DatabaseSync, overrides: Record<string, unknown> = {})
   return task.taskId as string;
 }
 
-test('claim concede lease com fencing token 1 e registra evento', async () => {
+
+// Explicit synthetic-only bypass for isolated persistence lifecycle tests.
+// Production/default storage always uses authorizeExecutorRequest.
+const allowSyntheticExecution = (): { allowed: true; reason: 'authorized_no_execution_started'; executionStarted: false } => ({
+  allowed: true,
+  reason: 'authorized_no_execution_started',
+  executionStarted: false,
+});
+
+test('executor authorization blocks lease claims by default before any attempt or audit write', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
   const leases = createD1LeaseStorage(db);
+  const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
+
+  assert.equal(claim.claimed, false);
+  assert.equal(claim.reason, 'tool_not_allowlisted');
+  assert.equal(claim.executionStarted, false);
+  const attempts = sqlite.prepare(
+    'SELECT COUNT(*) AS n FROM wlf_ai_task_attempts WHERE task_id = ?',
+  ).get(taskId) as { n: number };
+  const events = sqlite.prepare(
+    'SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE task_id = ?',
+  ).get(taskId) as { n: number };
+  const task = sqlite.prepare(
+    'SELECT state FROM wlf_ai_tasks WHERE task_id = ?',
+  ).get(taskId) as { state: string };
+  assert.equal(attempts.n, 0);
+  assert.equal(events.n, 0);
+  assert.equal(task.state, 'READY');
+});
+
+test('claim concede lease com fencing token 1 e registra evento', async () => {
+  const { sqlite, db } = createDb();
+  const taskId = seedTask(sqlite);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   assert.equal(claim.claimed, true);
   assert.equal(claim.fencingToken, 1);
@@ -97,7 +129,7 @@ test('claim concede lease com fencing token 1 e registra evento', async () => {
 test('claims concorrentes: só um dono válido, segundo recebe conflito', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const [a, b] = await Promise.all([
     leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }),
     leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }),
@@ -111,7 +143,7 @@ test('claims concorrentes: só um dono válido, segundo recebe conflito', async 
 
 test('tarefa inelegível não pode ser reivindicada (fail-closed)', async () => {
   const { sqlite, db } = createDb();
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   for (const overrides of [
     { state: 'WAITING_APPROVAL', requiresApproval: 1, approvalStatus: 'pending' },
     { risk: 'R3' },
@@ -126,7 +158,7 @@ test('tarefa inelegível não pode ser reivindicada (fail-closed)', async () => 
 test('heartbeat renova antes da expiração e é recusado depois dela', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   const renewed = await leases.heartbeat({
     attemptId: claim.attemptId, fencingToken: 1, leaseMs: 60_000, now: at(30_000),
@@ -142,7 +174,7 @@ test('heartbeat renova antes da expiração e é recusado depois dela', async ()
 test('recuperação sem efeitos: abandonada recuperável, novo claim com token maior, sem retry automático', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   const recovered = await leases.recoverExpiredAttempts({ now: at(61_000) });
   assert.equal(recovered.length, 1);
@@ -158,7 +190,7 @@ test('recuperação sem efeitos: abandonada recuperável, novo claim com token m
 test('worker antigo não grava depois de perder a lease (fencing)', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const stale = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   await leases.recoverExpiredAttempts({ now: at(61_000) });
   const current = await leases.claimTask({ taskId, leaseMs: 60_000, now: at(62_000) });
@@ -181,7 +213,7 @@ test('worker antigo não grava depois de perder a lease (fencing)', async () => 
 test('efeito reservado torna recuperação ambígua: revisão humana, sem novo claim automático', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   const reserved = await leases.reserveEffect({
     attemptId: claim.attemptId, fencingToken: 1,
@@ -196,7 +228,7 @@ test('efeito reservado torna recuperação ambígua: revisão humana, sem novo c
 test('ledger de efeitos é idempotente: chave duplicada nunca reserva duas vezes', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   const first = await leases.reserveEffect({
     attemptId: claim.attemptId, fencingToken: 1, effectKey: 'efeito-unico-1', now: at(1_000),
@@ -221,7 +253,7 @@ test('ledger de efeitos é idempotente: chave duplicada nunca reserva duas vezes
 test('conclusão grava resultado sanitizado uma única vez e fecha a tentativa', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   const finished = await leases.finishAttempt({
     attemptId: claim.attemptId, fencingToken: 1, outcome: 'COMPLETED', now: at(5_000),
@@ -240,7 +272,7 @@ test('conclusão grava resultado sanitizado uma única vez e fecha a tentativa',
 test('auditoria de lease é append-only e tentativas são imutáveis após terminal', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   await leases.finishAttempt({
     attemptId: claim.attemptId, fencingToken: 1, outcome: 'FAILED', now: at(5_000),
@@ -259,7 +291,7 @@ test('auditoria de lease é append-only e tentativas são imutáveis após termi
 test('recovery é terminal nesta fase e impede reuso do fencing token', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const first = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   assert.equal(first.fencingToken, 1);
   const recovered = await leases.recoverExpiredAttempts({ now: at(61_000) });
@@ -276,7 +308,7 @@ test('recovery é terminal nesta fase e impede reuso do fencing token', async ()
 test('heartbeat sem alteração não deixa evento órfão nem duplica transição', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   const first = await leases.heartbeat({
     attemptId: claim.attemptId, fencingToken: 1, leaseMs: 60_000, now: at(30_000),
@@ -298,7 +330,7 @@ test('heartbeat sem alteração não deixa evento órfão nem duplica transiçã
 test('resolução repetida de efeito não cria evento sem transição', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   assert.equal((await leases.reserveEffect({
     attemptId: claim.attemptId, fencingToken: 1, effectKey: 'effect-repeat-001', now: at(1_000),
@@ -324,7 +356,7 @@ test('resolução repetida de efeito não cria evento sem transição', async ()
 test('recuperação concorrente emite exatamente uma transição e um evento', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   const [one, two] = await Promise.all([
     leases.recoverExpiredAttempts({ now: at(61_000) }),
@@ -344,7 +376,7 @@ test('recuperação concorrente emite exatamente uma transição e um evento', a
 test('trigger rejeita evento terminal forjado para tentativa ainda ACTIVE', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   assert.throws(() => sqlite.prepare(`
     INSERT INTO wlf_ai_lease_events (
@@ -357,7 +389,7 @@ test('trigger rejeita evento terminal forjado para tentativa ainda ACTIVE', asyn
 test('trigger rejeita evento de efeito sem registro correspondente no ledger', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   assert.throws(() => sqlite.prepare(`
     INSERT INTO wlf_ai_lease_events (
@@ -372,7 +404,7 @@ test('trigger rejeita evento de efeito sem registro correspondente no ledger', a
 test('efeitos distintos podem ser reservados no mesmo instante sem colisão', async () => {
   const { sqlite, db } = createDb();
   const taskId = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = claimOk(await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 }));
   const first = await leases.reserveEffect({
     attemptId: claim.attemptId, fencingToken: 1,

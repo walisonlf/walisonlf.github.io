@@ -133,10 +133,18 @@ async function readState(sqlite: DatabaseSync, taskId: string): Promise<{
   return row;
 }
 
+// Explicit synthetic-only bypass for isolated persistence lifecycle tests.
+// Production/default storage always uses authorizeExecutorRequest.
+const allowSyntheticExecution = (): { allowed: true; reason: 'authorized_no_execution_started'; executionStarted: false } => ({
+  allowed: true,
+  reason: 'authorized_no_execution_started',
+  executionStarted: false,
+});
+
 test('lease lifecycle is projected into task state and a mixed WLF-AUDIT 1.0/1.1 chain', async () => {
   const { sqlite, db } = createDb();
   const { taskId, legacyHash } = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
 
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(claim.claimed, true);
@@ -214,7 +222,7 @@ test('lease lifecycle is projected into task state and a mixed WLF-AUDIT 1.0/1.1
 test('recovery without effects is audited and leaves the canonical task BLOCKED', async () => {
   const { sqlite, db } = createDb();
   const { taskId } = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(claim.claimed, true);
 
@@ -245,7 +253,7 @@ test('recovery without effects is audited and leaves the canonical task BLOCKED'
 test('recovery with a reserved effect requires review and cannot be re-claimed', async () => {
   const { sqlite, db } = createDb();
   const { taskId } = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(claim.claimed, true);
   assert.equal((await leases.reserveEffect({
@@ -278,7 +286,7 @@ test('recovery with a reserved effect requires review and cannot be re-claimed',
 test('the 1.1 hash binds attempt and fencing metadata; tampering is detected', async () => {
   const { sqlite, db } = createDb();
   const { taskId } = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(claim.claimed, true);
   const snapshot = await readD1AuditSnapshot(db);
@@ -291,7 +299,7 @@ test('the 1.1 hash binds attempt and fencing metadata; tampering is detected', a
 test('a forged terminal event cannot project a task whose attempt is still ACTIVE', async () => {
   const { sqlite, db } = createDb();
   const { taskId } = seedTask(sqlite);
-  const leases = createD1LeaseStorage(db);
+  const leases = createD1LeaseStorage(db, { authorizeExecution: allowSyntheticExecution });
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(claim.claimed, true);
   const head = sqlite.prepare(

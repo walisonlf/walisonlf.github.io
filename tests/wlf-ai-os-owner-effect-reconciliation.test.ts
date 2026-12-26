@@ -25,6 +25,12 @@ import {
 const T0 = new Date('2026-12-26T12:00:00.000Z');
 const at = (ms: number) => new Date(T0.getTime() + ms);
 let sequence = 0;
+const allowSyntheticExecution = (): { allowed: true; reason: 'authorized_no_execution_started'; executionStarted: false } => ({
+  allowed: true,
+  reason: 'authorized_no_execution_started',
+  executionStarted: false,
+});
+
 
 function createDb() {
   const sqlite = new DatabaseSync(':memory:');
@@ -115,7 +121,7 @@ async function prepareReview(
   const taskId = seedTask(state.sqlite);
   const effectKey = 'owner-effect-recon-' + String(sequence).padStart(4, '0');
   const effectKeys = [effectKey];
-  const leases = createD1LeaseStorage(state.db);
+  const leases = createD1LeaseStorage(state.db, { authorizeExecution: allowSyntheticExecution });
   const claim = await leases.claimTask({ taskId, leaseMs: 60_000, now: T0 });
   assert.equal(claim.claimed, true);
   assert.equal((await leases.reserveEffect({
