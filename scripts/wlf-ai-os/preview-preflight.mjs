@@ -98,11 +98,11 @@ async function main() {
     ),
     result(
       'routines_cron_hourly_and_kill_switch_on',
-      /^\\[triggers\\]\\s*$/m.test(config)
-        && /^crons\\s*=\\s*\\["0 \\* \\* \\* \\*"]\\s*$/m.test(config)
-        && /^WLF_AI_OS_ROUTINES_ENABLED\\s*=\\s*"true"\\s*$/m.test(config)
-        && /^WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED\\s*=\\s*"true"\\s*$/m.test(config)
-        && /^WLF_AI_OS_ROUTINES_KILL_SWITCH\\s*=\\s*"true"\\s*$/m.test(config)
+      /^\[triggers\]\s*$/m.test(config)
+        && /^crons\s*=\s*\["0 \* \* \* \*"\]\s*$/m.test(config)
+        && /^WLF_AI_OS_ROUTINES_ENABLED\s*=\s*"true"\s*$/m.test(config)
+        && /^WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED\s*=\s*"true"\s*$/m.test(config)
+        && /^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=\s*"true"\s*$/m.test(config)
         && worker.includes('async scheduled(controller, env, ctx)')
         && worker.includes("controller?.cron !== '0 * * * *'"),
       'Cron horário preparado; executor R0/R1 só inicia após desligar manualmente o kill switch no painel Cloudflare.',
