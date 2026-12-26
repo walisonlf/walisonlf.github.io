@@ -63,7 +63,8 @@ test('evidência órfã ou sem efeito correspondente falha fechada', async () =>
   const input = fixture();
   input.evidence.push({
     effectKeyHash: 'e'.repeat(64), attemptId: 'orphan-attempt', fencingToken: 99,
-    decision: 'NOT_APPLIED', evidenceHash: HASH_B,
+    decision: 'NOT_APPLIED', evidenceHash: HASH_B, ownerAttestationHash: HASH_C,
+    independentReviewEventId: 'orphan-review', independentReviewRecordHash: HASH_D,
   });
   const result = await evaluateRecoveryEvidenceGate({ ...input, verifyEvidence: verifier });
   assert.equal(result.status, 'EVIDENCE_NOT_VERIFIED');
