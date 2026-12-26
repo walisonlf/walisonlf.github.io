@@ -40,7 +40,8 @@
     "wlf-ai-os:build-ui": "node scripts/wlf-ai-os/build-ui.mjs",
     "wlf-ai-os:check-ui": "node scripts/wlf-ai-os/build-ui.mjs --check",
     "wlf-ai-os:validate-capabilities": "node scripts/wlf-ai-os/validate-agent-capability-contract.mjs",
-    "wlf-ai-os:validate-skills": "node scripts/wlf-ai-os/validate-agent-skills.mjs"
+    "wlf-ai-os:validate-skills": "node scripts/wlf-ai-os/validate-agent-skills.mjs",
+    "wlf-ai-os:routines:local": "node scripts/wlf-ai-os/run-local-routines.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
