@@ -11,7 +11,7 @@ import { LOGICAL_AGENT_IDS } from '../wlf-ai-os/protocol.mjs';
 test('capability contract: has exactly nine explicit, disabled agent contracts', () => {
   assert.deepEqual(Object.keys(AGENT_CAPABILITY_CONTRACTS).sort(), [...LOGICAL_AGENT_IDS].sort());
   for (const id of LOGICAL_AGENT_IDS) {
-    const contract = AGENT_CAPABILITY_CONTRACTS[id];
+    const contract = AGENT_CAPABILITY_CONTRACTS[id as keyof typeof AGENT_CAPABILITY_CONTRACTS];
     assert.equal(contract.id, id);
     assert.equal(contract.mode, 'disabled_until_explicit_owner_authorization');
     assert.equal(contract.mayApprove, false);
@@ -25,7 +25,7 @@ test('capability contract: has exactly nine explicit, disabled agent contracts',
 test('capability contract: every agent has explicit tool allowlist, denylist and resource scopes', () => {
   for (const contract of Object.values(AGENT_CAPABILITY_CONTRACTS)) {
     assert.ok(contract.toolsAllowlist.length > 0);
-    assert.ok(contract.toolsAllowlist.every((tool) => !tool.includes('*')));
+    assert.ok(contract.toolsAllowlist.every((tool: string) => !tool.includes('*')));
     assert.ok(contract.toolsDenylist.includes('shell'));
     assert.ok(contract.toolsDenylist.includes('exec'));
     assert.ok(contract.toolsDenylist.includes('deploy'));
@@ -47,7 +47,7 @@ test('capability contract: all per-agent quotas are finite, concurrency is one, 
     assert.equal(contract.modelCallsPerTask, 0);
     assert.equal(contract.paidSpendUsdPerDay, 0);
     assert.equal(contract.paidSpendUsdPerTask, 0);
-    assert.ok(Object.values(contract.dependencies).every((value) => value === false));
+    assert.ok(Object.values(contract.dependencies).every((value: unknown) => value === false));
   }
 });
 
