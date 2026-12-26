@@ -4,7 +4,6 @@ const HOUR_MS = 3_600_000;
 const LEASE_MS = 600_000;
 const MAX_RUNS_PER_TICK = 2;
 const MAX_RUNS_PER_HOUR = 6;
-const MAX_AUDIT_RECORDS = 10_000;
 const MAX_LEDGER_RECORDS = 10_000;
 const encoder = new TextEncoder();
 
@@ -105,9 +104,14 @@ async function executeRoutine(db, routine, now, slotKey, cryptoApi, clock) {
     };
     if (probe.state !== 'connected_audited' || probe.auditValid !== true) status = 'FAILED';
   } else {
-    const result = await db.prepare(
-      'SELECT risk, state, approval_status, COALESCE(recovery_status, \'NONE\') AS recovery_status, COUNT(*) AS task_count FROM wlf_ai_tasks GROUP BY risk, state, approval_status, COALESCE(recovery_status, \'NONE\') ORDER BY risk, state, approval_status, recovery_status',
-    ).all();
+    let result;
+    try {
+      result = await db.prepare(
+        'SELECT risk, state, approval_status, COALESCE(recovery_status, \'NONE\') AS recovery_status, COUNT(*) AS task_count FROM wlf_ai_tasks GROUP BY risk, state, approval_status, COALESCE(recovery_status, \'NONE\') ORDER BY risk, state, approval_status, recovery_status',
+      ).all();
+    } catch {
+      result = null;
+    }
     const risks = new Set(['R0', 'R1', 'R2', 'R3']);
     const states = new Set(['READY', 'WAITING_APPROVAL', 'RUNNING', 'SUCCEEDED', 'FAILED', 'BLOCKED']);
     const approvals = new Set(['not_required', 'pending', 'approved', 'rejected']);
