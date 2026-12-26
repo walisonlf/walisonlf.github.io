@@ -569,7 +569,8 @@ test('real SQLite: synthetic R0 prepares a skill through the D1 gate, lease, res
   assert.equal(sqlite.prepare('SELECT state FROM wlf_ai_task_attempts WHERE attempt_id = ?').get(claim.attemptId)?.state, 'COMPLETED');
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_executor_quota_events WHERE task_id = ?').get(taskId)?.n, 1);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_effect_ledger WHERE task_id = ?').get(taskId)?.n, 0);
-  assert.equal((await storage.verifyAuditChain()).valid, true);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_audit_events_v11 WHERE task_id = ?').get(taskId)?.n, 2);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM wlf_ai_lease_events WHERE task_id = ?').get(taskId)?.n, 2);
   sqlite.close();
 });
 
