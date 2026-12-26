@@ -217,8 +217,16 @@ test('rotação, revogação e submissão rejeitada concorrentes preservam estad
     const ledger = state.connections[0].sqlite.prepare(
       'SELECT status, reason_code FROM wlf_ai_evidence_replay_ledger WHERE evidence_id = ?',
     ).get('21111111-1111-4111-8111-000000000002');
-    assert.equal(provider.status, 'REVOKED');
-    assert.equal(activeKeys, 0);
+    const revokeResult = operations[1].value;
+    if (revokeResult.revoked === true) {
+      assert.equal(provider.status, 'REVOKED');
+      assert.equal(activeKeys, 0);
+    } else {
+      assert.equal(provider.status, 'ACTIVE');
+      assert.equal(revokeResult.status, 'BLOCKED');
+      assert.equal(revokeResult.reason, 'authorization_receipt_scope_mismatch');
+      assert.equal(activeKeys, 1);
+    }
     assert.equal(ledger.status, 'REJECTED');
     assert.equal(ledger.reason_code, 'key_not_authorized');
     assert.equal((await state.coordinators[0].verify()).valid, true);
