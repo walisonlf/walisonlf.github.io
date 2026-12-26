@@ -625,7 +625,7 @@ testCase('MCP endpoint validates host and origin before serving the tool catalog
 });
 
 testCase('MCP endpoint publishes only a small, typed Neuralese toolbox with no approval or executor tool', async () => {
-  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' };
+  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test', WLF_AI_OS_MCP_ENABLED: 'true' };
   const initialize = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',
@@ -685,7 +685,7 @@ testCase('MCP validate tool compiles NEURALESE without storage or execution side
     'PRIORITY P2',
     'END',
   ].join('\n');
-  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test' };
+  const env = { ...ownerEnv(), WLF_AI_OS_MCP_ALLOWED_HOSTS: 'admin.example.test', WLF_AI_OS_MCP_ENABLED: 'true' };
   const initialize = await adminWorker.fetch(
     new Request('https://admin.example.test/mcp', {
       method: 'POST',

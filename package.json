@@ -18,7 +18,7 @@
     "check:a11y": "node scripts/check-acessibilidade.mjs",
     "check:velocidade": "node scripts/check-velocidade.mjs",
     "assets": "node scripts/generate-assets.mjs",
-    "verify": "npm run check && npm run test && npm run build && npm run check:links && npm run check:seo && npm run tabelas:verificar",
+    "verify": "npm run check && npm run test && npm run build && npm run check:links && npm run check:seo && npm run tabelas:verificar && npm run wlf-ai-os:validate-capabilities && npm run wlf-ai-os:validate-skills",
     "radar:collect": "node radar/collect.mjs",
     "radar:doctor": "node radar/doctor.mjs",
     "radar:resumo-semanal": "node radar/resumo-semanal.mjs",
@@ -39,7 +39,8 @@
     "wlf-ai-os:d1:runtime:smoke": "node scripts/wlf-ai-os/d1-runtime-smoke.mjs",
     "wlf-ai-os:build-ui": "node scripts/wlf-ai-os/build-ui.mjs",
     "wlf-ai-os:check-ui": "node scripts/wlf-ai-os/build-ui.mjs --check",
-    "wlf-ai-os:validate-capabilities": "node scripts/wlf-ai-os/validate-agent-capability-contract.mjs"
+    "wlf-ai-os:validate-capabilities": "node scripts/wlf-ai-os/validate-agent-capability-contract.mjs",
+    "wlf-ai-os:validate-skills": "node scripts/wlf-ai-os/validate-agent-skills.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
