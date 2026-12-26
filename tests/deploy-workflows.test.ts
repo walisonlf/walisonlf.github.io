@@ -74,6 +74,38 @@ test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
   assert.ok(deploy.includes('workflows: ["Radar Tributário"]'));
 });
 
+test('Radar: snapshot da coleta integral mantém telemetria consistente', () => {
+  const status = JSON.parse(ler('src/data/radar-status.json')) as {
+    ultimaTentativa: string;
+    ultimaExecucaoOk: string | null;
+    statusExecucao: string;
+    fontesAtivas: number;
+    fontesOk: number;
+    fontesFalhas: string[];
+    fontes: Array<{ id: string; ok: boolean; itensLidos: number; itensNovos: number }>;
+  };
+  assert.ok(Number.isFinite(Date.parse(status.ultimaTentativa)));
+  assert.equal(status.statusExecucao === 'completa', status.ultimaExecucaoOk !== null);
+  if (status.statusExecucao === 'completa') {
+    assert.equal(status.ultimaTentativa, status.ultimaExecucaoOk);
+  }
+  assert.equal(status.fontesAtivas, status.fontes.length);
+  assert.equal(status.fontesOk, status.fontes.filter((fonte) => fonte.ok).length);
+  assert.deepEqual(status.fontesFalhas, status.fontes.filter((fonte) => !fonte.ok).map((fonte) => fonte.id));
+  assert.ok(status.fontes.every((fonte) =>
+    Number.isSafeInteger(fonte.itensLidos) && fonte.itensLidos >= 0
+    && Number.isSafeInteger(fonte.itensNovos) && fonte.itensNovos >= 0
+    && fonte.itensNovos <= fonte.itensLidos));
+});
+
+test('Radar: cada notícia exibe sua data de publicação, não a data da coleta', () => {
+  const card = ler('src/components/NewsCard.astro');
+  assert.ok(card.includes("const data = publicadoEm ? formatarData(publicadoEm) : 'Data não informada';"));
+  assert.ok(card.includes('data-data={publicadoEm ?? \'\'}'));
+  assert.ok(card.includes('<time datetime={publicadoEm}>Publicado em {data}</time>'));
+  assert.ok(card.includes('<span>Data não informada</span>'));
+});
+
 test('cCredPres: atualização monitorada é somente leitura e não publica snapshot automaticamente', () => {
   const workflow = ler('.github/workflows/dados-credito-presumido.yml');
   assert.ok(workflow.includes('schedule:'));
