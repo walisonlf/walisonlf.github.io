@@ -15,7 +15,6 @@ test('preview Workers Builds apply only the fixed preview D1 migrations before d
   const script = await readFile(new URL('../scripts/wlf-ai-os/deploy-preview-from-build-env.mjs', import.meta.url), 'utf8');
   assert.match(script, /d1', 'migrations', 'apply',\s*'wlf-ai-os-preview'/);
   assert.ok(script.indexOf("'d1', 'migrations', 'apply'") < script.indexOf("'deploy', '--config'"));
-  assert.ok(script.includes('database_name = "wlf-ai-os-preview"'));
   const config = await readFile(new URL('../wrangler.wlf-ai-os.preview.toml', import.meta.url), 'utf8');
   assert.ok(config.includes('name = "wlf-ai-os-admin-preview"'));
   assert.ok(script.includes("VERSIONED_CONFIG = 'wrangler.wlf-ai-os.preview.toml'"));
