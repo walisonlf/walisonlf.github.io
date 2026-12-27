@@ -99,9 +99,11 @@ jobs:
           echo "A telemetria é publicada independentemente da aprovação editorial; notícias novas seguem pela trava de qualidade e PR."
 
             # Telemetria operacional é publicada separadamente, mesmo quando há conteúdo editorial novo.
+      # Garantir atualização de timestamp ou metadados em toda coleta, mesmo sem notícia nova.
       # Assim, timestamp/saúde não ficam presos a uma aprovação editorial.
       # Este commit nunca inclui conteúdo editorial.
       - name: Registrar telemetria da coleta sem publicar conteúdo editorial
+        id: telemetria
         if: inputs.dry_run != true && steps.commit.outputs.telemetry_changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -186,7 +188,7 @@ jobs:
             src/content/news/**
 
       - name: Publicar Pages com telemetria operacional independente
-        if: always() && steps.commit.outputs.news_changed == 'true' && steps.commit.outputs.telemetry_changed == 'true'
+        if: always() && steps.commit.outputs.news_changed == 'true' && steps.commit.outputs.telemetry_changed == 'true' && steps.telemetria.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --ref main
@@ -213,7 +215,7 @@ jobs:
           echo "PR #$PR_NUMBER mesclado. O deploy do GitHub Pages publica a atualização."
 
       - name: Publicar Pages após PR editorial aprovado
-        if: success() && steps.commit.outputs.news_changed == 'true' && steps.trava.outputs.aprovado == 'true' && steps.abrir_pr.outcome == 'success' && steps.abrir_pr.outputs.pull-request-number != ''
+        if: success() && steps.commit.outputs.news_changed == 'true' && steps.commit.outputs.telemetry_changed != 'true' && steps.trava.outputs.aprovado == 'true' && steps.abrir_pr.outcome == 'success' && steps.abrir_pr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --ref main
