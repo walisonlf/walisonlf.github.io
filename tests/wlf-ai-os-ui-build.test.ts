@@ -98,6 +98,8 @@ test('admin panel labels owner-confirmed Worker preview separately from Pages pu
   assert.match(js, /visibilitychange/);
   assert.match(js, /Site consultado/);
   assert.match(js, /live_public_site_status_fetch/);
+  assert.match(js, /collectionFreshness === 'fresh'/);
+  assert.match(js, /coleta desatualizada/);
   assert.match(html, /TASK \[acao-permitida-no-catalogo\]/);
   assert.match(html, /Validar e registrar no D1/);
   assert.doesNotMatch(html, /TASK publish_content/);
