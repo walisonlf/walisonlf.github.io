@@ -185,6 +185,23 @@ export async function runPreviewAgentCycles({ env = {}, db = env?.DB, context = 
   });
 }
 
+export function inspectRadarAgentCycleState(ledger) {
+  const valid = isRecord(ledger) && ledger.valid === true && ledger.state === 'VALID' && Array.isArray(ledger.records);
+  const lastCycle = valid ? ledger.records.find((record) => record.agentId === 'radar') ?? null : null;
+  return Object.freeze({
+    activated: false,
+    internalCycleAuthorized: AGENT_CAPABILITY_CONTRACTS.radar?.internalCycleMode === 'enabled_by_explicit_owner_authorization',
+    cycleObserved: Boolean(lastCycle),
+    cycleCompleted: lastCycle?.status === 'COMPLETED',
+    cycleStatus: lastCycle?.status ?? 'not_observed',
+    executionObserved: Boolean(lastCycle),
+    executionHistoryPersisted: Boolean(lastCycle),
+    lastCycle,
+    taskExecutorEnabled: false,
+    externalEffects: false,
+  });
+}
+
 export async function inspectAgentCycleLedger(db, { limit = 30, cryptoApi = globalThis.crypto } = {}) {
   if (!isRecord(db) || typeof db.prepare !== 'function' || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
     return Object.freeze({ state: 'UNAVAILABLE', valid: false, agentCount: 0, records: [] });
