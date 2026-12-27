@@ -40,6 +40,8 @@ O registro de lições, política e validação de propostas está implementado 
 
 A última leitura autenticada relatada pelo proprietário indicou 5 de 8 metas com medição e 5 propostas pendentes de decisão humana. Esses números são uma fotografia histórica informada pelo proprietário, não uma leitura ao vivo nesta auditoria; o endpoint `/api/goals` e `/api/learning` autenticados são a fonte para valores atuais. Nenhuma medição foi criada ou alterada por esta auditoria.
 
+**Como interpretar `npm run wlf-ai-os:validate-goals-learning`:** esse verificador avalia o catálogo versionado e as três lições/política `LEARNING_GOVERNANCE` (`persistence: version_controlled_pr`), usando fixtures sintéticas. `measuredCurrentValues = 0` significa que o catálogo-base não contém medições embutidas; `learning.state = implemented_tested_locally_not_persisted` descreve o registro de lições versionado, não a tabela D1 de propostas. Não contradiz medições/propostas owner-scoped persistidas no D1; somente os GETs autenticados `/api/goals` e `/api/learning` informam esses registros.
+
 
 ## Metas comerciais iniciais — decisão do proprietário (26/12/2026)
 
