@@ -39,6 +39,7 @@ test('learning endpoint exposes proposal-only policy without enabling training o
   assert.equal(body.runtimeChangesApplied, false);
   assert.equal(body.proposalQueue, 'd1_owner_review');
   assert.equal(body.persistentStore, 'not_connected');
+  assert.equal(body.database.state, 'not_bound');
   assert.equal(body.evaluation.passed, true);
   assert.equal(body.evaluation.passCount, 6);
   assert.equal(body.evaluation.total, 6);
