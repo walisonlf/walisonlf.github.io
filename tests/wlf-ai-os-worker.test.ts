@@ -474,14 +474,15 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   for (const initializer of [
     'setupSalesQualification', 'setupGrowthCalculator',
     'setupRecurringForecast', 'setupOperatingSimulator', 'setupExecutiveSnapshot',
-    'loadSession', 'loadHealth', 'loadAgents',
+    'loadSession', 'loadHealth', 'loadOpenCodeStatus', 'loadAgents',
   ]) {
     const calls = js.match(new RegExp('\\b' + initializer + '\\(\\);', 'g')) ?? [];
-    assert.equal(calls.length, initializer === 'loadHealth' ? 5 : 1,
-      initializer === 'loadHealth' ? 'initial load, two automatic refresh callbacks and two explicit diagnostic refreshes' : initializer + ' must be initialized exactly once');
+    assert.equal(calls.length, initializer === 'loadHealth' ? 5 : initializer === 'loadOpenCodeStatus' ? 3 : 1,
+      initializer === 'loadHealth' ? 'initial load, two automatic refresh callbacks and two explicit diagnostic refreshes'
+        : initializer === 'loadOpenCodeStatus' ? 'initial load and two automatic refresh callbacks' : initializer + ' must be initialized exactly once');
   }
-  assert.ok(js.includes("window.setInterval(() => { if (document.visibilityState === 'visible') loadHealth(); }, 60_000);"));
-  assert.ok(js.includes("document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadHealth(); });"));
+  assert.ok(js.includes("window.setInterval(() => { if (document.visibilityState === 'visible') { loadHealth(); loadOpenCodeStatus(); } }, 60_000);"));
+  assert.ok(js.includes("document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { loadHealth(); loadOpenCodeStatus(); } });"));
 });
 
 testCase('private dashboard distinguishes disabled integrations from warnings and unknown states', async () => {
