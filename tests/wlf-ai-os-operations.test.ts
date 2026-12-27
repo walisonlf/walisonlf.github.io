@@ -67,6 +67,23 @@ test('Radar snapshot distinguishes latest attempt, complete collection, per-sour
   assert.equal(snapshot.paidSpendUsd, 0);
 });
 
+test('Radar freshness is measured after the live site response to avoid false future timestamps', async () => {
+  let collectedAt = '';
+  const snapshot = await fetchRadarSnapshot({
+    now: new Date('2026-12-27T00:05:00.000Z'),
+    fetchImpl: async (url, options) => {
+      assert.match(String(url), /_wlf_refresh=1798329900000/);
+      assert.equal(options?.cache, 'no-store');
+      collectedAt = new Date().toISOString();
+      return Response.json({ ...RADAR_STATUS, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
+    },
+  });
+  assert.equal(snapshot.status, 'complete');
+  assert.equal(snapshot.collectionFreshness, 'fresh');
+  assert.ok(snapshot.collectionAgeMs >= 0);
+  assert.equal(snapshot.lastAttemptAt, collectedAt);
+});
+
 test('Radar live fetch never falls back to a bundled stale snapshot when the public endpoint fails', async () => {
   const snapshot = await fetchRadarSnapshot({ now: new Date('2026-12-27T00:05:00.000Z'), fetchImpl: async () => { throw new Error('offline'); } });
   assert.equal(snapshot.status, 'unavailable');

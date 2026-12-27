@@ -84,7 +84,9 @@ export async function fetchRadarSnapshot({ now = new Date(), fetchImpl = fetch, 
     });
     if (!response?.ok) return unavailableSnapshot({ now, sourceUrl, reason: 'public_site_status_http_error' });
     const status = await response.json();
-    return buildRadarSnapshot(status, { now, retrievedAt: new Date().toISOString(), sourceUrl });
+    // Measure age after the network read: the collector may finish between request start and response.
+    const fetchedAt = new Date();
+    return buildRadarSnapshot(status, { now: fetchedAt, retrievedAt: fetchedAt.toISOString(), sourceUrl });
   } catch {
     return unavailableSnapshot({ now, sourceUrl });
   }
