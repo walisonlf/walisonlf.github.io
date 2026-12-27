@@ -13,10 +13,10 @@ Implementar WLF-ROUTER/1.0 em wlf-ai-os/model-router.mjs, sobre o contrato unive
 
 - Seleção determinística por capacidade requerida, autorização explícita, habilitação explícita, qualidade, confiabilidade, limites de entrada/saída e quota diária.
 - Custo máximo do roteador é fixado em zero. Um adaptador só é elegível com custo unitário conhecido igual a zero e verificação explícita de franquia gratuita (freeTierVerified=true).
-- Provedores precisam constar na allowlist de IDs autorizados. Nenhum provider é registrado no runtime desta entrega.
+- Provedores precisam constar na allowlist de IDs autorizados. Toda chamada também exige um budgetStore com reserva atômica de quota; sem essa dependência o roteador falha fechado. Nenhum budgetStore nem provider é registrado no runtime desta entrega.
 - Falha ou ausência de provedores retorna fallback honesto para fontes públicas locais; não cria texto sintético nem simula resposta.
 - Fallback entre provedores ocorre apenas entre adaptadores explicitamente autorizados e verificados como gratuitos.
-- Métricas são contadores agregados em memória; não armazenam prompt, resposta, request ID, PII, segredo ou ID de provedor.
+- O orçamento diário do roteador é uma defesa adicional em memória; antes de ativar qualquer provider, o host deverá fornecer um budgetStore atômico e durável para coordenar quotas entre isolates. Métricas são contadores agregados em memória; não armazenam prompt, resposta, request ID, PII, segredo ou ID de provedor.
 - O Worker publica endpoint read-only /model-router/status, que informa as flags efetivas de inferência e os contadores sem expor segredo.
 - AI_ENABLED=false e GROQ_ENABLED=false; a rota pública de inferência permanece desligada. O roteador no Worker é criado com allowlist e catálogo vazios e bloqueia a inferência mesmo se apenas a flag antiga AI_ENABLED for alterada.
 
