@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../wlf-ai-os/worker.mjs';
+
+const env = { WLF_OWNER_EMAIL: 'owner@example.com' };
+const owner = { access: { getIdentity: async () => ({ email: 'owner@example.com' }) } };
+
+test('goals endpoint is private, read-only and source-backed', async () => {
+  const denied = await worker.fetch(new Request('https://admin.example.test/api/goals'), env, {});
+  assert.equal(denied.status, 401);
+  const response = await worker.fetch(new Request('https://admin.example.test/api/goals'), env, owner);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.protocol, 'WLF-GOALS/1');
+  assert.equal(body.total, 8);
+  assert.equal(body.sourceBacked, true);
+  assert.equal(body.executionStarted, false);
+  assert.ok(body.goals.every((goal) => goal.source && goal.evidence && goal.nextAction));
+});
+
+test('learning endpoint exposes proposal-only policy without enabling training or mutation', async () => {
+  const denied = await worker.fetch(new Request('https://admin.example.test/api/learning'), env, {});
+  assert.equal(denied.status, 401);
+  const response = await worker.fetch(new Request('https://admin.example.test/api/learning'), env, owner);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.protocol, 'WLF-LEARNING-GOVERNANCE/1');
+  assert.equal(body.mode, 'proposal_only');
+  assert.equal(body.modelTraining, false);
+  assert.equal(body.modelCalls, 0);
+  assert.equal(body.paidSpendUsd, 0);
+  assert.equal(body.automaticApproval, false);
+  assert.equal(body.automaticApplication, false);
+  assert.equal(body.agentSelfApproval, false);
+  assert.equal(body.runtimeChangesApplied, false);
+  assert.equal(body.proposalQueue, 'not_connected');
+});
+
+test('goals and learning APIs reject mutations', async () => {
+  for (const path of ['/api/goals', '/api/learning']) {
+    const response = await worker.fetch(new Request('https://admin.example.test' + path, {
+      method: 'POST', headers: { origin: 'https://admin.example.test', 'content-type': 'application/json' }, body: '{}',
+    }), env, owner);
+    assert.equal(response.status, 405);
+  }
+});
