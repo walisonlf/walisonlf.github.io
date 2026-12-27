@@ -3,7 +3,7 @@
  * A IA recebe somente a pergunta atual e até quatro trechos públicos WLF selecionados.
  */
 import { classificarUrl, pesquisarFontesOficiais } from './search.mjs';
-import { gerarRespostaAssistida } from './generation.mjs';
+import { createModelRouter, MODEL_ROUTER_PROTOCOL } from '../wlf-ai-os/model-router.mjs';
 
 function json(status, body, headers = {}) {
   return new Response(JSON.stringify(body), {
@@ -204,9 +204,10 @@ export function criarHandler({
   cryptoImpl = globalThis.crypto,
   limitadorLocal = criarLimitadorLocal({ agora }),
 } = {}) {
+  const modelRouter = createModelRouter({ policy: { enabled: false, maxCostMicros: 0, maxDailyTokens: 0, authorizedProviderIds: [] }, providers: [] });
   return async function handler(request) {
     const pathname = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
-    if (pathname !== '/pesquisar' && pathname !== '/responder-ia') return json(404, { erro: 'nao_encontrado' });
+    if (pathname !== '/pesquisar' && pathname !== '/responder-ia' && pathname !== '/model-router/status') return json(404, { erro: 'nao_encontrado' });
 
     const cors = originHeaders(request, env);
     if (!cors) return json(403, { erro: 'origem_nao_permitida' });
@@ -221,6 +222,18 @@ export function criarHandler({
           'access-control-max-age': '600',
         },
       });
+    }
+    if (pathname === '/model-router/status') {
+      if (request.method !== 'GET') return json(405, { erro: 'metodo_nao_permitido' }, { ...cors, allow: 'GET, OPTIONS' });
+      return json(200, {
+        protocol: MODEL_ROUTER_PROTOCOL,
+        generatedAt: new Date(agora()).toISOString(),
+        router: modelRouter.getStatus(),
+        inference: {
+          publicRouteEnabled: flagLigada(env.AI_ENABLED),
+          groqFallbackEnabled: flagLigada(env.GROQ_ENABLED),
+        },
+      }, cors);
     }
     if (request.method !== 'POST') {
       return json(405, { erro: 'metodo_nao_permitido' }, { ...cors, allow: 'POST, OPTIONS' });
@@ -268,80 +281,33 @@ export function criarHandler({
       }
       const validacaoTrechos = validarTrechosPublicos(body.trechos);
       if (!validacaoTrechos.ok) return json(400, { erro: 'trechos_publicos_invalidos', mensagem: validacaoTrechos.mensagem }, cors);
-      const temPrincipal = Boolean(env.AI && typeof env.AI.run === 'function');
-      const groqHabilitado = flagLigada(env.GROQ_ENABLED);
-      const temReserva = groqHabilitado && typeof env.GROQ_API_KEY === 'string' && env.GROQ_API_KEY.trim().length > 0;
-      if (!temPrincipal && !temReserva) {
-        return json(503, { erro: 'modelo_indisponivel', mensagem: 'A geração assistida está temporariamente indisponível.' }, cors);
-      }
-      const rateIa = await limitar({
-        request, env, agora, cryptoImpl, limitadorLocal,
-        route: 'assistente-ia', porCliente: 2, global: 12,
-      });
-      if (rateIa.unavailable) {
-        return json(503, { erro: 'limitador_indisponivel', mensagem: 'A geração assistida está temporariamente indisponível por segurança.' }, cors);
-      }
-      if (!rateIa.allowed) {
-        return json(429, { erro: 'limite_ia_excedido', mensagem: 'Limite temporário de geração atingido. Aguarde um minuto.' },
-          { ...cors, 'retry-after': String(rateIa.retryAfter ?? 60) });
-      }
-      const rateDiario = await limitar({
-        request, env, agora, cryptoImpl, limitadorLocal,
-        route: 'assistente-ia-dia', porCliente: 5, global: 50, windowMs: 86400000,
-      });
-      if (rateDiario.unavailable) {
-        return json(503, { erro: 'limitador_diario_indisponivel', mensagem: 'A geração assistida está temporariamente indisponível por segurança.' }, cors);
-      }
-      if (!rateDiario.allowed) {
-        return json(429, { erro: 'limite_ia_diario_excedido', mensagem: 'O limite diário de geração assistida foi atingido. Tente novamente no próximo dia.' },
-          { ...cors, 'retry-after': String(rateDiario.retryAfter ?? 86400) });
-      }
-      try {
-        const resposta = await gerarRespostaAssistida({
-          ai: env.AI,
-          pergunta,
-          trechos: validacaoTrechos.trechos,
-          groqApiKey: env.GROQ_API_KEY,
-          groqEnabled: groqHabilitado,
-          fetchImpl,
-        });
-        return json(200, {
-          respostaGerada: true,
-          provedor: resposta.provedor,
-          modelo: resposta.modelo,
-          resposta: resposta.resposta,
-          fontes: resposta.fontes,
-          geradoEm: new Date(agora()).toISOString(),
-          aviso: 'Rascunho assistido por IA com base apenas nos trechos públicos enviados. Revise as fontes e a legislação vigente antes de usar. Não substitui consultoria fiscal.',
-        }, cors);
-      } catch {
-        // Última linha sem IA: nunca erro seco. Devolve os trechos públicos
-        // já selecionados, com aviso e convite para falar com a WLF.
-        const fontesGuiadas = validacaoTrechos.trechos.map((trecho, indice) => ({
-          numero: indice + 1,
-          titulo: trecho.titulo,
-          orgao: trecho.orgao,
-          data: trecho.data,
-          url: trecho.url,
-        }));
-        const linhas = validacaoTrechos.trechos.map((trecho, indice) =>
-          '[' + (indice + 1) + '] ' + trecho.titulo + ' (' + trecho.orgao + '): ' + trecho.trecho);
-        return json(200, {
-          respostaGerada: false,
-          respostaGuiada: true,
-          resposta: [
-            'A geração assistida está temporariamente indisponível, mas estes são os trechos públicos da base WLF relacionados à sua pergunta:',
-            '',
-            ...linhas,
-            '',
-            'Confira o texto integral e a legislação vigente nas fontes antes de aplicar. Para analisar o seu caso concreto, fale com a WLF pelo WhatsApp.',
-          ].join('\n'),
+      const fontesGuiadas = validacaoTrechos.trechos.map((trecho, indice) => ({
+        numero: indice + 1, titulo: trecho.titulo, orgao: trecho.orgao, data: trecho.data, url: trecho.url,
+      }));
+      const routeRequest = {
+        protocol: 'WLF-MODEL/1.0',
+        requestId: 'assistant-' + String(agora()),
+        messages: [{ role: 'user', content: [pergunta, ...validacaoTrechos.trechos.map((trecho) => trecho.trecho)].join('\n\n') }],
+        parameters: { maxOutputTokens: 800, temperature: 0.2, responseFormat: 'text' },
+      };
+      const decision = await modelRouter.route(routeRequest, { requiredCapabilities: ['text-generation'] });
+      if (decision.status !== 'completed') {
+        return json(503, {
+          erro: 'provedor_ia_nao_autorizado',
+          mensagem: decision.fallback.message,
+          fallback: decision.fallback.kind,
           fontes: fontesGuiadas,
-          geradoEm: new Date(agora()).toISOString(),
-          aviso: 'Resposta guiada sem IA, somente com trechos públicos da base WLF. Não substitui consultoria fiscal.',
-          cta: { tipo: 'whatsapp', mensagem: 'Falar com a WLF pelo WhatsApp' },
         }, cors);
       }
+      return json(200, {
+        respostaGerada: true,
+        provedor: decision.providerId,
+        modelo: decision.modelId,
+        resposta: decision.response.content,
+        fontes: fontesGuiadas,
+        geradoEm: new Date(agora()).toISOString(),
+        aviso: 'Rascunho assistido por IA com base apenas nos trechos públicos enviados. Revise as fontes e a legislação vigente antes de usar. Não substitui consultoria fiscal.',
+      }, cors);
     }
 
     // Consentimento da pesquisa verificável no servidor: campo explícito
