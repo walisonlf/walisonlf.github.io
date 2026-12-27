@@ -22,6 +22,11 @@ function unavailableResult() {
     radar: Object.freeze({ state: 'unknown', source: 'unavailable' }),
     model: Object.freeze({ state: 'unknown', source: 'unavailable' }),
   });
+  const radarCollector = Object.freeze({
+    state: 'not_verified', source: 'unavailable', freshness: 'unavailable',
+    successfulSources: null, activeSources: null, uniqueItemsInIndex: null,
+    lastCompleteCollectionAt: null, nextScheduledCollectionAt: null, readOnly: true,
+  });
   const worker = Object.freeze({
     state: 'not_observed',
     source: 'unavailable',
@@ -219,6 +224,7 @@ export function inspectSystemHealth(options = {}) {
     remoteDatabaseUsed: false,
     worker,
     integrations,
+    radarCollector,
     audit,
     agentGovernance,
     externalActions,
