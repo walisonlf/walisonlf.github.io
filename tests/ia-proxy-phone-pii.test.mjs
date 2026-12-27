@@ -34,6 +34,8 @@ test('rota ativa /pesquisar bloqueia telefones brasileiros e mantém pesquisa em
     '+55 (31) 99999-9999',
     '31/99999/9999',
     '31 3333-4444',
+    '31' + String.fromCharCode(0x200b) + '99999-9999',
+    '（31） 99999-9999',
   ];
   for (const consulta of consultasComTelefone) {
     const response = await handler(pedir('/pesquisar', { consentimento: true, consulta }));
@@ -54,6 +56,25 @@ test('rota ativa /pesquisar não confunde números fiscais com telefone e contin
   assert.equal(response.status, 200);
   assert.equal(consultaRecebida, consulta);
   assert.equal((await response.json()).pesquisaExecutada, true);
+});
+
+test('/responder-ia aceita referências fiscais sem confundi-las com telefone', async () => {
+  const handler = criarHandler({ env: { ...ENV, AI_ENABLED: 'true' } });
+  const response = await handler(pedir('/responder-ia', {
+    consentimento: true,
+    pergunta: 'Explique a LC 214/2025 e EC 132/2023',
+    trechos: [{
+      id: 'guia-fiscal',
+      titulo: 'Guia público da reforma',
+      orgao: 'WLF',
+      data: '2026-12-21',
+      url: 'https://wlfsolucoesfiscais.online/fontes-e-tabelas',
+      trecho: 'A LC 214/2025 regulamenta a EC 132/2023; lote 31/3333/4444 é referência fiscal pública.',
+    }],
+  }));
+  // Provider remains disabled by policy; reaching this fallback confirms PII validation passed.
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).erro, 'provedor_ia_nao_autorizado');
 });
 
 test('rota ativa /model-router/status segue somente de leitura e não habilita inferência', async () => {
@@ -89,6 +110,8 @@ test('validação de URL rejeita telefone em query form-urlencoded com + como es
     '%2831%29+99999-9999',
     '%252831%2529%252099999-9999',
     '%2831%29%2099999-9999',
+    '31%E2%80%8B99999-9999',
+    '%EF%BC%8831%EF%BC%89+99999-9999',
   ]) {
     const response = await handler(pedir('/responder-ia', {
       consentimento: true,
