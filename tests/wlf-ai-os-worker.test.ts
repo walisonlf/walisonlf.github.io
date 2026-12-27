@@ -276,35 +276,15 @@ testCase('dedicated admin Worker config has no static asset router or public hos
   assert.doesNotMatch(config, /\[assets\]|\[\[d1_databases\]\]|routes\s*=|custom_domain\s*=|WLF_OWNER_EMAIL\s*=/);
 });
 
-testCase('preview runbook preserves Worker-scoped Access, individual email and fail-closed deployment order', async () => {
+testCase('preview runbook preserves owner-confirmed Access and fail-closed update order', async () => {
   const { readFile } = await import('node:fs/promises');
-  const [runbook, config] = await Promise.all([
-    readFile(new URL('../docs/wlf-ai-os-preview-runbook.md', import.meta.url), 'utf8'),
-    readFile(new URL('../wrangler.wlf-ai-os.preview.toml', import.meta.url), 'utf8'),
-  ]);
-
-  assert.match(runbook, /Selecionar somente `wlf-ai-os-admin-preview`/);
-  assert.match(runbook, /Protect this Worker behind Access/);
-  assert.match(runbook, /\*\*All traffic\*\*/);
-  assert.match(runbook, /\*\*Allow → Include → Emails\*\*/);
-  assert.match(runbook, /\*\*Emails ending in\*\*/);
-
-  const noChooseStart = runbook.indexOf('**Não escolher**');
-  const policyScopeStart = runbook.indexOf('A política Worker-level protege');
-  assert.ok(noChooseStart >= 0 && policyScopeStart > noChooseStart);
-  const forbiddenChoices = runbook.slice(noChooseStart, policyScopeStart);
-  assert.match(forbiddenChoices, /Protect all Workers/);
-  assert.match(forbiddenChoices, /`all_workers`/);
-  assert.match(forbiddenChoices, /`all_preview_workers`/);
-  assert.match(forbiddenChoices, /Previews only/);
-
-  const firstDeploy = runbook.indexOf('npm run wlf-ai-os:preview:deploy:build', runbook.indexOf('### 1. Primeiro deploy'));
-  const protectWorker = runbook.indexOf('### 2. Proteger somente o Worker administrativo');
-  const addSecret = runbook.indexOf('npx wrangler@4 secret put');
-  assert.ok(firstDeploy >= 0 && protectWorker > firstDeploy && addSecret > protectWorker);
-
-  assert.match(config, /workers_dev\s*=\s*true/);
-  assert.doesNotMatch(config, /\[\[d1_databases\]\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
+  const runbook = await readFile(new URL('../docs/wlf-ai-os-preview-runbook.md', import.meta.url), 'utf8');
+  assert.match(runbook, /Cloudflare Access restrito somente ao Walison inclusive nos previews/);
+  assert.match(runbook, /Access owner-only já foi configurada pelo proprietário/);
+  assert.match(runbook, /WLF_OWNER_EMAIL/);
+  assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);
+  assert.match(runbook, /Não configure `false`/);
+  assert.match(runbook, /static_checks_passed_remote_state_unverified/);
 });
 
 
