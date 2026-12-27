@@ -1,6 +1,6 @@
 # ADR 0039 — WLF GraphRAG-Lite com dados públicos reais
 
-- **Status:** Implementada e integrada à `main` pelo PR #441; qualidade da recuperação em avaliação offline pelo PR #448.
+- **Status:** Implementada e integrada à `main` pelo PR #441; avaliação offline concluída pelo PR #448.
 - **Data:** 27/12/2026
 - **Escopo:** recuperação contextual da Pesquisa Tributária WLF, usando a base pública já versionada.
 
@@ -70,3 +70,16 @@ O grafo não altera a máquina de estados, a política, as permissões, o ledger
 ## Reversão
 
 A reversão é limitada aos módulos novos e à integração da recuperação do Assistente: remover `src/lib/assistente-grafo.ts`, desfazer as chamadas no módulo e controlador fiscal e retirar os testes e documentos associados. Não há migração, dado persistido ou mudança de infraestrutura a reverter.
+
+
+## Resultado da avaliação offline — PR #448
+
+A avaliação de recuperação do conjunto de perguntas fiscais e fontes públicas foi concluída offline, sem inferência, serviço externo ou gasto:
+
+- Recall@3: **100%**.
+- Precision@3: **71,4%**.
+- MRR: **100%**.
+- Recusas corretas: **3/3**.
+- Suíte de avaliação: **28/28 verificações aprovadas**.
+
+O resultado valida a recuperação lexical/contextual no golden set, não a correção jurídica de uma resposta nem a aplicabilidade a um contribuinte. O conjunto permanece em testes e não é importado pelo runtime. Nenhum provedor Kimi foi adicionado ao WLF AI OS por esta avaliação.
