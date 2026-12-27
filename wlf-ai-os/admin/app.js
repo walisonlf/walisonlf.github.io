@@ -136,7 +136,7 @@ async function loadHealth() {
     if (d1?.state === 'connected_audited' && d1.readOnly === true
       && d1.executionStarted === false && d1.remoteWrites === false
       && d1.auditValid === true && d1.migrationCount >= d1.requiredMigrationCount) {
-      setHealthValue('health-database', 'Conectado · 18 migrations e auditoria válidas', 'safe');
+      setHealthValue('health-database', 'Conectado · ' + d1.migrationCount + ' migrations e auditoria válida', 'safe');
       setHealthValue('health-audit', d1.auditRecordCount + ' evento(s) · cadeia válida no D1 de preview', 'safe');
     } else {
       const labels = { not_bound:'Binding DB ausente', migrations_incomplete:'Migrations pendentes',
@@ -966,6 +966,100 @@ function setupNeuraleseQueue(){
 }
 
 
+async function loadGoals() {
+  const grid = document.querySelector('#goals-grid');
+  const summary = document.querySelector('#goals-summary');
+  if (!grid || !summary) return;
+  try {
+    const response = await fetch('/api/goals', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
+    if (!response.ok) throw new Error('goals_unavailable');
+    const payload = await response.json();
+    if (payload.protocol !== 'WLF-GOALS/1' || !Array.isArray(payload.goals) || payload.goals.length !== payload.total) throw new Error('goals_payload_invalid');
+    const labels = {
+      implemented_tested_locally: 'Implementado · testado localmente',
+      pending_data_verification: 'Aguardando verificação de dados',
+      pending_owner_definition: 'Pendente de definição do Walison',
+      intentionally_disabled: 'Desativado intencionalmente',
+    };
+    const fragment = document.createDocumentFragment();
+    for (const goal of payload.goals) {
+      const card = document.createElement('article');
+      card.className = 'goal-card';
+      const title = document.createElement('h3');
+      title.textContent = goal.title;
+      const state = document.createElement('span');
+      state.className = 'goal-state';
+      state.textContent = labels[goal.state] || 'Estado não verificado';
+      const metric = document.createElement('p');
+      metric.textContent = 'Métrica: ' + goal.metric;
+      const current = document.createElement('p');
+      current.textContent = 'Atual: ' + String(goal.currentValue ?? 'Não verificado');
+      const target = document.createElement('p');
+      target.textContent = 'Alvo: ' + String(goal.target ?? 'Pendente de definição/aprovação');
+      const period = document.createElement('p');
+      period.textContent = 'Período: ' + String(goal.period ?? 'Pendente');
+      const ownership = document.createElement('p');
+      ownership.textContent = 'Responsável: ' + goal.owner + ' · agente de apoio: ' + goal.agent;
+      const evidence = document.createElement('p');
+      evidence.className = 'goal-evidence';
+      evidence.textContent = 'Fonte: ' + goal.source + ' · ' + goal.evidence;
+      const next = document.createElement('p');
+      next.className = 'goal-next';
+      next.textContent = 'Próxima ação: ' + goal.nextAction;
+      card.append(title, state, metric, current, target, period, ownership, evidence, next);
+      fragment.append(card);
+    }
+    grid.replaceChildren(fragment);
+    summary.textContent = payload.total + ' metas rastreáveis · ' + payload.pendingOwnerDefinition + ' aguardam definição do proprietário · ' + payload.pendingDataVerification + ' aguardam medição';
+  } catch {
+    grid.replaceChildren(Object.assign(document.createElement('p'), { className: 'task-empty', textContent: 'Metas indisponíveis. Nenhum alvo foi presumido.' }));
+    summary.textContent = 'Não foi possível verificar o registro de metas.';
+  }
+}
+
+async function loadLearningGovernance() {
+  const summary = document.querySelector('#learning-summary');
+  const grid = document.querySelector('#learning-grid');
+  const badge = document.querySelector('#learning-state');
+  if (!summary || !grid || !badge) return;
+  try {
+    const response = await fetch('/api/learning', { credentials: 'same-origin', cache: 'no-store', headers: { accept: 'application/json' } });
+    if (!response.ok) throw new Error('learning_unavailable');
+    const payload = await response.json();
+    if (payload.protocol !== 'WLF-LEARNING-GOVERNANCE/1' || payload.mode !== 'proposal_only'
+      || !Array.isArray(payload.lessons) || !Array.isArray(payload.requiredEvalIds)
+      || payload.modelTraining !== false || payload.modelCalls !== 0 || payload.paidSpendUsd !== 0
+      || payload.automaticApproval !== false || payload.automaticApplication !== false
+      || payload.agentSelfApproval !== false || payload.runtimeChangesApplied !== false) throw new Error('learning_payload_invalid');
+    badge.textContent = 'PROPOSTAS · SEM APLICAÇÃO';
+    summary.textContent = 'Estado: ' + payload.state + '. ' + payload.lessonCount + ' lições versionadas e ' + payload.evalFixtureCount + ' evals sintéticas. Persistência: ' + payload.proposalQueue + '.';
+    const items = [
+      ['Modelo', 'Não treinado · 0 chamadas'],
+      ['Custo pago', 'R$ 0 · nenhuma inferência'],
+      ['Aprovação automática', 'Bloqueada'],
+      ['Aplicação automática', 'Bloqueada'],
+      ['Autoaprovação por agente', 'Bloqueada'],
+      ['Mudança de runtime', 'Nenhuma aplicada'],
+    ];
+    const fragment = document.createDocumentFragment();
+    for (const [label, value] of items) {
+      const card = document.createElement('article');
+      card.className = 'learning-card';
+      const heading = document.createElement('strong');
+      heading.textContent = label;
+      const detail = document.createElement('span');
+      detail.textContent = value;
+      card.append(heading, detail);
+      fragment.append(card);
+    }
+    grid.replaceChildren(fragment);
+  } catch {
+    badge.textContent = 'NÃO VERIFICADO';
+    summary.textContent = 'Política de aprendizado indisponível. Nenhuma mudança será aplicada.';
+    grid.replaceChildren();
+  }
+}
+
 function setupSyntheticDemo(){
   const button=document.querySelector('#demo-run');
   const status=document.querySelector('#demo-status');
@@ -1072,3 +1166,5 @@ setupNeuraleseQueue();
 loadSession();
 loadHealth();
 loadAgents();
+loadGoals();
+loadLearningGovernance();
