@@ -114,7 +114,8 @@ export function createModelRouter({ policy: policyInput = {}, providers = [], bu
     if (candidates.length === 0) {
       metrics.fallbacks += 1;
       const reason = !policy.enabled ? 'router_disabled'
-        : !budgetStore || typeof budgetStore.reserve !== 'function' ? 'budget_store_unavailable'
+        : providers.length === 0 ? 'no_authorized_provider'
+          : !budgetStore || typeof budgetStore.reserve !== 'function' ? 'budget_store_unavailable'
           : policy.maxDailyTokens === 0 || dailyTokensUsed + estimateInputTokens(request) + request.parameters.maxOutputTokens > policy.maxDailyTokens
             ? 'daily_budget_exhausted' : 'no_authorized_provider';
       return Object.freeze({ status: 'fallback', reason, fallback: Object.freeze({ kind: 'local_public_sources', message: FALLBACK_MESSAGE }) });
