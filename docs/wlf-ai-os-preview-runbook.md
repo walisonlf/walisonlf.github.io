@@ -1,10 +1,10 @@
 # WLF AI OS — runbook de ativação do preview protegido
 
-**Estado:** procedimento preparado. Até a aprovação e execução separadas das etapas remotas abaixo, nenhum deploy do Admin Worker, política Cloudflare Access ou secret foi configurado.
+**Estado atualizado em 27/12/2026:** Walison confirmou manualmente o plano Cloudflare Free (sem trial/upgrade), Cloudflare Access restrito somente ao Walison inclusive nos previews, e D1 `wlf-ai-os-preview` vinculado somente ao Worker administrativo de preview. O workflow GitHub Actions #52023611614 concluiu com sucesso a conferência de 0001–0018 antes da aplicação e de 0001–0019 depois. Essas evidências não substituem a leitura autenticada do estado do Worker/Access/secret nem provam que o preview já esteja executando o SHA atual da main.
 
 ## Objetivo e escopo
 
-Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` aponta exclusivamente para o D1 de preview `wlf-ai-os-preview`; as migrations 0001–0018 foram aplicadas no D1 de preview (18/18, conforme confirmação operacional do proprietário). Isso não autoriza uso de dados reais nem ações externas.
+Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` foi confirmado pelo proprietário como apontando exclusivamente para o D1 de preview `wlf-ai-os-preview`. O workflow #52023611614 confirmou as migrations 0001–0018 aplicadas antes da operação, aplicou 0019 e validou 0001–0019 depois (`guard_before_ok` e `guard_after_ok`). Isso não autoriza uso de dados reais nem ações externas.
 
 O preview não pode:
 - alterar o site Astro/GitHub Pages;
@@ -27,7 +27,7 @@ O runtime:
 - o MCP permanece desligado pelos kill switches do preview; não executar submissão ou listagem persistida nesta etapa, mesmo com D1 conectado;
 - não inicia agentes, não executa tarefas e não habilita ações externas.
 
-A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova que um Worker remoto, uma política Access ou um secret existam ou estejam configurados. O preflight `wlf-ai-os:preview:preflight` complementa o dry-run com verificações estáticas explícitas da identidade do Worker, autenticação antes do roteamento, allowlist Host/Origin, catálogo MCP e ausência de ferramentas de aprovação/execução. Seu resultado `ready_for_manual_access_setup` significa apenas que o código está pronto para a etapa manual; Access, secrets, hostname e D1 continuam não verificados remotamente.
+A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova o SHA atualmente publicado no Worker preview, o valor do secret de kill switch ou a leitura autenticada do Access. O preflight `wlf-ai-os:preview:preflight` verifica somente os contratos estáticos; seu resultado `static_checks_passed_remote_state_unverified` significa que os checks de código passaram, não que a infraestrutura remota foi consultada. O estado de Access/D1 informado pelo proprietário e a execução do workflow de migration são evidências separadas.
 
 
 ## Piloto visual sintético — Radar (R0, simulação somente leitura)
@@ -210,3 +210,15 @@ O módulo de mapeamento não cria handlers, não ativa agentes e não contorna o
 A interface privada recebeu navegação para pular ao conteúdo, foco de teclado visível, respeito a `prefers-reduced-motion` e botão do piloto com largura total e altura mínima de 48 px em telas de até 560 px. O estilo existente foi preservado.
 
 A auditoria estática também confirmou que a Central é servida pelo Worker autenticado antes de qualquer rota; o site público não contém rota para a interface administrativa. O CI verifica a fronteira de arquivos, mas Access efetivo e o hostname remoto continuam evidências operacionais fornecidas pelo proprietário/Cloudflare, não inferíveis do repositório.
+
+
+## Estado atual e fechamento de pendências — 27/12/2026
+
+- A parte manual já concluída pelo proprietário é o plano Free, Access somente Walison (inclusive previews) e binding do D1 existente somente ao Worker administrativo de preview. Não alterar DNS, domínio, rotas ou Workers de produção.
+- A migration 0019 foi aplicada pelo workflow GitHub Actions #52023611614. Os logs registram `guard_before_ok`, aplicação de migration e `guard_after_ok`; o guard anterior exigiu 0001–0018 aplicadas e 0019 pendente, e o posterior exigiu 0001–0019 aplicadas.
+- A PR #410 atualizou o Worker com os endpoints privados `GET /api/goals` e `GET /api/learning`. O endpoint de aprendizado executa seis evals sintéticas determinísticas sem modelo, ferramenta ou rede. Esses endpoints só estarão visíveis no painel depois que o Worker de preview receber o build da main.
+- O GitHub Pages foi publicado em #52030401352 e o smoke público #52030546037 passou. Isso não publica o Worker de preview.
+- O preflight local agora retorna `static_checks_passed_remote_state_unverified`; ele não consulta Cloudflare e não afirma que o Worker foi atualizado.
+- O estado remoto do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não foi verificado nesta sessão. Como as flags de capacidade no TOML estão declaradas `true`, **não publique uma nova versão do Worker até confirmar que esse Secret está ausente ou com valor `true`**. O valor `false` permitiria a execução cron; não o configure.
+- Antes de considerar o painel atualizado, em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, confira se o último deployment corresponde ao SHA `e28a6587b7991e2dbf22dcf5d8b63351b596a704`. Se não corresponder, confira o Deploy command `npm run wlf-ai-os:preview:deploy:build`, a variável de build `WLF_PREVIEW_D1_DATABASE_ID` (sem copiar o valor para Git ou logs) e o Secret do kill switch. Só então faça o deploy do Worker administrativo de preview. Nunca use o TOML base diretamente nem publique o Worker fiscal.
+- Após o deploy, entre com a sessão Access do Walison e valide `GET /api/health`, `GET /api/goals` e `GET /api/learning`. O último deve retornar 6/6 evals aprovadas, zero chamadas de modelo, zero ferramentas e zero requisições externas. Não ative rotinas, MCP, nonce, executor ou handlers sensíveis.
