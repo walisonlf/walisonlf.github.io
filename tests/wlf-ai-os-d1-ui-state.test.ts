@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
+import { ADMIN_UI } from '../wlf-ai-os/ui.mjs';
 import test from 'node:test';
 
 const html = await readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8');
@@ -42,6 +43,8 @@ test('connected D1 state is based on the current read-only audited runtime probe
 test('the UI never renders the obsolete waiting-for-D1 message as its initial state', () => {
   assert.doesNotMatch(html, /Aguardando conexão com D1/i);
   assert.doesNotMatch(js, /Aguardando conexão com D1/i);
+  assert.doesNotMatch(ADMIN_UI['/'].body, /Aguardando conexão com D1/i);
+  assert.doesNotMatch(ADMIN_UI['/app.js'].body, /Aguardando conexão com D1/i);
   assert.match(html, /Verificando conexão e integridade do D1 de preview/);
   assert.match(html, /Verificando D1 e histórico auditado/);
   assert.match(html, /Verificando a integridade do D1 e do histórico/);
