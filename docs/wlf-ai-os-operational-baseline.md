@@ -1,6 +1,6 @@
 # WLF AI OS — baseline operacional e gates de continuidade
 
-**Data de referência:** 26/12/2026  
+**Data de referência:** 26/12/2026 · atualização após PR #406 e migrations preview 0019  
 **Escopo:** Central de Operações / Worker administrativo e sua separação do site público.
 
 Este documento registra o estado operacional confirmado pelo proprietário e define o que pode avançar sem ampliar privilégios, custos ou superfície pública. Em caso de divergência, este baseline prevalece sobre instruções históricas de primeiro deploy nos runbooks anteriores. Ele não substitui evidências técnicas do GitHub nem afirma acesso independente ao painel da Cloudflare.
@@ -14,7 +14,7 @@ O proprietário informou, estando autenticado na Central de Operações, que:
 - o painel publicado é a **Central de Operações**;
 - a sessão é de proprietário;
 - existem nove agentes registrados;
-- fila e D1 ainda não estão conectados;
+- fila não está conectada; o D1 `wlf-ai-os-preview` foi provisionado pelo proprietário e a execução do workflow remoto de migration 0019 concluiu com sucesso (Actions #52023611614); a leitura autenticada do painel ainda é necessária para confirmar integridade atual;
 - ações externas estão desativadas;
 - a política Cloudflare Access permite somente o proprietário e não contém bypass;
 - acesso anônimo e tentativa de forjar identidade por header foram bloqueados.
@@ -37,8 +37,8 @@ Esses itens são uma confirmação operacional fornecida pelo proprietário. Nã
 1. **Sem DNS novo:** não criar subdomínio, rota, Custom Domain, trocar nameservers ou alterar a zona DNS nesta fase.
 2. **Sem painel público:** não inserir URL, iframe, bundle, link de navegação ou chamada de API administrativa no site Astro/GitHub Pages.
 3. **Sem credenciais no cliente:** nenhum secret, e-mail de proprietário, token Access ou credencial pode entrar em `PUBLIC_*`, HTML, JavaScript, CSS, source map, artifact ou log.
-4. **Sem D1 remoto:** não provisionar banco, binding, migração remota, fila ou persistência nesta fase.
-5. **Sem execução:** não ativar agentes, agendamentos, leases, workers de execução ou processamento automático.
+4. **D1 isolado:** o único D1 permitido é `wlf-ai-os-preview`, vinculado somente ao Worker administrativo de preview; não adicionar binding a produção, não criar Queue e não versionar Database ID ou secrets.
+5. **Execução limitada:** agentes e executor R2/R3 permanecem desativados; rotinas preview R0/R1 só podem executar se flags de capacidade e kill switch permitirem, após verificação do painel; nenhum efeito externo é permitido.
 6. **Sem ações externas:** não habilitar publicação, envio de mensagens, pagamentos, emissão de documentos, operações fiscais, integrações de terceiros ou ferramentas de escrita.
 7. **Custo zero:** usar somente ferramentas e limites gratuitos já disponíveis. Não habilitar planos, créditos, serviços pagos ou cobrança por uso.
 8. **Falha fechada:** ausência de identidade, configuração ou dependência deve negar a operação, não criar um modo permissivo.
@@ -111,3 +111,17 @@ A intervenção do proprietário/Muse será necessária somente se uma fase futu
 - `docs/wlf-site-integration-architecture.md`: arquitetura de separação entre site público e plano de controle privado.
 
 **Resultado pretendido:** Central de Operações privada e utilizável pelo proprietário, com os agentes registrados, mas sem persistência operacional, execução ou efeitos externos; site público independente e sem exposição do painel administrativo.
+
+
+## 5. Atualização de evidências — 26/12/2026
+
+Esta seção substitui qualquer afirmação histórica incompatível acima:
+
+- Main auditada nesta fase: `cfb4ec1932b1d21a8d19eb7ce5cb77f49807a5d9`.
+- Não havia PR aberta no momento da auditoria.
+- A execução GitHub Actions `#52023611614` do workflow `WLF AI OS preview migration 0019` terminou com sucesso. O resultado prova que o workflow concluiu, mas não substitui leitura autenticada do Worker/D1.
+- O workflow anterior continha Database ID literal; a correção remove esse identificador do código versionado e resolve o UUID em tempo de execução pela API D1, filtrando pelo nome exato e exigindo um único resultado.
+- O painel pode registrar tarefas e decisões humanas no preview quando o D1 estiver íntegro. A decisão humana não executa tarefas. Nonce de executor R2/R3, handlers sensíveis, MCP e efeitos externos continuam OFF.
+- O catálogo de metas e o fluxo de aprendizado são expostos por endpoints privados somente leitura. A fila persistente de propostas ainda não está conectada.
+- As rotinas R0/R1 têm cron configurado no TOML de preview, mas só executam com kill switch configurado para OFF; ausência do secret mantém a execução pausada. A sessão atual não verificou esse secret nem observou execução cron real.
+- GitHub Pages é publicado em workflow separado; não há rota, DNS ou navegação pública para a Central administrativa.
