@@ -419,9 +419,14 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
     'loadSession', 'loadHealth', 'loadAgents',
   ]) {
     const calls = initializer === 'loadHealth'
-      ? js.match(/^loadHealth\\(\\);$/gm) ?? []
+      ? js.split('\\n').filter((line) => line.trim() === 'loadHealth();')
       : js.match(new RegExp('\\b' + initializer + '\\(\\);', 'g')) ?? [];
-    assert.equal(calls.length, 1, initializer + ' must be initialized exactly once');
+    assert.equal(calls.length, 1, initializer + ' must have exactly one initial invocation');
+  }
+  assert.match(js, /setInterval\\(\\(\\) => \\{ if \\(document\\.visibilityState === 'visible'\\) loadHealth\\(\\); \\}, 60_000\\)/);
+  assert.match(js, /visibilitychange.*loadHealth\\(\\);/s);
+});
+
   }
 });
 
