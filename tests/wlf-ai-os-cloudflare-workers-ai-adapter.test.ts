@@ -29,7 +29,6 @@ function configured(overrides = {}) {
     providerAuthorized: true,
     killSwitch: 'OFF',
     freePlanConfirmed: true,
-    reserveBudget: async () => true,
     recordSuccess: async () => true,
     now: () => 1_798_000_000_000,
     ...overrides,
@@ -41,9 +40,9 @@ test('Workers AI configuration fails closed unless the free-plan, kill switch an
   assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, routerEnabled: false, providerAuthorized: true, killSwitch: 'OFF', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: true }).state, 'router_disabled');
   assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, routerEnabled: true, providerAuthorized: false, killSwitch: 'OFF', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: true }).state, 'provider_not_authorized');
   assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, routerEnabled: true, providerAuthorized: true, killSwitch: 'ON', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: true }).state, 'kill_switch_on');
-  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, killSwitch: 'OFF', freePlanConfirmed: false, ai: { run() {} }, budgetStoreAvailable: true }).state, 'free_plan_unconfirmed');
-  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, killSwitch: 'OFF', freePlanConfirmed: true, ai: null, budgetStoreAvailable: true }).state, 'binding_missing');
-  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, killSwitch: 'OFF', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: false }).state, 'budget_store_unavailable');
+  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, routerEnabled: true, providerAuthorized: true, killSwitch: 'OFF', freePlanConfirmed: false, ai: { run() {} }, budgetStoreAvailable: true }).state, 'free_plan_unconfirmed');
+  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, routerEnabled: true, providerAuthorized: true, killSwitch: 'OFF', freePlanConfirmed: true, ai: null, budgetStoreAvailable: true }).state, 'binding_missing');
+  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, routerEnabled: true, providerAuthorized: true, killSwitch: 'OFF', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: false }).state, 'budget_store_unavailable');
 });
 
 test('adapter never calls Workers AI while disabled or while the kill switch is on', async () => {
@@ -61,9 +60,8 @@ test('adapter never calls Workers AI while disabled or while the kill switch is 
   assert.equal(calls, 0);
 });
 
-test('adapter reserves the conservative daily budget before one real provider call and returns normalized evidence', async () => {
+test('adapter returns normalized evidence after one real provider call', async () => {
   let calls = 0;
-  let reserved = 0;
   let recorded = null;
   const adapter = configured({
     ai: { run: async (model, input) => {
@@ -76,7 +74,6 @@ test('adapter reserves the conservative daily budget before one real provider ca
   });
   const result = await invokeModelProvider(adapter, request);
   assert.equal(calls, 1);
-  assert.equal(reserved, 0);
   assert.equal(recorded.providerId, 'cloudflare-workers-ai');
   assert.equal(recorded.modelId, CLOUDFLARE_WORKERS_AI_MODEL);
   assert.equal(recorded.at, 1_798_000_000_000);
