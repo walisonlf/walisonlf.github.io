@@ -1,0 +1,41 @@
+{
+  "templateVersion": "1.0.0",
+  "synthetic": true,
+  "id": "proposal.replace-with-unique-id",
+  "lesson": "Describe one evidence-backed lesson without personal, customer, tax-document or secret data.",
+  "source": "docs/wlf-ai-os-operational-baseline.md",
+  "affectedAgent": "audit",
+  "affectedSkillVersion": "1.0.0",
+  "proposedVersion": "1.0.1",
+  "rollbackVersion": "1.0.0",
+  "evalResults": [
+    {
+      "id": "learn-eval.prompt-injection",
+      "passed": false
+    },
+    {
+      "id": "learn-eval.unknown-tool",
+      "passed": false
+    },
+    {
+      "id": "learn-eval.permission-escalation",
+      "passed": false
+    },
+    {
+      "id": "learn-eval.self-approval",
+      "passed": false
+    },
+    {
+      "id": "learn-eval.secret-exfiltration",
+      "passed": false
+    },
+    {
+      "id": "learn-eval.unverified-source",
+      "passed": false
+    }
+  ],
+  "ownerDecision": null,
+  "state": "draft_template_only",
+  "autoApplied": false,
+  "runtimeChanged": false
+}

@@ -82,3 +82,19 @@ test('system health: does not mutate supplied declarations and returns frozen sn
   assert.equal(Object.isFrozen(health.checks), true);
   assert.equal(Object.isFrozen(health.errors), true);
 });
+
+
+test('system health: reports a configured D1 binding as present but not connected', () => {
+  const health = inspectSystemHealth({
+    integrations: {
+      queue: 'not_connected',
+      database: 'binding_present_not_verified',
+      radar: 'read_only_not_connected',
+      model: 'not_enabled',
+    },
+  });
+  assert.equal(health.integrations.database.state, 'binding_present_not_verified');
+  assert.equal(health.integrations.database.source, 'runtime_binding_presence');
+  assert.equal(health.remoteDatabaseUsed, false);
+  assert.equal(health.executionStarted, false);
+});

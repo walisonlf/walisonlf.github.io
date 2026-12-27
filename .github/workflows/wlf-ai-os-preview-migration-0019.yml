@@ -38,15 +38,25 @@ jobs:
           test -n "${CLOUDFLARE_ACCOUNT_ID:-}"
           test "$(ls migrations/00*.sql | wc -l)" -eq 19
           ls migrations/0019_*.sql
-          cat > wrangler.tmp-wlf-ai-os-preview.toml <<'EOF'
+          DATABASE_ID="$(curl --fail --silent --show-error \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            --header "Content-Type: application/json" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/d1/database?per_page=100" \
+            | jq -er '[.result[] | select(.name == "wlf-ai-os-preview")] | if length == 1 then .[0].uuid else error("preview_database_not_unique") end')"
+          if [[ ! "$DATABASE_ID" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+            echo "preview_database_id_invalid" >&2
+            exit 1
+          fi
+          cat > wrangler.tmp-wlf-ai-os-preview.toml <<EOF
           name = "wlf-ai-os-admin-preview"
           compatibility_date = "2026-12-25"
           [[d1_databases]]
           binding = "DB"
           database_name = "wlf-ai-os-preview"
-          database_id = "76d597b4-94e3-4456-8fda-c990fdb4a173"
+          database_id = "$DATABASE_ID"
           migrations_dir = "migrations"
           EOF
+          unset DATABASE_ID
       - name: Confirmar 0001-0018 aplicadas e 0019 pendente
         shell: bash
         run: |

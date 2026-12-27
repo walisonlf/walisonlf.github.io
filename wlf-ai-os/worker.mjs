@@ -11,6 +11,8 @@ import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
 import { handleWlfMcpRequest } from './mcp-server.mjs';
 import { runSyntheticRadarDemo } from './synthetic-radar-demo.mjs';
 import { inspectPreviewD1 } from './preview-d1-diagnostics.mjs';
+import { inspectWlfGoals } from './goals-registry.mjs';
+import { inspectLearningGovernance, runLearningEvals } from './learning-governance.mjs';
 import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
 
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
@@ -224,6 +226,20 @@ export default {
       });
     }
 
+    if (url.pathname === '/api/goals' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const body = inspectWlfGoals();
+      return request.method === 'HEAD'
+        ? secureResponse(null, 200, 'application/json; charset=utf-8')
+        : jsonResponse(body);
+    }
+
+    if (url.pathname === '/api/learning' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const body = { ...inspectLearningGovernance(), evaluation: await runLearningEvals() };
+      return request.method === 'HEAD'
+        ? secureResponse(null, 200, 'application/json; charset=utf-8')
+        : jsonResponse(body);
+    }
+
     if (url.pathname === '/api/routines' && (request.method === 'GET' || request.method === 'HEAD')) {
       if (!env?.DB) return jsonResponse({ status: 'unavailable', valid: false, reason: 'preview_d1_binding_missing', records: [] }, 503);
       const ledger = await inspectPreviewRoutineLedger(env.DB);
@@ -257,7 +273,15 @@ export default {
           canApprove: AGENT_REGISTRY.some((agent) => agent.mayApprove),
         },
         externalActionsEnabled: false,
-        diagnostics: inspectSystemHealth({ workerRequestObserved: true }),
+        diagnostics: inspectSystemHealth({
+          workerRequestObserved: true,
+          integrations: {
+            queue: 'not_connected',
+            database: env?.DB ? 'binding_present_not_verified' : 'not_provisioned',
+            radar: 'read_only_not_connected',
+            model: 'not_enabled',
+          },
+        }),
         runtime: {
           database: previewD1,
           internalRoutines: inspectRoutineExecutionConfig(env),

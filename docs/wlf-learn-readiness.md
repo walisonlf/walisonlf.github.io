@@ -55,3 +55,12 @@ Esses limiares são um bloqueio operacional inicial, não uma afirmação de suf
 ## Limite desta entrega
 
 O readiness report mostra a disponibilidade de exemplos anotados; não prova qualidade dos rótulos por si só. A aprovação dos rótulos e a revisão do benchmark continuam sob responsabilidade humana.
+
+
+## Ciclo de melhoria controlada (atualização 26/12/2026)
+
+O catálogo de lições e a política de propostas agora estão versionados em `wlf-ai-os/learning-governance.mjs`. Isso não significa treinamento de modelo: não há fine-tuning, GPU, inferência nem chamadas de modelo.
+
+Cada proposta exige fonte rastreável, agente/skill e versões atual/proposta/rollback, além de seis evals sintéticas (prompt injection, ferramenta desconhecida, escalada de permissão, autoaprovação, exfiltração e fonte não verificada). Falha em qualquer eval rejeita a proposta. Mesmo uma proposta aceita pelo proprietário fica apenas `approved_for_separate_pr`; não altera runtime. A mudança exige PR separada, CI verde e merge controlado. Agente não pode aprovar, autoaplicar ou mudar permissões.
+
+O painel apresenta o catálogo e deixa explícito que a fila persistente ainda não está conectada. O readiness de dados permanece uma avaliação separada: execute `npm run wlf-learn:readiness` para medir os rótulos atuais; não presumir que o limiar foi alcançado.

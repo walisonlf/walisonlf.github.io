@@ -1,6 +1,6 @@
 # WLF AI OS — protocolo WLF-NX inspirado em Neuralese
 
-**Estado:** núcleo WLF-NX, política, roteamento, auditoria, fila D1 e casca do painel administrativo incorporados à `main` pelo PR #315 (mesclado em 25/12/2026; merge commit `08d8170d806f32e4627faed1c54580120b2b1821`). A CI do head do PR (`842caf96612ebb7964955af3bee18f06a042079a`) passou na execução [#51808755292](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51808755292). O fluxo separado [#51809081903](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51809081903) publicou o Worker do Assistente Fiscal via `wrangler.toml`; não publicou o Admin Worker nem usou `wrangler.wlf-ai-os.preview.toml`. O preview administrativo permanece sem deploy e sem Access configurado; não há D1 remoto conectado, executor de tarefas ou agente em execução.
+**Estado atualizado:** o núcleo WLF-NX, catálogo de nove agentes, políticas, painel privado, skills, runtime sintético, rotinas R0/R1 e adaptadores D1 estão versionados. O D1 `wlf-ai-os-preview` foi provisionado pelo proprietário; o workflow de migration 0019 concluiu com sucesso em 26/12/2026 (Actions #52023611614). Isso não prova por si só a inspeção autenticada do Worker, a execução das rotinas ou a ligação de fila. Agentes e handlers sensíveis permanecem desativados; nonce R2/R3 não roteado; MCP OFF; nenhuma execução externa autorizada. O Worker fiscal de produção não foi alterado nesta fase.
 
 ## 1. O que significa “inspirado em Neuralese” aqui
 

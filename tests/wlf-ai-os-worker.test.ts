@@ -173,8 +173,8 @@ testCase('admin worker fails closed when owner configuration is missing or Acces
 testCase('admin UI has no destructive controls or browser-side credentials', async () => {
   const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
   assert.match(ADMIN_UI['/'].body, /noindex, nofollow, noarchive/);
-  assert.match(ADMIN_UI['/'].body, /Nenhuma tarefa real, aprovação, publicação/i);
-  assert.match(ADMIN_UI['/'].body, /Sem dados de clientes nesta versão/);
+  assert.match(ADMIN_UI['/'].body, /Aprovar uma tarefa não a executa/i);
+  assert.match(ADMIN_UI['/'].body, /Não insira dados pessoais, documentos fiscais ou credenciais/);
   assert.doesNotMatch(ADMIN_UI['/app.js'].body, /localStorage|sessionStorage|document\.cookie/i);
 });
 

@@ -26,6 +26,8 @@ test('administrative UI registers each initializer exactly once', async () => {
     'setupExecutiveSnapshot',
     'loadSession',
     'loadAgents',
+    'loadGoals',
+    'loadLearningGovernance',
   ];
 
   for (const name of initializers) {
@@ -50,4 +52,21 @@ test('administrative console has keyboard skip navigation and visible focus affo
 test('synthetic pilot primary action is thumb-friendly on narrow mobile screens', async () => {
   const css = await readFile(new URL('../wlf-ai-os/admin/app.css', import.meta.url), 'utf8');
   assert.match(css, /@media \(max-width:\s*560px\)[\s\S]*#demo-run\s*\{[^}]*width:\s*100%[^}]*min-height:\s*48px/);
+});
+
+
+test('administrative console distinguishes goals and learning proposals from active automation', async () => {
+  const [html, js] = await Promise.all([
+    readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /Metas com evidências/);
+  assert.match(html, /Aprendizado dos agentes/);
+  assert.match(html, /execução sensível R2\/R3, MCP e efeitos externos permanecem desativados intencionalmente/);
+  assert.match(html, /Revisão humana no preview · executor R2\/R3 desativado/);
+  assert.match(js, /versionada por PR/);
+  assert.match(js, /proposalQueue/);
+  assert.match(js, /runtimeChangesApplied !== false/);
+  assert.doesNotMatch(html, /Backend ainda não conectado/);
+  assert.doesNotMatch(html, /Sem dados de clientes nesta versão/);
 });

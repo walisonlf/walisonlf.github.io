@@ -38,13 +38,18 @@ O executor só inicia quando as duas flags de capacidade estão `true` e o Secre
 2. Abra **Workers & Pages** → **wlf-ai-os-admin-preview** → **Settings** → **Variables and Secrets**.
 3. Confirme que o D1 binding `DB` aponta para `wlf-ai-os-preview` e que Cloudflare Access continua protegendo o Worker.
 4. No GitHub, abra **Actions** → **WLF AI OS preview migration 0019** → **Run workflow**. Selecione somente `wlf-ai-os-preview`. O workflow valida que 0001–0018 estão aplicadas e que 0019 é a única pendente antes de aplicar; depois confirma 19/19 e as duas tabelas. Ele usa o token Cloudflare já cadastrado (`TMP_CF_D1_TOKEN`) e não publica o Worker.
-5. Volte ao Worker → **Settings** → **Variables and Secrets** → **Add** → **Secret**. Crie `WLF_AI_OS_ROUTINES_KILL_SWITCH` com valor `false`. Mantenha `WLF_AI_OS_ROUTINES_ENABLED=true` e `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED=true`. Não grave esse segredo no repositório.
-6. Salve e faça o deploy da nova configuração, se o painel solicitar.
-7. Com a sessão Cloudflare Access do proprietário, abra `https://wlf-ai-os-admin-preview.<seu-subdominio>.workers.dev/api/health` e confirme `runtime.internalRoutines.enabled=true` e `killSwitch="OFF"`.
-8. Consulte `/api/routines` para verificar `ledger.valid=true`, a cadeia de hashes e os registros R0/R1. A primeira execução ocorre no próximo disparo horário do cron.
+5. **Não configure o kill switch para OFF nesta fase.** O secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` ausente ou `true` mantém a rotina pausada. A ativação exige decisão explícita do proprietário após revisar custo/quota Free, D1 remoto, dados agregados acessíveis e resultados do smoke. Não grave esse segredo no repositório.
+6. Enquanto o kill switch permanecer ON/não configurado, não espere execução cron; isso é o estado seguro intencional.
+7. Com a sessão Cloudflare Access do proprietário, abra o endpoint `/api/health` do preview e confirme `runtime.internalRoutines.enabled=false` e `killSwitch` como `ON` ou `UNCONFIGURED`.
+8. Consulte `/api/routines` apenas para leitura da configuração/ledger. Não declare execução R0/R1 real sem registros persistidos com hash e horário verificados.
 
 **Desligamento imediato:** no mesmo painel, edite o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` para `true` e salve/publica a nova versão. Não altere as flags de nonce, MCP, handlers sensíveis ou executor R2/R3.
 
 ## Verificações
 
 A CI de PR deve validar `npm run verify`, preflight do preview, migrations D1 locais, runtime D1 local, o teste de kill switch e a imutabilidade do ledger. CI local não comprova migration remota nem execução cron real; isso só é confirmado no D1 e no Worker autenticado.
+
+
+## Estado seguro atual — 26/12/2026
+
+As rotinas são código publicado/implementado e testado localmente, mas a execução remota não é declarada ativa. O TOML contém flags de capacidade, enquanto o Secret kill switch permanece fora do repositório. Sem confirmação autenticada do seu valor e sem observação do ledger, o painel deve exibir execução não verificada/pausada. A orientação deste runbook não autoriza ativação por si só.
