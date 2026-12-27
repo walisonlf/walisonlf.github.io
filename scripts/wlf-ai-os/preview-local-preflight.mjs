@@ -14,7 +14,7 @@ const EXPECTED_MIGRATIONS = Object.freeze([
   '0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql',
   '0015_wlf_ai_os_registry_mutation_idempotency.sql','0016_wlf_ai_os_owner_principal_attestations.sql',
   '0017_wlf_ai_os_durable_executor_reservations.sql','0018_wlf_ai_os_executor_approval_events.sql',
-  '0019_wlf_ai_os_internal_routine_ledger.sql','0020_wlf_ai_os_owner_goals_learning.sql','0021_wlf_ai_os_goal_evidence_source_enum.sql',
+  '0019_wlf_ai_os_internal_routine_ledger.sql','0020_wlf_ai_os_owner_goals_learning.sql','0021_wlf_ai_os_goal_evidence_source_enum.sql','0022_wlf_ai_os_agent_cycle_ledger.sql',
 ]);
 const OFF_FLAGS = Object.freeze([
   'WLF_SYNTHETIC_DEMO_ENABLED','WLF_AI_OS_MCP_ENABLED','WLF_AI_OS_MCP_SUBMIT_ENABLED',
@@ -66,10 +66,10 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
   add('no_queue_binding', !/^\s*\[\[queues\.(?:producers|consumers)\]\]/m.test(source), 'Nenhuma Cloudflare Queue criada ou vinculada.');
   add('no_other_remote_bindings', !/^\s*\[(?:\[(?:r2_buckets|kv_namespaces|services|durable_objects\.bindings)\])\]|^\s*\[ai\]/m.test(source),
     'Nenhum binding remoto adicional além do D1 preview.');
-  add('migrations_0001_0021', migrationFiles.length === EXPECTED_MIGRATIONS.length
+  add('migrations_0001_0022', migrationFiles.length === EXPECTED_MIGRATIONS.length
     && EXPECTED_MIGRATIONS.every((name, index) => migrationFiles[index] === name)
     && migrationSet.size === EXPECTED_MIGRATIONS.length,
-  'Conjunto local de migrations corresponde exatamente a 0001–0021, em ordem.');
+  'Conjunto local de migrations corresponde exatamente a 0001–0022, em ordem.');
 
   return Object.freeze({
     protocol: 'WLF-PREVIEW-LOCAL-PREFLIGHT/3',

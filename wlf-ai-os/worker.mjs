@@ -14,6 +14,7 @@ import { inspectPreviewD1 } from './preview-d1-diagnostics.mjs';
 import { inspectWlfGoals } from './goals-registry.mjs';
 import { inspectLearningGovernance, runLearningEvals } from './learning-governance.mjs';
 import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
+import { inspectAgentCycleLedger, inspectAgentCycleConfig, runPreviewAgentCycles } from './agent-cycle-runtime.mjs';
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
 import { inspectRadarSnapshot } from './radar-snapshot.mjs';
 import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
@@ -317,16 +318,28 @@ export default {
     }
 
     if (url.pathname === '/api/agents') {
+      const cycleLedger = env?.DB ? await inspectAgentCycleLedger(env.DB) : null;
       return jsonResponse({
         agents: AGENT_REGISTRY.map((agent) => ({
           id: agent.id,
           name: agent.name,
           purpose: agent.purpose,
           mayApprove: agent.mayApprove,
-          status: 'registered_not_observed',
+          status: cycleLedger?.valid ? (cycleLedger.records.find((record) => record.agentId === agent.id)?.status ?? 'not_yet_scheduled') : 'registered_not_observed',
+          lastCycle: cycleLedger?.records.find((record) => record.agentId === agent.id) ?? null,
         })),
         diagnostics: inspectAgentGovernance(),
+        cycleConfiguration: inspectAgentCycleConfig(env),
+        cycleLedger,
       });
+    }
+
+    if (url.pathname === '/api/agent-cycles' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const ledger = env?.DB ? await inspectAgentCycleLedger(env.DB) : null;
+      const body = { protocol: 'WLF-AGENT-CYCLES/1', configuration: inspectAgentCycleConfig(env), ledger,
+        registeredAgents: AGENT_REGISTRY.length, executionStarted: false, externalEffects: false };
+      return request.method === 'HEAD' ? secureResponse(null, ledger?.valid ? 200 : 503, 'application/json; charset=utf-8')
+        : jsonResponse(body, ledger?.valid ? 200 : 503);
     }
 
     if (measurementPost && request.method === 'POST') {
@@ -463,10 +476,12 @@ export default {
         }
       }
       let routineLedger;
+      let agentCycleLedger = { state: 'UNAVAILABLE', valid: false, agentCount: AGENT_REGISTRY.length, records: [], reason: 'preview_d1_binding_missing' };
       try {
         routineLedger = env?.DB
           ? await inspectPreviewRoutineLedger(env.DB)
           : { state: 'UNAVAILABLE', valid: false, records: [], reason: 'preview_d1_binding_missing' };
+        agentCycleLedger = env?.DB ? await inspectAgentCycleLedger(env.DB) : agentCycleLedger;
       } catch {
         routineLedger = { state: 'UNAVAILABLE', valid: false, records: [], reason: 'routine_ledger_read_failed' };
       }
@@ -479,10 +494,13 @@ export default {
         agents: {
           registered: AGENT_REGISTRY.map((agent) => ({
             id: agent.id, name: agent.name, mayApprove: agent.mayApprove,
-            executionState: 'not_observed',
+            executionState: agentCycleLedger.valid ? (agentCycleLedger.records.find((record) => record.agentId === agent.id)?.status ?? 'not_yet_scheduled') : 'not_observed',
+            lastCycle: agentCycleLedger.records.find((record) => record.agentId === agent.id) ?? null,
           })),
           count: AGENT_REGISTRY.length,
-          executingObserved: false,
+          cycleConfiguration: inspectAgentCycleConfig(env),
+          cycleLedger: agentCycleLedger,
+          executingObserved: agentCycleLedger.valid && agentCycleLedger.records.length > 0,
           selfApprovalAllowed: false,
         },
         queue: {
@@ -508,7 +526,10 @@ export default {
           externalEffects: false,
         },
         radarSnapshot,
-        radarAgent: { activated: false, executionObserved: false, executionHistoryPersisted: false, externalEffects: false },
+        radarAgent: { activated: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar' && record.status === 'COMPLETED'),
+          executionObserved: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar'),
+          executionHistoryPersisted: agentCycleLedger.valid, lastCycle: agentCycleLedger.records.find((record) => record.agentId === 'radar') ?? null,
+          collectorSnapshot: radarSnapshot, externalEffects: false },
         learning: {
           ...inspectLearningGovernance(),
           proposalQueue: 'd1_owner_review',
@@ -832,6 +853,12 @@ export default {
     ctx.waitUntil((async () => {
       await runPreviewRoutines({ env, db: env?.DB });
       if (!env?.DB) return;
+      try {
+        const [radarSnapshot, d1Integrity, goalSnapshot] = await Promise.all([
+          Promise.resolve(inspectRadarSnapshot()), inspectPreviewD1(env.DB), inspectGovernanceSnapshot(env.DB),
+        ]);
+        await runPreviewAgentCycles({ env, db: env.DB, context: { radarSnapshot, d1Integrity, goalSnapshot } });
+      } catch {}
       try { await generateOwnerLearningProposals(env.DB, env); } catch {}
     })());
   },

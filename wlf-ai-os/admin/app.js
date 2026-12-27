@@ -165,7 +165,7 @@ async function loadHealth() {
     setHealthValue('health-radar', radarSourcesValid
       ? 'Coletor real · snapshot ' + radarSnapshot.successfulSources + '/' + radarSnapshot.activeSources
         + ' fontes · ' + radarSnapshot.uniqueItemsInIndex + ' itens · agente '
-        + (radarAgent?.activated === true ? 'ativado' : 'não ativado') + ' · sem persistência no Worker'
+        + (radarAgent?.executionObserved === true ? 'ciclo interno executado' : 'aguardando ciclo') + ' · sem persistência no Worker'
       : 'Snapshot do coletor não verificado',
       radarSourcesValid ? 'safe' : 'unknown');
 
@@ -301,14 +301,28 @@ async function loadAgents() {
 
       const status = document.createElement('span');
       status.className = 'agent-status';
-      if (agent.status === 'registered_not_observed') {
+      if (agent.status === 'COMPLETED') {
+        status.textContent = 'Ciclo interno concluído';
+      } else if (agent.status === 'WAITING_FOR_EVIDENCE') {
+        status.textContent = 'Aguardando evidência real';
+      } else if (agent.status === 'FAILED') {
+        status.textContent = 'Falha no ciclo · investigar';
+        unknown += 1;
+      } else if (agent.status === 'DUPLICATE') {
+        status.textContent = 'Ciclo já registrado · idempotente';
+      } else if (agent.status === 'not_yet_scheduled') {
+        status.textContent = 'Registrado · aguardando primeiro ciclo';
+      } else if (agent.status === 'registered_not_observed' || agent.status === 'not_observed') {
         status.textContent = 'Registrado · execução não observada';
-      } else if (agent.status === 'running') {
-        status.textContent = 'Em execução';
-        running += 1;
       } else {
         status.textContent = 'Estado não reconhecido';
         unknown += 1;
+      }
+      if (agent.lastCycle?.completedAt) {
+        const lastCycle = document.createElement('small');
+        lastCycle.className = 'agent-last-cycle';
+        lastCycle.textContent = 'Último ciclo: ' + new Date(agent.lastCycle.completedAt).toLocaleString('pt-BR');
+        card.append(lastCycle);
       }
 
       const authority = document.createElement('small');
@@ -331,7 +345,7 @@ async function loadAgents() {
         ? unknown + ' agente(s) com estado não reconhecido. Revise o catálogo antes de interpretar o diagnóstico.'
         : approvalCapable > 0
         ? approvalCapable + ' agente(s) declaram permissão de aprovação; isso exige revisão de governança.'
-        : 'Catálogo informativo. Agentes registrados não estão autorizados a executar tarefas ou aprovar decisões.';
+        : 'Ciclos internos determinísticos registrados no D1. Aguardando evidência significa que não há dado comercial validado para esse agente; nenhuma aprovação ou ação externa é executada.';
 
     if (governance) {
       const numericFields = diagnostics
@@ -788,7 +802,7 @@ function setupExecutiveSnapshot(){
       attention.replaceChildren();
       addAttention('Agentes: '+data.agents.count+' registrados; execução real no Worker '+(data.agents.executingObserved?'observada':'não observada')+'; autoaprovação bloqueada.');
       addAttention('Radar coletor real: snapshot versionado de '+radar.source+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+radar.uniqueItemsInIndex+' itens únicos; última coleta '+timeLabel(radar.lastCompleteCollectionAt)+'. Somente leitura; não é probe ao vivo.');
-      addAttention('Radar agente: '+(data.radarAgent?.activated===true?'ativado':'não ativado')+'; execução '+(data.radarAgent?.executionObserved===true?'observada':'não observada')+'; persistência no Worker '+(data.radarAgent?.executionHistoryPersisted===true?'habilitada':'desligada')+'; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
+      addAttention('Radar agente: '+(data.radarAgent?.executionObserved===true?'ciclo interno executado':'aguardando ciclo')+'; execução '+(data.radarAgent?.executionObserved===true?'observada':'não observada')+'; persistência no Worker '+(data.radarAgent?.executionHistoryPersisted===true?'habilitada':'desligada')+'; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
       addAttention('Demonstração sintética Radar R0: '+(data.pilot.enabled?'disponível':'desativada')+'; fixture isolada, sem coleta real, persistência ou efeitos externos.');
       addAttention('D1/NEURALESE: '+(d1Valid?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'snapshot de tarefas D1 não validado ('+(d1.state||'desconhecido')+'); não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
       addAttention('Rotinas R0/R1: '+(cfg.enabled?'habilitadas por configuração':'pausadas')+'; kill switch '+(cfg.killSwitch||'não verificado')+'; último registro '+(lastRun?lastRun.routineId+' · '+lastRun.status+' · '+timeLabel(lastRun.completedAtMs):'nenhuma execução persistida observada')+'.');
