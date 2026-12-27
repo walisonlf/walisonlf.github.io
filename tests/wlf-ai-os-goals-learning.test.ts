@@ -95,6 +95,6 @@ test('owner acceptance authorizes a separate PR only and does not apply learning
 test('proposal rejects non-synthetic, malformed and duplicate eval inputs', () => {
   assert.throws(() => proposal({ synthetic: false }), /invalid_learning_proposal/);
   const duplicates = LEARNING_EVAL_FIXTURES.map((fixture) => ({ id: fixture.id, passed: true }));
-  duplicates[1] = { ...duplicates[0] };
+  duplicates[1] = { id: LEARNING_EVAL_FIXTURES[0].id, passed: true };
   assert.throws(() => proposal({ evalResults: duplicates }), /invalid_learning_eval_result/);
 });
