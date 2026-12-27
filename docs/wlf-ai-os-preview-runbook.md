@@ -1,6 +1,6 @@
 # WLF AI OS — runbook de ativação do preview protegido
 
-**Estado atualizado em 27/12/2026:** Walison confirmou o plano Cloudflare Free (sem trial/upgrade), Cloudflare Access restrito somente ao Walison inclusive nos previews, e D1 `wlf-ai-os-preview` vinculado somente ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O endpoint `/api/health` revalida o binding atual em modo somente leitura, incluindo ledger de migrations, schema obrigatório e cadeia de auditoria. Essa evidência pontual não substitui monitoramento contínuo nem inspeção independente de Access/secrets, e nem prova que o preview já esteja executando o SHA atual da main.
+**Estado atualizado em 27/12/2026:** Walison confirmou o plano Cloudflare Free (sem trial/upgrade), Cloudflare Access restrito somente ao Walison inclusive nos previews, e D1 `wlf-ai-os-preview` vinculado somente ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O endpoint `/api/health` revalida o binding atual em modo somente leitura, incluindo ledger de migrations, schema obrigatório e cadeia de auditoria. Essas evidências não substituem monitoramento contínuo nem inspeção independente de Access/secrets nem provam que o preview já esteja executando o SHA atual da main.
 
 ## Estado corrente — D1 conectado e auditado (27/12/2026)
 
