@@ -3,6 +3,10 @@
 - **Status:** Implementado para simulação local; nenhum agente real ativado.
 - **Data:** 2026-12-26
 
+## Atualização operacional — 27/12/2026
+
+O registro abaixo documenta a decisão de arquitetura e o estado da implementação na data original; suas afirmações de que o provisionamento remoto não havia ocorrido são históricas. O estado corrente confirmado pelo proprietário é D1 `wlf-ai-os-preview` conectado ao Worker administrativo de Preview, com smoke 21/21 migrations e health/operations/painel OK. A fila Cloudflare Queue física permanece ausente. O valor atual do Secret kill switch e a execução cron não foram verificados nesta auditoria; não inferir execução nem habilitar rotinas por esta ADR.
+
 ## Decisão
 
 Adotar um runtime de skills puramente declarativo e um executor sintético em memória, com escopo local/sandbox. Nenhuma skill é código executável, nenhuma ferramenta é chamada e nenhum modelo é invocado.
