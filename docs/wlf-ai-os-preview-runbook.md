@@ -1,14 +1,14 @@
 # WLF AI OS — runbook de ativação do preview protegido
 
-**Estado atualizado em 27/12/2026:** Walison confirmou plano Cloudflare Free, Access owner-only e D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview, com smoke autenticado anterior em health/operations/painel. O probe atual exige 22 migrations, schema obrigatório e cadeia de auditoria íntegra. O runtime publicado inclui ciclos internos determinísticos e ledger D1; build do Worker comprova publicação de versão, mas não substitui leitura autenticada do ledger nem inspeção do Secret de kill switch.
+**Estado atualizado em 27/12/2026:** Walison confirmou plano Cloudflare Free, Access owner-only e D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview, com smoke autenticado anterior em health/operations/painel. O probe atual exige 23 migrations, schema obrigatório e cadeia de auditoria íntegra. O runtime publicado inclui ciclos internos determinísticos e ledger D1; build do Worker comprova publicação de versão, mas não substitui leitura autenticada do ledger nem inspeção do Secret de kill switch.
 
 ## Estado corrente — D1 conectado e auditado (27/12/2026)
 
-O binding DB do D1 de Preview está configurado. A interface deve refletir `runtime.database.state = connected_audited` somente quando o probe do binding efetivo comprovar todas as 22 migrations, schema obrigatório e auditoria válida; até essa resposta autenticada, o estado remoto pós-0022 permanece não verificado. `not_bound`, `probe_failed`, `migrations_incomplete`, falha de schema ou auditoria inválida continuam estados de falha reais e não podem ser mascarados. Cloudflare Queue continua desconectada; isso não altera o estado do D1. As notas posteriores abaixo que descrevem fases de migração anteriores são históricas e não representam o estado atual.
+O binding DB do D1 de Preview está configurado. A interface deve refletir `runtime.database.state = connected_audited` somente quando o probe do binding efetivo comprovar todas as 23 migrations, schema obrigatório e auditoria válida; até essa resposta autenticada, o estado remoto pós-0022 permanece não verificado. `not_bound`, `probe_failed`, `migrations_incomplete`, falha de schema ou auditoria inválida continuam estados de falha reais e não podem ser mascarados. Cloudflare Queue continua desconectada; isso não altera o estado do D1. As notas posteriores abaixo que descrevem fases de migração anteriores são históricas e não representam o estado atual.
 
 ## Objetivo e escopo
 
-Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` foi confirmado pelo proprietário como apontando exclusivamente para o D1 de preview `wlf-ai-os-preview`. O workflow #52023611614 confirmou as migrations 0001–0018 aplicadas antes da operação, aplicou 0019 e validou 0001–0019 depois; em seguida, o proprietário confirmou smoke remoto 21/21 após 0020–0021. A migration 0022 adiciona o ledger dos ciclos e o probe versionado agora exige 22/22; até novo smoke autenticado, a confirmação remota de 21/21 permanece histórica. Isso não autoriza uso de dados reais nem ações externas.
+Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` foi confirmado pelo proprietário como apontando exclusivamente para o D1 de preview `wlf-ai-os-preview`. O workflow #52023611614 confirmou as migrations 0001–0018 aplicadas antes da operação, aplicou 0019 e validou 0001–0019 depois; em seguida, o proprietário confirmou smoke remoto 21/21 após 0020–0021. A migration 0022 adiciona o ledger dos ciclos e o probe versionado agora exige 23/23; até novo smoke autenticado, a confirmação remota de 21/21 permanece histórica. Isso não autoriza uso de dados reais nem ações externas.
 
 O preview não pode:
 - alterar o site Astro/GitHub Pages;
@@ -70,7 +70,7 @@ As flags de rotina/ciclos estão declaradas `true` no TOML, mas o kill switch é
 
 Após o deploy, com a sessão Access do Walison, validar:
 
-- `GET /api/health`: `runtime.database.state=connected_audited` somente após probe real de 22 migrations e auditoria; `diagnostics.audit.state=valid` no escopo `preview_worker`; o endpoint lê D1, mas não inicia execução nem grava.
+- `GET /api/health`: `runtime.database.state=connected_audited` somente após probe real de 23 migrations e auditoria; `diagnostics.audit.state=valid` no escopo `preview_worker`; o endpoint lê D1, mas não inicia execução nem grava.
 - `GET /api/goals`: protocolo `WLF-GOALS/1`, oito metas com fontes e pendências explicitadas.
 - `GET /api/learning`: seis de seis evals sintéticas; zero modelo, rede ou gasto pago; `persistentStore=connected` somente se o probe D1 estiver `connected_audited`; propostas continuam sujeitas a aprovação humana.
 - `GET /api/routines`: apresenta configuração efetiva do cron e ledger; kill switch ausente/ON pausa as rotinas; `false` permite somente rotinas R0/R1 e ciclos internos sem efeitos externos.
@@ -87,7 +87,7 @@ Executar os testes com sessão Access do proprietário, depois de confirmar o SH
 | Usuário não autorizado | Bloqueado pelo Access |
 | Proprietário autenticado | HTML da Central retornado com status 200 |
 | `GET /api/session` do proprietário | `authenticated=true`, `actor=owner`, capacidade somente `dashboard.read` e sem campo de e-mail |
-| `GET /api/health` | `WLF-HEALTH/1.1`, probe D1 `connected_audited` com 22 migrations, auditoria `valid` no escopo Preview, ledger/ciclos com estado verificado, Cloudflare Queue física `not_connected`, modelo `not_enabled`, ações externas desativadas |
+| `GET /api/health` | `WLF-HEALTH/1.1`, probe D1 `connected_audited` com 23 migrations, auditoria `valid` no escopo Preview, ledger/ciclos com estado verificado, Cloudflare Queue física `not_connected`, modelo `not_enabled`, ações externas desativadas |
 | `GET /api/agents` | 9 agentes com estado individual derivado do ledger D1; `runtimeExecution` separa registros observados da governança estática; nenhum agente pode aprovar |
 | `GET /api/goals` | 8 metas com fontes, estados, métricas e pendências de definição/medição explícitas |
 | `GET /api/learning` | 3 lições versionadas, 6/6 evals sintéticas aprovadas; persistência D1 confirmada somente pelo probe atual; propostas sem autoaprovação/aplicação |
@@ -113,7 +113,7 @@ O preview só é considerado protegido quando:
 - usuário anônimo e usuário não autorizado não recebem HTML/JSON;
 - proprietário acessa a Central e a validação MCP somente pelo host permitido;
 - nenhum endpoint de escrita, submissão, aprovação ou execução é acionado durante o fechamento;
-- D1 é conectado/auditado somente quando o probe atual confirma 22 migrations e auditoria; Cloudflare Queue física continua desconectada;
+- D1 é conectado/auditado somente quando o probe atual confirma 23 migrations e auditoria; Cloudflare Queue física continua desconectada;
 - coletor Radar é separado do ciclo Radar; execução do agente exige registro válido no ledger D1;
 - executor de tarefas, MCP, nonce, handlers sensíveis e ações externas continuam desativados.
 
