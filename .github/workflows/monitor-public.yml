@@ -50,26 +50,27 @@ jobs:
           for attempt in $(seq 1 40); do
             checks="$(gh api "/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}/check-runs")"
             worker_state="$(jq -r '(.check_runs | map(select(.name == "Workers Builds: wlf-ai-os-admin-preview"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
-            pages_state="$(jq -r '(.check_runs | map(select(.name == "Verificar e construir"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
-            if [[ "$worker_state" == "completed:success" && "$pages_state" == "completed:success" ]]; then
-              echo "Workers Builds e publicação do site aprovados para ${TARGET_SHA}."
+            pages_build_state="$(jq -r '(.check_runs | map(select(.name == "Verificar e construir"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
+            pages_deploy_state="$(jq -r '(.check_runs | map(select(.name == "Publicar no Pages"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
+            pages_smoke_state="$(jq -r '(.check_runs | map(select(.name == "Smoke público pós-publicação"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
+            if [[ "$worker_state" == "completed:success" && "$pages_build_state" == "completed:success" && "$pages_deploy_state" == "completed:success" && "$pages_smoke_state" == "completed:success" ]]; then
+              echo "Workers Builds, publicação e smoke do Pages aprovados para ${TARGET_SHA}."
               exit 0
             fi
-            if [[ "$worker_state" == completed:* && "$worker_state" != "completed:success" ]]; then
-              echo "Workers Builds terminou sem sucesso: ${worker_state}."
-              exit 1
-            fi
-            if [[ "$pages_state" == completed:* && "$pages_state" != "completed:success" ]]; then
-              echo "Publicação do site terminou sem sucesso: ${pages_state}."
-              exit 1
-            fi
-            echo "Aguardando Worker (${worker_state}) e site (${pages_state}), tentativa ${attempt}/40."
+            for state in "$worker_state" "$pages_build_state" "$pages_deploy_state" "$pages_smoke_state"; do
+              if [[ "$state" == completed:* && "$state" != "completed:success" ]]; then
+                echo "Uma publicação/validação obrigatória terminou sem sucesso: ${state}."
+                exit 1
+              fi
+            done
+            echo "Aguardando Worker (${worker_state}), build Pages (${pages_build_state}), deploy Pages (${pages_deploy_state}) e smoke Pages (${pages_smoke_state}), tentativa ${attempt}/40."
             sleep 15
           done
-          echo "Timeout aguardando Worker e publicação do site para o commit ${TARGET_SHA}."
+          echo "Timeout aguardando Worker, deploy e smoke do Pages para o commit ${TARGET_SHA}."
           exit 1
 
       - name: Testar site e Assistente Fiscal em produção
+        if: github.event_name != 'push'
         env:
           ASSISTANT_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev
           ASSISTANT_PAGE: https://wlfsolucoesfiscais.online/ferramentas/assistente-fiscal
@@ -88,7 +89,7 @@ jobs:
         if: always()
         continue-on-error: true
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.TMP_CF_D1_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.TMP_CF_D1_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/wlf-ai-os/preview-d1-readonly-smoke.mjs
 
@@ -108,9 +109,9 @@ jobs:
           echo "Smoke anônimo do Access e smoke somente leitura do D1 aprovados."
 
       - name: Validar Radar Tributário publicado, fontes e timestamp recente
-        if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
+        if: github.event_name != 'push' && github.event_name != 'workflow_run'
         run: node tests/radar-public-smoke.mjs
 
       - name: Validar consulta real da API CNAE do IBGE
-        if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
+        if: github.event_name != 'push' && github.event_name != 'workflow_run'
         run: node tests/ibge-cnae-live-smoke.mjs
