@@ -11,7 +11,7 @@
 import {
   buscarRelacionadosNoGrafo,
   construirGrafoConhecimento,
-} from './assistente-grafo';
+} from './assistente-grafo.ts';
 
 export type TipoEntradaAssistente =
   | 'legislacao'
