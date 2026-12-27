@@ -686,9 +686,9 @@ function setupExecutiveSnapshot(){
       const failedSources=radar.sources.filter(s=>s.ok!==true);
       const totalRead=radar.sources.reduce((sum,s)=>sum+Number(s.itemsRead||0),0);
 
-      set('#exec-operating-state',goals.length+' registros');
-      set('#exec-operating-value',active+' metas comerciais ativas · '+goals.length+' no total');
-      set('#exec-operating-note',measured+' baselines medidos; '+(goals.length-measured)+' não medidos. '+(commercial.length)+' metas comerciais com acompanhamento manual.');
+      set('#exec-operating-state',goals.length+' metas no registro');
+      set('#exec-operating-value',active+' em acompanhamento manual');
+      set('#exec-operating-note',measured+' baselines medidos; '+(goals.length-measured)+' ainda não medidos. Metas acompanhadas não significam resultados realizados.');
       set('#exec-growth-state','Meta · não realizado');
       set('#exec-growth-value',ramp.map(x=>x.newClientsMax??x.newClients??0).join(' / ')+' novos clientes');
       set('#exec-growth-note','Receita pontual pretendida: '+revenue.map(x=>fmtMoney(x.grossOneOffRevenueBrl)).join(' / ')+'. Teto: 2 novos/mês; até 2 entregas simultâneas.');
@@ -698,9 +698,9 @@ function setupExecutiveSnapshot(){
       set('#exec-mrr-state','Premissa ajustável');
       set('#exec-mrr-value',mrr.map(x=>fmtMoney(x.mrrBrl)).join(' / '));
       set('#exec-mrr-note','MRR pretendido M1/M2/M3. R$ 250 por contrato/mês é premissa, não preço publicado nem MRR contratado.');
-      set('#exec-sales-state','Tarefas versionadas');
-      set('#exec-sales-value',tasks.length+' tarefas');
-      set('#exec-sales-note','Fila de trabalho idempotente no código; D1: '+(d1.state==='valid'?String(d1.taskCount)+' persistidas':'não conectado ou não verificado')+'.');
+      set('#exec-sales-state','Plano operacional versionado');
+      set('#exec-sales-value',tasks.length+' ações planejadas');
+      set('#exec-sales-note','Plano no código, não é fila executável. Registro D1: '+(d1.state==='valid'?String(d1.taskCount)+' tarefa(s) persistida(s)':'não verificado')+'. Cloudflare Queue não conectada.');
 
       attention.replaceChildren();
       addAttention('Agentes: '+data.agents.count+' registrados; execução real no Worker '+(data.agents.executingObserved?'observada':'não observada')+'; autoaprovação bloqueada.');
@@ -737,11 +737,11 @@ function setupExecutiveSnapshot(){
 
       const queueHealth=document.querySelector('#health-queue');
       if(queueHealth){
-        queueHealth.textContent=tasks.length+' tarefas versionadas · D1 '+(d1.state==='valid'?d1.taskCount+' persistidas':'não verificado');
-        queueHealth.dataset.state=d1.state==='valid'?'safe':'neutral';
+        queueHealth.textContent='Não conectada · D1 '+(d1.state==='valid'?d1.taskCount+' registro(s) persistido(s)':'não verificado')+' · plano '+tasks.length+' ações';
+        queueHealth.dataset.state='neutral';
       }
-      status.dataset.state='success';
-      status.textContent='Visão executiva atualizada em '+timeLabel(data.generatedAt)+'. Fonte: APIs autenticadas e status versionado do Radar. Metas são alvos, não realizados.';
+      status.dataset.state=(d1.state==='valid' && ledger.valid && failedSources.length===0)?'success':'warning';
+      status.textContent='Snapshot do Worker atualizado em '+timeLabel(data.generatedAt)+'. '+(d1.state!=='valid'?'Atenção: D1 não validado. ':'')+(!ledger.valid?'Ledger de rotinas indisponível. ':'')+(failedSources.length?failedSources.length+' fonte(s) do Radar com falha. ':'')+'Metas e rampas são alvos/premissas; não representam vendas ou resultados realizados.';
     }catch(error){
       status.dataset.state='warning';
       status.textContent='Snapshot executivo indisponível: '+(error.message||'falha de leitura')+'. Nenhum valor será presumido.';
@@ -969,7 +969,7 @@ function setupNeuraleseQueue(){
       disableComposer(false);
       renderTasks(data.tasks);
       auditStatus.textContent='Auditoria íntegra · '+data.audit.totalRecords+' evento(s)';
-      setFeedback('Fila conectada. Instruções são validadas e persistidas; nenhuma tarefa é executada automaticamente.','success');
+      setFeedback('Registro D1 conectado e auditado. Cloudflare Queue/consumidor não conectado; as tarefas ficam no D1 e nenhuma tarefa é executada automaticamente.','success');
     }catch{
       connected=false;
       disableComposer(true);
@@ -1168,7 +1168,7 @@ function setupSyntheticDemo(){
   button.addEventListener('click',async()=>{
     button.disabled=true;
     status.dataset.state='neutral';
-    status.textContent='Validando sessão e executando simulação local no Worker…';
+    status.textContent='Consultando o Worker administrativo protegido para executar a fixture sintética R0…';
     output.replaceChildren();
     try{
       const response=await fetch('/api/demo/radar',{
@@ -1235,7 +1235,7 @@ function setupSyntheticDemo(){
           :'Demonstração indisponível ou bloqueada. Nenhuma execução foi iniciada.';
       const message=document.createElement('p');
       message.className='task-empty';
-      message.textContent='O Worker não confirmou o resultado seguro. Atualize a sessão ou mantenha o piloto desligado.';
+      message.textContent='O Worker não confirmou a versão/resultado esperado. Isso pode indicar Worker de preview desatualizado ou kill switch desligado. Nenhuma execução foi iniciada.';
       output.replaceChildren(message);
     }finally{
       button.disabled=false;
