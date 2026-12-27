@@ -139,7 +139,7 @@ test('sem principal, a chave Groq sem GROQ_ENABLED não libera o provedor extern
   });
   const response = await handler(pedirIa(CORPO));
   assert.equal(response.status, 503);
-  assert.equal((await response.json()).erro, 'modelo_indisponivel');
+  assert.equal((await response.json()).erro, 'provedor_ia_nao_autorizado');
 });
 
 test('principal travado estoura o timeout e a reserva Groq responde', async () => {
