@@ -42,6 +42,8 @@ A última leitura autenticada relatada pelo proprietário indicou 5 de 8 metas c
 
 **Como interpretar `npm run wlf-ai-os:validate-goals-learning`:** esse verificador avalia o catálogo versionado e as três lições/política `LEARNING_GOVERNANCE` (`persistence: version_controlled_pr`), usando fixtures sintéticas. `measuredCurrentValues = 0` significa que o catálogo-base não contém medições embutidas; `learning.state = implemented_tested_locally_not_persisted` descreve o registro de lições versionado, não a tabela D1 de propostas. Não contradiz medições/propostas owner-scoped persistidas no D1; somente os GETs autenticados `/api/goals` e `/api/learning` informam esses registros.
 
+**Corpus WLF-Learn (separado das propostas D1):** a medição do CI #52052665040 encontrou 129 notícias públicas, 0 rótulos humanos elegíveis e 129 excluídas por `missing_annotation`; benchmark offline permanece bloqueado pelos limiares de 60 amostras, 3 categorias e 10 por categoria. Não gerar rótulos automaticamente nem confundir propostas de melhoria persistidas no D1 com exemplos revisados para treinamento.
+
 
 ## Metas comerciais iniciais — decisão do proprietário (26/12/2026)
 
