@@ -48,11 +48,17 @@ const pesquisaEndpoint = (() => {
 })();
 
 const iaEndpointBruto = import.meta.env.PUBLIC_IA_ENDPOINT ?? '';
-const iaEndpoint = (() => {
+// A geração pública permanece escondida enquanto nenhum provedor estiver autorizado.
+const iaEndpoint = '';
+const modelRouterStatusEndpoint = (() => {
   if (typeof iaEndpointBruto !== 'string') return '';
   try {
     const url = new URL(iaEndpointBruto.trim());
-    return url.protocol === 'https:' && url.pathname.replace(/\/+$/, '') === '/responder-ia' ? url.href : '';
+    if (url.protocol !== 'https:' || url.pathname.replace(/\/+$/, '') !== '/responder-ia') return '';
+    url.pathname = '/model-router/status';
+    url.search = '';
+    url.hash = '';
+    return url.href;
   } catch { return ''; }
 })();
 ---
@@ -80,6 +86,16 @@ const iaEndpoint = (() => {
         Preço, caixa, cadastro ou prazo da Reforma: escreva em linguagem simples, um assunto por
         vez, e confira as fontes encontradas. Sua pergunta não fica salva; só sai daqui se você autorizar.
       </p>
+    </section>
+
+    <section class="assistente-pesquisa-publica" data-model-router-panel data-model-router-status-endpoint={modelRouterStatusEndpoint} aria-labelledby="model-router-status-title">
+      <div>
+        <span class="assistente-eyebrow">Governança de IA</span>
+        <h3 id="model-router-status-title">Status do Model Router</h3>
+        <p data-model-router-state role="status" aria-live="polite">Consultando o estado efetivo do Worker...</p>
+        <p class="assistente-pesquisa-publica__nota" data-model-router-metrics>Métricas agregadas serão exibidas após a verificação.</p>
+        <p class="assistente-pesquisa-publica__nota">A inferência generativa está bloqueada por política. A busca local e a pesquisa pública consentida continuam independentes. Nenhum provedor simulado é usado em produção.</p>
+      </div>
     </section>
 
     <section class="assistente-consulta" id="assistente-consulta-titulo" aria-labelledby="assistente-titulo">
@@ -479,6 +495,8 @@ const iaEndpoint = (() => {
   <script type="application/json" id="assistente-base" is:inline set:html={baseJson}></script>
   <script>
     import { iniciarAssistente } from '../../scripts/assistente-fiscal';
+    import { iniciarStatusModelRouter } from '../../scripts/model-router-status';
     iniciarAssistente();
+    iniciarStatusModelRouter();
   </script>
 </FerramentaLayout>
