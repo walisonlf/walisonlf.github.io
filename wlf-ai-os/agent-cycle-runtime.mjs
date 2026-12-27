@@ -1,10 +1,21 @@
-import { AGENT_CAPABILITY_CONTRACTS } from './agent-capability-contract.mjs';
+import { AGENT_CAPABILITY_CONTRACTS, authorizeAgentCapability } from './agent-capability-contract.mjs';
 import { AGENT_SKILLS, validateAgentSkills } from './skills/registry.mjs';
 
 const AGENT_IDS = Object.freeze(['central','fiscal','radar','sales','service','marketing','product','finance','audit']);
 const encoder = new TextEncoder();
 const MAX_CYCLE_MS = 15_000;
 const MAX_SUMMARY_BYTES = 4_096;
+const CYCLE_CAPABILITIES = Object.freeze({
+  central: Object.freeze({ tool: 'read_agent_registry', resource: 'agent_registry' }),
+  fiscal: Object.freeze({ tool: 'read_approved_tax_reference', resource: 'approved_public_tax_reference_cache' }),
+  radar: Object.freeze({ tool: 'read_registered_source_metadata', resource: 'approved_source_registry' }),
+  sales: Object.freeze({ tool: 'score_synthetic_opportunity', resource: 'synthetic_opportunity_records' }),
+  service: Object.freeze({ tool: 'read_public_service_catalog', resource: 'public_service_catalog' }),
+  marketing: Object.freeze({ tool: 'read_public_brand_guidelines', resource: 'public_brand_guidelines' }),
+  product: Object.freeze({ tool: 'read_allowlisted_source_file', resource: 'allowlisted_source_files' }),
+  finance: Object.freeze({ tool: 'calculate_synthetic_revenue_plan', resource: 'synthetic_financial_scenarios' }),
+  audit: Object.freeze({ tool: 'read_versioned_policy', resource: 'versioned_policy_catalog' }),
+});
 
 function isRecord(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 function canonical(value) {
@@ -106,7 +117,8 @@ export function inspectAgentCycleConfig(env = {}) {
     && env.WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED === 'true'
     && killSwitch === 'OFF';
   return Object.freeze({
-    enabled, killSwitch, agentCount: AGENT_IDS.length,
+    enabled, killSwitch, agentCount: AGENT_IDS.length, activationScope: 'deterministic_internal_cycles_only', capabilityMode: 'enabled_by_explicit_owner_authorization',
+    d1RemoteAllowed: false, queueAllowed: false,
     dispatch: 'fixed_allowlist_deterministic_handlers',
     maxConcurrency: 1, maxCycleMs: MAX_CYCLE_MS,
     idempotency: 'unique_agent_cycle_key',
@@ -134,8 +146,19 @@ export async function runPreviewAgentCycles({ env = {}, db = env?.DB, context = 
   for (const agentId of AGENT_IDS) {
     if (clock() - startedAt > MAX_CYCLE_MS) break;
     let outcome;
-    try { outcome = dispatch(agentId, context); }
-    catch { outcome = result('FAILED', 'internal_handler_failed'); }
+    const capability = CYCLE_CAPABILITIES[agentId];
+    const authorization = capability && authorizeAgentCapability({
+      agentId, tool: capability.tool, resource: capability.resource, operation: 'read',
+    });
+    if (!authorization?.allowed) outcome = result('FAILED', 'capability_contract_denied', { reason: authorization?.reason ?? 'missing_capability_mapping' });
+    else {
+      try {
+        const dispatched = dispatch(agentId, context);
+        outcome = result(dispatched.status, dispatched.reason, {
+          ...dispatched.evidence, capability: 'owner_authorized_allowlisted_read',
+        });
+      } catch { outcome = result('FAILED', 'internal_handler_failed'); }
+    }
     const completedAt = Math.max(startedAt, clock());
     const summary = { reason: outcome.reason, evidence: outcome.evidence, modelCalls: 0, externalRequests: 0, externalEffects: false, paidSpendUsd: 0 };
     const summaryJson = JSON.stringify(summary);
@@ -162,7 +185,7 @@ export async function runPreviewAgentCycles({ env = {}, db = env?.DB, context = 
   });
 }
 
-export async function inspectAgentCycleLedger(db, { limit = 30 } = {}) {
+export async function inspectAgentCycleLedger(db, { limit = 30, cryptoApi = globalThis.crypto } = {}) {
   if (!isRecord(db) || typeof db.prepare !== 'function' || !Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
     return Object.freeze({ state: 'UNAVAILABLE', valid: false, agentCount: 0, records: [] });
   }
@@ -171,14 +194,26 @@ export async function inspectAgentCycleLedger(db, { limit = 30 } = {}) {
       'SELECT cycle_seq, agent_id, cycle_key, status, started_at_ms, completed_at_ms, summary_json, record_hash FROM wlf_ai_agent_cycles ORDER BY cycle_seq DESC LIMIT ?',
     ).bind(limit).all();
     if (resultSet?.success !== true || !Array.isArray(resultSet.results)) throw new Error('invalid_agent_cycle_result');
-    const records = resultSet.results.map((row) => {
+    const records = [];
+    for (const row of resultSet.results) {
       const summary = JSON.parse(row.summary_json);
+      const startedAt = Number(row.started_at_ms);
+      const completedAt = Number(row.completed_at_ms);
+      const sequence = Number(row.cycle_seq);
       if (!AGENT_IDS.includes(row.agent_id) || !['COMPLETED','WAITING_FOR_EVIDENCE','FAILED'].includes(row.status)
-        || !/^[a-f0-9]{64}$/.test(row.record_hash) || !isRecord(summary)) throw new Error('invalid_agent_cycle_record');
-      return Object.freeze({ sequence: Number(row.cycle_seq), agentId: row.agent_id, cycleKey: row.cycle_key,
-        status: row.status, startedAt: Number(row.started_at_ms), completedAt: Number(row.completed_at_ms),
-        summary, recordHash: row.record_hash });
-    });
+        || !/^[0-9]+$/.test(String(row.cycle_key))
+        || !Number.isSafeInteger(sequence) || sequence < 1
+        || !Number.isSafeInteger(startedAt) || startedAt < 0
+        || !Number.isSafeInteger(completedAt) || completedAt < startedAt
+        || !/^[a-f0-9]{64}$/.test(row.record_hash) || !isRecord(summary)
+        || summary.modelCalls !== 0 || summary.externalRequests !== 0
+        || summary.externalEffects !== false || summary.paidSpendUsd !== 0) throw new Error('invalid_agent_cycle_record');
+      const record = { agentId: row.agent_id, cycleKey: row.cycle_key, status: row.status,
+        startedAtMs: startedAt, completedAtMs: completedAt, summary };
+      if (await hash(canonical(record), cryptoApi) !== row.record_hash) throw new Error('agent_cycle_hash_mismatch');
+      records.push(Object.freeze({ sequence, agentId: row.agent_id, cycleKey: row.cycle_key,
+        status: row.status, startedAt, completedAt, summary, recordHash: row.record_hash }));
+    }
     return Object.freeze({ state: 'VALID', valid: true, agentCount: AGENT_IDS.length, totalRecords: records.length, records: Object.freeze(records) });
   } catch {
     return Object.freeze({ state: 'UNAVAILABLE', valid: false, agentCount: AGENT_IDS.length, records: [], reason: 'agent_cycle_ledger_unavailable_or_invalid' });
