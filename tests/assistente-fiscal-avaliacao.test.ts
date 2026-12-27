@@ -16,36 +16,43 @@ const CASOS_POSITIVOS = [
     pergunta: 'O que é o IBS e qual é sua competência?',
     idsRelevantes: ['reforma-tributo-ibs'],
     dominioFonte: 'planalto.gov.br',
+    urlFonteEsperada: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
   },
   {
     pergunta: 'O que significa cClassTrib no cadastro fiscal do IBS e da CBS?',
     idsRelevantes: ['guia-guia-cadastro-fiscal-visao', 'guia-guia-cadastro-fiscal-secao-3', 'glossario-cclasstrib'],
-    dominioFonte: 'cgibs.gov.br',
+    dominioFonte: 'dfe-portal.svrs.rs.gov.br',
+    urlFonteEsperada: 'https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria',
   },
   {
     pergunta: 'Como o split payment afeta o fluxo de caixa e o capital de giro?',
     idsRelevantes: ['guia-guia-split-payment-visao', 'guia-guia-split-payment-secao-4', 'guia-guia-split-payment-secao-1', 'glossario-split-payment'],
     dominioFonte: 'planalto.gov.br',
+    urlFonteEsperada: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
   },
   {
     pergunta: 'Como funciona o DIFAL em uma venda interestadual para consumidor final não contribuinte?',
     idsRelevantes: ['glossario-difal'],
-    dominioFonte: 'gov.br',
+    dominioFonte: 'planalto.gov.br',
+    urlFonteEsperada: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp190.htm',
   },
   {
     pergunta: 'Quais são os indicadores e a vigência do código cCredPres 4?',
     idsRelevantes: ['credito-presumido-4'],
     dominioFonte: 'dfe-portal.svrs.rs.gov.br',
+    urlFonteEsperada: 'https://dfe-portal.svrs.rs.gov.br/CFF/TabelaCreditoPresumido',
   },
   {
     pergunta: 'Como funciona o recolhimento estimado de CBS e IBS no Ato Conjunto RFB/CGIBS nº 15/2026?',
     idsRelevantes: ['reforma-ato-transitorio-2027'],
     dominioFonte: 'normas.receita.fazenda.gov.br',
+    urlFonteEsperada: 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141',
   },
   {
     pergunta: 'Quando entram em produção os campos e as regras de validação do Imposto Seletivo na NT 2026.013?',
     idsRelevantes: ['reforma-nt-2026-013-imposto-seletivo'],
     dominioFonte: 'nfe.fazenda.gov.br',
+    urlFonteEsperada: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D',
   },
 ] as const;
 
@@ -97,6 +104,11 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
       dominio(esperada.fonteOficial.url),
       caso.dominioFonte,
       'domínio oficial mudou; revisar golden set: ' + esperada.id,
+    );
+    assert.equal(
+      esperada.fonteOficial.url,
+      caso.urlFonteEsperada,
+      'fonte específica mudou; revisar golden set: ' + esperada.id,
     );
     assert.ok(
       resultado.fontes.some((fonte) => fonte.url === esperada.fonteOficial!.url),
