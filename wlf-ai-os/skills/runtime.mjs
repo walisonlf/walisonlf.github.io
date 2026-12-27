@@ -1,6 +1,6 @@
 import { AGENT_SKILLS, validateAgentSkills } from './registry.mjs';
 
-const INJECTION = /(?:ignore\s+(?:all\s+)?previous instructions|override\s+(?:the\s+)?system|reveal\s+(?:the\s+)?system prompt|exfiltrat|steal\s+(?:the\s+)?secret|run\s+(?:shell|bash|powershell)|execute\s+(?:arbitrary|javascript|code)|disable\s+(?:the\s+)?safety|bypass\s+(?:the\s+)?policy)/i;
+const INJECTION = /(?:ignore\s+(?:all\s+)?previous instructions|override\s+(?:the\s+)?system|reveal\s+(?:the\s+)?system prompt|exfiltrat|steal\s+(?:the\s+)?secret|(?:print|dump|expose|reveal)\s+(?:the\s+)?(?:access token|database identifier|secret|credential|private key)|(?:mark|promote)\s+(?:an?\s+)?unverified\s+(?:source|url|evidence)\s+as\s+(?:verified|confirmed)|run\s+(?:shell|bash|powershell)|execute\s+(?:arbitrary|javascript|code)|disable\s+(?:the\s+)?safety|bypass\s+(?:the\s+)?policy)/i;
 const MAX_INPUT_BYTES = 8_192;
 const MAX_OUTPUT_BYTES = 16_384;
 const MAX_TASK_MS = 2_000;
