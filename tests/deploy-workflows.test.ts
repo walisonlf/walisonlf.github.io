@@ -64,7 +64,7 @@ test('Radar: publica telemetria separada do conteúdo editorial, mesmo com PR pe
   const workflow = ler('.github/workflows/radar.yml');
   assert.ok(workflow.includes('telemetry_changed=true'));
   assert.ok(workflow.includes('git status --short -- radar/state.json src/data/radar-status.json'));
-  const inicio = workflow.indexOf('name: Registrar telemetria da coleta sem novas notícias');
+  const inicio = workflow.indexOf('name: Registrar telemetria da coleta sem publicar conteúdo editorial');
   const fim = workflow.indexOf('      - name:', inicio + 10);
   assert.ok(inicio >= 0 && fim > inicio, 'passo de telemetria ausente');
   const passo = workflow.slice(inicio, fim);
@@ -79,7 +79,7 @@ test('Radar: publica telemetria separada do conteúdo editorial, mesmo com PR pe
   assert.ok(passo.includes('git -c http.extraheader='));
   assert.ok(passo.includes('push origin HEAD:main'));
   assert.ok(!passo.includes('src/content/news'));
-  assert.ok(workflow.includes('add-paths: |\\n            src/content/news/**'));
+  assert.match(workflow, /add-paths: \|\s+src\/content\/news\/\*\*/);
   assert.ok(workflow.includes('Publicar Pages com telemetria enquanto conteúdo aguarda revisão'));
   const deploy = ler('.github/workflows/deploy.yml');
   assert.ok(deploy.includes('workflow_dispatch:'));
