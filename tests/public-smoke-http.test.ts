@@ -44,6 +44,66 @@ test('public smoke: retries transient HTTP statuses and succeeds on a later atte
   assert.deepEqual(delays, [250, 500]);
 });
 
+test('public smoke: retries only the Model Router 404 propagation window when explicitly requested', async () => {
+  const statuses = [404, 404, 200];
+  const delays: number[] = [];
+  let calls = 0;
+  const response = await fetchWithRetry(
+    'https://worker.example.test/model-router/status',
+    () => ({ headers: { origin: 'https://site.example.test', 'cache-control': 'no-cache' } }),
+    {
+      fetchImpl: async () => {
+        const status = statuses[calls++];
+        return new Response(status === 200 ? '{"protocol":"WLF-ROUTER/1.0"}' : '{"erro":"nao_encontrado"}', { status });
+      },
+      attempts: 10,
+      baseDelayMs: 500,
+      maxDelayMs: 5000,
+      retryStatuses: [404],
+      sleep: async (ms: number) => { delays.push(ms); },
+    },
+  );
+  assert.equal(response.status, 200);
+  assert.equal(calls, 3);
+  assert.deepEqual(delays, [500, 1000]);
+});
+
+test('public smoke: persistent Model Router 404 remains a hard failure after bounded propagation retries', async () => {
+  let calls = 0;
+  const delays: number[] = [];
+  const response = await fetchWithRetry(
+    'https://worker.example.test/model-router/status',
+    {},
+    {
+      fetchImpl: async () => { calls += 1; return new Response('not found', { status: 404 }); },
+      attempts: 4,
+      baseDelayMs: 500,
+      maxDelayMs: 5000,
+      retryStatuses: [404],
+      sleep: async (ms: number) => { delays.push(ms); },
+    },
+  );
+  assert.equal(response.status, 404);
+  assert.equal(calls, 4);
+  assert.deepEqual(delays, [500, 1000, 2000]);
+});
+
+test('public smoke: explicit 404 propagation retry never retries authorization failures', async () => {
+  let calls = 0;
+  const response = await fetchWithRetry(
+    'https://worker.example.test/model-router/status',
+    {},
+    {
+      fetchImpl: async () => { calls += 1; return new Response('forbidden', { status: 403 }); },
+      attempts: 10,
+      retryStatuses: [404],
+      sleep: async () => {},
+    },
+  );
+  assert.equal(response.status, 403);
+  assert.equal(calls, 1);
+});
+
 test('public smoke: does not retry permanent HTTP failures', async () => {
   let calls = 0;
   const delays: number[] = [];
@@ -95,6 +155,10 @@ test('public smoke: validates concurrency and retry configuration', async () => 
   await assert.rejects(mapWithConcurrency([1], 2, null as unknown as (item: number, index: number) => number), /invalid_mapper/);
   await assert.rejects(
     fetchWithRetry('https://site.example.test/', {}, { attempts: 0 }),
+    /invalid_retry_configuration/,
+  );
+  await assert.rejects(
+    fetchWithRetry('https://site.example.test/', {}, { retryStatuses: [99] }),
     /invalid_retry_configuration/,
   );
 });
