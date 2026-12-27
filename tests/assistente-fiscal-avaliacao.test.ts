@@ -14,42 +14,49 @@ import { buscarNaBase } from '../src/lib/assistente-fiscal.ts';
 const CASOS_POSITIVOS = [
   {
     pergunta: 'O que é o IBS e qual é sua competência?',
+    idFonteEsperada: 'reforma-tributo-ibs',
     idsRelevantes: ['reforma-tributo-ibs', 'glossario-ibs', 'reforma-pergunta-1'],
     dominioFonte: 'planalto.gov.br',
     urlFonteEsperada: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
   },
   {
     pergunta: 'O que significa cClassTrib no cadastro fiscal do IBS e da CBS?',
+    idFonteEsperada: 'guia-guia-cadastro-fiscal-visao',
     idsRelevantes: ['guia-guia-cadastro-fiscal-visao', 'guia-guia-cadastro-fiscal-secao-3', 'guia-guia-cadastro-fiscal-secao-2', 'glossario-cclasstrib'],
     dominioFonte: 'dfe-portal.svrs.rs.gov.br',
     urlFonteEsperada: 'https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria',
   },
   {
     pergunta: 'Como o split payment afeta o fluxo de caixa e o capital de giro?',
+    idFonteEsperada: 'guia-guia-split-payment-visao',
     idsRelevantes: ['guia-guia-split-payment-visao', 'guia-guia-split-payment-secao-4', 'guia-guia-split-payment-secao-1', 'glossario-split-payment'],
     dominioFonte: 'planalto.gov.br',
     urlFonteEsperada: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
   },
   {
     pergunta: 'Como funciona o DIFAL em uma venda interestadual para consumidor final não contribuinte?',
+    idFonteEsperada: 'glossario-difal',
     idsRelevantes: ['glossario-difal'],
     dominioFonte: 'planalto.gov.br',
     urlFonteEsperada: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp190.htm',
   },
   {
     pergunta: 'Quais são os indicadores e a vigência do código cCredPres 4?',
+    idFonteEsperada: 'credito-presumido-4',
     idsRelevantes: ['credito-presumido-4'],
     dominioFonte: 'dfe-portal.svrs.rs.gov.br',
     urlFonteEsperada: 'https://dfe-portal.svrs.rs.gov.br/CFF/TabelaCreditoPresumido',
   },
   {
     pergunta: 'Como funciona o recolhimento estimado de CBS e IBS no Ato Conjunto RFB/CGIBS nº 15/2026?',
+    idFonteEsperada: 'reforma-ato-transitorio-2027',
     idsRelevantes: ['reforma-ato-transitorio-2027'],
     dominioFonte: 'normas.receita.fazenda.gov.br',
     urlFonteEsperada: 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=155141',
   },
   {
     pergunta: 'Quando entram em produção os campos e as regras de validação do Imposto Seletivo na NT 2026.013?',
+    idFonteEsperada: 'reforma-nt-2026-013-imposto-seletivo',
     idsRelevantes: ['reforma-nt-2026-013-imposto-seletivo', 'reforma-tributo-is', 'glossario-imposto-seletivo'],
     dominioFonte: 'nfe.fazenda.gov.br',
     urlFonteEsperada: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D',
@@ -98,9 +105,7 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
       reciprocalRank += 1 / (rank + 1);
     }
 
-    const esperada = base.find((entrada) =>
-      (caso.idsRelevantes as readonly string[]).includes(entrada.id),
-    );
+    const esperada = base.find((entrada) => entrada.id === caso.idFonteEsperada);
     assert.ok(esperada, 'ID de relevância não existe na base: ' + caso.idsRelevantes.join(','));
     assert.equal(resultado.encontrou, true, 'recusou pergunta fiscal coberta: ' + caso.pergunta);
     assert.ok(rank >= 0, 'documento relevante ausente do top 3: ' + caso.pergunta);
