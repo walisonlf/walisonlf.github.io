@@ -12,16 +12,21 @@ function safeInteger(value) {
   return Number.isSafeInteger(value) && value >= 0;
 }
 
+export function estimateCloudflareAiNeuronsFromTokenCounts(inputTokens, outputTokens) {
+  if (!safeInteger(inputTokens) || !safeInteger(outputTokens)) return Number.POSITIVE_INFINITY;
+  return Math.max(1, Math.ceil(
+    (inputTokens * INPUT_NEURONS_PER_MILLION
+      + outputTokens * OUTPUT_NEURONS_PER_MILLION) / 1_000_000,
+  ) + 1);
+}
+
 export function estimateCloudflareAiNeurons(request) {
   const inputCodeUnits = request.messages.reduce((total, message) => total + message.content.length, 0);
-  // Four tokens per UTF-16 code unit is deliberately conservative for this fixed,
+  // Four tokens per UTF-16 code unit is deliberately conservative for the fixed
   // synthetic diagnostic prompt. No prompt text is persisted.
   const estimatedInputTokens = inputCodeUnits * 4;
   const outputTokens = Math.min(request.parameters.maxOutputTokens, CLOUDFLARE_WORKERS_AI_MAX_OUTPUT_TOKENS);
-  return Math.max(1, Math.ceil(
-    (estimatedInputTokens * INPUT_NEURONS_PER_MILLION
-      + outputTokens * OUTPUT_NEURONS_PER_MILLION) / 1_000_000,
-  ) + 1);
+  return estimateCloudflareAiNeuronsFromTokenCounts(estimatedInputTokens, outputTokens);
 }
 
 export function inspectCloudflareWorkersAiConfiguration({ ai, enabled, routerEnabled, providerAuthorized, killSwitch, freePlanConfirmed, budgetStoreAvailable } = {}) {
