@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createModelRouter } from '../wlf-ai-os/model-router.mjs';
 import { createCloudflareWorkersAiAdapter } from '../wlf-ai-os/cloudflare-workers-ai-adapter.mjs';
-import { createCloudflareAiBudgetStore } from '../wlf-ai-os/d1-model-usage.mjs';
+import { createCloudflareAiBudgetStore, recordCloudflareAiSuccess } from '../wlf-ai-os/d1-model-usage.mjs';
 import { normalizeModelProviderRequest } from '../wlf-ai-os/model-provider-contract.mjs';
 
 const request = normalizeModelProviderRequest({
@@ -34,7 +34,7 @@ function makeDatabase() {
   };
 }
 
-function makeRouter({ ai, budgetStore, enabled = true } = {}) {
+function makeRouter({ ai, budgetStore, enabled = true, recordSuccess } = {}) {
   const adapter = createCloudflareWorkersAiAdapter({
     ai,
     agentId: 'fiscal',
@@ -43,7 +43,7 @@ function makeRouter({ ai, budgetStore, enabled = true } = {}) {
     providerAuthorized: true,
     killSwitch: 'OFF',
     freePlanConfirmed: true,
-    recordSuccess: async () => true,
+    recordSuccess: recordSuccess || (async () => true),
   });
   return createModelRouter({
     policy: {
@@ -80,6 +80,7 @@ test('real Workers AI adapter is invoked only through the universal Model Router
   const router = makeRouter({
     ai: { run: async () => { calls++; return { response: 'Raciocínio sintético real.', usage: { prompt_tokens: 20, completion_tokens: 10 } }; } },
     budgetStore: createCloudflareAiBudgetStore(db, () => Date.parse('2026-12-27T12:00:00Z')),
+    recordSuccess: (metadata) => recordCloudflareAiSuccess(db, { ...metadata, agentId: 'fiscal' }),
   });
   const routed = await router.route(request, { requiredCapabilities: ['text', 'reasoning'] });
   assert.equal(routed.status, 'completed');
