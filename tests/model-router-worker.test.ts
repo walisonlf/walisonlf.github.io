@@ -3,7 +3,7 @@ import test from 'node:test';
 import { criarHandler } from '../ia-proxy/handler.mjs';
 
 const ORIGIN = 'https://wlfsolucoesfiscais.online';
-const request = (path, method = 'GET', body) => new Request('https://worker.example.test' + path, {
+const request = (path: string, method = 'GET', body?: unknown) => new Request('https://worker.example.test' + path, {
   method, headers: { origin: ORIGIN, ...(body ? { 'content-type': 'application/json' } : {}) },
   ...(body ? { body: JSON.stringify(body) } : {}),
 });
