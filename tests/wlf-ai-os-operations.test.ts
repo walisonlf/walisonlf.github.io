@@ -51,7 +51,7 @@ test('Radar snapshot distinguishes latest attempt, complete collection, per-sour
 test('authenticated executive operations API returns goals, seeded workplan, Radar and honest D1/routine state', async () => {
   const response = await worker.fetch(
     new Request('https://admin.example.test/api/operations'),
-    ownerEnv(),
+    { ...ownerEnv(), WLF_SYNTHETIC_DEMO_ENABLED: 'true' },
     ownerContext(),
   );
   const body = await response.json();
@@ -68,6 +68,14 @@ test('authenticated executive operations API returns goals, seeded workplan, Rad
   assert.equal(body.routines.ledger.valid, false);
   assert.equal(body.agents.count, 9);
   assert.equal(body.agents.executingObserved, false);
+  assert.equal(body.pilot.enabled, true);
+  assert.equal(body.pilot.mode, 'stateless_fixed_fixture');
+  assert.equal(body.pilot.risk, 'R0');
+  assert.equal(body.pilot.realAgentExecution, false);
+  assert.equal(body.pilot.executionHistoryPersisted, false);
+  assert.equal(body.pilot.externalEffects, false);
+  assert.equal(body.pilot.paidSpendUsd, 0);
+
   assert.equal(body.guardrails.automaticApproval, false);
   assert.equal(body.guardrails.automaticApplication, false);
   assert.equal(body.guardrails.externalActionsEnabled, false);
