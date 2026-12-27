@@ -118,10 +118,14 @@ export function inspectSystemHealth(options = {}) {
   };
   for (const [key, declaredState] of Object.entries(DECLARED_INTEGRATIONS)) {
     const suppliedState = integrationsInput[key] ?? declaredState;
-    const known = suppliedState === declaredState;
+    const known = key === 'database'
+      ? [declaredState, 'binding_present_not_verified'].includes(suppliedState)
+      : suppliedState === declaredState;
     integrationDiagnostics[key] = Object.freeze({
-      state: known ? declaredState : 'unknown',
-      source: known ? 'declared_configuration' : 'unrecognized_declaration',
+      state: known ? suppliedState : 'unknown',
+      source: !known ? 'unrecognized_declaration'
+        : suppliedState === 'binding_present_not_verified' ? 'runtime_binding_presence'
+          : 'declared_configuration',
     });
     if (!known) errors.push('unknown_integration_state:' + key);
   }
