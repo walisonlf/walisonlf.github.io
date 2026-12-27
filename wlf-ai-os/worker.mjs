@@ -15,7 +15,7 @@ import { inspectLearningGovernance, runLearningEvals } from './learning-governan
 import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
 import { inspectAgentCycleLedger, inspectAgentCycleConfig, inspectRadarAgentCycleState, runPreviewAgentCycles } from './agent-cycle-runtime.mjs';
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
-import { inspectRadarSnapshot } from './radar-snapshot.mjs';
+import { fetchRadarSnapshot } from './radar-snapshot.mjs';
 import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
 
 const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.2';
@@ -471,7 +471,7 @@ export default {
 
     if (url.pathname === '/api/operations' && (request.method === 'GET' || request.method === 'HEAD')) {
       const workplan = inspectOperationalWorkplan();
-      const radarSnapshot = inspectRadarSnapshot();
+      const radarSnapshot = await fetchRadarSnapshot({ fetchImpl: env?.WLF_RADAR_FETCH ?? fetch });
       const previewD1 = await inspectPreviewD1(env?.DB);
       const databaseConnected = previewD1.state === 'connected_audited';
       const goalsSnapshot = databaseConnected ? await inspectGovernanceSnapshot(env.DB) : inspectWlfGoals();
@@ -597,10 +597,12 @@ export default {
 
     if (url.pathname === '/api/health') {
       const previewD1 = await inspectPreviewD1(env?.DB);
-      const radarSnapshot = inspectRadarSnapshot();
+      const radarSnapshot = await fetchRadarSnapshot({ fetchImpl: env?.WLF_RADAR_FETCH ?? fetch });
       const agentCycleLedger = await readVerifiedAgentCycleLedger(env?.DB, previewD1);
       const routineLedger = await readVerifiedRoutineLedger(env?.DB, previewD1);
       const radarSnapshotAvailable = radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
+        && radarSnapshot.freshness === 'live_public_site_status_fetch'
+        && ['complete', 'partial'].includes(radarSnapshot.status)
         && radarSnapshot.sources.length === radarSnapshot.activeSources
         && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => source.ok).length
         && radarSnapshot.successfulSources > 0;
@@ -882,7 +884,7 @@ export default {
       if (!env?.DB) return;
       try {
         const [radarSnapshot, d1Integrity, goalSnapshot] = await Promise.all([
-          Promise.resolve(inspectRadarSnapshot()), inspectPreviewD1(env.DB), inspectGovernanceSnapshot(env.DB),
+          fetchRadarSnapshot({ fetchImpl: env?.WLF_RADAR_FETCH ?? fetch }), inspectPreviewD1(env.DB), inspectGovernanceSnapshot(env.DB),
         ]);
         await runPreviewAgentCycles({ env, db: env.DB, context: { radarSnapshot, d1Integrity, goalSnapshot } });
       } catch {}
