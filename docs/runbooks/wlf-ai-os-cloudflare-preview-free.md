@@ -4,7 +4,7 @@
 - **Ainda não comprovado:** migrations 0001–0018 aplicadas, Worker preview respondendo com o binding efetivo, auditoria remota íntegra e smoke adversarial remoto.
 - **Pré-requisito para executar comandos:** sessão Wrangler autenticada no terminal do proprietário e arquivo local ignorado com o Database ID.
 - **Objetivo:** provisionar somente um D1 descartável de preview, mantendo o painel atrás de Cloudflare Access.
-- **Proibições:** não criar DNS, não adicionar rota/custom domain, não usar plano pago, não ativar MCP, fila externa, cron, agentes reais ou handlers.
+- **Proibições:** não criar DNS, rota ou custom domain; não usar plano pago; não criar Cloudflare Queue nem cron de produção; não ativar MCP, agentes reais ou handlers sensíveis. O preview já declara um cron horário, mas as rotinas permanecem pausadas enquanto o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` estiver ausente ou `true`.
 
 ## 1. O que já está pronto
 
@@ -12,7 +12,7 @@
 - Preflight e dry-run locais: `npm run wlf-ai-os:preview:local-preflight` e `npm run wlf-ai-os:preview:dry-run:local`. Os aliases sem `:local` usam o TOML versionado sem D1 e não substituem a validação do binding privado.
 - Migrations versionadas em `migrations/`, incluindo 0017 (reserva/nonce) e 0018 (auditoria imutável de emissão).
 - Fila lógica transacional em D1: tarefas, aprovações, lease, reserva, quota e auditoria usam o mesmo banco.
-- O binding D1 foi confirmado pelo proprietário no Dashboard, somente no Worker administrativo de preview. O TOML versionado continua sem `DB` intencionalmente; o ID deve ficar apenas no TOML local ignorado. Sem Queue binding, sem cron e sem secrets no repositório.
+- O binding D1 foi confirmado pelo proprietário no Dashboard, somente no Worker administrativo de preview. O TOML versionado continua sem `DB` intencionalmente; o ID deve ficar apenas no TOML local ignorado. Não há Cloudflare Queue. O TOML de preview declara um cron horário, mas o handler não executa rotinas sem as duas flags `WLF_AI_OS_ROUTINES_*_ENABLED=true` e o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH=false`.
 - Configuração local com IDs é ignorada pelo Git: `wrangler.wlf-ai-os.*.local.toml`.
 
 ## 2. Confirme custo zero antes de provisionar
@@ -55,7 +55,7 @@ cp wrangler.wlf-ai-os.preview.local.toml.example wrangler.wlf-ai-os.preview.loca
 
 Abra somente o arquivo `wrangler.wlf-ai-os.preview.local.toml` e substitua `SUBSTITUIR_PELO_DATABASE_ID` pelo Database ID do D1 já criado. Não copie o ID para o chat, issue, log ou qualquer arquivo versionado. O `.gitignore` já ignora `wrangler.wlf-ai-os.*.local.toml`.
 
-O template configura exatamente um binding `DB` para `wlf-ai-os-preview`, `workers_dev=true` (protegido por Access conforme configuração confirmada), sem rotas/domínio/Queue, e mantém demo, MCP, submit, emissão/consumo de nonce, handlers sensíveis, executor sintético e rotinas desligados.
+O template local configura exatamente um binding `DB` para `wlf-ai-os-preview`, `workers_dev=true` (protegido por Access conforme confirmação do proprietário), sem rotas/domínio/Queue; nele, flags de execução permanecem desligadas. Atenção: o TOML versionado usado no build de preview é separado: habilita somente a fixture sintética Radar R0 e declara um cron horário. As rotinas R0/R1 continuam pausadas até as duas flags estarem `true` e o Secret Cloudflare `WLF_AI_OS_ROUTINES_KILL_SWITCH` ser explicitamente `false`; ausente ou `true` significa pausa. O secret não deve ser copiado para o repositório.
 
 Valide localmente sem acessar o Cloudflare remoto nem publicar o Worker (os comandos Wrangler podem baixar a CLI gratuita via npm):
 
@@ -111,7 +111,7 @@ Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do p
 - Access: proprietário permitido; anônimo, outro usuário e identidade forjada bloqueados.
 - D1: migrations 0001–0018; integridade da cadeia de auditoria; sem dados reais.
 - Worker: `WLF_OWNER_EMAIL` cadastrado como secret, MCP desligado, execução real desligada.
-- Rotinas: somente fixtures sintéticas; sem cron remoto.
+- Rotinas: somente fixtures sintéticas R0/R1, sem rede, modelo, fila ou efeitos externos. O cron horário existe no preview, mas a execução fica `PAUSED` quando o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` está ausente ou `true`; só roda com as duas flags `WLF_AI_OS_ROUTINES_ENABLED` e `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED` ativas e Secret `false`.
 - Smoke adversarial: nonce expirado/reutilizado, owner/payload/action/resource mismatch, fencing stale e rollback de batch.
 - Nenhuma rota pública, DNS, Custom Domain ou alteração do Worker fiscal.
 

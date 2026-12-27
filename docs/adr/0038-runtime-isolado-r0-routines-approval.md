@@ -57,7 +57,7 @@ Para parar, definir qualquer uma das flags `*_KILL_SWITCH=true` ou remover a res
 
 ## Limites e não objetivos
 
-- Não ligar D1 remoto, Queue, cron, MCP, conectores ou agentes reais.
+- Não criar Cloudflare Queue, cron de produção, MCP, conectores ou agentes reais. O Worker preview possui um cron horário declarado; o handler só chama as rotinas quando `WLF_AI_OS_ROUTINES_ENABLED=true`, `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED=true` e o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH=false`. Secret ausente/UNCONFIGURED ou `true` mantém `PAUSED`; não habilitar `false` sem decisão explícita do proprietário e validação do preview.
 - Não executar R2/R3; nonce é preparação privada e não constitui autorização genérica.
 - O executor em memória não substitui D1 nem fornece concorrência distribuída. A integração local SQLite agora prova também o caminho R0: gate sandbox estrito, claim D1, reserva, fencing, preparação da skill, finish e liberação atômica da reserva; isso é teste local, não ativação do Worker.
 - Skills não concedem capabilities e não treinam pesos do modelo.
