@@ -7,6 +7,7 @@ import {
 
 export const MODEL_ROUTER_PROTOCOL = 'WLF-ROUTER/1.0';
 const FALLBACK_MESSAGE = 'Nenhum provedor de IA está autorizado e disponível. A consulta local e as fontes públicas continuam disponíveis; nenhuma inferência foi executada.';
+const PROVIDERS_FAILED_MESSAGE = 'Os provedores autorizados não concluíram uma resposta. A consulta local e as fontes públicas continuam disponíveis; nenhuma resposta de IA foi concluída.';
 const CAPABILITY = /^[a-z][a-z0-9._-]{0,63}$/;
 const PROVIDER_ID = /^[a-z0-9][a-z0-9._-]{0,79}$/;
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -115,6 +116,7 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
           ? 'daily_budget_exhausted' : 'no_authorized_provider';
       return Object.freeze({ status: 'fallback', reason, fallback: Object.freeze({ kind: 'local_public_sources', message: FALLBACK_MESSAGE }) });
     }
+    let attemptedProviders = 0;
     for (const candidate of candidates) {
       const reservedTokens = estimateInputTokens(request) + request.parameters.maxOutputTokens;
       const providerUsed = providerTokensUsed.get(candidate.providerId) ?? 0;
@@ -122,6 +124,7 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
       if (dailyTokensUsed + reservedTokens > policy.maxDailyTokens || providerUsed + reservedTokens > providerLimit) continue;
       dailyTokensUsed += reservedTokens;
       providerTokensUsed.set(candidate.providerId, providerUsed + reservedTokens);
+      attemptedProviders += 1;
       try {
         const response = await invokeModelProvider(candidate.adapter, request, { signal });
         metrics.completed += 1;
@@ -131,7 +134,9 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
       }
     }
     metrics.fallbacks += 1;
-    return Object.freeze({ status: 'fallback', reason: 'authorized_providers_unavailable', fallback: Object.freeze({ kind: 'local_public_sources', message: FALLBACK_MESSAGE }) });
+    return attemptedProviders === 0
+      ? Object.freeze({ status: 'fallback', reason: 'daily_budget_exhausted', fallback: Object.freeze({ kind: 'local_public_sources', message: FALLBACK_MESSAGE }) })
+      : Object.freeze({ status: 'fallback', reason: 'authorized_providers_unavailable', fallback: Object.freeze({ kind: 'local_public_sources', message: PROVIDERS_FAILED_MESSAGE }) });
   }
 
   return Object.freeze({ route, select, getStatus });
