@@ -117,7 +117,7 @@ Não existe endpoint de emissão/consumo de nonce nem handler sensível habilita
 Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do passo manual, validar antes de qualquer deploy de preview:
 
 - Access: proprietário permitido; anônimo, outro usuário e identidade forjada bloqueados.
-- D1: migrations 0001–0021; integridade da cadeia de auditoria; sem dados reais.
+- D1: migrations 0001–0022; integridade da cadeia de auditoria; sem dados reais.
 - Worker: `WLF_OWNER_EMAIL` cadastrado como secret, MCP desligado, execução real desligada.
 - Rotinas: somente fixtures sintéticas R0/R1, sem rede, modelo, fila ou efeitos externos. O cron horário existe no preview, mas a execução fica `PAUSED` quando o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` está ausente ou `true`; só roda com as duas flags `WLF_AI_OS_ROUTINES_ENABLED` e `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED` ativas e Secret `false`.
 - Smoke adversarial: nonce expirado/reutilizado, owner/payload/action/resource mismatch, fencing stale e rollback de batch.
