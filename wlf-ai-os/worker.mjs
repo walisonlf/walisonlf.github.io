@@ -17,8 +17,9 @@ import { inspectAgentCycleLedger, inspectAgentCycleConfig, inspectRadarAgentCycl
 import { inspectAgentMemory } from './agent-memory.mjs';
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
 import { createCloudflareWorkersAiAdapter, inspectCloudflareWorkersAiConfiguration } from './cloudflare-workers-ai-adapter.mjs';
-import { reserveCloudflareAiNeurons, recordCloudflareAiSuccess, inspectCloudflareAiUsage } from './d1-model-usage.mjs';
-import { invokeModelProvider, normalizeModelProviderRequest } from './model-provider-contract.mjs';
+import { createCloudflareAiBudgetStore, recordCloudflareAiSuccess, inspectCloudflareAiUsage } from './d1-model-usage.mjs';
+import { normalizeModelProviderRequest } from './model-provider-contract.mjs';
+import { createModelRouter } from './model-router.mjs';
 import { fetchRadarSnapshot } from './radar-snapshot.mjs';
 import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
 
@@ -186,6 +187,8 @@ async function handleModelDiagnostic(request, url, env) {
   const initialConfiguration = inspectCloudflareWorkersAiConfiguration({
     ai: env?.AI,
     enabled: env?.WLF_AI_OS_MODEL_PROVIDER_ENABLED === 'true',
+    routerEnabled: env?.WLF_AI_OS_MODEL_ROUTER_ENABLED === 'true',
+    providerAuthorized: env?.WLF_AI_OS_WORKERS_AI_PROVIDER_AUTHORIZED === 'true',
     killSwitch: env?.WLF_AI_OS_MODEL_KILL_SWITCH === 'false' ? 'OFF' : 'ON',
     freePlanConfirmed: env?.WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED === 'true',
     budgetStoreAvailable: true,
@@ -199,7 +202,8 @@ async function handleModelDiagnostic(request, url, env) {
     return jsonResponse({ error: 'audited_preview_d1_required', databaseState: database.state }, 503);
   }
   const configuration = inspectCloudflareWorkersAiConfiguration({
-    ai: env?.AI, enabled: true, killSwitch: 'OFF', freePlanConfirmed: true, budgetStoreAvailable: true,
+    ai: env?.AI, enabled: true, routerEnabled: true, providerAuthorized: true,
+    killSwitch: 'OFF', freePlanConfirmed: true, budgetStoreAvailable: true,
   });
   if (configuration.state !== 'ready') {
     return jsonResponse({ error: 'model_provider_not_ready', providerState: configuration.state }, 503);
@@ -220,13 +224,54 @@ async function handleModelDiagnostic(request, url, env) {
     ai: env.AI,
     agentId,
     enabled: true,
+    routerEnabled: true,
+    providerAuthorized: true,
     killSwitch: 'OFF',
     freePlanConfirmed: true,
-    reserveBudget: (neurons) => reserveCloudflareAiNeurons(env.DB, neurons),
     recordSuccess: (metadata) => recordCloudflareAiSuccess(env.DB, { ...metadata, agentId }),
   });
+  const modelRouter = createModelRouter({
+    policy: {
+      enabled: true,
+      authorizedProviderIds: [adapter.providerId],
+      minQualityScore: 70,
+      minReliabilityScore: 90,
+      maxInputTokens: 8_192,
+      maxOutputTokens: 256,
+      maxDailyTokens: 10_000,
+    },
+    providers: [{
+      providerId: adapter.providerId,
+      modelId: adapter.modelId,
+      adapter,
+      authorized: true,
+      enabled: true,
+      freeTierVerified: true,
+      costMicrosPer1kTokens: 0,
+      remainingDailyTokens: 10_000,
+      maxInputTokens: 8_192,
+      maxOutputTokens: 256,
+      qualityScore: 85,
+      reliabilityScore: 95,
+      capabilities: ['text', 'reasoning'],
+    }],
+    budgetStore: createCloudflareAiBudgetStore(env.DB),
+  });
   try {
-    const result = await invokeModelProvider(adapter, modelRequest, { signal: AbortSignal.timeout(15_000) });
+    const routed = await modelRouter.route(modelRequest, {
+      signal: AbortSignal.timeout(15_000),
+      requiredCapabilities: ['text', 'reasoning'],
+    });
+    if (routed.status !== 'completed' || !routed.response) {
+      return jsonResponse({
+        error: 'model_inference_failed',
+        state: 'not_observed',
+        routerReason: routed.reason || 'provider_not_completed',
+        toolsInvoked: false,
+        businessTaskExecuted: false,
+      }, 503);
+    }
+    const result = routed.response;
     return jsonResponse({
       protocol: 'WLF-MODEL-DIAGNOSTIC/1',
       state: 'real_inference_observed',
@@ -236,6 +281,7 @@ async function handleModelDiagnostic(request, url, env) {
       completedAt: new Date().toISOString(),
       usage: result.usage,
       content: result.content,
+      routerProtocol: 'WLF-ROUTER/1.0',
       toolsInvoked: false,
       businessTaskExecuted: false,
       persistedPromptOrResponse: false,
@@ -243,6 +289,7 @@ async function handleModelDiagnostic(request, url, env) {
   } catch {
     return jsonResponse({ error: 'model_inference_failed', state: 'not_observed', toolsInvoked: false, businessTaskExecuted: false }, 503);
   }
+}
 }
 
 function deriveOwnerGoalProgress(goal, measurement) {
@@ -726,6 +773,8 @@ export default {
       const modelProvider = inspectCloudflareWorkersAiConfiguration({
         ai: env?.AI,
         enabled: env?.WLF_AI_OS_MODEL_PROVIDER_ENABLED === 'true',
+        routerEnabled: env?.WLF_AI_OS_MODEL_ROUTER_ENABLED === 'true',
+        providerAuthorized: env?.WLF_AI_OS_WORKERS_AI_PROVIDER_AUTHORIZED === 'true',
         killSwitch: env?.WLF_AI_OS_MODEL_KILL_SWITCH === 'false' ? 'OFF' : 'ON',
         freePlanConfirmed: env?.WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED === 'true',
         budgetStoreAvailable: previewD1.state === 'connected_audited' && ['available_no_inference', 'valid'].includes(modelUsage.state),
