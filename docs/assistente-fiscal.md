@@ -11,7 +11,7 @@ A busca também possui uma expansão contextual **WLF GraphRAG-Lite**: após uma
 
 A pesquisa pública opcional envia somente a pergunta atual (até 400 caracteres) ao Worker para localizar fontes públicas autorizadas. A inferência generativa está desativada nesta versão: o Model Router está em modo fail-closed, sem provedores autorizados, com limite de custo zero e fallback para a busca local.
 
-Editar a pergunta cancela a geração anterior, limpa os trechos selecionados e exige uma nova busca local e um novo consentimento.
+Editar a pergunta cancela a pesquisa externa anterior e limpa os trechos selecionados.
 
 ## Recursos disponíveis
 
@@ -38,7 +38,7 @@ Editar a pergunta cancela a geração anterior, limpa os trechos selecionados e 
 | Pesquisa pública | Pergunta atual (até 400 caracteres), após consentimento |
 | Resposta assistida | Desativada; nenhuma pergunta é enviada a modelo generativo |
 
-O grafo usa apenas a base pública versionada já entregue à página; não recebe arquivos, XML, CSV, SPED, histórico, dados do workspace ou dados de clientes. A construção e a consulta do grafo são locais e não fazem chamadas externas. A seleção opcional para IA preserva o consentimento atual e pode incluir no máximo um trecho relacionado pelo grafo, dentro do limite de quatro trechos públicos.
+O grafo usa apenas a base pública versionada já entregue à página; não recebe arquivos, XML, CSV, SPED, histórico, dados do workspace ou dados de clientes. A construção e a consulta do grafo são locais e não fazem chamadas externas. A seleção de contexto permanece local; nenhum trecho é enviado a um modelo generativo enquanto o roteador estiver desativado.
 
 A inferência generativa permanece bloqueada nesta versão. O Worker não recebe prompts para geração e o binding de modelo não é chamado. A pesquisa pública continua sendo um serviço separado, com consentimento específico.
 
@@ -49,14 +49,14 @@ A inferência generativa permanece bloqueada nesta versão. O Worker não recebe
 - `src/lib/assistente-base.ts`: montagem da base WLF com conteúdo próprio e publicações do Radar.
 - `src/lib/assistente/*.ts`: módulos puros para intenção, atividades, coleta, fontes, riscos, XML, cadastro, cálculos, diagnóstico, calendário, obrigações, Reforma, relatórios, workspace e governança de fontes.
 - `src/lib/nfe-xml.ts`: leitura estrutural local de NF-e modelo 55.
-- `src/scripts/assistente-fiscal.ts`: controlador da interface, pesquisa externa consentida, consentimento de IA, renderização e ferramentas locais.
+- `src/scripts/assistente-fiscal.ts`: controlador da interface, pesquisa externa consentida, renderização e ferramentas locais.
 - `src/pages/ferramentas/assistente-fiscal.astro`: página e componentes do Assistente.
-- `ia-proxy/handler.mjs`: rotas `/pesquisar` e `/responder-ia`, validação de contrato, CORS, limites e consentimento.
+- `ia-proxy/handler.mjs`: rota `/pesquisar`, status read-only do Model Router e bloqueio de `/responder-ia` sem provedor autorizado.
 - `ia-proxy/search.mjs`: planejamento da pesquisa, allowlist e recuperação de fontes.
 - `wlf-ai-os/model-router.mjs`: seleção por capacidade, qualidade, confiabilidade, custo zero, allowlist e quotas; catálogo de produção vazio.
 - `ia-proxy/handler.mjs`: endpoint read-only de status e bloqueio de inferência sem provedor autorizado.
 - `src/scripts/model-router-status.ts`: consulta o estado efetivo do Worker e apresenta métricas agregadas no Assistente Fiscal.
-- `ia-proxy/rate-limiter.mjs`: limitador persistente para pesquisa e geração.
+- `ia-proxy/rate-limiter.mjs`: limitador persistente para pesquisa externa.
 - `wrangler.toml`: configuração do Worker, binding Workers AI e Durable Object.
 
 ## Fontes e tabelas
@@ -67,7 +67,7 @@ CFOP permanece como verificação estrutural/contextual parcial até a integraç
 
 ## Validação
 
-Os testes automatizados cobrem busca lexical, projeção GraphRAG-Lite sobre a base real, relações explícitas, recusa, seleção de contexto consentido, módulos, XML, CSV, SPED, cálculos, fontes, governança e privacidade. Para as duas rotas do Worker, testes mockados cobrem os contratos, consentimento, allowlist, detecção de dados pessoais e limites. O smoke de produção testa pesquisa externa, CORS e recusa de geração sem consentimento; não executa inferência automática para não consumir orçamento nem simular consentimento.
+Os testes automatizados cobrem busca lexical, projeção GraphRAG-Lite sobre a base real, relações explícitas, recusa, seleção de contexto, módulos, XML, CSV, SPED, cálculos, fontes, governança, privacidade e seleção/fallback do Model Router. Os testes do Worker cobrem pesquisa, status read-only, bloqueio de inferência, origem e limites. O smoke de produção consulta o status efetivo do Worker e confirma inferência desativada, sem executar modelo.
 
 Comandos úteis:
 
@@ -79,5 +79,5 @@ npm run build
 node tests/worker-privacy-smoke.mjs
 ```
 
-A aprovação do build não substitui a validação humana da legislação, vigência e aplicação ao caso concreto. O primeiro teste real de inferência deve ser feito manualmente pela interface, com autorização consciente e monitoramento do consumo Cloudflare.
+A aprovação do build não substitui a validação humana da legislação, vigência e aplicação ao caso concreto. A reativação de qualquer provedor exige nova decisão explícita, comprovação do custo zero, quota/limites, adaptador revisado e atualização do painel.
 
