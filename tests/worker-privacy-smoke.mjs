@@ -247,6 +247,7 @@ assert.equal(statusPayload.router.enabled, false);
 assert.equal(statusPayload.router.costCeilingMicros, 0);
 assert.equal(statusPayload.router.authorizedProviderCount, 0);
 assert.equal(statusPayload.router.configuredProviderCount, 0);
+assert.equal(statusPayload.router.budgetStoreConfigured, false);
 assert.equal(statusPayload.inference.modelRouterFlagEnabled, false);
 assert.equal(statusPayload.inference.configuredCostCeilingMicros, 0);
 assert.equal(statusPayload.inference.publicRouteEnabled, false);
