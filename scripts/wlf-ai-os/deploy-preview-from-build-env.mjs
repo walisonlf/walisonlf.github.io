@@ -20,7 +20,7 @@ export function buildPreviewConfig(base, databaseId) {
     || /^\s*\[\[queues\.(?:producers|consumers)\]\]/m.test(base)) {
     throw new Error('TOML base de preview não corresponde ao perfil isolado esperado; deploy bloqueado.');
   }
-  // The owner-approved synthetic Radar R0 fixture is the only enabled pilot.
+  // The owner-approved Preview scope includes the stateless Radar R0 fixture and bounded deterministic agent-cycle diagnostics.
   // It is stateless and cannot activate a real agent, D1, queue, model or network.
   if (!/^WLF_SYNTHETIC_DEMO_ENABLED\s*=\s*"true"\s*$/m.test(base)) {
     throw new Error('Piloto sintético R0 do preview deve estar explicitamente habilitado; deploy bloqueado.');
