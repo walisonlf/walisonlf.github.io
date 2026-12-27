@@ -55,7 +55,7 @@ export async function recordGoalMeasurement(db, input, { cryptoApi = globalThis.
   const results = await db.batch([
     db.prepare('INSERT INTO wlf_ai_goal_measurements (measurement_id, goal_id, period_key, metric_json, evidence_note, actor, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(goal_id, period_key) DO NOTHING')
       .bind(id, measurement.goalId, measurement.periodKey, JSON.stringify(measurement.metrics), measurement.evidenceNote, 'owner', now),
-    db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)')
+    db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) SELECT ?,?,?,?,?,? WHERE changes() = 1')
       .bind(auditId, 'goal_measurement_recorded', id, 'owner',
         JSON.stringify({ goalId: measurement.goalId, periodKey: measurement.periodKey, metricKeys: Object.keys(measurement.metrics) }), now),
   ]);
@@ -89,11 +89,11 @@ export async function createEvidenceProposal(db, { type, title, rationale, evide
   const results = await db.batch([
     db.prepare('INSERT INTO wlf_ai_learning_proposals (proposal_id,dedupe_key,proposal_type,title,rationale,evidence_json,status,created_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(dedupe_key) DO NOTHING')
       .bind(id,dedupeKey,type,title,rationale,JSON.stringify(evidence),'pending_human_approval',now),
-    db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)')
+    db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) SELECT ?,?,?,?,?,? WHERE changes() = 1')
       .bind(auditId,'learning_proposal_created',id,actor,JSON.stringify({type,dedupeKey}),now),
   ]);
   const created = Number(results?.[0]?.meta?.changes ?? 0) === 1;
-  if (!created) await db.prepare('DELETE FROM wlf_ai_governance_audit WHERE audit_id = ?').bind(auditId).run().catch(() => undefined);
+
   return Object.freeze({ created, id, status: 'pending_human_approval' });
 }
 
@@ -107,7 +107,7 @@ export async function reviewEvidenceProposal(db, proposalId, decision, note, { c
   const results = await db.batch([
     db.prepare("UPDATE wlf_ai_learning_proposals SET status=?, decided_at=?, decided_by='owner', decision_note=? WHERE proposal_id=? AND status='pending_human_approval' AND applied_at IS NULL")
       .bind(status,now,note.trim() || null,proposalId),
-    db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)')
+    db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) SELECT ?,?,?,?,?,? WHERE changes() = 1')
       .bind(auditId,decision === 'approve' ? 'learning_proposal_approved' : 'learning_proposal_rejected',
         proposalId,'owner',JSON.stringify({status,application:'manual_followup_only'}),now),
   ]);
