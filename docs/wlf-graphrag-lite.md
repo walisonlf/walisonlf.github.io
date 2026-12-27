@@ -77,7 +77,7 @@ A natureza da fonte e o status de verificação do Radar continuam sendo exibido
 Os testes usam três grupos distintos:
 - projeção da base real WLF gerada por `montarBaseAssistente()`;
 - fixtures artificiais e isoladas, somente em `tests/`, para testar arestas, relações compartilhadas, links inválidos, exclusões e limites;
-- golden set de perguntas fiscais reais e fontes públicas, também somente em `tests/`, que mede recall@3, MRR, cobertura de fontes, relevância contextual e recusas. A avaliação usa `montarBaseAssistente()` sem injetar notícias fixture e não é importada pelo runtime.
+- golden set de perguntas fiscais reais e fontes públicas, também somente em `tests/`, que mede recall@3, precision@3, MRR, cobertura de fontes específicas, relevância contextual e recusas. A avaliação usa `montarBaseAssistente()` sem injetar notícias fixture e não é importada pelo runtime.
 
 O teste da seleção de contexto não chama modelo e não consome orçamento.
 
