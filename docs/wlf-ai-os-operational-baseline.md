@@ -20,7 +20,7 @@ O proprietário informou, estando autenticado na Central de Operações, que:
 - o painel publicado é a **Central de Operações**;
 - a sessão é de proprietário;
 - existem nove agentes registrados;
-- fila/Cloudflare Queue não está conectada; o D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de preview; o proprietário confirmou smoke remoto autenticado com migrations 21/21 e health/operations/painel OK; o código também mantém probe read-only que revalida migrations, tabelas obrigatórias e cadeia de auditoria em cada consulta a `/api/health`;
+- fila/Cloudflare Queue física/consumer não está conectada; o D1 `wlf-ai-os-preview` está configurado no Worker administrativo de Preview. O proprietário confirmou smoke autenticado 21/21 antes da migration 0022; o estado atual exige probe autenticado 22/22, schema e auditoria íntegra. Os ciclos internos determinísticos têm dispatch e ledger separados; sua execução remota só é afirmada quando registros válidos aparecem no D1;
 - ações externas estão desativadas;
 - a política Cloudflare Access permite somente o proprietário e não contém bypass;
 - acesso anônimo e tentativa de forjar identidade por header foram bloqueados.
@@ -36,7 +36,7 @@ Esses itens são uma confirmação operacional fornecida pelo proprietário. Nã
 - O Worker administrativo não compartilha o entrypoint do Worker público do Assistente Fiscal.
 - A configuração base de preview usa `workers.dev`, sem rota, domínio customizado, D1 estático, binding de IA ou credenciais no TOML; o binding `DB` é injetado temporariamente no build protegido via `WLF_PREVIEW_D1_DATABASE_ID`.
 - O painel possui endpoints de saúde, sessão e registro de agentes. Sem D1, fila e aprovações persistidas falham fechadas.
-- A resposta de saúde mantém `externalActionsEnabled: false`; agentes são apenas registrados, não executores ativos.
+- A resposta de saúde mantém `externalActionsEnabled: false`; ciclos internos determinísticos podem ser observados no ledger D1, mas o executor de tarefas de negócio permanece desativado.
 
 ## 2. Invariantes obrigatórios
 
