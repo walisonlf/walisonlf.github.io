@@ -110,7 +110,7 @@ async function loadHealth() {
     setHealthValue('health-radar', radarSourcesValid
       ? 'Coletor real · snapshot ' + radarSnapshot.successfulSources + '/' + radarSnapshot.activeSources
         + ' fontes · ' + radarSnapshot.uniqueItemsInIndex + ' itens · agente '
-        + (radarAgent?.activated === true ? 'ativado' : 'não ativado')
+        + (radarAgent?.activated === true ? 'ativado' : 'não ativado') + ' · sem persistência no Worker'
       : 'Snapshot do coletor não verificado',
       radarSourcesValid ? 'safe' : 'unknown');
 
