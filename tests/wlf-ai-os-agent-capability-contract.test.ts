@@ -97,3 +97,13 @@ test('capability contract: CI validator accepts current complete matrix', () => 
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /VALID: 9\/9 contracts/);
 });
+test('capability documentation distinguishes owner-scoped D1 from agent access and queue activation', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const docs = await readFile(new URL('../docs/wlf-ai-os-agent-capability-contract.md', import.meta.url), 'utf8');
+  assert.match(docs, /9 agentes lógicos registrados/);
+  assert.match(docs, /D1 `wlf-ai-os-preview` está conectado/);
+  assert.match(docs, /não concede acesso direto ao D1 a agentes/);
+  assert.match(docs, /Cloudflare Queue física\/consumer permanece desligada/);
+  assert.match(docs, /gate global de capacidades permanece/);
+});
+

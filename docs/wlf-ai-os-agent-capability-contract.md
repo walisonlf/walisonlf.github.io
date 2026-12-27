@@ -1,8 +1,7 @@
 # WLF AI OS — contrato individual de capacidades e limites
 
-**Estado:** especificação estática, fail-closed, sem ativação.  
-**Inventário:** 9 agentes lógicos.  
-**Política global:** deny-by-default; somente capacidades e recursos expressamente listados podem ser considerados em um futuro piloto. Hoje, inclusive as capacidades listadas são negadas pelo gate `disabled_until_explicit_owner_authorization`.
+**Estado operacional — 27/12/2026:** 9 agentes lógicos registrados; gate global de capacidades permanece `disabled_until_explicit_owner_authorization`, sem execução de agentes nesta versão. O D1 `wlf-ai-os-preview` está conectado ao Worker de Preview para metadados owner-scoped (tarefas, medições, propostas e auditoria); isso não concede acesso direto ao D1 a agentes. A Cloudflare Queue física/consumer permanece desligada; a fila lógica/outbox usa D1. O Radar coletor de fontes públicas é separado do agente Radar, que permanece inativo.  
+**Política global:** deny-by-default. A autorização do proprietário não remove denylist, isolamento, aprovação server-side nem gates específicos; a ativação de runtime não é inferida de registro ou CI.
 
 ## 1. Invariantes não negociáveis
 
@@ -14,8 +13,8 @@
 - Nenhuma aprovação recebida do corpo do agente/navegador é confiável. O agente nunca pode ser aprovador.
 - Concorrência máxima inicial: 1 por agente. Limites são tetos, não metas nem garantia de capacidade.
 - Custo pago máximo: US$ 0 por tarefa e por dia. Chamadas a modelo: 0. Requisições externas: 0 por minuto. Não usar créditos, trial ou serviço pago.
-- D1 remoto, fila, credenciais de agentes, conectores externos e ações externas permanecem desativados.
-- O contrato não cria identidade de serviço, ACL de runtime nem executor. A validação de CI comprova consistência do artefato versionado, não habilitação operacional.
+- Escritas diretas D1 por agentes, Cloudflare Queue física/consumer, credenciais de agentes, conectores externos e ações externas permanecem desativados. O D1 owner-scoped do Worker não integra a allowlist de ferramentas dos agentes.
+- O contrato não cria identidade de serviço, ACL de runtime nem executor. A validação de CI comprova consistência do artefato versionado, não habilitação operacional. O smoke de rotinas sintéticas R0/R1 em CI não é um ciclo de agente real.
 
 ## 2. Limites individuais
 
