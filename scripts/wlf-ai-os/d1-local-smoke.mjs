@@ -211,7 +211,7 @@ try {
   // Migration 0019: append-only ledger for real preview R0/R1 routine executions.
   const routineRunId = '00000000-0000-4000-8000-000000000901';
   const routineHash = '9'.repeat(64);
-  const routineSummary = JSON.stringify({ check: 'preview_d1_integrity', migrationCount: 19, auditValid: true });
+  const routineSummary = JSON.stringify({ check: 'preview_d1_integrity', migrationCount: 20, auditValid: true });
   execute(`INSERT INTO wlf_ai_routine_runs (
     run_seq, run_id, routine_id, risk, status, slot_key, started_at_ms, completed_at_ms,
     summary_json, previous_hash, record_hash
@@ -235,7 +235,71 @@ try {
     '--command', `DELETE FROM wlf_ai_routine_runs WHERE run_id = '${routineRunId}'`,
   ], { expectFailure: true });
 
-  console.log('WLF AI OS D1 local smoke: audited approvals, lifecycle transitions, execution state guards, immutable metadata, and the R0/R1 routine ledger passed.');
+  // Migration 0020: owner measurements and proposal-only learning governance.
+  const measurementId = '00000000-0000-4000-8000-000000000920';
+  const proposalId = 'proposal.' + 'a'.repeat(40);
+  const governanceAuditId = '00000000-0000-4000-8000-000000000921';
+  execute(`INSERT INTO wlf_ai_goal_measurements (
+    measurement_id, goal_id, period_key, target_period, metric_json, evidence_note, actor, created_at
+  ) VALUES (
+    '${measurementId}', 'growth.monthly-revenue', '2026-12', 1,
+    '{"grossRevenueBrl":990}', 'Conferido no controle financeiro agregado.', 'owner', '${now}'
+  )`);
+  const measurementCheck = execute(`SELECT 'WLF_D1_OWNER_MEASUREMENT_OK' AS marker
+    WHERE (SELECT COUNT(*) FROM wlf_ai_goal_measurements WHERE measurement_id = '${measurementId}') = 1
+      AND (SELECT target_period FROM wlf_ai_goal_measurements WHERE measurement_id = '${measurementId}') = 1`);
+  assert.match(measurementCheck, /WLF_D1_OWNER_MEASUREMENT_OK/);
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `UPDATE wlf_ai_goal_measurements SET evidence_note = 'changed' WHERE measurement_id = '${measurementId}'`,
+  ], { expectFailure: true });
+
+  execute(`INSERT INTO wlf_ai_learning_proposals (
+    proposal_id, dedupe_key, proposal_type, title, rationale, evidence_json, status, created_at
+  ) VALUES (
+    '${proposalId}', 'smoke:goal-measurement-gap:monthly-revenue', 'goal_measurement_gap',
+    'Revisar medição comercial pendente', 'A proposta pede revisão humana da medição ausente sem presumir números ou feedback.',
+    '{"goalId":"growth.monthly-revenue","observedState":"not_measured"}',
+    'pending_human_approval', '${now}'
+  )`);
+  execute(`UPDATE wlf_ai_learning_proposals
+    SET status = 'approved_manual_followup', decided_at = '${now}', decided_by = 'owner',
+        decision_note = 'Aprovada para acompanhamento manual.'
+    WHERE proposal_id = '${proposalId}' AND status = 'pending_human_approval'`);
+  const proposalCheck = execute(`SELECT 'WLF_D1_LEARNING_PROPOSAL_OK' AS marker
+    WHERE (SELECT status FROM wlf_ai_learning_proposals WHERE proposal_id = '${proposalId}') = 'approved_manual_followup'
+      AND (SELECT applied_at FROM wlf_ai_learning_proposals WHERE proposal_id = '${proposalId}') IS NULL`);
+  assert.match(proposalCheck, /WLF_D1_LEARNING_PROPOSAL_OK/);
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `UPDATE wlf_ai_learning_proposals SET applied_at = '${now}' WHERE proposal_id = '${proposalId}'`,
+  ], { expectFailure: true });
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `DELETE FROM wlf_ai_learning_proposals WHERE proposal_id = '${proposalId}'`,
+  ], { expectFailure: true });
+
+  execute(`INSERT INTO wlf_ai_governance_audit (
+    audit_id, event_type, entity_id, actor, details_json, created_at
+  ) VALUES (
+    '${governanceAuditId}', 'learning_proposal_approved', '${proposalId}', 'owner',
+    '{"application":"manual_followup_only"}', '${now}'
+  )`);
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `UPDATE wlf_ai_governance_audit SET details_json = '{}' WHERE audit_id = '${governanceAuditId}'`,
+  ], { expectFailure: true });
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `DELETE FROM wlf_ai_governance_audit WHERE audit_id = '${governanceAuditId}'`,
+  ], { expectFailure: true });
+
+  console.log('WLF AI OS D1 local smoke: approvals, lifecycle guards, routine ledger, immutable owner measurements, proposal-only learning decisions and audit passed.');
 } finally {
   rmSync(persistTo, { recursive: true, force: true });
 }
