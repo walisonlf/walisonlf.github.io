@@ -211,7 +211,7 @@ try {
   // Migration 0019: append-only ledger for real preview R0/R1 routine executions.
   const routineRunId = '00000000-0000-4000-8000-000000000901';
   const routineHash = '9'.repeat(64);
-  const routineSummary = JSON.stringify({ check: 'preview_d1_integrity', migrationCount: 20, auditValid: true });
+  const routineSummary = JSON.stringify({ check: 'preview_d1_integrity', migrationCount: 21, auditValid: true });
   execute(`INSERT INTO wlf_ai_routine_runs (
     run_seq, run_id, routine_id, risk, status, slot_key, started_at_ms, completed_at_ms,
     summary_json, previous_hash, record_hash
@@ -243,7 +243,7 @@ try {
     measurement_id, goal_id, period_key, target_period, metric_json, evidence_note, actor, created_at
   ) VALUES (
     '${measurementId}', 'growth.monthly-revenue', '2026-12', 1,
-    '{"grossRevenueBrl":990}', 'Conferido no controle financeiro agregado.', 'owner', '${now}'
+    '{"grossRevenueBrl":990}', 'financial_control', 'owner', '${now}'
   )`);
   const measurementCheck = execute(`SELECT 'WLF_D1_OWNER_MEASUREMENT_OK' AS marker
     WHERE (SELECT COUNT(*) FROM wlf_ai_goal_measurements WHERE measurement_id = '${measurementId}') = 1
