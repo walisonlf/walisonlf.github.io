@@ -23,7 +23,7 @@ test('only the stateless synthetic Radar R0 demo may be enabled in preview build
   const generated = buildPreviewConfig(base, id);
   assert.match(generated, /WLF_SYNTHETIC_DEMO_ENABLED = "true"/);
   assert.match(generated, /WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "false"/);
-  assert.doesNotMatch(generated, /WLF_AI_OS_ROUTINES_KILL_SWITCH\\s*=/);
+  assert.doesNotMatch(generated, /WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/);
   assert.throws(() => buildPreviewConfig(
     base.replace('WLF_SYNTHETIC_DEMO_ENABLED = "true"', 'WLF_SYNTHETIC_DEMO_ENABLED = "false"'),
     id,
