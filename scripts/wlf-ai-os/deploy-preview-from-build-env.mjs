@@ -14,7 +14,7 @@ export function buildPreviewConfig(base, databaseId, commitSha = null) {
   if (commitSha && !validCommitSha) {
     throw new Error('WORKERS_CI_COMMIT_SHA ausente ou inválido; deploy bloqueado.');
   }
-  if (validCommitSha && (!/^\\[vars\\]\\s*$/m.test(base) || /^WLF_ADMIN_WORKER_COMMIT\\s*=/m.test(base))) {
+  if (validCommitSha && (!/^\[vars\]\s*$/m.test(base) || /^WLF_ADMIN_WORKER_COMMIT\s*=/m.test(base))) {
     throw new Error('Bloco [vars] ausente ou WLF_ADMIN_WORKER_COMMIT duplicado; deploy bloqueado.');
   }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(databaseId ?? '')) {
@@ -54,7 +54,7 @@ export function buildPreviewConfig(base, databaseId, commitSha = null) {
     throw new Error('Agendamento preview fora do cron horário aprovado; deploy bloqueado.');
   }
   const configuredBase = validCommitSha
-    ? base.replace(/^\\[vars\\]\\s*$/m, '[vars]\\nWLF_ADMIN_WORKER_COMMIT = "' + validCommitSha + '"')
+    ? base.replace(/^\[vars\]\s*$/m, '[vars]\nWLF_ADMIN_WORKER_COMMIT = "' + validCommitSha + '"')
     : base;
   return configuredBase.trimEnd()
     + '\n\n# Gerado em tempo de build; não versionar este arquivo.\n'
@@ -74,7 +74,7 @@ async function main() {
   }
   const commitSha = process.env.WORKERS_CI_COMMIT_SHA ?? process.env.GITHUB_SHA ?? null;
   if (process.env.WORKERS_CI === '1' && !/^[0-9a-f]{40}$/i.test(commitSha ?? '')) {
-    process.stderr.write('WORKERS_CI_COMMIT_SHA ausente ou inválido no Workers Builds; deploy bloqueado.\\n');
+    process.stderr.write('WORKERS_CI_COMMIT_SHA ausente ou inválido no Workers Builds; deploy bloqueado.\n');
     process.exitCode = 2;
     return;
   }
