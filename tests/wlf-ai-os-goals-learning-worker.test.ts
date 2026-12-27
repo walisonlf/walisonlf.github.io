@@ -15,7 +15,7 @@ test('goals endpoint is private, read-only and source-backed', async () => {
   assert.equal(body.total, 8);
   assert.equal(body.sourceBacked, true);
   assert.equal(body.executionStarted, false);
-  assert.ok(body.goals.every((goal) => goal.source && goal.evidence && goal.nextAction));
+  assert.ok(body.goals.every((goal: { source?: string; evidence?: string; nextAction?: string }) => goal.source && goal.evidence && goal.nextAction));
 });
 
 test('learning endpoint exposes proposal-only policy without enabling training or mutation', async () => {
