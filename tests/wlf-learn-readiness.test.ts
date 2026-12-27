@@ -161,3 +161,11 @@ test('frontmatter parser reads one-line JSON annotation without parsing article 
   assert.equal(parsed.revisaoClassificacao.categoria, annotation.categoria);
   assert.equal(parsed.verificado, true);
 });
+
+
+test('canonical npm run verify includes the read-only WLF-Learn readiness report', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.match(pkg.scripts.verify, /npm run wlf-learn:readiness/);
+  assert.match(pkg.scripts['wlf-learn:readiness'], /node wlf-learn\/cli\.mjs/);
+});
