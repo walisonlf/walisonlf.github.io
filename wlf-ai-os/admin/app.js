@@ -81,7 +81,6 @@ async function loadHealth() {
     const integrationLabels = {
       queue: { not_connected: 'Não conectada · declarado' },
       database: { not_provisioned: 'Não provisionado · declarado', binding_present_not_verified: 'Binding presente · conexão não verificada' },
-      radar: { read_only_not_connected: 'Somente leitura · não conectado' },
       model: { not_enabled: 'Desativado · declarado' },
     };
     for (const [key, id] of [
