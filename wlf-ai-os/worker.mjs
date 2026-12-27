@@ -648,6 +648,12 @@ export default {
         && Array.isArray(radarSnapshot.sources)
         && radarSnapshot.sources.length === radarSnapshot.activeSources
         && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => source.ok === true).length;
+      const runtimeCommit = typeof env?.WLF_ADMIN_WORKER_COMMIT === 'string'
+        && /^[0-9a-f]{40}$/i.test(env.WLF_ADMIN_WORKER_COMMIT)
+        ? env.WLF_ADMIN_WORKER_COMMIT
+        : typeof env?.CF_VERSION_METADATA?.tag === 'string'
+          && /^[0-9a-f]{40}$/i.test(env.CF_VERSION_METADATA.tag)
+          ? env.CF_VERSION_METADATA.tag : null;
       const generatedAt = new Date().toISOString();
       return jsonResponse({
         generatedAt,
@@ -685,15 +691,11 @@ export default {
         runtime: {
           generatedAt,
           release: {
-            id: typeof env?.CF_VERSION_METADATA?.tag === 'string'
-              && /^[0-9a-f]{40}$/i.test(env.CF_VERSION_METADATA.tag)
-              ? env.CF_VERSION_METADATA.tag : ADMIN_WORKER_RELEASE,
+            id: runtimeCommit ?? ADMIN_WORKER_RELEASE,
             version: ADMIN_WORKER_RELEASE,
             versionId: env?.CF_VERSION_METADATA?.id ?? null,
             deploymentTag: env?.CF_VERSION_METADATA?.tag ?? null,
-            commit: typeof env?.CF_VERSION_METADATA?.tag === 'string'
-              && /^[0-9a-f]{40}$/i.test(env.CF_VERSION_METADATA.tag)
-              ? env.CF_VERSION_METADATA.tag : null,
+            commit: runtimeCommit,
             deployedAt: env?.CF_VERSION_METADATA?.timestamp ?? null,
             environment: 'preview_expected',
             scope: 'admin_worker_source',
