@@ -603,6 +603,7 @@ export default {
       const radarSnapshotAvailable = radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
         && radarSnapshot.freshness === 'live_public_site_status_fetch'
         && ['complete', 'partial'].includes(radarSnapshot.status)
+        && radarSnapshot.collectionFreshness === 'fresh'
         && radarSnapshot.sources.length === radarSnapshot.activeSources
         && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => source.ok).length
         && radarSnapshot.successfulSources > 0;
