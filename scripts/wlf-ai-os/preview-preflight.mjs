@@ -106,6 +106,7 @@ async function main() {
         && /^crons\s*=\s*\["0 \* \* \* \*"\]\s*$/m.test(config)
         && /^WLF_AI_OS_ROUTINES_ENABLED\s*=\s*"true"\s*$/m.test(config)
         && /^WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED\s*=\s*"true"\s*$/m.test(config)
+        && /^WLF_AI_OS_AGENT_CYCLES_ENABLED\s*=\s*"true"\s*$/m.test(config)
         && !/^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/m.test(config)
         && routines.includes("WLF_AI_OS_ROUTINES_KILL_SWITCH === 'false'")
         && worker.includes('async scheduled(controller, env, ctx)')
