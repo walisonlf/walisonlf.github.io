@@ -1,4 +1,4 @@
-import { CLOUDFLARE_WORKERS_AI_DAILY_BUDGET_NEURONS } from './cloudflare-workers-ai-adapter.mjs';
+import { CLOUDFLARE_WORKERS_AI_DAILY_BUDGET_NEURONS, estimateCloudflareAiNeuronsFromTokenCounts } from './cloudflare-workers-ai-adapter.mjs';
 
 function isDatabase(db) {
   return db !== null && typeof db === 'object' && typeof db.prepare === 'function';
@@ -77,4 +77,23 @@ export async function inspectCloudflareAiUsage(db, now = Date.now()) {
   } catch {
     return Object.freeze({ state: 'unavailable', successfulCalls: null, reservedNeurons: null, lastAgentId: null, lastSuccessAt: null });
   }
+}
+
+
+export function createCloudflareAiBudgetStore(db, now = () => Date.now()) {
+  return Object.freeze({
+    async reserve({ providerId, estimatedInputTokens, requestedOutputTokens, maxCostMicros } = {}) {
+      if (providerId !== 'cloudflare-workers-ai' || maxCostMicros !== 0
+        || !Number.isSafeInteger(estimatedInputTokens) || estimatedInputTokens < 0
+        || !Number.isSafeInteger(requestedOutputTokens) || requestedOutputTokens < 1
+        || requestedOutputTokens > 256) return Object.freeze({ allowed: false });
+      // The router estimates input at ~1 token / 4 chars. Multiplying by 16
+      // restores the conservative 4 tokens / UTF-16 code unit envelope.
+      const inputTokenReservation = estimatedInputTokens * 16;
+      const neurons = estimateCloudflareAiNeuronsFromTokenCounts(inputTokenReservation, requestedOutputTokens);
+      if (!Number.isSafeInteger(neurons)) return Object.freeze({ allowed: false });
+      const allowed = await reserveCloudflareAiNeurons(db, neurons, now());
+      return Object.freeze({ allowed, reservedNeurons: allowed ? neurons : null, costMicros: 0 });
+    },
+  });
 }
