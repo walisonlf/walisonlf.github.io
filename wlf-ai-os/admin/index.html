@@ -53,7 +53,10 @@
           <article class="health-card"><span>Radar · resultado da coleta</span><strong class="health-value" id="health-radar-collection" data-state="unknown">Desconhecido</strong></article>
           <article class="health-card"><span>Radar · fontes</span><strong class="health-value" id="health-radar-sources" data-state="unknown">Desconhecidas</strong></article>
           <article class="health-card"><span>Radar · atualidade / relógio</span><strong class="health-value" id="health-radar-freshness" data-state="unknown">Desconhecida</strong></article>
-          <article class="health-card"><span>Modelo de IA</span><strong class="health-value" id="health-model" data-state="unknown">Desconhecido</strong></article>
+          <article class="health-card"><span>Workers AI · configuração</span><strong class="health-value" id="health-model" data-state="unknown">Desconhecido</strong></article>
+          <article class="health-card"><span>Raciocínio com modelo real</span><strong class="health-value" id="health-model-reasoning" data-state="unknown">Não verificado</strong></article>
+          <article class="health-card"><span>Uso de ferramentas pelo modelo</span><strong class="health-value" id="health-tools" data-state="unknown">Não verificado</strong></article>
+          <article class="health-card"><span>Tarefas de negócio efetivamente executadas</span><strong class="health-value" id="health-business-tasks" data-state="unknown">Não verificadas</strong></article>
           <article class="health-card"><span>Ações externas</span><strong class="health-value" id="health-external" data-state="unknown">Desconhecidas</strong></article>
           <article class="health-card"><span>Agentes registrados</span><strong class="health-value" id="health-agents" data-state="unknown">Desconhecidos</strong></article>
           <article class="health-card"><span>Fronteira privada R2/R3</span><strong class="health-value" id="health-approvals" data-state="unknown">Não verificada</strong></article>
@@ -73,6 +76,18 @@
         <div class="agent-grid" id="agent-grid" aria-live="polite"></div>
         <p class="health-disclaimer" id="agent-summary">Registro informativo. Os ciclos internos determinísticos têm autorização restrita; esta lista não concede permissões de tarefas de negócio nem aprovação. A execução só é comprovada pelo ledger D1 íntegro.</p>
         <p class="agent-governance" id="agent-governance" data-state="unknown" role="status" aria-live="polite">Diagnóstico de governança aguardando verificação…</p>
+        <section class="goal-measurement-panel" aria-labelledby="model-diagnostic-title">
+          <h3 id="model-diagnostic-title">Diagnóstico sintético de raciocínio com IA real</h3>
+          <p class="growth-intro">Envia somente um prompt didático fixo do servidor e o ID de um agente cadastrado. Não aceita texto livre nem documentos, não usa ferramentas e não executa tarefas. A chamada fica bloqueada até o plano Free ser confirmado, o kill switch ser desligado e o D1 de preview estar íntegro.</p>
+          <div class="form-group"><label for="model-diagnostic-agent">Agente a testar</label><select id="model-diagnostic-agent">
+            <option value="central">Central</option><option value="fiscal">Fiscal</option><option value="radar">Radar</option>
+            <option value="sales">Comercial</option><option value="service">Atendimento</option><option value="marketing">Marketing</option>
+            <option value="product">Produto</option><option value="finance">Financeiro</option><option value="audit">Auditoria</option>
+          </select></div>
+          <div class="growth-actions"><button type="button" class="primary-action" id="model-diagnostic-run" disabled>Executar diagnóstico sintético</button></div>
+          <p class="form-feedback" id="model-diagnostic-status" role="status" aria-live="polite">Bloqueado por padrão. Nenhuma inferência foi executada.</p>
+          <pre class="task-payload" id="model-diagnostic-output" hidden></pre>
+        </section>
       </section>
 
 
