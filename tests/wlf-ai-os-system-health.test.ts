@@ -50,7 +50,7 @@ test('system health: combines verified D1 audit and persisted agent-cycle eviden
     agentCycleLedger: cycleLedger,
     agentCycleConfig: { enabled: true, killSwitch: 'OFF', activationScope: 'deterministic_internal_cycles_only' },
     routineLedger: { valid: true, totalRecords: 2 },
-    radarSnapshot: buildRadarSnapshot(RADAR_STATUS, { now: new Date('2026-12-27T00:05:00.000Z'), retrievedAt: '2026-12-27T00:05:01.000Z' }),
+    radarSnapshot: (() => { const now = new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 60_000); return buildRadarSnapshot(RADAR_STATUS, { now, retrievedAt: new Date(now.getTime() + 1_000).toISOString() }); })(),
   });
   assert.equal(health.integrations.database.state, 'connected_audited');
   assert.equal(health.integrations.database.source, 'current_worker_d1_binding');
@@ -149,7 +149,8 @@ test('system health: recognizes binding presence without promoting it to an audi
 });
 
 test('system health: distinguishes the versioned real Radar collector snapshot from agent activation', () => {
-  const radarSnapshot = buildRadarSnapshot(RADAR_STATUS, { now: new Date('2026-12-27T00:05:00.000Z'), retrievedAt: '2026-12-27T00:05:01.000Z' });
+  const radarNow = new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 60_000);
+  const radarSnapshot = buildRadarSnapshot(RADAR_STATUS, { now: radarNow, retrievedAt: new Date(radarNow.getTime() + 1_000).toISOString() });
   const health = inspectSystemHealth({
     integrations: { queue: 'not_connected', database: 'not_provisioned', radar: 'read_only_snapshot_available', model: 'not_enabled' },
     radarSnapshot,
