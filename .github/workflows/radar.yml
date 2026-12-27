@@ -1,9 +1,8 @@
 name: Radar Tributário
 
 # Coleta automática das fontes oficiais.
-# 4 execuções por dia, a cada 6 horas. O minuto 17 evita o pico de
-# agendamentos do GitHub (topo da hora costuma atrasar).
-# UTC 03, 09, 15 e 21 = Brasília 00, 06, 12 e 18.
+# Coleta horária, no minuto 17, evitando o pico do início da hora.
+# GitHub Actions pode atrasar horários agendados; o timestamp efetivo é sempre exibido.
 # As notícias novas são propostas por Pull Request; o workflow nunca grava diretamente em main.
 # Publicação automática com trava de qualidade (aprovada por Walison em 24/12/2026):
 # o PR só é mesclado sem revisão humana se `npm run verify` passar E a trava
@@ -16,7 +15,7 @@ name: Radar Tributário
 
 on:
   schedule:
-    - cron: '17 3,9,15,21 * * *'
+    - cron: '17 * * * *'
   # Alterações no próprio workflow também executam uma coleta imediata,
   # permitindo atualizar as fontes sem depender de uma ação manual indisponível.
   # Revisão editorial 2026-12-22: distingue análise jurídica e conteúdo jornalístico.
