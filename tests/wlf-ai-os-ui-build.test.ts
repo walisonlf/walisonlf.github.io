@@ -70,3 +70,16 @@ test('administrative console distinguishes goals and learning proposals from act
   assert.doesNotMatch(html, /Backend ainda não conectado/);
   assert.doesNotMatch(html, /Sem dados de clientes nesta versão/);
 });
+
+
+test('administrative status copy distinguishes D1 task ledger from Cloudflare Queue and non-executed agents', async () => {
+  const [html, js] = await Promise.all([
+    readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /Cloudflare Queue \/ consumidor/);
+  assert.match(js, /Registro D1 conectado e auditado/);
+  assert.match(js, /Cloudflare Queue\/consumidor não conectado/);
+  assert.match(js, /Plano no código, não é fila executável/);
+  assert.match(js, /execução real no Worker/);
+});
