@@ -95,16 +95,14 @@ jobs:
       - name: Registrar coleta sem conteúdo editorial novo
         if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true'
         run: |
-          echo "Coleta concluída sem notícias novas ou alterações editoriais."
-          echo "Nenhum Pull Request editorial será aberto apenas por atualização de timestamp ou metadados."
-          echo "A telemetria da coleta será registrada separadamente quando houver alteração."
-          echo "A disponibilidade das fontes continua sendo verificada pelo workflow independente de saúde do Radar."
+          echo "Coleta concluída. Conteúdo editorial e telemetria seguem caminhos de publicação separados."
+          echo "A telemetria é publicada independentemente da aprovação editorial; notícias novas seguem pela trava de qualidade e PR."
 
-      # Coleta sem novidades também atualiza o horário integral e o diagnóstico das fontes.
-      # O deploy.yml publica a main após a conclusão bem-sucedida deste workflow.
-      # Este commit operacional nunca inclui conteúdo editorial.
-      - name: Registrar telemetria da coleta sem novas notícias
-        if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true' && steps.commit.outputs.telemetry_changed == 'true'
+            # Telemetria operacional é publicada separadamente, mesmo quando há conteúdo editorial novo.
+      # Assim, timestamp/saúde não ficam presos a uma aprovação editorial.
+      # Este commit nunca inclui conteúdo editorial.
+      - name: Registrar telemetria da coleta sem publicar conteúdo editorial
+        if: inputs.dry_run != true && steps.commit.outputs.telemetry_changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -186,8 +184,12 @@ jobs:
             Itens parciais ou não verificados não devem ser tratados como confirmação normativa.
           add-paths: |
             src/content/news/**
-            radar/state.json
-            src/data/radar-status.json
+
+      - name: Publicar Pages com telemetria enquanto conteúdo aguarda revisão
+        if: always() && steps.commit.outputs.news_changed == 'true' && steps.commit.outputs.telemetry_changed == 'true' && steps.trava.outputs.aprovado != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
 
       - name: Explicar bloqueio de permissão ao abrir PR
         if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'failure'
