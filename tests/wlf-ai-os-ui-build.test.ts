@@ -25,6 +25,8 @@ test('administrative UI registers each initializer exactly once', async () => {
     'setupOperatingSimulator',
     'setupExecutiveSnapshot',
     'setupHealthRefresh',
+    'setupGoalMeasurement',
+    'setupLearningProposalGeneration',
     'loadSession',
     'loadAgents',
     'loadGoals',
@@ -65,7 +67,7 @@ test('administrative console distinguishes goals and learning proposals from act
   assert.match(html, /Aprendizado dos agentes/);
   assert.match(html, /execução sensível R2\/R3, MCP e efeitos externos permanecem desativados intencionalmente/);
   assert.match(html, /Aprovação humana preparada · Worker Preview remoto verificado pelo proprietário; R2\/R3 OFF/);
-  assert.match(js, /versionada por PR/);
+  assert.match(js, /d1_owner_review|D1 conectado/);
   assert.match(js, /proposalQueue/);
   assert.match(js, /runtimeChangesApplied !== false/);
   assert.doesNotMatch(html, /Backend ainda não conectado/);
