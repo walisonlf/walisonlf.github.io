@@ -758,7 +758,7 @@ function setupExecutiveSnapshot(){
       if(!ledger.valid)snapshotIssues.push('ledger de rotinas indisponível');
       if(failedSources.length)snapshotIssues.push(failedSources.length+' fonte(s) do Radar com falha');
       status.dataset.state=snapshotIssues.length?'warning':'success';
-      status.textContent='Snapshot '+(data.release||'sem build informado')+' · '+timeLabel(data.generatedAt)+'. '+(snapshotIssues.length?'Atenção: '+snapshotIssues.join('; ')+'. ':'')+'Metas e rampas são alvos/premissas; não representam vendas ou resultados realizados.';
+      status.textContent='Snapshot do Worker atualizado · '+(data.release||'sem build informado')+' · '+timeLabel(data.generatedAt)+'. '+(snapshotIssues.length?'Atenção: '+snapshotIssues.join('; ')+'. ':'')+'Metas e rampas são alvos/premissas; não representam vendas ou resultados realizados.';
     }catch(error){
       status.dataset.state='warning';
       status.textContent='Snapshot executivo indisponível: '+(error.message||'falha de leitura')+'. Nenhum valor será presumido.';
