@@ -9,13 +9,17 @@ test('goals endpoint is private, read-only and source-backed', async () => {
   const denied = await worker.fetch(new Request('https://admin.example.test/api/goals'), env, {});
   assert.equal(denied.status, 401);
   const response = await worker.fetch(new Request('https://admin.example.test/api/goals'), env, owner);
-  const body = await response.json() as { protocol: string; total: number; sourceBacked: boolean; executionStarted: boolean; goals: Array<{ source: string; evidence: string; nextAction: string }> };
+  const body = await response.json() as { protocol: string; total: number; sourceBacked: boolean; executionStarted: boolean; goals: Array<{ source: string; evidence: string; nextAction: string; state: string; monthlyTargets?: Array<Record<string, number>>; baseline?: string }> };
   assert.equal(response.status, 200);
   assert.equal(body.protocol, 'WLF-GOALS/1');
   assert.equal(body.total, 8);
   assert.equal(body.sourceBacked, true);
   assert.equal(body.executionStarted, false);
   assert.ok(body.goals.every((goal: { source?: string; evidence?: string; nextAction?: string }) => goal.source && goal.evidence && goal.nextAction));
+  const commercial = body.goals.filter((goal) => goal.state === 'active_manual_tracking');
+  assert.equal(commercial.length, 4);
+  assert.ok(commercial.every((goal) => goal.baseline?.includes('Não medido')));
+  assert.ok(commercial.every((goal) => Array.isArray(goal.monthlyTargets) && goal.monthlyTargets.length === 3));
 });
 
 test('learning endpoint exposes proposal-only policy without enabling training or mutation', async () => {
