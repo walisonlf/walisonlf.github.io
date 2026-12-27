@@ -59,10 +59,11 @@ test('agent cycle executor runs the fixed nine-agent allowlist and persists trut
   assert.equal(ledger.records.length, 9);
   assert.equal(ledger.records.find((record) => record.agentId === 'radar').summary.evidence.health, 'HEALTHY');
   assert.equal(ledger.records.find((record) => record.agentId === 'finance').summary.evidence.measuredGoals, 1);
-  assert.ok(ledger.records.every((record) => record.summary.evidence.capability === 'owner_authorized_allowlisted_read'));
+  assert.ok(ledger.records.every((record) => record.summary.evidence.capability === 'owner_authorized_deterministic_internal_read'));
   assert.equal(inspectAgentCycleConfig(enabledEnv).activationScope, 'deterministic_internal_cycles_only');
   assert.equal(inspectAgentCycleConfig(enabledEnv).d1RemoteAllowed, false);
   assert.equal(inspectAgentCycleConfig(enabledEnv).queueAllowed, false);
+  assert.equal(inspectAgentCycleConfig(enabledEnv).taskExecutionEnabled, false);
 });
 
 test('agent cycle executor is idempotent for the same hourly cycle key', async () => {
