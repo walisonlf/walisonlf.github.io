@@ -2,7 +2,7 @@
 
 ## Estado operacional corrente — D1 de Preview (27/12/2026)
 
-O binding do D1 `wlf-ai-os-preview` está configurado no Worker administrativo de Preview. O proprietário confirmou smoke autenticado 21/21 antes da migration 0022; o probe `/api/health` exige agora 22 migrations, schema e auditoria, portanto a conexão remota pós-0022 só deve ser afirmada após novo GET autenticado. O painel distingue D1, Cloudflare Queue física e ledger dos ciclos. Ciclos internos determinísticos R0/R1 dos nove agentes foram autorizados; o executor de tarefas de negócio e efeitos externos continuam desativados.
+O binding do D1 `wlf-ai-os-preview` está configurado no Worker administrativo de Preview. O proprietário confirmou smoke autenticado 21/21 antes da migration 0022; o probe `/api/health` exige agora 23 migrations, schema e auditoria, portanto a conexão remota pós-0023 só deve ser afirmada após novo GET autenticado. O painel distingue D1, Cloudflare Queue física e ledger dos ciclos. Ciclos internos determinísticos R0/R1 dos nove agentes foram autorizados; o executor de tarefas de negócio e efeitos externos continuam desativados.
 
 
 **Histórico de implementação:** o núcleo WLF-NX, catálogo de nove agentes, políticas, painel privado, skills, runtime sintético, rotinas R0/R1 e adaptadores D1 estão versionados. A migration 0019 foi aplicada pelo workflow #52023611614 em 26/12/2026; as migrations 0020 e 0021 foram adicionadas depois. O estado corrente está descrito no bloco acima: smoke autenticado 21/21 confirmado pelo proprietário, sem que isso autorize execução externa. O executor de tarefas de negócio, handlers sensíveis, nonce R2/R3 e MCP permanecem desativados; ciclos internos read-only R0/R1 são escopo separado. O Worker fiscal de produção não foi alterado.
@@ -130,7 +130,7 @@ O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, t
 
 - PR #315 foi mesclado na `main` em 25/12/2026; o núcleo WLF-NX não está mais pendente de merge.
 - O Worker administrativo de Preview foi publicado/configurado posteriormente e protegido por Access conforme confirmação do proprietário.
-- O D1 `wlf-ai-os-preview` foi conectado e o proprietário confirmou smoke autenticado 21/21 antes da migration 0022; isso é histórico, não prova o estado atual 22/22.
+- O D1 `wlf-ai-os-preview` foi conectado e o proprietário confirmou smoke autenticado 21/21 antes da migration 0022; isso é histórico, não prova o estado atual 23/23.
 - Nenhum executor, envio de mensagens, publicação, pagamento, ação fiscal ou alteração de DNS está conectado.
 - O Worker do Assistente Fiscal permanece separado; o Admin Worker de Preview é isolado e não altera esse Worker de produção.
 
