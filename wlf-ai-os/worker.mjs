@@ -319,6 +319,15 @@ export default {
 
     if (url.pathname === '/api/agents') {
       const cycleLedger = env?.DB ? await inspectAgentCycleLedger(env.DB) : null;
+      const observedRecords = cycleLedger?.valid ? cycleLedger.records : [];
+      const runtimeExecution = {
+        state: observedRecords.length > 0 ? 'internal_cycles_observed' : 'not_observed',
+        observed: observedRecords.length > 0,
+        recordsObserved: cycleLedger?.totalRecords ?? 0,
+        agentsWithCycle: new Set(observedRecords.map((record) => record.agentId)).size,
+        lastCycleAt: observedRecords.reduce((latest, record) => Math.max(latest, record.completedAt), 0) || null,
+        externalEffects: false, modelCalls: 0, externalRequests: 0, paidSpendUsd: 0,
+      };
       return jsonResponse({
         agents: AGENT_REGISTRY.map((agent) => ({
           id: agent.id,
@@ -330,7 +339,7 @@ export default {
         })),
         diagnostics: inspectAgentGovernance(),
         cycleConfiguration: inspectAgentCycleConfig(env),
-        cycleLedger,
+        cycleLedger, runtimeExecution,
       });
     }
 
@@ -401,15 +410,17 @@ export default {
 
     if (url.pathname === '/api/learning' && (request.method === 'GET' || request.method === 'HEAD')) {
       try {
-        const [proposals, evaluation] = await Promise.all([
+        const [proposals, evaluation, database] = await Promise.all([
           env?.DB ? listLearningProposals(env.DB) : Promise.resolve([]),
           runLearningEvals(),
+          inspectPreviewD1(env?.DB),
         ]);
+        const databaseConnected = database.state === 'connected_audited';
         const body = { ...inspectLearningGovernance(), proposalQueue: 'd1_owner_review',
-          persistentStore: env?.DB ? 'connected' : 'not_connected',
+          persistentStore: databaseConnected ? 'connected' : 'unavailable', database,
           pendingProposalCount: proposals.filter((item) => item.status === 'pending_human_approval').length,
           proposalCount: proposals.length, proposals, persistence: 'd1',
-          state: env?.DB ? 'persisted_proposal_only' : 'not_connected',
+          state: databaseConnected ? 'persisted_proposal_only' : 'not_connected',
           automaticApproval: false, automaticApplication: false, agentSelfApproval: false,
           runtimeChangesApplied: false, evaluation };
         return request.method === 'HEAD' ? secureResponse(null, 200, 'application/json; charset=utf-8') : jsonResponse(body);
@@ -435,6 +446,7 @@ export default {
       const workplan = inspectOperationalWorkplan();
       const radarSnapshot = inspectRadarSnapshot();
       const goalsSnapshot = env?.DB ? await inspectGovernanceSnapshot(env.DB) : inspectWlfGoals();
+      const previewD1 = await inspectPreviewD1(env?.DB);
       const learningProposals = env?.DB ? await listLearningProposals(env.DB) : [];
       const prioritizedNextActions = [
         ...goalsSnapshot.goals.filter((goal) => !goal.measured)
@@ -446,7 +458,7 @@ export default {
       const prioritizedWorkplan = { ...workplan, nextActions: prioritizedNextActions,
         nextAction: prioritizedNextActions[0] ?? null };
       let d1Queue = {
-        state: env?.DB ? 'not_verified' : 'not_connected',
+        state: previewD1.state === 'connected_audited' ? 'not_verified' : 'not_connected',
         persistent: true,
         taskCount: null,
         auditValid: false,
@@ -503,10 +515,15 @@ export default {
           executingObserved: agentCycleLedger.valid && agentCycleLedger.records.length > 0,
           selfApprovalAllowed: false,
         },
+        database: previewD1,
         queue: {
           workplan: prioritizedWorkplan,
-          d1: d1Queue,
-          distinction: 'workplan_tasks_are_versioned_actionable_records_not_d1_queue_rows',
+          d1: { ...d1Queue, kind: 'd1_task_store', label: 'Fila lógica/persistência de tarefas em D1' },
+          cloudflarePhysical: {
+            state: 'not_connected', kind: 'cloudflare_queue', producerConfigured: false,
+            consumerConfigured: false, externalEffects: false,
+          },
+          distinction: 'd1_task_store_and_owner_outbox_are_not_a_cloudflare_queue; no_physical_queue_or_consumer_is_configured',
         },
         pilot: {
           id: 'synthetic-radar-r0',
@@ -533,11 +550,12 @@ export default {
         learning: {
           ...inspectLearningGovernance(),
           proposalQueue: 'd1_owner_review',
-          persistentStore: env?.DB ? 'connected' : 'not_connected',
+          persistentStore: previewD1.state === 'connected_audited' ? 'connected' : 'unavailable',
+          database: previewD1,
           proposals: learningProposals,
           proposalCount: learningProposals.length,
           pendingProposalCount: learningProposals.filter((item) => item.status === 'pending_human_approval').length,
-          state: env?.DB ? 'persisted_proposal_only' : 'not_connected',
+          state: previewD1.state === 'connected_audited' ? 'persisted_proposal_only' : 'not_connected',
           evaluation: await runLearningEvals(),
         },
         guardrails: {
@@ -571,15 +589,16 @@ export default {
         status: 'shell_ready',
         integrations: {
           queue: 'not_connected',
-          database: env?.DB ? 'binding_present' : 'not_provisioned',
+          database: previewD1.state,
           radar: radarSnapshotAvailable ? 'read_only_snapshot_available' : 'read_only_not_connected',
           model: 'not_enabled',
         },
         agents: {
           registered: AGENT_REGISTRY.length,
-          executing: agentCycleLedger.valid && agentCycleLedger.records.length > 0,
+          executing: false,
           executionState: agentCycleLedger.valid && agentCycleLedger.records.length > 0 ? 'internal_cycles_observed' : 'not_observed',
           executionObserved: agentCycleLedger.valid && agentCycleLedger.records.length > 0,
+          cyclesObservedCount: agentCycleLedger.valid ? agentCycleLedger.totalRecords : 0,
           cycleConfiguration: inspectAgentCycleConfig(env),
           cycleLedger: agentCycleLedger,
           canApprove: AGENT_REGISTRY.some((agent) => agent.mayApprove),
@@ -589,17 +608,18 @@ export default {
           workerRequestObserved: true,
           integrations: {
             queue: 'not_connected',
-            database: env?.DB ? 'binding_present_not_verified' : 'not_provisioned',
+            database: previewD1.state,
             radar: radarSnapshotAvailable ? 'read_only_snapshot_available' : 'read_only_not_connected',
             model: 'not_enabled',
           },
-          radarSnapshot,
+          radarSnapshot, databaseSnapshot: previewD1, agentCycleLedger,
+          routineLedger, agentCycleConfig: inspectAgentCycleConfig(env),
         }),
         runtime: {
           release: { id: ADMIN_WORKER_RELEASE, environment: 'preview_expected', scope: 'admin_worker_source' },
           radarSnapshot,
           radarAgent: { activated: radarAgentCycle?.status === 'COMPLETED', cycleCompleted: radarAgentCycle?.status === 'COMPLETED',
-            executionObserved: Boolean(radarAgentCycle), executionHistoryPersisted: agentCycleLedger.valid,
+            executionObserved: Boolean(radarAgentCycle), executionHistoryPersisted: agentCycleLedger.valid && Boolean(radarAgentCycle),
             lastCycle: radarAgentCycle, externalEffects: false },
           agentCycles: { configuration: inspectAgentCycleConfig(env), ledger: agentCycleLedger, externalEffects: false },
           database: previewD1,
