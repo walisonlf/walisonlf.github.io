@@ -24,7 +24,7 @@ const CASOS_POSITIVOS = [
   },
   {
     pergunta: 'Como o split payment afeta o fluxo de caixa e o capital de giro?',
-    idsRelevantes: ['glossario-split-payment'],
+    idsRelevantes: ['guia-guia-split-payment-visao', 'guia-guia-split-payment-secao-4', 'guia-guia-split-payment-secao-1', 'glossario-split-payment'],
     dominioFonte: 'planalto.gov.br',
   },
   {
