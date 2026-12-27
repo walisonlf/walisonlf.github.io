@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import testCase from 'node:test';
 import adminWorker from '../wlf-ai-os/worker.mjs';
+import { validateGoalMeasurement } from '../wlf-ai-os/governance-storage.mjs';
 
 const ownerContext = (email = 'owner@example.com') => ({
   access: { getIdentity: async () => ({ email }) },
@@ -884,4 +885,38 @@ testCase('health and operations endpoints are private and reject requests withou
     );
     assert.equal(spoofed.status, 401, path + ' must not trust identity headers');
   }
+});
+
+
+testCase('goal measurement schema accepts only aggregate values and valid funnel order', () => {
+  const valid = validateGoalMeasurement('growth.sales-funnel', '2026-12',
+    { leads: 40, qualified: 8, proposals: 4, wins: 1 }, 'Conferido no controle agregado do mês.');
+  assert.equal(valid.goalId, 'growth.sales-funnel');
+  assert.throws(() => validateGoalMeasurement('growth.sales-funnel', '2026-12',
+    { leads: 2, qualified: 4, proposals: 1, wins: 0 }, 'Contagem agregada conferida.'));
+  assert.throws(() => validateGoalMeasurement('growth.monthly-revenue', '2026-13',
+    { grossRevenueBrl: 100 }, 'Conferido no fechamento.'));
+  assert.throws(() => validateGoalMeasurement('growth.monthly-revenue', '2026-12',
+    { grossRevenueBrl: -1 }, 'Conferido no fechamento.'));
+  assert.throws(() => validateGoalMeasurement('unknown.goal', '2026-12',
+    { value: 1 }, 'Conferido no fechamento.'));
+});
+
+testCase('new governance APIs remain private and require owner identity', async () => {
+  for (const path of ['/api/goals/measurements', '/api/learning/proposals/generate',
+    '/api/learning/proposals/proposal.0123456789012345678901234567890123456789/decision']) {
+    const response = await adminWorker.fetch(new Request('https://admin.example.test' + path, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}',
+    }), ownerEnv(), {});
+    assert.equal(response.status, 401, path + ' must require owner identity');
+    assert.equal((await response.json()).error, 'owner_access_required');
+  }
+});
+
+testCase('new governance API routes are registered behind the owner authentication boundary', async () => {
+  const source = await (await import('node:fs/promises')).readFile(new URL('../wlf-ai-os/worker.mjs', import.meta.url), 'utf8');
+  assert.match(source, /resolveOwnerPrincipal\\(ctx\\?\\.access, env\\?\\.WLF_OWNER_EMAIL\\)/);
+  assert.match(source, /api\\/goals\\/measurements/);
+  assert.match(source, /api\\/learning\\/proposals\\/generate/);
+  assert.match(source, /reviewEvidenceProposal/);
 });
