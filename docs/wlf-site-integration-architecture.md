@@ -9,7 +9,7 @@
 - `/gestao-wlf/` é uma página informativa estática, sem autenticação; ela não é a Central de Operações privada.
 - O Worker do Assistente Fiscal é independente do Worker administrativo.
 - O WLF AI OS Admin Worker tem interface privada, identidade server-side por Cloudflare Access e allowlist `WLF_OWNER_EMAIL`. Mantém nove agentes lógicos e ciclos internos determinísticos read-only autorizados separadamente; tarefas de negócio, aprovação por agente e efeitos externos permanecem bloqueados.
-- Estado atualizado em 27/12/2026 após PRs #435/#436 e auditoria de runtime: D1 `wlf-ai-os-preview` é exclusivo do Worker administrativo Preview; o smoke remoto autenticado 21/21 do proprietário é anterior à migration 0022, e o probe atual exige 22/22. A Cloudflare Queue física permanece desligada; a fila lógica/outbox e os ciclos usam D1. Nove ciclos internos determinísticos têm autorização explícita restrita, mas a execução remota só é confirmada por ledger D1 íntegro. O executor de tarefas de negócio, ações externas e permissões de aprovação permanecem bloqueados. CI/Workers Builds comprovam código/build, não substituem smoke autenticado Access.
+- Estado atualizado em 27/12/2026 após PRs #435/#436 e auditoria de runtime: D1 `wlf-ai-os-preview` é exclusivo do Worker administrativo Preview; o smoke remoto autenticado 21/21 do proprietário é anterior à migration 0022, e o probe atual exige 23/23. A Cloudflare Queue física permanece desligada; a fila lógica/outbox e os ciclos usam D1. Nove ciclos internos determinísticos têm autorização explícita restrita, mas a execução remota só é confirmada por ledger D1 íntegro. O executor de tarefas de negócio, ações externas e permissões de aprovação permanecem bloqueados. CI/Workers Builds comprovam código/build, não substituem smoke autenticado Access.
 
 ## Arquitetura
 
@@ -94,7 +94,7 @@ A integração do Radar começa somente como leitura de metadados públicos mín
 ## Dados, custo e ações
 
 - Não inserir documentos, credenciais ou dados de clientes no repositório, logs, artifacts ou datasets públicos.
-- O D1 remoto existente é exclusivo do Worker administrativo de Preview e guarda metadados operacionais não sensíveis; o probe exige 22 migrations e auditoria íntegra. Não adicionar binding em produção nem dados fiscais/pessoais.
+- O D1 remoto existente é exclusivo do Worker administrativo de Preview e guarda metadados operacionais não sensíveis; o probe exige 23 migrations e auditoria íntegra. Não adicionar binding em produção nem dados fiscais/pessoais.
 - Priorizar ferramentas gratuitas; não ativar créditos, serviços ou planos pagos sem autorização.
 - Agentes podem preparar e sugerir. Decisões de risco, aprovação, envio, publicação, DNS, provisionamento e deploy exigem aprovação explícita.
 
