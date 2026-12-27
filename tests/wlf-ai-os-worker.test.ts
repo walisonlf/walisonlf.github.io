@@ -93,7 +93,7 @@ testCase('health endpoint distinguishes the versioned read-only Radar collector 
   assert.equal(body.agents.executionState, 'not_observed');
   assert.equal(body.agents.executionObserved, false);
   assert.equal(body.agents.canApprove, false);
-  assert.equal(body.diagnostics.status, 'partial');
+  assert.equal(body.diagnostics.status, 'degraded');
   assert.equal(body.diagnostics.readOnly, true);
   assert.equal(body.diagnostics.executionStarted, false);
   assert.equal(body.diagnostics.executionObserved, false);
