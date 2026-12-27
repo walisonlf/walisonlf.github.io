@@ -162,3 +162,13 @@ test('migration 0020 is idempotent, append-only for evidence, and proposal-only'
   assert.match(evidenceSql, /crm_aggregate/);
   assert.doesNotMatch(sql, /CREATE TABLE IF NOT EXISTS .*feedback/i);
 });
+
+
+test('goals and learning documentation separates versioned lessons from D1-backed owner proposals', async () => {
+  const docs = await readFile(new URL('../docs/wlf-ai-os-goals-and-learning-governance.md', import.meta.url), 'utf8');
+  assert.match(docs, /measuredCurrentValues = 0/);
+  assert.match(docs, /learning\.state = implemented_tested_locally_not_persisted/);
+  assert.match(docs, /não contradiz medições\/propostas owner-scoped persistidas no D1/);
+  assert.match(docs, /5 de 8 metas com medição/);
+  assert.match(docs, /5 propostas pendentes/);
+});
