@@ -4,15 +4,17 @@ import test from 'node:test';
 
 const read = (path: string) => readFile(new URL('../' + path, import.meta.url), 'utf8');
 
-test('preview runbook matches the current registered-but-unobserved agent contract', async () => {
+test('preview runbook distinguishes static governance from persisted internal-cycle evidence', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
 
-  assert.match(runbook, /9 agentes `registered_not_observed`/);
-  assert.match(runbook, /execução não observada/i);
+  assert.match(runbook, /9 agentes com estado individual derivado do ledger D1/);
+  assert.match(runbook, /runtimeExecution/);
+  assert.match(runbook, /ciclos internos determinísticos R0\/R1/);
   assert.doesNotMatch(runbook, /registered_not_running/);
   assert.doesNotMatch(runbook, /PR #315/);
-  assert.match(runbook, /WLF-HEALTH\/1\.0/);
-  assert.match(runbook, /auditoria `not_observed`/);
+  assert.match(runbook, /WLF-HEALTH\/1\.1/);
+  assert.match(runbook, /diagnostics\.audit\.state=valid/);
+  assert.match(runbook, /escopo `preview_worker`/);
 });
 
 test('preview runbook distinguishes local validation from remote deployment evidence', async () => {
@@ -23,9 +25,9 @@ test('preview runbook distinguishes local validation from remote deployment evid
   assert.match(runbook, /npm run wlf-ai-os:preview:preflight/);
   assert.match(runbook, /static_checks_passed_remote_state_unverified/);
   assert.match(runbook, /\*\*não\*\* comprova o SHA atualmente publicado no Worker preview/);
-  assert.match(runbook, /não substitui smoke visual autenticado posterior/);
-  assert.match(runbook, /21 migrations/);
-  assert.match(runbook, /748440d3-d07e-4391-9e7b-6c0474d16bf6/);
+  assert.match(runbook, /não substitui leitura autenticada do ledger nem inspeção do Secret de kill switch/);
+  assert.match(runbook, /22 migrations/);
+  assert.match(runbook, /21\/21/);
   assert.match(runbook, /Access somente para sua identidade inclusive previews/);
 });
 
@@ -54,14 +56,15 @@ test('preview remains isolated, owner-only and without remote integrations', asy
   assert.match(auth, /authenticatedEmail !== expectedEmail/);
 });
 
-test('preview runbook preserves owner-confirmed Access and blocks routine activation', async () => {
+test('preview runbook preserves Access and limits routine activation to the owner-authorized internal scope', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
   assert.match(runbook, /Access somente para sua identidade inclusive previews/);
   assert.match(runbook, /Não recriar D1, não alterar Access sem necessidade/);
   assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);
   assert.match(runbook, /habilitar somente este piloto sintético R0/);
   assert.match(runbook, /não habilita o executor sintético R0\/R1/);
-  assert.match(runbook, /Não configure `false`/i);
+  assert.match(runbook, /`false` habilita somente o escopo interno R0\/R1 já autorizado/);
+  assert.match(runbook, /execução remota até que `\/api\/agent-cycles` apresente ledger válido/);
   assert.match(runbook, /WLF_OWNER_EMAIL/);
   assert.match(runbook, /WLF_PREVIEW_D1_DATABASE_ID/);
   assert.doesNotMatch(runbook, /### 2\. Proteger somente o Worker administrativo/);
@@ -80,7 +83,7 @@ test('preview runbook accounts for Cloudflare Access precedence and policy evalu
 });
 
 
-test('preview runbook keeps MCP disabled despite connected D1 and no execution', async () => {
+test('preview runbook keeps MCP and task execution disabled despite connected D1 and internal cycles', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
   const worker = await read('wlf-ai-os/worker.mjs');
   const mcp = await read('wlf-ai-os/mcp-server.mjs');

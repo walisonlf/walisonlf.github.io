@@ -1,6 +1,6 @@
 # WLF AI OS — contrato individual de capacidades e limites
 
-**Estado operacional — 27/12/2026:** 9 agentes lógicos registrados; gate global de capacidades permanece `disabled_until_explicit_owner_authorization`, sem execução de agentes nesta versão. O D1 `wlf-ai-os-preview` está conectado ao Worker de Preview para metadados owner-scoped (tarefas, medições, propostas e auditoria); isso não concede acesso direto ao D1 a agentes. A Cloudflare Queue física/consumer permanece desligada; a fila lógica/outbox usa D1. O Radar coletor de fontes públicas é separado do agente Radar, que permanece inativo.  
+**Estado operacional — 27/12/2026:** autorização explícita do proprietário recebida para ciclos internos determinísticos R0/R1 dos nove agentes. O escopo `internalCycleMode=enabled_by_explicit_owner_authorization` não libera o executor de tarefas: `mode=disabled_until_explicit_owner_authorization` e `agentActivationAllowed=false` continuam bloqueando ações de negócio. O D1 `wlf-ai-os-preview` está conectado ao Worker de Preview para metadados owner-scoped e ledger de ciclos; agentes não acessam D1 diretamente. Cloudflare Queue física/consumer permanece desligada; a fila lógica/outbox usa D1. O coletor Radar e o ciclo do agente Radar são separados. Execução remota só é declarada quando o ledger D1 contém registros íntegros.  
 **Política global:** deny-by-default. A autorização do proprietário não remove denylist, isolamento, aprovação server-side nem gates específicos; a ativação de runtime não é inferida de registro ou CI.
 
 ## 1. Invariantes não negociáveis
@@ -13,7 +13,7 @@
 - Nenhuma aprovação recebida do corpo do agente/navegador é confiável. O agente nunca pode ser aprovador.
 - Concorrência máxima inicial: 1 por agente. Limites são tetos, não metas nem garantia de capacidade.
 - Custo pago máximo: US$ 0 por tarefa e por dia. Chamadas a modelo: 0. Requisições externas: 0 por minuto. Não usar créditos, trial ou serviço pago.
-- Escritas diretas D1 por agentes, Cloudflare Queue física/consumer, credenciais de agentes, conectores externos e ações externas permanecem desativados. O D1 owner-scoped do Worker não integra a allowlist de ferramentas dos agentes.
+- Escritas diretas D1 por agentes, Cloudflare Queue física/consumer, credenciais de agentes, conectores externos e ações externas permanecem desativados. O runtime do Worker pode persistir somente metadados agregados dos ciclos no ledger D1; isso não concede acesso D1 aos agentes.
 - O contrato não cria identidade de serviço, ACL de runtime nem executor. A validação de CI comprova consistência do artefato versionado, não habilitação operacional. O smoke de rotinas sintéticas R0/R1 em CI não é um ciclo de agente real.
 
 ## 2. Limites individuais
@@ -137,7 +137,7 @@
 
 Além das negações individuais, todos os agentes negam por padrão: ferramenta ou recurso não listado; shell, eval, exec; navegador com escrita; envio de e-mail/mensagem; publicação; deploy; pagamentos/transferências; escrita em banco de produção; enqueue; escrita em D1 remoto; criação/alteração de credenciais ou permissões; download de documentos de clientes; qualquer integração externa não expressamente aprovada.
 
-A denylist não é mecanismo de concessão. A autorização exige correspondência simultânea de agente, ferramenta, operação e recurso no contrato, identidade verificada, limites válidos e gate de ativação. Nesta fase, o gate de ativação nega todos.
+A denylist não é mecanismo de concessão. A autorização exige correspondência simultânea de agente, ferramenta, operação e recurso no contrato, identidade verificada e limites válidos. O gate do executor de tarefas permanece fechado para todos; o gate separado de ciclos internos permite somente leituras determinísticas allowlisted.
 
 ## 5. Condições globais de interrupção
 
@@ -145,7 +145,7 @@ Interromper a tarefa e negar sem fallback se ocorrer qualquer um destes eventos:
 
 ## 6. Aprovação humana e R2/R3
 
-Para R2/R3, exigir aprovação explícita do proprietário autenticado no servidor e pelo menos uma evidência verificável. A aprovação deve ser específica para ação, agente, recurso, hash do payload, ambiente e prazo; uso único. O executor deve validar novamente a aprovação imediatamente antes da operação. O agente não pode solicitar/forjar sua própria aprovação, aprovar, alterar o aprovador ou reutilizar autorização antiga. R0/R1 também permanecem sem execução nesta fase porque todos os agentes estão desabilitados.
+Para R2/R3, exigir aprovação explícita do proprietário autenticado no servidor e pelo menos uma evidência verificável. A aprovação deve ser específica para ação, agente, recurso, hash do payload, ambiente e prazo; uso único. O executor deve validar novamente a aprovação imediatamente antes da operação. O agente não pode solicitar/forjar sua própria aprovação, aprovar, alterar o aprovador ou reutilizar autorização antiga. R0/R1 podem executar apenas os ciclos internos determinísticos explicitamente autorizados; o executor de tarefas e ações de negócio continua desabilitado.
 
 ## 7. Testes de isolamento e autorização na CI
 
@@ -156,16 +156,16 @@ A suíte `tests/wlf-ai-os-agent-capability-contract.test.ts` valida:
 4. limites positivos, concorrência 1, zero chamadas externas/modelo e orçamento pago zero;
 5. ausência de dependências D1 remoto, fila, credenciais e conectores;
 6. negação de agente, ferramenta, recurso e operação desconhecidos;
-7. gate fechado mesmo para ferramenta que consta na allowlist;
+7. gate do executor de tarefas fechado mesmo para ferramenta que consta na allowlist, enquanto o gate interno permite apenas leituras mapeadas;
 8. aprovação R2/R3 exclusivamente humana, server-verified, com evidência e uso único;
 9. execução do validador independente da matriz.
 
-O script `scripts/wlf-ai-os/validate-agent-capability-contract.mjs` falha com exit code diferente de zero se houver agente ausente/extra, wildcard permissivo, limite inválido, custo não zero, dependência habilitada, gate aberto ou aprovação insegura. O workflow de PR executa esse script e a suíte de testes.
+O script `scripts/wlf-ai-os/validate-agent-capability-contract.mjs` falha com exit code diferente de zero se houver agente ausente/extra, wildcard permissivo, limite inválido, custo não zero, dependência habilitada, gate de tarefa aberto indevidamente ou aprovação insegura. O workflow de PR executa esse script e a suíte de testes.
 
 ## 8. Critério para sair do estado disabled
 
-Não há ativação automática após merge/deploy. Um piloto futuro exige, separadamente: identidade técnica individual, sandbox isolado, implementação real de quotas/timeouts, logs/auditoria resistentes a adulteração, testes negativos e positivos de isolamento, kill switch exercitado, revisão humana independente e autorização expressa do proprietário para um agente, ferramentas, dados e ambiente específicos.
+Não há ativação automática após merge/deploy. Um futuro piloto de execução de tarefas (distinto dos ciclos internos já autorizados) exige, separadamente: identidade técnica individual, sandbox isolado, implementação real de quotas/timeouts, logs/auditoria resistentes a adulteração, testes negativos e positivos de isolamento, kill switch exercitado, revisão humana independente e autorização expressa do proprietário para um agente, ferramentas, dados e ambiente específicos.
 
 ## 9. Não efeitos
 
-Este contrato não cria contas, tokens, secrets, integrações, tabelas, filas, endpoints, DNS, permissões Cloudflare, Workers remotos nem execução. Todos os agentes permanecem desativados. A matriz é um artefato de governança e teste, não uma declaração de que as ferramentas estejam conectadas.
+Este contrato não cria contas, tokens, secrets, integrações, tabelas, filas, endpoints, DNS, permissões Cloudflare, Workers remotos nem execução. Os executores de tarefas permanecem desativados. Os ciclos internos usam apenas handlers determinísticos e leituras allowlisted; a matriz não declara ferramentas externas conectadas nem comprova ciclos remotos sem evidência no ledger.

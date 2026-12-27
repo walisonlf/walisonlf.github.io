@@ -7,9 +7,9 @@ Este documento registra o estado operacional confirmado pelo proprietário e def
 
 ## Atualização operacional — D1 de preview conectado (27/12/2026)
 
-O D1 de preview está conectado e validado. A evidência operacional mais recente fornecida pelo proprietário é o smoke remoto autenticado com 21/21 migrations e respostas OK em health, operations e painel. A fonte técnica versionada para o estado corrente é `runtime.database` de `GET /api/health`, produzido por `inspectPreviewD1` contra o binding efetivo do Worker: somente `connected_audited`, com todas as migrations, schema obrigatório e auditoria íntegra, pode ser apresentado como conectado. Falha de probe, binding ausente, migration pendente ou auditoria inválida continua sendo exibida como indisponível/incompleta.
+O binding D1 de Preview permanece configurado e o proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e respostas OK em health, operations e painel. A integridade pós-migration 0022 ainda exige probe autenticado de 22/22. Após a migration 0022, o probe versionado exige 22 migrations; somente novo GET autenticado que retorne `runtime.database.state=connected_audited`, schema obrigatório e auditoria íntegra comprova o estado remoto pós-0022. Falha de probe, binding ausente, migration pendente ou auditoria inválida continua sendo exibida como indisponível/incompleta.
 
-A fila Cloudflare Queue continua desconectada; isso não significa que o D1 esteja desconectado. Agentes, executor sensível e efeitos externos permanecem desativados. Referências abaixo a estados anteriores de D1 são registros históricos e estão superadas por esta atualização.
+A fila Cloudflare Queue física/consumer continua desconectada; isso não significa que o D1 esteja desconectado. Ciclos internos determinísticos R0/R1 estão autorizados em escopo restrito; o executor de tarefas de negócio, handlers sensíveis e efeitos externos permanecem desativados. Referências abaixo a estados anteriores de D1 são registros históricos e estão superadas por esta atualização.
 
 ## 1. Estado atual
 
@@ -44,7 +44,7 @@ Esses itens são uma confirmação operacional fornecida pelo proprietário. Nã
 2. **Sem painel público:** não inserir URL, iframe, bundle, link de navegação ou chamada de API administrativa no site Astro/GitHub Pages.
 3. **Sem credenciais no cliente:** nenhum secret, e-mail de proprietário, token Access ou credencial pode entrar em `PUBLIC_*`, HTML, JavaScript, CSS, source map, artifact ou log.
 4. **D1 isolado:** o único D1 permitido é `wlf-ai-os-preview`, vinculado somente ao Worker administrativo de preview; não adicionar binding a produção, não criar Queue e não versionar Database ID ou secrets.
-5. **Execução limitada:** agentes e executor R2/R3 permanecem desativados; rotinas preview R0/R1 só podem executar se flags de capacidade e kill switch permitirem, após verificação do painel; nenhum efeito externo é permitido.
+5. **Execução limitada:** execução de tarefas de negócio e executor R2/R3 permanecem desativados; ciclos internos determinísticos R0/R1 só podem executar se flags e kill switch permitirem; nenhum efeito externo é permitido.
 6. **Sem ações externas:** não habilitar publicação, envio de mensagens, pagamentos, emissão de documentos, operações fiscais, integrações de terceiros ou ferramentas de escrita.
 7. **Custo zero:** usar somente ferramentas e limites gratuitos já disponíveis. Não habilitar planos, créditos, serviços pagos ou cobrança por uso.
 8. **Falha fechada:** ausência de identidade, configuração ou dependência deve negar a operação, não criar um modo permissivo.
@@ -85,11 +85,11 @@ Esses testes demonstram comportamento do código/configuração local; não comp
 
 ### Fase C — observabilidade somente leitura (implementada no Preview)
 
-O Worker de Preview executa probe read-only do D1 efetivamente vinculado em `/api/health`, validando ledger das 21 migrations, schema obrigatório e cadeia de auditoria. O Radar usa snapshot versionado; isso não equivale a uptime contínuo. Nenhum serviço pago ou dado fiscal/comercial identificável é necessário.
+O Worker de Preview executa probe read-only do D1 efetivamente vinculado em `/api/health`, validando ledger das 22 migrations, schema obrigatório e cadeia de auditoria. O Radar usa snapshot versionado; isso não equivale a uptime contínuo. Nenhum serviço pago ou dado fiscal/comercial identificável é necessário.
 
 ### Fase D — persistência e execução: escopos separados
 
-O D1 de Preview está conectado e a persistência de metadados operacionais (tarefas, medições, propostas e auditoria) é possível sob identidade owner. Cloudflare Queue física/consumer, execução de agentes, MCP, nonce/handlers sensíveis e efeitos externos continuam desligados. Aprovação de proposta não aplica mudanças; execução R2/R3 exige autorização e desenho separados.
+O D1 de Preview está conectado e a persistência de metadados operacionais (tarefas, medições, propostas e auditoria) é possível sob identidade owner. Cloudflare Queue física/consumer, executor de tarefas de negócio, MCP, nonce/handlers sensíveis e efeitos externos continuam desligados. Ciclos internos determinísticos dos nove agentes são permitidos separadamente pelo contrato de autorização. Aprovação de proposta não aplica mudanças; execução R2/R3 exige autorização e desenho separados.
 
 ## 5. Critérios de conclusão desta etapa
 
@@ -116,7 +116,7 @@ A intervenção do proprietário/Muse será necessária somente se uma fase futu
 - `tests/wlf-ai-os-worker.test.ts`: contratos de autenticação, UI, APIs e ausência de D1.
 - `docs/wlf-site-integration-architecture.md`: arquitetura de separação entre site público e plano de controle privado.
 
-**Estado corrente:** Central de Operações privada; D1 exclusivo do Preview conectado/auditado por probe read-only; medições e propostas podem ser persistidas como metadados agregados com auditoria e decisão humana. Cloudflare Queue física, agentes executores, MCP, nonce/handlers sensíveis, execução externa e efeitos externos permanecem desativados. O site público segue independente e não expõe o painel.
+**Estado corrente:** Central de Operações privada; D1 exclusivo do Preview conectado/auditado por probe read-only; medições e propostas podem ser persistidas como metadados agregados com auditoria e decisão humana. Cloudflare Queue física, executores de tarefas de negócio, MCP, nonce/handlers sensíveis, execução externa e efeitos externos permanecem desativados; ciclos internos determinísticos têm autorização restrita e só contam como executados quando observados no ledger D1. O site público segue independente e não expõe o painel.
 
 
 ## 5. Atualização de evidências — 26/12/2026
@@ -129,5 +129,5 @@ Esta seção substitui qualquer afirmação histórica incompatível acima:
 - O workflow anterior continha Database ID literal; a correção remove esse identificador do código versionado e resolve o UUID em tempo de execução pela API D1, filtrando pelo nome exato e exigindo um único resultado.
 - O painel pode registrar tarefas e decisões humanas no preview quando o D1 estiver íntegro. A decisão humana não executa tarefas. Nonce de executor R2/R3, handlers sensíveis, MCP e efeitos externos continuam OFF.
 - Metas e aprendizado são expostos por endpoints privados; medições agregadas e propostas podem ser persistidas no D1 do Preview com auditoria. Propostas aguardam decisão humana e não treinam modelos nem alteram runtime. A última leitura autenticada relatada pelo proprietário foi 5/8 metas medidas e 5 propostas pendentes; esses números não foram reconsultados nesta auditoria.
-- As rotinas R0/R1 têm cron configurado no TOML de preview, mas só executam com kill switch configurado para OFF; ausência do secret mantém a execução pausada. A sessão atual não verificou esse secret nem observou execução cron real.
+- As rotinas R0/R1 e os ciclos internos dos nove agentes têm cron configurado no TOML de Preview e flags habilitadas; só executam com o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` exatamente `false`. Ausente ou `true` mantém a execução pausada. A integração desta sessão não permite ler esse Secret nem confirmar o primeiro ciclo remoto; o ledger D1 é a evidência exigida.
 - GitHub Pages é publicado em workflow separado; não há rota, DNS ou navegação pública para a Central administrativa.

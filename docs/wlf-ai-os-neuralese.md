@@ -2,10 +2,10 @@
 
 ## Estado operacional corrente — D1 de Preview (27/12/2026)
 
-O D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O endpoint `/api/health` executa probe read-only do binding efetivo e valida migrations, schema e auditoria; o painel não deve confundir ausência de Queue com ausência de D1. Estados históricos abaixo descrevem etapas anteriores. Agentes, executor e efeitos externos continuam desativados.
+O D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de Preview conforme smoke autenticado anterior do proprietário. O probe `/api/health` exige agora 22 migrations, schema e auditoria; a confirmação remota 21/21 é histórica até novo smoke pós-0022. O painel distingue D1, Cloudflare Queue física e ledger dos ciclos. Ciclos internos determinísticos R0/R1 dos nove agentes foram autorizados; o executor de tarefas de negócio e efeitos externos continuam desativados.
 
 
-**Histórico de implementação:** o núcleo WLF-NX, catálogo de nove agentes, políticas, painel privado, skills, runtime sintético, rotinas R0/R1 e adaptadores D1 estão versionados. A migration 0019 foi aplicada pelo workflow #52023611614 em 26/12/2026; as migrations 0020 e 0021 foram adicionadas depois. O estado corrente está descrito no bloco acima: smoke autenticado 21/21 confirmado pelo proprietário, sem que isso autorize execução externa. Agentes, handlers sensíveis, nonce R2/R3 e MCP permanecem desativados. O Worker fiscal de produção não foi alterado.
+**Histórico de implementação:** o núcleo WLF-NX, catálogo de nove agentes, políticas, painel privado, skills, runtime sintético, rotinas R0/R1 e adaptadores D1 estão versionados. A migration 0019 foi aplicada pelo workflow #52023611614 em 26/12/2026; as migrations 0020 e 0021 foram adicionadas depois. O estado corrente está descrito no bloco acima: smoke autenticado 21/21 confirmado pelo proprietário, sem que isso autorize execução externa. O executor de tarefas de negócio, handlers sensíveis, nonce R2/R3 e MCP permanecem desativados; ciclos internos read-only R0/R1 são escopo separado. O Worker fiscal de produção não foi alterado.
 
 ## 1. O que significa “inspirado em Neuralese” aqui
 
@@ -155,7 +155,7 @@ A ação WLF-NX `compare_sales_funnel_coverage` é classificada como R0 e encami
 
 A WLF adotou seletivamente práticas do repositório MIT [affaan-m/ECC](https://github.com/affaan-m/ECC): descoberta antes da edição, planejamento com critérios de aceite, TDD RED/GREEN/REFACTOR, revisão independente, revisão de segurança e verificação vinculada ao SHA exato. A decisão formal está no [ADR 0003 — Adoção seletiva de práticas ECC](adr/0003-adocao-seletiva-ecc.md); a análise técnica complementar está em [docs/wlf-ai-os-ecc-adoption.md](wlf-ai-os-ecc-adoption.md).
 
-ECC é uma referência para o ciclo de engenharia, não um runtime conectado ao WLF-NX. Nenhum catálogo de agentes foi instalado, nenhum hook de shell ou observador foi ativado e nenhum serviço pago foi adicionado. Os nove módulos WLF continuam registrados e não em execução; o executor externo continua desativado.
+ECC é uma referência para o ciclo de engenharia, não um runtime conectado ao WLF-NX. Nenhum catálogo ECC foi instalado, nenhum hook de shell ou observador foi ativado e nenhum serviço pago foi adicionado. Os nove agentes WLF possuem ciclos internos determinísticos autorizados separadamente; os papéis ECC não são agentes WLF e o executor de tarefas externas continua desativado.
 
 
 ## Observabilidade inicial do painel privado
@@ -195,7 +195,7 @@ O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a
 - A PR #321 adiciona diagnóstico determinístico e somente leitura para os nove agentes lógicos.
 - A identidade humana `owner` passa a ser explicitamente separada dos IDs dos agentes no protocolo.
 - O diagnóstico verifica integridade do catálogo, permissões de aprovação, cobertura das políticas/rotas e exigência de aprovação humana nas rotas do proprietário.
-- O diagnóstico não observa execução real; retorna `not_observed` e nunca inicia agentes.
+- O diagnóstico estático `inspectAgentGovernance` continua retornando `not_observed`; a execução dos ciclos internos é observada separadamente por `runtimeExecution` e pelo ledger D1 hash-verificado.
 - Nenhum executor, D1 remoto, Worker Cloudflare, Access, DNS ou integração externa foi ativado.
 
 
@@ -231,7 +231,7 @@ O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a
 
 A PR #341 foi mesclada à `main` no commit `b7e88591898bbd7ac06d15595ba97f32a8ac2644`. A migração `0004_wlf_ai_os_task_lifecycle_guard.sql` agora valida atores e pré-condições e faz o próprio D1 projetar o estado após eventos auditados. Aprovação/rejeição e transições simuladas de execução passam por triggers na mesma transação da cadeia WLF-AUDIT. A CI #51867519533 passou com testes, smoke D1 local real, integração de adaptadores, dry-runs e `npm run verify`.
 
-Essa etapa não implementa execução de agentes nem efeitos externos. Não há política de retry após `RUNNING` ou `FAILED`; recuperação de tarefas interrompidas, leases, idempotência de efeitos e observabilidade ainda exigem desenho próprio. Nenhum executor deve ser liberado antes desses controles.
+Essa etapa não implementa execução de tarefas de negócio nem efeitos externos. Os ciclos internos determinísticos são separados do executor NEURALESE. Não há política de retry de tarefas de negócio após `RUNNING` ou `FAILED`; recuperação de tarefas interrompidas, leases, idempotência de efeitos e observabilidade ainda exigem desenho próprio. Nenhum executor de tarefas deve ser liberado antes desses controles.
 
 ## Próxima etapa — preflight e ativação isolada do preview
 

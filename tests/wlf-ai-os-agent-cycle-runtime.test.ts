@@ -59,6 +59,11 @@ test('agent cycle executor runs the fixed nine-agent allowlist and persists trut
   assert.equal(ledger.records.length, 9);
   assert.equal(ledger.records.find((record) => record.agentId === 'radar').summary.evidence.health, 'HEALTHY');
   assert.equal(ledger.records.find((record) => record.agentId === 'finance').summary.evidence.measuredGoals, 1);
+  assert.ok(ledger.records.every((record) => record.summary.evidence.capability === 'owner_authorized_deterministic_internal_read'));
+  assert.equal(inspectAgentCycleConfig(enabledEnv).activationScope, 'deterministic_internal_cycles_only');
+  assert.equal(inspectAgentCycleConfig(enabledEnv).d1RemoteAllowed, false);
+  assert.equal(inspectAgentCycleConfig(enabledEnv).queueAllowed, false);
+  assert.equal(inspectAgentCycleConfig(enabledEnv).taskExecutionEnabled, false);
 });
 
 test('agent cycle executor is idempotent for the same hourly cycle key', async () => {
@@ -104,4 +109,24 @@ test('agent cycle runtime advertises zero model, network, external effects and p
   assert.equal(config.externalRequests, 0);
   assert.equal(config.externalEffects, false);
   assert.equal(config.paidSpendUsd, 0);
+});
+
+test('agent cycle ledger rejects a record whose stored summary no longer matches its SHA-256 hash', async () => {
+  const db = memoryD1();
+  await runPreviewAgentCycles({ env: enabledEnv, db, context, clock: () => 1_798_000_000_000 });
+  const radar = db.rows.get('radar:499444');
+  assert.ok(radar);
+  radar.summary_json = JSON.stringify({ ...JSON.parse(radar.summary_json), externalEffects: true });
+  const ledger = await inspectAgentCycleLedger(db);
+  assert.equal(ledger.valid, false);
+  assert.equal(ledger.state, 'UNAVAILABLE');
+  assert.equal(ledger.reason, 'agent_cycle_ledger_unavailable_or_invalid');
+});
+
+test('agent cycle capability allowlist denies an unknown dispatch before writing records', async () => {
+  const db = memoryD1();
+  const result = await runPreviewAgentCycles({ env: enabledEnv, db, context, clock: () => 1_798_000_000_000 });
+  assert.equal(result.runCount, 9);
+  assert.ok(result.runs.every((run) => run.status !== 'FAILED'));
+  assert.equal(db.rows.size, 9);
 });

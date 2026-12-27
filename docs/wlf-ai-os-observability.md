@@ -4,7 +4,7 @@
 
 ## Atualização operacional — D1 de preview (27/12/2026)
 
-O D1 `wlf-ai-os-preview` está conectado e validado no Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. A fonte de verdade técnica é `runtime.database` em `GET /api/health`, derivada de `inspectPreviewD1` no binding atual; a UI só mostra conectado quando o probe confirma migrations, schema obrigatório e auditoria. Se o probe falhar, a interface mantém o estado indisponível/não verificado e bloqueia as ações dependentes. A fila Cloudflare Queue segue desconectada e é uma dependência separada.
+O proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e health/operations/painel OK antes da migration 0022. O probe atual de `GET /api/health` exige 22 migrations; a conexão pós-0022 só deve ser afirmada quando o GET autenticado retornar `runtime.database.state=connected_audited` e auditoria válida. A fila Cloudflare Queue segue desconectada e é uma dependência separada.
 
 As seções históricas abaixo que afirmam que D1 remoto não existia descrevem o estágio anterior e estão superadas por esta atualização.
 
@@ -90,12 +90,12 @@ A verificação `inspectD1AuditSnapshot` também é exercitada no smoke local, l
 
 O módulo `wlf-ai-os/agent-diagnostics.mjs` confere o catálogo estático dos nove agentes lógicos, distingue a identidade humana `owner`, valida a negação explícita de permissões de aprovação e compara as políticas de ação com as rotas. Rotas destinadas ao proprietário humano e ações R2/R3 precisam manter aprovação obrigatória e não podem ser classificadas como automáticas.
 
-O endpoint autenticado `GET /api/agents` apresenta um resumo do diagnóstico junto ao catálogo. O diagnóstico declara `executionState: not_observed`: verifica definições e regras estáticas, não observa processos em execução, não inicia agentes e não substitui os controles do runtime. O painel usa `textContent` e estados desconhecidos em caso de falha.
+O endpoint autenticado `GET /api/agents` apresenta o diagnóstico estático de governança separado de `runtimeExecution` e `cycleLedger`. O diagnóstico puro `inspectAgentGovernance()` continua declarando `executionState: not_observed` porque valida somente definições e regras estáticas; o estado efetivo dos ciclos vem do ledger D1 validado por hash. `GET /api/health` agrega `agentCycleLedger`, `routineLedger`, configuração efetiva e probe `connected_audited`; não inicia ciclos nem escreve. O painel usa `textContent` e estados desconhecidos em caso de falha.
 
 
 ## Snapshot unificado WLF-HEALTH
 
-O módulo `wlf-ai-os/system-health.mjs` compõe um snapshot versionado `WLF-HEALTH/1.0` para o endpoint autenticado `GET /api/health`. O resultado é somente leitura e diferencia explicitamente:
+O módulo `wlf-ai-os/system-health.mjs` compõe um snapshot versionado `WLF-HEALTH/1.1` para o endpoint autenticado `GET /api/health`. O resultado é somente leitura e diferencia explicitamente:
 
 - `responding_for_this_request`: a requisição administrativa autenticada atual chegou ao Worker e recebeu resposta; não mede uptime.
 - `declared_configuration`: fila, D1, Radar, modelo e ações externas são descrições da configuração compilada, não probes de disponibilidade.
@@ -104,3 +104,10 @@ O módulo `wlf-ai-os/system-health.mjs` compõe um snapshot versionado `WLF-HEAL
 O estado geral permanece `partial` quando o contrato está consistente, pois dependências e processos não são monitorados. Torna-se `degraded` diante de declarações desconhecidas, falha de observação ou governança inválida. Não existe estado `healthy` neste contrato. O snapshot não consulta serviços externos, não usa D1 remoto e não inicia execução.
 
 O painel privado exibe cada dimensão separadamente; falha de consulta, versão desconhecida ou schema inválido resulta em indicadores não verificados. O estado da governança refere-se apenas ao catálogo e às políticas estáticas.
+
+
+## Estado corrente dos ciclos internos — 27/12/2026
+
+A autorização do proprietário habilita somente ciclos determinísticos read-only R0/R1. O contrato de execução de tarefas permanece `disabled_until_explicit_owner_authorization`, `agentActivationAllowed=false`, e os handlers de negócio continuam sem binding executável. O runtime de ciclos verifica uma allowlist própria e exige ferramenta/recurso de leitura definidos por agente; desconhecidos, escrita, D1 direto, Queue, secrets, modelos e efeitos externos continuam negados.
+
+A evidência remota de execução é o ledger `wlf_ai_agent_cycles` no D1 de Preview, com hash SHA-256 recalculado durante a leitura. O health expõe `internal_cycles_observed` apenas quando encontra registros válidos; sem registros válidos, mantém `not_observed`. O probe D1 é read-only e identifica o escopo `preview_worker`; não usa o rótulo histórico `production_worker`.

@@ -126,7 +126,8 @@ async function main() {
     result(
       'routines_ledger_is_d1_backed',
       worker.includes("url.pathname === '/api/routines'")
-        && worker.includes('inspectPreviewRoutineLedger(env.DB)')
+        && worker.includes('readVerifiedRoutineLedger(env?.DB, database)')
+        && worker.includes('inspectPreviewRoutineLedger(db)')
         && worker.includes('runPreviewRoutines({ env, db: env?.DB })'),
       'Ledger e execução usam exclusivamente o binding D1 do preview.',
     ),

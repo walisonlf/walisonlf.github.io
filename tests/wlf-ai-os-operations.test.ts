@@ -64,6 +64,10 @@ test('authenticated executive operations API returns goals, seeded workplan, Rad
   assert.equal(body.queue.workplan.taskCount, 7);
   assert.equal(body.queue.workplan.persistentInD1, false);
   assert.equal(body.queue.d1.state, 'not_connected');
+  assert.equal(body.queue.d1.kind, 'd1_task_store');
+  assert.equal(body.queue.cloudflarePhysical.state, 'not_connected');
+  assert.equal(body.queue.cloudflarePhysical.producerConfigured, false);
+  assert.equal(body.database.state, 'not_bound');
   assert.equal(body.routines.configuration.enabled, false);
   assert.equal(body.routines.ledger.valid, false);
   assert.equal(body.agents.count, 9);
@@ -81,6 +85,8 @@ test('authenticated executive operations API returns goals, seeded workplan, Rad
   assert.equal(body.guardrails.externalActionsEnabled, false);
   assert.equal(body.learning.evaluation.total, 6);
   assert.equal(body.learning.evaluation.passed, true);
+  assert.equal(body.learning.persistentStore, 'not_connected');
+  assert.equal(body.learning.database.state, 'not_bound');
   assert.equal(body.radarSnapshot.protocol, 'WLF-RADAR-SNAPSHOT/1');
   assert.equal(body.radarSnapshot.source, 'src/data/radar-status.json');
   assert.equal(body.radarSnapshot.successfulSources, body.radarSnapshot.activeSources);

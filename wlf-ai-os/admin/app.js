@@ -1,4 +1,4 @@
-const EXPECTED_ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.1';
+const EXPECTED_ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.2';
 const statusElement = document.querySelector('#session-status');
 let previewD1Ready = false;
 
@@ -106,7 +106,7 @@ async function loadHealth() {
     const payload = await response.json();
     const health = payload?.diagnostics;
     const runtime = payload?.runtime;
-    if (!health || health.version !== 'WLF-HEALTH/1.0'
+    if (!health || health.version !== 'WLF-HEALTH/1.1'
       || !['partial', 'degraded'].includes(health.status)
       || health.readOnly !== true || health.executionStarted !== false
       || !health.worker || !health.integrations || !health.audit
@@ -136,7 +136,7 @@ async function loadHealth() {
 
     const integrationLabels = {
       queue: { not_connected: 'Não conectada · declarado' },
-      database: { not_provisioned: 'Não provisionado · declarado', binding_present_not_verified: 'Binding presente · conexão não verificada' },
+      database: { not_provisioned: 'Não provisionado · declarado', binding_present_not_verified: 'Binding presente · conexão não verificada', connected_audited: 'Conectado e auditado · probe do Worker' },
       model: { not_enabled: 'Desativado · declarado' },
     };
     for (const [key, id] of [
@@ -146,8 +146,9 @@ async function loadHealth() {
     ]) {
       const integration = health.integrations[key];
       const labels = integrationLabels[key];
-      const known = integration && integration.source === 'declared_configuration'
-        && Object.prototype.hasOwnProperty.call(labels, integration.state);
+      const known = integration && Object.prototype.hasOwnProperty.call(labels, integration.state)
+        && (integration.source === 'declared_configuration'
+          || key === 'database' && integration.source === 'current_worker_d1_binding' && integration.state === 'connected_audited');
       setHealthValue(
         id,
         known ? labels[integration.state] : 'Estado não verificado',
@@ -165,7 +166,7 @@ async function loadHealth() {
     setHealthValue('health-radar', radarSourcesValid
       ? 'Coletor real · snapshot ' + radarSnapshot.successfulSources + '/' + radarSnapshot.activeSources
         + ' fontes · ' + radarSnapshot.uniqueItemsInIndex + ' itens · agente '
-        + (radarAgent?.executionObserved === true ? 'ciclo interno executado' : 'aguardando ciclo') + ' · sem persistência no Worker'
+        + (radarAgent?.executionHistoryPersisted === true ? 'ciclo persistido no D1' : 'sem ciclo persistido') + ' · coletor e agente separados'
       : 'Snapshot do coletor não verificado',
       radarSourcesValid ? 'safe' : 'unknown');
 
@@ -186,10 +187,13 @@ async function loadHealth() {
       && governance.registeredAgentCount >= 0;
     setHealthValue(
       'health-agents',
-      registeredKnown && governance.executionState === 'not_observed'
-        ? governance.registeredAgentCount + ' registrados · execução não observada'
-        : 'Estado não verificado',
-      registeredKnown && governance.executionState === 'not_observed' ? 'neutral' : 'unknown',
+      registeredKnown && governance.executionState === 'internal_cycles_observed'
+        ? governance.registeredAgentCount + ' registrados · ' + governance.agentsWithCycleCount + ' com ciclo · ' + governance.cyclesObservedCount + ' registros D1'
+        : registeredKnown && governance.executionState === 'not_observed'
+          ? governance.registeredAgentCount + ' registrados · nenhum ciclo persistido observado'
+          : 'Estado não verificado',
+      registeredKnown && ['internal_cycles_observed', 'not_observed'].includes(governance.executionState)
+        ? (governance.executionState === 'internal_cycles_observed' ? 'safe' : 'neutral') : 'unknown',
     );
 
     const approvalKnown = Number.isSafeInteger(governance.agentApprovalPermissionCount)
@@ -276,6 +280,7 @@ async function loadAgents() {
     const payload = await response.json();
     const agents = payload?.agents;
     const diagnostics = payload?.diagnostics;
+    const runtimeExecution = payload?.runtimeExecution;
     if (!Array.isArray(agents) || agents.length > 20
       || !agents.every((agent) => agent && typeof agent.id === 'string' && agent.id.length <= 64
         && typeof agent.name === 'string' && agent.name.length <= 120
@@ -285,7 +290,7 @@ async function loadAgents() {
     }
 
     const fragment = document.createDocumentFragment();
-    let running = 0;
+    let observed = 0;
     let unknown = 0;
     let approvalCapable = 0;
 
@@ -319,6 +324,7 @@ async function loadAgents() {
         unknown += 1;
       }
       if (agent.lastCycle?.completedAt) {
+        observed += 1;
         const lastCycle = document.createElement('small');
         lastCycle.className = 'agent-last-cycle';
         lastCycle.textContent = 'Último ciclo: ' + new Date(agent.lastCycle.completedAt).toLocaleString('pt-BR');
@@ -338,14 +344,16 @@ async function loadAgents() {
     }
 
     grid.replaceChildren(fragment);
-    count.textContent = agents.length + ' registrados · ' + running + ' em execução';
+    count.textContent = agents.length + ' registrados · ' + observed + ' com último ciclo persistido';
     summary.textContent = agents.length === 0
       ? 'Nenhum agente foi retornado pelo catálogo. O estado deve ser investigado antes de considerar a camada operacional.'
       : unknown > 0
         ? unknown + ' agente(s) com estado não reconhecido. Revise o catálogo antes de interpretar o diagnóstico.'
         : approvalCapable > 0
         ? approvalCapable + ' agente(s) declaram permissão de aprovação; isso exige revisão de governança.'
-        : 'Ciclos internos determinísticos registrados no D1. Aguardando evidência significa que não há dado comercial validado para esse agente; nenhuma aprovação ou ação externa é executada.';
+        : runtimeExecution?.observed === true
+          ? 'Ciclos internos determinísticos observados no ledger D1 (' + runtimeExecution.recordsObserved + ' registros; ' + runtimeExecution.agentsWithCycle + ' agentes). Aguardando evidência significa ausência de insumo comercial validado; nenhuma aprovação ou ação externa é executada.'
+          : 'Nenhum ciclo persistido foi observado neste ledger. O catálogo e a autorização de capacidades não substituem evidência de execução remota.';
 
     if (governance) {
       const numericFields = diagnostics
@@ -353,15 +361,16 @@ async function loadAgents() {
         && Number.isSafeInteger(diagnostics.registeredAgentCount)
         && Number.isSafeInteger(diagnostics.agentApprovalPermissionCount)
         && Number.isSafeInteger(diagnostics.humanOwnerRouteCount);
-      const executionIsNotClaimed = diagnostics?.executionState === 'not_observed'
-        && diagnostics?.executionStarted === false;
       if (diagnostics && diagnostics.status === 'valid' && diagnostics.valid === true
-        && numericFields && diagnostics.ownerIsAgent === false && executionIsNotClaimed) {
-        governance.textContent = 'Governança íntegra · '
+        && numericFields && diagnostics.ownerIsAgent === false) {
+        governance.textContent = 'Governança estática íntegra · '
           + diagnostics.registeredAgentCount + '/' + diagnostics.expectedAgentCount
           + ' agentes · ' + diagnostics.agentApprovalPermissionCount
           + ' permissões de aprovação em agentes · ' + diagnostics.humanOwnerRouteCount
-          + ' rotas reservadas ao responsável humano. Execução não observada por este diagnóstico.';
+          + ' rotas reservadas ao responsável humano. '
+          + (runtimeExecution?.observed === true
+            ? 'Execução interna comprovada por ' + runtimeExecution.recordsObserved + ' registros D1.'
+            : 'Nenhum ciclo remoto persistido observado.');
         governance.dataset.state = 'safe';
       } else if (diagnostics?.status === 'invalid') {
         governance.textContent = 'Atenção: inconsistências de catálogo, permissões ou roteamento foram detectadas. Revise o diagnóstico antes de qualquer ampliação de autonomia.';
@@ -802,7 +811,7 @@ function setupExecutiveSnapshot(){
       attention.replaceChildren();
       addAttention('Agentes: '+data.agents.count+' registrados; execução real no Worker '+(data.agents.executingObserved?'observada':'não observada')+'; autoaprovação bloqueada.');
       addAttention('Radar coletor real: snapshot versionado de '+radar.source+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+radar.uniqueItemsInIndex+' itens únicos; última coleta '+timeLabel(radar.lastCompleteCollectionAt)+'. Somente leitura; não é probe ao vivo.');
-      addAttention('Radar agente: '+(data.radarAgent?.executionObserved===true?'ciclo interno executado':'aguardando ciclo')+'; execução '+(data.radarAgent?.executionObserved===true?'observada':'não observada')+'; persistência no Worker '+(data.radarAgent?.executionHistoryPersisted===true?'habilitada':'desligada')+'; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
+      addAttention('Radar agente: '+(data.radarAgent?.executionHistoryPersisted===true?'ciclo interno persistido no D1':data.radarAgent?.executionObserved===true?'ciclo observado sem ledger válido':'sem ciclo persistido')+'; coletor e agente são separados; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
       addAttention('Demonstração sintética Radar R0: '+(data.pilot.enabled?'disponível':'desativada')+'; fixture isolada, sem coleta real, persistência ou efeitos externos.');
       addAttention('D1/NEURALESE: '+(d1Valid?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'snapshot de tarefas D1 não validado ('+(d1.state||'desconhecido')+'); não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
       addAttention('Rotinas R0/R1: '+(cfg.enabled?'habilitadas por configuração':'pausadas')+'; kill switch '+(cfg.killSwitch||'não verificado')+'; último registro '+(lastRun?lastRun.routineId+' · '+lastRun.status+' · '+timeLabel(lastRun.completedAtMs):'nenhuma execução persistida observada')+'.');

@@ -2,7 +2,7 @@
 
 **Data:** 26/12/2026  
 **Base auditada:** `fb0ceb0364059157511c5eda569fe8f87671a059`  
-**Estado:** catálogo de candidatos locais; nenhum handler registrado e nenhum agente ativado.
+**Estado:** catálogo de candidatos locais para tarefas de negócio; nenhum handler de tarefa registrado. Os ciclos internos determinísticos R0/R1 são uma execução separada e autorizada pelo proprietário.
 
 ## Princípios
 - Cada binding é validado contra `ACTION_ROUTES`, `toolsAllowlist` e `resources.read/write` do contrato.
@@ -33,7 +33,7 @@
 - `transfer_or_pay_money`, `change_credentials_or_permissions`, `deploy_production`: operações críticas fora do escopo.
 
 ## Estado de autorização
-Todos os nove contratos permanecem `disabled_until_explicit_owner_authorization`. O gate continua exigindo ação/rota coerentes, hash válido, evidência mínima, ledger e dependências server-side; R2/R3 também exigem aprovação humana server-side vinculada a agente/ação/recurso/ambiente/hash e nonce. Nenhuma aprovação ativa um contrato desabilitado. Não há handler de execução registrado, D1 remoto, fila, credencial de agente, modelo pago ou ação externa.
+Os nove contratos mantêm `mode=disabled_until_explicit_owner_authorization` para execução de tarefas; o escopo separado `internalCycleMode=enabled_by_explicit_owner_authorization` permite somente leituras determinísticas R0/R1 no ciclo agendado. Estes bindings candidatos continuam `handlerStatus=not_registered` e não executam tarefas. O gate de tarefas exige ação/rota coerentes, hash válido, evidência mínima, ledger e dependências server-side; R2/R3 também exigem aprovação humana server-side e nonce. D1 direto por agentes, Cloudflare Queue física, credenciais, modelo pago e ações externas continuam negados.
 
 ## Testes
 `tests/wlf-ai-os-action-bindings.test.ts` valida os nove bindings e bloqueios adversariais. `tests/wlf-ai-os-execution-lease.test.ts` verifica que a lease recebe ferramenta/recurso mapeados e que ações não mapeadas são bloqueadas antes de autorização ou escrita.

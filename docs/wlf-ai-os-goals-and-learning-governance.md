@@ -80,6 +80,6 @@ O baseline de receita, MRR, carteira ativa, leads, qualificados, propostas e hor
 
 ### Revisão e ajuste
 
-Responsável: Walison. Agentes Finance e Sales são apenas responsáveis lógicos de apoio; não recebem execução nem permissões. Cadência: funil semanal, capacidade antes de cada aceite e revisão mensal das quatro metas. Após 20 leads ou 5 propostas, substituir taxas-premissa pelas taxas observadas; após a primeira proposta recorrente ou 5 conversas qualificadas, rever R$ 250; reduzir metas imediatamente se houver atraso, queda de qualidade ou sobrecarga. Nenhum dado pessoal deve ser inserido no painel.
+Responsável: Walison. Finance e Sales são responsáveis lógicos de apoio e podem participar apenas dos ciclos internos determinísticos read-only autorizados; não recebem execução de tarefas comerciais, CRM, permissões de escrita, mensageria ou acesso direto ao D1. Cadência: funil semanal, capacidade antes de cada aceite e revisão mensal das quatro metas. Após 20 leads ou 5 propostas, substituir taxas-premissa pelas taxas observadas; após a primeira proposta recorrente ou 5 conversas qualificadas, rever R$ 250; reduzir metas imediatamente se houver atraso, queda de qualidade ou sobrecarga. Nenhum dado pessoal deve ser inserido no painel.
 
-As metas ficam em `active_manual_tracking`: ativas para leitura e registro manual, sem CRM, persistência comercial, mensagens, automações, contratação, pagamento ou execução de agentes.
+As metas ficam em `active_manual_tracking`: ativas para leitura e registro manual; o ciclo interno Finance apenas agrega medições reais já registradas. Não há CRM, persistência comercial, mensagens, contratação, pagamento ou execução de tarefas de negócio.

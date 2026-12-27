@@ -2,7 +2,7 @@
 
 ## Estado corrente — 27/12/2026 (substitui os estados históricos abaixo)
 
-O proprietário confirmou plano Cloudflare Free, Access owner-only, binding D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview e smoke remoto autenticado com 21/21 migrations, health, operations e painel OK. O código `inspectPreviewD1` revalida o binding efetivo, as 22 migrations, schema obrigatório e auditoria em cada `/api/health`. Após a PR #431, Workers Builds reportou sucesso (build `748440d3-d07e-4391-9e7b-6c0474d16bf6`, versão `20d7e80e-c2b1-4bb1-91b2-20db8fa7b96c`). A confirmação visual autenticada posterior a esse build e a leitura independente do Access/Secrets não foram realizadas nesta sessão; não contornar Access.
+O proprietário confirmou plano Cloudflare Free, Access owner-only, binding D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview e smoke remoto autenticado histórico com 21/21 migrations, health, operations e painel OK. A migration 0022 foi incluída depois; o código `inspectPreviewD1` exige 22 migrations, schema obrigatório e auditoria em cada `/api/health`, mas o estado remoto pós-0022 depende de novo GET autenticado. Após a PR #431, Workers Builds reportou sucesso (build `748440d3-d07e-4391-9e7b-6c0474d16bf6`, versão `20d7e80e-c2b1-4bb1-91b2-20db8fa7b96c`). A confirmação visual autenticada posterior a esse build e a leitura independente do Access/Secrets não foram realizadas nesta sessão; não contornar Access.
 
 O procedimento de provisionamento/migration inicial abaixo é histórico e **não deve ser repetido** para o D1 existente. Não recriar banco, não reaplicar migrations manualmente, não alterar Access/DNS e não publicar Worker fiscal. A fila Cloudflare Queue permanece intencionalmente ausente; a fila lógica usa D1.
 
@@ -124,12 +124,12 @@ Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do p
 
 ## 8. Estado atual
 
-- D1 remoto: **conectado ao Worker administrativo de Preview; smoke autenticado do proprietário confirmou 21/21 migrations e health/operations/painel OK**.
+- D1 remoto: **binding e smoke autenticado 21/21 confirmados pelo proprietário antes da migration 0022; probe atual exige 22/22, aguardando confirmação autenticada pós-migration**.
 - Fila Cloudflare: **não criada** (intencional).
 - D1 local SQLite: **validado em CI**.
 - Worker administrativo Preview: **Workers Builds concluiu build/version após PR #431; a confirmação visual autenticada após esse build permanece pendente do proprietário**.
 - Preflight local: **valida isolamento Preview × produção, `git check-ignore`, kill switches e conjunto local completo 0001–0022; não prova conectividade remota**.
-- Smoke remoto autenticado: **confirmado pelo proprietário com 21/21 migrations e health/operations/painel OK; smoke adversarial anônimo não foi repetido nesta auditoria**.
+- Smoke remoto autenticado: **o proprietário confirmou 21/21 antes da migration 0022; health/operations/painel pós-0022 precisam de nova leitura autenticada. Smoke adversarial anônimo não foi repetido nesta auditoria**.
 - Fronteira R2/R3: **estado exibido no painel e `/api/health`; revisão humana de tarefa Access-bound separada da aprovação de execução; primitives de nonce Access-bound, consumo atômico por trigger D1 e lease+reserva+WLF-AUDIT em batch único preparados e testados localmente; endpoint Worker de nonce e runtime executor não roteados; handlers, nonce e executor OFF**.
 - Worker fiscal de produção: **intocado**.
 - Admin público: **não**.
@@ -201,7 +201,7 @@ Após a publicação, entrar no painel usando a sessão normal do proprietário 
 
 ## Estado remoto verificado pelo proprietário
 
-A Central administrativa permanece privada: o Worker autentica `ctx.access` via `resolveOwnerPrincipal` antes de responder qualquer rota, inclusive `/api/health` e `/api/operations`. Não publique esses endpoints nem crie bypass de autenticação para smoke. Em 27/12/2026, o proprietário confirmou no navegador autenticado que `wlf-ai-os-admin-preview` estava ativo, conectado ao Git e que `/api/health`, `/api/operations` e painel responderam OK com D1 conectado/auditado, migrations 21/21 e ledger íntegro. Essa confirmação é evidência do proprietário, não leitura independente nesta sessão. Não inferir execução de cron a partir desse smoke. Essa confirmação é evidência do proprietário, não substitui a verificação independente de cada novo deploy. A fila Cloudflare Queue continua desativada; o modo é D1 outbox only.
+A Central administrativa permanece privada: o Worker autentica `ctx.access` via `resolveOwnerPrincipal` antes de responder qualquer rota, inclusive `/api/health` e `/api/operations`. Não publique esses endpoints nem crie bypass de autenticação para smoke. Em 27/12/2026, o proprietário confirmou no navegador autenticado que `wlf-ai-os-admin-preview` estava ativo, conectado ao Git e que `/api/health`, `/api/operations` e painel responderam OK com D1 conectado/auditado, migrations 21/21 e ledger íntegro antes da migration 0022. Essa confirmação é evidência do proprietário, não leitura independente nesta sessão. O probe pós-0022 exige 22/22; não inferir execução de cron a partir do smoke histórico. Essa confirmação é evidência do proprietário, não substitui a verificação independente de cada novo deploy. A fila Cloudflare Queue continua desativada; o modo é D1 outbox only.
 
 
 ## Medições de metas e propostas de aprendizado no D1 (migration 0020)
@@ -228,6 +228,6 @@ Três estados não devem ser confundidos:
 
 1. **Coletor real somente leitura:** snapshot versionado do coletor e estado das fontes.
 2. **Demonstração sintética R0:** fixture isolada, com dados fictícios, sem coleta, sem persistência e sem efeitos.
-3. **Agente Radar:** permanece não ativado, sem execução observada, sem persistência de execução no Worker e sem efeitos externos.
+3. **Agente Radar:** o ciclo interno determinístico está autorizado e pode analisar o snapshot real; só é considerado executado quando o ledger D1 registrar hash válido. Coletor e agente são separados; sem efeitos externos.
 
 A disponibilidade do snapshot não ativa o agente, não cria tarefas e não concede permissões de publicação ou execução. A Cloudflare Queue/consumer permanece desativada.

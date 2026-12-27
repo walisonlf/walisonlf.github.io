@@ -4,16 +4,18 @@ import { spawnSync } from 'node:child_process';
 import {
   AGENT_CAPABILITY_CONTRACTS,
   GLOBAL_CAPABILITY_DEFAULTS,
-  authorizeAgentCapability,
+  authorizeAgentCapability, authorizeAgentCycleCapability,
 } from '../wlf-ai-os/agent-capability-contract.mjs';
 import { LOGICAL_AGENT_IDS } from '../wlf-ai-os/protocol.mjs';
 
-test('capability contract: has exactly nine explicit, disabled agent contracts', () => {
+test('capability contract: has exactly nine contracts with task execution disabled and internal cycles separately authorized', () => {
   assert.deepEqual(Object.keys(AGENT_CAPABILITY_CONTRACTS).sort(), [...LOGICAL_AGENT_IDS].sort());
   for (const id of LOGICAL_AGENT_IDS) {
     const contract = AGENT_CAPABILITY_CONTRACTS[id as keyof typeof AGENT_CAPABILITY_CONTRACTS];
     assert.equal(contract.id, id);
     assert.equal(contract.mode, 'disabled_until_explicit_owner_authorization');
+    assert.equal(contract.internalCycleMode, 'enabled_by_explicit_owner_authorization');
+    assert.equal(contract.internalCycleScope, 'deterministic_internal_cycles_only');
     assert.equal(contract.mayApprove, false);
     assert.equal(contract.mayDelegate, false);
     assert.equal(contract.mayCreateCredentials, false);
@@ -66,17 +68,26 @@ test('capability contract: unknown agents, tools, resources and operations are d
   }), { allowed: false, reason: 'unknown_operation' });
 });
 
-test('capability contract: even allowlisted tools remain disabled until explicit owner authorization', () => {
+test('capability contract: task-executor capabilities remain disabled until a separate authorization', () => {
   const result = authorizeAgentCapability({
     agentId: 'central', tool: 'read_agent_registry', resource: 'agent_registry', operation: 'read',
   });
   assert.deepEqual(result, { allowed: false, reason: 'unknown_or_disabled_agent' });
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.defaultDecision, 'DENY');
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.agentActivationAllowed, false);
+  assert.equal(GLOBAL_CAPABILITY_DEFAULTS.internalCycleActivationAllowed, true);
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.externalActionsAllowed, false);
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.d1RemoteAllowed, false);
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.queueAllowed, false);
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.credentialsAllowed, false);
+  assert.deepEqual(authorizeAgentCapability({ agentId: 'central', tool: 'shell', resource: 'agent_registry' }),
+    { allowed: false, reason: 'tool_not_explicitly_allowlisted' });
+  assert.deepEqual(authorizeAgentCycleCapability({ agentId: 'central', tool: 'read_agent_registry', resource: 'agent_registry' }),
+    { allowed: true, reason: 'owner_authorized_deterministic_internal_read' });
+  assert.deepEqual(authorizeAgentCycleCapability({ agentId: 'central', tool: 'read_agent_registry', resource: 'agent_registry', operation: 'write' }),
+    { allowed: false, reason: 'internal_cycle_read_allowlist_mismatch' });
+  assert.deepEqual(authorizeAgentCycleCapability({ agentId: 'central', tool: 'shell', resource: 'agent_registry' }),
+    { allowed: false, reason: 'internal_cycle_read_allowlist_mismatch' });
 });
 
 test('capability contract: every agent requires server-verified owner approval and evidence for R2/R3', () => {
@@ -100,10 +111,12 @@ test('capability contract: CI validator accepts current complete matrix', () => 
 test('capability documentation distinguishes owner-scoped D1 from agent access and queue activation', async () => {
   const { readFile } = await import('node:fs/promises');
   const docs = await readFile(new URL('../docs/wlf-ai-os-agent-capability-contract.md', import.meta.url), 'utf8');
-  assert.match(docs, /9 agentes lógicos registrados/);
+  assert.match(docs, /nove agentes/);
   assert.match(docs, /D1 `wlf-ai-os-preview` está conectado/);
-  assert.match(docs, /não concede acesso direto ao D1 a agentes/);
+  assert.match(docs, /agentes não acessam D1 diretamente/);
   assert.match(docs, /Cloudflare Queue física\/consumer permanece desligada/);
-  assert.match(docs, /gate global de capacidades permanece/);
+  assert.match(docs, /autorização explícita do proprietário recebida/);
+  assert.match(docs, /ciclos internos determinísticos R0\/R1/);
+  assert.match(docs, /executor de tarefas e ações de negócio continua desabilitado/);
 });
 
