@@ -258,7 +258,7 @@ export default {
     );
     const measurementPost = url.pathname === '/api/goals/measurements';
     const learningGeneratePost = url.pathname === '/api/learning/proposals/generate';
-    const learningDecisionMatch = url.pathname.match(/^\\/api\\/learning\\/proposals\\/(proposal\\.[a-f0-9]{40})\\/decision$/);
+    const learningDecisionMatch = url.pathname.match(/^\/api\/learning\/proposals\/(proposal\.[a-f0-9]{40})\/decision$/);
     const supportedPost = request.method === 'POST'
       && (url.pathname === '/api/tasks' || url.pathname === '/mcp' || Boolean(approvalMatch)
         || measurementPost || learningGeneratePost || Boolean(learningDecisionMatch));
