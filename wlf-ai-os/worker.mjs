@@ -139,6 +139,41 @@ async function readGovernanceJson(request) {
   } catch { return { ok: false, status: 400, error: 'invalid_json' }; }
 }
 
+function deriveOwnerGoalProgress(goal, measurement) {
+  const target = goal.monthlyTargets?.find((item) => item.month === measurement.targetPeriod);
+  if (!target) return null;
+  if (goal.id === 'growth.monthly-revenue') {
+    const denominator = target.grossOneOffRevenueBrl;
+    return { period: 'M' + measurement.targetPeriod, actual: measurement.metrics.grossRevenueBrl,
+      target: denominator, percent: denominator > 0 ? Math.round(measurement.metrics.grossRevenueBrl / denominator * 10000) / 100 : null,
+      basis: 'grossOneOffRevenueBrl' };
+  }
+  if (goal.id === 'growth.recurring-revenue') {
+    const denominator = target.mrrBrl;
+    return { period: 'M' + measurement.targetPeriod, actual: measurement.metrics.mrrBrl,
+      target: denominator, percent: denominator > 0 ? Math.round(measurement.metrics.mrrBrl / denominator * 10000) / 100 : null,
+      basis: 'mrrBrl', note: denominator === 0 ? 'Alvo zero; percentual não aplicável.' : undefined };
+  }
+  if (goal.id === 'growth.sales-funnel') {
+    const denominator = target.wins;
+    return { period: 'M' + measurement.targetPeriod, actual: measurement.metrics.wins,
+      target: denominator, percent: denominator > 0 ? Math.round(measurement.metrics.wins / denominator * 10000) / 100 : null,
+      basis: 'wins', stages: { leads: [measurement.metrics.leads,target.leads],
+        qualified: [measurement.metrics.qualified,target.qualified], proposals: [measurement.metrics.proposals,target.proposals],
+        wins: [measurement.metrics.wins,target.wins] } };
+  }
+  if (goal.id === 'operations.delivery-capacity') {
+    const denominator = target.cumulativeAcquiredMax;
+    return { period: 'M' + measurement.targetPeriod, actual: measurement.metrics.activeClients,
+      target: denominator, percent: denominator > 0 ? Math.round(measurement.metrics.activeClients / denominator * 10000) / 100 : null,
+      basis: 'activeClients_vs_cumulativeAcquiredMax',
+      withinConcurrentCapacity: measurement.metrics.concurrentDeliveries <= target.concurrentActiveCapacityMax,
+      concurrentDeliveries: measurement.metrics.concurrentDeliveries,
+      concurrentCapacityMax: target.concurrentActiveCapacityMax };
+  }
+  return null;
+}
+
 async function inspectGovernanceSnapshot(db, env) {
   const goals = inspectWlfGoals();
   const measurements = await listGoalMeasurements(db);
@@ -158,7 +193,8 @@ async function inspectGovernanceSnapshot(db, env) {
       currentValue: code.total ? code.value + '/' + code.total : String(code.value),
       measurement: code, measurementSource: code.source };
     if (owner) return { ...goal, measured: true, measurementKind: 'owner_recorded',
-      currentValue: owner.metrics, measurement: owner, measurementSource: 'D1:wlf_ai_goal_measurements' };
+      currentValue: owner.metrics, measurement: { ...owner, progress: deriveOwnerGoalProgress(goal, owner) },
+      progress: deriveOwnerGoalProgress(goal, owner), measurementSource: 'D1:wlf_ai_goal_measurements' };
     return { ...goal, measured: false, measurementKind: 'not_measured', measurement: null };
   });
   return Object.freeze({
@@ -298,7 +334,7 @@ export default {
       const parsed = await readGovernanceJson(request);
       if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status);
       const body = parsed.value;
-      if (Object.keys(body).some((key) => !['goalId','periodKey','metrics','evidenceNote'].includes(key))) {
+      if (Object.keys(body).some((key) => !['goalId','periodKey','targetPeriod','metrics','evidenceNote'].includes(key))) {
         return jsonResponse({ error: 'unexpected_measurement_fields' }, 400);
       }
       try {
