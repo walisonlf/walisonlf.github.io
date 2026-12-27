@@ -4,7 +4,7 @@
 
 ## Atualização operacional — D1 de preview (27/12/2026)
 
-O D1 `wlf-ai-os-preview` está conectado e validado no Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. A fonte de verdade técnica é `runtime.database` em `GET /api/health`, derivada de `inspectPreviewD1` no binding atual; a UI só mostra conectado quando o probe confirma migrations, schema obrigatório e auditoria. Se o probe falhar, a interface mantém o estado indisponível/não verificado e bloqueia as ações dependentes. A fila Cloudflare Queue segue desconectada e é uma dependência separada.
+O proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e health/operations/painel OK antes da migration 0022. O probe atual de `GET /api/health` exige 22 migrations; a conexão pós-0022 só deve ser afirmada quando o GET autenticado retornar `runtime.database.state=connected_audited` e auditoria válida. A fila Cloudflare Queue segue desconectada e é uma dependência separada.
 
 As seções históricas abaixo que afirmam que D1 remoto não existia descrevem o estágio anterior e estão superadas por esta atualização.
 
@@ -95,7 +95,7 @@ O endpoint autenticado `GET /api/agents` apresenta o diagnóstico estático de g
 
 ## Snapshot unificado WLF-HEALTH
 
-O módulo `wlf-ai-os/system-health.mjs` compõe um snapshot versionado `WLF-HEALTH/1.0` para o endpoint autenticado `GET /api/health`. O resultado é somente leitura e diferencia explicitamente:
+O módulo `wlf-ai-os/system-health.mjs` compõe um snapshot versionado `WLF-HEALTH/1.1` para o endpoint autenticado `GET /api/health`. O resultado é somente leitura e diferencia explicitamente:
 
 - `responding_for_this_request`: a requisição administrativa autenticada atual chegou ao Worker e recebeu resposta; não mede uptime.
 - `declared_configuration`: fila, D1, Radar, modelo e ações externas são descrições da configuração compilada, não probes de disponibilidade.
