@@ -65,6 +65,10 @@ test('task history requires a valid read-only D1 snapshot and valid audit before
   assert.match(js, /data\.audit\?\.headHashMatches!==true/);
   assert.match(js, /Registro D1 conectado e auditado/);
   assert.match(js, /D1 não provisionado/);
+  assert.match(js, /Cloudflare Queue não conectada/);
+  assert.match(js, /D1 do preview/);
+  assert.match(js, /Não utilizado pela demonstração/);
+  assert.doesNotMatch(js, /D1 remoto \/ fila/);
 });
 
 test('executive D1 task snapshot never claims persistence without valid audit and no execution', () => {

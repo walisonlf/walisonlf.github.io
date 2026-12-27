@@ -13,6 +13,7 @@ const files = [
 '0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql',
 '0015_wlf_ai_os_registry_mutation_idempotency.sql','0016_wlf_ai_os_owner_principal_attestations.sql',
 '0017_wlf_ai_os_durable_executor_reservations.sql','0018_wlf_ai_os_executor_approval_events.sql',
+'0019_wlf_ai_os_internal_routine_ledger.sql','0020_wlf_ai_os_owner_goals_learning.sql','0021_wlf_ai_os_goal_evidence_source_enum.sql',
 ];
 const configured = template.replace('SUBSTITUIR_PELO_DATABASE_ID','123e4567-e89b-42d3-a456-426614174000');
 const context = { productionConfig: 'name = "wlf-ai-os-prod"', gitignore: 'wrangler.wlf-ai-os.*.local.toml', template, gitIgnored: true };
@@ -24,7 +25,7 @@ test('template uses a placeholder and cannot be treated as deployable config', (
 });
 test('valid owner-local config passes without printing the Database ID', () => {
   const report = validate(configured,files);
-  assert.equal(report.status,'ready_for_owner_remote_migration');
+  assert.equal(report.status,'local_preview_config_validated_remote_state_unverified');
   assert.equal(report.databaseIdDisplayed,false);
   assert.equal(JSON.stringify(report).includes('123e4567'),false);
 });
@@ -43,10 +44,10 @@ test('any enabled kill switch blocks preflight', () => {
   assert.equal(validate(configured.replace('WLF_AI_OS_MCP_ENABLED = "false"','WLF_AI_OS_MCP_ENABLED = "true"'),files).status,'blocked');
   assert.equal(validate(configured.replace('WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "false"','WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "true"'),files).status,'blocked');
 });
-test('missing, reordered or unexpected migrations block preflight', () => {
-  assert.equal(validate(configured,files.slice(0,17)).status,'blocked');
+test('missing, reordered or unexpected migrations block preflight; all 21 current migrations are required', () => {
+  assert.equal(validate(configured,files.slice(0,20)).status,'blocked');
   assert.equal(validate(configured,[...files].reverse()).status,'blocked');
-  assert.equal(validate(configured,[...files,'0019_unreviewed.sql']).status,'blocked');
+  assert.equal(validate(configured,[...files,'0022_unreviewed.sql']).status,'blocked');
 });
 
 test('preview D1 cannot leak into production and local IDs must be ignored', () => {

@@ -61,7 +61,7 @@ O módulo `wlf-ai-os/audit-integrity.mjs` adiciona `inspectAuditSnapshot(records
 
 O resultado distingue `valid`, `invalid` e `unavailable`, informa erros determinísticos, o primeiro índice de registro com falha e se a cabeça corresponde ao último evento. A função não lê D1: recebe um snapshot já carregado por um chamador confiável e não deve ser exposta diretamente como rota pública.
 
-**Limite importante:** nesta etapa ainda não há diagnóstico ao vivo do D1 nem consulta da cadeia persistida no Worker administrativo. A integração remota permanece bloqueada até existir D1 isolado e revisão específica de autenticação, autorização, custo e privacidade. O diagnóstico não repara registros e não torna a cadeia inviolável contra administrador privilegiado.
+**Limite importante:** `inspectAuditSnapshot(records, head)` continua sendo helper puro que valida um snapshot já carregado e não consulta D1 por conta própria. Separadamente, `inspectPreviewD1` no Worker administrativo executa probe read-only do binding atual, valida as 21 migrations, schema obrigatório e cadeia WLF-AUDIT via runtime D1. Nenhuma dessas leituras repara registros nem torna a cadeia inviolável contra administrador privilegiado.
 
 A decisão está registrada no [ADR 0005 — Diagnóstico de integridade da auditoria sem efeitos colaterais](adr/0005-integridade-auditoria-read-only.md).
 
@@ -82,7 +82,7 @@ A função não tenta reparar a cadeia, repetir leituras, fazer retry, nem inter
 
 ## Diagnóstico de snapshot D1 em ambiente local
 
-A verificação `inspectD1AuditSnapshot` lê, somente no smoke local, os eventos e a cabeça WLF-AUDIT por três consultas `SELECT` executadas em um único batch. O limite configurável impede carregar cadeias ilimitadas; snapshots truncados, incompletos ou indisponíveis nunca recebem estado válido. Essa capacidade não foi conectada ao Worker administrativo nem a D1 remoto, portanto não aparece como indicador de saúde em produção.
+A verificação `inspectD1AuditSnapshot` também é exercitada no smoke local, lendo eventos e cabeça WLF-AUDIT por consultas `SELECT` em batch e recusando snapshots truncados. Esse teste local complementa, mas não substitui, o probe remoto read-only do Worker Preview (`inspectPreviewD1`), que consulta o binding efetivo e valida a cadeia no runtime atual.
 
 
 

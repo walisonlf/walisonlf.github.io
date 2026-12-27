@@ -293,7 +293,7 @@ testCase('dedicated admin Worker config has no static asset router or public hos
 testCase('preview runbook preserves owner-confirmed Access and fail-closed update order', async () => {
   const { readFile } = await import('node:fs/promises');
   const runbook = await readFile(new URL('../docs/wlf-ai-os-preview-runbook.md', import.meta.url), 'utf8');
-  assert.match(runbook, /Cloudflare Access restrito somente ao Walison inclusive nos previews/);
+  assert.match(runbook, /Access owner-only/);
   assert.match(runbook, /Access owner-only já foi configurada pelo proprietário/);
   assert.match(runbook, /WLF_OWNER_EMAIL/);
   assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);

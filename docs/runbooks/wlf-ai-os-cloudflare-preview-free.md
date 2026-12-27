@@ -1,7 +1,12 @@
 # Runbook — ativação privada do WLF AI OS em Cloudflare Free
 
-- **Estado em 26/12/2026:** Walison confirmou plano Workers Free sem trial/upgrade, Access restrito ao próprio Walison inclusive nos previews, D1 `wlf-ai-os-preview` criado e vinculado somente ao Worker administrativo de preview. Essa confirmação é do proprietário; não foi possível inspecionar o Dashboard por esta sessão.
-- **Ainda não comprovado:** migrations 0001–0018 aplicadas, Worker preview respondendo com o binding efetivo, auditoria remota íntegra e smoke adversarial remoto.
+## Estado corrente — 27/12/2026 (substitui os estados históricos abaixo)
+
+O proprietário confirmou plano Cloudflare Free, Access owner-only, binding D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview e smoke remoto autenticado com 21/21 migrations, health, operations e painel OK. O código `inspectPreviewD1` revalida o binding efetivo, as 21 migrations, schema obrigatório e auditoria em cada `/api/health`. Após a PR #431, Workers Builds reportou sucesso (build `748440d3-d07e-4391-9e7b-6c0474d16bf6`, versão `20d7e80e-c2b1-4bb1-91b2-20db8fa7b96c`). A confirmação visual autenticada posterior a esse build e a leitura independente do Access/Secrets não foram realizadas nesta sessão; não contornar Access.
+
+O procedimento de provisionamento/migration inicial abaixo é histórico e **não deve ser repetido** para o D1 existente. Não recriar banco, não reaplicar migrations manualmente, não alterar Access/DNS e não publicar Worker fiscal. A fila Cloudflare Queue permanece intencionalmente ausente; a fila lógica usa D1.
+
+- **Pré-requisito para qualquer manutenção futura:** sessão Wrangler/Cloudflare autenticada pelo proprietário e configuração local ignorada; usar somente o D1 existente `wlf-ai-os-preview`.
 - **Pré-requisito para executar comandos:** sessão Wrangler autenticada no terminal do proprietário e arquivo local ignorado com o Database ID.
 - **Objetivo:** provisionar somente um D1 descartável de preview, mantendo o painel atrás de Cloudflare Access.
 - **Proibições:** não criar DNS, rota ou custom domain; não usar plano pago; não criar Cloudflare Queue nem cron de produção; não ativar MCP, agentes reais ou handlers sensíveis. O preview já declara um cron horário, mas as rotinas permanecem pausadas enquanto o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` estiver ausente ou `true`.
@@ -67,7 +72,7 @@ npm run wlf-ai-os:preview:dry-run:local
 npm run wlf-ai-os:check-ui
 ```
 
-O preflight não imprime nem devolve o Database ID. Além de validar o TOML local, confere que existe exatamente um bloco D1, com um único binding `DB` para `wlf-ai-os-preview`; que os TOMLs do Worker administrativo de produção e do Worker fiscal não contêm D1 nem referência ao banco de preview; que o template versionado contém apenas placeholder; e que `git check-ignore` confirma que `wrangler.wlf-ai-os.preview.local.toml` está ignorado. Também falha se encontrar outro Worker, rota, domínio, binding extra, flag diferente de `false` ou conjunto de migrations diferente de 0001–0018. Se falhar, não aplique migrations nem publique o Worker.
+O preflight não imprime nem devolve o Database ID. Além de validar o TOML local, confere que existe exatamente um bloco D1, com um único binding `DB` para `wlf-ai-os-preview`; que os TOMLs do Worker administrativo de produção e do Worker fiscal não contêm D1 nem referência ao banco de preview; que o template versionado contém apenas placeholder; e que `git check-ignore` confirma que `wrangler.wlf-ai-os.preview.local.toml` está ignorado. Também falha se encontrar outro Worker, rota, domínio, binding extra, flag diferente de `false` ou conjunto de migrations diferente de 0001–0021. Se falhar, não aplique migrations nem publique o Worker.
 
 ## 5. Aplique e confira migrations no D1 remoto — somente depois do preflight verde
 
@@ -82,7 +87,7 @@ npx --yes wrangler@4 d1 migrations apply wlf-ai-os-preview --remote --config wra
 npx --yes wrangler@4 d1 migrations list wlf-ai-os-preview --remote --config wrangler.wlf-ai-os.preview.local.toml
 ```
 
-A primeira listagem é obrigatória. Se mostrar todas as migrations 0001–0018 como **Applied**, pule o comando `apply` e execute somente a listagem final de conferência. Se houver migrations **Pending**, execute `apply` uma única vez e confira novamente. Se a listagem mostrar qualquer versão inesperada, erro, banco diferente ou migration já aplicada com falha, pare; não tente corrigir manualmente. Não use qualquer outro nome de banco. Não execute migrations em produção.
+A primeira listagem é obrigatória. Se mostrar todas as migrations 0001–0021 como **Applied**, pule o comando `apply` e execute somente a listagem final de conferência. Se houver migrations **Pending**, execute `apply` uma única vez e confira novamente. Se a listagem mostrar qualquer versão inesperada, erro, banco diferente ou migration já aplicada com falha, pare; não tente corrigir manualmente. Não use qualquer outro nome de banco. Não execute migrations em produção.
 
 **Rollback seguro:** migrations D1 não têm rollback automático confiável. Se uma migration falhar, interrompa o procedimento, não publique o Worker e preserve os registros append-only. Para corrigir schema já aplicado, use uma migration nova, aditiva e revisada; nunca apague a cadeia de auditoria nem tente desfazer manualmente nonce/lease. Se for necessário abandonar o preview, primeiro mantenha o Worker sem publicação/rota e só remova o banco depois de confirmação humana de que nenhuma evidência precisa ser preservada.
 
@@ -102,14 +107,14 @@ WLF_PREVIEW_URL="https://wlf-ai-os-admin-preview.SEU-SUBDOMINIO.workers.dev" npm
 
 O script aceita somente a origem HTTPS exata no padrão `wlf-ai-os-admin-preview.SUBDOMINIO.workers.dev` (sem porta não padrão, caminho, query ou fragmento) e executa GET sem cookies para os casos anônimo, header de proprietário forjado e header de outra identidade. O guard compara o hostname inteiro, não uma substring. Todos devem receber redirect de Access (3xx) ou bloqueio (401/403); qualquer 2xx reprova o smoke. O script não usa token, não envia dados e não grava nada. Ele não prova que uma pessoa real com outra conta foi autenticada; faça esse teste em janela privada usando outra identidade, sem compartilhar cookies.
 
-Depois de migrations e publicação do Worker administrativo de preview (somente se Access e `WLF_OWNER_EMAIL` estiverem confirmados), entre como Walison e abra o painel. O endpoint read-only `/api/health` deve confirmar `runtime.database.state=connected_audited`, `migrationCount >= 18`, `missingMigrations=[]`, `auditValid=true`, `executionStarted=false` e `remoteWrites=false`. O painel deve mostrar as migrations e auditoria como válidas. A fronteira R2/R3 deve mostrar nonce/handlers OFF, autoaprovação de agente bloqueada e atomicidade D1 preparada, porém runtime OFF.
+Depois de migrations e publicação do Worker administrativo de preview (somente se Access e `WLF_OWNER_EMAIL` estiverem confirmados), entre como Walison e abra o painel. O endpoint read-only `/api/health` deve confirmar `runtime.database.state=connected_audited`, `migrationCount >= 21`, `missingMigrations=[]`, `auditValid=true`, `executionStarted=false` e `remoteWrites=false`. O painel deve mostrar as migrations e auditoria como válidas. A fronteira R2/R3 deve mostrar nonce/handlers OFF, autoaprovação de agente bloqueada e atomicidade D1 preparada, porém runtime OFF.
 
 Não existe endpoint de emissão/consumo de nonce nem handler sensível habilitado nesta fase. O endpoint de revisão de tarefa exige identidade Cloudflare Access validada no servidor e registra a decisão humana, mas não cria lease, não inicia execução e não substitui a aprovação R2/R3 vinculada ao nonce. Por isso, replay, concorrência, payload/owner mismatch e rollback remoto não devem ser simulados por chamadas inventadas. A suíte SQLite/D1 local em CI cobre emissão Access-bound, replay, expiração, owner/payload/action/resource mismatch, fencing stale, concorrência, rollback e integração de claimTask: lease + reserva + consumo de nonce + quota + WLF-AUDIT no mesmo D1 batch. O que ainda falta é rotear o endpoint privado de emissão/entrega de nonce e ativar o runtime no Worker; esses caminhos permanecem OFF. A validação remota só será permitida após publicação protegida e revisão humana.
 
 Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do passo manual, validar antes de qualquer deploy de preview:
 
 - Access: proprietário permitido; anônimo, outro usuário e identidade forjada bloqueados.
-- D1: migrations 0001–0018; integridade da cadeia de auditoria; sem dados reais.
+- D1: migrations 0001–0021; integridade da cadeia de auditoria; sem dados reais.
 - Worker: `WLF_OWNER_EMAIL` cadastrado como secret, MCP desligado, execução real desligada.
 - Rotinas: somente fixtures sintéticas R0/R1, sem rede, modelo, fila ou efeitos externos. O cron horário existe no preview, mas a execução fica `PAUSED` quando o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` está ausente ou `true`; só roda com as duas flags `WLF_AI_OS_ROUTINES_ENABLED` e `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED` ativas e Secret `false`.
 - Smoke adversarial: nonce expirado/reutilizado, owner/payload/action/resource mismatch, fencing stale e rollback de batch.
@@ -119,12 +124,12 @@ Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do p
 
 ## 8. Estado atual
 
-- D1 remoto: **criado e vinculado segundo confirmação do proprietário; migrations e conectividade ainda não verificadas por leitura**.
+- D1 remoto: **conectado ao Worker administrativo de Preview; smoke autenticado do proprietário confirmou 21/21 migrations e health/operations/painel OK**.
 - Fila Cloudflare: **não criada** (intencional).
 - D1 local SQLite: **validado em CI**.
-- Worker administrativo preview: **Access e binding confirmados pelo proprietário; conectividade D1 e resposta autenticada ainda dependem do preflight e smoke no ambiente autenticado**.
-- Preflight local: **template versionado, config real ignorado e validador fail-closed; valida isolamento DB preview × produção, `git check-ignore`, kill switches e migrations 0001–0018**.
-- Smoke remoto: **script preparado; não executado nesta sessão**.
+- Worker administrativo Preview: **Workers Builds concluiu build/version após PR #431; a confirmação visual autenticada após esse build permanece pendente do proprietário**.
+- Preflight local: **valida isolamento Preview × produção, `git check-ignore`, kill switches e conjunto local completo 0001–0021; não prova conectividade remota**.
+- Smoke remoto autenticado: **confirmado pelo proprietário com 21/21 migrations e health/operations/painel OK; smoke adversarial anônimo não foi repetido nesta auditoria**.
 - Fronteira R2/R3: **estado exibido no painel e `/api/health`; revisão humana de tarefa Access-bound separada da aprovação de execução; primitives de nonce Access-bound, consumo atômico por trigger D1 e lease+reserva+WLF-AUDIT em batch único preparados e testados localmente; endpoint Worker de nonce e runtime executor não roteados; handlers, nonce e executor OFF**.
 - Worker fiscal de produção: **intocado**.
 - Admin público: **não**.
@@ -172,11 +177,11 @@ npm run wlf-ai-os:check-ui
 ```
 
 - [ ] Confirmar que o preflight valida o binding D1 apenas no Preview e ausência dele em produção.
-- [ ] Confirmar que migrations locais esperadas estão na faixa 0001–0018.
+- [ ] Confirmar que migrations locais esperadas estão na faixa 0001–0021.
 - [ ] Consultar migrations remotas antes de aplicar qualquer alteração. Aplicar somente migrations pendentes no banco `wlf-ai-os-preview`, nunca no banco/Worker de produção.
 - [ ] Se houver divergência, migration desconhecida, binding adicional, rota pública ou kill switch ligado, interromper e não publicar.
 
-### E. Publicação e smoke autenticado pendente
+### E. Smoke autenticado pós-build — ação do proprietário
 
 Somente depois de A–D estarem comprovados, executar o comando de publicação existente no ambiente Workers Builds autorizado. Não usar deploy manual alternativo nem publicar o Worker fiscal.
 
@@ -190,13 +195,13 @@ Após a publicação, entrar no painel usando a sessão normal do proprietário 
 - [ ] Confirmar que Cloudflare Queue permanece não criada/não conectada e que D1 ledger não é descrito como Queue.
 - [ ] Executar o smoke remoto sem credenciais para confirmar bloqueio anônimo/identidade forjada; depois, validar os endpoints acima somente na sessão Access autenticada do proprietário.
 
-**Estado desta checklist:** documentação e comandos preparados no repositório; configuração de Workers Builds, Secrets e Access depende de ação autenticada do proprietário. Até obter evidência de resposta autenticada do Worker, o Preview permanece **não verificado remotamente**. O deploy do site Pages não comprova deploy do Worker.
+**Estado desta checklist:** a configuração inicial e o smoke autenticado 21/21 foram confirmados pelo proprietário antes do build pós-PR #431. A nova verificação visual após o build permanece dependente da sessão Access do proprietário; o build do Worker e o deploy Pages são evidências distintas.
 
 
 
 ## Estado remoto verificado pelo proprietário
 
-A Central administrativa permanece privada: o Worker autentica `ctx.access` via `resolveOwnerPrincipal` antes de responder qualquer rota, inclusive `/api/health` e `/api/operations`. Não publique esses endpoints nem crie bypass de autenticação para smoke. Em 27/12/2026, o proprietário confirmou no navegador autenticado que `wlf-ai-os-admin-preview` estava ativo, conectado ao Git e que `/api/health` e `/api/operations` responderam 200 com D1 conectado/auditado, migrations 19/19, ledger íntegro, rotinas horárias executadas e efeitos externos desativados. Essa confirmação é evidência do proprietário, não substitui a verificação independente de cada novo deploy. A fila Cloudflare Queue continua desativada; o modo é D1 outbox only.
+A Central administrativa permanece privada: o Worker autentica `ctx.access` via `resolveOwnerPrincipal` antes de responder qualquer rota, inclusive `/api/health` e `/api/operations`. Não publique esses endpoints nem crie bypass de autenticação para smoke. Em 27/12/2026, o proprietário confirmou no navegador autenticado que `wlf-ai-os-admin-preview` estava ativo, conectado ao Git e que `/api/health`, `/api/operations` e painel responderam OK com D1 conectado/auditado, migrations 21/21 e ledger íntegro. Essa confirmação é evidência do proprietário, não leitura independente nesta sessão. Não inferir execução de cron a partir desse smoke. Essa confirmação é evidência do proprietário, não substitui a verificação independente de cada novo deploy. A fila Cloudflare Queue continua desativada; o modo é D1 outbox only.
 
 
 ## Medições de metas e propostas de aprendizado no D1 (migration 0020)

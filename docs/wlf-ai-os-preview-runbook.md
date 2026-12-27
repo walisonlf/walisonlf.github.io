@@ -1,6 +1,6 @@
 # WLF AI OS — runbook de ativação do preview protegido
 
-**Estado atualizado em 27/12/2026:** Walison confirmou o plano Cloudflare Free (sem trial/upgrade), Cloudflare Access restrito somente ao Walison inclusive nos previews, e D1 `wlf-ai-os-preview` vinculado somente ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O endpoint `/api/health` revalida o binding atual em modo somente leitura, incluindo ledger de migrations, schema obrigatório e cadeia de auditoria. Essas evidências não substituem monitoramento contínuo nem inspeção independente de Access/secrets nem provam que o preview já esteja executando o SHA atual da main.
+**Estado atualizado em 27/12/2026:** Walison confirmou plano Cloudflare Free, Access owner-only e D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview. Também confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. Após a PR #431, Workers Builds reportou sucesso para `wlf-ai-os-admin-preview` (build `748440d3-d07e-4391-9e7b-6c0474d16bf6`, versão `20d7e80e-c2b1-4bb1-91b2-20db8fa7b96c`). O check comprova build/version gerado, mas não substitui smoke visual autenticado posterior nem inspeção independente de Access/secrets.
 
 ## Estado corrente — D1 conectado e auditado (27/12/2026)
 
@@ -143,9 +143,9 @@ Não apagar a zona DNS, não trocar nameservers e não remover políticas de Acc
 
 ## Histórico do build Git conectado ao preview (26/12/2026)
 
-O histórico operacional registrou a conexão do build Git do Worker administrativo de preview ao repositório. Esta sessão não tem acesso autenticado ao painel Cloudflare para confirmar se o Deploy command e a variável `WLF_PREVIEW_D1_DATABASE_ID` continuam configurados nem se o merge mais recente acionou um build do Worker. Não inferir publicação do Worker a partir do GitHub Pages.
+O texto abaixo registra o estado antes da PR #431 e está superado quanto à existência de build posterior: o check Workers Builds do commit de main pós-PR #431 concluiu com sucesso e gerou a versão indicada no cabeçalho. Ainda não há smoke visual autenticado após esse build nesta sessão. Não inferir publicação do Worker a partir do GitHub Pages.
 
-**Estado atual do código:** PR #410 foi mesclada na main em SHA `e28a6587b7991e2dbf22dcf5d8b63351b596a704`. CI #52029986899, Pages #52030401352 e smoke público #52030546037 concluíram com sucesso. Esses resultados não confirmam o deployment do Worker no Cloudflare.
+**Registro histórico:** PR #410/commit `e28a6587b7991e2dbf22dcf5d8b63351b596a704` foi uma versão anterior. A referência da main após PR #431 era `420f86239beff017e2a8ee15976f226d37f31af2`; o Workers Build posterior concluiu com sucesso (build/version acima).
 
 Próxima conferência remota, somente leitura:
 1. em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, comparar o SHA publicado com o SHA da main;
@@ -154,7 +154,7 @@ Próxima conferência remota, somente leitura:
 4. depois do deploy, executar somente GETs autenticados de health, goals, learning e routines;
 5. não executar POST, não ativar MCP, nonce, executor, agentes ou efeitos externos; não executar deploy do Worker fiscal.
 
-**Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, a variável de build D1, a configuração Deploy command, o binding efetivo ou a política Access. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
+**Limite de verificação:** GitHub registra o check Workers Builds como sucesso e fornece build ID/version ID. Isso não comprova, por si só, a resposta autenticada atual de `/api/health`, `/api/operations`, `/api/goals` ou `/api/learning`, a política Access efetiva ou o valor do Secret kill switch. Esses pontos exigem sessão Access do proprietário ou API autenticada de leitura; não contornar Access. Não declarar o piloto publicado até obter essas evidências.
 
 O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, outros bancos, filas ou ações externas.
 
@@ -179,6 +179,6 @@ A auditoria estática também confirmou que a Central é servida pelo Worker aut
 - A PR #410 atualizou o Worker com os endpoints privados `GET /api/goals` e `GET /api/learning`. O endpoint de aprendizado executa seis evals sintéticas determinísticas sem modelo, ferramenta ou rede. Esses endpoints só estarão visíveis no painel depois que o Worker de preview receber o build da main.
 - O GitHub Pages foi publicado em #52030401352 e o smoke público #52030546037 passou. Isso não publica o Worker de preview.
 - O preflight local agora retorna `static_checks_passed_remote_state_unverified`; ele não consulta Cloudflare e não afirma que o Worker foi atualizado.
-- O estado remoto do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não foi verificado nesta sessão. Como as flags de capacidade no TOML estão declaradas `true`, **não publique uma nova versão do Worker até confirmar que esse Secret está ausente ou com valor `true`**. O valor `false` permitiria a execução cron; não o configure.
+- O estado remoto do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não foi verificado nesta sessão. Como as flags de capacidade no TOML estão declaradas `true`, **não publique uma nova versão do Worker até confirmar que esse Secret está ausente ou com valor `true`**. O valor `false` permitiria a execução cron; não o configure. O build pós-PR #431 já foi reportado como concluído pelo Workers Builds; esta ressalva permanece para qualquer build futuro até que o proprietário confirme o kill switch em sua sessão autenticada.
 - Antes de considerar o painel atualizado, em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, confira se o último deployment corresponde ao SHA `e28a6587b7991e2dbf22dcf5d8b63351b596a704`. Se não corresponder, confira o Deploy command `npm run wlf-ai-os:preview:deploy:build`, a variável de build `WLF_PREVIEW_D1_DATABASE_ID` (sem copiar o valor para Git ou logs) e o Secret do kill switch. Só então faça o deploy do Worker administrativo de preview. Nunca use o TOML base diretamente nem publique o Worker fiscal.
-- Após o deploy, entre com a sessão Access do Walison e valide `GET /api/health`, `GET /api/goals` e `GET /api/learning`. O último deve retornar 6/6 evals aprovadas, zero chamadas de modelo, zero ferramentas e zero requisições externas. Não ative rotinas, MCP, nonce, executor ou handlers sensíveis.
+- Após o build mais recente, a verificação visual autenticada de `GET /api/health`, `GET /api/operations`, `GET /api/goals` e `GET /api/learning` ainda depende da sessão Access do proprietário. Não execute POST, não altere dados, não ative rotinas, MCP, nonce, executor ou handlers sensíveis.
