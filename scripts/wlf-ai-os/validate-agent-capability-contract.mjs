@@ -66,5 +66,5 @@ if (errors.length) {
   console.error('Agent capability contract INVALID:', [...new Set(errors)].join(', '));
   process.exitCode = 1;
 } else {
-  console.log('Agent capability contract VALID: 9/9 task executors remain disabled; deterministic internal cycles are owner-authorized, deny-by-default, zero paid budget, no remote D1/queue/external dependencies.');
+  console.log('Agent capability contract VALID: 9/9 contracts; task executors remain disabled; deterministic internal cycles are owner-authorized, deny-by-default, zero paid budget, no remote D1/queue/external dependencies.');
 }
