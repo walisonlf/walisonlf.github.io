@@ -7,8 +7,8 @@ import test from 'node:test';
 const html = await readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8');
 const js = await readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8');
 
-function loadD1Predicate() {
-  const start = js.indexOf('function isPreviewD1ConnectedAndAudited(');
+function loadD1Predicate(name = 'isPreviewD1ConnectedAndAudited') {
+  const start = js.indexOf('function ' + name + '(');
   assert.notEqual(start, -1, 'the UI must expose one auditable D1 readiness predicate');
   const end = js.indexOf('\n}', start) + 2;
   assert.ok(end > start + 2, 'D1 readiness predicate must be a complete function');
@@ -65,4 +65,17 @@ test('task history requires a valid read-only D1 snapshot and valid audit before
   assert.match(js, /data\.audit\?\.headHashMatches!==true/);
   assert.match(js, /Registro D1 conectado e auditado/);
   assert.match(js, /D1 não provisionado/);
+});
+
+test('executive D1 task snapshot never claims persistence without valid audit and no execution', () => {
+  const { isD1TaskSnapshotValid } = loadD1Predicate('isD1TaskSnapshotValid');
+  const valid = { state: 'valid', persistent: true, auditValid: true, executionStarted: false,
+    taskCount: 0, auditRecordCount: 0 };
+  assert.equal(isD1TaskSnapshotValid(valid), true);
+  assert.equal(isD1TaskSnapshotValid({ ...valid, auditValid: false }), false);
+  assert.equal(isD1TaskSnapshotValid({ ...valid, persistent: false }), false);
+  assert.equal(isD1TaskSnapshotValid({ ...valid, executionStarted: true }), false);
+  assert.equal(isD1TaskSnapshotValid({ ...valid, taskCount: null }), false);
+  assert.equal(isD1TaskSnapshotValid({ ...valid, auditRecordCount: null }), false);
+  assert.equal(isD1TaskSnapshotValid({ ...valid, state: 'unavailable' }), false);
 });
