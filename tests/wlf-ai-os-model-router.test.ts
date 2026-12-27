@@ -109,6 +109,21 @@ test('refuses to call any provider when an atomic budget store is absent', async
   assert.equal(calls, 0);
 });
 
+test('atomic quota denial blocks the provider before any inference call', async () => {
+  let calls = 0;
+  const provider = fixture('provider-a', 'model-a', { complete: async () => {
+    calls += 1;
+    return { content: 'não deve executar', finishReason: 'stop' };
+  } });
+  const budgetStore = { async reserve() { return { allowed: false }; } };
+  const router = createRouter({ policy: policy(), providers: [provider], budgetStore });
+  const result = await router.route(request(), { requiredCapabilities: ['text-generation'] });
+  assert.equal(result.status, 'fallback');
+  assert.equal(result.reason, 'budget_reservation_rejected');
+  assert.equal(router.getStatus().metrics.budgetRejected, 1);
+  assert.equal(calls, 0);
+});
+
 test('no authorized provider yields an honest local-source fallback', async () => {
   const result = await createRouter({ policy: policy(), providers: [], budgetStore: testBudgetStore }).route(request());
   assert.equal(result.status, 'fallback');
