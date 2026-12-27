@@ -129,12 +129,12 @@ test('approved 90-day commercial ramp separates one-off revenue from MRR and res
     [40, 8, 4, 1], [80, 16, 8, 2], [80, 16, 8, 2],
   ]);
   for (const row of funnel.monthlyTargets) {
-    assert.equal(Math.ceil(row.leads * 0.2), row.qualified);
-    assert.equal(Math.ceil(row.qualified * 0.5), row.proposals);
-    assert.equal(Math.ceil(row.proposals * 0.25), row.wins);
-    assert.ok(row.wins <= 2);
+    assert.equal(Math.ceil(row.leads! * 0.2), row.qualified!);
+    assert.equal(Math.ceil(row.qualified! * 0.5), row.proposals!);
+    assert.equal(Math.ceil(row.proposals! * 0.25), row.wins!);
+    assert.ok(row.wins! <= 2);
   }
-  assert.ok(capacity.monthlyTargets.every((row) => row.newClientsMax <= 2
+  assert.ok(capacity.monthlyTargets.every((row) => row.newClientsMax! <= 2
     && row.concurrentActiveCapacityMax === 2));
   assert.equal(revenue.measured, false);
   assert.equal(mrr.measured, false);
