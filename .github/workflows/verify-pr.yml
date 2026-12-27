@@ -78,6 +78,9 @@ jobs:
       - name: Verificar sintaxe do smoke de privacidade
         run: node --check tests/worker-privacy-smoke.mjs
 
+      - name: Verificar sintaxe do smoke remoto do WLF AI OS
+        run: node --check scripts/wlf-ai-os/preview-remote-smoke.mjs
+
       - name: Verificar sincronização do bundle administrativo
         run: npm run wlf-ai-os:check-ui
 
