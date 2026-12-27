@@ -9,7 +9,7 @@ function fakeDb({migrations=MIGRATIONS,tableCount=8,probe=1,fail=false}={}) {
 }
 const valid=async()=>({valid:true,status:'valid',taskCount:0,audit:{valid:true,recordCount:0}});
 test('no binding fails closed',async()=>{const r=await inspectPreviewD1(undefined);assert.equal(r.state,'not_bound');assert.equal(r.remoteWrites,false);});
-test('all 20 migrations, required tables and audit are verified read-only',async()=>{const r=await inspectPreviewD1(fakeDb(),{inspectRuntime:valid});assert.equal(r.state,'connected_audited');assert.equal(r.migrationCount,20);assert.equal(r.auditValid,true);assert.equal(r.executionStarted,false);});
+test('all 21 migrations, required tables and audit are verified read-only',async()=>{const r=await inspectPreviewD1(fakeDb(),{inspectRuntime:valid});assert.equal(r.state,'connected_audited');assert.equal(r.migrationCount,21);assert.equal(r.auditValid,true);assert.equal(r.executionStarted,false);});
 test('pending migration is reported exactly',async()=>{const r=await inspectPreviewD1(fakeDb({migrations:MIGRATIONS.slice(0,20)}),{inspectRuntime:valid});assert.equal(r.state,'migrations_incomplete');assert.deepEqual(r.missingMigrations,[MIGRATIONS[20]+'.sql']);});
 test('missing executor tables fail closed',async()=>{const r=await inspectPreviewD1(fakeDb({tableCount:2}),{inspectRuntime:valid});assert.equal(r.state,'executor_schema_incomplete');});
 test('invalid audit fails closed',async()=>{const r=await inspectPreviewD1(fakeDb(),{inspectRuntime:async()=>({valid:false,status:'invalid',errors:['synthetic_mismatch']})});assert.equal(r.state,'audit_invalid');});
