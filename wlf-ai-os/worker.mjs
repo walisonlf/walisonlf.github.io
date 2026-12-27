@@ -560,6 +560,9 @@ export default {
     if (url.pathname === '/api/health') {
       const previewD1 = await inspectPreviewD1(env?.DB);
       const radarSnapshot = inspectRadarSnapshot();
+      const agentCycleLedger = env?.DB ? await inspectAgentCycleLedger(env.DB)
+        : { state: 'UNAVAILABLE', valid: false, agentCount: AGENT_REGISTRY.length, records: [], reason: 'preview_d1_binding_missing' };
+      const radarAgentCycle = agentCycleLedger.records.find((record) => record.agentId === 'radar') ?? null;
       const radarSnapshotAvailable = radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
         && radarSnapshot.sources.length === radarSnapshot.activeSources
         && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => source.ok).length
@@ -574,9 +577,11 @@ export default {
         },
         agents: {
           registered: AGENT_REGISTRY.length,
-          executing: false,
-          executionState: 'not_observed',
-          executionObserved: false,
+          executing: agentCycleLedger.valid && agentCycleLedger.records.length > 0,
+          executionState: agentCycleLedger.valid && agentCycleLedger.records.length > 0 ? 'internal_cycles_observed' : 'not_observed',
+          executionObserved: agentCycleLedger.valid && agentCycleLedger.records.length > 0,
+          cycleConfiguration: inspectAgentCycleConfig(env),
+          cycleLedger: agentCycleLedger,
           canApprove: AGENT_REGISTRY.some((agent) => agent.mayApprove),
         },
         externalActionsEnabled: false,
@@ -593,7 +598,10 @@ export default {
         runtime: {
           release: { id: ADMIN_WORKER_RELEASE, environment: 'preview_expected', scope: 'admin_worker_source' },
           radarSnapshot,
-          radarAgent: { activated: false, executionObserved: false, executionHistoryPersisted: false, externalEffects: false },
+          radarAgent: { activated: radarAgentCycle?.status === 'COMPLETED', cycleCompleted: radarAgentCycle?.status === 'COMPLETED',
+            executionObserved: Boolean(radarAgentCycle), executionHistoryPersisted: agentCycleLedger.valid,
+            lastCycle: radarAgentCycle, externalEffects: false },
+          agentCycles: { configuration: inspectAgentCycleConfig(env), ledger: agentCycleLedger, externalEffects: false },
           database: previewD1,
           internalRoutines: inspectRoutineExecutionConfig(env),
           approvalBoundary: {
