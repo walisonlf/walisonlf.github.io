@@ -21,10 +21,10 @@ test('preview runbook distinguishes local validation from remote deployment evid
   assert.match(runbook, /simulação local de Access/);
   assert.match(runbook, /deploy --dry-run/);
   assert.match(runbook, /npm run wlf-ai-os:preview:preflight/);
-  assert.match(runbook, /ready_for_manual_access_setup/);
-  assert.match(runbook, /\*\*não\*\* comprova que um Worker remoto/);
-  assert.match(runbook, /nenhum deploy do Admin Worker/);
-  assert.match(runbook, /autorização para publicar o Worker, configurar Access e cadastrar o secret/);
+  assert.match(runbook, /static_checks_passed_remote_state_unverified/);
+  assert.match(runbook, /\*\*não\*\* comprova o SHA atualmente publicado no Worker preview/);
+  assert.match(runbook, /não esteja executando o SHA atual da main/);
+  assert.match(runbook, /Access somente para sua identidade inclusive previews/);
 });
 
 test('preview remains isolated, owner-only and without remote integrations', async () => {
