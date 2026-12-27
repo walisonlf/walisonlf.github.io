@@ -57,7 +57,7 @@ export function buildPreviewConfig(base, databaseId, commitSha = null) {
   if (!base.includes('[ai]') || !base.includes('binding = "AI"') || !base.includes('WLF_AI_OS_MODEL_KILL_SWITCH = "ON"')) {
     throw new Error('Binding Workers AI ausente ou kill switch diferente de ON; deploy bloqueado.');
   }
-  }
+  if (/^WLF_AI_OS_ROUTINES_KILL_SWITCH\\s*=/m.test(base)) {
     throw new Error('O kill switch deve permanecer fora do TOML e ser configurado como Secret no Cloudflare.');
   }
   if (!/^\[triggers\]\s*$/m.test(base) || !/^crons\s*=\s*\["0 \* \* \* \*"]\s*$/m.test(base)) {
