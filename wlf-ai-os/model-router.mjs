@@ -35,14 +35,15 @@ function estimateInputTokens(request) {
   return Math.ceil(request.messages.reduce((sum, message) => sum + message.content.length, 0) / 4);
 }
 
-function eligible(entry, policy, request, capabilities) {
+function eligible(entry, policy, request, capabilities, providerTokensUsed) {
   if (!isRecord(entry) || !isRecord(entry.adapter)) return null;
   const descriptor = inspectModelProviderAdapter(entry.adapter);
   if (!descriptor.valid || descriptor.providerId !== entry.providerId || descriptor.modelId !== entry.modelId
     || !policy.authorizedProviderIds.includes(entry.providerId)
     || entry.authorized !== true || entry.enabled !== true || entry.freeTierVerified !== true
     || entry.costMicrosPer1kTokens !== 0
-    || !Number.isSafeInteger(entry.remainingDailyTokens) || entry.remainingDailyTokens < request.parameters.maxOutputTokens
+    || !Number.isSafeInteger(entry.remainingDailyTokens)
+    || entry.remainingDailyTokens - (providerTokensUsed.get(entry.providerId) ?? 0) < estimateInputTokens(request) + request.parameters.maxOutputTokens
     || !Number.isSafeInteger(entry.maxInputTokens) || entry.maxInputTokens < estimateInputTokens(request)
     || !Number.isSafeInteger(entry.maxOutputTokens) || entry.maxOutputTokens < request.parameters.maxOutputTokens
     || !validScore(entry.qualityScore) || entry.qualityScore < policy.minQualityScore
@@ -61,16 +62,18 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
   if (!Array.isArray(providers)) throw new TypeError('invalid_model_router_providers');
   const policy = normalizePolicy(policyInput);
   const metrics = { requests: 0, completed: 0, fallbacks: 0, providerFailures: 0, estimatedInputTokens: 0, requestedOutputTokens: 0 };
+  let dailyTokensUsed = policy.dailyTokensUsed;
+  const providerTokensUsed = new Map();
 
   function select(request, requiredCapabilities = []) {
     if (!Array.isArray(requiredCapabilities) || requiredCapabilities.some((item) => typeof item !== 'string' || !CAPABILITY.test(item))) {
       throw new TypeError('invalid_model_router_capabilities');
     }
     if (!policy.enabled || policy.maxCostMicros !== 0 || policy.maxDailyTokens === 0
-      || policy.dailyTokensUsed + request.parameters.maxOutputTokens > policy.maxDailyTokens
+      || dailyTokensUsed + estimateInputTokens(request) + request.parameters.maxOutputTokens > policy.maxDailyTokens
       || estimateInputTokens(request) > policy.maxInputTokens
       || request.parameters.maxOutputTokens > policy.maxOutputTokens) return [];
-    return providers.map((entry) => eligible(entry, policy, request, requiredCapabilities))
+    return providers.map((entry) => eligible(entry, policy, request, requiredCapabilities, providerTokensUsed))
       .filter(Boolean).sort((a, b) => b.rank - a.rank || a.providerId.localeCompare(b.providerId));
   }
 
@@ -85,7 +88,7 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
       state: !policy.enabled ? 'disabled_by_policy' : authorized === 0 ? 'no_authorized_provider' : 'awaiting_capability_match',
       costCeilingMicros: 0,
       dailyTokenLimit: policy.maxDailyTokens,
-      dailyTokensUsed: policy.dailyTokensUsed,
+      dailyTokensUsed,
       authorizedProviderCount: authorized,
       configuredProviderCount: providers.length,
       fallback: 'local_public_sources',
@@ -108,11 +111,17 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
     if (candidates.length === 0) {
       metrics.fallbacks += 1;
       const reason = !policy.enabled ? 'router_disabled'
-        : policy.maxDailyTokens === 0 || policy.dailyTokensUsed + request.parameters.maxOutputTokens > policy.maxDailyTokens
+        : policy.maxDailyTokens === 0 || dailyTokensUsed + estimateInputTokens(request) + request.parameters.maxOutputTokens > policy.maxDailyTokens
           ? 'daily_budget_exhausted' : 'no_authorized_provider';
       return Object.freeze({ status: 'fallback', reason, fallback: Object.freeze({ kind: 'local_public_sources', message: FALLBACK_MESSAGE }) });
     }
     for (const candidate of candidates) {
+      const reservedTokens = estimateInputTokens(request) + request.parameters.maxOutputTokens;
+      const providerUsed = providerTokensUsed.get(candidate.providerId) ?? 0;
+      const providerLimit = providers.find((entry) => entry.providerId === candidate.providerId)?.remainingDailyTokens ?? 0;
+      if (dailyTokensUsed + reservedTokens > policy.maxDailyTokens || providerUsed + reservedTokens > providerLimit) continue;
+      dailyTokensUsed += reservedTokens;
+      providerTokensUsed.set(candidate.providerId, providerUsed + reservedTokens);
       try {
         const response = await invokeModelProvider(candidate.adapter, request, { signal });
         metrics.completed += 1;
