@@ -1,6 +1,7 @@
 const common = {
-  mode: 'enabled_by_explicit_owner_authorization',
-  activationScope: 'deterministic_internal_cycles_only',
+  mode: 'disabled_until_explicit_owner_authorization',
+  internalCycleMode: 'enabled_by_explicit_owner_authorization',
+  internalCycleScope: 'deterministic_internal_cycles_only',
   mayApprove: false,
   mayDelegate: false,
   mayCreateCredentials: false,
@@ -131,7 +132,8 @@ export const GLOBAL_CAPABILITY_DEFAULTS = Object.freeze({
   unknownResource: 'DENY',
   missingContract: 'DENY',
   malformedContract: 'DENY',
-  agentActivationAllowed: true,
+  agentActivationAllowed: false,
+  internalCycleActivationAllowed: true,
   externalActionsAllowed: false,
   d1RemoteAllowed: false,
   queueAllowed: false,
@@ -141,8 +143,8 @@ export const GLOBAL_CAPABILITY_DEFAULTS = Object.freeze({
 });
 
 /**
- * Evaluates an explicit allowlist match within the owner-authorized deterministic
- * internal-cycle scope. External effects, remote D1 access and physical queues stay denied.
+ * Evaluates an explicit allowlist match for task-executor capabilities. Task execution
+ * remains disabled; internal cycle checks use authorizeAgentCycleCapability instead.
  * @param {{agentId?: string, tool?: string, resource?: string, operation?: string}} [request]
  * @returns {{allowed: boolean, reason: string}}
  */
@@ -168,9 +170,33 @@ export function authorizeAgentCapability({ agentId, tool, resource, operation = 
     return Object.freeze({ allowed: false, reason: 'unsafe_contract_state' });
   }
   if (GLOBAL_CAPABILITY_DEFAULTS.agentActivationAllowed !== true
-    || contract.mode !== 'enabled_by_explicit_owner_authorization'
-    || contract.activationScope !== 'deterministic_internal_cycles_only') {
+    || contract.mode !== 'enabled_by_explicit_owner_authorization') {
     return Object.freeze({ allowed: false, reason: 'unknown_or_disabled_agent' });
   }
   return Object.freeze({ allowed: true, reason: 'explicit_contract_allowlist_match' });
+}
+
+/**
+ * Authorizes only the deterministic, read-only internal cycle handler.
+ * This is deliberately separate from task execution and cannot grant D1, Queue,
+ * model, credential, approval or external-action capabilities.
+ */
+export function authorizeAgentCycleCapability({ agentId, tool, resource, operation = 'read' } = {}) {
+  const contract = AGENT_CAPABILITY_CONTRACTS[agentId];
+  if (!contract || GLOBAL_CAPABILITY_DEFAULTS.internalCycleActivationAllowed !== true
+    || contract.internalCycleMode !== 'enabled_by_explicit_owner_authorization'
+    || contract.internalCycleScope !== 'deterministic_internal_cycles_only') {
+    return Object.freeze({ allowed: false, reason: 'internal_cycle_not_authorized' });
+  }
+  if (operation !== 'read' || typeof tool !== 'string' || !contract.toolsAllowlist.includes(tool)
+    || typeof resource !== 'string' || !contract.resources.read.includes(resource)) {
+    return Object.freeze({ allowed: false, reason: 'internal_cycle_read_allowlist_mismatch' });
+  }
+  if (contract.externalActionsEnabled || contract.mayApprove || contract.mayDelegate
+    || contract.mayUseSecrets || contract.mayCreateCredentials
+    || contract.dependencies.d1Remote !== false || contract.dependencies.queue !== false
+    || contract.dependencies.externalConnectors !== false || contract.dependencies.modelProvider !== false) {
+    return Object.freeze({ allowed: false, reason: 'internal_cycle_contract_has_unsafe_dependency' });
+  }
+  return Object.freeze({ allowed: true, reason: 'owner_authorized_deterministic_internal_read' });
 }
