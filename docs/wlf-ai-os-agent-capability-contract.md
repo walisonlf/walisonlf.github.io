@@ -137,7 +137,7 @@
 
 Além das negações individuais, todos os agentes negam por padrão: ferramenta ou recurso não listado; shell, eval, exec; navegador com escrita; envio de e-mail/mensagem; publicação; deploy; pagamentos/transferências; escrita em banco de produção; enqueue; escrita em D1 remoto; criação/alteração de credenciais ou permissões; download de documentos de clientes; qualquer integração externa não expressamente aprovada.
 
-A denylist não é mecanismo de concessão. A autorização exige correspondência simultânea de agente, ferramenta, operação e recurso no contrato, identidade verificada, limites válidos e gate de ativação. Nesta fase, o gate de ativação nega todos.
+A denylist não é mecanismo de concessão. A autorização exige correspondência simultânea de agente, ferramenta, operação e recurso no contrato, identidade verificada e limites válidos. O gate do executor de tarefas permanece fechado para todos; o gate separado de ciclos internos permite somente leituras determinísticas allowlisted.
 
 ## 5. Condições globais de interrupção
 
@@ -156,11 +156,11 @@ A suíte `tests/wlf-ai-os-agent-capability-contract.test.ts` valida:
 4. limites positivos, concorrência 1, zero chamadas externas/modelo e orçamento pago zero;
 5. ausência de dependências D1 remoto, fila, credenciais e conectores;
 6. negação de agente, ferramenta, recurso e operação desconhecidos;
-7. gate fechado mesmo para ferramenta que consta na allowlist;
+7. gate do executor de tarefas fechado mesmo para ferramenta que consta na allowlist, enquanto o gate interno permite apenas leituras mapeadas;
 8. aprovação R2/R3 exclusivamente humana, server-verified, com evidência e uso único;
 9. execução do validador independente da matriz.
 
-O script `scripts/wlf-ai-os/validate-agent-capability-contract.mjs` falha com exit code diferente de zero se houver agente ausente/extra, wildcard permissivo, limite inválido, custo não zero, dependência habilitada, gate aberto ou aprovação insegura. O workflow de PR executa esse script e a suíte de testes.
+O script `scripts/wlf-ai-os/validate-agent-capability-contract.mjs` falha com exit code diferente de zero se houver agente ausente/extra, wildcard permissivo, limite inválido, custo não zero, dependência habilitada, gate de tarefa aberto indevidamente ou aprovação insegura. O workflow de PR executa esse script e a suíte de testes.
 
 ## 8. Critério para sair do estado disabled
 
