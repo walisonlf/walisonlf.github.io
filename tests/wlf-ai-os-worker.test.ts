@@ -422,7 +422,7 @@ testCase('private dashboard distinguishes disabled integrations from warnings an
   assert.match(js, /known \? 'neutral' : 'unknown'/);
   assert.match(js, /governance\.executionState === 'not_observed'/);
   assert.match(js, /health\.externalActions\.state === 'disabled' \? 'safe' : 'warning'/);
-  assert.match(js, /agents\.executingObserved/);
+  assert.match(js, /agents\.cyclesObserved/);
   assert.match(js, /agents\.length === 0/);
 });
 
