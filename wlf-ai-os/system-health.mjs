@@ -41,7 +41,7 @@ function unavailableResult() {
   });
   const externalActions = Object.freeze({ state: 'unknown', source: 'unavailable' });
   return Object.freeze({
-    version: 'WLF-HEALTH/1.0', status: 'unavailable',
+    version: 'WLF-HEALTH/1.1', status: 'unavailable',
     scope: 'authenticated_preview_worker_runtime_snapshot', readOnly: true,
     executionState: 'not_observed', executionStarted: false, executionObserved: false,
     remoteDatabaseUsed: false, remoteWrites: false, worker, integrations, radarCollector,
