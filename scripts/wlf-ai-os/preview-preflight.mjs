@@ -19,13 +19,15 @@ function hasOrdered(text, first, second) {
 }
 
 async function main() {
-  const [config, worker, auth, mcp, routines, governanceStorage] = await Promise.all([
+  const [config, worker, auth, mcp, routines, governanceStorage, agentCycles, agentMigration] = await Promise.all([
     source('wrangler.wlf-ai-os.preview.toml'),
     source('wlf-ai-os/worker.mjs'),
     source('wlf-ai-os/auth.mjs'),
     source('wlf-ai-os/mcp-server.mjs'),
     source('wlf-ai-os/d1-internal-routines.mjs'),
     source('wlf-ai-os/governance-storage.mjs'),
+    source('wlf-ai-os/agent-cycle-runtime.mjs'),
+    source('migrations/0022_wlf_ai_os_agent_cycle_ledger.sql'),
   ]);
 
   const toolNames = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)]
@@ -109,6 +111,16 @@ async function main() {
         && worker.includes('async scheduled(controller, env, ctx)')
         && worker.includes("controller?.cron !== '0 * * * *'"),
       'Cron e flags de capacidade declarados; a execução exige Secret externo com valor false. O preflight não lê nem confirma esse Secret.',
+    ),
+    result(
+      'bounded_agent_cycles_are_d1_backed',
+      worker.includes('runPreviewAgentCycles({ env, db: env.DB')
+        && worker.includes("url.pathname === '/api/agent-cycles'")
+        && agentCycles.includes('INSERT OR IGNORE INTO wlf_ai_agent_cycles')
+        && agentCycles.includes('WLF_AI_OS_ROUTINES_KILL_SWITCH')
+        && agentMigration.includes('UNIQUE(agent_id, cycle_key)')
+        && agentMigration.includes('wlf_ai_agent_cycles_no_update'),
+      'Nove ciclos determinísticos, idempotência por agente/slot, ledger imutável e kill switch.',
     ),
     result(
       'routines_ledger_is_d1_backed',
