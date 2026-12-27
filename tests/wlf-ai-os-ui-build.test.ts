@@ -34,7 +34,7 @@ test('administrative UI registers each initializer exactly once', async () => {
   ];
 
   for (const name of initializers) {
-    const calls = js.match(new RegExp('^' + name + '\\s*\\(\\);) ?? [];
+    const calls = js.split('\\n').filter((line) => line.trim() === name + '();');
     assert.equal(calls.length, 1, name + ' must be initialized exactly once');
   }
 });
