@@ -700,7 +700,7 @@ function setupExecutiveSnapshot(){
 
       set('#exec-operating-state',goals.length+' metas no registro');
       set('#exec-operating-value',active+' em acompanhamento manual');
-      set('#exec-operating-note',measured+' baselines medidos; '+(goals.length-measured)+' ainda não medidos. Metas acompanhadas não significam resultados realizados.'');
+      set('#exec-operating-note',measured+' baselines medidos; '+(goals.length-measured)+' ainda não medidos. Metas acompanhadas não significam resultados realizados.');
       set('#exec-growth-state','Meta · não realizado');
       set('#exec-growth-value',ramp.map(x=>x.newClientsMax??x.newClients??0).join(' / ')+' novos clientes');
       set('#exec-growth-note','Receita pontual pretendida: '+revenue.map(x=>fmtMoney(x.grossOneOffRevenueBrl)).join(' / ')+'. Teto: 2 novos/mês; até 2 entregas simultâneas.');
