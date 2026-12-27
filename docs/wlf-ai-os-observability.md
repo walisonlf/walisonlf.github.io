@@ -104,7 +104,7 @@ O endpoint autenticado `GET /api/health` produz um snapshot somente leitura e di
 - **D1 de Preview:** só pode ser descrito como `connected_audited` quando o binding efetivo, as 22 migrations, o schema obrigatório e a cadeia WLF-AUDIT passam no probe atual.
 - **Ciclos dos agentes:** `internal_cycles_observed` exige registros válidos no ledger D1, com hash SHA-256 recalculado. Catálogo, configuração, CI e smoke local não comprovam execução remota.
 - **Rotinas:** a configuração efetiva e o ledger são dimensões separadas; cron configurado não prova que um ciclo ocorreu.
-- **Radar:** snapshot do coletor, ciclo do agente e demonstração sintética são dimensões distintas.
+- **Radar:** coleta horária, consulta ao vivo do endpoint público e ciclo do agente são dimensões distintas. Consulta ao endpoint não prova uma nova coleta nem substitui revisão editorial.
 - **Fila:** a task store/outbox lógica em D1 não é a Cloudflare Queue física, que permanece desconectada.
 
 O probe é pontual, autenticado e read-only. Falha, ausência de binding, migrations incompletas ou integridade inválida não podem ser apresentados como conexão auditada. Este contrato não fornece monitoramento contínuo, uptime, telemetria externa nem autorização para tarefas comerciais ou efeitos externos.
