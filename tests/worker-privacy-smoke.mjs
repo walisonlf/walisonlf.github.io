@@ -247,6 +247,8 @@ assert.equal(statusPayload.router.enabled, false);
 assert.equal(statusPayload.router.costCeilingMicros, 0);
 assert.equal(statusPayload.router.authorizedProviderCount, 0);
 assert.equal(statusPayload.router.configuredProviderCount, 0);
+assert.equal(statusPayload.inference.modelRouterFlagEnabled, false);
+assert.equal(statusPayload.inference.configuredCostCeilingMicros, 0);
 assert.equal(statusPayload.inference.publicRouteEnabled, false);
 assert.equal(statusPayload.inference.groqFallbackEnabled, false);
 const iaGet = await fetch(endpointIa, { method: 'GET', headers: { origin }, signal: AbortSignal.timeout(15000) });
