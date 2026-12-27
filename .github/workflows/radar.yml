@@ -185,8 +185,8 @@ jobs:
           add-paths: |
             src/content/news/**
 
-      - name: Publicar Pages com telemetria enquanto conteúdo aguarda revisão
-        if: always() && steps.commit.outputs.news_changed == 'true' && steps.commit.outputs.telemetry_changed == 'true' && steps.trava.outputs.aprovado != 'true'
+      - name: Publicar Pages com telemetria operacional independente
+        if: always() && steps.commit.outputs.news_changed == 'true' && steps.commit.outputs.telemetry_changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --ref main
