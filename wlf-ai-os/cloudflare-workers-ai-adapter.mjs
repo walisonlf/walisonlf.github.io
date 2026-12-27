@@ -65,7 +65,7 @@ export function createCloudflareWorkersAiAdapter({
         ai, enabled, killSwitch, freePlanConfirmed,
         budgetStoreAvailable: typeof reserveBudget === 'function' && typeof recordSuccess === 'function',
       });
-      if (configuration.state !== 'ready' || !['central', 'fiscal', 'radar', 'sales', 'service', 'marketing', 'product', 'finance', 'audit'].includes(agentId)) throw new ModelProviderError('unavailable');
+      if (configuration.state !== 'ready' || request.parameters.responseFormat !== 'text' || !['central', 'fiscal', 'radar', 'sales', 'service', 'marketing', 'product', 'finance', 'audit'].includes(agentId)) throw new ModelProviderError('unavailable');
       if (signal?.aborted === true) throw new ModelProviderError('aborted');
 
       const reservation = estimateCloudflareAiNeurons(request);
