@@ -19,7 +19,7 @@ Estados: `implemented_tested_locally`, `pending_data_verification`, `pending_own
 1. Registrar uma lição sintética com fonte e escopo.
 2. Criar proposta versionada contendo versão atual, versão proposta, evidência, seis evals sintéticas e versão de rollback.
 3. A proposta fica em `pending_owner_review`; falha em eval rejeita a proposta.
-4. Somente identidade de proprietário verificada e decisão explícita podem marcá-la `approved_for_separate_pr`.
+4. A aprovação só pode ser registrada por revisão explícita do proprietário em PR separada; não há endpoint de aprovação no runtime e flags fornecidas pelo chamador não são aceitas.
 5. A aprovação não aplica a mudança. A alteração exige PR separada, CI verde no SHA exato e merge controlado.
 6. A reversão é feita por novo PR restaurando a versão anterior; não há autoaplicação nem autoaprovação.
 
