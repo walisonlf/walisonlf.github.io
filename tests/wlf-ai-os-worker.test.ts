@@ -418,7 +418,7 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
     'setupRecurringForecast', 'setupOperatingSimulator', 'setupExecutiveSnapshot',
     'loadSession', 'loadHealth', 'loadAgents',
   ]) {
-    const calls = js.match(new RegExp('\\\\b' + initializer + '\\\\(\\\\);', 'g')) ?? [];
+    const calls = js.match(new RegExp('\\b' + initializer + '\\(\\);', 'g')) ?? [];
     assert.equal(calls.length, initializer === 'loadHealth' ? 3 : 1,
       initializer === 'loadHealth' ? 'one initial call plus two automatic refresh callbacks' : initializer + ' must be initialized exactly once');
   }
