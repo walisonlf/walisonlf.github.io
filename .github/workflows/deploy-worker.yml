@@ -42,6 +42,8 @@ jobs:
 
       - name: Verificar sintaxe do smoke de privacidade
         run: node --check tests/worker-privacy-smoke.mjs
+      - name: Verificar sintaxe do cliente HTTP de smoke
+        run: node --check scripts/public-smoke-http.mjs
 
       - name: Publicar Worker
         run: npx --yes wrangler@4 deploy --config wrangler.toml

@@ -239,8 +239,48 @@ assert.equal(preflight.headers.get('access-control-allow-origin'), origin);
 const get = await fetch(endpointPesquisa, { method: 'GET', headers: { origin }, signal: AbortSignal.timeout(15000) });
 assert.equal(get.status, 405, 'Worker não rejeitou GET.');
 
-const statusResponse = await fetch(endpointStatus, { method: 'GET', headers: { origin }, signal: AbortSignal.timeout(15000) });
-assert.equal(statusResponse.status, 200, 'Endpoint de status do Model Router indisponível.');
+let statusAttempts = 0;
+const statusResponse = await fetchWithRetry(
+  endpointStatus,
+  () => ({
+    method: 'GET',
+    headers: { origin, 'cache-control': 'no-cache', accept: 'application/json' },
+    cache: 'no-store',
+    signal: AbortSignal.timeout(15000),
+  }),
+  {
+    // Cloudflare can briefly serve the previous Worker version from an edge
+    // immediately after deploy. Retry 404 only for this versioned status route;
+    // 401/403, 5xx and policy mismatches are never converted into success; exhausted network retries also fail the smoke.
+    fetchImpl: async (url, options) => {
+      statusAttempts += 1;
+      const response = await fetch(url, options);
+      if (response.status === 404) {
+        console.warn('[Worker propagation] Model Router status returned HTTP 404 on attempt '
+          + statusAttempts + '; retrying within the bounded propagation window.');
+      }
+      return response;
+    },
+    attempts: 10,
+    baseDelayMs: 500,
+    maxDelayMs: 5000,
+    retryStatuses: [404],
+  },
+);
+if (statusResponse.status !== 200) {
+  const bodyPreview = (await statusResponse.clone().text()).replace(/\s+/g, ' ').slice(0, 300);
+  console.error('[Worker status diagnostic]', JSON.stringify({
+    attempts: statusAttempts,
+    status: statusResponse.status,
+    contentType: statusResponse.headers.get('content-type'),
+    server: statusResponse.headers.get('server'),
+    cfRay: statusResponse.headers.get('cf-ray'),
+    bodyPreview,
+  }));
+}
+assert.equal(statusResponse.status, 200,
+  'Endpoint de status do Model Router indisponível após ' + statusAttempts
+  + ' tentativas na janela de propagação; HTTP ' + statusResponse.status + '.');
 const statusPayload = await statusResponse.json();
 assert.equal(statusPayload.protocol, 'WLF-ROUTER/1.0');
 assert.equal(statusPayload.router.enabled, false);
