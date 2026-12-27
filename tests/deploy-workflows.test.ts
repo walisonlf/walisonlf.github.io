@@ -40,6 +40,16 @@ test('CI de PR audita dependências de produção antes de validar e publicar', 
   assert.match(workflow, /name: Auditar dependências de produção\s+run: npm audit --omit=dev/);
 });
 
+test('Radar: coleta horária e saúde independente após cada execução', () => {
+  const radar = ler('.github/workflows/radar.yml');
+  const health = ler('.github/workflows/radar-health.yml');
+  assert.ok(radar.includes("cron: '17 * * * *'"));
+  assert.ok(health.includes("cron: '23 */6 * * *'"));
+  assert.ok(health.includes('workflows: [\"Radar Tributário\"]'));
+  assert.ok(health.includes('types: [completed]'));
+  assert.ok(health.includes("paths: ['.github/workflows/radar-health.yml']"));
+});
+
 test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () => {
   const workflow = ler('.github/workflows/radar.yml');
   assert.match(workflow, /git status --short -- src\/content\/news\//);
