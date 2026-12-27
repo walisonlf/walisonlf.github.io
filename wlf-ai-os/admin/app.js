@@ -1033,7 +1033,7 @@ async function loadLearningGovernance() {
       || payload.agentSelfApproval !== false || payload.runtimeChangesApplied !== false || payload.evaluation?.passed !== true
       || payload.evaluation?.total !== payload.evalFixtureCount) throw new Error('learning_payload_invalid');
     badge.textContent = 'PROPOSTAS · SEM APLICAÇÃO';
-    summary.textContent = 'Estado: ' + payload.state + '. ' + payload.lessonCount + ' lições versionadas e ' + payload.evalFixtureCount + ' evals sintéticas. Persistência: ' + payload.proposalQueue + '.';
+    summary.textContent = 'Estado: ' + payload.state + '. ' + payload.lessonCount + ' lições versionadas; fila por PR: ' + payload.pendingProposalCount + ' proposta(s) registrada(s); D1: ' + payload.persistentStore + '; evals nesta consulta: ' + payload.evaluation.passCount + '/' + payload.evaluation.total + '.';
     const items = [
       ['Modelo', 'Não treinado · 0 chamadas'],
       ['Custo pago', 'R$ 0 · nenhuma inferência'],
@@ -1041,6 +1041,7 @@ async function loadLearningGovernance() {
       ['Aplicação automática', 'Bloqueada'],
       ['Autoaprovação por agente', 'Bloqueada'],
       ['Mudança de runtime', 'Nenhuma aplicada'],
+      ['Evals sintéticas', payload.evaluation.passCount + '/' + payload.evaluation.total + ' aprovadas nesta consulta'],
     ];
     const fragment = document.createDocumentFragment();
     for (const [label, value] of items) {
