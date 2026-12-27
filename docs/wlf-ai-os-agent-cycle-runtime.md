@@ -33,6 +33,7 @@ O contrato separa explicitamente internalCycleMode=enabled_by_explicit_owner_aut
 
 - `GET /api/agents`: catálogo, último ciclo de cada agente e configuração do executor.
 - `GET /api/agent-cycles`: ledger imutável de ciclos.
+- `GET /api/agent-memory`: projeção privada, lexical e somente leitura sobre até 100 ciclos verificados.
 - `GET /api/health`: probe D1 real (`connected_audited`), integridade da auditoria, configuração efetiva, estado e contagem do ledger de ciclos e último ciclo do Radar. O endpoint não inicia ciclos.
 - `GET /api/operations`: distingue `queue.d1` (task store lógico D1) de `queue.cloudflarePhysical` (Cloudflare Queue física), além de mostrar persistência e estado do Radar/learning.
 - `GET /api/operations`: inclui ledger, estado por agente e execução do Radar separada do snapshot do coletor.

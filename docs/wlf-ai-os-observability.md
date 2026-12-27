@@ -17,6 +17,7 @@ A interface usa exclusivamente endpoints same-origin do Worker administrativo, t
 | `GET /api/health` | probe pontual do Worker, D1, auditoria, Radar, ciclos e rotinas |
 | `GET /api/agents` | catálogo, finalidade, permissões e último ciclo por agente |
 | `GET /api/agent-cycles` | ledger append-only e hash-verificado dos ciclos |
+| `GET /api/agent-memory` | Projeção lexical limitada e filtrada do histórico verificado de ciclos |
 | `GET /api/operations` | metas, workplan, task store D1, Cloudflare Queue física, Radar, rotinas e aprendizado |
 | `GET /api/goals` e `GET /api/learning` | medições e propostas persistidas, quando o probe D1 está íntegro |
 
@@ -116,3 +117,18 @@ A confirmação remota pós-migration 0022, o ledger atual de ciclos e a configu
 A autorização do proprietário habilita somente ciclos determinísticos read-only R0/R1. O contrato de execução de tarefas permanece `disabled_until_explicit_owner_authorization`, `agentActivationAllowed=false`, e os handlers de negócio continuam sem binding executável. O runtime de ciclos verifica uma allowlist própria e exige ferramenta/recurso de leitura definidos por agente; desconhecidos, escrita, D1 direto, Queue, secrets, modelos e efeitos externos continuam negados.
 
 A evidência remota de execução é o ledger `wlf_ai_agent_cycles` no D1 de Preview, com hash SHA-256 recalculado durante a leitura. O health expõe `internal_cycles_observed` apenas quando encontra registros válidos; sem registros válidos, mantém `not_observed`. O probe D1 é read-only e identifica o escopo `preview_worker`; não usa o rótulo histórico `production_worker`.
+
+
+## Memória operacional compartilhada — primeira etapa (27/12/2026)
+
+O endpoint privado `GET /api/agent-memory` oferece uma projeção pesquisável do ledger de ciclos já existente, sem duplicar dados nem alterar o schema D1. A rota exige a mesma autenticação Cloudflare Access e identidade do proprietário usadas pelas demais APIs privadas.
+
+- `q`: pesquisa lexical opcional, até 80 caracteres e oito termos; todos os termos devem corresponder. Maiúsculas e acentos são normalizados.
+- `agent`: filtro opcional por agente lógico.
+- `limit`: de 1 a 50 resultados; padrão 20.
+- O Worker verifica o D1 e o ledger antes da consulta e limita a leitura aos 100 ciclos mais recentes.
+- A resposta retorna somente códigos de motivo, estado, horários e evidências agregadas allowlisted.
+
+Esta etapa não é busca semântica/vetorial, não usa embeddings ou modelos, não grava memória, não inicia ciclos e não disponibiliza conteúdo livre aos agentes. Qualquer acesso futuro dos agentes a essa memória exige capability explícita e revisão independente. Sem D1 íntegro ou ledger verificável, a rota falha fechada.
+
+Custo adicional: zero. Sem migration, dependência npm, API externa, serviço novo ou recurso pago.
