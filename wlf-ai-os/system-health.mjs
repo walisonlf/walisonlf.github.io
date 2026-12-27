@@ -178,8 +178,8 @@ export function inspectSystemHealth(options = {}) {
     readOnly: true,
   });
   const audit = Object.freeze({
-    state: databaseSnapshotValid ? 'valid' : !isRecord(databaseSnapshot) ? 'not_observed' : databaseSnapshot.state === 'audit_invalid' ? 'invalid' : 'not_verified',
-    source: databaseSnapshotValid ? 'current_worker_d1_binding' : isRecord(databaseSnapshot) ? 'current_worker_d1_probe' : 'unavailable',
+    state: databaseSnapshotValid ? 'valid' : !isRecord(databaseSnapshot) || databaseSnapshot.state === 'not_bound' ? 'not_observed' : databaseSnapshot.state === 'audit_invalid' ? 'invalid' : 'not_verified',
+    source: databaseSnapshotValid ? 'current_worker_d1_binding' : isRecord(databaseSnapshot) && databaseSnapshot.state !== 'not_bound' ? 'current_worker_d1_probe' : 'unavailable',
     scope: 'preview_worker',
     remoteBinding: isRecord(databaseSnapshot) ? 'current_worker_d1_binding' : 'not_verified',
     auditRecordCount: databaseSnapshotValid ? databaseSnapshot.auditRecordCount : null,
@@ -226,7 +226,7 @@ export function inspectSystemHealth(options = {}) {
     executionState: agentGovernance.executionState,
     executionStarted: false,
     executionObserved: cyclesObservedCount > 0,
-    remoteDatabaseUsed: isRecord(databaseSnapshot) && databaseSnapshot.source === 'current_worker_d1_binding',
+    remoteDatabaseUsed: isRecord(databaseSnapshot) && databaseSnapshot.source === 'current_worker_d1_binding' && databaseSnapshot.state !== 'not_bound',
     remoteWrites: false,
     worker, integrations, radarCollector, audit, agentGovernance, externalActions, checks,
     agentCycles: Object.freeze({
