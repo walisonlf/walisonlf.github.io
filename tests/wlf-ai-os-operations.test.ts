@@ -72,6 +72,8 @@ test('authenticated executive operations API returns goals, seeded workplan, Rad
   assert.equal(body.routines.ledger.valid, false);
   assert.equal(body.agents.count, 9);
   assert.equal(body.agents.executingObserved, false);
+  assert.equal(body.agents.cyclesObserved, false);
+  assert.equal(body.agents.taskExecutorEnabled, false);
   assert.equal(body.pilot.enabled, true);
   assert.equal(body.pilot.mode, 'stateless_fixed_fixture');
   assert.equal(body.pilot.risk, 'R0');
@@ -91,6 +93,9 @@ test('authenticated executive operations API returns goals, seeded workplan, Rad
   assert.equal(body.radarSnapshot.source, 'src/data/radar-status.json');
   assert.equal(body.radarSnapshot.successfulSources, body.radarSnapshot.activeSources);
   assert.equal(body.radarAgent.activated, false);
+  assert.equal(body.radarAgent.internalCycleAuthorized, true);
+  assert.equal(body.radarAgent.cycleObserved, false);
+  assert.equal(body.radarAgent.taskExecutorEnabled, false);
   assert.equal(body.radarAgent.executionHistoryPersisted, false);
   assert.equal('radar' in body, false);
 });
