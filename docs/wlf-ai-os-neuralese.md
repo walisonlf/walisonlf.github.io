@@ -70,7 +70,7 @@ O site atual continua público e estático. O painel administrativo deve ser sep
 
 - Fase 1 não chama provedores de IA e não adiciona dependências.
 - Fluxos recorrentes começam por regras, scripts e fontes oficiais.
-- IA generativa será opcional, limitada por orçamento e ativada por tarefa somente depois de reconciliar a política atual e a configuração real do Worker.
+- IA generativa permanece desativada nesta implantação; qualquer ativação futura exige provedor explicitamente autorizado, custo zero comprovado, quota e nova aprovação.
 - Não serão introduzidos planos pagos, APIs pagas ou créditos sem autorização explícita.
 - A fila D1 já tem adaptadores e testes no runtime local real; o provisionamento remoto continua condicionado à validação da conta, quotas Free, retenção, exportação, localização de dados e aprovação explícita.
 
@@ -78,10 +78,10 @@ O site atual continua público e estático. O painel administrativo deve ser sep
 
 Há uma divergência concreta entre a política escrita e o código versionado:
 
-- wrangler.toml define AI_ENABLED = "true" e declara o binding AI;
-- ia-proxy/handler.mjs usa AI_ENABLED como chave da rota /responder-ia. A rota exige consentimento explícito por consulta, bloqueio de dados pessoais, trechos públicos validados e limitador durável; também exige um binding AI funcional ou a chave opcional GROQ_API_KEY;
+- wrangler.toml define AI_ENABLED = "false", GROQ_ENABLED = "false" e MODEL_ROUTER_ENABLED = "false"; o binding AI permanece sem uso;
+- ia-proxy/handler.mjs usa o Model Router com catálogo e allowlist vazios; a rota /responder-ia permanece bloqueada e /model-router/status informa flags efetivas e métricas agregadas;
 - os workflows de verificação e implantação do site injetam PUBLIC_IA_ENDPOINT, e a página do Assistente Fiscal mostra a seção opcional quando esse endpoint está presente;
-- docs/politica-uso-ia.md afirma que a rota pública está bloqueada por AI_PUBLIC_ENABLED=false, mas wrangler.toml documenta que AI_PUBLIC_ENABLED é um nome antigo e não controla este Worker.
+- docs/politica-uso-ia.md e docs/seguranca-assistente-fiscal.md registram o estado fail-closed, custo zero e ausência de provedores ativos;
 
 Portanto, a política escrita está desatualizada: o código/configuração versionados permitem a rota generativa pública sob consentimento e controles. Isso não comprova que a rota esteja operacional no ambiente publicado, nem revela o plano, os segredos ou os limites efetivos da conta Cloudflare. Como a regra do projeto é usar somente recursos gratuitos, nenhum agente WLF-NX será conectado a essa rota até conferir o plano e uso real da conta, remover qualquer possibilidade de fallback pago e alinhar a política com a configuração. Não alterar a configuração de produção como parte desta fase.
 
