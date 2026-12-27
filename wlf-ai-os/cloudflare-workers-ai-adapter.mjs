@@ -24,20 +24,24 @@ export function estimateCloudflareAiNeurons(request) {
   ) + 1);
 }
 
-export function inspectCloudflareWorkersAiConfiguration({ ai, enabled, killSwitch, freePlanConfirmed, budgetStoreAvailable } = {}) {
+export function inspectCloudflareWorkersAiConfiguration({ ai, enabled, routerEnabled, providerAuthorized, killSwitch, freePlanConfirmed, budgetStoreAvailable } = {}) {
   const bindingPresent = Boolean(ai && typeof ai.run === 'function');
   const state = enabled !== true ? 'disabled'
-    : killSwitch !== 'OFF' ? 'kill_switch_on'
-      : freePlanConfirmed !== true ? 'free_plan_unconfirmed'
-        : !bindingPresent ? 'binding_missing'
-          : budgetStoreAvailable !== true ? 'budget_store_unavailable'
-            : 'ready';
+    : routerEnabled !== true ? 'router_disabled'
+      : providerAuthorized !== true ? 'provider_not_authorized'
+        : killSwitch !== 'OFF' ? 'kill_switch_on'
+          : freePlanConfirmed !== true ? 'free_plan_unconfirmed'
+            : !bindingPresent ? 'binding_missing'
+              : budgetStoreAvailable !== true ? 'budget_store_unavailable'
+                : 'ready';
   return Object.freeze({
     providerId: CLOUDFLARE_WORKERS_AI_PROVIDER_ID,
     modelId: CLOUDFLARE_WORKERS_AI_MODEL,
     state,
     bindingPresent,
     enabled: enabled === true,
+    routerEnabled: routerEnabled === true,
+    providerAuthorized: providerAuthorized === true,
     killSwitch: killSwitch === 'OFF' ? 'OFF' : 'ON',
     freePlanConfirmed: freePlanConfirmed === true,
     dailyBudgetNeurons: CLOUDFLARE_WORKERS_AI_DAILY_BUDGET_NEURONS,
@@ -51,9 +55,10 @@ export function createCloudflareWorkersAiAdapter({
   ai,
   agentId,
   enabled = false,
+  routerEnabled = false,
+  providerAuthorized = false,
   killSwitch = 'ON',
   freePlanConfirmed = false,
-  reserveBudget,
   recordSuccess,
   now = () => Date.now(),
 } = {}) {
@@ -62,20 +67,11 @@ export function createCloudflareWorkersAiAdapter({
     modelId: CLOUDFLARE_WORKERS_AI_MODEL,
     async complete(request, { signal } = {}) {
       const configuration = inspectCloudflareWorkersAiConfiguration({
-        ai, enabled, killSwitch, freePlanConfirmed,
-        budgetStoreAvailable: typeof reserveBudget === 'function' && typeof recordSuccess === 'function',
+        ai, enabled, routerEnabled, providerAuthorized, killSwitch, freePlanConfirmed,
+        budgetStoreAvailable: typeof recordSuccess === 'function',
       });
       if (configuration.state !== 'ready' || request.parameters.responseFormat !== 'text' || !['central', 'fiscal', 'radar', 'sales', 'service', 'marketing', 'product', 'finance', 'audit'].includes(agentId)) throw new ModelProviderError('unavailable');
       if (signal?.aborted === true) throw new ModelProviderError('aborted');
-
-      const reservation = estimateCloudflareAiNeurons(request);
-      let reserved = false;
-      try {
-        reserved = await reserveBudget(reservation);
-      } catch {
-        throw new ModelProviderError('unavailable');
-      }
-      if (reserved !== true) throw new ModelProviderError('rate_limited');
 
       const controller = new AbortController();
       const abort = () => controller.abort();
