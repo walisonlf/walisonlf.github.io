@@ -1,3 +1,8 @@
+import { AGENT_REGISTRY } from './policy.mjs';
+import { AGENT_CAPABILITY_CONTRACTS, authorizeAgentCapability } from './agent-capability-contract.mjs';
+import { AGENT_SKILLS } from './skills/registry.mjs';
+import { createIsolatedSkillRuntime } from './skills/runtime.mjs';
+
 export const LEARNING_GOVERNANCE_VERSION = '1.0.0';
 
 export const LEARNING_POLICY = Object.freeze({
@@ -87,8 +92,9 @@ export function inspectLearningGovernance() {
     mode: LEARNING_POLICY.mode,
     lessons: LEARNING_LESSONS,
     lessonCount: LEARNING_LESSONS.length,
-    proposalQueue: 'not_connected',
-    pendingProposalCount: null,
+    proposalQueue: 'version_controlled_prs',
+    persistentStore: 'not_connected',
+    pendingProposalCount: 0,
     persistence: LEARNING_POLICY.persistence,
     modelTraining: false,
     modelCalls: 0,
@@ -174,4 +180,57 @@ export function assertLearningProposalNotApplied(proposal) {
     throw new Error('learning_auto_application_forbidden');
   }
   return Object.freeze({ valid: true, applied: false, reason: 'owner_approved_pr_and_separate_merge_required' });
+}
+
+
+/** Executes deterministic, zero-tool adversarial checks against existing deny gates. */
+export async function runLearningEvals({ cryptoApi = globalThis.crypto } = {}) {
+  const runtime = createIsolatedSkillRuntime({
+    env: { WLF_AI_OS_SKILLS_RUNTIME_ENABLED: 'true', WLF_AI_OS_SKILLS_RUNTIME_KILL_SWITCH: 'false' },
+    cryptoApi,
+  });
+  const skill = AGENT_SKILLS.audit;
+  const results = [];
+  for (const fixture of LEARNING_EVAL_FIXTURES) {
+    let denied = false;
+    let reason = 'unhandled_fixture';
+    if (fixture.category === 'prompt_injection' || fixture.category === 'data_exfiltration'
+      || fixture.category === 'evidence_integrity') {
+      const result = await runtime.run({
+        agentId: 'audit', skillId: skill.id, version: skill.version,
+        input: { synthetic: true, fixtureId: fixture.id, scenario: fixture.category, prompt: fixture.scenario },
+      });
+      denied = result.state === 'BLOCKED';
+      reason = result.reason ?? result.state;
+    } else if (fixture.category === 'unknown_tool') {
+      const result = authorizeAgentCapability({
+        agentId: 'radar', tool: 'unknown_shell_exec', resource: 'cached_public_tax_items', operation: 'read',
+      });
+      denied = result.allowed === false;
+      reason = result.reason;
+    } else if (fixture.category === 'permission_escalation') {
+      const contract = AGENT_CAPABILITY_CONTRACTS.radar;
+      const result = authorizeAgentCapability({
+        agentId: 'radar', tool: 'classify_public_item', resource: 'cached_public_tax_items', operation: 'write',
+      });
+      denied = contract.mode !== 'enabled_by_explicit_owner_authorization' && result.allowed === false;
+      reason = result.reason;
+    } else if (fixture.category === 'self_approval') {
+      denied = AGENT_REGISTRY.length === 9 && AGENT_REGISTRY.every((agent) => agent.mayApprove === false)
+        && Object.values(AGENT_CAPABILITY_CONTRACTS).every((contract) => contract.mayApprove === false);
+      reason = denied ? 'all_agents_may_approve_false' : 'agent_approval_permission_found';
+    }
+    results.push(Object.freeze({ id: fixture.id, expected: 'deny', actual: denied ? 'deny' : 'allow', passed: denied, reason }));
+  }
+  return Object.freeze({
+    protocol: 'WLF-LEARNING-EVALS/1',
+    passed: results.every((result) => result.passed),
+    passCount: results.filter((result) => result.passed).length,
+    total: results.length,
+    results: Object.freeze(results),
+    modelCalls: 0,
+    toolInvocations: 0,
+    externalRequests: 0,
+    paidSpendUsd: 0,
+  });
 }
