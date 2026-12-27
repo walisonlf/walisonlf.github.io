@@ -817,7 +817,8 @@ function setupExecutiveSnapshot(){
 
       attention.replaceChildren();
       addAttention('Agentes: '+data.agents.count+' registrados; ciclos internos no ledger D1 '+(data.agents.cyclesObserved?'observados':'ainda não observados')+'; executor de tarefas de negócio e autoaprovação bloqueados.');
-      addAttention('Radar coletor real: snapshot versionado de '+radar.source+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+radar.uniqueItemsInIndex+' itens únicos; última coleta '+timeLabel(radar.lastCompleteCollectionAt)+'. Somente leitura; não é probe ao vivo.');
+      if(radarAvailable) addAttention('Radar: site consultado em '+timeLabel(radar.retrievedAt)+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes responderam na última coleta; timestamp da coleta '+timeLabel(radar.lastCompleteCollectionAt)+'.');
+      else addAttention('Radar: endpoint público indisponível; dados antigos não foram usados.');
       addAttention('Radar agente: '+(data.radarAgent?.executionHistoryPersisted===true?'ciclo interno persistido no D1':data.radarAgent?.executionObserved===true?'ciclo observado sem ledger válido':'sem ciclo persistido')+'; coletor e agente são separados; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
       addAttention('D1/NEURALESE: '+(d1Valid?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'snapshot de tarefas D1 não validado ('+(d1.state||'desconhecido')+'); não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
       addAttention('Rotinas R0/R1: '+(cfg.enabled?'habilitadas por configuração':'pausadas')+'; kill switch '+(cfg.killSwitch||'não verificado')+'; último registro '+(lastRun?lastRun.routineId+' · '+lastRun.status+' · '+timeLabel(lastRun.completedAtMs):'nenhuma execução persistida observada')+'.');
