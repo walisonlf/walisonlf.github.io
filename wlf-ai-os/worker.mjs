@@ -413,6 +413,10 @@ export default {
       return handleWlfMcpRequest(request, env, principal);
     }
 
+    if (url.pathname === '/api/model/diagnostic' && request.method === 'POST') {
+      return handleModelDiagnostic(request, url, env);
+    }
+
     if (url.pathname === '/api/session') {
       return jsonResponse({
         app: 'WLF AI OS',
@@ -718,6 +722,26 @@ export default {
       const radarSnapshot = await fetchRadarSnapshot({ fetchImpl: env?.WLF_RADAR_FETCH ?? fetch });
       const agentCycleLedger = await readVerifiedAgentCycleLedger(env?.DB, previewD1);
       const routineLedger = await readVerifiedRoutineLedger(env?.DB, previewD1);
+      const modelUsage = await inspectCloudflareAiUsage(env?.DB);
+      const modelProvider = inspectCloudflareWorkersAiConfiguration({
+        ai: env?.AI,
+        enabled: env?.WLF_AI_OS_MODEL_PROVIDER_ENABLED === 'true',
+        killSwitch: env?.WLF_AI_OS_MODEL_KILL_SWITCH === 'false' ? 'OFF' : 'ON',
+        freePlanConfirmed: env?.WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED === 'true',
+        budgetStoreAvailable: previewD1.state === 'connected_audited' && modelUsage.state !== 'unavailable',
+      });
+      let taskExecutionEvidence = { state: 'not_verified', source: 'd1_read_only_task_ledger', executionObservedCount: null, taskCount: null };
+      if (previewD1.state === 'connected_audited') {
+        try {
+          const taskStore = await inspectTaskStore(env.DB);
+          taskExecutionEvidence = taskStore.snapshot.valid && taskStore.metadata?.valid
+            ? { state: taskStore.snapshot.runtime.executionObservedCount > 0 ? 'observed' : 'none_observed',
+                source: 'validated_d1_execution_audit', executionObservedCount: taskStore.snapshot.runtime.executionObservedCount,
+                taskCount: taskStore.metadata.taskCount }
+            : taskExecutionEvidence;
+        } catch {}
+      }
+      const reasoningObserved = modelUsage.state === 'valid' && modelUsage.successfulCalls > 0;
       const radarSnapshotAvailable = radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
         && radarSnapshot.source === 'https://wlfsolucoesfiscais.online/radar-status.json'
         && radarSnapshot.freshness === 'live_public_site_status_fetch'
@@ -753,6 +777,10 @@ export default {
           cyclesObservedCount: agentCycleLedger.valid ? agentCycleLedger.totalRecords : 0,
           cycleConfiguration: inspectAgentCycleConfig(env),
           cycleLedger: agentCycleLedger,
+          modelReasoningObserved: reasoningObserved,
+          modelReasoningCallsObserved: modelUsage.state === 'valid' ? modelUsage.successfulCalls : null,
+          tools: { state: 'not_supported_by_model_protocol', observedCount: null },
+          businessTaskExecution: taskExecutionEvidence,
           canApprove: AGENT_REGISTRY.some((agent) => agent.mayApprove),
         },
         externalActionsEnabled: false,
@@ -780,6 +808,16 @@ export default {
             scope: 'admin_worker_source',
           },
           radarSnapshot,
+          modelProvider: { ...modelProvider, usage: modelUsage, reasoningObserved,
+            lastAgentId: modelUsage.lastAgentId, lastSuccessAt: modelUsage.lastSuccessAt },
+          agentEvidence: {
+            registered: { state: 'verified_static_registry', count: AGENT_REGISTRY.length },
+            modelReasoning: { state: reasoningObserved ? 'real_inference_observed' : modelUsage.state === 'unavailable' ? 'not_verified' : 'not_observed',
+              successfulCalls: modelUsage.state === 'valid' ? modelUsage.successfulCalls : 0,
+              lastAgentId: modelUsage.lastAgentId, lastSuccessAt: modelUsage.lastSuccessAt },
+            tools: { state: 'not_supported_by_model_protocol', observedCount: null },
+            businessTasks: taskExecutionEvidence,
+          },
           radarAgent: inspectRadarAgentCycleState(agentCycleLedger),
           agentCycles: { configuration: inspectAgentCycleConfig(env), ledger: agentCycleLedger, externalEffects: false },
           database: previewD1,
