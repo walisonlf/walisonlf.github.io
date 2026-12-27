@@ -70,6 +70,15 @@ async function main() {
     throw error;
   });
   try {
+    const migration = spawnSync('npx', ['--yes', 'wrangler@4', 'd1', 'migrations', 'apply',
+      'wlf-ai-os-preview', '--remote', '--config', configPath], {
+      cwd: ROOT, env: process.env, stdio: 'inherit',
+    });
+    if (migration.error) throw migration.error;
+    if (migration.status !== 0) {
+      process.exitCode = migration.status ?? 1;
+      return;
+    }
     const result = spawnSync('npx', ['--yes', 'wrangler@4', 'deploy', '--config', configPath], {
       cwd: ROOT, env: process.env, stdio: 'inherit',
     });
