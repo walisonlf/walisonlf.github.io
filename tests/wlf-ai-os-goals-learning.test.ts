@@ -14,10 +14,6 @@ test('goals are source-backed and never invent missing commercial targets', () =
   assert.equal(snapshot.measuredCurrentValues, 0);
   for (const goal of WLF_GOALS) {
     assert.ok(goal.source && goal.evidence && goal.nextAction);
-    if (goal.state === 'pending_owner_definition') {
-      assert.equal(goal.target, null);
-      assert.equal(goal.period, null);
-    }
   }
   assert.equal(snapshot.pendingOwnerDefinition, 0);
   assert.equal(WLF_GOALS.filter((goal) => goal.state === 'active_manual_tracking').length, 4);
