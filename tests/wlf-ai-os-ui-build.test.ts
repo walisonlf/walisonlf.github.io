@@ -91,7 +91,7 @@ test('admin panel never implies current Worker preview deployment from Pages pub
   assert.match(html, /TASK \[acao-permitida-no-catalogo\]/);
   assert.match(html, /Validar e registrar no D1/);
   assert.doesNotMatch(html, /TASK publish_content/);
-  assert.match(js, /status\.textContent='Snapshot '\+\(data\.release/);
+  assert.match(js, /status\.textContent='Snapshot do Worker atualizado · '\+\(data\.release/);
   assert.match(js, /Cloudflare Queue não conectada/);
   assert.match(html, /Snapshot autenticado do Worker/);
   assert.match(html, /Atualizar diagnóstico/);
