@@ -11,6 +11,8 @@ import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
 import { handleWlfMcpRequest } from './mcp-server.mjs';
 import { runSyntheticRadarDemo } from './synthetic-radar-demo.mjs';
 import { inspectPreviewD1 } from './preview-d1-diagnostics.mjs';
+import { inspectWlfGoals } from './goals-registry.mjs';
+import { inspectLearningGovernance } from './learning-governance.mjs';
 import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
 
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
@@ -222,6 +224,20 @@ export default {
         })),
         diagnostics: inspectAgentGovernance(),
       });
+    }
+
+    if (url.pathname === '/api/goals' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const body = inspectWlfGoals();
+      return request.method === 'HEAD'
+        ? secureResponse(null, 200, 'application/json; charset=utf-8')
+        : jsonResponse(body);
+    }
+
+    if (url.pathname === '/api/learning' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const body = inspectLearningGovernance();
+      return request.method === 'HEAD'
+        ? secureResponse(null, 200, 'application/json; charset=utf-8')
+        : jsonResponse(body);
     }
 
     if (url.pathname === '/api/routines' && (request.method === 'GET' || request.method === 'HEAD')) {
