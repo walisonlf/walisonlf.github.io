@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  createCloudflareAiBudgetStore,
   inspectCloudflareAiUsage,
   recordCloudflareAiSuccess,
   reserveCloudflareAiNeurons,
@@ -78,4 +79,35 @@ test('usage snapshot distinguishes no inference, validated inference and unavail
   assert.equal(observed.successfulCalls, 2);
   assert.equal(observed.lastAgentId, 'fiscal');
   assert.equal((await inspectCloudflareAiUsage(null)).state, 'unavailable');
+});
+
+
+test('Model Router budgetStore reserves only zero-cost Cloudflare calls with a conservative Neurons estimate', async () => {
+  const db = database({ reserveRow: { reserved_neurons: 100 } });
+  const store = createCloudflareAiBudgetStore(db, () => Date.parse('2026-12-27T12:00:00Z'));
+  const allowed = await store.reserve({
+    providerId: 'cloudflare-workers-ai',
+    estimatedInputTokens: 10,
+    requestedOutputTokens: 256,
+    maxCostMicros: 0,
+  });
+  assert.equal(allowed.allowed, true);
+  assert.ok(allowed.reservedNeurons > 0);
+  assert.equal(allowed.costMicros, 0);
+  assert.equal(db.calls[0].values[0], '2026-12-27');
+
+  const rejected = await store.reserve({
+    providerId: 'groq',
+    estimatedInputTokens: 10,
+    requestedOutputTokens: 256,
+    maxCostMicros: 0,
+  });
+  assert.equal(rejected.allowed, false);
+  const paid = await store.reserve({
+    providerId: 'cloudflare-workers-ai',
+    estimatedInputTokens: 10,
+    requestedOutputTokens: 256,
+    maxCostMicros: 1,
+  });
+  assert.equal(paid.allowed, false);
 });
