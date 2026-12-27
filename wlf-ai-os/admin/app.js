@@ -130,7 +130,8 @@ async function loadHealth() {
       && radarSnapshot.freshness === 'live_public_site_status_fetch'
       && radarSnapshot.retrievedAt) {
       const lastCollection = radarSnapshot.lastCompleteCollectionAt || radarSnapshot.lastAttemptAt;
-      setHealthValue('health-radar', 'Site consultado ' + radarSnapshot.retrievedAt + ' · última coleta ' + (lastCollection || 'sem data registrada'), 'neutral');
+      const freshnessLabel = radarSnapshot.collectionFreshness === 'fresh' ? 'coleta recente' : 'coleta desatualizada';
+      setHealthValue('health-radar', 'Site consultado ' + radarSnapshot.retrievedAt + ' · ' + freshnessLabel + ' · última coleta ' + (lastCollection || 'sem data registrada'), radarSnapshot.collectionFreshness === 'fresh' ? 'neutral' : 'warning');
     } else {
       setHealthValue('health-radar', 'Snapshot do Radar não verificado', 'unknown');
     }
@@ -161,6 +162,7 @@ async function loadHealth() {
       && radarSnapshot.source === 'https://wlfsolucoesfiscais.online/radar-status.json'
       && radarSnapshot.freshness === 'live_public_site_status_fetch'
       && ['complete', 'partial'].includes(radarSnapshot.status)
+      && radarSnapshot.collectionFreshness === 'fresh'
       && typeof radarSnapshot.retrievedAt === 'string'
       && Array.isArray(radarSnapshot.sources)
       && radarSnapshot.sources.length === radarSnapshot.activeSources
@@ -170,8 +172,9 @@ async function loadHealth() {
       ? 'Coletor real · snapshot ' + radarSnapshot.successfulSources + '/' + radarSnapshot.activeSources
         + ' fontes · ' + radarSnapshot.uniqueItemsInIndex + ' itens · agente '
         + (radarAgent?.executionHistoryPersisted === true ? 'ciclo persistido no D1' : 'sem ciclo persistido') + ' · coletor e agente separados'
-      : 'Snapshot do coletor não verificado',
-      radarSourcesValid ? 'safe' : 'unknown');
+      : radarSnapshot?.collectionFreshness === 'stale' ? 'Coleta real desatualizada · ' + Math.round(Number(radarSnapshot.collectionAgeMs || 0) / 60000) + ' min desde a última tentativa'
+        : 'Snapshot do coletor não verificado',
+      radarSourcesValid ? 'safe' : radarSnapshot?.collectionFreshness === 'stale' ? 'warning' : 'unknown');
 
     const actionsKnown = health.externalActions.source === 'declared_configuration'
       && ['disabled', 'enabled_review_required'].includes(health.externalActions.state);
@@ -865,8 +868,8 @@ function setupExecutiveSnapshot(){
         const state=radarPanel.querySelector('#radar-snapshot-state');
         const details=radarPanel.querySelector('#radar-snapshot-details');
         const sourceList=radarPanel.querySelector('#radar-snapshot-sources');
-        if(state)state.textContent=radarAvailable?radar.successfulSources+'/'+radar.activeSources+' fontes OK · '+(radar.uniqueItemsInIndex??'—')+' itens únicos · consulta ao vivo do site':'Radar indisponível · sem fallback para dados antigos';
-        if(details)details.textContent=radarAvailable?'Site consultado: '+timeLabel(radar.retrievedAt)+' · última coleta integral: '+timeLabel(radar.lastCompleteCollectionAt)+' · próxima janela prevista: '+timeLabel(radar.nextScheduledCollectionAt)+'. A consulta ao site é ao vivo; a coleta de fontes segue o agendamento informado.':'Falha ao consultar '+radar.source+': '+(radar.reason||'sem detalhes')+'. Nenhum dado antigo será apresentado como atual.';
+        if(state)state.textContent=radarAvailable?radar.successfulSources+'/'+radar.activeSources+' fontes OK · '+(radar.uniqueItemsInIndex??'—')+' itens únicos · '+(radarFresh?'coleta recente':'coleta desatualizada'):'Radar indisponível · sem fallback para dados antigos';
+        if(details)details.textContent=radarAvailable?'Site consultado: '+timeLabel(radar.retrievedAt)+' · idade da coleta: '+Math.max(0,Math.round(Number(radar.collectionAgeMs||0)/60000))+' min · última coleta integral: '+timeLabel(radar.lastCompleteCollectionAt)+' · próxima janela prevista: '+timeLabel(radar.nextScheduledCollectionAt)+'. A consulta ao site é ao vivo; a coleta de fontes segue o agendamento informado.':'Falha ao consultar '+radar.source+': '+(radar.reason||'sem detalhes')+'. Nenhum dado antigo será apresentado como atual.';
         if(sourceList){
           sourceList.replaceChildren();
           for(const source of radar.sources){
@@ -877,7 +880,7 @@ function setupExecutiveSnapshot(){
         }
       }
       const moduleState=document.querySelector('#module-radar-state');
-      if(moduleState)moduleState.textContent=radarAvailable?'Coletor Radar · site consultado '+timeLabel(radar.retrievedAt)+' · '+radar.successfulSources+'/'+radar.activeSources+' fontes OK':'Coletor Radar · endpoint público indisponível';
+      if(moduleState)moduleState.textContent=radarAvailable?'Coletor Radar · '+(radarFresh?'coleta recente':'coleta desatualizada')+' · site consultado '+timeLabel(radar.retrievedAt)+' · '+radar.successfulSources+'/'+radar.activeSources+' fontes OK':'Coletor Radar · endpoint público indisponível';
       const snapshotIssues=[];
       if(data.release!==EXPECTED_ADMIN_WORKER_RELEASE)snapshotIssues.push('build do Worker diferente do esperado ou não informado');
       if(!d1Valid)snapshotIssues.push('snapshot de tarefas D1 não validado');
