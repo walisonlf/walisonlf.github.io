@@ -126,7 +126,7 @@ jobs:
 
           git commit -m "chore(radar): registrar resultado da coleta sem novas notícias"
           git fetch origin main
-          git rebase FETCH_HEAD
+          git rebase --autostash FETCH_HEAD
 
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:main
