@@ -2,9 +2,17 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import worker from '../wlf-ai-os/worker.mjs';
 import { inspectOperationalWorkplan } from '../wlf-ai-os/operational-workplan.mjs';
-import { inspectRadarSnapshot } from '../wlf-ai-os/radar-snapshot.mjs';
+import { buildRadarSnapshot, fetchRadarSnapshot } from '../wlf-ai-os/radar-snapshot.mjs';
+import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
 
-const ownerEnv = () => ({ WLF_OWNER_EMAIL: 'owner@example.com' });
+const ownerEnv = () => ({
+  WLF_OWNER_EMAIL: 'owner@example.com',
+  WLF_RADAR_FETCH: async () => {
+    // Fixture de regressão com timestamp fresco; produção sempre consulta o endpoint público.
+    const collectedAt = new Date().toISOString();
+    return Response.json({ ...RADAR_STATUS, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
+  },
+});
 const ownerContext = () => ({ access: { getIdentity: async () => ({ email: 'owner@example.com' }) } });
 
 test('operational workplan is non-empty, stable and idempotent without pretending to be D1 persistence', () => {
@@ -33,19 +41,39 @@ test('operational workplan is non-empty, stable and idempotent without pretendin
 });
 
 test('Radar snapshot distinguishes latest attempt, complete collection, per-source failures and next schedule', () => {
-  const snapshot = inspectRadarSnapshot({ now: new Date('2026-12-27T00:05:00.000Z') });
+  const now = new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 60_000);
+  const retrievedAt = new Date(now.getTime() + 1_000).toISOString();
+  const snapshot = buildRadarSnapshot(RADAR_STATUS, { now, retrievedAt });
   assert.equal(snapshot.protocol, 'WLF-RADAR-SNAPSHOT/1');
-  assert.equal(snapshot.source, 'src/data/radar-status.json');
-  assert.equal(snapshot.freshness, 'last_committed_collection_not_live_probe');
+  assert.equal(snapshot.source, 'https://wlfsolucoesfiscais.online/radar-status.json');
+  assert.equal(snapshot.freshness, 'live_public_site_status_fetch');
+  assert.equal(snapshot.status, 'complete');
+  assert.equal(snapshot.retrievedAt, retrievedAt);
+  assert.equal(snapshot.collectionFreshness, 'fresh');
+  assert.equal(snapshot.collectionAgeMs, 60_000);
   assert.ok(snapshot.lastAttemptAt);
   assert.ok(snapshot.lastCompleteCollectionAt);
   assert.ok(snapshot.sources.length > 0);
   assert.equal(snapshot.activeSources, snapshot.sources.length);
-  assert.ok(snapshot.sources.every((source) => typeof source.ok === 'boolean' && typeof source.itemsRead === 'number'));
-  assert.ok(snapshot.sources.filter((source) => !source.ok).every((source) => source.error));
-  assert.equal(snapshot.nextScheduledCollectionAt, '2026-12-27T03:17:00.000Z');
+  assert.ok(snapshot.sources.every((source: { ok: boolean; itemsRead: number }) => typeof source.ok === 'boolean' && typeof source.itemsRead === 'number'));
+  assert.ok(snapshot.sources.filter((source: { ok: boolean }) => !source.ok).every((source: { error: string | null }) => source.error));
+  const next = new Date(now);
+  next.setUTCMinutes(17, 0, 0);
+  if (next.getTime() <= now.getTime()) next.setUTCHours(next.getUTCHours() + 1);
+  assert.equal(snapshot.nextScheduledCollectionAt, next.toISOString());
+  const stale = buildRadarSnapshot(RADAR_STATUS, { now: new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 5 * 60 * 60 * 1000) });
+  assert.equal(stale.collectionFreshness, 'stale');
   assert.equal(snapshot.modelCalls, 0);
   assert.equal(snapshot.paidSpendUsd, 0);
+});
+
+test('Radar live fetch never falls back to a bundled stale snapshot when the public endpoint fails', async () => {
+  const snapshot = await fetchRadarSnapshot({ now: new Date('2026-12-27T00:05:00.000Z'), fetchImpl: async () => { throw new Error('offline'); } });
+  assert.equal(snapshot.status, 'unavailable');
+  assert.equal(snapshot.freshness, 'unavailable');
+  assert.equal(snapshot.reason, 'public_site_status_fetch_failed');
+  assert.equal(snapshot.sources.length, 0);
+  assert.equal(snapshot.uniqueItemsInIndex, null);
 });
 
 test('authenticated executive operations API returns goals, seeded workplan, Radar and honest D1/routine state', async () => {
@@ -89,7 +117,9 @@ test('authenticated executive operations API returns goals, seeded workplan, Rad
   assert.equal(body.learning.persistentStore, 'not_connected');
   assert.equal(body.learning.database.state, 'not_bound');
   assert.equal(body.radarSnapshot.protocol, 'WLF-RADAR-SNAPSHOT/1');
-  assert.equal(body.radarSnapshot.source, 'src/data/radar-status.json');
+  assert.equal(body.radarSnapshot.source, 'https://wlfsolucoesfiscais.online/radar-status.json');
+  assert.equal(body.radarSnapshot.freshness, 'live_public_site_status_fetch');
+  assert.equal(body.radarSnapshot.status, 'complete');
   assert.equal(body.radarSnapshot.successfulSources, body.radarSnapshot.activeSources);
   assert.equal(body.radarAgent.activated, false);
   assert.equal(body.radarAgent.internalCycleAuthorized, true);

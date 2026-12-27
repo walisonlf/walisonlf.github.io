@@ -40,6 +40,16 @@ test('CI de PR audita dependências de produção antes de validar e publicar', 
   assert.match(workflow, /name: Auditar dependências de produção\s+run: npm audit --omit=dev/);
 });
 
+test('Radar: coleta horária e saúde independente após cada execução', () => {
+  const radar = ler('.github/workflows/radar.yml');
+  const health = ler('.github/workflows/radar-health.yml');
+  assert.ok(radar.includes("cron: '17 * * * *'"));
+  assert.ok(health.includes("cron: '23 */6 * * *'"));
+  assert.ok(health.includes('workflows: [\"Radar Tributário\"]'));
+  assert.ok(health.includes('types: [completed]'));
+  assert.ok(health.includes("paths: ['.github/workflows/radar-health.yml']"));
+});
+
 test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () => {
   const workflow = ler('.github/workflows/radar.yml');
   assert.match(workflow, /git status --short -- src\/content\/news\//);
@@ -50,28 +60,35 @@ test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () =>
   assert.doesNotMatch(workflow, /steps\.commit\.outputs\.changed/);
 });
 
-test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
+test('Radar: publica telemetria separada do conteúdo editorial, mesmo com PR pendente', () => {
   const workflow = ler('.github/workflows/radar.yml');
   assert.ok(workflow.includes('telemetry_changed=true'));
   assert.ok(workflow.includes('git status --short -- radar/state.json src/data/radar-status.json'));
-  const inicio = workflow.indexOf('name: Registrar telemetria da coleta sem novas notícias');
+  const inicio = workflow.indexOf('name: Registrar telemetria da coleta sem publicar conteúdo editorial');
   const fim = workflow.indexOf('      - name:', inicio + 10);
   assert.ok(inicio >= 0 && fim > inicio, 'passo de telemetria ausente');
   const passo = workflow.slice(inicio, fim);
-  assert.ok(passo.includes("steps.commit.outputs.news_changed != 'true'"));
   assert.ok(passo.includes("steps.commit.outputs.telemetry_changed == 'true'"));
+  assert.doesNotMatch(passo, /news_changed != 'true'/);
   assert.ok(passo.includes('git add -- radar/state.json src/data/radar-status.json'));
   assert.ok(passo.includes('staged_files'));
   assert.ok(passo.includes('while IFS= read -r file'));
-  assert.ok(passo.includes('git rebase FETCH_HEAD'));
+  assert.ok(passo.includes('git rebase --autostash FETCH_HEAD'));
   const expectedTokenLine = '          GH_TOKEN: ' + String.fromCharCode(36) + '{{ github.token }}';
   assert.ok(passo.includes(expectedTokenLine));
   assert.ok(passo.includes('git -c http.extraheader='));
   assert.ok(passo.includes('push origin HEAD:main'));
   assert.ok(!passo.includes('src/content/news'));
+  assert.match(workflow, /add-paths: \|\s+src\/content\/news\/\*\*/);
+  assert.ok(workflow.includes('Publicar Pages com telemetria operacional independente'));
+  assert.match(workflow, /id: telemetria/);
+  assert.match(workflow, /if: always\(\) && steps\.commit\.outputs\.news_changed == 'true' && steps\.commit\.outputs\.telemetry_changed == 'true' && steps\.telemetria\.outcome == 'success'/);
+  assert.match(workflow, /steps\.commit\.outputs\.telemetry_changed != 'true' && steps\.trava\.outputs\.aprovado == 'true'/);
   const deploy = ler('.github/workflows/deploy.yml');
-  assert.ok(deploy.includes('workflow_run:'));
-  assert.ok(deploy.includes('workflows: ["Radar Tributário"]'));
+  assert.ok(deploy.includes('workflow_dispatch:'));
+  assert.ok(!deploy.includes('workflow_run:'), 'bot-triggered deploys use explicit dispatch, not workflow_run');
+  assert.ok(workflow.includes('actions: write'));
+  assert.ok(workflow.includes('gh workflow run deploy.yml --ref main'));
 });
 
 test('Radar: snapshot da coleta integral mantém telemetria consistente', () => {

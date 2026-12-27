@@ -10,7 +10,7 @@ name: Monitorar site e Assistente Fiscal em produção
     branches:
       - main
   schedule:
-    - cron: '30 12 * * 1'
+    - cron: '37 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -40,6 +40,10 @@ jobs:
           ASSISTANT_PAGE: https://wlfsolucoesfiscais.online/ferramentas/assistente-fiscal
           CHECK_PUBLIC_SITE: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site' }}
         run: node tests/worker-privacy-smoke.mjs
+
+      - name: Validar Radar Tributário publicado, fontes e timestamp recente
+        if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
+        run: node tests/radar-public-smoke.mjs
 
       - name: Validar consulta real da API CNAE do IBGE
         if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'

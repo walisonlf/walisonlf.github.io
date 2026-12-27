@@ -78,6 +78,8 @@ Não apagar ou alterar MX/TXT/nameservers por tentativa. A troca dos nameservers
 
 O painel privado expõe apenas leituras:
 - `GET /api/session`: papel mínimo `owner`, sem propagar e-mail.
+- `GET /api/operations` e `GET /api/health`: a cada requisição autenticada consultam o endpoint público `https://wlfsolucoesfiscais.online/radar-status.json` com cache desativado; o snapshot inclui hora de consulta e hora efetiva da última coleta.
+- `/radar-status.json`: telemetria sanitizada gerada no build estático a partir de `src/data/radar-status.json`; não contém dados de clientes ou credenciais. O Worker não usa fallback estático antigo quando o endpoint falha.
 - `GET /api/health`: integrações ainda desligadas, sem declarar operação ativa.
 - `GET /api/agents`: nove registros com estado individual do último ciclo e ledger validado; sem ciclo persistido, estado `registered_not_observed`; nenhum agente tem poder de aprovação ou execução de tarefa de negócio.
 

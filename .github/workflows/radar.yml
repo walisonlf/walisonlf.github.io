@@ -1,10 +1,9 @@
 name: Radar Tributário
 
 # Coleta automática das fontes oficiais.
-# 4 execuções por dia, a cada 6 horas. O minuto 17 evita o pico de
-# agendamentos do GitHub (topo da hora costuma atrasar).
-# UTC 03, 09, 15 e 21 = Brasília 00, 06, 12 e 18.
-# As notícias novas são propostas por Pull Request; o workflow nunca grava diretamente em main.
+# Coleta horária, no minuto 17, evitando o pico do início da hora.
+# GitHub Actions pode atrasar horários agendados; o timestamp efetivo é sempre exibido.
+# Conteúdo editorial só entra via PR; commits diretos em main são limitados à telemetria sanitizada do coletor.
 # Publicação automática com trava de qualidade (aprovada por Walison em 24/12/2026):
 # o PR só é mesclado sem revisão humana se `npm run verify` passar E a trava
 # (radar/trava-publicacao.mjs) aprovar todos os itens — fonte oficial ou externa
@@ -16,7 +15,7 @@ name: Radar Tributário
 
 on:
   schedule:
-    - cron: '17 3,9,15,21 * * *'
+    - cron: '17 * * * *'
   # Alterações no próprio workflow também executam uma coleta imediata,
   # permitindo atualizar as fontes sem depender de uma ação manual indisponível.
   # Revisão editorial 2026-12-22: distingue análise jurídica e conteúdo jornalístico.
@@ -41,6 +40,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: radar
@@ -95,16 +95,16 @@ jobs:
       - name: Registrar coleta sem conteúdo editorial novo
         if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true'
         run: |
-          echo "Coleta concluída sem notícias novas ou alterações editoriais."
-          echo "Nenhum Pull Request editorial será aberto apenas por atualização de timestamp ou metadados."
-          echo "A telemetria da coleta será registrada separadamente quando houver alteração."
-          echo "A disponibilidade das fontes continua sendo verificada pelo workflow independente de saúde do Radar."
+          echo "Coleta concluída. Conteúdo editorial e telemetria seguem caminhos de publicação separados."
+          echo "A telemetria é publicada independentemente da aprovação editorial; notícias novas seguem pela trava de qualidade e PR."
 
-      # Coleta sem novidades também atualiza o horário integral e o diagnóstico das fontes.
-      # O deploy.yml publica a main após a conclusão bem-sucedida deste workflow.
-      # Este commit operacional nunca inclui conteúdo editorial.
-      - name: Registrar telemetria da coleta sem novas notícias
-        if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true' && steps.commit.outputs.telemetry_changed == 'true'
+            # Telemetria operacional é publicada separadamente, mesmo quando há conteúdo editorial novo.
+      # Garantir atualização de timestamp ou metadados em toda coleta, mesmo sem notícia nova.
+      # Assim, timestamp/saúde não ficam presos a uma aprovação editorial.
+      # Este commit nunca inclui conteúdo editorial.
+      - name: Registrar telemetria da coleta sem publicar conteúdo editorial
+        id: telemetria
+        if: inputs.dry_run != true && steps.commit.outputs.telemetry_changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -128,11 +128,17 @@ jobs:
 
           git commit -m "chore(radar): registrar resultado da coleta sem novas notícias"
           git fetch origin main
-          git rebase FETCH_HEAD
+          git rebase --autostash FETCH_HEAD
 
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:main
           echo "Telemetria do Radar registrada na main; nenhum conteúdo editorial foi publicado."
+
+      - name: Publicar Pages após telemetria sem notícias
+        if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true' && steps.commit.outputs.telemetry_changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
 
       - name: Validar integralmente o site antes de propor PR
         if: steps.commit.outputs.news_changed == 'true'
@@ -180,8 +186,12 @@ jobs:
             Itens parciais ou não verificados não devem ser tratados como confirmação normativa.
           add-paths: |
             src/content/news/**
-            radar/state.json
-            src/data/radar-status.json
+
+      - name: Publicar Pages com telemetria operacional independente
+        if: always() && steps.commit.outputs.news_changed == 'true' && steps.commit.outputs.telemetry_changed == 'true' && steps.telemetria.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
 
       - name: Explicar bloqueio de permissão ao abrir PR
         if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'failure'
@@ -203,6 +213,12 @@ jobs:
             exit 1
           fi
           echo "PR #$PR_NUMBER mesclado. O deploy do GitHub Pages publica a atualização."
+
+      - name: Publicar Pages após PR editorial aprovado
+        if: success() && steps.commit.outputs.news_changed == 'true' && steps.commit.outputs.telemetry_changed != 'true' && steps.trava.outputs.aprovado == 'true' && steps.abrir_pr.outcome == 'success' && steps.abrir_pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
 
       - name: Registrar PR do Radar aguardando revisão humana
         if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'success' && steps.trava.outputs.aprovado != 'true'

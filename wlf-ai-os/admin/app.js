@@ -90,9 +90,11 @@ function setHealthValue(id, value, state = 'unknown') {
   element.dataset.state = state;
 }
 
+let healthRefreshing = false;
 async function loadHealth() {
   const summary = document.querySelector('#health-summary');
-  if (!summary) return;
+  if (!summary || healthRefreshing) return;
+  healthRefreshing = true;
 
   try {
     const response = await fetch('/api/health', {
@@ -126,10 +128,12 @@ async function loadHealth() {
     );
 
     const radarSnapshot = runtime?.radarSnapshot;
-    if (radarSnapshot?.source === 'src/data/radar-status.json'
-      && radarSnapshot.freshness === 'last_committed_collection_not_live_probe') {
+    if (radarSnapshot?.source === 'https://wlfsolucoesfiscais.online/radar-status.json'
+      && radarSnapshot.freshness === 'live_public_site_status_fetch'
+      && radarSnapshot.retrievedAt) {
       const lastCollection = radarSnapshot.lastCompleteCollectionAt || radarSnapshot.lastAttemptAt;
-      setHealthValue('health-radar', 'Snapshot versionado · última coleta ' + (lastCollection || 'sem data registrada'), 'neutral');
+      const freshnessLabel = radarSnapshot.collectionFreshness === 'fresh' ? 'coleta recente' : 'coleta desatualizada';
+      setHealthValue('health-radar', 'Site consultado ' + radarSnapshot.retrievedAt + ' · ' + freshnessLabel + ' · última coleta ' + (lastCollection || 'sem data registrada'), radarSnapshot.collectionFreshness === 'fresh' ? 'neutral' : 'warning');
     } else {
       setHealthValue('health-radar', 'Snapshot do Radar não verificado', 'unknown');
     }
@@ -157,8 +161,11 @@ async function loadHealth() {
     }
 
     const radarSourcesValid = radarSnapshot?.protocol === 'WLF-RADAR-SNAPSHOT/1'
-      && radarSnapshot.source === 'src/data/radar-status.json'
-      && radarSnapshot.freshness === 'last_committed_collection_not_live_probe'
+      && radarSnapshot.source === 'https://wlfsolucoesfiscais.online/radar-status.json'
+      && radarSnapshot.freshness === 'live_public_site_status_fetch'
+      && ['complete', 'partial'].includes(radarSnapshot.status)
+      && radarSnapshot.collectionFreshness === 'fresh'
+      && typeof radarSnapshot.retrievedAt === 'string'
       && Array.isArray(radarSnapshot.sources)
       && radarSnapshot.sources.length === radarSnapshot.activeSources
       && radarSnapshot.sources.filter((source) => source.ok === true).length === radarSnapshot.successfulSources;
@@ -167,8 +174,9 @@ async function loadHealth() {
       ? 'Coletor real · snapshot ' + radarSnapshot.successfulSources + '/' + radarSnapshot.activeSources
         + ' fontes · ' + radarSnapshot.uniqueItemsInIndex + ' itens · agente '
         + (radarAgent?.executionHistoryPersisted === true ? 'ciclo persistido no D1' : 'sem ciclo persistido') + ' · coletor e agente separados'
-      : 'Snapshot do coletor não verificado',
-      radarSourcesValid ? 'safe' : 'unknown');
+      : radarSnapshot?.collectionFreshness === 'stale' ? 'Coleta real desatualizada · ' + Math.round(Number(radarSnapshot.collectionAgeMs || 0) / 60000) + ' min desde a última tentativa'
+        : 'Snapshot do coletor não verificado',
+      radarSourcesValid ? 'safe' : radarSnapshot?.collectionFreshness === 'stale' ? 'warning' : 'unknown');
 
     const actionsKnown = health.externalActions.source === 'declared_configuration'
       && ['disabled', 'enabled_review_required'].includes(health.externalActions.state);
@@ -258,6 +266,8 @@ async function loadHealth() {
     ]) setHealthValue(id, 'Não foi possível verificar', 'unknown');
     updateGoalMeasurementD1Status(null, true);
     summary.textContent = 'Diagnóstico indisponível. Nenhum indicador foi presumido como saudável.';
+  } finally {
+    healthRefreshing = false;
   }
 }
 
@@ -750,7 +760,10 @@ function setupExecutiveSnapshot(){
     return Number.isNaN(date.getTime())?'Data inválida':date.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
   };
 
+  let refreshing=false;
   async function refresh(){
+    if(refreshing)return;
+    refreshing=true;
     button.disabled=true;
     status.dataset.state='neutral';
     status.textContent='Lendo snapshot executivo autenticado…';
@@ -789,6 +802,8 @@ function setupExecutiveSnapshot(){
       const radar=data.radarSnapshot;
       const learning=data.learning;
       const evals=learning.evaluation||{};
+      const radarAvailable=radar.freshness==='live_public_site_status_fetch'&&radar.status!=='unavailable';
+      const radarFresh=radarAvailable&&radar.collectionFreshness==='fresh';
       const failedSources=radar.sources.filter(s=>s.ok!==true);
       const totalRead=radar.sources.reduce((sum,s)=>sum+Number(s.itemsRead||0),0);
 
@@ -810,13 +825,18 @@ function setupExecutiveSnapshot(){
 
       attention.replaceChildren();
       addAttention('Agentes: '+data.agents.count+' registrados; ciclos internos no ledger D1 '+(data.agents.cyclesObserved?'observados':'ainda não observados')+'; executor de tarefas de negócio e autoaprovação bloqueados.');
-      addAttention('Radar coletor real: snapshot versionado de '+radar.source+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+radar.uniqueItemsInIndex+' itens únicos; última coleta '+timeLabel(radar.lastCompleteCollectionAt)+'. Somente leitura; não é probe ao vivo.');
+      if(radarAvailable) addAttention('Radar: site consultado em '+timeLabel(radar.retrievedAt)+'; coleta '+(radar.collectionFreshness==='fresh'?'recente':'desatualizada')+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes responderam na última coleta; timestamp da coleta '+timeLabel(radar.lastCompleteCollectionAt)+'.');
+      else addAttention('Radar: endpoint público indisponível; dados antigos não foram usados.');
       addAttention('Radar agente: '+(data.radarAgent?.executionHistoryPersisted===true?'ciclo interno persistido no D1':data.radarAgent?.executionObserved===true?'ciclo observado sem ledger válido':'sem ciclo persistido')+'; coletor e agente são separados; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
       addAttention('D1/NEURALESE: '+(d1Valid?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'snapshot de tarefas D1 não validado ('+(d1.state||'desconhecido')+'); não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
       addAttention('Rotinas R0/R1: '+(cfg.enabled?'habilitadas por configuração':'pausadas')+'; kill switch '+(cfg.killSwitch||'não verificado')+'; último registro '+(lastRun?lastRun.routineId+' · '+lastRun.status+' · '+timeLabel(lastRun.completedAtMs):'nenhuma execução persistida observada')+'.');
       addAttention('Próxima rotina prevista: '+(cfg.schedule||'sem agenda declarada')+'; execução remota só é comprovada pelo ledger autenticado.');
-      addAttention('Radar coleta: '+radar.collectionStatus+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+totalRead+' itens lidos na última coleta; '+radar.newItemsLastCollection+' novos; '+radar.uniqueItemsInIndex+' itens únicos no índice.');
-      addAttention('Radar última tentativa: '+timeLabel(radar.lastAttemptAt)+'; última coleta integral: '+timeLabel(radar.lastCompleteCollectionAt)+'; próxima janela: '+timeLabel(radar.nextScheduledCollectionAt)+'.');
+      if(radarAvailable){
+        addAttention('Radar: consulta ao endpoint público concluída em '+timeLabel(radar.retrievedAt)+'; idade da coleta '+Math.max(0,Math.round(Number(radar.collectionAgeMs||0)/60000))+' min ('+radar.collectionFreshness+'); coleta '+radar.collectionStatus+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+totalRead+' itens lidos na última coleta; '+radar.newItemsLastCollection+' novos; '+(radar.uniqueItemsInIndex??'não informado')+' itens únicos no índice.');
+        addAttention('Radar última tentativa: '+timeLabel(radar.lastAttemptAt)+'; última coleta integral: '+timeLabel(radar.lastCompleteCollectionAt)+'; próxima janela: '+timeLabel(radar.nextScheduledCollectionAt)+'.');
+      }else{
+        addAttention('Radar indisponível: a leitura ao vivo do endpoint público falhou ('+(radar.reason||'motivo não informado')+'). Nenhum snapshot antigo foi usado.');
+      }
       if(failedSources.length) addAttention('Fontes com falha: '+failedSources.map(s=>s.name+' ('+(s.error||'erro não informado')+')').join('; ')+'.');
       addAttention('Aprendizado: '+learning.lessonCount+' lições; '+(evals.passCount??0)+'/'+(evals.total??0)+' evals sintéticas nesta consulta; '+(learning.pendingProposalCount??0)+' propostas pendentes; aprovação e aplicação automáticas bloqueadas.');
       addAttention('Guardrails: R2/R3, nonce, MCP e efeitos externos permanecem bloqueados conforme configuração; gasto pago declarado R$ 0, sem instrumentação de fatura nesta API.');
@@ -852,8 +872,8 @@ function setupExecutiveSnapshot(){
         const state=radarPanel.querySelector('#radar-snapshot-state');
         const details=radarPanel.querySelector('#radar-snapshot-details');
         const sourceList=radarPanel.querySelector('#radar-snapshot-sources');
-        if(state)state.textContent=radar.successfulSources+'/'+radar.activeSources+' fontes OK · '+radar.uniqueItemsInIndex+' itens únicos · snapshot versionado';
-        if(details)details.textContent='Última coleta integral: '+timeLabel(radar.lastCompleteCollectionAt)+' · próxima janela prevista: '+timeLabel(radar.nextScheduledCollectionAt)+' · somente leitura; horário previsto não comprova nova execução.';
+        if(state)state.textContent=radarAvailable?radar.successfulSources+'/'+radar.activeSources+' fontes OK · '+(radar.uniqueItemsInIndex??'—')+' itens únicos · '+(radarFresh?'coleta recente':'coleta desatualizada'):'Radar indisponível · sem fallback para dados antigos';
+        if(details)details.textContent=radarAvailable?'Site consultado: '+timeLabel(radar.retrievedAt)+' · idade da coleta: '+Math.max(0,Math.round(Number(radar.collectionAgeMs||0)/60000))+' min · última coleta integral: '+timeLabel(radar.lastCompleteCollectionAt)+' · próxima janela prevista: '+timeLabel(radar.nextScheduledCollectionAt)+'. A consulta ao site é ao vivo; a coleta de fontes segue o agendamento informado.':'Falha ao consultar '+radar.source+': '+(radar.reason||'sem detalhes')+'. Nenhum dado antigo será apresentado como atual.';
         if(sourceList){
           sourceList.replaceChildren();
           for(const source of radar.sources){
@@ -864,14 +884,16 @@ function setupExecutiveSnapshot(){
         }
       }
       const moduleState=document.querySelector('#module-radar-state');
-      if(moduleState)moduleState.textContent='Coletor Radar · snapshot versionado '+radar.successfulSources+'/'+radar.activeSources+' fontes OK';
+      if(moduleState)moduleState.textContent=radarAvailable?'Coletor Radar · '+(radarFresh?'coleta recente':'coleta desatualizada')+' · site consultado '+timeLabel(radar.retrievedAt)+' · '+radar.successfulSources+'/'+radar.activeSources+' fontes OK':'Coletor Radar · endpoint público indisponível';
       const snapshotIssues=[];
       if(data.release!==EXPECTED_ADMIN_WORKER_RELEASE)snapshotIssues.push('build do Worker diferente do esperado ou não informado');
       if(!d1Valid)snapshotIssues.push('snapshot de tarefas D1 não validado');
       if(!ledger.valid)snapshotIssues.push('ledger de rotinas indisponível');
-      if(failedSources.length)snapshotIssues.push(failedSources.length+' fonte(s) do Radar com falha');
+      if(!radarAvailable)snapshotIssues.push('endpoint público do Radar indisponível; nenhum fallback foi usado');
+      else if(!radarFresh)snapshotIssues.push('última coleta do Radar desatualizada ou com relógio inconsistente');
+      if(radar.status==='partial'||radar.status==='failed'||failedSources.length)snapshotIssues.push(failedSources.length+' fonte(s) do Radar com falha/coleta parcial');
       status.dataset.state=snapshotIssues.length?'warning':'success';
-      status.textContent='Snapshot do Worker atualizado · '+(data.release||'sem build informado')+' · '+timeLabel(data.generatedAt)+'. '+(snapshotIssues.length?'Atenção: '+snapshotIssues.join('; ')+'. ':'')+'Metas e rampas são alvos/premissas; não representam vendas ou resultados realizados.';
+      status.textContent='Visão executiva consultada · '+timeLabel(data.generatedAt)+' · Radar buscado no site em '+timeLabel(radar.retrievedAt)+'. '+(snapshotIssues.length?'Atenção: '+snapshotIssues.join('; ')+'. ':'Tudo que aparece está vinculado a registros versionados ou medições reais.')+' Metas e rampas são alvos, não resultados realizados.';
     }catch(error){
       status.dataset.state='warning';
       status.textContent='Snapshot executivo indisponível: '+(error.message||'falha de leitura')+'. Nenhum valor será presumido.';
@@ -881,11 +903,14 @@ function setupExecutiveSnapshot(){
       attention.append(li);
       worklist.replaceChildren();
     }finally{
+      refreshing=false;
       button.disabled=false;
     }
   }
   button.addEventListener('click',refresh);
   refresh();
+  window.setInterval(()=>{if(document.visibilityState==='visible')refresh();},60_000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh();});
 }
 
 function setupNeuraleseQueue(){
@@ -1413,6 +1438,8 @@ setupNeuraleseQueue();
 
 loadSession();
 loadHealth();
+window.setInterval(() => { if (document.visibilityState === 'visible') loadHealth(); }, 60_000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadHealth(); });
 loadAgents();
 loadGoals();
 loadLearningGovernance();

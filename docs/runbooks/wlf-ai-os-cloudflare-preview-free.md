@@ -60,7 +60,7 @@ cp wrangler.wlf-ai-os.preview.local.toml.example wrangler.wlf-ai-os.preview.loca
 
 Abra somente o arquivo `wrangler.wlf-ai-os.preview.local.toml` e substitua `SUBSTITUIR_PELO_DATABASE_ID` pelo Database ID do D1 já criado. Não copie o ID para o chat, issue, log ou qualquer arquivo versionado. O `.gitignore` já ignora `wrangler.wlf-ai-os.*.local.toml`.
 
-O template local configura exatamente um binding `DB` para `wlf-ai-os-preview`, `workers_dev=true` (protegido por Access conforme confirmação do proprietário), sem rotas/domínio/Queue; nele, flags de execução permanecem desligadas. Atenção: o TOML versionado usado no build de preview é separado: habilita somente a fixture sintética Radar R0 e declara um cron horário. As rotinas R0/R1 continuam pausadas até as duas flags estarem `true` e o Secret Cloudflare `WLF_AI_OS_ROUTINES_KILL_SWITCH` ser explicitamente `false`; ausente ou `true` significa pausa. O secret não deve ser copiado para o repositório.
+O template local configura exatamente um binding `DB` para `wlf-ai-os-preview`, `workers_dev=true` (protegido por Access conforme confirmação do proprietário), sem rotas/domínio/Queue; nele, flags de execução permanecem desligadas. Atenção: o TOML versionado não habilita fixture nem endpoint sintético do Radar; a demonstração foi retirada. Ele declara um cron horário e permite somente ciclos internos determinísticos autorizados. As rotinas permanecem pausadas até as duas flags estarem `true` e o Secret Cloudflare `WLF_AI_OS_ROUTINES_KILL_SWITCH` ser explicitamente `false`; ausente ou `true` significa pausa. O secret não deve ser copiado para o repositório.
 
 Valide localmente sem acessar o Cloudflare remoto nem publicar o Worker (os comandos Wrangler podem baixar a CLI gratuita via npm):
 
@@ -189,7 +189,7 @@ Após a publicação, entrar no painel usando a sessão normal do proprietário 
 
 - [ ] `/api/health`: HTTP esperado, `WLF-ADMIN-WORKER/2026.12.27.1`, estado D1, migrations e auditoria.
 - [ ] `/api/operations`: snapshot autenticado atualizado, sem declarar agentes em execução sem evento real observado.
-- [ ] Radar R0: fixture sintética identificada como demonstração; confirmar que não grava estado nem faz chamadas externas.
+- [ ] Radar: confirmar `GET /radar-status.json` com status completo, fontes e timestamp recente; o Worker privado deve consultar esse endpoint sem cache e sem fallback antigo.
 - [ ] Agentes: comparar quantidade cadastrada com execuções efetivamente observadas; execução real deve permanecer OFF.
 - [ ] Registro D1: leitura/diagnóstico somente; usar dados sintéticos e confirmar auditoria válida; não criar tarefas que acionem consumidores/handlers.
 - [ ] Confirmar que Cloudflare Queue permanece não criada/não conectada e que D1 ledger não é descrito como Queue.
@@ -218,15 +218,15 @@ A rotina horária e o botão manual podem criar propostas deduplicadas somente a
 A migration `0021_wlf_ai_os_goal_evidence_source_enum.sql` reforça a privacidade: a fonte da medição é selecionada em uma lista fechada por tipo de meta (controle financeiro agregado, contratos assinados sem identificação, CRM agregado, agenda de entregas ou apontamento agregado). A API não aceita texto livre para evidência e o próprio D1 rejeita qualquer código fora da enumeração permitida para aquela meta.
 
 
-## Radar Tributário: coletor real, fixture sintética e agente
+## Radar Tributário: coletor real, endpoint público e agente
 
-O painel administrativo, o diagnóstico de saúde e o resumo executivo usam o mesmo objeto `radarSnapshot` de `GET /api/operations`, produzido por `inspectRadarSnapshot()` a partir de `src/data/radar-status.json`. O endpoint de saúde expõe o mesmo snapshot versionado em `runtime.radarSnapshot` e um resumo validado em `diagnostics.radarCollector`.
+O painel administrativo, o diagnóstico de saúde e a visão executiva usam `GET /api/operations` e `GET /api/health`. Em cada requisição autenticada, o Worker consulta `https://wlfsolucoesfiscais.online/radar-status.json` com `cache: no-store` e parâmetro de atualização, sem fallback para JSON embutido no bundle. O endpoint estático é gerado no mesmo build do site a partir de `src/data/radar-status.json`; portanto o painel acompanha a última versão publicada no Pages sem precisar reconstruir o Worker.
 
-A leitura identifica a última coleta integral versionada, as fontes declaradas OK, os itens únicos no índice e a próxima janela prevista. É um snapshot da coleta registrada, não uma sondagem ao vivo das fontes. O agendamento futuro não prova que uma coleta posterior já ocorreu.
+O snapshot informa o horário em que o site foi consultado (`retrievedAt`), a última tentativa e coleta integral, o status completa/parcial/falha, cada fonte, itens lidos, erros e a próxima janela horária. A consulta do endpoint é ao vivo; a coleta das fontes oficiais é horária no minuto 17 UTC e pode sofrer atraso do agendador GitHub. Se o endpoint falhar, o painel mostra indisponível e não usa dados antigos. O cronograma previsto nunca é tratado como prova de execução.
 
 Três estados não devem ser confundidos:
 
-1. **Coletor real somente leitura:** snapshot versionado do coletor e estado das fontes.
+1. **Coletor real somente leitura:** endpoint público do site consultado ao vivo pelo Worker, timestamp de consulta, última coleta efetiva e estado individual das fontes.
 2. **Demonstração sintética R0:** fixture isolada, com dados fictícios, sem coleta, sem persistência e sem efeitos.
 3. **Agente Radar:** o ciclo interno determinístico está autorizado e pode analisar o snapshot real; só é considerado executado quando o ledger D1 registrar hash válido. Coletor e agente são separados; sem efeitos externos.
 
