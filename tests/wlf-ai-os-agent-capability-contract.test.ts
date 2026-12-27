@@ -114,6 +114,7 @@ test('capability documentation distinguishes owner-scoped D1 from agent access a
   assert.match(docs, /nove agentes/);
   assert.match(docs, /D1 `wlf-ai-os-preview` está conectado/);
   assert.match(docs, /agentes não acessam D1 diretamente/);
+  assert.match(docs, /runtime do Worker pode persistir somente metadados agregados dos ciclos no ledger D1/);
   assert.match(docs, /Cloudflare Queue física\/consumer permanece desligada/);
   assert.match(docs, /autorização explícita do proprietário recebida/);
   assert.match(docs, /ciclos internos determinísticos R0\/R1/);
