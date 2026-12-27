@@ -104,10 +104,6 @@ test('admin panel labels owner-confirmed Worker preview separately from Pages pu
   assert.match(html, /Plano de trabalho/);
   assert.match(html, /Registro de tarefas NEURALESE · D1/);
 });
-, 'gm')) ?? [];
-    assert.equal(calls.length, 1, name + ' must be initialized exactly once');
-  }
-});
 
 
 test('administrative console has keyboard skip navigation and visible focus affordances', async () => {
