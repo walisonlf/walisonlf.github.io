@@ -109,6 +109,7 @@ test('system health: distinguishes the versioned real Radar collector snapshot f
   });
   assert.equal(health.integrations.radar.state, 'read_only_snapshot_available');
   assert.equal(health.integrations.radar.source, 'versioned_radar_snapshot');
+  assert.equal(health.checks.find((check) => check.id === 'radar').scope, 'versioned_snapshot');
   assert.equal(health.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(health.radarCollector.readOnly, true);
   assert.equal(health.radarCollector.activeSources, radarSnapshot.activeSources);
