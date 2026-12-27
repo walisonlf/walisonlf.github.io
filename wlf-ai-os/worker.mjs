@@ -273,7 +273,15 @@ export default {
           canApprove: AGENT_REGISTRY.some((agent) => agent.mayApprove),
         },
         externalActionsEnabled: false,
-        diagnostics: inspectSystemHealth({ workerRequestObserved: true }),
+        diagnostics: inspectSystemHealth({
+          workerRequestObserved: true,
+          integrations: {
+            queue: 'not_connected',
+            database: env?.DB ? 'binding_present_not_verified' : 'not_provisioned',
+            radar: 'read_only_not_connected',
+            model: 'not_enabled',
+          },
+        }),
         runtime: {
           database: previewD1,
           internalRoutines: inspectRoutineExecutionConfig(env),
