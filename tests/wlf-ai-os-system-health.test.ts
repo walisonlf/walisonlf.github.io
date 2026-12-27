@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inspectAgentGovernance } from '../wlf-ai-os/agent-diagnostics.mjs';
 import { inspectSystemHealth } from '../wlf-ai-os/system-health.mjs';
+import { inspectRadarSnapshot } from '../wlf-ai-os/radar-snapshot.mjs';
 
 test('system health: separates this authenticated response from declarations and unobserved runtime state', () => {
   const health = inspectSystemHealth();
@@ -96,5 +97,22 @@ test('system health: reports a configured D1 binding as present but not connecte
   assert.equal(health.integrations.database.state, 'binding_present_not_verified');
   assert.equal(health.integrations.database.source, 'runtime_binding_presence');
   assert.equal(health.remoteDatabaseUsed, false);
+  assert.equal(health.executionStarted, false);
+});
+
+
+test('system health: distinguishes the versioned real Radar collector snapshot from agent activation', () => {
+  const radarSnapshot = inspectRadarSnapshot();
+  const health = inspectSystemHealth({
+    integrations: { queue: 'not_connected', database: 'not_provisioned', radar: 'read_only_snapshot_available', model: 'not_enabled' },
+    radarSnapshot,
+  });
+  assert.equal(health.integrations.radar.state, 'read_only_snapshot_available');
+  assert.equal(health.integrations.radar.source, 'versioned_radar_snapshot');
+  assert.equal(health.radarCollector.state, 'read_only_snapshot_available');
+  assert.equal(health.radarCollector.readOnly, true);
+  assert.equal(health.radarCollector.activeSources, radarSnapshot.activeSources);
+  assert.equal(health.radarCollector.successfulSources, radarSnapshot.successfulSources);
+  assert.equal(health.radarCollector.uniqueItemsInIndex, radarSnapshot.uniqueItemsInIndex);
   assert.equal(health.executionStarted, false);
 });
