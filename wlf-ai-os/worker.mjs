@@ -688,6 +688,10 @@ export default {
             id: ADMIN_WORKER_RELEASE,
             versionId: env?.CF_VERSION_METADATA?.id ?? null,
             deploymentTag: env?.CF_VERSION_METADATA?.tag ?? null,
+            commit: typeof env?.CF_VERSION_METADATA?.tag === 'string'
+              && /^[0-9a-f]{40}$/i.test(env.CF_VERSION_METADATA.tag)
+              ? env.CF_VERSION_METADATA.tag : null,
+            deployedAt: env?.CF_VERSION_METADATA?.timestamp ?? null,
             environment: 'preview_expected',
             scope: 'admin_worker_source',
           },
