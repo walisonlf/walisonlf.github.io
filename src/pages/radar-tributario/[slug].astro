@@ -573,11 +573,17 @@ const jsonLd = {
             <Icon name="target" size={18} />
             {nImpacto}. O que isso pode significar para a sua empresa
           </h2>
-          <div class="aviso aviso--neutral" role="note">
-            <p><span class:list={['badge', classeTriagem]}>{triagem.rotulo}</span></p>
-            <p><strong>Problema empresarial relacionado:</strong> {triagem.problema}.</p>
-            <p><strong>Primeiro passo:</strong> {triagem.primeiroPasso}</p>
-            <p class="small muted">
+          <div class="aviso aviso--neutral news-impacto__triagem" role="note">
+            <p class="news-impacto__status">
+              <span class:list={['badge', classeTriagem]}>{triagem.rotulo}</span>
+            </p>
+            <p class="news-impacto__item">
+              <strong>Problema empresarial relacionado:</strong> {triagem.problema}.
+            </p>
+            <p class="news-impacto__item">
+              <strong>Primeiro passo:</strong> {triagem.primeiroPasso}
+            </p>
+            <p class="small muted news-impacto__item">
               {triagem.explicacao} Esta triagem é automática e orienta a ordem de verificação; não determina, sozinha, a aplicabilidade da regra à sua empresa.
             </p>
           </div>
@@ -933,6 +939,44 @@ const jsonLd = {
     background: var(--ice-50, #f7f9fc);
     border-radius: 0 var(--radius-md) var(--radius-md) 0;
     padding: 1.25rem 1.4rem;
+  }
+
+  /* A triagem tem quatro blocos independentes; não herda o flex horizontal genérico de .aviso. */
+  .news-impacto__triagem {
+    display: grid;
+    grid-template-columns: max-content repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.85rem 1.1rem;
+  }
+
+  .news-impacto__triagem > p {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .news-impacto__status {
+    align-self: start;
+  }
+
+  .news-impacto__status .badge {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  @media (max-width: 760px) {
+    .news-impacto__triagem {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    .news-impacto__triagem > p {
+      width: 100%;
+    }
   }
 
   .news-autoria {
