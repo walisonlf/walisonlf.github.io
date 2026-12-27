@@ -25,7 +25,7 @@ test('preview runbook distinguishes local validation from remote deployment evid
   assert.match(runbook, /npm run wlf-ai-os:preview:preflight/);
   assert.match(runbook, /static_checks_passed_remote_state_unverified/);
   assert.match(runbook, /\*\*não\*\* comprova o SHA atualmente publicado no Worker preview/);
-  assert.match(runbook, /não substitui smoke visual autenticado posterior/);
+  assert.match(runbook, /não substitui leitura autenticada do ledger nem inspeção do Secret de kill switch/);
   assert.match(runbook, /22 migrations/);
   assert.match(runbook, /21\/21/);
   assert.match(runbook, /Access somente para sua identidade inclusive previews/);
