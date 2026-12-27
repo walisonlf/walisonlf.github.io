@@ -40,6 +40,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 concurrency:
   group: radar
@@ -133,6 +134,12 @@ jobs:
           git -c http.extraheader="AUTHORIZATION: basic $auth" push origin HEAD:main
           echo "Telemetria do Radar registrada na main; nenhum conteúdo editorial foi publicado."
 
+      - name: Publicar Pages após telemetria sem notícias
+        if: inputs.dry_run != true && steps.commit.outputs.news_changed != 'true' && steps.commit.outputs.telemetry_changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
+
       - name: Validar integralmente o site antes de propor PR
         if: steps.commit.outputs.news_changed == 'true'
         run: npm run verify
@@ -202,6 +209,12 @@ jobs:
             exit 1
           fi
           echo "PR #$PR_NUMBER mesclado. O deploy do GitHub Pages publica a atualização."
+
+      - name: Publicar Pages após PR editorial aprovado
+        if: success() && steps.commit.outputs.news_changed == 'true' && steps.trava.outputs.aprovado == 'true' && steps.abrir_pr.outcome == 'success' && steps.abrir_pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy.yml --ref main
 
       - name: Registrar PR do Radar aguardando revisão humana
         if: steps.commit.outputs.news_changed == 'true' && steps.abrir_pr.outcome == 'success' && steps.trava.outputs.aprovado != 'true'
