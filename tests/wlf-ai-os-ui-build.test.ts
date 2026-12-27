@@ -103,7 +103,7 @@ test('admin panel labels owner-confirmed Worker preview separately from Pages pu
   assert.match(js, /live_public_site_status_fetch/);
   assert.match(js, /collectionFreshness === 'fresh'/);
   assert.match(js, /clock_skew/);
-  assert.match(js, /coleta falhada/);
+  assert.match(js, /coleta do Radar falhou/);
   assert.match(js, /healthRefreshing/);
   assert.match(js, /visibilityState === 'visible'/);
   assert.match(html, /TASK \[acao-permitida-no-catalogo\]/);
