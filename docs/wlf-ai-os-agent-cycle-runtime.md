@@ -11,7 +11,7 @@ O cron horário do Worker administrativo Preview chama o executor somente quando
 - o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` existe e vale exatamente `false`;
 - o binding D1 `DB` está disponível.
 
-O kill switch ausente ou igual a `true` interrompe o ciclo antes de qualquer escrita. Concorrência é limitada a um ciclo por invocação; a chave única agente/hora impede duplicidade entre invocações concorrentes. Cada registro contém somente metadados agregados, resumo limitado e hash; triggers impedem UPDATE/DELETE.
+O contrato separa explicitamente internalCycleMode=enabled_by_explicit_owner_authorization de mode=disabled_until_explicit_owner_authorization para tarefas de negócio. O primeiro autoriza somente leituras allowlisted do ciclo determinístico; o segundo continua bloqueando todos os handlers de tarefa. O kill switch ausente ou igual a `true` interrompe o ciclo antes de qualquer escrita. Concorrência é limitada a um ciclo por invocação; a chave única agente/hora impede duplicidade entre invocações concorrentes. Cada registro contém somente metadados agregados, resumo limitado e hash; triggers impedem UPDATE/DELETE.
 
 ## Dispatch e evidência
 
@@ -33,7 +33,8 @@ O kill switch ausente ou igual a `true` interrompe o ciclo antes de qualquer esc
 
 - `GET /api/agents`: catálogo, último ciclo de cada agente e configuração do executor.
 - `GET /api/agent-cycles`: ledger imutável de ciclos.
-- `GET /api/health`: estado do ledger, configuração efetiva, observação de ciclos e último ciclo do Radar, sem declarar execução quando D1 ou kill switch impedirem o ciclo.
+- `GET /api/health`: probe D1 real (`connected_audited`), integridade da auditoria, configuração efetiva, estado e contagem do ledger de ciclos e último ciclo do Radar. O endpoint não inicia ciclos.
+- `GET /api/operations`: distingue `queue.d1` (task store lógico D1) de `queue.cloudflarePhysical` (Cloudflare Queue física), além de mostrar persistência e estado do Radar/learning.
 - `GET /api/operations`: inclui ledger, estado por agente e execução do Radar separada do snapshot do coletor.
 
 Todas as rotas continuam atrás de Cloudflare Access e `resolveOwnerPrincipal`.
@@ -51,3 +52,10 @@ A migration aditiva `0022_wlf_ai_os_agent_cycle_ledger.sql` cria `wlf_ai_agent_c
 - Metas e aprendizado continuam com evidência real e aprovação humana; este executor apenas lê o snapshot de metas.
 - O snapshot Radar é a fotografia versionada mais recente, não uma nova coleta HTTP. O agente Radar analisa a fotografia e persiste o ciclo separadamente.
 - O runtime não afirma cron ativo até que um ciclo seja observado no ledger D1.
+
+
+## Evidência e semântica do estado
+
+O ledger é validado recalculando SHA-256 de cada resumo persistido; formato do hash sem correspondência com o conteúdo não é aceito. `GET /api/agents` e o painel exibem último ciclo, timestamp e estado individual. `WAITING_FOR_EVIDENCE` significa que o handler executou sua verificação e não encontrou insumo de negócio aprovado; não significa falha nem resultado comercial. `COMPLETED` representa somente a verificação interna descrita no resumo.
+
+A configuração versionada habilita o cron e os ciclos, mas o Secret Cloudflare `WLF_AI_OS_ROUTINES_KILL_SWITCH` é independente e fail-closed. Não declarar ciclo remoto ativo até existir registro válido no ledger D1.
