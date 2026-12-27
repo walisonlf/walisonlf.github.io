@@ -59,7 +59,7 @@ test('administrative UI contains no synthetic demo controls, fixtures or styling
     readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8'),
   ]);
   for (const source of [html, css, js]) {
-    assert.doesNotMatch(source, /demo-run|demo-panel|WLF-DEMO-RADAR|\/api\/demo\/radar|setupSyntheticDemo/);
+    assert.doesNotMatch(source, /demo-run|demo-panel|demo-controls|demo-status|demo-badge|WLF-DEMO-RADAR|\/api\/demo\/radar|setupSyntheticDemo/);
   }
 });
 
