@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { montarBaseAssistente } from '../../src/lib/assistente-base.ts';
-import { buscarNaBase } from '../../src/lib/assistente-fiscal.ts';
+import { montarBaseAssistente } from '../src/lib/assistente-base.ts';
+import { buscarNaBase } from '../src/lib/assistente-fiscal.ts';
 
 /**
  * Golden set de avaliação baseado em perguntas fiscais reais e documentos
@@ -68,7 +68,6 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
   let fontesVerificaveis = 0;
   let grafoTotal = 0;
   let grafoComTermoDaPergunta = 0;
-  let fontesOficiaisAusentes = 0;
 
   for (const caso of CASOS_POSITIVOS) {
     const resultado = buscarNaBase(caso.pergunta, base, { limite: 3 });
