@@ -66,9 +66,9 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
   add('all_kill_switches_off', OFF_FLAGS.every((flag) => tomlValue(source, flag) === 'false'),
     'MCP, nonce, handlers sensíveis, executor e rotinas desligados.');
   add('no_queue_binding', !/^\s*\[\[queues\.(?:producers|consumers)\]\]/m.test(source), 'Nenhuma Cloudflare Queue criada ou vinculada.');
-  add('no_other_remote_bindings', !/^\\s*\\[(?:\\[(?:r2_buckets|kv_namespaces|services|durable_objects\\.bindings)\\])\\]/m.test(source),
+  add('no_other_remote_bindings', !['[[r2_buckets]]','[[kv_namespaces]]','[[services]]','[[durable_objects.bindings]]'].some((binding) => source.includes(binding)),
     'Nenhum binding remoto adicional além do D1 preview.');
-  add('workers_ai_disabled_by_default', /^\\[ai\\]\\s*$/m.test(source) && /^binding\\s*=\\s*\"AI\"\\s*$/m.test(source) && tomlValue(source, 'WLF_AI_OS_MODEL_PROVIDER_ENABLED') === 'false' && tomlValue(source, 'WLF_AI_OS_MODEL_KILL_SWITCH') === 'ON' && tomlValue(source, 'WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED') === 'false', 'Binding nativo presente no Preview, inferência bloqueada e plano Free não presumido.');
+  add('workers_ai_disabled_by_default', source.includes('[ai]') && source.includes('binding = "AI"') && tomlValue(source, 'WLF_AI_OS_MODEL_PROVIDER_ENABLED') === 'false' && tomlValue(source, 'WLF_AI_OS_MODEL_KILL_SWITCH') === 'ON' && tomlValue(source, 'WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED') === 'false', 'Binding nativo presente no Preview, inferência bloqueada e plano Free não presumido.');
   add('migrations_0001_0023', migrationFiles.length === EXPECTED_MIGRATIONS.length
     && EXPECTED_MIGRATIONS.every((name, index) => migrationFiles[index] === name)
     && migrationSet.size === EXPECTED_MIGRATIONS.length,
