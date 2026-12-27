@@ -120,6 +120,8 @@ testCase('health endpoint distinguishes the versioned read-only Radar collector 
   assert.ok(body.runtime.radarSnapshot && Array.isArray(body.runtime.radarSnapshot.sources));
   assert.equal(body.runtime.radarSnapshot.source, 'src/data/radar-status.json');
   assert.equal(body.runtime.radarSnapshot.freshness, 'last_committed_collection_not_live_probe');
+  assert.equal(body.runtime.radarAgent.activated, false);
+  assert.equal(body.diagnostics.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(body.runtime.approvalBoundary.protocol, 'WLF-OWNER-APPROVAL/1');
   assert.equal(body.runtime.approvalBoundary.state, 'prepared_not_routed');
   assert.equal(body.runtime.approvalBoundary.nonceIssueEnabled, false);
