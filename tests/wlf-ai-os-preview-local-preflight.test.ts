@@ -23,11 +23,12 @@ test('template uses a placeholder and cannot be treated as deployable config', (
   assert.match(template,/SUBSTITUIR_PELO_DATABASE_ID/);
   assert.equal(validate(template,files).status,'blocked');
 });
-test('valid owner-local config passes without printing the Database ID', () => {
+test('valid owner-local config passes without printing the Database ID or demo flags', () => {
   const report = validate(configured,files);
   assert.equal(report.status,'local_preview_config_validated_remote_state_unverified');
   assert.equal(report.databaseIdDisplayed,false);
   assert.equal(JSON.stringify(report).includes('123e4567'),false);
+  assert.equal(report.checks.find((item: any) => item.id === 'no_synthetic_demo_flag')?.passed, true);
 });
 test('wrong worker, production route and extra database binding fail closed', () => {
   for (const invalid of [
