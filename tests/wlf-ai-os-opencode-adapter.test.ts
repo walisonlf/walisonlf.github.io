@@ -58,6 +58,8 @@ test('main branch and invalid prompts are rejected before SDK initialization', a
     providerConfigured: true, workspaceDirectory: '/tmp/wlf-main' });
   assert.equal((await a.executeIsolatedTask({ prompt: 'x', branchName: 'main' })).reason, 'isolated_branch_name_required');
   assert.equal((await a.executeIsolatedTask({ prompt: ' ', branchName: 'feature/x' })).reason, 'invalid_prompt');
+  assert.equal((await a.executeIsolatedTask({ prompt: 'x', branchName: 'feature/../../main' })).reason,
+    'isolated_branch_name_required');
   assert.equal(opened, 0);
 });
 
@@ -71,4 +73,20 @@ test('missing SDK or provider blocks task without opening a host', async () => {
   assert.equal((await noProvider.executeIsolatedTask({ prompt: 'x', branchName: 'feature/x' })).reason,
     'model_provider_not_configured');
   assert.equal(opened, 0);
+});
+
+test('adapter does not report execution when SDK prompt has no result', async () => {
+  let closed = false;
+  const host = {
+    sessions: { async create() { return { id: 'session', projectID: 'project' }; }, async prompt() { return null; } },
+    worktree: { async create() { return { directory: '/tmp/worktree' }; } },
+    async close() { closed = true; },
+  };
+  const adapter = createOpenCodeAdapter({ enabled: true, sdkFactory: async () => host,
+    providerConfigured: true, workspaceDirectory: '/tmp/main' });
+  const result = await adapter.executeIsolatedTask({ prompt: 'Run a test', branchName: 'feature/no-result' });
+  assert.equal(result.executed, false);
+  assert.equal(result.executionState, 'failed');
+  assert.equal(result.reason, 'opencode_sdk_execution_failed');
+  assert.equal(closed, true);
 });

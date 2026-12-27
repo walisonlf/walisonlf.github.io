@@ -1601,7 +1601,7 @@ loadSession();
 loadHealth();
 loadOpenCodeStatus();
 window.setInterval(() => { if (document.visibilityState === 'visible') { loadHealth(); loadOpenCodeStatus(); } }, 60_000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadHealth(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { loadHealth(); loadOpenCodeStatus(); } });
 loadAgents();
 loadGoals();
 loadLearningGovernance();

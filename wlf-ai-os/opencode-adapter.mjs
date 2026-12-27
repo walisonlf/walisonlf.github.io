@@ -6,6 +6,12 @@ export const OPENCODE_ADAPTER_PROTOCOL = 'WLF-OPENCODE-ADAPTER/1';
 const MAX_PROMPT_LENGTH = 4000;
 const SAFE_BRANCH = /^[a-z0-9][a-z0-9._/-]{0,79}$/;
 
+function isSafeBranchName(value) {
+  return typeof value === 'string' && SAFE_BRANCH.test(value)
+    && !value.includes('..') && !value.includes('//') && !value.endsWith('/')
+    && !value.split('/').some((part) => part === '.' || part === '..');
+}
+
 function describe(options) {
   if (typeof options.sdkFactory !== 'function') return { state: 'unavailable', reason: 'sdk_runtime_not_installed' };
   if (options.enabled !== true) return { state: 'disabled', reason: 'disabled_by_policy' };
@@ -45,8 +51,7 @@ export function createOpenCodeAdapter(options = {}) {
       return Object.freeze({ protocol: OPENCODE_ADAPTER_PROTOCOL, executed: false,
         executionState: 'rejected', reason: 'invalid_prompt', externalEffects: false });
     }
-    if (typeof branchName !== 'string' || !SAFE_BRANCH.test(branchName)
-      || branchName === 'main' || branchName.startsWith('main/')) {
+    if (!isSafeBranchName(branchName) || branchName === 'main' || branchName.startsWith('main/')) {
       return Object.freeze({ protocol: OPENCODE_ADAPTER_PROTOCOL, executed: false,
         executionState: 'rejected', reason: 'isolated_branch_name_required', externalEffects: false });
     }
@@ -64,6 +69,7 @@ export function createOpenCodeAdapter(options = {}) {
       });
       if (!session?.id) throw new Error('opencode_session_id_missing');
       const result = await host.sessions.prompt({ sessionID: session.id, text: prompt });
+      if (result === null || result === undefined) throw new Error('opencode_prompt_result_missing');
       return Object.freeze({ protocol: OPENCODE_ADAPTER_PROTOCOL, executed: true,
         executionState: 'executed', reason: null, sessionID: session.id, branchName,
         worktreeDirectory: worktree.directory, result, externalEffects: false });
