@@ -1,5 +1,6 @@
 const common = {
-  mode: 'disabled_until_explicit_owner_authorization',
+  mode: 'enabled_by_explicit_owner_authorization',
+  activationScope: 'deterministic_internal_cycles_only',
   mayApprove: false,
   mayDelegate: false,
   mayCreateCredentials: false,
@@ -130,7 +131,7 @@ export const GLOBAL_CAPABILITY_DEFAULTS = Object.freeze({
   unknownResource: 'DENY',
   missingContract: 'DENY',
   malformedContract: 'DENY',
-  agentActivationAllowed: false,
+  agentActivationAllowed: true,
   externalActionsAllowed: false,
   d1RemoteAllowed: false,
   queueAllowed: false,
@@ -140,8 +141,8 @@ export const GLOBAL_CAPABILITY_DEFAULTS = Object.freeze({
 });
 
 /**
- * Evaluates an explicit allowlist match. All contracts currently remain disabled,
- * so this function denies every request until a separately reviewed activation change.
+ * Evaluates an explicit allowlist match within the owner-authorized deterministic
+ * internal-cycle scope. External effects, remote D1 access and physical queues stay denied.
  * @param {{agentId?: string, tool?: string, resource?: string, operation?: string}} [request]
  * @returns {{allowed: boolean, reason: string}}
  */
@@ -166,7 +167,9 @@ export function authorizeAgentCapability({ agentId, tool, resource, operation = 
     || contract.mayUseSecrets || contract.mayCreateCredentials) {
     return Object.freeze({ allowed: false, reason: 'unsafe_contract_state' });
   }
-  if (contract.mode !== 'enabled_by_explicit_owner_authorization') {
+  if (GLOBAL_CAPABILITY_DEFAULTS.agentActivationAllowed !== true
+    || contract.mode !== 'enabled_by_explicit_owner_authorization'
+    || contract.activationScope !== 'deterministic_internal_cycles_only') {
     return Object.freeze({ allowed: false, reason: 'unknown_or_disabled_agent' });
   }
   return Object.freeze({ allowed: true, reason: 'explicit_contract_allowlist_match' });
