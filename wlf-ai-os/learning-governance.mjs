@@ -153,25 +153,24 @@ export function createLearningProposal(input, { now = new Date().toISOString() }
   });
 }
 
-/** A positive owner decision only authorizes a separate reviewed PR; never applies it. */
-export function reviewLearningProposal(proposal, { actor, ownerVerified, explicitApproval, decision } = {}) {
+/**
+ * Acceptance cannot be asserted by a caller-supplied boolean or agent identity.
+ * The only approval record is an explicit owner review on a separate GitHub PR.
+ * Rejection is safe to record locally because it can only keep behavior disabled.
+ */
+export function reviewLearningProposal(proposal, { decision } = {}) {
   if (!isRecord(proposal) || proposal.synthetic !== true || proposal.autoApplied !== false
     || proposal.runtimeChanged !== false || proposal.state !== 'pending_owner_review') {
     throw new Error('learning_proposal_not_reviewable');
   }
-  if (actor !== 'owner' || ownerVerified !== true || explicitApproval !== true) {
-    throw new Error('explicit_owner_approval_required');
-  }
-  if (decision !== 'accept' && decision !== 'reject') throw new TypeError('invalid_learning_decision');
-  if (decision === 'accept' && proposal.evalsPassed !== true) throw new Error('learning_evals_must_pass');
+  if (decision === 'accept') throw new Error('owner_approval_requires_separate_authenticated_pr');
+  if (decision !== 'reject') throw new TypeError('invalid_learning_decision');
   return Object.freeze({
     ...proposal,
-    state: decision === 'accept' ? 'approved_for_separate_pr' : 'rejected_by_owner',
-    reviewedBy: 'owner',
-    reviewedAt: new Date().toISOString(),
+    state: 'rejected_by_policy_review',
     autoApplied: false,
     runtimeChanged: false,
-    nextStep: decision === 'accept' ? 'separate_reviewed_pr_required' : 'no_change',
+    nextStep: 'no_change',
   });
 }
 
