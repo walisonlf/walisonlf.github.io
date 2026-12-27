@@ -613,7 +613,7 @@ export default {
             model: 'not_enabled',
           },
           radarSnapshot, databaseSnapshot: previewD1, agentCycleLedger,
-          routineLedger, agentCycleConfig: inspectAgentCycleConfig(env),
+          routineLedger, routineConfig: inspectRoutineExecutionConfig(env), agentCycleConfig: inspectAgentCycleConfig(env),
         }),
         runtime: {
           release: { id: ADMIN_WORKER_RELEASE, environment: 'preview_expected', scope: 'admin_worker_source' },
