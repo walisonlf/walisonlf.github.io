@@ -177,8 +177,6 @@ async function loadHealth() {
       );
     }
 
-    const radarAgent = runtime?.radarAgent;
-
     const actionsKnown = health.externalActions.source === 'declared_configuration'
       && ['disabled', 'enabled_review_required'].includes(health.externalActions.state);
     setHealthValue(
