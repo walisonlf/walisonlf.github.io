@@ -64,7 +64,7 @@ test('requires explicit authorization, enablement, allowlisting, verified free t
     assert.deepEqual(createRouter({ policy: policy(), providers: [provider], budgetStore: testBudgetStore }).select(request(), ['text-generation']), []);
   }
   assert.deepEqual(createRouter({ policy: policy({ authorizedProviderIds: ['provider-b'] }), providers: [fixture('provider-a', 'model-a')], budgetStore: testBudgetStore }).select(request(), ['text-generation']), []);
-  assert.deepEqual(createRouter({ policy: policy({ maxDailyTokens: 100 }), providers: [fixture('provider-a', 'model-a')] }).select(request(), ['text-generation']), []);
+  assert.deepEqual(createRouter({ policy: policy({ maxDailyTokens: 100 }), providers: [fixture('provider-a', 'model-a')], budgetStore: testBudgetStore }).select(request(), ['text-generation']), []);
 });
 
 test('falls back to the next authorized zero-cost provider after a sanitized failure', async () => {
