@@ -60,8 +60,13 @@ async function main() {
     ),
     result(
       'no_remote_bindings_or_credentials',
-      !/\[\[d1_databases\]\]|\[ai\]|\baccount_id\s*=|\b(?:WLF_OWNER_EMAIL|WLF_AI_OS_MCP_ALLOWED_HOSTS)\s*=/.test(config),
-      'Sem D1, binding de IA, account id ou secrets no TOML.',
+      !config.includes('[[d1_databases]]') && !config.includes('account_id =') && !config.includes('WLF_OWNER_EMAIL =') && !config.includes('WLF_AI_OS_MCP_ALLOWED_HOSTS ='),
+      'Sem D1, account ID ou credenciais versionadas no TOML.',
+    ),
+    result(
+      'workers_ai_binding_off',
+      config.includes('[ai]') && config.includes('binding = "AI"') && config.includes('WLF_AI_OS_MODEL_PROVIDER_ENABLED = "false"') && config.includes('WLF_AI_OS_MODEL_ROUTER_ENABLED = "false"') && config.includes('WLF_AI_OS_WORKERS_AI_PROVIDER_AUTHORIZED = "false"') && config.includes('WLF_AI_OS_MODEL_KILL_SWITCH = "ON"') && config.includes('WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED = "false"'),
+      'Binding nativo presente; provedor desligado, kill switch ligado e plano Free não presumido.',
     ),
     result(
       'owner_authentication_before_routing',

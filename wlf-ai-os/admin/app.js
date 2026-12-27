@@ -180,6 +180,53 @@ async function loadHealth() {
       );
     }
 
+    const modelProvider = runtime?.modelProvider;
+    const modelStateLabels = {
+      disabled: 'Desativado · flag OFF',
+      router_disabled: 'Bloqueado · Model Router OFF',
+      provider_not_authorized: 'Bloqueado · provedor não autorizado',
+      kill_switch_on: 'Bloqueado · kill switch ON',
+      free_plan_unconfirmed: 'Bloqueado · plano Free não confirmado',
+      binding_missing: 'Binding AI ausente',
+      budget_store_unavailable: 'Orçamento D1 indisponível',
+      ready: 'Pronto · aguardando diagnóstico',
+    };
+    const modelProviderKnown = modelProvider && Object.hasOwn(modelStateLabels, modelProvider.state)
+      && modelProvider.externalFallback === false && modelProvider.paidSpendUsd === 0;
+    setHealthValue('health-model',
+      modelProviderKnown ? modelStateLabels[modelProvider.state] : 'Estado do provedor não verificado',
+      modelProviderKnown ? (modelProvider.state === 'ready' ? 'safe' : 'neutral') : 'unknown');
+
+    const agentEvidence = runtime?.agentEvidence;
+    const reasoning = agentEvidence?.modelReasoning;
+    const reasoningKnown = reasoning && ['real_inference_observed', 'not_observed', 'not_verified'].includes(reasoning.state);
+    const reasoningText = reasoningKnown && reasoning.state === 'real_inference_observed'
+      ? String(reasoning.successfulCalls) + ' inferência(s) real(is) · último agente: ' + String(reasoning.lastAgentId || 'não informado')
+        + (Number.isSafeInteger(reasoning.lastSuccessAt) ? ' · ' + new Date(reasoning.lastSuccessAt).toLocaleString('pt-BR') : '')
+      : reasoningKnown && reasoning.state === 'not_observed' ? 'Nenhuma inferência real persistida'
+        : 'Não verificado';
+    setHealthValue('health-model-reasoning', reasoningText,
+      reasoningKnown && reasoning.state === 'real_inference_observed' ? 'safe' : reasoningKnown && reasoning.state === 'not_observed' ? 'neutral' : 'unknown');
+
+    const tools = agentEvidence?.tools;
+    setHealthValue('health-tools',
+      tools?.state === 'not_supported_by_model_protocol' ? 'Não suportado pelo contrato WLF-MODEL/1.0' : 'Não verificado',
+      tools?.state === 'not_supported_by_model_protocol' ? 'neutral' : 'unknown');
+
+    const businessTasks = agentEvidence?.businessTasks;
+    const taskEvidenceKnown = businessTasks && (businessTasks.state === 'not_verified' && businessTasks.source === 'd1_read_only_task_ledger'
+      || ['observed', 'none_observed'].includes(businessTasks.state) && businessTasks.source === 'validated_d1_execution_audit');
+    setHealthValue('health-business-tasks',
+      taskEvidenceKnown && businessTasks.state === 'observed'
+        ? String(businessTasks.executionObservedCount) + ' execução(ões) auditada(s) · ' + String(businessTasks.taskCount) + ' tarefa(s) no D1'
+        : taskEvidenceKnown && businessTasks.state === 'none_observed'
+          ? '0 execuções observadas · ledger D1 validado'
+          : 'Não verificadas · ledger D1 indisponível',
+      taskEvidenceKnown && businessTasks.state === 'observed' ? 'safe' : taskEvidenceKnown && businessTasks.state === 'none_observed' ? 'neutral' : 'unknown');
+
+    const diagnosticButton = document.querySelector('#model-diagnostic-run');
+    if (diagnosticButton) diagnosticButton.disabled = modelProvider?.state !== 'ready';
+
     const actionsKnown = health.externalActions.source === 'declared_configuration'
       && ['disabled', 'enabled_review_required'].includes(health.externalActions.state);
     setHealthValue(
@@ -1459,6 +1506,43 @@ function setupLearningProposalGeneration() {
   });
 }
 
+function setupModelDiagnostic() {
+  const button = document.querySelector('#model-diagnostic-run');
+  const agent = document.querySelector('#model-diagnostic-agent');
+  const status = document.querySelector('#model-diagnostic-status');
+  const output = document.querySelector('#model-diagnostic-output');
+  if (!button || !agent || !status || !output) return;
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    status.textContent = 'Executando diagnóstico sintético com o modelo real…';
+    output.hidden = true;
+    output.textContent = '';
+    try {
+      const response = await fetch('/api/model/diagnostic', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ agentId: agent.value }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.state !== 'real_inference_observed' || result.toolsInvoked !== false
+        || result.businessTaskExecuted !== false || result.persistedPromptOrResponse !== false) {
+        throw new Error(result.providerState || result.databaseState || result.error || 'inference_not_verified');
+      }
+      status.textContent = 'Inferência real confirmada · ' + result.providerId + ' / ' + result.modelId
+        + ' · agente ' + result.agentId + ' · nenhuma ferramenta ou tarefa executada.';
+      output.textContent = result.content;
+      output.hidden = false;
+      await loadHealth();
+    } catch (error) {
+      status.textContent = 'Inferência não confirmada: ' + String(error.message || 'erro indisponível')
+        + '. Nenhuma ferramenta ou tarefa de negócio foi iniciada.';
+    } finally {
+      button.disabled = document.querySelector('#health-model')?.textContent !== 'Pronto · aguardando diagnóstico';
+      await loadHealth();
+    }
+  });
+}
+
 function setupHealthRefresh(){
   const button=document.querySelector('#health-refresh');
   if(!button)return;
@@ -1474,6 +1558,7 @@ function setupHealthRefresh(){
 setupGoalMeasurement();
 setupLearningProposalGeneration();
 setupHealthRefresh();
+setupModelDiagnostic();
 
 setupSalesQualification();
 setupGrowthCalculator();

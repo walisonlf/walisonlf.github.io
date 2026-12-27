@@ -11,7 +11,7 @@ const SAFE_PROVIDER_ERROR_CODES = new Set([
 ]);
 
 const PROVIDER_ID = /^[a-z0-9][a-z0-9._-]{0,79}$/;
-const MODEL_ID = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/;
+const MODEL_ID = /^@?[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$/;
 const REQUEST_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,119}$/;
 
 export const MODEL_PROVIDER_PROTOCOL = 'WLF-MODEL/1.0';

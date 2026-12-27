@@ -16,6 +16,10 @@ import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewR
 import { inspectAgentCycleLedger, inspectAgentCycleConfig, inspectRadarAgentCycleState, runPreviewAgentCycles } from './agent-cycle-runtime.mjs';
 import { inspectAgentMemory } from './agent-memory.mjs';
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
+import { createCloudflareWorkersAiAdapter, inspectCloudflareWorkersAiConfiguration } from './cloudflare-workers-ai-adapter.mjs';
+import { createCloudflareAiBudgetStore, recordCloudflareAiSuccess, inspectCloudflareAiUsage } from './d1-model-usage.mjs';
+import { normalizeModelProviderRequest } from './model-provider-contract.mjs';
+import { createModelRouter } from './model-router.mjs';
 import { fetchRadarSnapshot } from './radar-snapshot.mjs';
 import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
 
@@ -23,6 +27,7 @@ const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.3';
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
 const MAX_GOVERNANCE_BODY_BYTES = 8_192;
+const MAX_MODEL_DIAGNOSTIC_BODY_BYTES = 256;
 const TASK_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const SECURITY_HEADERS = Object.freeze({
@@ -164,6 +169,126 @@ async function readGovernanceJson(request) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, status: 400, error: 'invalid_json_object' };
     return { ok: true, value };
   } catch { return { ok: false, status: 400, error: 'invalid_json' }; }
+}
+
+const MODEL_DIAGNOSTIC_AGENT_IDS = Object.freeze(['central', 'fiscal', 'radar', 'sales', 'service', 'marketing', 'product', 'finance', 'audit']);
+
+async function handleModelDiagnostic(request, url, env) {
+  if (!sameOriginMutation(request, url)) return jsonResponse({ error: 'same_origin_required' }, 403);
+  const body = await readLimitedTextBody(request, MAX_MODEL_DIAGNOSTIC_BODY_BYTES);
+  if (!body.ok) return jsonResponse({ error: body.error }, body.status);
+  let input;
+  try { input = JSON.parse(body.text); } catch { return jsonResponse({ error: 'invalid_json' }, 400); }
+  if (!input || typeof input !== 'object' || Array.isArray(input)
+    || Object.keys(input).length !== 1 || !MODEL_DIAGNOSTIC_AGENT_IDS.includes(input.agentId)) {
+    return jsonResponse({ error: 'agent_id_only_required' }, 400);
+  }
+
+  const initialConfiguration = inspectCloudflareWorkersAiConfiguration({
+    ai: env?.AI,
+    enabled: env?.WLF_AI_OS_MODEL_PROVIDER_ENABLED === 'true',
+    routerEnabled: env?.WLF_AI_OS_MODEL_ROUTER_ENABLED === 'true',
+    providerAuthorized: env?.WLF_AI_OS_WORKERS_AI_PROVIDER_AUTHORIZED === 'true',
+    killSwitch: env?.WLF_AI_OS_MODEL_KILL_SWITCH === 'false' ? 'OFF' : 'ON',
+    freePlanConfirmed: env?.WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED === 'true',
+    budgetStoreAvailable: true,
+  });
+  if (initialConfiguration.state !== 'ready') {
+    return jsonResponse({ error: 'model_provider_not_ready', providerState: initialConfiguration.state }, 503);
+  }
+
+  const database = await inspectPreviewD1(env?.DB);
+  if (database.state !== 'connected_audited') {
+    return jsonResponse({ error: 'audited_preview_d1_required', databaseState: database.state }, 503);
+  }
+  const configuration = inspectCloudflareWorkersAiConfiguration({
+    ai: env?.AI, enabled: true, routerEnabled: true, providerAuthorized: true,
+    killSwitch: 'OFF', freePlanConfirmed: true, budgetStoreAvailable: true,
+  });
+  if (configuration.state !== 'ready') {
+    return jsonResponse({ error: 'model_provider_not_ready', providerState: configuration.state }, 503);
+  }
+
+  const agentId = input.agentId;
+  const messages = [
+    { role: 'system', content: 'Você é o agente ' + agentId + ' do WLF AI OS. Esta é uma verificação didática sintética, sem dados fiscais, pessoais, empresariais ou de clientes. Não afirme que executou ações ou usou ferramentas.' },
+    { role: 'user', content: 'Em português, explique brevemente a diferença entre evidência observada, hipótese e execução efetiva. Não invente fatos.' },
+  ];
+  const modelRequest = normalizeModelProviderRequest({
+    protocol: 'WLF-MODEL/1.0',
+    requestId: 'diagnostic.' + crypto.randomUUID(),
+    messages,
+    parameters: { maxOutputTokens: 256, temperature: 0.2, responseFormat: 'text' },
+  });
+  const adapter = createCloudflareWorkersAiAdapter({
+    ai: env.AI,
+    agentId,
+    enabled: true,
+    routerEnabled: true,
+    providerAuthorized: true,
+    killSwitch: 'OFF',
+    freePlanConfirmed: true,
+    recordSuccess: (metadata) => recordCloudflareAiSuccess(env.DB, { ...metadata, agentId }),
+  });
+  const modelRouter = createModelRouter({
+    policy: {
+      enabled: true,
+      authorizedProviderIds: [adapter.providerId],
+      minQualityScore: 70,
+      minReliabilityScore: 90,
+      maxInputTokens: 8_192,
+      maxOutputTokens: 256,
+      maxDailyTokens: 10_000,
+    },
+    providers: [{
+      providerId: adapter.providerId,
+      modelId: adapter.modelId,
+      adapter,
+      authorized: true,
+      enabled: true,
+      freeTierVerified: true,
+      costMicrosPer1kTokens: 0,
+      remainingDailyTokens: 10_000,
+      maxInputTokens: 8_192,
+      maxOutputTokens: 256,
+      qualityScore: 85,
+      reliabilityScore: 95,
+      capabilities: ['text', 'reasoning'],
+    }],
+    budgetStore: createCloudflareAiBudgetStore(env.DB),
+  });
+  try {
+    const routed = await modelRouter.route(modelRequest, {
+      signal: AbortSignal.timeout(15_000),
+      requiredCapabilities: ['text', 'reasoning'],
+    });
+    if (routed.status !== 'completed' || !routed.response) {
+      return jsonResponse({
+        error: 'model_inference_failed',
+        state: 'not_observed',
+        routerReason: routed.reason || 'provider_not_completed',
+        toolsInvoked: false,
+        businessTaskExecuted: false,
+      }, 503);
+    }
+    const result = routed.response;
+    return jsonResponse({
+      protocol: 'WLF-MODEL-DIAGNOSTIC/1',
+      state: 'real_inference_observed',
+      agentId,
+      providerId: result.providerId,
+      modelId: result.modelId,
+      completedAt: new Date().toISOString(),
+      usage: result.usage,
+      content: result.content,
+      routerProtocol: 'WLF-ROUTER/1.0',
+      toolsInvoked: false,
+      businessTaskExecuted: false,
+      persistedPromptOrResponse: false,
+    });
+  } catch {
+    return jsonResponse({ error: 'model_inference_failed', state: 'not_observed', toolsInvoked: false, businessTaskExecuted: false }, 503);
+  }
 }
 
 function deriveOwnerGoalProgress(goal, measurement) {
@@ -325,13 +450,17 @@ export default {
     const learningDecisionMatch = url.pathname.match(/^\/api\/learning\/proposals\/(proposal\.[a-f0-9]{40})\/decision$/);
     const supportedPost = request.method === 'POST'
       && (url.pathname === '/api/tasks' || url.pathname === '/mcp' || Boolean(approvalMatch)
-        || measurementPost || learningGeneratePost || Boolean(learningDecisionMatch));
+        || measurementPost || learningGeneratePost || Boolean(learningDecisionMatch) || url.pathname === '/api/model/diagnostic');
     if (request.method !== 'GET' && request.method !== 'HEAD' && !supportedPost) {
       return jsonResponse({ error: 'method_not_allowed' }, 405);
     }
 
     if (url.pathname === '/mcp') {
       return handleWlfMcpRequest(request, env, principal);
+    }
+
+    if (url.pathname === '/api/model/diagnostic' && request.method === 'POST') {
+      return handleModelDiagnostic(request, url, env);
     }
 
     if (url.pathname === '/api/session') {
@@ -639,6 +768,28 @@ export default {
       const radarSnapshot = await fetchRadarSnapshot({ fetchImpl: env?.WLF_RADAR_FETCH ?? fetch });
       const agentCycleLedger = await readVerifiedAgentCycleLedger(env?.DB, previewD1);
       const routineLedger = await readVerifiedRoutineLedger(env?.DB, previewD1);
+      const modelUsage = await inspectCloudflareAiUsage(env?.DB);
+      const modelProvider = inspectCloudflareWorkersAiConfiguration({
+        ai: env?.AI,
+        enabled: env?.WLF_AI_OS_MODEL_PROVIDER_ENABLED === 'true',
+        routerEnabled: env?.WLF_AI_OS_MODEL_ROUTER_ENABLED === 'true',
+        providerAuthorized: env?.WLF_AI_OS_WORKERS_AI_PROVIDER_AUTHORIZED === 'true',
+        killSwitch: env?.WLF_AI_OS_MODEL_KILL_SWITCH === 'false' ? 'OFF' : 'ON',
+        freePlanConfirmed: env?.WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED === 'true',
+        budgetStoreAvailable: previewD1.state === 'connected_audited' && ['available_no_inference', 'valid'].includes(modelUsage.state),
+      });
+      let taskExecutionEvidence = { state: 'not_verified', source: 'd1_read_only_task_ledger', executionObservedCount: null, taskCount: null };
+      if (previewD1.state === 'connected_audited') {
+        try {
+          const taskStore = await inspectTaskStore(env.DB);
+          taskExecutionEvidence = taskStore.snapshot.valid && taskStore.metadata?.valid
+            ? { state: taskStore.snapshot.runtime.executionObservedCount > 0 ? 'observed' : 'none_observed',
+                source: 'validated_d1_execution_audit', executionObservedCount: taskStore.snapshot.runtime.executionObservedCount,
+                taskCount: taskStore.metadata.taskCount }
+            : taskExecutionEvidence;
+        } catch {}
+      }
+      const reasoningObserved = modelUsage.state === 'valid' && modelUsage.successfulCalls > 0;
       const radarSnapshotAvailable = radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
         && radarSnapshot.source === 'https://wlfsolucoesfiscais.online/radar-status.json'
         && radarSnapshot.freshness === 'live_public_site_status_fetch'
@@ -674,6 +825,10 @@ export default {
           cyclesObservedCount: agentCycleLedger.valid ? agentCycleLedger.totalRecords : 0,
           cycleConfiguration: inspectAgentCycleConfig(env),
           cycleLedger: agentCycleLedger,
+          modelReasoningObserved: reasoningObserved,
+          modelReasoningCallsObserved: modelUsage.state === 'valid' ? modelUsage.successfulCalls : null,
+          tools: { state: 'not_supported_by_model_protocol', observedCount: null },
+          businessTaskExecution: taskExecutionEvidence,
           canApprove: AGENT_REGISTRY.some((agent) => agent.mayApprove),
         },
         externalActionsEnabled: false,
@@ -701,6 +856,16 @@ export default {
             scope: 'admin_worker_source',
           },
           radarSnapshot,
+          modelProvider: { ...modelProvider, usage: modelUsage, reasoningObserved,
+            lastAgentId: modelUsage.lastAgentId, lastSuccessAt: modelUsage.lastSuccessAt },
+          agentEvidence: {
+            registered: { state: 'verified_static_registry', count: AGENT_REGISTRY.length },
+            modelReasoning: { state: reasoningObserved ? 'real_inference_observed' : modelUsage.state === 'unavailable' ? 'not_verified' : 'not_observed',
+              successfulCalls: modelUsage.state === 'valid' ? modelUsage.successfulCalls : 0,
+              lastAgentId: modelUsage.lastAgentId, lastSuccessAt: modelUsage.lastSuccessAt },
+            tools: { state: 'not_supported_by_model_protocol', observedCount: null },
+            businessTasks: taskExecutionEvidence,
+          },
           radarAgent: inspectRadarAgentCycleState(agentCycleLedger),
           agentCycles: { configuration: inspectAgentCycleConfig(env), ledger: agentCycleLedger, externalEffects: false },
           database: previewD1,

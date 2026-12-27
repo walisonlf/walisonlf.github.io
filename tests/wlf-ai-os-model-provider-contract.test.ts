@@ -159,3 +159,13 @@ test('módulo de produção não contém cliente HTTP, leitura de ambiente ou cr
   assert.doesNotMatch(source, /fetch\s*\(|globalThis\.fetch|process\.env|API_KEY|Bearer\s|https:\/\//i);
   assert.doesNotMatch(source, /node:child_process|child_process|spawnSync|execSync/);
 });
+
+
+test('contrato aceita identificadores namespaced de modelo iniciados por @', () => {
+  const adapter = {
+    providerId: 'cloudflare-workers-ai',
+    modelId: '@cf/google/gemma-4-26b-a4b-it',
+    complete: async () => ({ content: 'ok', finishReason: 'stop' }),
+  };
+  assert.equal(inspectModelProviderAdapter(adapter).valid, true);
+});

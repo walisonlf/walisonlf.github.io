@@ -16,6 +16,7 @@ const REQUIRED_TABLES = Object.freeze([
   'wlf_ai_goal_measurements',
   'wlf_ai_learning_proposals',
   'wlf_ai_governance_audit',
+  'wlf_ai_model_usage_daily',
   'wlf_ai_agent_cycles',
 ]);
 

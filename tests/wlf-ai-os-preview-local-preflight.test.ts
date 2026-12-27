@@ -13,7 +13,7 @@ const files = [
 '0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql',
 '0015_wlf_ai_os_registry_mutation_idempotency.sql','0016_wlf_ai_os_owner_principal_attestations.sql',
 '0017_wlf_ai_os_durable_executor_reservations.sql','0018_wlf_ai_os_executor_approval_events.sql',
-'0019_wlf_ai_os_internal_routine_ledger.sql','0020_wlf_ai_os_owner_goals_learning.sql','0021_wlf_ai_os_goal_evidence_source_enum.sql','0022_wlf_ai_os_agent_cycle_ledger.sql',
+'0019_wlf_ai_os_internal_routine_ledger.sql','0020_wlf_ai_os_owner_goals_learning.sql','0021_wlf_ai_os_goal_evidence_source_enum.sql','0022_wlf_ai_os_agent_cycle_ledger.sql','0023_wlf_ai_os_model_usage_budget.sql',
 ];
 const configured = template.replace('SUBSTITUIR_PELO_DATABASE_ID','123e4567-e89b-42d3-a456-426614174000');
 const context = { productionConfig: 'name = "wlf-ai-os-prod"', gitignore: 'wrangler.wlf-ai-os.*.local.toml', template, gitIgnored: true };
@@ -45,7 +45,7 @@ test('any enabled kill switch blocks preflight', () => {
   assert.equal(validate(configured.replace('WLF_AI_OS_MCP_ENABLED = "false"','WLF_AI_OS_MCP_ENABLED = "true"'),files).status,'blocked');
   assert.equal(validate(configured.replace('WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "false"','WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED = "true"'),files).status,'blocked');
 });
-test('missing, reordered or unexpected migrations block preflight; all 22 current migrations are required', () => {
+test('missing, reordered or unexpected migrations block preflight; all 23 current migrations are required', () => {
   assert.equal(validate(configured,files.slice(0,20)).status,'blocked');
   assert.equal(validate(configured,[...files].reverse()).status,'blocked');
   assert.equal(validate(configured,[...files,'0022_unreviewed.sql']).status,'blocked');
