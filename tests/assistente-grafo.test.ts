@@ -73,8 +73,8 @@ test('GraphRAG-Lite: recupera documento relacionado por termo fiscal explicitame
     documento('assunto-distinto', 'Orientação sobre CBS', ['CBS']),
   ];
 
-  const resultado = buscarNaBase('Ato 2027', base, { limite: 3 });
-  const somenteDireto = buscarNaBase('Ato 2027', base, { limite: 1 });
+  const resultado = buscarNaBase('Ato 2027 IBS', base, { limite: 3 });
+  const somenteDireto = buscarNaBase('Ato 2027 IBS', base, { limite: 1 });
 
   assert.equal(somenteDireto.entradas.length, 1);
   assert.equal(somenteDireto.entradas[0]?.id, 'ato-2027');
