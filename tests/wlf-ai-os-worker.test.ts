@@ -108,6 +108,10 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.diagnostics.agentGovernance.executionState, 'not_observed');
   assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.0');
   assert.equal(body.diagnostics.checks.length, 8);
+  assert.equal(body.runtime.release.id, 'WLF-ADMIN-WORKER/2026.12.27.1');
+  assert.equal(body.runtime.release.environment, 'preview_expected');
+  assert.equal(body.runtime.radarSnapshot.source, 'src/data/radar-status.json');
+  assert.equal(body.runtime.radarSnapshot.freshness, 'last_committed_collection_not_live_probe');
   assert.equal(body.runtime.approvalBoundary.protocol, 'WLF-OWNER-APPROVAL/1');
   assert.equal(body.runtime.approvalBoundary.state, 'prepared_not_routed');
   assert.equal(body.runtime.approvalBoundary.nonceIssueEnabled, false);
