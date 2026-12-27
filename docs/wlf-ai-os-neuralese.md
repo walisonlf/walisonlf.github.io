@@ -5,7 +5,7 @@
 O D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O endpoint `/api/health` executa probe read-only do binding efetivo e valida migrations, schema e auditoria; o painel não deve confundir ausência de Queue com ausência de D1. Estados históricos abaixo descrevem etapas anteriores. Agentes, executor e efeitos externos continuam desativados.
 
 
-**Estado atualizado:** o núcleo WLF-NX, catálogo de nove agentes, políticas, painel privado, skills, runtime sintético, rotinas R0/R1 e adaptadores D1 estão versionados. O D1 `wlf-ai-os-preview` foi provisionado pelo proprietário; o workflow de migration 0019 concluiu com sucesso em 26/12/2026 (Actions #52023611614). Isso não prova por si só a inspeção autenticada do Worker, a execução das rotinas ou a ligação de fila. Agentes e handlers sensíveis permanecem desativados; nonce R2/R3 não roteado; MCP OFF; nenhuma execução externa autorizada. O Worker fiscal de produção não foi alterado nesta fase.
+**Histórico de implementação:** o núcleo WLF-NX, catálogo de nove agentes, políticas, painel privado, skills, runtime sintético, rotinas R0/R1 e adaptadores D1 estão versionados. A migration 0019 foi aplicada pelo workflow #52023611614 em 26/12/2026; as migrations 0020 e 0021 foram adicionadas depois. O estado corrente está descrito no bloco acima: smoke autenticado 21/21 confirmado pelo proprietário, sem que isso autorize execução externa. Agentes, handlers sensíveis, nonce R2/R3 e MCP permanecem desativados. O Worker fiscal de produção não foi alterado.
 
 ## 1. O que significa “inspirado em Neuralese” aqui
 
@@ -98,7 +98,7 @@ O módulo wlf-ai-os/orchestrator.mjs implementa o primeiro roteador da Central:
 
 **Limite deliberado:** planTask apenas planeja. Mesmo quando retorna READY_AUTOMATIC, executionStarted permanece false: não chama APIs, não publica conteúdo, não envia mensagens, não acessa documentos e não executa comandos. A aprovação não pode ser declarada pelo agente nesta fase.
 
-O Set passado ao planejador isolado é apenas um controle local de planejamento. O caminho de fila enqueueTask usa o adaptador D1 para reservar a chave idempotente com restrição UNIQUE e gravar tarefa + primeiro evento de auditoria atomicamente. Essa persistência foi exercitada no runtime D1 local real; ainda não há banco remoto nem integração do Worker administrativo com o binding.
+O Set passado ao planejador isolado é apenas um controle local de planejamento. O caminho de fila enqueueTask usa o adaptador D1 para reservar a chave idempotente com restrição UNIQUE e gravar tarefa + primeiro evento de auditoria atomicamente. Essa persistência foi exercitada no runtime D1 local real; o D1 remoto de Preview foi provisionado posteriormente e o Worker atual possui probe read-only do binding; o teste local continua sendo uma validação complementar.
 
 ## 9. Fase 3 — trilha de auditoria encadeada e persistência
 
@@ -112,7 +112,7 @@ O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, t
 - O adaptador confirma a persistência relendo a tarefa, a decisão e o evento exato de auditoria; não depende somente de meta.changes. A gravação do evento é condicionada à existência da aprovação correspondente e ao estado final esperado.
 - npm run wlf-ai-os:d1:local:smoke valida migrações, constraints, triggers e imutabilidade. npm run wlf-ai-os:d1:runtime:smoke exercita os adaptadores JavaScript num Worker com D1 local real, incluindo concorrência, idempotência, aprovação/rejeição, bloqueio de não proprietário e verificação de toda a cadeia.
 
-**Limite:** hash encadeado dá evidência de integridade, mas não torna o armazenamento inviolável por si só. A proteção real depende de identidade, controle de acesso, permissões de escrita restritas, backups e recuperação. Nenhum banco remoto foi provisionado.
+**Limite:** hash encadeado dá evidência de integridade, mas não torna o armazenamento inviolável por si só. A proteção real depende de identidade, controle de acesso, permissões de escrita restritas, backups e recuperação. O D1 `wlf-ai-os-preview` foi provisionado e validado posteriormente; nenhum dado comercial fictício ou payload de cliente deve ser gravado.
 
 ## 10. Estado atual e próximas etapas
 
@@ -129,21 +129,21 @@ O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, t
 ### Não ativado
 
 - PR #315 foi mesclado na `main` em 25/12/2026; o núcleo WLF-NX não está mais pendente de merge.
-- Nenhum Worker administrativo foi publicado; nenhum D1 remoto foi criado ou conectado.
-- Cloudflare Access ainda precisa ser configurado na conta para o Worker de preview.
+- O Worker administrativo de Preview foi publicado/configurado posteriormente e protegido por Access conforme confirmação do proprietário.
+- O D1 `wlf-ai-os-preview` foi conectado e o smoke autenticado 21/21 foi confirmado pelo proprietário.
 - Nenhum executor, envio de mensagens, publicação, pagamento, ação fiscal ou alteração de DNS está conectado.
-- O Worker do Assistente Fiscal permanece separado e foi publicado pelo workflow próprio em 25/12/2026 (execução [#51809081903](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51809081903)). Esse fluxo usa `wrangler.toml`; o Admin Worker continua isolado e sem deploy.
+- O Worker do Assistente Fiscal permanece separado; o Admin Worker de Preview é isolado e não altera esse Worker de produção.
 
-### Próximas etapas — com gates explícitos
+### Gates operacionais restantes — sem ativação automática
 
 1. Confirmar que a revisão e a CI do PR #315 foram concluídas (concluído); mudanças futuras devem seguir PR e CI próprios.
-2. Configurar Worker-level Access somente no Worker administrativo de preview, com allowlist do proprietário.
-3. Após aprovação explícita, publicar preview fail-closed, cadastrar o secret fora do repositório e testar anônimo bloqueado / proprietário autorizado.
-4. Só depois de Access validado, solicitar aprovação separada para provisionar D1 remoto e aplicar migrações num banco isolado, com metadados não sensíveis.
-5. Conectar primeiro apenas leitura e fila administrativa; não habilitar execução externa até completar testes de revalidação, idempotência, retry e recuperação.
+2. A configuração Access owner-only e o D1 de Preview já foram confirmados pelo proprietário; não recriar nem ampliar políticas.
+3. A manutenção futura deve validar a versão pós-build na sessão autenticada, sem alterar secrets, D1 ou Access por inferência.
+4. Manter a fila Cloudflare Queue física desconectada; a persistência operacional existente usa D1 Preview.
+5. Não habilitar execução externa, R2/R3, MCP, nonce, handlers sensíveis ou agentes.
 6. Manter WLF-Learn em modo de prontidão até reunir ao menos 60 exemplos revisados, três categorias e dez exemplos por categoria; qualquer modelo futuro será offline e em modo sombra.
 
-**Critério de conclusão desta etapa:** código integrado e validado; a fase administrativa só se conclui após deploy isolado do preview, proteção efetiva por Access e testes de aceite. O merge do PR #315 não autoriza D1 remoto, DNS nem execução de tarefas.
+**Critério corrente:** código integrado; Preview e D1 foram provisionados/validados segundo confirmação do proprietário; a última confirmação visual autenticada após o build atual ainda requer sessão Access humana. O merge não autoriza execução de tarefas, DNS ou efeitos externos.
 
 
 ### Roteamento comercial-financeiro adicional
