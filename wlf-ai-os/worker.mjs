@@ -170,6 +170,81 @@ async function readGovernanceJson(request) {
   } catch { return { ok: false, status: 400, error: 'invalid_json' }; }
 }
 
+const MODEL_DIAGNOSTIC_AGENT_IDS = Object.freeze(['central', 'fiscal', 'radar', 'sales', 'service', 'marketing', 'product', 'finance', 'audit']);
+
+async function handleModelDiagnostic(request, url, env) {
+  if (!sameOriginMutation(request, url)) return jsonResponse({ error: 'same_origin_required' }, 403);
+  const body = await readLimitedTextBody(request, MAX_MODEL_DIAGNOSTIC_BODY_BYTES);
+  if (!body.ok) return jsonResponse({ error: body.error }, body.status);
+  let input;
+  try { input = JSON.parse(body.text); } catch { return jsonResponse({ error: 'invalid_json' }, 400); }
+  if (!input || typeof input !== 'object' || Array.isArray(input)
+    || Object.keys(input).length !== 1 || !MODEL_DIAGNOSTIC_AGENT_IDS.includes(input.agentId)) {
+    return jsonResponse({ error: 'agent_id_only_required' }, 400);
+  }
+
+  const initialConfiguration = inspectCloudflareWorkersAiConfiguration({
+    ai: env?.AI,
+    enabled: env?.WLF_AI_OS_MODEL_PROVIDER_ENABLED === 'true',
+    killSwitch: env?.WLF_AI_OS_MODEL_KILL_SWITCH === 'false' ? 'OFF' : 'ON',
+    freePlanConfirmed: env?.WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED === 'true',
+    budgetStoreAvailable: true,
+  });
+  if (initialConfiguration.state !== 'ready') {
+    return jsonResponse({ error: 'model_provider_not_ready', providerState: initialConfiguration.state }, 503);
+  }
+
+  const database = await inspectPreviewD1(env?.DB);
+  if (database.state !== 'connected_audited') {
+    return jsonResponse({ error: 'audited_preview_d1_required', databaseState: database.state }, 503);
+  }
+  const configuration = inspectCloudflareWorkersAiConfiguration({
+    ai: env?.AI, enabled: true, killSwitch: 'OFF', freePlanConfirmed: true, budgetStoreAvailable: true,
+  });
+  if (configuration.state !== 'ready') {
+    return jsonResponse({ error: 'model_provider_not_ready', providerState: configuration.state }, 503);
+  }
+
+  const agentId = input.agentId;
+  const messages = [
+    { role: 'system', content: 'Você é o agente ' + agentId + ' do WLF AI OS. Esta é uma verificação didática sintética, sem dados fiscais, pessoais, empresariais ou de clientes. Não afirme que executou ações ou usou ferramentas.' },
+    { role: 'user', content: 'Em português, explique brevemente a diferença entre evidência observada, hipótese e execução efetiva. Não invente fatos.' },
+  ];
+  const modelRequest = normalizeModelProviderRequest({
+    protocol: 'WLF-MODEL/1.0',
+    requestId: 'diagnostic.' + crypto.randomUUID(),
+    messages,
+    parameters: { maxOutputTokens: 256, temperature: 0.2, responseFormat: 'text' },
+  });
+  const adapter = createCloudflareWorkersAiAdapter({
+    ai: env.AI,
+    agentId,
+    enabled: true,
+    killSwitch: 'OFF',
+    freePlanConfirmed: true,
+    reserveBudget: (neurons) => reserveCloudflareAiNeurons(env.DB, neurons),
+    recordSuccess: (metadata) => recordCloudflareAiSuccess(env.DB, { ...metadata, agentId }),
+  });
+  try {
+    const result = await invokeModelProvider(adapter, modelRequest, { signal: AbortSignal.timeout(15_000) });
+    return jsonResponse({
+      protocol: 'WLF-MODEL-DIAGNOSTIC/1',
+      state: 'real_inference_observed',
+      agentId,
+      providerId: result.providerId,
+      modelId: result.modelId,
+      completedAt: new Date().toISOString(),
+      usage: result.usage,
+      content: result.content,
+      toolsInvoked: false,
+      businessTaskExecuted: false,
+      persistedPromptOrResponse: false,
+    });
+  } catch {
+    return jsonResponse({ error: 'model_inference_failed', state: 'not_observed', toolsInvoked: false, businessTaskExecuted: false }, 503);
+  }
+}
+
 function deriveOwnerGoalProgress(goal, measurement) {
   const target = goal.monthlyTargets?.find((item) => item.month === measurement.targetPeriod);
   if (!target) return null;
@@ -329,7 +404,7 @@ export default {
     const learningDecisionMatch = url.pathname.match(/^\/api\/learning\/proposals\/(proposal\.[a-f0-9]{40})\/decision$/);
     const supportedPost = request.method === 'POST'
       && (url.pathname === '/api/tasks' || url.pathname === '/mcp' || Boolean(approvalMatch)
-        || measurementPost || learningGeneratePost || Boolean(learningDecisionMatch));
+        || measurementPost || learningGeneratePost || Boolean(learningDecisionMatch) || url.pathname === '/api/model/diagnostic');
     if (request.method !== 'GET' && request.method !== 'HEAD' && !supportedPost) {
       return jsonResponse({ error: 'method_not_allowed' }, 405);
     }
