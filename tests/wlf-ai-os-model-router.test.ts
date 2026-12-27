@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { createModelRouter, MODEL_PROVIDER_PROTOCOL } from '../wlf-ai-os/model-router.mjs';
+
+function fixture(providerId, modelId, { quality = 90, reliability = 95, complete, ...overrides } = {}) {
+  return {
+    providerId, modelId,
+    adapter: { providerId, modelId, async complete(request) {
+      if (complete) return complete(request);
+      return { content: 'Resposta sintética exclusiva deste teste local.', finishReason: 'stop' };
+    } },
+    capabilities: ['text-generation', 'json-output'],
+    qualityScore: quality, reliabilityScore: reliability,
+    authorized: true, enabled: true, freeTierVerified: true,
+    costMicrosPer1kTokens: 0, remainingDailyTokens: 10000,
+    maxInputTokens: 8192, maxOutputTokens: 1024, ...overrides,
+  };
+}
+const request = () => ({
+  protocol: MODEL_PROVIDER_PROTOCOL, requestId: 'test-request-001',
+  messages: [{ role: 'user', content: 'Explique o conceito de crédito tributário em termos gerais.' }],
+  parameters: { maxOutputTokens: 128, temperature: 0.2, responseFormat: 'text' },
+});
+const policy = (overrides = {}) => ({
+  enabled: true, maxCostMicros: 0, maxDailyTokens: 5000, dailyTokensUsed: 0,
+  authorizedProviderIds: ['provider-a', 'provider-b'], minQualityScore: 70,
+  minReliabilityScore: 90, maxInputTokens: 8192, maxOutputTokens: 1024, ...overrides,
+});
+
+test('production defaults are disabled, cost-capped at zero and provider-free', async () => {
+  const router = createModelRouter();
+  const result = await router.route(request());
+  assert.equal(result.status, 'fallback');
+  assert.equal(result.reason, 'router_disabled');
+  assert.equal(router.getStatus().costCeilingMicros, 0);
+  assert.equal(router.getStatus().authorizedProviderCount, 0);
+  assert.equal(router.getStatus().configuredProviderCount, 0);
+});
+
+test('selects by capability, quality and reliability with deterministic ordering', () => {
+  const router = createModelRouter({ policy: policy(), providers: [
+    fixture('provider-a', 'model-a', { quality: 82, reliability: 98 }),
+    fixture('provider-b', 'model-b', { quality: 95, reliability: 96 }),
+  ] });
+  assert.deepEqual(router.select(request(), ['text-generation']).map((item) => item.providerId), ['provider-b', 'provider-a']);
+  assert.deepEqual(router.select(request(), ['vision']), []);
+});
+
+test('requires explicit authorization, enablement, allowlisting, verified free tier and quotas', () => {
+  const rejected = [
+    fixture('provider-a', 'model-a', { authorized: false }),
+    fixture('provider-a', 'model-a', { enabled: false }),
+    fixture('provider-a', 'model-a', { freeTierVerified: false }),
+    fixture('provider-a', 'model-a', { costMicrosPer1kTokens: 1 }),
+    fixture('provider-a', 'model-a', { costMicrosPer1kTokens: null }),
+    fixture('provider-a', 'model-a', { remainingDailyTokens: 0 }),
+    fixture('provider-a', 'model-a', { quality: 69 }),
+    fixture('provider-a', 'model-a', { reliability: 89 }),
+  ];
+  for (const provider of rejected) {
+    assert.deepEqual(createModelRouter({ policy: policy(), providers: [provider] }).select(request(), ['text-generation']), []);
+  }
+  assert.deepEqual(createModelRouter({ policy: policy({ authorizedProviderIds: ['provider-b'] }), providers: [fixture('provider-a', 'model-a')] }).select(request(), ['text-generation']), []);
+  assert.deepEqual(createModelRouter({ policy: policy({ maxDailyTokens: 100 }), providers: [fixture('provider-a', 'model-a')] }).select(request(), ['text-generation']), []);
+});
+
+test('falls back to the next authorized zero-cost provider after a sanitized failure', async () => {
+  let secondCalled = 0;
+  const first = fixture('provider-a', 'model-a', { quality: 99, complete: async () => { throw new Error('private key must never escape'); } });
+  const second = fixture('provider-b', 'model-b', { quality: 95, complete: async () => {
+    secondCalled += 1;
+    return { content: 'Resposta aprovada para teste local.', finishReason: 'stop' };
+  } });
+  const router = createModelRouter({ policy: policy(), providers: [first, second] });
+  const result = await router.route(request(), { requiredCapabilities: ['text-generation'] });
+  assert.equal(result.status, 'completed');
+  assert.equal(result.providerId, 'provider-b');
+  assert.equal(secondCalled, 1);
+  assert.equal(router.getStatus().metrics.providerFailures, 1);
+});
+
+test('no authorized provider yields an honest local-source fallback', async () => {
+  const result = await createModelRouter({ policy: policy(), providers: [] }).route(request());
+  assert.equal(result.status, 'fallback');
+  assert.equal(result.reason, 'no_authorized_provider');
+  assert.equal(result.fallback.kind, 'local_public_sources');
+  assert.match(result.fallback.message, /nenhuma inferência foi executada/i);
+});
+
+test('metrics are aggregate-only and do not retain prompt, response, IDs or secrets', async () => {
+  const router = createModelRouter({ policy: policy(), providers: [] });
+  await router.route({ ...request(), messages: [{ role: 'user', content: 'WLF-PRIVATE-CUSTOMER-92831' }] });
+  const metrics = JSON.stringify(router.getStatus().metrics);
+  assert.doesNotMatch(metrics, /WLF-PRIVATE-CUSTOMER-92831|requestId|providerId|prompt|content|secret/i);
+  assert.equal(router.getStatus().metrics.requests, 1);
+  assert.equal(router.getStatus().metrics.fallbacks, 1);
+  assert.ok(router.getStatus().metrics.estimatedInputTokens > 0);
+});
+
+test('production router module has no network, environment, persistence or credentials', async () => {
+  const source = await readFile(new URL('../wlf-ai-os/model-router.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /fetch\s*\(|globalThis\.fetch|process\.env|API_KEY|Bearer\s|https:\/\//i);
+  assert.doesNotMatch(source, /local-simulated|fixture-v1|synthetic-provider/i);
+});
