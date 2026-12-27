@@ -7,7 +7,7 @@ type RouterStatus = {
     costCeilingMicros: number;
     authorizedProviderCount: number;
     configuredProviderCount: number;
-    metrics: { requests: number; completed: number; fallbacks: number; providerFailures: number; estimatedInputTokens: number; requestedOutputTokens: number };
+    metrics: { requests: number; completed: number; fallbacks: number; providerFailures: number; budgetRejected: number; estimatedInputTokens: number; requestedOutputTokens: number };
   };
   inference: { modelRouterFlagEnabled: boolean; configuredCostCeilingMicros: number | null; publicRouteEnabled: boolean; groqFallbackEnabled: boolean };
 };
@@ -38,6 +38,7 @@ export function iniciarStatusModelRouter(): void {
       || typeof payload.generatedAt !== 'string' || !Number.isFinite(Date.parse(payload.generatedAt))
       || !payload.router || payload.router.enabled !== false || payload.router.costCeilingMicros !== 0
       || payload.router.authorizedProviderCount !== 0 || payload.router.configuredProviderCount !== 0
+      || payload.router.budgetStoreConfigured !== false
       || payload.router.state !== 'disabled_by_policy'
       || payload.inference?.modelRouterFlagEnabled !== false
       || payload.inference?.configuredCostCeilingMicros !== 0
@@ -50,6 +51,7 @@ export function iniciarStatusModelRouter(): void {
       + ' · respostas por IA: ' + payload.router.metrics.completed
       + ' · fallback local: ' + payload.router.metrics.fallbacks
       + ' · falhas de provedor: ' + payload.router.metrics.providerFailures
+      + ' · reservas de quota recusadas: ' + payload.router.metrics.budgetRejected
       + ' · tokens de entrada estimados: ' + payload.router.metrics.estimatedInputTokens
       + ' · tokens de saída solicitados: ' + payload.router.metrics.requestedOutputTokens
       + ' · verificado em ' + new Date(payload.generatedAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
