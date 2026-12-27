@@ -25,7 +25,6 @@ test('administrative UI registers each initializer exactly once', async () => {
     'setupOperatingSimulator',
     'setupExecutiveSnapshot',
     'setupHealthRefresh',
-    'setupHealthRefresh',
     'loadSession',
     'loadAgents',
     'loadGoals',
@@ -95,7 +94,6 @@ test('admin panel never implies current Worker preview deployment from Pages pub
   assert.match(js, /Snapshot do Worker atualizado/);
   assert.match(js, /Cloudflare Queue não conectada/);
   assert.match(html, /Snapshot autenticado do Worker/);
-  assert.match(html, /Atualizar diagnóstico/);
   assert.match(html, /Atualizar diagnóstico/);
   assert.match(html, /Metas e acompanhamento/);
   assert.match(html, /Plano de trabalho/);
