@@ -8,6 +8,7 @@ const VERSIONED_CONFIG = 'wrangler.wlf-ai-os.preview.toml';
 const GENERATED_CONFIG = 'wrangler.wlf-ai-os.preview.generated.local.toml';
 const DATABASE_ID_ENV = 'WLF_PREVIEW_D1_DATABASE_ID';
 
+/** @param {string | null} [commitSha] */
 export function buildPreviewConfig(base, databaseId, commitSha = null) {
   const validCommitSha = typeof commitSha === 'string' && /^[0-9a-f]{40}$/i.test(commitSha)
     ? commitSha.toLowerCase() : null;
