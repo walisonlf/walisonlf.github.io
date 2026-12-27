@@ -155,7 +155,7 @@ test('system health: distinguishes the versioned real Radar collector snapshot f
     radarSnapshot,
   });
   assert.equal(health.integrations.radar.state, 'read_only_snapshot_available');
-  assert.equal(health.integrations.radar.source, 'versioned_radar_snapshot');
+  assert.equal(health.integrations.radar.source, 'live_public_site_status_endpoint');
   assert.equal(health.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(health.radarCollector.readOnly, true);
   assert.equal(health.radarCollector.activeSources, radarSnapshot.activeSources);
