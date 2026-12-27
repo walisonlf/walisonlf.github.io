@@ -54,9 +54,9 @@ export function buildPreviewConfig(base, databaseId, commitSha = null) {
       throw new Error('Capacidade de rotina preview ausente (' + flag + '); deploy bloqueado.');
     }
   }
-  if (/^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/m.test(base)) {
-  if (!base.includes('[ai]') || !base.includes('binding = "AI"') || !/^WLF_AI_OS_MODEL_KILL_SWITCH\\s*=\\s*\"ON\"\\s*$/m.test(base)) {
+  if (!base.includes('[ai]') || !base.includes('binding = "AI"') || !base.includes('WLF_AI_OS_MODEL_KILL_SWITCH = "ON"')) {
     throw new Error('Binding Workers AI ausente ou kill switch diferente de ON; deploy bloqueado.');
+  }
   }
     throw new Error('O kill switch deve permanecer fora do TOML e ser configurado como Secret no Cloudflare.');
   }
