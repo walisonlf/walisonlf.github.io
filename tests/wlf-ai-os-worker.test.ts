@@ -999,6 +999,19 @@ testCase('stale Radar data remains an available snapshot but is explicitly stale
   assert.equal(body.diagnostics.radarCollector.state, 'stale');
 });
 
+
+testCase('future Radar timestamp is classified as clock inconsistent, not fresh', async () => {
+  const futureAt = new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString();
+  const status = { ...RADAR_STATUS, ultimaTentativa: futureAt, ultimaExecucaoOk: futureAt };
+  const env = { ...ownerEnv(), WLF_RADAR_FETCH: async () => Response.json(status) };
+  const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
+  const body = await response.json();
+  assert.equal(body.runtime.radarSnapshot.status, 'complete');
+  assert.equal(body.runtime.radarSnapshot.collectionFreshness, 'clock_skew');
+  assert.equal(body.diagnostics.radarCollector.snapshotAvailable, true);
+  assert.equal(body.diagnostics.radarCollector.state, 'clock_inconsistent');
+});
+
 testCase('failed Radar read returns unavailable with no bundled or historical snapshot fallback', async () => {
   const env = { ...ownerEnv(), WLF_RADAR_FETCH: async () => { throw new Error('origin_unreachable'); } };
   const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
