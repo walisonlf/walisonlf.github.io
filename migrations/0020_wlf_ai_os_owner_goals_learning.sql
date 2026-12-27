@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS wlf_ai_goal_measurements (
   measurement_id TEXT PRIMARY KEY,
   goal_id TEXT NOT NULL CHECK(goal_id IN ('growth.monthly-revenue','growth.recurring-revenue','growth.sales-funnel','operations.delivery-capacity')),
   period_key TEXT NOT NULL CHECK(length(period_key) BETWEEN 7 AND 20),
+  target_period INTEGER NOT NULL CHECK(target_period BETWEEN 1 AND 3),
   metric_json TEXT NOT NULL CHECK(length(metric_json) <= 2048),
   evidence_note TEXT NOT NULL CHECK(length(evidence_note) BETWEEN 8 AND 500),
   actor TEXT NOT NULL CHECK(actor = 'owner'),
