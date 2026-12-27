@@ -125,6 +125,24 @@ async function main() {
       'Metas e evals sintéticas só são servidas depois da autenticação do proprietário.',
     ),
     result(
+      'owner_measurement_and_learning_review_routes',
+      worker.includes("url.pathname === '/api/goals/measurements'")
+        && worker.includes("url.pathname === '/api/learning/proposals/generate'")
+        && worker.includes('reviewEvidenceProposal')
+        && worker.includes('sameOriginMutation(request, url)')
+        && worker.includes('resolveOwnerPrincipal(ctx?.access, env?.WLF_OWNER_EMAIL)'),
+      'Medições e decisões de aprendizado exigem identidade owner e POST same-origin; nenhuma rota é pública.',
+    ),
+    result(
+      'learning_is_persisted_proposal_only',
+      worker.includes('pending_human_approval')
+        && worker.includes('approved_manual_followup')
+        && worker.includes('automaticApproval: false')
+        && worker.includes('automaticApplication: false')
+        && worker.includes('generateOwnerLearningProposals'),
+      'Propostas persistem no D1, aguardam decisão humana e aprovação não aplica mudanças.',
+    ),
+    result(
       'external_actions_disabled',
       worker.includes('externalActionsEnabled: false')
         && mcp.includes('executionStarted: false'),
