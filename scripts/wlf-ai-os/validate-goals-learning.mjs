@@ -1,14 +1,15 @@
 import { inspectWlfGoals } from '../../wlf-ai-os/goals-registry.mjs';
-import { inspectLearningGovernance, LEARNING_EVAL_FIXTURES } from '../../wlf-ai-os/learning-governance.mjs';
+import { inspectLearningGovernance, LEARNING_EVAL_FIXTURES, runLearningEvals } from '../../wlf-ai-os/learning-governance.mjs';
 
 const goals = inspectWlfGoals();
 const learning = inspectLearningGovernance();
+const evals = await runLearningEvals();
 if (!goals.sourceBacked || goals.total < 1 || goals.measuredCurrentValues !== 0) {
   throw new Error('goals_registry_invalid');
 }
 if (learning.modelTraining || learning.modelCalls !== 0 || learning.paidSpendUsd !== 0
   || learning.automaticApproval || learning.automaticApplication || learning.runtimeChangesApplied
-  || LEARNING_EVAL_FIXTURES.length < 6) {
+  || LEARNING_EVAL_FIXTURES.length < 6 || !evals.passed || evals.passCount !== evals.total) {
   throw new Error('learning_governance_invalid');
 }
 console.log(JSON.stringify({
@@ -17,6 +18,8 @@ console.log(JSON.stringify({
   dataVerificationPending: goals.pendingDataVerification,
   learningLessons: learning.lessonCount,
   syntheticEvals: learning.evalFixtureCount,
+  evalsPassed: evals.passCount,
+  evalsTotal: evals.total,
   state: learning.state,
   modelCalls: 0,
   paidSpendUsd: 0,
