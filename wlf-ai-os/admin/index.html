@@ -44,9 +44,10 @@
           <div><p class="eyebrow">WLF SYSTEM OBSERVABILITY</p><h2 id="health-title">Estado operacional</h2></div>
           <span class="health-summary" id="health-summary" role="status" aria-live="polite">Consultando indicadores de leitura…</span>
         </div>
+        <button type="button" class="secondary-action health-refresh" id="health-refresh">Atualizar diagnóstico</button>
         <div class="health-grid" aria-live="polite">
           <article class="health-card"><span>Worker administrativo</span><strong class="health-value" id="health-worker" data-state="unknown">Desconhecido</strong></article>
-          <article class="health-card"><span>Fila de tarefas</span><strong class="health-value" id="health-queue" data-state="unknown">Desconhecida</strong></article>
+          <article class="health-card"><span>Cloudflare Queue / consumidor</span><strong class="health-value" id="health-queue" data-state="unknown">Desconhecida</strong></article>
           <article class="health-card"><span>Banco D1</span><strong class="health-value" id="health-database" data-state="unknown">Desconhecido</strong></article>
           <article class="health-card"><span>Radar</span><strong class="health-value" id="health-radar" data-state="unknown">Desconhecido</strong></article>
           <article class="health-card"><span>Modelo de IA</span><strong class="health-value" id="health-model" data-state="unknown">Desconhecido</strong></article>
@@ -56,9 +57,9 @@
           <article class="health-card"><span>Consumo atômico nonce + lease + auditoria</span><strong class="health-value" id="health-approval-atomicity" data-state="unknown">Não integrado</strong></article>
           <article class="health-card"><span>Autoaprovação por agente</span><strong class="health-value" id="health-agent-approval" data-state="unknown">Bloqueada</strong></article>
           <article class="health-card"><span>Governança do catálogo</span><strong class="health-value" id="health-governance" data-state="unknown">Desconhecida</strong></article>
-          <article class="health-card"><span>Auditoria persistida no preview</span><strong class="health-value" id="health-audit" data-state="unknown">Desconhecida</strong></article>
+          <article class="health-card"><span>Auditoria D1 do preview · somente leitura</span><strong class="health-value" id="health-audit" data-state="unknown">Desconhecida</strong></article>
         </div>
-        <p class="health-disclaimer">Diagnóstico somente leitura. “Respondendo” confirma apenas esta consulta autenticada; integrações refletem configuração declarada. Execução dos agentes e auditoria persistida em produção não são observadas.</p>
+        <p class="health-disclaimer">Diagnóstico somente leitura. “Respondendo” confirma apenas esta consulta autenticada; integrações refletem configuração declarada. Execução de agentes não observada. A integridade da auditoria D1 é mostrada separadamente somente quando o probe do preview a valida; nenhuma produção é consultada.</p>
       </section>
 
       <section class="agents-panel" aria-labelledby="agents-title">
@@ -77,7 +78,7 @@
           <div><p class="eyebrow">WLF STRATEGY & GOVERNANCE</p><h2 id="goals-title">Metas com evidências</h2></div>
           <span class="health-summary" id="goals-summary" role="status" aria-live="polite">Consultando registro versionado…</span>
         </div>
-        <p class="health-disclaimer">Metas comerciais iniciais aprovadas pelo proprietário para 90 dias, ajustáveis e acompanhadas manualmente. Baselines não medidos permanecem identificados; receita pontual não é MRR. Guardrails técnicos são políticas, não prova de faturamento ou custo efetivo.</p>
+        <p class="health-disclaimer">Metas comerciais sem fonte ou decisão do proprietário permanecem sem alvo. Valores não medidos não são estimados. Guardrails técnicos são políticas, não prova de faturamento ou custo efetivo.</p>
         <div class="goals-grid" id="goals-grid" aria-live="polite"><p class="task-empty">Carregando metas versionadas…</p></div>
         <div class="learning-panel" aria-labelledby="learning-title">
           <div class="health-heading">
@@ -108,23 +109,22 @@
 
       <section class="tasks-panel" aria-labelledby="tasks-title">
         <div class="health-heading">
-          <div><p class="eyebrow">NEURALESE / WLF-NX</p><h2 id="tasks-title">Fila inteligente de tarefas</h2></div>
+          <div><p class="eyebrow">NEURALESE / WLF-NX</p><h2 id="tasks-title">Registro de tarefas NEURALESE · D1</h2></div>
           <span class="health-summary" id="task-count" role="status" aria-live="polite">Aguardando conexão com D1…</span>
         </div>
-        <p class="growth-intro">Envie instruções declarativas NEURALESE/1. O sistema valida a gramática, aplica as políticas WLF-NX e registra a tarefa com idempotência e auditoria. Nenhuma ação externa é executada.</p>
+        <p class="growth-intro">Envie instruções declarativas NEURALESE/1. O Worker valida a gramática e as políticas WLF-NX e persiste o registro no D1 com idempotência e auditoria. Cloudflare Queue/consumidor não está conectado. Nenhuma tarefa é executada automaticamente.</p>
         <div class="task-console-grid">
           <form class="neuralese-form" id="neuralese-form">
             <label for="neuralese-source">Instrução NEURALESE/1</label>
             <textarea id="neuralese-source" name="source" rows="11" maxlength="16384" spellcheck="false" required disabled placeholder="NEURALESE/1
-TASK publish_content
-IDEMPOTENCY wlf:chave-unica-0001
-PAYLOAD wlf://marketing/drafts/referencia
-RISK R2
-PRIORITY P2
-EVIDENCE url https://fonte-real.example/artigo AT 2026-12-25T12:00:00.000Z
+TASK [acao-permitida-no-catalogo]
+IDEMPOTENCY [chave-unica]
+PAYLOAD wlf://[referencia-sintetica]
+RISK [R0|R1|R2|R3]
+PRIORITY [P1|P2|P3]
 END"></textarea>
             <div class="task-form-actions">
-              <button type="submit" class="primary-action" id="neuralese-submit" disabled>Validar e enviar para a fila</button>
+              <button type="submit" class="primary-action" id="neuralese-submit" disabled>Validar e registrar no D1</button>
               <button type="button" class="secondary-action" id="task-refresh">Atualizar tarefas</button>
             </div>
             <p class="form-feedback" id="neuralese-feedback" role="status" aria-live="polite">O envio será habilitado após a conexão e validação do histórico D1.</p>
@@ -145,26 +145,26 @@ END"></textarea>
       <section class="executive-panel" aria-labelledby="executive-title">
         <div class="section-heading">
           <div><p class="eyebrow">WLF EXECUTIVE INTELLIGENCE</p><h2 id="executive-title">Visão executiva</h2></div>
-          <span class="registered-count">Consolidação local · leitura somente</span>
+          <span class="registered-count">Snapshot autenticado do Worker · leitura somente</span>
         </div>
-        <p class="growth-intro">Consolidação automática de dados versionados e APIs autenticadas: metas, agentes, fila operacional, D1, rotinas, Radar, aprendizado e riscos. Premissas, medições e estados não observados aparecem separados.</p>
+        <p class="growth-intro">Consolida metas versionadas, cadastro e estado observado dos agentes, registro D1, rotinas, snapshot do Radar, avaliações de aprendizado e guardrails. Valores de meta e rampas são premissas, não resultados realizados; o painel não recalcula os simuladores.</p>
         <div class="executive-toolbar">
           <button type="button" class="primary-action" id="executive-refresh">Consolidar visão executiva</button>
-          <p class="form-feedback" id="executive-status" role="status" aria-live="polite">Consultando snapshot executivo autenticado…</p>
+          <p class="form-feedback" id="executive-status" role="status" aria-live="polite">Lendo snapshot autenticado do Worker. A consolidação não depende de executar os simuladores.</p>
         </div>
         <div class="executive-grid" aria-live="polite">
-          <article class="executive-card"><div class="executive-card-heading"><span>Resultado operacional</span><small id="exec-operating-state">Aguardando</small></div><strong id="exec-operating-value">—</strong><p id="exec-operating-note">Saldo após retirada-alvo e ponto de equilíbrio aparecerão após o cálculo.</p></article>
-          <article class="executive-card"><div class="executive-card-heading"><span>Meta de crescimento</span><small id="exec-growth-state">Aguardando</small></div><strong id="exec-growth-value">—</strong><p id="exec-growth-note">Receita projetada, diferença até a meta e capacidade.</p></article>
-          <article class="executive-card"><div class="executive-card-heading"><span>Cobertura comercial</span><small id="exec-funnel-state">Aguardando</small></div><strong id="exec-funnel-value">—</strong><p id="exec-funnel-note">Cobertura por etapa, sem somar estoques ou estimar fechamentos.</p></article>
-          <article class="executive-card"><div class="executive-card-heading"><span>Receita recorrente</span><small id="exec-mrr-state">Aguardando</small></div><strong id="exec-mrr-value">—</strong><p id="exec-mrr-note">MRR final, variação e churn acumulado da simulação.</p></article>
-          <article class="executive-card"><div class="executive-card-heading"><span>Triagem comercial</span><small id="exec-sales-state">Aguardando</small></div><strong id="exec-sales-value">—</strong><p id="exec-sales-note">Pontuação e próxima validação comercial sugerida.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Metas e acompanhamento</span><small id="exec-operating-state">Aguardando</small></div><strong id="exec-operating-value">—</strong><p id="exec-operating-note">Saldo após retirada-alvo e ponto de equilíbrio aparecerão após o cálculo.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Crescimento · alvos</span><small id="exec-growth-state">Aguardando</small></div><strong id="exec-growth-value">—</strong><p id="exec-growth-note">Receita projetada, diferença até a meta e capacidade.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Funil comercial · premissa</span><small id="exec-funnel-state">Aguardando</small></div><strong id="exec-funnel-value">—</strong><p id="exec-funnel-note">Cobertura por etapa, sem somar estoques ou estimar fechamentos.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>MRR pretendido</span><small id="exec-mrr-state">Aguardando</small></div><strong id="exec-mrr-value">—</strong><p id="exec-mrr-note">MRR final, variação e churn acumulado da simulação.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Plano de trabalho</span><small id="exec-sales-state">Aguardando</small></div><strong id="exec-sales-value">—</strong><p id="exec-sales-note">Pontuação e próxima validação comercial sugerida.</p></article>
         </div>
         <section class="executive-attention" aria-labelledby="executive-attention-title">
           <h3 id="executive-attention-title">Pontos para revisar</h3>
-          <ul id="executive-attention-list"><li>Consultando agentes, rotinas, Radar, fila e aprendizado.</li></ul>
-          <div id="executive-worklist" class="task-grid" aria-live="polite"><p class="task-empty">Carregando tarefas operacionais versionadas…</p></div>
+          <ul id="executive-attention-list"><li>Calcule os módulos necessários e consolide a visão para identificar pontos de atenção.</li></ul>
+          <div id="executive-worklist" class="task-grid" aria-live="polite"><p class="task-empty">Carregando plano operacional versionado…</p></div>
         </section>
-        <p class="growth-disclaimer">As tarefas versionadas são uma fila de trabalho idempotente, mas não substituem registros persistidos no D1. Execução de agentes só é marcada quando há evidência de ledger. Rotinas pausadas pelo kill switch não são apresentadas como ativas. Nenhuma ação externa é executada por esta consolidação.</p>
+        <p class="growth-disclaimer">Fonte: endpoint autenticado /api/operations e arquivos versionados do projeto. A consolidação não lê os resultados temporários dos simuladores abaixo. Use cada simulador separadamente para cenários; nenhum resultado é salvo ou enviado.</p>
       </section>
 
       <section class="growth-panel" aria-labelledby="growth-title">
@@ -415,7 +415,7 @@ END"></textarea>
           <span class="module-number">01</span>
           <h2>WLF Central</h2>
           <p>Orquestração de agentes, tarefas, prioridades e estado da operação.</p>
-          <span class="tag">Painel publicado · execução de agentes desativada</span>
+          <span class="tag">Painel administrativo · versão remota do Worker não verificada</span>
         </article>
         <article class="module">
           <span class="module-number">02</span>
@@ -433,7 +433,7 @@ END"></textarea>
           <span class="module-number">04</span>
           <h2>Auditoria e aprovações</h2>
           <p>Trilha de evidências, decisões do proprietário e histórico imutável.</p>
-          <span class="tag">Revisão humana no preview · executor R2/R3 desativado</span>
+          <span class="tag">Aprovação humana preparada · publicação remota não verificada; R2/R3 OFF</span>
         </article>
       </section>
 

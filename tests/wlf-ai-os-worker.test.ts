@@ -108,6 +108,12 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.diagnostics.agentGovernance.executionState, 'not_observed');
   assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.0');
   assert.equal(body.diagnostics.checks.length, 8);
+  assert.equal(body.runtime.release.id, 'WLF-ADMIN-WORKER/2026.12.27.1');
+  assert.equal(body.runtime.release.environment, 'preview_expected');
+  assert.equal(body.runtime.release.scope, 'admin_worker_source');
+  assert.ok(body.runtime.radarSnapshot && Array.isArray(body.runtime.radarSnapshot.sources));
+  assert.equal(body.runtime.radarSnapshot.source, 'src/data/radar-status.json');
+  assert.equal(body.runtime.radarSnapshot.freshness, 'last_committed_collection_not_live_probe');
   assert.equal(body.runtime.approvalBoundary.protocol, 'WLF-OWNER-APPROVAL/1');
   assert.equal(body.runtime.approvalBoundary.state, 'prepared_not_routed');
   assert.equal(body.runtime.approvalBoundary.nonceIssueEnabled, false);
@@ -334,7 +340,8 @@ testCase('executive snapshot reads authenticated operations APIs and versioned t
   assert.match(js, /function setupExecutiveSnapshot/);
   assert.match(js, /fetch\('\/api\/operations'/);
   assert.match(js, /WLF-EXECUTIVE-OPERATIONS\/1/);
-  assert.match(js, /Tarefas versionadas/);
+  assert.match(js, /Plano operacional versionado/);
+  assert.match(js, /Cloudflare Queue não conectada/);
   assert.match(js, /não medidos/);
   assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
 });

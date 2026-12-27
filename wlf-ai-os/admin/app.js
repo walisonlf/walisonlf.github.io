@@ -1,3 +1,4 @@
+const EXPECTED_ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.1';
 const statusElement = document.querySelector('#session-status');
 
 async function loadSession() {
@@ -58,13 +59,24 @@ async function loadHealth() {
       throw new Error('health_payload_invalid');
     }
 
+    const releaseId = typeof runtime?.release?.id === 'string' ? runtime.release.id : null;
+    const releaseMatches = releaseId === EXPECTED_ADMIN_WORKER_RELEASE;
     setHealthValue(
       'health-worker',
       health.worker.state === 'responding_for_this_request'
-        ? 'Respondendo nesta consulta'
+        ? 'Respondendo nesta consulta' + (releaseId ? ' · build ' + releaseId : ' · build não informado')
         : 'Não observado',
-      health.worker.state === 'responding_for_this_request' ? 'safe' : 'unknown',
+      health.worker.state === 'responding_for_this_request' ? (releaseMatches ? 'safe' : 'warning') : 'unknown',
     );
+
+    const radarSnapshot = runtime?.radarSnapshot;
+    if (radarSnapshot?.source === 'src/data/radar-status.json'
+      && radarSnapshot.freshness === 'last_committed_collection_not_live_probe') {
+      const lastCollection = radarSnapshot.lastCompleteCollectionAt || radarSnapshot.lastAttemptAt;
+      setHealthValue('health-radar', 'Snapshot versionado · última coleta ' + (lastCollection || 'sem data registrada'), 'neutral');
+    } else {
+      setHealthValue('health-radar', 'Snapshot do Radar não verificado', 'unknown');
+    }
 
     const integrationLabels = {
       queue: { not_connected: 'Não conectada · declarado' },
@@ -686,9 +698,9 @@ function setupExecutiveSnapshot(){
       const failedSources=radar.sources.filter(s=>s.ok!==true);
       const totalRead=radar.sources.reduce((sum,s)=>sum+Number(s.itemsRead||0),0);
 
-      set('#exec-operating-state',goals.length+' registros');
-      set('#exec-operating-value',active+' metas comerciais ativas · '+goals.length+' no total');
-      set('#exec-operating-note',measured+' baselines medidos; '+(goals.length-measured)+' não medidos. '+(commercial.length)+' metas comerciais com acompanhamento manual.');
+      set('#exec-operating-state',goals.length+' metas no registro');
+      set('#exec-operating-value',active+' em acompanhamento manual');
+      set('#exec-operating-note',measured+' baselines medidos; '+(goals.length-measured)+' ainda não medidos. Metas acompanhadas não significam resultados realizados.');
       set('#exec-growth-state','Meta · não realizado');
       set('#exec-growth-value',ramp.map(x=>x.newClientsMax??x.newClients??0).join(' / ')+' novos clientes');
       set('#exec-growth-note','Receita pontual pretendida: '+revenue.map(x=>fmtMoney(x.grossOneOffRevenueBrl)).join(' / ')+'. Teto: 2 novos/mês; até 2 entregas simultâneas.');
@@ -698,9 +710,9 @@ function setupExecutiveSnapshot(){
       set('#exec-mrr-state','Premissa ajustável');
       set('#exec-mrr-value',mrr.map(x=>fmtMoney(x.mrrBrl)).join(' / '));
       set('#exec-mrr-note','MRR pretendido M1/M2/M3. R$ 250 por contrato/mês é premissa, não preço publicado nem MRR contratado.');
-      set('#exec-sales-state','Tarefas versionadas');
-      set('#exec-sales-value',tasks.length+' tarefas');
-      set('#exec-sales-note','Fila de trabalho idempotente no código; D1: '+(d1.state==='valid'?String(d1.taskCount)+' persistidas':'não conectado ou não verificado')+'.');
+      set('#exec-sales-state','Plano operacional versionado');
+      set('#exec-sales-value',tasks.length+' ações planejadas');
+      set('#exec-sales-note','Plano no código, não é fila executável. Registro D1: '+(d1.state==='valid'?String(d1.taskCount)+' tarefa(s) persistida(s)':'não verificado')+'. Cloudflare Queue não conectada.');
 
       attention.replaceChildren();
       addAttention('Agentes: '+data.agents.count+' registrados; execução real no Worker '+(data.agents.executingObserved?'observada':'não observada')+'; autoaprovação bloqueada.');
@@ -737,11 +749,16 @@ function setupExecutiveSnapshot(){
 
       const queueHealth=document.querySelector('#health-queue');
       if(queueHealth){
-        queueHealth.textContent=tasks.length+' tarefas versionadas · D1 '+(d1.state==='valid'?d1.taskCount+' persistidas':'não verificado');
-        queueHealth.dataset.state=d1.state==='valid'?'safe':'neutral';
+        queueHealth.textContent='Não conectada · D1 '+(d1.state==='valid'?d1.taskCount+' registro(s) persistido(s)':'não verificado')+' · plano '+tasks.length+' ações';
+        queueHealth.dataset.state='neutral';
       }
-      status.dataset.state='success';
-      status.textContent='Visão executiva atualizada em '+timeLabel(data.generatedAt)+'. Fonte: APIs autenticadas e status versionado do Radar. Metas são alvos, não realizados.';
+      const snapshotIssues=[];
+      if(data.release!==EXPECTED_ADMIN_WORKER_RELEASE)snapshotIssues.push('build do Worker diferente do esperado ou não informado');
+      if(d1.state!=='valid')snapshotIssues.push('D1 não validado');
+      if(!ledger.valid)snapshotIssues.push('ledger de rotinas indisponível');
+      if(failedSources.length)snapshotIssues.push(failedSources.length+' fonte(s) do Radar com falha');
+      status.dataset.state=snapshotIssues.length?'warning':'success';
+      status.textContent='Snapshot do Worker atualizado · '+(data.release||'sem build informado')+' · '+timeLabel(data.generatedAt)+'. '+(snapshotIssues.length?'Atenção: '+snapshotIssues.join('; ')+'. ':'')+'Metas e rampas são alvos/premissas; não representam vendas ou resultados realizados.';
     }catch(error){
       status.dataset.state='warning';
       status.textContent='Snapshot executivo indisponível: '+(error.message||'falha de leitura')+'. Nenhum valor será presumido.';
@@ -969,7 +986,7 @@ function setupNeuraleseQueue(){
       disableComposer(false);
       renderTasks(data.tasks);
       auditStatus.textContent='Auditoria íntegra · '+data.audit.totalRecords+' evento(s)';
-      setFeedback('Fila conectada. Instruções são validadas e persistidas; nenhuma tarefa é executada automaticamente.','success');
+      setFeedback('Registro D1 conectado e auditado. Cloudflare Queue/consumidor não conectado; as tarefas ficam no D1 e nenhuma tarefa é executada automaticamente.','success');
     }catch{
       connected=false;
       disableComposer(true);
@@ -1149,6 +1166,19 @@ async function loadLearningGovernance() {
   }
 }
 
+
+function setupHealthRefresh(){
+  const button=document.querySelector('#health-refresh');
+  if(!button)return;
+  button.addEventListener('click',async()=>{
+    button.disabled=true;
+    const previous=button.textContent;
+    button.textContent='Atualizando…';
+    try{const refreshHealth=loadHealth;await refreshHealth();}
+    finally{button.disabled=false;button.textContent=previous;}
+  });
+}
+
 function setupSyntheticDemo(){
   const button=document.querySelector('#demo-run');
   const status=document.querySelector('#demo-status');
@@ -1168,7 +1198,7 @@ function setupSyntheticDemo(){
   button.addEventListener('click',async()=>{
     button.disabled=true;
     status.dataset.state='neutral';
-    status.textContent='Validando sessão e executando simulação local no Worker…';
+    status.textContent='Consultando o Worker administrativo protegido para executar a fixture sintética R0…';
     output.replaceChildren();
     try{
       const response=await fetch('/api/demo/radar',{
@@ -1225,7 +1255,7 @@ function setupSyntheticDemo(){
       card.append(flags);
       output.append(card);
       status.dataset.state='success';
-      status.textContent='Demonstração concluída. Nenhuma tarefa foi criada ou executada.';
+      status.textContent='Demonstração sintética R0 concluída no Worker informado. Nenhuma tarefa foi criada ou executada.';
     }catch(error){
       status.dataset.state='warning';
       status.textContent=error.message==='demo_disabled'
@@ -1235,7 +1265,7 @@ function setupSyntheticDemo(){
           :'Demonstração indisponível ou bloqueada. Nenhuma execução foi iniciada.';
       const message=document.createElement('p');
       message.className='task-empty';
-      message.textContent='O Worker não confirmou o resultado seguro. Atualize a sessão ou mantenha o piloto desligado.';
+      message.textContent='O Worker não confirmou a versão/resultado esperado. Isso pode indicar Worker de preview desatualizado ou kill switch desligado. Nenhuma execução foi iniciada.';
       output.replaceChildren(message);
     }finally{
       button.disabled=false;
@@ -1244,6 +1274,7 @@ function setupSyntheticDemo(){
 }
 
 setupSyntheticDemo();
+setupHealthRefresh();
 
 setupSalesQualification();
 setupGrowthCalculator();

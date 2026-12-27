@@ -24,6 +24,7 @@ test('administrative UI registers each initializer exactly once', async () => {
     'setupRecurringForecast',
     'setupOperatingSimulator',
     'setupExecutiveSnapshot',
+    'setupHealthRefresh',
     'loadSession',
     'loadAgents',
     'loadGoals',
@@ -63,10 +64,41 @@ test('administrative console distinguishes goals and learning proposals from act
   assert.match(html, /Metas com evidências/);
   assert.match(html, /Aprendizado dos agentes/);
   assert.match(html, /execução sensível R2\/R3, MCP e efeitos externos permanecem desativados intencionalmente/);
-  assert.match(html, /Revisão humana no preview · executor R2\/R3 desativado/);
+  assert.match(html, /Aprovação humana preparada · publicação remota não verificada; R2\/R3 OFF/);
   assert.match(js, /versionada por PR/);
   assert.match(js, /proposalQueue/);
   assert.match(js, /runtimeChangesApplied !== false/);
   assert.doesNotMatch(html, /Backend ainda não conectado/);
   assert.doesNotMatch(html, /Sem dados de clientes nesta versão/);
+});
+
+
+test('admin panel never implies current Worker preview deployment from Pages publication', async () => {
+  const [html, js] = await Promise.all([
+    readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /versão remota do Worker não verificada/);
+  assert.match(html, /Cloudflare Queue \/ consumidor/);
+  assert.match(html, /publicação remota não verificada/);
+  assert.match(html, /nenhuma produção é consultada/);
+  assert.doesNotMatch(html, /Painel publicado · execução de agentes desativada/);
+  assert.doesNotMatch(html, /auditoria persistida em produção não são observadas/);
+  assert.match(js, /Registro D1 conectado/);
+  assert.match(js, /Cloudflare Queue\/consumidor não conectado/);
+  assert.match(js, /EXPECTED_ADMIN_WORKER_RELEASE/);
+  assert.match(js, /Snapshot versionado · última coleta/);
+  assert.match(html, /TASK \[acao-permitida-no-catalogo\]/);
+  assert.match(html, /Validar e registrar no D1/);
+  assert.doesNotMatch(html, /TASK publish_content/);
+  assert.match(js, /status\.textContent='Snapshot do Worker atualizado · '\+\(data\.release/);
+  assert.match(js, /Cloudflare Queue não conectada/);
+  assert.match(html, /Snapshot autenticado do Worker/);
+  assert.match(html, /Atualizar diagnóstico/);
+  assert.equal((html.match(/id="health-refresh"/g) || []).length, 1);
+  assert.match(html, /id="executive-worklist"/);
+  assert.match(js, /const refreshHealth=loadHealth/);
+  assert.match(html, /Metas e acompanhamento/);
+  assert.match(html, /Plano de trabalho/);
+  assert.match(html, /Registro de tarefas NEURALESE · D1/);
 });
