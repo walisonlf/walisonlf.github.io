@@ -128,7 +128,7 @@ Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do p
 - Fila Cloudflare: **não criada** (intencional).
 - D1 local SQLite: **validado em CI**.
 - Worker administrativo Preview: **Workers Builds concluiu build/version após PR #431; a confirmação visual autenticada após esse build permanece pendente do proprietário**.
-- Preflight local: **valida isolamento Preview × produção, `git check-ignore`, kill switches e conjunto local completo 0001–0022; não prova conectividade remota**.
+- Preflight local: **valida isolamento Preview × produção, `git check-ignore`, kill switches e conjunto local completo 0001–0023; não prova conectividade remota**.
 - Smoke remoto autenticado: **o proprietário confirmou 21/21 antes da migration 0022; health/operations/painel pós-0023 precisam de nova leitura autenticada. Smoke adversarial anônimo não foi repetido nesta auditoria**.
 - Fronteira R2/R3: **estado exibido no painel e `/api/health`; revisão humana de tarefa Access-bound separada da aprovação de execução; primitives de nonce Access-bound, consumo atômico por trigger D1 e lease+reserva+WLF-AUDIT em batch único preparados e testados localmente; endpoint Worker de nonce e runtime executor não roteados; handlers, nonce e executor OFF**.
 - Worker fiscal de produção: **intocado**.
