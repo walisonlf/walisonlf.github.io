@@ -45,8 +45,8 @@ test('Radar snapshot distinguishes latest attempt, complete collection, per-sour
   assert.ok(snapshot.lastCompleteCollectionAt);
   assert.ok(snapshot.sources.length > 0);
   assert.equal(snapshot.activeSources, snapshot.sources.length);
-  assert.ok(snapshot.sources.every((source) => typeof source.ok === 'boolean' && typeof source.itemsRead === 'number'));
-  assert.ok(snapshot.sources.filter((source) => !source.ok).every((source) => source.error));
+  assert.ok(snapshot.sources.every((source: { ok: boolean; itemsRead: number }) => typeof source.ok === 'boolean' && typeof source.itemsRead === 'number'));
+  assert.ok(snapshot.sources.filter((source: { ok: boolean }) => !source.ok).every((source: { error: string | null }) => source.error));
   assert.equal(snapshot.nextScheduledCollectionAt, '2026-12-27T00:17:00.000Z');
   assert.equal(snapshot.modelCalls, 0);
   assert.equal(snapshot.paidSpendUsd, 0);
