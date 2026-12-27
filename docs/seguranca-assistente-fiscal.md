@@ -1,7 +1,9 @@
 # Segurança e privacidade da Pesquisa Tributária WLF
 
 **Revisão:** 27/12/2026  
-**Estado:** busca local, pesquisa pública consentida e Model Router fail-closed. Nenhum provedor generativo está autorizado ou ativo.
+**Estado do código:** busca local, pesquisa pública consentida e Model Router fail-closed; nenhum provedor generativo está registrado no código desta entrega.
+
+**Estado de produção:** requer executar o workflow manual deploy-worker.yml e confirmar GET /model-router/status. Até essa confirmação, não presumir que o Worker publicado já recebeu estas flags.
 
 ## Dados processados
 
