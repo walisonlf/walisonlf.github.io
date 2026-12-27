@@ -121,7 +121,8 @@ async function loadHealth() {
       ? payload.generatedAt : null;
     if (!generatedAt || runtime?.generatedAt !== generatedAt) throw new Error('health_timestamp_invalid');
     const releaseId = typeof runtime?.release?.id === 'string' ? runtime.release.id : null;
-    const releaseMatches = releaseId === EXPECTED_ADMIN_WORKER_RELEASE;
+    const releaseVersion = typeof runtime?.release?.version === 'string' ? runtime.release.version : releaseId;
+    const releaseMatches = releaseVersion === EXPECTED_ADMIN_WORKER_RELEASE;
     setHealthValue(
       'health-worker',
       health.worker.state === 'responding_for_this_request'
