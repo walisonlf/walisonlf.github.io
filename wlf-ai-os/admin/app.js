@@ -661,7 +661,7 @@ function setupExecutiveSnapshot(){
         ||!Array.isArray(data.agents?.registered)
         ||!Array.isArray(data.queue?.workplan?.tasks)
         ||!Array.isArray(data.radar?.sources)
-        ||!data.routines||!data.learning||!data.guardrails){
+        ||!data.routines||!data.learning||!data.guardrails||!data.pilot){
         throw new Error(data.error||'snapshot_unavailable');
       }
 
@@ -704,6 +704,7 @@ function setupExecutiveSnapshot(){
 
       attention.replaceChildren();
       addAttention('Agentes: '+data.agents.count+' registrados; execução real no Worker '+(data.agents.executingObserved?'observada':'não observada')+'; autoaprovação bloqueada.');
+      addAttention('Piloto Radar: '+(data.pilot.enabled?'demonstração sintética R0 disponível':'desativado')+'; agente real '+(data.pilot.realAgentExecution?'observado':'não ativado')+'; persistência '+(data.pilot.executionHistoryPersisted?'habilitada':'desligada')+'; efeitos externos desativados.');
       addAttention('D1/NEURALESE: '+(d1.state==='valid'?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'fila persistente '+d1.state+'; não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
       addAttention('Rotinas R0/R1: '+(cfg.enabled?'habilitadas por configuração':'pausadas')+'; kill switch '+(cfg.killSwitch||'não verificado')+'; último registro '+(lastRun?lastRun.routineId+' · '+lastRun.status+' · '+timeLabel(lastRun.completedAtMs):'nenhuma execução persistida observada')+'.');
       addAttention('Próxima rotina prevista: '+(cfg.schedule||'sem agenda declarada')+'; execução remota só é comprovada pelo ledger autenticado.');
