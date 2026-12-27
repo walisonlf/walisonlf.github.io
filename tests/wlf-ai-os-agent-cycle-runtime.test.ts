@@ -1,7 +1,7 @@
 // @ts-nocheck
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { runPreviewAgentCycles, inspectAgentCycleConfig, inspectAgentCycleLedger } from '../wlf-ai-os/agent-cycle-runtime.mjs';
+import { runPreviewAgentCycles, inspectAgentCycleConfig, inspectAgentCycleLedger, inspectRadarAgentCycleState } from '../wlf-ai-os/agent-cycle-runtime.mjs';
 
 function memoryD1() {
   const rows = new Map();
@@ -64,6 +64,21 @@ test('agent cycle executor runs the fixed nine-agent allowlist and persists trut
   assert.equal(inspectAgentCycleConfig(enabledEnv).d1RemoteAllowed, false);
   assert.equal(inspectAgentCycleConfig(enabledEnv).queueAllowed, false);
   assert.equal(inspectAgentCycleConfig(enabledEnv).taskExecutionEnabled, false);
+});
+
+test('Radar projection separates an observed internal cycle from activation of a business-task agent', async () => {
+  const db = memoryD1();
+  await runPreviewAgentCycles({ env: enabledEnv, db, context: {}, clock: () => 1_798_000_000_000 });
+  const ledger = await inspectAgentCycleLedger(db);
+  const state = inspectRadarAgentCycleState(ledger);
+  assert.equal(state.activated, false);
+  assert.equal(state.internalCycleAuthorized, true);
+  assert.equal(state.cycleObserved, true);
+  assert.equal(state.cycleCompleted, false);
+  assert.equal(state.cycleStatus, 'WAITING_FOR_EVIDENCE');
+  assert.equal(state.executionHistoryPersisted, true);
+  assert.equal(state.taskExecutorEnabled, false);
+  assert.equal(state.externalEffects, false);
 });
 
 test('agent cycle executor is idempotent for the same hourly cycle key', async () => {
