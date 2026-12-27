@@ -14,7 +14,7 @@ crons = ["0 * * * *"]
 
 [vars]
 # A demonstração Radar R0 usa apenas fixture fixa, sem rede, modelo, D1 ou persistência.
-# MCP, submit, nonce, handlers sensíveis e executor R0 persistente permanecem OFF.
+# MCP, submit, nonce, handlers sensíveis e executor R0 sintético permanecem OFF.\n# Ciclos internos determinísticos dos nove agentes usam somente diagnóstico agregado e ledger D1.
 # O preview tem cron horário; as rotinas D1 só executam se ambas as flags abaixo forem true
 # e o Secret WLF_AI_OS_ROUTINES_KILL_SWITCH for explicitamente "false". Ausente/true = pausado.
 WLF_SYNTHETIC_DEMO_ENABLED = "true"
