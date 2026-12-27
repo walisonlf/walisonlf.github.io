@@ -34,8 +34,8 @@
       <section class="notice" aria-labelledby="notice-title">
         <span class="notice-icon" aria-hidden="true">✓</span>
         <div>
-          <h2 id="notice-title">Base administrativa inicial</h2>
-          <p>Esta versão é somente uma estrutura autenticada. Nenhuma tarefa real, aprovação, publicação, movimentação financeira ou operação fiscal está habilitada.</p>
+          <h2 id="notice-title">Central privada · controles ativos e limites explícitos</h2>
+          <p>Tarefas podem ser registradas e submetidas à decisão humana quando o D1 de preview estiver íntegro. Aprovar uma tarefa não a executa. Agentes, execução sensível R2/R3, MCP e efeitos externos permanecem desativados intencionalmente.</p>
         </div>
       </section>
 
@@ -71,6 +71,24 @@
         <p class="agent-governance" id="agent-governance" data-state="unknown" role="status" aria-live="polite">Diagnóstico de governança aguardando verificação…</p>
       </section>
 
+
+      <section class="governance-panel" aria-labelledby="goals-title">
+        <div class="health-heading">
+          <div><p class="eyebrow">WLF STRATEGY & GOVERNANCE</p><h2 id="goals-title">Metas com evidências</h2></div>
+          <span class="health-summary" id="goals-summary" role="status" aria-live="polite">Consultando registro versionado…</span>
+        </div>
+        <p class="health-disclaimer">Metas comerciais sem fonte ou decisão do proprietário permanecem sem alvo. Valores não medidos não são estimados. Guardrails técnicos são políticas, não prova de faturamento ou custo efetivo.</p>
+        <div class="goals-grid" id="goals-grid" aria-live="polite"><p class="task-empty">Carregando metas versionadas…</p></div>
+        <div class="learning-panel" aria-labelledby="learning-title">
+          <div class="health-heading">
+            <div><p class="eyebrow">WLF-LEARN · MELHORIA CONTROLADA</p><h3 id="learning-title">Aprendizado dos agentes</h3></div>
+            <span class="demo-badge" id="learning-state">PROPOSTAS · SEM APLICAÇÃO</span>
+          </div>
+          <p class="growth-intro" id="learning-summary">Carregando política de aprendizado…</p>
+          <div class="learning-grid" id="learning-grid" aria-live="polite"></div>
+          <p class="health-disclaimer">Lições e evals são fixtures sintéticas. Não há fine-tuning, inferência, autoaprovação, autoaplicação nem alteração automática de skills, metas ou permissões. A fila persistente ainda não está conectada; mudanças aprovadas exigem PR separada e CI verde.</p>
+        </div>
+      </section>
 
       <section class="demo-panel" aria-labelledby="demo-title">
         <div class="health-heading">
@@ -396,25 +414,25 @@ END"></textarea>
           <span class="module-number">01</span>
           <h2>WLF Central</h2>
           <p>Orquestração de agentes, tarefas, prioridades e estado da operação.</p>
-          <span class="tag">Estrutura em desenvolvimento</span>
+          <span class="tag">Painel publicado · execução de agentes desativada</span>
         </article>
         <article class="module">
           <span class="module-number">02</span>
           <h2>Radar Tributário</h2>
           <p>Leitura das fontes públicas, curadoria, revisão e aprovação editorial.</p>
-          <span class="tag">Somente leitura planejada</span>
+          <span class="tag">Demonstração sintética · coleta real não conectada</span>
         </article>
         <article class="module">
           <span class="module-number">03</span>
           <h2>WLF-Learn</h2>
           <p>Base de rótulos humanos, benchmark offline e previsões em modo sombra.</p>
-          <span class="tag">Prontidão implementada</span>
+          <span class="tag">Readiness + propostas versionadas · sem modelo treinado</span>
         </article>
         <article class="module">
           <span class="module-number">04</span>
           <h2>Auditoria e aprovações</h2>
           <p>Trilha de evidências, decisões do proprietário e histórico imutável.</p>
-          <span class="tag">Backend ainda não conectado</span>
+          <span class="tag">Revisão humana no preview · executor R2/R3 desativado</span>
         </article>
       </section>
 
