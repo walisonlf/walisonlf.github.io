@@ -344,7 +344,7 @@ export default {
         return jsonResponse(result, result.created ? 201 : 409);
       } catch (error) {
         return jsonResponse({ error: error.message === 'invalid_goal_measurement' || error.message === 'invalid_goal_metric_values'
-          || error.message === 'invalid_sales_funnel_order' || error.message === 'goal_capacity_out_of_range' || error.message === 'goal_count_must_be_integer' || error.message === 'invalid_goal_measurement'
+          || error.message === 'invalid_sales_funnel_order' || error.message === 'goal_capacity_out_of_range' || error.message === 'goal_count_must_be_integer'
           ? error.message : 'goal_measurement_storage_failed' }, 400);
       }
     }
