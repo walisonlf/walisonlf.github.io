@@ -1,8 +1,8 @@
 # WLF AI OS — observabilidade inicial
 
-**Estado:** proposta implementada nesta branch, sujeita à revisão e CI do PR. A camada é somente leitura; não representa monitoramento contínuo nem saúde certificada da infraestrutura.
+**Estado:** implementada e publicada no Worker administrativo de preview. A camada é somente leitura; representa probes pontuais autenticados, não monitoramento contínuo nem saúde certificada da infraestrutura.
 
-## Fontes consultadas
+## Atualização operacional — D1 de preview (27/12/2026)\n\nO D1 `wlf-ai-os-preview` está conectado e validado no Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. A fonte de verdade técnica é `runtime.database` em `GET /api/health`, derivada de `inspectPreviewD1` no binding atual; a UI só mostra conectado quando o probe confirma migrations, schema obrigatório e auditoria. Se o probe falhar, a interface mantém o estado indisponível/não verificado e bloqueia as ações dependentes. A fila Cloudflare Queue segue desconectada e é uma dependência separada.\n\nAs seções históricas abaixo que afirmam que D1 remoto não existia descrevem o estágio anterior e estão superadas por esta atualização.\n\n## Fontes consultadas
 
 A interface usa exclusivamente endpoints same-origin do Worker administrativo:
 
@@ -33,7 +33,7 @@ Os dados continuam limitados a metadados operacionais. Não inclua CPF/CNPJ, XML
 
 - Histórico de saúde ou séries temporais.
 - Uptime monitorado externamente, alertas proativos ou telemetria persistente.
-- D1 remoto, serviço de logs, painel de métricas externo ou API adicional.
+- Monitoramento contínuo/externo, serviço de logs ou painel de métricas externo.
 - Execução de agentes, mutações, tarefas, mensagens, publicações ou operações fiscais.
 - Qualquer mudança no Worker do Assistente Fiscal, DNS, Cloudflare Access ou produção.
 
@@ -46,7 +46,7 @@ Os dados continuam limitados a metadados operacionais. Não inclua CPF/CNPJ, XML
 
 ## Limitações
 
-O endpoint `/api/health` é declarativo e não mede disponibilidade do D1 remoto, Radar ou provedor de IA, que permanecem não conectados/desativados. O endpoint `/api/agents` reflete o catálogo compilado, não um runtime de agentes. O painel é uma visualização de estado no instante da leitura, não uma auditoria externa nem garantia de segurança operacional.
+O endpoint `/api/health` executa um probe read-only do binding D1 de preview e valida migrations, tabelas obrigatórias e cadeia de auditoria no instante da requisição. Ele não fornece uptime nem monitoramento contínuo. Radar usa snapshot versionado; provedor de IA permanece desativado. O endpoint `/api/agents` reflete o catálogo compilado, não um runtime de agentes. O painel não é uma auditoria externa nem garantia de segurança operacional.
 
 
 ## Integridade da cadeia WLF-AUDIT — diagnóstico de snapshot
