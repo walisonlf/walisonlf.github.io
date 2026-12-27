@@ -84,7 +84,7 @@ testCase('health endpoint distinguishes the versioned read-only Radar collector 
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.status, 'shell_ready');
-  assert.equal(body.integrations.database, 'not_provisioned');
+  assert.equal(body.integrations.database, 'not_bound');
   assert.equal(body.integrations.queue, 'not_connected');
   assert.equal(body.integrations.model, 'not_enabled');
   assert.equal(body.externalActionsEnabled, false);
@@ -96,11 +96,13 @@ testCase('health endpoint distinguishes the versioned read-only Radar collector 
   assert.equal(body.diagnostics.status, 'partial');
   assert.equal(body.diagnostics.readOnly, true);
   assert.equal(body.diagnostics.executionStarted, false);
+  assert.equal(body.diagnostics.executionObserved, false);
   assert.equal(body.diagnostics.remoteDatabaseUsed, false);
+  assert.equal(body.diagnostics.remoteWrites, false);
   assert.equal(body.diagnostics.worker.state, 'responding_for_this_request');
   assert.equal(body.diagnostics.worker.scope, 'current_authenticated_request');
   assert.equal(body.diagnostics.integrations.queue.state, 'not_connected');
-  assert.equal(body.diagnostics.integrations.database.state, 'not_provisioned');
+  assert.equal(body.diagnostics.integrations.database.state, 'not_bound');
   assert.equal(body.integrations.radar, 'read_only_snapshot_available');
   assert.equal(body.diagnostics.integrations.radar.state, 'read_only_snapshot_available');
   assert.equal(body.diagnostics.integrations.radar.source, 'versioned_radar_snapshot');
@@ -113,11 +115,15 @@ testCase('health endpoint distinguishes the versioned read-only Radar collector 
   assert.equal(body.runtime.radarAgent.executionObserved, false);
   assert.equal(body.diagnostics.integrations.model.state, 'not_enabled');
   assert.equal(body.diagnostics.audit.state, 'not_observed');
-  assert.equal(body.diagnostics.audit.source, 'local_d1_smoke_only');
+  assert.equal(body.diagnostics.audit.source, 'unavailable');
+  assert.equal(body.diagnostics.audit.scope, 'preview_worker');
   assert.equal(body.diagnostics.agentGovernance.status, 'valid');
   assert.equal(body.diagnostics.agentGovernance.executionState, 'not_observed');
-  assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.0');
-  assert.equal(body.diagnostics.checks.length, 8);
+  assert.equal(body.diagnostics.agentCycles.recordsObserved, 0);
+  assert.equal(body.diagnostics.executionObserved, false);
+  assert.equal(body.runtime.database.state, 'not_bound');
+  assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.1');
+  assert.equal(body.diagnostics.checks.length, 10);
   assert.equal(body.runtime.release.id, 'WLF-ADMIN-WORKER/2026.12.27.1');
   assert.equal(body.runtime.release.environment, 'preview_expected');
   assert.equal(body.runtime.release.scope, 'admin_worker_source');
@@ -162,6 +168,8 @@ testCase('agents API exposes the deterministic registry without execution or app
   assert.equal(body.diagnostics.agentApprovalPermissionCount, 0);
   assert.equal(body.diagnostics.humanOwnerRouteCount, 2);
   assert.equal(body.diagnostics.executionState, 'not_observed');
+  assert.equal(body.runtimeExecution.observed, false);
+  assert.equal(body.runtimeExecution.recordsObserved, 0);
   assert.equal(body.diagnostics.executionStarted, false);
 });
 
