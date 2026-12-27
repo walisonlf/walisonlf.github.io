@@ -606,7 +606,6 @@ export default {
       const radarSnapshot = inspectRadarSnapshot();
       const agentCycleLedger = await readVerifiedAgentCycleLedger(env?.DB, previewD1);
       const routineLedger = await readVerifiedRoutineLedger(env?.DB, previewD1);
-      const radarAgentCycle = agentCycleLedger.records.find((record) => record.agentId === 'radar') ?? null;
       const radarSnapshotAvailable = radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
         && radarSnapshot.sources.length === radarSnapshot.activeSources
         && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => source.ok).length
