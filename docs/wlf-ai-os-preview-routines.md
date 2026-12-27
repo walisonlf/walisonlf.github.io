@@ -1,5 +1,11 @@
 # WLF AI OS — rotinas R0/R1 no preview
 
+## Estado atual — 27/12/2026
+
+O D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de Preview; o proprietário confirmou smoke autenticado com 21/21 migrations e health/operations/painel OK. As rotinas R0/R1 usam o D1 para diagnóstico e agregados operacionais, não são agentes nem Cloudflare Queue. A execução efetiva só pode ser afirmada quando o ledger D1 autenticado mostrar registros válidos. O valor atual do Secret kill switch não foi inspecionado nesta auditoria; não inferir execução cron a partir do cron configurado.
+
+O procedimento de migration 0019 abaixo é histórico. As migrations 0020 e 0021 já fazem parte do schema corrente; o Workers Build de Preview aplica somente migrations pendentes no D1 de Preview.
+
 ## Escopo
 
 O Worker isolado `wlf-ai-os-admin-preview` contém duas rotinas internas determinísticas:
@@ -37,7 +43,7 @@ O executor só inicia quando as duas flags de capacidade estão `true` e o Secre
 1. Entre no painel Cloudflare com uma conta autorizada.
 2. Abra **Workers & Pages** → **wlf-ai-os-admin-preview** → **Settings** → **Variables and Secrets**.
 3. Confirme que o D1 binding `DB` aponta para `wlf-ai-os-preview` e que Cloudflare Access continua protegendo o Worker.
-4. No GitHub, abra **Actions** → **WLF AI OS preview migration 0019** → **Run workflow**. Selecione somente `wlf-ai-os-preview`. O workflow valida que 0001–0018 estão aplicadas e que 0019 é a única pendente antes de aplicar; depois confirma 19/19 e as duas tabelas. Ele usa o token Cloudflare já cadastrado (`TMP_CF_D1_TOKEN`) e não publica o Worker.
+4. **Não execute novamente** o workflow legado **WLF AI OS preview migration 0019**: ele foi criado para a transição histórica 0018→0019. O schema corrente tem 21 migrations; o Workers Build usa a configuração temporária protegida e aplica apenas migrations pendentes no banco de Preview.
 5. **Não configure o kill switch para OFF nesta fase.** O secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` ausente ou `true` mantém a rotina pausada. A ativação exige decisão explícita do proprietário após revisar custo/quota Free, D1 remoto, dados agregados acessíveis e resultados do smoke. Não grave esse segredo no repositório.
 6. Enquanto o kill switch permanecer ON/não configurado, não espere execução cron; isso é o estado seguro intencional.
 7. Com a sessão Cloudflare Access do proprietário, abra o endpoint `/api/health` do preview e confirme `runtime.internalRoutines.enabled=false` e `killSwitch` como `ON` ou `UNCONFIGURED`.
@@ -50,6 +56,6 @@ O executor só inicia quando as duas flags de capacidade estão `true` e o Secre
 A CI de PR deve validar `npm run verify`, preflight do preview, migrations D1 locais, runtime D1 local, o teste de kill switch e a imutabilidade do ledger. CI local não comprova migration remota nem execução cron real; isso só é confirmado no D1 e no Worker autenticado.
 
 
-## Estado seguro atual — 26/12/2026
+## Estado seguro atual — 27/12/2026
 
-As rotinas são código publicado/implementado e testado localmente, mas a execução remota não é declarada ativa. O TOML contém flags de capacidade, enquanto o Secret kill switch permanece fora do repositório. Sem confirmação autenticada do seu valor e sem observação do ledger, o painel deve exibir execução não verificada/pausada. A orientação deste runbook não autoriza ativação por si só.
+O código e o cron estão configurados no Preview, mas esta auditoria não leu o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` nem consultou `/api/routines` com sessão Access. Portanto, a execução remota atual permanece **não verificada nesta sessão**. O painel/ledger autenticado é a fonte para afirmar execução. Não altere o Secret nem habilite rotinas por inferência; agentes, MCP, nonce/handlers sensíveis e efeitos externos permanecem OFF.
