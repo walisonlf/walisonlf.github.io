@@ -180,6 +180,8 @@ export function authorizeAgentCapability({ agentId, tool, resource, operation = 
  * Authorizes only the deterministic, read-only internal cycle handler.
  * This is deliberately separate from task execution and cannot grant D1, Queue,
  * model, credential, approval or external-action capabilities.
+ * @param {{agentId?: string, tool?: string, resource?: string, operation?: string}} [request]
+ * @returns {{allowed: boolean, reason: string}}
  */
 export function authorizeAgentCycleCapability({ agentId, tool, resource, operation = 'read' } = {}) {
   const contract = AGENT_CAPABILITY_CONTRACTS[agentId];
