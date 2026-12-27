@@ -20,3 +20,11 @@ test('public Radar smoke rejects stale, partial and incomplete source evidence',
   const failed = { ...status, fontes: status.fontes.map((source, index) => index ? source : { ...source, ok: false }), fontesOk: status.fontesOk - 1 };
   assert.throws(() => validatePublicRadarStatus(failed, new Date(status.ultimaExecucaoOk)), /radar_status_not_complete_or_invalid/);
 });
+
+test('public Radar smoke rejects duplicated or unknown source identities', () => {
+  const now = new Date(Date.parse(status.ultimaExecucaoOk) + 60_000);
+  const duplicate = { ...status, fontes: status.fontes.map((source, index) => index === 0 ? status.fontes[1] : source) };
+  assert.throws(() => validatePublicRadarStatus(duplicate, now), /radar_status_not_complete_or_invalid/);
+  const unknown = { ...status, fontes: status.fontes.map((source, index) => index === 0 ? { ...source, id: 'hardcoded-demo-source' } : source) };
+  assert.throws(() => validatePublicRadarStatus(unknown, now), /radar_status_not_complete_or_invalid/);
+});
