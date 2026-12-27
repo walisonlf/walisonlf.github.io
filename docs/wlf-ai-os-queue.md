@@ -2,10 +2,10 @@
 
 ## Estado remoto atual — D1 de preview (27/12/2026)
 
-O binding do D1 `wlf-ai-os-preview` está configurado exclusivamente no Worker administrativo de Preview. O proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e health/operations/painel OK antes da migration 0022. O probe atual exige 22 migrations; somente novo GET autenticado que retorne `connected_audited` e auditoria válida confirma o estado remoto atualizado. A Cloudflare Queue física continua desconectada. A arquitetura atual mantém a fila de tarefas NEURALESE no D1; os novos ciclos dos agentes também usam ledger D1 append-only, sem criar uma Queue física desnecessária para cron horário. A afirmação histórica abaixo de que nenhum D1 remoto existia refere-se à fase anterior e está superada. Nenhuma execução de tarefa ou efeito externo é habilitado por essa conexão.
+O binding do D1 `wlf-ai-os-preview` está configurado exclusivamente no Worker administrativo de Preview. O proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e health/operations/painel OK antes da migration 0022. O probe atual exige 23 migrations; somente novo GET autenticado que retorne `connected_audited` e auditoria válida confirma o estado remoto atualizado. A Cloudflare Queue física continua desconectada. A arquitetura atual mantém a fila de tarefas NEURALESE no D1; os novos ciclos dos agentes também usam ledger D1 append-only, sem criar uma Queue física desnecessária para cron horário. A afirmação histórica abaixo de que nenhum D1 remoto existia refere-se à fase anterior e está superada. Nenhuma execução de tarefa ou efeito externo é habilitado por essa conexão.
 
 
-**Histórico de implementação:** fila, aprovação, adaptadores D1 e guardas de ciclo de vida foram inicialmente validados em D1 local. O smoke remoto 21/21 confirmado pelo proprietário ocorreu antes da migration 0022; o probe atual exige 22/22, schema e auditoria íntegra, e a confirmação remota pós-migration depende de novo GET autenticado.
+**Histórico de implementação:** fila, aprovação, adaptadores D1 e guardas de ciclo de vida foram inicialmente validados em D1 local. O smoke remoto 21/21 confirmado pelo proprietário ocorreu antes da migration 0022; o probe atual exige 23/23, schema e auditoria íntegra, e a confirmação remota pós-migration depende de novo GET autenticado.
 
 ## Fila de tarefas
 
