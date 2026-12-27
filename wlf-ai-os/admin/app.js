@@ -618,76 +618,144 @@ function setupExecutiveSnapshot(){
   const button=document.querySelector('#executive-refresh');
   const status=document.querySelector('#executive-status');
   const attention=document.querySelector('#executive-attention-list');
-  if(!button||!status||!attention)return;
-  const modules=[
-    {key:'operating',form:'#operating-form',results:'#operating-results',value:'#op-after-draw',details:['#op-break-even','#op-revenue-for-draw'],note:'#op-status',title:'Resultado operacional'},
-    {key:'growth',form:'#growth-form',results:'#growth-results',value:'#growth-projected',details:['#growth-gap','#growth-capacity-result'],note:'#growth-warning',title:'Meta de crescimento'},
-    {key:'funnel',form:'#growth-form',results:'#growth-results',value:'#growth-coverage-status',details:['#growth-coverage-leads','#growth-coverage-qualified','#growth-coverage-proposals'],note:null,title:'Cobertura comercial'},
-    {key:'mrr',form:'#mrr-form',results:'#mrr-results',value:'#mrr-ending',details:['#mrr-change','#mrr-churn-total'],note:null,title:'Receita recorrente'},
-    {key:'sales',form:'#sales-form',results:'#sales-results',value:'#sales-score',details:['#sales-tier','#sales-next-action'],note:'#sales-evidence-status',title:'Triagem comercial'}
-  ];
-  const dirty=new Map();
-  for(const module of modules){
-    const form=document.querySelector(module.form);
-    if(!form)continue;
-    dirty.set(module.key,true);
-    form.addEventListener('input',()=>{dirty.set(module.key,true);status.textContent='Há premissas alteradas. Recalcule os módulos e consolide novamente.';});
-    form.addEventListener('change',()=>{dirty.set(module.key,true);status.textContent='Há premissas alteradas. Recalcule os módulos e consolide novamente.';});
-    form.addEventListener('reset',()=>{dirty.set(module.key,true);status.textContent='Um ou mais módulos foram limpos. Consolide novamente após recalcular.';});
-    form.addEventListener('submit',()=>{
-      const result=document.querySelector(module.results);
-      if(result&&!result.hidden&&form.checkValidity())dirty.set(module.key,false);
-    });
-  }
-  const readText=(selector)=>{const el=document.querySelector(selector);return el?el.textContent.trim():'';};
-  const setText=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
-  const attentionItem=(text)=>{const li=document.createElement('li');li.textContent=text;attention.append(li);};
-  button.addEventListener('click',()=>{
-    const current=[];
-    const issues=[];
-    let freshCount=0;
-    for(const module of modules){
-      const result=document.querySelector(module.results);
-      const fresh=Boolean(result&&!result.hidden&&dirty.get(module.key)===false);
-      const state=fresh?'Atualizado':dirty.get(module.key)===false?'Indisponível':'Pendente';
-      setText('#exec-'+module.key+'-state',state);
-      if(!fresh){
-        setText('#exec-'+module.key+'-value','—');
-        setText('#exec-'+module.key+'-note',state==='Pendente'?'Calcule ou recalcule este módulo antes de consolidar.':'Resultado ainda não disponível.');
-        continue;
-      }
-      freshCount+=1;
-      const main=readText(module.value)||'—';
-      const detailValues=module.details.map(readText).filter(Boolean);
-      const note=module.note?readText(module.note):'';
-      setText('#exec-'+module.key+'-value',main);
-      setText('#exec-'+module.key+'-note',detailValues.concat(note?[note]:[]).join(' · ')||'Resultado atualizado.');
-      if(module.key==='operating'&&(note.includes('negativo')||note.includes('ainda não cobre'))){
-        issues.push('Resultado operacional: '+note);
-      }
-      if(module.key==='growth'&&note.includes('faltam')){
-        issues.push('Capacidade de atendimento: '+note);
-      }
-      if(module.key==='funnel'&&main.toLocaleLowerCase('pt-BR').includes('lacunas')){
-        issues.push('Cobertura comercial: '+main);
-      }
-      if(module.key==='sales'&&detailValues[0]==='Provisória'){
-        issues.push('Triagem comercial permanece provisória: as referências públicas não foram verificadas.');
-      }
-    }
-    attention.replaceChildren();
-    if(issues.length===0&&freshCount===0){
-      attentionItem('Nenhum módulo possui resultado recente. Calcule os simuladores necessários e consolide novamente.');
-    }else if(issues.length===0){
-      attentionItem('Nenhum alerta textual identificado nos resultados atualizados. Isso não garante desempenho, fechamento ou segurança financeira.');
-    }else{
-      for(const issue of issues)attentionItem(issue);
-    }
-    const pending=modules.length-freshCount;
-    status.textContent='Consolidação concluída: '+freshCount+' de '+modules.length+' visões atualizadas; '+pending+' pendentes ou desatualizadas. Leitura local, sem salvar ou enviar dados.';
-  });
-}
+  const worklist=document.querySelector('#executive-worklist');
+  if(!button||!status||!attention||!worklist)return;
 
+  const set=(selector,value)=>{
+    const el=document.querySelector(selector);
+    if(el)el.textContent=String(value);
+  };
+  const fmtMoney=(value)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(Number(value||0));
+  const addAttention=(text)=>{
+    const li=document.createElement('li');
+    li.textContent=text;
+    attention.append(li);
+  };
+  const addField=(card,label,value)=>{
+    const p=document.createElement('p');
+    const strong=document.createElement('strong');
+    strong.textContent=label+': ';
+    const span=document.createElement('span');
+    span.textContent=String(value);
+    p.append(strong,span);
+    card.append(p);
+  };
+  const timeLabel=(value)=>{
+    if(!value)return 'Não registrado';
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?'Data inválida':date.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
+  };
+
+  async function refresh(){
+    button.disabled=true;
+    status.dataset.state='neutral';
+    status.textContent='Lendo snapshot executivo autenticado…';
+    try{
+      const response=await fetch('/api/operations',{
+        method:'GET',credentials:'same-origin',cache:'no-store',
+        headers:{accept:'application/json'}
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok||data.protocol!=='WLF-EXECUTIVE-OPERATIONS/1'
+        ||!data.goals||!Array.isArray(data.goals.goals)
+        ||!Array.isArray(data.agents?.registered)
+        ||!Array.isArray(data.queue?.workplan?.tasks)
+        ||!Array.isArray(data.radar?.sources)
+        ||!data.routines||!data.learning||!data.guardrails){
+        throw new Error(data.error||'snapshot_unavailable');
+      }
+
+      const goals=data.goals.goals;
+      const commercial=goals.filter(g=>g.id.startsWith('growth.'));
+      const active=goals.filter(g=>g.state==='active_manual_tracking').length;
+      const measured=goals.filter(g=>g.measured===true).length;
+      const work=data.queue.workplan;
+      const tasks=work.tasks;
+      const d1=data.queue.d1||{};
+      const ramp=goals.find(g=>g.id==='operations.delivery-capacity')?.monthlyTargets||[];
+      const revenue=goals.find(g=>g.id==='growth.monthly-revenue')?.monthlyTargets||[];
+      const mrr=goals.find(g=>g.id==='growth.recurring-revenue')?.monthlyTargets||[];
+      const funnel=goals.find(g=>g.id==='growth.sales-funnel')?.monthlyTargets||[];
+      const routine=data.routines;
+      const cfg=routine.configuration||{};
+      const ledger=routine.ledger||{};
+      const lastRun=Array.isArray(ledger.records)&&ledger.records.length?ledger.records[0]:null;
+      const radar=data.radar;
+      const learning=data.learning;
+      const evals=learning.evaluation||{};
+      const failedSources=radar.sources.filter(s=>s.ok!==true);
+      const totalRead=radar.sources.reduce((sum,s)=>sum+Number(s.itemsRead||0),0);
+
+      set('#exec-operating-state',goals.length+' registros');
+      set('#exec-operating-value',active+' metas comerciais ativas · '+goals.length+' no total');
+      set('#exec-operating-note',measured+' baselines medidos; '+(goals.length-measured)+' não medidos. '+(commercial.length)+' metas comerciais com acompanhamento manual.');
+      set('#exec-growth-state','Meta · não realizado');
+      set('#exec-growth-value',ramp.map(x=>x.newClientsMax??x.newClients??0).join(' / ')+' novos clientes');
+      set('#exec-growth-note','Receita pontual pretendida: '+revenue.map(x=>fmtMoney(x.grossOneOffRevenueBrl)).join(' / ')+'. Teto: 2 novos/mês; até 2 entregas simultâneas.');
+      set('#exec-funnel-state','Premissas · não medido');
+      set('#exec-funnel-value',funnel.map(x=>[x.leads,x.qualified,x.proposals,x.wins].join('/')).join(' · '));
+      set('#exec-funnel-note','Ordem: leads / qualificados / propostas / ganhos. Taxas iniciais 20% / 50% / 25%; substituir por taxas observadas.');
+      set('#exec-mrr-state','Premissa ajustável');
+      set('#exec-mrr-value',mrr.map(x=>fmtMoney(x.mrrBrl)).join(' / '));
+      set('#exec-mrr-note','MRR pretendido M1/M2/M3. R$ 250 por contrato/mês é premissa, não preço publicado nem MRR contratado.');
+      set('#exec-sales-state','Tarefas versionadas');
+      set('#exec-sales-value',tasks.length+' tarefas');
+      set('#exec-sales-note','Fila de trabalho idempotente no código; D1: '+(d1.state==='valid'?String(d1.taskCount)+' persistidas':'não conectado ou não verificado')+'.');
+
+      attention.replaceChildren();
+      addAttention('Agentes: '+data.agents.count+' registrados; execução real no Worker '+(data.agents.executingObserved?'observada':'não observada')+'; autoaprovação bloqueada.');
+      addAttention('D1/NEURALESE: '+(d1.state==='valid'?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'fila persistente '+d1.state+'; não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
+      addAttention('Rotinas R0/R1: '+(cfg.enabled?'habilitadas por configuração':'pausadas')+'; kill switch '+(cfg.killSwitch||'não verificado')+'; último registro '+(lastRun?lastRun.routineId+' · '+lastRun.status+' · '+timeLabel(lastRun.completedAtMs):'nenhuma execução persistida observada')+'.');
+      addAttention('Próxima rotina prevista: '+(cfg.schedule||'sem agenda declarada')+'; execução remota só é comprovada pelo ledger autenticado.');
+      addAttention('Radar: '+radar.collectionStatus+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+totalRead+' itens lidos na última coleta; '+radar.newItemsLastCollection+' novos; '+radar.uniqueItemsInIndex+' itens únicos no índice.');
+      addAttention('Radar última tentativa: '+timeLabel(radar.lastAttemptAt)+'; última coleta integral: '+timeLabel(radar.lastCompleteCollectionAt)+'; próxima janela: '+timeLabel(radar.nextScheduledCollectionAt)+'.');
+      if(failedSources.length) addAttention('Fontes com falha: '+failedSources.map(s=>s.name+' ('+(s.error||'erro não informado')+')').join('; ')+'.');
+      addAttention('Aprendizado: '+learning.lessonCount+' lições; '+(evals.passCount??0)+'/'+(evals.total??0)+' evals sintéticas nesta consulta; '+(learning.pendingProposalCount??0)+' propostas pendentes; aprovação e aplicação automáticas bloqueadas.');
+      addAttention('Guardrails: R2/R3, nonce, MCP e efeitos externos permanecem bloqueados conforme configuração; gasto pago declarado R$ 0, sem instrumentação de fatura nesta API.');
+      addAttention('Próximas ações: revisar funil e capacidade semanalmente; validar fontes Radar; conferir smoke após publicação; revisar propostas e metas com Walison.');
+
+      worklist.replaceChildren();
+      for(const task of tasks){
+        const card=document.createElement('article');
+        card.className='task-card';
+        const title=document.createElement('h3');
+        title.textContent=task.title;
+        const state=document.createElement('span');
+        state.className='task-meta';
+        state.textContent=task.state==='planned_manual'?'Planejada · acompanhamento manual':task.state;
+        card.append(title,state);
+        addField(card,'Agente',task.agent);
+        addField(card,'Prioridade / cadência',task.priority+' · '+task.cadence);
+        addField(card,'Entrada',task.input);
+        addField(card,'Saída esperada',task.expectedOutput);
+        addField(card,'Conclusão',task.completion);
+        addField(card,'Aprovação',task.approvalRequired?'Obrigatória para a decisão/aplicação indicada':'Não exigida para preparação interna');
+        addField(card,'Limite',task.approvalBoundary);
+        worklist.append(card);
+      }
+
+      const queueHealth=document.querySelector('#health-queue');
+      if(queueHealth){
+        queueHealth.textContent=tasks.length+' tarefas versionadas · D1 '+(d1.state==='valid'?d1.taskCount+' persistidas':'não verificado');
+        queueHealth.dataset.state=d1.state==='valid'?'safe':'neutral';
+      }
+      status.dataset.state='success';
+      status.textContent='Visão executiva atualizada em '+timeLabel(data.generatedAt)+'. Fonte: APIs autenticadas e status versionado do Radar. Metas são alvos, não realizados.';
+    }catch(error){
+      status.dataset.state='warning';
+      status.textContent='Snapshot executivo indisponível: '+(error.message||'falha de leitura')+'. Nenhum valor será presumido.';
+      attention.replaceChildren();
+      const li=document.createElement('li');
+      li.textContent='Atualize a sessão e consulte /api/operations; não confundir ausência de conexão com zero medido.';
+      attention.append(li);
+      worklist.replaceChildren();
+    }finally{
+      button.disabled=false;
+    }
+  }
+  button.addEventListener('click',refresh);
+  refresh();
+}
 
 function setupNeuraleseQueue(){
   const form=document.querySelector('#neuralese-form');
