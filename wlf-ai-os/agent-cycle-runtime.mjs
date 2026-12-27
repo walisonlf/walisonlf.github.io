@@ -155,7 +155,7 @@ export async function runPreviewAgentCycles({ env = {}, db = env?.DB, context = 
       try {
         const dispatched = dispatch(agentId, context);
         outcome = result(dispatched.status, dispatched.reason, {
-          ...dispatched.evidence, capability: 'owner_authorized_allowlisted_read',
+          ...dispatched.evidence, capability: 'owner_authorized_deterministic_internal_read',
         });
       } catch { outcome = result('FAILED', 'internal_handler_failed'); }
     }
