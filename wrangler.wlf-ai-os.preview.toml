@@ -8,6 +8,7 @@ name = "wlf-ai-os-admin-preview"
 main = "wlf-ai-os/worker.mjs"
 compatibility_date = "2026-12-25"
 workers_dev = true
+version_metadata = { binding = "CF_VERSION_METADATA" }
 
 [triggers]
 crons = ["0 * * * *"]
