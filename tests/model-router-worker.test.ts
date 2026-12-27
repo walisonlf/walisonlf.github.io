@@ -19,6 +19,8 @@ test('status endpoint exposes only effective flags and zero-cost aggregate state
   assert.equal(body.router.authorizedProviderCount, 0);
   assert.equal(body.router.configuredProviderCount, 0);
   assert.equal(body.router.state, 'disabled_by_policy');
+  assert.equal(body.inference.modelRouterFlagEnabled, false);
+  assert.equal(body.inference.configuredCostCeilingMicros, 0);
   assert.equal(body.inference.publicRouteEnabled, false);
   assert.equal(body.inference.groqFallbackEnabled, false);
   assert.equal(JSON.stringify(body).includes('API_KEY'), false);
