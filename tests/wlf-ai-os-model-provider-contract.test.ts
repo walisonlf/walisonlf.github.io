@@ -87,6 +87,8 @@ test('requisição rejeita campos extras que poderiam transportar segredos ou da
 test('requisição rejeita limites, papéis e parâmetros inválidos', () => {
   assert.throws(() => normalizeModelProviderRequest({ ...REQUEST, messages: [] }),
     { message: 'invalid_model_provider_request' });
+  assert.throws(() => normalizeModelProviderRequest({ ...REQUEST, messages: new Array(1) }),
+    { message: 'invalid_model_provider_request' });
   assert.throws(() => normalizeModelProviderRequest({
     ...REQUEST,
     messages: [{ role: 'tool', content: 'not supported' }],

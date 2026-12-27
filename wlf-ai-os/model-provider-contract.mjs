@@ -54,7 +54,7 @@ export function normalizeModelProviderRequest(input) {
   }
 
   let totalCharacters = 0;
-  const messages = input.messages.map((message) => {
+  const messages = Array.from(input.messages, (message) => {
     if (!hasExactKeys(message, MESSAGE_KEYS)
       || !MESSAGE_ROLES.has(message.role)
       || typeof message.content !== 'string'
