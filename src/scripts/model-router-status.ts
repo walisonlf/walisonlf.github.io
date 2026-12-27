@@ -9,7 +9,7 @@ type RouterStatus = {
     configuredProviderCount: number;
     metrics: { requests: number; completed: number; fallbacks: number; providerFailures: number; estimatedInputTokens: number; requestedOutputTokens: number };
   };
-  inference: { publicRouteEnabled: boolean; groqFallbackEnabled: boolean };
+  inference: { modelRouterFlagEnabled: boolean; configuredCostCeilingMicros: number | null; publicRouteEnabled: boolean; groqFallbackEnabled: boolean };
 };
 
 export function iniciarStatusModelRouter(): void {
@@ -39,6 +39,8 @@ export function iniciarStatusModelRouter(): void {
       || !payload.router || payload.router.enabled !== false || payload.router.costCeilingMicros !== 0
       || payload.router.authorizedProviderCount !== 0 || payload.router.configuredProviderCount !== 0
       || payload.router.state !== 'disabled_by_policy'
+      || payload.inference?.modelRouterFlagEnabled !== false
+      || payload.inference?.configuredCostCeilingMicros !== 0
       || payload.inference?.publicRouteEnabled !== false || payload.inference?.groqFallbackEnabled !== false) {
       throw new Error('status_policy_mismatch');
     }
