@@ -8,7 +8,7 @@ import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
 const databaseSnapshot = {
   state: 'connected_audited', source: 'current_worker_d1_binding', readOnly: true,
   executionStarted: false, remoteWrites: false, auditValid: true,
-  migrationCount: 22, requiredMigrationCount: 22, missingMigrations: [],
+  migrationCount: 23, requiredMigrationCount: 23, missingMigrations: [],
   auditRecordCount: 12,
 };
 const cycleRecords = Array.from({ length: 9 }, (_, index) => ({
@@ -77,7 +77,7 @@ test('system health: combines verified D1 audit and persisted agent-cycle eviden
 test('system health: failed or incomplete D1 probes are not promoted to connected', () => {
   const health = inspectSystemHealth({
     integrations: { queue: 'not_connected', database: 'migrations_incomplete', radar: 'read_only_not_connected', model: 'not_enabled' },
-    databaseSnapshot: { ...databaseSnapshot, state: 'migrations_incomplete', auditValid: false, migrationCount: 21, missingMigrations: ['0022_wlf_ai_os_agent_cycle_ledger.sql'] },
+    databaseSnapshot: { ...databaseSnapshot, state: 'migrations_incomplete', auditValid: false, migrationCount: 22, missingMigrations: ['0023_wlf_ai_os_model_usage_budget.sql'] },
   });
   assert.equal(health.status, 'degraded');
   assert.equal(health.integrations.database.state, 'migrations_incomplete');
