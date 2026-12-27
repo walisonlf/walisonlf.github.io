@@ -1,6 +1,6 @@
 # WLF AI OS — runbook de ativação do preview protegido
 
-**Estado atualizado em 27/12/2026:** Walison confirmou plano Cloudflare Free, Access owner-only e D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview. Também confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. Após a PR #431, Workers Builds reportou sucesso para `wlf-ai-os-admin-preview` (build `748440d3-d07e-4391-9e7b-6c0474d16bf6`, versão `20d7e80e-c2b1-4bb1-91b2-20db8fa7b96c`). O check comprova build/version gerado, mas não substitui smoke visual autenticado posterior nem inspeção independente de Access/secrets.
+**Estado atualizado em 27/12/2026:** Walison confirmou plano Cloudflare Free, Access owner-only e D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview, com smoke autenticado anterior em health/operations/painel. O probe atual exige 22 migrations, schema obrigatório e cadeia de auditoria íntegra. O runtime publicado inclui ciclos internos determinísticos e ledger D1; build do Worker comprova publicação de versão, mas não substitui leitura autenticada do ledger nem inspeção do Secret de kill switch.
 
 ## Estado corrente — D1 conectado e auditado (27/12/2026)
 
@@ -29,7 +29,7 @@ O runtime:
 - aceita `GET`/`HEAD` e somente os `POST` explicitamente roteados para fila, aprovação e MCP; outros métodos retornam 405;
 - sem binding `DB`, `POST /api/tasks` e a API de aprovação retornam 503 `database_not_provisioned`; com o D1 de preview provisionado, somente os handlers explicitamente habilitados podem persistir no banco de preview;
 - o MCP permanece deny-by-default: `WLF_AI_OS_MCP_ENABLED` e `WLF_AI_OS_MCP_SUBMIT_ENABLED` só permitem operação se explicitamente `true`; mantê-los ausentes ou `false` e não configurar a allowlist de host; não executar submissão ou listagem persistida nesta etapa, mesmo com D1 conectado;
-- não inicia agentes, não executa tarefas e não habilita ações externas.
+- não executa tarefas de negócio; ciclos internos determinísticos R0/R1 são executados somente pelo cron quando o kill switch permitir; nenhuma ação externa é habilitada.
 
 A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova o SHA atualmente publicado no Worker preview, o valor do secret de kill switch ou a leitura autenticada do Access. O preflight `wlf-ai-os:preview:preflight` verifica somente os contratos estáticos; seu resultado `static_checks_passed_remote_state_unverified` significa que os checks de código passaram, não que a infraestrutura remota foi consultada. O estado de Access/D1 informado pelo proprietário e a execução do workflow de migration são evidências separadas.
 
@@ -72,15 +72,15 @@ As flags de capacidade de rotina estão declaradas `true` no TOML, mas o kill sw
 1. Em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, conferir o SHA do último deployment. Se já for `e28a6587b7991e2dbf22dcf5d8b63351b596a704`, não redeployar.
 2. Se estiver desatualizado, em **Settings → Build** conferir o Deploy command `npm run wlf-ai-os:preview:deploy:build` e a variável de build `WLF_PREVIEW_D1_DATABASE_ID`, que deve apontar para o D1 já existente. O valor não deve ser copiado para o repositório, logs ou chat.
 3. Conferir a presença do Secret server-side `WLF_OWNER_EMAIL` sem revelar seu valor. A política Access owner-only já foi configurada pelo proprietário; não criar uma política mais ampla nem usar Bypass/Service Auth.
-4. Confirmar novamente o kill switch de rotinas em ON/ausente. Só então usar o fluxo de Workers Builds já configurado para publicar o SHA da main. Não executar deploy manual do Worker fiscal.
+4. Após o Workers Build, consultar `/api/health`, `/api/operations`, `/api/agents` e `/api/agent-cycles` pela sessão Access do proprietário; confirmar o estado real do Secret e do ledger. Não executar deploy manual do Worker fiscal.
 5. Se o Deploy command ou a variável de build estiverem ausentes, interromper. Não usar o TOML base diretamente: ele não contém binding D1. Corrigir a configuração do build no painel e manter o ID fora do Git.
 
 Após o deploy, com a sessão Access do Walison, validar:
 
-- `GET /api/health`: D1 de preview conectado/auditado em leitura, sem execução ou gravação. O campo genérico de auditoria `not_observed` (`diagnostics.audit`) continua assim; não confundir esse diagnóstico com o probe específico `runtime.database`.
+- `GET /api/health`: `runtime.database.state=connected_audited` somente após probe real de 22 migrations e auditoria; `diagnostics.audit.state=valid` no escopo `preview_worker`; o endpoint lê D1, mas não inicia execução nem grava.
 - `GET /api/goals`: protocolo `WLF-GOALS/1`, oito metas com fontes e pendências explicitadas.
-- `GET /api/learning`: seis de seis evals aprovadas, zero chamadas de modelo, zero ferramentas, zero requisições externas e gasto pago zero; fila por PR e persistência D1 desconectada.
-- `GET /api/routines`: kill switch ON/ausente, execução não iniciada e nenhum efeito externo.
+- `GET /api/learning`: seis de seis evals sintéticas; zero modelo, rede ou gasto pago; `persistentStore=connected` somente se o probe D1 estiver `connected_audited`; propostas continuam sujeitas a aprovação humana.
+- `GET /api/routines`: apresenta configuração efetiva do cron e ledger; kill switch ausente/ON pausa as rotinas; `false` permite somente rotinas R0/R1 e ciclos internos sem efeitos externos.
 
 Se qualquer endpoint responder de forma incompatível, manter o Worker sem ativação de agentes e interromper a etapa.
 
@@ -95,9 +95,9 @@ Executar os testes com sessão Access do proprietário, depois de confirmar o SH
 | Proprietário autenticado | HTML da Central retornado com status 200 |
 | `GET /api/session` do proprietário | `authenticated=true`, `actor=owner`, capacidade somente `dashboard.read` e sem campo de e-mail |
 | `GET /api/health` | `WLF-HEALTH/1.0`, binding D1 presente, probe `connected_audited`, migrations e cadeia de auditoria válidas, fila `not_connected`, modelo `not_enabled`, ações externas desativadas |
-| `GET /api/agents` | 9 agentes `registered_not_observed`; execução não observada e nenhum agente com direito de aprovar |
+| `GET /api/agents` | 9 agentes com estado individual derivado do ledger D1; `runtimeExecution` separa registros observados da governança estática; nenhum agente pode aprovar |
 | `GET /api/goals` | 8 metas com fontes, estados, métricas e pendências de definição/medição explícitas |
-| `GET /api/learning` | 3 lições versionadas, 6/6 evals sintéticas aprovadas; zero modelo, ferramentas, rede ou gasto pago; persistência D1 desconectada |
+| `GET /api/learning` | 3 lições versionadas, 6/6 evals sintéticas aprovadas; persistência D1 confirmada somente pelo probe atual; propostas sem autoaprovação/aplicação |
 | `GET /api/routines` | Kill switch ON/ausente, nenhuma execução iniciada e nenhum efeito externo |
 | `POST /api/session` autenticado | 405 |
 | `POST /api/tasks` | Não executar neste fechamento: endpoint de escrita, mesmo que o D1 esteja conectado |
@@ -150,7 +150,7 @@ O texto abaixo registra o estado antes da PR #431 e está superado quanto à exi
 Próxima conferência remota, somente leitura:
 1. em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, comparar o SHA publicado com o SHA da main;
 2. se estiver desatualizado, conferir Deploy command e variável D1 conforme a seção de atualização segura acima;
-3. conferir que o kill switch de rotinas está ausente ou ON (valor `true`) antes de permitir qualquer build; não configurar `false`;
+3. conferir o estado do kill switch no painel; se estiver ausente ou `true`, os ciclos permanecem pausados. O proprietário pode definir `false` para ativar somente o escopo interno já autorizado; tarefas de negócio e efeitos externos continuam bloqueados.
 4. depois do deploy, executar somente GETs autenticados de health, goals, learning e routines;
 5. não executar POST, não ativar MCP, nonce, executor, agentes ou efeitos externos; não executar deploy do Worker fiscal.
 
@@ -165,7 +165,7 @@ A revisão da versão `main` `fb0ceb0364059157511c5eda569fe8f87671a059` identifi
 
 Somente ações compatíveis com ferramentas locais/sintéticas receberam mapeamento candidato. Coleta HTTP, comparação sem ferramenta correspondente, publicação, envio, documentos fiscais, alterações cadastrais, pagamentos, deploy e permissões continuam sem mapeamento e são bloqueados antes do gate. Cada binding declara `candidate_local_only`, `handlerStatus: not_registered`, zero requisições externas, zero chamadas de modelo e custo pago zero.
 
-O módulo de mapeamento não cria handlers, não ativa agentes e não contorna o gate. O gate continua exigindo hash SHA-256 do payload, ledger de quotas server-side, dependências disponíveis e ativação explícita; os nove contratos permanecem desativados. O detalhe dos mapeamentos e critérios está em `docs/wlf-ai-os-phase-action-bindings.md`.
+O módulo de mapeamento não cria handlers de tarefas e não contorna o gate. A autorização explícita recebida cobre somente ciclos internos determinísticos; o gate de tarefas continua exigindo hash SHA-256 do payload, ledger de quotas server-side, dependências disponíveis e autorização específica; os nove contratos de tarefa permanecem desativados. O detalhe dos mapeamentos e critérios está em `docs/wlf-ai-os-phase-action-bindings.md`.
 
 A interface privada recebeu navegação para pular ao conteúdo, foco de teclado visível, respeito a `prefers-reduced-motion` e botão do piloto com largura total e altura mínima de 48 px em telas de até 560 px. O estilo existente foi preservado.
 
@@ -179,6 +179,6 @@ A auditoria estática também confirmou que a Central é servida pelo Worker aut
 - A PR #410 atualizou o Worker com os endpoints privados `GET /api/goals` e `GET /api/learning`. O endpoint de aprendizado executa seis evals sintéticas determinísticas sem modelo, ferramenta ou rede. Esses endpoints só estarão visíveis no painel depois que o Worker de preview receber o build da main.
 - O GitHub Pages foi publicado em #52030401352 e o smoke público #52030546037 passou. Isso não publica o Worker de preview.
 - O preflight local agora retorna `static_checks_passed_remote_state_unverified`; ele não consulta Cloudflare e não afirma que o Worker foi atualizado.
-- O estado remoto do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não foi verificado nesta sessão. Como as flags de capacidade no TOML estão declaradas `true`, **não publique uma nova versão do Worker até confirmar que esse Secret está ausente ou com valor `true`**. O valor `false` permitiria a execução cron; não o configure. O build pós-PR #431 já foi reportado como concluído pelo Workers Builds; esta ressalva permanece para qualquer build futuro até que o proprietário confirme o kill switch em sua sessão autenticada.
+- O estado remoto do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não pode ser lido pela integração GitHub. As flags de ciclo no TOML estão `true`; o Secret ausente ou `true` pausa a execução, e `false` habilita somente os ciclos internos autorizados e as rotinas R0/R1, sem liberar tarefas de negócio ou efeitos externos. Não declarar execução remota até que `/api/agent-cycles` apresente ledger válido e timestamps. A leitura do Secret e do ledger exige sessão autenticada Cloudflare Access do proprietário.
 - Antes de considerar o painel atualizado, em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, confira se o último deployment corresponde ao SHA `e28a6587b7991e2dbf22dcf5d8b63351b596a704`. Se não corresponder, confira o Deploy command `npm run wlf-ai-os:preview:deploy:build`, a variável de build `WLF_PREVIEW_D1_DATABASE_ID` (sem copiar o valor para Git ou logs) e o Secret do kill switch. Só então faça o deploy do Worker administrativo de preview. Nunca use o TOML base diretamente nem publique o Worker fiscal.
 - Após o build mais recente, a verificação visual autenticada de `GET /api/health`, `GET /api/operations`, `GET /api/goals` e `GET /api/learning` ainda depende da sessão Access do proprietário. Não execute POST, não altere dados, não ative rotinas, MCP, nonce, executor ou handlers sensíveis.
