@@ -1,4 +1,4 @@
-const EXPECTED_ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.1';
+const EXPECTED_ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.2';
 const statusElement = document.querySelector('#session-status');
 let previewD1Ready = false;
 
