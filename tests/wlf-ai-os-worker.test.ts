@@ -1133,3 +1133,34 @@ testCase('model diagnostic rejects cross-origin requests before any model invoca
   assert.equal((await response.json()).error, 'same_origin_required');
   assert.equal(calls, 0);
 });
+
+testCase('OpenCode status endpoint is authenticated and reports the real disabled production state', async () => {
+  const denied = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/opencode'), ownerEnv(), {},
+  );
+  assert.equal(denied.status, 401);
+
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/opencode'), ownerEnv(), ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.protocol, 'WLF-OPENCODE-ADAPTER/1');
+  assert.equal(body.state, 'unavailable');
+  assert.equal(body.reason, 'sdk_runtime_not_installed');
+  assert.equal(body.configured, false);
+  assert.equal(body.available, false);
+  assert.equal(body.executed, false);
+  assert.equal(body.executionState, 'not_executed');
+  assert.equal(body.costPolicy, 'zero_cost_only');
+  assert.equal(body.externalEffects, false);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store, max-age=0');
+});
+
+testCase('OpenCode status endpoint supports HEAD without exposing a response body', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/opencode', { method: 'HEAD' }), ownerEnv(), ownerContext(),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), '');
+});
