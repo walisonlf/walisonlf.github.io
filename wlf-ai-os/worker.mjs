@@ -184,7 +184,6 @@ async function inspectGovernanceSnapshot(db, env) {
     'safety.zero-paid-ai': { value: 0, unit: 'configured_paid_model_calls', source: 'wlf-ai-os/agent-capability-contract.mjs', verified: true },
     'safety.owner-approval': { value: 0, unit: 'agents_with_approval_permission', source: 'wlf-ai-os/policy.mjs + wlf-ai-os/worker.mjs', verified: governance.valid && governance.agentApprovalPermissionCount === 0 },
     'governance.nine-agents': { value: governance.registeredAgentCount, unit: 'registered_agents', source: 'wlf-ai-os/agent-diagnostics.mjs', verified: governance.valid && governance.registeredAgentCount === 9 },
-    'learning.offline-readiness': { value: evaluation.passCount, total: evaluation.total, unit: 'security_fixtures_passed', source: 'wlf-ai-os/learning-governance.mjs', verified: evaluation.passed && evaluation.total === 6, humanLabels: 'not_measured' },
   };
   const enriched = goals.goals.map((goal) => {
     const code = codeEvidence[goal.id];
@@ -203,6 +202,8 @@ async function inspectGovernanceSnapshot(db, env) {
     ownerMeasurements: measurements,
     securityEvaluations: { passCount: evaluation.passCount, total: evaluation.total, passed: evaluation.passed,
       source: 'versioned_synthetic_security_fixtures', modelCalls: 0, externalRequests: 0, paidSpendUsd: 0 },
+    wlfLearnReadiness: { state: 'human_dataset_not_measured_in_worker', source: 'wlf-learn/readiness.mjs',
+      reason: 'O readiness real exige leitura local dos metadados e rótulos humanos; fixtures de segurança não substituem 60 rótulos revisados.' },
     agentGovernance: { valid: governance.valid, registered: governance.registeredAgentCount,
       selfApprovalPermissions: governance.agentApprovalPermissionCount, executionObserved: false },
     measurementPersistence: 'D1',
