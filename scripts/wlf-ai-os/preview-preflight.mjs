@@ -60,10 +60,18 @@ async function main() {
     ),
     result(
       'no_remote_bindings_or_credentials',
-      !/\[\[d1_databases\]\]|\[ai\]|\baccount_id\s*=|\b(?:WLF_OWNER_EMAIL|WLF_AI_OS_MCP_ALLOWED_HOSTS)\s*=/.test(config),
-      'Sem D1, binding de IA, account id ou secrets no TOML.',
+      !/\\[\\[d1_databases\\]\\]|\\baccount_id\\s*=|\\b(?:WLF_OWNER_EMAIL|WLF_AI_OS_MCP_ALLOWED_HOSTS)\\s*=/.test(config),
+      'Sem D1, account ID ou credenciais versionadas no TOML.',
     ),
     result(
+    result(
+      'workers_ai_binding_off',
+      /^\\[ai\\]\\s*$/m.test(config) && /^binding\\s*=\\s*\"AI\"\\s*$/m.test(config)
+        && /^WLF_AI_OS_MODEL_PROVIDER_ENABLED\\s*=\\s*\"false\"\\s*$/m.test(config)
+        && /^WLF_AI_OS_MODEL_KILL_SWITCH\\s*=\\s*\"ON\"\\s*$/m.test(config)
+        && /^WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED\\s*=\\s*\"false\"\\s*$/m.test(config),
+      'Binding nativo presente; provedor desligado, kill switch ligado e plano Free não presumido.',
+    ),
       'owner_authentication_before_routing',
       hasOrdered(worker, authCall, 'const url = new URL(request.url)')
         && worker.includes('if (!principal) return unauthorized();'),
