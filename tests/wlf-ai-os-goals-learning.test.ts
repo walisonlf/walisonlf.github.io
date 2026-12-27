@@ -114,10 +114,12 @@ test('learning proposal requires a non-empty rollback matching the current skill
 
 
 test('approved 90-day commercial ramp separates one-off revenue from MRR and respects capacity', () => {
-  const revenue = WLF_GOALS.find((goal) => goal.id === 'growth.monthly-revenue');
-  const mrr = WLF_GOALS.find((goal) => goal.id === 'growth.recurring-revenue');
-  const funnel = WLF_GOALS.find((goal) => goal.id === 'growth.sales-funnel');
-  const capacity = WLF_GOALS.find((goal) => goal.id === 'operations.delivery-capacity');
+  type CommercialGoal = { id: string; state: string; measured: boolean; target: string; evidence: string; baseline: string; monthlyTargets: Array<Record<string, number>>; };
+  const commercialGoals = WLF_GOALS.filter((goal) => goal.state === 'active_manual_tracking') as unknown as CommercialGoal[];
+  const revenue = commercialGoals.find((goal) => goal.id === 'growth.monthly-revenue');
+  const mrr = commercialGoals.find((goal) => goal.id === 'growth.recurring-revenue');
+  const funnel = commercialGoals.find((goal) => goal.id === 'growth.sales-funnel');
+  const capacity = commercialGoals.find((goal) => goal.id === 'operations.delivery-capacity');
   assert.ok(revenue && mrr && funnel && capacity);
   assert.deepEqual(revenue.monthlyTargets.map((row) => row.grossOneOffRevenueBrl), [990, 1980, 1980]);
   assert.deepEqual(revenue.monthlyTargets.map((row) => row.newClients), [1, 2, 2]);
