@@ -52,6 +52,8 @@ test('preview remains isolated, owner-only and without remote integrations', asy
   assert.equal(config.includes('[ai]'), true);
   assert.equal(config.includes('binding = "AI"'), true);
   assert.equal(config.includes('WLF_AI_OS_MODEL_PROVIDER_ENABLED = "false"'), true);
+  assert.equal(config.includes('WLF_AI_OS_MODEL_ROUTER_ENABLED = "false"'), true);
+  assert.equal(config.includes('WLF_AI_OS_WORKERS_AI_PROVIDER_AUTHORIZED = "false"'), true);
   assert.equal(config.includes('WLF_AI_OS_MODEL_KILL_SWITCH = "ON"'), true);
   assert.equal(config.includes('WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED = "false"'), true);
 
