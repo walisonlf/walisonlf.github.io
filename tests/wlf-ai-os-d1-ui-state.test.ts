@@ -22,8 +22,8 @@ const connected = {
   executionStarted: false,
   remoteWrites: false,
   auditValid: true,
-  migrationCount: 22,
-  requiredMigrationCount: 22,
+  migrationCount: 23,
+  requiredMigrationCount: 23,
   missingMigrations: [],
 };
 
@@ -35,7 +35,7 @@ test('connected D1 state is based on the current read-only audited runtime probe
   assert.equal(isPreviewD1ConnectedAndAudited({ ...connected, remoteWrites: true }), false);
   assert.equal(isPreviewD1ConnectedAndAudited({ ...connected, executionStarted: true }), false);
   assert.equal(isPreviewD1ConnectedAndAudited({ ...connected, source: 'declared_configuration' }), false);
-  assert.equal(isPreviewD1ConnectedAndAudited({ ...connected, missingMigrations: ['0022.sql'] }), false);
+  assert.equal(isPreviewD1ConnectedAndAudited({ ...connected, missingMigrations: ['0023.sql'] }), false);
   assert.equal(isPreviewD1ConnectedAndAudited({ ...connected, state: 'not_bound' }), false);
   assert.equal(isPreviewD1ConnectedAndAudited(null), false);
 });
