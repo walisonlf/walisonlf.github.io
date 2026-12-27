@@ -28,8 +28,8 @@ test('operational workplan is non-empty, stable and idempotent without pretendin
     assert.ok(task.approvalBoundary.length > 10);
     assert.equal(task.state, 'planned_manual');
   }
-  assert.equal(first.tasks.find((task) => task.id === 'ops.learning.review.weekly').approvalRequired, true);
-  assert.equal(first.tasks.find((task) => task.id === 'ops.agent-governance.monthly').approvalRequired, false);
+  assert.equal(first.tasks.find((task) => task.id === 'ops.learning.review.weekly')?.approvalRequired, true);
+  assert.equal(first.tasks.find((task) => task.id === 'ops.agent-governance.monthly')?.approvalRequired, false);
 });
 
 test('Radar snapshot distinguishes latest attempt, complete collection, per-source failures and next schedule', () => {
