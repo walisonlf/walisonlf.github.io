@@ -7,7 +7,7 @@ Este documento registra o estado operacional confirmado pelo proprietário e def
 
 ## Atualização operacional — D1 de preview conectado (27/12/2026)
 
-O binding D1 de Preview permanece configurado e o proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e respostas OK em health, operations e painel. A integridade pós-migration 0022 ainda exige probe autenticado de 22/22. Após a migration 0022, o probe versionado exige 22 migrations; somente novo GET autenticado que retorne `runtime.database.state=connected_audited`, schema obrigatório e auditoria íntegra comprova o estado remoto pós-0022. Falha de probe, binding ausente, migration pendente ou auditoria inválida continua sendo exibida como indisponível/incompleta.
+O binding D1 de Preview permanece configurado e o proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e respostas OK em health, operations e painel. A integridade pós-migration 0023 ainda exige probe autenticado de 23/23. Após a migration 0022, o probe versionado exige 23 migrations; somente novo GET autenticado que retorne `runtime.database.state=connected_audited`, schema obrigatório e auditoria íntegra comprova o estado remoto pós-0023. Falha de probe, binding ausente, migration pendente ou auditoria inválida continua sendo exibida como indisponível/incompleta.
 
 A fila Cloudflare Queue física/consumer continua desconectada; isso não significa que o D1 esteja desconectado. Ciclos internos determinísticos R0/R1 estão autorizados em escopo restrito; o executor de tarefas de negócio, handlers sensíveis e efeitos externos permanecem desativados. Referências abaixo a estados anteriores de D1 são registros históricos e estão superadas por esta atualização.
 
@@ -20,7 +20,7 @@ O proprietário informou, estando autenticado na Central de Operações, que:
 - o painel publicado é a **Central de Operações**;
 - a sessão é de proprietário;
 - existem nove agentes registrados;
-- fila/Cloudflare Queue física/consumer não está conectada; o D1 `wlf-ai-os-preview` está configurado no Worker administrativo de Preview. O proprietário confirmou smoke autenticado 21/21 antes da migration 0022; o estado atual exige probe autenticado 22/22, schema e auditoria íntegra. Os ciclos internos determinísticos têm dispatch e ledger separados; sua execução remota só é afirmada quando registros válidos aparecem no D1;
+- fila/Cloudflare Queue física/consumer não está conectada; o D1 `wlf-ai-os-preview` está configurado no Worker administrativo de Preview. O proprietário confirmou smoke autenticado 21/21 antes da migration 0022; o estado atual exige probe autenticado 23/23, schema e auditoria íntegra. Os ciclos internos determinísticos têm dispatch e ledger separados; sua execução remota só é afirmada quando registros válidos aparecem no D1;
 - ações externas estão desativadas;
 - a política Cloudflare Access permite somente o proprietário e não contém bypass;
 - acesso anônimo e tentativa de forjar identidade por header foram bloqueados.
@@ -85,11 +85,11 @@ Esses testes demonstram comportamento do código/configuração local; não comp
 
 ### Fase C — observabilidade somente leitura (implementada no Preview)
 
-O Worker de Preview executa probe read-only do D1 efetivamente vinculado em `/api/health`, validando ledger das 22 migrations, schema obrigatório e cadeia de auditoria. O Radar usa snapshot versionado; isso não equivale a uptime contínuo. Nenhum serviço pago ou dado fiscal/comercial identificável é necessário.
+O Worker de Preview executa probe read-only do D1 efetivamente vinculado em `/api/health`, validando ledger das 23 migrations, schema obrigatório e cadeia de auditoria. O Radar usa snapshot versionado; isso não equivale a uptime contínuo. Nenhum serviço pago ou dado fiscal/comercial identificável é necessário.
 
 ### Fase D — persistência e execução: escopos separados
 
-O binding do D1 de Preview está configurado; a persistência de metadados operacionais (tarefas, medições, propostas e auditoria) só é considerada disponível sob identidade owner quando o probe atual retorna `connected_audited` com 22/22 migrations e auditoria íntegra. Cloudflare Queue física/consumer, executor de tarefas de negócio, MCP, nonce/handlers sensíveis e efeitos externos continuam desligados. Ciclos internos determinísticos dos nove agentes são permitidos separadamente pelo contrato de autorização. Aprovação de proposta não aplica mudanças; execução R2/R3 exige autorização e desenho separados.
+O binding do D1 de Preview está configurado; a persistência de metadados operacionais (tarefas, medições, propostas e auditoria) só é considerada disponível sob identidade owner quando o probe atual retorna `connected_audited` com 23/23 migrations e auditoria íntegra. Cloudflare Queue física/consumer, executor de tarefas de negócio, MCP, nonce/handlers sensíveis e efeitos externos continuam desligados. Ciclos internos determinísticos dos nove agentes são permitidos separadamente pelo contrato de autorização. Aprovação de proposta não aplica mudanças; execução R2/R3 exige autorização e desenho separados.
 
 ## 5. Critérios de conclusão desta etapa
 
@@ -116,7 +116,7 @@ A intervenção do proprietário/Muse será necessária somente se uma fase futu
 - `tests/wlf-ai-os-worker.test.ts`: contratos de autenticação, UI, APIs e ausência de D1.
 - `docs/wlf-site-integration-architecture.md`: arquitetura de separação entre site público e plano de controle privado.
 
-**Estado corrente:** Central de Operações privada; D1 exclusivo do Preview com binding configurado e probe read-only que só declara conexão/auditoria após 22/22 migrations; medições e propostas podem ser persistidas como metadados agregados com auditoria e decisão humana quando o probe passa. Cloudflare Queue física, executores de tarefas de negócio, MCP, nonce/handlers sensíveis, execução externa e efeitos externos permanecem desativados; ciclos internos determinísticos têm autorização restrita e só contam como executados quando observados no ledger D1. O site público segue independente e não expõe o painel.
+**Estado corrente:** Central de Operações privada; D1 exclusivo do Preview com binding configurado e probe read-only que só declara conexão/auditoria após 23/23 migrations; medições e propostas podem ser persistidas como metadados agregados com auditoria e decisão humana quando o probe passa. Cloudflare Queue física, executores de tarefas de negócio, MCP, nonce/handlers sensíveis, execução externa e efeitos externos permanecem desativados; ciclos internos determinísticos têm autorização restrita e só contam como executados quando observados no ledger D1. O site público segue independente e não expõe o painel.
 
 
 ## 5. Atualização de evidências — 26/12/2026
