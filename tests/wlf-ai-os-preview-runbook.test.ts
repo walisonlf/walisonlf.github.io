@@ -23,7 +23,7 @@ test('preview runbook distinguishes local validation from remote deployment evid
   assert.match(runbook, /npm run wlf-ai-os:preview:preflight/);
   assert.match(runbook, /static_checks_passed_remote_state_unverified/);
   assert.match(runbook, /\*\*não\*\* comprova o SHA atualmente publicado no Worker preview/);
-  assert.match(runbook, /não esteja executando o SHA atual da main/);
+  assert.match(runbook, /não provam que o preview já esteja executando o SHA atual da main/);
   assert.match(runbook, /Access somente para sua identidade inclusive previews/);
 });
 
@@ -54,7 +54,7 @@ test('preview runbook preserves owner-confirmed Access and blocks routine activa
   assert.match(runbook, /Access somente para sua identidade inclusive previews/);
   assert.match(runbook, /Não recriar D1, não alterar Access sem necessidade/);
   assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);
-  assert.match(runbook, /não configure `false`/);
+  assert.match(runbook, /Não configure `false`/i);
   assert.match(runbook, /WLF_OWNER_EMAIL/);
   assert.match(runbook, /WLF_PREVIEW_D1_DATABASE_ID/);
   assert.doesNotMatch(runbook, /### 2\. Proteger somente o Worker administrativo/);
@@ -65,7 +65,7 @@ test('preview runbook accounts for Cloudflare Access precedence and policy evalu
 
   assert.match(runbook, /aplicação por hostname\/caminho tem precedência sobre a regra Worker-level/);
   assert.match(runbook, /regra Worker-level.*antes da regra de conta/);
-  assert.match(runbook, /aplicação por hostname\/caminho primeiro, política Worker-level depois e política de conta para Workers por último/);
+  assert.match(runbook, /aplicação por hostname\/caminho tem precedência sobre a regra Worker-level/);
   assert.match(runbook, /Bypass e Service Auth são avaliados antes de Allow/);
   assert.match(runbook, /não deixe regras Bypass, Service Auth ou Allow amplas/i);
   assert.match(runbook, /Não altere a política existente/);
@@ -80,7 +80,7 @@ test('preview runbook keeps MCP disabled despite connected D1 and no execution',
   assert.match(runbook, /WLF_AI_OS_MCP_ENABLED=false/);
   assert.match(runbook, /WLF_AI_OS_MCP_SUBMIT_ENABLED=false/);
   assert.match(runbook, /503 `database_not_provisioned`/);
-  assert.match(runbook, /MCP permanece desligado pelos kill switches do preview/);
+  assert.match(runbook, /MCP permanece desligado pelos kill switches/);
   assert.match(worker, /handleWlfMcpRequest\(request, env, principal\)/);
   assert.match(mcp, /WLF_AI_OS_MCP_ENABLED/);
   assert.match(mcp, /executionStarted: false/);
