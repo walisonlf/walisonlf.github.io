@@ -155,7 +155,7 @@ A ação WLF-NX `compare_sales_funnel_coverage` é classificada como R0 e encami
 
 A WLF adotou seletivamente práticas do repositório MIT [affaan-m/ECC](https://github.com/affaan-m/ECC): descoberta antes da edição, planejamento com critérios de aceite, TDD RED/GREEN/REFACTOR, revisão independente, revisão de segurança e verificação vinculada ao SHA exato. A decisão formal está no [ADR 0003 — Adoção seletiva de práticas ECC](adr/0003-adocao-seletiva-ecc.md); a análise técnica complementar está em [docs/wlf-ai-os-ecc-adoption.md](wlf-ai-os-ecc-adoption.md).
 
-ECC é uma referência para o ciclo de engenharia, não um runtime conectado ao WLF-NX. Nenhum catálogo de agentes foi instalado, nenhum hook de shell ou observador foi ativado e nenhum serviço pago foi adicionado. Os nove módulos WLF continuam registrados e não em execução; o executor externo continua desativado.
+ECC é uma referência para o ciclo de engenharia, não um runtime conectado ao WLF-NX. Nenhum catálogo ECC foi instalado, nenhum hook de shell ou observador foi ativado e nenhum serviço pago foi adicionado. Os nove agentes WLF possuem ciclos internos determinísticos autorizados separadamente; os papéis ECC não são agentes WLF e o executor de tarefas externas continua desativado.
 
 
 ## Observabilidade inicial do painel privado
@@ -231,7 +231,7 @@ O próximo gate técnico é validar o diagnóstico de snapshot na CI e revisar a
 
 A PR #341 foi mesclada à `main` no commit `b7e88591898bbd7ac06d15595ba97f32a8ac2644`. A migração `0004_wlf_ai_os_task_lifecycle_guard.sql` agora valida atores e pré-condições e faz o próprio D1 projetar o estado após eventos auditados. Aprovação/rejeição e transições simuladas de execução passam por triggers na mesma transação da cadeia WLF-AUDIT. A CI #51867519533 passou com testes, smoke D1 local real, integração de adaptadores, dry-runs e `npm run verify`.
 
-Essa etapa não implementa execução de agentes nem efeitos externos. Não há política de retry após `RUNNING` ou `FAILED`; recuperação de tarefas interrompidas, leases, idempotência de efeitos e observabilidade ainda exigem desenho próprio. Nenhum executor deve ser liberado antes desses controles.
+Essa etapa não implementa execução de tarefas de negócio nem efeitos externos. Os ciclos internos determinísticos são separados do executor NEURALESE. Não há política de retry de tarefas de negócio após `RUNNING` ou `FAILED`; recuperação de tarefas interrompidas, leases, idempotência de efeitos e observabilidade ainda exigem desenho próprio. Nenhum executor de tarefas deve ser liberado antes desses controles.
 
 ## Próxima etapa — preflight e ativação isolada do preview
 
