@@ -475,7 +475,7 @@ export default {
         protocol: 'WLF-EXECUTIVE-OPERATIONS/1',
         generatedAt: new Date().toISOString(),
         source: 'authenticated_worker_runtime_and_versioned_sources',
-        goals: env?.DB ? await inspectGovernanceSnapshot(env.DB, env) : inspectWlfGoals(),
+        goals: goalsSnapshot,
         agents: {
           registered: AGENT_REGISTRY.map((agent) => ({
             id: agent.id, name: agent.name, mayApprove: agent.mayApprove,
