@@ -7,6 +7,7 @@ type RouterStatus = {
     costCeilingMicros: number;
     authorizedProviderCount: number;
     configuredProviderCount: number;
+    budgetStoreConfigured: boolean;
     metrics: { requests: number; completed: number; fallbacks: number; providerFailures: number; budgetRejected: number; estimatedInputTokens: number; requestedOutputTokens: number };
   };
   inference: { modelRouterFlagEnabled: boolean; configuredCostCeilingMicros: number | null; publicRouteEnabled: boolean; groqFallbackEnabled: boolean };
