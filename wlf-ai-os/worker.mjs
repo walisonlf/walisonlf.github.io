@@ -16,6 +16,9 @@ import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewR
 import { inspectAgentCycleLedger, inspectAgentCycleConfig, inspectRadarAgentCycleState, runPreviewAgentCycles } from './agent-cycle-runtime.mjs';
 import { inspectAgentMemory } from './agent-memory.mjs';
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
+import { createCloudflareWorkersAiAdapter, inspectCloudflareWorkersAiConfiguration } from './cloudflare-workers-ai-adapter.mjs';
+import { reserveCloudflareAiNeurons, recordCloudflareAiSuccess, inspectCloudflareAiUsage } from './d1-model-usage.mjs';
+import { invokeModelProvider, normalizeModelProviderRequest } from './model-provider-contract.mjs';
 import { fetchRadarSnapshot } from './radar-snapshot.mjs';
 import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
 
@@ -23,6 +26,7 @@ const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.3';
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
 const MAX_GOVERNANCE_BODY_BYTES = 8_192;
+const MAX_MODEL_DIAGNOSTIC_BODY_BYTES = 256;
 const TASK_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const SECURITY_HEADERS = Object.freeze({
