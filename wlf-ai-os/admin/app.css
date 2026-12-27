@@ -229,11 +229,7 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
     scroll-behavior: auto !important;
   }
 }
-@media (max-width: 560px) {
-  .demo-controls { align-items: stretch; flex-direction: column; }
-  #demo-run { width: 100%; min-height: 48px; }
-  #demo-status { display: block; }
-}
+
 
 
 /* Evidence-backed goals and owner-governed learning; single column on narrow screens. */
