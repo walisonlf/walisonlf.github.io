@@ -1,5 +1,6 @@
 const PUBLIC_SITE_URL = 'https://wlfsolucoesfiscais.online';
 const COLLECTION_MINUTE_UTC = 17;
+const MAX_RADAR_COLLECTION_AGE_MS = 4 * 60 * 60 * 1000;
 
 function nextCollection(now = new Date()) {
   const candidate = new Date(now);
@@ -12,6 +13,7 @@ function unavailableSnapshot({ now, sourceUrl, reason = 'public_site_status_fetc
   return Object.freeze({
     protocol: 'WLF-RADAR-SNAPSHOT/1', source: sourceUrl, freshness: 'unavailable',
     status: 'unavailable', retrievedAt: now.toISOString(), reason,
+    collectionFreshness: 'unavailable', collectionAgeMs: null,
     lastAttemptAt: null, lastCompleteCollectionAt: null, lastPartialCollectionAt: null,
     collectionStatus: 'unavailable', activeSources: 0, successfulSources: 0,
     failedSourceIds: Object.freeze([]), uniqueItemsInIndex: null, newItemsLastCollection: null,
@@ -49,9 +51,13 @@ export function buildRadarSnapshot(status, {
   const successfulSources = sources.filter((source) => source.ok).length;
   if (successfulSources !== status.fontesOk) throw new TypeError('radar_source_count_mismatch');
   const statusLabel = mapCollectionStatus(status.statusExecucao);
+  const collectionAgeMs = now.getTime() - Date.parse(status.ultimaTentativa);
+  const collectionFreshness = collectionAgeMs < 0 ? 'clock_skew'
+    : collectionAgeMs <= MAX_RADAR_COLLECTION_AGE_MS ? 'fresh' : 'stale';
   return Object.freeze({
     protocol: 'WLF-RADAR-SNAPSHOT/1', source: sourceUrl, freshness: 'live_public_site_status_fetch',
-    status: statusLabel, retrievedAt, lastAttemptAt: status.ultimaTentativa,
+    status: statusLabel, retrievedAt, collectionFreshness, collectionAgeMs,
+    lastAttemptAt: status.ultimaTentativa,
     lastCompleteCollectionAt: status.ultimaExecucaoOk ?? null,
     lastPartialCollectionAt: status.ultimaExecucaoParcial ?? null,
     collectionStatus: statusLabel, activeSources: status.fontesAtivas, successfulSources,
