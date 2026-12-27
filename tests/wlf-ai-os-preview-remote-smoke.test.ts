@@ -81,12 +81,15 @@ test('Wrangler JSON parser extracts only structured query rows and rejects inval
 
 
 test('D1 API failures report only HTTP status and numeric error codes', async () => {
-  const failure = await assert.rejects(
+  await assert.rejects(
     () => resolveDatabaseId('account-id', 'never-print-this-token', async () => new Response(
       JSON.stringify({ success: false, errors: [{ code: 10000, message: 'private API diagnostic' }] }),
       { status: 403, headers: { 'content-type': 'application/json' } },
     )),
-    /remote_d1_database_lookup_failed_http_403_codes_10000/,
+    (error) => {
+      assert.match(error.message, /remote_d1_database_lookup_http_403_codes_10000/);
+      assert.doesNotMatch(error.message, /never-print-this-token|private API diagnostic/);
+      return true;
+    },
   );
-  assert.doesNotMatch(String(failure), /never-print-this-token|private API diagnostic/);
 });
