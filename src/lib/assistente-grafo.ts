@@ -154,14 +154,16 @@ export function construirGrafoConhecimento(entradas: readonly EntradaGrafo[]): G
       const fonteId = 'source:' + encodeURIComponent(urlReferencia);
       const nomeFonte = entrada.fonteOficial?.nome || entrada.fonteNome || new URL(urlReferencia).hostname;
       const fonteExistente = nos.get(fonteId);
+      const fonteOficial = Boolean(urlOficial) || Boolean(fonteExistente?.oficial);
+      const rotuloFonte = fonteExistente?.oficial && !urlOficial
+        ? fonteExistente.rotulo
+        : nomeFonte;
       nos.set(fonteId, Object.freeze({
         id: fonteId,
         tipo: 'fonte',
-        rotulo: fonteExistente?.oficial && !entrada.fonteOficial
-          ? fonteExistente.rotulo
-          : nomeFonte,
+        rotulo: rotuloFonte,
         url: urlReferencia,
-        oficial: Boolean(urlOficial),
+        oficial: fonteOficial,
       }));
       const edgeId = documentoId + '|' + fonteId + '|CITES_SOURCE';
       arestas.set(edgeId, Object.freeze({
