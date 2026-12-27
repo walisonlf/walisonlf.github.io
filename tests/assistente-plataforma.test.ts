@@ -366,7 +366,12 @@ test('Cenário 05 · Fontes rastreáveis, busca na base local e recusa explícit
   const buscaIbs = buscarNaBase('O que é o IBS?', base, { limite: 5 });
   assert.equal(buscaIbs.encontrou, true);
   assert.equal(buscaIbs.entradas.length, 5);
-  assert.ok(buscaIbs.entradas.every((entrada) => entrada.correspondencias.length > 0 && entrada.href.startsWith('/')));
+  assert.ok(buscaIbs.entradas.every((entrada) =>
+    entrada.href.startsWith('/') && (
+      (entrada.origemRecuperacao === 'lexical' && entrada.correspondencias.length > 0) ||
+      (entrada.origemRecuperacao === 'grafo' && (entrada.relacoes?.length ?? 0) > 0)
+    )
+  ));
   assert.ok(buscaIbs.entradas.some((entrada) => /IBS/.test(entrada.titulo)));
 
   const perguntaMarte = 'Qual a alíquota do imposto sobre herança em Marte?';

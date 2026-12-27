@@ -8,6 +8,11 @@
  * o conteúdo de arquivos permanece no navegador e não entra no payload.
  */
 
+import {
+  buscarRelacionadosNoGrafo,
+  construirGrafoConhecimento,
+} from './assistente-grafo.ts';
+
 export type TipoEntradaAssistente =
   | 'legislacao'
   | 'regulamentacao'
@@ -197,6 +202,8 @@ export function sanitizarPergunta(pergunta: string): string | null {
 export type EntradaEncontrada = EntradaAssistente & {
   pontuacao: number;
   correspondencias: string[];
+  origemRecuperacao?: 'lexical' | 'grafo';
+  relacoes?: readonly string[];
 };
 
 export type FonteResultado = {
@@ -221,6 +228,27 @@ export type OpcoesBusca = {
   limite?: number;
   pontuacaoMinima?: number;
 };
+
+/**
+ * Seleciona os trechos públicos destinados ao fluxo opcional de IA.
+ * Preserva primeiro os resultados lexicais e reserva no máximo um trecho
+ * relacionado pelo grafo, sempre dentro do limite de quatro do contrato.
+ */
+export function selecionarContextoIa(
+  entradas: readonly EntradaEncontrada[],
+  limite = 4,
+): EntradaEncontrada[] {
+  const quantidade = Math.max(0, Math.min(4, Number.isFinite(limite) ? Math.floor(limite) : 4));
+  if (quantidade === 0) return [];
+
+  const diretas = entradas.filter((entrada) => entrada.origemRecuperacao !== 'grafo');
+  const relacionadas = entradas.filter((entrada) => entrada.origemRecuperacao === 'grafo');
+  if (relacionadas.length === 0) return diretas.slice(0, quantidade);
+
+  const prioritarias = diretas.slice(0, Math.max(0, quantidade - 1));
+  const restantes = diretas.slice(prioritarias.length);
+  return [...prioritarias, ...relacionadas.slice(0, 1), ...restantes].slice(0, quantidade);
+}
 
 const PRIORIDADE_TIPO: Record<TipoEntradaAssistente, number> = {
   legislacao: 0,
@@ -345,7 +373,12 @@ function montarRespostaLocal(pergunta: string, entradas: EntradaEncontrada[]): R
   }));
 
   const trechos = entradas
-    .map((entrada, indice) => `${indice + 1}. ${entrada.titulo}\n${entrada.texto}`)
+    .map((entrada, indice) => {
+      const relacao = entrada.origemRecuperacao === 'grafo' && entrada.relacoes?.length
+        ? `\nConexão de contexto: ${entrada.relacoes.join('; ')}. Relação baseada em metadados indexados; não implica vínculo jurídico.`
+        : '';
+      return `${indice + 1}. ${entrada.titulo}\n${entrada.texto}${relacao}`;
+    })
     .join('\n\n');
 
   const resposta =
@@ -420,7 +453,7 @@ export function buscarNaBase(
     ) {
       continue;
     }
-    encontradas.push({ ...entrada, pontuacao, correspondencias });
+    encontradas.push({ ...entrada, pontuacao, correspondencias, origemRecuperacao: 'lexical' });
   }
 
   encontradas.sort((a, b) => {
@@ -431,7 +464,33 @@ export function buscarNaBase(
     return a.titulo.localeCompare(b.titulo, 'pt-BR');
   });
 
-  const selecionadas = encontradas.slice(0, limite);
+  // O grafo só expande uma busca lexical válida. A expansão é limitada
+  // a um documento e só usa termos/fontes explicitamente cadastrados na base.
+  const relacionados = limite > 1 && encontradas.length > 0
+    ? buscarRelacionadosNoGrafo(
+      construirGrafoConhecimento(base),
+      encontradas.slice(0, 3).map((entrada) => entrada.id),
+      { limite: 1, excluirIds: encontradas.map((entrada) => entrada.id) },
+    )
+    : [];
+  const porId = new Map(base.map((entrada) => [entrada.id, entrada]));
+  const entradasRelacionadas: EntradaEncontrada[] = relacionados.flatMap((relacao) => {
+    const entrada = porId.get(relacao.documentoId);
+    return entrada
+      ? [{
+        ...entrada,
+        pontuacao: 0,
+        correspondencias: [],
+        origemRecuperacao: 'grafo' as const,
+        relacoes: relacao.relacoes,
+      }]
+      : [];
+  });
+  const vagasDiretas = Math.max(1, limite - entradasRelacionadas.length);
+  const selecionadas = [
+    ...encontradas.slice(0, vagasDiretas),
+    ...entradasRelacionadas,
+  ].slice(0, limite);
   return montarRespostaLocal(perguntaLimpa, selecionadas);
 }
 
