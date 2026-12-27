@@ -56,7 +56,7 @@
           <article class="health-card"><span>Consumo atômico nonce + lease + auditoria</span><strong class="health-value" id="health-approval-atomicity" data-state="unknown">Não integrado</strong></article>
           <article class="health-card"><span>Autoaprovação por agente</span><strong class="health-value" id="health-agent-approval" data-state="unknown">Bloqueada</strong></article>
           <article class="health-card"><span>Governança do catálogo</span><strong class="health-value" id="health-governance" data-state="unknown">Desconhecida</strong></article>
-          <article class="health-card"><span>Auditoria persistida no preview</span><strong class="health-value" id="health-audit" data-state="unknown">Desconhecida</strong></article>
+          <article class="health-card"><span>Auditoria D1 do preview · somente leitura</span><strong class="health-value" id="health-audit" data-state="unknown">Desconhecida</strong></article>
         </div>
         <p class="health-disclaimer">Diagnóstico somente leitura. “Respondendo” confirma apenas esta consulta autenticada; integrações refletem configuração declarada. Execução de agentes não observada. A integridade da auditoria D1 é mostrada separadamente somente quando o probe do preview a valida; nenhuma produção é consultada.</p>
       </section>
@@ -108,10 +108,10 @@
 
       <section class="tasks-panel" aria-labelledby="tasks-title">
         <div class="health-heading">
-          <div><p class="eyebrow">NEURALESE / WLF-NX</p><h2 id="tasks-title">Fila inteligente de tarefas</h2></div>
+          <div><p class="eyebrow">NEURALESE / WLF-NX</p><h2 id="tasks-title">Registro de tarefas NEURALESE · D1</h2></div>
           <span class="health-summary" id="task-count" role="status" aria-live="polite">Aguardando conexão com D1…</span>
         </div>
-        <p class="growth-intro">Envie instruções declarativas NEURALESE/1. O sistema valida a gramática, aplica as políticas WLF-NX e registra a tarefa com idempotência e auditoria. Nenhuma ação externa é executada.</p>
+        <p class="growth-intro">Envie instruções declarativas NEURALESE/1. O Worker valida a gramática e as políticas WLF-NX e persiste o registro no D1 com idempotência e auditoria. Cloudflare Queue/consumidor não está conectado. Nenhuma tarefa é executada automaticamente.</p>
         <div class="task-console-grid">
           <form class="neuralese-form" id="neuralese-form">
             <label for="neuralese-source">Instrução NEURALESE/1</label>
@@ -145,12 +145,12 @@ END"></textarea>
       <section class="executive-panel" aria-labelledby="executive-title">
         <div class="section-heading">
           <div><p class="eyebrow">WLF EXECUTIVE INTELLIGENCE</p><h2 id="executive-title">Visão executiva</h2></div>
-          <span class="registered-count">Consolidação local · leitura somente</span>
+          <span class="registered-count">Snapshot autenticado do Worker · leitura somente</span>
         </div>
-        <p class="growth-intro">Reúne os resultados calculados nos simuladores. Este painel não cria premissas, não recalcula projeções e não substitui a análise do responsável.</p>
+        <p class="growth-intro">Consolida metas versionadas, cadastro e estado observado dos agentes, registro D1, rotinas, snapshot do Radar, avaliações de aprendizado e guardrails. Valores de meta e rampas são premissas, não resultados realizados; o painel não recalcula os simuladores.</p>
         <div class="executive-toolbar">
           <button type="button" class="primary-action" id="executive-refresh">Consolidar visão executiva</button>
-          <p class="form-feedback" id="executive-status" role="status" aria-live="polite">Calcule os módulos desejados e consolide para visualizar os indicadores. Nenhum valor é presumido.</p>
+          <p class="form-feedback" id="executive-status" role="status" aria-live="polite">Lendo snapshot autenticado do Worker. A consolidação não depende de executar os simuladores.</p>
         </div>
         <div class="executive-grid" aria-live="polite">
           <article class="executive-card"><div class="executive-card-heading"><span>Resultado operacional</span><small id="exec-operating-state">Aguardando</small></div><strong id="exec-operating-value">—</strong><p id="exec-operating-note">Saldo após retirada-alvo e ponto de equilíbrio aparecerão após o cálculo.</p></article>
@@ -163,7 +163,7 @@ END"></textarea>
           <h3 id="executive-attention-title">Pontos para revisar</h3>
           <ul id="executive-attention-list"><li>Calcule os módulos necessários e consolide a visão para identificar pontos de atenção.</li></ul>
         </section>
-        <p class="growth-disclaimer">A consolidação apenas lê resultados recentes dos módulos nesta página. Alterar ou limpar premissas invalida a leitura daquele módulo até novo cálculo e nova consolidação. Nenhum dado é salvo, transmitido ou usado para executar ações.</p>
+        <p class="growth-disclaimer">Fonte: endpoint autenticado /api/operations e arquivos versionados do projeto. A consolidação não lê os resultados temporários dos simuladores abaixo. Use cada simulador separadamente para cenários; nenhum resultado é salvo ou enviado.</p>
       </section>
 
       <section class="growth-panel" aria-labelledby="growth-title">
