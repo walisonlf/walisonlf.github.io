@@ -93,16 +93,13 @@ function respostasReformaCompletas(): Record<string, string> {
   return dados;
 }
 
-test('Segurança · IA opcional com consentimento separado e envio mínimo', () => {
-  assert.match(PAGINA_ASSISTENTE, /data-assistente-ia-endpoint/);
-  assert.match(PAGINA_ASSISTENTE, /data-assistente-ia-consentimento/);
-  assert.match(PAGINA_ASSISTENTE, /data-assistente-ia-gerar/);
-  assert.match(PAGINA_ASSISTENTE, /somente minha pergunta atual e até quatro trechos públicos selecionados da base WLF/i);
-  assert.match(PAGINA_ASSISTENTE, /não autorizo envio de arquivos, histórico, dados do workspace ou informações de clientes/i);
-  assert.match(PAGINA_ASSISTENTE, /uma única geração/i);
-  assert.match(SCRIPT_ASSISTENTE, /iaConsentimento\?\.checked/);
+test('Segurança · geração bloqueada sem provedor autorizado e status verificável', () => {
+  assert.match(PAGINA_ASSISTENTE, /const iaEndpoint = ''/);
+  assert.match(PAGINA_ASSISTENTE, /data-model-router-panel/);
+  assert.match(PAGINA_ASSISTENTE, /data-model-router-status-endpoint/);
+  assert.match(PAGINA_ASSISTENTE, /inferência generativa está bloqueada por política/i);
+  assert.match(PAGINA_ASSISTENTE, /nenhum provedor simulado é usado em produção/i);
   assert.match(SCRIPT_ASSISTENTE, /iaEndpoint/);
-  assert.match(SCRIPT_ASSISTENTE, /data-assistente-ia-gerar/);
   assert.doesNotMatch(SCRIPT_ASSISTENTE, /historicoConversa|contextoDoTurno/);
 
   const inicioPesquisa = PAGINA_ASSISTENTE.indexOf('data-assistente-pesquisa-consentimento');
@@ -113,9 +110,7 @@ test('Segurança · IA opcional com consentimento separado e envio mínimo', () 
   assert.match(trechoPesquisa, /somente o texto desta pergunta/i);
   assert.ok(SCRIPT_ASSISTENTE.includes('body: JSON.stringify({ consentimento: true, consulta })'));
   assert.ok(SCRIPT_ASSISTENTE.includes('pesquisaConsentimento?.checked'));
-});
-
-test('Pesquisa Tributária · pergunta primeiro e avançado recolhido', () => {
+});test('Pesquisa Tributária · pergunta primeiro e avançado recolhido', () => {
   const pergunta = PAGINA_ASSISTENTE.indexOf('Sua pergunta');
   const resultado = PAGINA_ASSISTENTE.indexOf('data-assistente-resultado');
   const ia = PAGINA_ASSISTENTE.indexOf('data-assistente-ia-consentimento');
