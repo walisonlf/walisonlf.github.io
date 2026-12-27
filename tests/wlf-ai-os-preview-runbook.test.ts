@@ -64,6 +64,7 @@ test('preview runbook preserves Access and limits routine activation to the owne
   assert.match(runbook, /habilitar somente este piloto sintético R0/);
   assert.match(runbook, /não habilita o executor sintético R0\/R1/);
   assert.match(runbook, /`false` habilita somente o escopo interno R0\/R1 já autorizado/);
+  assert.match(runbook, /execução remota até que `\/api\/agent-cycles` apresente ledger válido/);
   assert.match(runbook, /WLF_OWNER_EMAIL/);
   assert.match(runbook, /WLF_PREVIEW_D1_DATABASE_ID/);
   assert.doesNotMatch(runbook, /### 2\. Proteger somente o Worker administrativo/);
