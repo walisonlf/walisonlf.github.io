@@ -52,7 +52,7 @@ Os dados continuam limitados a metadados operacionais. Não inclua CPF/CNPJ, XML
 
 ## Limitações
 
-O endpoint `/api/health` executa um probe read-only do binding D1 de preview e valida migrations, tabelas obrigatórias e cadeia de auditoria no instante da requisição. Ele não fornece uptime nem monitoramento contínuo. Radar usa snapshot versionado; provedor de IA permanece desativado. O endpoint `/api/agents` reflete o catálogo compilado, não um runtime de agentes. O painel não é uma auditoria externa nem garantia de segurança operacional.
+O endpoint `/api/health` executa um probe read-only do binding D1 de preview e valida migrations, tabelas obrigatórias e cadeia de auditoria no instante da requisição. Ele não fornece uptime nem monitoramento contínuo. Radar usa snapshot versionado; provedor de IA permanece desativado. O endpoint `/api/agents` combina o catálogo compilado com o último ciclo determinístico persistido no ledger D1; `WAITING_FOR_EVIDENCE` indica ausência de insumo validado, não execução comercial. O painel não é uma auditoria externa nem garantia de segurança operacional.
 
 
 ## Integridade da cadeia WLF-AUDIT — diagnóstico de snapshot
@@ -61,7 +61,7 @@ O módulo `wlf-ai-os/audit-integrity.mjs` adiciona `inspectAuditSnapshot(records
 
 O resultado distingue `valid`, `invalid` e `unavailable`, informa erros determinísticos, o primeiro índice de registro com falha e se a cabeça corresponde ao último evento. A função não lê D1: recebe um snapshot já carregado por um chamador confiável e não deve ser exposta diretamente como rota pública.
 
-**Limite importante:** `inspectAuditSnapshot(records, head)` continua sendo helper puro que valida um snapshot já carregado e não consulta D1 por conta própria. Separadamente, `inspectPreviewD1` no Worker administrativo executa probe read-only do binding atual, valida as 21 migrations, schema obrigatório e cadeia WLF-AUDIT via runtime D1. Nenhuma dessas leituras repara registros nem torna a cadeia inviolável contra administrador privilegiado.
+**Limite importante:** `inspectAuditSnapshot(records, head)` continua sendo helper puro que valida um snapshot já carregado e não consulta D1 por conta própria. Separadamente, `inspectPreviewD1` no Worker administrativo executa probe read-only do binding atual, valida as 22 migrations, schema obrigatório e cadeia WLF-AUDIT via runtime D1. Nenhuma dessas leituras repara registros nem torna a cadeia inviolável contra administrador privilegiado.
 
 A decisão está registrada no [ADR 0005 — Diagnóstico de integridade da auditoria sem efeitos colaterais](adr/0005-integridade-auditoria-read-only.md).
 
