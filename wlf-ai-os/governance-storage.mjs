@@ -78,12 +78,12 @@ export async function listLearningProposals(db) {
   })));
 }
 
-export async function createEvidenceProposal(db, { type, title, rationale, evidence, dedupeKey, cryptoApi = globalThis.crypto, now = new Date().toISOString() }) {
+export async function createEvidenceProposal(db, { type, title, rationale, evidence, dedupeKey, actor = 'internal_routine', cryptoApi = globalThis.crypto, now = new Date().toISOString() }) {
   if (!['goal_measurement_gap','agent_governance_review','routine_evidence_review'].includes(type)
     || typeof dedupeKey !== 'string' || dedupeKey.length < 8 || dedupeKey.length > 180
     || typeof title !== 'string' || title.length < 8 || title.length > 180
     || typeof rationale !== 'string' || rationale.length < 20 || rationale.length > 1200
-    || !record(evidence)) throw new TypeError('invalid_learning_evidence_proposal');
+    || !record(evidence) || !['owner','internal_routine'].includes(actor)) throw new TypeError('invalid_learning_evidence_proposal');
   const id = 'proposal.' + Array.from(new Uint8Array(await cryptoApi.subtle.digest('SHA-256', encoder.encode(dedupeKey))))
     .map((byte) => byte.toString(16).padStart(2,'0')).join('').slice(0,40);
   const auditId = uuid(cryptoApi);
@@ -93,7 +93,7 @@ export async function createEvidenceProposal(db, { type, title, rationale, evide
   const created = Number(result?.meta?.changes ?? 0) === 1;
   if (created) await db.prepare(
     'INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)',
-  ).bind(auditId,'learning_proposal_created',id,'internal_routine',JSON.stringify({type,dedupeKey}),now).run();
+  ).bind(auditId,'learning_proposal_created',id,actor,JSON.stringify({type,dedupeKey}),now).run();
   return Object.freeze({ created, id, status: 'pending_human_approval' });
 }
 
@@ -114,7 +114,7 @@ export async function reviewEvidenceProposal(db, proposalId, decision, note, { c
   return Object.freeze({ updated: true, id: proposalId, status, applied: false, nextStep: 'manual_pr_required_for_any_application' });
 }
 
-export async function generateEvidenceProposals(db, { goals, measurements, agents, routines, evals, cryptoApi = globalThis.crypto, now = new Date().toISOString() }) {
+export async function generateEvidenceProposals(db, { goals, measurements, agents, routines, evals, actor = 'internal_routine', cryptoApi = globalThis.crypto, now = new Date().toISOString() }) {
   const pending = [];
   const measuredIds = new Set(measurements.map((item) => item.goalId));
   for (const goal of goals.goals.filter((item) => COMMERCIAL_GOAL_IDS.has(item.id) && !measuredIds.has(item.id))) {
@@ -124,7 +124,7 @@ export async function generateEvidenceProposals(db, { goals, measurements, agent
       title: 'Definir medição do proprietário: ' + goal.title,
       rationale: 'A fonte versionada identifica esta meta como comercial e ainda sem medição D1. A proposta solicita somente registrar uma medição agregada verdadeira; não presume valor, cliente, receita ou feedback.',
       evidence: { goalId: goal.id, metric: goal.metric, source: goal.source, observedState: 'not_measured', measurementCount: 0 },
-      cryptoApi, now,
+      cryptoApi, now, actor,
     });
     if (result.created) pending.push(result.id);
   }
@@ -145,7 +145,7 @@ export async function generateEvidenceProposals(db, { goals, measurements, agent
     if (latest) {
       const result = await createEvidenceProposal(db, {
         type: 'routine_evidence_review',
-        dedupeKey: 'routine-review:' + latest.runId,
+        dedupeKey: 'routine-review:' + latest.routineId + ':' + latest.status,
         title: 'Revisar evidência da rotina ' + latest.routineId,
         rationale: 'Uma execução interna real foi registrada no ledger D1. A proposta solicita revisão da evidência registrada e não interpreta a rotina como feedback, conhecimento validado ou autorização.',
         evidence: { runId: latest.runId, routineId: latest.routineId, status: latest.status, recordHash: latest.recordHash, summary: latest.summary },
