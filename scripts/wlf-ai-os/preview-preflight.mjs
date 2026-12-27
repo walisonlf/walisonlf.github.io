@@ -60,13 +60,13 @@ async function main() {
     ),
     result(
       'no_remote_bindings_or_credentials',
-      !/\\[\\[d1_databases\\]\\]|\\baccount_id\\s*=|\\b(?:WLF_OWNER_EMAIL|WLF_AI_OS_MCP_ALLOWED_HOSTS)\\s*=/.test(config),
+      !config.includes('[[d1_databases]]') && !config.includes('account_id =') && !config.includes('WLF_OWNER_EMAIL =') && !config.includes('WLF_AI_OS_MCP_ALLOWED_HOSTS ='),
       'Sem D1, account ID ou credenciais versionadas no TOML.',
     ),
     result(
     result(
       'workers_ai_binding_off',
-      /^\\[ai\\]\\s*$/m.test(config) && /^binding\\s*=\\s*\"AI\"\\s*$/m.test(config)
+      config.includes('[ai]') && config.includes('binding = "AI"') && config.includes('WLF_AI_OS_MODEL_PROVIDER_ENABLED = "false"') && config.includes('WLF_AI_OS_MODEL_KILL_SWITCH = "ON"') && config.includes('WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED = "false"'),
         && /^WLF_AI_OS_MODEL_PROVIDER_ENABLED\\s*=\\s*\"false\"\\s*$/m.test(config)
         && /^WLF_AI_OS_MODEL_KILL_SWITCH\\s*=\\s*\"ON\"\\s*$/m.test(config)
         && /^WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED\\s*=\\s*\"false\"\\s*$/m.test(config),
