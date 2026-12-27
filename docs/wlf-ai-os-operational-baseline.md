@@ -1,6 +1,6 @@
 # WLF AI OS — baseline operacional e gates de continuidade
 
-**Data de referência:** 27/12/2026 · atualização após PR #430, D1 preview 21/21 e smoke remoto confirmado pelo proprietário  
+**Data de referência:** 27/12/2026 · auditoria após PR #431 e Workers Build de Preview concluído  
 **Escopo:** Central de Operações / Worker administrativo e sua separação do site público.
 
 Este documento registra o estado operacional confirmado pelo proprietário e define o que pode avançar sem ampliar privilégios, custos ou superfície pública. Em caso de divergência, este baseline prevalece sobre instruções históricas de primeiro deploy nos runbooks anteriores. Ele não substitui evidências técnicas do GitHub nem afirma acesso independente ao painel da Cloudflare.
@@ -31,10 +31,10 @@ Esses itens são uma confirmação operacional fornecida pelo proprietário. Nã
 
 - Repositório: `walisonlf/walisonlf.github.io`.
 - Branch principal: `main`.
-- SHA de referência na abertura desta fase: `acffb58833c5a80c9a83f91c951e1ce468d9d930`.
+- SHA de referência na abertura desta auditoria: `420f86239beff017e2a8ee15976f226d37f31af2` (PR #431).
 - O Worker administrativo autentica via `ctx.access.getIdentity()` e valida o principal proprietário antes de rotear ou servir HTML, CSS, JavaScript ou JSON.
 - O Worker administrativo não compartilha o entrypoint do Worker público do Assistente Fiscal.
-- A configuração de preview versionada usa `workers.dev`, sem rota, domínio customizado, D1, binding de IA ou credenciais no TOML.
+- A configuração base de preview usa `workers.dev`, sem rota, domínio customizado, D1 estático, binding de IA ou credenciais no TOML; o binding `DB` é injetado temporariamente no build protegido via `WLF_PREVIEW_D1_DATABASE_ID`.
 - O painel possui endpoints de saúde, sessão e registro de agentes. Sem D1, fila e aprovações persistidas falham fechadas.
 - A resposta de saúde mantém `externalActionsEnabled: false`; agentes são apenas registrados, não executores ativos.
 
@@ -83,13 +83,13 @@ Não existe requisito confirmado que justifique uma projeção pública dinâmic
 
 Esses testes demonstram comportamento do código/configuração local; não comprovam a política remota do Access nem o estado da conta Cloudflare.
 
-### Fase C — observabilidade somente leitura (futura, sem ativação automática)
+### Fase C — observabilidade somente leitura (implementada no Preview)
 
-Só avançar se houver necessidade operacional definida. Primeiro especificar dados, retenção, privacidade e custo. Preferir métricas agregadas locais e sem dados de clientes. Não conectar D1 ou serviços pagos como atalho para observabilidade.
+O Worker de Preview executa probe read-only do D1 efetivamente vinculado em `/api/health`, validando ledger das 21 migrations, schema obrigatório e cadeia de auditoria. O Radar usa snapshot versionado; isso não equivale a uptime contínuo. Nenhum serviço pago ou dado fiscal/comercial identificável é necessário.
 
-### Fase D — persistência, fila e ações (bloqueada)
+### Fase D — persistência e execução: escopos separados
 
-D1, fila, aprovação persistida, execução de agentes e ações externas permanecem desligados. Qualquer proposta futura exige desenho específico, threat model, testes de isolamento, orçamento gratuito comprovado, rollback e autorização explícita do proprietário para a mudança operacional. Uma aprovação de código não autoriza, por si só, ativação remota.
+O D1 de Preview está conectado e a persistência de metadados operacionais (tarefas, medições, propostas e auditoria) é possível sob identidade owner. Cloudflare Queue física/consumer, execução de agentes, MCP, nonce/handlers sensíveis e efeitos externos continuam desligados. Aprovação de proposta não aplica mudanças; execução R2/R3 exige autorização e desenho separados.
 
 ## 5. Critérios de conclusão desta etapa
 
@@ -116,7 +116,7 @@ A intervenção do proprietário/Muse será necessária somente se uma fase futu
 - `tests/wlf-ai-os-worker.test.ts`: contratos de autenticação, UI, APIs e ausência de D1.
 - `docs/wlf-site-integration-architecture.md`: arquitetura de separação entre site público e plano de controle privado.
 
-**Resultado pretendido:** Central de Operações privada e utilizável pelo proprietário, com os agentes registrados, mas sem persistência operacional, execução ou efeitos externos; site público independente e sem exposição do painel administrativo.
+**Estado corrente:** Central de Operações privada; D1 exclusivo do Preview conectado/auditado por probe read-only; medições e propostas podem ser persistidas como metadados agregados com auditoria e decisão humana. Cloudflare Queue física, agentes executores, MCP, nonce/handlers sensíveis, execução externa e efeitos externos permanecem desativados. O site público segue independente e não expõe o painel.
 
 
 ## 5. Atualização de evidências — 26/12/2026
@@ -128,6 +128,6 @@ Esta seção substitui qualquer afirmação histórica incompatível acima:
 - A execução GitHub Actions `#52023611614` do workflow `WLF AI OS preview migration 0019` terminou com sucesso. O resultado prova que o workflow concluiu, mas não substitui leitura autenticada do Worker/D1.
 - O workflow anterior continha Database ID literal; a correção remove esse identificador do código versionado e resolve o UUID em tempo de execução pela API D1, filtrando pelo nome exato e exigindo um único resultado.
 - O painel pode registrar tarefas e decisões humanas no preview quando o D1 estiver íntegro. A decisão humana não executa tarefas. Nonce de executor R2/R3, handlers sensíveis, MCP e efeitos externos continuam OFF.
-- O catálogo de metas e o fluxo de aprendizado são expostos por endpoints privados somente leitura. A fila persistente de propostas ainda não está conectada.
+- Metas e aprendizado são expostos por endpoints privados; medições agregadas e propostas podem ser persistidas no D1 do Preview com auditoria. Propostas aguardam decisão humana e não treinam modelos nem alteram runtime.
 - As rotinas R0/R1 têm cron configurado no TOML de preview, mas só executam com kill switch configurado para OFF; ausência do secret mantém a execução pausada. A sessão atual não verificou esse secret nem observou execução cron real.
 - GitHub Pages é publicado em workflow separado; não há rota, DNS ou navegação pública para a Central administrativa.
