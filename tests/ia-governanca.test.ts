@@ -55,7 +55,7 @@ test('Worker mantém pesquisa pública separada e Model Router fail-closed sem i
   assert.match(WORKER_WORKFLOW, /worker-privacy-smoke/);
   assert.doesNotMatch(CLIENT, /fetch\(|chat\/completions|PUBLIC_IA_ENDPOINT|Workers AI/);
   assert.match(PUBLIC_PAGE, /data-model-router-panel/);
-  assert.doesNotMatch(PUBLIC_PAGE, /data-assistente-ia-consentimento|data-assistente-ia-gerar/);
+  assert.match(PUBLIC_PAGE, /const iaEndpoint = ''/);
   assert.match(PUBLIC_PAGE, /data-assistente-ia-endpoint/);
   assert.match(ROUTER_SCRIPT, /credentials: 'omit'/);
   assert.match(PUBLIC_PAGE, /model-router-status/);
