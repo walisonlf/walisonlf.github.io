@@ -98,7 +98,7 @@ async function main() {
       'Fila e aprovação exigem D1; sem binding, submissão/listagem ficam indisponíveis.',
     ),
     result(
-      'routines_cron_hourly_and_kill_switch_on',
+      'routines_cron_and_external_kill_switch_required',
       /^\[triggers\]\s*$/m.test(config)
         && /^crons\s*=\s*\["0 \* \* \* \*"\]\s*$/m.test(config)
         && /^WLF_AI_OS_ROUTINES_ENABLED\s*=\s*"true"\s*$/m.test(config)
@@ -107,7 +107,7 @@ async function main() {
         && routines.includes("WLF_AI_OS_ROUTINES_KILL_SWITCH === 'false'")
         && worker.includes('async scheduled(controller, env, ctx)')
         && worker.includes("controller?.cron !== '0 * * * *'"),
-      'Cron horário preparado; executor R0/R1 só inicia após desligar manualmente o kill switch no painel Cloudflare.',
+      'Cron e flags de capacidade declarados; a execução exige Secret externo com valor false. O preflight não lê nem confirma esse Secret.',
     ),
     result(
       'routines_ledger_is_d1_backed',
@@ -115,6 +115,14 @@ async function main() {
         && worker.includes('inspectPreviewRoutineLedger(env.DB)')
         && worker.includes('runPreviewRoutines({ env, db: env?.DB })'),
       'Ledger e execução usam exclusivamente o binding D1 do preview.',
+    ),
+    result(
+      'private_goals_and_learning_endpoints',
+      hasOrdered(worker, authCall, 'const url = new URL(request.url)')
+        && worker.includes("url.pathname === '/api/goals'")
+        && worker.includes("url.pathname === '/api/learning'")
+        && worker.includes('runLearningEvals()'),
+      'Metas e evals sintéticas só são servidas depois da autenticação do proprietário.',
     ),
     result(
       'external_actions_disabled',
@@ -134,15 +142,16 @@ async function main() {
   const failed = checks.filter((check) => !check.passed);
   const report = {
     protocol: 'WLF-PREVIEW-PREFLIGHT/1',
-    status: failed.length === 0 ? 'ready_for_manual_access_setup' : 'blocked',
+    status: failed.length === 0 ? 'static_checks_passed_remote_state_unverified' : 'blocked',
     passed: checks.length - failed.length,
     failed: failed.length,
     checks,
     remoteVerification: {
       performed: false,
-      access: 'not_verified',
-      d1: 'not_verified',
-      workerDeployment: 'not_performed',
+      access: 'not_verified_by_static_preflight',
+      d1: 'not_verified_by_static_preflight',
+      workerDeployment: 'not_verified_by_static_preflight',
+      routineKillSwitch: 'not_verified_by_static_preflight',
     },
     deploymentStarted: false,
   };
