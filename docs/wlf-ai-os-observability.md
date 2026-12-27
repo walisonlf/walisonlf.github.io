@@ -4,7 +4,7 @@
 
 ## Atualização operacional — D1 de preview (27/12/2026)
 
-O proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e health/operations/painel OK antes da migration 0022. O probe atual de `GET /api/health` exige 22 migrations; a conexão pós-0022 só deve ser afirmada quando o GET autenticado retornar `runtime.database.state=connected_audited` e auditoria válida. A fila Cloudflare Queue segue desconectada e é uma dependência separada.
+O proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e health/operations/painel OK antes da migration 0022. O probe atual de `GET /api/health` exige 23 migrations; a conexão pós-0023 só deve ser afirmada quando o GET autenticado retornar `runtime.database.state=connected_audited` e auditoria válida. A fila Cloudflare Queue segue desconectada e é uma dependência separada.
 
 As seções históricas abaixo que afirmam que D1 remoto não existia descrevem o estágio anterior e estão superadas por esta atualização.
 
@@ -65,7 +65,7 @@ O módulo `wlf-ai-os/audit-integrity.mjs` adiciona `inspectAuditSnapshot(records
 
 O resultado distingue `valid`, `invalid` e `unavailable`, informa erros determinísticos, o primeiro índice de registro com falha e se a cabeça corresponde ao último evento. A função não lê D1: recebe um snapshot já carregado por um chamador confiável e não deve ser exposta diretamente como rota pública.
 
-**Limite importante:** `inspectAuditSnapshot(records, head)` continua sendo helper puro que valida um snapshot já carregado e não consulta D1 por conta própria. Separadamente, `inspectPreviewD1` no Worker administrativo executa probe read-only do binding atual, valida as 22 migrations, schema obrigatório e cadeia WLF-AUDIT via runtime D1. Nenhuma dessas leituras repara registros nem torna a cadeia inviolável contra administrador privilegiado.
+**Limite importante:** `inspectAuditSnapshot(records, head)` continua sendo helper puro que valida um snapshot já carregado e não consulta D1 por conta própria. Separadamente, `inspectPreviewD1` no Worker administrativo executa probe read-only do binding atual, valida as 23 migrations, schema obrigatório e cadeia WLF-AUDIT via runtime D1. Nenhuma dessas leituras repara registros nem torna a cadeia inviolável contra administrador privilegiado.
 
 A decisão está registrada no [ADR 0005 — Diagnóstico de integridade da auditoria sem efeitos colaterais](adr/0005-integridade-auditoria-read-only.md).
 
@@ -102,7 +102,7 @@ O endpoint autenticado `GET /api/agents` apresenta o diagnóstico estático de g
 O endpoint autenticado `GET /api/health` produz um snapshot somente leitura e diferencia a resposta da requisição atual, o probe do binding D1 de Preview, a integridade da auditoria, a observação dos ciclos internos, a configuração das rotinas e o snapshot do Radar.
 
 - **Requisição respondida:** comprova somente que esta consulta autenticada chegou ao Worker; não mede uptime.
-- **D1 de Preview:** só pode ser descrito como `connected_audited` quando o binding efetivo, as 22 migrations, o schema obrigatório e a cadeia WLF-AUDIT passam no probe atual.
+- **D1 de Preview:** só pode ser descrito como `connected_audited` quando o binding efetivo, as 23 migrations, o schema obrigatório e a cadeia WLF-AUDIT passam no probe atual.
 - **Ciclos dos agentes:** `internal_cycles_observed` exige registros válidos no ledger D1, com hash SHA-256 recalculado. Catálogo, configuração, CI e smoke local não comprovam execução remota.
 - **Rotinas:** a configuração efetiva e o ledger são dimensões separadas; cron configurado não prova que um ciclo ocorreu.
 - **Radar:** coleta horária, consulta ao vivo do endpoint público e ciclo do agente são dimensões distintas. Consulta ao endpoint não prova uma nova coleta nem substitui revisão editorial.
@@ -110,7 +110,7 @@ O endpoint autenticado `GET /api/health` produz um snapshot somente leitura e di
 
 O probe é pontual, autenticado e read-only. Falha, ausência de binding, migrations incompletas ou integridade inválida não podem ser apresentados como conexão auditada. Este contrato não fornece monitoramento contínuo, uptime, telemetria externa nem autorização para tarefas comerciais ou efeitos externos.
 
-A confirmação remota pós-migration 0022, o ledger atual de ciclos e a configuração efetiva do kill switch dependem de leitura autenticada do proprietário no Preview. A CI e a publicação do site não substituem essa verificação.
+A confirmação remota pós-migration 0023, o ledger atual de ciclos e a configuração efetiva do kill switch dependem de leitura autenticada do proprietário no Preview. A CI e a publicação do site não substituem essa verificação.
 
 ## Estado corrente dos ciclos internos — 27/12/2026
 
