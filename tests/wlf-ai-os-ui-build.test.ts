@@ -94,7 +94,10 @@ test('admin panel labels owner-confirmed Worker preview separately from Pages pu
   assert.match(js, /Registro D1 conectado/);
   assert.match(js, /Cloudflare Queue\/consumidor não conectado/);
   assert.match(js, /EXPECTED_ADMIN_WORKER_RELEASE/);
-  assert.match(js, /Snapshot versionado · última coleta/);
+  assert.match(js, /60_000/);
+  assert.match(js, /visibilitychange/);
+  assert.match(js, /Site consultado/);
+  assert.match(js, /live_public_site_status_fetch/);
   assert.match(html, /TASK \[acao-permitida-no-catalogo\]/);
   assert.match(html, /Validar e registrar no D1/);
   assert.doesNotMatch(html, /TASK publish_content/);
@@ -154,7 +157,8 @@ test('admin panel labels owner-confirmed Worker preview separately from Pages pu
   assert.match(js, /Registro D1 conectado/);
   assert.match(js, /Cloudflare Queue\/consumidor não conectado/);
   assert.match(js, /EXPECTED_ADMIN_WORKER_RELEASE/);
-  assert.match(js, /Snapshot versionado · última coleta/);
+  assert.match(js, /Site consultado/);
+  assert.match(js, /live_public_site_status_fetch/);
   assert.match(html, /TASK \[acao-permitida-no-catalogo\]/);
   assert.match(html, /Validar e registrar no D1/);
   assert.doesNotMatch(html, /TASK publish_content/);
