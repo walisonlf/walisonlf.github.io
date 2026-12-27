@@ -129,3 +129,66 @@ Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do p
 - Worker fiscal de produção: **intocado**.
 - Admin público: **não**.
 - DNS: **nenhum registro criado ou alterado**.
+
+
+## 9. Checklist de configuração do Cloudflare Preview (sem segredos)
+
+Este checklist é executado no painel Cloudflare pelo proprietário. Não copie valores de Secrets, tokens, cookies, IDs de banco ou conteúdo de variáveis secretas para Git, issues, PRs, logs ou ChatGPT.
+
+### A. Workers Builds
+
+- [ ] Confirmar que Workers Builds está conectado ao repositório `walisonlf/walisonlf.github.io`.
+- [ ] Confirmar que o build usa a branch `main` e o workflow/script de Preview já existente; não selecionar o Worker fiscal de produção.
+- [ ] Confirmar que o diretório/configuração de Wrangler selecionado é exclusivamente `wrangler.wlf-ai-os.preview.local.toml` (configuração local ignorada) ou o mecanismo de configuração Preview já documentado para o build.
+- [ ] Confirmar que o comando de build/teste termina antes do deploy e que falhas bloqueiam publicação.
+- [ ] Confirmar que o destino é somente o Worker administrativo de Preview; não adicionar rota, domínio customizado ou DNS.
+- [ ] Não criar novo workflow de deploy se o existente já atender a estes critérios.
+
+### B. Variáveis e Secrets (nomes apenas)
+
+- [ ] Definir `WLF_PREVIEW_D1_DATABASE_ID` no escopo protegido de Workers Builds/ambiente Preview, com o ID real obtido diretamente no Cloudflare. Não colocar o valor em arquivo versionado, variável pública, argumento de linha de comando, output ou log.
+- [ ] Configurar `WLF_OWNER_EMAIL` como **Secret** do Worker administrativo Preview (não como variável pública). O valor deve ser o e-mail do proprietário autorizado. Não registrar seu valor em logs ou documentação.
+- [ ] Confirmar que nenhum desses valores está configurado no Worker fiscal de produção por causa desta tarefa.
+- [ ] Confirmar que os kill switches de execução, MCP, rotinas e efeitos externos continuam OFF. Não ativar cron/rotinas para concluir o deploy.
+
+### C. Cloudflare Access
+
+- [ ] Manter a aplicação Access existente protegendo o hostname `workers.dev` do Preview.
+- [ ] Permitir somente a identidade do proprietário.
+- [ ] Confirmar que não há bypass, política pública, regra temporária permissiva ou exceção para paths da API.
+- [ ] Confirmar que requests anônimos e identidade forjada são bloqueados/redirecionados.
+- [ ] Não desativar Access para facilitar healthcheck ou smoke.
+
+### D. Pré-publicação
+
+No ambiente autenticado do proprietário, executar o preflight local já existente e verificar o resultado sem compartilhar os valores:
+
+```bash
+npm run wlf-ai-os:preview:local-preflight
+npm run wlf-ai-os:d1:local:smoke
+npm run wlf-ai-os:d1:runtime:smoke
+npm run wlf-ai-os:preview:dry-run:local
+npm run wlf-ai-os:check-ui
+```
+
+- [ ] Confirmar que o preflight valida o binding D1 apenas no Preview e ausência dele em produção.
+- [ ] Confirmar que migrations locais esperadas estão na faixa 0001–0018.
+- [ ] Consultar migrations remotas antes de aplicar qualquer alteração. Aplicar somente migrations pendentes no banco `wlf-ai-os-preview`, nunca no banco/Worker de produção.
+- [ ] Se houver divergência, migration desconhecida, binding adicional, rota pública ou kill switch ligado, interromper e não publicar.
+
+### E. Publicação e smoke autenticado pendente
+
+Somente depois de A–D estarem comprovados, executar o comando de publicação existente no ambiente Workers Builds autorizado. Não usar deploy manual alternativo nem publicar o Worker fiscal.
+
+Após a publicação, entrar no painel usando a sessão normal do proprietário e registrar apenas status/resultado, sem cookies ou tokens:
+
+- [ ] `/api/health`: HTTP esperado, `WLF-ADMIN-WORKER/2026.12.27.1`, estado D1, migrations e auditoria.
+- [ ] `/api/operations`: snapshot autenticado atualizado, sem declarar agentes em execução sem evento real observado.
+- [ ] Radar R0: fixture sintética identificada como demonstração; confirmar que não grava estado nem faz chamadas externas.
+- [ ] Agentes: comparar quantidade cadastrada com execuções efetivamente observadas; execução real deve permanecer OFF.
+- [ ] Registro D1: leitura/diagnóstico somente; usar dados sintéticos e confirmar auditoria válida; não criar tarefas que acionem consumidores/handlers.
+- [ ] Confirmar que Cloudflare Queue permanece não criada/não conectada e que D1 ledger não é descrito como Queue.
+- [ ] Executar o smoke remoto sem credenciais para confirmar bloqueio anônimo/identidade forjada; depois, validar os endpoints acima somente na sessão Access autenticada do proprietário.
+
+**Estado desta checklist:** documentação e comandos preparados no repositório; configuração de Workers Builds, Secrets e Access depende de ação autenticada do proprietário. Até obter evidência de resposta autenticada do Worker, o Preview permanece **não verificado remotamente**. O deploy do site Pages não comprova deploy do Worker.
+
