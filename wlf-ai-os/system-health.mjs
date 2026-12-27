@@ -73,6 +73,7 @@ function unavailableResult() {
  *   databaseSnapshot?: Record<string, unknown>,
  *   agentCycleLedger?: Record<string, unknown>,
  *   routineLedger?: Record<string, unknown>,
+ *   routineConfig?: Record<string, unknown>,
  *   agentCycleConfig?: Record<string, unknown>
  * }} [options]
  */
@@ -91,6 +92,7 @@ export function inspectSystemHealth(options = {}) {
   const databaseSnapshot = Object.prototype.hasOwnProperty.call(options, 'databaseSnapshot') ? options.databaseSnapshot : null;
   const agentCycleLedger = Object.prototype.hasOwnProperty.call(options, 'agentCycleLedger') ? options.agentCycleLedger : null;
   const routineLedger = Object.prototype.hasOwnProperty.call(options, 'routineLedger') ? options.routineLedger : null;
+  const routineConfig = Object.prototype.hasOwnProperty.call(options, 'routineConfig') ? options.routineConfig : null;
   const agentCycleConfig = Object.prototype.hasOwnProperty.call(options, 'agentCycleConfig') ? options.agentCycleConfig : null;
 
   const radarSnapshotValid = isRecord(radarSnapshot)
@@ -239,7 +241,7 @@ export function inspectSystemHealth(options = {}) {
     routines: Object.freeze({
       ledgerState: isRecord(routineLedger) && routineLedger.valid === true ? 'valid' : 'not_observed',
       recordsObserved: isRecord(routineLedger) && Number.isSafeInteger(routineLedger.totalRecords) ? routineLedger.totalRecords : 0,
-      configuration: null,
+      configuration: isRecord(routineConfig) ? routineConfig : null,
     }),
     errors: uniqueErrors,
   });
