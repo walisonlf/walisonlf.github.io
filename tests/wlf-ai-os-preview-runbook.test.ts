@@ -63,12 +63,12 @@ test('preview runbook preserves owner-confirmed Access and blocks routine activa
 test('preview runbook accounts for Cloudflare Access precedence and policy evaluation order', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
 
-  assert.match(runbook, /regra por hostname\/caminho tem precedência sobre a regra Worker-level/);
-  assert.match(runbook, /regra Worker-level é avaliada antes da regra geral de conta/);
+  assert.match(runbook, /aplicação por hostname\/caminho tem precedência sobre a regra Worker-level/);
+  assert.match(runbook, /regra Worker-level.*antes da regra de conta/);
   assert.match(runbook, /aplicação por hostname\/caminho primeiro, política Worker-level depois e política de conta para Workers por último/);
-  assert.match(runbook, /\*\*Bypass\*\* e \*\*Service Auth\*\* antes de \*\*Allow\*\*/);
-  assert.match(runbook, /não deixar regras Bypass, Service Auth ou Allow amplas/i);
-  assert.match(runbook, /interromper a configuração e revisar suas políticas/);
+  assert.match(runbook, /Bypass e Service Auth são avaliados antes de Allow/);
+  assert.match(runbook, /não deixe regras Bypass, Service Auth ou Allow amplas/i);
+  assert.match(runbook, /Não altere a política existente/);
   assert.match(runbook, /cloudflare-one\/access-controls\/policies/);
 });
 
