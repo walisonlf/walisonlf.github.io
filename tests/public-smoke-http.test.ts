@@ -52,7 +52,10 @@ test('public smoke: retries only the Model Router 404 propagation window when ex
     'https://worker.example.test/model-router/status',
     () => ({ headers: { origin: 'https://site.example.test', 'cache-control': 'no-cache' } }),
     {
-      fetchImpl: async () => new Response(statuses[calls++] === 200 ? '{"protocol":"WLF-ROUTER/1.0"}' : '{"erro":"nao_encontrado"}', { status: statuses[calls - 1] }),
+      fetchImpl: async () => {
+        const status = statuses[calls++];
+        return new Response(status === 200 ? '{"protocol":"WLF-ROUTER/1.0"}' : '{"erro":"nao_encontrado"}', { status });
+      },
       attempts: 10,
       baseDelayMs: 500,
       maxDelayMs: 5000,
