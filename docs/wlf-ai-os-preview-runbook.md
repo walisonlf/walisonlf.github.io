@@ -24,7 +24,7 @@ O runtime:
 - retorna 401 quando a identidade Access ou a configuração do proprietário está ausente ou inválida;
 - aceita `GET`/`HEAD` e somente os `POST` explicitamente roteados para fila, aprovação e MCP; outros métodos retornam 405;
 - sem binding `DB`, `POST /api/tasks` e a API de aprovação retornam 503 `database_not_provisioned`; com o D1 de preview provisionado, somente os handlers explicitamente habilitados podem persistir no banco de preview;
-- o MCP permanece desligado pelos kill switches do preview; não executar submissão ou listagem persistida nesta etapa, mesmo com D1 conectado;
+- o MCP permanece desligado pelos kill switches `WLF_AI_OS_MCP_ENABLED=false` e `WLF_AI_OS_MCP_SUBMIT_ENABLED=false` no preview; não executar submissão ou listagem persistida nesta etapa, mesmo com D1 conectado;
 - não inicia agentes, não executa tarefas e não habilita ações externas.
 
 A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova o SHA atualmente publicado no Worker preview, o valor do secret de kill switch ou a leitura autenticada do Access. O preflight `wlf-ai-os:preview:preflight` verifica somente os contratos estáticos; seu resultado `static_checks_passed_remote_state_unverified` significa que os checks de código passaram, não que a infraestrutura remota foi consultada. O estado de Access/D1 informado pelo proprietário e a execução do workflow de migration são evidências separadas.
