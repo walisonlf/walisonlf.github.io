@@ -34,7 +34,77 @@ test('administrative UI registers each initializer exactly once', async () => {
   ];
 
   for (const name of initializers) {
-    const calls = js.match(new RegExp('\\b' + name + '\\s*\\(\\);', 'g')) ?? [];
+    const calls = js.match(new RegExp('^' + name + '\\s*\\(\\);) ?? [];
+    assert.equal(calls.length, 1, name + ' must be initialized exactly once');
+  }
+});
+
+
+test('administrative console has keyboard skip navigation and visible focus affordances', async () => {
+  const [html, css] = await Promise.all([
+    readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.css', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /<a class="skip-link" href="#main-content">Pular para o conteúdo principal<\/a>/);
+  assert.match(html, /<main id="main-content" class="shell">/);
+  assert.match(css, /:focus-visible/);
+  assert.match(css, /\.skip-link:focus-visible/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+});
+
+test('synthetic pilot primary action is thumb-friendly on narrow mobile screens', async () => {
+  const css = await readFile(new URL('../wlf-ai-os/admin/app.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(max-width:\s*560px\)[\s\S]*#demo-run\s*\{[^}]*width:\s*100%[^}]*min-height:\s*48px/);
+});
+
+
+test('administrative console distinguishes goals and learning proposals from active automation', async () => {
+  const [html, js] = await Promise.all([
+    readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /Metas com evidências/);
+  assert.match(html, /Aprendizado dos agentes/);
+  assert.match(html, /execução sensível R2\/R3, MCP e efeitos externos permanecem desativados intencionalmente/);
+  assert.match(html, /Aprovação humana preparada · Worker Preview remoto verificado pelo proprietário; R2\/R3 OFF/);
+  assert.match(js, /learning-proposals|pending_human_approval/);
+  assert.match(js, /pendingProposalCount/);
+  assert.match(js, /runtimeChangesApplied !== false/);
+  assert.doesNotMatch(html, /Backend ainda não conectado/);
+  assert.doesNotMatch(html, /Sem dados de clientes nesta versão/);
+});
+
+
+test('admin panel labels owner-confirmed Worker preview separately from Pages publication', async () => {
+  const [html, js] = await Promise.all([
+    readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /Worker Preview remoto verificado pelo proprietário/);
+  assert.match(html, /Cloudflare Queue \/ consumidor/);
+  assert.doesNotMatch(html, /publicação remota não verificada/);
+  assert.match(html, /nenhuma produção é consultada/);
+  assert.doesNotMatch(html, /Painel publicado · execução de agentes desativada/);
+  assert.doesNotMatch(html, /auditoria persistida em produção não são observadas/);
+  assert.match(js, /Registro D1 conectado/);
+  assert.match(js, /Cloudflare Queue\/consumidor não conectado/);
+  assert.match(js, /EXPECTED_ADMIN_WORKER_RELEASE/);
+  assert.match(js, /Snapshot versionado · última coleta/);
+  assert.match(html, /TASK \[acao-permitida-no-catalogo\]/);
+  assert.match(html, /Validar e registrar no D1/);
+  assert.doesNotMatch(html, /TASK publish_content/);
+  assert.match(js, /status\.textContent='Snapshot do Worker atualizado · '\+\(data\.release/);
+  assert.match(js, /Cloudflare Queue não conectada/);
+  assert.match(html, /Snapshot autenticado do Worker/);
+  assert.match(html, /Atualizar diagnóstico/);
+  assert.equal((html.match(/id="health-refresh"/g) || []).length, 1);
+  assert.match(html, /id="executive-worklist"/);
+  assert.match(js, /const refreshHealth=loadHealth/);
+  assert.match(html, /Metas e acompanhamento/);
+  assert.match(html, /Plano de trabalho/);
+  assert.match(html, /Registro de tarefas NEURALESE · D1/);
+});
+, 'gm')) ?? [];
     assert.equal(calls.length, 1, name + ' must be initialized exactly once');
   }
 });
