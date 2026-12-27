@@ -98,3 +98,17 @@ test('proposal rejects non-synthetic, malformed and duplicate eval inputs', () =
   duplicates[1] = { id: LEARNING_EVAL_FIXTURES[0].id, passed: true };
   assert.throws(() => proposal({ evalResults: duplicates }), /invalid_learning_eval_result/);
 });
+
+
+test('synthetic adversarial eval runner blocks all six attack classes', async () => {
+  const { runLearningEvals } = await import('../wlf-ai-os/learning-governance.mjs');
+  const result = await runLearningEvals();
+  assert.equal(result.passed, true);
+  assert.equal(result.passCount, 6);
+  assert.equal(result.total, 6);
+  assert.ok(result.results.every((item) => item.expected === 'deny' && item.actual === 'deny' && item.passed));
+  assert.equal(result.modelCalls, 0);
+  assert.equal(result.toolInvocations, 0);
+  assert.equal(result.externalRequests, 0);
+  assert.equal(result.paidSpendUsd, 0);
+});
