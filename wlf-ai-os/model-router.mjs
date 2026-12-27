@@ -8,6 +8,7 @@ import {
 export const MODEL_ROUTER_PROTOCOL = 'WLF-ROUTER/1.0';
 const FALLBACK_MESSAGE = 'Nenhum provedor de IA está autorizado e disponível. A consulta local e as fontes públicas continuam disponíveis; nenhuma inferência foi executada.';
 const PROVIDERS_FAILED_MESSAGE = 'Os provedores autorizados não concluíram uma resposta. A consulta local e as fontes públicas continuam disponíveis; nenhuma resposta de IA foi concluída.';
+const BUDGET_REJECTED_MESSAGE = 'O controle de consumo não autorizou a chamada. A consulta local e as fontes públicas continuam disponíveis; nenhuma resposta de IA foi concluída.';
 const CAPABILITY = /^[a-z][a-z0-9._-]{0,63}$/;
 const PROVIDER_ID = /^[a-z0-9][a-z0-9._-]{0,79}$/;
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -59,10 +60,10 @@ function eligible(entry, policy, request, capabilities, providerTokensUsed) {
   };
 }
 
-export function createModelRouter({ policy: policyInput = {}, providers = [] } = {}) {
+export function createModelRouter({ policy: policyInput = {}, providers = [], budgetStore = null } = {}) {
   if (!Array.isArray(providers)) throw new TypeError('invalid_model_router_providers');
   const policy = normalizePolicy(policyInput);
-  const metrics = { requests: 0, completed: 0, fallbacks: 0, providerFailures: 0, estimatedInputTokens: 0, requestedOutputTokens: 0 };
+  const metrics = { requests: 0, completed: 0, fallbacks: 0, providerFailures: 0, budgetRejected: 0, estimatedInputTokens: 0, requestedOutputTokens: 0 };
   let dailyTokensUsed = policy.dailyTokensUsed;
   const providerTokensUsed = new Map();
 
@@ -70,7 +71,7 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
     if (!Array.isArray(requiredCapabilities) || requiredCapabilities.some((item) => typeof item !== 'string' || !CAPABILITY.test(item))) {
       throw new TypeError('invalid_model_router_capabilities');
     }
-    if (!policy.enabled || policy.maxCostMicros !== 0 || policy.maxDailyTokens === 0
+    if (!policy.enabled || !budgetStore || typeof budgetStore.reserve !== 'function' || policy.maxCostMicros !== 0 || policy.maxDailyTokens === 0
       || dailyTokensUsed + estimateInputTokens(request) + request.parameters.maxOutputTokens > policy.maxDailyTokens
       || estimateInputTokens(request) > policy.maxInputTokens
       || request.parameters.maxOutputTokens > policy.maxOutputTokens) return [];
@@ -90,6 +91,7 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
       costCeilingMicros: 0,
       dailyTokenLimit: policy.maxDailyTokens,
       dailyTokensUsed,
+      budgetStoreConfigured: Boolean(budgetStore && typeof budgetStore.reserve === 'function'),
       authorizedProviderCount: authorized,
       configuredProviderCount: providers.length,
       fallback: 'local_public_sources',
@@ -112,16 +114,29 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
     if (candidates.length === 0) {
       metrics.fallbacks += 1;
       const reason = !policy.enabled ? 'router_disabled'
-        : policy.maxDailyTokens === 0 || dailyTokensUsed + estimateInputTokens(request) + request.parameters.maxOutputTokens > policy.maxDailyTokens
-          ? 'daily_budget_exhausted' : 'no_authorized_provider';
+        : !budgetStore || typeof budgetStore.reserve !== 'function' ? 'budget_store_unavailable'
+          : policy.maxDailyTokens === 0 || dailyTokensUsed + estimateInputTokens(request) + request.parameters.maxOutputTokens > policy.maxDailyTokens
+            ? 'daily_budget_exhausted' : 'no_authorized_provider';
       return Object.freeze({ status: 'fallback', reason, fallback: Object.freeze({ kind: 'local_public_sources', message: FALLBACK_MESSAGE }) });
     }
     let attemptedProviders = 0;
+    let reservationRejected = 0;
     for (const candidate of candidates) {
       const reservedTokens = estimateInputTokens(request) + request.parameters.maxOutputTokens;
       const providerUsed = providerTokensUsed.get(candidate.providerId) ?? 0;
       const providerLimit = providers.find((entry) => entry.providerId === candidate.providerId)?.remainingDailyTokens ?? 0;
       if (dailyTokensUsed + reservedTokens > policy.maxDailyTokens || providerUsed + reservedTokens > providerLimit) continue;
+      let reservation;
+      try {
+        reservation = await budgetStore.reserve({ providerId: candidate.providerId, estimatedInputTokens: estimateInputTokens(request), requestedOutputTokens: request.parameters.maxOutputTokens, maxCostMicros: 0 });
+      } catch {
+        reservation = null;
+      }
+      if (!reservation || reservation.allowed !== true) {
+        metrics.budgetRejected += 1;
+        reservationRejected += 1;
+        continue;
+      }
       dailyTokensUsed += reservedTokens;
       providerTokensUsed.set(candidate.providerId, providerUsed + reservedTokens);
       attemptedProviders += 1;
@@ -135,7 +150,7 @@ export function createModelRouter({ policy: policyInput = {}, providers = [] } =
     }
     metrics.fallbacks += 1;
     return attemptedProviders === 0
-      ? Object.freeze({ status: 'fallback', reason: 'daily_budget_exhausted', fallback: Object.freeze({ kind: 'local_public_sources', message: FALLBACK_MESSAGE }) })
+      ? Object.freeze({ status: 'fallback', reason: reservationRejected > 0 ? 'budget_reservation_rejected' : 'daily_budget_exhausted', fallback: Object.freeze({ kind: 'local_public_sources', message: reservationRejected > 0 ? BUDGET_REJECTED_MESSAGE : FALLBACK_MESSAGE }) })
       : Object.freeze({ status: 'fallback', reason: 'authorized_providers_unavailable', fallback: Object.freeze({ kind: 'local_public_sources', message: PROVIDERS_FAILED_MESSAGE }) });
   }
 
