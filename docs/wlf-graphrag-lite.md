@@ -2,7 +2,7 @@
 
 **Versão:** WLF-GRAPH/1  
 **Revisão:** 27/12/2026  
-**Estado:** implementação em branch, aguardando revisão e CI.  
+**Estado:** integrado à `main` pelo PR #441; avaliação de recuperação em andamento no PR #448.  
 **Escopo:** Assistente Fiscal público; recuperação local e read-only.
 
 ## Objetivo
@@ -74,9 +74,10 @@ A natureza da fonte e o status de verificação do Radar continuam sendo exibido
 
 ## Testes
 
-Os testes usam dois grupos distintos:
+Os testes usam três grupos distintos:
 - projeção da base real WLF gerada por `montarBaseAssistente()`;
-- fixtures artificiais e isoladas para testar arestas, relações compartilhadas, links inválidos, exclusões e limites sem inserir esses registros na base do produto.
+- fixtures artificiais e isoladas, somente em `tests/`, para testar arestas, relações compartilhadas, links inválidos, exclusões e limites;
+- golden set de perguntas fiscais reais e fontes públicas, também somente em `tests/`, que mede recall@3, precision@3, MRR, cobertura de fontes específicas, relevância contextual e recusas. A avaliação usa `montarBaseAssistente()` sem injetar notícias fixture e não é importada pelo runtime.
 
 O teste da seleção de contexto não chama modelo e não consome orçamento.
 

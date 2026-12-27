@@ -57,6 +57,14 @@ const FONTE_NFE = {
   rotulo: 'Portal Nacional da NF-e',
   url: 'https://www.nfe.fazenda.gov.br/',
 };
+const FONTE_CLASSIFICACAO_TRIBUTARIA = {
+  rotulo: 'Portal da Conformidade Fácil — Classificação Tributária IBS/CBS',
+  url: 'https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria',
+};
+const FONTE_PLANALTO_LC190 = {
+  rotulo: 'Planalto — LC 190/2022 (DIFAL)',
+  url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp190.htm',
+};
 const FONTE_SPED = {
   rotulo: 'SPED — Receita Federal',
   url: 'http://sped.rfb.gov.br/',
@@ -181,7 +189,7 @@ export const termosGlossario: TermoGlossario[] = [
       'Dois produtos com o mesmo NCM podem ter cClassTrib diferente se a operação ou o tratamento tributário aplicável forem distintos.',
     relacao:
       'É um dos pontos mais críticos da adequação de cadastro e ERP: erro de classificação afeta documento, crédito e apuração.',
-    fonte: FONTE_NFE,
+    fonte: FONTE_CLASSIFICACAO_TRIBUTARIA,
   },
   {
     id: 'cgibs',
@@ -267,7 +275,7 @@ export const termosGlossario: TermoGlossario[] = [
       'Uma loja que vende para consumidor final em outro estado precisa calcular e recolher o DIFAL conforme a legislação aplicável.',
     relacao:
       'E-commerce e varejistas com venda interestadual precisam validar cálculo, cadastro e emissão para evitar divergências.',
-    fonte: FONTE_RFB,
+    fonte: FONTE_PLANALTO_LC190,
   },
   {
     id: 'icms-st',

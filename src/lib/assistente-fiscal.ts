@@ -87,7 +87,7 @@ const PALAVRAS_IGNORADAS = new Set([
   'essa', 'esse', 'esta', 'este', 'eu', 'foi', 'ha', 'isso', 'isto', 'ja', 'mais',
   'mas', 'meu', 'minha', 'muito', 'na', 'nas', 'no', 'nos', 'o', 'os', 'ou', 'para',
   'pela', 'pelo', 'por', 'qual', 'quais', 'quando', 'que', 'quem', 'se', 'sem', 'ser',
-  'sao', 'sobre', 'tem', 'ter', 'um', 'uma', 'voce', 'posso', 'devo', 'preciso',
+  'sao', 'sobre', 'tem', 'ter', 'um', 'uma', 'voce', 'posso', 'devo', 'preciso', 'taxa',
   'gostaria', 'queria', 'explicar', 'explica', 'funciona', 'significa', 'diferenca',
   'entre', 'falar', 'saber', 'entender', 'ajuda', 'favor', 'ola', 'oi', 'quanto',
   'quantos', 'quanta', 'quantas',
@@ -466,13 +466,25 @@ export function buscarNaBase(
 
   // O grafo só expande uma busca lexical válida. A expansão é limitada
   // a um documento e só usa termos/fontes explicitamente cadastrados na base.
-  const relacionados = limite > 1 && encontradas.length > 0
+  const relacionadosBrutos = limite > 1 && encontradas.length > 0
     ? buscarRelacionadosNoGrafo(
       construirGrafoConhecimento(base),
       encontradas.slice(0, 3).map((entrada) => entrada.id),
       { limite: 1, excluirIds: encontradas.map((entrada) => entrada.id) },
     )
     : [];
+
+  // Uma relação de fonte ou metadado genérico pode conectar documentos sem
+  // responder à pergunta. Só expandimos quando o termo fiscal compartilhado
+  // também aparece explicitamente na consulta.
+  const relacionados = relacionadosBrutos.filter((relacao) =>
+    relacao.relacoes.some((textoRelacao) => {
+      const prefixo = 'Termo fiscal indexado em comum:';
+      if (!textoRelacao.startsWith(prefixo)) return false;
+      const termoCompartilhado = textoRelacao.slice(prefixo.length).trim();
+      return tokenizar(termoCompartilhado).some((token) => tokens.includes(token));
+    })
+  );
   const porId = new Map(base.map((entrada) => [entrada.id, entrada]));
   const entradasRelacionadas: EntradaEncontrada[] = relacionados.flatMap((relacao) => {
     const entrada = porId.get(relacao.documentoId);
