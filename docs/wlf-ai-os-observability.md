@@ -131,4 +131,6 @@ O endpoint privado `GET /api/agent-memory` oferece uma projeção pesquisável d
 
 Esta etapa não é busca semântica/vetorial, não usa embeddings ou modelos, não grava memória, não inicia ciclos e não disponibiliza conteúdo livre aos agentes. Qualquer acesso futuro dos agentes a essa memória exige capability explícita e revisão independente. Sem D1 íntegro ou ledger verificável, a rota falha fechada.
 
+Decisão técnica: [ADR 0040 — Memória operacional compartilhada, somente leitura](adr/0040-memoria-compartilhada-read-only.md).
+
 Custo adicional: zero. Sem migration, dependência npm, API externa, serviço novo ou recurso pago.
