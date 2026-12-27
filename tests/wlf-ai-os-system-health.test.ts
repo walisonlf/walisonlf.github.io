@@ -116,3 +116,13 @@ test('system health: distinguishes the versioned real Radar collector snapshot f
   assert.equal(health.radarCollector.uniqueItemsInIndex, radarSnapshot.uniqueItemsInIndex);
   assert.equal(health.executionStarted, false);
 });
+
+test('system health: refuses to promote an invalid Radar snapshot', () => {
+  const health = inspectSystemHealth({
+    integrations: { queue: 'not_connected', database: 'not_provisioned', radar: 'read_only_snapshot_available', model: 'not_enabled' },
+    radarSnapshot: { protocol: 'WLF-RADAR-SNAPSHOT/1', source: 'untrusted', freshness: 'live', activeSources: 9, successfulSources: 9, sources: [] },
+  });
+  assert.equal(health.integrations.radar.state, 'unknown');
+  assert.equal(health.radarCollector.state, 'not_verified');
+  assert.ok(health.errors.includes('unknown_integration_state:radar'));
+});
