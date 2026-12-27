@@ -40,7 +40,7 @@ A exigência operacional atual é apresentar somente capacidades e evidências r
 
 O objeto `syntheticDemo` na resposta de operações é apenas um estado explícito de descontinuação (`retired`, `enabled=false`, `endpointAvailable=false`), para impedir que consumidores interpretem o antigo piloto como capacidade operacional. Avaliações sintéticas internas de regressão continuam sendo testes automatizados e nunca são apresentadas como execução de agente, resultado de cliente ou dado de negócio.
 
-O Radar operacional permanece dividido em duas evidências distintas: snapshot versionado do coletor efetivo e ciclos internos do agente registrados no ledger D1. Nenhum dos dois autoriza efeitos externos ou execução de tarefas de negócio.
+O Radar operacional permanece dividido em três evidências distintas: coleta horária registrada no status público do site, leitura ao vivo desse endpoint pelo Worker e ciclos internos do agente registrados no ledger D1. A leitura ao vivo não substitui uma coleta nem a revisão editorial. Nenhum dos três autoriza efeitos externos ou execução de tarefas de negócio.
 
 ## Condições antes de atualizar o Worker de preview
 

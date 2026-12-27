@@ -87,7 +87,7 @@ O coletor fica em `radar/` e roda em Node puro:
 - `src/content/news/` — uma notícia por arquivo Markdown.
 - `radar/arquivo/noticias/` — itens retirados da exibição por critério editorial,
   preservados para rastreabilidade. O critério e a lista estão no README da pasta.
-- `src/data/radar-status.json` — saúde da última execução, exibida no site.
+- `src/data/radar-status.json` — saúde da última execução, exibida no site e publicada também em `/radar-status.json` para leitura ao vivo do painel privado.
 - `/radar-tributario/rss.xml` - feed RSS com até 50 publicações recentes.
 - `/radar-tributario/rss/<categoria>.xml` e `/radar-tributario/rss/afetado-<segmento>.xml` - feeds RSS por categoria e por público afetado.
 - `/radar-tributario/reuniao` - modo reunião imprimível com as publicações salvas neste navegador (`?item=<slug>` inclui uma publicação específica).
@@ -174,8 +174,6 @@ tests/                 testes em node:test
 ## Arquitetura do Assistente Fiscal
 
 A Pesquisa Tributária WLF opera com busca determinística na base própria, fontes rastreáveis e módulos locais de análise. A pesquisa pública externa é opcional, exige autorização explícita por consulta e retorna fontes permitidas; não gera parecer nem envia histórico ou arquivos. O Worker não possui rota generativa, binding de modelo ou credenciais de inferência.
-
-A recuperação contextual WLF GraphRAG-Lite usa relações explícitas entre documentos, termos e fontes já cadastrados na base pública, sem banco novo, chamada de IA ou dados de clientes. Consulte [`docs/wlf-graphrag-lite.md`](docs/wlf-graphrag-lite.md) e a [ADR 0039](docs/adr/0039-wlf-graphrag-lite-real-data.md).
 
 ## Nota de versão — 24/12/2026
 

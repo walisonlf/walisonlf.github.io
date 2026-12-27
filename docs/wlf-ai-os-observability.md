@@ -55,7 +55,7 @@ Os dados continuam limitados a metadados operacionais. Não inclua CPF/CNPJ, XML
 
 ## Limitações
 
-O endpoint `/api/health` executa um probe read-only do binding D1 de preview e valida migrations, tabelas obrigatórias e cadeia de auditoria no instante da requisição. Ele não fornece uptime nem monitoramento contínuo. Radar usa snapshot versionado; provedor de IA permanece desativado. O endpoint `/api/agents` combina o catálogo compilado com o último ciclo determinístico persistido no ledger D1; `WAITING_FOR_EVIDENCE` indica ausência de insumo validado, não execução comercial. O painel não é uma auditoria externa nem garantia de segurança operacional.
+O endpoint `/api/health` executa um probe read-only do binding D1 de preview e valida migrations, tabelas obrigatórias e cadeia de auditoria no instante da requisição. Ele não fornece uptime nem monitoramento contínuo. Radar consulta ao vivo o endpoint público `/radar-status.json` com `cache: no-store`; se a origem falhar, mostra indisponível sem usar bundle antigo. A coleta oficial é horária; provedor de IA permanece desativado. O endpoint `/api/agents` combina o catálogo compilado com o último ciclo determinístico persistido no ledger D1; `WAITING_FOR_EVIDENCE` indica ausência de insumo validado, não execução comercial. O painel não é uma auditoria externa nem garantia de segurança operacional.
 
 
 ## Integridade da cadeia WLF-AUDIT — diagnóstico de snapshot
@@ -104,7 +104,7 @@ O endpoint autenticado `GET /api/health` produz um snapshot somente leitura e di
 - **D1 de Preview:** só pode ser descrito como `connected_audited` quando o binding efetivo, as 22 migrations, o schema obrigatório e a cadeia WLF-AUDIT passam no probe atual.
 - **Ciclos dos agentes:** `internal_cycles_observed` exige registros válidos no ledger D1, com hash SHA-256 recalculado. Catálogo, configuração, CI e smoke local não comprovam execução remota.
 - **Rotinas:** a configuração efetiva e o ledger são dimensões separadas; cron configurado não prova que um ciclo ocorreu.
-- **Radar:** snapshot do coletor, ciclo do agente e demonstração sintética são dimensões distintas.
+- **Radar:** coleta horária, consulta ao vivo do endpoint público e ciclo do agente são dimensões distintas. Consulta ao endpoint não prova uma nova coleta nem substitui revisão editorial.
 - **Fila:** a task store/outbox lógica em D1 não é a Cloudflare Queue física, que permanece desconectada.
 
 O probe é pontual, autenticado e read-only. Falha, ausência de binding, migrations incompletas ou integridade inválida não podem ser apresentados como conexão auditada. Este contrato não fornece monitoramento contínuo, uptime, telemetria externa nem autorização para tarefas comerciais ou efeitos externos.

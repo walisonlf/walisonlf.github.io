@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import testCase from 'node:test';
 import adminWorker from '../wlf-ai-os/worker.mjs';
 import { validateGoalMeasurement } from '../wlf-ai-os/governance-storage.mjs';
+import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
 
 const ownerContext = (email = 'owner@example.com') => ({
   access: { getIdentity: async () => ({ email }) },
 });
-const ownerEnv = () => ({ WLF_OWNER_EMAIL: 'owner@example.com' });
+const ownerEnv = () => ({ WLF_OWNER_EMAIL: 'owner@example.com', WLF_RADAR_FETCH: async () => Response.json(RADAR_STATUS) });
 
 testCase('admin worker fails closed when Cloudflare Access identity is absent', async () => {
   const response = await adminWorker.fetch(
@@ -105,7 +106,7 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.diagnostics.integrations.database.state, 'not_bound');
   assert.equal(body.integrations.radar, 'read_only_snapshot_available');
   assert.equal(body.diagnostics.integrations.radar.state, 'read_only_snapshot_available');
-  assert.equal(body.diagnostics.integrations.radar.source, 'versioned_radar_snapshot');
+  assert.equal(body.diagnostics.integrations.radar.source, 'live_public_site_status_endpoint');
   assert.equal(body.diagnostics.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(body.runtime.radarAgent.activated, false);
   assert.equal(body.runtime.radarAgent.internalCycleAuthorized, true);
@@ -132,8 +133,8 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.runtime.release.environment, 'preview_expected');
   assert.equal(body.runtime.release.scope, 'admin_worker_source');
   assert.ok(body.runtime.radarSnapshot && Array.isArray(body.runtime.radarSnapshot.sources));
-  assert.equal(body.runtime.radarSnapshot.source, 'src/data/radar-status.json');
-  assert.equal(body.runtime.radarSnapshot.freshness, 'last_committed_collection_not_live_probe');
+  assert.equal(body.runtime.radarSnapshot.source, 'https://wlfsolucoesfiscais.online/radar-status.json');
+  assert.equal(body.runtime.radarSnapshot.freshness, 'live_public_site_status_fetch');
   assert.equal(body.runtime.radarAgent.activated, false);
   assert.equal(body.diagnostics.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(body.runtime.approvalBoundary.protocol, 'WLF-OWNER-APPROVAL/1');
@@ -842,8 +843,8 @@ testCase('operations exposes one versioned Radar snapshot and keeps synthetic R0
   const body = await response.json();
   assert.equal(response.status, 200);
   assert.equal(body.radarSnapshot.protocol, 'WLF-RADAR-SNAPSHOT/1');
-  assert.equal(body.radarSnapshot.source, 'src/data/radar-status.json');
-  assert.equal(body.radarSnapshot.freshness, 'last_committed_collection_not_live_probe');
+  assert.equal(body.radarSnapshot.source, 'https://wlfsolucoesfiscais.online/radar-status.json');
+  assert.equal(body.radarSnapshot.freshness, 'live_public_site_status_fetch');
   assert.equal(body.radarSnapshot.successfulSources, body.radarSnapshot.activeSources);
   assert.equal(body.radarAgent.activated, false);
   assert.equal(body.radarAgent.executionObserved, false);

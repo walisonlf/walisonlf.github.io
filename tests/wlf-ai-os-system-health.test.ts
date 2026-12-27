@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inspectAgentGovernance } from '../wlf-ai-os/agent-diagnostics.mjs';
 import { inspectSystemHealth } from '../wlf-ai-os/system-health.mjs';
-import { inspectRadarSnapshot } from '../wlf-ai-os/radar-snapshot.mjs';
+import { buildRadarSnapshot } from '../wlf-ai-os/radar-snapshot.mjs';
+import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
 
 const databaseSnapshot = {
   state: 'connected_audited', source: 'current_worker_d1_binding', readOnly: true,
@@ -49,7 +50,7 @@ test('system health: combines verified D1 audit and persisted agent-cycle eviden
     agentCycleLedger: cycleLedger,
     agentCycleConfig: { enabled: true, killSwitch: 'OFF', activationScope: 'deterministic_internal_cycles_only' },
     routineLedger: { valid: true, totalRecords: 2 },
-    radarSnapshot: inspectRadarSnapshot(),
+    radarSnapshot: buildRadarSnapshot(RADAR_STATUS, { now: new Date('2026-12-27T00:05:00.000Z'), retrievedAt: '2026-12-27T00:05:01.000Z' }),
   });
   assert.equal(health.integrations.database.state, 'connected_audited');
   assert.equal(health.integrations.database.source, 'current_worker_d1_binding');
@@ -154,7 +155,7 @@ test('system health: distinguishes the versioned real Radar collector snapshot f
     radarSnapshot,
   });
   assert.equal(health.integrations.radar.state, 'read_only_snapshot_available');
-  assert.equal(health.integrations.radar.source, 'versioned_radar_snapshot');
+  assert.equal(health.integrations.radar.source, 'live_public_site_status_endpoint');
   assert.equal(health.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(health.radarCollector.readOnly, true);
   assert.equal(health.radarCollector.activeSources, radarSnapshot.activeSources);

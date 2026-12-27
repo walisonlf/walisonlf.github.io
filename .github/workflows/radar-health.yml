@@ -2,8 +2,15 @@ name: Saúde das fontes do Radar Tributário
 
 on:
   schedule:
-    # Duas verificações diárias, independentes da coleta editorial.
-    - cron: '23 8,20 * * *'
+    # Verificação de saúde a cada seis horas, além da checagem após cada coleta.
+    - cron: '23 */6 * * *'
+  workflow_run:
+    workflows: ["Radar Tributário"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/radar-health.yml']
   workflow_dispatch:
 
 permissions:

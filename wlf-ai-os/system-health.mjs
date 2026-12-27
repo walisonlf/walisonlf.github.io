@@ -97,8 +97,11 @@ export function inspectSystemHealth(options = {}) {
 
   const radarSnapshotValid = isRecord(radarSnapshot)
     && radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
-    && radarSnapshot.source === 'src/data/radar-status.json'
-    && radarSnapshot.freshness === 'last_committed_collection_not_live_probe'
+    && radarSnapshot.source === 'https://wlfsolucoesfiscais.online/radar-status.json'
+    && radarSnapshot.freshness === 'live_public_site_status_fetch'
+    && ['complete', 'partial', 'failed'].includes(radarSnapshot.status)
+    && typeof radarSnapshot.retrievedAt === 'string'
+    && Number.isFinite(Date.parse(radarSnapshot.retrievedAt))
     && Array.isArray(radarSnapshot.sources)
     && Number.isSafeInteger(radarSnapshot.activeSources)
     && Number.isSafeInteger(radarSnapshot.successfulSources)
@@ -156,7 +159,7 @@ export function inspectSystemHealth(options = {}) {
       source: !known ? 'unrecognized_declaration'
         : key === 'database' && D1_STATES.includes(suppliedState) ? 'current_worker_d1_binding'
           : key === 'database' && suppliedState === 'binding_present_not_verified' ? 'runtime_binding_presence'
-            : key === 'radar' && suppliedState === 'read_only_snapshot_available' ? 'versioned_radar_snapshot'
+            : key === 'radar' && suppliedState === 'read_only_snapshot_available' ? 'live_public_site_status_endpoint'
               : 'declared_configuration',
     });
     if (!known) errors.push('unknown_integration_state:' + key);
@@ -172,6 +175,8 @@ export function inspectSystemHealth(options = {}) {
     state: radarSnapshotValid ? 'read_only_snapshot_available' : 'not_verified',
     source: radarSnapshotValid ? radarSnapshot.source : 'unavailable',
     freshness: radarSnapshotValid ? radarSnapshot.freshness : 'unavailable',
+    retrievedAt: radarSnapshotValid ? radarSnapshot.retrievedAt : null,
+    collectionStatus: radarSnapshotValid ? radarSnapshot.collectionStatus : 'unavailable',
     successfulSources: radarSnapshotValid ? radarSnapshot.successfulSources : null,
     activeSources: radarSnapshotValid ? radarSnapshot.activeSources : null,
     uniqueItemsInIndex: radarSnapshotValid && Number.isSafeInteger(radarSnapshot.uniqueItemsInIndex) ? radarSnapshot.uniqueItemsInIndex : null,

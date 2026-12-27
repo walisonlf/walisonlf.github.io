@@ -40,6 +40,16 @@ test('CI de PR audita dependências de produção antes de validar e publicar', 
   assert.match(workflow, /name: Auditar dependências de produção\s+run: npm audit --omit=dev/);
 });
 
+test('Radar: coleta horária e saúde independente após cada execução', () => {
+  const radar = ler('.github/workflows/radar.yml');
+  const health = ler('.github/workflows/radar-health.yml');
+  assert.ok(radar.includes("cron: '17 * * * *'"));
+  assert.ok(health.includes("cron: '23 */6 * * *'"));
+  assert.ok(health.includes('workflows: [\"Radar Tributário\"]'));
+  assert.ok(health.includes('types: [completed]'));
+  assert.ok(health.includes("paths: ['.github/workflows/radar-health.yml']"));
+});
+
 test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () => {
   const workflow = ler('.github/workflows/radar.yml');
   assert.match(workflow, /git status --short -- src\/content\/news\//);
@@ -70,8 +80,10 @@ test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
   assert.ok(passo.includes('push origin HEAD:main'));
   assert.ok(!passo.includes('src/content/news'));
   const deploy = ler('.github/workflows/deploy.yml');
-  assert.ok(deploy.includes('workflow_run:'));
-  assert.ok(deploy.includes('workflows: ["Radar Tributário"]'));
+  assert.ok(deploy.includes('workflow_dispatch:'));
+  assert.ok(!deploy.includes('workflow_run:'), 'bot-triggered deploys use explicit dispatch, not workflow_run');
+  assert.ok(workflow.includes('actions: write'));
+  assert.ok(workflow.includes('gh workflow run deploy.yml --ref main'));
 });
 
 test('Radar: snapshot da coleta integral mantém telemetria consistente', () => {
