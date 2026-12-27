@@ -251,7 +251,7 @@ const statusResponse = await fetchWithRetry(
   {
     // Cloudflare can briefly serve the previous Worker version from an edge
     // immediately after deploy. Retry 404 only for this versioned status route;
-    // 401/403, 5xx, network failures and policy mismatches remain hard failures.
+    // 401/403, 5xx and policy mismatches are never converted into success; exhausted network retries also fail the smoke.
     fetchImpl: async (url, options) => {
       statusAttempts += 1;
       const response = await fetch(url, options);
