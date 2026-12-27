@@ -136,8 +136,8 @@ async function main() {
     ),
     result(
       'learning_is_persisted_proposal_only',
-      worker.includes('pending_human_approval')
-        && worker.includes('approved_manual_followup')
+      governanceStorage.includes('pending_human_approval')
+        && governanceStorage.includes('approved_manual_followup')
         && worker.includes('automaticApproval: false')
         && worker.includes('automaticApplication: false')
         && worker.includes('generateOwnerLearningProposals'),
