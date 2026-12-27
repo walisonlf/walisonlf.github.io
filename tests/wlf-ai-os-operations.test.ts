@@ -34,20 +34,28 @@ test('operational workplan is non-empty, stable and idempotent without pretendin
 });
 
 test('Radar snapshot distinguishes latest attempt, complete collection, per-source failures and next schedule', () => {
-  const now = new Date('2026-12-27T00:05:00.000Z');
-  const snapshot = buildRadarSnapshot(RADAR_STATUS, { now, retrievedAt: '2026-12-27T00:05:01.000Z' });
+  const now = new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 60_000);
+  const retrievedAt = new Date(now.getTime() + 1_000).toISOString();
+  const snapshot = buildRadarSnapshot(RADAR_STATUS, { now, retrievedAt });
   assert.equal(snapshot.protocol, 'WLF-RADAR-SNAPSHOT/1');
   assert.equal(snapshot.source, 'https://wlfsolucoesfiscais.online/radar-status.json');
   assert.equal(snapshot.freshness, 'live_public_site_status_fetch');
   assert.equal(snapshot.status, 'complete');
-  assert.equal(snapshot.retrievedAt, '2026-12-27T00:05:01.000Z');
+  assert.equal(snapshot.retrievedAt, retrievedAt);
+  assert.equal(snapshot.collectionFreshness, 'fresh');
+  assert.equal(snapshot.collectionAgeMs, 60_000);
   assert.ok(snapshot.lastAttemptAt);
   assert.ok(snapshot.lastCompleteCollectionAt);
   assert.ok(snapshot.sources.length > 0);
   assert.equal(snapshot.activeSources, snapshot.sources.length);
   assert.ok(snapshot.sources.every((source: { ok: boolean; itemsRead: number }) => typeof source.ok === 'boolean' && typeof source.itemsRead === 'number'));
   assert.ok(snapshot.sources.filter((source: { ok: boolean }) => !source.ok).every((source: { error: string | null }) => source.error));
-  assert.equal(snapshot.nextScheduledCollectionAt, '2026-12-27T00:17:00.000Z');
+  const next = new Date(now);
+  next.setUTCMinutes(17, 0, 0);
+  if (next.getTime() <= now.getTime()) next.setUTCHours(next.getUTCHours() + 1);
+  assert.equal(snapshot.nextScheduledCollectionAt, next.toISOString());
+  const stale = buildRadarSnapshot(RADAR_STATUS, { now: new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 5 * 60 * 60 * 1000) });
+  assert.equal(stale.collectionFreshness, 'stale');
   assert.equal(snapshot.modelCalls, 0);
   assert.equal(snapshot.paidSpendUsd, 0);
 });
