@@ -55,13 +55,15 @@ A interface inclui um botão **Executar demonstração** e o endpoint autenticad
 - Não criar DNS, domínio personalizado, rota de produção ou binding no Worker fiscal.
 - Não inserir IDs, e-mails, audience tags, tokens ou secrets em Git, chat, documentação, logs ou screenshots.
 
-## Estado dos kill switches antes de qualquer build/deploy do Worker
+## Precedência de políticas Cloudflare Access
 
-As flags de capacidade de rotina estão declaradas `true` no TOML, mas o kill switch é um Secret Cloudflare separado e não pode ser lido por este preflight. O estado do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não foi verificado nesta sessão.
+A política owner-only foi confirmada pelo proprietário. Não altere a política existente. Se houver necessidade futura de revisão, considere que uma aplicação por hostname/caminho tem precedência sobre a regra Worker-level, e esta é avaliada antes da regra de conta. Bypass e Service Auth são avaliados antes de Allow; nenhuma regra ampla deve alcançar o Worker.
 
 **Condição obrigatória para atualizar o Worker:** no painel Cloudflare, confirmar que `WLF_AI_OS_ROUTINES_KILL_SWITCH` está ausente ou com valor `true`. Não configure `false`. Assim, as rotinas ficam pausadas mesmo que o cron esteja declarado. MCP, submit, demo, nonce, executor sintético e handlers sensíveis continuam OFF.
 
-## Atualização segura do Worker administrativo de preview
+## Estado dos kill switches antes de qualquer build/deploy do Worker
+
+As flags de capacidade de rotina estão declaradas `true` no TOML, mas o kill switch é um Secret Cloudflare separado e não pode ser lido por este preflight. O estado do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não foi verificado nesta sessão.
 
 1. Em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, conferir o SHA do último deployment. Se já for `e28a6587b7991e2dbf22dcf5d8b63351b596a704`, não redeployar.
 2. Se estiver desatualizado, em **Settings → Build** conferir o Deploy command `npm run wlf-ai-os:preview:deploy:build` e a variável de build `WLF_PREVIEW_D1_DATABASE_ID`, que deve apontar para o D1 já existente. O valor não deve ser copiado para o repositório, logs ou chat.
@@ -88,7 +90,7 @@ Executar os testes com sessão Access do proprietário, depois de confirmar o SH
 | Usuário não autorizado | Bloqueado pelo Access |
 | Proprietário autenticado | HTML da Central retornado com status 200 |
 | `GET /api/session` do proprietário | `authenticated=true`, `actor=owner`, capacidade somente `dashboard.read` e sem campo de e-mail |
-| `GET /api/health` | `WLF-HEALTH/1.0`, binding D1 `binding_present`, diagnóstico de leitura do banco de preview, fila `not_connected`, Radar `read_only_not_connected`, modelo `not_enabled`, auditoria `not_observed` e ações externas desativadas |
+| `GET /api/health` | `WLF-HEALTH/1.0`, binding D1 presente, probe `connected_audited`, migrations e cadeia de auditoria válidas, fila `not_connected`, modelo `not_enabled`, ações externas desativadas |
 | `GET /api/agents` | 9 agentes `registered_not_observed`; execução não observada e nenhum agente com direito de aprovar |
 | `GET /api/goals` | 8 metas com fontes, estados, métricas e pendências de definição/medição explícitas |
 | `GET /api/learning` | 3 lições versionadas, 6/6 evals sintéticas aprovadas; zero modelo, ferramentas, rede ou gasto pago; persistência D1 desconectada |
