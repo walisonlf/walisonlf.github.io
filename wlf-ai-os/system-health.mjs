@@ -202,6 +202,9 @@ export function inspectSystemHealth(options = {}) {
 
   if (!workerRequestObserved) errors.push('worker_request_not_observed');
   if (governance.status !== 'valid') errors.push('agent_governance_not_valid');
+  if (isRecord(databaseSnapshot) && databaseSnapshot.state !== 'connected_audited') errors.push('preview_d1_probe_not_connected');
+  if (isRecord(agentCycleLedger) && agentCycleLedger.valid !== true) errors.push('agent_cycle_ledger_not_valid');
+  if (isRecord(routineLedger) && routineLedger.valid !== true) errors.push('routine_ledger_not_valid');
   if (cycleLedgerValid && observedRecords.some((record) => !['COMPLETED', 'WAITING_FOR_EVIDENCE', 'FAILED'].includes(record.status))) {
     errors.push('agent_cycle_ledger_contains_unknown_status');
   }
