@@ -49,7 +49,10 @@
           <article class="health-card"><span>Worker administrativo</span><strong class="health-value" id="health-worker" data-state="unknown">Desconhecido</strong></article>
           <article class="health-card"><span>Cloudflare Queue / consumidor</span><strong class="health-value" id="health-queue" data-state="unknown">Desconhecida</strong></article>
           <article class="health-card"><span>Banco D1</span><strong class="health-value" id="health-database" data-state="unknown">Desconhecido</strong></article>
-          <article class="health-card"><span>Radar</span><strong class="health-value" id="health-radar" data-state="unknown">Desconhecido</strong></article>
+          <article class="health-card"><span>Radar · snapshot</span><strong class="health-value" id="health-radar" data-state="unknown">Desconhecido</strong></article>
+          <article class="health-card"><span>Radar · resultado da coleta</span><strong class="health-value" id="health-radar-collection" data-state="unknown">Desconhecido</strong></article>
+          <article class="health-card"><span>Radar · fontes</span><strong class="health-value" id="health-radar-sources" data-state="unknown">Desconhecidas</strong></article>
+          <article class="health-card"><span>Radar · atualidade / relógio</span><strong class="health-value" id="health-radar-freshness" data-state="unknown">Desconhecida</strong></article>
           <article class="health-card"><span>Modelo de IA</span><strong class="health-value" id="health-model" data-state="unknown">Desconhecido</strong></article>
           <article class="health-card"><span>Ações externas</span><strong class="health-value" id="health-external" data-state="unknown">Desconhecidas</strong></article>
           <article class="health-card"><span>Agentes registrados</span><strong class="health-value" id="health-agents" data-state="unknown">Desconhecidos</strong></article>
@@ -124,6 +127,11 @@
           <span class="health-summary" id="radar-snapshot-state" role="status" aria-live="polite">Aguardando /api/operations autenticada…</span>
         </div>
         <p class="growth-intro" id="radar-snapshot-details">O painel consulta o endpoint público do site em cada atualização; a última coleta e cada fonte são identificadas separadamente. Atualização automática a cada 60 segundos, sem fallback para snapshots antigos.</p>
+        <p class="growth-intro" id="radar-snapshot-availability">Disponibilidade do snapshot: aguardando leitura.</p>
+        <p class="growth-intro" id="radar-snapshot-collection">Resultado da coleta: aguardando leitura.</p>
+        <p class="growth-intro" id="radar-snapshot-source-summary">Fontes: aguardando leitura.</p>
+        <p class="growth-intro" id="radar-snapshot-freshness">Atualidade: aguardando leitura.</p>
+        <p class="health-disclaimer" id="radar-snapshot-history">Último sucesso integral (histórico): não consultado.</p>
         <ul id="radar-snapshot-sources" class="executive-attention-list" aria-label="Estado das fontes Radar">
           <li>Aguardando leitura do snapshot.</li>
         </ul>

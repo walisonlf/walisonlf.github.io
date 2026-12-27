@@ -53,3 +53,12 @@ test('production routes, wrong worker identity, enabled flags and preexisting D1
     assert.throws(() => buildPreviewConfig(invalid, id), /TOML base|Kill switch|demonstração sintética/);
   }
 });
+
+
+test('Workers Builds injects the exact Git commit SHA into the isolated runtime vars', () => {
+  const commit = 'a'.repeat(40);
+  const generated = buildPreviewConfig(base, id, commit);
+  assert.match(generated, new RegExp('^WLF_ADMIN_WORKER_COMMIT = "' + commit + '"$', 'm'));
+  assert.equal(base.includes(commit), false);
+  assert.throws(() => buildPreviewConfig(base, id, 'not-a-commit-sha'), /WORKERS_CI_COMMIT_SHA/);
+});
