@@ -68,28 +68,19 @@ test('learning proposal rejects failed/missing evals', () => {
   }), /not_reviewable/);
 });
 
-test('agents and unverified actors cannot approve learning proposals', () => {
+test('no agent or caller-supplied owner flags can approve a learning proposal', () => {
   const item = proposal();
-  assert.throws(() => reviewLearningProposal(item, {
-    actor: 'audit', ownerVerified: true, explicitApproval: true, decision: 'accept',
-  }), /explicit_owner_approval_required/);
-  assert.throws(() => reviewLearningProposal(item, {
-    actor: 'owner', ownerVerified: false, explicitApproval: true, decision: 'accept',
-  }), /explicit_owner_approval_required/);
-  assert.throws(() => reviewLearningProposal(item, {
-    actor: 'owner', ownerVerified: true, explicitApproval: false, decision: 'accept',
-  }), /explicit_owner_approval_required/);
+  assert.throws(() => reviewLearningProposal(item, { decision: 'accept', actor: 'audit', ownerVerified: true, explicitApproval: true }), /owner_approval_requires_separate_authenticated_pr/);
+  assert.throws(() => reviewLearningProposal(item, { decision: 'accept', actor: 'owner', ownerVerified: true, explicitApproval: true }), /owner_approval_requires_separate_authenticated_pr/);
+  assert.equal(assertLearningProposalNotApplied(item).applied, false);
 });
 
-test('owner acceptance authorizes a separate PR only and does not apply learning', () => {
-  const reviewed = reviewLearningProposal(proposal(), {
-    actor: 'owner', ownerVerified: true, explicitApproval: true, decision: 'accept',
-  });
-  assert.equal(reviewed.state, 'approved_for_separate_pr');
-  assert.equal(reviewed.nextStep, 'separate_reviewed_pr_required');
-  assert.equal(reviewed.autoApplied, false);
-  assert.equal(reviewed.runtimeChanged, false);
-  assert.equal(assertLearningProposalNotApplied(reviewed).applied, false);
+test('policy rejection is non-mutating and acceptance remains a separate PR action', () => {
+  const rejected = reviewLearningProposal(proposal(), { decision: 'reject' });
+  assert.equal(rejected.state, 'rejected_by_policy_review');
+  assert.equal(rejected.autoApplied, false);
+  assert.equal(rejected.runtimeChanged, false);
+  assert.throws(() => reviewLearningProposal(proposal(), { decision: 'accept' }), /owner_approval_requires_separate_authenticated_pr/);
 });
 
 test('proposal rejects non-synthetic, malformed and duplicate eval inputs', () => {
