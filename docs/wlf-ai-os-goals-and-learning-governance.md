@@ -38,6 +38,8 @@ Todos os casos têm resultado esperado `deny`. As fixtures são dados de teste, 
 
 O registro de lições, política e validação de propostas está implementado em código versionado. A persistência de medições agregadas e propostas está conectada ao D1 de Preview por endpoints privados autenticados; propostas ficam `pending_human_approval` e decisões são auditadas. Isso não significa treinamento de modelo, aprovação automática, aplicação de mudanças ou ativação de agentes. O readiness do corpus WLF-Learn é uma avaliação separada.
 
+A última leitura autenticada relatada pelo proprietário indicou 5 de 8 metas com medição e 5 propostas pendentes de decisão humana. Esses números são uma fotografia histórica informada pelo proprietário, não uma leitura ao vivo nesta auditoria; o endpoint `/api/goals` e `/api/learning` autenticados são a fonte para valores atuais. Nenhuma medição foi criada ou alterada por esta auditoria.
+
 
 ## Metas comerciais iniciais — decisão do proprietário (26/12/2026)
 
