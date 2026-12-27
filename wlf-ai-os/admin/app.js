@@ -90,9 +90,11 @@ function setHealthValue(id, value, state = 'unknown') {
   element.dataset.state = state;
 }
 
+let healthRefreshing = false;
 async function loadHealth() {
   const summary = document.querySelector('#health-summary');
-  if (!summary) return;
+  if (!summary || healthRefreshing) return;
+  healthRefreshing = true;
 
   try {
     const response = await fetch('/api/health', {
@@ -264,6 +266,8 @@ async function loadHealth() {
     ]) setHealthValue(id, 'Não foi possível verificar', 'unknown');
     updateGoalMeasurementD1Status(null, true);
     summary.textContent = 'Diagnóstico indisponível. Nenhum indicador foi presumido como saudável.';
+  } finally {
+    healthRefreshing = false;
   }
 }
 
@@ -1434,6 +1438,8 @@ setupNeuraleseQueue();
 
 loadSession();
 loadHealth();
+window.setInterval(() => { if (document.visibilityState === 'visible') loadHealth(); }, 60_000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadHealth(); });
 loadAgents();
 loadGoals();
 loadLearningGovernance();
