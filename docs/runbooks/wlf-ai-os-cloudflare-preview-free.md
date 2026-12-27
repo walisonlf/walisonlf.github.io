@@ -192,3 +192,8 @@ Após a publicação, entrar no painel usando a sessão normal do proprietário 
 
 **Estado desta checklist:** documentação e comandos preparados no repositório; configuração de Workers Builds, Secrets e Access depende de ação autenticada do proprietário. Até obter evidência de resposta autenticada do Worker, o Preview permanece **não verificado remotamente**. O deploy do site Pages não comprova deploy do Worker.
 
+
+
+## Estado remoto verificado pelo proprietário
+
+A Central administrativa permanece privada: o Worker autentica `ctx.access` via `resolveOwnerPrincipal` antes de responder qualquer rota, inclusive `/api/health` e `/api/operations`. Não publique esses endpoints nem crie bypass de autenticação para smoke. Em 27/12/2026, o proprietário confirmou no navegador autenticado que `wlf-ai-os-admin-preview` estava ativo, conectado ao Git e que `/api/health` e `/api/operations` responderam 200 com D1 conectado/auditado, migrations 19/19, ledger íntegro, rotinas horárias executadas e efeitos externos desativados. Essa confirmação é evidência do proprietário, não substitui a verificação independente de cada novo deploy. A fila Cloudflare Queue continua desativada; o modo é D1 outbox only.
