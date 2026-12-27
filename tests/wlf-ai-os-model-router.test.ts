@@ -81,6 +81,19 @@ test('falls back to the next authorized zero-cost provider after a sanitized fai
   assert.equal(router.getStatus().metrics.providerFailures, 1);
 });
 
+test('failed authorized providers produce a truthful fallback after attempted inference', async () => {
+  const failing = (providerId: string) => fixture(providerId, 'model-' + providerId, {
+    complete: async () => { throw new Error('provider unavailable'); },
+  });
+  const router = createRouter({ policy: policy(), providers: [failing('provider-a'), failing('provider-b')] });
+  const result = await router.route(request(), { requiredCapabilities: ['text-generation'] });
+  assert.equal(result.status, 'fallback');
+  assert.equal(result.reason, 'authorized_providers_unavailable');
+  assert.match(result.fallback.message, /não concluíram uma resposta/i);
+  assert.doesNotMatch(result.fallback.message, /nenhuma inferência foi executada/i);
+  assert.equal(router.getStatus().metrics.providerFailures, 2);
+});
+
 test('no authorized provider yields an honest local-source fallback', async () => {
   const result = await createRouter({ policy: policy(), providers: [] }).route(request());
   assert.equal(result.status, 'fallback');
