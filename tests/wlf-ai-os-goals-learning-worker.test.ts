@@ -33,7 +33,11 @@ test('learning endpoint exposes proposal-only policy without enabling training o
   assert.equal(body.automaticApplication, false);
   assert.equal(body.agentSelfApproval, false);
   assert.equal(body.runtimeChangesApplied, false);
-  assert.equal(body.proposalQueue, 'not_connected');
+  assert.equal(body.proposalQueue, 'version_controlled_prs');
+  assert.equal(body.persistentStore, 'not_connected');
+  assert.equal(body.evaluation.passed, true);
+  assert.equal(body.evaluation.passCount, 6);
+  assert.equal(body.evaluation.total, 6);
 });
 
 test('goals and learning APIs reject mutations', async () => {
