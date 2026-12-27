@@ -22,7 +22,7 @@ export function buildPreviewConfig(base, databaseId) {
   }
   // The owner-approved synthetic Radar R0 fixture is the only enabled pilot.
   // It is stateless and cannot activate a real agent, D1, queue, model or network.
-  if (!/^WLF_SYNTHETIC_DEMO_ENABLED\\s*=\\s*\"true\"\\s*$/m.test(base)) {
+  if (!/^WLF_SYNTHETIC_DEMO_ENABLED\s*=\s*"true"\s*$/m.test(base)) {
     throw new Error('Piloto sintético R0 do preview deve estar explicitamente habilitado; deploy bloqueado.');
   }
   const requiredOff = [
