@@ -60,7 +60,7 @@ test('Radar: só abre PR quando há conteúdo editorial novo ou revisado', () =>
   assert.doesNotMatch(workflow, /steps\.commit\.outputs\.changed/);
 });
 
-test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
+test('Radar: publica telemetria separada do conteúdo editorial, mesmo com PR pendente', () => {
   const workflow = ler('.github/workflows/radar.yml');
   assert.ok(workflow.includes('telemetry_changed=true'));
   assert.ok(workflow.includes('git status --short -- radar/state.json src/data/radar-status.json'));
@@ -68,8 +68,8 @@ test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
   const fim = workflow.indexOf('      - name:', inicio + 10);
   assert.ok(inicio >= 0 && fim > inicio, 'passo de telemetria ausente');
   const passo = workflow.slice(inicio, fim);
-  assert.ok(passo.includes("steps.commit.outputs.news_changed != 'true'"));
   assert.ok(passo.includes("steps.commit.outputs.telemetry_changed == 'true'"));
+  assert.doesNotMatch(passo, /news_changed != 'true'/);
   assert.ok(passo.includes('git add -- radar/state.json src/data/radar-status.json'));
   assert.ok(passo.includes('staged_files'));
   assert.ok(passo.includes('while IFS= read -r file'));
@@ -79,6 +79,8 @@ test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
   assert.ok(passo.includes('git -c http.extraheader='));
   assert.ok(passo.includes('push origin HEAD:main'));
   assert.ok(!passo.includes('src/content/news'));
+  assert.ok(workflow.includes('add-paths: |\\n            src/content/news/**'));
+  assert.ok(workflow.includes('Publicar Pages com telemetria enquanto conteúdo aguarda revisão'));
   const deploy = ler('.github/workflows/deploy.yml');
   assert.ok(deploy.includes('workflow_dispatch:'));
   assert.ok(!deploy.includes('workflow_run:'), 'bot-triggered deploys use explicit dispatch, not workflow_run');
