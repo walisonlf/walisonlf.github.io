@@ -915,8 +915,8 @@ testCase('new governance APIs remain private and require owner identity', async 
 
 testCase('new governance API routes are registered behind the owner authentication boundary', async () => {
   const source = await (await import('node:fs/promises')).readFile(new URL('../wlf-ai-os/worker.mjs', import.meta.url), 'utf8');
-  assert.match(source, /resolveOwnerPrincipal\\(ctx\\?\\.access, env\\?\\.WLF_OWNER_EMAIL\\)/);
-  assert.match(source, /api\\/goals\\/measurements/);
-  assert.match(source, /api\\/learning\\/proposals\\/generate/);
-  assert.match(source, /reviewEvidenceProposal/);
+  assert.ok(source.includes('resolveOwnerPrincipal(ctx?.access, env?.WLF_OWNER_EMAIL)'));
+  assert.ok(source.includes("url.pathname === '/api/goals/measurements'"));
+  assert.ok(source.includes("url.pathname === '/api/learning/proposals/generate'"));
+  assert.ok(source.includes('reviewEvidenceProposal'));
 });
