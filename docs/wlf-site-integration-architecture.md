@@ -8,7 +8,7 @@
 - O site principal é Astro estático e publicado pelo GitHub Pages após integração na branch `main`.
 - `/gestao-wlf/` é uma página informativa estática, sem autenticação; ela não é a Central de Operações privada.
 - O Worker do Assistente Fiscal é independente do Worker administrativo.
-- O WLF AI OS Admin Worker tem interface privada de leitura, identidade server-side por Cloudflare Access, allowlist `WLF_OWNER_EMAIL`, políticas e registro de nove agentes lógicos. Os agentes aparecem como registrados, mas não estão executando tarefas.
+- O WLF AI OS Admin Worker tem interface privada, identidade server-side por Cloudflare Access e allowlist `WLF_OWNER_EMAIL`. Mantém nove agentes lógicos e ciclos internos determinísticos read-only autorizados separadamente; tarefas de negócio, aprovação por agente e efeitos externos permanecem bloqueados.
 - Estado atualizado em 27/12/2026 após PRs #435/#436 e auditoria de runtime: D1 `wlf-ai-os-preview` é exclusivo do Worker administrativo Preview; o smoke remoto autenticado 21/21 do proprietário é anterior à migration 0022, e o probe atual exige 22/22. A Cloudflare Queue física permanece desligada; a fila lógica/outbox e os ciclos usam D1. Nove ciclos internos determinísticos têm autorização explícita restrita, mas a execução remota só é confirmada por ledger D1 íntegro. O executor de tarefas de negócio, ações externas e permissões de aprovação permanecem bloqueados. CI/Workers Builds comprovam código/build, não substituem smoke autenticado Access.
 
 ## Arquitetura
@@ -79,7 +79,7 @@ Não apagar ou alterar MX/TXT/nameservers por tentativa. A troca dos nameservers
 O painel privado expõe apenas leituras:
 - `GET /api/session`: papel mínimo `owner`, sem propagar e-mail.
 - `GET /api/health`: integrações ainda desligadas, sem declarar operação ativa.
-- `GET /api/agents`: registro determinístico dos nove agentes, todos marcados `registered_not_running` e sem poderes de aprovação.
+- `GET /api/agents`: nove registros com estado individual do último ciclo e ledger validado; sem ciclo persistido, estado `registered_not_observed`; nenhum agente tem poder de aprovação ou execução de tarefa de negócio.
 
 Não há mutações de tarefas, aprovação, publicação, envio, pagamentos ou operações fiscais nessa casca inicial. O agente não aprova a própria tarefa.
 
@@ -92,7 +92,7 @@ A integração do Radar começa somente como leitura de metadados públicos mín
 ## Dados, custo e ações
 
 - Não inserir documentos, credenciais ou dados de clientes no repositório, logs, artifacts ou datasets públicos.
-- D1, se usado, inicialmente só poderá guardar metadados operacionais não sensíveis; sua conexão remota não está autorizada nesta etapa.
+- O D1 remoto existente é exclusivo do Worker administrativo de Preview e guarda metadados operacionais não sensíveis; o probe exige 22 migrations e auditoria íntegra. Não adicionar binding em produção nem dados fiscais/pessoais.
 - Priorizar ferramentas gratuitas; não ativar créditos, serviços ou planos pagos sem autorização.
 - Agentes podem preparar e sugerir. Decisões de risco, aprovação, envio, publicação, DNS, provisionamento e deploy exigem aprovação explícita.
 

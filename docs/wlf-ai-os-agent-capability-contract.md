@@ -1,6 +1,6 @@
 # WLF AI OS — contrato individual de capacidades e limites
 
-**Estado operacional — 27/12/2026:** autorização explícita do proprietário recebida para ciclos internos determinísticos R0/R1 dos nove agentes. O escopo `internalCycleMode=enabled_by_explicit_owner_authorization` não libera o executor de tarefas: `mode=disabled_until_explicit_owner_authorization` e `agentActivationAllowed=false` continuam bloqueando ações de negócio. O D1 `wlf-ai-os-preview` está conectado ao Worker de Preview para metadados owner-scoped e ledger de ciclos; agentes não acessam D1 diretamente. Cloudflare Queue física/consumer permanece desligada; a fila lógica/outbox usa D1. O coletor Radar e o ciclo do agente Radar são separados. Execução remota só é declarada quando o ledger D1 contém registros íntegros.  
+**Estado operacional — 27/12/2026:** autorização explícita do proprietário recebida para ciclos internos determinísticos R0/R1 dos nove agentes. O escopo `internalCycleMode=enabled_by_explicit_owner_authorization` não libera o executor de tarefas: `mode=disabled_until_explicit_owner_authorization` e `agentActivationAllowed=false` continuam bloqueando ações de negócio. O binding do D1 `wlf-ai-os-preview` está configurado no Worker de Preview para metadados owner-scoped e ledger de ciclos; o smoke autenticado 21/21 foi anterior à migration 0022 e o estado atual exige probe 22/22; agentes não acessam D1 diretamente. Cloudflare Queue física/consumer permanece desligada; a fila lógica/outbox usa D1. O coletor Radar e o ciclo do agente Radar são separados. Execução remota só é declarada quando o ledger D1 contém registros íntegros.  
 **Política global:** deny-by-default. A autorização do proprietário não remove denylist, isolamento, aprovação server-side nem gates específicos; a ativação de runtime não é inferida de registro ou CI.
 
 ## 1. Invariantes não negociáveis
@@ -14,7 +14,7 @@
 - Concorrência máxima inicial: 1 por agente. Limites são tetos, não metas nem garantia de capacidade.
 - Custo pago máximo: US$ 0 por tarefa e por dia. Chamadas a modelo: 0. Requisições externas: 0 por minuto. Não usar créditos, trial ou serviço pago.
 - Escritas diretas D1 por agentes, Cloudflare Queue física/consumer, credenciais de agentes, conectores externos e ações externas permanecem desativados. O runtime do Worker pode persistir somente metadados agregados dos ciclos no ledger D1; isso não concede acesso D1 aos agentes.
-- O contrato não cria identidade de serviço, ACL de runtime nem executor. A validação de CI comprova consistência do artefato versionado, não habilitação operacional. O smoke de rotinas sintéticas R0/R1 em CI não é um ciclo de agente real.
+- O contrato não cria identidade de serviço externa nem executor de tarefas de negócio. O Worker possui dispatch interno determinístico e allowlist read-only por agente; a persistência do ledger é responsabilidade do Worker, não acesso D1 direto do agente. A validação de CI comprova o código e os testes locais, não habilitação operacional remota. O smoke com fixtures sintéticas em CI não é evidência de ciclo remoto.
 
 ## 2. Limites individuais
 

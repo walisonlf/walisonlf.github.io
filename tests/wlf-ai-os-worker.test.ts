@@ -108,6 +108,10 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.diagnostics.integrations.radar.source, 'versioned_radar_snapshot');
   assert.equal(body.diagnostics.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(body.runtime.radarAgent.activated, false);
+  assert.equal(body.runtime.radarAgent.internalCycleAuthorized, true);
+  assert.equal(body.runtime.radarAgent.cycleObserved, false);
+  assert.equal(body.runtime.radarAgent.cycleStatus, 'not_observed');
+  assert.equal(body.runtime.radarAgent.taskExecutorEnabled, false);
   assert.equal(body.runtime.radarAgent.executionHistoryPersisted, false);
   assert.equal(body.agents.cycleLedger.valid, false);
   assert.equal(body.agents.cycleConfiguration.enabled, false);
@@ -380,6 +384,10 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   ]) assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
 
   assert.doesNotMatch(html, /Demonstração sintética · coleta real não conectada/);
+  assert.ok(html.includes('ciclos internos determinísticos R0/R1 dos nove agentes têm autorização restrita'));
+  assert.match(html, /Esta demonstração não invoca o ciclo real do agente Radar/);
+  assert.doesNotMatch(html, /agente Radar permanece desativado|Execução de agentes não observada/);
+  assert.doesNotMatch(html, /Agentes, execução sensível R2/);
   assert.match(js, /data\.radarSnapshot/);
   assert.match(js, /data\.radarAgent/);
   assert.match(js, /async function loadHealth\(\)/);
@@ -414,7 +422,7 @@ testCase('private dashboard distinguishes disabled integrations from warnings an
   assert.match(js, /known \? 'neutral' : 'unknown'/);
   assert.match(js, /governance\.executionState === 'not_observed'/);
   assert.match(js, /health\.externalActions\.state === 'disabled' \? 'safe' : 'warning'/);
-  assert.match(js, /agents\.executingObserved/);
+  assert.match(js, /agents\.cyclesObserved/);
   assert.match(js, /agents\.length === 0/);
 });
 
@@ -886,7 +894,7 @@ testCase('private dashboard exposes the clearly labeled synthetic pilot and no r
   assert.match(ADMIN_UI['/'].body, /100% sintéticos/i);
   assert.match(ADMIN_UI['/'].body, /demo-run/);
   assert.match(ADMIN_UI['/app.js'].body, /\/api\/demo\/radar/);
-  assert.match(ADMIN_UI['/app.js'].body, /agente real desativado/);
+  assert.match(ADMIN_UI['/app.js'].body, /demonstração isolada · ciclo real consultado separadamente no ledger D1/);
   assert.doesNotMatch(ADMIN_UI['/app.js'].body, /localStorage|sessionStorage|document\.cookie/);
 });
 

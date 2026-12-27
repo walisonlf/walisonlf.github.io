@@ -2,7 +2,7 @@
 
 ## Atualização de dependências — 27/12/2026
 
-Esta auditoria estática foi originalmente executada em 26/12/2026. Sua análise de catálogo e políticas permanece como histórico, mas a conclusão de ausência total de autorização foi superada pela autorização explícita do proprietário em 27/12/2026 para ciclos internos determinísticos R0/R1. Isso não habilita execução de tarefas de negócio: o gate `mode` dos contratos permanece desativado, assim como Cloudflare Queue física, modelos e efeitos externos. O D1 de Preview foi confirmado pelo proprietário em smoke autenticado e agora o probe do Worker exige 22 migrations e auditoria íntegra. A matriz abaixo é fotografia histórica; a fonte atual é o runtime de ciclos e seu ledger D1.
+Esta auditoria estática foi originalmente executada em 26/12/2026. Sua matriz permanece histórica. A autorização explícita do proprietário em 27/12/2026 habilitou somente ciclos internos determinísticos R0/R1 read-only dos nove agentes; não habilita execução de tarefas de negócio. O D1 de Preview teve smoke autenticado 21/21 antes da migration 0022; o probe atual exige 22/22, schema e auditoria íntegra. A fonte atual para ciclos é o runtime e o ledger D1 hash-verificado; CI local não prova execução remota.
 
 
 **Data:** 26/12/2026  
@@ -101,3 +101,8 @@ Esta auditoria e seus testes são somente leitura. Não alteram Workers remotos,
 - `wlf-ai-os/agent-diagnostics.mjs`
 - `tests/wlf-ai-os-agent-diagnostics.test.ts`
 - `tests/wlf-ai-os-worker.test.ts`
+
+
+## Aditivo de runtime — 27/12/2026
+
+O runtime posterior à auditoria estática implementa ciclos internos determinísticos para os nove agentes, com allowlist individual de leituras, concorrência 1, timeout limitado, chave idempotente por agente/hora, kill switch fail-closed e ledger D1 append-only. O agente Radar lê o snapshot versionado do coletor e registra seu próprio ciclo; não executa coleta HTTP. `WAITING_FOR_EVIDENCE` significa que a verificação ocorreu sem evidência de negócio aprovada, não que um resultado comercial tenha sido criado. O executor de tarefas de negócio, ações R2/R3, ferramentas externas, modelos e efeitos externos continuam bloqueados. O estado remoto atual só pode ser confirmado por `/api/health` e `/api/agent-cycles` autenticados após a migration 0022 (22/22); CI e build não substituem esse smoke.

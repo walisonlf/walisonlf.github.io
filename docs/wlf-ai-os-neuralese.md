@@ -2,7 +2,7 @@
 
 ## Estado operacional corrente — D1 de Preview (27/12/2026)
 
-O D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de Preview conforme smoke autenticado anterior do proprietário. O probe `/api/health` exige agora 22 migrations, schema e auditoria; a confirmação remota 21/21 é histórica até novo smoke pós-0022. O painel distingue D1, Cloudflare Queue física e ledger dos ciclos. Ciclos internos determinísticos R0/R1 dos nove agentes foram autorizados; o executor de tarefas de negócio e efeitos externos continuam desativados.
+O binding do D1 `wlf-ai-os-preview` está configurado no Worker administrativo de Preview. O proprietário confirmou smoke autenticado 21/21 antes da migration 0022; o probe `/api/health` exige agora 22 migrations, schema e auditoria, portanto a conexão remota pós-0022 só deve ser afirmada após novo GET autenticado. O painel distingue D1, Cloudflare Queue física e ledger dos ciclos. Ciclos internos determinísticos R0/R1 dos nove agentes foram autorizados; o executor de tarefas de negócio e efeitos externos continuam desativados.
 
 
 **Histórico de implementação:** o núcleo WLF-NX, catálogo de nove agentes, políticas, painel privado, skills, runtime sintético, rotinas R0/R1 e adaptadores D1 estão versionados. A migration 0019 foi aplicada pelo workflow #52023611614 em 26/12/2026; as migrations 0020 e 0021 foram adicionadas depois. O estado corrente está descrito no bloco acima: smoke autenticado 21/21 confirmado pelo proprietário, sem que isso autorize execução externa. O executor de tarefas de negócio, handlers sensíveis, nonce R2/R3 e MCP permanecem desativados; ciclos internos read-only R0/R1 são escopo separado. O Worker fiscal de produção não foi alterado.
@@ -119,7 +119,7 @@ O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, t
 ### Implementado e validado no PR #315
 
 - Protocolo WLF-NX, catálogo determinístico e política R0–R3 fail-closed.
-- Central + oito especialistas registrados; os nove são módulos lógicos, todos registered_not_running.
+- Central + oito especialistas formam nove módulos lógicos; os ciclos internos determinísticos são reportados separadamente pelo estado do ledger, enquanto tarefas de negócio permanecem sem executor.
 - Fila independente de fornecedor, adaptadores D1, idempotência e auditoria encadeada.
 - Aprovação do proprietário com identidade de Access obtida no servidor; agentes não aprovam.
 - Worker administrativo separado do Assistente Fiscal, autenticado antes de servir interface, com endpoints somente leitura.
@@ -130,7 +130,7 @@ O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, t
 
 - PR #315 foi mesclado na `main` em 25/12/2026; o núcleo WLF-NX não está mais pendente de merge.
 - O Worker administrativo de Preview foi publicado/configurado posteriormente e protegido por Access conforme confirmação do proprietário.
-- O D1 `wlf-ai-os-preview` foi conectado e o smoke autenticado 21/21 foi confirmado pelo proprietário.
+- O D1 `wlf-ai-os-preview` foi conectado e o proprietário confirmou smoke autenticado 21/21 antes da migration 0022; isso é histórico, não prova o estado atual 22/22.
 - Nenhum executor, envio de mensagens, publicação, pagamento, ação fiscal ou alteração de DNS está conectado.
 - O Worker do Assistente Fiscal permanece separado; o Admin Worker de Preview é isolado e não altera esse Worker de produção.
 
@@ -140,7 +140,7 @@ O módulo wlf-ai-os/audit.mjs cria e verifica registros com protocolo, evento, t
 2. A configuração Access owner-only e o D1 de Preview já foram confirmados pelo proprietário; não recriar nem ampliar políticas.
 3. A manutenção futura deve validar a versão pós-build na sessão autenticada, sem alterar secrets, D1 ou Access por inferência.
 4. Manter a fila Cloudflare Queue física desconectada; a persistência operacional existente usa D1 Preview.
-5. Não habilitar execução externa, R2/R3, MCP, nonce, handlers sensíveis ou agentes.
+5. Não habilitar execução de tarefas de negócio, R2/R3, MCP, nonce, handlers sensíveis ou efeitos externos. Manter somente os ciclos internos determinísticos read-only já autorizados.
 6. Manter WLF-Learn em modo de prontidão até reunir ao menos 60 exemplos revisados, três categorias e dez exemplos por categoria; qualquer modelo futuro será offline e em modo sombra.
 
 **Critério corrente:** código integrado; Preview e D1 foram provisionados/validados segundo confirmação do proprietário; a última confirmação visual autenticada após o build atual ainda requer sessão Access humana. O merge não autoriza execução de tarefas, DNS ou efeitos externos.
@@ -173,7 +173,7 @@ Os registros históricos das seções anteriores descrevem o estado no momento e
 - PR #318 foi mesclada à `main`; ADR 0004 está aceita.
 - O painel de observabilidade read-only está integrado ao repositório e ao GitHub Pages; isso não equivale a publicar o Worker administrativo na Cloudflare.
 - A fila e os adaptadores D1 continuam validados em ambiente local; nenhum D1 remoto foi provisionado ou conectado.
-- Nenhum agente está em execução; nenhum executor externo foi habilitado.
+- Nenhuma tarefa de negócio está em execução; ciclos internos determinísticos só são considerados executados quando observados no ledger D1 íntegro. Nenhum executor externo foi habilitado.
 - A PR #319 incorpora o diagnóstico puro de snapshots WLF-AUDIT. O ADR 0005 está aceito com efeito condicionado ao merge.
 - Não houve deploy do Worker administrativo, alteração de Access, DNS ou Worker fiscal nesta etapa.
 

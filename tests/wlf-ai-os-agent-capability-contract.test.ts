@@ -112,7 +112,7 @@ test('capability documentation distinguishes owner-scoped D1 from agent access a
   const { readFile } = await import('node:fs/promises');
   const docs = await readFile(new URL('../docs/wlf-ai-os-agent-capability-contract.md', import.meta.url), 'utf8');
   assert.match(docs, /nove agentes/);
-  assert.match(docs, /D1 `wlf-ai-os-preview` está conectado/);
+  assert.match(docs, /binding do D1 `wlf-ai-os-preview` está configurado/);
   assert.match(docs, /agentes não acessam D1 diretamente/);
   assert.match(docs, /Cloudflare Queue física\/consumer permanece desligada/);
   assert.match(docs, /autorização explícita do proprietário recebida/);

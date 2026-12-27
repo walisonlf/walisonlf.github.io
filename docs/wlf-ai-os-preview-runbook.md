@@ -4,7 +4,7 @@
 
 ## Estado corrente — D1 conectado e auditado (27/12/2026)
 
-O D1 de preview está conectado. A interface deve refletir `runtime.database.state = connected_audited` somente quando o probe do binding efetivo comprovar todas as 22 migrations, schema obrigatório e auditoria válida. `not_bound`, `probe_failed`, `migrations_incomplete`, falha de schema ou auditoria inválida continuam estados de falha reais e não podem ser mascarados. Cloudflare Queue continua desconectada; isso não altera o estado do D1. As notas posteriores abaixo que descrevem fases de migração anteriores são históricas e não representam o estado atual.
+O binding DB do D1 de Preview está configurado. A interface deve refletir `runtime.database.state = connected_audited` somente quando o probe do binding efetivo comprovar todas as 22 migrations, schema obrigatório e auditoria válida; até essa resposta autenticada, o estado remoto pós-0022 permanece não verificado. `not_bound`, `probe_failed`, `migrations_incomplete`, falha de schema ou auditoria inválida continuam estados de falha reais e não podem ser mascarados. Cloudflare Queue continua desconectada; isso não altera o estado do D1. As notas posteriores abaixo que descrevem fases de migração anteriores são históricas e não representam o estado atual.
 
 ## Objetivo e escopo
 
@@ -47,7 +47,7 @@ A interface inclui um botão **Executar demonstração** e o endpoint autenticad
 - Decisão do proprietário em 27/12/2026: habilitar somente este piloto sintético R0 no Worker de preview. `WLF_SYNTHETIC_DEMO_ENABLED = "true"` no TOML de preview; o endpoint continua protegido por Cloudflare Access e identidade owner-only. O valor não habilita o executor sintético R0/R1, as rotinas D1, agentes reais, fila, MCP ou qualquer ação externa. Ausência ou valor diferente de `true` continua retornando 503.
 - O cartão do painel valida a resposta e apresenta o hash e os controles. Se o endpoint estiver desativado, não mostra resultado como sucesso.
 
-**Limite importante:** este piloto é uma demonstração stateless e determinística com fixture fixa; prova autenticação do proprietário, roteamento protegido, hashing e apresentação de resultado sintético. Não prova execução de um agente real, execução persistida no D1, ledger de rotinas, consumo de nonce em corrida ou autorização transacional. As rotinas R0/R1 D1-backed continuam bloqueadas enquanto `WLF_AI_OS_ROUTINES_KILL_SWITCH` estiver ON/ausente.
+**Limite importante:** a demonstração Radar R0 usa fixture fixa e stateless; prova somente o fluxo sintético de classificação e não invoca o ciclo real do agente Radar, não prova execução persistida no D1, ledger de rotinas, consumo de nonce em corrida ou autorização transacional. Os ciclos internos determinísticos autorizados são um fluxo separado, com evidência no ledger de agentes. Rotinas R0/R1 D1-backed continuam bloqueadas enquanto `WLF_AI_OS_ROUTINES_KILL_SWITCH` estiver ON/ausente.
 
 ## Condições antes de atualizar o Worker de preview
 
