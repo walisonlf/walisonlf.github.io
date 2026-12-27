@@ -49,23 +49,15 @@ test('preview remains isolated, owner-only and without remote integrations', asy
   assert.match(auth, /authenticatedEmail !== expectedEmail/);
 });
 
-test('preview instructions apply Access to one Worker before adding the owner secret', async () => {
+test('preview runbook preserves owner-confirmed Access and blocks routine activation', async () => {
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
-  const preflight = runbook.indexOf('npm run wlf-ai-os:preview:preflight');
-  const firstDeploy = runbook.indexOf('npm run wlf-ai-os:preview:deploy:build', preflight);
-  const protectWorker = runbook.indexOf('### 2. Proteger somente o Worker administrativo');
-  const addOwnerSecret = runbook.indexOf('secret put WLF_OWNER_EMAIL');
-  const addMcpAllowlist = runbook.indexOf('secret put WLF_AI_OS_MCP_ALLOWED_HOSTS');
-
-  assert.ok(preflight >= 0 && preflight < firstDeploy);
-  assert.ok(firstDeploy > preflight);
-  assert.ok(protectWorker > firstDeploy);
-  assert.ok(addOwnerSecret > protectWorker);
-  assert.ok(addMcpAllowlist > addOwnerSecret);
-  assert.match(runbook, /\*\*All traffic\*\*/);
-  assert.match(runbook, /\*\*Allow → Include → Emails\*\*/);
-  assert.match(runbook, /Selecionar somente `wlf-ai-os-admin-preview`/);
-  assert.match(runbook, /Protect all Workers/);
+  assert.match(runbook, /Access somente para sua identidade inclusive previews/);
+  assert.match(runbook, /Não recriar D1, não alterar Access sem necessidade/);
+  assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);
+  assert.match(runbook, /não configure `false`/);
+  assert.match(runbook, /WLF_OWNER_EMAIL/);
+  assert.match(runbook, /WLF_PREVIEW_D1_DATABASE_ID/);
+  assert.doesNotMatch(runbook, /### 2\. Proteger somente o Worker administrativo/);
 });
 
 test('preview runbook accounts for Cloudflare Access precedence and policy evaluation order', async () => {
