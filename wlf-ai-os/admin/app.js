@@ -812,7 +812,6 @@ function setupExecutiveSnapshot(){
       addAttention('Agentes: '+data.agents.count+' registrados; ciclos internos no ledger D1 '+(data.agents.cyclesObserved?'observados':'ainda não observados')+'; executor de tarefas de negócio e autoaprovação bloqueados.');
       addAttention('Radar coletor real: snapshot versionado de '+radar.source+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+radar.uniqueItemsInIndex+' itens únicos; última coleta '+timeLabel(radar.lastCompleteCollectionAt)+'. Somente leitura; não é probe ao vivo.');
       addAttention('Radar agente: '+(data.radarAgent?.executionHistoryPersisted===true?'ciclo interno persistido no D1':data.radarAgent?.executionObserved===true?'ciclo observado sem ledger válido':'sem ciclo persistido')+'; coletor e agente são separados; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
-      addAttention('Demonstração sintética Radar R0: '+(data.pilot.enabled?'disponível':'desativada')+'; fixture isolada, sem coleta real, persistência ou efeitos externos.');
       addAttention('D1/NEURALESE: '+(d1Valid?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'snapshot de tarefas D1 não validado ('+(d1.state||'desconhecido')+'); não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
       addAttention('Rotinas R0/R1: '+(cfg.enabled?'habilitadas por configuração':'pausadas')+'; kill switch '+(cfg.killSwitch||'não verificado')+'; último registro '+(lastRun?lastRun.routineId+' · '+lastRun.status+' · '+timeLabel(lastRun.completedAtMs):'nenhuma execução persistida observada')+'.');
       addAttention('Próxima rotina prevista: '+(cfg.schedule||'sem agenda declarada')+'; execução remota só é comprovada pelo ledger autenticado.');
@@ -865,7 +864,7 @@ function setupExecutiveSnapshot(){
         }
       }
       const moduleState=document.querySelector('#module-radar-state');
-      if(moduleState)moduleState.textContent='Coletor real · snapshot '+radar.successfulSources+'/'+radar.activeSources+' fontes OK · demonstração R0 separada';
+      if(moduleState)moduleState.textContent='Coletor Radar · snapshot versionado '+radar.successfulSources+'/'+radar.activeSources+' fontes OK';
       const snapshotIssues=[];
       if(data.release!==EXPECTED_ADMIN_WORKER_RELEASE)snapshotIssues.push('build do Worker diferente do esperado ou não informado');
       if(!d1Valid)snapshotIssues.push('snapshot de tarefas D1 não validado');
@@ -1401,103 +1400,8 @@ function setupHealthRefresh(){
   });
 }
 
-function setupSyntheticDemo(){
-  const button=document.querySelector('#demo-run');
-  const status=document.querySelector('#demo-status');
-  const output=document.querySelector('#demo-output');
-  if(!button||!status||!output)return;
-
-  const addLine=(parent,label,value)=>{
-    const line=document.createElement('p');
-    const strong=document.createElement('strong');
-    strong.textContent=label+': ';
-    const span=document.createElement('span');
-    span.textContent=String(value);
-    line.append(strong,span);
-    parent.append(line);
-  };
-
-  button.addEventListener('click',async()=>{
-    button.disabled=true;
-    status.dataset.state='neutral';
-    status.textContent='Consultando o Worker administrativo protegido para executar a fixture sintética R0…';
-    output.replaceChildren();
-    try{
-      const response=await fetch('/api/demo/radar',{
-        method:'GET',
-        credentials:'same-origin',
-        cache:'no-store',
-        headers:{accept:'application/json'}
-      });
-      const payload=await response.json().catch(()=>({}));
-      if(!response.ok||payload.status!=='SIMULATED'||payload.synthetic!==true
-        ||payload.agent?.id!=='radar'||payload.agent?.activated!==false
-        ||payload.agent?.realAgentExecution!==false||payload.risk!=='R0'
-        ||payload.controls?.executionStarted!==false||payload.controls?.sideEffects!==false
-        ||payload.controls?.persisted!==false||payload.controls?.remoteD1Used!==false
-        ||payload.controls?.queueUsed!==false||payload.controls?.externalRequests!==0
-        ||payload.controls?.modelCalls!==0||payload.controls?.paidSpendUsd!==0
-        ||!(/^[a-f0-9]{64}$/).test(payload.payloadHash||'')){
-        throw new Error(payload.error||payload.reason||'Resposta da demonstração inválida ou indisponível.');
-      }
-
-      const card=document.createElement('article');
-      card.className='demo-result';
-      const heading=document.createElement('h3');
-      heading.textContent='Classificação concluída · somente simulação';
-      card.append(heading);
-      addLine(card,'Identificação',payload.demoLabel);
-      addLine(card,'Agente representado',payload.agent.id+' · demonstração isolada · ciclo real consultado separadamente no ledger D1');
-      addLine(card,'Fixture',payload.input.demoId+' · '+payload.input.title);
-      addLine(card,'Classificação',payload.result.classification);
-      addLine(card,'Resumo',payload.result.summary);
-      addLine(card,'Risco',payload.risk);
-      addLine(card,'SHA-256 do payload',payload.payloadHash);
-
-      const flags=document.createElement('div');
-      flags.className='demo-flags';
-      const values=[
-        ['Execução real','NÃO'],
-        ['Persistência da demonstração','NÃO'],
-        ['D1 do preview','Não utilizado pela demonstração'],
-        ['Modelo / custo pago','0 / R$ 0'],
-        ['Requisições externas','0'],
-        ['Efeitos externos','NENHUM'],
-      ];
-      for(const [label,value] of values){
-        const item=document.createElement('div');
-        item.className='demo-flag';
-        const strong=document.createElement('strong');
-        strong.textContent=value;
-        const span=document.createElement('span');
-        span.textContent=label;
-        item.append(strong,span);
-        flags.append(item);
-      }
-      card.append(flags);
-      output.append(card);
-      status.dataset.state='success';
-      status.textContent='Demonstração sintética R0 concluída no Worker informado. Nenhuma tarefa foi criada ou executada.';
-    }catch(error){
-      status.dataset.state='warning';
-      status.textContent=error.message==='demo_disabled'
-        ?'Piloto desativado pelo kill switch.'
-        :error.message==='owner_access_required'
-          ?'Acesso do proprietário não confirmado.'
-          :'Demonstração indisponível ou bloqueada. Nenhuma execução foi iniciada.';
-      const message=document.createElement('p');
-      message.className='task-empty';
-      message.textContent='O Worker não confirmou a versão/resultado esperado. Isso pode indicar Worker de preview desatualizado ou kill switch desligado. Nenhuma execução foi iniciada.';
-      output.replaceChildren(message);
-    }finally{
-      button.disabled=false;
-    }
-  });
-}
-
 setupGoalMeasurement();
 setupLearningProposalGeneration();
-setupSyntheticDemo();
 setupHealthRefresh();
 
 setupSalesQualification();
