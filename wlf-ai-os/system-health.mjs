@@ -28,9 +28,12 @@ function unavailableResult() {
     model: Object.freeze({ state: 'unknown', source: 'unavailable' }),
   });
   const radarCollector = Object.freeze({
-    state: 'not_verified', source: 'unavailable', freshness: 'unavailable',
-    successfulSources: null, activeSources: null, uniqueItemsInIndex: null,
-    lastCompleteCollectionAt: null, nextScheduledCollectionAt: null, readOnly: true,
+    state: 'not_verified', snapshotAvailable: false, source: 'unavailable',
+    freshness: 'unavailable', collectionFreshness: 'unavailable',
+    collectionStatus: 'unavailable', successfulSources: null, failedSources: null,
+    activeSources: null, failedSourceIds: Object.freeze([]),
+    uniqueItemsInIndex: null, lastCompleteCollectionAt: null,
+    nextScheduledCollectionAt: null, readOnly: true,
   });
   const worker = Object.freeze({ state: 'not_observed', source: 'unavailable', scope: 'current_authenticated_request' });
   const audit = Object.freeze({ state: 'not_observed', source: 'unavailable', scope: 'preview_worker', remoteBinding: 'not_verified' });
@@ -173,17 +176,26 @@ export function inspectSystemHealth(options = {}) {
     source: 'current_worker_request', scope: 'current_authenticated_preview_request',
   });
   const integrations = Object.freeze(integrationDiagnostics);
+  const failedRadarSources = radarSnapshotValid ? radarSnapshot.sources.filter((source) => source.ok !== true) : [];
+  const radarCollectorState = !radarSnapshotValid ? 'not_verified'
+    : radarSnapshot.collectionFreshness === 'stale' ? 'stale'
+      : radarSnapshot.collectionFreshness === 'clock_skew' ? 'clock_inconsistent'
+        : radarSnapshot.status === 'failed' ? 'collection_failed'
+          : radarSnapshot.status === 'partial' ? 'collection_partial'
+            : 'read_only_snapshot_available';
   const radarCollector = Object.freeze({
-    state: radarSnapshotValid && radarSnapshot.collectionFreshness === 'fresh' && ['complete', 'partial'].includes(radarSnapshot.status)
-      ? 'read_only_snapshot_available' : radarSnapshotValid ? 'stale_or_degraded' : 'not_verified',
+    state: radarCollectorState,
+    snapshotAvailable: radarSnapshotValid,
     source: radarSnapshotValid ? radarSnapshot.source : 'unavailable',
     freshness: radarSnapshotValid ? radarSnapshot.freshness : 'unavailable',
     retrievedAt: radarSnapshotValid ? radarSnapshot.retrievedAt : null,
     collectionFreshness: radarSnapshotValid ? radarSnapshot.collectionFreshness : 'unavailable',
     collectionAgeMs: radarSnapshotValid ? radarSnapshot.collectionAgeMs : null,
-    collectionStatus: radarSnapshotValid ? radarSnapshot.collectionStatus : 'unavailable',
+    collectionStatus: radarSnapshotValid ? radarSnapshot.status : 'unavailable',
     successfulSources: radarSnapshotValid ? radarSnapshot.successfulSources : null,
+    failedSources: radarSnapshotValid ? failedRadarSources.length : null,
     activeSources: radarSnapshotValid ? radarSnapshot.activeSources : null,
+    failedSourceIds: Object.freeze(failedRadarSources.map((source) => source.id)),
     uniqueItemsInIndex: radarSnapshotValid && Number.isSafeInteger(radarSnapshot.uniqueItemsInIndex) ? radarSnapshot.uniqueItemsInIndex : null,
     lastCompleteCollectionAt: radarSnapshotValid ? radarSnapshot.lastCompleteCollectionAt : null,
     nextScheduledCollectionAt: radarSnapshotValid ? radarSnapshot.nextScheduledCollectionAt : null,
