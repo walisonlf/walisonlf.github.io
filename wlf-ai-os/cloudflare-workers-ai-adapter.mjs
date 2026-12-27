@@ -49,6 +49,7 @@ export function inspectCloudflareWorkersAiConfiguration({ ai, enabled, killSwitc
 
 export function createCloudflareWorkersAiAdapter({
   ai,
+  agentId,
   enabled = false,
   killSwitch = 'ON',
   freePlanConfirmed = false,
@@ -64,7 +65,7 @@ export function createCloudflareWorkersAiAdapter({
         ai, enabled, killSwitch, freePlanConfirmed,
         budgetStoreAvailable: typeof reserveBudget === 'function' && typeof recordSuccess === 'function',
       });
-      if (configuration.state !== 'ready') throw new ModelProviderError('unavailable');
+      if (configuration.state !== 'ready' || !['central', 'fiscal', 'radar', 'sales', 'service', 'marketing', 'product', 'finance', 'audit'].includes(agentId)) throw new ModelProviderError('unavailable');
       if (signal?.aborted === true) throw new ModelProviderError('aborted');
 
       const reservation = estimateCloudflareAiNeurons(request);
@@ -100,7 +101,7 @@ export function createCloudflareWorkersAiAdapter({
           } : null;
         let recorded = false;
         try {
-          recorded = await recordSuccess({ at: completedAt, providerId: CLOUDFLARE_WORKERS_AI_PROVIDER_ID, modelId: CLOUDFLARE_WORKERS_AI_MODEL });
+          recorded = await recordSuccess({ at: completedAt, providerId: CLOUDFLARE_WORKERS_AI_PROVIDER_ID, modelId: CLOUDFLARE_WORKERS_AI_MODEL, agentId });
         } catch {
           recorded = false;
         }
