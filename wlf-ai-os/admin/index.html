@@ -100,8 +100,8 @@
               <option value="delivery_schedule">Agenda de entregas agregada</option>
               <option value="timesheet_aggregate">Apontamento de horas agregado</option>
             </select></div>
-            <div class="growth-actions"><button type="submit" class="primary-action" id="goal-measurement-submit">Salvar medição no D1</button></div>
-            <p class="form-feedback" id="goal-measurement-feedback" role="status" aria-live="polite">Aguardando conexão com D1.</p>
+            <div class="growth-actions"><button type="submit" class="primary-action" id="goal-measurement-submit" disabled>Salvar medição no D1</button></div>
+            <p class="form-feedback" id="goal-measurement-feedback" role="status" aria-live="polite">Verificando conexão e integridade do D1 de preview…</p>
           </form>
         </section>
         <div class="goals-grid" id="goals-grid" aria-live="polite"><p class="task-empty">Carregando metas versionadas…</p></div>
@@ -149,7 +149,7 @@
       <section class="tasks-panel" aria-labelledby="tasks-title">
         <div class="health-heading">
           <div><p class="eyebrow">NEURALESE / WLF-NX</p><h2 id="tasks-title">Registro de tarefas NEURALESE · D1</h2></div>
-          <span class="health-summary" id="task-count" role="status" aria-live="polite">Aguardando conexão com D1…</span>
+          <span class="health-summary" id="task-count" role="status" aria-live="polite">Verificando D1 e histórico auditado…</span>
         </div>
         <p class="growth-intro">Envie instruções declarativas NEURALESE/1. O Worker valida a gramática e as políticas WLF-NX e persiste o registro no D1 com idempotência e auditoria. Cloudflare Queue/consumidor não está conectado. Nenhuma tarefa é executada automaticamente.</p>
         <div class="task-console-grid">
@@ -166,7 +166,7 @@ END"></textarea>
               <button type="submit" class="primary-action" id="neuralese-submit" disabled>Validar e registrar no D1</button>
               <button type="button" class="secondary-action" id="task-refresh">Atualizar tarefas</button>
             </div>
-            <p class="form-feedback" id="neuralese-feedback" role="status" aria-live="polite">O envio será habilitado após a conexão e validação do histórico D1.</p>
+            <p class="form-feedback" id="neuralese-feedback" role="status" aria-live="polite">Verificando a integridade do D1 e do histórico antes de habilitar o envio.</p>
           </form>
           <div class="task-list-area">
             <div class="section-heading">

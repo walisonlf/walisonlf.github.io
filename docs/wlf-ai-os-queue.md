@@ -1,5 +1,10 @@
 # WLF AI OS — fila transacional e adaptadores D1
 
+## Estado remoto atual — D1 de preview (27/12/2026)
+
+O D1 remoto `wlf-ai-os-preview` está conectado somente ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O probe atual do Worker revalida migrations, schema e auditoria em leitura. A Cloudflare Queue continua desconectada; a fila de tarefas usa persistência D1 e não depende de Queue nesta configuração. A afirmação histórica abaixo de que nenhum D1 remoto existia refere-se à fase anterior e está superada. Nenhuma execução de tarefa ou efeito externo é habilitado por essa conexão.
+
+
 **Estado:** fila, aprovação, adaptadores D1 e guardas de ciclo de vida são validados em D1 local real via Wrangler. A integração MCP foi mesclada pelo PR #340 e as guardas D1 pelo PR #341 (`b7e8859`); a CI #51867519533 passou, incluindo smokes D1 e `npm run verify`. Nenhum D1 remoto foi provisionado e nenhum Worker administrativo foi publicado.
 
 ## Fila de tarefas

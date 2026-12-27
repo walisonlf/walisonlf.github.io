@@ -1,5 +1,10 @@
 # WLF AI OS — protocolo WLF-NX inspirado em Neuralese
 
+## Atualização operacional — D1 de preview (27/12/2026)
+
+O D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O endpoint `/api/health` executa probe read-only do binding efetivo e valida migrations, schema e auditoria; o painel não deve confundir ausência de Queue com ausência de D1. Estados históricos abaixo descrevem etapas anteriores. Agentes, executor e efeitos externos continuam desativados.
+
+
 **Estado atualizado:** o núcleo WLF-NX, catálogo de nove agentes, políticas, painel privado, skills, runtime sintético, rotinas R0/R1 e adaptadores D1 estão versionados. O D1 `wlf-ai-os-preview` foi provisionado pelo proprietário; o workflow de migration 0019 concluiu com sucesso em 26/12/2026 (Actions #52023611614). Isso não prova por si só a inspeção autenticada do Worker, a execução das rotinas ou a ligação de fila. Agentes e handlers sensíveis permanecem desativados; nonce R2/R3 não roteado; MCP OFF; nenhuma execução externa autorizada. O Worker fiscal de produção não foi alterado nesta fase.
 
 ## 1. O que significa “inspirado em Neuralese” aqui
