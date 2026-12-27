@@ -4,28 +4,12 @@ compatibility_date = "2026-12-17"
 workers_dev = true
 
 # Governança (conferir painel x este arquivo a cada deploy):
-# - [vars] são flags não secretas. Somente o texto exato "true" habilita uma
-#   flag; a inferência permanece desativada nesta implantação.
+# - [vars] são flags não secretas; somente o texto exato "true" habilita uma flag.
 # - AI_ENABLED=false, GROQ_ENABLED=false e MODEL_ROUTER_ENABLED=false.
-#   O catálogo e a allowlist de adaptadores do Worker estão vazios.
-# - MODEL_ROUTER_MAX_COST_MICROS=0: o roteador nunca autoriza custo positivo.
-# - O binding Workers AI AI permanece declarado por compatibilidade, mas o
-#   handler não o chama. Nenhum secret novo ou provedor externo foi ativado.
-# - O endpoint GET /model-router/status publica as flags efetivas e métricas
-#   agregadas sem expor segredos, prompts ou dados pessoais.
-[vars] NÃO é segredo: são chaves liga/desliga e a origem permitida.
-#   Somente o texto exato "true" liga cada rota; qualquer outro valor desliga.
-# - GROQ_API_KEY é segredo opcional, cadastrado somente no painel Cloudflare.
-#   GROQ_ENABLED é flag de governança pública e começa em false. O fallback
-#   só funciona com GROQ_ENABLED="true" E a chave cadastrada. A chave nunca
-#   entra neste arquivo, no repositório ou no front-end.
-# - Modelos são fixos no código (ia-proxy/generation.mjs), não variáveis:
-#   principal Cloudflare Workers AI pelo binding AI (sem chave) e fallback
-#   externo Groq (potencialmente pago). AI_API_KEY/AI_MODEL/AI_PUBLIC_ENABLED
-#   são nomes antigos ou do Radar e NÃO configuram este Worker.
-# - Custo zero depende do plano: no Workers Free, exceder a franquia diária
-#   de Neurons faz a chamada falhar (sem cobrança); no Workers Paid, o
-#   excedente é cobrado. Manter Free/sem cartão ou desligar AI_ENABLED.
+# - MODEL_ROUTER_MAX_COST_MICROS=0; catálogo e allowlist de produção vazios.
+# - O binding Workers AI permanece declarado por compatibilidade, mas o handler não o chama.
+# - Não configure GROQ_API_KEY nem outra chave de modelo nesta implantação.
+# - GET /model-router/status publica flags efetivas e métricas agregadas, sem segredos.
 [vars]
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
 WEB_SEARCH_ENABLED = "true"
