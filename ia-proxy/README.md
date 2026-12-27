@@ -7,7 +7,8 @@
 O site é estático. A pesquisa local, leitura de XML, CSV e SPED e os cálculos são executados no navegador. O Worker Cloudflare possui duas rotas independentes:
 
 - `POST /pesquisar`: pesquisa opcional de fontes públicas externas. Recebe somente `consentimento: true` e `consulta`, a pergunta atual (até 400 caracteres), depois de autorização própria.
-- `POST /responder-ia`: geração assistida opcional. Recebe somente a pergunta atual e até quatro trechos públicos selecionados da base WLF, depois de uma autorização separada e de uso único.
+- `GET /model-router/status`: status read-only do roteador, flags efetivas e métricas agregadas.
+- `POST /responder-ia`: bloqueada enquanto o catálogo/allowlist de provedores estiver vazio.
 
 A resposta assistida não recebe XML, CSV, SPED, arquivos, histórico de conversa, dados do workspace, resultados da pesquisa externa ou dados internos de clientes. O front-end seleciona os trechos diretamente dos resultados da busca local na base pública versionada da WLF; editar a pergunta invalida e limpa a seleção anterior.
 
@@ -87,7 +88,8 @@ CORS e validação de origem não substituem autenticação e não impedem chama
 O `wrangler.toml` declara:
 - `ALLOWED_ORIGIN`
 - `WEB_SEARCH_ENABLED`
-- `AI_ENABLED`
+- `AI_ENABLED` (false por padrão)
+- `MODEL_ROUTER_ENABLED` (false por padrão; exige adaptador autorizado e custo zero)
 - `REQUIRE_DURABLE_RATE_LIMITER`
 - binding Workers AI `AI`
 - binding Durable Object `WLF_RATE_LIMITER`
