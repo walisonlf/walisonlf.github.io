@@ -19,8 +19,8 @@ const CASOS_POSITIVOS = [
   },
   {
     pergunta: 'O que significa cClassTrib no cadastro fiscal do IBS e da CBS?',
-    idsRelevantes: ['glossario-cclasstrib'],
-    dominioFonte: 'nfe.fazenda.gov.br',
+    idsRelevantes: ['guia-guia-cadastro-fiscal-visao', 'guia-guia-cadastro-fiscal-secao-3', 'glossario-cclasstrib'],
+    dominioFonte: 'cgibs.gov.br',
   },
   {
     pergunta: 'Como o split payment afeta o fluxo de caixa e o capital de giro?',
