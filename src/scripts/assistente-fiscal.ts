@@ -2,6 +2,7 @@ import {
   LIMITE_PERGUNTA,
   ROTULOS_TIPO_ASSISTENTE,
   buscarNaBase,
+  selecionarContextoIa,
   montarMensagemWhatsAppAssistente,
   sanitizarPergunta,
   type EntradaAssistente,
@@ -478,6 +479,14 @@ function iniciarAssistente(): void {
       if (entrada.correspondencias.length > 0) {
         artigo.append(elemento('p', 'assistente-entrada__correspondencias', 'Termos correspondentes: ' + entrada.correspondencias.join(' · ')));
       }
+      if (entrada.origemRecuperacao === 'grafo' && entrada.relacoes?.length) {
+        artigo.append(elemento(
+          'p',
+          'assistente-entrada__correspondencias',
+          'Contexto relacionado pelo grafo: ' + entrada.relacoes.join(' · ') +
+            '. Relação de metadados; não implica vínculo jurídico.',
+        ));
+      }
       const links = elemento('div', 'assistente-entrada__links');
       const interno = criarLink(entrada.href, 'Ler conteúdo na WLF', false);
       if (interno) links.append(interno);
@@ -497,7 +506,9 @@ function iniciarAssistente(): void {
         tipo: ROTULOS_TIPO_ASSISTENTE[entrada.tipo] ?? entrada.tipo,
         trecho: entrada.texto,
         correspondencias: entrada.correspondencias,
-        recuperacao: 'Trecho da base pública WLF',
+        recuperacao: entrada.origemRecuperacao === 'grafo'
+          ? 'Contexto relacionado por metadados do grafo; não representa inferência jurídica'
+          : 'Trecho da base pública WLF',
         categoria: 'base-wlf',
       }));
       listaEl.append(artigo);
@@ -849,7 +860,7 @@ function iniciarAssistente(): void {
     limparRespostaIa();
     const resultado = buscarNaBase(perguntaLimpa, base, { limite: 6 });
     if (resultado.encontrou) {
-      trechosPublicosIa = resultado.entradas.slice(0, 4).map((entrada) => {
+      trechosPublicosIa = selecionarContextoIa(resultado.entradas, 4).map((entrada) => {
         const candidata = entrada.fonteOficial?.url ?? entrada.fonteUrl;
         let url = '';
         try {
