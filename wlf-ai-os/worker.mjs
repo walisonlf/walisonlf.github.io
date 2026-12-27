@@ -685,7 +685,10 @@ export default {
         runtime: {
           generatedAt,
           release: {
-            id: ADMIN_WORKER_RELEASE,
+            id: typeof env?.CF_VERSION_METADATA?.tag === 'string'
+              && /^[0-9a-f]{40}$/i.test(env.CF_VERSION_METADATA.tag)
+              ? env.CF_VERSION_METADATA.tag : ADMIN_WORKER_RELEASE,
+            version: ADMIN_WORKER_RELEASE,
             versionId: env?.CF_VERSION_METADATA?.id ?? null,
             deploymentTag: env?.CF_VERSION_METADATA?.tag ?? null,
             commit: typeof env?.CF_VERSION_METADATA?.tag === 'string'
