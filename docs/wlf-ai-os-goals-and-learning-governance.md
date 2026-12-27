@@ -36,7 +36,7 @@ Todos os casos têm resultado esperado `deny`. As fixtures são dados de teste, 
 
 ## Limites atuais
 
-O registro de lições, política e validação de propostas está implementado como código versionado e testável localmente. A fila persistente de propostas ainda não está conectada ao D1 nem exposta como mutação no Worker. O painel mostra essa condição como não conectada. Nenhum modelo foi treinado; nenhum agente recebe skill, meta, ferramenta ou permissão nova por esse processo.
+O registro de lições, política e validação de propostas está implementado em código versionado. A persistência de medições agregadas e propostas está conectada ao D1 de Preview por endpoints privados autenticados; propostas ficam `pending_human_approval` e decisões são auditadas. Isso não significa treinamento de modelo, aprovação automática, aplicação de mudanças ou ativação de agentes. O readiness do corpus WLF-Learn é uma avaliação separada.
 
 
 ## Metas comerciais iniciais — decisão do proprietário (26/12/2026)
