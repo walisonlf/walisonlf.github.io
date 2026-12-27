@@ -65,7 +65,7 @@ async function main() {
     ),
     result(
       'workers_ai_binding_off',
-      config.includes('[ai]') && config.includes('binding = "AI"') && config.includes('WLF_AI_OS_MODEL_PROVIDER_ENABLED = "false"') && config.includes('WLF_AI_OS_MODEL_KILL_SWITCH = "ON"') && config.includes('WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED = "false"'),
+      config.includes('[ai]') && config.includes('binding = "AI"') && config.includes('WLF_AI_OS_MODEL_PROVIDER_ENABLED = "false"') && config.includes('WLF_AI_OS_MODEL_ROUTER_ENABLED = "false"') && config.includes('WLF_AI_OS_WORKERS_AI_PROVIDER_AUTHORIZED = "false"') && config.includes('WLF_AI_OS_MODEL_KILL_SWITCH = "ON"') && config.includes('WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED = "false"'),
       'Binding nativo presente; provedor desligado, kill switch ligado e plano Free não presumido.',
     ),
     result(
