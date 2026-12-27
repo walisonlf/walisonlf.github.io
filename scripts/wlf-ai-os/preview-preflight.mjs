@@ -67,11 +67,9 @@ async function main() {
     result(
       'workers_ai_binding_off',
       config.includes('[ai]') && config.includes('binding = "AI"') && config.includes('WLF_AI_OS_MODEL_PROVIDER_ENABLED = "false"') && config.includes('WLF_AI_OS_MODEL_KILL_SWITCH = "ON"') && config.includes('WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED = "false"'),
-        && /^WLF_AI_OS_MODEL_PROVIDER_ENABLED\\s*=\\s*\"false\"\\s*$/m.test(config)
-        && /^WLF_AI_OS_MODEL_KILL_SWITCH\\s*=\\s*\"ON\"\\s*$/m.test(config)
-        && /^WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED\\s*=\\s*\"false\"\\s*$/m.test(config),
       'Binding nativo presente; provedor desligado, kill switch ligado e plano Free não presumido.',
     ),
+    result(
       'owner_authentication_before_routing',
       hasOrdered(worker, authCall, 'const url = new URL(request.url)')
         && worker.includes('if (!principal) return unauthorized();'),
