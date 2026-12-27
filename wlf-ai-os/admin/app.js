@@ -969,7 +969,7 @@ function setupNeuraleseQueue(){
       disableComposer(false);
       renderTasks(data.tasks);
       auditStatus.textContent='Auditoria íntegra · '+data.audit.totalRecords+' evento(s)';
-      setFeedback('Fila conectada. Instruções são validadas e persistidas; nenhuma tarefa é executada automaticamente.','success');
+      setFeedback('Registro D1 conectado. Instruções são validadas e persistidas; Cloudflare Queue/consumidor não está conectado e nenhuma tarefa é executada automaticamente.','success');
     }catch{
       connected=false;
       disableComposer(true);
