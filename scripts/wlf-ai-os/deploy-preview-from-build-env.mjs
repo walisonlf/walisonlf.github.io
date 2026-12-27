@@ -42,6 +42,7 @@ export function buildPreviewConfig(base, databaseId, commitSha = null) {
     'WLF_AI_OS_MCP_ENABLED','WLF_AI_OS_MCP_SUBMIT_ENABLED',
     'WLF_AI_OS_APPROVAL_NONCE_ISSUE_ENABLED','WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED',
     'WLF_AI_OS_SENSITIVE_HANDLERS_ENABLED','WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED',
+    'WLF_AI_OS_MODEL_PROVIDER_ENABLED','WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED',
   ];
   for (const flag of requiredOff) {
     if (!new RegExp('^' + flag + '\\s*=\\s*"false"\\s*$', 'm').test(base)) {
@@ -54,6 +55,9 @@ export function buildPreviewConfig(base, databaseId, commitSha = null) {
     }
   }
   if (/^WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/m.test(base)) {
+  if (!base.includes('[ai]') || !base.includes('binding = "AI"') || !/^WLF_AI_OS_MODEL_KILL_SWITCH\\s*=\\s*\"ON\"\\s*$/m.test(base)) {
+    throw new Error('Binding Workers AI ausente ou kill switch diferente de ON; deploy bloqueado.');
+  }
     throw new Error('O kill switch deve permanecer fora do TOML e ser configurado como Secret no Cloudflare.');
   }
   if (!/^\[triggers\]\s*$/m.test(base) || !/^crons\s*=\s*\["0 \* \* \* \*"]\s*$/m.test(base)) {
