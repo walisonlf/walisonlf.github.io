@@ -12,7 +12,7 @@ function loadD1Predicate(name = 'isPreviewD1ConnectedAndAudited') {
   assert.notEqual(start, -1, 'the UI must expose one auditable D1 readiness predicate');
   const end = js.indexOf('\n}', start) + 2;
   assert.ok(end > start + 2, 'D1 readiness predicate must be a complete function');
-  return vm.runInNewContext(js.slice(start, end) + '\n({ isPreviewD1ConnectedAndAudited })');
+  return vm.runInNewContext(js.slice(start, end) + '\n({ ' + name + ': ' + name + ' })');
 }
 
 const connected = {
