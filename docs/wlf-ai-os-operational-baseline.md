@@ -5,7 +5,13 @@
 
 Este documento registra o estado operacional confirmado pelo proprietário e define o que pode avançar sem ampliar privilégios, custos ou superfície pública. Em caso de divergência, este baseline prevalece sobre instruções históricas de primeiro deploy nos runbooks anteriores. Ele não substitui evidências técnicas do GitHub nem afirma acesso independente ao painel da Cloudflare.
 
-## Atualização operacional — D1 de preview conectado (27/12/2026)\n\nO D1 de preview está conectado e validado. A evidência operacional mais recente fornecida pelo proprietário é o smoke remoto autenticado com 21/21 migrations e respostas OK em health, operations e painel. A fonte técnica versionada para o estado corrente é `runtime.database` de `GET /api/health`, produzido por `inspectPreviewD1` contra o binding efetivo do Worker: somente `connected_audited`, com todas as migrations, schema obrigatório e auditoria íntegra, pode ser apresentado como conectado. Falha de probe, binding ausente, migration pendente ou auditoria inválida continua sendo exibida como indisponível/incompleta.\n\nA fila Cloudflare Queue continua desconectada; isso não significa que o D1 esteja desconectado. Agentes, executor sensível e efeitos externos permanecem desativados. Referências abaixo a estados anteriores de D1 são registros históricos e estão superadas por esta atualização.\n\n## 1. Estado atual
+## Atualização operacional — D1 de preview conectado (27/12/2026)
+
+O D1 de preview está conectado e validado. A evidência operacional mais recente fornecida pelo proprietário é o smoke remoto autenticado com 21/21 migrations e respostas OK em health, operations e painel. A fonte técnica versionada para o estado corrente é `runtime.database` de `GET /api/health`, produzido por `inspectPreviewD1` contra o binding efetivo do Worker: somente `connected_audited`, com todas as migrations, schema obrigatório e auditoria íntegra, pode ser apresentado como conectado. Falha de probe, binding ausente, migration pendente ou auditoria inválida continua sendo exibida como indisponível/incompleta.
+
+A fila Cloudflare Queue continua desconectada; isso não significa que o D1 esteja desconectado. Agentes, executor sensível e efeitos externos permanecem desativados. Referências abaixo a estados anteriores de D1 são registros históricos e estão superadas por esta atualização.
+
+## 1. Estado atual
 
 ### Confirmação do proprietário
 
