@@ -1,6 +1,9 @@
 name: Monitorar site e Assistente Fiscal em produção
 
 'on':
+  push:
+    branches:
+      - main
   workflow_run:
     workflows:
       - Publicar site
