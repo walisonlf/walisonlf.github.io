@@ -102,6 +102,8 @@ export function inspectSystemHealth(options = {}) {
     && ['complete', 'partial', 'failed'].includes(radarSnapshot.status)
     && typeof radarSnapshot.retrievedAt === 'string'
     && Number.isFinite(Date.parse(radarSnapshot.retrievedAt))
+    && ['fresh', 'stale', 'clock_skew'].includes(radarSnapshot.collectionFreshness)
+    && Number.isSafeInteger(radarSnapshot.collectionAgeMs)
     && Array.isArray(radarSnapshot.sources)
     && Number.isSafeInteger(radarSnapshot.activeSources)
     && Number.isSafeInteger(radarSnapshot.successfulSources)
@@ -172,10 +174,13 @@ export function inspectSystemHealth(options = {}) {
   });
   const integrations = Object.freeze(integrationDiagnostics);
   const radarCollector = Object.freeze({
-    state: radarSnapshotValid ? 'read_only_snapshot_available' : 'not_verified',
+    state: radarSnapshotValid && radarSnapshot.collectionFreshness === 'fresh' && ['complete', 'partial'].includes(radarSnapshot.status)
+      ? 'read_only_snapshot_available' : radarSnapshotValid ? 'stale_or_degraded' : 'not_verified',
     source: radarSnapshotValid ? radarSnapshot.source : 'unavailable',
     freshness: radarSnapshotValid ? radarSnapshot.freshness : 'unavailable',
     retrievedAt: radarSnapshotValid ? radarSnapshot.retrievedAt : null,
+    collectionFreshness: radarSnapshotValid ? radarSnapshot.collectionFreshness : 'unavailable',
+    collectionAgeMs: radarSnapshotValid ? radarSnapshot.collectionAgeMs : null,
     collectionStatus: radarSnapshotValid ? radarSnapshot.collectionStatus : 'unavailable',
     successfulSources: radarSnapshotValid ? radarSnapshot.successfulSources : null,
     activeSources: radarSnapshotValid ? radarSnapshot.activeSources : null,
