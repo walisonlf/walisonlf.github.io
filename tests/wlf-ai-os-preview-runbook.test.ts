@@ -36,6 +36,9 @@ test('preview remains isolated, owner-only and without remote integrations', asy
 
   assert.match(config, /name\s*=\s*"wlf-ai-os-admin-preview"/);
   assert.match(config, /workers_dev\s*=\s*true/);
+  assert.match(config, /WLF_SYNTHETIC_DEMO_ENABLED = "true"/);
+  assert.match(config, /WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "false"/);
+  assert.doesNotMatch(config, /WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/);
   assert.match(config, /main\s*=\s*"wlf-ai-os\/worker\.mjs"/);
   assert.doesNotMatch(config, /\[\[d1_databases\]\]|\[ai\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
 
@@ -54,6 +57,8 @@ test('preview runbook preserves owner-confirmed Access and blocks routine activa
   assert.match(runbook, /Access somente para sua identidade inclusive previews/);
   assert.match(runbook, /Não recriar D1, não alterar Access sem necessidade/);
   assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);
+  assert.match(runbook, /habilitar somente este piloto sintético R0/);
+  assert.match(runbook, /não habilita o executor sintético R0\/R1/);
   assert.match(runbook, /Não configure `false`/i);
   assert.match(runbook, /WLF_OWNER_EMAIL/);
   assert.match(runbook, /WLF_PREVIEW_D1_DATABASE_ID/);

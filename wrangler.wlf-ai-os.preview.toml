@@ -14,7 +14,7 @@ crons = ["0 * * * *"]
 
 [vars]
 # Demo/MCP/nonce/handlers sensíveis permanecem OFF. Kill switch R0/R1 é um Secret Cloudflare ausente por padrão.
-WLF_SYNTHETIC_DEMO_ENABLED = "false"
+WLF_SYNTHETIC_DEMO_ENABLED = "true"
 WLF_AI_OS_MCP_ENABLED = "false"
 WLF_AI_OS_MCP_SUBMIT_ENABLED = "false"
 WLF_AI_OS_APPROVAL_NONCE_ISSUE_ENABLED = "false"

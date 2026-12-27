@@ -317,6 +317,17 @@ export default {
           d1: d1Queue,
           distinction: 'workplan_tasks_are_versioned_actionable_records_not_d1_queue_rows',
         },
+        pilot: {
+          id: 'synthetic-radar-r0',
+          enabled: env?.WLF_SYNTHETIC_DEMO_ENABLED === 'true',
+          mode: 'stateless_fixed_fixture',
+          risk: 'R0',
+          realAgentExecution: false,
+          executionHistoryPersisted: false,
+          externalEffects: false,
+          modelCalls: 0,
+          paidSpendUsd: 0,
+        },
         routines: {
           configuration: inspectRoutineExecutionConfig(env),
           ledger: routineLedger,
