@@ -13,7 +13,7 @@ const RATE_LIMITER = read('../ia-proxy/rate-limiter.mjs');
 const RADAR_STATUS = JSON.parse(read('../src/data/radar-status.json')) as { motor?: string; geracaoExterna?: boolean; ia?: Record<string, unknown> };
 const CLIENT = read('../src/lib/assistente-fiscal.ts');
 const PUBLIC_PAGE = read('../src/pages/ferramentas/assistente-fiscal.astro');
-const PUBLIC_SCRIPT = read('../src/scripts/assistente-fiscal.ts');
+const ROUTER_SCRIPT = read('../src/scripts/model-router-status.ts');
 const SITE_WORKFLOW = read('../.github/workflows/deploy.yml');
 
 test('Radar agendado coleta fontes sem segredos, modelo ou inferência externa', () => {
@@ -33,9 +33,11 @@ test('Radar agendado coleta fontes sem segredos, modelo ou inferência externa',
   assert.deepEqual(Object.keys(RADAR_STATUS.ia ?? {}).sort(), ['habilitada', 'motivo', 'verificacaoAtiva'].sort());
 });
 
-test('Worker oferece pesquisa e IA em rotas separadas, ambas protegidas por consentimento', () => {
+test('Worker mantém pesquisa pública separada e Model Router fail-closed sem inferência', () => {
   assert.match(WRANGLER, /WEB_SEARCH_ENABLED = "true"/);
-  assert.match(WRANGLER, /AI_ENABLED = "true"/);
+  assert.match(WRANGLER, /AI_ENABLED = "false"/);
+  assert.match(WRANGLER, /GROQ_ENABLED = "false"/);
+  assert.match(WRANGLER, /MODEL_ROUTER_ENABLED = "false"/);
   assert.match(WRANGLER, /binding = "AI"/);
   assert.match(WRANGLER, /WLF_RATE_LIMITER/);
   assert.match(HANDLER, /pathname !== '\/pesquisar'/);
@@ -44,19 +46,21 @@ test('Worker oferece pesquisa e IA em rotas separadas, ambas protegidas por cons
   assert.match(HANDLER, /consulta_com_dado_pessoal/);
   assert.match(HANDLER, /lerCorpoLimitado/);
   assert.match(HANDLER, /tipo_de_conteudo_nao_suportado/);
-  assert.match(HANDLER, /gerarRespostaAssistida/);
+  assert.match(HANDLER, /createModelRouter/);
+  assert.match(HANDLER, /model-router\/status/);
+  assert.doesNotMatch(HANDLER, /gerarRespostaAssistida/);
   assert.match(RATE_LIMITER, /assistente-ia/);
   assert.match(RATE_LIMITER, /assistente-ia-dia/);
   assert.doesNotMatch(WORKER_WORKFLOW, /live-ai|live-assistant/);
   assert.match(WORKER_WORKFLOW, /worker-privacy-smoke/);
   assert.doesNotMatch(CLIENT, /fetch\(|chat\/completions|PUBLIC_IA_ENDPOINT|Workers AI/);
-  assert.match(PUBLIC_PAGE, /data-assistente-ia-consentimento/);
+  assert.match(PUBLIC_PAGE, /data-model-router-panel/);
+  assert.match(PUBLIC_PAGE, /const iaEndpoint = ''/);
   assert.match(PUBLIC_PAGE, /data-assistente-ia-endpoint/);
-  assert.match(PUBLIC_SCRIPT, /iaConsentimento\?\.checked/);
-  assert.match(PUBLIC_SCRIPT, /iaEndpoint/);
-  assert.match(PUBLIC_SCRIPT, /trechos: trechosPublicosIa/);
-  assert.match(PUBLIC_SCRIPT, /consentimento: true/);
-  assert.match(PUBLIC_SCRIPT, /iaConsentimento\.checked = false/);
+  assert.match(ROUTER_SCRIPT, /credentials: 'omit'/);
+  assert.match(PUBLIC_PAGE, /model-router-status/);
+  assert.match(ROUTER_SCRIPT, /costCeilingMicros !== 0/);
+  
   assert.match(SITE_WORKFLOW, /PUBLIC_IA_ENDPOINT/);
 });
 

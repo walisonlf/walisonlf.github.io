@@ -4,32 +4,26 @@ compatibility_date = "2026-12-17"
 workers_dev = true
 
 # Governança (conferir painel x este arquivo a cada deploy):
-# - [vars] NÃO é segredo: são chaves liga/desliga e a origem permitida.
-#   Somente o texto exato "true" liga cada rota; qualquer outro valor desliga.
-# - GROQ_API_KEY é segredo opcional, cadastrado somente no painel Cloudflare.
-#   GROQ_ENABLED é flag de governança pública e começa em false. O fallback
-#   só funciona com GROQ_ENABLED="true" E a chave cadastrada. A chave nunca
-#   entra neste arquivo, no repositório ou no front-end.
-# - Modelos são fixos no código (ia-proxy/generation.mjs), não variáveis:
-#   principal Cloudflare Workers AI pelo binding AI (sem chave) e fallback
-#   externo Groq (potencialmente pago). AI_API_KEY/AI_MODEL/AI_PUBLIC_ENABLED
-#   são nomes antigos ou do Radar e NÃO configuram este Worker.
-# - Custo zero depende do plano: no Workers Free, exceder a franquia diária
-#   de Neurons faz a chamada falhar (sem cobrança); no Workers Paid, o
-#   excedente é cobrado. Manter Free/sem cartão ou desligar AI_ENABLED.
+# - [vars] são flags não secretas; somente o texto exato "true" habilita uma flag.
+# - AI_ENABLED=false, GROQ_ENABLED=false e MODEL_ROUTER_ENABLED=false.
+# - MODEL_ROUTER_MAX_COST_MICROS=0; catálogo e allowlist de produção vazios.
+# - O binding Workers AI permanece declarado por compatibilidade, mas o handler não o chama.
+# - Não configure GROQ_API_KEY nem outra chave de modelo nesta implantação.
+# - GET /model-router/status publica flags efetivas e métricas agregadas, sem segredos.
 [vars]
 ALLOWED_ORIGIN = "https://wlfsolucoesfiscais.online"
 WEB_SEARCH_ENABLED = "true"
-AI_ENABLED = "true"
+AI_ENABLED = "false"
 GROQ_ENABLED = "false"
+MODEL_ROUTER_ENABLED = "false"
+MODEL_ROUTER_MAX_COST_MICROS = "0"
 # Fail-closed: o código já exige o Durable Object por padrão; só "false"
 # explícito (desenvolvimento/teste) libera o limitador em memória.
 REQUIRE_DURABLE_RATE_LIMITER = "true"
 
-# As rotas /pesquisar e /responder-ia são independentes e ambas exigem o
-# campo explícito consentimento=true por uso (declaração verificável no
-# servidor, não prova criptográfica). A IA recebe somente pergunta atual e
-# trechos públicos escolhidos; a pesquisa, somente a consulta atual.
+# /pesquisar exige consentimento explícito por uso e recebe somente a consulta.
+# /responder-ia permanece bloqueada enquanto não houver provedor autorizado.
+# /model-router/status é GET read-only e não recebe dados de usuário.
 
 [ai]
 binding = "AI"

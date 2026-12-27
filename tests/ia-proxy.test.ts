@@ -175,58 +175,19 @@ test('resposta assistida exige autorização explícita e rejeita campos extras'
   assert.equal(chamadas, 0);
 });
 
-test('resposta assistida envia somente pergunta e trechos públicos validados ao Workers AI', async () => {
-  const chamadas: any[] = [];
-  const handler = criarHandler({
-    env: {
-      ...ENV,
-      AI_ENABLED: 'true',
-      AI: {
-        run: async (modelo: string, payload: any, options: any) => {
-          chamadas.push({ modelo, payload, options });
-          return {
-            choices: [{ message: { role: 'assistant', content: 'O trecho informa que IBS e CBS foram instituídos pela LC 214/2025. [1]\\nConfirme a redação vigente no texto oficial.' } }],
-          };
-        },
-      },
-    },
-    agora: () => Date.parse('2026-12-21T10:30:00Z'),
-  });
+test('resposta assistida permanece bloqueada e nunca chama o binding de IA', async () => {
+  let chamadas = 0;
+  const handler = criarHandler({ env: { ...ENV, AI_ENABLED: 'true', AI: { run: async () => { chamadas += 1; return {}; } } } });
   const trechos = [{
-    id: 'lc214',
-    titulo: 'Lei Complementar 214/2025',
-    orgao: 'Planalto',
-    data: '2025-01-16',
+    id: 'lc214', titulo: 'Lei Complementar 214/2025', orgao: 'Planalto', data: '2025-01-16',
     url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
     trecho: 'O texto institui o IBS e a CBS nos termos da legislação complementar aplicável.',
   }];
-  const response = await handler(pedir({
-    consentimento: true,
-    pergunta: 'O que a LC 214 institui?',
-    trechos,
-  }, { url: 'https://worker.example/responder-ia' }));
-  assert.equal(response.status, 200);
-  const data = await response.json();
-  assert.equal(data.respostaGerada, true);
-  assert.ok(data.resposta.includes('[1]'));
-  assert.equal(data.modelo, '@cf/google/gemma-4-26b-a4b-it');
-  assert.equal(data.fontes.length, 1);
-  assert.equal(data.fontes[0].url, trechos[0]!.url);
-  assert.equal(data.geradoEm, '2026-12-21T10:30:00.000Z');
-  assert.equal(chamadas.length, 1);
-  assert.equal(chamadas[0].modelo, '@cf/google/gemma-4-26b-a4b-it');
-  assert.equal(chamadas[0].payload.store, false);
-  assert.equal(chamadas[0].payload.max_completion_tokens, 800);
-  assert.equal(chamadas[0].options.rejectIfBusy, true);
-  const mensagens = JSON.stringify(chamadas[0].payload.messages);
-  assert.ok(mensagens.includes('O que a LC 214 institui?'));
-  assert.ok(mensagens.includes('O texto institui o IBS e a CBS'));
-  assert.equal(mensagens.includes('arquivoXml'), false);
-  assert.equal(mensagens.includes('historico'), false);
-  assert.equal(mensagens.includes('CNPJ'), true, 'As instruções do modelo devem incluir cautela com identificadores pessoais.');
-});
-
-test('resposta assistida bloqueia PII na pergunta e URLs não autorizadas nos trechos', async () => {
+  const response = await handler(pedir({ consentimento: true, pergunta: 'O que a LC 214 institui?', trechos }, { url: 'https://worker.example/responder-ia' }));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).erro, 'provedor_ia_nao_autorizado');
+  assert.equal(chamadas, 0);
+});test('resposta assistida bloqueia PII na pergunta e URLs não autorizadas nos trechos', async () => {
   let chamadas = 0;
   const handler = criarHandler({
     env: {
@@ -257,64 +218,39 @@ test('resposta assistida bloqueia PII na pergunta e URLs não autorizadas nos tr
   assert.equal(chamadas, 0);
 });
 
-test('trecho público com números de leis e datas não é dado pessoal', async () => {
-  const handler = criarHandler({
-    env: {
-      ...ENV,
-      AI_ENABLED: 'true',
-      AI: { run: async () => ({ choices: [{ message: { content: 'Resposta fundamentada no trecho público fornecido. [1]' } }] }) },
-    },
-  });
+test('trechos públicos com números de leis e datas passam pela validação antes do bloqueio do roteador', async () => {
+  const handler = criarHandler({ env: { ...ENV, AI_ENABLED: 'true' } });
   const resposta = await handler(pedir({
-    consentimento: true,
-    pergunta: 'O que a LC 214/2025 institui?',
+    consentimento: true, pergunta: 'O que a LC 214/2025 institui?',
     trechos: [{
-      id: 'lc214-2025',
-      titulo: 'Lei Complementar 214/2025 e EC 132/2023',
-      orgao: 'Planalto',
-      data: '2025-01-16',
+      id: 'lc214-2025', titulo: 'Lei Complementar 214/2025 e EC 132/2023', orgao: 'Planalto', data: '2025-01-16',
       url: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
       trecho: 'A LC 214/2025, regulamentando a EC 132/2023, institui o IBS e a CBS a partir de 2027, com transição até 2033 e teste em 2026.',
     }],
   }, { url: 'https://worker.example/responder-ia' }));
-  assert.equal(resposta.status, 200);
-});
-
-test('resposta assistida aplica rate limit separado e fail-closed do Durable Object', async () => {
-  const ids: string[] = [];
-  const routes: string[] = [];
-  const limits: number[] = [];
-  const windows: number[] = [];
+  assert.equal(resposta.status, 503);
+  assert.equal((await resposta.json()).erro, 'provedor_ia_nao_autorizado');
+});test('sem provedor autorizado a rota retorna fallback sem consumir quota nem chamar o Worker AI', async () => {
+  let chamadasLimitador = 0;
+  let chamadasModelo = 0;
   const namespace = {
-    idFromName(id: string) { ids.push(id); return id; },
-    // O id já foi registrado em idFromName; aqui só o payload de consume é conferido.
-    get(_id: string) {
-      return { consume: async (payload: any) => {
-        routes.push(payload.route);
-        limits.push(payload.limit);
-        windows.push(payload.windowMs);
-        return { allowed: true };
-      }};
-    },
+    idFromName(id: string) { return id; },
+    get(_id: string) { return { consume: async () => { chamadasLimitador += 1; return { allowed: true }; } }; },
   };
   const handler = criarHandler({
     env: { ...ENV, AI_ENABLED: 'true', REQUIRE_DURABLE_RATE_LIMITER: 'true', WLF_RATE_LIMITER: namespace,
-      AI: { run: async () => ({ choices: [{ message: { content: 'Resposta assistida com tamanho suficiente para teste.' } }] }) } },
+      AI: { run: async () => { chamadasModelo += 1; return {}; } } },
   });
   const resposta = await handler(pedir({
-    consentimento: true,
-    pergunta: 'Explique o IBS',
+    consentimento: true, pergunta: 'Explique o IBS',
     trechos: [{
       id: 'wlf1', titulo: 'Guia WLF', orgao: 'WLF', data: '2026-12-21',
       url: 'https://wlfsolucoesfiscais.online/fontes-e-tabelas',
       trecho: 'Trecho público suficientemente longo para fundamentar a resposta assistida sem expor informações privadas.',
     }],
   }, { url: 'https://worker.example/responder-ia', ip: '203.0.113.12' }));
-  assert.equal(resposta.status, 200);
-  assert.deepEqual(routes, ['assistente-ia', 'assistente-ia', 'assistente-ia-dia', 'assistente-ia-dia']);
-  assert.deepEqual(limits, [2, 12, 5, 50]);
-  assert.deepEqual(windows, [60000, 60000, 86400000, 86400000]);
-  assert.ok(ids.includes('v1:assistente-ia:global'));
-  assert.ok(ids.includes('v1:assistente-ia-dia:global'));
-  assert.ok(ids.some((id) => /v1:assistente-ia:cliente:[a-f0-9]{64}$/.test(id)));
+  assert.equal(resposta.status, 503);
+  assert.equal((await resposta.json()).erro, 'provedor_ia_nao_autorizado');
+  assert.equal(chamadasLimitador, 0);
+  assert.equal(chamadasModelo, 0);
 });

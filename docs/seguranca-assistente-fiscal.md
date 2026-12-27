@@ -1,89 +1,56 @@
 # Segurança e privacidade da Pesquisa Tributária WLF
 
-**Revisão:** 25/12/2026  
-**Estado de arquitetura:** busca local determinística, pesquisa pública externa opcional e resposta assistida por IA opcional, com contratos separados e consentimento específico por ação.
+**Revisão:** 27/12/2026  
+**Estado do código:** busca local, pesquisa pública consentida e Model Router fail-closed; nenhum provedor generativo está registrado no código desta entrega.
+
+**Estado de produção:** requer executar o workflow manual deploy-worker.yml e confirmar GET /model-router/status. Até essa confirmação, não presumir que o Worker publicado já recebeu estas flags.
 
 ## Dados processados
 
 | Recurso | Onde ocorre | Dados enviados |
 |---|---|---|
 | Busca na base WLF | Navegador | Nenhum |
-| XML de NF-e | Navegador | Nenhum |
-| CSV e SPED | Navegador | Nenhum |
+| XML de NF-e, CSV e SPED | Navegador | Nenhum |
 | Cálculos e diagnósticos | Navegador | Nenhum |
-| Pesquisa pública opcional | Worker WLF e índice DuckDuckGo | Somente a pergunta atual, até 400 caracteres, após consentimento próprio |
-| Resposta assistida por IA | Worker WLF e Cloudflare Workers AI | Somente a pergunta atual e até quatro trechos públicos selecionados da base WLF, após consentimento separado |
+| Pesquisa pública opcional | Worker WLF e fontes permitidas | Somente a pergunta atual, até 400 caracteres, após consentimento |
+| Inferência generativa | Desativada | Nenhuma pergunta ou trecho é enviado a modelo |
 
-A geração assistida não recebe arquivos, XML, CSV, SPED, histórico, resultados de pesquisa externa, workspace ou dados de clientes. O navegador seleciona os trechos da base pública WLF, em ordem de relevância da busca local. Alterar a pergunta invalida e apaga a seleção anterior. O Worker aceita somente o contrato explícito da rota e rejeita campos extras.
+A página pública não exibe ação de geração. O painel do Model Router consulta GET /model-router/status e só declara o estado seguro quando recebe as flags efetivas e a contagem de provedores do Worker. Se a consulta falhar ou os dados divergirem da política, a interface informa que o estado não foi verificado.
 
-## Contrato e limites da IA
+## Model Router
 
-A rota `POST /responder-ia` exige `consentimento: true`, pergunta entre 3 e 400 caracteres e de um a quatro trechos com os campos estritos `id`, `titulo`, `orgao`, `data`, `url` e `trecho`.
+O contrato universal WLF-MODEL/1.0 é a fronteira dos adaptadores. O roteador WLF-ROUTER/1.0 seleciona somente adaptadores que atendam simultaneamente a:
 
-- Até 1.400 caracteres por trecho, com total máximo de 6.200 caracteres.
-- URLs HTTPS do próprio domínio WLF ou de fontes autorizadas pela allowlist do Worker.
-- Rejeição de padrões reconhecíveis de CPF, CNPJ, e-mail, telefone, CEP e sequências extensas de dígitos na pergunta e nos trechos. Essa detecção é uma barreira de redução de risco, não uma garantia de anonimização.
-- Um consentimento de uso único por geração; a pesquisa externa tem autorização separada.
-- Resposta limitada a 800 tokens, sem pesquisa adicional, ferramentas externas ou histórico de conversa.
-- O sistema instrui o modelo a tratar trechos como conteúdo documental não confiável, não como instruções, a não inventar normas e a citar apenas as fontes fornecidas.
-- O texto é sempre renderizado como texto simples, nunca como HTML do modelo.
+- allowlist de IDs e autorização explícita;
+- habilitação explícita e adaptador válido;
+- capacidade exigida pela tarefa;
+- pontuação mínima de qualidade e confiabilidade;
+- custo unitário conhecido igual a zero e franquia gratuita verificada;
+- limites de entrada/saída e quota diária suficientes.
 
-**Modelo:** `@cf/google/gemma-4-26b-a4b-it`, por meio do binding `env.AI` da Cloudflare Workers AI. O Worker solicita `store: false`, não ativa pensamento estendido, define `rejectIfBusy: true` e limita a saída. O modelo consta como Zero Data Retention na página de catálogo da Cloudflare. A documentação de uso de dados da Cloudflare afirma que, para inferência padrão sem recurso stateful, conteúdo de entrada e saída não é retido após o processamento, sujeito às exceções contratuais e operacionais; a Cloudflare pode reter metadados operacionais como identificadores de modelo, horários, tamanhos, contagens de tokens/neuron, latência, origem da requisição e códigos de status. A WLF não controla políticas, infraestrutura ou retenção do provedor.
+O teto de custo do roteador é fixado em zero. O fallback é honesto: fontes públicas locais e indicação de que nenhuma inferência foi executada. O roteador nunca inventa uma resposta nem trata uma fixture de teste como provedor real.
 
-Referências:
-- [Modelo Gemma 4 26B A4B IT — Cloudflare](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)
-- [Uso de dados e retenção — Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/data-usage/)
-- [Preços e franquia diária — Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+O teto diário em memória é apenas defesa adicional; antes de ativar provedor, o host deverá fornecer budgetStore durável e atômico para coordenar quotas entre isolates. Nesta implantação, o Worker instancia o roteador com catálogo e allowlist vazios e sem budgetStore. AI_ENABLED=false, GROQ_ENABLED=false e MODEL_ROUTER_ENABLED=false. O binding legado Workers AI permanece declarado por compatibilidade, mas não é chamado. A rota POST /responder-ia está bloqueada; mesmo alterar somente AI_ENABLED não cria adaptador nem autoriza provedor.
 
-## Controles do Worker
+## Métricas e privacidade
 
-- Somente `POST /pesquisar` e `POST /responder-ia` são rotas funcionais. As rotas genéricas antigas continuam 404.
-- Origem permitida obrigatória e CORS restrito; CORS não é autenticação.
-- Pesquisa: Durable Object SQLite, 4 chamadas/minuto por cliente e 30/minuto global.
-- IA: Durable Object SQLite, 2 gerações/minuto por cliente e 12/minuto global, além de 5 gerações/dia por cliente e 50/dia global.
-- As chaves de limitação usam SHA-256 do IP; o endereço IP em claro não é persistido na tabela do limitador pela lógica do Worker.
-- O binding do limitador é obrigatório em produção; indisponibilidade resulta em falha fechada.
-- Respostas usam `Cache-Control: no-store`; observabilidade/logs do Worker estão desligados na configuração versionada.
-- Falhas genéricas não retornam perguntas, trechos, payloads, IPs ou segredos.
-- A inferência depende do binding Workers AI; o front-end não recebe chaves de provedor.
+O endpoint read-only /model-router/status retorna protocolo, data/hora, flags efetivas, teto de custo, contagem de provedores e contadores agregados. As métricas em memória não guardam prompts, respostas, request IDs, nomes de provedores, tokens por usuário, PII, IPs ou segredos. Contadores voláteis podem reiniciar com o isolate do Worker; não são auditoria durável nem medição de faturamento.
 
-## Custos e proteção orçamentária
+A pesquisa pública permanece independente, exige consentimento específico, limita a pergunta a 400 caracteres, rejeita identificadores pessoais reconhecíveis e só retorna fontes HTTPS permitidas. CORS não é autenticação. O IP usado no rate limit é transformado em hash; o endereço em claro não é persistido pelo código do Worker.
 
-Workers AI disponibiliza franquia publicada de 10.000 Neurons/dia no plano Free. O plano Paid cobra uso excedente conforme unidades do modelo; Gemma 4 26B A4B IT está listado a US$ 0,10 por milhão de tokens de entrada e US$ 0,30 por milhão de tokens de saída. O orçamento real varia conforme tamanho da pergunta, trechos, resposta e Neurons consumidos. A WLF deve monitorar o painel da Cloudflare e configurar um teto de gastos na conta; os limites do Worker reduzem chamadas, mas não substituem o controle de faturamento da conta.
+## Controles operacionais
 
-## Limitações e riscos residuais
+- wrangler.toml: AI_ENABLED=false, GROQ_ENABLED=false, MODEL_ROUTER_ENABLED=false e MODEL_ROUTER_MAX_COST_MICROS=0.
+- Catálogo/allowlist de produção: vazios.
+- Nenhuma chave nova, segredo, SDK, cliente HTTP ou chamada de inferência foi adicionada.
+- Nenhum provedor externo é tentado como fallback.
+- A pesquisa pública usa o rate limiter existente; status é GET read-only.
+- O smoke público verifica o endpoint de status e não chama a rota de inferência.
 
-A detecção de dados pessoais é baseada em padrões e não identifica todo nome, dado pessoal, segredo empresarial ou informação confidencial. O visitante deve evitar inserir informações de clientes mesmo quando a ferramenta está em modo local.
+## Reativação futura
 
-A geração é um rascunho probabilístico. Pode conter erro, omitir contexto, interpretar incorretamente fonte, data, vigência ou citação. Não é parecer fiscal, classificação oficial, apuração tributária ou garantia de conformidade. A validação humana e a conferência da fonte primária continuam obrigatórias.
+A ativação de qualquer provedor exige uma mudança separada: conferir preço e franquia atuais, comprovar custo unitário zero, definir quotas, registrar adaptador revisado, autorizar explicitamente seu ID, atualizar os testes e o painel e obter nova autorização do responsável. Não presumir que um plano ou uma franquia permaneça gratuito.
 
-CORS/Origin não é autenticação e não impede clientes externos de chamar o Worker. A proteção contra abuso depende também de limites no Worker, controles de conta Cloudflare, teto de gastos e monitoração operacional.
+## Validação
 
-A pesquisa local e as ferramentas de arquivos não substituem validação profissional da legislação, vigência e aplicação ao caso concreto. O Radar distingue fonte oficial de análise jornalística/jurídica complementar.
-
-## Configuração
-
-O `wrangler.toml` declara `AI_ENABLED`, binding Workers AI `AI`, binding Durable Object `WLF_RATE_LIMITER`, além das variáveis de origem, pesquisa externa e falha fechada do limitador. Nenhuma chave de IA é enviada ao navegador. Os workflows de Pages e Worker publicam separadamente e cada um deve ser conferido após o merge.
-
-### Verificação de configuração — 25/12/2026
-
-A leitura do código versionado encontrou um ponto de governança importante: `wrangler.toml` define `AI_ENABLED="true"`, e `ia-proxy/handler.mjs` usa essa variável para habilitar `POST /responder-ia`. A variável antiga `AI_PUBLIC_ENABLED` não é consultada por esse handler. O workflow de Pages também injeta `PUBLIC_IA_ENDPOINT` no build do site.
-
-O código de geração usa Cloudflare Workers AI como provedor principal e tenta Groq como fallback quando o secret `GROQ_API_KEY` está presente e a chamada principal falha. A leitura do repositório não confirma as variáveis do Worker publicado, a presença desse secret, o plano da conta, a franquia disponível nem o custo efetivo. Por isso, o estado publicado não pode ser declarado bloqueado nem de custo zero sem conferência no painel da Cloudflare.
-
-CORS não é autenticação. O consentimento exigido pelo endpoint limita o fluxo da interface, mas não constitui prova de identidade. Não conectar esta rota a agentes autônomos nem enviar dados de clientes. Para assegurar bloqueio absoluto, a variável efetiva a revisar é `AI_ENABLED`; qualquer alteração no Worker existente deve ocorrer em mudança separada, com testes e aprovação explícita.
-
-## Validação exigida
-
-Antes de publicar alterações no Worker:
-1. verificação de tipos e testes automatizados;
-2. integridade das tabelas oficiais;
-3. build, links internos e SEO;
-4. dry-run de configuração/bundle do Worker;
-5. smoke de produção: páginas públicas, CORS e pesquisa externa permitida;
-6. rota de IA responde 405 para métodos incorretos e rejeita sem consentimento antes de chamar o modelo;
-7. testes unitários mockados verificam o contrato enviado ao binding, PII, allowlist, limites por minuto e por dia;
-8. confirmar que XML, CSV, SPED e histórico permanecem locais e não entram no payload.
-
-O smoke de produção não deve executar inferência sem consentimento do usuário nem consumir orçamento automaticamente. Os testes de geração usam binding mockado. O resultado do workflow e o status do deploy devem ser conferidos separadamente. Build aprovado não comprova disponibilidade do modelo nem substitui teste manual consentido da experiência.
-
+Executar npm run check, npm run test, npm run tabelas:verificar, npm run build e node tests/worker-privacy-smoke.mjs. O deploy do site e o deploy manual do Worker são independentes; ambos devem ser acompanhados e o estado final confirmado pelo endpoint de produção.

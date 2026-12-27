@@ -21,25 +21,18 @@ A política de custo da WLF é usar somente recursos gratuitos e previamente ver
 
 A documentação anterior dizia que a rota generativa pública estava bloqueada por `AI_PUBLIC_ENABLED=false`. Essa afirmação estava incorreta: **o Worker não consulta essa variável**.
 
-Na configuração versionada em 25/12/2026:
+Na configuração versionada desta entrega:
 
-- `wrangler.toml` define `AI_ENABLED="true"` e o binding `AI` para Cloudflare Workers AI. Define também `GROQ_ENABLED="false"`, mantendo o fallback externo desativado por padrão.
-- `ia-proxy/handler.mjs` habilita ou bloqueia `POST /responder-ia` consultando somente `AI_ENABLED`.
-- `AI_PUBLIC_ENABLED` é um nome legado e não desliga essa rota.
-- O workflow do site injeta `PUBLIC_IA_ENDPOINT` no build, portanto a interface pública pode apresentar o recurso quando essa configuração é usada.
-- A requisição exige `consentimento: true`, pergunta dentro do limite e seleção de trechos públicos permitidos. O Worker limita e valida os campos recebidos.
-- CORS restringe a origem do navegador, mas **não é autenticação** e não impede chamadas diretas por outros clientes.
+- wrangler.toml define AI_ENABLED="false", GROQ_ENABLED="false" e MODEL_ROUTER_ENABLED="false".
+- O binding Cloudflare Workers AI continua declarado por compatibilidade, mas o handler não o chama.
+- O Worker expõe GET /model-router/status, read-only, com flags efetivas, contagem de provedores e métricas agregadas; não expõe segredos nem identificadores de clientes.
+- POST /responder-ia está desativado. Mesmo que apenas AI_ENABLED seja alterado no painel, o roteador tem catálogo e allowlist vazios e não executa inferência.
+- A interface pública não oferece botão de geração enquanto nenhum provedor estiver autorizado. O painel consulta o estado real do Worker e informa quando não consegue verificá-lo.
+- A busca local e a pesquisa pública consentida permanecem independentes da inferência.
 
-O provedor principal definido em `ia-proxy/generation.mjs` é Cloudflare Workers AI. O fallback externo via Groq exige simultaneamente `GROQ_ENABLED="true"` e o secret `GROQ_API_KEY`. A flag versionada em `wrangler.toml` é `false` por padrão; a existência da chave sozinha não habilita o provedor. Quando habilitado, o fallback envia a pergunta e os trechos públicos selecionados ao provedor externo e pode gerar cobrança conforme o plano/uso. Não presumir gratuidade.
+O Model Router só seleciona adaptadores explicitamente autorizados, habilitados, listados e verificados como gratuitos, com custo unitário conhecido igual a zero, capacidade compatível, qualidade/confiabilidade mínimas e quotas suficientes. A política de custo máximo é fixada em zero. O fallback é a consulta local às fontes públicas selecionadas; ele não finge que uma resposta de IA foi gerada.
 
-**Limite da evidência:** a leitura do repositório não confirma o estado do Worker já publicado, as variáveis efetivas da conta, a presença de `GROQ_API_KEY`, o plano Cloudflare, a franquia disponível ou a existência de cobrança. Portanto, não afirmar que a IA pública está bloqueada, operacional ou com custo zero sem conferir a configuração real.
-
-Até que o proprietário confirme o plano/uso da conta e a ausência de fallback pago:
-- não conectar essa rota à WLF AI OS nem a agentes autônomos;
-- não enviar dados de clientes, XML, CSV, SPED, credenciais ou documentos;
-- manter qualquer uso como ação pontual consentida e revisada;
-- se a exigência for bloqueio total, a flag efetiva a revisar é `AI_ENABLED`, em uma alteração separada, testada e aprovada. Não alterar o Worker fiscal como parte da implantação do WLF AI OS.
-
+**Limite da evidência:** o repositório versionado não comprova por si só o estado do Worker publicado. O endpoint de status precisa ser consultado após a publicação para confirmar flags efetivas. Logs e métricas são contadores voláteis em memória, sem prompt, resposta, PII, segredo ou request ID.
 ### 3. Radar Tributário — apoio editorial interno
 
 A IA pode preparar rascunhos de resumo, classificação contextual e possíveis impactos a partir de publicações públicas coletadas. Ela não cria norma, não confirma vigência, não determina obrigação e não substitui a fonte oficial.
@@ -78,7 +71,7 @@ Os agentes lógicos da WLF AI OS ainda não estão em execução e não chamam o
 |---|---|
 | Busca determinística local | Ativo |
 | Pesquisa pública consentida | Habilitada na configuração versionada; estado do Worker publicado não verificado nesta revisão |
-| IA generativa no Assistente Fiscal público | `AI_ENABLED=true` na configuração versionada; plano e estado publicado não verificados. Fallback Groq desativado por padrão (`GROQ_ENABLED=false`); qualquer ativação exige validação de custo e nova autorização. Não aprovada para integração com WLF AI OS |
+| IA generativa no Assistente Fiscal público | Bloqueada (`AI_ENABLED=false`, `MODEL_ROUTER_ENABLED=false`, catálogo/allowlist vazios). O status efetivo é consultável em `GET /model-router/status`. |
 | IA editorial no Radar agendado | Regras determinísticas por padrão |
 | IA editorial no Radar manual | Opt-in por execução |
 | Verificação por segundo modelo | Opt-in separado |
