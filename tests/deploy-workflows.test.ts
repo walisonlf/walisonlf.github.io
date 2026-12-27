@@ -80,8 +80,10 @@ test('Radar: registra telemetria mesmo quando não há notícia nova', () => {
   assert.ok(passo.includes('push origin HEAD:main'));
   assert.ok(!passo.includes('src/content/news'));
   const deploy = ler('.github/workflows/deploy.yml');
-  assert.ok(deploy.includes('workflow_run:'));
-  assert.ok(deploy.includes('workflows: ["Radar Tributário"]'));
+  assert.ok(deploy.includes('workflow_dispatch:'));
+  assert.ok(!deploy.includes('workflow_run:'), 'bot-triggered deploys use explicit dispatch, not workflow_run');
+  assert.ok(workflow.includes('actions: write'));
+  assert.ok(workflow.includes('gh workflow run deploy.yml --ref main'));
 });
 
 test('Radar: snapshot da coleta integral mantém telemetria consistente', () => {
