@@ -14,7 +14,7 @@ import { inspectPreviewD1 } from './preview-d1-diagnostics.mjs';
 import { inspectWlfGoals } from './goals-registry.mjs';
 import { inspectLearningGovernance, runLearningEvals } from './learning-governance.mjs';
 import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
-import { inspectAgentCycleLedger, inspectAgentCycleConfig, runPreviewAgentCycles } from './agent-cycle-runtime.mjs';
+import { inspectAgentCycleLedger, inspectAgentCycleConfig, inspectRadarAgentCycleState, runPreviewAgentCycles } from './agent-cycle-runtime.mjs';
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
 import { inspectRadarSnapshot } from './radar-snapshot.mjs';
 import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
@@ -572,12 +572,7 @@ export default {
           externalEffects: false,
         },
         radarSnapshot,
-        radarAgent: { activated: false, internalCycleAuthorized: true,
-          cycleObserved: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar'),
-          cycleCompleted: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar' && record.status === 'COMPLETED'),
-          executionObserved: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar'),
-          executionHistoryPersisted: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar'), lastCycle: agentCycleLedger.records.find((record) => record.agentId === 'radar') ?? null,
-          taskExecutorEnabled: false, collectorSnapshot: radarSnapshot, externalEffects: false },
+        radarAgent: { ...inspectRadarAgentCycleState(agentCycleLedger), collectorSnapshot: radarSnapshot },
         learning: {
           ...inspectLearningGovernance(),
           proposalQueue: 'd1_owner_review',
@@ -651,10 +646,7 @@ export default {
         runtime: {
           release: { id: ADMIN_WORKER_RELEASE, environment: 'preview_expected', scope: 'admin_worker_source' },
           radarSnapshot,
-          radarAgent: { activated: false, internalCycleAuthorized: true, cycleObserved: Boolean(radarAgentCycle),
-            cycleCompleted: radarAgentCycle?.status === 'COMPLETED', cycleStatus: radarAgentCycle?.status ?? 'not_observed',
-            executionObserved: Boolean(radarAgentCycle), executionHistoryPersisted: agentCycleLedger.valid && Boolean(radarAgentCycle),
-            lastCycle: radarAgentCycle, taskExecutorEnabled: false, externalEffects: false },
+          radarAgent: inspectRadarAgentCycleState(agentCycleLedger),
           agentCycles: { configuration: inspectAgentCycleConfig(env), ledger: agentCycleLedger, externalEffects: false },
           database: previewD1,
           internalRoutines: inspectRoutineExecutionConfig(env), routineLedger,
