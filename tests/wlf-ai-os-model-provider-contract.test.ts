@@ -30,7 +30,7 @@ function createLocalSimulatedProvider(overrides = {}) {
   const provider = {
     providerId: 'local-simulated',
     modelId: 'fixture-v1',
-    async complete(request, options) {
+    async complete(request: Record<string, any>, options: { signal?: unknown }) {
       calls += 1;
       assert.equal(Object.isFrozen(request), true);
       assert.equal(Object.isFrozen(request.messages), true);
@@ -125,13 +125,11 @@ test('erros do provedor são reduzidos a códigos seguros sem propagar mensagem 
     providerId: 'local-simulated',
     modelId: 'fixture-v1',
     async complete() {
-      const error = new Error('credential=private-value');
-      error.code = 'timeout';
-      throw error;
+      throw Object.assign(new Error('credential=private-value'), { code: 'timeout' });
     },
   };
-  await assert.rejects(() => invokeModelProvider(adapter, REQUEST), (error) => {
-    assert.equal(error instanceof ModelProviderError, true);
+  await assert.rejects(() => invokeModelProvider(adapter, REQUEST), (error: unknown) => {
+    if (!(error instanceof ModelProviderError)) return false;
     assert.equal(error.code, 'timeout');
     assert.equal(error.message, 'model_provider_timeout');
     assert.equal(error.message.includes('private-value'), false);
