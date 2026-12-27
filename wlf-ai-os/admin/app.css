@@ -275,3 +275,19 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
 
 .health-refresh{margin:0 0 12px;min-height:44px}
 @media(max-width:560px){.health-refresh{width:100%}}
+
+
+#radar-snapshot-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .5rem 1.25rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+#radar-snapshot-sources li {
+  padding: .65rem .8rem;
+  border: 1px solid var(--border, #d9dee7);
+  border-radius: .65rem;
+  font-size: .9rem;
+}
