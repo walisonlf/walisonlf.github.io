@@ -20,11 +20,11 @@ function isRecord(value) {
 }
 
 function normalizeText(value) {
-  return String(value).normalize('NFKD').replace(/\\p{M}/gu, '').toLowerCase();
+  return String(value).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 function queryTokens(value) {
-  return [...new Set(normalizeText(value).match(/[\\p{L}\\p{N}]{2,40}/gu) ?? [])];
+  return [...new Set(normalizeText(value).match(/[\p{L}\p{N}]{2,40}/gu) ?? [])];
 }
 
 function invalid(errors) {
@@ -134,7 +134,9 @@ export function inspectAgentMemory(ledger, options = {}) {
 
   const results = [];
   let candidateCount = 0;
+  let recordsScanned = 0;
   for (const sourceRecord of ledger.records) {
+    recordsScanned += 1;
     const record = safeRecord(sourceRecord);
     if (!record) return unavailable('agent_memory_record_invalid');
     if (agentId && record.agentId !== agentId) continue;
@@ -162,7 +164,7 @@ export function inspectAgentMemory(ledger, options = {}) {
     semanticSearch: false,
     searchMode: tokens.length ? 'bounded_lexical' : 'recent_history',
     agentFilter: agentId,
-    recordsScanned: ledger.records.length,
+    recordsScanned,
     candidateCount,
     loadedRecordCount: ledger.records.length,
     resultCount: results.length,
