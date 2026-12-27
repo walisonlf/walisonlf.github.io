@@ -474,14 +474,15 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   for (const initializer of [
     'setupSalesQualification', 'setupGrowthCalculator',
     'setupRecurringForecast', 'setupOperatingSimulator', 'setupExecutiveSnapshot',
-    'loadSession', 'loadHealth', 'loadAgents',
+    'loadSession', 'loadHealth', 'loadOpenCodeStatus', 'loadAgents',
   ]) {
     const calls = js.match(new RegExp('\\b' + initializer + '\\(\\);', 'g')) ?? [];
-    assert.equal(calls.length, initializer === 'loadHealth' ? 5 : 1,
-      initializer === 'loadHealth' ? 'initial load, two automatic refresh callbacks and two explicit diagnostic refreshes' : initializer + ' must be initialized exactly once');
+    assert.equal(calls.length, initializer === 'loadHealth' ? 5 : initializer === 'loadOpenCodeStatus' ? 3 : 1,
+      initializer === 'loadHealth' ? 'initial load, two automatic refresh callbacks and two explicit diagnostic refreshes'
+        : initializer === 'loadOpenCodeStatus' ? 'initial load and two automatic refresh callbacks' : initializer + ' must be initialized exactly once');
   }
-  assert.ok(js.includes("window.setInterval(() => { if (document.visibilityState === 'visible') loadHealth(); }, 60_000);"));
-  assert.ok(js.includes("document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadHealth(); });"));
+  assert.ok(js.includes("window.setInterval(() => { if (document.visibilityState === 'visible') { loadHealth(); loadOpenCodeStatus(); } }, 60_000);"));
+  assert.ok(js.includes("document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { loadHealth(); loadOpenCodeStatus(); } });"));
 });
 
 testCase('private dashboard distinguishes disabled integrations from warnings and unknown states', async () => {
@@ -1132,4 +1133,35 @@ testCase('model diagnostic rejects cross-origin requests before any model invoca
   assert.equal(response.status, 403);
   assert.equal((await response.json()).error, 'same_origin_required');
   assert.equal(calls, 0);
+});
+
+testCase('OpenCode status endpoint is authenticated and reports the real disabled production state', async () => {
+  const denied = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/opencode'), ownerEnv(), {},
+  );
+  assert.equal(denied.status, 401);
+
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/opencode'), ownerEnv(), ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.protocol, 'WLF-OPENCODE-ADAPTER/1');
+  assert.equal(body.state, 'unavailable');
+  assert.equal(body.reason, 'sdk_runtime_not_installed');
+  assert.equal(body.configured, false);
+  assert.equal(body.available, false);
+  assert.equal(body.executed, false);
+  assert.equal(body.executionState, 'not_executed');
+  assert.equal(body.costPolicy, 'zero_cost_only');
+  assert.equal(body.externalEffects, false);
+  assert.equal(response.headers.get('cache-control'), 'private, no-store, max-age=0');
+});
+
+testCase('OpenCode status endpoint supports HEAD without exposing a response body', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/opencode', { method: 'HEAD' }), ownerEnv(), ownerContext(),
+  );
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), '');
 });

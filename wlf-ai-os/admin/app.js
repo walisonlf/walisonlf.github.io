@@ -1422,6 +1422,36 @@ async function loadLearningGovernance() {
   }
 }
 
+
+async function loadOpenCodeStatus() {
+  const summary = document.querySelector('#opencode-summary');
+  if (!summary) return;
+  const ids = ['sdk','configured','provider','available','isolation','execution','reason'];
+  const nodes = Object.fromEntries(ids.map(id => [id, document.querySelector('#opencode-' + id)]));
+  try {
+    const response = await fetch('/api/opencode', { credentials: 'same-origin', cache: 'no-store',
+      headers: { accept: 'application/json' } });
+    const p = await response.json();
+    if (!response.ok || p.protocol !== 'WLF-OPENCODE-ADAPTER/1'
+      || typeof p.configured !== 'boolean' || typeof p.available !== 'boolean'
+      || typeof p.executed !== 'boolean' || p.externalEffects !== false || p.costPolicy !== 'zero_cost_only') {
+      throw new Error('opencode_status_unverified');
+    }
+    const set = (node, value, state = 'neutral') => { if (node) { node.textContent = value; node.dataset.state = state; } };
+    set(nodes.sdk, p.sdkRuntimeAvailable ? 'Disponível' : 'Não instalado');
+    set(nodes.configured, p.configured ? 'Configurado' : 'Não configurado');
+    set(nodes.provider, p.providerConfigured ? 'Configurado' : 'Não configurado');
+    set(nodes.available, p.available ? 'Disponível' : 'Indisponível');
+    set(nodes.isolation, p.available ? 'Worktree obrigatório' : 'Não disponível');
+    set(nodes.execution, p.executed ? 'Execução confirmada' : 'Não executada', p.executed ? 'safe' : 'neutral');
+    set(nodes.reason, 'Estado real: ' + p.state + ' · motivo: ' + p.reason + '. Custo zero obrigatório; efeitos externos bloqueados.');
+    summary.textContent = p.available ? 'Disponível · não executado' : 'Desativado / indisponível · sem execução';
+  } catch {
+    for (const node of Object.values(nodes)) if (node) { node.textContent = 'Não verificado'; node.dataset.state = 'unknown'; }
+    summary.textContent = 'Estado não verificado';
+  }
+}
+
 function setupGoalMeasurement() {
   const form = document.querySelector('#goal-measurement-form');
   const goalSelect = document.querySelector('#goal-measurement-id');
@@ -1569,8 +1599,9 @@ setupNeuraleseQueue();
 
 loadSession();
 loadHealth();
-window.setInterval(() => { if (document.visibilityState === 'visible') loadHealth(); }, 60_000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadHealth(); });
+loadOpenCodeStatus();
+window.setInterval(() => { if (document.visibilityState === 'visible') { loadHealth(); loadOpenCodeStatus(); } }, 60_000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { loadHealth(); loadOpenCodeStatus(); } });
 loadAgents();
 loadGoals();
 loadLearningGovernance();
