@@ -220,9 +220,9 @@ A migration `0021_wlf_ai_os_goal_evidence_source_enum.sql` reforça a privacidad
 
 ## Radar Tributário: coletor real, fixture sintética e agente
 
-O painel administrativo, o diagnóstico de saúde e o resumo executivo usam o mesmo objeto `radarSnapshot` de `GET /api/operations`, produzido por `inspectRadarSnapshot()` a partir de `src/data/radar-status.json`. O endpoint de saúde expõe o mesmo snapshot versionado em `runtime.radarSnapshot` e um resumo validado em `diagnostics.radarCollector`.
+O painel administrativo, o diagnóstico de saúde e a visão executiva usam `GET /api/operations` e `GET /api/health`. Em cada requisição autenticada, o Worker consulta `https://wlfsolucoesfiscais.online/radar-status.json` com `cache: no-store` e parâmetro de atualização, sem fallback para JSON embutido no bundle. O endpoint estático é gerado no mesmo build do site a partir de `src/data/radar-status.json`; portanto o painel acompanha a última versão publicada no Pages sem precisar reconstruir o Worker.
 
-A leitura identifica a última coleta integral versionada, as fontes declaradas OK, os itens únicos no índice e a próxima janela prevista. É um snapshot da coleta registrada, não uma sondagem ao vivo das fontes. O agendamento futuro não prova que uma coleta posterior já ocorreu.
+O snapshot informa o horário em que o site foi consultado (`retrievedAt`), a última tentativa e coleta integral, o status completa/parcial/falha, cada fonte, itens lidos, erros e a próxima janela horária. A consulta do endpoint é ao vivo; a coleta das fontes oficiais é horária no minuto 17 UTC e pode sofrer atraso do agendador GitHub. Se o endpoint falhar, o painel mostra indisponível e não usa dados antigos. O cronograma previsto nunca é tratado como prova de execução.
 
 Três estados não devem ser confundidos:
 
