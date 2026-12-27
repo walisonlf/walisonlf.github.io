@@ -106,7 +106,7 @@ async function loadHealth() {
     const payload = await response.json();
     const health = payload?.diagnostics;
     const runtime = payload?.runtime;
-    if (!health || health.version !== 'WLF-HEALTH/1.0'
+    if (!health || health.version !== 'WLF-HEALTH/1.1'
       || !['partial', 'degraded'].includes(health.status)
       || health.readOnly !== true || health.executionStarted !== false
       || !health.worker || !health.integrations || !health.audit
@@ -811,7 +811,7 @@ function setupExecutiveSnapshot(){
       attention.replaceChildren();
       addAttention('Agentes: '+data.agents.count+' registrados; execução real no Worker '+(data.agents.executingObserved?'observada':'não observada')+'; autoaprovação bloqueada.');
       addAttention('Radar coletor real: snapshot versionado de '+radar.source+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+radar.uniqueItemsInIndex+' itens únicos; última coleta '+timeLabel(radar.lastCompleteCollectionAt)+'. Somente leitura; não é probe ao vivo.');
-      addAttention('Radar agente: '+(data.radarAgent?.executionObserved===true?'ciclo interno executado':'aguardando ciclo')+'; execução '+(data.radarAgent?.executionObserved===true?'observada':'não observada')+'; persistência no Worker '+(data.radarAgent?.executionHistoryPersisted===true?'habilitada':'desligada')+'; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
+      addAttention('Radar agente: '+(data.radarAgent?.executionHistoryPersisted===true?'ciclo interno persistido no D1':data.radarAgent?.executionObserved===true?'ciclo observado sem ledger válido':'sem ciclo persistido')+'; coletor e agente são separados; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
       addAttention('Demonstração sintética Radar R0: '+(data.pilot.enabled?'disponível':'desativada')+'; fixture isolada, sem coleta real, persistência ou efeitos externos.');
       addAttention('D1/NEURALESE: '+(d1Valid?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'snapshot de tarefas D1 não validado ('+(d1.state||'desconhecido')+'); não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
       addAttention('Rotinas R0/R1: '+(cfg.enabled?'habilitadas por configuração':'pausadas')+'; kill switch '+(cfg.killSwitch||'não verificado')+'; último registro '+(lastRun?lastRun.routineId+' · '+lastRun.status+' · '+timeLabel(lastRun.completedAtMs):'nenhuma execução persistida observada')+'.');
