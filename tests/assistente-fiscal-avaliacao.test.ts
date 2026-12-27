@@ -136,15 +136,17 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
     positiveCases: CASOS_POSITIVOS.length,
     recallAt3: Number(recallAt3.toFixed(3)),
     mrr: Number(mrr.toFixed(3)),
-    officialSourceCoverage: Number(sourceCoverage.toFixed(3)),
+    exactOfficialSourceCoverage: Number(sourceCoverage.toFixed(3)),
     graphContextCount: grafoTotal,
     graphContextWithQueryTerm: grafoComTermoDaPergunta,
     graphQueryTermPrecision: Number(graphTermPrecision.toFixed(3)),
     ranking,
   }));
 
-  assert.ok(recallAt3 >= 0.85, 'recall@3 abaixo do mínimo de avaliação: ' + recallAt3);
-  assert.equal(sourceCoverage, 1, 'nem todos os casos apresentaram fonte oficial');
+  assert.equal(recallAt3, 1, 'recall@3 deve cobrir todos os casos positivos');
+  assert.equal(mrr, 1, 'o documento relevante deve ocupar a primeira posição');
+  assert.equal(sourceCoverage, 1, 'nem todos os casos apresentaram a URL oficial específica');
+  assert.equal(graphTermPrecision, 1, 'o contexto do grafo não deve trazer relação sem termo da pergunta');
 });
 
 test('avaliação real: recusa perguntas sem cobertura fiscal verificável', () => {
