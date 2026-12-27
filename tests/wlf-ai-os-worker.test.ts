@@ -77,7 +77,7 @@ testCase('session API exposes only the owner role and no personal email', async 
   assert.equal('email' in body, false);
 });
 
-testCase('health endpoint distinguishes the versioned read-only Radar collector from the inactive agent', async () => {
+testCase('health endpoint distinguishes the read-only Radar collector from persisted agent-cycle evidence', async () => {
   const response = await adminWorker.fetch(
     new Request('https://admin.example.test/api/health'), ownerEnv(), ownerContext(),
   );
@@ -100,7 +100,7 @@ testCase('health endpoint distinguishes the versioned read-only Radar collector 
   assert.equal(body.diagnostics.remoteDatabaseUsed, false);
   assert.equal(body.diagnostics.remoteWrites, false);
   assert.equal(body.diagnostics.worker.state, 'responding_for_this_request');
-  assert.equal(body.diagnostics.worker.scope, 'current_authenticated_request');
+  assert.equal(body.diagnostics.worker.scope, 'current_authenticated_preview_request');
   assert.equal(body.diagnostics.integrations.queue.state, 'not_connected');
   assert.equal(body.diagnostics.integrations.database.state, 'not_bound');
   assert.equal(body.integrations.radar, 'read_only_snapshot_available');
@@ -309,7 +309,7 @@ testCase('preview runbook preserves owner-confirmed Access and fail-closed updat
   assert.match(runbook, /Access owner-only já foi configurada pelo proprietário/);
   assert.match(runbook, /WLF_OWNER_EMAIL/);
   assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);
-  assert.match(runbook, /Não configure `false`/);
+  assert.match(runbook, /`false` habilita somente o escopo interno R0\/R1 já autorizado/);
   assert.match(runbook, /static_checks_passed_remote_state_unverified/);
 });
 
@@ -388,7 +388,7 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   assert.match(js, /health\.version !== 'WLF-HEALTH\/1\.0'/);
   assert.match(js, /health-audit/);
   assert.match(js, /health-governance/);
-  assert.match(js, /Registrado · execução não observada/);
+  assert.match(js, /nenhum ciclo persistido observado/);
   assert.match(js, /agent-governance/);
   assert.match(js, /fetch\('\/api\/health'/);
   assert.match(js, /fetch\('\/api\/agents'/);
