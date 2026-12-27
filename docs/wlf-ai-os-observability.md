@@ -10,12 +10,15 @@ As seções históricas abaixo que afirmam que D1 remoto não existia descrevem 
 
 ## Fontes consultadas
 
-A interface usa exclusivamente endpoints same-origin do Worker administrativo:
+A interface usa exclusivamente endpoints same-origin do Worker administrativo, todos protegidos pelo Cloudflare Access:
 
 | Endpoint | Informação |
 |---|---|
-| `GET /api/health` | estado declarado da casca do Worker, fila, D1, Radar, modelo, ações externas e capacidades agregadas dos agentes |
-| `GET /api/agents` | catálogo determinístico, finalidade, permissão declarada e estado dos agentes |
+| `GET /api/health` | probe pontual do Worker, D1, auditoria, Radar, ciclos e rotinas |
+| `GET /api/agents` | catálogo, finalidade, permissões e último ciclo por agente |
+| `GET /api/agent-cycles` | ledger append-only e hash-verificado dos ciclos |
+| `GET /api/operations` | metas, workplan, task store D1, Cloudflare Queue física, Radar, rotinas e aprendizado |
+| `GET /api/goals` e `GET /api/learning` | medições e propostas persistidas, quando o probe D1 está íntegro |
 
 O Worker continua exigindo identidade do Cloudflare Access e correspondência com o secret server-side do proprietário antes de responder ao painel ou às APIs.
 
@@ -23,7 +26,7 @@ O Worker continua exigindo identidade do Cloudflare Access e correspondência co
 
 - **Pronto/estrutura:** significa apenas que o Worker respondeu com o estado `shell_ready`.
 - **Não conectado/não provisionado/desativado:** reflete os valores declarados pela configuração atual. Não garante que uma dependência externa esteja saudável.
-- **Registrado, execução não observada:** o agente existe no catálogo, mas esta camada não observa o estado real do processo. Não significa que o agente esteja ativo nem comprova que esteja parado.
+- **Catálogo e ciclos são dimensões separadas:** `inspectAgentGovernance()` valida somente catálogo/políticas. O estado `internal_cycles_observed` só aparece quando o ledger D1 é válido e contém registros; `not_observed` significa ausência de evidência válida, não prova de que o cron esteja ativo ou parado. Ciclos internos não equivalem à execução de tarefas de negócio.
 - **Permissão de aprovação:** é uma capacidade declarada pelo registro. Nenhum agente pode aprovar uma decisão no desenho atual.
 - **Desconhecido/não verificado:** usado quando a consulta falha, o schema é inválido ou aparece um valor que a interface não reconhece.
 
@@ -40,7 +43,7 @@ Os dados continuam limitados a metadados operacionais. Não inclua CPF/CNPJ, XML
 - Histórico de saúde ou séries temporais.
 - Uptime monitorado externamente, alertas proativos ou telemetria persistente.
 - Monitoramento contínuo/externo, serviço de logs ou painel de métricas externo.
-- Execução de agentes, mutações, tarefas, mensagens, publicações ou operações fiscais.
+- Execução de tarefas de negócio, mutações automáticas, mensagens, publicações ou operações fiscais. Ciclos internos determinísticos read-only são um escopo separado e podem ser observados pelo ledger D1.
 - Qualquer mudança no Worker do Assistente Fiscal, DNS, Cloudflare Access ou produção.
 
 ## Validação
@@ -99,9 +102,10 @@ O módulo `wlf-ai-os/system-health.mjs` compõe um snapshot versionado `WLF-HEAL
 
 - `responding_for_this_request`: a requisição administrativa autenticada atual chegou ao Worker e recebeu resposta; não mede uptime.
 - `declared_configuration`: fila, D1, Radar, modelo e ações externas são descrições da configuração compilada, não probes de disponibilidade.
-- `not_observed`: execução real dos agentes e auditoria persistida em produção não são observadas nesta etapa. O smoke D1 local não é apresentado como auditoria remota.
+- `internal_cycles_observed`: existe ao menos um registro íntegro de ciclo interno no ledger D1 do Preview; isso não significa execução de tarefas de negócio.
+- `not_observed`: nenhum ciclo foi comprovado por ledger válido. A auditoria D1 é marcada `valid` somente quando o probe remoto atual valida as migrations, o schema e a cadeia.
 
-O estado geral permanece `partial` quando o contrato está consistente, pois dependências e processos não são monitorados. Torna-se `degraded` diante de declarações desconhecidas, falha de observação ou governança inválida. Não existe estado `healthy` neste contrato. O snapshot não consulta serviços externos, não usa D1 remoto e não inicia execução.
+O estado geral permanece `partial` quando o contrato está consistente, pois não mede uptime contínuo. Torna-se `degraded` diante de declarações desconhecidas, falha de observação ou governança inválida. Não existe estado `healthy` neste contrato. O snapshot consulta o binding D1 do Worker administrativo de Preview em modo somente leitura; não consulta o D1 fiscal/produção nem inicia ciclos.
 
 O painel privado exibe cada dimensão separadamente; falha de consulta, versão desconhecida ou schema inválido resulta em indicadores não verificados. O estado da governança refere-se apenas ao catálogo e às políticas estáticas.
 
