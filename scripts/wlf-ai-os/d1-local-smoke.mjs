@@ -252,6 +252,14 @@ try {
   wrangler([
     'd1', 'execute', 'wlf-ai-os-local',
     '--local', '--config', config, '--persist-to', persistTo,
+    '--command', `INSERT INTO wlf_ai_goal_measurements (
+      measurement_id, goal_id, period_key, target_period, metric_json, evidence_note, actor, created_at
+    ) VALUES ('00000000-0000-4000-8000-000000000922', 'growth.monthly-revenue', '2026-11', 1,
+      '{"grossRevenueBrl":100}', 'free-form personal note', 'owner', '${now}')`,
+  ], { expectFailure: true });
+  wrangler([
+    'd1', 'execute', 'wlf-ai-os-local',
+    '--local', '--config', config, '--persist-to', persistTo,
     '--command', `UPDATE wlf_ai_goal_measurements SET evidence_note = 'changed' WHERE measurement_id = '${measurementId}'`,
   ], { expectFailure: true });
 
