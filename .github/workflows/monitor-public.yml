@@ -41,6 +41,11 @@ jobs:
           CHECK_PUBLIC_SITE: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site' }}
         run: node tests/worker-privacy-smoke.mjs
 
+      - name: Validar isolamento do WLF AI OS administrativo publicado
+        env:
+          WLF_PREVIEW_URL: https://wlf-ai-os-admin-preview.walisonl-ferreira.workers.dev
+        run: node scripts/wlf-ai-os/preview-remote-smoke.mjs
+
       - name: Validar Radar Tributário publicado, fontes e timestamp recente
         if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
         run: node tests/radar-public-smoke.mjs
