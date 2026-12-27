@@ -54,6 +54,32 @@ function jsonResponse(body, status = 200) {
   return secureResponse(JSON.stringify(body), status, 'application/json; charset=utf-8');
 }
 
+function unavailableAgentCycleLedger(reason, databaseState) {
+  return { state: 'UNAVAILABLE', valid: false, agentCount: AGENT_REGISTRY.length,
+    totalRecords: 0, records: [], reason, databaseState: databaseState ?? null };
+}
+
+async function readVerifiedAgentCycleLedger(db, databaseSnapshot = null) {
+  if (!db) return unavailableAgentCycleLedger('preview_d1_binding_missing', 'not_bound');
+  const database = databaseSnapshot ?? await inspectPreviewD1(db);
+  if (database.state !== 'connected_audited') {
+    return unavailableAgentCycleLedger('preview_d1_integrity_not_verified', database.state);
+  }
+  try { return await inspectAgentCycleLedger(db); }
+  catch { return unavailableAgentCycleLedger('agent_cycle_ledger_read_failed', database.state); }
+}
+
+async function readVerifiedRoutineLedger(db, databaseSnapshot = null) {
+  if (!db) return { state: 'UNAVAILABLE', valid: false, totalRecords: 0, records: [], reason: 'preview_d1_binding_missing' };
+  const database = databaseSnapshot ?? await inspectPreviewD1(db);
+  if (database.state !== 'connected_audited') {
+    return { state: 'UNAVAILABLE', valid: false, totalRecords: 0, records: [],
+      reason: 'preview_d1_integrity_not_verified', databaseState: database.state };
+  }
+  try { return await inspectPreviewRoutineLedger(db); }
+  catch { return { state: 'UNAVAILABLE', valid: false, totalRecords: 0, records: [], reason: 'routine_ledger_read_failed' }; }
+}
+
 function unauthorized() {
   return jsonResponse({
     error: 'owner_access_required',
@@ -318,8 +344,9 @@ export default {
     }
 
     if (url.pathname === '/api/agents') {
-      const cycleLedger = env?.DB ? await inspectAgentCycleLedger(env.DB) : null;
-      const observedRecords = cycleLedger?.valid ? cycleLedger.records : [];
+      const database = await inspectPreviewD1(env?.DB);
+      const cycleLedger = await readVerifiedAgentCycleLedger(env?.DB, database);
+      const observedRecords = cycleLedger.valid ? cycleLedger.records : [];
       const runtimeExecution = {
         state: observedRecords.length > 0 ? 'internal_cycles_observed' : 'not_observed',
         observed: observedRecords.length > 0,
@@ -339,16 +366,17 @@ export default {
         })),
         diagnostics: inspectAgentGovernance(),
         cycleConfiguration: inspectAgentCycleConfig(env),
-        cycleLedger, runtimeExecution,
+        database, cycleLedger, runtimeExecution,
       });
     }
 
     if (url.pathname === '/api/agent-cycles' && (request.method === 'GET' || request.method === 'HEAD')) {
-      const ledger = env?.DB ? await inspectAgentCycleLedger(env.DB) : null;
-      const body = { protocol: 'WLF-AGENT-CYCLES/1', configuration: inspectAgentCycleConfig(env), ledger,
+      const database = await inspectPreviewD1(env?.DB);
+      const ledger = await readVerifiedAgentCycleLedger(env?.DB, database);
+      const body = { protocol: 'WLF-AGENT-CYCLES/1', configuration: inspectAgentCycleConfig(env), database, ledger,
         registeredAgents: AGENT_REGISTRY.length, executionStarted: false, externalEffects: false };
-      return request.method === 'HEAD' ? secureResponse(null, ledger?.valid ? 200 : 503, 'application/json; charset=utf-8')
-        : jsonResponse(body, ledger?.valid ? 200 : 503);
+      return request.method === 'HEAD' ? secureResponse(null, ledger.valid ? 200 : 503, 'application/json; charset=utf-8')
+        : jsonResponse(body, ledger.valid ? 200 : 503);
     }
 
     if (measurementPost && request.method === 'POST') {
@@ -410,17 +438,17 @@ export default {
 
     if (url.pathname === '/api/learning' && (request.method === 'GET' || request.method === 'HEAD')) {
       try {
-        const [proposals, evaluation, database] = await Promise.all([
-          env?.DB ? listLearningProposals(env.DB) : Promise.resolve([]),
-          runLearningEvals(),
-          inspectPreviewD1(env?.DB),
-        ]);
+        const database = await inspectPreviewD1(env?.DB);
         const databaseConnected = database.state === 'connected_audited';
+        const [proposals, evaluation] = await Promise.all([
+          databaseConnected ? listLearningProposals(env.DB) : Promise.resolve([]),
+          runLearningEvals(),
+        ]);
         const body = { ...inspectLearningGovernance(), proposalQueue: 'd1_owner_review',
           persistentStore: databaseConnected ? 'connected' : database.state === 'not_bound' ? 'not_connected' : 'unavailable', database,
           pendingProposalCount: proposals.filter((item) => item.status === 'pending_human_approval').length,
           proposalCount: proposals.length, proposals, persistence: 'd1',
-          state: databaseConnected ? 'persisted_proposal_only' : 'not_connected',
+          state: databaseConnected ? 'persisted_proposal_only' : database.state === 'not_bound' ? 'not_connected' : 'unavailable',
           automaticApproval: false, automaticApplication: false, agentSelfApproval: false,
           runtimeChangesApplied: false, evaluation };
         return request.method === 'HEAD' ? secureResponse(null, 200, 'application/json; charset=utf-8') : jsonResponse(body);
@@ -428,12 +456,12 @@ export default {
     }
 
     if (url.pathname === '/api/routines' && (request.method === 'GET' || request.method === 'HEAD')) {
-      if (!env?.DB) return jsonResponse({ status: 'unavailable', valid: false, reason: 'preview_d1_binding_missing', records: [] }, 503);
-      const ledger = await inspectPreviewRoutineLedger(env.DB);
+      const database = await inspectPreviewD1(env?.DB);
+      const ledger = await readVerifiedRoutineLedger(env?.DB, database);
       const body = {
         protocol: 'WLF-PREVIEW-ROUTINE-LEDGER/1',
         configuration: inspectRoutineExecutionConfig(env),
-        ledger,
+        database, ledger,
         executionStarted: false,
         externalEffects: false,
       };
@@ -445,9 +473,10 @@ export default {
     if (url.pathname === '/api/operations' && (request.method === 'GET' || request.method === 'HEAD')) {
       const workplan = inspectOperationalWorkplan();
       const radarSnapshot = inspectRadarSnapshot();
-      const goalsSnapshot = env?.DB ? await inspectGovernanceSnapshot(env.DB) : inspectWlfGoals();
       const previewD1 = await inspectPreviewD1(env?.DB);
-      const learningProposals = env?.DB ? await listLearningProposals(env.DB) : [];
+      const databaseConnected = previewD1.state === 'connected_audited';
+      const goalsSnapshot = databaseConnected ? await inspectGovernanceSnapshot(env.DB) : inspectWlfGoals();
+      const learningProposals = databaseConnected ? await listLearningProposals(env.DB) : [];
       const prioritizedNextActions = [
         ...goalsSnapshot.goals.filter((goal) => !goal.measured)
           .map((goal) => ({ id: 'measure:' + goal.id, title: 'Registrar medição verdadeira: ' + goal.title,
@@ -458,7 +487,7 @@ export default {
       const prioritizedWorkplan = { ...workplan, nextActions: prioritizedNextActions,
         nextAction: prioritizedNextActions[0] ?? null };
       let d1Queue = {
-        state: previewD1.state === 'connected_audited' ? 'not_verified' : 'not_connected',
+        state: previewD1.state === 'connected_audited' ? 'not_verified' : previewD1.state === 'not_bound' ? 'not_connected' : 'unavailable',
         persistent: true,
         taskCount: null,
         auditValid: false,
@@ -467,7 +496,7 @@ export default {
       if (env?.DB) {
         try {
           const store = await inspectTaskStore(env.DB);
-          d1Queue = store.snapshot.valid && store.metadata?.valid
+          d1Queue = previewD1.state === 'connected_audited' && store.snapshot.valid && store.metadata?.valid
             ? {
                 state: 'valid',
                 persistent: true,
@@ -490,10 +519,8 @@ export default {
       let routineLedger;
       let agentCycleLedger = { state: 'UNAVAILABLE', valid: false, agentCount: AGENT_REGISTRY.length, records: [], reason: 'preview_d1_binding_missing' };
       try {
-        routineLedger = env?.DB
-          ? await inspectPreviewRoutineLedger(env.DB)
-          : { state: 'UNAVAILABLE', valid: false, records: [], reason: 'preview_d1_binding_missing' };
-        agentCycleLedger = env?.DB ? await inspectAgentCycleLedger(env.DB) : agentCycleLedger;
+        routineLedger = await readVerifiedRoutineLedger(env?.DB, previewD1);
+        agentCycleLedger = await readVerifiedAgentCycleLedger(env?.DB, previewD1);
       } catch {
         routineLedger = { state: 'UNAVAILABLE', valid: false, records: [], reason: 'routine_ledger_read_failed' };
       }
@@ -545,7 +572,7 @@ export default {
         radarSnapshot,
         radarAgent: { activated: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar' && record.status === 'COMPLETED'),
           executionObserved: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar'),
-          executionHistoryPersisted: agentCycleLedger.valid, lastCycle: agentCycleLedger.records.find((record) => record.agentId === 'radar') ?? null,
+          executionHistoryPersisted: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar'), lastCycle: agentCycleLedger.records.find((record) => record.agentId === 'radar') ?? null,
           collectorSnapshot: radarSnapshot, externalEffects: false },
         learning: {
           ...inspectLearningGovernance(),
@@ -555,7 +582,7 @@ export default {
           proposals: learningProposals,
           proposalCount: learningProposals.length,
           pendingProposalCount: learningProposals.filter((item) => item.status === 'pending_human_approval').length,
-          state: previewD1.state === 'connected_audited' ? 'persisted_proposal_only' : 'not_connected',
+          state: databaseConnected ? 'persisted_proposal_only' : previewD1.state === 'not_bound' ? 'not_connected' : 'unavailable',
           evaluation: await runLearningEvals(),
         },
         guardrails: {
@@ -578,8 +605,8 @@ export default {
     if (url.pathname === '/api/health') {
       const previewD1 = await inspectPreviewD1(env?.DB);
       const radarSnapshot = inspectRadarSnapshot();
-      const agentCycleLedger = env?.DB ? await inspectAgentCycleLedger(env.DB)
-        : { state: 'UNAVAILABLE', valid: false, agentCount: AGENT_REGISTRY.length, records: [], reason: 'preview_d1_binding_missing' };
+      const agentCycleLedger = await readVerifiedAgentCycleLedger(env?.DB, previewD1);
+      const routineLedger = await readVerifiedRoutineLedger(env?.DB, previewD1);
       const radarAgentCycle = agentCycleLedger.records.find((record) => record.agentId === 'radar') ?? null;
       const radarSnapshotAvailable = radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
         && radarSnapshot.sources.length === radarSnapshot.activeSources
@@ -623,7 +650,7 @@ export default {
             lastCycle: radarAgentCycle, externalEffects: false },
           agentCycles: { configuration: inspectAgentCycleConfig(env), ledger: agentCycleLedger, externalEffects: false },
           database: previewD1,
-          internalRoutines: inspectRoutineExecutionConfig(env),
+          internalRoutines: inspectRoutineExecutionConfig(env), routineLedger,
           approvalBoundary: {
             protocol: 'WLF-OWNER-APPROVAL/1',
             state: 'prepared_not_routed',
