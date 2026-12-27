@@ -1,3 +1,4 @@
+const EXPECTED_ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.1';
 const statusElement = document.querySelector('#session-status');
 
 async function loadSession() {
@@ -58,13 +59,24 @@ async function loadHealth() {
       throw new Error('health_payload_invalid');
     }
 
+    const releaseId = typeof runtime?.release?.id === 'string' ? runtime.release.id : null;
+    const releaseMatches = releaseId === EXPECTED_ADMIN_WORKER_RELEASE;
     setHealthValue(
       'health-worker',
       health.worker.state === 'responding_for_this_request'
-        ? 'Respondendo nesta consulta'
+        ? 'Respondendo nesta consulta' + (releaseId ? ' · build ' + releaseId : ' · build não informado')
         : 'Não observado',
-      health.worker.state === 'responding_for_this_request' ? 'safe' : 'unknown',
+      health.worker.state === 'responding_for_this_request' ? (releaseMatches ? 'safe' : 'warning') : 'unknown',
     );
+
+    const radarSnapshot = runtime?.radarSnapshot;
+    if (radarSnapshot?.source === 'src/data/radar-status.json'
+      && radarSnapshot.freshness === 'last_committed_collection_not_live_probe') {
+      const lastCollection = radarSnapshot.lastCompleteCollectionAt || radarSnapshot.lastAttemptAt;
+      setHealthValue('health-radar', 'Snapshot versionado · última coleta ' + (lastCollection || 'sem data registrada'), 'neutral');
+    } else {
+      setHealthValue('health-radar', 'Snapshot do Radar não verificado', 'unknown');
+    }
 
     const integrationLabels = {
       queue: { not_connected: 'Não conectada · declarado' },
@@ -1225,7 +1237,7 @@ function setupSyntheticDemo(){
       card.append(flags);
       output.append(card);
       status.dataset.state='success';
-      status.textContent='Demonstração concluída. Nenhuma tarefa foi criada ou executada.';
+      status.textContent='Demonstração sintética R0 concluída no Worker informado. Nenhuma tarefa foi criada ou executada.';
     }catch(error){
       status.dataset.state='warning';
       status.textContent=error.message==='demo_disabled'
