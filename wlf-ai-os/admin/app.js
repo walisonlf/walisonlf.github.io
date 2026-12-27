@@ -183,6 +183,8 @@ async function loadHealth() {
     const modelProvider = runtime?.modelProvider;
     const modelStateLabels = {
       disabled: 'Desativado · flag OFF',
+      router_disabled: 'Bloqueado · Model Router OFF',
+      provider_not_authorized: 'Bloqueado · provedor não autorizado',
       kill_switch_on: 'Bloqueado · kill switch ON',
       free_plan_unconfirmed: 'Bloqueado · plano Free não confirmado',
       binding_missing: 'Binding AI ausente',
