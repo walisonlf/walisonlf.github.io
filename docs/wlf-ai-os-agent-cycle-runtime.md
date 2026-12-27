@@ -46,7 +46,8 @@ A migration aditiva `0022_wlf_ai_os_agent_cycle_ledger.sql` cria `wlf_ai_agent_c
 
 ## Limites deliberados
 
-- Zero chamadas de modelo, rede, ferramentas externas ou gastos pagos.
+- Os ciclos internos agendados continuam com zero chamadas de modelo e não invocam ferramentas externas. O único caminho de inferência desta entrega é POST /api/model/diagnostic, manual, sintético e bloqueado por padrão; não executa tarefa de negócio nem usa ferramentas.
+- O adaptador Workers AI exige flags explícitas, confirmação do plano Free, kill switch OFF, binding AI e D1 íntegro. O deploy versionado mantém provedor=false, kill switch=ON e confirmação Free=false.
 - Nenhum agente aprova, delega, cria credenciais ou lê secrets.
 - Não existe consumer de Cloudflare Queue nesta entrega; o fluxo permanece D1-only, sem provisionar uma fila física que não é necessária para os ciclos cron.
 - A fila de tarefas NEURALESE existente continua sendo metadados e aprovações no D1; este executor não consome nem executa tarefas fiscais/comerciais.
@@ -60,3 +61,8 @@ A migration aditiva `0022_wlf_ai_os_agent_cycle_ledger.sql` cria `wlf_ai_agent_c
 O ledger é validado recalculando SHA-256 de cada resumo persistido; formato do hash sem correspondência com o conteúdo não é aceito. `GET /api/agents` e o painel exibem último ciclo, timestamp e estado individual. `WAITING_FOR_EVIDENCE` significa que o handler executou sua verificação e não encontrou insumo de negócio aprovado; não significa falha nem resultado comercial. `COMPLETED` representa somente a verificação interna descrita no resumo.
 
 A configuração versionada habilita o cron e os ciclos, mas o Secret Cloudflare `WLF_AI_OS_ROUTINES_KILL_SWITCH` é independente e fail-closed. Não declarar ciclo remoto ativo até existir registro válido no ledger D1.
+
+
+## Adaptador de modelo real (diagnóstico manual)
+
+O adaptador Cloudflare Workers AI implementa o contrato universal WLF-MODEL/1.0 sem duplicar o Model Router. A rota POST /api/model/diagnostic aceita somente um agentId do registro; o prompt didático é fixo e não recebe conteúdo livre. O ledger diário 0023 registra reserva de Neurons e sucesso por agente/modelo, nunca prompt ou resposta. O painel distingue cadastro estático, inferência real confirmada, capacidade de ferramentas e eventos de execução de tarefas validados no D1. O protocolo universal atual não tem function calling; portanto, ferramenta usada pelo modelo permanece não suportada/não observada.
