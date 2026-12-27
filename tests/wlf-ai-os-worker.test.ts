@@ -209,6 +209,26 @@ testCase('agent memory API requires the owner, validates bounded filters and fai
   );
   assert.equal(duplicateFilter.status, 400);
 
+  const invalidLimit = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agent-memory?limit=51'), ownerEnv(), ownerContext(),
+  );
+  assert.equal(invalidLimit.status, 400);
+
+  const zeroLimit = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agent-memory?limit=0'), ownerEnv(), ownerContext(),
+  );
+  assert.equal(zeroLimit.status, 400);
+
+  const duplicateLimit = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agent-memory?limit=1&limit=2'), ownerEnv(), ownerContext(),
+  );
+  assert.equal(duplicateLimit.status, 400);
+
+  const unknownParameter = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agent-memory?offset=1'), ownerEnv(), ownerContext(),
+  );
+  assert.equal(unknownParameter.status, 400);
+
   const unavailable = await adminWorker.fetch(
     new Request('https://admin.example.test/api/agent-memory?q=radar'), ownerEnv(), ownerContext(),
   );
