@@ -89,7 +89,7 @@ O Worker de Preview executa probe read-only do D1 efetivamente vinculado em `/ap
 
 ### Fase D — persistência e execução: escopos separados
 
-O D1 de Preview está conectado e a persistência de metadados operacionais (tarefas, medições, propostas e auditoria) é possível sob identidade owner. Cloudflare Queue física/consumer, executor de tarefas de negócio, MCP, nonce/handlers sensíveis e efeitos externos continuam desligados. Ciclos internos determinísticos dos nove agentes são permitidos separadamente pelo contrato de autorização. Aprovação de proposta não aplica mudanças; execução R2/R3 exige autorização e desenho separados.
+O binding do D1 de Preview está configurado; a persistência de metadados operacionais (tarefas, medições, propostas e auditoria) só é considerada disponível sob identidade owner quando o probe atual retorna `connected_audited` com 22/22 migrations e auditoria íntegra. Cloudflare Queue física/consumer, executor de tarefas de negócio, MCP, nonce/handlers sensíveis e efeitos externos continuam desligados. Ciclos internos determinísticos dos nove agentes são permitidos separadamente pelo contrato de autorização. Aprovação de proposta não aplica mudanças; execução R2/R3 exige autorização e desenho separados.
 
 ## 5. Critérios de conclusão desta etapa
 
@@ -116,7 +116,7 @@ A intervenção do proprietário/Muse será necessária somente se uma fase futu
 - `tests/wlf-ai-os-worker.test.ts`: contratos de autenticação, UI, APIs e ausência de D1.
 - `docs/wlf-site-integration-architecture.md`: arquitetura de separação entre site público e plano de controle privado.
 
-**Estado corrente:** Central de Operações privada; D1 exclusivo do Preview conectado/auditado por probe read-only; medições e propostas podem ser persistidas como metadados agregados com auditoria e decisão humana. Cloudflare Queue física, executores de tarefas de negócio, MCP, nonce/handlers sensíveis, execução externa e efeitos externos permanecem desativados; ciclos internos determinísticos têm autorização restrita e só contam como executados quando observados no ledger D1. O site público segue independente e não expõe o painel.
+**Estado corrente:** Central de Operações privada; D1 exclusivo do Preview com binding configurado e probe read-only que só declara conexão/auditoria após 22/22 migrations; medições e propostas podem ser persistidas como metadados agregados com auditoria e decisão humana quando o probe passa. Cloudflare Queue física, executores de tarefas de negócio, MCP, nonce/handlers sensíveis, execução externa e efeitos externos permanecem desativados; ciclos internos determinísticos têm autorização restrita e só contam como executados quando observados no ledger D1. O site público segue independente e não expõe o painel.
 
 
 ## 5. Atualização de evidências — 26/12/2026
