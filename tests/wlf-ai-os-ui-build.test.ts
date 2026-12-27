@@ -85,7 +85,7 @@ test('admin panel never implies current Worker preview deployment from Pages pub
   assert.doesNotMatch(html, /Painel publicado · execução de agentes desativada/);
   assert.doesNotMatch(html, /auditoria persistida em produção não são observadas/);
   assert.match(js, /Registro D1 conectado/);
-  assert.match(js, /Cloudflare Queue\/consumidor não está conectado/);
+  assert.match(js, /Cloudflare Queue\/consumidor não conectado/);
   assert.match(js, /EXPECTED_ADMIN_WORKER_RELEASE/);
   assert.match(js, /Snapshot versionado · última coleta/);
   assert.match(html, /TASK \[acao-permitida-no-catalogo\]/);
@@ -95,6 +95,9 @@ test('admin panel never implies current Worker preview deployment from Pages pub
   assert.match(js, /Cloudflare Queue não conectada/);
   assert.match(html, /Snapshot autenticado do Worker/);
   assert.match(html, /Atualizar diagnóstico/);
+  assert.equal((html.match(/id="health-refresh"/g) || []).length, 1);
+  assert.match(html, /id="executive-worklist"/);
+  assert.match(js, /const refreshHealth=loadHealth/);
   assert.match(html, /Metas e acompanhamento/);
   assert.match(html, /Plano de trabalho/);
   assert.match(html, /Registro de tarefas NEURALESE · D1/);
