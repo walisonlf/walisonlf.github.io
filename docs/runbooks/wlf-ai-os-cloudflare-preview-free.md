@@ -1,18 +1,28 @@
 # Runbook — ativação privada do WLF AI OS em Cloudflare Free
 
-## Estado corrente — 27/12/2026 (atualizado após PR #449)
+## Estado corrente — 27/12/2026 (atualizado após PR #451)
 
-O Worker administrativo de Preview é wlf-ai-os-admin-preview e permanece protegido por Cloudflare Access. O hostname confirmado pelo repositório é https://wlf-ai-os-admin-preview.walisonl-ferreira.workers.dev. O monitor remoto #52135692133 executou três requests sem credenciais — anônimo, identidade forjada e identidade diferente — e recebeu HTTP 302 em 3/3 casos. O relatório registra ownerSessionVerified=false: isso comprova a barreira de Access para tráfego não autenticado, mas não comprova uma sessão real do proprietário nem a resposta autenticada de /api/health, /api/operations ou /api/agent-memory.
+O Worker administrativo de Preview é wlf-ai-os-admin-preview e permanece protegido por Cloudflare Access. O hostname é https://wlf-ai-os-admin-preview.walisonl-ferreira.workers.dev. A PR #451 foi integrada no commit 76d12e63b1f9da135170092405073a82c0747c95 e ampliou o monitor para aguardar o build Cloudflare e a publicação Pages do mesmo commit, testar /api/agent-memory anonimamente e consultar D1 por SELECT somente.
 
-A PR #449 foi integrada em 27/12/2026 no commit e2e72f2fbffeb3f7aeb3db5e9403988e0149be38. Ela separa disponibilidade do snapshot, resultado da coleta, saúde nominal das fontes e atualidade/relógio; limpa valores executivos anteriores em falha de leitura; adiciona testes para coleta falhada com fontes OK, coleta parcial, indisponibilidade sem fallback, dados desatualizados e relógio inconsistente. O Worker agora publica generatedAt, runtime.radarSnapshot, diagnostics.radarCollector e versão Cloudflare. O release lógico é WLF-ADMIN-WORKER/2026.12.27.3; após o build, runtime.release.id deve ser o SHA de 40 caracteres injetado pelo ambiente Workers Builds via WORKERS_CI_COMMIT_SHA, e runtime.release.version identifica a versão lógica. O binding CF_VERSION_METADATA fornece ID e timestamp da versão. Isso descreve o comportamento do código; não substitui a leitura autenticada em execução.
+O Cloudflare Workers Builds confirmou sucesso para o commit 76d12e63b1f9da135170092405073a82c0747c95:
+- Build ID: 06a3a076-e039-45cc-b74a-79054a9e1eca.
+- Version ID: f0db5c1c-1ddf-4f32-9c13-bd7e08aff305.
+- Worker: wlf-ai-os-admin-preview.
+A publicação Pages e o smoke público pós-publicação também passaram no run #52138039520. O Radar público foi verificado às 13:33:15 (Brasília): coleta completa, 9/9 fontes, 144 itens únicos, zero itens novos; a coleta original era das 11:09:26.412, com idade de aproximadamente 2h24m no momento do smoke.
 
-O CI final da PR #449 (run #52136441267) aprovou npm run verify: 1.077 testes aprovados, zero falhas, zero cancelados e zero ignorados; npm audit encontrou zero vulnerabilidades. O D1 local, o Worker local com Access simulado, o dry-run do Worker, a configuração de preview e o build passaram. Nenhuma migration remota, secret, credencial, rota, DNS ou política Access foi alterada pela PR.
+O monitor #52138039463 confirmou 3/3 bloqueios de Access em /api/agent-memory: request anônimo, header de identidade forjado e limite inválido, todos HTTP 302. O relatório registra ownerSessionVerified=false; isso comprova Access para tráfego não autenticado, mas não prova uma sessão real do proprietário nem o payload autenticado de /api/health, /api/operations ou /api/agent-memory.
 
-O histórico anterior registrou um Workers Build bem-sucedido após a PR #442: build 099dfb8f-9d0c-439e-b4dd-78654256e9bf, versão f884a882-a61b-426e-9ebe-b8f77f068ef2. Esse é um registro da sessão anterior, não prova de que o Worker atual pós-PR #449 foi implantado ou autenticado. O build Cloudflare pós-PR #449 e a leitura autenticada do runtime ainda precisam ser confirmados no Dashboard/sessão do proprietário.
+O subteste D1 remoto não chegou a executar SQL: o log mostra CLOUDFLARE_ACCOUNT_ID presente e CLOUDFLARE_API_TOKEN vazio, proveniente do secret GitHub TMP_CF_D1_TOKEN ausente/vazio. A execução foi interrompida antes de consultar migrations, tabelas ou ledger. Não é falha de integridade do banco. Não reutilizar o secret CLOUDFLARE_API_TOKEN do workflow manual do Worker fiscal de produção; esse escopo não deve ser ampliado. Para liberar a leitura D1, é necessário adicionar um token Cloudflare dedicado, com permissão mínima para consulta D1, como secret TMP_CF_D1_TOKEN e então executar o workflow_dispatch “Monitorar site e Assistente Fiscal em produção”. A variável CLOUDFLARE_ACCOUNT_ID já está configurada.
 
-A migration 0022 elevou a expectativa do D1 de 21 para 22 migrations. O smoke autenticado 21/21 registrado antes da 0022 é histórico; o CI atual valida 22 migrations localmente, mas o estado remoto 22/22 ainda não foi confirmado por leitura autenticada. A API GET/HEAD /api/agent-memory integrada pela PR #442 é somente leitura e exige identidade de proprietário e D1; seu conteúdo ainda não foi consultado nesta sessão autenticada.
+A PR #449 foi integrada no commit e2e72f2fbffeb3f7aeb3db5e9403988e0149be38. Ela separa disponibilidade do snapshot, resultado da coleta, saúde nominal das fontes e atualidade/relógio; limpa valores executivos anteriores em falha de leitura; adiciona testes para coleta falhada com fontes OK, coleta parcial, indisponibilidade sem fallback, dados desatualizados e relógio inconsistente. O Worker publica generatedAt, runtime.radarSnapshot, diagnostics.radarCollector e versão Cloudflare. O release lógico é WLF-ADMIN-WORKER/2026.12.27.3; o deploy injeta o SHA por WORKERS_CI_COMMIT_SHA e o binding CF_VERSION_METADATA fornece ID/timestamp. O código define runtime.release.id como SHA de origem, mas esse valor ainda não foi lido por uma sessão autenticada.
 
-Não repetir provisionamento inicial nem criar outro banco. Não alterar Access, secrets, DNS ou Worker fiscal. A fila Cloudflare Queue continua intencionalmente ausente; a fila lógica usa D1. Não usar plano pago, trial ou serviço externo pago.
+O CI da PR #449 (run #52136441267) aprovou 1.077 testes, zero falhas e zero vulnerabilidades. O CI da PR #451 (run #52137464890) aprovou 1.082 testes, zero falhas e zero vulnerabilidades. Ambos validaram D1 local com 22 migrations, testes de Worker, Access simulado, dry-run e build. Nenhuma migration remota, secret, credencial, rota, DNS ou política Access foi alterada.
+
+O histórico anterior registrou um Workers Build após a PR #442: build 099dfb8f-9d0c-439e-b4dd-78654256e9bf, versão f884a882-a61b-426e-9ebe-b8f77f068ef2. É evidência histórica, não substitui a implantação atual nem a leitura autenticada.
+
+A migration 0022 elevou a expectativa do D1 de 21 para 22 migrations. O smoke 21/21 anterior é histórico; CI valida 22 migrations localmente, mas o estado remoto 22/22 e a integridade do ledger ainda não foram verificados porque o secret TMP_CF_D1_TOKEN está vazio. A API GET/HEAD /api/agent-memory da PR #442 é read-only e owner-only; o monitor confirmou a barreira Access, mas não leu seu conteúdo.
+
+Não repetir provisionamento inicial nem criar outro banco. Não alterar Access, secrets, DNS ou Worker fiscal sem a ação específica descrita acima. A fila Cloudflare Queue continua intencionalmente ausente; a fila lógica usa D1. Não usar plano pago, trial ou serviço externo pago.
 
 ## 1. O que já está pronto
 
@@ -128,14 +138,15 @@ Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do p
 ## 8. Estado atual
 
 - D1 local: **22 migrations, smoke e constraints aprovados no CI**.
-- D1 remoto: **21/21 foi confirmado pelo proprietário antes da migration 0022; 22/22 ainda aguarda leitura autenticada**.
+- D1 remoto: **não verificado após a migration 0022**; o monitor parou antes de SQL porque TMP_CF_D1_TOKEN está vazio.
 - Fila Cloudflare: **não criada** (intencional).
-- Worker administrativo Preview: **PR #449 integrada; build de origem atualizado e commit SHA preparado via WORKERS_CI_COMMIT_SHA; build Cloudflare pós-merge ainda não confirmado independentemente**.
-- Access: **3/3 bloqueios remotos aprovados** no run #52135692133 (anônimo, header forjado e identidade diferente); relatório explicitamente marca ownerSessionVerified=false.
-- Runtime autenticado: **pendente** — ainda não foi verificado runtime.release.id, runtime.radarSnapshot, diagnostics.radarCollector, generatedAt, snapshot executivo nem a API /api/agent-memory com sessão do proprietário.
-- Endpoint /api/agent-memory: **GET/HEAD read-only e owner-only no código/testes da PR #442; leitura real em runtime não confirmada nesta sessão**.
-- Fronteira R2/R3: **handlers, nonce e executor OFF**; nenhuma ativação por esta mudança.
-- Worker fiscal de produção: **intocado**.
+- Worker administrativo Preview: **build Cloudflare aprovado** para commit 76d12e63b1f9da135170092405073a82c0747c95, Build ID 06a3a076-e039-45cc-b74a-79054a9e1eca, Version ID f0db5c1c-1ddf-4f32-9c13-bd7e08aff305.
+- Access: **3/3 bloqueios remotos aprovados** no run #52138039463; ownerSessionVerified=false.
+- D1 remoto: **bloqueado antes de executar SELECT**; CLOUDFLARE_ACCOUNT_ID presente, secret TMP_CF_D1_TOKEN vazio.
+- Runtime autenticado: **pendente** — runtime.release.id, runtime.radarSnapshot, diagnostics.radarCollector, generatedAt, snapshot executivo e GET/HEAD /api/agent-memory ainda não foram lidos em sessão do proprietário.
+- Endpoint /api/agent-memory: **GET/HEAD read-only e owner-only no código/testes da PR #442; Access bloqueia anônimos; payload interno não verificado**.
+- Fronteira R2/R3: **handlers, nonce e executor OFF**.
+- Worker fiscal de produção: **intocado**; o secret CLOUDFLARE_API_TOKEN dele não foi reutilizado.
 - Admin público: **não**.
 - DNS: **nenhum registro criado ou alterado**.
 - Custos: **zero** — sem plano pago, novas dependências, serviços pagos, chamadas de modelo ou gravações remotas.
@@ -157,6 +168,7 @@ Este checklist é executado no painel Cloudflare pelo proprietário. Não copie 
 ### B. Variáveis e Secrets (nomes apenas)
 
 - [ ] Definir `WLF_PREVIEW_D1_DATABASE_ID` no escopo protegido de Workers Builds/ambiente Preview, com o ID real obtido diretamente no Cloudflare. Não colocar o valor em arquivo versionado, variável pública, argumento de linha de comando, output ou log.
+- [ ] Para o smoke remoto D1 read-only, adicionar um token Cloudflare dedicado e mínimo como GitHub Actions secret `TMP_CF_D1_TOKEN`. O log de 27/12 confirmou que `CLOUDFLARE_ACCOUNT_ID` já existe, mas `TMP_CF_D1_TOKEN` está ausente/vazio. Não reutilizar `CLOUDFLARE_API_TOKEN` do Worker fiscal de produção; não colar o token no chat.
 - [ ] Configurar `WLF_OWNER_EMAIL` como **Secret** do Worker administrativo Preview (não como variável pública). O valor deve ser o e-mail do proprietário autorizado. Não registrar seu valor em logs ou documentação.
 - [ ] Confirmar que nenhum desses valores está configurado no Worker fiscal de produção por causa desta tarefa.
 - [ ] Confirmar que os kill switches de execução, MCP, rotinas e efeitos externos continuam OFF. Não ativar cron/rotinas para concluir o deploy.
@@ -200,13 +212,13 @@ Após a publicação, entrar no painel usando a sessão normal do proprietário 
 - [ ] Confirmar que Cloudflare Queue permanece não criada/não conectada e que D1 ledger não é descrito como Queue.
 - [ ] Executar o smoke remoto sem credenciais para confirmar bloqueio anônimo/identidade forjada; depois, validar os endpoints acima somente na sessão Access autenticada do proprietário.
 
-**Estado desta checklist:** o monitor remoto #52135692133 comprova apenas o bloqueio anônimo/forjado (3/3 HTTP 302). A sessão autenticada do proprietário ainda não foi verificada; não inferir runtime ativo a partir do build do GitHub Pages ou do smoke anônimo. Após conectar Cloudflare, conferir build/version e executar os GETs protegidos listados acima.
+**Estado desta checklist:** o monitor #52138039463 comprovou 3/3 bloqueios Access em /api/agent-memory, mas D1 não foi consultado porque TMP_CF_D1_TOKEN está vazio. A sessão autenticada do proprietário também não foi verificada. Adicionar o secret D1 dedicado e executar workflow_dispatch; depois, conferir runtime.release e os GETs protegidos na sessão Access do proprietário.
 
 
 
 ## Estado remoto verificado pelo proprietário
 
-A Central administrativa permanece privada: o Worker autentica ctx.access via resolveOwnerPrincipal antes de responder qualquer rota, inclusive /api/health, /api/operations e /api/agent-memory. Não publique esses endpoints nem crie bypass de autenticação para smoke. O histórico anterior registra uma leitura do proprietário com D1 conectado/auditado e migrations 21/21 antes da 0022; essa é uma evidência histórica e não substitui o probe pós-0022. O monitor remoto #52135692133 consultou somente /api/health sem cookies em três cenários e obteve HTTP 302 nos três; ele não autenticou o proprietário e não leu o payload interno. A sessão autenticada pós-PR #449 permanece pendente. A fila Cloudflare Queue continua desativada; o modo é D1 outbox only.
+A Central administrativa permanece privada: o Worker autentica ctx.access via resolveOwnerPrincipal antes de responder qualquer rota, inclusive /api/health, /api/operations e /api/agent-memory. Não publique esses endpoints nem crie bypass de autenticação para smoke. O monitor #52138039463 consultou /api/agent-memory sem cookies em três cenários e obteve HTTP 302 nos três; ownerSessionVerified=false. O mesmo monitor tentou iniciar a auditoria D1 read-only, mas interrompeu antes de SQL porque CLOUDFLARE_API_TOKEN estava vazio (secret TMP_CF_D1_TOKEN ausente/vazio). CLOUDFLARE_ACCOUNT_ID estava presente. Não reutilizar o secret CLOUDFLARE_API_TOKEN do Worker fiscal. A sessão autenticada pós-PR #451 permanece pendente. A fila Cloudflare Queue continua desativada; o modo é D1 outbox only.
 
 
 ## Medições de metas e propostas de aprendizado no D1 (migration 0020)
@@ -242,4 +254,4 @@ As dimensões do Radar não devem ser confundidas:
 
 A indisponibilidade do snapshot não usa dados antigos como atuais. A disponibilidade do snapshot não ativa o agente, não cria tarefas e não concede permissões de publicação ou execução. A Cloudflare Queue/consumer permanece desativada.
 
-Na leitura pública de 27/12/2026 às 11:09:26 (Brasília), o JSON reportou coleta completa, 9/9 fontes respondendo, 144 itens únicos, zero novos e zero fontes com falha; a página exibiu verificação às 11:10. Esse é o estado do snapshot público, não evidência de ciclo do agente nem de sessão autenticada do Worker.
+Na leitura pública pós-publicação do run #52138039520, às 13:33:15 (Brasília), o JSON reportou coleta completa, 9/9 fontes respondendo, 144 itens únicos, zero novos e zero fontes com falha. O snapshot coletado às 11:09:26.412 tinha idade aproximada de 2h24m no smoke. Esse é o estado do snapshot público, não evidência de ciclo do agente nem de sessão autenticada do Worker.
