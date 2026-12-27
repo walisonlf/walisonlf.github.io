@@ -71,6 +71,7 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
 
   for (const caso of CASOS_POSITIVOS) {
     const resultado = buscarNaBase(caso.pergunta, base, { limite: 3 });
+    console.log('[WLF case]', JSON.stringify({ pergunta: caso.pergunta, encontrou: resultado.encontrou, entradas: resultado.entradas.map((entrada) => ({ id: entrada.id, origem: entrada.origemRecuperacao, correspondencias: entrada.correspondencias, relacoes: entrada.relacoes })), fontes: resultado.fontes }));
     const rank = resultado.entradas.findIndex((entrada) =>
       (caso.idsRelevantes as readonly string[]).includes(entrada.id),
     );
@@ -140,6 +141,7 @@ test('avaliação real: recusa perguntas sem cobertura fiscal verificável', () 
 
   for (const pergunta of CASOS_RECUSA) {
     const resultado = buscarNaBase(pergunta, base);
+    console.log('[WLF refusal case]', JSON.stringify({ pergunta, encontrou: resultado.encontrou, entradas: resultado.entradas.map((entrada) => ({ id: entrada.id, titulo: entrada.titulo, correspondencias: entrada.correspondencias, origem: entrada.origemRecuperacao })), fontes: resultado.fontes }));
     assert.equal(resultado.encontrou, false, 'falso positivo em pergunta fora da base: ' + pergunta);
     assert.equal(resultado.entradas.length, 0);
     assert.equal(resultado.fontes.length, 0);
