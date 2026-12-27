@@ -116,15 +116,14 @@
           <form class="neuralese-form" id="neuralese-form">
             <label for="neuralese-source">Instrução NEURALESE/1</label>
             <textarea id="neuralese-source" name="source" rows="11" maxlength="16384" spellcheck="false" required disabled placeholder="NEURALESE/1
-TASK publish_content
-IDEMPOTENCY wlf:chave-unica-0001
-PAYLOAD wlf://marketing/drafts/referencia
-RISK R2
-PRIORITY P2
-EVIDENCE url https://fonte-real.example/artigo AT 2026-12-25T12:00:00.000Z
+TASK [acao-permitida-no-catalogo]
+IDEMPOTENCY [chave-unica]
+PAYLOAD wlf://[referencia-sintetica]
+RISK [R0|R1|R2|R3]
+PRIORITY [P1|P2|P3]
 END"></textarea>
             <div class="task-form-actions">
-              <button type="submit" class="primary-action" id="neuralese-submit" disabled>Validar e enviar para a fila</button>
+              <button type="submit" class="primary-action" id="neuralese-submit" disabled>Validar e registrar no D1</button>
               <button type="button" class="secondary-action" id="task-refresh">Atualizar tarefas</button>
             </div>
             <p class="form-feedback" id="neuralese-feedback" role="status" aria-live="polite">O envio será habilitado após a conexão e validação do histórico D1.</p>
