@@ -52,20 +52,21 @@ jobs:
             checks="$(gh api "/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}/check-runs")"
             worker_state="$(jq -r '(.check_runs | map(select(.name == "Workers Builds: wlf-ai-os-admin-preview"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
             pages_state="$(jq -r '(.check_runs | map(select(.name == "Publicar no Pages"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
-            if [[ "$worker_state" == "completed:success" && "$pages_state" == "completed:success" ]]; then
-              echo "Build do Worker administrativo e deploy do GitHub Pages aprovados para ${TARGET_SHA}."
+            pages_smoke_state="$(jq -r '(.check_runs | map(select(.name == "Smoke público pós-publicação"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
+            if [[ "$worker_state" == "completed:success" && "$pages_state" == "completed:success" && "$pages_smoke_state" == "completed:success" ]]; then
+              echo "Build do Worker administrativo, deploy e smoke do GitHub Pages aprovados para ${TARGET_SHA}."
               exit 0
             fi
-            for state in "$worker_state" "$pages_state"; do
+            for state in "$worker_state" "$pages_state" "$pages_smoke_state"; do
               if [[ "$state" == completed:* && "$state" != "completed:success" ]]; then
                 echo "Uma publicação/validação obrigatória terminou sem sucesso: ${state}."
                 exit 1
               fi
             done
-            echo "Aguardando Worker (${worker_state}) e deploy Pages (${pages_state}), tentativa ${attempt}/40."
+            echo "Aguardando Worker (${worker_state}), deploy Pages (${pages_state}) e smoke Pages (${pages_smoke_state}), tentativa ${attempt}/40."
             sleep 15
           done
-          echo "Timeout aguardando Worker administrativo e deploy do GitHub Pages para o commit ${TARGET_SHA}."
+          echo "Timeout aguardando Worker administrativo, deploy e smoke do GitHub Pages para o commit ${TARGET_SHA}."
           exit 1
 
       - name: Testar site e Assistente Fiscal em produção
