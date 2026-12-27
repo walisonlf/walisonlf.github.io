@@ -40,6 +40,18 @@ test('operational workplan is non-empty, stable and idempotent without pretendin
   assert.equal(first.tasks.find((task) => task.id === 'ops.agent-governance.monthly')?.approvalRequired, false);
 });
 
+test('Radar freshness is measured when the public response arrives, not when the request starts', async () => {
+  const snapshot = await fetchRadarSnapshot({
+    fetchImpl: async () => {
+      const collectedAt = new Date(Date.now() + 100).toISOString();
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      return Response.json({ ...RADAR_STATUS, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
+    },
+  });
+  assert.equal(snapshot.collectionFreshness, 'fresh');
+  assert.ok(snapshot.collectionAgeMs >= 0);
+});
+
 test('Radar snapshot distinguishes latest attempt, complete collection, per-source failures and next schedule', () => {
   const now = new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 60_000);
   const retrievedAt = new Date(now.getTime() + 1_000).toISOString();

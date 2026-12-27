@@ -74,18 +74,22 @@ export function buildRadarSnapshot(status, {
  * Reads the current public site's generated status document on every request.
  * No bundled JSON fallback is allowed: an origin failure stays visibly unavailable.
  */
-export async function fetchRadarSnapshot({ now = new Date(), fetchImpl = fetch, siteUrl = PUBLIC_SITE_URL } = {}) {
+/** @param {{ now?: Date, fetchImpl?: typeof fetch, siteUrl?: string }} options */
+export async function fetchRadarSnapshot({ now, fetchImpl = fetch, siteUrl = PUBLIC_SITE_URL } = {}) {
+  const requestStartedAt = now ?? new Date();
   const sourceUrl = new URL('/radar-status.json', siteUrl).toString();
   const requestUrl = new URL(sourceUrl);
-  requestUrl.searchParams.set('_wlf_refresh', String(now.getTime()));
+  requestUrl.searchParams.set('_wlf_refresh', String(requestStartedAt.getTime()));
   try {
     const response = await fetchImpl(requestUrl.toString(), {
       method: 'GET', headers: { accept: 'application/json' }, cache: 'no-store', redirect: 'follow',
     });
-    if (!response?.ok) return unavailableSnapshot({ now, sourceUrl, reason: 'public_site_status_http_error' });
+    const observedAt = now ?? new Date();
+    if (!response?.ok) return unavailableSnapshot({ now: observedAt, sourceUrl, reason: 'public_site_status_http_error' });
     const status = await response.json();
-    return buildRadarSnapshot(status, { now, retrievedAt: new Date().toISOString(), sourceUrl });
+    return buildRadarSnapshot(status, { now: observedAt, retrievedAt: observedAt.toISOString(), sourceUrl });
   } catch {
-    return unavailableSnapshot({ now, sourceUrl });
+    const observedAt = now ?? new Date();
+    return unavailableSnapshot({ now: observedAt, sourceUrl });
   }
 }

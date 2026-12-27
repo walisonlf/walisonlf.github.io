@@ -80,3 +80,32 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5.0.1
+
+  smoke-publico:
+    name: Smoke público pós-publicação
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+
+      - name: Testar site e Assistente publicados
+        env:
+          ASSISTANT_ENDPOINT: https://wlf-assistente-fiscal.walisonl-ferreira.workers.dev
+          ASSISTANT_PAGE: https://wlfsolucoesfiscais.online/ferramentas/assistente-fiscal
+          CHECK_PUBLIC_SITE: 'true'
+        run: node tests/worker-privacy-smoke.mjs
+
+      - name: Validar Radar Tributário publicado, fontes e timestamp recente
+        run: node tests/radar-public-smoke.mjs
+
+      - name: Validar consulta real da API CNAE do IBGE
+        run: node tests/ibge-cnae-live-smoke.mjs
