@@ -126,6 +126,8 @@ async function loadHealth() {
       'health-worker',
       health.worker.state === 'responding_for_this_request'
         ? 'Respondendo nesta consulta' + (releaseId ? ' · build ' + releaseId : ' · build não informado')
+          + ' · commit ' + (runtime?.release?.commit || 'não informado')
+          + ' · versão Cloudflare ' + (runtime?.release?.versionId || 'não informada')
         : 'Não observado',
       health.worker.state === 'responding_for_this_request' ? (releaseMatches ? 'safe' : 'warning') : 'unknown',
     );
