@@ -9,7 +9,7 @@ test('goals endpoint is private, read-only and source-backed', async () => {
   const denied = await worker.fetch(new Request('https://admin.example.test/api/goals'), env, {});
   assert.equal(denied.status, 401);
   const response = await worker.fetch(new Request('https://admin.example.test/api/goals'), env, owner);
-  const body = await response.json();
+  const body = await response.json() as { protocol: string; total: number; sourceBacked: boolean; executionStarted: boolean; goals: Array<{ source: string; evidence: string; nextAction: string }> };
   assert.equal(response.status, 200);
   assert.equal(body.protocol, 'WLF-GOALS/1');
   assert.equal(body.total, 8);
