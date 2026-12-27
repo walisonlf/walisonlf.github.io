@@ -318,21 +318,24 @@ testCase('private dashboard transfers only explicitly assumed recurring MRR into
 });
 
 
-testCase('executive snapshot consolidates only fresh local module outputs without persistence or actions', async () => {
+testCase('executive snapshot reads authenticated operations APIs and versioned tasks without external actions', async () => {
   const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
   const html = ADMIN_UI['/'].body;
   const js = ADMIN_UI['/app.js'].body;
   assert.match(html, /executive-panel/);
   assert.match(html, /executive-refresh/);
   assert.match(html, /executive-attention-list/);
+  assert.match(html, /executive-worklist/);
   assert.match(html, /exec-operating-value/);
   assert.match(html, /exec-growth-value/);
   assert.match(html, /exec-funnel-value/);
   assert.match(html, /exec-mrr-value/);
   assert.match(html, /exec-sales-value/);
   assert.match(js, /function setupExecutiveSnapshot/);
-  assert.match(js, /Há premissas alteradas/);
-  assert.match(js, /Consolidação concluída/);
+  assert.match(js, /fetch\('\/api\/operations'/);
+  assert.match(js, /WLF-EXECUTIVE-OPERATIONS\/1/);
+  assert.match(js, /Tarefas versionadas/);
+  assert.match(js, /não medidos/);
   assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
 });
 
@@ -381,7 +384,7 @@ testCase('private dashboard distinguishes disabled integrations from warnings an
   assert.match(js, /known \? 'neutral' : 'unknown'/);
   assert.match(js, /governance\.executionState === 'not_observed'/);
   assert.match(js, /health\.externalActions\.state === 'disabled' \? 'safe' : 'warning'/);
-  assert.doesNotMatch(js, /agents\.executing/);
+  assert.match(js, /agents\.executingObserved/);
   assert.match(js, /agents\.length === 0/);
 });
 
