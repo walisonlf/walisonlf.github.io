@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { montarBaseAssistente } from '../src/lib/assistente-base.ts';
 import {
@@ -32,6 +33,17 @@ function documento(
   };
 }
 
+test('GraphRAG-Lite: página do Assistente alimenta o índice com a coleção real do Radar', () => {
+  const pagina = readFileSync(
+    new URL('../src/pages/ferramentas/assistente-fiscal.astro', import.meta.url),
+    'utf8',
+  );
+  assert.match(pagina, /getCollection\('noticias'\)/);
+  assert.match(pagina, /montarBaseAssistente\(\s*\{\s*noticias:\s*noticias\.map/);
+  assert.match(pagina, /publicadoEm:\s*noticia\.data\.publicadoEm/);
+  assert.match(pagina, /url:\s*noticia\.data\.url/);
+});
+
 test('GraphRAG-Lite: projeta a base WLF versionada real sem dados de demonstração', () => {
   const baseReal = montarBaseAssistente();
   const grafo = construirGrafoConhecimento(baseReal);
@@ -62,7 +74,11 @@ test('GraphRAG-Lite: recupera documento relacionado por termo fiscal explicitame
   ];
 
   const resultado = buscarNaBase('Ato 2027', base, { limite: 3 });
+  const somenteDireto = buscarNaBase('Ato 2027', base, { limite: 1 });
 
+  assert.equal(somenteDireto.entradas.length, 1);
+  assert.equal(somenteDireto.entradas[0]?.id, 'ato-2027');
+  assert.equal(somenteDireto.entradas[0]?.origemRecuperacao, 'lexical');
   assert.equal(resultado.encontrou, true);
   assert.equal(resultado.entradas[0]?.id, 'ato-2027');
   const relacionada = resultado.entradas.find((entrada) => entrada.id === 'orientacao-cadastro');
