@@ -53,7 +53,7 @@ test('preview runbook preserves owner-confirmed Access and blocks routine activa
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
   assert.match(runbook, /Access somente para sua identidade inclusive previews/);
   assert.match(runbook, /Não recriar D1, não alterar Access sem necessidade/);
-  assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);
+  assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);\n  assert.match(runbook, /habilitar somente este piloto sintético R0/);\n  assert.match(runbook, /não habilita o executor sintético R0\/R1/);
   assert.match(runbook, /Não configure `false`/i);
   assert.match(runbook, /WLF_OWNER_EMAIL/);
   assert.match(runbook, /WLF_PREVIEW_D1_DATABASE_ID/);
