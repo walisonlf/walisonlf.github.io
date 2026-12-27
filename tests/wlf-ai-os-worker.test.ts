@@ -980,8 +980,11 @@ testCase('partial collection exposes the responding and failed sources by name',
   assert.equal(body.runtime.radarSnapshot.status, 'partial');
   assert.equal(body.diagnostics.radarCollector.snapshotAvailable, true);
   assert.equal(body.diagnostics.radarCollector.state, 'collection_partial');
-  assert.deepEqual(body.diagnostics.radarCollector.failedSourceIds, [sources[0].id]);
-  assert.equal(body.runtime.radarSnapshot.sources.find((source) => source.ok === false).name, sources[0].nome);
+  const failedSource = sources.find((source) => source.ok === false);
+  assert.ok(failedSource);
+  assert.deepEqual(body.diagnostics.radarCollector.failedSourceIds, [failedSource.id]);
+  const returnedFailedSource = body.runtime.radarSnapshot.sources.find((source: { ok: boolean; name: string }) => source.ok === false);
+  assert.equal(returnedFailedSource?.name, failedSource.nome);
 });
 
 testCase('stale Radar data remains an available snapshot but is explicitly stale', async () => {
