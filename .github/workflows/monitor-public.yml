@@ -138,9 +138,9 @@ jobs:
           esac
 
       - name: Validar Radar Tributário publicado, fontes e timestamp recente
-        if: github.event_name != 'push' && github.event_name != 'workflow_run'
+        if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
         run: node tests/radar-public-smoke.mjs
 
       - name: Validar consulta real da API CNAE do IBGE
-        if: github.event_name != 'push' && github.event_name != 'workflow_run'
+        if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
         run: node tests/ibge-cnae-live-smoke.mjs
