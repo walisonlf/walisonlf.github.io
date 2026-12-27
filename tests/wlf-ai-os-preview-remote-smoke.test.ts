@@ -6,7 +6,7 @@ import {
   isCloudflareAccessLogin,
   runPreviewRemoteSmoke,
 } from '../scripts/wlf-ai-os/preview-remote-smoke.mjs';
-import { parseWranglerRows } from '../scripts/wlf-ai-os/preview-d1-readonly-smoke.mjs';
+import { parseWranglerRows, resolveDatabaseId } from '../scripts/wlf-ai-os/preview-d1-readonly-smoke.mjs';
 
 test('preview remote smoke accepts only the exact HTTPS worker origin', () => {
   assert.equal(
@@ -77,4 +77,16 @@ test('Wrangler JSON parser extracts only structured query rows and rejects inval
   assert.deepEqual(parseWranglerRows(JSON.stringify({ success: true, results: [] })), []);
   assert.throws(() => parseWranglerRows('not-json'), /remote_d1_json_invalid/);
   assert.throws(() => parseWranglerRows(JSON.stringify({ success: false, results: [] })), /remote_d1_query_unsuccessful/);
+});
+
+
+test('D1 API failures report only HTTP status and numeric error codes', async () => {
+  const failure = await assert.rejects(
+    () => resolveDatabaseId('account-id', 'never-print-this-token', async () => new Response(
+      JSON.stringify({ success: false, errors: [{ code: 10000, message: 'private API diagnostic' }] }),
+      { status: 403, headers: { 'content-type': 'application/json' } },
+    )),
+    /remote_d1_database_lookup_failed_http_403_codes_10000/,
+  );
+  assert.doesNotMatch(String(failure), /never-print-this-token|private API diagnostic/);
 });
