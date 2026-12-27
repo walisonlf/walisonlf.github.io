@@ -93,18 +93,20 @@ O módulo `wlf-ai-os/agent-diagnostics.mjs` confere o catálogo estático dos no
 O endpoint autenticado `GET /api/agents` apresenta o diagnóstico estático de governança separado de `runtimeExecution` e `cycleLedger`. O diagnóstico puro `inspectAgentGovernance()` continua declarando `executionState: not_observed` porque valida somente definições e regras estáticas; o estado efetivo dos ciclos vem do ledger D1 validado por hash. `GET /api/health` agrega `agentCycleLedger`, `routineLedger`, configuração efetiva e probe `connected_audited`; não inicia ciclos nem escreve. O painel usa `textContent` e estados desconhecidos em caso de falha.
 
 
-## Snapshot unificado WLF-HEALTH
+## Snapshot unificado WLF-HEALTH/1.1 — estado corrente
 
-O módulo `wlf-ai-os/system-health.mjs` compõe um snapshot versionado `WLF-HEALTH/1.1` para o endpoint autenticado `GET /api/health`. O resultado é somente leitura e diferencia explicitamente:
+O endpoint autenticado `GET /api/health` produz um snapshot somente leitura e diferencia a resposta da requisição atual, o probe do binding D1 de Preview, a integridade da auditoria, a observação dos ciclos internos, a configuração das rotinas e o snapshot do Radar.
 
-- `responding_for_this_request`: a requisição administrativa autenticada atual chegou ao Worker e recebeu resposta; não mede uptime.
-- `declared_configuration`: fila, D1, Radar, modelo e ações externas são descrições da configuração compilada, não probes de disponibilidade.
-- `not_observed`: execução real dos agentes e auditoria persistida em produção não são observadas nesta etapa. O smoke D1 local não é apresentado como auditoria remota.
+- **Requisição respondida:** comprova somente que esta consulta autenticada chegou ao Worker; não mede uptime.
+- **D1 de Preview:** só pode ser descrito como `connected_audited` quando o binding efetivo, as 22 migrations, o schema obrigatório e a cadeia WLF-AUDIT passam no probe atual.
+- **Ciclos dos agentes:** `internal_cycles_observed` exige registros válidos no ledger D1, com hash SHA-256 recalculado. Catálogo, configuração, CI e smoke local não comprovam execução remota.
+- **Rotinas:** a configuração efetiva e o ledger são dimensões separadas; cron configurado não prova que um ciclo ocorreu.
+- **Radar:** snapshot do coletor, ciclo do agente e demonstração sintética são dimensões distintas.
+- **Fila:** a task store/outbox lógica em D1 não é a Cloudflare Queue física, que permanece desconectada.
 
-O estado geral permanece `partial` quando o contrato está consistente, pois dependências e processos não são monitorados. Torna-se `degraded` diante de declarações desconhecidas, falha de observação ou governança inválida. Não existe estado `healthy` neste contrato. O snapshot não consulta serviços externos, não usa D1 remoto e não inicia execução.
+O probe é pontual, autenticado e read-only. Falha, ausência de binding, migrations incompletas ou integridade inválida não podem ser apresentados como conexão auditada. Este contrato não fornece monitoramento contínuo, uptime, telemetria externa nem autorização para tarefas comerciais ou efeitos externos.
 
-O painel privado exibe cada dimensão separadamente; falha de consulta, versão desconhecida ou schema inválido resulta em indicadores não verificados. O estado da governança refere-se apenas ao catálogo e às políticas estáticas.
-
+A confirmação remota pós-migration 0022, o ledger atual de ciclos e a configuração efetiva do kill switch dependem de leitura autenticada do proprietário no Preview. A CI e a publicação do site não substituem essa verificação.
 
 ## Estado corrente dos ciclos internos — 27/12/2026
 
