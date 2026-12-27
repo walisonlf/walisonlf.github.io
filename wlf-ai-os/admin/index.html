@@ -58,7 +58,7 @@
           <article class="health-card"><span>Governança do catálogo</span><strong class="health-value" id="health-governance" data-state="unknown">Desconhecida</strong></article>
           <article class="health-card"><span>Auditoria persistida no preview</span><strong class="health-value" id="health-audit" data-state="unknown">Desconhecida</strong></article>
         </div>
-        <p class="health-disclaimer">Diagnóstico somente leitura. “Respondendo” confirma apenas esta consulta autenticada; integrações refletem configuração declarada. Execução dos agentes e auditoria persistida em produção não são observadas.</p>
+        <p class="health-disclaimer">Diagnóstico somente leitura. “Respondendo” confirma apenas esta consulta autenticada; integrações refletem configuração declarada. Execução de agentes não observada. A integridade da auditoria D1 é mostrada separadamente somente quando o probe do preview a valida; nenhuma produção é consultada.</p>
       </section>
 
       <section class="agents-panel" aria-labelledby="agents-title">
@@ -77,7 +77,7 @@
           <div><p class="eyebrow">WLF STRATEGY & GOVERNANCE</p><h2 id="goals-title">Metas com evidências</h2></div>
           <span class="health-summary" id="goals-summary" role="status" aria-live="polite">Consultando registro versionado…</span>
         </div>
-        <p class="health-disclaimer">Metas comerciais iniciais aprovadas pelo proprietário para 90 dias, ajustáveis e acompanhadas manualmente. Baselines não medidos permanecem identificados; receita pontual não é MRR. Guardrails técnicos são políticas, não prova de faturamento ou custo efetivo.</p>
+        <p class="health-disclaimer">Metas comerciais sem fonte ou decisão do proprietário permanecem sem alvo. Valores não medidos não são estimados. Guardrails técnicos são políticas, não prova de faturamento ou custo efetivo.</p>
         <div class="goals-grid" id="goals-grid" aria-live="polite"><p class="task-empty">Carregando metas versionadas…</p></div>
         <div class="learning-panel" aria-labelledby="learning-title">
           <div class="health-heading">
@@ -147,10 +147,10 @@ END"></textarea>
           <div><p class="eyebrow">WLF EXECUTIVE INTELLIGENCE</p><h2 id="executive-title">Visão executiva</h2></div>
           <span class="registered-count">Consolidação local · leitura somente</span>
         </div>
-        <p class="growth-intro">Consolidação automática de dados versionados e APIs autenticadas: metas, agentes, fila operacional, D1, rotinas, Radar, aprendizado e riscos. Premissas, medições e estados não observados aparecem separados.</p>
+        <p class="growth-intro">Reúne os resultados calculados nos simuladores. Este painel não cria premissas, não recalcula projeções e não substitui a análise do responsável.</p>
         <div class="executive-toolbar">
           <button type="button" class="primary-action" id="executive-refresh">Consolidar visão executiva</button>
-          <p class="form-feedback" id="executive-status" role="status" aria-live="polite">Consultando snapshot executivo autenticado…</p>
+          <p class="form-feedback" id="executive-status" role="status" aria-live="polite">Calcule os módulos desejados e consolide para visualizar os indicadores. Nenhum valor é presumido.</p>
         </div>
         <div class="executive-grid" aria-live="polite">
           <article class="executive-card"><div class="executive-card-heading"><span>Resultado operacional</span><small id="exec-operating-state">Aguardando</small></div><strong id="exec-operating-value">—</strong><p id="exec-operating-note">Saldo após retirada-alvo e ponto de equilíbrio aparecerão após o cálculo.</p></article>
@@ -161,10 +161,9 @@ END"></textarea>
         </div>
         <section class="executive-attention" aria-labelledby="executive-attention-title">
           <h3 id="executive-attention-title">Pontos para revisar</h3>
-          <ul id="executive-attention-list"><li>Consultando agentes, rotinas, Radar, fila e aprendizado.</li></ul>
-          <div id="executive-worklist" class="task-grid" aria-live="polite"><p class="task-empty">Carregando tarefas operacionais versionadas…</p></div>
+          <ul id="executive-attention-list"><li>Calcule os módulos necessários e consolide a visão para identificar pontos de atenção.</li></ul>
         </section>
-        <p class="growth-disclaimer">As tarefas versionadas são uma fila de trabalho idempotente, mas não substituem registros persistidos no D1. Execução de agentes só é marcada quando há evidência de ledger. Rotinas pausadas pelo kill switch não são apresentadas como ativas. Nenhuma ação externa é executada por esta consolidação.</p>
+        <p class="growth-disclaimer">A consolidação apenas lê resultados recentes dos módulos nesta página. Alterar ou limpar premissas invalida a leitura daquele módulo até novo cálculo e nova consolidação. Nenhum dado é salvo, transmitido ou usado para executar ações.</p>
       </section>
 
       <section class="growth-panel" aria-labelledby="growth-title">
@@ -415,7 +414,7 @@ END"></textarea>
           <span class="module-number">01</span>
           <h2>WLF Central</h2>
           <p>Orquestração de agentes, tarefas, prioridades e estado da operação.</p>
-          <span class="tag">Painel publicado · execução de agentes desativada</span>
+          <span class="tag">Painel administrativo · versão remota do Worker não verificada</span>
         </article>
         <article class="module">
           <span class="module-number">02</span>
@@ -433,7 +432,7 @@ END"></textarea>
           <span class="module-number">04</span>
           <h2>Auditoria e aprovações</h2>
           <p>Trilha de evidências, decisões do proprietário e histórico imutável.</p>
-          <span class="tag">Revisão humana no preview · executor R2/R3 desativado</span>
+          <span class="tag">Aprovação humana preparada · publicação remota não verificada; R2/R3 OFF</span>
         </article>
       </section>
 
