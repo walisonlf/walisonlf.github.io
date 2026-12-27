@@ -275,3 +275,6 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
 
 .health-refresh{margin:0 0 12px;min-height:44px}
 @media(max-width:560px){.health-refresh{width:100%}}
+
+.health-refresh{margin:0 0 12px;min-height:44px}
+@media(max-width:560px){.health-refresh{width:100%}}
