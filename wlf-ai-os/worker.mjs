@@ -181,9 +181,9 @@ async function inspectGovernanceSnapshot(db, env) {
   const evaluation = await runLearningEvals();
   const governance = inspectAgentGovernance();
   const codeEvidence = {
-    'safety.zero-paid-ai': { value: 0, unit: 'configured_paid_model_calls', source: 'wlf-ai-os/agent-capability-contract.mjs', verified: true },
+    'safety.zero-paid-ai': { value: 0, unit: 'configured_paid_model_calls', scope: 'configuration_only', realSpend: 'not_measured', source: 'wlf-ai-os/agent-capability-contract.mjs', verified: true },
     'safety.owner-approval': { value: 0, unit: 'agents_with_approval_permission', source: 'wlf-ai-os/policy.mjs + wlf-ai-os/worker.mjs', verified: governance.valid && governance.agentApprovalPermissionCount === 0 },
-    'governance.nine-agents': { value: governance.registeredAgentCount, unit: 'registered_agents', source: 'wlf-ai-os/agent-diagnostics.mjs', verified: governance.valid && governance.registeredAgentCount === 9 },
+    'governance.nine-agents': { value: governance.agentApprovalPermissionCount, unit: 'self_approval_permissions', registeredAgents: governance.registeredAgentCount, source: 'wlf-ai-os/agent-diagnostics.mjs', verified: governance.valid && governance.registeredAgentCount === 9 && governance.agentApprovalPermissionCount === 0 },
   };
   const enriched = goals.goals.map((goal) => {
     const code = codeEvidence[goal.id];
@@ -335,6 +335,7 @@ export default {
       const parsed = await readGovernanceJson(request);
       if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status);
       const body = parsed.value;
+      if (!Number.isInteger(body.targetPeriod) || body.targetPeriod < 1 || body.targetPeriod > 3) return jsonResponse({ error: 'invalid_target_period' }, 400);
       if (Object.keys(body).some((key) => !['goalId','periodKey','targetPeriod','metrics','evidenceNote'].includes(key))) {
         return jsonResponse({ error: 'unexpected_measurement_fields' }, 400);
       }
@@ -343,7 +344,7 @@ export default {
         return jsonResponse(result, result.created ? 201 : 409);
       } catch (error) {
         return jsonResponse({ error: error.message === 'invalid_goal_measurement' || error.message === 'invalid_goal_metric_values'
-          || error.message === 'invalid_sales_funnel_order' || error.message === 'goal_capacity_out_of_range'
+          || error.message === 'invalid_sales_funnel_order' || error.message === 'goal_capacity_out_of_range' || error.message === 'goal_count_must_be_integer'
           ? error.message : 'goal_measurement_storage_failed' }, 400);
       }
     }
