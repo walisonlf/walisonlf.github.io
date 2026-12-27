@@ -201,24 +201,6 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
 @media(max-width:560px){.tasks-panel{padding:16px}.task-list-area{padding:12px}.task-form-actions{flex-direction:column}.task-form-actions button{width:100%}.task-list-area .section-heading{align-items:flex-start;flex-direction:column}}
 
 
-.demo-panel{margin:24px 0;padding:22px;border:1px solid #6a5935;border-radius:17px;background:linear-gradient(145deg,#17263a,#0b1c31)}
-.demo-badge{padding:7px 10px;border:1px solid #7a6435;border-radius:999px;color:#f0d99f;font-size:9px;font-weight:850;letter-spacing:.08em}
-.demo-intro{max-width:850px;color:#b8c7d9;font-size:12px;line-height:1.7}
-.demo-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0}
-#demo-status{color:#aebed1;font-size:11px;line-height:1.5}
-#demo-status[data-state="success"]{color:#9bdfc1}
-#demo-status[data-state="warning"]{color:#f0d99f}
-.demo-output{display:grid;gap:10px}
-.demo-result{padding:15px;border:1px solid #376b5a;border-radius:11px;background:#081b2b}
-.demo-result h3{margin:0 0 10px;color:#9bdfc1;font-size:14px}
-.demo-result p{margin:6px 0;color:#d6e1ef;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
-.demo-result code{color:#f0d99f;overflow-wrap:anywhere}
-.demo-flags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.demo-flag{padding:9px;border:1px solid #2e4561;border-radius:8px;color:#aebed1;font-size:10px;line-height:1.5}
-.demo-flag strong{display:block;color:#9bdfc1;font-size:11px}
-@media(max-width:560px){.demo-panel{padding:16px}.demo-flags{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-
 /* Keyboard and reduced-motion accessibility for the private operations console. */
 :where(a,button,input,select,textarea,[tabindex]):focus-visible {
   outline: 3px solid #f0d99f;
@@ -247,11 +229,7 @@ footer { padding-top: 24px; color: #788da9; font-size: 11px; text-align: center;
     scroll-behavior: auto !important;
   }
 }
-@media (max-width: 560px) {
-  .demo-controls { align-items: stretch; flex-direction: column; }
-  #demo-run { width: 100%; min-height: 48px; }
-  #demo-status { display: block; }
-}
+
 
 
 /* Evidence-backed goals and owner-governed learning; single column on narrow screens. */

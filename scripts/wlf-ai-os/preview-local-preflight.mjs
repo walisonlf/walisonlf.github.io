@@ -17,7 +17,7 @@ const EXPECTED_MIGRATIONS = Object.freeze([
   '0019_wlf_ai_os_internal_routine_ledger.sql','0020_wlf_ai_os_owner_goals_learning.sql','0021_wlf_ai_os_goal_evidence_source_enum.sql','0022_wlf_ai_os_agent_cycle_ledger.sql',
 ]);
 const OFF_FLAGS = Object.freeze([
-  'WLF_SYNTHETIC_DEMO_ENABLED','WLF_AI_OS_MCP_ENABLED','WLF_AI_OS_MCP_SUBMIT_ENABLED',
+  'WLF_AI_OS_MCP_ENABLED','WLF_AI_OS_MCP_SUBMIT_ENABLED',
   'WLF_AI_OS_APPROVAL_NONCE_ISSUE_ENABLED','WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED',
   'WLF_AI_OS_SENSITIVE_HANDLERS_ENABLED','WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED','WLF_AI_OS_ROUTINES_ENABLED',
 ]);
@@ -61,8 +61,10 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
     && context.template.includes('SUBSTITUIR_PELO_DATABASE_ID')
     && !/database_id\s*=\s*"[0-9a-f-]{36}"/i.test(context.template),
   'Template versionado contém somente placeholder, sem Database ID.');
+  add('no_synthetic_demo_flag', !/^WLF_SYNTHETIC_DEMO_ENABLED\\s*=/m.test(source),
+    'Nenhuma flag de demonstração sintética está configurada.');
   add('all_kill_switches_off', OFF_FLAGS.every((flag) => tomlValue(source, flag) === 'false'),
-    'Demo, MCP, nonce, handlers sensíveis, executor e rotinas desligados.');
+    'MCP, nonce, handlers sensíveis, executor e rotinas desligados.');
   add('no_queue_binding', !/^\s*\[\[queues\.(?:producers|consumers)\]\]/m.test(source), 'Nenhuma Cloudflare Queue criada ou vinculada.');
   add('no_other_remote_bindings', !/^\s*\[(?:\[(?:r2_buckets|kv_namespaces|services|durable_objects\.bindings)\])\]|^\s*\[ai\]/m.test(source),
     'Nenhum binding remoto adicional além do D1 preview.');

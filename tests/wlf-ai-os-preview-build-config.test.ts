@@ -19,15 +19,17 @@ test('build-time config adds exactly the existing preview D1 binding without cha
   assert.ok(ignoreRule, 'generated preview config must match the Wrangler local-file ignore rule');
 });
 
-test('only the stateless synthetic Radar R0 demo may be enabled in preview builds', () => {
+test('synthetic Radar demo stays retired and its flag cannot be reintroduced in preview builds', () => {
   const generated = buildPreviewConfig(base, id);
-  assert.match(generated, /WLF_SYNTHETIC_DEMO_ENABLED = "true"/);
+  assert.doesNotMatch(generated, /WLF_SYNTHETIC_DEMO_ENABLED\s*=/);
   assert.match(generated, /WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "false"/);
   assert.doesNotMatch(generated, /WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/);
-  assert.throws(() => buildPreviewConfig(
-    base.replace('WLF_SYNTHETIC_DEMO_ENABLED = "true"', 'WLF_SYNTHETIC_DEMO_ENABLED = "false"'),
-    id,
-  ), /Piloto sintético R0/);
+  for (const enabled of ['true', 'false']) {
+    assert.throws(() => buildPreviewConfig(
+      base + '\nWLF_SYNTHETIC_DEMO_ENABLED = "' + enabled + '"\n',
+      id,
+    ), /demonstração sintética foi retirada/);
+  }
   assert.throws(() => buildPreviewConfig(
     base.replace('WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "false"', 'WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "true"'),
     id,
@@ -48,6 +50,6 @@ test('production routes, wrong worker identity, enabled flags and preexisting D1
     base + '\n[[d1_databases]]\nbinding = "OTHER"\n',
   ];
   for (const invalid of invalidConfigs) {
-    assert.throws(() => buildPreviewConfig(invalid, id), /TOML base|Kill switch/);
+    assert.throws(() => buildPreviewConfig(invalid, id), /TOML base|Kill switch|demonstração sintética/);
   }
 });

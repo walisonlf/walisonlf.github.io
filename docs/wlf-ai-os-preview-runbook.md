@@ -34,20 +34,13 @@ O runtime:
 A CI executa testes, simulação local de Access e `wrangler deploy --dry-run`. Isso valida o código e a configuração local, **não** comprova o SHA atualmente publicado no Worker preview, o valor do secret de kill switch ou a leitura autenticada do Access. O preflight `wlf-ai-os:preview:preflight` verifica somente os contratos estáticos; seu resultado `static_checks_passed_remote_state_unverified` significa que os checks de código passaram, não que a infraestrutura remota foi consultada. O estado de Access/D1 informado pelo proprietário e a execução do workflow de migration são evidências separadas.
 
 
-## Piloto visual sintético — Radar (R0, simulação somente leitura)
+## Demonstração sintética Radar — retirada
 
-A interface inclui um botão **Executar demonstração** e o endpoint autenticado `GET /api/demo/radar`. Isto é um simulador determinístico e não ativa o agente Radar nem chama o executor.
+A exigência operacional atual é apresentar somente capacidades e evidências reais. Por isso, o piloto visual R0 baseado em fixture fixa foi retirado do painel e do Worker: não há botão de demonstração, endpoint `/api/demo/radar`, fixture ativa nem flag de habilitação no TOML. O endpoint não é roteado e responde como recurso inexistente após autenticação.
 
-- Fixture fixa: `WLF-DEMO-RADAR-001`, conteúdo fictício com rótulos `SINTÉTICO`, `DEMONSTRAÇÃO` e `SEM VALOR OPERACIONAL`.
-- Mapeamento fixo: `radar → classify_public_item → classify_cached_public_item → cached_public_items → read → R0`.
-- O servidor calcula SHA-256 do payload canônico. Nenhum dado é aceito do navegador; query string é rejeitada.
-- O endpoint só aceita GET/HEAD, exige a identidade Cloudflare Access validada pelo Worker e o secret de proprietário já previsto no runbook.
-- Sem D1, fila, ledger, nonce, modelo, chamada externa, persistência, gravação, tarefa, lease ou efeito colateral. É stateless e idempotente; replay devolve o mesmo hash. Concorrência de chamadas não compartilha estado nem reserva recursos.
-- Limites da demonstração: um único fixture fixo, entrada do cliente de 0 bytes, resposta limitada a 4 KiB, R0, sem approval flow.
-- Decisão do proprietário em 27/12/2026: habilitar somente este piloto sintético R0 no Worker de preview. `WLF_SYNTHETIC_DEMO_ENABLED = "true"` no TOML de preview; o endpoint continua protegido por Cloudflare Access e identidade owner-only. O valor não habilita o executor sintético R0/R1, as rotinas D1, agentes reais, fila, MCP ou qualquer ação externa. Ausência ou valor diferente de `true` continua retornando 503.
-- O cartão do painel valida a resposta e apresenta o hash e os controles. Se o endpoint estiver desativado, não mostra resultado como sucesso.
+O objeto `syntheticDemo` na resposta de operações é apenas um estado explícito de descontinuação (`retired`, `enabled=false`, `endpointAvailable=false`), para impedir que consumidores interpretem o antigo piloto como capacidade operacional. Avaliações sintéticas internas de regressão continuam sendo testes automatizados e nunca são apresentadas como execução de agente, resultado de cliente ou dado de negócio.
 
-**Limite importante:** a demonstração Radar R0 usa fixture fixa e stateless; prova somente o fluxo sintético de classificação e não invoca o ciclo real do agente Radar, não prova execução persistida no D1, ledger de rotinas, consumo de nonce em corrida ou autorização transacional. Os ciclos internos determinísticos autorizados são um fluxo separado, com evidência no ledger de agentes. Rotinas R0/R1 D1-backed continuam bloqueadas enquanto `WLF_AI_OS_ROUTINES_KILL_SWITCH` estiver ON/ausente.
+O Radar operacional permanece dividido em duas evidências distintas: snapshot versionado do coletor efetivo e ciclos internos do agente registrados no ledger D1. Nenhum dos dois autoriza efeitos externos ou execução de tarefas de negócio.
 
 ## Condições antes de atualizar o Worker de preview
 
@@ -155,7 +148,7 @@ Próxima conferência remota, somente leitura:
 4. depois do deploy, executar somente GETs autenticados de health, goals, learning e routines;
 5. não executar POST, não ativar MCP, nonce, executor de tarefas ou efeitos externos; ciclos internos R0/R1 seguem somente o kill switch; não executar deploy do Worker fiscal.
 
-**Limite de verificação:** GitHub registra o check Workers Builds como sucesso e fornece build ID/version ID. Isso não comprova, por si só, a resposta autenticada atual de `/api/health`, `/api/operations`, `/api/goals` ou `/api/learning`, a política Access efetiva ou o valor do Secret kill switch. Esses pontos exigem sessão Access do proprietário ou API autenticada de leitura; não contornar Access. Não declarar o piloto publicado até obter essas evidências.
+**Limite de verificação:** GitHub registra o check Workers Builds como sucesso e fornece build ID/version ID. Isso não comprova, por si só, a resposta autenticada atual de `/api/health`, `/api/operations`, `/api/goals` ou `/api/learning`, a política Access efetiva ou o valor do Secret kill switch. Esses pontos exigem sessão Access do proprietário ou API autenticada de leitura; não contornar Access. Não declarar o Worker atualizado até obter essas evidências.
 
 O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, outros bancos, filas ou ações externas.
 
@@ -168,7 +161,7 @@ Somente ações compatíveis com ferramentas locais/sintéticas receberam mapeam
 
 O módulo de mapeamento não cria handlers de tarefas e não contorna o gate. A autorização explícita recebida cobre somente ciclos internos determinísticos; o gate de tarefas continua exigindo hash SHA-256 do payload, ledger de quotas server-side, dependências disponíveis e autorização específica; os nove contratos de tarefa permanecem desativados. O detalhe dos mapeamentos e critérios está em `docs/wlf-ai-os-phase-action-bindings.md`.
 
-A interface privada recebeu navegação para pular ao conteúdo, foco de teclado visível, respeito a `prefers-reduced-motion` e botão do piloto com largura total e altura mínima de 48 px em telas de até 560 px. O estilo existente foi preservado.
+A interface privada recebeu navegação para pular ao conteúdo, foco de teclado visível, respeito a `prefers-reduced-motion` e controles de formulário com largura total e altura mínima de 48 px em telas de até 560 px. A seção e os estilos do piloto sintético foram retirados.
 
 A auditoria estática também confirmou que a Central é servida pelo Worker autenticado antes de qualquer rota; o site público não contém rota para a interface administrativa. O CI verifica a fronteira de arquivos, mas Access efetivo e o hostname remoto continuam evidências operacionais fornecidas pelo proprietário/Cloudflare, não inferíveis do repositório.
 

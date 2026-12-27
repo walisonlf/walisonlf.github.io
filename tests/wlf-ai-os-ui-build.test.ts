@@ -52,11 +52,16 @@ test('administrative console has keyboard skip navigation and visible focus affo
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
 
-test('synthetic pilot primary action is thumb-friendly on narrow mobile screens', async () => {
-  const css = await readFile(new URL('../wlf-ai-os/admin/app.css', import.meta.url), 'utf8');
-  assert.match(css, /@media \(max-width:\s*560px\)[\s\S]*#demo-run\s*\{[^}]*width:\s*100%[^}]*min-height:\s*48px/);
+test('administrative UI contains no synthetic demo controls, fixtures or styling', async () => {
+  const [html, css, js] = await Promise.all([
+    readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.css', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8'),
+  ]);
+  for (const source of [html, css, js]) {
+    assert.doesNotMatch(source, /demo-run|demo-panel|demo-controls|demo-status|demo-badge|WLF-DEMO-RADAR|\/api\/demo\/radar|setupSyntheticDemo/);
+  }
 });
-
 
 test('administrative console distinguishes goals and learning proposals from active automation', async () => {
   const [html, js] = await Promise.all([
@@ -117,12 +122,6 @@ test('administrative console has keyboard skip navigation and visible focus affo
   assert.match(css, /\.skip-link:focus-visible/);
   assert.match(css, /prefers-reduced-motion:\s*reduce/);
 });
-
-test('synthetic pilot primary action is thumb-friendly on narrow mobile screens', async () => {
-  const css = await readFile(new URL('../wlf-ai-os/admin/app.css', import.meta.url), 'utf8');
-  assert.match(css, /@media \(max-width:\s*560px\)[\s\S]*#demo-run\s*\{[^}]*width:\s*100%[^}]*min-height:\s*48px/);
-});
-
 
 test('administrative console distinguishes goals and learning proposals from active automation', async () => {
   const [html, js] = await Promise.all([

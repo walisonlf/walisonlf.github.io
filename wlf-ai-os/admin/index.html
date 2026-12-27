@@ -108,7 +108,7 @@
         <div class="learning-panel" aria-labelledby="learning-title">
           <div class="health-heading">
             <div><p class="eyebrow">WLF-LEARN · MELHORIA CONTROLADA</p><h3 id="learning-title">Aprendizado dos agentes</h3></div>
-            <span class="demo-badge" id="learning-state">PROPOSTAS · SEM APLICAÇÃO</span>
+            <span id="learning-state">PROPOSTAS · SEM APLICAÇÃO</span>
           </div>
           <p class="growth-intro" id="learning-summary">Carregando política de aprendizado…</p>
           <div class="learning-grid" id="learning-grid" aria-live="polite"></div>
@@ -127,23 +127,7 @@
         <ul id="radar-snapshot-sources" class="executive-attention-list" aria-label="Estado das fontes Radar">
           <li>Aguardando leitura do snapshot.</li>
         </ul>
-        <p class="health-disclaimer">Este coletor real somente leitura é distinto da demonstração sintética R0. O ciclo do agente Radar é exibido separadamente conforme o ledger D1; nenhum efeito externo é permitido.</p>
-      </section>
-
-      <section class="demo-panel" aria-labelledby="demo-title">
-        <div class="health-heading">
-          <div><p class="eyebrow">PILOTO ISOLADO · R0</p><h2 id="demo-title">Radar · demonstração sintética</h2></div>
-          <span class="demo-badge">SEM EXECUÇÃO REAL</span>
-        </div>
-        <p class="demo-intro">Fluxo determinístico e somente leitura com dados 100% sintéticos, claramente identificados como demonstração, para visualizar a classificação. Esta demonstração não invoca o ciclo real do agente Radar, não coleta notícias, não consulta fontes externas e não cria tarefas. O ciclo real, quando executado, é registrado separadamente no ledger D1.</p>
-        <div class="demo-controls">
-          <button class="primary-action" id="demo-run" type="button">Executar demonstração</button>
-          <span id="demo-status" role="status" aria-live="polite">Aguardando comando do proprietário.</span>
-        </div>
-        <div id="demo-output" class="demo-output" aria-live="polite">
-          <p class="task-empty">Nenhuma demonstração executada nesta sessão.</p>
-        </div>
-        <p class="health-disclaimer">Fixture: WLF-DEMO-RADAR-001 · conteúdo fictício · sem dados reais · sem persistência. O hash SHA-256 identifica o payload fixo. Repetir a consulta é idempotente e não cria uma execução.</p>
+        <p class="health-disclaimer">O coletor Radar usa snapshot versionado da coleta efetiva. O ciclo interno do agente Radar é exibido separadamente e somente quando há evidência íntegra no ledger D1; nenhum efeito externo é permitido.</p>
       </section>
 
       <section class="tasks-panel" aria-labelledby="tasks-title">

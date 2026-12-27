@@ -40,8 +40,9 @@ test('preview remains isolated, owner-only and without remote integrations', asy
 
   assert.match(config, /name\s*=\s*"wlf-ai-os-admin-preview"/);
   assert.match(config, /workers_dev\s*=\s*true/);
-  assert.match(config, /WLF_SYNTHETIC_DEMO_ENABLED = "true"/);
+  assert.doesNotMatch(config, /WLF_SYNTHETIC_DEMO_ENABLED\s*=/);
   assert.match(config, /WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "false"/);
+  assert.doesNotMatch(worker, /runSyntheticRadarDemo|\/api\/demo\/radar|synthetic-radar-demo/);
   assert.doesNotMatch(config, /WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/);
   assert.match(config, /main\s*=\s*"wlf-ai-os\/worker\.mjs"/);
   assert.doesNotMatch(config, /\[\[d1_databases\]\]|\[ai\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
@@ -61,8 +62,9 @@ test('preview runbook preserves Access and limits routine activation to the owne
   assert.match(runbook, /Access somente para sua identidade inclusive previews/);
   assert.match(runbook, /Não recriar D1, não alterar Access sem necessidade/);
   assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);
-  assert.match(runbook, /habilitar somente este piloto sintético R0/);
-  assert.match(runbook, /não habilita o executor sintético R0\/R1/);
+  assert.match(runbook, /Demonstração sintética Radar — retirada/);
+  assert.match(runbook, /piloto visual R0 baseado em fixture fixa foi retirado do painel e do Worker/i);
+  assert.doesNotMatch(runbook, /habilitar somente este piloto sintético R0/);
   assert.match(runbook, /`false` habilita somente o escopo interno R0\/R1 já autorizado/);
   assert.match(runbook, /execução remota até que `\/api\/agent-cycles` apresente ledger válido/);
   assert.match(runbook, /WLF_OWNER_EMAIL/);

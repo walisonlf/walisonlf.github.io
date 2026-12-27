@@ -9,7 +9,6 @@ import { enqueueNeuraleseTask } from './neuralese-queue.mjs';
 import { inspectD1NeuraleseRuntime } from './d1-neuralese-runtime.mjs';
 import { inspectD1TaskMetadata } from './d1-task-metadata-reader.mjs';
 import { handleWlfMcpRequest } from './mcp-server.mjs';
-import { runSyntheticRadarDemo } from './synthetic-radar-demo.mjs';
 import { inspectPreviewD1 } from './preview-d1-diagnostics.mjs';
 import { inspectWlfGoals } from './goals-registry.mjs';
 import { inspectLearningGovernance, runLearningEvals } from './learning-governance.mjs';
@@ -554,16 +553,11 @@ export default {
           },
           distinction: 'd1_task_store_and_owner_outbox_are_not_a_cloudflare_queue; no_physical_queue_or_consumer_is_configured',
         },
-        pilot: {
-          id: 'synthetic-radar-r0',
-          enabled: env?.WLF_SYNTHETIC_DEMO_ENABLED === 'true',
-          mode: 'stateless_fixed_fixture',
-          risk: 'R0',
-          realAgentExecution: false,
-          executionHistoryPersisted: false,
-          externalEffects: false,
-          modelCalls: 0,
-          paidSpendUsd: 0,
+        syntheticDemo: {
+          state: 'retired',
+          enabled: false,
+          endpointAvailable: false,
+          reason: 'demonstration_fixture_removed_by_owner_requirement',
         },
         routines: {
           configuration: inspectRoutineExecutionConfig(env),
@@ -670,26 +664,6 @@ export default {
           },
         },
       });
-    }
-
-    if (url.pathname === '/api/demo/radar') {
-      if (url.search !== '') return jsonResponse({ error: 'demo_query_not_allowed' }, 400);
-      if (env?.WLF_SYNTHETIC_DEMO_ENABLED !== 'true') {
-        return jsonResponse({
-          status: 'unavailable',
-          error: 'demo_disabled',
-          synthetic: true,
-          executionStarted: false,
-          sideEffects: false,
-        }, 503);
-      }
-      const demo = await runSyntheticRadarDemo({
-        enabled: env?.WLF_SYNTHETIC_DEMO_ENABLED === 'true',
-      });
-      if (demo.status !== 'SIMULATED') return jsonResponse(demo, 503);
-      return request.method === 'HEAD'
-        ? secureResponse(null, 200, 'application/json; charset=utf-8')
-        : jsonResponse(demo);
     }
 
     if (url.pathname === '/api/neuralese/tasks') {
