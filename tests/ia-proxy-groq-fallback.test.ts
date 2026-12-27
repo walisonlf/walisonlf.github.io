@@ -99,39 +99,32 @@ test('sem secret GROQ_API_KEY a reserva fica dormente e o erro do principal prev
   assert.equal(chamadasGroq, 0);
 });
 
-test('principal e reserva falham: handler devolve resposta guiada com trechos, aviso e CTA', async () => {
+test('handler não aciona Workers AI nem Groq sem adaptador autorizado no Model Router', async () => {
+  let chamadasWorkers = 0;
+  let chamadasGroq = 0;
   const handler = criarHandler({
     env: {
-      ALLOWED_ORIGIN: ORIGIN,
-      WEB_SEARCH_ENABLED: 'true',
-      AI_ENABLED: 'true',
-      REQUIRE_DURABLE_RATE_LIMITER: 'false',
-      GROQ_ENABLED: 'true',
-      GROQ_API_KEY: 'chave-de-teste-sem-valor-real',
-      AI: { run: async () => { throw new Error('workers_ai_indisponivel'); } },
+      ALLOWED_ORIGIN: ORIGIN, WEB_SEARCH_ENABLED: 'true', AI_ENABLED: 'true',
+      REQUIRE_DURABLE_RATE_LIMITER: 'false', GROQ_ENABLED: 'true',
+      GROQ_API_KEY: 'segredo-de-teste-que-nao-deve-ser-usado',
+      AI: { run: async () => { chamadasWorkers += 1; return respostaModelo('não deve executar'); } },
     },
-    fetchImpl: (async () => ({ ok: false, status: 429, json: async () => ({}) })) as unknown as typeof fetch,
-    agora: () => Date.parse('2026-12-22T10:00:00Z'),
+    fetchImpl: (async () => { chamadasGroq += 1; throw new Error('não deve executar'); }) as unknown as typeof fetch,
   });
   const response = await handler(pedirIa(CORPO));
-  assert.equal(response.status, 200);
+  assert.equal(response.status, 503);
   const data = await response.json();
-  assert.equal(data.respostaGerada, false);
-  assert.equal(data.respostaGuiada, true);
-  assert.ok(data.resposta.includes('[1] Lei Complementar 214/2025'));
-  assert.ok(data.resposta.includes('WhatsApp'));
-  assert.equal(data.fontes.length, 1);
-  assert.equal(data.cta.tipo, 'whatsapp');
-  assert.ok(data.aviso.includes('Não substitui consultoria'));
-});
-
-test('sem principal e sem secret o handler mantém indisponibilidade segura', async () => {
+  assert.equal(data.erro, 'provedor_ia_nao_autorizado');
+  assert.equal(data.fallback, 'local_public_sources');
+  assert.equal(chamadasWorkers, 0);
+  assert.equal(chamadasGroq, 0);
+});test('sem principal e sem secret o handler mantém indisponibilidade segura', async () => {
   const handler = criarHandler({
     env: { ALLOWED_ORIGIN: ORIGIN, WEB_SEARCH_ENABLED: 'true', AI_ENABLED: 'true', REQUIRE_DURABLE_RATE_LIMITER: 'false' },
   });
   const response = await handler(pedirIa(CORPO));
   assert.equal(response.status, 503);
-  assert.equal((await response.json()).erro, 'modelo_indisponivel');
+  assert.equal((await response.json()).erro, 'provedor_ia_nao_autorizado');
 });
 
 test('sem principal, a chave Groq sem GROQ_ENABLED não libera o provedor externo', async () => {
