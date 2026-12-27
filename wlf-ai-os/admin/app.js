@@ -1046,7 +1046,7 @@ function setupNeuraleseQueue(){
         connected=false;
         disableComposer(true);
         count.textContent='D1 não provisionado';
-        auditStatus.textContent='Aguardando banco';
+        auditStatus.textContent='Binding D1 ausente';
         grid.replaceChildren(node('p','task-empty','O Worker está protegido, mas o banco D1 ainda não foi vinculado ao ambiente administrativo. Nenhuma tarefa foi enviada.'));
         setFeedback('Conecte e valide o D1 remoto antes de habilitar a fila. O ambiente atual permanece sem gravações.','warning');
         return;
