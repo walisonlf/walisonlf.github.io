@@ -52,16 +52,15 @@ export async function recordGoalMeasurement(db, input, { cryptoApi = globalThis.
   const measurement = validateGoalMeasurement(input.goalId, input.periodKey, input.metrics, input.evidenceNote);
   const id = uuid(cryptoApi);
   const auditId = uuid(cryptoApi);
-  const result = await db.prepare(
-    'INSERT INTO wlf_ai_goal_measurements (measurement_id, goal_id, period_key, metric_json, evidence_note, actor, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(goal_id, period_key) DO NOTHING',
-  ).bind(id, measurement.goalId, measurement.periodKey, JSON.stringify(measurement.metrics),
-    measurement.evidenceNote, 'owner', now).run();
-  const changes = Number(result?.meta?.changes ?? 0);
+  const results = await db.batch([
+    db.prepare('INSERT INTO wlf_ai_goal_measurements (measurement_id, goal_id, period_key, metric_json, evidence_note, actor, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(goal_id, period_key) DO NOTHING')
+      .bind(id, measurement.goalId, measurement.periodKey, JSON.stringify(measurement.metrics), measurement.evidenceNote, 'owner', now),
+    db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)')
+      .bind(auditId, 'goal_measurement_recorded', id, 'owner',
+        JSON.stringify({ goalId: measurement.goalId, periodKey: measurement.periodKey, metricKeys: Object.keys(measurement.metrics) }), now),
+  ]);
+  const changes = Number(results?.[0]?.meta?.changes ?? 0);
   if (changes !== 1) return Object.freeze({ created: false, reason: 'measurement_already_exists_for_period' });
-  await db.prepare(
-    'INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)',
-  ).bind(auditId, 'goal_measurement_recorded', id, 'owner',
-    JSON.stringify({ goalId: measurement.goalId, periodKey: measurement.periodKey, metricKeys: Object.keys(measurement.metrics) }), now).run();
   return Object.freeze({ created: true, measurementId: id, ...measurement, measuredAt: now });
 }
 
@@ -87,13 +86,14 @@ export async function createEvidenceProposal(db, { type, title, rationale, evide
   const id = 'proposal.' + Array.from(new Uint8Array(await cryptoApi.subtle.digest('SHA-256', encoder.encode(dedupeKey))))
     .map((byte) => byte.toString(16).padStart(2,'0')).join('').slice(0,40);
   const auditId = uuid(cryptoApi);
-  const result = await db.prepare(
-    'INSERT INTO wlf_ai_learning_proposals (proposal_id,dedupe_key,proposal_type,title,rationale,evidence_json,status,created_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(dedupe_key) DO NOTHING',
-  ).bind(id,dedupeKey,type,title,rationale,JSON.stringify(evidence),'pending_human_approval',now).run();
-  const created = Number(result?.meta?.changes ?? 0) === 1;
-  if (created) await db.prepare(
-    'INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)',
-  ).bind(auditId,'learning_proposal_created',id,actor,JSON.stringify({type,dedupeKey}),now).run();
+  const results = await db.batch([
+    db.prepare('INSERT INTO wlf_ai_learning_proposals (proposal_id,dedupe_key,proposal_type,title,rationale,evidence_json,status,created_at) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(dedupe_key) DO NOTHING')
+      .bind(id,dedupeKey,type,title,rationale,JSON.stringify(evidence),'pending_human_approval',now),
+    db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)')
+      .bind(auditId,'learning_proposal_created',id,actor,JSON.stringify({type,dedupeKey}),now),
+  ]);
+  const created = Number(results?.[0]?.meta?.changes ?? 0) === 1;
+  if (!created) await db.prepare('DELETE FROM wlf_ai_governance_audit WHERE audit_id = ?').bind(auditId).run().catch(() => undefined);
   return Object.freeze({ created, id, status: 'pending_human_approval' });
 }
 
@@ -103,14 +103,15 @@ export async function reviewEvidenceProposal(db, proposalId, decision, note, { c
     throw new TypeError('invalid_learning_review');
   }
   const status = decision === 'approve' ? 'approved_manual_followup' : 'rejected';
-  const updated = await db.prepare(
-    "UPDATE wlf_ai_learning_proposals SET status=?, decided_at=?, decided_by='owner', decision_note=? WHERE proposal_id=? AND status='pending_human_approval' AND applied_at IS NULL",
-  ).bind(status,now,note.trim() || null,proposalId).run();
-  if (Number(updated?.meta?.changes ?? 0) !== 1) return Object.freeze({ updated: false, reason: 'proposal_not_pending' });
-  await db.prepare(
-    'INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)',
-  ).bind(uuid(cryptoApi),decision === 'approve' ? 'learning_proposal_approved' : 'learning_proposal_rejected',
-    proposalId,'owner',JSON.stringify({status,application:'manual_followup_only'}),now).run();
+  const auditId = uuid(cryptoApi);
+  const results = await db.batch([
+    db.prepare("UPDATE wlf_ai_learning_proposals SET status=?, decided_at=?, decided_by='owner', decision_note=? WHERE proposal_id=? AND status='pending_human_approval' AND applied_at IS NULL")
+      .bind(status,now,note.trim() || null,proposalId),
+    db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) VALUES (?,?,?,?,?,?)')
+      .bind(auditId,decision === 'approve' ? 'learning_proposal_approved' : 'learning_proposal_rejected',
+        proposalId,'owner',JSON.stringify({status,application:'manual_followup_only'}),now),
+  ]);
+  if (Number(results?.[0]?.meta?.changes ?? 0) !== 1) return Object.freeze({ updated: false, reason: 'proposal_not_pending' });
   return Object.freeze({ updated: true, id: proposalId, status, applied: false, nextStep: 'manual_pr_required_for_any_application' });
 }
 
