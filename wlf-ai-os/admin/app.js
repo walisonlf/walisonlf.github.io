@@ -822,7 +822,7 @@ function setupExecutiveSnapshot(){
 
       const queueHealth=document.querySelector('#health-queue');
       if(queueHealth){
-        queueHealth.textContent='Não conectada · D1 '+(d1Valid?d1.taskCount+' registro(s) persistido(s)':'não verificado')+' · plano '+tasks.length+' ações';
+        queueHealth.textContent='Cloudflare Queue não conectada · outbox D1 +(d1Valid?d1.taskCount+' registro(s) persistido(s)':'não verificado')+' · plano '+tasks.length+' ações';
         queueHealth.dataset.state='neutral';
       }
       const radarPanel=document.querySelector('#radar-snapshot-panel');
@@ -1435,8 +1435,8 @@ function setupSyntheticDemo(){
       flags.className='demo-flags';
       const values=[
         ['Execução real','NÃO'],
-        ['Persistência','NÃO'],
-        ['D1 remoto / fila','NÃO'],
+        ['Persistência da demonstração','NÃO'],
+        ['D1 do preview','Não utilizado pela demonstração'],
         ['Modelo / custo pago','0 / R$ 0'],
         ['Requisições externas','0'],
         ['Efeitos externos','NENHUM'],
