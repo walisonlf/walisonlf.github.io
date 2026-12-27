@@ -55,7 +55,7 @@ Os dados continuam limitados a metadados operacionais. Não inclua CPF/CNPJ, XML
 
 ## Limitações
 
-O endpoint `/api/health` executa um probe read-only do binding D1 de preview e valida migrations, tabelas obrigatórias e cadeia de auditoria no instante da requisição. Ele não fornece uptime nem monitoramento contínuo. Radar usa snapshot versionado; provedor de IA permanece desativado. O endpoint `/api/agents` combina o catálogo compilado com o último ciclo determinístico persistido no ledger D1; `WAITING_FOR_EVIDENCE` indica ausência de insumo validado, não execução comercial. O painel não é uma auditoria externa nem garantia de segurança operacional.
+O endpoint `/api/health` executa um probe read-only do binding D1 de preview e valida migrations, tabelas obrigatórias e cadeia de auditoria no instante da requisição. Ele não fornece uptime nem monitoramento contínuo. Radar consulta ao vivo o endpoint público `/radar-status.json` com `cache: no-store`; se a origem falhar, mostra indisponível sem usar bundle antigo. A coleta oficial é horária; provedor de IA permanece desativado. O endpoint `/api/agents` combina o catálogo compilado com o último ciclo determinístico persistido no ledger D1; `WAITING_FOR_EVIDENCE` indica ausência de insumo validado, não execução comercial. O painel não é uma auditoria externa nem garantia de segurança operacional.
 
 
 ## Integridade da cadeia WLF-AUDIT — diagnóstico de snapshot
