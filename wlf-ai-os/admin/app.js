@@ -1033,7 +1033,14 @@ async function loadLearningGovernance() {
       || payload.agentSelfApproval !== false || payload.runtimeChangesApplied !== false || payload.evaluation?.passed !== true
       || payload.evaluation?.total !== payload.evalFixtureCount) throw new Error('learning_payload_invalid');
     badge.textContent = 'PROPOSTAS · SEM APLICAÇÃO';
-    summary.textContent = 'Estado: ' + payload.state + '. ' + payload.lessonCount + ' lições versionadas; fila por PR: ' + payload.pendingProposalCount + ' proposta(s) registrada(s); D1: ' + payload.persistentStore + '; evals nesta consulta: ' + payload.evaluation.passCount + '/' + payload.evaluation.total + '.';
+    const stateLabel = payload.state === 'implemented_tested_locally_not_persisted'
+      ? 'Implementado e testado localmente; sem persistência D1'
+      : 'Estado não verificado';
+    const queueLabel = payload.proposalQueue === 'version_controlled_prs' ? 'versionada por PR' : 'não conectada';
+    const storeLabel = payload.persistentStore === 'not_connected' ? 'não conectada' : 'não verificada';
+    summary.textContent = stateLabel + '. ' + payload.lessonCount + ' lições; fila ' + queueLabel
+      + ' (' + payload.pendingProposalCount + ' propostas); persistência D1 ' + storeLabel
+      + '; evals nesta consulta: ' + payload.evaluation.passCount + '/' + payload.evaluation.total + '.';
     const items = [
       ['Modelo', 'Não treinado · 0 chamadas'],
       ['Custo pago', 'R$ 0 · nenhuma inferência'],
