@@ -137,6 +137,7 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.1');
   assert.equal(body.diagnostics.checks.length, 10);
   assert.equal(body.runtime.release.id, 'WLF-ADMIN-WORKER/2026.12.27.3');
+  assert.equal(body.runtime.release.version, 'WLF-ADMIN-WORKER/2026.12.27.3');
   assert.equal(body.runtime.release.environment, 'preview_expected');
   assert.equal(body.runtime.release.scope, 'admin_worker_source');
   assert.ok(body.runtime.radarSnapshot && Array.isArray(body.runtime.radarSnapshot.sources));
@@ -1047,6 +1048,8 @@ testCase('health reports Cloudflare deployed version metadata and only exposes a
   };
   const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
   const body = await response.json();
+  assert.equal(body.runtime.release.id, commit);
+  assert.equal(body.runtime.release.version, 'WLF-ADMIN-WORKER/2026.12.27.3');
   assert.equal(body.runtime.release.versionId, 'cloudflare-version-123');
   assert.equal(body.runtime.release.deploymentTag, commit);
   assert.equal(body.runtime.release.commit, commit);
