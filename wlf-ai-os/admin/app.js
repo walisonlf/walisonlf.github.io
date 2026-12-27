@@ -212,7 +212,8 @@ async function loadHealth() {
       tools?.state === 'not_supported_by_model_protocol' ? 'neutral' : 'unknown');
 
     const businessTasks = agentEvidence?.businessTasks;
-    const taskEvidenceKnown = businessTasks && ['observed', 'none_observed', 'not_verified'].includes(businessTasks.state);
+    const taskEvidenceKnown = businessTasks && (businessTasks.state === 'not_verified' && businessTasks.source === 'd1_read_only_task_ledger'
+      || ['observed', 'none_observed'].includes(businessTasks.state) && businessTasks.source === 'validated_d1_execution_audit');
     setHealthValue('health-business-tasks',
       taskEvidenceKnown && businessTasks.state === 'observed'
         ? String(businessTasks.executionObservedCount) + ' execução(ões) auditada(s) · ' + String(businessTasks.taskCount) + ' tarefa(s) no D1'
