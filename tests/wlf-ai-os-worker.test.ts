@@ -384,9 +384,10 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   ]) assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
 
   assert.doesNotMatch(html, /Demonstração sintética · coleta real não conectada/);
-  assert.match(html, /ciclos internos determinísticos R0\/R1 dos nove agentes têm autorização restrita/);
+  assert.ok(html.includes('ciclos internos determinísticos R0/R1 dos nove agentes têm autorização restrita'));
   assert.match(html, /Esta demonstração não invoca o ciclo real do agente Radar/);
-  assert.doesNotMatch(html, /agente Radar permanece desativado|Execução de agentes não observada|Agentes, execução sensível R2\/R3, MCP e efeitos externos permanecem desativados intencionalmente/);
+  assert.doesNotMatch(html, /agente Radar permanece desativado|Execução de agentes não observada/);
+  assert.doesNotMatch(html, /Agentes, execução sensível R2/);
   assert.match(js, /data\.radarSnapshot/);
   assert.match(js, /data\.radarAgent/);
   assert.match(js, /async function loadHealth\(\)/);
