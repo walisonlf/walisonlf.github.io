@@ -97,8 +97,11 @@ export function inspectSystemHealth(options = {}) {
 
   const radarSnapshotValid = isRecord(radarSnapshot)
     && radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
-    && radarSnapshot.source === 'src/data/radar-status.json'
-    && radarSnapshot.freshness === 'last_committed_collection_not_live_probe'
+    && radarSnapshot.source === 'https://wlfsolucoesfiscais.online/radar-status.json'
+    && radarSnapshot.freshness === 'live_public_site_status_fetch'
+    && ['complete', 'partial', 'failed'].includes(radarSnapshot.status)
+    && typeof radarSnapshot.retrievedAt === 'string'
+    && Number.isFinite(Date.parse(radarSnapshot.retrievedAt))
     && Array.isArray(radarSnapshot.sources)
     && Number.isSafeInteger(radarSnapshot.activeSources)
     && Number.isSafeInteger(radarSnapshot.successfulSources)
