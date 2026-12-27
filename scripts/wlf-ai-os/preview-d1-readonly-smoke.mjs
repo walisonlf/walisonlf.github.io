@@ -65,7 +65,7 @@ export async function resolveDatabaseId(accountId, token, fetchImpl) {
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
     const codes = Array.isArray(payload?.errors)
-      ? payload.errors.map((item) => String(item?.code ?? '')).filter((code) => /^\\d+$/.test(code)).join(',')
+      ? payload.errors.map((item) => String(item?.code ?? '')).filter((code) => /^\d+$/.test(code)).join(',')
       : 'unavailable';
     throw new Error('remote_d1_database_lookup_http_' + response.status + '_codes_' + (codes || 'none'));
   }
