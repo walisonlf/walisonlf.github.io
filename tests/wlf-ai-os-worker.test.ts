@@ -136,6 +136,8 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.runtime.database.state, 'not_bound');
   assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.1');
   assert.equal(body.runtime.modelProvider.state, 'disabled');
+  assert.equal(body.runtime.modelProvider.routerEnabled, false);
+  assert.equal(body.runtime.modelProvider.providerAuthorized, false);
   assert.equal(body.runtime.modelProvider.externalFallback, false);
   assert.equal(body.runtime.modelProvider.paidSpendUsd, 0);
   assert.equal(body.runtime.agentEvidence.registered.count, 9);
