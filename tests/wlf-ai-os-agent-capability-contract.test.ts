@@ -8,12 +8,13 @@ import {
 } from '../wlf-ai-os/agent-capability-contract.mjs';
 import { LOGICAL_AGENT_IDS } from '../wlf-ai-os/protocol.mjs';
 
-test('capability contract: has exactly nine explicit, disabled agent contracts', () => {
+test('capability contract: has exactly nine owner-authorized deterministic internal agent contracts', () => {
   assert.deepEqual(Object.keys(AGENT_CAPABILITY_CONTRACTS).sort(), [...LOGICAL_AGENT_IDS].sort());
   for (const id of LOGICAL_AGENT_IDS) {
     const contract = AGENT_CAPABILITY_CONTRACTS[id as keyof typeof AGENT_CAPABILITY_CONTRACTS];
     assert.equal(contract.id, id);
-    assert.equal(contract.mode, 'disabled_until_explicit_owner_authorization');
+    assert.equal(contract.mode, 'enabled_by_explicit_owner_authorization');
+    assert.equal(contract.activationScope, 'deterministic_internal_cycles_only');
     assert.equal(contract.mayApprove, false);
     assert.equal(contract.mayDelegate, false);
     assert.equal(contract.mayCreateCredentials, false);
@@ -66,17 +67,21 @@ test('capability contract: unknown agents, tools, resources and operations are d
   }), { allowed: false, reason: 'unknown_operation' });
 });
 
-test('capability contract: even allowlisted tools remain disabled until explicit owner authorization', () => {
+test('capability contract: explicit owner authorization enables only allowlisted deterministic internal capabilities', () => {
   const result = authorizeAgentCapability({
     agentId: 'central', tool: 'read_agent_registry', resource: 'agent_registry', operation: 'read',
   });
-  assert.deepEqual(result, { allowed: false, reason: 'unknown_or_disabled_agent' });
+  assert.deepEqual(result, { allowed: true, reason: 'explicit_contract_allowlist_match' });
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.defaultDecision, 'DENY');
-  assert.equal(GLOBAL_CAPABILITY_DEFAULTS.agentActivationAllowed, false);
+  assert.equal(GLOBAL_CAPABILITY_DEFAULTS.agentActivationAllowed, true);
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.externalActionsAllowed, false);
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.d1RemoteAllowed, false);
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.queueAllowed, false);
   assert.equal(GLOBAL_CAPABILITY_DEFAULTS.credentialsAllowed, false);
+  assert.deepEqual(authorizeAgentCapability({ agentId: 'central', tool: 'shell', resource: 'agent_registry' }),
+    { allowed: false, reason: 'tool_not_explicitly_allowlisted' });
+  assert.deepEqual(authorizeAgentCapability({ agentId: 'central', tool: 'read_agent_registry', resource: 'production_database' }),
+    { allowed: false, reason: 'resource_outside_explicit_scope' });
 });
 
 test('capability contract: every agent requires server-verified owner approval and evidence for R2/R3', () => {
@@ -104,6 +109,7 @@ test('capability documentation distinguishes owner-scoped D1 from agent access a
   assert.match(docs, /D1 `wlf-ai-os-preview` está conectado/);
   assert.match(docs, /não concede acesso direto ao D1 a agentes/);
   assert.match(docs, /Cloudflare Queue física\/consumer permanece desligada/);
-  assert.match(docs, /gate global de capacidades permanece/);
+  assert.match(docs, /autorização explícita do proprietário recebida/);
+  assert.match(docs, /escopo determinístico interno/);
 });
 
