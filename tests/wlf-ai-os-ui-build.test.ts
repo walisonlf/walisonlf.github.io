@@ -85,6 +85,11 @@ test('admin panel never implies current Worker preview deployment from Pages pub
   assert.doesNotMatch(html, /auditoria persistida em produção não são observadas/);
   assert.match(js, /Registro D1 conectado/);
   assert.match(js, /Cloudflare Queue\/consumidor não está conectado/);
+  assert.match(js, /EXPECTED_ADMIN_WORKER_RELEASE/);
+  assert.match(js, /Snapshot versionado · última coleta/);
+  assert.match(html, /TASK \[acao-permitida-no-catalogo\]/);
+  assert.match(html, /Validar e registrar no D1/);
+  assert.doesNotMatch(html, /TASK publish_content/);
   assert.match(js, /Snapshot do Worker atualizado/);
   assert.match(js, /Cloudflare Queue não conectada/);
   assert.match(html, /Snapshot autenticado do Worker/);
