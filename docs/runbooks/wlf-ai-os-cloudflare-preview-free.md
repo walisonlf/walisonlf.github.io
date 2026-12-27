@@ -118,7 +118,9 @@ Com a URL workers.dev do preview já protegida por Access, execute somente os ca
 WLF_PREVIEW_URL="https://wlf-ai-os-admin-preview.walisonl-ferreira.workers.dev" npm run wlf-ai-os:preview:remote-smoke
 ```
 
-O script aceita somente a origem HTTPS exata no padrão `wlf-ai-os-admin-preview.SUBDOMINIO.workers.dev` (sem porta não padrão, caminho, query ou fragmento) e executa GET sem cookies para os casos anônimo, header de proprietário forjado e header de outra identidade. O guard compara o hostname inteiro, não uma substring. Todos devem receber redirect de Access (3xx) ou bloqueio (401/403); qualquer 2xx reprova o smoke. O script não usa token, não envia dados e não grava nada. Ele não prova que uma pessoa real com outra conta foi autenticada; faça esse teste em janela privada usando outra identidade, sem compartilhar cookies.
+O script aceita somente a origem HTTPS exata no padrão `wlf-ai-os-admin-preview.SUBDOMINIO.workers.dev` (sem porta não padrão, caminho, query ou fragmento) e executa GET sem cookies em /api/agent-memory para os casos anônimo, header de proprietário forjado e parâmetro de limite inválido. O guard compara o hostname inteiro, não uma substring. Todos devem receber redirect de Access (3xx) ou bloqueio (401/403); qualquer 2xx reprova o smoke. O smoke de Access não usa token, não envia credenciais ao Worker e não grava nada. Ele não prova que uma sessão real do proprietário foi autenticada. O monitor #52138039463 passou 3/3 casos, todos HTTP 302.
+
+O smoke D1 separado (scripts/wlf-ai-os/preview-d1-readonly-smoke.mjs) consulta migrations, tabelas e até 100 registros reais do ledger usando exclusivamente SELECT, com o secret GitHub TMP_CF_D1_TOKEN e a variável CLOUDFLARE_ACCOUNT_ID. Na execução de 27/12, a variável estava presente, mas o secret chegou vazio; o script parou antes de SQL. Para repetir, adicione um token Cloudflare dedicado com permissão mínima de consulta D1 como TMP_CF_D1_TOKEN e execute workflow_dispatch do monitor público. Não reutilize CLOUDFLARE_API_TOKEN do Worker fiscal de produção e não cole tokens no chat.
 
 Depois de migrations e publicação do Worker administrativo de preview (somente se Access e `WLF_OWNER_EMAIL` estiverem confirmados), entre como Walison e abra o painel. O endpoint read-only `/api/health` deve confirmar `runtime.database.state=connected_audited`, `migrationCount === 22`, `missingMigrations=[]`, `auditValid=true`, `executionStarted=false` e `remoteWrites=false`. O painel deve mostrar as migrations e auditoria como válidas. A fronteira R2/R3 deve mostrar nonce/handlers OFF, autoaprovação de agente bloqueada e atomicidade D1 preparada, porém runtime OFF.
 
@@ -127,10 +129,10 @@ Não existe endpoint de emissão/consumo de nonce nem handler sensível habilita
 Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do passo manual, validar antes de qualquer deploy de preview:
 
 - Access: proprietário permitido; anônimo, outro usuário e identidade forjada bloqueados.
-- D1: migrations 0001–0022; integridade da cadeia de auditoria; sem dados reais.
+- D1: migrations 0001–0022; integridade da cadeia de auditoria; sem criação de dados artificiais.
 - Worker: `WLF_OWNER_EMAIL` cadastrado como secret, MCP desligado, execução real desligada.
-- Rotinas: somente fixtures sintéticas R0/R1, sem rede, modelo, fila ou efeitos externos. O cron horário existe no preview, mas a execução fica `PAUSED` quando o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` está ausente ou `true`; só roda com as duas flags `WLF_AI_OS_ROUTINES_ENABLED` e `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED` ativas e Secret `false`.
-- Smoke adversarial: nonce expirado/reutilizado, owner/payload/action/resource mismatch, fencing stale e rollback de batch.
+- Rotinas: fixtures sintéticas R0/R1 apenas em testes; não são executadas no runtime. Sem rede, modelo, fila ou efeitos externos. O cron horário existe no preview, mas a execução fica `PAUSED` quando o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` está ausente ou `true`; só roda com as duas flags `WLF_AI_OS_ROUTINES_ENABLED` e `WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED` ativas e Secret `false`.
+- Testes locais adversariais: nonce expirado/reutilizado, owner/payload/action/resource mismatch, fencing stale e rollback de batch; não simular gravações remotas.
 - Nenhuma rota pública, DNS, Custom Domain ou alteração do Worker fiscal.
 
 **Rollback:** manter o Worker sem rota/URL, desabilitar o binding `DB` no config local e não executar deploy. Não apagar tabelas de auditoria nem registros append-only. O banco de preview pode ser removido somente após confirmação de que não contém evidência necessária.
