@@ -120,6 +120,9 @@ export async function reviewEvidenceProposal(db, proposalId, decision, note, { c
 }
 
 export async function generateEvidenceProposals(db, { goals, measurements, agents, routines, evals, actor = 'internal_routine', cryptoApi = globalThis.crypto, now = new Date().toISOString() }) {
+  if (evals?.passed !== true || evals.passCount !== evals.total || evals.total !== 6) {
+    return Object.freeze({ createdCount: 0, createdIds: Object.freeze([]), reason: 'required_security_evals_not_passed' });
+  }
   const pending = [];
   const measuredIds = new Set(measurements.map((item) => item.goalId));
   for (const goal of goals.goals.filter((item) => COMMERCIAL_GOAL_IDS.has(item.id) && !measuredIds.has(item.id))) {
