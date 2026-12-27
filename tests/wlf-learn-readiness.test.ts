@@ -161,3 +161,24 @@ test('frontmatter parser reads one-line JSON annotation without parsing article 
   assert.equal(parsed.revisaoClassificacao.categoria, annotation.categoria);
   assert.equal(parsed.verificado, true);
 });
+
+
+test('canonical npm run verify includes the read-only WLF-Learn readiness report', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.match(pkg.scripts.verify, /npm run wlf-learn:readiness/);
+  assert.match(pkg.scripts['wlf-learn:readiness'], /node wlf-learn\/cli\.mjs/);
+});
+
+
+test('documented corpus readiness snapshot preserves real blockers and human-only thresholds', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const docs = await readFile(new URL('../docs/wlf-learn-readiness.md', import.meta.url), 'utf8');
+  assert.match(docs, /totalItems=129/);
+  assert.match(docs, /eligibleSamples=0/);
+  assert.match(docs, /excludedItems=129/);
+  assert.match(docs, /missing_annotation=129/);
+  assert.match(docs, /readyForOfflineBenchmark=false/);
+  assert.match(docs, /60 amostras humanas aprovadas/);
+  assert.match(docs, /nenhum exemplo sintético foi inserido no corpus/);
+});
