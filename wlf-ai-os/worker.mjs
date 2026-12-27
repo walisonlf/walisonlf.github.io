@@ -174,14 +174,14 @@ async function inspectGovernanceSnapshot(db, env) {
   });
 }
 
-async function generateOwnerLearningProposals(db, env, now = new Date().toISOString()) {
+async function generateOwnerLearningProposals(db, env, now = new Date().toISOString(), actor = 'internal_routine') {
   const goals = await inspectGovernanceSnapshot(db, env);
   const measurements = goals.ownerMeasurements;
   const routines = await inspectPreviewRoutineLedger(db);
   const agents = { agents: [] };
   const evals = await runLearningEvals();
   if (!evals.passed || evals.passCount !== 6) return { createdCount: 0, reason: 'required_security_evals_not_passed' };
-  return generateEvidenceProposals(db, { goals, measurements, agents, routines, evals, now });
+  return generateEvidenceProposals(db, { goals, measurements, agents, routines, evals, now, actor });
 }
 
 async function inspectTaskStore(db) {
@@ -318,7 +318,7 @@ export default {
       if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status);
       if (Object.keys(parsed.value).length) return jsonResponse({ error: 'empty_object_required' }, 400);
       try {
-        const result = await generateOwnerLearningProposals(env.DB, env);
+        const result = await generateOwnerLearningProposals(env.DB, env, new Date().toISOString(), 'owner');
         const proposals = await listLearningProposals(env.DB);
         return jsonResponse({ ...result, proposals, automaticApproval: false, automaticApplication: false, externalEffects: false });
       } catch { return jsonResponse({ error: 'learning_proposal_generation_failed' }, 503); }
