@@ -4,7 +4,7 @@
 
 ## Estado corrente — D1 conectado e auditado (27/12/2026)
 
-O D1 de preview está conectado. A interface deve refletir `runtime.database.state = connected_audited` somente quando o probe do binding efetivo comprovar todas as 22 migrations, schema obrigatório e auditoria válida. `not_bound`, `probe_failed`, `migrations_incomplete`, falha de schema ou auditoria inválida continuam estados de falha reais e não podem ser mascarados. Cloudflare Queue continua desconectada; isso não altera o estado do D1. As notas posteriores abaixo que descrevem fases de migração anteriores são históricas e não representam o estado atual.
+O binding DB do D1 de Preview está configurado. A interface deve refletir `runtime.database.state = connected_audited` somente quando o probe do binding efetivo comprovar todas as 22 migrations, schema obrigatório e auditoria válida; até essa resposta autenticada, o estado remoto pós-0022 permanece não verificado. `not_bound`, `probe_failed`, `migrations_incomplete`, falha de schema ou auditoria inválida continuam estados de falha reais e não podem ser mascarados. Cloudflare Queue continua desconectada; isso não altera o estado do D1. As notas posteriores abaixo que descrevem fases de migração anteriores são históricas e não representam o estado atual.
 
 ## Objetivo e escopo
 
