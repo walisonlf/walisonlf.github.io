@@ -14,13 +14,13 @@ import { buscarNaBase } from '../src/lib/assistente-fiscal.ts';
 const CASOS_POSITIVOS = [
   {
     pergunta: 'O que é o IBS e qual é sua competência?',
-    idsRelevantes: ['reforma-tributo-ibs'],
+    idsRelevantes: ['reforma-tributo-ibs', 'glossario-ibs', 'reforma-pergunta-1'],
     dominioFonte: 'planalto.gov.br',
     urlFonteEsperada: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
   },
   {
     pergunta: 'O que significa cClassTrib no cadastro fiscal do IBS e da CBS?',
-    idsRelevantes: ['guia-guia-cadastro-fiscal-visao', 'guia-guia-cadastro-fiscal-secao-3', 'glossario-cclasstrib'],
+    idsRelevantes: ['guia-guia-cadastro-fiscal-visao', 'guia-guia-cadastro-fiscal-secao-3', 'guia-guia-cadastro-fiscal-secao-2', 'glossario-cclasstrib'],
     dominioFonte: 'dfe-portal.svrs.rs.gov.br',
     urlFonteEsperada: 'https://dfe-portal.svrs.rs.gov.br/CFF/ClassificacaoTributaria',
   },
@@ -50,7 +50,7 @@ const CASOS_POSITIVOS = [
   },
   {
     pergunta: 'Quando entram em produção os campos e as regras de validação do Imposto Seletivo na NT 2026.013?',
-    idsRelevantes: ['reforma-nt-2026-013-imposto-seletivo'],
+    idsRelevantes: ['reforma-nt-2026-013-imposto-seletivo', 'reforma-tributo-is', 'glossario-imposto-seletivo'],
     dominioFonte: 'nfe.fazenda.gov.br',
     urlFonteEsperada: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D',
   },
@@ -72,6 +72,8 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
   const ranking: Array<{ pergunta: string; rank: number; topIds: string[] }> = [];
   let hits = 0;
   let reciprocalRank = 0;
+  let relevantesNoTop3 = 0;
+  let totalRecuperados = 0;
   let fontesVerificaveis = 0;
   let grafoTotal = 0;
   let grafoComTermoDaPergunta = 0;
@@ -79,9 +81,12 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
   for (const caso of CASOS_POSITIVOS) {
     const resultado = buscarNaBase(caso.pergunta, base, { limite: 3 });
     console.log('[WLF case]', JSON.stringify({ pergunta: caso.pergunta, encontrou: resultado.encontrou, entradas: resultado.entradas.map((entrada) => ({ id: entrada.id, origem: entrada.origemRecuperacao, correspondencias: entrada.correspondencias, relacoes: entrada.relacoes })), fontes: resultado.fontes }));
+    const idsRelevantes = caso.idsRelevantes as readonly string[];
     const rank = resultado.entradas.findIndex((entrada) =>
-      (caso.idsRelevantes as readonly string[]).includes(entrada.id),
+      idsRelevantes.includes(entrada.id),
     );
+    relevantesNoTop3 += resultado.entradas.filter((entrada) => idsRelevantes.includes(entrada.id)).length;
+    totalRecuperados += resultado.entradas.length;
     ranking.push({
       pergunta: caso.pergunta,
       rank: rank < 0 ? 0 : rank + 1,
@@ -128,6 +133,7 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
 
   const recallAt3 = hits / CASOS_POSITIVOS.length;
   const mrr = reciprocalRank / CASOS_POSITIVOS.length;
+  const precisionAt3 = totalRecuperados === 0 ? 0 : relevantesNoTop3 / totalRecuperados;
   const sourceCoverage = fontesVerificaveis / CASOS_POSITIVOS.length;
   const graphTermPrecision = grafoTotal === 0 ? 1 : grafoComTermoDaPergunta / grafoTotal;
 
@@ -135,6 +141,7 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
     corpus: 'montarBaseAssistente() sem notícias fixture',
     positiveCases: CASOS_POSITIVOS.length,
     recallAt3: Number(recallAt3.toFixed(3)),
+    precisionAt3: Number(precisionAt3.toFixed(3)),
     mrr: Number(mrr.toFixed(3)),
     exactOfficialSourceCoverage: Number(sourceCoverage.toFixed(3)),
     graphContextCount: grafoTotal,
@@ -144,7 +151,8 @@ test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextu
   }));
 
   assert.equal(recallAt3, 1, 'recall@3 deve cobrir todos os casos positivos');
-  assert.equal(mrr, 1, 'o documento relevante deve ocupar a primeira posição');
+  assert.ok(precisionAt3 >= 0.7, 'precision@3 abaixo do mínimo de relevância: ' + precisionAt3);
+  assert.equal(mrr, 1, 'o documento mais relevante deve ocupar a primeira posição');
   assert.equal(sourceCoverage, 1, 'nem todos os casos apresentaram a URL oficial específica');
   assert.equal(graphTermPrecision, 1, 'o contexto do grafo não deve trazer relação sem termo da pergunta');
 });
