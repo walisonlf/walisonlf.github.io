@@ -10,8 +10,12 @@ function contemTelefoneBrasileiro(value) {
   // Normalize common Unicode hyphens before matching. A slash is accepted
   // only as a mobile-number separator so fiscal references such as
   // lot 31/3333/4444 are not mistaken for landlines.
-  const texto = String(value)
-    .replace(/[\u0009\u000A\u000D\u0020]+/g, ' ')
+  // Normalize compatibility forms (e.g. fullwidth parentheses/digits) and
+  // discard only Unicode default-ignorable code points for detection. This
+  // catches zero-width separators without rewriting the submitted content.
+  const texto = String(value).normalize('NFKC')
+    .replace(/\p{Default_Ignorable_Code_Point}/gu, '')
+    .replace(/\p{White_Space}+/gu, ' ')
     .replace(/[\u2010-\u2015\u2212\uFE63\uFF0D]/g, '-');
   const telefoneBrasileiro = /(?<!\d)(?:\+?55[ .-]?)?(?:0[ .-]?)?\(?0?[1-9]\d\)?(?:[- .\/]*9[- .\/]*\d{4}[- .\/]*\d{4}|[- .]*[2-5]\d{3}[- .]*\d{4})(?!\d)/;
   return telefoneBrasileiro.test(texto);
