@@ -1044,14 +1044,15 @@ testCase('health reports Cloudflare deployed version metadata and only exposes a
   const commit = 'a'.repeat(40);
   const env = {
     ...ownerEnv(),
-    CF_VERSION_METADATA: { id: 'cloudflare-version-123', tag: commit, timestamp: '2026-12-27T16:00:00.000Z' },
+    WLF_ADMIN_WORKER_COMMIT: commit,
+    CF_VERSION_METADATA: { id: 'cloudflare-version-123', tag: 'workers-build-tag', timestamp: '2026-12-27T16:00:00.000Z' },
   };
   const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
   const body = await response.json();
   assert.equal(body.runtime.release.id, commit);
   assert.equal(body.runtime.release.version, 'WLF-ADMIN-WORKER/2026.12.27.3');
   assert.equal(body.runtime.release.versionId, 'cloudflare-version-123');
-  assert.equal(body.runtime.release.deploymentTag, commit);
+  assert.equal(body.runtime.release.deploymentTag, 'workers-build-tag');
   assert.equal(body.runtime.release.commit, commit);
   assert.equal(body.runtime.release.deployedAt, '2026-12-27T16:00:00.000Z');
 });
