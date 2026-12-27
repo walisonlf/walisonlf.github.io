@@ -14,7 +14,7 @@
 - Concorrência máxima inicial: 1 por agente. Limites são tetos, não metas nem garantia de capacidade.
 - Custo pago máximo: US$ 0 por tarefa e por dia. Chamadas a modelo: 0. Requisições externas: 0 por minuto. Não usar créditos, trial ou serviço pago.
 - Escritas diretas D1 por agentes, Cloudflare Queue física/consumer, credenciais de agentes, conectores externos e ações externas permanecem desativados. O runtime do Worker pode persistir somente metadados agregados dos ciclos no ledger D1; isso não concede acesso D1 aos agentes.
-- O contrato não cria identidade de serviço, ACL de runtime nem executor. A validação de CI comprova consistência do artefato versionado, não habilitação operacional. O smoke de rotinas sintéticas R0/R1 em CI não é um ciclo de agente real.
+- O contrato não cria identidade de serviço externa nem executor de tarefas de negócio. O Worker possui dispatch interno determinístico e allowlist read-only por agente; a persistência do ledger é responsabilidade do Worker, não acesso D1 direto do agente. A validação de CI comprova o código e os testes locais, não habilitação operacional remota. O smoke com fixtures sintéticas em CI não é evidência de ciclo remoto.
 
 ## 2. Limites individuais
 
