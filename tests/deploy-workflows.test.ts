@@ -81,7 +81,9 @@ test('Radar: publica telemetria separada do conteúdo editorial, mesmo com PR pe
   assert.ok(!passo.includes('src/content/news'));
   assert.match(workflow, /add-paths: \|\s+src\/content\/news\/\*\*/);
   assert.ok(workflow.includes('Publicar Pages com telemetria operacional independente'));
-  assert.match(workflow, /if: always\(\) && steps\.commit\.outputs\.news_changed == 'true' && steps\.commit\.outputs\.telemetry_changed == 'true'/);
+  assert.match(workflow, /id: telemetria/);
+  assert.match(workflow, /if: always\(\) && steps\.commit\.outputs\.news_changed == 'true' && steps\.commit\.outputs\.telemetry_changed == 'true' && steps\.telemetria\.outcome == 'success'/);
+  assert.match(workflow, /steps\.commit\.outputs\.telemetry_changed != 'true' && steps\.trava\.outputs\.aprovado == 'true'/);
   const deploy = ler('.github/workflows/deploy.yml');
   assert.ok(deploy.includes('workflow_dispatch:'));
   assert.ok(!deploy.includes('workflow_run:'), 'bot-triggered deploys use explicit dispatch, not workflow_run');
