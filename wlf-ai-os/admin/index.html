@@ -44,6 +44,7 @@
           <div><p class="eyebrow">WLF SYSTEM OBSERVABILITY</p><h2 id="health-title">Estado operacional</h2></div>
           <span class="health-summary" id="health-summary" role="status" aria-live="polite">Consultando indicadores de leitura…</span>
         </div>
+        <button type="button" class="secondary-action health-refresh" id="health-refresh">Atualizar diagnóstico</button>
         <div class="health-grid" aria-live="polite">
           <article class="health-card"><span>Worker administrativo</span><strong class="health-value" id="health-worker" data-state="unknown">Desconhecido</strong></article>
           <article class="health-card"><span>Cloudflare Queue / consumidor</span><strong class="health-value" id="health-queue" data-state="unknown">Desconhecida</strong></article>
@@ -152,11 +153,11 @@ END"></textarea>
           <p class="form-feedback" id="executive-status" role="status" aria-live="polite">Lendo snapshot autenticado do Worker. A consolidação não depende de executar os simuladores.</p>
         </div>
         <div class="executive-grid" aria-live="polite">
-          <article class="executive-card"><div class="executive-card-heading"><span>Resultado operacional</span><small id="exec-operating-state">Aguardando</small></div><strong id="exec-operating-value">—</strong><p id="exec-operating-note">Saldo após retirada-alvo e ponto de equilíbrio aparecerão após o cálculo.</p></article>
-          <article class="executive-card"><div class="executive-card-heading"><span>Meta de crescimento</span><small id="exec-growth-state">Aguardando</small></div><strong id="exec-growth-value">—</strong><p id="exec-growth-note">Receita projetada, diferença até a meta e capacidade.</p></article>
-          <article class="executive-card"><div class="executive-card-heading"><span>Cobertura comercial</span><small id="exec-funnel-state">Aguardando</small></div><strong id="exec-funnel-value">—</strong><p id="exec-funnel-note">Cobertura por etapa, sem somar estoques ou estimar fechamentos.</p></article>
-          <article class="executive-card"><div class="executive-card-heading"><span>Receita recorrente</span><small id="exec-mrr-state">Aguardando</small></div><strong id="exec-mrr-value">—</strong><p id="exec-mrr-note">MRR final, variação e churn acumulado da simulação.</p></article>
-          <article class="executive-card"><div class="executive-card-heading"><span>Triagem comercial</span><small id="exec-sales-state">Aguardando</small></div><strong id="exec-sales-value">—</strong><p id="exec-sales-note">Pontuação e próxima validação comercial sugerida.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Metas e acompanhamento</span><small id="exec-operating-state">Aguardando</small></div><strong id="exec-operating-value">—</strong><p id="exec-operating-note">Saldo após retirada-alvo e ponto de equilíbrio aparecerão após o cálculo.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Crescimento · alvos</span><small id="exec-growth-state">Aguardando</small></div><strong id="exec-growth-value">—</strong><p id="exec-growth-note">Receita projetada, diferença até a meta e capacidade.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Funil comercial · premissa</span><small id="exec-funnel-state">Aguardando</small></div><strong id="exec-funnel-value">—</strong><p id="exec-funnel-note">Cobertura por etapa, sem somar estoques ou estimar fechamentos.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>MRR pretendido</span><small id="exec-mrr-state">Aguardando</small></div><strong id="exec-mrr-value">—</strong><p id="exec-mrr-note">MRR final, variação e churn acumulado da simulação.</p></article>
+          <article class="executive-card"><div class="executive-card-heading"><span>Plano de trabalho</span><small id="exec-sales-state">Aguardando</small></div><strong id="exec-sales-value">—</strong><p id="exec-sales-note">Pontuação e próxima validação comercial sugerida.</p></article>
         </div>
         <section class="executive-attention" aria-labelledby="executive-attention-title">
           <h3 id="executive-attention-title">Pontos para revisar</h3>
