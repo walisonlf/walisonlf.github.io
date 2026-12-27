@@ -18,7 +18,7 @@
     "check:a11y": "node scripts/check-acessibilidade.mjs",
     "check:velocidade": "node scripts/check-velocidade.mjs",
     "assets": "node scripts/generate-assets.mjs",
-    "verify": "npm run check && npm run test && npm run build && npm run check:links && npm run check:seo && npm run tabelas:verificar && npm run wlf-ai-os:validate-capabilities && npm run wlf-ai-os:validate-skills && npm run wlf-ai-os:validate-goals-learning && npm run wlf-learn:readiness",
+    "verify": "npm run check && npm run test && npm run build && npm run check:links && npm run check:seo && npm run tabelas:verificar && npm run wlf-ai-os:validate-capabilities && npm run wlf-ai-os:validate-skills && npm run wlf-ai-os:validate-goals-learning && npm run wlf-learn:readiness && npm run wlf-ai-os:validate-developer-intelligence",
     "radar:collect": "node radar/collect.mjs",
     "radar:doctor": "node radar/doctor.mjs",
     "radar:resumo-semanal": "node radar/resumo-semanal.mjs",
@@ -46,7 +46,8 @@
     "wlf-ai-os:preview:remote-smoke": "node scripts/wlf-ai-os/preview-remote-smoke.mjs",
     "wlf-ai-os:preview:dry-run:local": "npx --yes wrangler@4 deploy --dry-run --config wrangler.wlf-ai-os.preview.local.toml",
     "wlf-ai-os:preview:deploy:build": "node scripts/wlf-ai-os/deploy-preview-from-build-env.mjs",
-    "wlf-ai-os:validate-goals-learning": "node scripts/wlf-ai-os/validate-goals-learning.mjs"
+    "wlf-ai-os:validate-goals-learning": "node scripts/wlf-ai-os/validate-goals-learning.mjs",
+    "wlf-ai-os:validate-developer-intelligence": "node scripts/wlf-ai-os/validate-developer-intelligence.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
