@@ -43,3 +43,8 @@ O Worker carrega no máximo os 100 registros de ciclo mais recentes e o módulo 
 - Testes unitários cobrem consulta, filtro, limite, normalização de acentos, allowlist de campos e falha fechada.
 - CI deve executar `npm run verify`, smokes D1/Worker e auditoria de dependências.
 - Nenhuma migration remota ou publicação de Worker é autorizada por este ADR.
+
+
+## Fronteira de produto
+
+Esta rota é uma ferramenta interna do proprietário para consultar ciclos operacionais verificados. Ela não constitui portal de clientes, não cria contas de clientes e não recebe documentos fiscais ou dados de clientes. Qualquer área multiempresa exigirá identidade individual, isolamento por tenant, política de retenção e armazenamento separado aprovados antes de receber dados reais.
