@@ -107,6 +107,10 @@ testCase('health endpoint distinguishes the versioned read-only Radar collector 
   assert.equal(body.diagnostics.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(body.runtime.radarAgent.activated, false);
   assert.equal(body.runtime.radarAgent.executionHistoryPersisted, false);
+  assert.equal(body.agents.cycleLedger.valid, false);
+  assert.equal(body.agents.cycleConfiguration.enabled, false);
+  assert.equal(body.runtime.agentCycles.ledger.valid, false);
+  assert.equal(body.runtime.radarAgent.executionObserved, false);
   assert.equal(body.diagnostics.integrations.model.state, 'not_enabled');
   assert.equal(body.diagnostics.audit.state, 'not_observed');
   assert.equal(body.diagnostics.audit.source, 'local_d1_smoke_only');
