@@ -78,9 +78,9 @@ Após o deploy, com a sessão Access do Walison, validar:
 
 Se qualquer endpoint responder de forma incompatível, manter o Worker sem ativação de agentes e interromper a etapa.
 
-## Testes de aceite após configurar Access e secret
+## Testes de aceite após atualizar o Worker de preview
 
-Executar os testes em janela anônima e no navegador autenticado:
+Executar os testes com sessão Access do proprietário, depois de confirmar o SHA do deployment. A política Access já foi configurada pelo proprietário; não a recriar.
 
 | Teste | Resultado exigido |
 |---|---|
@@ -90,11 +90,14 @@ Executar os testes em janela anônima e no navegador autenticado:
 | `GET /api/session` do proprietário | `authenticated=true`, `actor=owner`, capacidade somente `dashboard.read` e sem campo de e-mail |
 | `GET /api/health` | `WLF-HEALTH/1.0`, binding D1 `binding_present`, diagnóstico de leitura do banco de preview, fila `not_connected`, Radar `read_only_not_connected`, modelo `not_enabled`, auditoria `not_observed` e ações externas desativadas |
 | `GET /api/agents` | 9 agentes `registered_not_observed`; execução não observada e nenhum agente com direito de aprovar |
+| `GET /api/goals` | 8 metas com fontes, estados, métricas e pendências de definição/medição explícitas |
+| `GET /api/learning` | 3 lições versionadas, 6/6 evals sintéticas aprovadas; zero modelo, ferramentas, rede ou gasto pago; persistência D1 desconectada |
+| `GET /api/routines` | Kill switch ON/ausente, nenhuma execução iniciada e nenhum efeito externo |
 | `POST /api/session` autenticado | 405 |
 | `POST /api/tasks` | Não executar neste fechamento: endpoint de escrita, mesmo que o D1 esteja conectado |
 | `POST /api/tasks/:id/approval` autenticado | Não executar neste fechamento: endpoint de escrita/decisão |
 | MCP com host fora da allowlist | 403 |
-| MCP com host permitido | Catálogo de três ferramentas; `wlf_neuralese_validate` valida sem efeitos colaterais |
+| MCP com qualquer host | Continua desligado pelos kill switches; não habilitar nem testar submissão/listagem |
 | `wlf_neuralese_submit` e `wlf_neuralese_list_tasks` | Não executar neste fechamento: não criar tarefas nem gravar dados no D1 |
 | Qualquer chamada MCP | `executionStarted=false`; nenhuma ferramenta de aprovação ou execução |
 | Rota administrativa desconhecida | 404 |
@@ -132,26 +135,18 @@ Não apagar a zona DNS, não trocar nameservers e não remover políticas de Acc
 - URLs e acesso `workers.dev`: https://developers.cloudflare.com/workers/configuration/routing/workers-dev/
 - Zero Trust Free: https://www.cloudflare.com/plans/zero-trust-services/
 
-## Primeiro build Git conectado ao preview (26/12/2026)
+## Histórico do build Git conectado ao preview (26/12/2026)
 
-O build Git do Worker administrativo de preview está conectado ao repositório. Antes de qualquer commit/merge que acione o build, o proprietário deve confirmar no painel que o Deploy command usa `npm run wlf-ai-os:preview:deploy:build` e que `WLF_PREVIEW_D1_DATABASE_ID` está configurada com o UUID do banco já vinculado. O repositório não consegue comprovar essas configurações autenticadas. Não fazer merge enquanto isso não estiver confirmado, pois o comando antigo com o TOML versionado sem D1 poderia remover o binding.
+O histórico operacional registrou a conexão do build Git do Worker administrativo de preview ao repositório. Esta sessão não tem acesso autenticado ao painel Cloudflare para confirmar se o Deploy command e a variável `WLF_PREVIEW_D1_DATABASE_ID` continuam configurados nem se o merge mais recente acionou um build do Worker. Não inferir publicação do Worker a partir do GitHub Pages.
 
-**Escopo do commit-gatilho:** esta PR acrescenta o wrapper de deploy com configuração temporária, testes e documentação. Não altera o runtime do Worker, o conteúdo do D1, Access, secrets, DNS, rotas, fila, agentes ou modelos. O merge na `main` também aciona GitHub Pages e o Workers Builds conectado; por isso, o Deploy command e a variável D1 devem ser conferidos antes do merge.
+**Estado atual do código:** PR #410 foi mesclada na main em SHA `e28a6587b7991e2dbf22dcf5d8b63351b596a704`. CI #52029986899, Pages #52030401352 e smoke público #52030546037 concluíram com sucesso. Esses resultados não confirmam o deployment do Worker no Cloudflare.
 
-Antes do merge:
-- confirmar CI verde no SHA exato do PR;
-- confirmar o Deploy command e a variável de build D1 conforme descrito acima;
-- confirmar que o script de deploy temporário está incluído no SHA do PR;
-- não usar `[skip ci]`, pois o build Git conectado precisa receber o evento de push;
-- não executar `deploy-worker.yml` nem qualquer deploy manual do Worker fiscal.
-
-Após o merge:
-1. acompanhar o workflow **Publicar site** e seu monitor/smoke normal, sem disparar deploy adicional;
-2. verificar no painel Cloudflare que o build Git recebido tem como destino somente `wlf-ai-os-admin-preview`, branch `main` e o SHA do merge;
-3. confirmar o hostname `workers.dev` atribuído ao preview;
-4. conferir que o binding `DB` continua apontando para o D1 `wlf-ai-os-preview` e que o painel continua verde;
-4. confirmar a política Access efetiva antes de acessar ou compartilhar o hostname: somente o e-mail individual do proprietário, sem Bypass, Service Auth ou Allow amplo;
-6. executar somente o smoke remoto GET de saúde/negação, sem POST, sem fixture e sem escrita no banco.
+Próxima conferência remota, somente leitura:
+1. em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, comparar o SHA publicado com o SHA da main;
+2. se estiver desatualizado, conferir Deploy command e variável D1 conforme a seção de atualização segura acima;
+3. conferir que o kill switch de rotinas está ausente ou ON (valor `true`) antes de permitir qualquer build; não configurar `false`;
+4. depois do deploy, executar somente GETs autenticados de health, goals, learning e routines;
+5. não executar POST, não ativar MCP, nonce, executor, agentes ou efeitos externos; não executar deploy do Worker fiscal.
 
 **Limite de verificação:** os registros do GitHub podem comprovar o push, CI, GitHub Pages e monitoramento público. Eles não comprovam, por si sós, que o Cloudflare recebeu/concluiu o build Git do preview, qual URL `workers.dev` foi atribuída, a variável de build D1, a configuração Deploy command, o binding efetivo ou a política Access. Esses fatos só podem ser confirmados no painel Cloudflare ou por uma API autenticada com permissões de leitura apropriadas. Não declarar o piloto publicado até obter essas evidências.
 
