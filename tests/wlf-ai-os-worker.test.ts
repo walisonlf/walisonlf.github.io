@@ -108,6 +108,9 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.diagnostics.integrations.radar.source, 'versioned_radar_snapshot');
   assert.equal(body.diagnostics.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(body.runtime.radarAgent.activated, false);
+  assert.equal(body.runtime.radarAgent.internalCycleAuthorized, true);
+  assert.equal(body.runtime.radarAgent.cycleObserved, false);
+  assert.equal(body.runtime.radarAgent.taskExecutorEnabled, false);
   assert.equal(body.runtime.radarAgent.executionHistoryPersisted, false);
   assert.equal(body.agents.cycleLedger.valid, false);
   assert.equal(body.agents.cycleConfiguration.enabled, false);
@@ -886,7 +889,7 @@ testCase('private dashboard exposes the clearly labeled synthetic pilot and no r
   assert.match(ADMIN_UI['/'].body, /100% sintéticos/i);
   assert.match(ADMIN_UI['/'].body, /demo-run/);
   assert.match(ADMIN_UI['/app.js'].body, /\/api\/demo\/radar/);
-  assert.match(ADMIN_UI['/app.js'].body, /agente real desativado/);
+  assert.match(ADMIN_UI['/app.js'].body, /demonstração isolada · ciclo real consultado separadamente no ledger D1/);
   assert.doesNotMatch(ADMIN_UI['/app.js'].body, /localStorage|sessionStorage|document\.cookie/);
 });
 
