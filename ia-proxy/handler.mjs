@@ -1,6 +1,6 @@
 /**
- * WLF Assistente Fiscal — pesquisa pública consentida e resposta assistida por IA.
- * A IA recebe somente a pergunta atual e até quatro trechos públicos WLF selecionados.
+ * WLF Assistente Fiscal — pesquisa pública consentida e status do Model Router.
+ * Inferência generativa permanece bloqueada sem provedor autorizado e custo zero comprovado.
  */
 import { classificarUrl, pesquisarFontesOficiais } from './search.mjs';
 import { createModelRouter, MODEL_ROUTER_PROTOCOL } from '../wlf-ai-os/model-router.mjs';
@@ -313,7 +313,7 @@ export function criarHandler({
     }
 
     // Consentimento da pesquisa verificável no servidor: campo explícito
-    // consentimento === true, igual à rota de IA. Isto NÃO é prova
+    // consentimento === true. Isto NÃO é prova
     // criptográfica de que a pessoa marcou a caixa (um cliente fora do
     // navegador pode enviar o campo); é a exigência de declaração explícita
     // por uso, sem persistir nada, combinada a origem, PII e rate limit.
