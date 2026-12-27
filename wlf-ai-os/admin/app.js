@@ -1064,7 +1064,7 @@ async function loadGoals() {
     const labels = {
       implemented_tested_locally: 'Implementado · testado localmente',
       pending_data_verification: 'Aguardando verificação de dados',
-      pending_owner_definition: 'Pendente de definição do Walison',
+      pending_owner_definition: 'Pendente de definição do proprietário',
       intentionally_disabled: 'Desativado intencionalmente',
       active_manual_tracking: 'Ativa · acompanhamento manual',
     };
@@ -1072,46 +1072,76 @@ async function loadGoals() {
     for (const goal of payload.goals) {
       const card = document.createElement('article');
       card.className = 'goal-card';
-      const title = document.createElement('h3');
-      title.textContent = goal.title;
-      const state = document.createElement('span');
-      state.className = 'goal-state';
-      state.textContent = labels[goal.state] || 'Estado não verificado';
-      const metric = document.createElement('p');
-      metric.textContent = 'Métrica: ' + goal.metric;
+      const title = document.createElement('h3'); title.textContent = goal.title;
+      const state = document.createElement('span'); state.className = 'goal-state';
+      state.textContent = goal.measured ? (goal.measurementKind === 'code_evidence' ? 'Medida por evidência versionada' : 'Medida pelo proprietário · D1') : (labels[goal.state] || 'Não medida');
+      const metric = document.createElement('p'); metric.textContent = 'Métrica: ' + goal.metric;
       const current = document.createElement('p');
-      current.textContent = 'Atual: ' + String(goal.currentValue ?? 'Não verificado');
-      const target = document.createElement('p');
-      target.textContent = 'Alvo: ' + String(goal.target ?? 'Pendente de definição/aprovação');
-      const period = document.createElement('p');
-      period.textContent = 'Período: ' + String(goal.period ?? 'Pendente');
-      const monthly = document.createElement('p');
-      if (Array.isArray(goal.monthlyTargets) && goal.monthlyTargets.length) {
-        monthly.textContent = 'Rampa mensal: ' + goal.monthlyTargets.map((item) => 'M' + item.month + ' ' + Object.entries(item).filter(([key]) => key !== 'month').map(([key, value]) => key + '=' + (typeof value === 'number' ? (key.toLowerCase().includes('brl') || key.toLowerCase().includes('revenue') || key.toLowerCase().includes('mrr') ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(value) : value) : value)).join(', ')).join(' · ');
-      } else monthly.textContent = 'Rampa mensal: não definida';
-      const baseline = document.createElement('p');
-      baseline.textContent = 'Baseline: ' + String(goal.baseline ?? goal.currentValue ?? 'Não medido');
-      const cadence = document.createElement('p');
-      cadence.textContent = 'Cadência: ' + String(goal.cadence ?? 'Revisão conforme próxima ação');
-      const adjustment = document.createElement('p');
-      adjustment.textContent = 'Critério de ajuste: ' + String(goal.adjustmentCriteria ?? 'Revisar com o responsável');
-      const ownership = document.createElement('p');
-      ownership.textContent = 'Responsável: ' + goal.owner + ' · agente de apoio: ' + goal.agent;
-      const evidence = document.createElement('p');
-      evidence.className = 'goal-evidence';
-      evidence.textContent = 'Fonte: ' + goal.source + ' · ' + goal.evidence;
-      const next = document.createElement('p');
-      next.className = 'goal-next';
-      next.textContent = 'Próxima ação: ' + goal.nextAction;
-      card.append(title, state, metric, current, baseline, target, monthly, period, ownership, cadence, adjustment, evidence, next);
+      current.textContent = 'Atual: ' + (goal.currentValue && typeof goal.currentValue === 'object' ? JSON.stringify(goal.currentValue) : String(goal.currentValue ?? 'Não medido'));
+      const target = document.createElement('p'); target.textContent = 'Alvo: ' + String(goal.target ?? 'Pendente de definição');
+      const evidence = document.createElement('p'); evidence.className = 'goal-evidence';
+      evidence.textContent = 'Fonte: ' + String(goal.measurementSource || goal.source) + ' · ' + String(goal.measurement?.evidence || goal.evidence);
+      const next = document.createElement('p'); next.className = 'goal-next';
+      next.textContent = 'Próxima ação: ' + (goal.measured ? 'Revisar o resultado e manter a evidência; não alterar alvos sem decisão.' : 'Registrar uma medição agregada verdadeira no formulário abaixo.');
+      card.append(title, state, metric, current, target, evidence, next);
       fragment.append(card);
     }
     grid.replaceChildren(fragment);
-    summary.textContent = payload.total + ' metas rastreáveis · ' + payload.pendingOwnerDefinition + ' aguardam definição do proprietário · ' + payload.pendingDataVerification + ' aguardam medição';
+    const measured = payload.goals.filter((goal) => goal.measured).length;
+    summary.textContent = payload.total + ' metas · ' + measured + ' medidas com fonte · ' + (payload.total - measured) + ' aguardando evidência do proprietário.';
   } catch {
-    grid.replaceChildren(Object.assign(document.createElement('p'), { className: 'task-empty', textContent: 'Metas indisponíveis. Nenhum alvo foi presumido.' }));
+    grid.replaceChildren(Object.assign(document.createElement('p'), { className: 'task-empty', textContent: 'Metas indisponíveis. Nenhum valor foi presumido.' }));
     summary.textContent = 'Não foi possível verificar o registro de metas.';
   }
+}
+
+function renderLearningProposals(proposals) {
+  const grid = document.querySelector('#learning-proposals');
+  if (!grid) return;
+  if (!Array.isArray(proposals) || proposals.length === 0) {
+    grid.replaceChildren(Object.assign(document.createElement('p'), { className: 'task-empty', textContent: 'Nenhuma proposta persistida no D1. Use “Gerar propostas” para analisar as evidências atuais.' }));
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  for (const proposal of proposals) {
+    const card = document.createElement('article'); card.className = 'task-card';
+    const title = document.createElement('h3'); title.textContent = proposal.title;
+    const state = document.createElement('p'); state.className = 'task-state'; state.textContent = proposal.status;
+    const rationale = document.createElement('p'); rationale.textContent = proposal.rationale;
+    const evidence = document.createElement('pre'); evidence.className = 'task-payload'; evidence.textContent = JSON.stringify(proposal.evidence, null, 2);
+    card.append(title, state, rationale, evidence);
+    if (proposal.status === 'pending_human_approval') {
+      const actions = document.createElement('div'); actions.className = 'task-actions';
+      for (const [decision, label, className] of [['approve','Aprovar · encaminhar para PR manual','primary-action'],['reject','Rejeitar proposta','secondary-action']]) {
+        const button = document.createElement('button'); button.type = 'button'; button.className = className; button.textContent = label;
+        button.addEventListener('click', async () => {
+          button.disabled = true;
+          try {
+            const response = await fetch('/api/learning/proposals/' + encodeURIComponent(proposal.id) + '/decision', {
+              method: 'POST', credentials: 'same-origin', cache: 'no-store',
+              headers: { 'content-type': 'application/json', accept: 'application/json' },
+              body: JSON.stringify({ decision, note: decision === 'approve' ? 'Aprovado pelo proprietário para acompanhamento manual; não aplicado.' : 'Rejeitado pelo proprietário.' }),
+            });
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.error || result.reason || 'review_failed');
+            await loadLearningGovernance();
+          } catch (error) {
+            const status = document.querySelector('#learning-action-status');
+            if (status) status.textContent = 'Não foi possível registrar a decisão: ' + error.message;
+            button.disabled = false;
+          }
+        });
+        actions.append(button);
+      }
+      card.append(actions);
+    } else {
+      const decision = document.createElement('p'); decision.textContent = proposal.status === 'approved_manual_followup'
+        ? 'Aprovada pelo proprietário. Aplicação permanece pendente de PR manual e CI.' : 'Rejeitada pelo proprietário.';
+      card.append(decision);
+    }
+    fragment.append(card);
+  }
+  grid.replaceChildren(fragment);
 }
 
 async function loadLearningGovernance() {
@@ -1128,44 +1158,105 @@ async function loadLearningGovernance() {
       || payload.modelTraining !== false || payload.modelCalls !== 0 || payload.paidSpendUsd !== 0
       || payload.automaticApproval !== false || payload.automaticApplication !== false
       || payload.agentSelfApproval !== false || payload.runtimeChangesApplied !== false || payload.evaluation?.passed !== true
-      || payload.evaluation?.total !== payload.evalFixtureCount) throw new Error('learning_payload_invalid');
-    badge.textContent = 'PROPOSTAS · SEM APLICAÇÃO';
-    const stateLabel = payload.state === 'implemented_tested_locally_not_persisted'
-      ? 'Implementado e testado localmente; sem persistência D1'
-      : 'Estado não verificado';
-    const queueLabel = payload.proposalQueue === 'version_controlled_prs' ? 'versionada por PR' : 'não conectada';
-    const storeLabel = payload.persistentStore === 'not_connected' ? 'não conectada' : 'não verificada';
-    summary.textContent = stateLabel + '. ' + payload.lessonCount + ' lições; fila ' + queueLabel
-      + ' (' + payload.pendingProposalCount + ' propostas); persistência D1 ' + storeLabel
-      + '; evals nesta consulta: ' + payload.evaluation.passCount + '/' + payload.evaluation.total + '.';
+      || payload.evaluation?.total !== payload.evalFixtureCount || !Array.isArray(payload.proposals)) throw new Error('learning_payload_invalid');
+    badge.textContent = 'D1 · APROVAÇÃO HUMANA · SEM APLICAÇÃO';
+    summary.textContent = payload.proposalCount + ' propostas persistidas · ' + payload.pendingProposalCount
+      + ' aguardando decisão · ' + payload.evaluation.passCount + '/' + payload.evaluation.total
+      + ' avaliações de segurança aprovadas · 0 chamadas de modelo · R$ 0.';
     const items = [
-      ['Modelo', 'Não treinado · 0 chamadas'],
-      ['Custo pago', 'R$ 0 · nenhuma inferência'],
+      ['Persistência', payload.persistentStore === 'connected' ? 'D1 conectado' : 'Não conectado'],
+      ['Propostas pendentes', String(payload.pendingProposalCount)],
       ['Aprovação automática', 'Bloqueada'],
       ['Aplicação automática', 'Bloqueada'],
       ['Autoaprovação por agente', 'Bloqueada'],
-      ['Mudança de runtime', 'Nenhuma aplicada'],
-      ['Evals sintéticas', payload.evaluation.passCount + '/' + payload.evaluation.total + ' aprovadas nesta consulta'],
+      ['Evals sintéticas', payload.evaluation.passCount + '/' + payload.evaluation.total],
     ];
     const fragment = document.createDocumentFragment();
     for (const [label, value] of items) {
-      const card = document.createElement('article');
-      card.className = 'learning-card';
-      const heading = document.createElement('strong');
-      heading.textContent = label;
-      const detail = document.createElement('span');
-      detail.textContent = value;
-      card.append(heading, detail);
-      fragment.append(card);
+      const card = document.createElement('article'); card.className = 'learning-card';
+      const heading = document.createElement('strong'); heading.textContent = label;
+      const detail = document.createElement('span'); detail.textContent = value;
+      card.append(heading, detail); fragment.append(card);
     }
     grid.replaceChildren(fragment);
+    renderLearningProposals(payload.proposals);
   } catch {
     badge.textContent = 'NÃO VERIFICADO';
-    summary.textContent = 'Política de aprendizado indisponível. Nenhuma mudança será aplicada.';
+    summary.textContent = 'Política ou persistência de aprendizado indisponível. Nenhuma mudança será aplicada.';
     grid.replaceChildren();
   }
 }
 
+function setupGoalMeasurement() {
+  const form = document.querySelector('#goal-measurement-form');
+  const goalSelect = document.querySelector('#goal-measurement-id');
+  const fields = document.querySelector('#goal-measurement-fields');
+  const period = document.querySelector('#goal-measurement-period');
+  const feedback = document.querySelector('#goal-measurement-feedback');
+  const submit = document.querySelector('#goal-measurement-submit');
+  if (!form || !goalSelect || !fields || !period || !feedback || !submit) return;
+  const schemas = {
+    'growth.monthly-revenue': [['grossRevenueBrl','Receita bruta pontual (R$)']],
+    'growth.recurring-revenue': [['mrrBrl','MRR contratado (R$)']],
+    'growth.sales-funnel': [['leads','Leads'],['qualified','Qualificados'],['proposals','Propostas'],['wins','Fechamentos']],
+    'operations.delivery-capacity': [['activeClients','Clientes ativos'],['concurrentDeliveries','Entregas simultâneas'],['hoursCommitted','Horas comprometidas no mês']],
+  };
+  const renderFields = () => {
+    fields.replaceChildren();
+    for (const [name,label] of schemas[goalSelect.value]) {
+      const wrapper = document.createElement('div'); wrapper.className = 'form-group';
+      const caption = document.createElement('label'); caption.textContent = label; caption.htmlFor = 'measurement-' + name;
+      const input = document.createElement('input'); input.id = 'measurement-' + name; input.name = name;
+      input.type = 'number'; input.min = '0'; input.max = name === 'hoursCommitted' ? '744' : '1000000000'; input.step = '0.01'; input.required = true;
+      wrapper.append(caption,input); fields.append(wrapper);
+    }
+  };
+  goalSelect.addEventListener('change', renderFields);
+  renderFields();
+  const now = new Date(); period.value = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault(); submit.disabled = true; feedback.textContent = 'Validando e gravando medição agregada no D1…';
+    const metrics = {};
+    for (const input of fields.querySelectorAll('input')) metrics[input.name] = Number(input.value);
+    try {
+      const response = await fetch('/api/goals/measurements', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ goalId: goalSelect.value, periodKey: period.value, metrics,
+          evidenceNote: document.querySelector('#goal-measurement-evidence').value }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || result.reason || 'measurement_failed');
+      feedback.textContent = 'Medição registrada e auditada no D1. ID: ' + result.measurementId;
+      form.reset(); period.value = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0'); renderFields();
+      await loadGoals();
+    } catch (error) {
+      feedback.textContent = error.message === 'measurement_already_exists_for_period'
+        ? 'Já existe uma medição imutável para esta meta e período. Corrija em um novo período após revisão.'
+        : 'Medição não registrada: ' + error.message;
+    } finally { submit.disabled = false; }
+  });
+}
+
+function setupLearningProposalGeneration() {
+  const button = document.querySelector('#learning-generate');
+  const status = document.querySelector('#learning-action-status');
+  if (!button || !status) return;
+  button.addEventListener('click', async () => {
+    button.disabled = true; status.textContent = 'Lendo metas, avaliações e ledger D1…';
+    try {
+      const response = await fetch('/api/learning/proposals/generate', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: { 'content-type': 'application/json', accept: 'application/json' }, body: '{}',
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || result.reason || 'proposal_generation_failed');
+      status.textContent = result.createdCount + ' nova(s) proposta(s); duplicadas foram ignoradas. Todas aguardam decisão humana.';
+      await loadLearningGovernance();
+    } catch (error) { status.textContent = 'Geração bloqueada ou indisponível: ' + error.message; }
+    finally { button.disabled = false; }
+  });
+}
 
 function setupHealthRefresh(){
   const button=document.querySelector('#health-refresh');
@@ -1273,6 +1364,8 @@ function setupSyntheticDemo(){
   });
 }
 
+setupGoalMeasurement();
+setupLearningProposalGeneration();
 setupSyntheticDemo();
 setupHealthRefresh();
 
