@@ -73,7 +73,10 @@ test('administrative console distinguishes goals and learning proposals from act
 
 
 test('admin panel never implies current Worker preview deployment from Pages publication', async () => {
-  const html = await readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8');
+  const [html, js] = await Promise.all([
+    readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8'),
+  ]);
   assert.match(html, /versão remota do Worker não verificada/);
   assert.match(html, /Cloudflare Queue \/ consumidor/);
   assert.match(html, /publicação remota não verificada/);
