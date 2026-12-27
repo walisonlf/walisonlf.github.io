@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createModelRouter, MODEL_PROVIDER_PROTOCOL } from '../wlf-ai-os/model-router.mjs';
 const createRouter = createModelRouter as unknown as (options?: any) => any;
+const testBudgetStore = { async reserve() { return { allowed: true }; } };
 
 function fixture(providerId: string, modelId: string, { quality = 90, reliability = 95, complete, ...overrides }: { quality?: number; reliability?: number; complete?: (request: any) => any; [key: string]: any } = {}) {
   return {
@@ -43,7 +44,7 @@ test('selects by capability, quality and reliability with deterministic ordering
   const router = createRouter({ policy: policy(), providers: [
     fixture('provider-a', 'model-a', { quality: 82, reliability: 98 }),
     fixture('provider-b', 'model-b', { quality: 95, reliability: 96 }),
-  ] });
+  ], budgetStore: testBudgetStore });
   assert.deepEqual(router.select(request(), ['text-generation']).map((item: { providerId: string }) => item.providerId), ['provider-b', 'provider-a']);
   assert.deepEqual(router.select(request(), ['vision']), []);
 });
@@ -60,9 +61,9 @@ test('requires explicit authorization, enablement, allowlisting, verified free t
     fixture('provider-a', 'model-a', { reliability: 89 }),
   ];
   for (const provider of rejected) {
-    assert.deepEqual(createRouter({ policy: policy(), providers: [provider] }).select(request(), ['text-generation']), []);
+    assert.deepEqual(createRouter({ policy: policy(), providers: [provider], budgetStore: testBudgetStore }).select(request(), ['text-generation']), []);
   }
-  assert.deepEqual(createRouter({ policy: policy({ authorizedProviderIds: ['provider-b'] }), providers: [fixture('provider-a', 'model-a')] }).select(request(), ['text-generation']), []);
+  assert.deepEqual(createRouter({ policy: policy({ authorizedProviderIds: ['provider-b'] }), providers: [fixture('provider-a', 'model-a')], budgetStore: testBudgetStore }).select(request(), ['text-generation']), []);
   assert.deepEqual(createRouter({ policy: policy({ maxDailyTokens: 100 }), providers: [fixture('provider-a', 'model-a')] }).select(request(), ['text-generation']), []);
 });
 
@@ -73,7 +74,7 @@ test('falls back to the next authorized zero-cost provider after a sanitized fai
     secondCalled += 1;
     return { content: 'Resposta aprovada para teste local.', finishReason: 'stop' };
   } });
-  const router = createRouter({ policy: policy(), providers: [first, second] });
+  const router = createRouter({ policy: policy(), providers: [first, second], budgetStore: testBudgetStore });
   const result = await router.route(request(), { requiredCapabilities: ['text-generation'] });
   assert.equal(result.status, 'completed');
   assert.equal(result.providerId, 'provider-b');
@@ -85,7 +86,7 @@ test('failed authorized providers produce a truthful fallback after attempted in
   const failing = (providerId: string) => fixture(providerId, 'model-' + providerId, {
     complete: async () => { throw new Error('provider unavailable'); },
   });
-  const router = createRouter({ policy: policy(), providers: [failing('provider-a'), failing('provider-b')] });
+  const router = createRouter({ policy: policy(), providers: [failing('provider-a'), failing('provider-b')], budgetStore: testBudgetStore });
   const result = await router.route(request(), { requiredCapabilities: ['text-generation'] });
   assert.equal(result.status, 'fallback');
   assert.equal(result.reason, 'authorized_providers_unavailable');
@@ -94,8 +95,22 @@ test('failed authorized providers produce a truthful fallback after attempted in
   assert.equal(router.getStatus().metrics.providerFailures, 2);
 });
 
+test('refuses to call any provider when an atomic budget store is absent', async () => {
+  let calls = 0;
+  const provider = fixture('provider-a', 'model-a', { complete: async () => {
+    calls += 1;
+    return { content: 'não deve executar', finishReason: 'stop' };
+  } });
+  const router = createRouter({ policy: policy(), providers: [provider] });
+  const result = await router.route(request(), { requiredCapabilities: ['text-generation'] });
+  assert.equal(result.status, 'fallback');
+  assert.equal(result.reason, 'budget_store_unavailable');
+  assert.equal(router.getStatus().budgetStoreConfigured, false);
+  assert.equal(calls, 0);
+});
+
 test('no authorized provider yields an honest local-source fallback', async () => {
-  const result = await createRouter({ policy: policy(), providers: [] }).route(request());
+  const result = await createRouter({ policy: policy(), providers: [], budgetStore: testBudgetStore }).route(request());
   assert.equal(result.status, 'fallback');
   assert.equal(result.reason, 'no_authorized_provider');
   assert.equal(result.fallback.kind, 'local_public_sources');
@@ -106,6 +121,7 @@ test('reserves cumulative daily token budget and stops before exceeding the cap'
   const router = createRouter({
     policy: policy({ maxDailyTokens: 200 }),
     providers: [fixture('provider-a', 'model-a')],
+    budgetStore: testBudgetStore,
   });
   const first = await router.route(request(), { requiredCapabilities: ['text-generation'] });
   assert.equal(first.status, 'completed');
