@@ -892,6 +892,9 @@ testCase('goal measurement schema accepts only aggregate values and valid funnel
   const valid = validateGoalMeasurement('growth.sales-funnel', '2026-12',
     { leads: 40, qualified: 8, proposals: 4, wins: 1 }, 'crm_aggregate');
   assert.equal(valid.goalId, 'growth.sales-funnel');
+  assert.equal(valid.evidenceSource, 'crm_aggregate');
+  assert.throws(() => validateGoalMeasurement('growth.sales-funnel', '2026-12',
+    { leads: 4, qualified: 2, proposals: 1, wins: 0 }, 'free_form_text'));
   assert.throws(() => validateGoalMeasurement('growth.sales-funnel', '2026-12',
     { leads: 2, qualified: 4, proposals: 1, wins: 0 }, 'crm_aggregate'));
   assert.throws(() => validateGoalMeasurement('growth.monthly-revenue', '2026-13',
