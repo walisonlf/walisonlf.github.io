@@ -8,7 +8,15 @@ const VERSIONED_CONFIG = 'wrangler.wlf-ai-os.preview.toml';
 const GENERATED_CONFIG = 'wrangler.wlf-ai-os.preview.generated.local.toml';
 const DATABASE_ID_ENV = 'WLF_PREVIEW_D1_DATABASE_ID';
 
-export function buildPreviewConfig(base, databaseId) {
+export function buildPreviewConfig(base, databaseId, commitSha = null) {
+  const validCommitSha = typeof commitSha === 'string' && /^[0-9a-f]{40}$/i.test(commitSha)
+    ? commitSha.toLowerCase() : null;
+  if (commitSha && !validCommitSha) {
+    throw new Error('WORKERS_CI_COMMIT_SHA ausente ou inválido; deploy bloqueado.');
+  }
+  if (validCommitSha && (!/^\\[vars\\]\\s*$/m.test(base) || /^WLF_ADMIN_WORKER_COMMIT\\s*=/m.test(base))) {
+    throw new Error('Bloco [vars] ausente ou WLF_ADMIN_WORKER_COMMIT duplicado; deploy bloqueado.');
+  }
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(databaseId ?? '')) {
     throw new Error('WLF_PREVIEW_D1_DATABASE_ID ausente ou inválido; deploy bloqueado.');
   }
@@ -45,7 +53,10 @@ export function buildPreviewConfig(base, databaseId) {
   if (!/^\[triggers\]\s*$/m.test(base) || !/^crons\s*=\s*\["0 \* \* \* \*"]\s*$/m.test(base)) {
     throw new Error('Agendamento preview fora do cron horário aprovado; deploy bloqueado.');
   }
-  return base.trimEnd()
+  const configuredBase = validCommitSha
+    ? base.replace(/^\\[vars\\]\\s*$/m, '[vars]\\nWLF_ADMIN_WORKER_COMMIT = "' + validCommitSha + '"')
+    : base;
+  return configuredBase.trimEnd()
     + '\n\n# Gerado em tempo de build; não versionar este arquivo.\n'
     + '[[d1_databases]]\n'
     + 'binding = "DB"\n'
@@ -61,8 +72,14 @@ async function main() {
     process.exitCode = 2;
     return;
   }
+  const commitSha = process.env.WORKERS_CI_COMMIT_SHA ?? process.env.GITHUB_SHA ?? null;
+  if (process.env.WORKERS_CI === '1' && !/^[0-9a-f]{40}$/i.test(commitSha ?? '')) {
+    process.stderr.write('WORKERS_CI_COMMIT_SHA ausente ou inválido no Workers Builds; deploy bloqueado.\\n');
+    process.exitCode = 2;
+    return;
+  }
   const base = await readFile(resolve(ROOT, VERSIONED_CONFIG), 'utf8');
-  const generated = buildPreviewConfig(base, databaseId);
+  const generated = buildPreviewConfig(base, databaseId, commitSha);
   const configPath = resolve(ROOT, GENERATED_CONFIG);
   await writeFile(configPath, generated, { encoding: 'utf8', mode: 0o600, flag: 'wx' }).catch((error) => {
     if (error.code === 'EEXIST') throw new Error('Config temporária já existe; interrompa e investigue antes de novo deploy.');
