@@ -8,4 +8,4 @@ export const ADMIN_UI = Object.freeze({
   '/index.html': { body: dashboardHtml, type: 'text/html; charset=utf-8' },
   '/app.css': { body: dashboardCss, type: 'text/css; charset=utf-8' },
   '/app.js': { body: dashboardJs, type: 'application/javascript; charset=utf-8' },
- });
+});
