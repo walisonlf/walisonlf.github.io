@@ -325,7 +325,7 @@ export default {
           name: agent.name,
           purpose: agent.purpose,
           mayApprove: agent.mayApprove,
-          status: cycleLedger?.valid ? (cycleLedger.records.find((record) => record.agentId === agent.id)?.status ?? 'not_yet_scheduled') : 'not_observed',
+          status: cycleLedger?.valid ? (cycleLedger.records.find((record) => record.agentId === agent.id)?.status ?? 'not_yet_scheduled') : 'registered_not_observed',
           lastCycle: cycleLedger?.records.find((record) => record.agentId === agent.id) ?? null,
         })),
         diagnostics: inspectAgentGovernance(),
@@ -476,10 +476,12 @@ export default {
         }
       }
       let routineLedger;
+      let agentCycleLedger = { state: 'UNAVAILABLE', valid: false, agentCount: AGENT_REGISTRY.length, records: [], reason: 'preview_d1_binding_missing' };
       try {
         routineLedger = env?.DB
           ? await inspectPreviewRoutineLedger(env.DB)
           : { state: 'UNAVAILABLE', valid: false, records: [], reason: 'preview_d1_binding_missing' };
+        agentCycleLedger = env?.DB ? await inspectAgentCycleLedger(env.DB) : agentCycleLedger;
       } catch {
         routineLedger = { state: 'UNAVAILABLE', valid: false, records: [], reason: 'routine_ledger_read_failed' };
       }
