@@ -57,7 +57,7 @@ A interface inclui um botão **Executar demonstração** e o endpoint autenticad
 
 ## Precedência de políticas Cloudflare Access
 
-A política owner-only foi confirmada pelo proprietário. Não altere a política existente. Se houver necessidade futura de revisão, considere que uma aplicação por hostname/caminho tem precedência sobre a regra Worker-level, e esta é avaliada antes da regra de conta. Bypass e Service Auth são avaliados antes de Allow; nenhuma regra ampla deve alcançar o Worker.
+A política owner-only foi confirmada pelo proprietário. Não altere a política existente. Se houver necessidade futura de revisão, considere que uma aplicação por hostname/caminho tem precedência sobre a regra Worker-level, e esta é avaliada antes da regra de conta. Bypass e Service Auth são avaliados antes de Allow; não deixe regras Bypass, Service Auth ou Allow amplas que alcancem o Worker.
 
 **Condição obrigatória para atualizar o Worker:** no painel Cloudflare, confirmar que `WLF_AI_OS_ROUTINES_KILL_SWITCH` está ausente ou com valor `true`. Não configure `false`. Assim, as rotinas ficam pausadas mesmo que o cron esteja declarado. MCP, submit, demo, nonce, executor sintético e handlers sensíveis continuam OFF.
 
