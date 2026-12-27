@@ -19,12 +19,13 @@ function hasOrdered(text, first, second) {
 }
 
 async function main() {
-  const [config, worker, auth, mcp, routines] = await Promise.all([
+  const [config, worker, auth, mcp, routines, governanceStorage] = await Promise.all([
     source('wrangler.wlf-ai-os.preview.toml'),
     source('wlf-ai-os/worker.mjs'),
     source('wlf-ai-os/auth.mjs'),
     source('wlf-ai-os/mcp-server.mjs'),
     source('wlf-ai-os/d1-internal-routines.mjs'),
+    source('wlf-ai-os/governance-storage.mjs'),
   ]);
 
   const toolNames = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)]
@@ -123,6 +124,24 @@ async function main() {
         && worker.includes("url.pathname === '/api/learning'")
         && worker.includes('runLearningEvals()'),
       'Metas e evals sintéticas só são servidas depois da autenticação do proprietário.',
+    ),
+    result(
+      'owner_measurement_and_learning_review_routes',
+      worker.includes("url.pathname === '/api/goals/measurements'")
+        && worker.includes("url.pathname === '/api/learning/proposals/generate'")
+        && worker.includes('reviewEvidenceProposal')
+        && worker.includes('sameOriginMutation(request, url)')
+        && worker.includes('resolveOwnerPrincipal(ctx?.access, env?.WLF_OWNER_EMAIL)'),
+      'Medições e decisões de aprendizado exigem identidade owner e POST same-origin; nenhuma rota é pública.',
+    ),
+    result(
+      'learning_is_persisted_proposal_only',
+      governanceStorage.includes('pending_human_approval')
+        && governanceStorage.includes('approved_manual_followup')
+        && worker.includes('automaticApproval: false')
+        && worker.includes('automaticApplication: false')
+        && worker.includes('generateOwnerLearningProposals'),
+      'Propostas persistem no D1, aguardam decisão humana e aprovação não aplica mudanças.',
     ),
     result(
       'external_actions_disabled',

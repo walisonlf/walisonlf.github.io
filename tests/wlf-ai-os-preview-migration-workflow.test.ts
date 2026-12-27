@@ -9,3 +9,14 @@ test('preview migration workflow never versions a D1 database identifier', async
   assert.match(workflow, /DATABASE_ID/);
   assert.doesNotMatch(workflow, /database_id = "[0-9a-f-]{36}"/i);
 });
+
+
+test('preview Workers Builds apply only the fixed preview D1 migrations before deploy', async () => {
+  const script = await readFile(new URL('../scripts/wlf-ai-os/deploy-preview-from-build-env.mjs', import.meta.url), 'utf8');
+  assert.match(script, /d1', 'migrations', 'apply',\s*'wlf-ai-os-preview'/);
+  assert.ok(script.indexOf("'d1', 'migrations', 'apply'") < script.indexOf("'deploy', '--config'"));
+  const config = await readFile(new URL('../wrangler.wlf-ai-os.preview.toml', import.meta.url), 'utf8');
+  assert.ok(config.includes('name = "wlf-ai-os-admin-preview"'));
+  assert.ok(script.includes("VERSIONED_CONFIG = 'wrangler.wlf-ai-os.preview.toml'"));
+  assert.doesNotMatch(script, /wrangler[^\n]*--env production/i);
+});

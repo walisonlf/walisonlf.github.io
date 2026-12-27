@@ -197,3 +197,14 @@ Após a publicação, entrar no painel usando a sessão normal do proprietário 
 ## Estado remoto verificado pelo proprietário
 
 A Central administrativa permanece privada: o Worker autentica `ctx.access` via `resolveOwnerPrincipal` antes de responder qualquer rota, inclusive `/api/health` e `/api/operations`. Não publique esses endpoints nem crie bypass de autenticação para smoke. Em 27/12/2026, o proprietário confirmou no navegador autenticado que `wlf-ai-os-admin-preview` estava ativo, conectado ao Git e que `/api/health` e `/api/operations` responderam 200 com D1 conectado/auditado, migrations 19/19, ledger íntegro, rotinas horárias executadas e efeitos externos desativados. Essa confirmação é evidência do proprietário, não substitui a verificação independente de cada novo deploy. A fila Cloudflare Queue continua desativada; o modo é D1 outbox only.
+
+
+## Medições de metas e propostas de aprendizado no D1 (migration 0020)
+
+A migration `0020_wlf_ai_os_owner_goals_learning.sql` cria três registros no D1 exclusivo `wlf-ai-os-preview`: medições agregadas do proprietário, propostas de aprendizado e trilha de auditoria. É idempotente (`IF NOT EXISTS`), mantém medições e auditoria imutáveis e não armazena nomes, CPF/CNPJ, documentos fiscais, contatos, feedback livre ou payloads de clientes.
+
+O fluxo de Workers Builds gera a configuração temporária exclusivamente para `wlf-ai-os-admin-preview` e `wlf-ai-os-preview`, aplica migrations D1 pendentes nesse banco de preview e só então publica o Worker. O identificador do banco e as credenciais continuam somente em variáveis/secrets do ambiente de build. Não há configuração de produção neste caminho.
+
+No painel privado, o proprietário pode registrar uma medição agregada por meta e mês, informando também a etapa M1/M2/M3 usada para comparar com a rampa versionada. O endpoint exige `resolveOwnerPrincipal`, POST same-origin, schema fechado, números não negativos, consistência do funil e evidência descritiva sem dados pessoais. A gravação e o evento de auditoria são feitos em lote D1; duplicidade para a mesma meta/mês é recusada. Progresso é calculado somente quando existe medição e alvo versionado comparável. Metas técnicas usam apenas evidências do código e das seis fixtures sintéticas; zero chamadas configuradas não é apresentado como prova de fatura real.
+
+A rotina horária e o botão manual podem criar propostas deduplicadas somente a partir de metas ainda sem medição e de execuções reais presentes no ledger D1. Todas entram como `pending_human_approval`. Aprovar altera apenas o estado para `approved_manual_followup`, registra o proprietário na auditoria e cria uma tarefa manual futura; não altera skill, meta, permissão, runtime ou Worker. Rejeitar também é auditado. Não há autoaprovação, autoaplicação, modelo, chamada externa, fila ou gasto pago. O smoke autenticado e a revisão das propostas continuam sendo responsabilidade do proprietário.

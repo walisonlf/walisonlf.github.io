@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { WLF_GOALS, inspectWlfGoals } from '../wlf-ai-os/goals-registry.mjs';
 import {
   LEARNING_EVAL_FIXTURES, LEARNING_LESSONS, LEARNING_POLICY,
@@ -141,4 +142,19 @@ test('approved 90-day commercial ramp separates one-off revenue from MRR and res
   assert.match(mrr.evidence, /premissa aprovada nesta decisão/);
   assert.match(mrr.evidence, /sem preço público/);
   assert.match(revenue.target, /não receita reconhecida nem caixa recebido/);
+});
+
+
+test('migration 0020 is idempotent, append-only for evidence, and proposal-only', async () => {
+  const sql = await readFile(new URL('../migrations/0020_wlf_ai_os_owner_goals_learning.sql', import.meta.url), 'utf8');
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS wlf_ai_goal_measurements/);
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS wlf_ai_learning_proposals/);
+  assert.match(sql, /CREATE TABLE IF NOT EXISTS wlf_ai_governance_audit/);
+  assert.match(sql, /UNIQUE\(goal_id, period_key\)/);
+  assert.match(sql, /pending_human_approval/);
+  assert.match(sql, /approved_manual_followup/);
+  assert.match(sql, /applied_at IS NULL/);
+  assert.match(sql, /wlf_ai_goal_measurements_no_update/);
+  assert.match(sql, /wlf_ai_governance_audit_no_delete/);
+  assert.doesNotMatch(sql, /CREATE TABLE IF NOT EXISTS .*feedback/i);
 });
