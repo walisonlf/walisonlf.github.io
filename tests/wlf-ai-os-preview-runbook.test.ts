@@ -81,7 +81,7 @@ test('preview runbook keeps MCP disabled despite connected D1 and no execution',
   assert.match(runbook, /WLF_AI_OS_MCP_ENABLED/);
   assert.match(runbook, /WLF_AI_OS_MCP_SUBMIT_ENABLED/);
   assert.match(runbook, /503 `database_not_provisioned`/);
-  assert.match(runbook, /MCP permanece desligado pelos kill switches/);
+  assert.match(runbook, /MCP permanece deny-by-default/);
   assert.match(worker, /handleWlfMcpRequest\(request, env, principal\)/);
   assert.match(mcpContract, /WLF_AI_OS_MCP_ENABLED !== 'true'/);
   assert.match(mcpContract, /WLF_AI_OS_MCP_SUBMIT_ENABLED !== 'true'/);
