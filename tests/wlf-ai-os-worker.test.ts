@@ -419,17 +419,13 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
     'loadSession', 'loadHealth', 'loadAgents',
   ]) {
     const calls = initializer === 'loadHealth'
-      ? js.split('\\n').filter((line) => line.trim() === 'loadHealth();')
+      ? js.split('\n').filter((line) => line.trim() === 'loadHealth();')
       : js.match(new RegExp('\\b' + initializer + '\\(\\);', 'g')) ?? [];
     assert.equal(calls.length, 1, initializer + ' must have exactly one initial invocation');
   }
-  assert.match(js, /setInterval\\(\\(\\) => \\{ if \\(document\\.visibilityState === 'visible'\\) loadHealth\\(\\); \\}, 60_000\\)/);
-  assert.match(js, /visibilitychange.*loadHealth\\(\\);/s);
+  assert.ok(js.includes("window.setInterval(() => { if (document.visibilityState === 'visible') loadHealth(); }, 60_000);"));
+  assert.ok(js.includes("document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadHealth(); });"));
 });
-
-  }
-});
-
 
 testCase('private dashboard distinguishes disabled integrations from warnings and unknown states', async () => {
   const { ADMIN_UI } = await import('../wlf-ai-os/ui.mjs');
