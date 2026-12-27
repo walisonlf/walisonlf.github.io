@@ -19,7 +19,7 @@ import { inspectOperationalWorkplan } from './operational-workplan.mjs';
 import { fetchRadarSnapshot } from './radar-snapshot.mjs';
 import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
 
-const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.2';
+const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.3';
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
 const MAX_GOVERNANCE_BODY_BYTES = 8_192;
@@ -640,13 +640,17 @@ export default {
       const agentCycleLedger = await readVerifiedAgentCycleLedger(env?.DB, previewD1);
       const routineLedger = await readVerifiedRoutineLedger(env?.DB, previewD1);
       const radarSnapshotAvailable = radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
+        && radarSnapshot.source === 'https://wlfsolucoesfiscais.online/radar-status.json'
         && radarSnapshot.freshness === 'live_public_site_status_fetch'
-        && ['complete', 'partial'].includes(radarSnapshot.status)
-        && radarSnapshot.collectionFreshness === 'fresh'
+        && ['complete', 'partial', 'failed'].includes(radarSnapshot.status)
+        && Number.isFinite(Date.parse(radarSnapshot.retrievedAt))
+        && ['fresh', 'stale', 'clock_skew'].includes(radarSnapshot.collectionFreshness)
+        && Array.isArray(radarSnapshot.sources)
         && radarSnapshot.sources.length === radarSnapshot.activeSources
-        && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => source.ok).length
-        && radarSnapshot.successfulSources > 0;
+        && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => source.ok === true).length;
+      const generatedAt = new Date().toISOString();
       return jsonResponse({
+        generatedAt,
         status: 'shell_ready',
         integrations: {
           queue: 'not_connected',
@@ -679,7 +683,21 @@ export default {
           routineLedger, routineConfig: inspectRoutineExecutionConfig(env), agentCycleConfig: inspectAgentCycleConfig(env),
         }),
         runtime: {
-          release: { id: ADMIN_WORKER_RELEASE, environment: 'preview_expected', scope: 'admin_worker_source' },
+          generatedAt,
+          release: {
+            id: typeof env?.CF_VERSION_METADATA?.tag === 'string'
+              && /^[0-9a-f]{40}$/i.test(env.CF_VERSION_METADATA.tag)
+              ? env.CF_VERSION_METADATA.tag : ADMIN_WORKER_RELEASE,
+            version: ADMIN_WORKER_RELEASE,
+            versionId: env?.CF_VERSION_METADATA?.id ?? null,
+            deploymentTag: env?.CF_VERSION_METADATA?.tag ?? null,
+            commit: typeof env?.CF_VERSION_METADATA?.tag === 'string'
+              && /^[0-9a-f]{40}$/i.test(env.CF_VERSION_METADATA.tag)
+              ? env.CF_VERSION_METADATA.tag : null,
+            deployedAt: env?.CF_VERSION_METADATA?.timestamp ?? null,
+            environment: 'preview_expected',
+            scope: 'admin_worker_source',
+          },
           radarSnapshot,
           radarAgent: inspectRadarAgentCycleState(agentCycleLedger),
           agentCycles: { configuration: inspectAgentCycleConfig(env), ledger: agentCycleLedger, externalEffects: false },

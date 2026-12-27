@@ -136,7 +136,8 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.runtime.database.state, 'not_bound');
   assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.1');
   assert.equal(body.diagnostics.checks.length, 10);
-  assert.equal(body.runtime.release.id, 'WLF-ADMIN-WORKER/2026.12.27.2');
+  assert.equal(body.runtime.release.id, 'WLF-ADMIN-WORKER/2026.12.27.3');
+  assert.equal(body.runtime.release.version, 'WLF-ADMIN-WORKER/2026.12.27.3');
   assert.equal(body.runtime.release.environment, 'preview_expected');
   assert.equal(body.runtime.release.scope, 'admin_worker_source');
   assert.ok(body.runtime.radarSnapshot && Array.isArray(body.runtime.radarSnapshot.sources));
@@ -950,4 +951,107 @@ testCase('new governance API routes are registered behind the owner authenticati
   assert.ok(source.includes("url.pathname === '/api/goals/measurements'"));
   assert.ok(source.includes("url.pathname === '/api/learning/proposals/generate'"));
   assert.ok(source.includes('reviewEvidenceProposal'));
+});
+
+
+testCase('failed collection remains an available live snapshot and is never reported as healthy', async () => {
+  const status = { ...RADAR_STATUS, ultimaTentativa: new Date().toISOString(), statusExecucao: 'falha',
+    fontesOk: RADAR_STATUS.fontesAtivas, fontes: RADAR_STATUS.fontes.map((source) => ({ ...source, ok: true, erro: null })) };
+  const env = { ...ownerEnv(), WLF_RADAR_FETCH: async () => Response.json(status) };
+  const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.ok(Number.isFinite(Date.parse(body.generatedAt)));
+  assert.equal(body.runtime.generatedAt, body.generatedAt);
+  assert.equal(body.runtime.radarSnapshot.status, 'failed');
+  assert.equal(body.integrations.radar, 'read_only_snapshot_available');
+  assert.equal(body.diagnostics.radarCollector.snapshotAvailable, true);
+  assert.equal(body.diagnostics.radarCollector.state, 'collection_failed');
+  assert.equal(body.diagnostics.radarCollector.successfulSources, RADAR_STATUS.fontesAtivas);
+  assert.equal(body.diagnostics.radarCollector.failedSources, 0);
+});
+
+testCase('partial collection exposes the responding and failed sources by name', async () => {
+  const sources = RADAR_STATUS.fontes.map((source, index) => index === 0 ? { ...source, ok: false, erro: 'timeout na origem' } : { ...source, ok: true, erro: null });
+  const status = { ...RADAR_STATUS, ultimaTentativa: new Date().toISOString(), statusExecucao: 'parcial',
+    fontesOk: sources.filter((source) => source.ok).length, fontes: sources };
+  const env = { ...ownerEnv(), WLF_RADAR_FETCH: async () => Response.json(status) };
+  const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
+  const body = await response.json();
+  assert.equal(body.runtime.radarSnapshot.status, 'partial');
+  assert.equal(body.diagnostics.radarCollector.snapshotAvailable, true);
+  assert.equal(body.diagnostics.radarCollector.state, 'collection_partial');
+  const failedSource = sources.find((source) => source.ok === false);
+  assert.ok(failedSource);
+  assert.deepEqual(body.diagnostics.radarCollector.failedSourceIds, [failedSource.id]);
+  const returnedFailedSource = body.runtime.radarSnapshot.sources.find((source: { ok: boolean; name: string }) => source.ok === false);
+  assert.equal(returnedFailedSource?.name, failedSource.nome);
+});
+
+testCase('stale Radar data remains an available snapshot but is explicitly stale', async () => {
+  const staleAt = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString();
+  const status = { ...RADAR_STATUS, ultimaTentativa: staleAt, ultimaExecucaoOk: staleAt };
+  const env = { ...ownerEnv(), WLF_RADAR_FETCH: async () => Response.json(status) };
+  const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
+  const body = await response.json();
+  assert.equal(body.runtime.radarSnapshot.status, 'complete');
+  assert.equal(body.runtime.radarSnapshot.collectionFreshness, 'stale');
+  assert.equal(body.diagnostics.radarCollector.snapshotAvailable, true);
+  assert.equal(body.diagnostics.radarCollector.state, 'stale');
+});
+
+
+testCase('future Radar timestamp is classified as clock inconsistent, not fresh', async () => {
+  const futureAt = new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString();
+  const status = { ...RADAR_STATUS, ultimaTentativa: futureAt, ultimaExecucaoOk: futureAt };
+  const env = { ...ownerEnv(), WLF_RADAR_FETCH: async () => Response.json(status) };
+  const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
+  const body = await response.json();
+  assert.equal(body.runtime.radarSnapshot.status, 'complete');
+  assert.equal(body.runtime.radarSnapshot.collectionFreshness, 'clock_skew');
+  assert.equal(body.diagnostics.radarCollector.snapshotAvailable, true);
+  assert.equal(body.diagnostics.radarCollector.state, 'clock_inconsistent');
+});
+
+testCase('failed Radar read returns unavailable with no bundled or historical snapshot fallback', async () => {
+  const env = { ...ownerEnv(), WLF_RADAR_FETCH: async () => { throw new Error('origin_unreachable'); } };
+  const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
+  const body = await response.json();
+  assert.equal(body.runtime.radarSnapshot.status, 'unavailable');
+  assert.equal(body.runtime.radarSnapshot.freshness, 'unavailable');
+  assert.equal(body.runtime.radarSnapshot.sources.length, 0);
+  assert.equal(body.runtime.radarSnapshot.uniqueItemsInIndex, null);
+  assert.equal(body.diagnostics.radarCollector.snapshotAvailable, false);
+  assert.equal(body.diagnostics.radarCollector.state, 'not_verified');
+  assert.equal(body.integrations.radar, 'read_only_not_connected');
+});
+
+testCase('executive Radar panel separates snapshot, collection, source health and freshness states', async () => {
+  const response = await adminWorker.fetch(new Request('https://admin.example.test/'), ownerEnv(), ownerContext());
+  const html = await response.text();
+  const jsResponse = await adminWorker.fetch(new Request('https://admin.example.test/app.js'), ownerEnv(), ownerContext());
+  const js = await jsResponse.text();
+  for (const id of ['radar-snapshot-availability','radar-snapshot-collection','radar-snapshot-source-summary','radar-snapshot-freshness',
+    'radar-snapshot-history','health-radar-collection','health-radar-sources','health-radar-freshness']) assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
+  assert.match(js, /Coleta falhada nunca é classificada como saudável/);
+  assert.match(js, /Relógio inconsistente/);
+  assert.match(js, /Último sucesso integral \(histórico, não estado atual\)/);
+  assert.match(js, /Nenhum valor anterior será apresentado como atual/);
+});
+
+
+testCase('health reports Cloudflare deployed version metadata and only exposes a SHA-shaped commit tag', async () => {
+  const commit = 'a'.repeat(40);
+  const env = {
+    ...ownerEnv(),
+    CF_VERSION_METADATA: { id: 'cloudflare-version-123', tag: commit, timestamp: '2026-12-27T16:00:00.000Z' },
+  };
+  const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
+  const body = await response.json();
+  assert.equal(body.runtime.release.id, commit);
+  assert.equal(body.runtime.release.version, 'WLF-ADMIN-WORKER/2026.12.27.3');
+  assert.equal(body.runtime.release.versionId, 'cloudflare-version-123');
+  assert.equal(body.runtime.release.deploymentTag, commit);
+  assert.equal(body.runtime.release.commit, commit);
+  assert.equal(body.runtime.release.deployedAt, '2026-12-27T16:00:00.000Z');
 });
