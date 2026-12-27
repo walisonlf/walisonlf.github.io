@@ -77,7 +77,7 @@ testCase('session API exposes only the owner role and no personal email', async 
   assert.equal('email' in body, false);
 });
 
-testCase('health endpoint reports integrations disabled rather than pretending to be live', async () => {
+testCase('health endpoint distinguishes the versioned read-only Radar collector from the inactive agent', async () => {
   const response = await adminWorker.fetch(
     new Request('https://admin.example.test/api/health'), ownerEnv(), ownerContext(),
   );
@@ -101,7 +101,12 @@ testCase('health endpoint reports integrations disabled rather than pretending t
   assert.equal(body.diagnostics.worker.scope, 'current_authenticated_request');
   assert.equal(body.diagnostics.integrations.queue.state, 'not_connected');
   assert.equal(body.diagnostics.integrations.database.state, 'not_provisioned');
-  assert.equal(body.diagnostics.integrations.radar.state, 'read_only_not_connected');
+  assert.equal(body.integrations.radar, 'read_only_snapshot_available');
+  assert.equal(body.diagnostics.integrations.radar.state, 'read_only_snapshot_available');
+  assert.equal(body.diagnostics.integrations.radar.source, 'versioned_radar_snapshot');
+  assert.equal(body.diagnostics.radarCollector.state, 'read_only_snapshot_available');
+  assert.equal(body.runtime.radarAgent.activated, false);
+  assert.equal(body.runtime.radarAgent.executionHistoryPersisted, false);
   assert.equal(body.diagnostics.integrations.model.state, 'not_enabled');
   assert.equal(body.diagnostics.audit.state, 'not_observed');
   assert.equal(body.diagnostics.audit.source, 'local_d1_smoke_only');
@@ -355,7 +360,7 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
 
   for (const id of [
     'health-summary', 'health-worker', 'health-queue', 'health-database',
-    'health-radar', 'health-model', 'health-external', 'health-agents',
+    'health-radar', 'radar-snapshot-panel', 'radar-snapshot-state', 'radar-snapshot-details', 'radar-snapshot-sources', 'module-radar-state', 'health-model', 'health-external', 'health-agents',
     'health-approvals', 'health-audit', 'health-governance',
     'agent-count', 'agent-grid', 'agent-summary', 'agent-governance',
   ]) assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
@@ -868,6 +873,25 @@ testCase('private dashboard exposes the clearly labeled synthetic pilot and no r
   assert.doesNotMatch(ADMIN_UI['/app.js'].body, /localStorage|sessionStorage|document\.cookie/);
 });
 
+
+testCase('operations exposes one versioned Radar snapshot and keeps synthetic R0 and agent state separate', async () => {
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/operations'), ownerEnv(), ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.radarSnapshot.protocol, 'WLF-RADAR-SNAPSHOT/1');
+  assert.equal(body.radarSnapshot.source, 'src/data/radar-status.json');
+  assert.equal(body.radarSnapshot.freshness, 'last_committed_collection_not_live_probe');
+  assert.equal(body.radarSnapshot.successfulSources, body.radarSnapshot.activeSources);
+  assert.equal(body.radarAgent.activated, false);
+  assert.equal(body.radarAgent.executionObserved, false);
+  assert.equal(body.radarAgent.executionHistoryPersisted, false);
+  assert.equal(body.radarAgent.externalEffects, false);
+  assert.equal(body.pilot.id, 'synthetic-radar-r0');
+  assert.equal(body.pilot.realAgentExecution, false);
+  assert.equal('radar' in body, false);
+});
 
 testCase('health and operations endpoints are private and reject requests without owner identity', async () => {
   for (const path of ['/api/health', '/api/operations']) {
