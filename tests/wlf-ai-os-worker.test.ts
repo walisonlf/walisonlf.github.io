@@ -124,7 +124,7 @@ testCase('health endpoint distinguishes the versioned read-only Radar collector 
   assert.equal(body.runtime.database.state, 'not_bound');
   assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.1');
   assert.equal(body.diagnostics.checks.length, 10);
-  assert.equal(body.runtime.release.id, 'WLF-ADMIN-WORKER/2026.12.27.1');
+  assert.equal(body.runtime.release.id, 'WLF-ADMIN-WORKER/2026.12.27.2');
   assert.equal(body.runtime.release.environment, 'preview_expected');
   assert.equal(body.runtime.release.scope, 'admin_worker_source');
   assert.ok(body.runtime.radarSnapshot && Array.isArray(body.runtime.radarSnapshot.sources));
