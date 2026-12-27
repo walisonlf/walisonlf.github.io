@@ -16,6 +16,16 @@ test('Worker UI bundle matches the canonical administrative source assets', asyn
   assert.equal(ADMIN_UI['/app.js'].body, js);
 });
 
+test('administrative UI distinguishes verified partial or failed Radar collections from success', async () => {
+  const js = await readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8');
+  assert.match(js, /\['complete', 'partial', 'failed'\]\.includes\(radarSnapshot\.status\)/);
+  assert.match(js, /radarSnapshot\.collectionStatus === radarSnapshot\.status/);
+  assert.match(js, /const radarCollectionDegraded = radarSourcesValid && radarSnapshot\.status !== 'complete'/);
+  assert.match(js, /Coleta real ' \+ \(radarSnapshot\.status === 'failed' \? 'falhou' : 'parcial'\)/);
+  assert.match(js, /radarCollectionDegraded \|\| radarSnapshot\?\.collectionFreshness === 'stale' \? 'warning'/);
+  assert.match(js, /radarSourcesValid && radarSnapshot\.status === 'complete' \? 'safe'/);
+});
+
 test('administrative UI registers each initializer exactly once', async () => {
   const js = await readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8');
   const initializers = [
