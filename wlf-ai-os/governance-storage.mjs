@@ -1,3 +1,9 @@
+const EVIDENCE_SOURCES_BY_GOAL = Object.freeze({
+  'growth.monthly-revenue': new Set(['financial_control','manual_aggregate']),
+  'growth.recurring-revenue': new Set(['signed_contracts','financial_control']),
+  'growth.sales-funnel': new Set(['crm_aggregate','manual_aggregate']),
+  'operations.delivery-capacity': new Set(['delivery_schedule','timesheet_aggregate','manual_aggregate']),
+});
 const COMMERCIAL_GOAL_IDS = new Set([
   'growth.monthly-revenue', 'growth.recurring-revenue',
   'growth.sales-funnel', 'operations.delivery-capacity',
@@ -9,10 +15,10 @@ function record(value) { return value !== null && typeof value === 'object' && !
 function validPeriod(value) { return typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value); }
 function validNumber(value) { return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1_000_000_000; }
 
-export function validateGoalMeasurement(goalId, periodKey, metrics, evidenceNote, targetPeriod = 1) {
+export function validateGoalMeasurement(goalId, periodKey, metrics, evidenceSource, targetPeriod = 1) {
   if (!COMMERCIAL_GOAL_IDS.has(goalId) || !validPeriod(periodKey) || !record(metrics)
     || !Number.isInteger(targetPeriod) || targetPeriod < 1 || targetPeriod > 3
-    || typeof evidenceNote !== 'string' || evidenceNote.trim().length < 8 || evidenceNote.length > 500) {
+    || typeof evidenceSource !== 'string' || !EVIDENCE_SOURCES_BY_GOAL[goalId]?.has(evidenceSource)) {
     throw new TypeError('invalid_goal_measurement');
   }
   const schemas = {
@@ -36,7 +42,7 @@ export function validateGoalMeasurement(goalId, periodKey, metrics, evidenceNote
   for (const key of ['leads','qualified','proposals','wins','activeClients','concurrentDeliveries']) {
     if (metrics[key] !== undefined && !Number.isInteger(metrics[key])) throw new TypeError('goal_count_must_be_integer');
   }
-  return Object.freeze({ goalId, periodKey, targetPeriod, metrics: Object.freeze({ ...metrics }), evidenceNote: evidenceNote.trim() });
+  return Object.freeze({ goalId, periodKey, targetPeriod, metrics: Object.freeze({ ...metrics }), evidenceSource });
 }
 
 export async function listGoalMeasurements(db) {
@@ -47,18 +53,18 @@ export async function listGoalMeasurements(db) {
   const latest = new Map();
   for (const row of result.results) if (!latest.has(row.goal_id)) {
     latest.set(row.goal_id, { measurementId: row.measurement_id, goalId: row.goal_id, period: row.period_key, targetPeriod: Number(row.target_period),
-      metrics: JSON.parse(row.metric_json), evidence: row.evidence_note, measuredAt: row.created_at });
+      metrics: JSON.parse(row.metric_json), evidenceSource: row.evidence_note, measuredAt: row.created_at });
   }
   return Object.freeze([...latest.values()]);
 }
 
 export async function recordGoalMeasurement(db, input, { cryptoApi = globalThis.crypto, now = new Date().toISOString() } = {}) {
-  const measurement = validateGoalMeasurement(input.goalId, input.periodKey, input.metrics, input.evidenceNote, input.targetPeriod);
+  const measurement = validateGoalMeasurement(input.goalId, input.periodKey, input.metrics, input.evidenceSource, input.targetPeriod);
   const id = uuid(cryptoApi);
   const auditId = uuid(cryptoApi);
   const results = await db.batch([
     db.prepare('INSERT INTO wlf_ai_goal_measurements (measurement_id, goal_id, period_key, target_period, metric_json, evidence_note, actor, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(goal_id, period_key) DO NOTHING')
-      .bind(id, measurement.goalId, measurement.periodKey, measurement.targetPeriod, JSON.stringify(measurement.metrics), measurement.evidenceNote, 'owner', now),
+      .bind(id, measurement.goalId, measurement.periodKey, measurement.targetPeriod, JSON.stringify(measurement.metrics), measurement.evidenceSource, 'owner', now),
     db.prepare('INSERT INTO wlf_ai_governance_audit (audit_id,event_type,entity_id,actor,details_json,created_at) SELECT ?,?,?,?,?,? WHERE changes() = 1')
       .bind(auditId, 'goal_measurement_recorded', id, 'owner',
         JSON.stringify({ goalId: measurement.goalId, periodKey: measurement.periodKey, metricKeys: Object.keys(measurement.metrics) }), now),
