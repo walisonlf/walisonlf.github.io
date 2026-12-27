@@ -42,7 +42,7 @@ Todas as rotas continuam atrás de Cloudflare Access e `resolveOwnerPrincipal`.
 
 ## Persistência e migração
 
-A migration aditiva `0022_wlf_ai_os_agent_cycle_ledger.sql` cria `wlf_ai_agent_cycles`. O deploy de Preview aplica migrations pendentes antes de publicar o Worker. O probe de D1 passa a exigir 22 migrations; antes da aplicação da 0022, deve reportar migrations incompletas em vez de anunciar conexão auditada.
+A migration aditiva `0022_wlf_ai_os_agent_cycle_ledger.sql` cria `wlf_ai_agent_cycles`. A migration `0023_wlf_ai_os_model_usage_budget.sql` cria somente o orçamento diário agregado de inferência; não persiste prompts, respostas ou dados fiscais. O deploy de Preview aplica migrations pendentes antes de publicar o Worker. O probe de D1 passa a exigir 23 migrations; antes da aplicação da 0023, deve reportar migrations incompletas em vez de anunciar conexão auditada.
 
 ## Limites deliberados
 
