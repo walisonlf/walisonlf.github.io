@@ -7,6 +7,14 @@ import { fileURLToPath } from 'node:url';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
+test('deploy do Pages executa smoke público somente depois da publicação', () => {
+  const workflow = ler('.github/workflows/deploy.yml');
+  assert.match(workflow, /smoke-publico:[\\s\\S]*?needs: deploy/);
+  assert.match(workflow, /name: Validar Radar Tributário publicado, fontes e timestamp recente[\\s\\S]*?run: node tests\\/radar-public-smoke\\.mjs/);
+  assert.match(workflow, /name: Validar consulta real da API CNAE do IBGE[\\s\\S]*?run: node tests\\/ibge-cnae-live-smoke\\.mjs/);
+  assert.match(workflow, /CHECK_PUBLIC_SITE: 'true'/);
+});
+
 test('deploy do Pages: somente main pode publicar e tabelas são verificadas antes do build', () => {
   const workflow = ler('.github/workflows/deploy.yml');
   assert.match(workflow, /build:[\s\S]*?if: github\.ref == 'refs\/heads\/main'/);
