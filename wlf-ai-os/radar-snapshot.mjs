@@ -1,54 +1,85 @@
-import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
-
-const COLLECTION_HOURS_UTC = Object.freeze([3, 9, 15, 21]);
+const PUBLIC_SITE_URL = 'https://wlfsolucoesfiscais.online';
 const COLLECTION_MINUTE_UTC = 17;
 
 function nextCollection(now = new Date()) {
   const candidate = new Date(now);
-  candidate.setUTCSeconds(0, 0);
-  for (let offset = 0; offset <= 24; offset += 1) {
-    const hour = (now.getUTCHours() + offset) % 24;
-    if (!COLLECTION_HOURS_UTC.includes(hour)) continue;
-    candidate.setUTCHours(hour, COLLECTION_MINUTE_UTC, 0, 0);
-    if (candidate.getTime() > now.getTime()) return candidate.toISOString();
-  }
-  candidate.setUTCDate(candidate.getUTCDate() + 1);
-  candidate.setUTCHours(COLLECTION_HOURS_UTC[0], COLLECTION_MINUTE_UTC, 0, 0);
+  candidate.setUTCMinutes(COLLECTION_MINUTE_UTC, 0, 0);
+  if (candidate.getTime() <= now.getTime()) candidate.setUTCHours(candidate.getUTCHours() + 1);
   return candidate.toISOString();
 }
 
-/**
- * Read-only snapshot generated from the same committed telemetry consumed by
- * the public Radar. It is deliberately labelled with its collection timestamp.
- */
-export function inspectRadarSnapshot({ now = new Date() } = {}) {
-  const sources = Array.isArray(RADAR_STATUS.fontes) ? RADAR_STATUS.fontes : [];
+function unavailableSnapshot({ now, sourceUrl, reason = 'public_site_status_fetch_failed' }) {
   return Object.freeze({
-    protocol: 'WLF-RADAR-SNAPSHOT/1',
-    source: 'src/data/radar-status.json',
-    freshness: 'last_committed_collection_not_live_probe',
-    lastAttemptAt: RADAR_STATUS.ultimaTentativa ?? null,
-    lastCompleteCollectionAt: RADAR_STATUS.ultimaExecucaoOk ?? null,
-    lastPartialCollectionAt: RADAR_STATUS.ultimaExecucaoParcial ?? null,
-    collectionStatus: RADAR_STATUS.statusExecucao ?? 'not_measured',
-    activeSources: Number(RADAR_STATUS.fontesAtivas ?? 0),
-    successfulSources: Number(RADAR_STATUS.fontesOk ?? 0),
-    failedSourceIds: Object.freeze(Array.isArray(RADAR_STATUS.fontesFalhas) ? [...RADAR_STATUS.fontesFalhas] : []),
-    uniqueItemsInIndex: Number(RADAR_STATUS.itensDeduplicados ?? 0),
-    newItemsLastCollection: Number(RADAR_STATUS.totalNovos ?? 0),
-    sources: Object.freeze(sources.map((source) => Object.freeze({
-      id: source.id,
-      name: source.nome ?? source.id,
-      type: source.tipo ?? 'unknown',
-      ok: source.ok === true,
-      itemsRead: Number(source.itensLidos ?? 0),
-      newItems: Number(source.itensNovos ?? 0),
-      error: source.ok === true ? null : String(source.erro ?? 'source_error_not_reported'),
-    }))),
-    nextScheduledCollectionAt: nextCollection(now),
-    schedule: '17 3,9,15,21 * * * UTC',
-    externalGeneration: RADAR_STATUS.geracaoExterna === true,
-    modelCalls: 0,
-    paidSpendUsd: 0,
+    protocol: 'WLF-RADAR-SNAPSHOT/1', source: sourceUrl, freshness: 'unavailable',
+    status: 'unavailable', retrievedAt: now.toISOString(), reason,
+    lastAttemptAt: null, lastCompleteCollectionAt: null, lastPartialCollectionAt: null,
+    collectionStatus: 'unavailable', activeSources: 0, successfulSources: 0,
+    failedSourceIds: Object.freeze([]), uniqueItemsInIndex: null, newItemsLastCollection: null,
+    sources: Object.freeze([]), nextScheduledCollectionAt: nextCollection(now),
+    schedule: '17 * * * * UTC', externalGeneration: false, modelCalls: 0, paidSpendUsd: 0,
   });
+}
+
+function mapCollectionStatus(value) {
+  if (value === 'completa') return 'complete';
+  if (value === 'parcial') return 'partial';
+  if (value === 'falha') return 'failed';
+  return null;
+}
+
+/** Builds an immutable snapshot only from a validated, real collector status document. */
+export function buildRadarSnapshot(status, {
+  now = new Date(), retrievedAt = now.toISOString(),
+  sourceUrl = PUBLIC_SITE_URL + '/radar-status.json',
+} = {}) {
+  if (!status || typeof status !== 'object' || status.versao !== 1 || !Array.isArray(status.fontes)
+    || !Number.isSafeInteger(status.fontesAtivas) || status.fontesAtivas < 1
+    || !Number.isSafeInteger(status.fontesOk) || status.fontesOk < 0 || status.fontesOk > status.fontesAtivas
+    || status.fontes.length !== status.fontesAtivas || !Number.isFinite(Date.parse(status.ultimaTentativa ?? ''))
+    || !mapCollectionStatus(status.statusExecucao)) throw new TypeError('invalid_public_radar_status');
+  const sources = status.fontes.map((source) => {
+    if (!source || typeof source.id !== 'string' || typeof source.ok !== 'boolean') throw new TypeError('invalid_public_radar_source');
+    return Object.freeze({
+      id: source.id, name: source.nome ?? source.id, type: source.tipo ?? 'unknown', ok: source.ok,
+      itemsRead: Number.isSafeInteger(source.itensLidos) ? source.itensLidos : 0,
+      newItems: Number.isSafeInteger(source.itensNovos) ? source.itensNovos : 0,
+      error: source.ok ? null : String(source.erro ?? 'source_error_not_reported'),
+    });
+  });
+  const successfulSources = sources.filter((source) => source.ok).length;
+  if (successfulSources !== status.fontesOk) throw new TypeError('radar_source_count_mismatch');
+  const statusLabel = mapCollectionStatus(status.statusExecucao);
+  return Object.freeze({
+    protocol: 'WLF-RADAR-SNAPSHOT/1', source: sourceUrl, freshness: 'live_public_site_status_fetch',
+    status: statusLabel, retrievedAt, lastAttemptAt: status.ultimaTentativa,
+    lastCompleteCollectionAt: status.ultimaExecucaoOk ?? null,
+    lastPartialCollectionAt: status.ultimaExecucaoParcial ?? null,
+    collectionStatus: statusLabel, activeSources: status.fontesAtivas, successfulSources,
+    failedSourceIds: Object.freeze(sources.filter((source) => !source.ok).map((source) => source.id)),
+    uniqueItemsInIndex: Number.isSafeInteger(status.itensDeduplicados) ? status.itensDeduplicados : null,
+    newItemsLastCollection: Number.isSafeInteger(status.totalNovos) ? status.totalNovos : null,
+    sources: Object.freeze(sources), nextScheduledCollectionAt: nextCollection(now),
+    schedule: '17 * * * * UTC', externalGeneration: status.geracaoExterna === true,
+    modelCalls: 0, paidSpendUsd: 0,
+  });
+}
+
+/**
+ * Reads the current public site's generated status document on every request.
+ * No bundled JSON fallback is allowed: an origin failure stays visibly unavailable.
+ */
+export async function fetchRadarSnapshot({ now = new Date(), fetchImpl = fetch, siteUrl = PUBLIC_SITE_URL } = {}) {
+  const sourceUrl = new URL('/radar-status.json', siteUrl).toString();
+  const requestUrl = new URL(sourceUrl);
+  requestUrl.searchParams.set('_wlf_refresh', String(now.getTime()));
+  try {
+    const response = await fetchImpl(requestUrl.toString(), {
+      method: 'GET', headers: { accept: 'application/json' }, cache: 'no-store', redirect: 'follow',
+    });
+    if (!response?.ok) return unavailableSnapshot({ now, sourceUrl, reason: 'public_site_status_http_error' });
+    const status = await response.json();
+    return buildRadarSnapshot(status, { now, retrievedAt: new Date().toISOString(), sourceUrl });
+  } catch {
+    return unavailableSnapshot({ now, sourceUrl });
+  }
 }
