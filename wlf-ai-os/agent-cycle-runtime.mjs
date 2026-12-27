@@ -1,4 +1,4 @@
-import { AGENT_CAPABILITY_CONTRACTS, authorizeAgentCapability } from './agent-capability-contract.mjs';
+import { AGENT_CAPABILITY_CONTRACTS, authorizeAgentCycleCapability } from './agent-capability-contract.mjs';
 import { AGENT_SKILLS, validateAgentSkills } from './skills/registry.mjs';
 
 const AGENT_IDS = Object.freeze(['central','fiscal','radar','sales','service','marketing','product','finance','audit']);
@@ -117,7 +117,7 @@ export function inspectAgentCycleConfig(env = {}) {
     && env.WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED === 'true'
     && killSwitch === 'OFF';
   return Object.freeze({
-    enabled, killSwitch, agentCount: AGENT_IDS.length, activationScope: 'deterministic_internal_cycles_only', capabilityMode: 'enabled_by_explicit_owner_authorization',
+    enabled, killSwitch, agentCount: AGENT_IDS.length, activationScope: 'deterministic_internal_cycles_only', capabilityMode: 'owner_authorized_internal_cycle_only', taskExecutionEnabled: false,
     d1RemoteAllowed: false, queueAllowed: false,
     dispatch: 'fixed_allowlist_deterministic_handlers',
     maxConcurrency: 1, maxCycleMs: MAX_CYCLE_MS,
@@ -147,7 +147,7 @@ export async function runPreviewAgentCycles({ env = {}, db = env?.DB, context = 
     if (clock() - startedAt > MAX_CYCLE_MS) break;
     let outcome;
     const capability = CYCLE_CAPABILITIES[agentId];
-    const authorization = capability && authorizeAgentCapability({
+    const authorization = capability && authorizeAgentCycleCapability({
       agentId, tool: capability.tool, resource: capability.resource, operation: 'read',
     });
     if (!authorization?.allowed) outcome = result('FAILED', 'capability_contract_denied', { reason: authorization?.reason ?? 'missing_capability_mapping' });
