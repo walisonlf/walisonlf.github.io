@@ -2,7 +2,7 @@
 
 ## Estado corrente — 27/12/2026 (substitui os estados históricos abaixo)
 
-O proprietário confirmou plano Cloudflare Free, Access owner-only, binding D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview e smoke remoto autenticado com 21/21 migrations, health, operations e painel OK. O código `inspectPreviewD1` revalida o binding efetivo, as 21 migrations, schema obrigatório e auditoria em cada `/api/health`. Após a PR #431, Workers Builds reportou sucesso (build `748440d3-d07e-4391-9e7b-6c0474d16bf6`, versão `20d7e80e-c2b1-4bb1-91b2-20db8fa7b96c`). A confirmação visual autenticada posterior a esse build e a leitura independente do Access/Secrets não foram realizadas nesta sessão; não contornar Access.
+O proprietário confirmou plano Cloudflare Free, Access owner-only, binding D1 `wlf-ai-os-preview` exclusivo do Worker administrativo de Preview e smoke remoto autenticado com 21/21 migrations, health, operations e painel OK. O código `inspectPreviewD1` revalida o binding efetivo, as 22 migrations, schema obrigatório e auditoria em cada `/api/health`. Após a PR #431, Workers Builds reportou sucesso (build `748440d3-d07e-4391-9e7b-6c0474d16bf6`, versão `20d7e80e-c2b1-4bb1-91b2-20db8fa7b96c`). A confirmação visual autenticada posterior a esse build e a leitura independente do Access/Secrets não foram realizadas nesta sessão; não contornar Access.
 
 O procedimento de provisionamento/migration inicial abaixo é histórico e **não deve ser repetido** para o D1 existente. Não recriar banco, não reaplicar migrations manualmente, não alterar Access/DNS e não publicar Worker fiscal. A fila Cloudflare Queue permanece intencionalmente ausente; a fila lógica usa D1.
 
@@ -128,7 +128,7 @@ Não cole tokens ou cookies em terminal compartilhado, chat ou logs. Depois do p
 - Fila Cloudflare: **não criada** (intencional).
 - D1 local SQLite: **validado em CI**.
 - Worker administrativo Preview: **Workers Builds concluiu build/version após PR #431; a confirmação visual autenticada após esse build permanece pendente do proprietário**.
-- Preflight local: **valida isolamento Preview × produção, `git check-ignore`, kill switches e conjunto local completo 0001–0021; não prova conectividade remota**.
+- Preflight local: **valida isolamento Preview × produção, `git check-ignore`, kill switches e conjunto local completo 0001–0022; não prova conectividade remota**.
 - Smoke remoto autenticado: **confirmado pelo proprietário com 21/21 migrations e health/operations/painel OK; smoke adversarial anônimo não foi repetido nesta auditoria**.
 - Fronteira R2/R3: **estado exibido no painel e `/api/health`; revisão humana de tarefa Access-bound separada da aprovação de execução; primitives de nonce Access-bound, consumo atômico por trigger D1 e lease+reserva+WLF-AUDIT em batch único preparados e testados localmente; endpoint Worker de nonce e runtime executor não roteados; handlers, nonce e executor OFF**.
 - Worker fiscal de produção: **intocado**.
@@ -177,7 +177,7 @@ npm run wlf-ai-os:check-ui
 ```
 
 - [ ] Confirmar que o preflight valida o binding D1 apenas no Preview e ausência dele em produção.
-- [ ] Confirmar que migrations locais esperadas estão na faixa 0001–0021.
+- [ ] Confirmar que migrations locais esperadas estão na faixa 0001–0022.
 - [ ] Consultar migrations remotas antes de aplicar qualquer alteração. Aplicar somente migrations pendentes no banco `wlf-ai-os-preview`, nunca no banco/Worker de produção.
 - [ ] Se houver divergência, migration desconhecida, binding adicional, rota pública ou kill switch ligado, interromper e não publicar.
 
