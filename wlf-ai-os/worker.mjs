@@ -728,7 +728,7 @@ export default {
         enabled: env?.WLF_AI_OS_MODEL_PROVIDER_ENABLED === 'true',
         killSwitch: env?.WLF_AI_OS_MODEL_KILL_SWITCH === 'false' ? 'OFF' : 'ON',
         freePlanConfirmed: env?.WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED === 'true',
-        budgetStoreAvailable: previewD1.state === 'connected_audited' && modelUsage.state !== 'unavailable',
+        budgetStoreAvailable: previewD1.state === 'connected_audited' && ['available_no_inference', 'valid'].includes(modelUsage.state),
       });
       let taskExecutionEvidence = { state: 'not_verified', source: 'd1_read_only_task_ledger', executionObservedCount: null, taskCount: null };
       if (previewD1.state === 'connected_audited') {
