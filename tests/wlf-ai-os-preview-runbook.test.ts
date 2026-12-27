@@ -45,7 +45,12 @@ test('preview remains isolated, owner-only and without remote integrations', asy
   assert.doesNotMatch(worker, /runSyntheticRadarDemo|\/api\/demo\/radar|synthetic-radar-demo/);
   assert.doesNotMatch(config, /WLF_AI_OS_ROUTINES_KILL_SWITCH\s*=/);
   assert.match(config, /main\s*=\s*"wlf-ai-os\/worker\.mjs"/);
-  assert.doesNotMatch(config, /\[\[d1_databases\]\]|\[ai\]|custom_domain\s*=|routes\s*=|WLF_OWNER_EMAIL\s*=/);
+  assert.doesNotMatch(config, /\\[\\[d1_databases\\]\\]|custom_domain\\s*=|routes\\s*=|WLF_OWNER_EMAIL\\s*=/);
+  assert.match(config, /\\[ai\\]/);
+  assert.match(config, /binding = "AI"/);
+  assert.match(config, /WLF_AI_OS_MODEL_PROVIDER_ENABLED = "false"/);
+  assert.match(config, /WLF_AI_OS_MODEL_KILL_SWITCH = "ON"/);
+  assert.match(config, /WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED = "false"/);
 
   assert.match(worker, /resolveOwnerPrincipal\(ctx\?\.access, env\?\.WLF_OWNER_EMAIL\)/);
   assert.match(worker, /const supportedPost = request\.method === 'POST'/);
