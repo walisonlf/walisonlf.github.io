@@ -106,7 +106,7 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.diagnostics.integrations.database.state, 'not_bound');
   assert.equal(body.integrations.radar, 'read_only_snapshot_available');
   assert.equal(body.diagnostics.integrations.radar.state, 'read_only_snapshot_available');
-  assert.equal(body.diagnostics.integrations.radar.source, 'versioned_radar_snapshot');
+  assert.equal(body.diagnostics.integrations.radar.source, 'live_public_site_status_endpoint');
   assert.equal(body.diagnostics.radarCollector.state, 'read_only_snapshot_available');
   assert.equal(body.runtime.radarAgent.activated, false);
   assert.equal(body.runtime.radarAgent.internalCycleAuthorized, true);
