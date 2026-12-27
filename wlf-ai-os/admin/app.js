@@ -752,8 +752,13 @@ function setupExecutiveSnapshot(){
         queueHealth.textContent='Não conectada · D1 '+(d1.state==='valid'?d1.taskCount+' registro(s) persistido(s)':'não verificado')+' · plano '+tasks.length+' ações';
         queueHealth.dataset.state='neutral';
       }
-      status.dataset.state=(d1.state==='valid' && ledger.valid && failedSources.length===0)?'success':'warning';
-      status.textContent='Snapshot do Worker atualizado em '+timeLabel(data.generatedAt)+'. '+(d1.state!=='valid'?'Atenção: D1 não validado. ':'')+(!ledger.valid?'Ledger de rotinas indisponível. ':'')+(failedSources.length?failedSources.length+' fonte(s) do Radar com falha. ':'')+'Metas e rampas são alvos/premissas; não representam vendas ou resultados realizados.';
+      const snapshotIssues=[];
+      if(data.release!==EXPECTED_ADMIN_WORKER_RELEASE)snapshotIssues.push('build do Worker diferente do esperado ou não informado');
+      if(d1.state!=='valid')snapshotIssues.push('D1 não validado');
+      if(!ledger.valid)snapshotIssues.push('ledger de rotinas indisponível');
+      if(failedSources.length)snapshotIssues.push(failedSources.length+' fonte(s) do Radar com falha');
+      status.dataset.state=snapshotIssues.length?'warning':'success';
+      status.textContent='Snapshot '+(data.release||'sem build informado')+' · '+timeLabel(data.generatedAt)+'. '+(snapshotIssues.length?'Atenção: '+snapshotIssues.join('; ')+'. ':'')+'Metas e rampas são alvos/premissas; não representam vendas ou resultados realizados.';
     }catch(error){
       status.dataset.state='warning';
       status.textContent='Snapshot executivo indisponível: '+(error.message||'falha de leitura')+'. Nenhum valor será presumido.';
@@ -1161,6 +1166,19 @@ async function loadLearningGovernance() {
   }
 }
 
+
+function setupHealthRefresh(){
+  const button=document.querySelector('#health-refresh');
+  if(!button)return;
+  button.addEventListener('click',async()=>{
+    button.disabled=true;
+    const previous=button.textContent;
+    button.textContent='Atualizando…';
+    try{await loadHealth();}
+    finally{button.disabled=false;button.textContent=previous;}
+  });
+}
+
 function setupSyntheticDemo(){
   const button=document.querySelector('#demo-run');
   const status=document.querySelector('#demo-status');
@@ -1256,6 +1274,7 @@ function setupSyntheticDemo(){
 }
 
 setupSyntheticDemo();
+setupHealthRefresh();
 
 setupSalesQualification();
 setupGrowthCalculator();
