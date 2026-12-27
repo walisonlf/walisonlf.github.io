@@ -79,6 +79,23 @@
           <span class="health-summary" id="goals-summary" role="status" aria-live="polite">Consultando registro versionado…</span>
         </div>
         <p class="health-disclaimer">Metas comerciais sem fonte ou decisão do proprietário permanecem sem alvo. Valores não medidos não são estimados. Guardrails técnicos são políticas, não prova de faturamento ou custo efetivo.</p>
+        <section class="goal-measurement-panel" aria-labelledby="goal-measurement-title">
+          <h3 id="goal-measurement-title">Registrar medição real do proprietário</h3>
+          <p class="growth-intro">Registre somente números agregados e verdadeiros do período. Não inclua nomes, CPF/CNPJ, documentos fiscais, contatos ou dados de clientes. Uma medição por meta e mês; registros são imutáveis.</p>
+          <form id="goal-measurement-form" class="growth-form">
+            <div class="form-group"><label for="goal-measurement-id">Meta comercial</label><select id="goal-measurement-id" required>
+              <option value="growth.monthly-revenue">Receita bruta mensal pontual (R$)</option>
+              <option value="growth.recurring-revenue">MRR contratado (R$)</option>
+              <option value="growth.sales-funnel">Funil comercial mensal</option>
+              <option value="operations.delivery-capacity">Capacidade operacional</option>
+            </select></div>
+            <div class="form-group"><label for="goal-measurement-period">Período</label><input id="goal-measurement-period" type="month" required></div>
+            <div id="goal-measurement-fields" class="growth-form"></div>
+            <div class="form-group"><label for="goal-measurement-evidence">Como conferiu os números? (8–500 caracteres)</label><textarea id="goal-measurement-evidence" rows="2" maxlength="500" required placeholder="Ex.: conferido no controle financeiro e contratos assinados do mês."></textarea></div>
+            <div class="growth-actions"><button type="submit" class="primary-action" id="goal-measurement-submit">Salvar medição no D1</button></div>
+            <p class="form-feedback" id="goal-measurement-feedback" role="status" aria-live="polite">Aguardando conexão com D1.</p>
+          </form>
+        </section>
         <div class="goals-grid" id="goals-grid" aria-live="polite"><p class="task-empty">Carregando metas versionadas…</p></div>
         <div class="learning-panel" aria-labelledby="learning-title">
           <div class="health-heading">
@@ -87,7 +104,9 @@
           </div>
           <p class="growth-intro" id="learning-summary">Carregando política de aprendizado…</p>
           <div class="learning-grid" id="learning-grid" aria-live="polite"></div>
-          <p class="health-disclaimer">Lições e evals são fixtures sintéticas. Não há fine-tuning, inferência, autoaprovação, autoaplicação nem alteração automática de skills, metas ou permissões. A fila persistente ainda não está conectada; mudanças aprovadas exigem PR separada e CI verde.</p>
+          <div class="growth-actions"><button type="button" class="primary-action" id="learning-generate">Gerar propostas a partir das evidências reais</button><span id="learning-action-status" role="status" aria-live="polite">Geração manual e rotina horária são idempotentes.</span></div>
+          <div id="learning-proposals" class="task-grid" aria-live="polite"><p class="task-empty">Carregando propostas persistidas…</p></div>
+          <p class="health-disclaimer">Propostas persistidas no D1 e deduplicadas por evidência. Aprovar registra decisão humana e cria apenas acompanhamento manual; não aplica mudanças. Nenhum modelo, ferramenta externa, custo pago, feedback inventado ou dado pessoal é utilizado.</p>
         </div>
       </section>
 
