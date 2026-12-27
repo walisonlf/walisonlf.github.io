@@ -1,6 +1,6 @@
 # ADR 0041 — Model Router com política fail-closed e custo zero
 
-- **Status:** Implementado e publicado sem provedores de inferência autorizados.
+- **Status:** Implementado no código; deploy do Worker depende do workflow manual e da verificação pós-publicação.
 - **Data:** 2026-12-27
 
 ## Contexto
