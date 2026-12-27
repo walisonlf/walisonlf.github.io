@@ -5,7 +5,7 @@ Procedimentos do dia a dia: publicação, Radar Tributário e coleta manual.
 ## Publicação (fluxo direto no GitHub)
 
 O site é estático e publicado no GitHub Pages pelo workflow
-`.github/workflows/deploy.yml`, disparado a cada push na branch `main`.
+`.github/workflows/deploy.yml`, disparado por push humano na `main` ou por dispatch explícito após persistência de telemetria sanitizada e PR editorial aprovado. Commits de automações com `GITHUB_TOKEN` não dependem de evento push.
 
 ```bash
 npm run verify
