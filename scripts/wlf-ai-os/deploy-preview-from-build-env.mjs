@@ -10,7 +10,7 @@ const DATABASE_ID_ENV = 'WLF_PREVIEW_D1_DATABASE_ID';
 
 /**
  * @param {string} base
- * @param {string} databaseId
+ * @param {string | null | undefined} databaseId
  * @param {string | null} [commitSha=null]
  * @returns {string}
  */
