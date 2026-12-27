@@ -2,11 +2,11 @@
 
 **Data:** 27/12/2026 (Brasília)  
 **Repositório:** walisonlf/walisonlf.github.io  
-**Main auditada:** e2e72f2fbffeb3f7aeb3db5e9403988e0149be38
+**Main auditada:** 76d12e63b1f9da135170092405073a82c0747c95
 
 ## Resumo executivo
 
-O Radar público está publicando dados reais e a visão executiva do Worker foi corrigida na PR #449. A publicação GitHub Pages e o build Cloudflare do Worker administrativo foram concluídos com sucesso para o commit de main. O monitor público confirmou o Radar e a barreira de Cloudflare Access. A leitura autenticada do payload interno do Worker ainda não foi feita; não se deve confundir build bem-sucedido ou bloqueio anônimo com prova de sessão do proprietário.
+O Radar público está publicando dados reais, a visão executiva foi corrigida na PR #449 e o monitor foi reforçado pela PR #451. GitHub Pages e Cloudflare Workers Build foram concluídos com sucesso para o commit 76d12. O Access smoke passou 3/3. A auditoria D1 remota não executou SQL porque o secret dedicado TMP_CF_D1_TOKEN está vazio. A leitura autenticada do payload interno do Worker também não foi feita; build e bloqueio anônimo não provam sessão do proprietário.
 
 ## Inventário das PRs recentes
 
@@ -21,7 +21,7 @@ O Radar público está publicando dados reais e a visão executiva do Worker foi
 | #447 | Integrada | Contrato universal WLF-MODEL/1.0; provedor simulado somente em testes locais. |
 | #448 | Integrada | Avaliação offline do GraphRAG-Lite concluída. |
 | #449 | Integrada | Separação dos quatro estados executivos do Radar, leitura honesta e release ligado ao commit Cloudflare. |
-| #451 | Em validação | Smoke remoto do endpoint /api/agent-memory e auditoria D1 somente SELECT, usando secret/var já existentes. |
+| #451 | Integrada | Smoke de Access para /api/agent-memory e auditoria D1 read-only; o Access passou, mas a consulta D1 foi bloqueada por secret ausente/vazio. |
 
 ## GraphRAG-Lite e avaliação de modelos
 
@@ -45,8 +45,9 @@ A avaliação não fez inferência nem chamadas pagas. O golden set permanece ex
 - Itens únicos: **144**.
 - Itens novos na coleta: **0**.
 - Página pública: verificação exibida às **11:10**.
-- Monitor pós-publicação: #52136866854, job de smoke público aprovado.
-- Monitor geral: #52137164890, aprovado; Radar reportou 9 fontes ativas, 9 fontes com sucesso e 144 itens únicos.
+- Publicação e smoke pós-publicação: #52138039520, todos os jobs de Pages e Radar aprovados.
+- Radar no smoke: coleta completa, 9/9 fontes, 144 itens únicos, 0 novos; verificado às 13:33:15 BRT, com coleta das 11:09:26.412.
+- Monitor geral: #52138039463; Access 3/3 aprovado, D1 bloqueado antes de SQL por token ausente/vazio.
 
 A PR #449 mantém quatro dimensões distintas: disponibilidade do snapshot, resultado da coleta, saúde nominal das fontes e atualidade/relógio. Coleta falhada nunca é apresentada como saudável. Falha de leitura limpa os valores executivos anteriores e não recorre a dado antigo como se fosse atual. O último sucesso integral é somente histórico.
 
@@ -57,30 +58,22 @@ A PR #449 foi integrada no commit acima. CI final #52136441267: **1.077 testes a
 O check do Cloudflare Workers and Pages confirmou:
 
 - Worker: wlf-ai-os-admin-preview.
-- Build ID: a50568e6-9533-4c3a-99f1-4a2e9c34145e.
-- Version ID: d87dc2eb-ff45-4c2b-b562-7444109b2e53.
-- Commit de origem: e2e72f2fbffeb3f7aeb3db5e9403988e0149be38.
+- Build ID: 06a3a076-e039-45cc-b74a-79054a9e1eca.
+- Version ID: f0db5c1c-1ddf-4f32-9c13-bd7e08aff305.
+- Commit de origem: 76d12e63b1f9da135170092405073a82c0747c95.
 - Resultado do build: success.
 
 O build de Preview injeta o SHA por WORKERS_CI_COMMIT_SHA em WLF_ADMIN_WORKER_COMMIT e expõe version_metadata por CF_VERSION_METADATA. runtime.release.id é definido para o SHA de origem; runtime.release.version conserva o identificador lógico WLF-ADMIN-WORKER/2026.12.27.3. A ausência de SHA válido interrompe o deploy.
 
-O monitor remoto #52137164890 confirmou 3/3 respostas HTTP 302 para requests sem sessão, com identidade forjada ou inválida. O relatório registra ownerSessionVerified=false. Isso prova que o Cloudflare Access bloqueia tráfego não autenticado; **não** prova que a sessão do proprietário abriu /api/health, /api/operations, /api/agent-memory ou o snapshot executivo.
+O monitor remoto #52138039463 confirmou 3/3 respostas HTTP 302 em /api/agent-memory para request anônimo, identidade forjada e limite inválido. O relatório registra ownerSessionVerified=false. Isso prova que o Cloudflare Access bloqueia tráfego não autenticado; **não** prova que a sessão do proprietário abriu /api/health, /api/operations, /api/agent-memory ou o snapshot executivo.
 
-A sessão anterior registrou build pós-PR #442 com build ID 099dfb8f-9d0c-439e-b4dd-78654256e9bf e version ID f884a882-a61b-426e-9ebe-b8f77f068ef2. Esse registro histórico não substitui a confirmação atual do build nem leitura autenticada.
+A sessão anterior registrou build pós-PR #442 com build ID 099dfb8f-9d0c-439e-b4dd-78654256e9bf e version ID f884a882-a61b-426e-9ebe-b8f77f068ef2. Esse registro é histórico e não substitui a confirmação atual do build nem leitura autenticada.
 
 ## D1 e evidência real dos agentes
 
 A migration 0022 elevou o estado esperado para **22 migrations**. CI confirma 22 migrations localmente. A confirmação remota 21/21 foi anterior à 0022 e é histórica.
 
-A PR #451 foi aberta para:
-- testar anonimamente somente GET em /api/agent-memory, inclusive com header de identidade forjado;
-- esperar o check Cloudflare Workers Builds do mesmo commit;
-- consultar o D1 remoto usando o secret TMP_CF_D1_TOKEN e a variável CLOUDFLARE_ACCOUNT_ID já existentes;
-- executar exclusivamente SELECTs;
-- conferir migrations, tabelas e integridade dos hashes dos até 100 ciclos reais mais recentes;
-- não criar dados, não escrever no D1 e não imprimir credenciais.
-
-Até a aprovação e execução desse monitor, o número de ciclos reais no ledger e a integridade remota não devem ser presumidos. Se não houver registros, o monitor deve falhar honestamente; não inserir fixture ou dado artificial para fazê-lo passar.
+A PR #451 foi integrada e o monitor executou o GET anônimo/forjado em /api/agent-memory, aprovando 3/3 respostas Access 302. A auditoria D1 tentou usar o secret TMP_CF_D1_TOKEN e a variável CLOUDFLARE_ACCOUNT_ID, mas o log do GitHub Actions mostrou a variável de conta presente e CLOUDFLARE_API_TOKEN vazio. O script interrompeu antes de executar SQL, portanto não consultou migrations, tabelas ou ledger. O secret CLOUDFLARE_API_TOKEN usado pelo workflow manual do Worker fiscal de produção não foi reutilizado. Para liberar a auditoria, é necessário adicionar um token Cloudflare dedicado com permissão mínima para consultas D1 como secret TMP_CF_D1_TOKEN e executar workflow_dispatch do monitor. Até lá, quantidade de ciclos reais e integridade remota não devem ser presumidas; não inserir fixtures ou dados artificiais.
 
 ## Didit, Muse Glimmer e Kimi
 
@@ -100,8 +93,8 @@ Até a aprovação e execução desse monitor, o número de ciclos reais no ledg
 
 ## Pendências objetivas
 
-1. Concluir a CI da PR #451; se verde, integrar e aguardar o monitor público.
-2. Conferir o relatório D1 remoto da PR #451: 22/22 migrations, tabelas e hashes reais do ledger. Se o ledger estiver vazio ou inválido, registrar o bloqueio sem fabricar dados.
-3. Obter sessão autenticada do proprietário no Cloudflare Access e então ler /api/health, /api/operations e /api/agent-memory.
+1. Adicionar um token Cloudflare dedicado e mínimo para consulta D1 como GitHub Actions secret TMP_CF_D1_TOKEN; CLOUDFLARE_ACCOUNT_ID já está configurada. Não reutilizar o token do Worker fiscal de produção.
+2. Executar workflow_dispatch do monitor público e conferir 22/22 migrations, tabelas e hashes reais dos ciclos. Se o ledger estiver vazio ou inválido, registrar o bloqueio sem fabricar dados.
+3. Conectar a sessão autenticada do proprietário no Cloudflare Access e então ler /api/health, /api/operations e /api/agent-memory.
 4. Comparar runtime.release.id com o commit implantado e conferir versionId, generatedAt, runtime.radarSnapshot, diagnostics.radarCollector e o snapshot executivo.
 
