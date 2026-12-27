@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createModelRouter, MODEL_PROVIDER_PROTOCOL } from '../wlf-ai-os/model-router.mjs';
+const createRouter = createModelRouter as unknown as (options?: any) => any;
 
 function fixture(providerId: string, modelId: string, { quality = 90, reliability = 95, complete, ...overrides }: { quality?: number; reliability?: number; complete?: (request: any) => any; [key: string]: any } = {}) {
   return {
@@ -29,7 +30,7 @@ const policy = (overrides: Record<string, any> = {}) => ({
 });
 
 test('production defaults are disabled, cost-capped at zero and provider-free', async () => {
-  const router = createModelRouter();
+  const router = createRouter();
   const result = await router.route(request());
   assert.equal(result.status, 'fallback');
   assert.equal(result.reason, 'router_disabled');
@@ -39,7 +40,7 @@ test('production defaults are disabled, cost-capped at zero and provider-free', 
 });
 
 test('selects by capability, quality and reliability with deterministic ordering', () => {
-  const router = createModelRouter({ policy: policy(), providers: [
+  const router = createRouter({ policy: policy(), providers: [
     fixture('provider-a', 'model-a', { quality: 82, reliability: 98 }),
     fixture('provider-b', 'model-b', { quality: 95, reliability: 96 }),
   ] });
@@ -59,10 +60,10 @@ test('requires explicit authorization, enablement, allowlisting, verified free t
     fixture('provider-a', 'model-a', { reliability: 89 }),
   ];
   for (const provider of rejected) {
-    assert.deepEqual(createModelRouter({ policy: policy(), providers: [provider] }).select(request(), ['text-generation']), []);
+    assert.deepEqual(createRouter({ policy: policy(), providers: [provider] }).select(request(), ['text-generation']), []);
   }
-  assert.deepEqual(createModelRouter({ policy: policy({ authorizedProviderIds: ['provider-b'] }), providers: [fixture('provider-a', 'model-a')] }).select(request(), ['text-generation']), []);
-  assert.deepEqual(createModelRouter({ policy: policy({ maxDailyTokens: 100 }), providers: [fixture('provider-a', 'model-a')] }).select(request(), ['text-generation']), []);
+  assert.deepEqual(createRouter({ policy: policy({ authorizedProviderIds: ['provider-b'] }), providers: [fixture('provider-a', 'model-a')] }).select(request(), ['text-generation']), []);
+  assert.deepEqual(createRouter({ policy: policy({ maxDailyTokens: 100 }), providers: [fixture('provider-a', 'model-a')] }).select(request(), ['text-generation']), []);
 });
 
 test('falls back to the next authorized zero-cost provider after a sanitized failure', async () => {
@@ -72,7 +73,7 @@ test('falls back to the next authorized zero-cost provider after a sanitized fai
     secondCalled += 1;
     return { content: 'Resposta aprovada para teste local.', finishReason: 'stop' };
   } });
-  const router = createModelRouter({ policy: policy(), providers: [first, second] });
+  const router = createRouter({ policy: policy(), providers: [first, second] });
   const result = await router.route(request(), { requiredCapabilities: ['text-generation'] });
   assert.equal(result.status, 'completed');
   assert.equal(result.providerId, 'provider-b');
@@ -81,7 +82,7 @@ test('falls back to the next authorized zero-cost provider after a sanitized fai
 });
 
 test('no authorized provider yields an honest local-source fallback', async () => {
-  const result = await createModelRouter({ policy: policy(), providers: [] }).route(request());
+  const result = await createRouter({ policy: policy(), providers: [] }).route(request());
   assert.equal(result.status, 'fallback');
   assert.equal(result.reason, 'no_authorized_provider');
   assert.equal(result.fallback.kind, 'local_public_sources');
@@ -89,7 +90,7 @@ test('no authorized provider yields an honest local-source fallback', async () =
 });
 
 test('reserves cumulative daily token budget and stops before exceeding the cap', async () => {
-  const router = createModelRouter({
+  const router = createRouter({
     policy: policy({ maxDailyTokens: 200 }),
     providers: [fixture('provider-a', 'model-a')],
   });
@@ -104,7 +105,7 @@ test('reserves cumulative daily token budget and stops before exceeding the cap'
 });
 
 test('metrics are aggregate-only and do not retain prompt, response, IDs or secrets', async () => {
-  const router = createModelRouter({ policy: policy(), providers: [] });
+  const router = createRouter({ policy: policy(), providers: [] });
   await router.route({ ...request(), messages: [{ role: 'user', content: 'WLF-PRIVATE-CUSTOMER-92831' }] });
   const metrics = JSON.stringify(router.getStatus().metrics);
   assert.doesNotMatch(metrics, /WLF-PRIVATE-CUSTOMER-92831|requestId|providerId|prompt|content|secret/i);
