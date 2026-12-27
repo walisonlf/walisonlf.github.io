@@ -73,7 +73,7 @@ test('Radar: publica telemetria separada do conteúdo editorial, mesmo com PR pe
   assert.ok(passo.includes('git add -- radar/state.json src/data/radar-status.json'));
   assert.ok(passo.includes('staged_files'));
   assert.ok(passo.includes('while IFS= read -r file'));
-  assert.ok(passo.includes('git rebase FETCH_HEAD'));
+  assert.ok(passo.includes('git rebase --autostash FETCH_HEAD'));
   const expectedTokenLine = '          GH_TOKEN: ' + String.fromCharCode(36) + '{{ github.token }}';
   assert.ok(passo.includes(expectedTokenLine));
   assert.ok(passo.includes('git -c http.extraheader='));
