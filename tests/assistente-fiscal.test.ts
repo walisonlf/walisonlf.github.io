@@ -221,7 +221,12 @@ test('assistente: perguntas curtas com conceito fiscal específico não são rec
       resultado.entradas.some((entrada) => entrada.id === caso.id),
       'a entrada específica não apareceu para: ' + caso.pergunta,
     );
-    assert.ok(resultado.entradas.every((entrada) => entrada.correspondencias.length > 0));
+    assert.ok(resultado.entradas.every((entrada) =>
+      entrada.origemRecuperacao === 'grafo' || entrada.correspondencias.length > 0
+    ));
+    assert.ok(resultado.entradas
+      .filter((entrada) => entrada.origemRecuperacao === 'grafo')
+      .every((entrada) => (entrada.relacoes?.length ?? 0) > 0));
   }
 
 });
