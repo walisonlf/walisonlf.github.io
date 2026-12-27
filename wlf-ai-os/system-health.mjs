@@ -49,7 +49,7 @@ function unavailableResult() {
   return Object.freeze({
     version: 'WLF-HEALTH/1.0',
     status: 'unavailable',
-    scope: 'authenticated_request_and_declared_configuration',
+    scope: 'authenticated_request_versioned_snapshot_and_declared_configuration',
     readOnly: true,
     executionState: 'not_observed',
     executionStarted: false,
@@ -207,7 +207,7 @@ export function inspectSystemHealth(options = {}) {
     freezeCheck('worker', worker.state, worker.source, worker.scope),
     freezeCheck('queue', integrations.queue.state, integrations.queue.source, 'declared_configuration'),
     freezeCheck('database', integrations.database.state, integrations.database.source, 'declared_configuration'),
-    freezeCheck('radar', integrations.radar.state, integrations.radar.source, 'declared_configuration'),
+    freezeCheck('radar', integrations.radar.state, integrations.radar.source, integrations.radar.source === 'versioned_radar_snapshot' ? 'versioned_snapshot' : 'declared_configuration'),
     freezeCheck('model', integrations.model.state, integrations.model.source, 'declared_configuration'),
     freezeCheck('audit', audit.state, audit.source, audit.scope),
     freezeCheck('agent_governance', agentGovernance.status, 'static_contract', 'catalog_only'),
