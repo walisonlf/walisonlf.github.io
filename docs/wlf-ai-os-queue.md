@@ -2,7 +2,7 @@
 
 ## Estado remoto atual — D1 de preview (27/12/2026)
 
-O D1 remoto `wlf-ai-os-preview` está conectado somente ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O probe atual do Worker revalida migrations, schema e auditoria em leitura. A Cloudflare Queue física continua desconectada. A arquitetura atual mantém a fila de tarefas NEURALESE no D1; os novos ciclos dos agentes também usam ledger D1 append-only, sem criar uma Queue física desnecessária para cron horário. A afirmação histórica abaixo de que nenhum D1 remoto existia refere-se à fase anterior e está superada. Nenhuma execução de tarefa ou efeito externo é habilitado por essa conexão.
+O D1 remoto `wlf-ai-os-preview` está conectado somente ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado histórico com 21/21 migrations e health/operations/painel OK. Após migration 0022, o probe atual exige 22 migrations; novo smoke autenticado é necessário para confirmar remotamente o total atualizado. A Cloudflare Queue física continua desconectada. A arquitetura atual mantém a fila de tarefas NEURALESE no D1; os novos ciclos dos agentes também usam ledger D1 append-only, sem criar uma Queue física desnecessária para cron horário. A afirmação histórica abaixo de que nenhum D1 remoto existia refere-se à fase anterior e está superada. Nenhuma execução de tarefa ou efeito externo é habilitado por essa conexão.
 
 
 **Histórico de implementação:** fila, aprovação, adaptadores D1 e guardas de ciclo de vida foram inicialmente validados em D1 local. O estado corrente, atualizado em 27/12/2026, é descrito acima: D1 `wlf-ai-os-preview` conectado ao Worker administrativo de Preview e smoke 21/21 confirmado pelo proprietário.
@@ -46,7 +46,7 @@ O limite padrão é de 5.000 eventos, configurável até 10.000. A leitura busca
 
 `inspectD1AuditSnapshot` transforma as linhas SQL no contrato WLF-AUDIT e entrega o snapshot completo a `inspectAuditSnapshot`. A validação continua pura e separada do acesso ao banco. O smoke de runtime exercita essa leitura contra D1 local real e compara o estado antes/depois para provar ausência de mutação.
 
-**Limites:** os endpoints autenticados de tarefas consultam o binding D1 do Preview quando disponível; o probe read-only confirma a conectividade e a cadeia atual. Não há armazenamento remoto de payload de cliente nem execução de agentes. Um snapshot válido comprova apenas a consistência dos dados consultados naquele instante; não prova resistência a administrador privilegiado nem integridade histórica fora da janela carregada.
+**Limites:** os endpoints autenticados de tarefas consultam o binding D1 do Preview quando disponível; o probe read-only confirma a conectividade e a cadeia atual. Não há armazenamento remoto de payload de cliente nem execução de tarefas de negócio; ciclos internos determinísticos dos agentes usam ledger agregado separado. Um snapshot válido comprova apenas a consistência dos dados consultados naquele instante; não prova resistência a administrador privilegiado nem integridade histórica fora da janela carregada.
 
 ## Limites e privacidade
 
@@ -97,7 +97,7 @@ Recuperação é terminal nesta fase: a tarefa permanece BLOCKED mesmo quando a 
 
 ## Ativação do preview
 
-O passo a passo, a sequência fail-closed, os critérios de aceite e a reversão do primeiro deploy estão em `docs/wlf-ai-os-preview-runbook.md`. O preview exige Access, `WLF_OWNER_EMAIL` e `WLF_AI_OS_MCP_ALLOWED_HOSTS`; continua sem D1 e sem execução. Não executar o deploy inicial antes de confirmar que o Worker é novo ou que não existem secrets ativos; aplicar Access com `All traffic` antes de cadastrar os secrets.
+O passo a passo, a sequência fail-closed, os critérios de aceite e a reversão do primeiro deploy estão em `docs/wlf-ai-os-preview-runbook.md`. O preview exige Access, `WLF_OWNER_EMAIL` e `WLF_AI_OS_MCP_ALLOWED_HOSTS`; usa D1 de Preview e não executa tarefas de negócio; os ciclos internos determinísticos têm autorização e ledger separados. Não executar o deploy inicial antes de confirmar que o Worker é novo ou que não existem secrets ativos; aplicar Access com `All traffic` antes de cadastrar os secrets.
 
 ## Próximas etapas
 
