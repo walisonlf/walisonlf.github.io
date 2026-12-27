@@ -35,7 +35,7 @@ export function buildPreviewConfig(base, databaseId) {
       throw new Error('Kill switch ausente ou ligado (' + flag + '); deploy bloqueado.');
     }
   }
-  for (const flag of ['WLF_AI_OS_ROUTINES_ENABLED','WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED']) {
+  for (const flag of ['WLF_AI_OS_ROUTINES_ENABLED','WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED','WLF_AI_OS_AGENT_CYCLES_ENABLED']) {
     if (!new RegExp('^' + flag + '\\s*=\\s*"true"\\s*$', 'm').test(base)) {
       throw new Error('Capacidade de rotina preview ausente (' + flag + '); deploy bloqueado.');
     }
