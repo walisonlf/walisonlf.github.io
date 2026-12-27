@@ -2,7 +2,11 @@
 
 **Estado atualizado em 27/12/2026:** Walison confirmou o plano Cloudflare Free (sem trial/upgrade), Cloudflare Access restrito somente ao proprietário inclusive nos previews, e D1 `wlf-ai-os-preview` vinculado somente ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O endpoint `/api/health` revalida o binding atual em modo somente leitura, incluindo ledger de migrations, schema obrigatório e cadeia de auditoria. Essa evidência pontual não substitui monitoramento contínuo nem inspeção independente de Access/secrets.
 
-## Estado corrente — D1 conectado e auditado (27/12/2026)\n\nO D1 de preview está conectado. A interface deve refletir `runtime.database.state = connected_audited` somente quando o probe do binding efetivo comprovar todas as 21 migrations, schema obrigatório e auditoria válida. `not_bound`, `probe_failed`, `migrations_incomplete`, falha de schema ou auditoria inválida continuam estados de falha reais e não podem ser mascarados. Cloudflare Queue continua desconectada; isso não altera o estado do D1. As notas posteriores abaixo que descrevem fases de migração anteriores são históricas e não representam o estado atual.\n\n## Objetivo e escopo
+## Estado corrente — D1 conectado e auditado (27/12/2026)
+
+O D1 de preview está conectado. A interface deve refletir `runtime.database.state = connected_audited` somente quando o probe do binding efetivo comprovar todas as 21 migrations, schema obrigatório e auditoria válida. `not_bound`, `probe_failed`, `migrations_incomplete`, falha de schema ou auditoria inválida continuam estados de falha reais e não podem ser mascarados. Cloudflare Queue continua desconectada; isso não altera o estado do D1. As notas posteriores abaixo que descrevem fases de migração anteriores são históricas e não representam o estado atual.
+
+## Objetivo e escopo
 
 Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` foi confirmado pelo proprietário como apontando exclusivamente para o D1 de preview `wlf-ai-os-preview`. O workflow #52023611614 confirmou as migrations 0001–0018 aplicadas antes da operação, aplicou 0019 e validou 0001–0019 depois (`guard_before_ok` e `guard_after_ok`); em seguida, o proprietário confirmou smoke remoto 21/21 após as migrations 0020–0021. Isso não autoriza uso de dados reais nem ações externas.
 
