@@ -14,7 +14,7 @@ O módulo wlf-ai-os/model-router.mjs usa o contrato universal WLF-MODEL/1.0. A s
 
 O custo máximo é fixado em zero. Quando não há provedor elegível, o roteador retorna fallback honesto para a pesquisa local e declara que nenhuma inferência foi executada. O fallback entre adaptadores só ocorre entre provedores autorizados e comprovadamente gratuitos.
 
-A produção instancia o roteador com catálogo e allowlist vazios. AI_ENABLED=false, GROQ_ENABLED=false e MODEL_ROUTER_ENABLED=false; o binding Workers AI continua declarado por compatibilidade, mas não é chamado. Nenhum secret novo, chave, SDK, cliente HTTP ou dado de teste é usado em produção.
+A produção instancia o roteador com catálogo e allowlist vazios e sem budgetStore. O teto diário em memória é defesa adicional, não substitui um contador durável compartilhado entre isolates; esse serviço deverá existir antes de qualquer provedor ser ativado. AI_ENABLED=false, GROQ_ENABLED=false e MODEL_ROUTER_ENABLED=false; o binding Workers AI continua declarado por compatibilidade, mas não é chamado. Nenhum secret novo, chave, SDK, cliente HTTP ou dado de teste é usado em produção.
 
 ## Métricas
 
