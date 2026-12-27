@@ -1,8 +1,14 @@
 # WLF AI OS — observabilidade inicial
 
-**Estado:** implementada e publicada no Worker administrativo de preview. A camada é somente leitura; representa probes pontuais autenticados, não monitoramento contínuo nem saúde certificada da infraestrutura.
+**Estado:** implementada no código do Worker administrativo de preview. A camada é somente leitura; representa probes pontuais autenticados, não monitoramento contínuo nem saúde certificada da infraestrutura.
 
-## Atualização operacional — D1 de preview (27/12/2026)\n\nO D1 `wlf-ai-os-preview` está conectado e validado no Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. A fonte de verdade técnica é `runtime.database` em `GET /api/health`, derivada de `inspectPreviewD1` no binding atual; a UI só mostra conectado quando o probe confirma migrations, schema obrigatório e auditoria. Se o probe falhar, a interface mantém o estado indisponível/não verificado e bloqueia as ações dependentes. A fila Cloudflare Queue segue desconectada e é uma dependência separada.\n\nAs seções históricas abaixo que afirmam que D1 remoto não existia descrevem o estágio anterior e estão superadas por esta atualização.\n\n## Fontes consultadas
+## Atualização operacional — D1 de preview (27/12/2026)
+
+O D1 `wlf-ai-os-preview` está conectado e validado no Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. A fonte de verdade técnica é `runtime.database` em `GET /api/health`, derivada de `inspectPreviewD1` no binding atual; a UI só mostra conectado quando o probe confirma migrations, schema obrigatório e auditoria. Se o probe falhar, a interface mantém o estado indisponível/não verificado e bloqueia as ações dependentes. A fila Cloudflare Queue segue desconectada e é uma dependência separada.
+
+As seções históricas abaixo que afirmam que D1 remoto não existia descrevem o estágio anterior e estão superadas por esta atualização.
+
+## Fontes consultadas
 
 A interface usa exclusivamente endpoints same-origin do Worker administrativo:
 
