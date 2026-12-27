@@ -822,7 +822,7 @@ function setupExecutiveSnapshot(){
 
       const queueHealth=document.querySelector('#health-queue');
       if(queueHealth){
-        queueHealth.textContent='Cloudflare Queue não conectada · outbox D1 +(d1Valid?d1.taskCount+' registro(s) persistido(s)':'não verificado')+' · plano '+tasks.length+' ações';
+        queueHealth.textContent='Cloudflare Queue não conectada · outbox D1 '+(d1Valid?d1.taskCount+' registro(s) persistido(s)':'não verificado')+' · plano '+tasks.length+' ações';
         queueHealth.dataset.state='neutral';
       }
       const radarPanel=document.querySelector('#radar-snapshot-panel');
