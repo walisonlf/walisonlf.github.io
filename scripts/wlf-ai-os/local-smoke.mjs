@@ -59,9 +59,12 @@ assert.equal(health.agents.executing, false); // Legacy compatibility; not runti
 assert.equal(health.agents.executionState, 'not_observed');
 assert.equal(health.agents.executionObserved, false);
 assert.equal(health.diagnostics.version, 'WLF-HEALTH/1.1');
-assert.equal(health.diagnostics.status, 'partial');
+assert.equal(health.diagnostics.status, 'degraded');
 assert.equal(health.diagnostics.worker.state, 'responding_for_this_request');
 assert.equal(health.diagnostics.audit.state, 'not_observed');
+assert.equal(health.diagnostics.audit.scope, 'preview_worker');
+assert.equal(health.diagnostics.remoteWrites, false);
+assert.equal(health.diagnostics.executionObserved, false);
 assert.equal(health.diagnostics.remoteDatabaseUsed, false);
 
 const cssResponse = await request('/app.css');
