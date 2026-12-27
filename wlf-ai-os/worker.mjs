@@ -19,7 +19,7 @@ import { inspectOperationalWorkplan } from './operational-workplan.mjs';
 import { inspectRadarSnapshot } from './radar-snapshot.mjs';
 import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
 
-const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.1';
+const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.2';
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
 const MAX_GOVERNANCE_BODY_BYTES = 8_192;
