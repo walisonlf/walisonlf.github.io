@@ -51,6 +51,7 @@ function unavailableResult() {
     remoteDatabaseUsed: false,
     worker,
     integrations,
+    radarCollector,
     audit,
     agentGovernance,
     externalActions,
@@ -76,7 +77,8 @@ function unavailableResult() {
  *   workerRequestObserved?: boolean,
  *   integrations?: Record<string, unknown>,
  *   externalActionsEnabled?: boolean,
- *   agentGovernance?: Record<string, unknown>
+ *   agentGovernance?: Record<string, unknown>,
+ *   radarSnapshot?: Record<string, unknown>
  * }} [options]
  */
 export function inspectSystemHealth(options = {}) {
@@ -94,6 +96,19 @@ export function inspectSystemHealth(options = {}) {
   const governance = Object.prototype.hasOwnProperty.call(options, 'agentGovernance')
     ? options.agentGovernance
     : inspectAgentGovernance();
+  const radarSnapshot = Object.prototype.hasOwnProperty.call(options, 'radarSnapshot')
+    ? options.radarSnapshot
+    : null;
+  const radarSnapshotValid = isRecord(radarSnapshot)
+    && radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
+    && radarSnapshot.source === 'src/data/radar-status.json'
+    && radarSnapshot.freshness === 'last_committed_collection_not_live_probe'
+    && Array.isArray(radarSnapshot.sources)
+    && Number.isSafeInteger(radarSnapshot.activeSources)
+    && Number.isSafeInteger(radarSnapshot.successfulSources)
+    && radarSnapshot.activeSources === radarSnapshot.sources.length
+    && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => isRecord(source) && source.ok === true).length
+    && radarSnapshot.successfulSources <= radarSnapshot.activeSources;
 
   if (typeof workerRequestObserved !== 'boolean'
     || !isRecord(integrationsInput)
@@ -120,12 +135,15 @@ export function inspectSystemHealth(options = {}) {
     const suppliedState = integrationsInput[key] ?? declaredState;
     const known = key === 'database'
       ? [declaredState, 'binding_present_not_verified'].includes(suppliedState)
-      : suppliedState === declaredState;
+      : key === 'radar'
+        ? [declaredState, 'read_only_snapshot_available'].includes(suppliedState) && (suppliedState !== 'read_only_snapshot_available' || radarSnapshotValid)
+        : suppliedState === declaredState;
     integrationDiagnostics[key] = Object.freeze({
       state: known ? suppliedState : 'unknown',
       source: !known ? 'unrecognized_declaration'
-        : suppliedState === 'binding_present_not_verified' ? 'runtime_binding_presence'
-          : 'declared_configuration',
+        : key === 'radar' && suppliedState === 'read_only_snapshot_available' ? 'versioned_radar_snapshot'
+          : suppliedState === 'binding_present_not_verified' ? 'runtime_binding_presence'
+            : 'declared_configuration',
     });
     if (!known) errors.push('unknown_integration_state:' + key);
   }
@@ -140,6 +158,17 @@ export function inspectSystemHealth(options = {}) {
     scope: 'current_authenticated_request',
   });
   const integrations = Object.freeze(integrationDiagnostics);
+  const radarCollector = Object.freeze({
+    state: radarSnapshotValid ? 'read_only_snapshot_available' : 'not_verified',
+    source: radarSnapshotValid ? radarSnapshot.source : 'unavailable',
+    freshness: radarSnapshotValid ? radarSnapshot.freshness : 'unavailable',
+    successfulSources: radarSnapshotValid ? radarSnapshot.successfulSources : null,
+    activeSources: radarSnapshotValid ? radarSnapshot.activeSources : null,
+    uniqueItemsInIndex: radarSnapshotValid && Number.isSafeInteger(radarSnapshot.uniqueItemsInIndex) ? radarSnapshot.uniqueItemsInIndex : null,
+    lastCompleteCollectionAt: radarSnapshotValid ? radarSnapshot.lastCompleteCollectionAt : null,
+    nextScheduledCollectionAt: radarSnapshotValid ? radarSnapshot.nextScheduledCollectionAt : null,
+    readOnly: true,
+  });
   const audit = Object.freeze({
     state: 'not_observed',
     source: 'local_d1_smoke_only',
