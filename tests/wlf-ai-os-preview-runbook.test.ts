@@ -23,7 +23,7 @@ test('preview runbook distinguishes local validation from remote deployment evid
   assert.match(runbook, /npm run wlf-ai-os:preview:preflight/);
   assert.match(runbook, /static_checks_passed_remote_state_unverified/);
   assert.match(runbook, /\*\*não\*\* comprova o SHA atualmente publicado no Worker preview/);
-  assert.match(runbook, /não provam que o preview já esteja executando o SHA atual da main/);
+  assert.match(runbook, /nem provam que o preview já esteja executando o SHA atual da main/);
   assert.match(runbook, /Access somente para sua identidade inclusive previews/);
 });
 
@@ -82,7 +82,7 @@ test('preview runbook keeps MCP disabled despite connected D1 and no execution',
   assert.match(runbook, /503 `database_not_provisioned`/);
   assert.match(runbook, /MCP permanece desligado pelos kill switches/);
   assert.match(worker, /handleWlfMcpRequest\(request, env, principal\)/);
-  assert.match(mcp, /WLF_AI_OS_MCP_ENABLED/);
+  assert.match(worker, /WLF_AI_OS_MCP_ENABLED/);
   assert.match(mcp, /executionStarted: false/);
   assert.doesNotMatch(mcp, /registerTool\(\s*'wlf_neuralese_(?:approve|execute)/);
 });
