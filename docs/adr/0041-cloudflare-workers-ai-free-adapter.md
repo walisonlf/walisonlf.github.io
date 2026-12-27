@@ -10,6 +10,8 @@ Implementar Cloudflare Workers AI como adaptador do contrato universal WLF-MODEL
 ## Portões obrigatórios
 
 A inferência só pode ocorrer quando todos forem verdadeiros:
+- WLF_AI_OS_MODEL_ROUTER_ENABLED=true;
+- WLF_AI_OS_WORKERS_AI_PROVIDER_AUTHORIZED=true;
 - WLF_AI_OS_MODEL_PROVIDER_ENABLED=true;
 - WLF_AI_OS_MODEL_KILL_SWITCH=false (ausente ou qualquer outro valor mantém o kill switch ligado);
 - WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED=true, confirmação explícita do proprietário após conferir o plano Free da conta;
@@ -20,7 +22,7 @@ O orçamento interno reserva atomicamente no máximo 8.000 Neurons por dia UTC, 
 
 ## Privacidade e execução
 
-- A rota manual de diagnóstico recebe apenas o ID de um agente cadastrado; o prompt didático é fixo no servidor.
+- A rota manual de diagnóstico chama o Model Router WLF-ROUTER/1.0 e recebe apenas o ID de um agente cadastrado; o prompt didático é fixo no servidor. O adaptador não invoca o contrato diretamente nem contorna a allowlist, a seleção de capacidades ou o budgetStore.
 - Nenhum texto enviado pelo proprietário, documento, CPF/CNPJ, XML, SPED, EFD, credencial ou dado fiscal é aceito nessa rota.
 - A tabela diária guarda somente dia UTC, Neurons reservados, quantidade de inferências concluídas e metadados não sensíveis do último agente/modelo; nunca guarda prompt ou resposta.
 - A resposta do modelo é devolvida apenas à sessão autenticada que iniciou o diagnóstico.
