@@ -63,7 +63,7 @@ test('preview runbook preserves Access and limits routine activation to the owne
   assert.match(runbook, /Não recriar D1, não alterar Access sem necessidade/);
   assert.match(runbook, /WLF_AI_OS_ROUTINES_KILL_SWITCH/);
   assert.match(runbook, /Demonstração sintética Radar — retirada/);
-  assert.match(runbook, /demonstração sintética foi retirada do painel e do Worker/i);
+  assert.match(runbook, /piloto visual R0 baseado em fixture fixa foi retirado do painel e do Worker/i);
   assert.doesNotMatch(runbook, /habilitar somente este piloto sintético R0/);
   assert.match(runbook, /`false` habilita somente o escopo interno R0\/R1 já autorizado/);
   assert.match(runbook, /execução remota até que `\/api\/agent-cycles` apresente ledger válido/);
