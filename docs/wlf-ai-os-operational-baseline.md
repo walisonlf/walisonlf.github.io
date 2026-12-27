@@ -7,7 +7,7 @@ Este documento registra o estado operacional confirmado pelo proprietário e def
 
 ## Atualização operacional — D1 de preview conectado (27/12/2026)
 
-O D1 de preview está conectado e validado. A evidência operacional mais recente fornecida pelo proprietário é o smoke remoto autenticado com 21/21 migrations e respostas OK em health, operations e painel. A fonte técnica versionada para o estado corrente é `runtime.database` de `GET /api/health`, produzido por `inspectPreviewD1` contra o binding efetivo do Worker: somente `connected_audited`, com todas as migrations, schema obrigatório e auditoria íntegra, pode ser apresentado como conectado. Falha de probe, binding ausente, migration pendente ou auditoria inválida continua sendo exibida como indisponível/incompleta.
+O D1 de preview está conectado e validado. A evidência fornecida pelo proprietário é o smoke remoto autenticado histórico com 21/21 migrations e respostas OK em health, operations e painel. Após a migration 0022, o probe versionado exige 22 migrations; somente novo GET autenticado que retorne `runtime.database.state=connected_audited`, schema obrigatório e auditoria íntegra comprova o estado remoto pós-0022. Falha de probe, binding ausente, migration pendente ou auditoria inválida continua sendo exibida como indisponível/incompleta.
 
 A fila Cloudflare Queue física/consumer continua desconectada; isso não significa que o D1 esteja desconectado. Ciclos internos determinísticos R0/R1 estão autorizados em escopo restrito; o executor de tarefas de negócio, handlers sensíveis e efeitos externos permanecem desativados. Referências abaixo a estados anteriores de D1 são registros históricos e estão superadas por esta atualização.
 
