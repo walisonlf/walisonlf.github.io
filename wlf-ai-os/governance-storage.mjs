@@ -136,7 +136,7 @@ export async function generateEvidenceProposals(db, { goals, measurements, agent
       title: 'Revisar agentes registrados como bloqueados',
       rationale: 'O diagnóstico operacional atual registra agentes bloqueados. A proposta pede revisão humana dos motivos e dependências antes de qualquer habilitação; não concede permissões nem altera runtime.',
       evidence: { blockedAgentIds: blocked.map((agent) => agent.id), count: blocked.length, source: 'authenticated_agent_diagnostics' },
-      cryptoApi, now,
+      cryptoApi, now, actor,
     });
     if (result.created) pending.push(result.id);
   }
