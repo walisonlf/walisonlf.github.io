@@ -66,8 +66,8 @@ test('task history requires a valid read-only D1 snapshot and valid audit before
   assert.match(js, /Registro D1 conectado e auditado/);
   assert.match(js, /D1 não provisionado/);
   assert.match(js, /Cloudflare Queue não conectada/);
-  assert.match(js, /D1 do preview/);
-  assert.match(js, /Não utilizado pela demonstração/);
+  assert.match(html, /D1 do preview/);
+  assert.doesNotMatch(html + js, /Não utilizado pela demonstração|demonstração sintética/i);
   assert.doesNotMatch(js, /D1 remoto \/ fila/);
 });
 
