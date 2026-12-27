@@ -1,0 +1,203 @@
+# PATCH ARQUIVADO, NAO APLICADO. Base main: a45e982695d49237396f2e2072712cc1c39d35d5
+# Nao indica PR, merge ou deploy.
+
+diff --git a/ia-proxy/handler.mjs b/ia-proxy/handler.mjs
+index ebe9270..1d29d69 100644
+--- a/ia-proxy/handler.mjs
++++ b/ia-proxy/handler.mjs
+@@ -65,6 +65,50 @@ function sanitizarConsulta(value) {
+   return valueClean.length >= 3 && valueClean.length <= 400 ? valueClean : null;
+ }
+ 
++function contemTelefoneBrasileiro(value) {
++  // Normalize common Unicode hyphens before matching. A slash is accepted
++  // only as a mobile-number separator so fiscal references such as
++  // lot 31/3333/4444 are not mistaken for landlines.
++  const texto = String(value)
++    .replace(/[\u0009\u000A\u000D\u0020]+/g, ' ')
++    .replace(/[\u2010-\u2015\u2212\uFE63\uFF0D]/g, '-');
++  const telefoneBrasileiro = /(?<!\d)(?:\+?55[ .-]?)?(?:0[ .-]?)?\(?0?[1-9]\d\)?(?:[- .\/]*9[- .\/]*\d{4}[- .\/]*\d{4}|[- .]*[2-5]\d{3}[- .]*\d{4})(?!\d)/;
++  return telefoneBrasileiro.test(texto);
++}
++
++function contemTelefoneEmUrl(value) {
++  // Check the exact URL and independently decode components without rewriting
++  // its path, query or fragment. Malformed escapes in one component must not
++  // hide a phone number in another component.
++  const url = String(value);
++  if (contemTelefoneBrasileiro(url)) return true;
++  // URLSearchParams applies application/x-www-form-urlencoded semantics:
++  // literal + in a query value is a space. Re-check values after this decode,
++  // then inspect nested percent-encoding without changing the URL sent onward.
++  for (const valor of new URL(url).searchParams.values()) {
++    let texto = valor;
++    for (let camada = 0; camada < 3; camada++) {
++      if (contemTelefoneBrasileiro(texto)) return true;
++      let decodificado;
++      try { decodificado = decodeURIComponent(texto); } catch { break; }
++      if (decodificado === texto) break;
++      texto = decodificado;
++    }
++    if (contemTelefoneBrasileiro(texto)) return true;
++  }
++  return url.split(/[/?#&=]/).some((parte) => {
++    let texto = parte;
++    for (let camada = 0; camada < 3; camada++) {
++      if (contemTelefoneBrasileiro(texto)) return true;
++      let decodificado;
++      try { decodificado = decodeURIComponent(texto); } catch { return false; }
++      if (decodificado === texto) break;
++      texto = decodificado;
++    }
++    return contemTelefoneBrasileiro(texto);
++  });
++}
++
+ function contemDadoPessoal(value) {
+   // Só padrões reconhecíveis de identificador. Somar todos os dígitos do
+   // texto rejeitava trechos públicos legítimos (LC 214/2025, EC 132/2023,
+@@ -75,7 +119,8 @@ function contemDadoPessoal(value) {
+     || /\b\d{5}-\d{3}\b/.test(value)
+     || /\b\d{11}\b/.test(value)
+     || /\b\d{14}\b/.test(value)
+-    || /\b\d{44}\b/.test(value);
++    || /\b\d{44}\b/.test(value)
++    || contemTelefoneBrasileiro(value);
+ }
+ 
+ function limparTextoPublico(value, limite) {
+@@ -113,6 +158,7 @@ function validarTrechosPublicos(value) {
+       const wlf = host === 'wlfsolucoesfiscais.online' || host === 'www.wlfsolucoesfiscais.online';
+       const externa = classificarUrl(parsed.href);
+       if (!wlf && (!externa || externa.url !== parsed.href)) throw new Error('domain');
++      if (contemTelefoneEmUrl(parsed.href)) throw new Error('phone_in_url');
+       url = parsed.href;
+     } catch {
+       return { ok: false, mensagem: 'Cada trecho precisa apontar para uma página pública WLF ou fonte permitida.' };
+diff --git a/package.json b/package.json
+index 0e39866..9a6789b 100644
+--- a/package.json
++++ b/package.json
+@@ -12,7 +12,7 @@
+     "build": "astro build",
+     "preview": "astro preview",
+     "check": "astro check",
+-    "test": "node --test \"tests/*.test.ts\"",
++    "test": "node --test \"tests/*.test.ts\" \"tests/*.test.mjs\"",
+     "check:links": "node scripts/check-links.mjs",
+     "check:seo": "node scripts/check-seo.mjs && node scripts/check-acessibilidade.mjs && node scripts/check-velocidade.mjs",
+     "check:a11y": "node scripts/check-acessibilidade.mjs",
+diff --git a/tests/ia-proxy-phone-pii.test.mjs b/tests/ia-proxy-phone-pii.test.mjs
+new file mode 100644
+index 0000000..fea6a4c
+--- /dev/null
++++ b/tests/ia-proxy-phone-pii.test.mjs
+@@ -0,0 +1,108 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { criarHandler } from '../ia-proxy/handler.mjs';
++
++const ORIGIN = 'https://wlfsolucoesfiscais.online';
++const ENV = {
++  ALLOWED_ORIGIN: ORIGIN,
++  WEB_SEARCH_ENABLED: 'true',
++  REQUIRE_DURABLE_RATE_LIMITER: 'false',
++};
++
++function pedir(path, body, { method = 'POST', envOrigin = ORIGIN } = {}) {
++  return new Request(`https://worker.example${path}`, {
++    method,
++    headers: {
++      ...(envOrigin ? { origin: envOrigin } : {}),
++      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
++    },
++    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
++  });
++}
++
++test('rota ativa /pesquisar bloqueia telefones brasileiros e mantém pesquisa em zero chamadas', async () => {
++  let chamadasPesquisa = 0;
++  const handler = criarHandler({
++    env: ENV,
++    pesquisarImpl: async () => { chamadasPesquisa += 1; return []; },
++  });
++  const consultasComTelefone = [
++    '(31) 99999‑9999',
++    '(31) 99999—9999',
++    '(31) 99999−9999',
++    '(31) 99999－9999',
++    '+55 (31) 99999-9999',
++    '31/99999/9999',
++    '31 3333-4444',
++  ];
++  for (const consulta of consultasComTelefone) {
++    const response = await handler(pedir('/pesquisar', { consentimento: true, consulta }));
++    assert.equal(response.status, 400, consulta);
++    assert.equal((await response.json()).erro, 'consulta_com_dado_pessoal', consulta);
++  }
++  assert.equal(chamadasPesquisa, 0);
++});
++
++test('rota ativa /pesquisar não confunde números fiscais com telefone e continua funcional', async () => {
++  let consultaRecebida = '';
++  const handler = criarHandler({
++    env: ENV,
++    pesquisarImpl: async (consulta) => { consultaRecebida = consulta; return []; },
++  });
++  const consulta = 'LC 214/2025, EC 132/2023 e lote 31/3333/4444';
++  const response = await handler(pedir('/pesquisar', { consentimento: true, consulta }));
++  assert.equal(response.status, 200);
++  assert.equal(consultaRecebida, consulta);
++  assert.equal((await response.json()).pesquisaExecutada, true);
++});
++
++test('rota ativa /model-router/status segue somente de leitura e não habilita inferência', async () => {
++  const handler = criarHandler({ env: ENV, agora: () => Date.parse('2026-12-27T12:00:00Z') });
++  const response = await handler(pedir('/model-router/status', undefined, { method: 'GET' }));
++  assert.equal(response.status, 200);
++  const data = await response.json();
++  assert.equal(data.inference.publicRouteEnabled, false);
++  assert.equal(data.inference.modelRouterFlagEnabled, false);
++  assert.equal(data.router.state, 'disabled_by_policy');
++  assert.equal(data.router.configuredProviderCount, 0);
++});
++
++test('/responder-ia continua desativada por padrão sem processar conteúdo nem chamar IA', async () => {
++  let chamadasPesquisa = 0;
++  const handler = criarHandler({
++    env: { ...ENV, AI: { run: async () => { throw new Error('IA não deve ser chamada'); } } },
++    pesquisarImpl: async () => { chamadasPesquisa += 1; return []; },
++  });
++  const response = await handler(pedir('/responder-ia', {
++    consentimento: true,
++    pergunta: 'Explique a regra',
++    trechos: [],
++  }));
++  assert.equal(response.status, 503);
++  assert.equal((await response.json()).erro, 'resposta_ia_desativada');
++  assert.equal(chamadasPesquisa, 0);
++});
++
++test('validação de URL rejeita telefone em query form-urlencoded com + como espaço', async () => {
++  const handler = criarHandler({ env: { ...ENV, AI_ENABLED: 'true' } });
++  for (const contato of [
++    '%2831%29+99999-9999',
++    '%252831%2529%252099999-9999',
++    '%2831%29%2099999-9999',
++  ]) {
++    const response = await handler(pedir('/responder-ia', {
++      consentimento: true,
++      pergunta: 'Resuma a regra pública de IBS',
++      trechos: [{
++        id: 'guia-publico',
++        titulo: 'Guia público WLF',
++        orgao: 'WLF',
++        data: '2026-12-21',
++        url: `https://wlfsolucoesfiscais.online/fontes-e-tabelas?contato=${contato}`,
++        trecho: 'Trecho público suficientemente longo para validar a origem e tratar o tema tributário solicitado.',
++      }],
++    }));
++    assert.equal(response.status, 400, contato);
++    assert.equal((await response.json()).erro, 'trechos_publicos_invalidos', contato);
++  }
++});
