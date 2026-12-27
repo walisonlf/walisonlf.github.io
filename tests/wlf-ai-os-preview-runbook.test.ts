@@ -77,12 +77,14 @@ test('preview runbook keeps MCP disabled despite connected D1 and no execution',
   const runbook = await read('docs/wlf-ai-os-preview-runbook.md');
   const worker = await read('wlf-ai-os/worker.mjs');
   const mcp = await read('wlf-ai-os/mcp-server.mjs');
-  assert.match(runbook, /WLF_AI_OS_MCP_ENABLED=false/);
-  assert.match(runbook, /WLF_AI_OS_MCP_SUBMIT_ENABLED=false/);
+  const mcpContract = await read('wlf-ai-os/mcp-tool-contract.mjs');
+  assert.match(runbook, /WLF_AI_OS_MCP_ENABLED/);
+  assert.match(runbook, /WLF_AI_OS_MCP_SUBMIT_ENABLED/);
   assert.match(runbook, /503 `database_not_provisioned`/);
   assert.match(runbook, /MCP permanece desligado pelos kill switches/);
   assert.match(worker, /handleWlfMcpRequest\(request, env, principal\)/);
-  assert.match(worker, /WLF_AI_OS_MCP_ENABLED/);
+  assert.match(mcpContract, /WLF_AI_OS_MCP_ENABLED !== 'true'/);
+  assert.match(mcpContract, /WLF_AI_OS_MCP_SUBMIT_ENABLED !== 'true'/);
   assert.match(mcp, /executionStarted: false/);
   assert.doesNotMatch(mcp, /registerTool\(\s*'wlf_neuralese_(?:approve|execute)/);
 });
