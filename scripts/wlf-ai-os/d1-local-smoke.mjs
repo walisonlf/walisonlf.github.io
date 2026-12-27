@@ -211,7 +211,7 @@ try {
   // Migration 0019: append-only ledger for real preview R0/R1 routine executions.
   const routineRunId = '00000000-0000-4000-8000-000000000901';
   const routineHash = '9'.repeat(64);
-  const routineSummary = JSON.stringify({ check: 'preview_d1_integrity', migrationCount: 22, auditValid: true });
+  const routineSummary = JSON.stringify({ check: 'preview_d1_integrity', migrationCount: 23, auditValid: true });
   execute(`INSERT INTO wlf_ai_routine_runs (
     run_seq, run_id, routine_id, risk, status, slot_key, started_at_ms, completed_at_ms,
     summary_json, previous_hash, record_hash
