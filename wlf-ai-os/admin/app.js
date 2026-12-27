@@ -1030,7 +1030,8 @@ async function loadLearningGovernance() {
       || !Array.isArray(payload.lessons) || !Array.isArray(payload.requiredEvalIds)
       || payload.modelTraining !== false || payload.modelCalls !== 0 || payload.paidSpendUsd !== 0
       || payload.automaticApproval !== false || payload.automaticApplication !== false
-      || payload.agentSelfApproval !== false || payload.runtimeChangesApplied !== false) throw new Error('learning_payload_invalid');
+      || payload.agentSelfApproval !== false || payload.runtimeChangesApplied !== false || payload.evaluation?.passed !== true
+      || payload.evaluation?.total !== payload.evalFixtureCount) throw new Error('learning_payload_invalid');
     badge.textContent = 'PROPOSTAS · SEM APLICAÇÃO';
     summary.textContent = 'Estado: ' + payload.state + '. ' + payload.lessonCount + ' lições versionadas e ' + payload.evalFixtureCount + ' evals sintéticas. Persistência: ' + payload.proposalQueue + '.';
     const items = [
