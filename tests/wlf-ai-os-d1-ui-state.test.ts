@@ -83,3 +83,19 @@ test('executive D1 task snapshot never claims persistence without valid audit an
   assert.equal(isD1TaskSnapshotValid({ ...valid, auditRecordCount: null }), false);
   assert.equal(isD1TaskSnapshotValid({ ...valid, state: 'unavailable' }), false);
 });
+
+
+test('dashboard distinguishes registration, real model reasoning, tools and executed business tasks', () => {
+  for (const id of ['health-agents','health-model-reasoning','health-tools','health-business-tasks']) {
+    assert.match(html, new RegExp('id="' + id + '"'));
+  }
+  assert.match(html, /id="model-diagnostic-run" disabled/);
+  assert.match(html, /Não aceita texto livre nem documentos/);
+  assert.match(js, /runtime\?\.agentEvidence/);
+  assert.match(js, /real_inference_observed/);
+  assert.match(js, /not_supported_by_model_protocol/);
+  assert.match(js, /validated_d1_execution_audit/);
+  assert.match(js, /fetch\('\/api\/model\/diagnostic'/);
+  assert.match(js, /JSON\.stringify\(\{ agentId: agent\.value \}\)/);
+  assert.doesNotMatch(js, /body: JSON\.stringify\(\{[^}]*prompt:/);
+});
