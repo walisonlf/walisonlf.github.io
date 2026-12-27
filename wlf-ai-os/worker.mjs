@@ -189,7 +189,7 @@ async function inspectGovernanceSnapshot(db, env) {
     const code = codeEvidence[goal.id];
     const owner = measurementByGoal.get(goal.id);
     if (code?.verified) return { ...goal, measured: true, measurementKind: 'code_evidence',
-      currentValue: code.total ? code.value + '/' + code.total : String(code.value),
+      currentValue: code.total ? code.value + '/' + code.total : code.unit === 'configured_paid_model_calls' ? '0 chamadas pagas configuradas; gasto real não medido' : code.unit === 'self_approval_permissions' ? '0 permissões de autoaprovação em ' + code.registeredAgents + ' agentes' : String(code.value),
       measurement: code, measurementSource: code.source };
     if (owner) return { ...goal, measured: true, measurementKind: 'owner_recorded',
       currentValue: owner.metrics, measurement: { ...owner, progress: deriveOwnerGoalProgress(goal, owner) },
