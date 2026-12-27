@@ -809,7 +809,7 @@ function setupExecutiveSnapshot(){
       set('#exec-sales-note','Plano no código, não é fila executável. Registro D1: '+(d1Valid?String(d1.taskCount)+' tarefa(s) persistida(s)':'não verificado')+'. Cloudflare Queue não conectada.');
 
       attention.replaceChildren();
-      addAttention('Agentes: '+data.agents.count+' registrados; execução real no Worker '+(data.agents.executingObserved?'observada':'não observada')+'; autoaprovação bloqueada.');
+      addAttention('Agentes: '+data.agents.count+' registrados; ciclos internos no ledger D1 '+(data.agents.cyclesObserved?'observados':'ainda não observados')+'; executor de tarefas de negócio e autoaprovação bloqueados.');
       addAttention('Radar coletor real: snapshot versionado de '+radar.source+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+radar.uniqueItemsInIndex+' itens únicos; última coleta '+timeLabel(radar.lastCompleteCollectionAt)+'. Somente leitura; não é probe ao vivo.');
       addAttention('Radar agente: '+(data.radarAgent?.executionHistoryPersisted===true?'ciclo interno persistido no D1':data.radarAgent?.executionObserved===true?'ciclo observado sem ledger válido':'sem ciclo persistido')+'; coletor e agente são separados; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
       addAttention('Demonstração sintética Radar R0: '+(data.pilot.enabled?'disponível':'desativada')+'; fixture isolada, sem coleta real, persistência ou efeitos externos.');
@@ -1447,7 +1447,7 @@ function setupSyntheticDemo(){
       heading.textContent='Classificação concluída · somente simulação';
       card.append(heading);
       addLine(card,'Identificação',payload.demoLabel);
-      addLine(card,'Agente representado',payload.agent.id+' · modo '+payload.agent.mode+' · agente real desativado');
+      addLine(card,'Agente representado',payload.agent.id+' · demonstração isolada · ciclo real consultado separadamente no ledger D1');
       addLine(card,'Fixture',payload.input.demoId+' · '+payload.input.title);
       addLine(card,'Classificação',payload.result.classification);
       addLine(card,'Resumo',payload.result.summary);
