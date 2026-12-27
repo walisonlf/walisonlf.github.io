@@ -2,7 +2,7 @@
 
 ## Estado atual — 27/12/2026
 
-O D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de Preview; o proprietário confirmou smoke autenticado com 21/21 migrations e health/operations/painel OK. As rotinas R0/R1 usam o D1 para diagnóstico e agregados operacionais. Separadamente, a migration 0022 habilita ciclos internos determinísticos dos nove agentes, com ledger próprio; isso não cria consumer Cloudflare Queue. A execução efetiva só pode ser afirmada quando o ledger D1 autenticado mostrar registros válidos. O valor atual do Secret kill switch não foi inspecionado nesta auditoria; não inferir execução cron a partir do cron configurado.
+O D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de Preview; o proprietário confirmou smoke autenticado histórico com 21/21 migrations e health/operations/painel OK. O probe atual exige 22 migrations após a migration 0022; a integridade remota pós-0022 depende de novo GET autenticado. As rotinas R0/R1 usam o D1 para diagnóstico e agregados operacionais. Separadamente, a migration 0022 habilita ciclos internos determinísticos dos nove agentes, com ledger próprio; isso não cria consumer Cloudflare Queue. A execução efetiva só pode ser afirmada quando o ledger D1 autenticado mostrar registros válidos. O valor atual do Secret kill switch não foi inspecionado nesta auditoria; não inferir execução cron a partir do cron configurado.
 
 O procedimento de migration 0019 abaixo é histórico. As migrations 0020 e 0021 já fazem parte do schema corrente; o Workers Build de Preview aplica somente migrations pendentes no D1 de Preview.
 
