@@ -17,6 +17,7 @@ import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewR
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
 import { inspectRadarSnapshot } from './radar-snapshot.mjs';
 
+const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.1';
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
 const TASK_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -299,6 +300,7 @@ export default {
         routineLedger = { state: 'UNAVAILABLE', valid: false, records: [], reason: 'routine_ledger_read_failed' };
       }
       const body = {
+        release: ADMIN_WORKER_RELEASE,
         protocol: 'WLF-EXECUTIVE-OPERATIONS/1',
         generatedAt: new Date().toISOString(),
         source: 'authenticated_worker_runtime_and_versioned_sources',
@@ -386,6 +388,8 @@ export default {
           },
         }),
         runtime: {
+          release: { id: ADMIN_WORKER_RELEASE, environment: 'preview_expected', scope: 'admin_worker_source' },
+          radarSnapshot: inspectRadarSnapshot(),
           database: previewD1,
           internalRoutines: inspectRoutineExecutionConfig(env),
           approvalBoundary: {
