@@ -16,7 +16,7 @@ import { inspectLearningGovernance, runLearningEvals } from './learning-governan
 import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
 import { inspectRadarSnapshot } from './radar-snapshot.mjs';
-import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, createEvidenceProposal, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
+import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
 
 const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.1';
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
@@ -174,7 +174,7 @@ function deriveOwnerGoalProgress(goal, measurement) {
   return null;
 }
 
-async function inspectGovernanceSnapshot(db, env) {
+async function inspectGovernanceSnapshot(db) {
   const goals = inspectWlfGoals();
   const measurements = await listGoalMeasurements(db);
   const measurementByGoal = new Map(measurements.map((item) => [item.goalId, item]));
@@ -381,7 +381,7 @@ export default {
 
     if (url.pathname === '/api/goals' && (request.method === 'GET' || request.method === 'HEAD')) {
       try {
-        const body = env?.DB ? await inspectGovernanceSnapshot(env.DB, env) : inspectWlfGoals();
+        const body = env?.DB ? await inspectGovernanceSnapshot(env.DB) : inspectWlfGoals();
         return request.method === 'HEAD' ? secureResponse(null, 200, 'application/json; charset=utf-8') : jsonResponse(body);
       } catch { return jsonResponse({ error: 'goals_snapshot_unavailable' }, 503); }
     }
@@ -421,6 +421,17 @@ export default {
     if (url.pathname === '/api/operations' && (request.method === 'GET' || request.method === 'HEAD')) {
       const workplan = inspectOperationalWorkplan();
       const radar = inspectRadarSnapshot();
+      const goalsSnapshot = env?.DB ? await inspectGovernanceSnapshot(env.DB) : inspectWlfGoals();
+      const learningProposals = env?.DB ? await listLearningProposals(env.DB) : [];
+      const prioritizedNextActions = [
+        ...goalsSnapshot.goals.filter((goal) => !goal.measured)
+          .map((goal) => ({ id: 'measure:' + goal.id, title: 'Registrar medição verdadeira: ' + goal.title,
+            agent: goal.agent, priority: 'P1', state: 'owner_measurement_required', source: goal.source })),
+        ...workplan.tasks.map((task) => ({ id: task.id, title: task.title, agent: task.agent,
+          cadence: task.cadence, priority: task.priority, state: task.state })),
+      ].sort((a,b) => (a.priority === 'P1' ? 0 : 1) - (b.priority === 'P1' ? 0 : 1));
+      const prioritizedWorkplan = { ...workplan, nextActions: prioritizedNextActions,
+        nextAction: prioritizedNextActions[0] ?? null };
       let d1Queue = {
         state: env?.DB ? 'not_verified' : 'not_connected',
         persistent: true,
@@ -475,7 +486,7 @@ export default {
           selfApprovalAllowed: false,
         },
         queue: {
-          workplan,
+          workplan: prioritizedWorkplan,
           d1: d1Queue,
           distinction: 'workplan_tasks_are_versioned_actionable_records_not_d1_queue_rows',
         },
@@ -501,9 +512,9 @@ export default {
           ...inspectLearningGovernance(),
           proposalQueue: 'd1_owner_review',
           persistentStore: env?.DB ? 'connected' : 'not_connected',
-          proposals: env?.DB ? await listLearningProposals(env.DB) : [],
-          proposalCount: env?.DB ? (await listLearningProposals(env.DB)).length : 0,
-          pendingProposalCount: env?.DB ? (await listLearningProposals(env.DB)).filter((item) => item.status === 'pending_human_approval').length : 0,
+          proposals: learningProposals,
+          proposalCount: learningProposals.length,
+          pendingProposalCount: learningProposals.filter((item) => item.status === 'pending_human_approval').length,
           state: env?.DB ? 'persisted_proposal_only' : 'not_connected',
           evaluation: await runLearningEvals(),
         },
@@ -517,12 +528,7 @@ export default {
           automaticApplication: false,
           paidSpendUsd: 0,
         },
-        nextActions: [
-          ...(env?.DB ? (await inspectGovernanceSnapshot(env.DB, env)).goals.filter((goal) => !goal.measured)
-            .map((goal) => ({ id: 'measure:' + goal.id, title: 'Registrar medição verdadeira: ' + goal.title,
-              agent: goal.agent, priority: 'P1', state: 'owner_measurement_required', source: goal.source })) : []),
-          ...workplan.tasks.map((task) => ({ id: task.id, title: task.title, agent: task.agent, cadence: task.cadence, priority: task.priority, state: task.state })),
-        ].sort((a,b) => (a.priority === 'P1' ? 0 : 1) - (b.priority === 'P1' ? 0 : 1)),
+        nextActions: prioritizedNextActions,
       };
       return request.method === 'HEAD'
         ? secureResponse(null, 200, 'application/json; charset=utf-8')
