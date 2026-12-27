@@ -1174,7 +1174,7 @@ function setupHealthRefresh(){
     button.disabled=true;
     const previous=button.textContent;
     button.textContent='Atualizando…';
-    try{await loadHealth();}
+    try{const refreshHealth=loadHealth;await refreshHealth();}
     finally{button.disabled=false;button.textContent=previous;}
   });
 }
