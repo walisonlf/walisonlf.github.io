@@ -54,7 +54,6 @@ A inferência generativa permanece bloqueada nesta versão. O Worker não recebe
 - `ia-proxy/handler.mjs`: rota `/pesquisar`, status read-only do Model Router e bloqueio de `/responder-ia` sem provedor autorizado.
 - `ia-proxy/search.mjs`: planejamento da pesquisa, allowlist e recuperação de fontes.
 - `wlf-ai-os/model-router.mjs`: seleção por capacidade, qualidade, confiabilidade, custo zero, allowlist e quotas; catálogo de produção vazio.
-- `ia-proxy/handler.mjs`: endpoint read-only de status e bloqueio de inferência sem provedor autorizado.
 - `src/scripts/model-router-status.ts`: consulta o estado efetivo do Worker e apresenta métricas agregadas no Assistente Fiscal.
 - `ia-proxy/rate-limiter.mjs`: limitador persistente para pesquisa externa.
 - `wrangler.toml`: configuração do Worker, binding Workers AI e Durable Object.
