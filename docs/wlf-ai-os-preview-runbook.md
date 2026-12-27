@@ -8,7 +8,7 @@ O D1 de preview está conectado. A interface deve refletir `runtime.database.sta
 
 ## Objetivo e escopo
 
-Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` foi confirmado pelo proprietário como apontando exclusivamente para o D1 de preview `wlf-ai-os-preview`. O workflow #52023611614 confirmou as migrations 0001–0018 aplicadas antes da operação, aplicou 0019 e validou 0001–0019 depois (`guard_before_ok` e `guard_after_ok`); em seguida, o proprietário confirmou smoke remoto 21/21 após as migrations 0020–0021. Isso não autoriza uso de dados reais nem ações externas.
+Publicar somente o Worker isolado `wlf-ai-os-admin-preview` em `workers.dev`, protegido pelo Cloudflare Access. O binding `DB` foi confirmado pelo proprietário como apontando exclusivamente para o D1 de preview `wlf-ai-os-preview`. O workflow #52023611614 confirmou as migrations 0001–0018 aplicadas antes da operação, aplicou 0019 e validou 0001–0019 depois; em seguida, o proprietário confirmou smoke remoto 21/21 após 0020–0021. A migration 0022 adiciona o ledger dos ciclos e o probe versionado agora exige 22/22; até novo smoke autenticado, a confirmação remota de 21/21 permanece histórica. Isso não autoriza uso de dados reais nem ações externas.
 
 O preview não pode:
 - alterar o site Astro/GitHub Pages;
@@ -63,11 +63,11 @@ A interface inclui um botão **Executar demonstração** e o endpoint autenticad
 
 A política owner-only foi confirmada pelo proprietário. Não altere a política existente. Se houver necessidade futura de revisão, considere que uma aplicação por hostname/caminho tem precedência sobre a regra Worker-level, e esta é avaliada antes da regra de conta. Bypass e Service Auth são avaliados antes de Allow; não deixe regras Bypass, Service Auth ou Allow amplas que alcancem o Worker.
 
-**Condição obrigatória para atualizar o Worker:** no painel Cloudflare, confirmar que `WLF_AI_OS_ROUTINES_KILL_SWITCH` está ausente ou com valor `true`. Não configure `false`. Assim, as rotinas ficam pausadas mesmo que o cron esteja declarado. MCP, submit, demo, nonce, executor sintético e handlers sensíveis continuam OFF.
+**Condição obrigatória para atualizar o Worker:** preservar o Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` e verificar seu estado no painel. Ausente ou `true` pausa rotinas/ciclos; `false` habilita somente o escopo interno R0/R1 já autorizado, sem liberar executor de tarefas, MCP, submit, nonce, handlers sensíveis ou efeitos externos.
 
 ## Estado dos kill switches antes de qualquer build/deploy do Worker
 
-As flags de capacidade de rotina estão declaradas `true` no TOML, mas o kill switch é um Secret Cloudflare separado e não pode ser lido por este preflight. O estado do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não foi verificado nesta sessão.
+As flags de rotina/ciclos estão declaradas `true` no TOML, mas o kill switch é um Secret Cloudflare separado e não pode ser lido pelo preflight. Seu estado permanece não verificado nesta sessão; ausência/true pausa, false permite somente ciclos internos determinísticos.
 
 1. Em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, conferir o SHA do último deployment. Se já for `e28a6587b7991e2dbf22dcf5d8b63351b596a704`, não redeployar.
 2. Se estiver desatualizado, em **Settings → Build** conferir o Deploy command `npm run wlf-ai-os:preview:deploy:build` e a variável de build `WLF_PREVIEW_D1_DATABASE_ID`, que deve apontar para o D1 já existente. O valor não deve ser copiado para o repositório, logs ou chat.
@@ -82,7 +82,7 @@ Após o deploy, com a sessão Access do Walison, validar:
 - `GET /api/learning`: seis de seis evals sintéticas; zero modelo, rede ou gasto pago; `persistentStore=connected` somente se o probe D1 estiver `connected_audited`; propostas continuam sujeitas a aprovação humana.
 - `GET /api/routines`: apresenta configuração efetiva do cron e ledger; kill switch ausente/ON pausa as rotinas; `false` permite somente rotinas R0/R1 e ciclos internos sem efeitos externos.
 
-Se qualquer endpoint responder de forma incompatível, manter o Worker sem ativação de agentes e interromper a etapa.
+Se qualquer endpoint responder de forma incompatível, manter o Worker em fail-closed, sem tarefas de negócio ou efeitos externos, e interromper a etapa.
 
 ## Testes de aceite após atualizar o Worker de preview
 
@@ -94,11 +94,11 @@ Executar os testes com sessão Access do proprietário, depois de confirmar o SH
 | Usuário não autorizado | Bloqueado pelo Access |
 | Proprietário autenticado | HTML da Central retornado com status 200 |
 | `GET /api/session` do proprietário | `authenticated=true`, `actor=owner`, capacidade somente `dashboard.read` e sem campo de e-mail |
-| `GET /api/health` | `WLF-HEALTH/1.0`, binding D1 presente, probe `connected_audited`, migrations e cadeia de auditoria válidas, fila `not_connected`, modelo `not_enabled`, ações externas desativadas |
+| `GET /api/health` | `WLF-HEALTH/1.1`, probe D1 `connected_audited` com 22 migrations, auditoria `valid` no escopo Preview, ledger/ciclos com estado verificado, Cloudflare Queue física `not_connected`, modelo `not_enabled`, ações externas desativadas |
 | `GET /api/agents` | 9 agentes com estado individual derivado do ledger D1; `runtimeExecution` separa registros observados da governança estática; nenhum agente pode aprovar |
 | `GET /api/goals` | 8 metas com fontes, estados, métricas e pendências de definição/medição explícitas |
 | `GET /api/learning` | 3 lições versionadas, 6/6 evals sintéticas aprovadas; persistência D1 confirmada somente pelo probe atual; propostas sem autoaprovação/aplicação |
-| `GET /api/routines` | Kill switch ON/ausente, nenhuma execução iniciada e nenhum efeito externo |
+| `GET /api/routines` | Configuração efetiva e ledger; kill switch ON/ausente pausa rotinas/ciclos, OFF permite somente escopo interno R0/R1; nenhum efeito externo |
 | `POST /api/session` autenticado | 405 |
 | `POST /api/tasks` | Não executar neste fechamento: endpoint de escrita, mesmo que o D1 esteja conectado |
 | `POST /api/tasks/:id/approval` autenticado | Não executar neste fechamento: endpoint de escrita/decisão |
@@ -120,8 +120,9 @@ O preview só é considerado protegido quando:
 - usuário anônimo e usuário não autorizado não recebem HTML/JSON;
 - proprietário acessa a Central e a validação MCP somente pelo host permitido;
 - nenhum endpoint de escrita, submissão, aprovação ou execução é acionado durante o fechamento;
-- os indicadores de banco, fila, Radar e modelo continuam declarados como desligados/não conectados;
-- nenhum executor ou ação externa foi habilitado.
+- D1 é conectado/auditado somente quando o probe atual confirma 22 migrations e auditoria; Cloudflare Queue física continua desconectada;
+- coletor Radar é separado do ciclo Radar; execução do agente exige registro válido no ledger D1;
+- executor de tarefas, MCP, nonce, handlers sensíveis e ações externas continuam desativados.
 
 ## Reversão segura
 
@@ -152,7 +153,7 @@ Próxima conferência remota, somente leitura:
 2. se estiver desatualizado, conferir Deploy command e variável D1 conforme a seção de atualização segura acima;
 3. conferir o estado do kill switch no painel; se estiver ausente ou `true`, os ciclos permanecem pausados. O proprietário pode definir `false` para ativar somente o escopo interno já autorizado; tarefas de negócio e efeitos externos continuam bloqueados.
 4. depois do deploy, executar somente GETs autenticados de health, goals, learning e routines;
-5. não executar POST, não ativar MCP, nonce, executor, agentes ou efeitos externos; não executar deploy do Worker fiscal.
+5. não executar POST, não ativar MCP, nonce, executor de tarefas ou efeitos externos; ciclos internos R0/R1 seguem somente o kill switch; não executar deploy do Worker fiscal.
 
 **Limite de verificação:** GitHub registra o check Workers Builds como sucesso e fornece build ID/version ID. Isso não comprova, por si só, a resposta autenticada atual de `/api/health`, `/api/operations`, `/api/goals` ou `/api/learning`, a política Access efetiva ou o valor do Secret kill switch. Esses pontos exigem sessão Access do proprietário ou API autenticada de leitura; não contornar Access. Não declarar o piloto publicado até obter essas evidências.
 
@@ -180,5 +181,5 @@ A auditoria estática também confirmou que a Central é servida pelo Worker aut
 - O GitHub Pages foi publicado em #52030401352 e o smoke público #52030546037 passou. Isso não publica o Worker de preview.
 - O preflight local agora retorna `static_checks_passed_remote_state_unverified`; ele não consulta Cloudflare e não afirma que o Worker foi atualizado.
 - O estado remoto do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não pode ser lido pela integração GitHub. As flags de ciclo no TOML estão `true`; o Secret ausente ou `true` pausa a execução, e `false` habilita somente os ciclos internos autorizados e as rotinas R0/R1, sem liberar tarefas de negócio ou efeitos externos. Não declarar execução remota até que `/api/agent-cycles` apresente ledger válido e timestamps. A leitura do Secret e do ledger exige sessão autenticada Cloudflare Access do proprietário.
-- Antes de considerar o painel atualizado, em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, confira se o último deployment corresponde ao SHA `e28a6587b7991e2dbf22dcf5d8b63351b596a704`. Se não corresponder, confira o Deploy command `npm run wlf-ai-os:preview:deploy:build`, a variável de build `WLF_PREVIEW_D1_DATABASE_ID` (sem copiar o valor para Git ou logs) e o Secret do kill switch. Só então faça o deploy do Worker administrativo de preview. Nunca use o TOML base diretamente nem publique o Worker fiscal.
+- Após cada Workers Build, compare o SHA/versão publicado com a main atual; não use o SHA histórico `e28a6587b7991e2dbf22dcf5d8b63351b596a704` como referência corrente. O Deploy command permanece `npm run wlf-ai-os:preview:deploy:build`, a variável `WLF_PREVIEW_D1_DATABASE_ID` deve permanecer protegida e o Secret do kill switch não deve ser exposto. Nunca use o TOML base diretamente nem publique o Worker fiscal.
 - Após o build mais recente, a verificação visual autenticada de `GET /api/health`, `GET /api/operations`, `GET /api/goals` e `GET /api/learning` ainda depende da sessão Access do proprietário. Não execute POST, não altere dados, não ative rotinas, MCP, nonce, executor ou handlers sensíveis.
