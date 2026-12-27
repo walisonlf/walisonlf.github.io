@@ -7,7 +7,14 @@ import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
 const ownerContext = (email = 'owner@example.com') => ({
   access: { getIdentity: async () => ({ email }) },
 });
-const ownerEnv = () => ({ WLF_OWNER_EMAIL: 'owner@example.com', WLF_RADAR_FETCH: async () => Response.json(RADAR_STATUS) });
+const ownerEnv = () => ({
+  WLF_OWNER_EMAIL: 'owner@example.com',
+  WLF_RADAR_FETCH: async () => {
+    // Fixture de regressão com timestamp fresco; produção sempre consulta o endpoint público.
+    const collectedAt = new Date().toISOString();
+    return Response.json({ ...RADAR_STATUS, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
+  },
+});
 
 testCase('admin worker fails closed when Cloudflare Access identity is absent', async () => {
   const response = await adminWorker.fetch(
