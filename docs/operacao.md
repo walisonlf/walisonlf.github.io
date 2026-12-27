@@ -33,7 +33,7 @@ publica o conteúdo de `dist/`. O site fica em `https://wlfsolucoesfiscais.onlin
 ## Radar Tributário
 
 - Fontes e limites: `radar/sources.config.mjs`.
-- Coletor: `radar/collect.mjs` — baixa, filtra, deduplica e classifica por regras determinísticas; grava notícias em `src/content/news/`, estado em `radar/state.json` e saúde em `src/data/radar-status.json`. O campo `itensDeduplicados` registra o total único da memória de deduplicação e não equivale ao total exibido no site.
+- Coletor: `radar/collect.mjs` — baixa, filtra, deduplica e classifica por regras determinísticas; executado de hora em hora no minuto 17 UTC pelo workflow `radar.yml`; grava notícias em `src/content/news/`, estado em `radar/state.json` e saúde em `src/data/radar-status.json`. O site publica o mesmo status em `/radar-status.json`; o Worker privado o consulta ao vivo sem cache. O campo `itensDeduplicados` registra o total único da memória de deduplicação e não equivale ao total exibido no site. A ausência de itens novos é registrada como resultado real, não como falha.
 - **ConJur — Tributário:** única fonte de análise desta etapa. Consome apenas o feed RSS
   oficial `https://www.conjur.com.br/secao/tributario/feed/`, com `respeitarRobots: true`,
   sem baixar a página do artigo e sem reproduzir o texto integral. Cada item recebe
