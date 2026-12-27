@@ -116,7 +116,7 @@ test('capability documentation distinguishes owner-scoped D1 from agent access a
   assert.match(docs, /não concede acesso direto ao D1 a agentes/);
   assert.match(docs, /Cloudflare Queue física\/consumer permanece desligada/);
   assert.match(docs, /autorização explícita do proprietário recebida/);
-  assert.match(docs, /escopo determinístico interno/);
+  assert.match(docs, /ciclos internos determinísticos R0\/R1/);
   assert.match(docs, /execução de tarefas continua desativada/);
 });
 
