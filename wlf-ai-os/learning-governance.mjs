@@ -114,9 +114,9 @@ export function inspectLearningGovernance() {
 /** Creates a proposal record; it never changes a skill, goal, permission or runtime. */
 export function createLearningProposal(input, { now = new Date().toISOString() } = {}) {
   if (!isRecord(input) || input.synthetic !== true
-    || typeof input.id !== 'string' || !/^proposal\\.[a-z0-9][a-z0-9.-]{2,80}$/.test(input.id)
+    || typeof input.id !== 'string' || !/^proposal\.[a-z0-9][a-z0-9.-]{2,80}$/.test(input.id)
     || typeof input.lesson !== 'string' || input.lesson.trim().length < 12 || input.lesson.length > 1000
-    || typeof input.source !== 'string' || !/^([a-z0-9_./-]+|https:\\/\\/[^\\s]{1,300})$/i.test(input.source)
+    || typeof input.source !== 'string' || !/^([a-z0-9_./-]+|https:\/\/[^\s]{1,300})$/i.test(input.source)
     || typeof input.affectedAgent !== 'string' || input.affectedAgent.trim().length === 0
     || typeof input.affectedSkillVersion !== 'string' || input.affectedSkillVersion.trim().length === 0
     || typeof input.proposedVersion !== 'string' || input.proposedVersion.trim().length === 0
