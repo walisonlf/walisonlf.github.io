@@ -33,6 +33,7 @@ O kill switch ausente ou igual a `true` interrompe o ciclo antes de qualquer esc
 
 - `GET /api/agents`: catálogo, último ciclo de cada agente e configuração do executor.
 - `GET /api/agent-cycles`: ledger imutável de ciclos.
+- `GET /api/health`: estado do ledger, configuração efetiva, observação de ciclos e último ciclo do Radar, sem declarar execução quando D1 ou kill switch impedirem o ciclo.
 - `GET /api/operations`: inclui ledger, estado por agente e execução do Radar separada do snapshot do coletor.
 
 Todas as rotas continuam atrás de Cloudflare Access e `resolveOwnerPrincipal`.
