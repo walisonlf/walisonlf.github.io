@@ -6,6 +6,11 @@ const DECLARED_INTEGRATIONS = Object.freeze({
   radar: 'read_only_not_connected',
   model: 'not_enabled',
 });
+const D1_STATES = Object.freeze([
+  'not_bound', 'probe_failed', 'migration_ledger_unavailable', 'migrations_incomplete',
+  'executor_schema_incomplete', 'audit_invalid', 'audit_unavailable', 'probe_or_schema_query_failed',
+  'connected_audited',
+]);
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -27,47 +32,28 @@ function unavailableResult() {
     successfulSources: null, activeSources: null, uniqueItemsInIndex: null,
     lastCompleteCollectionAt: null, nextScheduledCollectionAt: null, readOnly: true,
   });
-  const worker = Object.freeze({
-    state: 'not_observed',
-    source: 'unavailable',
-    scope: 'current_authenticated_request',
-  });
-  const audit = Object.freeze({
-    state: 'not_observed',
-    source: 'local_d1_smoke_only',
-    scope: 'production_worker',
-    remoteBinding: 'not_configured',
-  });
+  const worker = Object.freeze({ state: 'not_observed', source: 'unavailable', scope: 'current_authenticated_request' });
+  const audit = Object.freeze({ state: 'not_observed', source: 'unavailable', scope: 'preview_worker', remoteBinding: 'not_verified' });
   const agentGovernance = Object.freeze({
-    status: 'unavailable',
-    registeredAgentCount: null,
-    agentApprovalPermissionCount: null,
-    humanOwnerRouteCount: null,
-    executionState: 'not_observed',
+    status: 'unavailable', registeredAgentCount: null, agentApprovalPermissionCount: null,
+    humanOwnerRouteCount: null, executionState: 'not_observed', cyclesObservedCount: 0,
+    agentsWithCycleCount: 0, lastCycleAt: null,
   });
   const externalActions = Object.freeze({ state: 'unknown', source: 'unavailable' });
   return Object.freeze({
-    version: 'WLF-HEALTH/1.0',
-    status: 'unavailable',
-    scope: 'authenticated_request_versioned_snapshot_and_declared_configuration',
-    readOnly: true,
-    executionState: 'not_observed',
-    executionStarted: false,
-    remoteDatabaseUsed: false,
-    worker,
-    integrations,
-    radarCollector,
-    audit,
-    agentGovernance,
-    externalActions,
+    version: 'WLF-HEALTH/1.0', status: 'unavailable',
+    scope: 'authenticated_preview_worker_runtime_snapshot', readOnly: true,
+    executionState: 'not_observed', executionStarted: false, executionObserved: false,
+    remoteDatabaseUsed: false, remoteWrites: false, worker, integrations, radarCollector,
+    audit, agentGovernance, externalActions,
     checks: Object.freeze([
       freezeCheck('worker', 'not_observed', 'unavailable', 'current_authenticated_request'),
-      freezeCheck('queue', 'unknown', 'unavailable', 'declared_configuration'),
-      freezeCheck('database', 'unknown', 'unavailable', 'declared_configuration'),
-      freezeCheck('radar', 'unknown', 'unavailable', 'declared_configuration'),
+      freezeCheck('queue', 'unknown', 'unavailable', 'cloudflare_physical_queue'),
+      freezeCheck('database', 'unknown', 'unavailable', 'current_worker_d1_binding'),
+      freezeCheck('radar', 'unknown', 'unavailable', 'versioned_snapshot'),
       freezeCheck('model', 'unknown', 'unavailable', 'declared_configuration'),
-      freezeCheck('audit', 'not_observed', 'local_d1_smoke_only', 'production_worker'),
-      freezeCheck('agent_governance', 'unavailable', 'static_contract', 'catalog_only'),
+      freezeCheck('audit', 'not_observed', 'unavailable', 'preview_worker'),
+      freezeCheck('agent_governance', 'unavailable', 'static_contract', 'catalog_and_runtime_ledger'),
       freezeCheck('external_actions', 'unknown', 'unavailable', 'declared_configuration'),
     ]),
     errors: Object.freeze(['invalid_health_input']),
@@ -75,35 +61,38 @@ function unavailableResult() {
 }
 
 /**
- * Builds a read-only snapshot that separates the current authenticated
- * request, static integration declarations and runtime states not observed.
+ * Combines static governance with read-only evidence from the current Preview Worker.
+ * The endpoint never starts an agent cycle or writes to D1.
  *
  * @param {{
  *   workerRequestObserved?: boolean,
  *   integrations?: Record<string, unknown>,
  *   externalActionsEnabled?: boolean,
  *   agentGovernance?: Record<string, unknown>,
- *   radarSnapshot?: Record<string, unknown>
+ *   radarSnapshot?: Record<string, unknown>,
+ *   databaseSnapshot?: Record<string, unknown>,
+ *   agentCycleLedger?: Record<string, unknown>,
+ *   routineLedger?: Record<string, unknown>,
+ *   agentCycleConfig?: Record<string, unknown>
  * }} [options]
  */
 export function inspectSystemHealth(options = {}) {
   if (!isRecord(options)) return unavailableResult();
 
   const workerRequestObserved = Object.prototype.hasOwnProperty.call(options, 'workerRequestObserved')
-    ? options.workerRequestObserved
-    : true;
+    ? options.workerRequestObserved : true;
   const integrationsInput = Object.prototype.hasOwnProperty.call(options, 'integrations')
-    ? options.integrations
-    : DECLARED_INTEGRATIONS;
+    ? options.integrations : DECLARED_INTEGRATIONS;
   const externalActionsEnabled = Object.prototype.hasOwnProperty.call(options, 'externalActionsEnabled')
-    ? options.externalActionsEnabled
-    : false;
+    ? options.externalActionsEnabled : false;
   const governance = Object.prototype.hasOwnProperty.call(options, 'agentGovernance')
-    ? options.agentGovernance
-    : inspectAgentGovernance();
-  const radarSnapshot = Object.prototype.hasOwnProperty.call(options, 'radarSnapshot')
-    ? options.radarSnapshot
-    : null;
+    ? options.agentGovernance : inspectAgentGovernance();
+  const radarSnapshot = Object.prototype.hasOwnProperty.call(options, 'radarSnapshot') ? options.radarSnapshot : null;
+  const databaseSnapshot = Object.prototype.hasOwnProperty.call(options, 'databaseSnapshot') ? options.databaseSnapshot : null;
+  const agentCycleLedger = Object.prototype.hasOwnProperty.call(options, 'agentCycleLedger') ? options.agentCycleLedger : null;
+  const routineLedger = Object.prototype.hasOwnProperty.call(options, 'routineLedger') ? options.routineLedger : null;
+  const agentCycleConfig = Object.prototype.hasOwnProperty.call(options, 'agentCycleConfig') ? options.agentCycleConfig : null;
+
   const radarSnapshotValid = isRecord(radarSnapshot)
     && radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
     && radarSnapshot.source === 'src/data/radar-status.json'
@@ -114,22 +103,36 @@ export function inspectSystemHealth(options = {}) {
     && radarSnapshot.activeSources === radarSnapshot.sources.length
     && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => isRecord(source) && source.ok === true).length
     && radarSnapshot.successfulSources <= radarSnapshot.activeSources;
+  const databaseSnapshotValid = isRecord(databaseSnapshot)
+    && databaseSnapshot.state === 'connected_audited'
+    && databaseSnapshot.source === 'current_worker_d1_binding'
+    && databaseSnapshot.readOnly === true
+    && databaseSnapshot.executionStarted === false
+    && databaseSnapshot.remoteWrites === false
+    && databaseSnapshot.auditValid === true
+    && Number.isSafeInteger(databaseSnapshot.migrationCount)
+    && databaseSnapshot.migrationCount === databaseSnapshot.requiredMigrationCount
+    && Array.isArray(databaseSnapshot.missingMigrations)
+    && databaseSnapshot.missingMigrations.length === 0;
+  const cycleLedgerValid = isRecord(agentCycleLedger) && agentCycleLedger.valid === true
+    && agentCycleLedger.state === 'VALID' && Array.isArray(agentCycleLedger.records)
+    && Number.isSafeInteger(agentCycleLedger.totalRecords);
+  const observedRecords = cycleLedgerValid ? agentCycleLedger.records : [];
+  const cyclesObservedCount = observedRecords.length;
+  const agentsWithCycleCount = new Set(observedRecords.map((record) => record?.agentId).filter((id) => typeof id === 'string')).size;
+  const lastCycleAt = observedRecords.reduce((latest, record) => {
+    const completedAt = Number(record?.completedAt);
+    return Number.isSafeInteger(completedAt) && completedAt >= 0 ? Math.max(latest, completedAt) : latest;
+  }, 0) || null;
 
-  if (typeof workerRequestObserved !== 'boolean'
-    || !isRecord(integrationsInput)
-    || typeof externalActionsEnabled !== 'boolean'
-    || !isRecord(governance)
+  if (typeof workerRequestObserved !== 'boolean' || !isRecord(integrationsInput)
+    || typeof externalActionsEnabled !== 'boolean' || !isRecord(governance)
     || !['valid', 'invalid', 'unavailable'].includes(governance.status)
-    || typeof governance.valid !== 'boolean'
-    || governance.valid !== (governance.status === 'valid')
-    || governance.readOnly !== true
-    || governance.executionState !== 'not_observed'
-    || governance.executionStarted !== false) {
-    return unavailableResult();
-  }
+    || typeof governance.valid !== 'boolean' || governance.valid !== (governance.status === 'valid')
+    || governance.readOnly !== true || governance.executionState !== 'not_observed'
+    || governance.executionStarted !== false) return unavailableResult();
 
   const errors = [];
-  /** @type {Record<'queue' | 'database' | 'radar' | 'model', Readonly<{state: string, source: string}>>} */
   const integrationDiagnostics = {
     queue: Object.freeze({ state: 'unknown', source: 'unavailable' }),
     database: Object.freeze({ state: 'unknown', source: 'unavailable' }),
@@ -137,30 +140,30 @@ export function inspectSystemHealth(options = {}) {
     model: Object.freeze({ state: 'unknown', source: 'unavailable' }),
   };
   for (const [key, declaredState] of Object.entries(DECLARED_INTEGRATIONS)) {
-    const suppliedState = integrationsInput[key] ?? declaredState;
+    const suppliedState = key === 'database' && isRecord(databaseSnapshot)
+      ? databaseSnapshot.state : (integrationsInput[key] ?? declaredState);
     const known = key === 'database'
-      ? [declaredState, 'binding_present_not_verified'].includes(suppliedState)
+      ? suppliedState === 'not_provisioned' || suppliedState === 'binding_present_not_verified'
+        || D1_STATES.includes(suppliedState) && (suppliedState !== 'connected_audited' || databaseSnapshotValid)
       : key === 'radar'
-        ? [declaredState, 'read_only_snapshot_available'].includes(suppliedState) && (suppliedState !== 'read_only_snapshot_available' || radarSnapshotValid)
+        ? [declaredState, 'read_only_snapshot_available'].includes(suppliedState)
+          && (suppliedState !== 'read_only_snapshot_available' || radarSnapshotValid)
         : suppliedState === declaredState;
     integrationDiagnostics[key] = Object.freeze({
       state: known ? suppliedState : 'unknown',
       source: !known ? 'unrecognized_declaration'
-        : key === 'radar' && suppliedState === 'read_only_snapshot_available' ? 'versioned_radar_snapshot'
-          : suppliedState === 'binding_present_not_verified' ? 'runtime_binding_presence'
-            : 'declared_configuration',
+        : key === 'database' && D1_STATES.includes(suppliedState) ? 'current_worker_d1_binding'
+          : key === 'database' && suppliedState === 'binding_present_not_verified' ? 'runtime_binding_presence'
+            : key === 'radar' && suppliedState === 'read_only_snapshot_available' ? 'versioned_radar_snapshot'
+              : 'declared_configuration',
     });
     if (!known) errors.push('unknown_integration_state:' + key);
   }
-
-  if (Object.keys(integrationsInput).some((key) => !Object.hasOwn(DECLARED_INTEGRATIONS, key))) {
-    errors.push('unexpected_integration_key');
-  }
+  if (Object.keys(integrationsInput).some((key) => !Object.hasOwn(DECLARED_INTEGRATIONS, key))) errors.push('unexpected_integration_key');
 
   const worker = Object.freeze({
     state: workerRequestObserved ? 'responding_for_this_request' : 'not_observed',
-    source: 'current_worker_request',
-    scope: 'current_authenticated_request',
+    source: 'current_worker_request', scope: 'current_authenticated_preview_request',
   });
   const integrations = Object.freeze(integrationDiagnostics);
   const radarCollector = Object.freeze({
@@ -175,23 +178,20 @@ export function inspectSystemHealth(options = {}) {
     readOnly: true,
   });
   const audit = Object.freeze({
-    state: 'not_observed',
-    source: 'local_d1_smoke_only',
-    scope: 'production_worker',
-    remoteBinding: 'not_configured',
+    state: databaseSnapshotValid ? 'valid' : isRecord(databaseSnapshot) && databaseSnapshot.state === 'audit_invalid' ? 'invalid' : 'not_verified',
+    source: databaseSnapshotValid ? 'current_worker_d1_binding' : isRecord(databaseSnapshot) ? 'current_worker_d1_probe' : 'unavailable',
+    scope: 'preview_worker',
+    remoteBinding: isRecord(databaseSnapshot) ? 'current_worker_d1_binding' : 'not_verified',
+    auditRecordCount: databaseSnapshotValid ? databaseSnapshot.auditRecordCount : null,
+    migrationCount: isRecord(databaseSnapshot) ? databaseSnapshot.migrationCount : null,
   });
   const agentGovernance = Object.freeze({
     status: governance.status,
-    registeredAgentCount: Number.isSafeInteger(governance.registeredAgentCount)
-      ? governance.registeredAgentCount
-      : null,
-    agentApprovalPermissionCount: Number.isSafeInteger(governance.agentApprovalPermissionCount)
-      ? governance.agentApprovalPermissionCount
-      : null,
-    humanOwnerRouteCount: Number.isSafeInteger(governance.humanOwnerRouteCount)
-      ? governance.humanOwnerRouteCount
-      : null,
-    executionState: 'not_observed',
+    registeredAgentCount: Number.isSafeInteger(governance.registeredAgentCount) ? governance.registeredAgentCount : null,
+    agentApprovalPermissionCount: Number.isSafeInteger(governance.agentApprovalPermissionCount) ? governance.agentApprovalPermissionCount : null,
+    humanOwnerRouteCount: Number.isSafeInteger(governance.humanOwnerRouteCount) ? governance.humanOwnerRouteCount : null,
+    executionState: cyclesObservedCount > 0 ? 'internal_cycles_observed' : 'not_observed',
+    cyclesObservedCount, agentsWithCycleCount, lastCycleAt,
   });
   const externalActions = Object.freeze({
     state: externalActionsEnabled ? 'enabled_review_required' : 'disabled',
@@ -200,35 +200,47 @@ export function inspectSystemHealth(options = {}) {
 
   if (!workerRequestObserved) errors.push('worker_request_not_observed');
   if (governance.status !== 'valid') errors.push('agent_governance_not_valid');
+  if (cycleLedgerValid && observedRecords.some((record) => !['COMPLETED', 'WAITING_FOR_EVIDENCE', 'FAILED'].includes(record.status))) {
+    errors.push('agent_cycle_ledger_contains_unknown_status');
+  }
 
   const uniqueErrors = Object.freeze([...new Set(errors)].sort());
   const status = uniqueErrors.length > 0 || externalActionsEnabled ? 'degraded' : 'partial';
   const checks = Object.freeze([
     freezeCheck('worker', worker.state, worker.source, worker.scope),
-    freezeCheck('queue', integrations.queue.state, integrations.queue.source, 'declared_configuration'),
-    freezeCheck('database', integrations.database.state, integrations.database.source, 'declared_configuration'),
+    freezeCheck('queue', integrations.queue.state, integrations.queue.source, 'cloudflare_physical_queue'),
+    freezeCheck('database', integrations.database.state, integrations.database.source, 'current_worker_d1_binding'),
     freezeCheck('radar', integrations.radar.state, integrations.radar.source, integrations.radar.source === 'versioned_radar_snapshot' ? 'versioned_snapshot' : 'declared_configuration'),
     freezeCheck('model', integrations.model.state, integrations.model.source, 'declared_configuration'),
     freezeCheck('audit', audit.state, audit.source, audit.scope),
-    freezeCheck('agent_governance', agentGovernance.status, 'static_contract', 'catalog_only'),
+    freezeCheck('agent_governance', agentGovernance.status, 'static_contract', 'catalog_and_runtime_ledger'),
+    freezeCheck('agent_cycles', agentGovernance.executionState, cycleLedgerValid ? 'd1_agent_cycle_ledger' : 'unavailable', 'preview_runtime'),
+    freezeCheck('routines', isRecord(routineLedger) && routineLedger.valid === true ? 'observed' : 'not_observed', 'd1_routine_ledger', 'preview_runtime'),
     freezeCheck('external_actions', externalActions.state, externalActions.source, 'declared_configuration'),
   ]);
 
   return Object.freeze({
-    version: 'WLF-HEALTH/1.0',
-    status,
-    scope: 'authenticated_request_and_declared_configuration',
+    version: 'WLF-HEALTH/1.1', status,
+    scope: 'authenticated_preview_worker_runtime_snapshot',
     readOnly: true,
-    executionState: 'not_observed',
+    executionState: agentGovernance.executionState,
     executionStarted: false,
-    remoteDatabaseUsed: false,
-    worker,
-    integrations,
-    radarCollector,
-    audit,
-    agentGovernance,
-    externalActions,
-    checks,
+    executionObserved: cyclesObservedCount > 0,
+    remoteDatabaseUsed: isRecord(databaseSnapshot) && databaseSnapshot.source === 'current_worker_d1_binding',
+    remoteWrites: false,
+    worker, integrations, radarCollector, audit, agentGovernance, externalActions, checks,
+    agentCycles: Object.freeze({
+      configuration: isRecord(agentCycleConfig) ? agentCycleConfig : null,
+      ledgerState: cycleLedgerValid ? 'valid' : 'not_observed',
+      recordsObserved: cyclesObservedCount,
+      agentsWithCycle: agentsWithCycleCount,
+      lastCycleAt,
+    }),
+    routines: Object.freeze({
+      ledgerState: isRecord(routineLedger) && routineLedger.valid === true ? 'valid' : 'not_observed',
+      recordsObserved: isRecord(routineLedger) && Number.isSafeInteger(routineLedger.totalRecords) ? routineLedger.totalRecords : 0,
+      configuration: null,
+    }),
     errors: uniqueErrors,
   });
 }
