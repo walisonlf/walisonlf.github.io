@@ -31,15 +31,15 @@ test('missing provider or workspace prevents availability', () => {
 });
 
 test('task runs in SDK worktree and records execution only after prompt returns', async () => {
-  const calls = [];
+  const calls: Array<{ kind: string; input?: Record<string, unknown> }> = [];
   const host = {
     sessions: {
-      async create(input) { calls.push(['create', input]); return calls.filter(x => x[0] === 'create').length === 1
+      async create(input: Record<string, unknown>) { calls.push({ kind: 'create', input }); return calls.filter(x => x.kind === 'create').length === 1
         ? { id: 'bootstrap', projectID: 'project-1' } : { id: 'session-1' }; },
-      async prompt(input) { calls.push(['prompt', input]); return { status: 'completed' }; },
+      async prompt(input: Record<string, unknown>) { calls.push({ kind: 'prompt', input }); return { status: 'completed' }; },
     },
-    worktree: { async create(input) { calls.push(['worktree', input]); return { directory: '/tmp/wlf-worktrees/feature-a' }; } },
-    async close() { calls.push(['close']); },
+    worktree: { async create(input: Record<string, unknown>) { calls.push({ kind: 'worktree', input }); return { directory: '/tmp/wlf-worktrees/feature-a' }; } },
+    async close() { calls.push({ kind: 'close' }); },
   };
   const adapter = createOpenCodeAdapter({ enabled: true, sdkFactory: async () => host,
     providerConfigured: true, workspaceDirectory: '/tmp/wlf-main' });
@@ -47,9 +47,9 @@ test('task runs in SDK worktree and records execution only after prompt returns'
   assert.equal(result.executed, true);
   assert.equal(result.executionState, 'executed');
   assert.equal(result.worktreeDirectory, '/tmp/wlf-worktrees/feature-a');
-  assert.equal(calls.find(x => x[0] === 'worktree')[1].projectID, 'project-1');
-  assert.equal(calls.find(x => x[0] === 'prompt')[1].sessionID, 'session-1');
-  assert.equal(calls.at(-1)[0], 'close');
+  assert.equal(calls.find(x => x.kind === 'worktree')?.input?.projectID, 'project-1');
+  assert.equal(calls.find(x => x.kind === 'prompt')?.input?.sessionID, 'session-1');
+  assert.equal(calls.at(-1)?.kind, 'close');
 });
 
 test('main branch and invalid prompts are rejected before SDK initialization', async () => {
