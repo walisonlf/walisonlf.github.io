@@ -58,7 +58,7 @@ const health = await healthResponse.json();
 assert.equal(health.agents.executing, false); // Legacy compatibility; not runtime telemetry.
 assert.equal(health.agents.executionState, 'not_observed');
 assert.equal(health.agents.executionObserved, false);
-assert.equal(health.diagnostics.version, 'WLF-HEALTH/1.0');
+assert.equal(health.diagnostics.version, 'WLF-HEALTH/1.1');
 assert.equal(health.diagnostics.status, 'partial');
 assert.equal(health.diagnostics.worker.state, 'responding_for_this_request');
 assert.equal(health.diagnostics.audit.state, 'not_observed');
