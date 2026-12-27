@@ -40,10 +40,10 @@ A interface inclui um botão **Executar demonstração** e o endpoint autenticad
 - O endpoint só aceita GET/HEAD, exige a identidade Cloudflare Access validada pelo Worker e o secret de proprietário já previsto no runbook.
 - Sem D1, fila, ledger, nonce, modelo, chamada externa, persistência, gravação, tarefa, lease ou efeito colateral. É stateless e idempotente; replay devolve o mesmo hash. Concorrência de chamadas não compartilha estado nem reserva recursos.
 - Limites da demonstração: um único fixture fixo, entrada do cliente de 0 bytes, resposta limitada a 4 KiB, R0, sem approval flow.
-- O kill switch server-side é `WLF_SYNTHETIC_DEMO_ENABLED`; ausência ou valor diferente de `true` devolve 503. No config de preview está definido como `false`; o piloto sintético permanece desativado nesta etapa.
+- Decisão do proprietário em 27/12/2026: habilitar somente este piloto sintético R0 no Worker de preview. `WLF_SYNTHETIC_DEMO_ENABLED = "true"` no TOML de preview; o endpoint continua protegido por Cloudflare Access e identidade owner-only. O valor não habilita o executor sintético R0/R1, as rotinas D1, agentes reais, fila, MCP ou qualquer ação externa. Ausência ou valor diferente de `true` continua retornando 503.
 - O cartão do painel valida a resposta e apresenta o hash e os controles. Se o endpoint estiver desativado, não mostra resultado como sucesso.
 
-**Limite importante:** este piloto prova autenticação do proprietário, roteamento protegido, hashing e apresentação de um resultado sintético. Não prova autorização transacional de execução real, ledger persistente, consumo de nonce em corrida ou execução de um agente. Esses controles continuam obrigatórios antes de qualquer ativação real.
+**Limite importante:** este piloto é uma demonstração stateless e determinística com fixture fixa; prova autenticação do proprietário, roteamento protegido, hashing e apresentação de resultado sintético. Não prova execução de um agente real, execução persistida no D1, ledger de rotinas, consumo de nonce em corrida ou autorização transacional. As rotinas R0/R1 D1-backed continuam bloqueadas enquanto `WLF_AI_OS_ROUTINES_KILL_SWITCH` estiver ON/ausente.
 
 ## Condições antes de atualizar o Worker de preview
 
