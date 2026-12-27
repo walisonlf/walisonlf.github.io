@@ -149,7 +149,7 @@ test('system health: recognizes binding presence without promoting it to an audi
 });
 
 test('system health: distinguishes the versioned real Radar collector snapshot from agent activation', () => {
-  const radarSnapshot = inspectRadarSnapshot();
+  const radarSnapshot = buildRadarSnapshot(RADAR_STATUS, { now: new Date('2026-12-27T00:05:00.000Z'), retrievedAt: '2026-12-27T00:05:01.000Z' });
   const health = inspectSystemHealth({
     integrations: { queue: 'not_connected', database: 'not_provisioned', radar: 'read_only_snapshot_available', model: 'not_enabled' },
     radarSnapshot,
