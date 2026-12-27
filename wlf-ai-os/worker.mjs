@@ -14,6 +14,8 @@ import { inspectPreviewD1 } from './preview-d1-diagnostics.mjs';
 import { inspectWlfGoals } from './goals-registry.mjs';
 import { inspectLearningGovernance, runLearningEvals } from './learning-governance.mjs';
 import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
+import { inspectOperationalWorkplan } from './operational-workplan.mjs';
+import { inspectRadarSnapshot } from './radar-snapshot.mjs';
 
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
@@ -253,6 +255,96 @@ export default {
       return request.method === 'HEAD'
         ? secureResponse(null, ledger.valid ? 200 : 503, 'application/json; charset=utf-8')
         : jsonResponse(body, ledger.valid ? 200 : 503);
+    }
+
+    if (url.pathname === '/api/operations' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const workplan = inspectOperationalWorkplan();
+      const radar = inspectRadarSnapshot();
+      let d1Queue = {
+        state: env?.DB ? 'not_verified' : 'not_connected',
+        persistent: true,
+        taskCount: null,
+        auditValid: false,
+        executionStarted: false,
+      };
+      if (env?.DB) {
+        try {
+          const store = await inspectTaskStore(env.DB);
+          d1Queue = store.snapshot.valid && store.metadata?.valid
+            ? {
+                state: 'valid',
+                persistent: true,
+                taskCount: store.metadata.taskCount,
+                auditValid: store.snapshot.audit?.valid === true,
+                auditRecordCount: store.snapshot.audit?.recordCount ?? null,
+                executionStarted: false,
+              }
+            : {
+                state: store.snapshot.status === 'invalid' ? 'invalid' : 'unavailable',
+                persistent: true,
+                taskCount: null,
+                auditValid: false,
+                executionStarted: false,
+              };
+        } catch {
+          d1Queue = { state: 'unavailable', persistent: true, taskCount: null, auditValid: false, executionStarted: false };
+        }
+      }
+      let routineLedger;
+      try {
+        routineLedger = env?.DB
+          ? await inspectPreviewRoutineLedger(env.DB)
+          : { state: 'UNAVAILABLE', valid: false, records: [], reason: 'preview_d1_binding_missing' };
+      } catch {
+        routineLedger = { state: 'UNAVAILABLE', valid: false, records: [], reason: 'routine_ledger_read_failed' };
+      }
+      const body = {
+        protocol: 'WLF-EXECUTIVE-OPERATIONS/1',
+        generatedAt: new Date().toISOString(),
+        source: 'authenticated_worker_runtime_and_versioned_sources',
+        goals: inspectWlfGoals(),
+        agents: {
+          registered: AGENT_REGISTRY.map((agent) => ({
+            id: agent.id, name: agent.name, mayApprove: agent.mayApprove,
+            executionState: 'not_observed',
+          })),
+          count: AGENT_REGISTRY.length,
+          executingObserved: false,
+          selfApprovalAllowed: false,
+        },
+        queue: {
+          workplan,
+          d1: d1Queue,
+          distinction: 'workplan_tasks_are_versioned_actionable_records_not_d1_queue_rows',
+        },
+        routines: {
+          configuration: inspectRoutineExecutionConfig(env),
+          ledger: routineLedger,
+          executionObserved: routineLedger.valid && routineLedger.totalRecords > 0,
+          externalEffects: false,
+        },
+        radar,
+        learning: {
+          ...inspectLearningGovernance(),
+          evaluation: await runLearningEvals(),
+        },
+        guardrails: {
+          externalActionsEnabled: false,
+          mcpEnabled: env?.WLF_AI_OS_MCP_ENABLED === 'true',
+          sensitiveHandlersEnabled: env?.WLF_AI_OS_SENSITIVE_HANDLERS_ENABLED === 'true',
+          nonceIssueEnabled: env?.WLF_AI_OS_APPROVAL_NONCE_ISSUE_ENABLED === 'true',
+          nonceConsumeEnabled: env?.WLF_AI_OS_APPROVAL_NONCE_CONSUME_ENABLED === 'true',
+          automaticApproval: false,
+          automaticApplication: false,
+          paidSpendUsd: 0,
+        },
+        nextActions: workplan.tasks.map((task) => ({
+          id: task.id, title: task.title, agent: task.agent, cadence: task.cadence,
+        })),
+      };
+      return request.method === 'HEAD'
+        ? secureResponse(null, 200, 'application/json; charset=utf-8')
+        : jsonResponse(body);
     }
 
     if (url.pathname === '/api/health') {
