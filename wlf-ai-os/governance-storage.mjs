@@ -6,7 +6,7 @@ const encoder = new TextEncoder();
 const uuid = (cryptoApi) => cryptoApi.randomUUID();
 
 function record(value) { return value !== null && typeof value === 'object' && !Array.isArray(value); }
-function validPeriod(value) { return typeof value === 'string' && /^\\d{4}-(0[1-9]|1[0-2])$/.test(value); }
+function validPeriod(value) { return typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value); }
 function validNumber(value) { return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1_000_000_000; }
 
 export function validateGoalMeasurement(goalId, periodKey, metrics, evidenceNote) {
@@ -98,7 +98,7 @@ export async function createEvidenceProposal(db, { type, title, rationale, evide
 }
 
 export async function reviewEvidenceProposal(db, proposalId, decision, note, { cryptoApi = globalThis.crypto, now = new Date().toISOString() } = {}) {
-  if (typeof proposalId !== 'string' || !/^proposal\\.[a-f0-9]{40}$/.test(proposalId)
+  if (typeof proposalId !== 'string' || !/^proposal\.[a-f0-9]{40}$/.test(proposalId)
     || !['approve','reject'].includes(decision) || typeof note !== 'string' || note.length > 300) {
     throw new TypeError('invalid_learning_review');
   }
