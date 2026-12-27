@@ -1,6 +1,6 @@
 # ADR 0042 — Janela de propagação no smoke do Worker
 
-- **Status:** Implementado em smoke e testes; aguardando CI/merge e nova execução manual para confirmação em produção.
+- **Status:** Implementado, integrado e confirmado em produção (2026-12-27).
 - **Data:** 2026-12-27
 
 ## Contexto e diagnóstico
@@ -30,4 +30,13 @@ Isso afasta erro de base URL, bloqueio de Access e ausência da rota no código 
 2. 404 persistente continua falhando depois do limite.
 3. 403 não é repetido e permanece falha imediata.
 4. O restante dos smokes mantém a política padrão, sem retry de 404.
-5. Uma nova execução manual deve confirmar HTTP 200 e a política fail-closed no status real do Worker.
+5. Uma execução manual posterior deve confirmar HTTP 200 e a política fail-closed no status real do Worker. **Atendido em 2026-12-27 pela execução #100 (run `52144942317`).**
+
+## Evidências pós-merge e produção
+
+- A correção foi integrada à `main` pela PR #460 (merge commit `5c99e25bd66f6ff4eb2dfb61832e463fe789ce78`).
+- A execução manual #100 (run `52144942317`) publicou a versão Cloudflare `096f5cad-84b1-4027-991e-4718cca29f4d` no Worker `wlf-assistente-fiscal.walisonl-ferreira.workers.dev`.
+- O smoke administrativo concluiu com sucesso e validou `/model-router/status` com HTTP 200, protocolo `WLF-ROUTER/1.0`, Router desabilitado, teto de custo zero, nenhum provedor autorizado/configurado e inferência pública/fallback Groq desabilitados.
+- O smoke não emitiu o aviso `[Worker propagation]`, portanto não observou HTTP 404 transitório durante essa execução. O helper não expõe a contagem de tentativas no caminho de sucesso; não se afirma um número exato de tentativas.
+- O monitoramento público #400 (run `52145081332`) também concluiu com sucesso. As verificações opcionais de Radar Tributário e API CNAE do IBGE foram `skipped` nessa execução e não fazem parte da confirmação do Model Router.
+- A hipótese de propagação eventual da Cloudflare permanece classificada como provável, não como telemetria interna confirmada. A correção torna o smoke tolerante apenas à janela transitória especificada; 404 persistente continua sendo falha.
