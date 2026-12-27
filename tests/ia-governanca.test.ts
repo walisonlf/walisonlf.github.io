@@ -13,7 +13,6 @@ const RATE_LIMITER = read('../ia-proxy/rate-limiter.mjs');
 const RADAR_STATUS = JSON.parse(read('../src/data/radar-status.json')) as { motor?: string; geracaoExterna?: boolean; ia?: Record<string, unknown> };
 const CLIENT = read('../src/lib/assistente-fiscal.ts');
 const PUBLIC_PAGE = read('../src/pages/ferramentas/assistente-fiscal.astro');
-const PUBLIC_SCRIPT = read('../src/scripts/assistente-fiscal.ts');
 const ROUTER_SCRIPT = read('../src/scripts/model-router-status.ts');
 const SITE_WORKFLOW = read('../.github/workflows/deploy.yml');
 
@@ -48,7 +47,7 @@ test('Worker mantém pesquisa pública separada e Model Router fail-closed sem i
   assert.match(HANDLER, /lerCorpoLimitado/);
   assert.match(HANDLER, /tipo_de_conteudo_nao_suportado/);
   assert.match(HANDLER, /createModelRouter/);
-  assert.match(HANDLER, /model-router\\/status/);
+  assert.match(HANDLER, /model-router\/status/);
   assert.doesNotMatch(HANDLER, /gerarRespostaAssistida/);
   assert.match(RATE_LIMITER, /assistente-ia/);
   assert.match(RATE_LIMITER, /assistente-ia-dia/);
