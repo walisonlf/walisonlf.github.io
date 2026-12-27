@@ -367,6 +367,9 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
     'agent-count', 'agent-grid', 'agent-summary', 'agent-governance',
   ]) assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
 
+  assert.doesNotMatch(html, /Demonstração sintética · coleta real não conectada/);
+  assert.match(js, /data\.radarSnapshot/);
+  assert.match(js, /data\.radarAgent/);
   assert.match(js, /async function loadHealth\(\)/);
   assert.match(js, /async function loadAgents\(\)/);
   assert.match(js, /diagnostics && diagnostics\.status === 'valid'/);
