@@ -38,6 +38,19 @@ try {
     '--local', '--config', config, '--persist-to', persistTo, '--force',
   ]);
 
+  // Model inference budget is a separate append-only evidence boundary: the
+  // daily reservation is atomic and cannot exceed the 8,000-Neuron app cap.
+  execute(`INSERT INTO wlf_ai_model_usage_daily (utc_day, reserved_neurons, successful_calls, updated_at_ms)
+    VALUES ('2026-12-27', 7999, 0, 1798390000000)`);
+  execute(`INSERT INTO wlf_ai_model_usage_daily (utc_day, reserved_neurons, successful_calls, updated_at_ms)
+    VALUES ('2026-12-27', 2, 0, 1798390000001)
+    ON CONFLICT(utc_day) DO UPDATE SET reserved_neurons = reserved_neurons + excluded.reserved_neurons
+    WHERE wlf_ai_model_usage_daily.reserved_neurons + excluded.reserved_neurons <= 8000`);
+  const modelBudgetGuard = execute(`SELECT 'WLF_MODEL_BUDGET_FAIL_CLOSED' AS marker
+    WHERE (SELECT reserved_neurons FROM wlf_ai_model_usage_daily WHERE utc_day = '2026-12-27') = 7999`);
+  assert.match(modelBudgetGuard, /WLF_MODEL_BUDGET_FAIL_CLOSED/);
+
+
   const taskId = '00000000-0000-4000-8000-000000000101';
   const taskId2 = '00000000-0000-4000-8000-000000000102';
   const taskId3 = '00000000-0000-4000-8000-000000000103';
