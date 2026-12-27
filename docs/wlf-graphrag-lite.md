@@ -2,7 +2,7 @@
 
 **Versão:** WLF-GRAPH/1  
 **Revisão:** 27/12/2026  
-**Estado:** integrado à `main` pelo PR #441; avaliação de recuperação em andamento no PR #448.  
+**Estado:** integrado à `main` pelo PR #441; avaliação de recuperação concluída offline no PR #448.  
 **Escopo:** Assistente Fiscal público; recuperação local e read-only.
 
 ## Objetivo
@@ -98,3 +98,8 @@ A próxima etapa depende de resultados mensuráveis:
 - somente então estudar busca vetorial, ingestão documental mais profunda ou persistência de grafo.
 
 Neo4j permanece uma alternativa futura, não uma dependência da implementação inicial.
+
+
+## Resultado da avaliação offline — PR #448
+
+O golden set fiscal e as fontes públicas foram avaliados sem inferência ou chamadas externas: Recall@3 **100%**, Precision@3 **71,4%**, MRR **100%** e recusas corretas **3/3**. As 28/28 verificações da suíte de avaliação passaram. O golden set e fixtures continuam exclusivos dos testes; não são importados pelo runtime nem usados para afirmar conclusão jurídica.
