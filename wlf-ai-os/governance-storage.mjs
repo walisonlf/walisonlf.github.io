@@ -154,7 +154,7 @@ export async function generateEvidenceProposals(db, { goals, measurements, agent
         title: 'Revisar evidência da rotina ' + latest.routineId,
         rationale: 'Uma execução interna real foi registrada no ledger D1. A proposta solicita revisão da evidência registrada e não interpreta a rotina como feedback, conhecimento validado ou autorização.',
         evidence: { runId: latest.runId, routineId: latest.routineId, status: latest.status, recordHash: latest.recordHash, summary: latest.summary },
-        cryptoApi, now,
+        cryptoApi, now, actor,
       });
       if (result.created) pending.push(result.id);
     }
