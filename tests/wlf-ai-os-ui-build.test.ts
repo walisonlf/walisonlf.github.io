@@ -63,10 +63,20 @@ test('administrative console distinguishes goals and learning proposals from act
   assert.match(html, /Metas com evidências/);
   assert.match(html, /Aprendizado dos agentes/);
   assert.match(html, /execução sensível R2\/R3, MCP e efeitos externos permanecem desativados intencionalmente/);
-  assert.match(html, /Revisão humana no preview · executor R2\/R3 desativado/);
+  assert.match(html, /Aprovação humana preparada · publicação remota não verificada; R2\/R3 OFF/);
   assert.match(js, /versionada por PR/);
   assert.match(js, /proposalQueue/);
   assert.match(js, /runtimeChangesApplied !== false/);
   assert.doesNotMatch(html, /Backend ainda não conectado/);
   assert.doesNotMatch(html, /Sem dados de clientes nesta versão/);
+});
+
+
+test('admin panel never implies current Worker preview deployment from Pages publication', async () => {
+  const html = await readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8');
+  assert.match(html, /versão remota do Worker não verificada/);
+  assert.match(html, /publicação remota não verificada/);
+  assert.match(html, /nenhuma produção é consultada/);
+  assert.doesNotMatch(html, /Painel publicado · execução de agentes desativada/);
+  assert.doesNotMatch(html, /auditoria persistida em produção não são observadas/);
 });
