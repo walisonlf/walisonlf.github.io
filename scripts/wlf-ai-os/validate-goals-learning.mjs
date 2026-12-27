@@ -4,7 +4,11 @@ import { inspectLearningGovernance, LEARNING_EVAL_FIXTURES, runLearningEvals } f
 const goals = inspectWlfGoals();
 const learning = inspectLearningGovernance();
 const evals = await runLearningEvals();
-if (!goals.sourceBacked || goals.total < 1 || goals.measuredCurrentValues !== 0) {
+const commercialGoals = goals.goals.filter((goal) => goal.state === 'active_manual_tracking');
+if (!goals.sourceBacked || goals.total !== 8 || goals.measuredCurrentValues !== 0
+  || commercialGoals.length !== 4
+  || commercialGoals.some((goal) => !Array.isArray(goal.monthlyTargets) || goal.monthlyTargets.length !== 3
+    || !goal.baseline?.includes('Não medido') || !goal.cadence || !goal.adjustmentCriteria)) {
   throw new Error('goals_registry_invalid');
 }
 if (learning.modelTraining || learning.modelCalls !== 0 || learning.paidSpendUsd !== 0
@@ -14,6 +18,8 @@ if (learning.modelTraining || learning.modelCalls !== 0 || learning.paidSpendUsd
 }
 console.log(JSON.stringify({
   goals: goals.total,
+  commercialGoals: commercialGoals.length,
+  manualTrackingOnly: true,
   ownerDefinitionPending: goals.pendingOwnerDefinition,
   dataVerificationPending: goals.pendingDataVerification,
   learningLessons: learning.lessonCount,

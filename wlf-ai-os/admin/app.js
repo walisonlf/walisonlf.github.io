@@ -980,6 +980,7 @@ async function loadGoals() {
       pending_data_verification: 'Aguardando verificação de dados',
       pending_owner_definition: 'Pendente de definição do Walison',
       intentionally_disabled: 'Desativado intencionalmente',
+      active_manual_tracking: 'Ativa · acompanhamento manual',
     };
     const fragment = document.createDocumentFragment();
     for (const goal of payload.goals) {
@@ -998,6 +999,16 @@ async function loadGoals() {
       target.textContent = 'Alvo: ' + String(goal.target ?? 'Pendente de definição/aprovação');
       const period = document.createElement('p');
       period.textContent = 'Período: ' + String(goal.period ?? 'Pendente');
+      const monthly = document.createElement('p');
+      if (Array.isArray(goal.monthlyTargets) && goal.monthlyTargets.length) {
+        monthly.textContent = 'Rampa mensal: ' + goal.monthlyTargets.map((item) => 'M' + item.month + ' ' + Object.entries(item).filter(([key]) => key !== 'month').map(([key, value]) => key + '=' + (typeof value === 'number' ? (key.toLowerCase().includes('brl') || key.toLowerCase().includes('revenue') || key.toLowerCase().includes('mrr') ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(value) : value) : value)).join(', ')).join(' · ');
+      } else monthly.textContent = 'Rampa mensal: não definida';
+      const baseline = document.createElement('p');
+      baseline.textContent = 'Baseline: ' + String(goal.baseline ?? goal.currentValue ?? 'Não medido');
+      const cadence = document.createElement('p');
+      cadence.textContent = 'Cadência: ' + String(goal.cadence ?? 'Revisão conforme próxima ação');
+      const adjustment = document.createElement('p');
+      adjustment.textContent = 'Critério de ajuste: ' + String(goal.adjustmentCriteria ?? 'Revisar com o responsável');
       const ownership = document.createElement('p');
       ownership.textContent = 'Responsável: ' + goal.owner + ' · agente de apoio: ' + goal.agent;
       const evidence = document.createElement('p');
@@ -1006,7 +1017,7 @@ async function loadGoals() {
       const next = document.createElement('p');
       next.className = 'goal-next';
       next.textContent = 'Próxima ação: ' + goal.nextAction;
-      card.append(title, state, metric, current, target, period, ownership, evidence, next);
+      card.append(title, state, metric, current, baseline, target, monthly, period, ownership, cadence, adjustment, evidence, next);
       fragment.append(card);
     }
     grid.replaceChildren(fragment);

@@ -14,12 +14,9 @@ test('goals are source-backed and never invent missing commercial targets', () =
   assert.equal(snapshot.measuredCurrentValues, 0);
   for (const goal of WLF_GOALS) {
     assert.ok(goal.source && goal.evidence && goal.nextAction);
-    if (goal.state === 'pending_owner_definition') {
-      assert.equal(goal.target, null);
-      assert.equal(goal.period, null);
-    }
   }
-  assert.equal(snapshot.pendingOwnerDefinition, 4);
+  assert.equal(snapshot.pendingOwnerDefinition, 0);
+  assert.equal(WLF_GOALS.filter((goal) => goal.state === 'active_manual_tracking').length, 4);
 });
 
 test('learning governance is proposal-only, zero-cost and cannot change runtime', () => {
@@ -113,4 +110,35 @@ test('learning proposal requires a non-empty rollback matching the current skill
   assert.throws(() => proposal({ proposedVersion: '1.0.0' }), /invalid_learning_proposal/);
   assert.throws(() => proposal({ affectedSkillVersion: '' }), /invalid_learning_proposal/);
   assert.throws(() => proposal({ affectedAgent: '   ' }), /invalid_learning_proposal/);
+});
+
+
+test('approved 90-day commercial ramp separates one-off revenue from MRR and respects capacity', () => {
+  type CommercialGoal = { id: string; state: string; measured: boolean; target: string; evidence: string; baseline: string; monthlyTargets: Array<Record<string, number>>; };
+  const commercialGoals = WLF_GOALS.filter((goal) => goal.state === 'active_manual_tracking') as unknown as CommercialGoal[];
+  const revenue = commercialGoals.find((goal) => goal.id === 'growth.monthly-revenue');
+  const mrr = commercialGoals.find((goal) => goal.id === 'growth.recurring-revenue');
+  const funnel = commercialGoals.find((goal) => goal.id === 'growth.sales-funnel');
+  const capacity = commercialGoals.find((goal) => goal.id === 'operations.delivery-capacity');
+  assert.ok(revenue && mrr && funnel && capacity);
+  assert.deepEqual(revenue.monthlyTargets.map((row) => row.grossOneOffRevenueBrl), [990, 1980, 1980]);
+  assert.deepEqual(revenue.monthlyTargets.map((row) => row.newClients), [1, 2, 2]);
+  assert.deepEqual(revenue.monthlyTargets.map((row) => row.activeClientsCumulative), [1, 3, 5]);
+  assert.deepEqual(mrr.monthlyTargets.map((row) => row.mrrBrl), [0, 250, 500]);
+  assert.deepEqual(funnel.monthlyTargets.map((row) => [row.leads, row.qualified, row.proposals, row.wins]), [
+    [40, 8, 4, 1], [80, 16, 8, 2], [80, 16, 8, 2],
+  ]);
+  for (const row of funnel.monthlyTargets) {
+    assert.equal(Math.ceil(row.leads! * 0.2), row.qualified!);
+    assert.equal(Math.ceil(row.qualified! * 0.5), row.proposals!);
+    assert.equal(Math.ceil(row.proposals! * 0.25), row.wins!);
+    assert.ok(row.wins! <= 2);
+  }
+  assert.ok(capacity.monthlyTargets.every((row) => row.newClientsMax! <= 2
+    && row.concurrentActiveCapacityMax === 2));
+  assert.equal(revenue.measured, false);
+  assert.equal(mrr.measured, false);
+  assert.match(mrr.evidence, /premissa aprovada nesta decisão/);
+  assert.match(mrr.evidence, /sem preço público/);
+  assert.match(revenue.target, /não receita reconhecida nem caixa recebido/);
 });
