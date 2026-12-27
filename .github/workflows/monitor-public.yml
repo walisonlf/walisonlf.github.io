@@ -111,6 +111,38 @@ jobs:
           echo "status=integrity_or_configuration_failure" >> "$GITHUB_OUTPUT"
           exit "$smoke_status"
 
+      - name: Verificar gate do smoke público pós-publicação
+        id: public_gate
+        if: always() && steps.deploy_gate.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 40); do
+            checks="$(gh api "/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}/check-runs")"
+            state="$(jq -r '(.check_runs | map(select(.name == "Smoke público pós-publicação"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
+            if [[ "$state" == "completed:success" ]]; then
+              echo "status=passed" >> "$GITHUB_OUTPUT"
+              echo "Smoke público pós-publicação aprovado para ${TARGET_SHA}."
+              exit 0
+            fi
+            if [[ "$state" == completed:* ]]; then
+              echo "status=failed" >> "$GITHUB_OUTPUT"
+              echo "reason=$state" >> "$GITHUB_OUTPUT"
+              echo "Smoke público pós-publicação terminou sem sucesso: ${state}."
+              exit 1
+            fi
+            echo "Aguardando smoke público pós-publicação (${state}), tentativa ${attempt}/40."
+            sleep 15
+          done
+          echo "status=unavailable" >> "$GITHUB_OUTPUT"
+          echo "reason=timeout" >> "$GITHUB_OUTPUT"
+          echo "Timeout aguardando smoke público pós-publicação para ${TARGET_SHA}."
+          exit 1
+
       - name: Exigir evidência dos dois smokes administrativos
         if: always()
         shell: bash
@@ -136,11 +168,17 @@ jobs:
               exit 1
               ;;
           esac
+          if [[ "${{ steps.public_gate.outputs.status }}" != "passed" ]]; then
+            echo "::error::O gate do smoke público pós-publicação não foi aprovado: ${{ steps.public_gate.outputs.reason }}."
+            echo "### WLF AI OS: gate público não aprovado" >> "$GITHUB_STEP_SUMMARY"
+            echo "As evidências administrativas foram coletadas, mas o monitor permanece bloqueado pelo smoke público pós-publicação." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
 
       - name: Validar Radar Tributário publicado, fontes e timestamp recente
-        if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
+        if: always() && steps.deploy_gate.outcome == 'success' && (github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site')
         run: node tests/radar-public-smoke.mjs
 
       - name: Validar consulta real da API CNAE do IBGE
-        if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
+        if: always() && steps.deploy_gate.outcome == 'success' && (github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site')
         run: node tests/ibge-cnae-live-smoke.mjs
