@@ -1,6 +1,6 @@
 # ADR 0039 — WLF GraphRAG-Lite com dados públicos reais
 
-- **Status:** Proposta implementada em branch; sujeita a revisão e CI antes de integração.
+- **Status:** Implementada e integrada à `main` pelo PR #441; qualidade da recuperação em avaliação offline pelo PR #448.
 - **Data:** 27/12/2026
 - **Escopo:** recuperação contextual da Pesquisa Tributária WLF, usando a base pública já versionada.
 
@@ -64,6 +64,7 @@ O grafo não altera a máquina de estados, a política, as permissões, o ledger
 - Preservar os testes de busca lexical e de recusa.
 - Validar a seleção de contexto do fluxo de IA sem executar inferência nos testes.
 - Executar `npm run verify` e os gates de CI no SHA exato do PR.
+- A avaliação de precisão, relevância contextual, cobertura de fontes e recusas permanece no conjunto `tests/assistente-fiscal-avaliacao.test.ts`.
 - Considerar integração read-only com o WLF AI OS apenas após medir precisão e utilidade do Assistente, sem ampliar permissões.
 
 ## Reversão
