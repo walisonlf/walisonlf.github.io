@@ -340,7 +340,8 @@ testCase('executive snapshot reads authenticated operations APIs and versioned t
   assert.match(js, /function setupExecutiveSnapshot/);
   assert.match(js, /fetch\('\/api\/operations'/);
   assert.match(js, /WLF-EXECUTIVE-OPERATIONS\/1/);
-  assert.match(js, /Tarefas versionadas/);
+  assert.match(js, /Plano operacional versionado/);
+  assert.match(js, /Cloudflare Queue não conectada/);
   assert.match(js, /não medidos/);
   assert.doesNotMatch(js, /localStorage|sessionStorage|document.cookie|sendCustomerMessage/i);
 });
