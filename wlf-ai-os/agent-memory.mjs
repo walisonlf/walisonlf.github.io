@@ -24,7 +24,7 @@ function normalizeText(value) {
 }
 
 function queryTokens(value) {
-  return [...new Set(normalizeText(value).match(/[\p{L}\p{N}]{2,40}/gu) ?? [])];
+  return normalizeText(value).match(/[\p{L}\p{N}]{2,40}/gu) ?? [];
 }
 
 function invalid(errors) {
