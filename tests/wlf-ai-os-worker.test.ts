@@ -866,3 +866,22 @@ testCase('private dashboard exposes the clearly labeled synthetic pilot and no r
   assert.match(ADMIN_UI['/app.js'].body, /agente real desativado/);
   assert.doesNotMatch(ADMIN_UI['/app.js'].body, /localStorage|sessionStorage|document\.cookie/);
 });
+
+
+testCase('health and operations endpoints are private and reject requests without owner identity', async () => {
+  for (const path of ['/api/health', '/api/operations']) {
+    const anonymous = await adminWorker.fetch(
+      new Request('https://admin.example.test' + path), ownerEnv(), {},
+    );
+    assert.equal(anonymous.status, 401, path + ' must require owner identity');
+    assert.equal((await anonymous.json()).error, 'owner_access_required');
+    const spoofed = await adminWorker.fetch(
+      new Request('https://admin.example.test' + path, {
+        headers: { 'Cf-Access-Authenticated-User-Email': 'owner@example.com' },
+      }),
+      ownerEnv(),
+      {},
+    );
+    assert.equal(spoofed.status, 401, path + ' must not trust identity headers');
+  }
+});

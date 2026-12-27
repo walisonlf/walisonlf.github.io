@@ -64,7 +64,7 @@ test('administrative console distinguishes goals and learning proposals from act
   assert.match(html, /Metas com evidências/);
   assert.match(html, /Aprendizado dos agentes/);
   assert.match(html, /execução sensível R2\/R3, MCP e efeitos externos permanecem desativados intencionalmente/);
-  assert.match(html, /Aprovação humana preparada · publicação remota não verificada; R2\/R3 OFF/);
+  assert.match(html, /Aprovação humana preparada · Worker Preview remoto verificado pelo proprietário; R2\/R3 OFF/);
   assert.match(js, /versionada por PR/);
   assert.match(js, /proposalQueue/);
   assert.match(js, /runtimeChangesApplied !== false/);
@@ -73,14 +73,14 @@ test('administrative console distinguishes goals and learning proposals from act
 });
 
 
-test('admin panel never implies current Worker preview deployment from Pages publication', async () => {
+test('admin panel labels owner-confirmed Worker preview separately from Pages publication', async () => {
   const [html, js] = await Promise.all([
     readFile(new URL('../wlf-ai-os/admin/index.html', import.meta.url), 'utf8'),
     readFile(new URL('../wlf-ai-os/admin/app.js', import.meta.url), 'utf8'),
   ]);
-  assert.match(html, /versão remota do Worker não verificada/);
+  assert.match(html, /Worker Preview remoto verificado pelo proprietário/);
   assert.match(html, /Cloudflare Queue \/ consumidor/);
-  assert.match(html, /publicação remota não verificada/);
+  assert.doesNotMatch(html, /publicação remota não verificada/);
   assert.match(html, /nenhuma produção é consultada/);
   assert.doesNotMatch(html, /Painel publicado · execução de agentes desativada/);
   assert.doesNotMatch(html, /auditoria persistida em produção não são observadas/);
