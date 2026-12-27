@@ -68,6 +68,20 @@
         <p class="health-disclaimer">Diagnóstico somente leitura. “Respondendo” confirma apenas esta consulta autenticada. Ciclos internos só são considerados observados quando o ledger D1 é validado; isso não significa execução de tarefas de negócio. A auditoria D1 só é declarada íntegra quando o probe do Preview a valida; nenhuma produção é consultada.</p>
       </section>
 
+      <section class="health-panel" aria-labelledby="opencode-title">
+        <div class="health-heading"><div><p class="eyebrow">ADAPTADOR DE ENGENHARIA · ISOLADO DO WLF-NX</p><h2 id="opencode-title">OpenCode SDK</h2></div>
+          <span class="health-summary" id="opencode-summary" role="status" aria-live="polite">Consultando estado real…</span></div>
+        <div class="health-grid" aria-live="polite">
+          <article class="health-card"><span>SDK no runtime</span><strong class="health-value" id="opencode-sdk" data-state="unknown">Não verificado</strong></article>
+          <article class="health-card"><span>Configuração</span><strong class="health-value" id="opencode-configured" data-state="unknown">Não verificada</strong></article>
+          <article class="health-card"><span>Provedor / modelo</span><strong class="health-value" id="opencode-provider" data-state="unknown">Não verificado</strong></article>
+          <article class="health-card"><span>Disponibilidade</span><strong class="health-value" id="opencode-available" data-state="unknown">Não verificada</strong></article>
+          <article class="health-card"><span>Branches / worktrees</span><strong class="health-value" id="opencode-isolation" data-state="unknown">Bloqueados</strong></article>
+          <article class="health-card"><span>Execução real</span><strong class="health-value" id="opencode-execution" data-state="unknown">Não executada</strong></article>
+        </div>
+        <p class="health-disclaimer" id="opencode-reason">Nenhum provedor, credencial, modelo, workspace ou execução é presumido. Provedor simulado existe somente nos testes locais/CI.</p>
+      </section>
+
       <section class="agents-panel" aria-labelledby="agents-title">
         <div class="health-heading">
           <div><p class="eyebrow">CATÁLOGO WLF-NX</p><h2 id="agents-title">Agentes registrados</h2></div>

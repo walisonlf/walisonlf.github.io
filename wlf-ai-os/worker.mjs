@@ -1,4 +1,5 @@
 import { resolveOwnerPrincipal } from './auth.mjs';
+import { inspectOpenCodeAdapter } from './opencode-adapter.mjs';
 import { ADMIN_UI } from './ui.mjs';
 import { AGENT_REGISTRY } from './policy.mjs';
 import { inspectAgentGovernance } from './agent-diagnostics.mjs';
@@ -461,6 +462,11 @@ export default {
 
     if (url.pathname === '/api/model/diagnostic' && request.method === 'POST') {
       return handleModelDiagnostic(request, url, env);
+    }
+
+    if (url.pathname === '/api/opencode' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const body = inspectOpenCodeAdapter();
+      return request.method === 'HEAD' ? secureResponse(null, 200, 'application/json; charset=utf-8') : jsonResponse(body);
     }
 
     if (url.pathname === '/api/session') {
