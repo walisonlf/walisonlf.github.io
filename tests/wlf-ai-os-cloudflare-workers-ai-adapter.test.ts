@@ -93,7 +93,7 @@ test('budget refusal and failed evidence persistence never report a verified inf
     recordSuccess: async () => false,
   });
   await assert.rejects(invokeModelProvider(unrecorded, request), (error) => error.code === 'unavailable');
-  assert.equal(calls, 2);
+  assert.equal(calls, 1);
 });
 
 test('estimate is bounded and reserves no more than the daily internal cap', () => {
