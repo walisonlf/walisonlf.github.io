@@ -6,7 +6,6 @@ compatibility_date = "2026-12-25"
 workers_dev = true
 
 [vars]
-WLF_SYNTHETIC_DEMO_ENABLED = "false"
 WLF_AI_OS_MCP_ENABLED = "false"
 WLF_AI_OS_MCP_SUBMIT_ENABLED = "false"
 WLF_AI_OS_APPROVAL_NONCE_ISSUE_ENABLED = "false"
