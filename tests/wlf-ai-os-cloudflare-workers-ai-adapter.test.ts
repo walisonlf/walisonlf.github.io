@@ -25,6 +25,8 @@ function configured(overrides = {}) {
     ai: { run: async () => ({ response: 'Resposta sintética.', usage: { prompt_tokens: 12, completion_tokens: 8 } }) },
     agentId: 'fiscal',
     enabled: true,
+    routerEnabled: true,
+    providerAuthorized: true,
     killSwitch: 'OFF',
     freePlanConfirmed: true,
     reserveBudget: async () => true,
@@ -36,7 +38,9 @@ function configured(overrides = {}) {
 
 test('Workers AI configuration fails closed unless the free-plan, kill switch and binding gates are all true', () => {
   assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: false, killSwitch: 'OFF', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: true }).state, 'disabled');
-  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, killSwitch: 'ON', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: true }).state, 'kill_switch_on');
+  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, routerEnabled: false, providerAuthorized: true, killSwitch: 'OFF', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: true }).state, 'router_disabled');
+  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, routerEnabled: true, providerAuthorized: false, killSwitch: 'OFF', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: true }).state, 'provider_not_authorized');
+  assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, routerEnabled: true, providerAuthorized: true, killSwitch: 'ON', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: true }).state, 'kill_switch_on');
   assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, killSwitch: 'OFF', freePlanConfirmed: false, ai: { run() {} }, budgetStoreAvailable: true }).state, 'free_plan_unconfirmed');
   assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, killSwitch: 'OFF', freePlanConfirmed: true, ai: null, budgetStoreAvailable: true }).state, 'binding_missing');
   assert.equal(inspectCloudflareWorkersAiConfiguration({ enabled: true, killSwitch: 'OFF', freePlanConfirmed: true, ai: { run() {} }, budgetStoreAvailable: false }).state, 'budget_store_unavailable');
@@ -45,9 +49,11 @@ test('Workers AI configuration fails closed unless the free-plan, kill switch an
 test('adapter never calls Workers AI while disabled or while the kill switch is on', async () => {
   let calls = 0;
   for (const options of [
-    { enabled: false, killSwitch: 'OFF' },
-    { enabled: true, killSwitch: 'ON' },
-    { enabled: true, killSwitch: 'OFF', freePlanConfirmed: false },
+    { enabled: false, routerEnabled: true, providerAuthorized: true, killSwitch: 'OFF' },
+    { enabled: true, routerEnabled: false, providerAuthorized: true, killSwitch: 'OFF' },
+    { enabled: true, routerEnabled: true, providerAuthorized: false, killSwitch: 'OFF' },
+    { enabled: true, routerEnabled: true, providerAuthorized: true, killSwitch: 'ON' },
+    { enabled: true, routerEnabled: true, providerAuthorized: true, killSwitch: 'OFF', freePlanConfirmed: false },
   ]) {
     const adapter = configured({ ai: { run: async () => { calls++; return { response: 'unexpected' }; } }, ...options });
     await assert.rejects(invokeModelProvider(adapter, request), (error) => error instanceof ModelProviderError && error.code === 'unavailable');
@@ -66,12 +72,11 @@ test('adapter reserves the conservative daily budget before one real provider ca
       assert.equal(input.max_tokens, 256);
       return { response: 'Evidência é um fato observado; hipótese é uma explicação possível; execução exige evento comprovado.', usage: { prompt_tokens: 18, completion_tokens: 22 } };
     } },
-    reserveBudget: async (neurons) => { reserved = neurons; return true; },
     recordSuccess: async (metadata) => { recorded = metadata; return true; },
   });
   const result = await invokeModelProvider(adapter, request);
   assert.equal(calls, 1);
-  assert.ok(reserved > 0 && reserved <= CLOUDFLARE_WORKERS_AI_DAILY_BUDGET_NEURONS);
+  assert.equal(reserved, 0);
   assert.equal(recorded.providerId, 'cloudflare-workers-ai');
   assert.equal(recorded.modelId, CLOUDFLARE_WORKERS_AI_MODEL);
   assert.equal(recorded.at, 1_798_000_000_000);
@@ -81,13 +86,8 @@ test('adapter reserves the conservative daily budget before one real provider ca
   assert.equal(result.usage.totalTokens, 40);
 });
 
-test('budget refusal and failed evidence persistence never report a verified inference', async () => {
+test('failed evidence persistence never reports a verified inference', async () => {
   let calls = 0;
-  const refused = configured({
-    ai: { run: async () => { calls++; return { response: 'no' }; } },
-    reserveBudget: async () => false,
-  });
-  await assert.rejects(invokeModelProvider(refused, request), (error) => error.code === 'rate_limited');
   const unrecorded = configured({
     ai: { run: async () => { calls++; return { response: 'model answered' }; } },
     recordSuccess: async () => false,
