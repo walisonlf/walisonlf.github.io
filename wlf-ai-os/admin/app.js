@@ -45,7 +45,7 @@ function updateGoalMeasurementD1Status(d1, unavailable = false) {
     probe_or_schema_query_failed: 'consulta ao D1 indisponível',
   };
   if (previewD1Ready) {
-    feedback.textContent = 'D1 de preview conectado e auditado · ' + d1.migrationCount
+    feedback.textContent = 'D1 do preview conectado e auditado · ' + d1.migrationCount
       + '/' + d1.requiredMigrationCount + ' migrations · somente leitura no diagnóstico.';
     feedback.dataset.state = 'success';
   } else {
