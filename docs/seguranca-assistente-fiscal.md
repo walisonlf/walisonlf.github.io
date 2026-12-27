@@ -12,13 +12,13 @@
 | CSV e SPED | Navegador | Nenhum |
 | Cálculos e diagnósticos | Navegador | Nenhum |
 | Pesquisa pública opcional | Worker WLF e índice DuckDuckGo | Somente a pergunta atual, até 400 caracteres, após consentimento próprio |
-| Resposta assistida por IA | Worker WLF e Cloudflare Workers AI | Somente a pergunta atual e até quatro trechos públicos selecionados da base WLF, após consentimento separado |
+| Resposta assistida por IA | Desativada pelo Model Router; nenhum adaptador autorizado | Nenhuma pergunta é enviada a modelo generativo |
 
 A geração assistida não recebe arquivos, XML, CSV, SPED, histórico, resultados de pesquisa externa, workspace ou dados de clientes. O navegador seleciona os trechos da base pública WLF, em ordem de relevância da busca local. Alterar a pergunta invalida e apaga a seleção anterior. O Worker aceita somente o contrato explícito da rota e rejeita campos extras.
 
 ## Contrato e limites da IA
 
-A rota `POST /responder-ia` exige `consentimento: true`, pergunta entre 3 e 400 caracteres e de um a quatro trechos com os campos estritos `id`, `titulo`, `orgao`, `data`, `url` e `trecho`.
+A rota `POST /responder-ia` está bloqueada. O endpoint `GET /model-router/status` informa o estado efetivo do roteador, sem expor segredos, prompts ou identificadores.
 
 - Até 1.400 caracteres por trecho, com total máximo de 6.200 caracteres.
 - URLs HTTPS do próprio domínio WLF ou de fontes autorizadas pela allowlist do Worker.
@@ -37,7 +37,7 @@ Referências:
 
 ## Controles do Worker
 
-- Somente `POST /pesquisar` e `POST /responder-ia` são rotas funcionais. As rotas genéricas antigas continuam 404.
+- `POST /pesquisar` continua funcional mediante consentimento. `GET /model-router/status` é read-only. `POST /responder-ia` retorna indisponibilidade segura; rotas genéricas antigas continuam 404.
 - Origem permitida obrigatória e CORS restrito; CORS não é autenticação.
 - Pesquisa: Durable Object SQLite, 4 chamadas/minuto por cliente e 30/minuto global.
 - IA: Durable Object SQLite, 2 gerações/minuto por cliente e 12/minuto global, além de 5 gerações/dia por cliente e 50/dia global.
@@ -63,7 +63,7 @@ A pesquisa local e as ferramentas de arquivos não substituem validação profis
 
 ## Configuração
 
-O `wrangler.toml` declara `AI_ENABLED`, binding Workers AI `AI`, binding Durable Object `WLF_RATE_LIMITER`, além das variáveis de origem, pesquisa externa e falha fechada do limitador. Nenhuma chave de IA é enviada ao navegador. Os workflows de Pages e Worker publicam separadamente e cada um deve ser conferido após o merge.
+O `wrangler.toml` declara `AI_ENABLED=false`, `GROQ_ENABLED=false`, `MODEL_ROUTER_ENABLED=false`, limite de custo zero, binding legado Workers AI `AI` e Durable Object `WLF_RATE_LIMITER`. Nenhuma chave de IA é enviada ao navegador. Pages e Worker publicam separadamente; ambos são verificados após a integração.
 
 ### Verificação de configuração — 25/12/2026
 
@@ -71,7 +71,7 @@ A leitura do código versionado encontrou um ponto de governança importante: `w
 
 O código de geração usa Cloudflare Workers AI como provedor principal e tenta Groq como fallback quando o secret `GROQ_API_KEY` está presente e a chamada principal falha. A leitura do repositório não confirma as variáveis do Worker publicado, a presença desse secret, o plano da conta, a franquia disponível nem o custo efetivo. Por isso, o estado publicado não pode ser declarado bloqueado nem de custo zero sem conferência no painel da Cloudflare.
 
-CORS não é autenticação. O consentimento exigido pelo endpoint limita o fluxo da interface, mas não constitui prova de identidade. Não conectar esta rota a agentes autônomos nem enviar dados de clientes. Para assegurar bloqueio absoluto, a variável efetiva a revisar é `AI_ENABLED`; qualquer alteração no Worker existente deve ocorrer em mudança separada, com testes e aprovação explícita.
+CORS não é autenticação. O endpoint de status é público e read-only, sem dados pessoais. Nenhuma inferência, chamada paga ou segredo novo foi adicionado. A reativação de qualquer provedor exige nova autorização, prova de custo zero, quota e revisão de segurança.
 
 ## Validação exigida
 
