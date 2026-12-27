@@ -62,8 +62,13 @@ async function resolveDatabaseId(accountId, token, fetchImpl) {
     'https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(accountId) + '/d1/database?per_page=100',
     { method: 'GET', headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } },
   );
-  if (!response.ok) throw new Error('remote_d1_database_lookup_failed');
-  const payload = await response.json();
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const codes = Array.isArray(payload?.errors)
+      ? payload.errors.map((item) => String(item?.code ?? '')).filter((code) => /^\\d+$/.test(code)).join(',')
+      : 'unavailable';
+    throw new Error('remote_d1_database_lookup_http_' + response.status + '_codes_' + (codes || 'none'));
+  }
   if (payload?.success !== true || !Array.isArray(payload.result)) {
     throw new Error('remote_d1_database_lookup_invalid');
   }
