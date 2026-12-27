@@ -61,7 +61,9 @@ test('learning proposal requires all synthetic evals and remains pending owner r
 });
 
 test('learning proposal rejects failed/missing evals', () => {
-  const item = proposal({ evalResults: LEARNING_EVAL_FIXTURES.slice(1).map((fixture) => ({ id: fixture.id, passed: true })) });
+  const failedResults = LEARNING_EVAL_FIXTURES.map((fixture) => ({ id: fixture.id, passed: true }));
+  failedResults[0] = { id: LEARNING_EVAL_FIXTURES[0]!.id, passed: false };
+  const item = proposal({ evalResults: failedResults });
   assert.equal(item.state, 'rejected_eval_failure');
   assert.throws(() => reviewLearningProposal(item, {
     actor: 'owner', ownerVerified: true, explicitApproval: true, decision: 'accept',
