@@ -73,7 +73,7 @@ As flags de capacidade de rotina estão declaradas `true` no TOML, mas o kill sw
 
 Após o deploy, com a sessão Access do Walison, validar:
 
-- `GET /api/health`: D1 de preview conectado/auditado em leitura, sem execução ou gravação. O campo genérico `diagnostics.audit` continua `not_observed`; não confundir esse diagnóstico com o probe específico `runtime.database`.
+- `GET /api/health`: D1 de preview conectado/auditado em leitura, sem execução ou gravação. O campo genérico de auditoria `not_observed` (`diagnostics.audit`) continua assim; não confundir esse diagnóstico com o probe específico `runtime.database`.
 - `GET /api/goals`: protocolo `WLF-GOALS/1`, oito metas com fontes e pendências explicitadas.
 - `GET /api/learning`: seis de seis evals aprovadas, zero chamadas de modelo, zero ferramentas, zero requisições externas e gasto pago zero; fila por PR e persistência D1 desconectada.
 - `GET /api/routines`: kill switch ON/ausente, execução não iniciada e nenhum efeito externo.
