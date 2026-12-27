@@ -12,6 +12,8 @@ test('build-time config adds exactly the existing preview D1 binding without cha
   assert.match(generated, /binding = "DB"/);
   assert.match(generated, /\[ai\][\s\S]*binding = "AI"/);
   assert.match(generated, /WLF_AI_OS_MODEL_PROVIDER_ENABLED = "false"/);
+  assert.match(generated, /WLF_AI_OS_MODEL_ROUTER_ENABLED = "false"/);
+  assert.match(generated, /WLF_AI_OS_WORKERS_AI_PROVIDER_AUTHORIZED = "false"/);
   assert.match(generated, /WLF_AI_OS_MODEL_KILL_SWITCH = "ON"/);
   assert.match(generated, /database_name = "wlf-ai-os-preview"/);
   assert.match(generated, new RegExp('database_id = "' + id + '"'));
