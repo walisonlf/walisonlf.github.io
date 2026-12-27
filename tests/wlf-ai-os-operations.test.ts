@@ -81,7 +81,12 @@ test('authenticated executive operations API returns goals, seeded workplan, Rad
   assert.equal(body.guardrails.externalActionsEnabled, false);
   assert.equal(body.learning.evaluation.total, 6);
   assert.equal(body.learning.evaluation.passed, true);
-  assert.equal(body.radar.protocol, 'WLF-RADAR-SNAPSHOT/1');
+  assert.equal(body.radarSnapshot.protocol, 'WLF-RADAR-SNAPSHOT/1');
+  assert.equal(body.radarSnapshot.source, 'src/data/radar-status.json');
+  assert.equal(body.radarSnapshot.successfulSources, body.radarSnapshot.activeSources);
+  assert.equal(body.radarAgent.activated, false);
+  assert.equal(body.radarAgent.executionHistoryPersisted, false);
+  assert.equal('radar' in body, false);
 });
 
 test('executive operations API remains private and rejects an unauthenticated request', async () => {

@@ -420,7 +420,7 @@ export default {
 
     if (url.pathname === '/api/operations' && (request.method === 'GET' || request.method === 'HEAD')) {
       const workplan = inspectOperationalWorkplan();
-      const radar = inspectRadarSnapshot();
+      const radarSnapshot = inspectRadarSnapshot();
       const goalsSnapshot = env?.DB ? await inspectGovernanceSnapshot(env.DB) : inspectWlfGoals();
       const learningProposals = env?.DB ? await listLearningProposals(env.DB) : [];
       const prioritizedNextActions = [
@@ -507,7 +507,8 @@ export default {
           executionObserved: routineLedger.valid && routineLedger.totalRecords > 0,
           externalEffects: false,
         },
-        radar,
+        radarSnapshot,
+        radarAgent: { activated: false, executionObserved: false, executionHistoryPersisted: false, externalEffects: false },
         learning: {
           ...inspectLearningGovernance(),
           proposalQueue: 'd1_owner_review',
@@ -537,12 +538,17 @@ export default {
 
     if (url.pathname === '/api/health') {
       const previewD1 = await inspectPreviewD1(env?.DB);
+      const radarSnapshot = inspectRadarSnapshot();
+      const radarSnapshotAvailable = radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
+        && radarSnapshot.sources.length === radarSnapshot.activeSources
+        && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => source.ok).length
+        && radarSnapshot.successfulSources > 0;
       return jsonResponse({
         status: 'shell_ready',
         integrations: {
           queue: 'not_connected',
           database: env?.DB ? 'binding_present' : 'not_provisioned',
-          radar: 'read_only_not_connected',
+          radar: radarSnapshotAvailable ? 'read_only_snapshot_available' : 'read_only_not_connected',
           model: 'not_enabled',
         },
         agents: {
@@ -558,13 +564,15 @@ export default {
           integrations: {
             queue: 'not_connected',
             database: env?.DB ? 'binding_present_not_verified' : 'not_provisioned',
-            radar: 'read_only_not_connected',
+            radar: radarSnapshotAvailable ? 'read_only_snapshot_available' : 'read_only_not_connected',
             model: 'not_enabled',
           },
+          radarSnapshot,
         }),
         runtime: {
           release: { id: ADMIN_WORKER_RELEASE, environment: 'preview_expected', scope: 'admin_worker_source' },
-          radarSnapshot: inspectRadarSnapshot(),
+          radarSnapshot,
+          radarAgent: { activated: false, executionObserved: false, executionHistoryPersisted: false, externalEffects: false },
           database: previewD1,
           internalRoutines: inspectRoutineExecutionConfig(env),
           approvalBoundary: {

@@ -211,3 +211,18 @@ A rotina horária e o botão manual podem criar propostas deduplicadas somente a
 
 
 A migration `0021_wlf_ai_os_goal_evidence_source_enum.sql` reforça a privacidade: a fonte da medição é selecionada em uma lista fechada por tipo de meta (controle financeiro agregado, contratos assinados sem identificação, CRM agregado, agenda de entregas ou apontamento agregado). A API não aceita texto livre para evidência e o próprio D1 rejeita qualquer código fora da enumeração permitida para aquela meta.
+
+
+## Radar Tributário: coletor real, fixture sintética e agente
+
+O painel administrativo, o diagnóstico de saúde e o resumo executivo usam o mesmo objeto `radarSnapshot` de `GET /api/operations`, produzido por `inspectRadarSnapshot()` a partir de `src/data/radar-status.json`. O endpoint de saúde expõe o mesmo snapshot versionado em `runtime.radarSnapshot` e um resumo validado em `diagnostics.radarCollector`.
+
+A leitura identifica a última coleta integral versionada, as fontes declaradas OK, os itens únicos no índice e a próxima janela prevista. É um snapshot da coleta registrada, não uma sondagem ao vivo das fontes. O agendamento futuro não prova que uma coleta posterior já ocorreu.
+
+Três estados não devem ser confundidos:
+
+1. **Coletor real somente leitura:** snapshot versionado do coletor e estado das fontes.
+2. **Demonstração sintética R0:** fixture isolada, com dados fictícios, sem coleta, sem persistência e sem efeitos.
+3. **Agente Radar:** permanece não ativado, sem execução observada, sem persistência de execução no Worker e sem efeitos externos.
+
+A disponibilidade do snapshot não ativa o agente, não cria tarefas e não concede permissões de publicação ou execução. A Cloudflare Queue/consumer permanece desativada.

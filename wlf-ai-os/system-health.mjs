@@ -22,6 +22,11 @@ function unavailableResult() {
     radar: Object.freeze({ state: 'unknown', source: 'unavailable' }),
     model: Object.freeze({ state: 'unknown', source: 'unavailable' }),
   });
+  const radarCollector = Object.freeze({
+    state: 'not_verified', source: 'unavailable', freshness: 'unavailable',
+    successfulSources: null, activeSources: null, uniqueItemsInIndex: null,
+    lastCompleteCollectionAt: null, nextScheduledCollectionAt: null, readOnly: true,
+  });
   const worker = Object.freeze({
     state: 'not_observed',
     source: 'unavailable',
@@ -44,13 +49,14 @@ function unavailableResult() {
   return Object.freeze({
     version: 'WLF-HEALTH/1.0',
     status: 'unavailable',
-    scope: 'authenticated_request_and_declared_configuration',
+    scope: 'authenticated_request_versioned_snapshot_and_declared_configuration',
     readOnly: true,
     executionState: 'not_observed',
     executionStarted: false,
     remoteDatabaseUsed: false,
     worker,
     integrations,
+    radarCollector,
     audit,
     agentGovernance,
     externalActions,
@@ -76,7 +82,8 @@ function unavailableResult() {
  *   workerRequestObserved?: boolean,
  *   integrations?: Record<string, unknown>,
  *   externalActionsEnabled?: boolean,
- *   agentGovernance?: Record<string, unknown>
+ *   agentGovernance?: Record<string, unknown>,
+ *   radarSnapshot?: Record<string, unknown>
  * }} [options]
  */
 export function inspectSystemHealth(options = {}) {
@@ -94,6 +101,19 @@ export function inspectSystemHealth(options = {}) {
   const governance = Object.prototype.hasOwnProperty.call(options, 'agentGovernance')
     ? options.agentGovernance
     : inspectAgentGovernance();
+  const radarSnapshot = Object.prototype.hasOwnProperty.call(options, 'radarSnapshot')
+    ? options.radarSnapshot
+    : null;
+  const radarSnapshotValid = isRecord(radarSnapshot)
+    && radarSnapshot.protocol === 'WLF-RADAR-SNAPSHOT/1'
+    && radarSnapshot.source === 'src/data/radar-status.json'
+    && radarSnapshot.freshness === 'last_committed_collection_not_live_probe'
+    && Array.isArray(radarSnapshot.sources)
+    && Number.isSafeInteger(radarSnapshot.activeSources)
+    && Number.isSafeInteger(radarSnapshot.successfulSources)
+    && radarSnapshot.activeSources === radarSnapshot.sources.length
+    && radarSnapshot.successfulSources === radarSnapshot.sources.filter((source) => isRecord(source) && source.ok === true).length
+    && radarSnapshot.successfulSources <= radarSnapshot.activeSources;
 
   if (typeof workerRequestObserved !== 'boolean'
     || !isRecord(integrationsInput)
@@ -120,12 +140,15 @@ export function inspectSystemHealth(options = {}) {
     const suppliedState = integrationsInput[key] ?? declaredState;
     const known = key === 'database'
       ? [declaredState, 'binding_present_not_verified'].includes(suppliedState)
-      : suppliedState === declaredState;
+      : key === 'radar'
+        ? [declaredState, 'read_only_snapshot_available'].includes(suppliedState) && (suppliedState !== 'read_only_snapshot_available' || radarSnapshotValid)
+        : suppliedState === declaredState;
     integrationDiagnostics[key] = Object.freeze({
       state: known ? suppliedState : 'unknown',
       source: !known ? 'unrecognized_declaration'
-        : suppliedState === 'binding_present_not_verified' ? 'runtime_binding_presence'
-          : 'declared_configuration',
+        : key === 'radar' && suppliedState === 'read_only_snapshot_available' ? 'versioned_radar_snapshot'
+          : suppliedState === 'binding_present_not_verified' ? 'runtime_binding_presence'
+            : 'declared_configuration',
     });
     if (!known) errors.push('unknown_integration_state:' + key);
   }
@@ -140,6 +163,17 @@ export function inspectSystemHealth(options = {}) {
     scope: 'current_authenticated_request',
   });
   const integrations = Object.freeze(integrationDiagnostics);
+  const radarCollector = Object.freeze({
+    state: radarSnapshotValid ? 'read_only_snapshot_available' : 'not_verified',
+    source: radarSnapshotValid ? radarSnapshot.source : 'unavailable',
+    freshness: radarSnapshotValid ? radarSnapshot.freshness : 'unavailable',
+    successfulSources: radarSnapshotValid ? radarSnapshot.successfulSources : null,
+    activeSources: radarSnapshotValid ? radarSnapshot.activeSources : null,
+    uniqueItemsInIndex: radarSnapshotValid && Number.isSafeInteger(radarSnapshot.uniqueItemsInIndex) ? radarSnapshot.uniqueItemsInIndex : null,
+    lastCompleteCollectionAt: radarSnapshotValid ? radarSnapshot.lastCompleteCollectionAt : null,
+    nextScheduledCollectionAt: radarSnapshotValid ? radarSnapshot.nextScheduledCollectionAt : null,
+    readOnly: true,
+  });
   const audit = Object.freeze({
     state: 'not_observed',
     source: 'local_d1_smoke_only',
@@ -173,7 +207,7 @@ export function inspectSystemHealth(options = {}) {
     freezeCheck('worker', worker.state, worker.source, worker.scope),
     freezeCheck('queue', integrations.queue.state, integrations.queue.source, 'declared_configuration'),
     freezeCheck('database', integrations.database.state, integrations.database.source, 'declared_configuration'),
-    freezeCheck('radar', integrations.radar.state, integrations.radar.source, 'declared_configuration'),
+    freezeCheck('radar', integrations.radar.state, integrations.radar.source, integrations.radar.source === 'versioned_radar_snapshot' ? 'versioned_snapshot' : 'declared_configuration'),
     freezeCheck('model', integrations.model.state, integrations.model.source, 'declared_configuration'),
     freezeCheck('audit', audit.state, audit.source, audit.scope),
     freezeCheck('agent_governance', agentGovernance.status, 'static_contract', 'catalog_only'),
@@ -190,6 +224,7 @@ export function inspectSystemHealth(options = {}) {
     remoteDatabaseUsed: false,
     worker,
     integrations,
+    radarCollector,
     audit,
     agentGovernance,
     externalActions,
