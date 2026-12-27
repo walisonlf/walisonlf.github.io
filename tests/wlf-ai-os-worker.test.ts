@@ -110,6 +110,7 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.runtime.radarAgent.activated, false);
   assert.equal(body.runtime.radarAgent.internalCycleAuthorized, true);
   assert.equal(body.runtime.radarAgent.cycleObserved, false);
+  assert.equal(body.runtime.radarAgent.cycleStatus, 'not_observed');
   assert.equal(body.runtime.radarAgent.taskExecutorEnabled, false);
   assert.equal(body.runtime.radarAgent.executionHistoryPersisted, false);
   assert.equal(body.agents.cycleLedger.valid, false);
