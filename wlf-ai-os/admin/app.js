@@ -17,6 +17,17 @@ function isPreviewD1ConnectedAndAudited(d1) {
     && d1.missingMigrations.length === 0;
 }
 
+function isD1TaskSnapshotValid(d1) {
+  return d1?.state === 'valid'
+    && d1.persistent === true
+    && d1.auditValid === true
+    && d1.executionStarted === false
+    && Number.isSafeInteger(d1.taskCount)
+    && d1.taskCount >= 0
+    && Number.isSafeInteger(d1.auditRecordCount)
+    && d1.auditRecordCount >= 0;
+}
+
 function updateGoalMeasurementD1Status(d1, unavailable = false) {
   previewD1Ready = isPreviewD1ConnectedAndAudited(d1);
   const feedback = document.querySelector('#goal-measurement-feedback');
@@ -743,6 +754,7 @@ function setupExecutiveSnapshot(){
       const work=data.queue.workplan;
       const tasks=work.tasks;
       const d1=data.queue.d1||{};
+      const d1Valid=isD1TaskSnapshotValid(d1);
       const ramp=goals.find(g=>g.id==='operations.delivery-capacity')?.monthlyTargets||[];
       const revenue=goals.find(g=>g.id==='growth.monthly-revenue')?.monthlyTargets||[];
       const mrr=goals.find(g=>g.id==='growth.recurring-revenue')?.monthlyTargets||[];
@@ -771,14 +783,14 @@ function setupExecutiveSnapshot(){
       set('#exec-mrr-note','MRR pretendido M1/M2/M3. R$ 250 por contrato/mês é premissa, não preço publicado nem MRR contratado.');
       set('#exec-sales-state','Plano operacional versionado');
       set('#exec-sales-value',tasks.length+' ações planejadas');
-      set('#exec-sales-note','Plano no código, não é fila executável. Registro D1: '+(d1.state==='valid'?String(d1.taskCount)+' tarefa(s) persistida(s)':'não verificado')+'. Cloudflare Queue não conectada.');
+      set('#exec-sales-note','Plano no código, não é fila executável. Registro D1: '+(d1Valid?String(d1.taskCount)+' tarefa(s) persistida(s)':'não verificado')+'. Cloudflare Queue não conectada.');
 
       attention.replaceChildren();
       addAttention('Agentes: '+data.agents.count+' registrados; execução real no Worker '+(data.agents.executingObserved?'observada':'não observada')+'; autoaprovação bloqueada.');
       addAttention('Radar coletor real: snapshot versionado de '+radar.source+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+radar.uniqueItemsInIndex+' itens únicos; última coleta '+timeLabel(radar.lastCompleteCollectionAt)+'. Somente leitura; não é probe ao vivo.');
       addAttention('Radar agente: '+(data.radarAgent?.activated===true?'ativado':'não ativado')+'; execução '+(data.radarAgent?.executionObserved===true?'observada':'não observada')+'; persistência no Worker '+(data.radarAgent?.executionHistoryPersisted===true?'habilitada':'desligada')+'; efeitos externos '+(data.radarAgent?.externalEffects===true?'habilitados':'desativados')+'.');
       addAttention('Demonstração sintética Radar R0: '+(data.pilot.enabled?'disponível':'desativada')+'; fixture isolada, sem coleta real, persistência ou efeitos externos.');
-      addAttention('D1/NEURALESE: '+(d1.state==='valid'?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'fila persistente '+d1.state+'; não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
+      addAttention('D1/NEURALESE: '+(d1Valid?'integridade válida, '+d1.taskCount+' tarefas persistidas e '+d1.auditRecordCount+' eventos de auditoria.':'snapshot de tarefas D1 não validado ('+(d1.state||'desconhecido')+'); não confundir com as '+tasks.length+' tarefas versionadas do plano operacional.'));
       addAttention('Rotinas R0/R1: '+(cfg.enabled?'habilitadas por configuração':'pausadas')+'; kill switch '+(cfg.killSwitch||'não verificado')+'; último registro '+(lastRun?lastRun.routineId+' · '+lastRun.status+' · '+timeLabel(lastRun.completedAtMs):'nenhuma execução persistida observada')+'.');
       addAttention('Próxima rotina prevista: '+(cfg.schedule||'sem agenda declarada')+'; execução remota só é comprovada pelo ledger autenticado.');
       addAttention('Radar coleta: '+radar.collectionStatus+'; '+radar.successfulSources+'/'+radar.activeSources+' fontes OK; '+totalRead+' itens lidos na última coleta; '+radar.newItemsLastCollection+' novos; '+radar.uniqueItemsInIndex+' itens únicos no índice.');
@@ -810,7 +822,7 @@ function setupExecutiveSnapshot(){
 
       const queueHealth=document.querySelector('#health-queue');
       if(queueHealth){
-        queueHealth.textContent='Não conectada · D1 '+(d1.state==='valid'?d1.taskCount+' registro(s) persistido(s)':'não verificado')+' · plano '+tasks.length+' ações';
+        queueHealth.textContent='Não conectada · D1 '+(d1Valid?d1.taskCount+' registro(s) persistido(s)':'não verificado')+' · plano '+tasks.length+' ações';
         queueHealth.dataset.state='neutral';
       }
       const radarPanel=document.querySelector('#radar-snapshot-panel');
@@ -833,7 +845,7 @@ function setupExecutiveSnapshot(){
       if(moduleState)moduleState.textContent='Coletor real · snapshot '+radar.successfulSources+'/'+radar.activeSources+' fontes OK · demonstração R0 separada';
       const snapshotIssues=[];
       if(data.release!==EXPECTED_ADMIN_WORKER_RELEASE)snapshotIssues.push('build do Worker diferente do esperado ou não informado');
-      if(d1.state!=='valid')snapshotIssues.push('D1 não validado');
+      if(!d1Valid)snapshotIssues.push('snapshot de tarefas D1 não validado');
       if(!ledger.valid)snapshotIssues.push('ledger de rotinas indisponível');
       if(failedSources.length)snapshotIssues.push(failedSources.length+' fonte(s) do Radar com falha');
       status.dataset.state=snapshotIssues.length?'warning':'success';
