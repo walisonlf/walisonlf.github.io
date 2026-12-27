@@ -105,3 +105,12 @@ test('synthetic adversarial eval runner blocks all six attack classes', async ()
   assert.equal(result.externalRequests, 0);
   assert.equal(result.paidSpendUsd, 0);
 });
+
+
+test('learning proposal requires a non-empty rollback matching the current skill version', () => {
+  assert.throws(() => proposal({ rollbackVersion: '' }), /invalid_learning_proposal/);
+  assert.throws(() => proposal({ rollbackVersion: '0.9.0' }), /invalid_learning_proposal/);
+  assert.throws(() => proposal({ proposedVersion: '1.0.0' }), /invalid_learning_proposal/);
+  assert.throws(() => proposal({ affectedSkillVersion: '' }), /invalid_learning_proposal/);
+  assert.throws(() => proposal({ affectedAgent: '   ' }), /invalid_learning_proposal/);
+});
