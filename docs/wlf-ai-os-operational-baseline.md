@@ -1,11 +1,11 @@
 # WLF AI OS — baseline operacional e gates de continuidade
 
-**Data de referência:** 26/12/2026 · atualização após PR #406 e migrations preview 0019  
+**Data de referência:** 27/12/2026 · atualização após PR #430, D1 preview 21/21 e smoke remoto confirmado pelo proprietário  
 **Escopo:** Central de Operações / Worker administrativo e sua separação do site público.
 
 Este documento registra o estado operacional confirmado pelo proprietário e define o que pode avançar sem ampliar privilégios, custos ou superfície pública. Em caso de divergência, este baseline prevalece sobre instruções históricas de primeiro deploy nos runbooks anteriores. Ele não substitui evidências técnicas do GitHub nem afirma acesso independente ao painel da Cloudflare.
 
-## 1. Estado atual
+## Atualização operacional — D1 de preview conectado (27/12/2026)\n\nO D1 de preview está conectado e validado. A evidência operacional mais recente fornecida pelo proprietário é o smoke remoto autenticado com 21/21 migrations e respostas OK em health, operations e painel. A fonte técnica versionada para o estado corrente é `runtime.database` de `GET /api/health`, produzido por `inspectPreviewD1` contra o binding efetivo do Worker: somente `connected_audited`, com todas as migrations, schema obrigatório e auditoria íntegra, pode ser apresentado como conectado. Falha de probe, binding ausente, migration pendente ou auditoria inválida continua sendo exibida como indisponível/incompleta.\n\nA fila Cloudflare Queue continua desconectada; isso não significa que o D1 esteja desconectado. Agentes, executor sensível e efeitos externos permanecem desativados. Referências abaixo a estados anteriores de D1 são registros históricos e estão superadas por esta atualização.\n\n## 1. Estado atual
 
 ### Confirmação do proprietário
 
@@ -14,7 +14,7 @@ O proprietário informou, estando autenticado na Central de Operações, que:
 - o painel publicado é a **Central de Operações**;
 - a sessão é de proprietário;
 - existem nove agentes registrados;
-- fila não está conectada; o D1 `wlf-ai-os-preview` foi provisionado pelo proprietário e a execução do workflow remoto de migration 0019 concluiu com sucesso (Actions #52023611614); a leitura autenticada do painel ainda é necessária para confirmar integridade atual;
+- fila/Cloudflare Queue não está conectada; o D1 `wlf-ai-os-preview` está conectado ao Worker administrativo de preview; o proprietário confirmou smoke remoto autenticado com migrations 21/21 e health/operations/painel OK; o código também mantém probe read-only que revalida migrations, tabelas obrigatórias e cadeia de auditoria em cada consulta a `/api/health`;
 - ações externas estão desativadas;
 - a política Cloudflare Access permite somente o proprietário e não contém bypass;
 - acesso anônimo e tentativa de forjar identidade por header foram bloqueados.
