@@ -58,10 +58,9 @@ test('authenticated executive operations API returns goals, seeded workplan, Rad
   assert.equal(response.status, 200);
   assert.equal(body.protocol, 'WLF-EXECUTIVE-OPERATIONS/1');
   assert.equal(body.goals.total, 8);
-  assert.deepEqual(
-    body.goals.goals.find((goal) => goal.id === 'operations.delivery-capacity').monthlyTargets.map((item) => item.newClientsMax),
-    [1, 2, 2],
-  );
+  const capacityGoal = body.goals.goals.find((goal: { id: string; monthlyTargets?: Array<{ newClientsMax?: number }> }) => goal.id === 'operations.delivery-capacity');
+  assert.ok(capacityGoal);
+  assert.deepEqual(capacityGoal.monthlyTargets?.map((item: { newClientsMax?: number }) => item.newClientsMax), [1, 2, 2]);
   assert.equal(body.queue.workplan.taskCount, 7);
   assert.equal(body.queue.workplan.persistentInD1, false);
   assert.equal(body.queue.d1.state, 'not_connected');
