@@ -3,10 +3,10 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createModelRouter, MODEL_PROVIDER_PROTOCOL } from '../wlf-ai-os/model-router.mjs';
 
-function fixture(providerId, modelId, { quality = 90, reliability = 95, complete, ...overrides } = {}) {
+function fixture(providerId: string, modelId: string, { quality = 90, reliability = 95, complete, ...overrides }: { quality?: number; reliability?: number; complete?: (request: any) => any; [key: string]: any } = {}) {
   return {
     providerId, modelId,
-    adapter: { providerId, modelId, async complete(request) {
+    adapter: { providerId, modelId, async complete(request: any) {
       if (complete) return complete(request);
       return { content: 'Resposta sintética exclusiva deste teste local.', finishReason: 'stop' };
     } },
@@ -22,7 +22,7 @@ const request = () => ({
   messages: [{ role: 'user', content: 'Explique o conceito de crédito tributário em termos gerais.' }],
   parameters: { maxOutputTokens: 128, temperature: 0.2, responseFormat: 'text' },
 });
-const policy = (overrides = {}) => ({
+const policy = (overrides: Record<string, any> = {}) => ({
   enabled: true, maxCostMicros: 0, maxDailyTokens: 5000, dailyTokensUsed: 0,
   authorizedProviderIds: ['provider-a', 'provider-b'], minQualityScore: 70,
   minReliabilityScore: 90, maxInputTokens: 8192, maxOutputTokens: 1024, ...overrides,
