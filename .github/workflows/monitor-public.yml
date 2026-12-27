@@ -40,7 +40,8 @@ jobs:
         with:
           node-version: 24
 
-      - name: Aguardar build do Worker e publicação do site correspondentes ao commit
+      - name: Aguardar build do Worker administrativo e deploy do Pages
+        id: deploy_gate
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
@@ -51,21 +52,20 @@ jobs:
             checks="$(gh api "/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}/check-runs")"
             worker_state="$(jq -r '(.check_runs | map(select(.name == "Workers Builds: wlf-ai-os-admin-preview"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
             pages_state="$(jq -r '(.check_runs | map(select(.name == "Publicar no Pages"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
-            pages_smoke_state="$(jq -r '(.check_runs | map(select(.name == "Smoke público pós-publicação"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
-            if [[ "$worker_state" == "completed:success" && "$pages_state" == "completed:success" && "$pages_smoke_state" == "completed:success" ]]; then
-              echo "Workers Builds, deploy e smoke do GitHub Pages aprovados para ${TARGET_SHA}."
+            if [[ "$worker_state" == "completed:success" && "$pages_state" == "completed:success" ]]; then
+              echo "Build do Worker administrativo e deploy do GitHub Pages aprovados para ${TARGET_SHA}."
               exit 0
             fi
-            for state in "$worker_state" "$pages_state" "$pages_smoke_state"; do
+            for state in "$worker_state" "$pages_state"; do
               if [[ "$state" == completed:* && "$state" != "completed:success" ]]; then
-                echo "Uma publicação/validação obrigatória terminou sem sucesso: ${state}."
+                echo "Uma publicação obrigatória terminou sem sucesso: ${state}."
                 exit 1
               fi
             done
-            echo "Aguardando Worker (${worker_state}), deploy Pages (${pages_state}) e smoke Pages (${pages_smoke_state}), tentativa ${attempt}/40."
+            echo "Aguardando Worker administrativo (${worker_state}) e deploy Pages (${pages_state}), tentativa ${attempt}/40."
             sleep 15
           done
-          echo "Timeout aguardando Worker, deploy e smoke do GitHub Pages para o commit ${TARGET_SHA}."
+          echo "Timeout aguardando Worker administrativo e deploy do GitHub Pages para o commit ${TARGET_SHA}."
           exit 1
 
       - name: Testar site e Assistente Fiscal em produção
@@ -78,6 +78,7 @@ jobs:
 
       - name: Validar bloqueio Cloudflare Access no endpoint real de memória
         id: access
+        if: always() && steps.deploy_gate.outcome == 'success'
         continue-on-error: true
         env:
           WLF_PREVIEW_URL: https://wlf-ai-os-admin-preview.walisonl-ferreira.workers.dev
@@ -85,12 +86,62 @@ jobs:
 
       - name: Validar D1 remoto e hashes reais do ledger sem escrita
         id: d1
-        if: always()
+        if: always() && steps.deploy_gate.outcome == 'success'
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: node scripts/wlf-ai-os/preview-d1-readonly-smoke.mjs
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/wlf-ai-os/preview-d1-readonly-smoke.mjs 2>&1 | tee "$RUNNER_TEMP/wlf-d1-readonly-smoke.log"
+          smoke_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$smoke_status" -eq 0 ]]; then
+            echo "status=passed" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if grep -Eq 'remote_d1_database_lookup_(failed|http_[0-9]+)|existing_cloudflare_d1_credentials_unavailable' "$RUNNER_TEMP/wlf-d1-readonly-smoke.log"; then
+            reason="$(grep -Eo 'remote_d1_database_lookup_(failed|http_[0-9]+(_codes_[0-9_]+)?)|existing_cloudflare_d1_credentials_unavailable' "$RUNNER_TEMP/wlf-d1-readonly-smoke.log" | tail -1 || true)"
+            echo "status=blocked_external_d1_access" >> "$GITHUB_OUTPUT"
+            echo "reason=$reason" >> "$GITHUB_OUTPUT"
+            exit "$smoke_status"
+          fi
+          echo "status=integrity_or_configuration_failure" >> "$GITHUB_OUTPUT"
+          exit "$smoke_status"
+
+      - name: Verificar gate do smoke público pós-publicação
+        id: public_gate
+        if: always() && steps.deploy_gate.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 40); do
+            checks="$(gh api "/repos/${GITHUB_REPOSITORY}/commits/${TARGET_SHA}/check-runs")"
+            state="$(jq -r '(.check_runs | map(select(.name == "Smoke público pós-publicação"))) as $items | if ($items | length) == 0 then "missing" else ($items[-1].status + ":" + ($items[-1].conclusion // "pending")) end' <<< "$checks")"
+            if [[ "$state" == "completed:success" ]]; then
+              echo "status=passed" >> "$GITHUB_OUTPUT"
+              echo "Smoke público pós-publicação aprovado para ${TARGET_SHA}."
+              exit 0
+            fi
+            if [[ "$state" == completed:* ]]; then
+              echo "status=failed" >> "$GITHUB_OUTPUT"
+              echo "reason=$state" >> "$GITHUB_OUTPUT"
+              echo "Smoke público pós-publicação terminou sem sucesso: ${state}."
+              exit 1
+            fi
+            echo "Aguardando smoke público pós-publicação (${state}), tentativa ${attempt}/40."
+            sleep 15
+          done
+          echo "status=unavailable" >> "$GITHUB_OUTPUT"
+          echo "reason=timeout" >> "$GITHUB_OUTPUT"
+          echo "Timeout aguardando smoke público pós-publicação para ${TARGET_SHA}."
+          exit 1
 
       - name: Exigir evidência dos dois smokes administrativos
         if: always()
@@ -101,16 +152,33 @@ jobs:
             echo "Falha ou ausência de evidência do bloqueio Cloudflare Access em /api/agent-memory."
             exit 1
           fi
-          if [[ "${{ steps.d1.outcome }}" != "success" ]]; then
-            echo "Falha ou ausência de evidência do D1 remoto e da integridade do ledger."
+          case "${{ steps.d1.outputs.status }}" in
+            passed)
+              echo "Smoke anônimo do Access e smoke somente leitura do D1 aprovados."
+              echo "### WLF AI OS: D1 remoto verificado" >> "$GITHUB_STEP_SUMMARY"
+              echo "Migrações, tabelas e hashes recentes do ledger foram verificados em modo somente leitura." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            blocked_external_d1_access)
+              echo "::warning::A credencial Cloudflare existente não tem acesso de leitura à API D1: ${{ steps.d1.outputs.reason }}."
+              echo "### WLF AI OS: bloqueio externo na leitura D1" >> "$GITHUB_STEP_SUMMARY"
+              echo "O Access anônimo foi bloqueado. A API D1 não permitiu a listagem com a credencial já existente (${{ steps.d1.outputs.reason }}). Nenhuma escrita foi feita; a integridade do ledger remoto permanece não verificada." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              echo "Falha de integridade/configuração no smoke D1; monitor não pode aprovar."
+              exit 1
+              ;;
+          esac
+          if [[ "${{ steps.public_gate.outputs.status }}" != "passed" ]]; then
+            echo "::error::O gate do smoke público pós-publicação não foi aprovado: ${{ steps.public_gate.outputs.reason }}."
+            echo "### WLF AI OS: gate público não aprovado" >> "$GITHUB_STEP_SUMMARY"
+            echo "As evidências administrativas foram coletadas, mas o monitor permanece bloqueado pelo smoke público pós-publicação." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
-          echo "Smoke anônimo do Access e smoke somente leitura do D1 aprovados."
 
       - name: Validar Radar Tributário publicado, fontes e timestamp recente
-        if: github.event_name != 'push' && github.event_name != 'workflow_run'
+        if: always() && steps.deploy_gate.outcome == 'success' && (github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site')
         run: node tests/radar-public-smoke.mjs
 
       - name: Validar consulta real da API CNAE do IBGE
-        if: github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site'
+        if: always() && steps.deploy_gate.outcome == 'success' && (github.event_name != 'workflow_run' || github.event.workflow_run.name == 'Publicar site')
         run: node tests/ibge-cnae-live-smoke.mjs
