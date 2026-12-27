@@ -5,7 +5,7 @@
 O D1 remoto `wlf-ai-os-preview` está conectado somente ao Worker administrativo de preview. O proprietário confirmou smoke remoto autenticado com 21/21 migrations e health/operations/painel OK. O probe atual do Worker revalida migrations, schema e auditoria em leitura. A Cloudflare Queue continua desconectada; a fila de tarefas usa persistência D1 e não depende de Queue nesta configuração. A afirmação histórica abaixo de que nenhum D1 remoto existia refere-se à fase anterior e está superada. Nenhuma execução de tarefa ou efeito externo é habilitado por essa conexão.
 
 
-**Estado:** fila, aprovação, adaptadores D1 e guardas de ciclo de vida são validados em D1 local real via Wrangler. A integração MCP foi mesclada pelo PR #340 e as guardas D1 pelo PR #341 (`b7e8859`); a CI #51867519533 passou, incluindo smokes D1 e `npm run verify`. Nenhum D1 remoto foi provisionado e nenhum Worker administrativo foi publicado.
+**Histórico de implementação:** fila, aprovação, adaptadores D1 e guardas de ciclo de vida foram inicialmente validados em D1 local. O estado corrente, atualizado em 27/12/2026, é descrito acima: D1 `wlf-ai-os-preview` conectado ao Worker administrativo de Preview e smoke 21/21 confirmado pelo proprietário.
 
 ## Fila de tarefas
 
@@ -46,7 +46,7 @@ O limite padrão é de 5.000 eventos, configurável até 10.000. A leitura busca
 
 `inspectD1AuditSnapshot` transforma as linhas SQL no contrato WLF-AUDIT e entrega o snapshot completo a `inspectAuditSnapshot`. A validação continua pura e separada do acesso ao banco. O smoke de runtime exercita essa leitura contra D1 local real e compara o estado antes/depois para provar ausência de mutação.
 
-**Limites:** a leitura está coberta pelo runtime D1 local e possui endpoints autenticados no Worker administrativo (`GET /api/tasks`, `GET /api/neuralese/tasks` e `wlf_neuralese_list_tasks` via MCP). Como o Worker ainda não tem binding D1 remoto, esses endpoints respondem indisponível no preview. Não há armazenamento remoto de payload nem execução de agentes. Um snapshot válido comprova apenas a consistência dos dados consultados naquele instante; não prova resistência a um administrador privilegiado nem integridade histórica fora da janela carregada.
+**Limites:** os endpoints autenticados de tarefas consultam o binding D1 do Preview quando disponível; o probe read-only confirma a conectividade e a cadeia atual. Não há armazenamento remoto de payload de cliente nem execução de agentes. Um snapshot válido comprova apenas a consistência dos dados consultados naquele instante; não prova resistência a administrador privilegiado nem integridade histórica fora da janela carregada.
 
 ## Limites e privacidade
 
@@ -54,7 +54,7 @@ O limite padrão é de 5.000 eventos, configurável até 10.000. A leitura busca
 - Adaptadores não expõem endpoints, não criam autenticação, não armazenam conteúdo de payload e não chamam executores.
 - Não guardar documentos fiscais, CPF/CNPJ, XML, SPED, senhas, tokens ou dados de clientes nessas tabelas.
 - D1 não deve ser tratado como residência de dados no Brasil; o piloto deve permanecer restrito a metadados operacionais não sensíveis e sujeito à avaliação de privacidade/LGPD.
-- Sem provisionamento de banco, bindings, secrets, configuração Access, deploy ou publicação.
+- Sem novos provisionamentos, bindings adicionais, secrets, alterações de Access, deploy de produção ou publicação de efeitos externos; o D1 existente permanece exclusivo do Preview.
 
 
 ## Lease-to-Queue & WLF-AUDIT/1.1 — implementação em PR #345
