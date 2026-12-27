@@ -14,6 +14,7 @@ import { inspectWlfGoals } from './goals-registry.mjs';
 import { inspectLearningGovernance, runLearningEvals } from './learning-governance.mjs';
 import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
 import { inspectAgentCycleLedger, inspectAgentCycleConfig, inspectRadarAgentCycleState, runPreviewAgentCycles } from './agent-cycle-runtime.mjs';
+import { inspectAgentMemory } from './agent-memory.mjs';
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
 import { fetchRadarSnapshot } from './radar-snapshot.mjs';
 import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
@@ -58,13 +59,13 @@ function unavailableAgentCycleLedger(reason, databaseState) {
     totalRecords: 0, records: [], reason, databaseState: databaseState ?? null };
 }
 
-async function readVerifiedAgentCycleLedger(db, databaseSnapshot = null) {
+async function readVerifiedAgentCycleLedger(db, databaseSnapshot = null, { limit = 30 } = {}) {
   if (!db) return unavailableAgentCycleLedger('preview_d1_binding_missing', 'not_bound');
   const database = databaseSnapshot ?? await inspectPreviewD1(db);
   if (database.state !== 'connected_audited') {
     return unavailableAgentCycleLedger('preview_d1_integrity_not_verified', database.state);
   }
-  try { return await inspectAgentCycleLedger(db); }
+  try { return await inspectAgentCycleLedger(db, { limit }); }
   catch { return unavailableAgentCycleLedger('agent_cycle_ledger_read_failed', database.state); }
 }
 
@@ -367,6 +368,44 @@ export default {
         cycleConfiguration: inspectAgentCycleConfig(env),
         database, cycleLedger, runtimeExecution,
       });
+    }
+
+    if (url.pathname === '/api/agent-memory' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const allowedParams = new Set(['q', 'agent', 'limit']);
+      const hasInvalidParams = [...url.searchParams.keys()].some((key) => !allowedParams.has(key))
+        || ['q', 'agent', 'limit'].some((key) => url.searchParams.getAll(key).length > 1);
+      if (hasInvalidParams) {
+        return request.method === 'HEAD'
+          ? secureResponse(null, 400, 'application/json; charset=utf-8')
+          : jsonResponse({ error: 'invalid_agent_memory_query' }, 400);
+      }
+      const options = {
+        query: url.searchParams.get('q') ?? '',
+        agentId: url.searchParams.get('agent') ?? null,
+        limit: url.searchParams.has('limit') ? Number(url.searchParams.get('limit')) : 20,
+      };
+      const queryValidation = inspectAgentMemory(
+        { state: 'VALID', valid: true, totalRecords: 0, records: [] }, options,
+      );
+      if (!queryValidation.valid) {
+        return request.method === 'HEAD'
+          ? secureResponse(null, 400, 'application/json; charset=utf-8')
+          : jsonResponse({ protocol: 'WLF-AGENT-MEMORY/1', memory: queryValidation, executionStarted: false }, 400);
+      }
+      const database = await inspectPreviewD1(env?.DB);
+      const ledger = await readVerifiedAgentCycleLedger(env?.DB, database, { limit: 100 });
+      const memory = inspectAgentMemory(ledger, options);
+      const status = memory.valid ? 200 : 503;
+      const body = {
+        protocol: 'WLF-AGENT-MEMORY/1',
+        database: { state: database.state, readOnly: true, remoteWrites: false },
+        memory,
+        executionStarted: false,
+        externalEffects: false,
+      };
+      return request.method === 'HEAD'
+        ? secureResponse(null, status, 'application/json; charset=utf-8')
+        : jsonResponse(body, status);
     }
 
     if (url.pathname === '/api/agent-cycles' && (request.method === 'GET' || request.method === 'HEAD')) {

@@ -185,6 +185,34 @@ testCase('agents API exposes the deterministic registry without execution or app
   assert.equal(body.diagnostics.executionStarted, false);
 });
 
+testCase('agent memory API requires the owner, validates bounded filters and fails closed without verified D1', async () => {
+  const denied = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agent-memory'), ownerEnv(), {},
+  );
+  assert.equal(denied.status, 401);
+
+  const invalidFilter = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agent-memory?agent=owner'), ownerEnv(), ownerContext(),
+  );
+  assert.equal(invalidFilter.status, 400);
+
+  const duplicateFilter = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agent-memory?q=radar&q=fiscal'), ownerEnv(), ownerContext(),
+  );
+  assert.equal(duplicateFilter.status, 400);
+
+  const unavailable = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/agent-memory?q=radar'), ownerEnv(), ownerContext(),
+  );
+  const body = await unavailable.json();
+  assert.equal(unavailable.status, 503);
+  assert.equal(body.memory.state, 'UNAVAILABLE');
+  assert.equal(body.memory.readOnly, true);
+  assert.equal(body.memory.writePerformed, false);
+  assert.equal(body.executionStarted, false);
+  assert.equal(body.externalEffects, false);
+});
+
 testCase('admin worker restricts methods and missing routes', async () => {
   const unknown = await adminWorker.fetch(
     new Request('https://admin.example.test/api/unknown'), ownerEnv(), ownerContext(),
