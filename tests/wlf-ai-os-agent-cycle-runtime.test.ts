@@ -41,7 +41,7 @@ const snapshot = {
 };
 const context = {
   radarSnapshot: snapshot,
-  d1Integrity: { state: 'connected_audited', auditValid: true, migrationCount: 22, requiredMigrationCount: 22 },
+  d1Integrity: { state: 'connected_audited', auditValid: true, migrationCount: 23, requiredMigrationCount: 23 },
   goalSnapshot: { goals: [{ id: 'a', measured: true }, { id: 'b', measured: false }] },
 };
 
