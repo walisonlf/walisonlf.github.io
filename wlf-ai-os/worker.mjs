@@ -290,7 +290,6 @@ async function handleModelDiagnostic(request, url, env) {
     return jsonResponse({ error: 'model_inference_failed', state: 'not_observed', toolsInvoked: false, businessTaskExecuted: false }, 503);
   }
 }
-}
 
 function deriveOwnerGoalProgress(goal, measurement) {
   const target = goal.monthlyTargets?.find((item) => item.month === measurement.targetPeriod);
