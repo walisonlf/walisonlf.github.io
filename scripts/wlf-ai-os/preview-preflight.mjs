@@ -19,12 +19,13 @@ function hasOrdered(text, first, second) {
 }
 
 async function main() {
-  const [config, worker, auth, mcp, routines] = await Promise.all([
+  const [config, worker, auth, mcp, routines, governanceStorage] = await Promise.all([
     source('wrangler.wlf-ai-os.preview.toml'),
     source('wlf-ai-os/worker.mjs'),
     source('wlf-ai-os/auth.mjs'),
     source('wlf-ai-os/mcp-server.mjs'),
     source('wlf-ai-os/d1-internal-routines.mjs'),
+    source('wlf-ai-os/governance-storage.mjs'),
   ]);
 
   const toolNames = [...mcp.matchAll(/server\.registerTool\(\s*['"]([^'"]+)['"]/g)]
