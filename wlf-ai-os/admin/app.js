@@ -1090,7 +1090,7 @@ async function loadGoals() {
     }
     grid.replaceChildren(fragment);
     const measured = payload.goals.filter((goal) => goal.measured).length;
-    summary.textContent = payload.total + ' metas · ' + measured + ' medidas com fonte · ' + (payload.total - measured) + ' aguardando evidência do proprietário.';
+    summary.textContent = payload.total + ' metas · ' + measured + ' medidas com fonte · ' + (payload.total - measured) + ' aguardando evidência do proprietário.' + (payload.securityEvaluations ? ' · Segurança: ' + payload.securityEvaluations.passCount + '/' + payload.securityEvaluations.total + ' fixtures.' : '') + (payload.wlfLearnReadiness ? ' WLF-Learn: rótulos humanos ainda não medidos.' : '');
   } catch {
     grid.replaceChildren(Object.assign(document.createElement('p'), { className: 'task-empty', textContent: 'Metas indisponíveis. Nenhum valor foi presumido.' }));
     summary.textContent = 'Não foi possível verificar o registro de metas.';
