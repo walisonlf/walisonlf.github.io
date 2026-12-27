@@ -890,16 +890,16 @@ testCase('health and operations endpoints are private and reject requests withou
 
 testCase('goal measurement schema accepts only aggregate values and valid funnel order', () => {
   const valid = validateGoalMeasurement('growth.sales-funnel', '2026-12',
-    { leads: 40, qualified: 8, proposals: 4, wins: 1 }, 'Conferido no controle agregado do mês.');
+    { leads: 40, qualified: 8, proposals: 4, wins: 1 }, 'crm_aggregate');
   assert.equal(valid.goalId, 'growth.sales-funnel');
   assert.throws(() => validateGoalMeasurement('growth.sales-funnel', '2026-12',
-    { leads: 2, qualified: 4, proposals: 1, wins: 0 }, 'Contagem agregada conferida.'));
+    { leads: 2, qualified: 4, proposals: 1, wins: 0 }, 'crm_aggregate'));
   assert.throws(() => validateGoalMeasurement('growth.monthly-revenue', '2026-13',
-    { grossRevenueBrl: 100 }, 'Conferido no fechamento.'));
+    { grossRevenueBrl: 100 }, 'financial_control'));
   assert.throws(() => validateGoalMeasurement('growth.monthly-revenue', '2026-12',
-    { grossRevenueBrl: -1 }, 'Conferido no fechamento.'));
+    { grossRevenueBrl: -1 }, 'financial_control'));
   assert.throws(() => validateGoalMeasurement('unknown.goal', '2026-12',
-    { value: 1 }, 'Conferido no fechamento.'));
+    { value: 1 }, 'financial_control'));
 });
 
 testCase('new governance APIs remain private and require owner identity', async () => {
