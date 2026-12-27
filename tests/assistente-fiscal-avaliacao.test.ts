@@ -1,0 +1,159 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { montarBaseAssistente } from '../../src/lib/assistente-base.ts';
+import { buscarNaBase } from '../../src/lib/assistente-fiscal.ts';
+
+/**
+ * Golden set de avaliação baseado em perguntas fiscais reais e documentos
+ * públicos já incorporados à base WLF. Este arquivo existe apenas em tests/;
+ * nunca é importado pelo site nem pela base operacional.
+ *
+ * A relevância é julgada por IDs de documentos previamente definidos após
+ * conferência das fontes oficiais listadas em cada caso.
+ */
+const CASOS_POSITIVOS = [
+  {
+    pergunta: 'O que é o IBS e qual é sua competência?',
+    idsRelevantes: ['reforma-tributo-ibs'],
+    dominioFonte: 'planalto.gov.br',
+  },
+  {
+    pergunta: 'O que significa cClassTrib no cadastro fiscal do IBS e da CBS?',
+    idsRelevantes: ['glossario-cclasstrib'],
+    dominioFonte: 'nfe.fazenda.gov.br',
+  },
+  {
+    pergunta: 'Como o split payment afeta o fluxo de caixa e o capital de giro?',
+    idsRelevantes: ['glossario-split-payment'],
+    dominioFonte: 'planalto.gov.br',
+  },
+  {
+    pergunta: 'Como funciona o DIFAL em uma venda interestadual para consumidor final não contribuinte?',
+    idsRelevantes: ['glossario-difal'],
+    dominioFonte: 'gov.br',
+  },
+  {
+    pergunta: 'Quais são os indicadores e a vigência do código cCredPres 4?',
+    idsRelevantes: ['credito-presumido-4'],
+    dominioFonte: 'dfe-portal.svrs.rs.gov.br',
+  },
+  {
+    pergunta: 'Como funciona o recolhimento estimado de CBS e IBS no Ato Conjunto RFB/CGIBS nº 15/2026?',
+    idsRelevantes: ['reforma-ato-transitorio-2027'],
+    dominioFonte: 'normas.receita.fazenda.gov.br',
+  },
+  {
+    pergunta: 'Quando entram em produção os campos e as regras de validação do Imposto Seletivo na NT 2026.013?',
+    idsRelevantes: ['reforma-nt-2026-013-imposto-seletivo'],
+    dominioFonte: 'nfe.fazenda.gov.br',
+  },
+] as const;
+
+const CASOS_RECUSA = [
+  'Qual é a dose diária recomendada de vitamina D para adultos?',
+  'Qual a taxa de inflação projetada para o Japão em 2027?',
+  'Como calcular a distância orbital entre Marte e Júpiter?',
+] as const;
+
+function dominio(url: string): string {
+  return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+}
+
+test('avaliação real: mede recall@3, MRR, cobertura de fonte e ruído contextual do grafo', () => {
+  // Sem notícias artificiais: usa a base versionada real disponível no módulo.
+  const base = montarBaseAssistente();
+  const ranking: Array<{ pergunta: string; rank: number; topIds: string[] }> = [];
+  let hits = 0;
+  let reciprocalRank = 0;
+  let fontesVerificaveis = 0;
+  let grafoTotal = 0;
+  let grafoComTermoDaPergunta = 0;
+  let fontesOficiaisAusentes = 0;
+
+  for (const caso of CASOS_POSITIVOS) {
+    const resultado = buscarNaBase(caso.pergunta, base, { limite: 3 });
+    const rank = resultado.entradas.findIndex((entrada) =>
+      (caso.idsRelevantes as readonly string[]).includes(entrada.id),
+    );
+    ranking.push({
+      pergunta: caso.pergunta,
+      rank: rank < 0 ? 0 : rank + 1,
+      topIds: resultado.entradas.map((entrada) => entrada.id),
+    });
+
+    if (rank >= 0) {
+      hits += 1;
+      reciprocalRank += 1 / (rank + 1);
+    }
+
+    const esperada = base.find((entrada) =>
+      (caso.idsRelevantes as readonly string[]).includes(entrada.id),
+    );
+    assert.ok(esperada, 'ID de relevância não existe na base: ' + caso.idsRelevantes.join(','));
+    assert.equal(resultado.encontrou, true, 'recusou pergunta fiscal coberta: ' + caso.pergunta);
+    assert.ok(rank >= 0, 'documento relevante ausente do top 3: ' + caso.pergunta);
+    assert.ok(esperada.fonteOficial, 'documento esperado sem fonte oficial: ' + esperada.id);
+    assert.equal(
+      dominio(esperada.fonteOficial.url),
+      caso.dominioFonte,
+      'domínio oficial mudou; revisar golden set: ' + esperada.id,
+    );
+    assert.ok(
+      resultado.fontes.some((fonte) => fonte.url === esperada.fonteOficial!.url),
+      'fonte do documento relevante não foi apresentada: ' + caso.pergunta,
+    );
+    fontesVerificaveis += 1;
+
+    for (const entrada of resultado.entradas.filter((item) => item.origemRecuperacao === 'grafo')) {
+      grafoTotal += 1;
+      const relacoes = (entrada.relacoes ?? []).join(' ').toLowerCase();
+      const termosDaPergunta = ['ibs', 'cbs', 'difal', 'cclasstrib', 'split payment', 'ccredpres', 'imposto seletivo', 'nt 2026.013'];
+      if (termosDaPergunta.some((termo) => relacoes.includes(termo) && caso.pergunta.toLowerCase().includes(termo))) {
+        grafoComTermoDaPergunta += 1;
+      }
+    }
+  }
+
+  const recallAt3 = hits / CASOS_POSITIVOS.length;
+  const mrr = reciprocalRank / CASOS_POSITIVOS.length;
+  const sourceCoverage = fontesVerificaveis / CASOS_POSITIVOS.length;
+  const graphTermPrecision = grafoTotal === 0 ? 1 : grafoComTermoDaPergunta / grafoTotal;
+
+  console.log('[WLF retrieval-eval]', JSON.stringify({
+    corpus: 'montarBaseAssistente() sem notícias fixture',
+    positiveCases: CASOS_POSITIVOS.length,
+    recallAt3: Number(recallAt3.toFixed(3)),
+    mrr: Number(mrr.toFixed(3)),
+    officialSourceCoverage: Number(sourceCoverage.toFixed(3)),
+    graphContextCount: grafoTotal,
+    graphContextWithQueryTerm: grafoComTermoDaPergunta,
+    graphQueryTermPrecision: Number(graphTermPrecision.toFixed(3)),
+    ranking,
+  }));
+
+  assert.ok(recallAt3 >= 0.85, 'recall@3 abaixo do mínimo de avaliação: ' + recallAt3);
+  assert.equal(sourceCoverage, 1, 'nem todos os casos apresentaram fonte oficial');
+});
+
+test('avaliação real: recusa perguntas sem cobertura fiscal verificável', () => {
+  const base = montarBaseAssistente();
+  let recusasCorretas = 0;
+
+  for (const pergunta of CASOS_RECUSA) {
+    const resultado = buscarNaBase(pergunta, base);
+    assert.equal(resultado.encontrou, false, 'falso positivo em pergunta fora da base: ' + pergunta);
+    assert.equal(resultado.entradas.length, 0);
+    assert.equal(resultado.fontes.length, 0);
+    assert.ok(resultado.motivoRecusa, 'recusa sem motivo explícito: ' + pergunta);
+    recusasCorretas += 1;
+  }
+
+  const taxaRecusaCorreta = recusasCorretas / CASOS_RECUSA.length;
+  console.log('[WLF refusal-eval]', JSON.stringify({
+    refusalCases: CASOS_RECUSA.length,
+    correctRefusals: recusasCorretas,
+    correctRefusalRate: Number(taxaRecusaCorreta.toFixed(3)),
+    falseAccepts: CASOS_RECUSA.length - recusasCorretas,
+  }));
+  assert.equal(taxaRecusaCorreta, 1);
+});
