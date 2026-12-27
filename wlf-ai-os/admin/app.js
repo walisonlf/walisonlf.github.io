@@ -1082,7 +1082,7 @@ async function loadGoals() {
       const progress = document.createElement('p');
       progress.textContent = goal.progress ? ('Progresso ' + goal.progress.period + ': ' + (goal.progress.percent === null ? 'não aplicável' : goal.progress.percent + '%') + ' · realizado ' + goal.progress.actual + ' / alvo ' + goal.progress.target + (goal.progress.withinConcurrentCapacity === false ? ' · capacidade acima do limite' : '')) : 'Progresso: sem medição ou alvo comparável.';
       const evidence = document.createElement('p'); evidence.className = 'goal-evidence';
-      evidence.textContent = 'Fonte: ' + String(goal.measurementSource || goal.source) + ' · ' + String(goal.measurement?.evidence || goal.evidence);
+      evidence.textContent = 'Fonte: ' + String(goal.measurementSource || goal.source) + ' · ' + String(goal.measurement?.evidenceSource || goal.evidence);
       const next = document.createElement('p'); next.className = 'goal-next';
       next.textContent = 'Próxima ação: ' + (goal.measured ? 'Revisar o resultado e manter a evidência; não alterar alvos sem decisão.' : 'Registrar uma medição agregada verdadeira no formulário abaixo.');
       card.append(title, state, metric, current, target, progress, evidence, next);
@@ -1195,17 +1195,28 @@ function setupGoalMeasurement() {
   const fields = document.querySelector('#goal-measurement-fields');
   const period = document.querySelector('#goal-measurement-period');
   const targetPeriod = document.querySelector('#goal-measurement-target-period');
+  const evidenceSource = document.querySelector('#goal-measurement-evidence-source');
   const feedback = document.querySelector('#goal-measurement-feedback');
   const submit = document.querySelector('#goal-measurement-submit');
-  if (!form || !goalSelect || !fields || !period || !targetPeriod || !feedback || !submit) return;
+  if (!form || !goalSelect || !fields || !period || !targetPeriod || !evidenceSource || !feedback || !submit) return;
   const schemas = {
     'growth.monthly-revenue': [['grossRevenueBrl','Receita bruta pontual (R$)']],
     'growth.recurring-revenue': [['mrrBrl','MRR contratado (R$)']],
     'growth.sales-funnel': [['leads','Leads'],['qualified','Qualificados'],['proposals','Propostas'],['wins','Fechamentos']],
     'operations.delivery-capacity': [['activeClients','Clientes ativos'],['concurrentDeliveries','Entregas simultâneas'],['hoursCommitted','Horas comprometidas no mês']],
   };
+  const evidenceOptions = {
+    'growth.monthly-revenue': [['financial_control','Controle financeiro agregado'],['manual_aggregate','Contagem manual agregada']],
+    'growth.recurring-revenue': [['signed_contracts','Contratos assinados (sem identificação)'],['financial_control','Controle financeiro agregado']],
+    'growth.sales-funnel': [['crm_aggregate','CRM · contagem agregada'],['manual_aggregate','Contagem manual agregada']],
+    'operations.delivery-capacity': [['delivery_schedule','Agenda de entregas agregada'],['timesheet_aggregate','Apontamento de horas agregado'],['manual_aggregate','Contagem manual agregada']],
+  };
   const renderFields = () => {
     fields.replaceChildren();
+    evidenceSource.replaceChildren();
+    for (const [value,label] of evidenceOptions[goalSelect.value]) {
+      const option = document.createElement('option'); option.value = value; option.textContent = label; evidenceSource.append(option);
+    }
     for (const [name,label] of schemas[goalSelect.value]) {
       const wrapper = document.createElement('div'); wrapper.className = 'form-group';
       const caption = document.createElement('label'); caption.textContent = label; caption.htmlFor = 'measurement-' + name;
@@ -1226,7 +1237,7 @@ function setupGoalMeasurement() {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
         body: JSON.stringify({ goalId: goalSelect.value, periodKey: period.value, targetPeriod: Number(targetPeriod.value), metrics,
-          evidenceNote: document.querySelector('#goal-measurement-evidence').value }),
+          evidenceSource: evidenceSource.value }),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || result.reason || 'measurement_failed');

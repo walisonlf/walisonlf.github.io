@@ -156,5 +156,9 @@ test('migration 0020 is idempotent, append-only for evidence, and proposal-only'
   assert.match(sql, /applied_at IS NULL/);
   assert.match(sql, /wlf_ai_goal_measurements_no_update/);
   assert.match(sql, /wlf_ai_governance_audit_no_delete/);
+  const evidenceSql = await readFile(new URL('../migrations/0021_wlf_ai_os_goal_evidence_source_enum.sql', import.meta.url), 'utf8');
+  assert.match(evidenceSql, /CREATE TRIGGER IF NOT EXISTS wlf_ai_goal_measurements_evidence_source_guard/);
+  assert.match(evidenceSql, /financial_control/);
+  assert.match(evidenceSql, /crm_aggregate/);
   assert.doesNotMatch(sql, /CREATE TABLE IF NOT EXISTS .*feedback/i);
 });

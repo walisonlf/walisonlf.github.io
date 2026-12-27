@@ -336,7 +336,7 @@ export default {
       if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status);
       const body = parsed.value;
       if (!Number.isInteger(body.targetPeriod) || body.targetPeriod < 1 || body.targetPeriod > 3) return jsonResponse({ error: 'invalid_target_period' }, 400);
-      if (Object.keys(body).some((key) => !['goalId','periodKey','targetPeriod','metrics','evidenceNote'].includes(key))) {
+      if (Object.keys(body).some((key) => !['goalId','periodKey','targetPeriod','metrics','evidenceSource'].includes(key))) {
         return jsonResponse({ error: 'unexpected_measurement_fields' }, 400);
       }
       try {
