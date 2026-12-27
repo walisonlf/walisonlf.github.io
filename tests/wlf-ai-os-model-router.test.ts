@@ -88,6 +88,21 @@ test('no authorized provider yields an honest local-source fallback', async () =
   assert.match(result.fallback.message, /nenhuma inferência foi executada/i);
 });
 
+test('reserves cumulative daily token budget and stops before exceeding the cap', async () => {
+  const router = createModelRouter({
+    policy: policy({ maxDailyTokens: 200 }),
+    providers: [fixture('provider-a', 'model-a')],
+  });
+  const first = await router.route(request(), { requiredCapabilities: ['text-generation'] });
+  assert.equal(first.status, 'completed');
+  const used = router.getStatus().dailyTokensUsed;
+  assert.ok(used > 0 && used <= 200);
+  const second = await router.route(request(), { requiredCapabilities: ['text-generation'] });
+  assert.equal(second.status, 'fallback');
+  assert.equal(second.reason, 'daily_budget_exhausted');
+  assert.equal(router.getStatus().dailyTokensUsed, used);
+});
+
 test('metrics are aggregate-only and do not retain prompt, response, IDs or secrets', async () => {
   const router = createModelRouter({ policy: policy(), providers: [] });
   await router.route({ ...request(), messages: [{ role: 'user', content: 'WLF-PRIVATE-CUSTOMER-92831' }] });
