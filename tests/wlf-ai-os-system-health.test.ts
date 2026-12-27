@@ -78,8 +78,10 @@ test('system health: failed or incomplete D1 probes are not promoted to connecte
     integrations: { queue: 'not_connected', database: 'migrations_incomplete', radar: 'read_only_not_connected', model: 'not_enabled' },
     databaseSnapshot: { ...databaseSnapshot, state: 'migrations_incomplete', auditValid: false, migrationCount: 21, missingMigrations: ['0022_wlf_ai_os_agent_cycle_ledger.sql'] },
   });
+  assert.equal(health.status, 'degraded');
   assert.equal(health.integrations.database.state, 'migrations_incomplete');
   assert.equal(health.audit.state, 'not_verified');
+  assert.ok(health.errors.includes('preview_d1_probe_not_connected'));
   assert.equal(health.remoteDatabaseUsed, true);
   assert.equal(health.remoteWrites, false);
 });
