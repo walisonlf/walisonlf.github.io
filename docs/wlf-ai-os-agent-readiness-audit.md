@@ -1,5 +1,10 @@
 # WLF AI OS — auditoria de prontidão operacional dos nove agentes
 
+## Atualização de dependências — 27/12/2026
+
+Esta auditoria de prontidão dos agentes foi originalmente executada em 26/12/2026 e permanece válida quanto a catálogo, políticas e ausência de autorização de execução. Atualização operacional: o D1 de preview está conectado e validado (21/21 migrations; smoke remoto autenticado de health/operations/painel confirmado pelo proprietário). A dependência D1 não deve mais ser descrita como desconectada no estado corrente. Isso não altera a conclusão: nenhum agente está autorizado a executar; fila Cloudflare Queue, modelo e efeitos externos continuam desativados. A matriz abaixo é fotografia histórica da data indicada.
+
+
 **Data:** 26/12/2026  
 **Base auditada:** `main` em `fe4dee4c380d881bb92bac41f1e945180143c7fc`  
 **Método:** inspeção estática do registro, políticas, rotas, protocolo, Worker e configurações versionadas; leitura somente. Nenhum agente foi executado ou ativado.
