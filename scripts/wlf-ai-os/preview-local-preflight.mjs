@@ -14,6 +14,7 @@ const EXPECTED_MIGRATIONS = Object.freeze([
   '0013_wlf_ai_os_owner_authorization_receipts.sql','0014_wlf_ai_os_owner_authorization_revocations.sql',
   '0015_wlf_ai_os_registry_mutation_idempotency.sql','0016_wlf_ai_os_owner_principal_attestations.sql',
   '0017_wlf_ai_os_durable_executor_reservations.sql','0018_wlf_ai_os_executor_approval_events.sql',
+  '0019_wlf_ai_os_internal_routine_ledger.sql','0020_wlf_ai_os_owner_goals_learning.sql','0021_wlf_ai_os_goal_evidence_source_enum.sql',
 ]);
 const OFF_FLAGS = Object.freeze([
   'WLF_SYNTHETIC_DEMO_ENABLED','WLF_AI_OS_MCP_ENABLED','WLF_AI_OS_MCP_SUBMIT_ENABLED',
@@ -65,14 +66,14 @@ export function validatePreviewConfig(source, migrationFiles = EXPECTED_MIGRATIO
   add('no_queue_binding', !/^\s*\[\[queues\.(?:producers|consumers)\]\]/m.test(source), 'Nenhuma Cloudflare Queue criada ou vinculada.');
   add('no_other_remote_bindings', !/^\s*\[(?:\[(?:r2_buckets|kv_namespaces|services|durable_objects\.bindings)\])\]|^\s*\[ai\]/m.test(source),
     'Nenhum binding remoto adicional além do D1 preview.');
-  add('migrations_0001_0018', migrationFiles.length === EXPECTED_MIGRATIONS.length
+  add('migrations_0001_0021', migrationFiles.length === EXPECTED_MIGRATIONS.length
     && EXPECTED_MIGRATIONS.every((name, index) => migrationFiles[index] === name)
     && migrationSet.size === EXPECTED_MIGRATIONS.length,
-  'Conjunto local de migrations corresponde exatamente a 0001–0018, em ordem.');
+  'Conjunto local de migrations corresponde exatamente a 0001–0021, em ordem.');
 
   return Object.freeze({
-    protocol: 'WLF-PREVIEW-LOCAL-PREFLIGHT/2',
-    status: checks.every((item) => item.passed) ? 'ready_for_owner_remote_migration' : 'blocked',
+    protocol: 'WLF-PREVIEW-LOCAL-PREFLIGHT/3',
+    status: checks.every((item) => item.passed) ? 'local_preview_config_validated_remote_state_unverified' : 'blocked',
     checks: Object.freeze(checks),
     databaseIdDisplayed: false, remoteAccessAttempted: false, migrationApplied: false, deploymentStarted: false,
   });
@@ -83,7 +84,7 @@ async function main() {
   try { config = await readFile(resolve(ROOT, CONFIG), 'utf8'); }
   catch {
     process.stdout.write(JSON.stringify({
-      protocol: 'WLF-PREVIEW-LOCAL-PREFLIGHT/2', status: 'blocked', reason: 'local_config_missing',
+      protocol: 'WLF-PREVIEW-LOCAL-PREFLIGHT/3', status: 'blocked', reason: 'local_config_missing',
       next: 'Copie wrangler.wlf-ai-os.preview.local.toml.example para wrangler.wlf-ai-os.preview.local.toml e substitua o placeholder pelo Database ID do D1 preview.',
       databaseIdDisplayed: false, remoteAccessAttempted: false, migrationApplied: false, deploymentStarted: false,
     }, null, 2) + '\n');
@@ -101,7 +102,7 @@ async function main() {
     gitignore, template, gitIgnored: ignored.status === 0,
   });
   process.stdout.write(JSON.stringify(report, null, 2) + '\n');
-  if (report.status !== 'ready_for_owner_remote_migration') process.exitCode = 1;
+  if (report.status !== 'local_preview_config_validated_remote_state_unverified') process.exitCode = 1;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(() => { process.stderr.write('WLF preview local preflight failed; details withheld.\n'); process.exitCode = 1; });
