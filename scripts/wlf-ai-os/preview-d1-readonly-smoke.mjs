@@ -57,7 +57,7 @@ function runWranglerQuery(configPath, sql, env) {
   return parseWranglerRows(result.stdout);
 }
 
-async function resolveDatabaseId(accountId, token, fetchImpl) {
+export async function resolveDatabaseId(accountId, token, fetchImpl) {
   const response = await fetchImpl(
     'https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(accountId) + '/d1/database?per_page=100',
     { method: 'GET', headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } },
