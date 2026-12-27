@@ -135,6 +135,13 @@ testCase('health endpoint distinguishes the read-only Radar collector from persi
   assert.equal(body.diagnostics.executionObserved, false);
   assert.equal(body.runtime.database.state, 'not_bound');
   assert.equal(body.diagnostics.version, 'WLF-HEALTH/1.1');
+  assert.equal(body.runtime.modelProvider.state, 'disabled');
+  assert.equal(body.runtime.modelProvider.externalFallback, false);
+  assert.equal(body.runtime.modelProvider.paidSpendUsd, 0);
+  assert.equal(body.runtime.agentEvidence.registered.count, 9);
+  assert.equal(body.runtime.agentEvidence.modelReasoning.state, 'not_verified');
+  assert.equal(body.runtime.agentEvidence.tools.state, 'not_supported_by_model_protocol');
+  assert.equal(body.runtime.agentEvidence.businessTasks.state, 'not_verified');
   assert.equal(body.diagnostics.checks.length, 10);
   assert.equal(body.runtime.release.id, 'WLF-ADMIN-WORKER/2026.12.27.3');
   assert.equal(body.runtime.release.version, 'WLF-ADMIN-WORKER/2026.12.27.3');
@@ -1055,4 +1062,52 @@ testCase('health reports Cloudflare deployed version metadata and only exposes a
   assert.equal(body.runtime.release.deploymentTag, 'workers-build-tag');
   assert.equal(body.runtime.release.commit, commit);
   assert.equal(body.runtime.release.deployedAt, '2026-12-27T16:00:00.000Z');
+});
+
+
+testCase('model diagnostic endpoint is blocked by default and never invokes the AI binding', async () => {
+  let calls = 0;
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/model/diagnostic', {
+      method: 'POST', headers: { origin: 'https://admin.example.test', 'content-type': 'application/json' },
+      body: JSON.stringify({ agentId: 'fiscal' }),
+    }),
+    { ...ownerEnv(), AI: { run: async () => { calls++; return { response: 'should not run' }; } } },
+    ownerContext(),
+  );
+  const body = await response.json();
+  assert.equal(response.status, 503);
+  assert.equal(body.error, 'model_provider_not_ready');
+  assert.equal(body.providerState, 'disabled');
+  assert.equal(calls, 0);
+});
+
+testCase('model diagnostic accepts only a registered agent ID and rejects caller-supplied prompts', async () => {
+  let calls = 0;
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/model/diagnostic', {
+      method: 'POST', headers: { origin: 'https://admin.example.test', 'content-type': 'application/json' },
+      body: JSON.stringify({ agentId: 'fiscal', prompt: 'dados de cliente e documento fiscal' }),
+    }),
+    { ...ownerEnv(), AI: { run: async () => { calls++; return { response: 'should not run' }; } } },
+    ownerContext(),
+  );
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, 'agent_id_only_required');
+  assert.equal(calls, 0);
+});
+
+testCase('model diagnostic rejects cross-origin requests before any model invocation', async () => {
+  let calls = 0;
+  const response = await adminWorker.fetch(
+    new Request('https://admin.example.test/api/model/diagnostic', {
+      method: 'POST', headers: { origin: 'https://attacker.example', 'content-type': 'application/json' },
+      body: JSON.stringify({ agentId: 'fiscal' }),
+    }),
+    { ...ownerEnv(), AI: { run: async () => { calls++; return { response: 'should not run' }; } } },
+    ownerContext(),
+  );
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, 'same_origin_required');
+  assert.equal(calls, 0);
 });
