@@ -72,7 +72,7 @@ test('Radar freshness is measured after the live site response to avoid false fu
   const snapshot = await fetchRadarSnapshot({
     now: new Date('2026-12-27T00:05:00.000Z'),
     fetchImpl: async (url, options) => {
-      assert.match(String(url), /_wlf_refresh=1703635500000/);
+      assert.match(String(url), /_wlf_refresh=1798329900000/);
       assert.equal(options.cache, 'no-store');
       collectedAt = new Date().toISOString();
       return Response.json({ ...RADAR_STATUS, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
