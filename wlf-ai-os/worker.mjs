@@ -417,7 +417,7 @@ export default {
         ]);
         const databaseConnected = database.state === 'connected_audited';
         const body = { ...inspectLearningGovernance(), proposalQueue: 'd1_owner_review',
-          persistentStore: databaseConnected ? 'connected' : 'unavailable', database,
+          persistentStore: databaseConnected ? 'connected' : database.state === 'not_bound' ? 'not_connected' : 'unavailable', database,
           pendingProposalCount: proposals.filter((item) => item.status === 'pending_human_approval').length,
           proposalCount: proposals.length, proposals, persistence: 'd1',
           state: databaseConnected ? 'persisted_proposal_only' : 'not_connected',
@@ -550,7 +550,7 @@ export default {
         learning: {
           ...inspectLearningGovernance(),
           proposalQueue: 'd1_owner_review',
-          persistentStore: previewD1.state === 'connected_audited' ? 'connected' : 'unavailable',
+          persistentStore: previewD1.state === 'connected_audited' ? 'connected' : previewD1.state === 'not_bound' ? 'not_connected' : 'unavailable',
           database: previewD1,
           proposals: learningProposals,
           proposalCount: learningProposals.length,
