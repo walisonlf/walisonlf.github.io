@@ -385,7 +385,7 @@ testCase('private dashboard exposes fail-closed health and agent diagnostics wit
   assert.match(js, /async function loadHealth\(\)/);
   assert.match(js, /async function loadAgents\(\)/);
   assert.match(js, /diagnostics && diagnostics\.status === 'valid'/);
-  assert.match(js, /health\.version !== 'WLF-HEALTH\/1\.0'/);
+  assert.match(js, /health\.version !== 'WLF-HEALTH\/1\.1'/);
   assert.match(js, /health-audit/);
   assert.match(js, /health-governance/);
   assert.match(js, /nenhum ciclo persistido observado/);
