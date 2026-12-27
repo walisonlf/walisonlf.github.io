@@ -45,79 +45,38 @@ A interface inclui um botão **Executar demonstração** e o endpoint autenticad
 
 **Limite importante:** este piloto prova autenticação do proprietário, roteamento protegido, hashing e apresentação de um resultado sintético. Não prova autorização transacional de execução real, ledger persistente, consumo de nonce em corrida ou execução de um agente. Esses controles continuam obrigatórios antes de qualquer ativação real.
 
-## Condições antes do primeiro deploy
+## Condições antes de atualizar o Worker de preview
 
-- A CI do PR que contém a versão a publicar deve estar verde no **mesmo SHA** que será usado no deploy. `npm run verify` e os smokes específicos do WLF AI OS são evidências distintas e ambos devem passar.
-- Executar `npm run wlf-ai-os:preview:preflight` e exigir `ready_for_manual_access_setup` com todas as verificações aprovadas. O preflight lê somente arquivos versionados; não consulta Cloudflare, não comprova Access/secret remoto e nunca inicia deploy.
-- A conta Cloudflare deve ter Zero Trust habilitado e o plano/limite de usuários deve ser confirmado diretamente no painel. Não presumir que a conta esteja configurada em um plano específico.
-- Confirmar que o Worker `wlf-ai-os-admin-preview` ainda não existe. Se existir, verificar no painel o estado atual do Worker, do hostname e do secret antes de qualquer alteração.
-- Conferir, em leitura, as políticas Access já existentes que possam corresponder ao hostname do preview e a hierarquia de Access da conta. Não presumir que a aplicação esteja sem regras anteriores.
-- Conferir que não há intenção de ativar uma política ampla **Protect all Workers**. Não alterar políticas de Access existentes na conta.
-- Não copiar e-mails, tokens, audience tags, secrets ou identificadores da conta para arquivos do repositório ou para esta documentação.
-- A autorização para publicar o Worker, configurar Access e cadastrar o secret é explícita e separada. Confiança/autonomia para decisões de engenharia não substitui essas aprovações remotas.
+- A CI do SHA a publicar precisa estar verde no mesmo commit. A PR #410 foi mesclada e o GitHub Pages foi publicado; isso não comprova o build remoto do Worker.
+- Executar `npm run wlf-ai-os:preview:preflight`. O resultado esperado é `static_checks_passed_remote_state_unverified`: valida apenas o código, não consulta Cloudflare.
+- Walison confirmou o plano Cloudflare Free, Access somente para sua identidade inclusive previews, e binding D1 `wlf-ai-os-preview` somente no Worker administrativo de preview. Não recriar D1, não alterar Access sem necessidade e não criar Queue.
+- O workflow #52023611614 confirmou 0001–0018 aplicadas antes e 0001–0019 aplicadas depois de executar a migration 0019.
+- O Worker de preview já foi criado/publicado anteriormente, segundo a confirmação do proprietário. Não criar Worker duplicado. O SHA atualmente publicado não foi verificado nesta sessão.
+- Não criar DNS, domínio personalizado, rota de produção ou binding no Worker fiscal.
+- Não inserir IDs, e-mails, audience tags, tokens ou secrets em Git, chat, documentação, logs ou screenshots.
 
-## Sequência de publicação fail-closed
+## Estado dos kill switches antes de qualquer build/deploy do Worker
 
-### 1. Primeiro deploy sem o secret
+As flags de capacidade de rotina estão declaradas `true` no TOML, mas o kill switch é um Secret Cloudflare separado e não pode ser lido por este preflight. O estado do Secret `WLF_AI_OS_ROUTINES_KILL_SWITCH` não foi verificado nesta sessão.
 
-Somente após autorização explícita para publicar o preview e preflight aprovado, executar localmente, no diretório do repositório:
+**Condição obrigatória para atualizar o Worker:** no painel Cloudflare, confirmar que `WLF_AI_OS_ROUTINES_KILL_SWITCH` está ausente ou com valor `true`. Não configure `false`. Assim, as rotinas ficam pausadas mesmo que o cron esteja declarado. MCP, submit, demo, nonce, executor sintético e handlers sensíveis continuam OFF.
 
-```bash
-npm run wlf-ai-os:preview:preflight
-npm run wlf-ai-os:preview:deploy:build
-```
+## Atualização segura do Worker administrativo de preview
 
-O comando de build deve ser exatamente `npm run wlf-ai-os:preview:deploy:build`. Em **Workers & Pages → wlf-ai-os-admin-preview → Settings → Build**, configurar o Deploy command com esse comando e criar a variável de build não secreta `WLF_PREVIEW_D1_DATABASE_ID` com o UUID do D1 já existente. Não colocar o UUID em arquivo versionado, secret, log ou comando salvo. O script gera um arquivo `wrangler.wlf-ai-os.preview.generated.local.toml` com permissão restrita, executa Wrangler com esse arquivo e o remove no final. Se a variável estiver ausente/inválida, o script encerra sem publicar. Não usar `wrangler.wlf-ai-os.preview.toml` diretamente para deploy depois que o binding DB existir: isso omite o binding e pode removê-lo do Worker.
+1. Em **Workers & Pages → wlf-ai-os-admin-preview → Deployments**, conferir o SHA do último deployment. Se já for `e28a6587b7991e2dbf22dcf5d8b63351b596a704`, não redeployar.
+2. Se estiver desatualizado, em **Settings → Build** conferir o Deploy command `npm run wlf-ai-os:preview:deploy:build` e a variável de build `WLF_PREVIEW_D1_DATABASE_ID`, que deve apontar para o D1 já existente. O valor não deve ser copiado para o repositório, logs ou chat.
+3. Conferir a presença do Secret server-side `WLF_OWNER_EMAIL` sem revelar seu valor. A política Access owner-only já foi configurada pelo proprietário; não criar uma política mais ampla nem usar Bypass/Service Auth.
+4. Confirmar novamente o kill switch de rotinas em ON/ausente. Só então usar o fluxo de Workers Builds já configurado para publicar o SHA da main. Não executar deploy manual do Worker fiscal.
+5. Se o Deploy command ou a variável de build estiverem ausentes, interromper. Não usar o TOML base diretamente: ele não contém binding D1. Corrigir a configuração do build no painel e manter o ID fora do Git.
 
-O Worker exige simultaneamente `ctx.access.getIdentity()` e `WLF_OWNER_EMAIL` no servidor. Sem o secret, a resposta deve ser 401 mesmo para uma identidade que tenha passado pelo Access. Isso é uma barreira adicional, não substitui o Access: a URL `workers.dev` fica publicamente acessível por padrão quando habilitada. Não enviar nem divulgar a URL.
+Após o deploy, com a sessão Access do Walison, validar:
 
-### 2. Proteger somente o Worker administrativo
+- `GET /api/health`: D1 de preview conectado/auditado em leitura, sem execução ou gravação.
+- `GET /api/goals`: protocolo `WLF-GOALS/1`, oito metas com fontes e pendências explicitadas.
+- `GET /api/learning`: seis de seis evals aprovadas, zero chamadas de modelo, zero ferramentas, zero requisições externas e gasto pago zero; fila por PR e persistência D1 desconectada.
+- `GET /api/routines`: kill switch ON/ausente, execução não iniciada e nenhum efeito externo.
 
-No painel Cloudflare:
-
-1. Abrir **Workers & Pages**.
-2. Selecionar somente `wlf-ai-os-admin-preview`.
-3. Abrir a aba **Access**.
-4. Selecionar **Protect this Worker behind Access**.
-5. Escolher **All traffic** para proteger a URL `workers.dev` do Worker e os previews.
-6. Criar uma política **Allow → Include → Emails** e informar somente o endereço individual do proprietário. Não usar **Emails ending in** (domínio inteiro), **Everyone** ou **Login Methods** como regra de inclusão.
-7. Antes de aplicar, abrir **Zero Trust → Access → Applications** e verificar se já existe uma aplicação por hostname ou caminho que corresponda ao endereço `workers.dev` do preview. Uma regra por hostname/caminho tem precedência sobre a regra Worker-level. Se existir uma aplicação correspondente, interromper a configuração e revisar suas políticas; não presumir que a nova regra Worker-level irá substituí-la.
-8. Conferir também as políticas Worker-level já associadas ao preview e a política de conta **Protect all Workers**, caso exista. Para o mesmo Worker, a regra Worker-level é avaliada antes da regra geral de conta; uma regra por hostname/caminho é avaliada antes de ambas.
-9. Na aplicação que efetivamente protegerá o endereço, verificar todas as políticas existentes. O Access avalia políticas **Bypass** e **Service Auth** antes de **Allow**; políticas adicionais ou mais amplas podem conceder acesso além do proprietário. Não deixar regras Bypass, Service Auth ou Allow amplas que atinjam o painel. Se houver qualquer regra que não seja claramente restrita ao proprietário, parar e revisar antes de aplicar.
-10. Aplicar e confirmar que a política efetiva protege somente o Worker administrativo e admite apenas o endereço individual do proprietário.
-
-**Não escolher**:
-- **Protect all Workers**;
-- destino `all_workers`;
-- destino `all_preview_workers`;
-- **Previews only**, porque essa opção não protege o hostname `workers.dev` do Worker.
-
-A política Worker-level protege o Worker selecionado em seus hostnames, rotas, custom domains e previews. Não cobre outros Workers da conta. A hierarquia documentada é: aplicação por hostname/caminho primeiro, política Worker-level depois e política de conta para Workers por último. Por isso, a inspeção das regras anteriores é um requisito de segurança, não uma etapa opcional.
-
-### 3. Cadastrar os segredos server-side do Worker
-
-Somente depois de confirmar que o Access do Worker está aplicado, cadastrar os segredos no terminal local.
-
-Primeiro, a identidade individual do proprietário:
-
-```bash
-npx wrangler@4 secret put WLF_OWNER_EMAIL --config wrangler.wlf-ai-os.preview.local.toml
-```
-
-Depois, a allowlist MCP. O valor deve ser somente o hostname exato emitido para o Worker (sem `https://`, caminho ou barra):
-
-```bash
-npx wrangler@4 secret put WLF_AI_OS_MCP_ALLOWED_HOSTS --config wrangler.wlf-ai-os.preview.local.toml
-```
-
-Digitar os valores nos prompts seguros do Wrangler. Nunca colocar valores:
-- no chat;
-- no código-fonte ou em arquivos TOML/JSON;
-- em GitHub Actions;
-- em variáveis `PUBLIC_*`;
-- em logs, screenshots ou issues.
-
-O e-mail deve corresponder à identidade devolvida pelo Cloudflare Access (a comparação no Worker normaliza maiúsculas/minúsculas e espaços). A allowlist deve conter somente hosts operados e protegidos por esta aplicação Access. Não usar curingas nem domínio público mais amplo.
+Se qualquer endpoint responder de forma incompatível, manter o Worker sem ativação de agentes e interromper a etapa.
 
 ## Testes de aceite após configurar Access e secret
 
