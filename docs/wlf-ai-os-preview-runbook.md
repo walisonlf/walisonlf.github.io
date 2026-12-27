@@ -148,7 +148,7 @@ Próxima conferência remota, somente leitura:
 4. depois do deploy, executar somente GETs autenticados de health, goals, learning e routines;
 5. não executar POST, não ativar MCP, nonce, executor de tarefas ou efeitos externos; ciclos internos R0/R1 seguem somente o kill switch; não executar deploy do Worker fiscal.
 
-**Limite de verificação:** GitHub registra o check Workers Builds como sucesso e fornece build ID/version ID. Isso não comprova, por si só, a resposta autenticada atual de `/api/health`, `/api/operations`, `/api/goals` ou `/api/learning`, a política Access efetiva ou o valor do Secret kill switch. Esses pontos exigem sessão Access do proprietário ou API autenticada de leitura; não contornar Access. Não declarar o piloto publicado até obter essas evidências.
+**Limite de verificação:** GitHub registra o check Workers Builds como sucesso e fornece build ID/version ID. Isso não comprova, por si só, a resposta autenticada atual de `/api/health`, `/api/operations`, `/api/goals` ou `/api/learning`, a política Access efetiva ou o valor do Secret kill switch. Esses pontos exigem sessão Access do proprietário ou API autenticada de leitura; não contornar Access. Não declarar o Worker atualizado até obter essas evidências.
 
 O commit-gatilho deve manter o custo adicional em zero: não habilitar planos pagos, Workers AI, provedores externos, outros bancos, filas ou ações externas.
 
@@ -161,7 +161,7 @@ Somente ações compatíveis com ferramentas locais/sintéticas receberam mapeam
 
 O módulo de mapeamento não cria handlers de tarefas e não contorna o gate. A autorização explícita recebida cobre somente ciclos internos determinísticos; o gate de tarefas continua exigindo hash SHA-256 do payload, ledger de quotas server-side, dependências disponíveis e autorização específica; os nove contratos de tarefa permanecem desativados. O detalhe dos mapeamentos e critérios está em `docs/wlf-ai-os-phase-action-bindings.md`.
 
-A interface privada recebeu navegação para pular ao conteúdo, foco de teclado visível, respeito a `prefers-reduced-motion` e botão do piloto com largura total e altura mínima de 48 px em telas de até 560 px. O estilo existente foi preservado.
+A interface privada recebeu navegação para pular ao conteúdo, foco de teclado visível, respeito a `prefers-reduced-motion` e controles de formulário com largura total e altura mínima de 48 px em telas de até 560 px. A seção e os estilos do piloto sintético foram retirados.
 
 A auditoria estática também confirmou que a Central é servida pelo Worker autenticado antes de qualquer rota; o site público não contém rota para a interface administrativa. O CI verifica a fronteira de arquivos, mas Access efetivo e o hostname remoto continuam evidências operacionais fornecidas pelo proprietário/Cloudflare, não inferíveis do repositório.
 
