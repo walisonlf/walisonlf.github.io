@@ -51,6 +51,12 @@ export function buildRadarSnapshot(status, {
   const successfulSources = sources.filter((source) => source.ok).length;
   if (successfulSources !== status.fontesOk) throw new TypeError('radar_source_count_mismatch');
   const statusLabel = mapCollectionStatus(status.statusExecucao);
+  const collectionStatusMatchesCounts = statusLabel === 'complete'
+    ? successfulSources === status.fontesAtivas
+    : statusLabel === 'partial'
+      ? successfulSources > 0 && successfulSources < status.fontesAtivas
+      : successfulSources === 0;
+  if (!collectionStatusMatchesCounts) throw new TypeError('radar_collection_status_mismatch');
   const collectionAgeMs = now.getTime() - Date.parse(status.ultimaTentativa);
   const collectionFreshness = collectionAgeMs < 0 ? 'clock_skew'
     : collectionAgeMs <= MAX_RADAR_COLLECTION_AGE_MS ? 'fresh' : 'stale';
