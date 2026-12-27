@@ -16,10 +16,12 @@ import { inspectLearningGovernance, runLearningEvals } from './learning-governan
 import { inspectRoutineExecutionConfig, inspectPreviewRoutineLedger, runPreviewRoutines } from './d1-internal-routines.mjs';
 import { inspectOperationalWorkplan } from './operational-workplan.mjs';
 import { inspectRadarSnapshot } from './radar-snapshot.mjs';
+import { listGoalMeasurements, recordGoalMeasurement, listLearningProposals, createEvidenceProposal, reviewEvidenceProposal, generateEvidenceProposals } from './governance-storage.mjs';
 
 const ADMIN_WORKER_RELEASE = 'WLF-ADMIN-WORKER/2026.12.27.1';
 const MAX_NEURALESE_SOURCE_BYTES = 16_384;
 const MAX_APPROVAL_BODY_BYTES = 1_024;
+const MAX_GOVERNANCE_BODY_BYTES = 8_192;
 const TASK_UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const SECURITY_HEADERS = Object.freeze({
@@ -125,6 +127,63 @@ async function readLimitedTextBody(request, maxBytes) {
   }
 }
 
+async function readGovernanceJson(request) {
+  const contentType = request.headers.get('content-type')?.split(';')[0]?.trim();
+  if (contentType !== 'application/json') return { ok: false, status: 415, error: 'application_json_required' };
+  const body = await readLimitedTextBody(request, MAX_GOVERNANCE_BODY_BYTES);
+  if (!body.ok) return body;
+  try {
+    const value = JSON.parse(body.text);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, status: 400, error: 'invalid_json_object' };
+    return { ok: true, value };
+  } catch { return { ok: false, status: 400, error: 'invalid_json' }; }
+}
+
+async function inspectGovernanceSnapshot(db, env) {
+  const goals = inspectWlfGoals();
+  const measurements = await listGoalMeasurements(db);
+  const measurementByGoal = new Map(measurements.map((item) => [item.goalId, item]));
+  const evaluation = await runLearningEvals();
+  const governance = inspectAgentGovernance();
+  const codeEvidence = {
+    'safety.zero-paid-ai': { value: 0, unit: 'configured_paid_model_calls', source: 'wlf-ai-os/agent-capability-contract.mjs', verified: true },
+    'safety.owner-approval': { value: 0, unit: 'agents_with_approval_permission', source: 'wlf-ai-os/policy.mjs + wlf-ai-os/worker.mjs', verified: governance.valid && governance.agentApprovalPermissionCount === 0 },
+    'governance.nine-agents': { value: governance.registeredAgentCount, unit: 'registered_agents', source: 'wlf-ai-os/agent-diagnostics.mjs', verified: governance.valid && governance.registeredAgentCount === 9 },
+    'learning.offline-readiness': { value: evaluation.passCount, total: evaluation.total, unit: 'security_fixtures_passed', source: 'wlf-ai-os/learning-governance.mjs', verified: evaluation.passed && evaluation.total === 6, humanLabels: 'not_measured' },
+  };
+  const enriched = goals.goals.map((goal) => {
+    const code = codeEvidence[goal.id];
+    const owner = measurementByGoal.get(goal.id);
+    if (code?.verified) return { ...goal, measured: true, measurementKind: 'code_evidence',
+      currentValue: code.total ? code.value + '/' + code.total : String(code.value),
+      measurement: code, measurementSource: code.source };
+    if (owner) return { ...goal, measured: true, measurementKind: 'owner_recorded',
+      currentValue: owner.metrics, measurement: owner, measurementSource: 'D1:wlf_ai_goal_measurements' };
+    return { ...goal, measured: false, measurementKind: 'not_measured', measurement: null };
+  });
+  return Object.freeze({
+    ...goals, goals: Object.freeze(enriched),
+    measuredCurrentValues: enriched.filter((goal) => goal.measured).length,
+    ownerMeasurements: measurements,
+    securityEvaluations: { passCount: evaluation.passCount, total: evaluation.total, passed: evaluation.passed,
+      source: 'versioned_synthetic_security_fixtures', modelCalls: 0, externalRequests: 0, paidSpendUsd: 0 },
+    agentGovernance: { valid: governance.valid, registered: governance.registeredAgentCount,
+      selfApprovalPermissions: governance.agentApprovalPermissionCount, executionObserved: false },
+    measurementPersistence: 'D1',
+    executionStarted: false, externalEffects: false,
+  });
+}
+
+async function generateOwnerLearningProposals(db, env, now = new Date().toISOString()) {
+  const goals = await inspectGovernanceSnapshot(db, env);
+  const measurements = goals.ownerMeasurements;
+  const routines = await inspectPreviewRoutineLedger(db);
+  const agents = { agents: [] };
+  const evals = await runLearningEvals();
+  if (!evals.passed || evals.passCount !== 6) return { createdCount: 0, reason: 'required_security_evals_not_passed' };
+  return generateEvidenceProposals(db, { goals, measurements, agents, routines, evals, now });
+}
+
 async function inspectTaskStore(db) {
   const snapshot = await inspectD1NeuraleseRuntime(db, { maxRecords: 10_000 });
   if (!snapshot.valid) return { snapshot, metadata: null };
@@ -197,8 +256,12 @@ export default {
     const approvalMatch = url.pathname.match(
       /^\/api\/tasks\/([0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})\/approval$/i,
     );
+    const measurementPost = url.pathname === '/api/goals/measurements';
+    const learningGeneratePost = url.pathname === '/api/learning/proposals/generate';
+    const learningDecisionMatch = url.pathname.match(/^\\/api\\/learning\\/proposals\\/(proposal\\.[a-f0-9]{40})\\/decision$/);
     const supportedPost = request.method === 'POST'
-      && (url.pathname === '/api/tasks' || url.pathname === '/mcp' || Boolean(approvalMatch));
+      && (url.pathname === '/api/tasks' || url.pathname === '/mcp' || Boolean(approvalMatch)
+        || measurementPost || learningGeneratePost || Boolean(learningDecisionMatch));
     if (request.method !== 'GET' && request.method !== 'HEAD' && !supportedPost) {
       return jsonResponse({ error: 'method_not_allowed' }, 405);
     }
@@ -229,18 +292,77 @@ export default {
       });
     }
 
+    if (measurementPost && request.method === 'POST') {
+      if (!sameOriginMutation(request, url)) return jsonResponse({ error: 'same_origin_required' }, 403);
+      if (!env?.DB) return jsonResponse({ error: 'database_not_provisioned' }, 503);
+      const parsed = await readGovernanceJson(request);
+      if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status);
+      const body = parsed.value;
+      if (Object.keys(body).some((key) => !['goalId','periodKey','metrics','evidenceNote'].includes(key))) {
+        return jsonResponse({ error: 'unexpected_measurement_fields' }, 400);
+      }
+      try {
+        const result = await recordGoalMeasurement(env.DB, body);
+        return jsonResponse(result, result.created ? 201 : 409);
+      } catch (error) {
+        return jsonResponse({ error: error.message === 'invalid_goal_measurement' || error.message === 'invalid_goal_metric_values'
+          || error.message === 'invalid_sales_funnel_order' || error.message === 'goal_capacity_out_of_range'
+          ? error.message : 'goal_measurement_storage_failed' }, 400);
+      }
+    }
+
+    if (learningGeneratePost && request.method === 'POST') {
+      if (!sameOriginMutation(request, url)) return jsonResponse({ error: 'same_origin_required' }, 403);
+      if (!env?.DB) return jsonResponse({ error: 'database_not_provisioned' }, 503);
+      const parsed = await readGovernanceJson(request);
+      if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status);
+      if (Object.keys(parsed.value).length) return jsonResponse({ error: 'empty_object_required' }, 400);
+      try {
+        const result = await generateOwnerLearningProposals(env.DB, env);
+        const proposals = await listLearningProposals(env.DB);
+        return jsonResponse({ ...result, proposals, automaticApproval: false, automaticApplication: false, externalEffects: false });
+      } catch { return jsonResponse({ error: 'learning_proposal_generation_failed' }, 503); }
+    }
+
+    if (learningDecisionMatch && request.method === 'POST') {
+      if (!sameOriginMutation(request, url)) return jsonResponse({ error: 'same_origin_required' }, 403);
+      if (!env?.DB) return jsonResponse({ error: 'database_not_provisioned' }, 503);
+      const parsed = await readGovernanceJson(request);
+      if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status);
+      const body = parsed.value;
+      if (Object.keys(body).some((key) => !['decision','note'].includes(key))
+        || !['approve','reject'].includes(body.decision)
+        || (body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 300))) {
+        return jsonResponse({ error: 'invalid_learning_decision' }, 400);
+      }
+      try {
+        const result = await reviewEvidenceProposal(env.DB, learningDecisionMatch[1], body.decision, body.note || '');
+        return jsonResponse(result, result.updated ? 200 : 409);
+      } catch { return jsonResponse({ error: 'learning_review_failed' }, 400); }
+    }
+
     if (url.pathname === '/api/goals' && (request.method === 'GET' || request.method === 'HEAD')) {
-      const body = inspectWlfGoals();
-      return request.method === 'HEAD'
-        ? secureResponse(null, 200, 'application/json; charset=utf-8')
-        : jsonResponse(body);
+      try {
+        const body = env?.DB ? await inspectGovernanceSnapshot(env.DB, env) : inspectWlfGoals();
+        return request.method === 'HEAD' ? secureResponse(null, 200, 'application/json; charset=utf-8') : jsonResponse(body);
+      } catch { return jsonResponse({ error: 'goals_snapshot_unavailable' }, 503); }
     }
 
     if (url.pathname === '/api/learning' && (request.method === 'GET' || request.method === 'HEAD')) {
-      const body = { ...inspectLearningGovernance(), evaluation: await runLearningEvals() };
-      return request.method === 'HEAD'
-        ? secureResponse(null, 200, 'application/json; charset=utf-8')
-        : jsonResponse(body);
+      try {
+        const [proposals, evaluation] = await Promise.all([
+          env?.DB ? listLearningProposals(env.DB) : Promise.resolve([]),
+          runLearningEvals(),
+        ]);
+        const body = { ...inspectLearningGovernance(), proposalQueue: 'd1_owner_review',
+          persistentStore: env?.DB ? 'connected' : 'not_connected',
+          pendingProposalCount: proposals.filter((item) => item.status === 'pending_human_approval').length,
+          proposalCount: proposals.length, proposals, persistence: 'd1',
+          state: env?.DB ? 'persisted_proposal_only' : 'not_connected',
+          automaticApproval: false, automaticApplication: false, agentSelfApproval: false,
+          runtimeChangesApplied: false, evaluation };
+        return request.method === 'HEAD' ? secureResponse(null, 200, 'application/json; charset=utf-8') : jsonResponse(body);
+      } catch { return jsonResponse({ error: 'learning_snapshot_unavailable' }, 503); }
     }
 
     if (url.pathname === '/api/routines' && (request.method === 'GET' || request.method === 'HEAD')) {
@@ -304,7 +426,7 @@ export default {
         protocol: 'WLF-EXECUTIVE-OPERATIONS/1',
         generatedAt: new Date().toISOString(),
         source: 'authenticated_worker_runtime_and_versioned_sources',
-        goals: inspectWlfGoals(),
+        goals: env?.DB ? await inspectGovernanceSnapshot(env.DB, env) : inspectWlfGoals(),
         agents: {
           registered: AGENT_REGISTRY.map((agent) => ({
             id: agent.id, name: agent.name, mayApprove: agent.mayApprove,
@@ -339,6 +461,12 @@ export default {
         radar,
         learning: {
           ...inspectLearningGovernance(),
+          proposalQueue: 'd1_owner_review',
+          persistentStore: env?.DB ? 'connected' : 'not_connected',
+          proposals: env?.DB ? await listLearningProposals(env.DB) : [],
+          proposalCount: env?.DB ? (await listLearningProposals(env.DB)).length : 0,
+          pendingProposalCount: env?.DB ? (await listLearningProposals(env.DB)).filter((item) => item.status === 'pending_human_approval').length : 0,
+          state: env?.DB ? 'persisted_proposal_only' : 'not_connected',
           evaluation: await runLearningEvals(),
         },
         guardrails: {
@@ -351,9 +479,12 @@ export default {
           automaticApplication: false,
           paidSpendUsd: 0,
         },
-        nextActions: workplan.tasks.map((task) => ({
-          id: task.id, title: task.title, agent: task.agent, cadence: task.cadence,
-        })),
+        nextActions: [
+          ...(env?.DB ? (await inspectGovernanceSnapshot(env.DB, env)).goals.filter((goal) => !goal.measured)
+            .map((goal) => ({ id: 'measure:' + goal.id, title: 'Registrar medição verdadeira: ' + goal.title,
+              agent: goal.agent, priority: 'P1', state: 'owner_measurement_required', source: goal.source })) : []),
+          ...workplan.tasks.map((task) => ({ id: task.id, title: task.title, agent: task.agent, cadence: task.cadence, priority: task.priority, state: task.state })),
+        ].sort((a,b) => (a.priority === 'P1' ? 0 : 1) - (b.priority === 'P1' ? 0 : 1)),
       };
       return request.method === 'HEAD'
         ? secureResponse(null, 200, 'application/json; charset=utf-8')
@@ -646,6 +777,10 @@ export default {
     if (controller?.cron !== '0 * * * *') return;
     if (typeof ctx?.waitUntil !== 'function') return;
     if (!inspectRoutineExecutionConfig(env).enabled) return;
-    ctx.waitUntil(runPreviewRoutines({ env, db: env?.DB }).catch(() => undefined));
+    ctx.waitUntil((async () => {
+      await runPreviewRoutines({ env, db: env?.DB });
+      if (!env?.DB) return;
+      try { await generateOwnerLearningProposals(env.DB, env); } catch {}
+    })());
   },
 };
