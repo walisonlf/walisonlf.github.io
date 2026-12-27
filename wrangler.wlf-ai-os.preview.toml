@@ -10,6 +10,9 @@ compatibility_date = "2026-12-25"
 workers_dev = true
 version_metadata = { binding = "CF_VERSION_METADATA" }
 
+[ai]
+binding = "AI"
+
 [triggers]
 crons = ["0 * * * *"]
 
@@ -28,3 +31,6 @@ WLF_AI_OS_R0_SYNTHETIC_EXECUTOR_ENABLED = "false"
 WLF_AI_OS_ROUTINES_ENABLED = "true"
 WLF_AI_OS_ROUTINES_EXECUTOR_ENABLED = "true"
 WLF_AI_OS_AGENT_CYCLES_ENABLED = "true"
+WLF_AI_OS_MODEL_PROVIDER_ENABLED = "false"
+WLF_AI_OS_MODEL_KILL_SWITCH = "ON"
+WLF_AI_OS_WORKERS_AI_FREE_PLAN_CONFIRMED = "false"
