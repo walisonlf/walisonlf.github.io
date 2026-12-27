@@ -74,6 +74,7 @@ export function buildRadarSnapshot(status, {
  * Reads the current public site's generated status document on every request.
  * No bundled JSON fallback is allowed: an origin failure stays visibly unavailable.
  */
+/** @param {{ now?: Date, fetchImpl?: typeof fetch, siteUrl?: string }} options */
 export async function fetchRadarSnapshot({ now, fetchImpl = fetch, siteUrl = PUBLIC_SITE_URL } = {}) {
   const requestStartedAt = now ?? new Date();
   const sourceUrl = new URL('/radar-status.json', siteUrl).toString();
