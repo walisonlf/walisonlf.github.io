@@ -5,7 +5,14 @@ import { inspectOperationalWorkplan } from '../wlf-ai-os/operational-workplan.mj
 import { buildRadarSnapshot, fetchRadarSnapshot } from '../wlf-ai-os/radar-snapshot.mjs';
 import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
 
-const ownerEnv = () => ({ WLF_OWNER_EMAIL: 'owner@example.com', WLF_RADAR_FETCH: async () => Response.json(RADAR_STATUS) });
+const ownerEnv = () => ({
+  WLF_OWNER_EMAIL: 'owner@example.com',
+  WLF_RADAR_FETCH: async () => {
+    // Fixture de regressão com timestamp fresco; produção sempre consulta o endpoint público.
+    const collectedAt = new Date().toISOString();
+    return Response.json({ ...RADAR_STATUS, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
+  },
+});
 const ownerContext = () => ({ access: { getIdentity: async () => ({ email: 'owner@example.com' }) } });
 
 test('operational workplan is non-empty, stable and idempotent without pretending to be D1 persistence', () => {
