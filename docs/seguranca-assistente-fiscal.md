@@ -28,7 +28,7 @@ O contrato universal WLF-MODEL/1.0 é a fronteira dos adaptadores. O roteador WL
 
 O teto de custo do roteador é fixado em zero. O fallback é honesto: fontes públicas locais e indicação de que nenhuma inferência foi executada. O roteador nunca inventa uma resposta nem trata uma fixture de teste como provedor real.
 
-Nesta implantação, o Worker instancia o roteador com catálogo e allowlist vazios. AI_ENABLED=false, GROQ_ENABLED=false e MODEL_ROUTER_ENABLED=false. O binding legado Workers AI permanece declarado por compatibilidade, mas não é chamado. A rota POST /responder-ia está bloqueada; mesmo alterar somente AI_ENABLED não cria adaptador nem autoriza provedor.
+O teto diário em memória é apenas defesa adicional; antes de ativar provedor, o host deverá fornecer budgetStore durável e atômico para coordenar quotas entre isolates. Nesta implantação, o Worker instancia o roteador com catálogo e allowlist vazios e sem budgetStore. AI_ENABLED=false, GROQ_ENABLED=false e MODEL_ROUTER_ENABLED=false. O binding legado Workers AI permanece declarado por compatibilidade, mas não é chamado. A rota POST /responder-ia está bloqueada; mesmo alterar somente AI_ENABLED não cria adaptador nem autoriza provedor.
 
 ## Métricas e privacidade
 
