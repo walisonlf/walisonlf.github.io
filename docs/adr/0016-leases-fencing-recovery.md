@@ -1,6 +1,6 @@
 # ADR 0016 — Leases, fencing e recuperação segura de tarefas
 
-- **Status:** Primitivas de lease implementadas na migration `0005` e no adaptador `wlf-ai-os/d1-lease-storage.mjs`; integração com estado canônico da fila e WLF-AUDIT/1.1 implementada posteriormente pela migration `0006` e pelo ADR 0017, tudo presente na `main` por meio da integração empilhada das PRs #345/#344. Validado em D1 local/SQLite compatível e CI. Não implica D1 remoto migrado, deploy de executor, endpoint de execução ou ativação de tarefas de negócio.
+- **Status:** Primitivas de lease implementadas na migration `0005` e no adaptador `wlf-ai-os/d1-lease-storage.mjs`; integração com estado canônico da fila e WLF-AUDIT/1.1 implementada posteriormente pela migration `0006` e pelo ADR 0017, tudo presente na `main` por meio da integração empilhada das PRs #345/#344. A validação da PR #381 (HEAD `d32e1cec553d8bca3485a64e254a512b8db82b6a`, [execução bem-sucedida](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51972572992/job/160690605744)) é evidência daquela PR, não de CI no HEAD atual da `main`. Não implica D1 remoto migrado, deploy de executor, endpoint de execução ou ativação de tarefas de negócio.
 - **Data:** 2026-12-26
 - **Escopo:** definir a reserva temporária de tarefas e a recuperação após falha antes de introduzir qualquer executor.
 - **Dependências:** NEURALESE/1, fila D1, WLF-AUDIT e guardas da migração 0004.
