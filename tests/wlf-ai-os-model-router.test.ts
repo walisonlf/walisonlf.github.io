@@ -44,7 +44,7 @@ test('selects by capability, quality and reliability with deterministic ordering
     fixture('provider-a', 'model-a', { quality: 82, reliability: 98 }),
     fixture('provider-b', 'model-b', { quality: 95, reliability: 96 }),
   ] });
-  assert.deepEqual(router.select(request(), ['text-generation']).map((item) => item.providerId), ['provider-b', 'provider-a']);
+  assert.deepEqual(router.select(request(), ['text-generation']).map((item: { providerId: string }) => item.providerId), ['provider-b', 'provider-a']);
   assert.deepEqual(router.select(request(), ['vision']), []);
 });
 
