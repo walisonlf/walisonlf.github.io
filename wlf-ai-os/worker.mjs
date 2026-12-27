@@ -336,7 +336,7 @@ export default {
       if (!parsed.ok) return jsonResponse({ error: parsed.error }, parsed.status);
       const body = parsed.value;
       if (!Number.isInteger(body.targetPeriod) || body.targetPeriod < 1 || body.targetPeriod > 3) return jsonResponse({ error: 'invalid_target_period' }, 400);
-      if (Object.keys(body).some((key) => !['goalId','periodKey','targetPeriod','metrics','evidenceNote'].includes(key))) {
+      if (Object.keys(body).some((key) => !['goalId','periodKey','targetPeriod','metrics','evidenceSource'].includes(key))) {
         return jsonResponse({ error: 'unexpected_measurement_fields' }, 400);
       }
       try {
@@ -344,7 +344,7 @@ export default {
         return jsonResponse(result, result.created ? 201 : 409);
       } catch (error) {
         return jsonResponse({ error: error.message === 'invalid_goal_measurement' || error.message === 'invalid_goal_metric_values'
-          || error.message === 'invalid_sales_funnel_order' || error.message === 'goal_capacity_out_of_range' || error.message === 'goal_count_must_be_integer'
+          || error.message === 'invalid_sales_funnel_order' || error.message === 'goal_capacity_out_of_range' || error.message === 'goal_count_must_be_integer' || error.message === 'invalid_goal_measurement'
           ? error.message : 'goal_measurement_storage_failed' }, 400);
       }
     }
