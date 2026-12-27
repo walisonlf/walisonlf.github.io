@@ -570,7 +570,7 @@ export default {
           externalEffects: false,
         },
         radarSnapshot,
-        radarAgent: { activated: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar' && record.status === 'COMPLETED'),
+        radarAgent: { activated: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar'),
           executionObserved: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar'),
           executionHistoryPersisted: agentCycleLedger.valid && agentCycleLedger.records.some((record) => record.agentId === 'radar'), lastCycle: agentCycleLedger.records.find((record) => record.agentId === 'radar') ?? null,
           collectorSnapshot: radarSnapshot, externalEffects: false },
@@ -645,7 +645,7 @@ export default {
         runtime: {
           release: { id: ADMIN_WORKER_RELEASE, environment: 'preview_expected', scope: 'admin_worker_source' },
           radarSnapshot,
-          radarAgent: { activated: radarAgentCycle?.status === 'COMPLETED', cycleCompleted: radarAgentCycle?.status === 'COMPLETED',
+          radarAgent: { activated: Boolean(radarAgentCycle), cycleCompleted: radarAgentCycle?.status === 'COMPLETED',
             executionObserved: Boolean(radarAgentCycle), executionHistoryPersisted: agentCycleLedger.valid && Boolean(radarAgentCycle),
             lastCycle: radarAgentCycle, externalEffects: false },
           agentCycles: { configuration: inspectAgentCycleConfig(env), ledger: agentCycleLedger, externalEffects: false },
