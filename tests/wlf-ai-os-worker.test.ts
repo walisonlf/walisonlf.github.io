@@ -1024,3 +1024,18 @@ testCase('executive Radar panel separates snapshot, collection, source health an
   assert.match(js, /Último sucesso integral \(histórico, não estado atual\)/);
   assert.match(js, /Nenhum valor anterior será apresentado como atual/);
 });
+
+
+testCase('health reports Cloudflare deployed version metadata and only exposes a SHA-shaped commit tag', async () => {
+  const commit = 'a'.repeat(40);
+  const env = {
+    ...ownerEnv(),
+    CF_VERSION_METADATA: { id: 'cloudflare-version-123', tag: commit, timestamp: '2026-12-27T16:00:00.000Z' },
+  };
+  const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
+  const body = await response.json();
+  assert.equal(body.runtime.release.versionId, 'cloudflare-version-123');
+  assert.equal(body.runtime.release.deploymentTag, commit);
+  assert.equal(body.runtime.release.commit, commit);
+  assert.equal(body.runtime.release.deployedAt, '2026-12-27T16:00:00.000Z');
+});
