@@ -1079,11 +1079,13 @@ async function loadGoals() {
       const current = document.createElement('p');
       current.textContent = 'Atual: ' + (goal.currentValue && typeof goal.currentValue === 'object' ? JSON.stringify(goal.currentValue) : String(goal.currentValue ?? 'Não medido'));
       const target = document.createElement('p'); target.textContent = 'Alvo: ' + String(goal.target ?? 'Pendente de definição');
+      const progress = document.createElement('p');
+      progress.textContent = goal.progress ? ('Progresso ' + goal.progress.period + ': ' + (goal.progress.percent === null ? 'não aplicável' : goal.progress.percent + '%') + ' · realizado ' + goal.progress.actual + ' / alvo ' + goal.progress.target + (goal.progress.withinConcurrentCapacity === false ? ' · capacidade acima do limite' : '')) : 'Progresso: sem medição ou alvo comparável.';
       const evidence = document.createElement('p'); evidence.className = 'goal-evidence';
       evidence.textContent = 'Fonte: ' + String(goal.measurementSource || goal.source) + ' · ' + String(goal.measurement?.evidence || goal.evidence);
       const next = document.createElement('p'); next.className = 'goal-next';
       next.textContent = 'Próxima ação: ' + (goal.measured ? 'Revisar o resultado e manter a evidência; não alterar alvos sem decisão.' : 'Registrar uma medição agregada verdadeira no formulário abaixo.');
-      card.append(title, state, metric, current, target, evidence, next);
+      card.append(title, state, metric, current, target, progress, evidence, next);
       fragment.append(card);
     }
     grid.replaceChildren(fragment);
@@ -1192,9 +1194,10 @@ function setupGoalMeasurement() {
   const goalSelect = document.querySelector('#goal-measurement-id');
   const fields = document.querySelector('#goal-measurement-fields');
   const period = document.querySelector('#goal-measurement-period');
+  const targetPeriod = document.querySelector('#goal-measurement-target-period');
   const feedback = document.querySelector('#goal-measurement-feedback');
   const submit = document.querySelector('#goal-measurement-submit');
-  if (!form || !goalSelect || !fields || !period || !feedback || !submit) return;
+  if (!form || !goalSelect || !fields || !period || !targetPeriod || !feedback || !submit) return;
   const schemas = {
     'growth.monthly-revenue': [['grossRevenueBrl','Receita bruta pontual (R$)']],
     'growth.recurring-revenue': [['mrrBrl','MRR contratado (R$)']],
@@ -1222,7 +1225,7 @@ function setupGoalMeasurement() {
       const response = await fetch('/api/goals/measurements', {
         method: 'POST', credentials: 'same-origin', cache: 'no-store',
         headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify({ goalId: goalSelect.value, periodKey: period.value, metrics,
+        body: JSON.stringify({ goalId: goalSelect.value, periodKey: period.value, targetPeriod: Number(targetPeriod.value), metrics,
           evidenceNote: document.querySelector('#goal-measurement-evidence').value }),
       });
       const result = await response.json().catch(() => ({}));
