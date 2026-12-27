@@ -64,7 +64,7 @@ test('administrative console distinguishes goals and learning proposals from act
   assert.match(html, /Aprendizado dos agentes/);
   assert.match(html, /execução sensível R2\/R3, MCP e efeitos externos permanecem desativados intencionalmente/);
   assert.match(html, /Revisão humana no preview · executor R2\/R3 desativado/);
-  assert.match(js, /pending_owner_review/);
+  assert.match(js, /versionada por PR/);
   assert.match(js, /proposalQueue/);
   assert.match(js, /runtimeChangesApplied !== false/);
   assert.doesNotMatch(html, /Backend ainda não conectado/);
