@@ -230,6 +230,8 @@ export function criarHandler({
         generatedAt: new Date(agora()).toISOString(),
         router: modelRouter.getStatus(),
         inference: {
+          modelRouterFlagEnabled: flagLigada(env.MODEL_ROUTER_ENABLED),
+          configuredCostCeilingMicros: Number.isFinite(Number(env.MODEL_ROUTER_MAX_COST_MICROS ?? 0)) ? Number(env.MODEL_ROUTER_MAX_COST_MICROS ?? 0) : null,
           publicRouteEnabled: flagLigada(env.AI_ENABLED),
           groqFallbackEnabled: flagLigada(env.GROQ_ENABLED),
         },
