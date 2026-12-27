@@ -1179,19 +1179,6 @@ function setupHealthRefresh(){
   });
 }
 
-function setupHealthRefresh(){
-  const button=document.querySelector('#health-refresh');
-  if(!button)return;
-  button.addEventListener('click',async()=>{
-    button.disabled=true;
-    const original=button.textContent;
-    button.textContent='Atualizando…';
-    try{await loadHealth();}
-    finally{button.disabled=false;button.textContent=original;}
-  });
-}
-
-
 function setupSyntheticDemo(){
   const button=document.querySelector('#demo-run');
   const status=document.querySelector('#demo-status');
@@ -1287,7 +1274,6 @@ function setupSyntheticDemo(){
 }
 
 setupSyntheticDemo();
-setupHealthRefresh();
 setupHealthRefresh();
 
 setupSalesQualification();
