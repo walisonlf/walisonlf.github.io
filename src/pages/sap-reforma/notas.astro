@@ -1,0 +1,262 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { modulosFiltroNotas, notasSap, revisaoCatalogoNotas } from '../../data/sap-notas';
+
+const notaUrl = (id: string) => `https://me.sap.com/notes/${id}`;
+const formatarData = (data: string) => {
+  const [ano, mes, dia] = data.split('-');
+  return dia + '/' + mes + '/' + ano;
+};
+---
+
+<BaseLayout
+  titulo="Catálogo de SAP Notes da Reforma Tributária | WLF"
+  descricao="Índice pesquisável de SAP Notes citadas pelo SAP Help Portal para CBS, IBS, Nota Fiscal, compras, vendas, pricing e NFS-e, com versões e ressalvas de aplicabilidade."
+  atualizadoEm={revisaoCatalogoNotas}
+>
+  <PageHero
+    eyebrow="WLF Reforma Lab · Biblioteca técnica SAP"
+    titulo="SAP Notes da Reforma Tributária: encontre por processo e versão."
+    lead="Índice editorial de SAP Notes que aparecem nas páginas públicas do SAP Help Portal sobre a localização Brasil. Pesquise por número, processo, objeto técnico, módulo ou release; depois confirme o conteúdo, os pré-requisitos e o status no SAP for Me."
+    variante="navy"
+    trilha={[
+      { rotulo: 'Início', href: '/' },
+      { rotulo: 'Reforma no SAP S/4HANA', href: '/sap-reforma/' },
+      { rotulo: 'Catálogo de SAP Notes' },
+    ]}
+    meta={[
+      { icone: 'book', texto: `${notasSap.reduce((total, item) => total + item.ids.length, 0)} IDs citados pelo SAP Help` },
+      { icone: 'calendar', texto: 'Consulta editorial: ' + formatarData(revisaoCatalogoNotas) },
+      { icone: 'shield', texto: 'Versão e aplicabilidade precisam ser conferidas' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="#catalogo-notas">
+        Pesquisar Notes <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/sap-reforma/">
+        Voltar ao mapa SAP <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="aviso aviso--neutral" role="note">
+        <Icon name="shield" size={20} />
+        <div>
+          <strong>O que este catálogo confirma — e o que não confirma.</strong>
+          <p>
+            Cada ID abaixo aparece em uma página pública do SAP Help Portal vinculada à funcionalidade
+            descrita. Isso não significa que a SAP Note esteja instalada, seja necessária no seu release
+            ou se aplique à sua empresa. O índice não reproduz o conteúdo da Note, não confirma sua
+            versão atual e não substitui o SAP for Me, o Note Assistant, a análise Basis ou os testes em QAS.
+            <strong>Não implemente uma Note apenas porque ela aparece nesta lista.</strong>
+          </p>
+          <p class="small muted" style="margin-bottom:0">
+            O link para SAP for Me pode exigir autenticação e autorização SAP. A WLF não armazena credenciais
+            nem consulta ambientes SAP privados.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice" id="catalogo-notas">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Índice pesquisável</span>
+        <h2>Localize uma Note pela rotina que você precisa ajustar.</h2>
+        <p class="lead">
+          Os filtros atuam apenas no navegador. Nenhum termo digitado ou dado de sistema é enviado à WLF.
+        </p>
+      </header>
+
+      <form class="card card--bordered" id="filtro-notas-sap" role="search" onsubmit="return false">
+        <div class="grid grid-2">
+          <div>
+            <label for="busca-notas-sap">Número, descrição, transação, tabela ou release</label>
+            <input id="busca-notas-sap" type="search" placeholder="Ex.: 3694434, J_1BTAX, RVABRA, MM, 2025 FPS02" autocomplete="off" />
+          </div>
+          <div>
+            <label for="filtro-produto-sap">Produto / edição</label>
+            <select id="filtro-produto-sap">
+              <option value="all">Todas as edições</option>
+              <option value="s4">SAP S/4HANA</option>
+              <option value="especializado">Soluções especializadas</option>
+              <option value="ecc">SAP ERP (ECC)</option>
+            </select>
+          </div>
+          <div>
+            <label for="filtro-modulo-sap">Módulo / processo</label>
+            <select id="filtro-modulo-sap">
+              {modulosFiltroNotas.map((item) => <option value={item.value}>{item.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label for="filtro-aplicabilidade-sap">Tipo de aplicabilidade</label>
+            <select id="filtro-aplicabilidade-sap">
+              <option value="all">Todos os tipos</option>
+              <option value="release">Dependente de release / Support Package</option>
+              <option value="cenario">Cenário específico</option>
+              <option value="produto">Produto ou componente específico</option>
+            </select>
+          </div>
+        </div>
+        <div class="linha-acoes" style="margin-top:1rem">
+          <button type="button" class="btn btn--ghost btn--sm" id="limpar-filtros-notas">Limpar filtros</button>
+          <p class="small muted" style="margin:0" aria-live="polite">
+            Exibindo <strong data-total-notas>{notasSap.length}</strong> de {notasSap.length} registros do catálogo.
+          </p>
+        </div>
+      </form>
+
+      <div class="grid grid-2" id="lista-notas-sap" style="margin-top:1.4rem">
+        {notasSap.map((item) => (
+          <article
+            class="card card--bordered"
+            data-filtro-nota
+            data-modulos={item.modulos.join('|')}
+            data-produto={item.familia}
+            data-aplicabilidade={item.aplicabilidade}
+            data-pesquisa={[
+              ...item.ids,
+              item.titulo,
+              item.produto,
+              item.modulos.join(' '),
+              item.processo,
+              item.objetos.join(' '),
+              item.resumo,
+              item.releases.join(' '),
+              item.orientacao,
+              item.ressalva,
+            ].join(' ')}
+          >
+            <div class="row" style="align-items:flex-start; justify-content:space-between; gap:.6rem">
+              <span class="card__kicker">{item.processo}</span>
+              <span class="pill">{item.familia === 'ecc' ? 'ECC' : item.familia === 'especializado' ? 'S/4HANA especializado' : 'S/4HANA'}</span>
+            </div>
+            <h3 style="margin-top:.35rem">{item.titulo}</h3>
+            <p class="small muted">{item.produto}</p>
+
+            <div style="display:flex;flex-wrap:wrap;gap:.35rem;margin:.65rem 0">
+              {item.ids.map((id) => (
+                <a class="tag" href={notaUrl(id)} target="_blank" rel="noopener noreferrer" aria-label={`Abrir SAP Note ${id} no SAP for Me`}>
+                  SAP Note {id} <Icon name="external-link" size={12} />
+                </a>
+              ))}
+            </div>
+
+            <p>{item.resumo}</p>
+
+            <h4 class="h5-semantico">Objetos técnicos / transações citados</h4>
+            <p class="small"><code>{item.objetos.join(' · ')}</code></p>
+
+            <h4 class="h5-semantico">Versões indicadas no SAP Help</h4>
+            <ul class="small">
+              {item.releases.map((release) => <li>{release}</li>)}
+            </ul>
+
+            <div class="aviso aviso--neutral" role="note" style="margin-top:.75rem">
+              <Icon name="info" size={17} />
+              <p class="small" style="margin:0">{item.orientacao}</p>
+            </div>
+            <p class="small muted" style="margin-top:.75rem">
+              <strong>Ressalva:</strong> {item.ressalva}
+            </p>
+            <p class="small" style="margin-top:.7rem">
+              <a href={item.documentacao} target="_blank" rel="noopener noreferrer">
+                {item.documentacaoTitulo} — documentação SAP Help <Icon name="external-link" size={13} />
+              </a>
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <div class="radar-vazio" id="notas-sap-vazio" hidden style="margin-top:1.4rem">
+        <strong>Nenhuma Note encontrada com esses filtros.</strong>
+        <p>Experimente buscar pelo número, processo, módulo, transação ou release.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2">
+        <article class="card">
+          <h2>Fluxo recomendado antes de implementar</h2>
+          <ol class="check-list">
+            <li>Identificar produto, edição, release, FPS/SPS e componente localizado.</li>
+            <li>Abrir cada Note no SAP for Me e conferir versão, validade, pré-requisitos e instruções manuais.</li>
+            <li>Verificar se a correção já está incorporada ao Support Package instalado.</li>
+            <li>Planejar aplicação com Basis em ambiente controlado e registrar transportes.</li>
+            <li>Executar regressão fiscal e validar XML, documento e contabilização em QAS.</li>
+          </ol>
+        </article>
+        <article class="card card--bordered">
+          <h2>Fontes utilizadas</h2>
+          <ul class="check-list">
+            <li><a href="https://help.sap.com/" target="_blank" rel="noopener noreferrer">SAP Help Portal</a> — páginas de novidades e documentação funcional da localização Brasil.</li>
+            <li><a href="https://me.sap.com/notes" target="_blank" rel="noopener noreferrer">SAP for Me — SAP Notes e KBAs</a> — corpo da Note, validade e pré-requisitos; autenticação pode ser necessária.</li>
+            <li><a href="/fontes-e-tabelas/">WLF — Fontes e tabelas oficiais</a> — governança das bases fiscais estruturadas.</li>
+          </ul>
+          <p class="small muted">Consulta editorial em {formatarData(revisaoCatalogoNotas)}. Revalidar a documentação antes de cada mudança.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const campoBusca = document.querySelector<HTMLInputElement>('#busca-notas-sap');
+  const produto = document.querySelector<HTMLSelectElement>('#filtro-produto-sap');
+  const modulo = document.querySelector<HTMLSelectElement>('#filtro-modulo-sap');
+  const aplicabilidade = document.querySelector<HTMLSelectElement>('#filtro-aplicabilidade-sap');
+  const cartoes = Array.from(document.querySelectorAll<HTMLElement>('[data-filtro-nota]'));
+  const total = document.querySelector<HTMLElement>('[data-total-notas]');
+  const vazio = document.querySelector<HTMLElement>('#notas-sap-vazio');
+
+  function normalizar(valor: string): string {
+    return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  function filtrarNotas(): void {
+    const termo = normalizar(campoBusca?.value.trim() ?? '');
+    const familiaSelecionada = produto?.value ?? 'all';
+    const moduloSelecionado = modulo?.value ?? 'all';
+    const tipoSelecionado = aplicabilidade?.value ?? 'all';
+    let exibidos = 0;
+
+    for (const cartao of cartoes) {
+      const texto = normalizar((cartao.dataset.pesquisa ?? '') + ' ' + cartao.textContent);
+      const modulosDoCartao = (cartao.dataset.modulos ?? '').split('|');
+      const corresponde =
+        (!termo || texto.includes(termo)) &&
+        (familiaSelecionada === 'all' || cartao.dataset.produto === familiaSelecionada) &&
+        (moduloSelecionado === 'all' || modulosDoCartao.includes(moduloSelecionado)) &&
+        (tipoSelecionado === 'all' || cartao.dataset.aplicabilidade === tipoSelecionado);
+
+      cartao.hidden = !corresponde;
+      if (corresponde) exibidos += 1;
+    }
+
+    if (total) total.textContent = String(exibidos);
+    if (vazio) vazio.hidden = exibidos !== 0;
+  }
+
+  [campoBusca, produto, modulo, aplicabilidade].forEach((controle) => {
+    controle?.addEventListener('input', filtrarNotas);
+    controle?.addEventListener('change', filtrarNotas);
+  });
+
+  document.querySelector<HTMLButtonElement>('#limpar-filtros-notas')?.addEventListener('click', () => {
+    if (campoBusca) campoBusca.value = '';
+    if (produto) produto.value = 'all';
+    if (modulo) modulo.value = 'all';
+    if (aplicabilidade) aplicabilidade.value = 'all';
+    filtrarNotas();
+    campoBusca?.focus();
+  });
+</script>
