@@ -74,7 +74,7 @@ const formatarData = (data: string) => {
         </p>
       </header>
 
-      <form class="card card--bordered" id="filtro-notas-sap" role="search" onsubmit="return false">
+      <form class="card card--bordered" id="filtro-notas-sap" role="search">
         <div class="grid grid-2">
           <div>
             <label for="busca-notas-sap">Número, descrição, transação, tabela ou release</label>
@@ -210,6 +210,7 @@ const formatarData = (data: string) => {
 </BaseLayout>
 
 <script>
+  const formFiltros = document.querySelector<HTMLFormElement>('#filtro-notas-sap');
   const campoBusca = document.querySelector<HTMLInputElement>('#busca-notas-sap');
   const produto = document.querySelector<HTMLSelectElement>('#filtro-produto-sap');
   const modulo = document.querySelector<HTMLSelectElement>('#filtro-modulo-sap');
@@ -245,6 +246,8 @@ const formatarData = (data: string) => {
     if (total) total.textContent = String(exibidos);
     if (vazio) vazio.hidden = exibidos !== 0;
   }
+
+  formFiltros?.addEventListener('submit', (evento) => evento.preventDefault());
 
   [campoBusca, produto, modulo, aplicabilidade].forEach((controle) => {
     controle?.addEventListener('input', filtrarNotas);
