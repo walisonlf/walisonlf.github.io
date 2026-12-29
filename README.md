@@ -80,6 +80,10 @@ A ferramenta [`/ferramentas/checklist-imposto-seletivo`](src/pages/ferramentas/c
 
 A rota [Reforma no SAP S/4HANA](https://wlfsolucoesfiscais.online/sap-reforma/) reúne um mapa de adequação em sete trilhas, objetos técnicos identificados na documentação oficial SAP, um roteiro de testes integrados e links de referência. O material é orientativo: disponibilidade e configuração variam conforme edição, release, FPS/SPS, localização Brasil, componentes e solução fiscal. Não é pacote de customizing nem lista universal de SAP Notes. Os objetos e ressalvas ficam versionados em `src/data/sap-reforma.ts`, com testes em `tests/sap-reforma.test.ts`.
 
+### Catálogo de SAP Notes
+
+A rota [`/sap-reforma/notas/`](https://wlfsolucoesfiscais.online/sap-reforma/notas/) indexa SAP Notes explicitamente citadas por páginas públicas do SAP Help Portal para a localização Brasil. Cada registro indica processo, objetos, releases listados e ressalvas. O catálogo não confirma instalação, validade atual ou necessidade da Note; o conteúdo completo e os pré-requisitos devem ser conferidos no SAP for Me e no landscape real. SAP ERP (ECC), SAP S/4HANA e soluções especializadas são identificados separadamente.
+
 ## Radar Tributário
 
 O coletor fica em `radar/` e roda em Node puro:
