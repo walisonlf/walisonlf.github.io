@@ -1,7 +1,7 @@
 # Arquivo de notícias fora do escopo do Radar
 
 Estes arquivos foram retirados da exibição pública em revisões editoriais do Radar
-(15/12/2026, 22/12/2026 e 25/12/2026). Eles permanecem aqui para preservar o histórico e a rastreabilidade,
+(15/12/2026, 22/12/2026, 25/12/2026 e 29/12/2026). Eles permanecem aqui para preservar o histórico e a rastreabilidade,
 não são apagados e não entram em `src/content/news` — portanto, não aparecem no site,
 no feed RSS nem nos filtros.
 
