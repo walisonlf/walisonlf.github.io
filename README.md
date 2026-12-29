@@ -2,7 +2,7 @@
 
 **Site oficial: [wlfsolucoesfiscais.online](https://wlfsolucoesfiscais.online)** — consultoria fiscal e Reforma Tributária para empresas do Lucro Real e do Lucro Presumido, atendimento 100% online para todo o Brasil (base em Contagem, Belo Horizonte e Betim/MG).
 
-Ferramentas fiscais gratuitas: [Pesquisa Tributária](https://wlfsolucoesfiscais.online/ferramentas/) · [Radar Tributário](https://wlfsolucoesfiscais.online/radar-tributario/) · [Reforma Tributária](https://wlfsolucoesfiscais.online/reforma-tributaria/)
+Ferramentas fiscais gratuitas: [Pesquisa Tributária](https://wlfsolucoesfiscais.online/ferramentas/) · [Radar Tributário](https://wlfsolucoesfiscais.online/radar-tributario/) · [Reforma Tributária](https://wlfsolucoesfiscais.online/reforma-tributaria/) · [Reforma no SAP S/4HANA](https://wlfsolucoesfiscais.online/sap-reforma/)
 
 Site institucional e ferramentas fiscais da WLF, com o Radar Tributário
 alimentado por coleta automática de fontes oficiais.
@@ -75,6 +75,10 @@ registro da auditoria está em [`docs/auditoria-2026-12.md`](docs/auditoria-2026
 ## Imposto Seletivo 2027
 
 A ferramenta [`/ferramentas/checklist-imposto-seletivo`](src/pages/ferramentas/checklist-imposto-seletivo.astro) organiza evidências de cadastro, classificação, ERP e homologação com base no IT 2026.004 v1.00 e na NT 2026.013 v1.00. É um checklist local; não classifica produtos nem valida incidência. As planilhas oficiais cClassTribIS/CSTIS e NCMIS permanecem pendentes de extração e versionamento como base estruturada. Consulte os documentos primários no Portal Nacional da NF-e antes de aplicar qualquer regra.
+
+## WLF Reforma Lab — SAP S/4HANA
+
+A rota [Reforma no SAP S/4HANA](https://wlfsolucoesfiscais.online/sap-reforma/) reúne um mapa de adequação em sete trilhas, objetos técnicos identificados na documentação oficial SAP, um roteiro de testes integrados e links de referência. O material é orientativo: disponibilidade e configuração variam conforme edição, release, FPS/SPS, localização Brasil, componentes e solução fiscal. Não é pacote de customizing nem lista universal de SAP Notes. Os objetos e ressalvas ficam versionados em `src/data/sap-reforma.ts`, com testes em `tests/sap-reforma.test.ts`.
 
 ## Radar Tributário
 
