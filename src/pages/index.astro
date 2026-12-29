@@ -47,9 +47,9 @@ const faqJsonLd = {
           decoding="async"
         />
         <span class="eyebrow">Reforma Tributária 2027 · IBS e CBS · consultoria fiscal 100% online</span>
-        <h1>Prepare sua empresa para a Reforma Tributária. Fortaleça sua gestão fiscal hoje.</h1>
+        <h1>Prepare sua empresa para a Reforma Tributária de 2027.</h1>
         <p class="home-hero-clean__lead">
-          A WLF analisa documentos, apuração, cadastros e sistemas para preparar sua empresa para a Reforma Tributária, revisar oportunidades fiscais e fortalecer o controle da operação. Você recebe um diagnóstico técnico, prioridades e um plano de ação claro para proteger preço, margem e caixa. Atendimento especializado para empresas do Lucro Real e Presumido.
+          A WLF analisa documentos, apuração, cadastros e sistemas para preparar sua empresa, revisar oportunidades fiscais e fortalecer o controle da operação. Você recebe um diagnóstico técnico, prioridades e um plano de ação claro para proteger preço, margem e caixa. Atendimento especializado para empresas do Lucro Real e Presumido.
         </p>
         <div class="btn-row home-hero-clean__acoes">
           <CTAWhatsApp
@@ -64,15 +64,27 @@ const faqJsonLd = {
             <Icon name="arrow-right" size={17} />
           </a>
         </div>
-        <p class="home-hero-clean__preco">
-          Diagnóstico a partir de <strong>R$ 990</strong> (Essencial) · Completo Reforma 2027: <strong>R$ 2.200</strong> · 50% na contratação e 50% na entrega, com nota fiscal · preço, escopo e prazo fechados antes de começar ·
-          <a href="#planos">ver planos e preços</a> · primeira conversa no WhatsApp, sem compromisso.
-        </p>
+        <div class="home-hero-clean__preco" aria-label="Investimento nos diagnósticos">
+          <div class="home-hero-clean__preco-planos">
+            <div class="home-hero-clean__preco-item">
+              <span>Diagnóstico essencial</span>
+              <strong>A partir de R$ 990</strong>
+            </div>
+            <div class="home-hero-clean__preco-item">
+              <span>Completo Reforma 2027</span>
+              <strong>R$ 2.200</strong>
+            </div>
+          </div>
+          <p class="home-hero-clean__preco-condicoes">
+            Pagamento: 50% na contratação e 50% na entrega, com nota fiscal. Escopo e prazo definidos antes do início.
+            <a href="#planos">ver planos e preços</a>. Primeira conversa no WhatsApp, sem compromisso.
+          </p>
+        </div>
       </div>
 
       <aside class="home-hero-clean__painel" aria-label="O que a WLF entrega">
         <span class="home-hero-clean__selo">Passo nº 1 · Diagnóstico Reforma 2027</span>
-        <h2>Você entende onde está o problema, por que ele acontece e qual é o próximo passo.</h2>
+        <h2>Clareza sobre impactos, riscos e prioridades para agir.</h2>
         <ul>
           <li><span>01</span><div><strong>O efeito estimado no preço, na margem e no caixa</strong><small>Com IBS e CBS na conta, premissas explicadas e sem número inventado.</small></div></li>
           <li><span>02</span><div><strong>Se o cadastro e o sistema estão prontos para 2027</strong><small>Produto a produto nos itens que mais vendem e nos mais arriscados.</small></div></li>
@@ -869,6 +881,110 @@ const faqJsonLd = {
     :global(body) .home-hero-clean .home-hero-clean__acoes > * {
       width: 100%;
       justify-content: center;
+    }
+  }
+
+  /* Acabamento mobile: leitura rápida e preços fáceis de comparar. */
+  :global(body) .home-hero-clean .home-hero-clean__preco {
+    display: grid;
+    gap: .7rem;
+    max-width: 68ch;
+    margin-top: 1.2rem;
+  }
+  :global(body) .home-hero-clean__preco-planos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .65rem;
+  }
+  :global(body) .home-hero-clean__preco-item {
+    display: grid;
+    align-content: start;
+    gap: .25rem;
+    min-width: 0;
+    padding: .75rem .85rem;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 12px;
+    background: rgba(255,255,255,.06);
+  }
+  :global(body) .home-hero-clean__preco-item span {
+    color: #c4d1e1;
+    font-size: .74rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  :global(body) .home-hero-clean__preco-item strong {
+    color: #f0d98f;
+    font-size: 1.02rem;
+    line-height: 1.25;
+  }
+  :global(body) .home-hero-clean .home-hero-clean__preco-condicoes {
+    margin: 0;
+    color: #c4d1e1;
+    font-size: .84rem;
+    line-height: 1.55;
+  }
+  :global(body) .home-hero-clean .home-hero-clean__preco-condicoes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: #f0d98f;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 560px) {
+    :global(body) .home-hero-clean {
+      padding-block: 2.25rem;
+    }
+    :global(body) .home-hero-clean .home-hero-clean__marca {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1rem;
+    }
+    :global(body) .home-hero-clean h1 {
+      max-width: 17ch;
+      font-size: clamp(2.1rem, 9vw, 2.65rem);
+      line-height: 1.06;
+      margin-top: .7rem;
+    }
+    :global(body) .home-hero-clean .home-hero-clean__lead {
+      margin-top: .85rem;
+      font-size: .98rem;
+      line-height: 1.62;
+    }
+    :global(body) .home-hero-clean .home-hero-clean__acoes {
+      margin-top: 1.25rem;
+      gap: .65rem;
+    }
+    :global(body) .home-hero-clean__preco-planos {
+      gap: .5rem;
+    }
+    :global(body) .home-hero-clean__preco-item {
+      padding: .65rem .7rem;
+      border-radius: 10px;
+    }
+    :global(body) .home-hero-clean__preco-item span {
+      font-size: .68rem;
+    }
+    :global(body) .home-hero-clean__preco-item strong {
+      font-size: .9rem;
+    }
+    :global(body) .home-hero-clean .home-hero-clean__preco-condicoes {
+      font-size: .78rem;
+      line-height: 1.5;
+    }
+    :global(body) .home-hero-clean .home-hero-clean__painel {
+      padding: 1.25rem;
+    }
+    :global(body) .home-hero-clean .home-hero-clean__painel h2 {
+      margin-top: .45rem;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+      line-height: 1.18;
+    }
+    :global(body) .home-hero-clean .home-hero-clean__painel ul {
+      gap: .85rem;
     }
   }
 
