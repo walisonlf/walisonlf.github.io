@@ -12,7 +12,7 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('polimento: hero da home com promessa direta, autoridade e um próximo passo', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Prepare sua empresa para a Reforma Tributária\. Fortaleça sua gestão fiscal hoje\./);
+  assert.match(home, /Prepare sua empresa para a Reforma Tributária de 2027\./);
   assert.match(home, /A WLF analisa documentos, apuração, cadastros e sistemas/);
   assert.match(home, /diagnóstico técnico, prioridades e um plano de ação claro/);
   assert.match(home, /Lucro Real e Presumido/);
@@ -24,7 +24,7 @@ test('polimento: hero da home com promessa direta, autoridade e um próximo pass
   // Sem terceiro caminho competindo no hero.
   assert.doesNotMatch(home, /home-hero-clean__atalho/);
   // O que a pessoa recebe, dito no painel e nos cards.
-  assert.match(home, /Você entende onde está o problema, por que ele acontece e qual é o próximo passo/);
+  assert.match(home, /Clareza sobre impactos, riscos e prioridades para agir/);
   assert.match(home, /Os outros problemas, conferidos junto/);
   assert.ok((home.match(/Você sai com:/g) ?? []).length >= 3);
 });
