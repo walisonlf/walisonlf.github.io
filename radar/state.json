@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-28T22:25:43.950Z",
+  "atualizadoEm": "2026-12-29T04:39:04.043Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -1441,6 +1441,16 @@
       "publicadoEm": "2026-12-24T10:30:20.000Z",
       "primeiraColeta": "2026-12-25T10:29:55.489Z",
       "arquivo": "radar/arquivo/noticias/2026-12-24-comunicado-conjunto-receita-federal-do-brasil-rfb-e-comite-gestor-do-63f8863b.md"
+    },
+    "2026-12-28-ministerio-da-fazenda-divulga-primeira-avaliacao-dos-efeitos-economi-621b74fa": {
+      "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/ministerio-da-fazenda-divulga-primeira-avaliacao-dos-efeitos-economicos-da-tributacao-de-remessas-internacionais",
+      "urlCanonica": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/ministerio-da-fazenda-divulga-primeira-avaliacao-dos-efeitos-economicos-da-tributacao-de-remessas-internacionais",
+      "chaveTitulo": "ministerio da fazenda divulga primeira avaliacao dos efeitos economicos da tributacao de remessas internacionais",
+      "titulo": "Ministério da Fazenda divulga primeira avaliação dos efeitos econômicos da tributação de remessas internacionais",
+      "fonteId": "rfb-noticias",
+      "publicadoEm": "2026-12-28T22:05:00.000Z",
+      "primeiraColeta": "2026-12-29T04:39:04.043Z",
+      "arquivo": "src/content/news/2026-12-28-ministerio-da-fazenda-divulga-primeira-avaliacao-dos-efeitos-economi-621b74fa.md"
     }
   }
 }
