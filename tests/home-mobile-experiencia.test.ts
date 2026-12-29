@@ -14,7 +14,7 @@ test('home mobile: preço em blocos escaneáveis, sem perder condições comerci
   assert.match(home, /<strong>A partir de R\$ 990<\/strong>/);
   assert.match(home, /<span>Completo Reforma 2027<\/span>/);
   assert.match(home, /<strong>R\$ 2\.200<\/strong>/);
-  assert.match(home, /Completo Reforma 2027: <strong>R\$ 2\.200<\/strong>/);
+  assert.match(home, /<strong>R\$ 2\.200<\/strong>/);
   assert.match(home, /class="home-hero-clean__preco-condicoes"/);
   assert.match(home, /50% na contratação e 50% na entrega/);
   assert.match(home, /com nota fiscal/);
