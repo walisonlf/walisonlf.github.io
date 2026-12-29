@@ -20,7 +20,7 @@ test('home mobile: preço em blocos escaneáveis, sem perder condições comerci
   assert.match(home, /com nota fiscal/);
   assert.match(home, /Escopo e prazo definidos antes do início/);
   assert.match(home, /ver planos e preços/);
-  assert.match(home, /primeira conversa no WhatsApp, sem compromisso/);
+  assert.match(home, /[Pp]rimeira conversa no WhatsApp, sem compromisso/);
 });
 
 test('home mobile: primeiro bloco reduz texto e mantém a proposta técnica', () => {
