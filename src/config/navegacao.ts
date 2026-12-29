@@ -30,6 +30,11 @@ export const navegacaoPrincipal: GrupoNavegacao[] = [
         descricao: 'IBS, CBS e Imposto Seletivo: o que muda e quando.',
       },
       {
+        rotulo: 'Reforma no SAP S/4HANA',
+        href: '/sap-reforma/',
+        descricao: 'Roteiro técnico, objetos SAP, processos e testes com fontes oficiais.',
+      },
+      {
         rotulo: 'Guias abertos',
         href: '/guias/',
         descricao: 'Conteúdo prático, sem cadastro.',
@@ -65,6 +70,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     itens: [
       { rotulo: 'Consultoria Fiscal', href: '/consultoria-fiscal/' },
       { rotulo: 'Reforma Tributária', href: '/reforma-tributaria/' },
+      { rotulo: 'Reforma no SAP S/4HANA', href: '/sap-reforma/' },
       { rotulo: 'Precificação 2027', href: '/precificacao-2027/' },
       { rotulo: 'Método WLF', href: '/metodo-wlf/' },
       { rotulo: 'Serviços e Planos', href: '/servicos-e-planos/' },

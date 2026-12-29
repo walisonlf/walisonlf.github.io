@@ -1,7 +1,7 @@
 # Arquivo de notícias fora do escopo do Radar
 
 Estes arquivos foram retirados da exibição pública em revisões editoriais do Radar
-(15/12/2026, 22/12/2026 e 25/12/2026). Eles permanecem aqui para preservar o histórico e a rastreabilidade,
+(15/12/2026, 22/12/2026, 25/12/2026 e 29/12/2026). Eles permanecem aqui para preservar o histórico e a rastreabilidade,
 não são apagados e não entram em `src/content/news` — portanto, não aparecem no site,
 no feed RSS nem nos filtros.
 
@@ -44,3 +44,4 @@ evitar que os mesmos itens sejam recoletados.
 | 21/12/2026 | Toffoli homologa acordo que adia reforma tributária em dois meses | Duplicidade de fato: a homologação já estava publicada (ConJur, 21/12/2026), item corrigido com relevância Relevante e confirmação oficial da AGU. |
 | 22/12/2026 | Receita abre consulta a lote da malha fina do Imposto de renda | Fora do escopo: restituição de pessoa física (IRPF), sem efeito na operação da empresa; filtro do coletor corrigido. |
 | 24/12/2026 | COMUNICADO Conjunto Receita Federal do Brasil – RFB e Comitê Gestor do IBS – CGIBS | Duplicidade do mesmo fato. Mantido o item do CGIBS de 23/12/2026, complementado com as perguntas e respostas oficiais da Receita Federal de 24/12/2026. URL preservada no `radar/state.json` para evitar recoleta. |
+| 28/12/2026 | Ministério da Fazenda divulga primeira avaliação dos efeitos econômicos da tributação de remessas internacionais | Relatório de avaliação econômica e abertura de debate público; não cria, nesta publicação, nova regra, prazo, documento fiscal ou procedimento operacional no escopo do Radar. Metadados e URL preservados para rastreabilidade. |

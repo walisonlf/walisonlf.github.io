@@ -1,0 +1,271 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+import CTABand from '../components/CTABand.astro';
+import {
+  dadosLandscape,
+  objetosSap,
+  revisaoSap,
+  testesSap,
+  trilhasSap,
+} from '../data/sap-reforma';
+
+const formatarData = (data: string) => {
+  const [ano, mes, dia] = data.split('-');
+  return dia + '/' + mes + '/' + ano;
+};
+---
+
+<BaseLayout
+  titulo="Reforma Tributária no SAP S/4HANA | WLF Reforma Lab"
+  descricao="Roteiro técnico da Reforma Tributária no SAP S/4HANA: cadastros, CBS, IBS, cClassTrib, compras, vendas, pricing, FI, NFS-e, objetos SAP e testes com fontes oficiais."
+  atualizadoEm={revisaoSap}
+>
+  <PageHero
+    eyebrow="WLF Reforma Lab · SAP S/4HANA Brasil"
+    titulo="Da regra tributária ao teste no SAP — com rastreabilidade."
+    lead="Um roteiro prático para organizar a adequação fiscal no SAP S/4HANA: dados mestres, compras, vendas, determinação tributária, documentos eletrônicos, contabilização e testes integrados. Cada referência técnica aponta para a documentação SAP consultada e indica quando a versão precisa ser confirmada."
+    variante="navy"
+    trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Conteúdo' }, { rotulo: 'Reforma no SAP S/4HANA' }]}
+    meta={[
+      { icone: 'database', texto: 'SAP S/4HANA · localização Brasil' },
+      { icone: 'calendar', texto: 'Revisado em ' + formatarData(revisaoSap) },
+      { icone: 'shield', texto: 'Referências oficiais e ressalvas por versão' },
+    ]}
+  >
+    <div class="btn-row">
+      <a class="btn btn--gold btn--lg" href="#mapa-implantacao">
+        Ver mapa de adequação <Icon name="arrow-right" size={16} />
+      </a>
+      <a class="btn btn--ghost btn--lg" href="/ferramentas/checklist-erp-cadastro/">
+        Abrir checklist ERP <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <div class="aviso aviso--neutral" role="note">
+        <Icon name="info" size={20} />
+        <div>
+          <strong>Importante: SAP não é uma configuração única.</strong>
+          <p>
+            Este material é um roteiro de análise, não um pacote de configuração nem uma lista
+            universal de SAP Notes. A disponibilidade de campos, transações, tabelas e correções
+            varia conforme edição, release, FPS/SPS, localization, componentes instalados e solução
+            fiscal. Confirme a documentação e os pré-requisitos no ambiente correspondente antes
+            de transportar qualquer mudança.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Primeiro: entender o landscape</span>
+        <h2>As seis informações que evitam uma parametrização no sistema errado.</h2>
+        <p class="lead">
+          Antes de procurar uma transação ou SAP Note, registre o contexto abaixo com a equipe
+          Basis, arquitetura SAP e responsável fiscal. Não compartilhe senhas, certificados ou
+          dados reais de clientes neste levantamento.
+        </p>
+      </header>
+      <div class="grid grid-2">
+        {dadosLandscape.map((item, indice) => (
+          <article class="card card--bordered">
+            <span class="card__kicker">Dado {String(indice + 1).padStart(2, '0')}</span>
+            <p style="margin:0">{item}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="mapa-implantacao">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Mapa de adequação</span>
+        <h2>Organize o trabalho em sete trilhas — do cadastro à estabilização.</h2>
+        <p class="lead">
+          Cada trilha precisa de responsável, cenário coberto, evidência e critério de aceite.
+          O projeto só avança quando o processo completo está testado, e não apenas quando o
+          customizing foi transportado.
+        </p>
+      </header>
+      <ol class="steps">
+        {trilhasSap.map((trilha) => (
+          <li class="step">
+            <span class="step__num">{trilha.numero}</span>
+            <div>
+              <h3>{trilha.titulo}</h3>
+              <p>{trilha.objetivo}</p>
+              <details style="margin-top:.7rem">
+                <summary><strong>O que conferir nesta trilha</strong></summary>
+                <ul class="check-list" style="margin-top:.65rem">
+                  {trilha.conferir.map((item) => <li>{item}</li>)}
+                </ul>
+              </details>
+              <p class="small muted" style="margin-top:.75rem">
+                <strong>Evidência esperada:</strong> {trilha.evidencia}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Referências técnicas SAP</span>
+        <h2>Objetos e pontos de atenção encontrados na documentação oficial.</h2>
+        <p class="lead">
+          A tabela abaixo é um índice de estudo. Os nomes técnicos são reproduzidos conforme a
+          documentação SAP consultada; a presença de um objeto aqui não significa que ele esteja
+          ativo, disponível ou deva ser alterado no seu sistema.
+        </p>
+      </header>
+      <div style="overflow-x:auto">
+        <table class="table table-cards-mobile">
+          <thead>
+            <tr>
+              <th scope="col">Processo</th>
+              <th scope="col">Objeto / transação</th>
+              <th scope="col">O que a documentação descreve</th>
+              <th scope="col">Conferência obrigatória</th>
+            </tr>
+          </thead>
+          <tbody>
+            {objetosSap.map((objeto) => (
+              <tr>
+                <th scope="row">{objeto.processo}</th>
+                <td data-label="Objeto / transação"><code>{objeto.objetos}</code></td>
+                <td data-label="Descrição">
+                  {objeto.uso}
+                  <p style="margin:.45rem 0 0">
+                    <a href={objeto.url} target="_blank" rel="noopener noreferrer">
+                      {objeto.referencia} <Icon name="link" size={13} />
+                    </a>
+                  </p>
+                </td>
+                <td data-label="Conferência">{objeto.ressalva}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" style="margin-top:1rem">
+        A consulta editorial foi feita em {formatarData(revisaoSap)}. A documentação SAP pode
+        mudar sem aviso nesta página; registre data, versão e pré-requisitos no dossiê do projeto.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Testes integrados</span>
+        <h2>Não valide apenas a alíquota: valide o fluxo até o documento e o razão.</h2>
+        <p class="lead">
+          Use cenários representativos da operação real. A lista é um ponto de partida e deve ser
+          adaptada aos produtos, serviços, regimes e integrações que existem na empresa.
+        </p>
+      </header>
+      <div class="grid grid-2">
+        {testesSap.map((teste) => (
+          <article class="card">
+            <h3>{teste.cenario}</h3>
+            <p>{teste.verificar}</p>
+          </article>
+        ))}
+      </div>
+      <div class="aviso aviso--neutral" role="note" style="margin-top:1.25rem">
+        <Icon name="shield" size={20} />
+        <p>
+          <strong>Critério mínimo de aceite:</strong> documento/XML coerente, cálculo reproduzível,
+          integração sem erro, escrituração e contabilização conciliadas, regressão dos tributos
+          ainda vigentes e evidência aprovada pelas áreas fiscal, contábil e TI.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Ferramentas WLF relacionadas</span>
+        <h2>Use as ferramentas existentes para preparar os dados e organizar as pendências.</h2>
+      </header>
+      <div class="grid grid-3">
+        <a class="card card--hover" href="/ferramentas/checklist-erp-cadastro/">
+          <span class="icon-tile icon-tile--sm"><Icon name="database" size={20} /></span>
+          <h3>Checklist ERP e cadastro</h3>
+          <p>Mapeie lacunas, campos, integração, testes e responsabilidades com o fornecedor do sistema.</p>
+          <span class="link-arrow">Abrir checklist <Icon name="arrow-right" size={14} /></span>
+        </a>
+        <a class="card card--hover" href="/ferramentas/busca-ncm-cclasstrib/">
+          <span class="icon-tile icon-tile--sm"><Icon name="search" size={20} /></span>
+          <h3>Busca NCM e cClassTrib</h3>
+          <p>Consulte as referências estruturadas e confira a classificação com a documentação oficial.</p>
+          <span class="link-arrow">Consultar tabelas <Icon name="arrow-right" size={14} /></span>
+        </a>
+        <a class="card card--hover" href="/ferramentas/analisador-fiscal/">
+          <span class="icon-tile icon-tile--sm"><Icon name="file-text" size={20} /></span>
+          <h3>Analisador fiscal local</h3>
+          <p>Inspecione XML e CSV no navegador, sem enviar os arquivos à WLF.</p>
+          <span class="link-arrow">Analisar arquivos <Icon name="arrow-right" size={14} /></span>
+        </a>
+        <a class="card card--hover" href="/ferramentas/checklist-reforma-2027/">
+          <span class="icon-tile icon-tile--sm"><Icon name="check-circle" size={20} /></span>
+          <h3>Checklist da Reforma</h3>
+          <p>Organize prontidão de processos, documentos, cadastro e governança.</p>
+          <span class="link-arrow">Avaliar prontidão <Icon name="arrow-right" size={14} /></span>
+        </a>
+        <a class="card card--hover" href="/radar-tributario/">
+          <span class="icon-tile icon-tile--sm"><Icon name="calendar" size={20} /></span>
+          <h3>Radar Tributário</h3>
+          <p>Acompanhe mudanças oficiais com data, fonte e contexto de aplicação.</p>
+          <span class="link-arrow">Acompanhar Radar <Icon name="arrow-right" size={14} /></span>
+        </a>
+        <a class="card card--hover" href="/fontes-e-tabelas/">
+          <span class="icon-tile icon-tile--sm"><Icon name="shield" size={20} /></span>
+          <h3>Fontes e tabelas oficiais</h3>
+          <p>Consulte proveniência, vigência, consulta e limitações das bases fiscais WLF.</p>
+          <span class="link-arrow">Ver governança de dados <Icon name="arrow-right" size={14} /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <header class="section-header">
+        <span class="eyebrow">Documentação externa</span>
+        <h2>Fontes primárias para acompanhar a implementação.</h2>
+      </header>
+      <div class="card card--bordered">
+        <ul class="check-list">
+          <li><a href="https://help.sap.com/" target="_blank" rel="noopener noreferrer">SAP Help Portal</a> — documentação por produto, edição e release.</li>
+          <li><a href="https://me.sap.com/notes" target="_blank" rel="noopener noreferrer">SAP for Me — Notes e KBAs</a> — consulta de notas e pré-requisitos; pode exigir autenticação SAP.</li>
+          <li><a href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/nota-tecnica-amplia-flexibilidade-para-implementacao-da-reforma-tributaria" target="_blank" rel="noopener noreferrer">Receita Federal — Nota Técnica amplia flexibilidade para implementação da Reforma</a> — notícia oficial sobre ajustes da NT 2025.002.</li>
+          <li><a href="/fontes-e-tabelas/">Registro de fontes e tabelas da WLF</a> — bases, datas, versões e limitações utilizadas nas ferramentas.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CTABand
+    eyebrow="Apoio técnico-fiscal"
+    titulo="Precisa transformar as regras em um plano de trabalho para sua operação?"
+    texto="A WLF pode apoiar a leitura fiscal dos processos, cadastros, documentos e controles que precisam ser avaliados. A análise não substitui o time SAP/Basis, o fornecedor do ERP nem a validação em homologação."
+    contexto="consultoria"
+    rotulo="Conversar com a WLF"
+    rotuloSecundario="Ver o checklist ERP"
+    hrefSecundario="/ferramentas/checklist-erp-cadastro/"
+  />
+</BaseLayout>
