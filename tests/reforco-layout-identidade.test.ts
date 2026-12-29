@@ -20,7 +20,8 @@ test('reforço: home mostra o método próprio com a correção como diferencial
 
 test('reforço: hero ancora preço e ferramentas da home são nomeadas com resultado', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /Diagnóstico a partir de <strong>R\$ 990<\/strong>/);
+  assert.match(home, /<span>Diagnóstico Essencial<\/span>/);
+  assert.match(home, /<strong>A partir de R\$ 990<\/strong>/);
   for (const slug of [
     'simulador-cbs-ibs-margem',
     'calculadora-split-payment',
