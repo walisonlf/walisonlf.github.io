@@ -9,7 +9,7 @@ const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
 test('revisão 22/12: pagamento, posicionamento e contador visíveis', () => {
   const home = ler('src/pages/index.astro');
-  assert.ok(home.includes('Prepare sua empresa para a Reforma Tributária. Fortaleça sua gestão fiscal hoje.'));
+  assert.ok(home.includes('Prepare sua empresa para a Reforma Tributária de 2027.'));
   assert.ok(home.includes('proteger preço, margem e caixa'));
   assert.ok(home.includes('50% na contratação e 50% na entrega'));
   assert.ok(home.includes('Já tem contador? Ótimo. A WLF não substitui o seu contador.'));
