@@ -39,7 +39,7 @@ test('catálogo possui filtros, fonte da documentação e alerta de aplicação 
   assert.ok(modulosFiltroNotas.some((item) => item.value === 'MM'));
   assert.match(PAGINA, /data-filtro-nota/);
   assert.match(PAGINA, /SAP for Me/);
-  assert.match(PAGINA, /Não confirma que a Note esteja instalada/);
+  assert.match(PAGINA, /não significa que a SAP Note esteja instalada/i);
   assert.match(PAGINA, /data-total-notas/);
   assert.match(CENTRAL, /\/sap-reforma\/notas\//);
 });
