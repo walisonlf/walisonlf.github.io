@@ -25,7 +25,7 @@ import {
   motivoForaDoEscopo,
   pareceFiscal,
 } from '../radar/lib/classify.mjs';
-import { idNoticia, indexarEstado, montarCorpoMarkdown, montarArquivoMarkdown } from '../radar/lib/store.mjs';
+import { idNoticia, indexarEstado, reconciliarEstadoComNoticias, montarCorpoMarkdown, montarArquivoMarkdown } from '../radar/lib/store.mjs';
 import { CATEGORIAS, FORA_DO_ESCOPO, RELEVANCIAS, fontes, fontesMonitoradas } from '../radar/sources.config.mjs';
 
 const fonteRss = {
@@ -804,6 +804,22 @@ test('store: arquivo Markdown usa delimitadores e quebras de linha reais no fron
   assert.ok(markdown.includes('\n---\n\nConteúdo jornalístico complementar'));
   assert.doesNotMatch(markdown, /^---\\n/m, 'não pode gravar os caracteres literais \\n');
 });
+test('store: libera deduplicação quando o arquivo editorial não foi publicado', async () => {
+  const estado = {
+    itens: {
+      pendente: { arquivo: 'src/content/news/__radar-ausente-para-teste__.md', urlCanonica: 'https://exemplo.gov.br/pendente' },
+      legado: { urlCanonica: 'https://exemplo.gov.br/legado' },
+      foraDaPasta: { arquivo: 'radar/state.json', urlCanonica: 'https://exemplo.gov.br/fora' },
+    },
+  };
+
+  const removidos = await reconciliarEstadoComNoticias(estado);
+  assert.deepEqual(removidos, ['pendente']);
+  assert.equal(Object.hasOwn(estado.itens, 'pendente'), false);
+  assert.equal(Object.hasOwn(estado.itens, 'legado'), true);
+  assert.equal(Object.hasOwn(estado.itens, 'foraDaPasta'), true);
+});
+
 test('store: indexarEstado monta conjuntos de URL e título', () => {
   const estado = {
     itens: {
