@@ -78,7 +78,12 @@ test('Radar: publica telemetria separada do conteúdo editorial, mesmo com PR pe
   const passo = workflow.slice(inicio, fim);
   assert.ok(passo.includes("steps.commit.outputs.telemetry_changed == 'true'"));
   assert.doesNotMatch(passo, /news_changed != 'true'/);
-  assert.ok(passo.includes('git add -- radar/state.json src/data/radar-status.json'));
+  assert.ok(passo.includes('git add -- src/data/radar-status.json'));
+  const stagingCompacto = passo.replace(/\s+/g, ' ');
+  assert.ok(
+    stagingCompacto.includes('if [[ "${{ steps.commit.outputs.news_changed }}" != "true" ]]; then git add -- radar/state.json fi'),
+  );
+  assert.ok(!passo.includes('git add -- radar/state.json src/data/radar-status.json'));
   assert.ok(passo.includes('staged_files'));
   assert.ok(passo.includes('while IFS= read -r file'));
   assert.ok(passo.includes('git rebase --autostash FETCH_HEAD'));
