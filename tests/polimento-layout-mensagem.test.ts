@@ -20,7 +20,7 @@ test('polimento: hero da home com promessa direta, autoridade e um próximo pass
   assert.match(home, /15\+ anos/);
   assert.match(home, /Pesquisar grátis, com fonte/);
   assert.match(home, /Quero preparar minha empresa para 2027/);
-  assert.match(home, /ver planos e preços/);
+  assert.match(home, /Conheça os planos e preços/);
   // Sem terceiro caminho competindo no hero.
   assert.doesNotMatch(home, /home-hero-clean__atalho/);
   // O que a pessoa recebe, dito no painel e nos cards.
