@@ -18,10 +18,13 @@ test('reforço: home mostra o método próprio com a correção como diferencial
   assert.match(home, /Não é de nenhum cliente/);
 });
 
-test('reforço: hero ancora preço e ferramentas da home são nomeadas com resultado', () => {
+test('reforço: hero convida aos planos sem exibir valores e ferramentas são nomeadas', () => {
   const home = ler('src/pages/index.astro');
-  assert.match(home, /<span>Diagnóstico Essencial<\/span>/);
-  assert.match(home, /<strong>A partir de R\$ 990<\/strong>/);
+  assert.match(home, /Planos com escopo definido e investimento transparente/);
+  const heroInicio = home.indexOf('<section class="home-hero-clean">');
+  const heroFim = home.indexOf('<section class="home-trust"');
+  assert.ok(heroInicio >= 0 && heroFim > heroInicio);
+  assert.doesNotMatch(home.slice(heroInicio, heroFim), /R\$\s?990|R\$\s?2\.200/);
   for (const slug of [
     'simulador-cbs-ibs-margem',
     'calculadora-split-payment',
