@@ -183,7 +183,10 @@ function ativo(href: string): boolean {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') fecharMenu();
+    if (event.key === 'Escape' && botao && botao.getAttribute('aria-expanded') === 'true') {
+      fecharMenu();
+      botao.focus({ preventScroll: true });
+    }
   });
 
   window.addEventListener('resize', () => {

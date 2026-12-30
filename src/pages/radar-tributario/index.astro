@@ -276,42 +276,51 @@ const jsonLd = {
               <option value="365">Últimos 12 meses</option>
             </select>
           </div>
-          <div class="field">
-            <label for="radar-afetado">Atividade / operação</label>
-            <select class="select" id="radar-afetado" data-afetado-radar>
-              <option value="">Todas as atividades</option>
-              {segmentosOperacionais.map((segmento) => (
-                <option value={segmento} data-slug={segmentoSlug(segmento)}>
-                  {segmento}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div class="field">
-            <label for="radar-regime">Regime / enquadramento</label>
-            <select class="select" id="radar-regime" data-regime-radar>
-              <option value="">Todos os regimes / enquadramentos</option>
-              {REGIMES_TRIBUTARIOS.map((regime) => (
-                <option value={regime} data-slug={segmentoSlug(regime)}>{regime}</option>
-              ))}
-            </select>
-          </div>
         </div>
 
-        <div class="radar-checks">
-          <label class="radar-check">
-            <input type="checkbox" data-prazo-radar />
-            <span>Com prazo citado</span>
-          </label>
-          <label class="radar-check">
-            <input type="checkbox" data-acao-radar />
-            <span>Exige ação</span>
-          </label>
-          <label class="radar-check">
-            <input type="checkbox" data-apenas-salvos-radar />
-            <span>Somente salvos</span>
-          </label>
-        </div>
+        <details class="radar-filtros-avancados" data-radar-filtros-avancados>
+          <summary>
+            Mais filtros <span>Atividade, regime, prazo, ação e salvos.</span>
+            <span class="radar-filtros-avancados__status" data-radar-filtros-status role="status" aria-live="polite">Nenhum filtro avançado ativo</span>
+          </summary>
+          <div class="form-grid radar-filtros-avancados__grid">
+            <div class="field">
+              <label for="radar-afetado">Atividade / operação</label>
+              <select class="select" id="radar-afetado" data-afetado-radar>
+                <option value="">Todas as atividades</option>
+                {segmentosOperacionais.map((segmento) => (
+                  <option value={segmento} data-slug={segmentoSlug(segmento)}>
+                    {segmento}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div class="field">
+              <label for="radar-regime">Regime / enquadramento</label>
+              <select class="select" id="radar-regime" data-regime-radar>
+                <option value="">Todos os regimes / enquadramentos</option>
+                {REGIMES_TRIBUTARIOS.map((regime) => (
+                  <option value={regime} data-slug={segmentoSlug(regime)}>{regime}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div class="radar-checks">
+            <label class="radar-check">
+              <input type="checkbox" data-prazo-radar />
+              <span>Com prazo citado</span>
+            </label>
+            <label class="radar-check">
+              <input type="checkbox" data-acao-radar />
+              <span>Exige ação</span>
+            </label>
+            <label class="radar-check">
+              <input type="checkbox" data-apenas-salvos-radar />
+              <span>Somente salvos</span>
+            </label>
+          </div>
+        </details>
 
         <div class="radar-meu">
           <p class="radar-meu__texto" data-meu-radar-status role="status" aria-live="polite">
@@ -828,6 +837,50 @@ const jsonLd = {
     font-size: 1.05rem;
   }
 
+  .radar-filtros-avancados {
+    border-top: 1px solid var(--ice-200);
+    padding-top: 0.15rem;
+  }
+
+  .radar-filtros-avancados summary {
+    min-height: 44px;
+    padding: 0.65rem 0.1rem;
+    color: var(--navy-800);
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .radar-filtros-avancados summary::marker {
+    color: var(--navy-800);
+  }
+
+  .radar-filtros-avancados summary span {
+    color: var(--ink-500);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  .radar-filtros-avancados summary .radar-filtros-avancados__status {
+    color: var(--navy-800);
+    font-weight: 700;
+  }
+
+  .radar-filtros-avancados summary:focus-visible {
+    outline: 3px solid var(--gold-500);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  .radar-filtros-avancados__grid {
+    padding-top: 0.25rem;
+  }
+
+  .radar-filtros-avancados .radar-checks {
+    padding-top: 0.45rem;
+  }
+
   .radar-checks {
     display: flex;
     flex-wrap: wrap;
@@ -960,6 +1013,12 @@ const jsonLd = {
   const selectPeriodo = document.querySelector<HTMLSelectElement>('[data-periodo-radar]');
   const selectAfetado = document.querySelector<HTMLSelectElement>('[data-afetado-radar]');
   const selectRegime = document.querySelector<HTMLSelectElement>('[data-regime-radar]');
+  const painelFiltrosAvancados = document.querySelector<HTMLDetailsElement>(
+    '[data-radar-filtros-avancados]',
+  );
+  const statusFiltrosAvancados = document.querySelector<HTMLElement>(
+    '[data-radar-filtros-status]',
+  );
   const checkPrazo = document.querySelector<HTMLInputElement>('[data-prazo-radar]');
   const checkAcao = document.querySelector<HTMLInputElement>('[data-acao-radar]');
   const checkSalvos = document.querySelector<HTMLInputElement>('[data-apenas-salvos-radar]');
@@ -1119,7 +1178,32 @@ const jsonLd = {
     };
   }
 
+  function atualizarPainelFiltrosAvancados(
+    filtros: FiltrosRadar,
+    abrirSeAtivo = false,
+  ): void {
+    const ativos = [
+      Boolean(filtros.afetado),
+      Boolean(filtros.regime),
+      filtros.comPrazo,
+      filtros.exigeAcao,
+      filtros.apenasSalvos,
+    ].filter(Boolean).length;
+
+    if (statusFiltrosAvancados) {
+      statusFiltrosAvancados.textContent = ativos === 0
+        ? 'Nenhum filtro avançado ativo'
+        : ativos === 1
+          ? '1 filtro avançado ativo'
+          : `${ativos} filtros avançados ativos`;
+    }
+    if (abrirSeAtivo && painelFiltrosAvancados) {
+      painelFiltrosAvancados.open = ativos > 0;
+    }
+  }
+
   function aplicarFiltros(filtros: FiltrosRadar): void {
+    atualizarPainelFiltrosAvancados(filtros);
     const assinatura = JSON.stringify(filtros);
     if (assinatura !== assinaturaFiltros) {
       assinaturaFiltros = assinatura;
@@ -1314,6 +1398,7 @@ const jsonLd = {
 
   async function aoAlterar(): Promise<void> {
     const filtros = filtrosAtuais();
+    atualizarPainelFiltrosAvancados(filtros);
     salvarMeuRadar(filtros);
     textoMeuRadar(true);
     if (!acervoCompleto && !filtrosPadrao(filtros)) {
@@ -1332,6 +1417,8 @@ const jsonLd = {
 
   const restaurado = restaurarMeuRadar();
   aplicarParametrosUrl();
+  const filtrosIniciais = filtrosAtuais();
+  atualizarPainelFiltrosAvancados(filtrosIniciais, true);
   atualizarRotulosCategorias(naturezaAtual());
   textoMeuRadar(restaurado);
   if (!acervoCompleto && !filtrosPadrao(filtrosAtuais())) {

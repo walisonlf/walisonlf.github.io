@@ -289,20 +289,38 @@ body .site-header .marca__descritor {
 
 @media (min-width: 1024px) {
   body .site-header .navegacao__link {
-    font-size: 0.93rem;
-    padding-inline: 0.8rem;
+    font-size: 0.86rem;
+    padding-inline: 0.25rem;
+  }
+
+  body .site-header .navegacao {
+    gap: 0.2rem;
+  }
+
+  body .site-header .navegacao__lista {
+    gap: 0;
+  }
+
+  body .site-header .navegacao__cta {
+    margin-left: 0.3rem;
   }
 
   body .site-header .submenu__descricao {
     font-size: 0.84rem;
+  }
+
+  body .site-header .navegacao__cta .btn {
+    white-space: nowrap;
+    padding-inline: 0.65rem;
+    font-size: 0.82rem;
   }
 }
 
 /* Faixa estreita do desktop: menu continua cabendo em uma linha. */
 @media (min-width: 1024px) and (max-width: 1140px) {
   body .site-header .navegacao__link {
-    font-size: 0.88rem;
-    padding-inline: 0.6rem;
+    font-size: 0.86rem;
+    padding-inline: 0.25rem;
   }
 }
 
