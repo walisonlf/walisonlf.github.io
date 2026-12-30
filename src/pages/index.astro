@@ -64,22 +64,10 @@ const faqJsonLd = {
             <Icon name="arrow-right" size={17} />
           </a>
         </div>
-        <div class="home-hero-clean__preco" role="group" aria-label="Investimento nos diagnósticos">
-          <div class="home-hero-clean__preco-planos">
-            <div class="home-hero-clean__preco-item">
-              <span>Diagnóstico Essencial</span>
-              <strong>A partir de R$ 990</strong>
-            </div>
-            <div class="home-hero-clean__preco-item">
-              <span>Completo Reforma 2027</span>
-              <strong>R$ 2.200</strong>
-            </div>
-          </div>
-          <p class="home-hero-clean__preco-condicoes">
-            Pagamento: 50% na contratação e 50% na entrega, com nota fiscal. Escopo e prazo definidos antes do início.
-            <a href="#planos">ver planos e preços</a>. Primeira conversa no WhatsApp, sem compromisso.
-          </p>
-        </div>
+        <p class="home-hero-clean__preco-resumo">
+          Planos com escopo definido e investimento transparente.
+          <a href="#planos">Conheça os planos e preços <Icon name="arrow-right" size={15} /></a>
+        </p>
       </div>
 
       <aside class="home-hero-clean__painel" aria-label="O que a WLF entrega">
@@ -884,48 +872,22 @@ const faqJsonLd = {
     }
   }
 
-  /* Acabamento mobile: leitura rápida e preços fáceis de comparar. */
-  :global(body) .home-hero-clean .home-hero-clean__preco {
-    display: grid;
-    gap: .7rem;
+  /* CTA secundário de preços: informa sem competir com a conversão principal. */
+  :global(body) .home-hero-clean .home-hero-clean__preco-resumo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem .65rem;
     max-width: 68ch;
-    margin-top: 1.2rem;
-  }
-  :global(body) .home-hero-clean__preco-planos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .65rem;
-  }
-  :global(body) .home-hero-clean__preco-item {
-    display: grid;
-    align-content: start;
-    gap: .25rem;
-    min-width: 0;
-    padding: .75rem .85rem;
-    border: 1px solid rgba(255,255,255,.2);
-    border-radius: 12px;
-    background: rgba(255,255,255,.06);
-  }
-  :global(body) .home-hero-clean__preco-item span {
+    margin: 1.15rem 0 0;
     color: #c4d1e1;
-    font-size: .74rem;
-    font-weight: 700;
-    line-height: 1.35;
-  }
-  :global(body) .home-hero-clean__preco-item strong {
-    color: #f0d98f;
-    font-size: 1.02rem;
-    line-height: 1.25;
-  }
-  :global(body) .home-hero-clean .home-hero-clean__preco-condicoes {
-    margin: 0;
-    color: #c4d1e1;
-    font-size: .84rem;
+    font-size: .88rem;
     line-height: 1.55;
   }
-  :global(body) .home-hero-clean .home-hero-clean__preco-condicoes a {
+  :global(body) .home-hero-clean .home-hero-clean__preco-resumo a {
     display: inline-flex;
     align-items: center;
+    gap: .35rem;
     min-height: 40px;
     color: #f0d98f;
     font-weight: 800;
@@ -957,22 +919,10 @@ const faqJsonLd = {
       margin-top: 1.25rem;
       gap: .65rem;
     }
-    :global(body) .home-hero-clean__preco-planos {
-      gap: .5rem;
-    }
-    :global(body) .home-hero-clean__preco-item {
-      padding: .65rem .7rem;
-      border-radius: 10px;
-    }
-    :global(body) .home-hero-clean__preco-item span {
-      font-size: .68rem;
-    }
-    :global(body) .home-hero-clean__preco-item strong {
-      font-size: .9rem;
-    }
-    :global(body) .home-hero-clean .home-hero-clean__preco-condicoes {
-      font-size: .78rem;
-      line-height: 1.5;
+    :global(body) .home-hero-clean .home-hero-clean__preco-resumo {
+      margin-top: .85rem;
+      font-size: .8rem;
+      line-height: 1.45;
     }
     :global(body) .home-hero-clean .home-hero-clean__painel {
       padding: 1.25rem;
