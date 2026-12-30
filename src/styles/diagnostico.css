@@ -33,7 +33,7 @@
   gap: 0.55rem;
   padding: 0 0.35rem;
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--navy-900);
 }
@@ -47,7 +47,7 @@
   border-radius: 50%;
   background: var(--navy-900);
   color: var(--ice-100, #eef3f9);
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   letter-spacing: 0.02em;
   flex: none;
@@ -55,13 +55,13 @@
 
 .diag-pergunta__subtitulo {
   margin: 0.15rem 0 0.6rem;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
 }
 
 .diag-pergunta__enunciado {
   margin: 0 0 0.7rem;
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--navy-900);
   line-height: 1.45;
@@ -109,7 +109,7 @@
 }
 
 .diag-opcao__texto {
-  font-size: 0.87rem;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--ink-700);
 }
@@ -131,7 +131,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
 }
 
 .diag-mapa__nome {
@@ -141,7 +141,7 @@
 
 .diag-mapa__nivel {
   color: var(--ink-600);
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
   white-space: nowrap;
 }
 
@@ -183,7 +183,7 @@
   padding: 0.22rem 0.6rem;
   border-radius: var(--radius-full);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -238,7 +238,7 @@
 
 .diag-prioridade__numero {
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   color: var(--navy-800, #102c4d);
   padding-top: 0.15rem;
@@ -261,26 +261,26 @@
 
 .diag-prioridade__topo h4 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   color: var(--navy-900);
 }
 
 .diag-prioridade__leitura {
   margin: 0 0 0.4rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--ink-600);
 }
 
 .diag-prioridade__acao {
   margin: 0 0 0.45rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--ink-700);
 }
 
 .diag-link {
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   font-weight: 650;
   color: var(--navy-700);
   text-decoration: underline;
@@ -297,7 +297,7 @@
   border-radius: var(--radius-sm);
   background: var(--white);
   border: 1px solid var(--ice-200);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   color: var(--ink-600);
   line-height: 1.55;
 }
@@ -307,7 +307,7 @@
   white-space: pre-wrap;
   word-break: break-word;
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   line-height: 1.55;
   color: var(--ink-700);
   background: var(--ice-100, #f7f9fc);
@@ -334,21 +334,21 @@
 
 .diag-plano__conteudo h3 {
   margin: 0 0 0.2rem;
-  font-size: 1.15rem;
+  font-size: var(--fs-md);
   color: var(--navy-900);
 }
 
 .diag-plano__preco {
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--fs-base);
   font-weight: 800;
   color: var(--navy-900);
 }
 
 .diag-plano__conteudo p {
   margin: 0 0 0.45rem;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.55;
   color: var(--ink-600);
 }
@@ -396,14 +396,14 @@
 
 .diag-detalhe__cabecalho h4 {
   margin: 0;
-  font-size: 0.93rem;
+  font-size: var(--fs-sm);
   color: var(--navy-900);
 }
 
 .diag-detalhe__leitura,
 .diag-detalhe__acao {
   margin: 0 0 0.4rem;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--ink-600);
 }
@@ -435,7 +435,7 @@
 }
 
 .relatorio__carregando {
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   color: var(--ink-500);
 }
 
@@ -468,7 +468,7 @@
 
 .relatorio__subtitulo {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   line-height: 1.55;
   color: var(--ink-600);
   max-width: 66ch;
@@ -477,13 +477,13 @@
 .relatorio__meta {
   display: grid;
   gap: 0.15rem;
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
 }
 
 .relatorio__meta strong {
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   color: var(--navy-900);
 }
 
@@ -502,7 +502,7 @@
 
 .relatorio__metrica p {
   margin: 0.45rem 0 0;
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--ink-600);
 }
@@ -510,7 +510,7 @@
 .relatorio__metrica strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: var(--fs-md);
   color: var(--navy-900);
   margin: 0.15rem 0;
 }
@@ -547,7 +547,7 @@
 
 .relatorio__secao h2 {
   margin: 0 0 0.3rem;
-  font-size: 1.08rem;
+  font-size: var(--fs-md);
   color: var(--navy-900);
 }
 
@@ -556,7 +556,7 @@
   padding-left: 1.2rem;
   display: grid;
   gap: 0.45rem;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.55;
   color: var(--ink-600);
 }
@@ -565,7 +565,7 @@
   margin-top: 1.5rem;
   padding-top: 1rem;
   border-top: 1px solid var(--ice-200);
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
   line-height: 1.55;
   color: var(--ink-500);
 }
@@ -656,14 +656,14 @@
 .origem-card h4 {
   margin: 0.55rem 0 0.5rem;
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   color: var(--navy-900);
 }
 
 .origem-card ul {
   margin: 0;
   padding-left: 1.05rem;
-  font-size: 0.83rem;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--ink-600);
 }
@@ -703,7 +703,7 @@
 }
 
 .relatorio-exec__secao h2 {
-  font-size: 1.08rem;
+  font-size: var(--fs-md);
   margin-bottom: 0.65rem;
   padding-bottom: 0.35rem;
   border-bottom: 1px solid var(--ice-200);
@@ -715,13 +715,13 @@
 }
 
 .relatorio-exec__bloco h3 {
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   margin: 0.6rem 0 0.4rem;
   color: var(--navy-800);
 }
 
 .relatorio-exec__bloco p {
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.58;
   color: var(--ink-700);
   margin: 0 0 0.5rem;
@@ -735,7 +735,7 @@
   margin-top: 1.75rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--ice-200);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   line-height: 1.55;
 }
@@ -771,7 +771,7 @@
   align-items: flex-start;
   gap: 0.6rem;
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-base);
   color: var(--navy-900);
 }
 
@@ -785,14 +785,14 @@
   background: var(--navy-900);
   color: var(--ice-100, #eef3f9);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   flex: none;
 }
 
 .etapa-plano__objetivo {
   margin: 0 0 0.65rem;
-  font-size: 0.89rem;
+  font-size: var(--fs-sm);
   line-height: 1.55;
   color: var(--ink-700);
 }
@@ -807,21 +807,21 @@
   display: flex;
   align-items: center;
   font-family: var(--font-display);
-  font-size: 0.83rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--navy-700);
 }
 
 .etapa-plano__corpo {
   margin-top: 0.35rem;
-  font-size: 0.86rem;
+  font-size: var(--fs-xs);
   line-height: 1.55;
   color: var(--ink-600);
 }
 
 .etapa-plano__corpo h4 {
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   margin: 0.7rem 0 0.3rem;
   color: var(--navy-800);
 }
@@ -845,7 +845,7 @@
 .etapa-plano__status .opcao {
   min-height: 44px;
   padding: 0.3rem 0.65rem;
-  font-size: 0.79rem;
+  font-size: var(--fs-xs);
 }
 
 .etapa-plano__orientacao {
@@ -854,7 +854,7 @@
   background: var(--ice-50);
   border-left: 2px solid var(--gold-500);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  font-size: 0.83rem;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--ink-600);
 }
@@ -864,7 +864,7 @@
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   margin-top: 0.7rem;
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
 }
 
 .etapa-plano__links a {
@@ -897,7 +897,7 @@
 
 .analise-arquivo__nome {
   margin: 0;
-  font-size: 0.98rem;
+  font-size: var(--fs-base);
   overflow-wrap: anywhere;
 }
 
@@ -934,13 +934,13 @@
 
 .analise-achado h4 {
   margin: 0.25rem 0 0.25rem;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   color: var(--navy-900);
 }
 
 .analise-achado p {
   margin: 0 0 0.25rem;
-  font-size: 0.83rem;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--ink-600);
 }
@@ -1021,7 +1021,7 @@
 }
 
 .fonte-local .check-item__texto {
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.45;
 }
 
