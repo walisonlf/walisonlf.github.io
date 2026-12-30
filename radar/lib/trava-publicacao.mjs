@@ -5,20 +5,20 @@ import { canonizarUrl, chaveTitulo, mesmoItem } from './util.mjs';
 /**
  * Trava de qualidade para publicação automática do Radar.
  *
- * O PR automático só pode ser mesclado sem revisão humana quando TODAS as
- * travas passam para TODOS os itens alterados:
+ * O PR automático só pode ser mesclado após revisão humana explícita e quando
+ * TODAS as travas passam para TODOS os itens alterados:
  * 1. fonte conhecida e ativa (oficial ou externa rotulada permitida);
  * 2. filtro fiscal (termo fiscal presente e nada fora do escopo);
- * 3. análise externa somente com revisão editorial registrada e rótulo;
+ * 3. revisão editorial registrada para todos e rótulo para análise externa;
  * 4. sem duplicado e sem item superado apresentado como atual;
- * 5. datas e URL da fonte válidas e coerentes.
+ * 5. fontes oficiais confirmadas, datas e URL válidas e coerentes.
  *
  * Qualquer falha mantém o PR aberto para revisão humana. Esta função é pura:
  * quem chama decide o que fazer com o resultado (o workflow só mescla se
  * `aprovado` for true, depois de `npm run verify` verde).
  */
 
-const STATUS_OFICIAL_OK = new Set(['confirmada_fonte_oficial', 'fonte_original_localizada']);
+const STATUS_OFICIAL_OK = new Set(['confirmada_fonte_oficial']);
 const STATUS_BLOQUEADOS = new Set([
   'aguardando_confirmacao',
   'interpretacao_preliminar',
@@ -189,8 +189,8 @@ function avaliarItem(item, { fontesPorId, existentes, agora }) {
   // Natureza e verificação.
   const status = campos.statusVerificacao ?? '';
   if (STATUS_BLOQUEADOS.has(status)) falhar(`status de verificação bloqueado (${status})`);
+  if (campos.revisado !== true) falhar('sem revisão editorial registrada');
   if (externa) {
-    if (campos.revisado !== true) falhar('análise externa sem revisão editorial registrada');
     if (!String(status).startsWith('analise_')) {
       falhar('análise externa sem status de análise rotulado');
     }
@@ -198,11 +198,11 @@ function avaliarItem(item, { fontesPorId, existentes, agora }) {
       falhar('análise externa sem rótulo/aviso no corpo');
     }
   } else {
-    if (status && !STATUS_OFICIAL_OK.has(status)) {
-      falhar(`fonte oficial com status não confirmado (${status})`);
+    if (!STATUS_OFICIAL_OK.has(status)) {
+      falhar(`fonte oficial com status não confirmado (${status || 'ausente'})`);
     }
-    if (status === 'confirmada_fonte_oficial' && campos.verificado !== true) {
-      falhar('status confirmado sem verificado=true');
+    if (campos.verificado !== true) {
+      falhar('fonte oficial sem verificado=true');
     }
   }
 
