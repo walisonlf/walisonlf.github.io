@@ -156,11 +156,26 @@ function ativo(href: string): boolean {
 
   function fecharMenu(): void {
     if (!botao || !menu || !header) return;
+    const estavaAberto = botao.getAttribute('aria-expanded') === 'true';
     botao.setAttribute('aria-expanded', 'false');
     botao.setAttribute('aria-label', 'Abrir menu de navegação');
     header.classList.remove('menu-aberto');
     document.body.classList.remove('menu-aberto');
+    if (estavaAberto) {
+      menu.querySelectorAll<HTMLDetailsElement>('.submenu[open]').forEach((submenu) => {
+        submenu.open = false;
+      });
+    }
   }
+
+  // No celular o menu cobre a página: tocar no fundo escurecido (ou fora do
+  // cabeçalho) fecha o painel, como em um diálogo.
+  document.addEventListener('click', (event) => {
+    if (!botao || botao.getAttribute('aria-expanded') !== 'true') return;
+    const alvo = event.target as Element | null;
+    if (alvo?.closest?.('.header__inner, .navegacao')) return;
+    fecharMenu();
+  });
 
   function abrirMenu(): void {
     if (!botao || !menu || !header) return;
@@ -716,6 +731,16 @@ function ativo(href: string): boolean {
   }
 
   @media (max-width: 1023px) {
+    /* Fundo escurecido atrás do painel aberto: separa o menu do conteúdo
+       e sinaliza que qualquer toque fora fecha a navegação. */
+    .site-header.menu-aberto::after {
+      content: '';
+      position: fixed;
+      inset: var(--header-h) 0 0;
+      background: rgba(6, 18, 38, 0.56);
+      z-index: -1;
+    }
+
     .site-header.menu-aberto .marca {
       color: var(--white);
     }
