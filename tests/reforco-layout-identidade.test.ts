@@ -7,12 +7,12 @@ import { fileURLToPath } from 'node:url';
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ler = (rel: string) => fs.readFileSync(path.join(raiz, rel), 'utf8');
 
-test('reforço: home mostra o método próprio com a correção como diferencial', () => {
+test('reforço: home mostra o método próprio e identificação empresarial objetiva', () => {
   const home = ler('src/pages/index.astro');
   assert.match(home, /Da identificação da causa à prevenção de novos erros/);
   assert.match(home, /etapasMetodo/);
   assert.match(home, /Correção orientada e validada/);
-  assert.match(home, /Correção é o diferencial/);
+  assert.match(home, /Empresa identificada/);
   // Exemplo de achado sempre marcado como ilustrativo, sem dado de cliente.
   assert.match(home, /exemplo simplificado/i); assert.match(home, /Não é de nenhum cliente/);
   assert.match(home, /Não é de nenhum cliente/);
