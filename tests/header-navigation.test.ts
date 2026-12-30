@@ -33,6 +33,8 @@ test('cabeçalho: navegação móvel mantém controle acessível e fechamento po
   assert.match(header, /data-menu/);
   assert.match(header, /event\.key === 'Escape'/);
   assert.match(header, /function fecharMenu\(\): void/);
+  assert.match(header, /event\.key === 'Escape' && botao && botao\.getAttribute\('aria-expanded'\) === 'true'/);
+  assert.match(header, /botao\.focus\(\{ preventScroll: true \}\)/);
 });
 
 test('navegação enxuta (M1): Consultoria, Ferramentas e Radar na frente', () => {
