@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
+import { readFileSync } from 'node:fs';
+
+// Incorpora o HTML no próprio iframe para não depender de um segundo arquivo público,
+// cuja URL estava retornando 404 no domínio publicado.
+const consultaAppHtml = readFileSync('public/consulta-fiscal-cnpj/app-20261230.html', 'utf8');
 
 const descricao = 'Consulte CNPJs, importe planilhas Excel ou CSV, cruze com a base pública do Simples Nacional e exporte os resultados. Processamento local no navegador.';
 const jsonLd = {
@@ -48,7 +53,7 @@ const jsonLd = {
       </div>
       <iframe
         id="consulta-cnpj-frame"
-        src="/consulta-fiscal-cnpj/app-20261230.html"
+        srcdoc={consultaAppHtml}
         title="Ferramenta de consulta e cruzamento de CNPJs"
         loading="lazy"
         referrerpolicy="strict-origin-when-cross-origin"
