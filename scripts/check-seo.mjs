@@ -127,6 +127,7 @@ for (const file of files) {
     pagina.route.startsWith('/ir/') ||
     pagina.route === '/offline.html/' ||
     pagina.route === '/consulta-fiscal-cnpj/app.html/' ||
+    pagina.route === '/consulta-fiscal-cnpj/app-20261230.html/' ||
     pagina.route.startsWith('/radar-tributario/fragmentos/')
   ) {
     if (pagina.lang !== 'pt-BR') erros.push(`${pagina.route}: lang inválido (${pagina.lang})`);
