@@ -24,6 +24,7 @@ import {
   indexarEstado,
   lerEstado,
   lerStatus,
+  reconciliarEstadoComNoticias,
   salvarEstado,
   salvarNoticia,
   salvarStatus,
@@ -51,6 +52,10 @@ const maxNovos = Number.isFinite(limiteGlobalArg) && limiteGlobalArg > 0
 
 const agora = new Date().toISOString();
 const estado = await lerEstado();
+const registrosSemArquivo = await reconciliarEstadoComNoticias(estado);
+if (registrosSemArquivo.length) {
+  console.warn(`[radar] ${registrosSemArquivo.length} registro(s) sem arquivo editorial foram liberados para nova coleta.`);
+}
 const indice = indexarEstado(estado);
 const statusAnterior = await lerStatus();
 

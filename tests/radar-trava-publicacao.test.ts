@@ -63,9 +63,19 @@ function avaliar(alterados: unknown[], acervo: unknown[] = alterados) {
   return avaliarTravaPublicacao({ alterados, acervo, fontes: FONTES_CONHECIDAS, agora: AGORA });
 }
 
-test('trava aprova item oficial íntegro', () => {
-  const resultado = avaliar([itemOficial()]);
-  assert.equal(resultado.aprovado, true, resultado.motivos.join('; '));
+test('trava exige revisão humana e confirmação da fonte oficial', () => {
+  const semRevisao = avaliar([itemOficial()]);
+  assert.equal(semRevisao.aprovado, false);
+  assert.match(semRevisao.motivos.join(' '), /sem revisão editorial registrada/);
+
+  const apenasLocalizada = avaliar([
+    itemOficial({ revisado: true, verificado: false, statusVerificacao: 'fonte_original_localizada' }),
+  ]);
+  assert.equal(apenasLocalizada.aprovado, false);
+  assert.match(apenasLocalizada.motivos.join(' '), /status não confirmado/);
+
+  const confirmadaERevisada = avaliar([itemOficial({ revisado: true })]);
+  assert.equal(confirmadaERevisada.aprovado, true, confirmadaERevisada.motivos.join('; '));
 });
 
 test('trava barra análise externa sem revisão editorial e aprova com revisão', () => {

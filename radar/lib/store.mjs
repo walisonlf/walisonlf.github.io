@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hash, slugify, truncar } from './util.mjs';
 import { detectarTextoCorrompido } from './limpeza-fonte.mjs';
@@ -205,6 +205,25 @@ export async function salvarNoticia(noticia) {
   const conteudo = montarArquivoMarkdown(limpa);
   await writeFile(arquivo, conteudo, 'utf8');
   return { id, arquivo: `src/content/news/${id}.md`, criado: true };
+}
+
+/**
+ * Remove do índice de deduplicação registros cujo arquivo editorial não existe.
+ * Isso recupera itens coletados cujo PR de conteúdo não chegou a ser publicado.
+ * Caminhos fora de src/content/news são ignorados por segurança.
+ */
+export async function reconciliarEstadoComNoticias(estado) {
+  const removidos = [];
+  for (const [id, registro] of Object.entries(estado.itens ?? {})) {
+    if (!registro?.arquivo) continue;
+    const caminho = resolve(RAIZ, registro.arquivo);
+    if (!caminho.startsWith(`${DIR_NOTICIAS}${sep}`)) continue;
+    if (!(await existe(caminho))) {
+      delete estado.itens[id];
+      removidos.push(id);
+    }
+  }
+  return removidos;
 }
 
 export function indexarEstado(estado) {
