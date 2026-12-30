@@ -13,7 +13,6 @@ motivoRelevancia: "Ato normativo de organização administrativa do CGIBS, com i
 resumoOficial: "Institui a Gratificação de Exercício de Atividades no CGIBS (GEA-CGIBS) para servidores de carreira cedidos que exerçam função de confiança e estabelece parcelas fixas e variáveis para membros do Conselho Superior. O Anexo Único apresenta os valores mensais por função."
 resumo: "A Resolução CGIBS nº 25/2026 institui vantagens remuneratórias para servidores de carreira cedidos ao Comitê Gestor e disciplina a remuneração dos membros do Conselho Superior, incluindo parcela fixa mensal e jeton por participação em sessões. O Anexo Único detalha os valores por função."
 analiseWlf: "O ato trata da estrutura remuneratória e administrativa do CGIBS. Não altera diretamente alíquotas, créditos, documentos fiscais ou obrigações tributárias das empresas. Para fins de acompanhamento da Reforma Tributária, seu interesse é institucional: acompanhar a estrutura e o funcionamento do órgão responsável pela gestão do IBS."
-origemResumo: "manual_com_fonte_oficial"
 naturezaFonte: "oficial"
 naturezaConteudo: "norma"
 statusVerificacao: "fonte_original_localizada"
