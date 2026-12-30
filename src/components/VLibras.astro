@@ -2,9 +2,9 @@
 /**
  * VLibras oficial (gov.br), carregado somente sob demanda.
  *
- * O botão próprio "Libras" fica no canto inferior esquerdo — o WhatsApp
- * flutuante fica à direita no desktop e some no celular, então os dois não
- * disputam espaço, e o menu (topo) também não é coberto. Nenhum script de
+ * O widget oficial alterna o lado conforme o WhatsApp flutuante: à direita
+ * quando o WhatsApp está oculto (até 639 px), à esquerda quando está visível.
+ * O menu (topo) também não é coberto. Nenhum script de
  * terceiro entra na primeira carga: o widget oficial só é buscado quando a
  * pessoa toca no botão, o que protege a velocidade medida do site.
  * Documentação: https://www.vlibras.gov.br/doc/widget/
@@ -38,6 +38,28 @@
     const status = document.querySelector('[data-vlibras-status]');
     let carregando = false;
 
+    const atualizarPosicaoWidget = () => {
+      const position = window.matchMedia('(max-width: 639px)').matches ? 'R' : 'L';
+      const widget = window.VLibrasWidget || {};
+      widget.position = position;
+      window.VLibrasWidget = widget;
+
+      // O plugin oficial fixa lado e alinhamento no shadow DOM ao iniciar;
+      // atualizar ambos preserva a separação também após girar/redimensionar.
+      if (widget.access && widget.initBtn) {
+        const ladoEsquerdo = position === 'L';
+        widget.access.style.left = ladoEsquerdo ? '10px' : '';
+        widget.access.style.right = ladoEsquerdo ? '' : '10px';
+        widget.access.style.flexDirection = ladoEsquerdo ? 'row-reverse' : 'row';
+        widget.initBtn.style.left = ladoEsquerdo ? '0px' : '';
+        widget.initBtn.style.right = ladoEsquerdo ? '' : '0px';
+      }
+    };
+
+    atualizarPosicaoWidget();
+    window.addEventListener('resize', atualizarPosicaoWidget, { passive: true });
+    window.addEventListener('orientationchange', atualizarPosicaoWidget, { passive: true });
+
     const anunciar = (texto) => {
       if (status) status.textContent = texto;
     };
@@ -53,7 +75,7 @@
     const aguardarWidget = (tentativas) => {
       const widget = window.VLibrasWidget;
       if (widget && widget.initBtn) {
-        // O widget oficial assume o canto esquerdo; o acionador sai de cena.
+        // O widget oficial assume o lado configurado; o acionador sai de cena.
         botao.hidden = true;
         anunciar('VLibras carregado. Selecione um texto da página para traduzir.');
         if (typeof widget.open === 'function') widget.open();
@@ -78,9 +100,8 @@
       botao.setAttribute('aria-busy', 'true');
       if (rotulo) rotulo.textContent = 'Carregando Libras…';
       anunciar('Carregando o VLibras.');
-      // Posição esquerda definida antes do script oficial inicializar, para
-      // nunca cobrir o WhatsApp flutuante (direita).
-      window.VLibrasWidget = Object.assign({}, window.VLibrasWidget, { position: 'L' });
+      // Usa o mesmo limite CSS do WhatsApp e mantém ambos em lados opostos.
+      atualizarPosicaoWidget();
       const script = document.createElement('script');
       script.src = 'https://vlibras.gov.br/app/vlibras-plugin.js';
       script.async = true;
