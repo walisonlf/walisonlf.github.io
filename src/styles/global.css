@@ -95,6 +95,16 @@
   --dur: 220ms;
 
   --header-h: 72px;
+
+  /* Escala tipografica unica do site */
+  --fs-2xs: 0.76rem;
+  --fs-xs: 0.82rem;
+  --fs-sm: 0.9rem;
+  --fs-base: 1rem;
+  --fs-md: 1.1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -117,7 +127,7 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: var(--fs-base);
   line-height: 1.65;
   color: var(--ink-800);
   background: var(--white);
@@ -162,7 +172,7 @@ h3 {
 }
 
 h4 {
-  font-size: 1.05rem;
+  font-size: var(--fs-base);
   line-height: 1.3;
 }
 
@@ -364,7 +374,7 @@ main:focus {
 }
 
 .section-header p {
-  font-size: 1.075rem;
+  font-size: var(--fs-md);
   color: var(--ink-600);
   margin-bottom: 0;
 }
@@ -378,7 +388,7 @@ main:focus {
   align-items: center;
   gap: 0.6rem;
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -422,7 +432,7 @@ main:focus {
 }
 
 .small {
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
 }
 
 .mt-0 { margin-top: 0; }
@@ -562,7 +572,7 @@ main:focus {
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   font-family: var(--font-display);
-  font-size: 0.975rem;
+  font-size: var(--fs-base);
   font-weight: 650;
   line-height: 1.2;
   text-align: center;
@@ -679,13 +689,13 @@ main:focus {
 .btn--sm {
   min-height: 44px;
   padding: 0.55rem 1rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .btn--lg {
   min-height: 54px;
   padding: 0.95rem 1.75rem;
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
 }
 
 .btn--block {
@@ -706,7 +716,7 @@ main:focus {
   gap: 0.15rem 1.35rem;
   padding: 0;
   margin: 1.15rem 0 0;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .hero-links li {
@@ -743,7 +753,7 @@ main:focus {
   gap: 0.4rem;
   font-family: var(--font-display);
   font-weight: 650;
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   color: var(--navy-700);
   text-decoration: none;
   min-height: 44px;
@@ -840,7 +850,7 @@ main:focus {
   align-items: center;
   gap: 0.4rem;
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -856,7 +866,7 @@ main:focus {
   margin-top: auto;
   padding-top: 0.85rem;
   font-family: var(--font-display);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 650;
   color: var(--navy-800);
   text-decoration: none;
@@ -921,7 +931,7 @@ main:focus {
   padding: 0.28rem 0.65rem;
   border-radius: var(--radius-full);
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.3;
@@ -1047,14 +1057,14 @@ a.badge {
   color: var(--white, #fff);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
 }
 
 /* --------------------------------------------------------------------------
    Prosa (artigos, políticas, notícias)
    -------------------------------------------------------------------------- */
 .prose {
-  font-size: 1.045rem;
+  font-size: var(--fs-base);
   line-height: 1.75;
   color: var(--ink-700);
 }
@@ -1092,7 +1102,7 @@ a.badge {
   background: var(--ice-50);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
   color: var(--ink-800);
-  font-size: 1.05rem;
+  font-size: var(--fs-base);
 }
 
 .prose blockquote p:last-child {
@@ -1103,7 +1113,7 @@ a.badge {
   width: 100%;
   border-collapse: collapse;
   margin: 1.5rem 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 .prose th,
@@ -1119,7 +1129,7 @@ a.badge {
   color: var(--ink-900);
   font-family: var(--font-display);
   font-weight: 650;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .table-scroll {
@@ -1141,7 +1151,7 @@ a.badge {
   border-bottom: 1px solid var(--ice-100);
   text-align: left;
   vertical-align: middle;
-  font-size: 0.94rem;
+  font-size: var(--fs-sm);
 }
 
 .table-scroll thead th {
@@ -1149,14 +1159,14 @@ a.badge {
   color: var(--white);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.86rem;
+  font-size: var(--fs-xs);
   letter-spacing: 0.01em;
 }
 
 .table-scroll tbody th {
   font-weight: 600;
   color: var(--ink-800);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .table-scroll tbody tr:last-child th,
@@ -1189,7 +1199,7 @@ a.badge {
   border: 1px solid var(--info-200);
   background: var(--info-100);
   color: #143f72;
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   line-height: 1.55;
 }
 
@@ -1257,7 +1267,7 @@ a.badge {
   cursor: pointer;
   font-family: var(--font-display);
   font-weight: 650;
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
   color: var(--ink-900);
   border-radius: var(--radius-md);
 }
@@ -1284,7 +1294,7 @@ a.badge {
 .faq .faq__corpo {
   padding: 0 1.25rem 1.25rem;
   color: var(--ink-600);
-  font-size: 0.97rem;
+  font-size: var(--fs-base);
   max-width: 72ch;
 }
 
@@ -1321,12 +1331,12 @@ a.badge {
 .field .label {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.93rem;
+  font-size: var(--fs-sm);
   color: var(--ink-900);
 }
 
 .field .hint {
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   line-height: 1.45;
 }
@@ -1338,7 +1348,7 @@ a.badge {
   min-height: 48px;
   padding: 0.7rem 0.9rem;
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--fs-base);
   color: var(--ink-900);
   background: var(--white);
   border: 1px solid var(--ice-300);
@@ -1396,7 +1406,7 @@ a.badge {
   padding: 0 0.8rem;
   background: var(--ice-50);
   color: var(--ink-500);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   white-space: nowrap;
   border-right: 1px solid var(--ice-200);
@@ -1415,7 +1425,7 @@ a.badge {
 }
 
 .field-error {
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   color: var(--bad-700);
   font-weight: 600;
   min-height: 0;
@@ -1440,7 +1450,7 @@ a.badge {
   cursor: pointer;
   font-weight: 500;
   font-family: var(--font-body);
-  font-size: 0.94rem;
+  font-size: var(--fs-sm);
   color: var(--ink-800);
   transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
@@ -1580,7 +1590,7 @@ a.badge {
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.94rem;
+  font-size: var(--fs-sm);
 }
 .table th,
 .table td {
@@ -1594,7 +1604,7 @@ a.badge {
   color: var(--white);
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.86rem;
+  font-size: var(--fs-xs);
   white-space: nowrap;
 }
 .table tbody th { font-weight: 700; color: var(--navy-900); }
@@ -1623,7 +1633,7 @@ code { overflow-wrap: anywhere; word-break: break-word; }
   }
   .table-cards-mobile tbody th[scope='row'] {
     display: block; padding: 0 0 0.55rem; border: 0;
-    font-size: 1.05rem; background: transparent !important;
+    font-size: var(--fs-base); background: transparent !important;
   }
   .table-cards-mobile tbody td {
     display: grid; grid-template-columns: minmax(7.5rem, 38%) 1fr;
@@ -1634,7 +1644,7 @@ code { overflow-wrap: anywhere; word-break: break-word; }
   .table-cards-mobile tbody td:last-child { border-bottom: 0; }
   .table-cards-mobile tbody td::before {
     content: attr(data-label);
-    color: var(--ink-600); font-weight: 650; font-size: 0.85rem;
+    color: var(--ink-600); font-weight: 650; font-size: var(--fs-xs);
   }
   .table-scroll:has(.table-cards-mobile) { overflow: visible; border: 0; background: transparent; }
   .table-scroll .table-cards-mobile { min-width: 0; }
@@ -1647,7 +1657,7 @@ code { overflow-wrap: anywhere; word-break: break-word; }
   section { scroll-margin-top: 5rem; }
   h1 { font-size: clamp(1.9rem, 8.5vw, 2.6rem); line-height: 1.12; }
   h2 { font-size: clamp(1.45rem, 6.5vw, 2rem); line-height: 1.18; }
-  h3 { font-size: 1.12rem; line-height: 1.3; }
+  h3 { font-size: var(--fs-md); line-height: 1.3; }
   p, li { line-height: 1.65; }
   .btn, button, .btn-row a { min-height: 48px; }
   .btn-row { gap: 0.7rem; flex-wrap: wrap; }

@@ -48,7 +48,7 @@
 .stat__valor {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--fs-lg);
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--navy-900);
@@ -58,7 +58,7 @@
 .stat__rotulo {
   display: block;
   margin-top: 0.2rem;
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   line-height: 1.45;
 }
@@ -91,7 +91,7 @@
   background: var(--navy-900);
   color: var(--white, #fff);
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: 0.04em;
   flex: none;
@@ -99,12 +99,12 @@
 
 .step h3 {
   margin: 0 0 0.2rem;
-  font-size: 1rem;
+  font-size: var(--fs-base);
 }
 
 .step p {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   color: var(--ink-600);
   line-height: 1.6;
 }
@@ -139,19 +139,19 @@
 
 .timeline__periodo {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--fs-base);
   font-weight: 800;
   color: var(--navy-900);
 }
 
 .timeline__item h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-base);
 }
 
 .timeline__item p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   color: var(--ink-600);
   line-height: 1.6;
 }
@@ -159,7 +159,7 @@
 .timeline__marcos {
   margin: 0.35rem 0 0;
   padding-left: 1.1rem;
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
   color: var(--ink-600);
   line-height: 1.55;
 }
@@ -195,7 +195,7 @@
   background: var(--white);
   text-decoration: none;
   color: var(--ink-700);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.45;
 }
 
@@ -213,7 +213,7 @@
 .source-list strong {
   display: block;
   color: var(--navy-900);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .source-list a > span {
@@ -223,7 +223,7 @@
 
 .source-list span {
   display: block;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   margin-top: 0.15rem;
   overflow-wrap: anywhere;
@@ -278,13 +278,13 @@
 
 .tool-index__card h3 {
   margin: 0;
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
   color: var(--navy-900);
 }
 
 .tool-index__card p {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   color: var(--ink-600);
   line-height: 1.55;
 }
@@ -293,7 +293,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 0.9rem;
-  font-size: 0.76rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
   margin-top: auto;
   padding-top: 0.5rem;
@@ -306,7 +306,7 @@
 }
 
 .tool-index__cat {
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--navy-800, #102c4d);
@@ -367,7 +367,7 @@
 }
 
 .radar-status__rotulo {
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--ink-500);
@@ -376,7 +376,7 @@
 
 .radar-status strong {
   color: var(--navy-900);
-  font-size: 0.93rem;
+  font-size: var(--fs-sm);
 }
 
 .radar-lista {
@@ -442,7 +442,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.02rem;
+  font-size: var(--fs-base);
   margin: 0 0 0.7rem;
   color: var(--navy-900);
 }
@@ -454,7 +454,7 @@
 
 .news-bloco p {
   margin: 0 0 0.7rem;
-  font-size: 0.94rem;
+  font-size: var(--fs-sm);
   line-height: 1.68;
   color: var(--ink-700);
 }
@@ -480,7 +480,7 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
   color: var(--ink-600);
 }
 
@@ -515,7 +515,7 @@
 .radar-vazio p {
   margin: 0.35rem auto 0;
   max-width: 52ch;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 /* Contato ----------------------------------------------------------------- */
@@ -542,13 +542,13 @@
 
 .contact-card h2,
 .contact-card h3 {
-  font-size: 1rem;
+  font-size: var(--fs-base);
   margin: 0 0 0.2rem;
 }
 
 .contact-card p {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   color: var(--ink-600);
   line-height: 1.55;
 }
@@ -588,7 +588,7 @@
 }
 
 .legal__atualizacao {
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   border-top: 1px solid var(--ice-200);
   padding-top: 1rem;
@@ -606,13 +606,13 @@
 
 .highlight-box h2,
 .highlight-box h3 {
-  font-size: 1rem;
+  font-size: var(--fs-base);
   margin: 0 0 0.45rem;
 }
 
 .highlight-box p {
   margin: 0;
-  font-size: 0.89rem;
+  font-size: var(--fs-sm);
   color: var(--ink-600);
   line-height: 1.6;
 }
@@ -653,7 +653,7 @@
 
 .metodo-card__num {
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: 0.12em;
   color: var(--navy-800, #102c4d);
@@ -662,20 +662,20 @@
 .metodo-card h2,
 .metodo-card h3 {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
 }
 
 .metodo-card__resumo {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--navy-700);
 }
 
 .metodo-card p {
   margin: 0;
-  font-size: 0.89rem;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   color: var(--ink-600);
 }
@@ -683,7 +683,7 @@
 .metodo-card__entrega {
   padding-top: 0.75rem;
   border-top: 1px dashed var(--ice-300);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   line-height: 1.5;
 }
@@ -796,11 +796,11 @@
 @media (max-width: 380px) {
   .btn {
     padding-inline: 1rem;
-    font-size: 0.93rem;
+    font-size: var(--fs-sm);
   }
 
   .eyebrow {
-    font-size: 0.7rem;
+    font-size: var(--fs-2xs);
     letter-spacing: 0.1em;
   }
 }
