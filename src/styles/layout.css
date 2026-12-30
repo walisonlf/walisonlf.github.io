@@ -1075,3 +1075,23 @@ body .home-hero-clean__painel {
     padding: 1.05rem;
   }
 }
+
+
+/* Radar: give current acts a concise, scannable hierarchy without changing
+   filters, editorial status or the established navy/gold identity. */
+body .radar-atualidade { border-top: 3px solid var(--gold-500); }
+body .radar-atualidade h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); margin-bottom: 1.5rem; }
+body .radar-atualidade__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+body .radar-atualidade__grid > div { min-width: 0; padding: 1.25rem; background: var(--ice-50, #f5f8fc); border: 1px solid var(--ice-200, #dde5ef); border-radius: 12px; }
+body .radar-atualidade__grid h3 { margin: .9rem 0 .6rem; font-size: 1.2rem; }
+body .radar-atualidade__grid p { line-height: 1.65; margin-bottom: .8rem; }
+body .radar-atualidade__grid a { display: inline-block; padding-block: .5rem; font-weight: 650; text-underline-offset: .2em; }
+body .radar-atualidade__aviso { margin: 1.25rem 0; line-height: 1.65; }
+body .radar-atualidade__detalhes { border-top: 1px solid var(--ice-200, #dde5ef); }
+body .radar-atualidade__detalhes summary { padding: 1rem 0; cursor: pointer; font-weight: 650; color: var(--navy-900); }
+body .radar-atualidade__detalhes p { max-width: 85ch; line-height: 1.75; margin-block: 1rem; }
+@media (max-width: 767px) {
+  body .radar-atualidade__grid { grid-template-columns: minmax(0, 1fr); }
+  body .radar-atualidade { padding: 1.2rem; }
+  body .radar-atualidade .eyebrow { line-height: 1.6; letter-spacing: .06em; }
+}

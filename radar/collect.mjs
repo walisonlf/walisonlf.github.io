@@ -20,6 +20,7 @@ import { limparRodapeWordPress } from './lib/limpeza-fonte.mjs';
 import { enriquecerItem } from './lib/enrich.mjs';
 import { coletarProposicoesFiscaisCamara } from './lib/camara-proposicoes.mjs';
 import {
+  arquivoNoticiaExiste,
   idNoticia,
   indexarEstado,
   lerEstado,
@@ -51,7 +52,7 @@ const maxNovos = Number.isFinite(limiteGlobalArg) && limiteGlobalArg > 0
 
 const agora = new Date().toISOString();
 const estado = await lerEstado();
-const indice = indexarEstado(estado);
+const indice = indexarEstado(estado, arquivoNoticiaExiste);
 const statusAnterior = await lerStatus();
 
 const fontesAtivas = fontes.filter((fonte) => fonte.ativo && (!filtroFonte || fonte.id === filtroFonte));

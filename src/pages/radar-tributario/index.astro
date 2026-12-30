@@ -102,21 +102,17 @@ const jsonLd = {
   <PageHero
     eyebrow="WLF Radar Tributário"
     titulo="Notícias fiscais e tributárias que afetam sua empresa."
-    lead="Acompanhe primeiro o que pode mudar o preço, a margem, o caixa, o ERP e as obrigações da sua empresa. A Reforma IBS/CBS é a pauta prioritária; outras mudanças entram quando exigem atenção prática. Fontes oficiais, análises e propostas ficam identificadas com data e link original."
+    lead="Reforma IBS/CBS e mudanças fiscais que afetam preço, caixa e ERP. Encontre a publicação, confira a fonte oficial e identifique o próximo passo."
     variante="navy"
     trilha={[{ rotulo: 'Início', href: '/' }, { rotulo: 'Radar Tributário' }]}
     meta={[
-      { icone: 'database', texto: 'Foco: preço, caixa, ERP e obrigações' },
-      { icone: 'clock', texto: 'Última coleta mostrada logo abaixo, com data e hora' },
-      { icone: 'shield', texto: 'Fontes oficiais, análise complementar e link para o original' },
+      { icone: 'clock', texto: atualizacao.ultima ? `Coleta: ${formatarDataHora(atualizacao.ultima)}` : 'Coleta ainda não registrada' },
+      { icone: 'shield', texto: 'Fonte oficial em cada publicação' },
     ]}
   >
     <div class="btn-row">
-      <a class="btn btn--gold btn--lg" href="/radar-tributario/mapa-de-preparacao/">
-        Mapear minha empresa em 2 minutos
-        <Icon name="arrow-right" size={16} />
-      </a>
-      <a class="btn btn--ghost btn--lg" href="#publicacoes">Ver publicações do Radar</a>
+      <a class="btn btn--gold btn--lg" href="#publicacoes">Ver publicações do Radar <Icon name="arrow-right" size={16} /></a>
+      <a class="btn btn--ghost btn--lg" href="/radar-tributario/mapa-de-preparacao/">Mapear minha empresa em 2 minutos</a>
     </div>
 
     <ul class="hero-links">
@@ -128,11 +124,19 @@ const jsonLd = {
   </PageHero>
   <section class="section" aria-label="Situação atual da Reforma">
     <div class="container">
-      <div class="card" style="border-left:4px solid var(--navy-800,#102c4d);">
+      <div class="card radar-atualidade">
+        <span class="eyebrow">Reforma Tributária · atualização de 29/12/2026</span>
         <h2>Situação atual, em uma leitura só</h2>
+        <div class="radar-atualidade__grid">
+          <div><span class="badge badge--navy">Ato Conjunto nº 28</span><h3>Conformidade até 28/02/2027</h3><p>O programa foi estendido a janeiro e fevereiro. Confira as condições do programa e o prazo para retificar inconsistências.</p><a href="https://www.in.gov.br/web/dou/-/ato-conjunto-rfb/cgibs-n-28-de-29-de-dezembro-de-2026-753087361" target="_blank" rel="noopener noreferrer">Ler Ato 28 no DOU ↗</a></div>
+          <div><span class="badge badge--navy">Ato Conjunto nº 29</span><h3>Alíquotas para 2027</h3><p>CBS de referência: 10,5%; na ausência de lei específica, aplicável de 10,4%. IBS: 0,05% estadual + 0,05% municipal. Regimes específicos exigem parâmetros próprios.</p><a href="https://www.in.gov.br/web/dou/-/ato-conjunto-rfb/cgibs-n-29-de-29-de-dezembro-de-2026-753086818" target="_blank" rel="noopener noreferrer">Ler Ato 29 no DOU ↗</a></div>
+        </div>
+        <p class="radar-atualidade__aviso"><strong>Calendário:</strong> permanece a orientação de início da cobrança em 01/03/2027. Os atos não dispensam a conferência do enquadramento da empresa e das condições de cada regime.</p>
+        <details class="radar-atualidade__detalhes"><summary>Entender o calendário e o histórico oficial</summary>
         <p><strong>Regra comunicada:</strong> o acordo homologado pelo ministro Dias Toffoli em 21/12/2026 tem eficácia imediata. Em comunicado conjunto de 23/12/2026, Receita Federal e CGIBS informaram que a incidência e a cobrança da CBS, do IBS e do Imposto Seletivo começam em 01/03/2027. Até 28/02/2027, permanecem as regras atuais de PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS.</p>
         <p><strong>Referendo pendente:</strong> o julgamento do referendo no STF foi interrompido por pedido de destaque. A PGFN esclareceu em 23/12/2026 que o destaque não suspende a eficácia imediata da decisão. Acompanhe novas decisões e atos oficiais; publicações anteriores ao acordo aparecem abaixo como histórico, não como regra atual.</p>
         <p><strong>Atualização oficial de 24/12/2026:</strong> a Receita Federal publicou perguntas e respostas complementares. O cronograma documental foi mantido, inclusive para documentos cuja obrigatoriedade começa em 01/01/2027, 15/02/2027 e 01/03/2027. Para os documentos abrangidos, o destaque deve indicar CBS (10,4%) e IBS (0,1%), com eventuais redutores, mas segue em fase de teste, sem incidência ou recolhimento desses tributos até 28/02/2027. O Simples Nacional puro não precisa alterar o procedimento de destaque nesse período. O ambiente PILOTO continua disponível, o BETA reabre para testes em 04/01/2027 e créditos de PIS/Cofins apurados em janeiro e fevereiro poderão ser apropriados no cálculo da CBS a partir de março. <a href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-receita-federal-do-brasil-2013-rfb-e-comite-gestor-do-ibs-2013-cgibs" target="_blank" rel="noopener noreferrer">Leia o comunicado e as perguntas e respostas oficiais da Receita Federal</a>.</p>
+        </details>
       </div>
     </div>
   </section>
