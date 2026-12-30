@@ -468,6 +468,9 @@ test('formatadores pt-BR: conversão de números digitados', () => {
   assert.equal(converterNumero('R$ 12,5%'), 12.5);
   assert.equal(converterNumero('  '), null);
   assert.equal(converterNumero('abc'), null);
+  assert.equal(converterNumero('1s'), null);
+  assert.equal(converterNumero('2r3'), null);
+  assert.equal(converterNumero('12 reais'), null);
   assert.equal(converterNumero('0'), 0);
   assert.equal(converterNumero('-15,5'), -15.5);
   assert.match(formatarMoeda(1234.5), /1\.234,50/);

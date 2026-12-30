@@ -90,9 +90,13 @@ export function pontuacaoNoticiaTema(noticia: NoticiaRelacionavel, tema: TemaCon
 }
 
 export function dataNoticiaOrdenacao(noticia: NoticiaRelacionavel): number {
-  const data = noticia.publicadoEm || noticia.coletadoEm || '';
-  const valor = Date.parse(data);
-  return Number.isFinite(valor) ? valor : 0;
+  // Se a data de publicação existir mas estiver malformada, tenta a coleta.
+  for (const data of [noticia.publicadoEm, noticia.coletadoEm]) {
+    if (!data) continue;
+    const valor = Date.parse(data);
+    if (Number.isFinite(valor)) return valor;
+  }
+  return 0;
 }
 
 export function ordenarNoticiasPorData<T extends NoticiaRelacionavel>(noticias: readonly T[]): T[] {

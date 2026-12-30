@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   contemTermo,
+  dataNoticiaOrdenacao,
   eventosRelacionados,
   normalizarTextoConteudo,
   noticiasRelacionadas,
@@ -103,6 +104,20 @@ test('relacionados: notícias combinam por categoria ou termo e ordenam por data
   assert.deepEqual(amplo.map((n) => n.id), ['c', 'a']);
   assert.equal(amplo.some((n) => n.id === 'd'), false);
   assert.equal(noticiasRelacionadas(noticiasBase, { categorias: ['IBS'] }, 1).length, 1);
+});
+
+test('relacionados: ordenação cai para a coleta quando a publicação é inválida', () => {
+  const coletado = '2026-12-10T12:00:00.000Z';
+  const invalida: NoticiaRelacionavel = {
+    id: 'x',
+    titulo: 'Nota',
+    categoria: 'IBS',
+    publicadoEm: 'data inválida',
+    coletadoEm: coletado,
+  };
+  const semData: NoticiaRelacionavel = { id: 'y', titulo: 'Nota', categoria: 'IBS', publicadoEm: null, coletadoEm: '' };
+  assert.equal(dataNoticiaOrdenacao(invalida), Date.parse(coletado));
+  assert.equal(dataNoticiaOrdenacao(semData), 0);
 });
 
 test('relacionados: eventos filtram por data mínima e ordenam cronologicamente', () => {

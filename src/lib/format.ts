@@ -45,9 +45,13 @@ export function formatarPercentual(valor: number, casas = 1): string {
  */
 export function converterNumero(entrada: string): number | null {
   if (typeof entrada !== 'string') return null;
+  // Remove apenas o prefixo "R$", espaços e o sinal de percentual.
+  // O padrão /[R$\s%]/gi apagava letras "r" e "s" em qualquer posição,
+  // então entradas inválidas como "1s" ou "2r3" viravam números.
   const limpo = entrada
-    .replace(/[R$\s%]/gi, '')
-    .replace(/\u00a0/g, '')
+    .replace(/\u00a0/g, ' ')
+    .replace(/r\$/gi, '')
+    .replace(/[\s%]/g, '')
     .trim();
 
   if (limpo === '') return null;
