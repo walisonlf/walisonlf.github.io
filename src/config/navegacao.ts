@@ -85,6 +85,7 @@ export const navegacaoRodape: { titulo: string; itens: ItemNavegacao[] }[] = [
     titulo: 'Ferramentas e conteúdo',
     itens: [
       { rotulo: 'Ferramentas fiscais', href: '/ferramentas/' },
+      { rotulo: 'Consulta Fiscal CNPJ', href: '/consulta-fiscal-cnpj/' },
       { rotulo: 'Pesquisa Tributária', href: '/ferramentas/assistente-fiscal/' },
       { rotulo: 'Diagnóstico guiado', href: '/ferramentas/diagnostico-guiado/' },
       { rotulo: 'Checklist gratuito da Reforma', href: '/checklist-reforma-gratuito/' },
