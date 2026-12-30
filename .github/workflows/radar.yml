@@ -112,7 +112,13 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- radar/state.json src/data/radar-status.json
+          # O estado de deduplicação só pode chegar à main junto com as notícias.
+          # Se a etapa editorial falhar, manter radar/state.json fora da main
+          # permite que a próxima coleta tente novamente os mesmos itens.
+          git add -- src/data/radar-status.json
+          if [[ "${{ steps.commit.outputs.news_changed }}" != "true" ]]; then
+            git add -- radar/state.json
+          fi
 
           staged_files="$(git diff --cached --name-only | sort)"
           if [[ -z "$staged_files" ]]; then
@@ -186,6 +192,7 @@ jobs:
             Itens parciais ou não verificados não devem ser tratados como confirmação normativa.
           add-paths: |
             src/content/news/**
+            radar/state.json
 
       - name: Publicar Pages com telemetria operacional independente
         if: always() && steps.commit.outputs.news_changed == 'true' && steps.commit.outputs.telemetry_changed == 'true' && steps.telemetria.outcome == 'success'
