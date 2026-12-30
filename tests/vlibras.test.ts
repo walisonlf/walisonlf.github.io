@@ -20,7 +20,12 @@ test('vlibras: widget oficial só carrega sob demanda, fora da primeira carga', 
 
 test('vlibras: posição esquerda não cobre WhatsApp nem menu', () => {
   const componente = ler('src/components/VLibras.astro');
-  assert.match(componente, /position: 'L'/);
+  assert.match(componente, /const position = window\.matchMedia\('\(max-width: 639px\)'\)\.matches \? 'R' : 'L'/);
+  assert.match(componente, /window\.addEventListener\('resize', atualizarPosicaoWidget/);
+  assert.match(componente, /window\.addEventListener\('orientationchange', atualizarPosicaoWidget/);
+  assert.match(componente, /atualizarPosicaoWidget\(\);\s*const script = document\.createElement\('script'\)/);
+  assert.match(componente, /widget\.access\.style\.right = ladoEsquerdo \? '' : '10px'/);
+  assert.match(componente, /widget\.initBtn\.style\.right = ladoEsquerdo \? '' : '0px'/);
   assert.match(componente, /left: max\(1rem, env\(safe-area-inset-left\)\)/);
   assert.match(componente, /body\.menu-aberto\) \.vlibras-acionador/);
   // WhatsApp segue à direita e oculto no celular.
