@@ -1,5 +1,5 @@
 import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
-import { constants } from 'node:fs';
+import { constants, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hash, slugify, truncar } from './util.mjs';
@@ -207,12 +207,21 @@ export async function salvarNoticia(noticia) {
   return { id, arquivo: `src/content/news/${id}.md`, criado: true };
 }
 
-export function indexarEstado(estado) {
+// Only persisted articles (including deliberately archived ones) can prevent
+// collection. Telemetry may have been committed before the editorial PR failed.
+export function arquivoNoticiaExiste(arquivo) {
+  return typeof arquivo === 'string'
+    && /^(?:src\/content\/news|radar\/arquivo\/noticias)\/[^/]+\.md$/.test(arquivo)
+    && existsSync(join(RAIZ, arquivo));
+}
+
+/** @param {any} estado @param {(arquivo: string) => boolean} [arquivoExiste] */
+export function indexarEstado(estado, arquivoExiste = () => true) {
   const urls = new Set();
   const titulos = new Set();
   const registros = [];
   for (const [id, registro] of Object.entries(estado.itens ?? {})) {
-    if (!registro) continue;
+    if (!registro || !arquivoExiste(registro.arquivo)) continue;
     if (registro.urlCanonica) urls.add(registro.urlCanonica);
     if (registro.chaveTitulo) titulos.add(registro.chaveTitulo);
     registros.push({ id, ...registro });

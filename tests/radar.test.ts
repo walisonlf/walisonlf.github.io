@@ -937,3 +937,19 @@ test('classify: cronograma de efeitos da exigência de emissão de documento fis
   assert.equal(resultado.relevancia, 'Relevante');
   assert.match(resultado.motivoRelevancia, /impacto empresarial/i);
 });
+
+
+test('store: unpublished telemetry does not suppress recollection; archived articles stay deduplicated', () => {
+  const state = { itens: {
+    pending: { arquivo: 'src/content/news/pending.md', urlCanonica: 'https://www.cgibs.gov.br/28.pdf', chaveTitulo: 'ato 28', titulo: 'Ato 28' },
+    published: { arquivo: 'src/content/news/published.md', urlCanonica: 'https://www.cgibs.gov.br/27.pdf', chaveTitulo: 'ato 27', titulo: 'Ato 27' },
+    archived: { arquivo: 'radar/arquivo/noticias/archived.md', urlCanonica: 'https://www.cgibs.gov.br/26.pdf', chaveTitulo: 'ato 26', titulo: 'Ato 26' },
+  } };
+  const available = new Set(['src/content/news/published.md', 'radar/arquivo/noticias/archived.md']);
+  const index = indexarEstado(state, (file: string) => available.has(file));
+  assert.equal(index.urls.has(state.itens.pending.urlCanonica), false);
+  assert.equal(index.titulos.has('ato 28'), false);
+  assert.deepEqual(index.registros.map((item) => item.id), ['published', 'archived']);
+  assert.equal(index.urls.has(state.itens.archived.urlCanonica), true);
+  assert.ok(state.itens.pending, 'indexing must not destroy pending telemetry');
+});

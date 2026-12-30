@@ -24,7 +24,7 @@ const pageResponse = await fetchWithRetry(pageUrl, (attempt) => ({
 }), { attempts: 3, baseDelayMs: 500 });
 if (!pageResponse.ok) throw new Error('radar_page_http_' + pageResponse.status);
 const page = await pageResponse.text();
-if (!page.includes('WLF Radar Tributário') || !page.includes('Última coleta editorial concluída')) {
+if (!page.includes('WLF Radar Tributário') || !page.includes('data-radar-frescor')) {
   throw new Error('radar_public_page_missing_live_status_marker');
 }
 
