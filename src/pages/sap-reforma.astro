@@ -249,7 +249,7 @@ const formatarData = (data: string) => {
         <h2>Consulte o catálogo pesquisável de SAP Notes.</h2>
         <p class="lead">Encontre os IDs citados no SAP Help Portal por módulo, processo, release e produto, com ressalvas para evitar aplicar uma Note fora do seu escopo.</p>
       </header>
-      <a class="card card--hover" href="/sap-reforma/notas/">
+      <a class="card card--hover sap-notas-atalho" href="/sap-reforma/notas/">
         <span class="icon-tile icon-tile--sm"><Icon name="book" size={20} /></span>
         <h3>Catálogo de SAP Notes da Reforma Tributária</h3>
         <p>Índice inicial de Notes referenciadas oficialmente pela SAP, incluindo compras, vendas, pricing, FI, NFS-e e casos específicos de produto.</p>
@@ -281,3 +281,27 @@ const formatarData = (data: string) => {
     hrefSecundario="/ferramentas/checklist-erp-cadastro/"
   />
 </BaseLayout>
+
+
+<style>
+  /* O card do catálogo é um único link: manter a chamada em uma linha
+     e separada do texto descritivo, inclusive em telas estreitas. */
+  .sap-notas-atalho {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .sap-notas-atalho h3,
+  .sap-notas-atalho p {
+    max-width: 68ch;
+  }
+
+  .sap-notas-atalho .link-arrow {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+</style>
