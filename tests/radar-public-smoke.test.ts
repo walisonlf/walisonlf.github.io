@@ -3,13 +3,14 @@ import test from 'node:test';
 import status from '../src/data/radar-status.json' with { type: 'json' };
 import { validatePublicRadarStatus } from '../radar/lib/public-status.mjs';
 
-test('public Radar smoke accepts a real complete collection even when zero new items were found', () => {
+test('public Radar smoke accepts a complete current collection with its actual item count', () => {
   const now = new Date(Date.parse(status.ultimaExecucaoOk) + 60_000);
   const evidence = validatePublicRadarStatus(status, now);
   assert.equal(evidence.status, 'completa');
   assert.equal(evidence.activeSources, status.fontesAtivas);
   assert.equal(evidence.successfulSources, status.fontesAtivas);
-  assert.equal(evidence.newItems, 0);
+  assert.ok(Number.isSafeInteger(evidence.newItems) && evidence.newItems >= 0);
+  assert.equal(evidence.newItems, status.totalNovos);
   assert.ok(evidence.ageMs > 0 && evidence.ageMs < 4 * 60 * 60 * 1000);
 });
 
