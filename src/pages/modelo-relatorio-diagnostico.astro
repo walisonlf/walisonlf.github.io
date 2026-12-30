@@ -1,0 +1,212 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CTAWhatsApp from '../components/CTAWhatsApp.astro';
+
+const trilha = [
+  { rotulo: 'Início', href: '/' },
+  { rotulo: 'Modelo de relatório demonstrativo' },
+];
+const achados = [
+  {
+    codigo: 'CAD-001',
+    nivel: 'Prioridade alta',
+    titulo: 'Classificação fiscal do cadastro precisa de validação',
+    evidencia: 'Amostra fictícia: divergência entre a descrição comercial do item e a classificação informada no cadastro.',
+    impacto: 'Pode afetar a determinação tributária e a consistência dos documentos fiscais. O impacto financeiro depende da validação do item e da operação.',
+    acao: 'Conferir documentação do produto, NCM, CEST quando aplicável, CST e cClassTrib conforme o cenário e a legislação vigente.',
+    prazo: '0–30 dias',
+  },
+  {
+    codigo: 'DOC-002',
+    nivel: 'Prioridade média',
+    titulo: 'Conferência entre documento fiscal e escrituração',
+    evidencia: 'Amostra fictícia: diferença ilustrativa entre um campo do documento e o registro correspondente.',
+    impacto: 'Pode gerar inconsistência na escrituração e retrabalho no fechamento.',
+    acao: 'Rastrear a origem da diferença, validar regra de entrada e documentar a correção do processo.',
+    prazo: '31–60 dias',
+  },
+  {
+    codigo: 'PROC-003',
+    nivel: 'Acompanhar',
+    titulo: 'Ausência de evidência de teste integrado',
+    evidencia: 'Amostra fictícia: não foi anexada evidência de teste ponta a ponta para o cenário selecionado.',
+    impacto: 'Sem evidência, a empresa não consegue demonstrar que o fluxo foi validado após a alteração.',
+    acao: 'Executar cenário em ambiente de teste, registrar entradas, resultado esperado, resultado obtido e aprovação.',
+    prazo: '61–90 dias',
+  },
+];
+---
+
+<BaseLayout
+  titulo="Modelo de relatório de diagnóstico fiscal | WLF Soluções Fiscais"
+  descricao="Veja como a WLF organiza achados, evidências, impactos, prioridades e plano de ação em um relatório demonstrativo de diagnóstico fiscal."
+>
+  <PageHero
+    eyebrow="Transparência na entrega · Exemplo ilustrativo"
+    titulo="Como é organizado um relatório de diagnóstico WLF."
+    lead="Uma amostra da estrutura usada para apresentar achados, evidências, impactos, recomendações e responsáveis. O conteúdo abaixo é inteiramente fictício e não representa análise de cliente."
+    variante="navy"
+    trilha={trilha}
+    meta={[
+      { icone: 'file-check', texto: 'Achados com evidência e próximo passo' },
+      { icone: 'calendar', texto: 'Plano de ação 30, 60 e 90 dias' },
+      { icone: 'shield', texto: 'Sem dados ou resultados de clientes' },
+    ]}
+  >
+    <div class="btn-row">
+      <CTAWhatsApp
+        contexto="diagnostico"
+        rotulo="Conversar sobre um diagnóstico"
+        variante="gold"
+        tamanho="lg"
+        mensagem="Olá! Consultei o modelo demonstrativo de relatório da WLF e gostaria de entender qual diagnóstico faz sentido para minha empresa."
+      />
+      <a class="btn btn--ghost btn--lg" href="/servicos-e-planos/">
+        Ver planos e escopos <Icon name="arrow-right" size={16} />
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container report-shell">
+      <header class="report-heading">
+        <div>
+          <span class="eyebrow">WLF Soluções Fiscais · Modelo demonstrativo</span>
+          <h2>Relatório de diagnóstico fiscal</h2>
+          <p>Estrutura de referência — cenário fictício, sem dados de empresa real.</p>
+        </div>
+        <span class="report-stamp">EXEMPLO<br/>ILUSTRATIVO</span>
+      </header>
+
+      <div class="report-meta" aria-label="Metadados ilustrativos do relatório">
+        <div><span>Identificação</span><strong>DEMO-WLF-001</strong></div>
+        <div><span>Período analisado</span><strong>A definir no escopo</strong></div>
+        <div><span>Regime tributário</span><strong>A confirmar</strong></div>
+        <div><span>Responsável técnico</span><strong>Walison Leopoldino Ferreira · CRC MG-132497/O</strong></div>
+      </div>
+
+      <section class="report-section">
+        <span class="eyebrow">01 · Resumo executivo</span>
+        <h2>O que merece atenção primeiro</h2>
+        <p>O relatório final resume os pontos que exigem decisão, explica por que importam e indica a sequência recomendada. Nenhum impacto é apresentado sem premissa, período, fonte e memória de cálculo.</p>
+        <div class="report-summary">
+          <div><strong>Achado</strong><span>O que foi observado nos documentos e cadastros.</span></div>
+          <div><strong>Risco</strong><span>O que pode acontecer se a divergência permanecer.</span></div>
+          <div><strong>Próxima ação</strong><span>O que validar, quem deve atuar e em qual prazo.</span></div>
+        </div>
+      </section>
+
+      <section class="report-section">
+        <span class="eyebrow">02 · Registro de achados</span>
+        <h2>Detalhamento com evidência e recomendação</h2>
+        <div class="report-findings">
+          {achados.map((achado) => (
+            <article class="finding">
+              <div class="finding-top">
+                <span class="finding-code">{achado.codigo}</span>
+                <span class:list={['finding-level', achado.nivel === 'Prioridade alta' ? 'finding-level--high' : '']}>{achado.nivel}</span>
+              </div>
+              <h3>{achado.titulo}</h3>
+              <dl>
+                <div><dt>Evidência observada</dt><dd>{achado.evidencia}</dd></div>
+                <div><dt>Impacto potencial</dt><dd>{achado.impacto}</dd></div>
+                <div><dt>Recomendação</dt><dd>{achado.acao}</dd></div>
+              </dl>
+              <p class="finding-deadline"><Icon name="calendar-clock" size={16}/> Janela sugerida: <strong>{achado.prazo}</strong></p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="report-section">
+        <span class="eyebrow">03 · Plano de ação</span>
+        <h2>Prioridades organizadas por etapa</h2>
+        <div class="action-table" role="table" aria-label="Plano de ação ilustrativo">
+          <div class="action-row action-row--head" role="row"><span role="columnheader">Prazo sugerido</span><span role="columnheader">Ação</span><span role="columnheader">Responsável</span><span role="columnheader">Evidência de conclusão</span></div>
+          <div class="action-row" role="row"><span role="cell">0–30 dias</span><span role="cell">Validar cadastro e classificação dos itens priorizados.</span><span role="cell">Fiscal / Cadastro</span><span role="cell">Amostra conferida e aprovada.</span></div>
+          <div class="action-row" role="row"><span role="cell">31–60 dias</span><span role="cell">Corrigir origem das divergências documentais.</span><span role="cell">Fiscal / TI / ERP</span><span role="cell">Teste com antes e depois.</span></div>
+          <div class="action-row" role="row"><span role="cell">61–90 dias</span><span role="cell">Executar testes integrados e formalizar aceite.</span><span role="cell">Fiscal / TI / Operação</span><span role="cell">Roteiro e evidências arquivados.</span></div>
+        </div>
+      </section>
+
+      <section class="report-section report-limits">
+        <span class="eyebrow">04 · Premissas e limites</span>
+        <h2>O que o relatório precisa deixar claro</h2>
+        <ul>
+          <li>Documentos, períodos, empresas, filiais e amostras efetivamente analisados.</li>
+          <li>Fontes legais e técnicas consultadas, com data de referência e vigência considerada.</li>
+          <li>Separação entre fato identificado, hipótese a confirmar e recomendação técnica.</li>
+          <li>Memória de cálculo e premissas para qualquer estimativa financeira.</li>
+          <li>Itens fora do escopo e dependências de validação pela empresa, contador ou fornecedor do ERP.</li>
+        </ul>
+      </section>
+
+      <p class="report-disclaimer"><strong>Importante:</strong> este modelo não é parecer, laudo, apuração ou diagnóstico real. Os exemplos não descrevem clientes, não usam dados reais e não comprovam economia, redução de risco ou resultado financeiro. O conteúdo efetivo depende dos documentos, do escopo contratado e da legislação aplicável ao período.</p>
+    </div>
+  </section>
+
+  <section class="section section--ice">
+    <div class="container container--narrow">
+      <header class="section-header section-header--center">
+        <span class="eyebrow">Próximo passo</span>
+        <h2>O diagnóstico começa entendendo a sua operação.</h2>
+        <p class="lead">A conversa inicial não exige envio de arquivos. Primeiro alinhamos regime tributário, atividade, sistemas utilizados e objetivo; depois definimos escopo, prazo e investimento por escrito.</p>
+      </header>
+      <div class="btn-row" style="justify-content:center">
+        <CTAWhatsApp contexto="diagnostico" rotulo="Conversar com a WLF" variante="gold" tamanho="lg" />
+        <a class="btn btn--outline btn--lg" href="/servicos-e-planos/">Comparar serviços e planos</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .report-shell { max-width: 1040px; }
+  .report-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; padding-bottom:1.5rem; border-bottom:1px solid var(--ice-200); }
+  .report-heading h2 { margin:.5rem 0; color:var(--navy-900); font-size:clamp(1.7rem,4vw,2.5rem); }
+  .report-heading p { color:var(--ink-600); margin:0; }
+  .report-stamp { flex:none; padding:.65rem .8rem; border:2px solid #9b7a2f; border-radius:8px; color:#806321; font-size:.68rem; font-weight:900; letter-spacing:.1em; text-align:center; transform:rotate(3deg); }
+  .report-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; margin:1.5rem 0 2rem; }
+  .report-meta > div,.report-summary > div { min-width:0; padding:1rem; border:1px solid var(--ice-200); border-radius:12px; background:var(--white); }
+  .report-meta span,.report-summary strong { display:block; color:var(--ink-500); font-size:.76rem; font-weight:700; }
+  .report-meta strong,.report-summary span { display:block; margin-top:.35rem; color:var(--navy-900); overflow-wrap:anywhere; }
+  .report-section { margin-top:2.5rem; }
+  .report-section h2 { margin:.45rem 0 1rem; color:var(--navy-900); font-size:clamp(1.4rem,3vw,2rem); }
+  .report-section > p { max-width:78ch; color:var(--ink-600); line-height:1.7; }
+  .report-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin-top:1.25rem; }
+  .report-findings { display:grid; gap:1rem; }
+  .finding { min-width:0; padding:clamp(1rem,2.5vw,1.5rem); border:1px solid var(--ice-200); border-left:4px solid var(--gold-500); border-radius:12px; background:var(--white); }
+  .finding-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
+  .finding-code { color:var(--ink-500); font-size:.78rem; font-weight:800; letter-spacing:.08em; }
+  .finding-level { padding:.3rem .55rem; border-radius:6px; background:var(--ice-100); color:var(--navy-800); font-size:.75rem; font-weight:800; }
+  .finding-level--high { background:#fff0e8; color:#8b3517; }
+  .finding h3 { margin:.8rem 0; color:var(--navy-900); font-size:1.15rem; }
+  .finding dl { display:grid; gap:.8rem; margin:0; }
+  .finding dl div { display:grid; grid-template-columns: minmax(130px,.32fr) minmax(0,1fr); gap:.8rem; }
+  .finding dt { color:var(--navy-800); font-weight:750; }
+  .finding dd { margin:0; color:var(--ink-600); line-height:1.6; overflow-wrap:anywhere; }
+  .finding-deadline { display:flex; align-items:center; gap:.4rem; margin:1rem 0 0; padding-top:.8rem; border-top:1px solid var(--ice-200); color:var(--ink-600); font-size:.86rem; }
+  .action-table { overflow:hidden; border:1px solid var(--ice-200); border-radius:12px; }
+  .action-row { display:grid; grid-template-columns:.75fr 1.5fr .8fr 1.2fr; gap:.8rem; padding:.9rem 1rem; border-top:1px solid var(--ice-200); }
+  .action-row:first-child { border-top:0; }
+  .action-row span { min-width:0; color:var(--ink-600); font-size:.88rem; line-height:1.5; overflow-wrap:anywhere; }
+  .action-row--head { background:var(--navy-900); }
+  .action-row--head span { color:var(--white); font-weight:800; }
+  .report-limits ul { display:grid; gap:.65rem; padding-left:1.25rem; color:var(--ink-600); line-height:1.6; }
+  .report-disclaimer { margin-top:2rem; padding:1rem 1.2rem; border:1px solid var(--ice-200); border-radius:12px; background:var(--ice-50); color:var(--ink-600); font-size:.9rem; line-height:1.7; }
+  @media(max-width:700px) {
+    .report-heading { flex-direction:column; }
+    .report-meta,.report-summary { grid-template-columns:1fr; }
+    .finding dl div { grid-template-columns:1fr; gap:.2rem; }
+    .action-table { overflow:visible; border:0; }
+    .action-row,.action-row--head { grid-template-columns:1fr; gap:.25rem; padding:.9rem; border:1px solid var(--ice-200); border-radius:10px; margin-top:.65rem; background:var(--white); }
+    .action-row--head { display:none; }
+    .action-row span::before { display:block; color:var(--ink-500); font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+    .action-row span:nth-child(1)::before { content:'Prazo sugerido'; }
+    .action-row span:nth-child(2)::before { content:'Ação'; }
+    .action-row span:nth-child(3)::before { content:'Responsável'; }
+    .action-row span:nth-child(4)::before { content:'Evidência de conclusão'; }
+  }
+</style>
