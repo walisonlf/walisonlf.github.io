@@ -26,12 +26,12 @@
 }
 
 .tool-box__titulo {
-  font-size: 1.18rem;
+  font-size: var(--fs-lg);
   margin: 0 0 0.35rem;
 }
 
 .tool-box__desc {
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   color: var(--ink-500);
   margin: 0;
   max-width: 62ch;
@@ -39,7 +39,7 @@
 
 .tool-box__contador {
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--navy-700);
   background: var(--ice-100);
@@ -63,7 +63,7 @@
   align-items: center;
   gap: 0.55rem;
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--navy-900);
   margin: 0 0 0.25rem;
@@ -76,7 +76,7 @@
 }
 
 .tool-secao__desc {
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   margin: 0.15rem 0 1rem;
   line-height: 1.5;
@@ -107,7 +107,7 @@
 }
 
 .tool-acoes__nota {
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   margin-left: auto;
 }
@@ -134,7 +134,7 @@
   text-align: center;
   color: var(--ink-500);
   background: var(--ice-50);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
 }
 
 .resultado-topo {
@@ -150,7 +150,7 @@
 
 .resultado-topo__rotulo {
   font-family: var(--font-display);
-  font-size: 0.74rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -158,7 +158,7 @@
 }
 
 .resultado-topo__data {
-  font-size: 0.76rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
 }
 
@@ -190,7 +190,7 @@
 }
 
 .resultado-legenda {
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
   color: var(--ink-600);
   margin: 0;
   max-width: 68ch;
@@ -199,7 +199,7 @@
 
 .resultado-titulo {
   font-family: var(--font-display);
-  font-size: 1.12rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--ink-900);
   margin: 0 0 0.4rem;
@@ -221,7 +221,7 @@
 
 .metrica__rotulo {
   display: block;
-  font-size: 0.76rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: 0.03em;
   color: var(--ink-500);
@@ -231,7 +231,7 @@
 .metrica__valor {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.18rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   color: var(--navy-900);
   line-height: 1.2;
@@ -239,7 +239,7 @@
 
 .metrica__nota {
   display: block;
-  font-size: 0.76rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
   margin-top: 0.25rem;
   line-height: 1.4;
@@ -251,7 +251,7 @@
 
 .resultado-bloco__titulo {
   font-family: var(--font-display);
-  font-size: 0.98rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--ink-900);
   margin: 0 0 0.65rem;
@@ -268,7 +268,7 @@
 .resultado-lista {
   margin: 0;
   padding-left: 1.15rem;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   color: var(--ink-700);
   line-height: 1.6;
 }
@@ -281,7 +281,7 @@
   margin-top: 1.25rem;
   padding-top: 1rem;
   border-top: 1px dashed var(--ice-300);
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   line-height: 1.55;
 }
@@ -338,7 +338,7 @@
   justify-content: space-between;
   gap: 0.5rem;
   margin-top: 0.5rem;
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
   font-weight: 600;
 }
@@ -350,7 +350,7 @@
   padding: 0.35rem 0.8rem;
   border-radius: var(--radius-full);
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -398,7 +398,7 @@
 }
 
 .cenario__titulo {
-  font-size: 0.76rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -408,7 +408,7 @@
 
 .cenario__valor {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--fs-lg);
   font-weight: 800;
   color: var(--navy-900);
   line-height: 1.15;
@@ -416,7 +416,7 @@
 }
 
 .cenario__nota {
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
   margin: 0.35rem 0 0;
   line-height: 1.45;
@@ -445,7 +445,7 @@
 
 .grafico__valor {
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--ink-700);
   text-align: center;
@@ -482,7 +482,7 @@
 .grafico-legendas > * {
   flex: 1;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
   line-height: 1.3;
 }
@@ -491,7 +491,7 @@
 .tabela-resultado {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .tabela-resultado th,
@@ -506,7 +506,7 @@
   background: var(--navy-900);
   color: var(--white);
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -533,7 +533,7 @@
 
 .check-grupo__titulo {
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -576,14 +576,14 @@
 }
 
 .check-item__texto {
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: var(--ink-800);
 }
 
 .check-item__detalhe {
   display: block;
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
   margin-top: 0.15rem;
   line-height: 1.4;
@@ -599,7 +599,7 @@
   align-items: baseline;
   gap: 0.75rem;
   margin-bottom: 0.4rem;
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--ink-600);
   font-weight: 600;
 }
@@ -652,7 +652,7 @@
   border: 1px solid var(--ice-300);
   background: var(--white);
   font-family: var(--font-display);
-  font-size: 0.83rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--ink-700);
   cursor: pointer;
@@ -684,14 +684,14 @@
 
 .termo__nome {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--fs-base);
   font-weight: 700;
   color: var(--navy-900);
   margin: 0 0 0.15rem;
 }
 
 .termo__sigla {
-  font-size: 0.76rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -701,14 +701,14 @@
 }
 
 .termo__definicao {
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   color: var(--ink-700);
   line-height: 1.6;
   margin-bottom: 0.6rem;
 }
 
 .termo__pratica {
-  font-size: 0.86rem;
+  font-size: var(--fs-xs);
   color: var(--ink-600);
   line-height: 1.55;
   margin-bottom: 0.45rem;
@@ -719,7 +719,7 @@
 }
 
 .termo__exemplo {
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
   color: var(--ink-600);
   background: var(--ice-50);
   border-left: 2px solid var(--gold-500);
@@ -736,14 +736,14 @@
 }
 
 .contador-resultados {
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   margin-bottom: 0.75rem;
 }
 
 /* Utilitários das ferramentas --------------------------------------------- */
 .inline-note {
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
   color: var(--ink-500);
   margin: 0.25rem 0 0;
   line-height: 1.45;
@@ -766,7 +766,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.78rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   padding: 0.3rem 0.6rem;
   border-radius: var(--radius-full);
@@ -809,7 +809,7 @@
 
 .item-aval__texto {
   margin: 0 0 0.65rem;
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--ink-800);
   font-weight: 550;
@@ -818,7 +818,7 @@
 .item-aval__detalhe {
   display: block;
   margin-top: 0.2rem;
-  font-size: 0.79rem;
+  font-size: var(--fs-xs);
   font-weight: 400;
   color: var(--ink-500);
   line-height: 1.45;
@@ -840,7 +840,7 @@
   border: 1px solid var(--ice-300);
   border-radius: var(--radius-full);
   background: var(--white);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--ink-700);
   cursor: pointer;
   transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
@@ -881,7 +881,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.25rem 0.75rem;
   align-items: center;
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
 }
 
 .barra-linha__rotulo {
@@ -894,7 +894,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   color: var(--navy-900);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
 }
 
 .barra-linha__trilho {
@@ -939,7 +939,7 @@
 }
 
 .plano-coluna h4 {
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   margin: 0 0 0.6rem;
   color: var(--navy-900);
 }
@@ -947,7 +947,7 @@
 .plano-coluna ul {
   margin: 0;
   padding-left: 1.05rem;
-  font-size: 0.84rem;
+  font-size: var(--fs-xs);
   color: var(--ink-600);
   line-height: 1.5;
 }
@@ -957,7 +957,7 @@
 }
 
 .plano-coluna__vazio {
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   margin: 0;
 }
@@ -996,7 +996,7 @@
   background: var(--white);
   border: 1px solid var(--ice-200);
   border-radius: var(--radius-sm);
-  font-size: 0.86rem;
+  font-size: var(--fs-xs);
   line-height: 1.45;
   color: var(--ink-700);
   margin: 0;
@@ -1004,7 +1004,7 @@
 
 .lista-prioridades strong {
   font-family: var(--font-display);
-  font-size: 0.74rem;
+  font-size: var(--fs-2xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--navy-800, #102c4d);
@@ -1017,7 +1017,7 @@
   border-radius: var(--radius-full);
   background: var(--bad-100);
   color: var(--bad-700);
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1049,7 +1049,7 @@
 }
 
 .glossario-grade .termo__definicao {
-  font-size: 0.89rem;
+  font-size: var(--fs-sm);
 }
 
 .glossario-grade .termo__fonte {
@@ -1057,12 +1057,12 @@
   align-items: center;
   gap: 0.3rem;
   min-height: 44px;
-  font-size: 0.8rem;
+  font-size: var(--fs-xs);
   color: var(--navy-700);
 }
 
 .termo__relacao {
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   color: var(--ink-500);
   line-height: 1.5;
   margin: 0.45rem 0 0;
@@ -1074,7 +1074,7 @@
 
 .contador-marcados {
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--navy-700);
 }
@@ -1122,7 +1122,7 @@
   }
 
   .grafico__valor {
-    font-size: 0.62rem;
+    font-size: var(--fs-2xs);
     white-space: normal;
   }
 
@@ -1134,7 +1134,7 @@
   .grafico-legendas > * {
     flex: 1 1 30%;
     min-width: 0;
-    font-size: 0.68rem;
+    font-size: var(--fs-2xs);
   }
 
   .grafico,
