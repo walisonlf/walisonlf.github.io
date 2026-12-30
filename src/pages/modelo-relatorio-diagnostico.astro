@@ -50,7 +50,7 @@ const achados = [
     variante="navy"
     trilha={trilha}
     meta={[
-      { icone: 'file-check', texto: 'Achados com evidência e próximo passo' },
+      { icone: 'file-text', texto: 'Achados com evidência e próximo passo' },
       { icone: 'calendar', texto: 'Plano de ação 30, 60 e 90 dias' },
       { icone: 'shield', texto: 'Sem dados ou resultados de clientes' },
     ]}
@@ -114,7 +114,7 @@ const achados = [
                 <div><dt>Impacto potencial</dt><dd>{achado.impacto}</dd></div>
                 <div><dt>Recomendação</dt><dd>{achado.acao}</dd></div>
               </dl>
-              <p class="finding-deadline"><Icon name="calendar-clock" size={16}/> Janela sugerida: <strong>{achado.prazo}</strong></p>
+              <p class="finding-deadline"><Icon name="calendar" size={16}/> Janela sugerida: <strong>{achado.prazo}</strong></p>
             </article>
           ))}
         </div>
