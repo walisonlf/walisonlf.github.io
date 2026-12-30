@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "atualizadoEm": "2026-12-30T17:40:27.278Z",
+  "atualizadoEm": "2026-12-30T23:37:36.018Z",
   "itens": {
     "2026-12-11-liberadas-novas-apis-para-apuracao-de-cbs-2532de10": {
       "url": "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/liberadas-novas-apis-para-apuracao-de-cbs",
@@ -1501,6 +1501,26 @@
       "publicadoEm": "2026-12-30T03:00:00.000Z",
       "primeiraColeta": "2026-12-30T17:40:27.278Z",
       "arquivo": "src/content/news/2026-12-30-resolucao-cgibs-n-26-de-30-de-dezembro-de-2026-fb4ba652.md"
+    },
+    "2026-12-30-receita-federal-e-comite-gestor-do-ibs-anunciam-implementacao-gradua-011f8ee7": {
+      "url": "https://www.cgibs.gov.br/receita-federal-e-comite-gestor-do-ibs-anunciam-implementacao-gradual-do-split-payment-a-partir-de-2027",
+      "urlCanonica": "https://www.cgibs.gov.br/receita-federal-e-comite-gestor-do-ibs-anunciam-implementacao-gradual-do-split-payment-a-partir-de-2027",
+      "chaveTitulo": "receita federal e comite gestor do ibs anunciam implementacao gradual do split payment a partir de 2027",
+      "titulo": "Receita Federal e Comitê Gestor do IBS anunciam implementação gradual do split payment a partir de 2027",
+      "fonteId": "cgibs-noticias",
+      "publicadoEm": "2026-12-30T16:01:00.000Z",
+      "primeiraColeta": "2026-12-30T23:37:36.018Z",
+      "arquivo": "src/content/news/2026-12-30-receita-federal-e-comite-gestor-do-ibs-anunciam-implementacao-gradua-011f8ee7.md"
+    },
+    "2026-12-30-receita-federal-e-cgibs-prorrogam-programa-que-protege-e-orienta-con-888fb279": {
+      "url": "https://www.cgibs.gov.br/receita-federal-e-comite-gestor-prorrogam-programa-que-protege-e-orienta-contribuintes-na-adaptacao-a-reforma-tributaria",
+      "urlCanonica": "https://www.cgibs.gov.br/receita-federal-e-comite-gestor-prorrogam-programa-que-protege-e-orienta-contribuintes-na-adaptacao-a-reforma-tributaria",
+      "chaveTitulo": "receita federal e cgibs prorrogam programa que protege e orienta contribuintes na adaptacao a reforma",
+      "titulo": "Receita Federal e CGIBS prorrogam programa que protege e orienta contribuintes na adaptação à Reforma",
+      "fonteId": "cgibs-noticias",
+      "publicadoEm": "2026-12-30T15:33:00.000Z",
+      "primeiraColeta": "2026-12-30T23:37:36.018Z",
+      "arquivo": "src/content/news/2026-12-30-receita-federal-e-cgibs-prorrogam-programa-que-protege-e-orienta-con-888fb279.md"
     }
   }
 }
