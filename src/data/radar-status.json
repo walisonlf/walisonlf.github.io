@@ -1,7 +1,7 @@
 {
   "versao": 1,
-  "ultimaTentativa": "2026-12-29T21:11:56.782Z",
-  "ultimaExecucaoOk": "2026-12-29T21:11:56.782Z",
+  "ultimaTentativa": "2026-12-30T01:52:35.524Z",
+  "ultimaExecucaoOk": "2026-12-30T01:52:35.524Z",
   "ultimaExecucaoParcial": "2026-12-26T19:25:40.859Z",
   "statusExecucao": "completa",
   "fontesAtivas": 9,
@@ -24,7 +24,7 @@
       "ok": true,
       "itensLidos": 5,
       "itensNovos": 0,
-      "duracaoMs": 1023,
+      "duracaoMs": 866,
       "erro": null,
       "observacao": "Feed RSS oficial de últimas notícias (RSS 1.0/RDF) verificado."
     },
@@ -35,7 +35,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 1020,
+      "duracaoMs": 974,
       "erro": null,
       "observacao": "Feed RSS oficial (RSS 2.0) verificado."
     },
@@ -46,7 +46,7 @@
       "ok": true,
       "itensLidos": 26,
       "itensNovos": 0,
-      "duracaoMs": 1981,
+      "duracaoMs": 1944,
       "erro": null,
       "observacao": "Atos conjuntos RFB/CGIBS com PDF, ementa e data de publicação."
     },
@@ -57,7 +57,7 @@
       "ok": true,
       "itensLidos": 17,
       "itensNovos": 0,
-      "duracaoMs": 501,
+      "duracaoMs": 491,
       "erro": null,
       "observacao": "Atos técnicos conjuntos que aprovam notas e documentos técnicos dos DFEs."
     },
@@ -68,7 +68,7 @@
       "ok": true,
       "itensLidos": 7,
       "itensNovos": 0,
-      "duracaoMs": 516,
+      "duracaoMs": 447,
       "erro": null,
       "observacao": "Resoluções do CGIBS com PDF, ementa e data de publicação."
     },
@@ -79,7 +79,7 @@
       "ok": true,
       "itensLidos": 4,
       "itensNovos": 0,
-      "duracaoMs": 1290,
+      "duracaoMs": 230,
       "erro": null,
       "observacao": "Regulamentos do IBS e da CBS publicados pelo CGIBS."
     },
@@ -90,7 +90,7 @@
       "ok": true,
       "itensLidos": 12,
       "itensNovos": 0,
-      "duracaoMs": 402,
+      "duracaoMs": 412,
       "erro": null,
       "observacao": "API oficial do portal (Plone 6) verificada; resumo complementado na página do artigo."
     },
@@ -101,7 +101,7 @@
       "ok": true,
       "itensLidos": 2,
       "itensNovos": 0,
-      "duracaoMs": 6074,
+      "duracaoMs": 5475,
       "erro": null,
       "observacao": "Listagem oficial de notícias da SEFAZ-MG (HTML, sem RSS), verificada em 22/12/2026; coleta só de itens com termo fiscal."
     },
@@ -112,16 +112,24 @@
       "ok": true,
       "itensLidos": 1,
       "itensNovos": 0,
-      "duracaoMs": 771,
+      "duracaoMs": 804,
       "erro": null,
       "observacao": "RSS oficial da Fazenda de Contagem; somente notícias com assunto tributário específico e publicação nos últimos 45 dias entram na coleta automática."
     }
   ],
   "proposicoesFiscaisCamara": {
-    "atualizadoEm": "2026-12-29T21:11:56.782Z",
+    "atualizadoEm": "2026-12-30T01:52:35.524Z",
     "fonte": "Câmara dos Deputados — Dados Abertos",
     "natureza": "proposta-em-tramitacao",
     "itens": [
+      {
+        "id": 2668547,
+        "rotulo": "PL 6934/2026",
+        "ementa": "Dispõe sobre a destinação de parcela da arrecadação do Imposto Seletivo incidente sobre produtos fumígenos ao financiamento de ações e serviços públicos de saúde e de manutenção e desenvolvimento do ensino.",
+        "dataApresentacao": "2026-12-22",
+        "natureza": "proposta-em-tramitacao",
+        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2668547"
+      },
       {
         "id": 2668137,
         "rotulo": "PLP 373/2026",
@@ -193,14 +201,6 @@
         "dataApresentacao": "2026-11-23",
         "natureza": "proposta-em-tramitacao",
         "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2659011"
-      },
-      {
-        "id": 2653940,
-        "rotulo": "PLP 304/2026",
-        "ementa": "Altera a Lei Complementar nº 214, de 16 de janeiro de 2025, para instituir devolução geral progressiva da CBS e do IBS segundo a renda domiciliar per capita e ampliar os mecanismos de identificação das famílias beneficiárias e dá outras providências.",
-        "dataApresentacao": "2026-11-13",
-        "natureza": "proposta-em-tramitacao",
-        "urlOficial": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao?idProposicao=2653940"
       }
     ]
   },
