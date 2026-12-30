@@ -919,15 +919,6 @@ body .home-hero-clean .home-hero-clean__lead {
   line-height: 1.72;
 }
 
-body .home-hero-clean .home-hero-clean__preco {
-  color: var(--ink-600);
-}
-
-body .home-hero-clean .home-hero-clean__preco strong,
-body .home-hero-clean .home-hero-clean__preco a {
-  color: var(--navy-900);
-}
-
 body .home-hero-clean .btn--outline {
   color: var(--navy-900);
   border-color: rgba(10, 28, 54, 0.28);
@@ -1063,12 +1054,6 @@ body .home-hero-clean__painel {
     min-height: 52px;
     padding: 0.85rem 1rem;
     font-size: 0.96rem;
-  }
-
-  body .home-hero-clean .home-hero-clean__preco {
-    margin-top: 1rem;
-    font-size: 0.84rem;
-    line-height: 1.65;
   }
 
   body .home-hero-clean .home-hero-clean__painel {
