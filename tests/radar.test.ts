@@ -491,6 +491,48 @@ test('Radar público: só entram manchetes com assunto fiscal ou tributário dir
     false,
     'categoria sozinha não deve liberar comunicado genérico',
   );
+  // Ato administrativo interno do órgão (remuneração/diárias de servidores)
+  // não vira pauta empresarial só porque o título cita CGIBS.
+  assert.equal(
+    ehNoticiaFiscalTributaria({
+      titulo: 'RESOLUÇÃO CGIBS Nº 25, DE 30 DE DEZEMBRO DE 2026',
+      categoria: 'IBS',
+      resumo: 'A Resolução CGIBS nº 25/2026 institui vantagens remuneratórias para servidores de carreira cedidos ao Comitê Gestor e disciplina a remuneração dos membros do Conselho Superior, incluindo parcela fixa mensal e jeton por participação em sessões.',
+    }),
+    false,
+    'vantagens remuneratórias de servidores cedidos ficam fora do Radar',
+  );
+  assert.equal(
+    ehNoticiaFiscalTributaria({
+      titulo: 'RESOLUÇÃO CGIBS Nº 26, DE 30 DE DEZEMBRO DE 2026',
+      categoria: 'IBS',
+      resumo: 'A Resolução CGIBS nº 26/2026 estabelece regras para convocação, autorização, custeio e prestação de contas de deslocamentos institucionais. Define critérios para diárias e passagens nacionais e internacionais.',
+    }),
+    false,
+    'diárias e deslocamentos institucionais ficam fora do Radar',
+  );
+  assert.equal(
+    ehNoticiaFiscalTributaria({
+      titulo: 'ATO CONJUNTO RFB/CGIBS Nº 28, DE 29 DE DEZEMBRO DE 2026',
+      categoria: 'IBS',
+      resumo: 'Estende ao período de 1º de janeiro a 28 de fevereiro de 2027 a aplicação do Ato Conjunto RFB/CGIBS nº 5, sobre conformidade na adaptação à Reforma Tributária.',
+    }),
+    true,
+    'ato conjunto fiscal do CGIBS continua no Radar',
+  );
+
+  for (const titulo of [
+    'CARF decide sobre contribuição previdenciária sobre jeton de conselheiros',
+    'Solução de Consulta trata de diárias de deslocamento e IRRF',
+    'STJ afasta IR sobre vantagens remuneratórias de servidores',
+  ]) {
+    assert.equal(
+      ehNoticiaFiscalTributaria({ titulo, categoria: 'IBS', resumo: titulo }),
+      true,
+      `tema fiscal forte não cai na trava administrativa: ${titulo}`,
+    );
+  }
+
   assert.equal(
     ehNoticiaFiscalTributaria({
       titulo: 'Atualização do sistema emissor',

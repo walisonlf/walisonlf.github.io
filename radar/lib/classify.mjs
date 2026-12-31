@@ -74,6 +74,17 @@ const CATEGORIAS_FISCAIS_ESPECIFICAS = new Set([
   'sped', 'efd', 'beneficios fiscais', 'simples nacional',
 ]);
 
+/**
+ * Ato administrativo interno do órgão (remuneração, gratificação, jeton,
+ * diárias e deslocamentos de servidores/membros) não é pauta empresarial,
+ * mesmo quando o título cita CGIBS/IBS. O padrão é estreito de propósito:
+ * "remuneração" sozinha continua fiscal quando trata de dedutibilidade,
+ * lucro real etc. Varre título + resumo porque os títulos desses atos são
+ * genéricos ("RESOLUÇÃO CGIBS Nº 25...") e o tema só aparece no resumo.
+ */
+const ADMINISTRATIVO_INTERNO =
+  /vantagens remunerat|gratifica[cç][aã]o de exerc[ií]cio|servidores (?:de carreira )?cedidos|\bjeton\b|di[aá]rias?.{0,80}(?:deslocamento|servidores|membros do conselho)|deslocamentos institucionais|custeio.{0,40}deslocamento/i;
+
 const CONTEUDO_INSTITUCIONAL_SEM_NOTICIA =
   /\bcoletiva de imprensa\b|\bcomenta(?:r)? a arrecada[cç][aã]o do m[eê]s\b|\barrecada[cç][aã]o de novembro\b|\b(?:temporariamente )?indispon[ií]vel\b|\bportal .*?(?:indispon[ií]vel|fora do ar)\b|\b(?:forum|f[oó]rum) discute\b|\b5 tend[eê]ncias governamentais\b/i;
 
@@ -92,6 +103,15 @@ export function ehNoticiaFiscalTributaria(item = {}) {
   if (!titulo) return false;
   if (itemForaDoRadar({ titulo, publicadoEm })) return false;
   if (CONTEUDO_INSTITUCIONAL_SEM_NOTICIA.test(titulo)) return false;
+  const resumoAdministrativo = [item.resumo, item.resumoOficial, item.resumoOriginal]
+    .filter(Boolean)
+    .join(' ');
+  // Manchete com assunto fiscal forte além do nome do órgão (IRRF sobre
+  // diárias, contribuição sobre jeton) é pauta empresarial e não cai aqui;
+  // o ato interno tem título genérico, só com o nome do órgão.
+  const tituloSemOrgao = titulo.replace(/\b(?:cgibs|ibs|cbs)\b/gi, ' ');
+  if (!ASSUNTO_FISCAL_DIRETO.test(tituloSemOrgao)
+    && ADMINISTRATIVO_INTERNO.test(`${titulo} ${resumoAdministrativo}`)) return false;
 
   const tituloFiscal = ASSUNTO_FISCAL_DIRETO.test(titulo);
   if (tituloFiscal) {
