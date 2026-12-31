@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-31T14:42:33.260Z",
+  "checkedAt": "2026-12-31T20:01:14.479Z",
   "status": "parcial",
   "fontesAtivas": 9,
-  "fontesOficiaisDisponiveis": 7,
-  "falhasFontesOficiais": 2,
-  "avisos": 2,
+  "fontesOficiaisDisponiveis": 8,
+  "falhasFontesOficiais": 1,
+  "avisos": 1,
   "fontes": [
     {
       "id": "rfb-noticias",
@@ -23,8 +23,8 @@
       "id": "cgibs-atos-conjuntos",
       "naturezaFonte": "oficial",
       "ok": true,
-      "itens": 31,
-      "itensComData": 31
+      "itens": 33,
+      "itensComData": 33
     },
     {
       "id": "cgibs-atos-tecnicos",
@@ -64,8 +64,9 @@
     {
       "id": "contagem-fazenda-noticias",
       "naturezaFonte": "oficial",
-      "ok": false,
-      "motivo": "robots_bloqueado"
+      "ok": true,
+      "itens": 5,
+      "itensComData": 5
     }
   ]
 }
