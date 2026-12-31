@@ -4,6 +4,16 @@ import adminWorker from '../wlf-ai-os/worker.mjs';
 import { validateGoalMeasurement } from '../wlf-ai-os/governance-storage.mjs';
 import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
 
+// Fixture determinística de coleta completa: o snapshot real pode estar
+// parcial (fonte fora do ar) e isso não pode quebrar teste nem deploy.
+const RADAR_STATUS_COMPLETO = {
+  ...RADAR_STATUS,
+  statusExecucao: 'completa',
+  fontesOk: RADAR_STATUS.fontesAtivas,
+  fontesFalhas: [],
+  fontes: RADAR_STATUS.fontes.map((fonte) => ({ ...fonte, ok: true, erro: null })),
+};
+
 const ownerContext = (email = 'owner@example.com') => ({
   access: { getIdentity: async () => ({ email }) },
 });
@@ -12,7 +22,7 @@ const ownerEnv = () => ({
   WLF_RADAR_FETCH: async () => {
     // Fixture de regressão com timestamp fresco; produção sempre consulta o endpoint público.
     const collectedAt = new Date().toISOString();
-    return Response.json({ ...RADAR_STATUS, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
+    return Response.json({ ...RADAR_STATUS_COMPLETO, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
   },
 });
 
@@ -1020,7 +1030,7 @@ testCase('partial collection exposes the responding and failed sources by name',
 
 testCase('stale Radar data remains an available snapshot but is explicitly stale', async () => {
   const staleAt = new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString();
-  const status = { ...RADAR_STATUS, ultimaTentativa: staleAt, ultimaExecucaoOk: staleAt };
+  const status = { ...RADAR_STATUS_COMPLETO, ultimaTentativa: staleAt, ultimaExecucaoOk: staleAt };
   const env = { ...ownerEnv(), WLF_RADAR_FETCH: async () => Response.json(status) };
   const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
   const body = await response.json();
@@ -1033,7 +1043,7 @@ testCase('stale Radar data remains an available snapshot but is explicitly stale
 
 testCase('future Radar timestamp is classified as clock inconsistent, not fresh', async () => {
   const futureAt = new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString();
-  const status = { ...RADAR_STATUS, ultimaTentativa: futureAt, ultimaExecucaoOk: futureAt };
+  const status = { ...RADAR_STATUS_COMPLETO, ultimaTentativa: futureAt, ultimaExecucaoOk: futureAt };
   const env = { ...ownerEnv(), WLF_RADAR_FETCH: async () => Response.json(status) };
   const response = await adminWorker.fetch(new Request('https://admin.example.test/api/health'), env, ownerContext());
   const body = await response.json();

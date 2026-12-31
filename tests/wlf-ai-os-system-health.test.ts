@@ -5,6 +5,16 @@ import { inspectSystemHealth } from '../wlf-ai-os/system-health.mjs';
 import { buildRadarSnapshot } from '../wlf-ai-os/radar-snapshot.mjs';
 import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
 
+// Fixture determinística de coleta completa: o snapshot real pode estar
+// parcial (fonte fora do ar) e isso não pode quebrar teste nem deploy.
+const RADAR_STATUS_COMPLETO = {
+  ...RADAR_STATUS,
+  statusExecucao: 'completa',
+  fontesOk: RADAR_STATUS.fontesAtivas,
+  fontesFalhas: [],
+  fontes: RADAR_STATUS.fontes.map((fonte) => ({ ...fonte, ok: true, erro: null })),
+};
+
 const databaseSnapshot = {
   state: 'connected_audited', source: 'current_worker_d1_binding', readOnly: true,
   executionStarted: false, remoteWrites: false, auditValid: true,
@@ -50,7 +60,7 @@ test('system health: combines verified D1 audit and persisted agent-cycle eviden
     agentCycleLedger: cycleLedger,
     agentCycleConfig: { enabled: true, killSwitch: 'OFF', activationScope: 'deterministic_internal_cycles_only' },
     routineLedger: { valid: true, totalRecords: 2 },
-    radarSnapshot: (() => { const now = new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 60_000); return buildRadarSnapshot(RADAR_STATUS, { now, retrievedAt: new Date(now.getTime() + 1_000).toISOString() }); })(),
+    radarSnapshot: (() => { const now = new Date(Date.parse(RADAR_STATUS_COMPLETO.ultimaTentativa) + 60_000); return buildRadarSnapshot(RADAR_STATUS_COMPLETO, { now, retrievedAt: new Date(now.getTime() + 1_000).toISOString() }); })(),
   });
   assert.equal(health.integrations.database.state, 'connected_audited');
   assert.equal(health.integrations.database.source, 'current_worker_d1_binding');
@@ -149,8 +159,8 @@ test('system health: recognizes binding presence without promoting it to an audi
 });
 
 test('system health: distinguishes the versioned real Radar collector snapshot from agent activation', () => {
-  const radarNow = new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 60_000);
-  const radarSnapshot = buildRadarSnapshot(RADAR_STATUS, { now: radarNow, retrievedAt: new Date(radarNow.getTime() + 1_000).toISOString() });
+  const radarNow = new Date(Date.parse(RADAR_STATUS_COMPLETO.ultimaTentativa) + 60_000);
+  const radarSnapshot = buildRadarSnapshot(RADAR_STATUS_COMPLETO, { now: radarNow, retrievedAt: new Date(radarNow.getTime() + 1_000).toISOString() });
   const health = inspectSystemHealth({
     integrations: { queue: 'not_connected', database: 'not_provisioned', radar: 'read_only_snapshot_available', model: 'not_enabled' },
     radarSnapshot,

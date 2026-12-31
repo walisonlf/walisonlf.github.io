@@ -5,12 +5,22 @@ import { inspectOperationalWorkplan } from '../wlf-ai-os/operational-workplan.mj
 import { buildRadarSnapshot, fetchRadarSnapshot } from '../wlf-ai-os/radar-snapshot.mjs';
 import RADAR_STATUS from '../src/data/radar-status.json' with { type: 'json' };
 
+// Fixture determinística de coleta completa: o snapshot real pode estar
+// parcial (fonte fora do ar) e isso não pode quebrar teste nem deploy.
+const RADAR_STATUS_COMPLETO = {
+  ...RADAR_STATUS,
+  statusExecucao: 'completa',
+  fontesOk: RADAR_STATUS.fontesAtivas,
+  fontesFalhas: [],
+  fontes: RADAR_STATUS.fontes.map((fonte) => ({ ...fonte, ok: true, erro: null })),
+};
+
 const ownerEnv = () => ({
   WLF_OWNER_EMAIL: 'owner@example.com',
   WLF_RADAR_FETCH: async () => {
     // Fixture de regressão com timestamp fresco; produção sempre consulta o endpoint público.
     const collectedAt = new Date().toISOString();
-    return Response.json({ ...RADAR_STATUS, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
+    return Response.json({ ...RADAR_STATUS_COMPLETO, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
   },
 });
 const ownerContext = () => ({ access: { getIdentity: async () => ({ email: 'owner@example.com' }) } });
@@ -45,7 +55,7 @@ test('Radar freshness is measured when the public response arrives, not when the
     fetchImpl: async () => {
       const collectedAt = new Date(Date.now() + 100).toISOString();
       await new Promise((resolve) => setTimeout(resolve, 150));
-      return Response.json({ ...RADAR_STATUS, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
+      return Response.json({ ...RADAR_STATUS_COMPLETO, ultimaTentativa: collectedAt, ultimaExecucaoOk: collectedAt });
     },
   });
   assert.equal(snapshot.collectionFreshness, 'fresh');
@@ -53,9 +63,9 @@ test('Radar freshness is measured when the public response arrives, not when the
 });
 
 test('Radar snapshot distinguishes latest attempt, complete collection, per-source failures and next schedule', () => {
-  const now = new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 60_000);
+  const now = new Date(Date.parse(RADAR_STATUS_COMPLETO.ultimaTentativa) + 60_000);
   const retrievedAt = new Date(now.getTime() + 1_000).toISOString();
-  const snapshot = buildRadarSnapshot(RADAR_STATUS, { now, retrievedAt });
+  const snapshot = buildRadarSnapshot(RADAR_STATUS_COMPLETO, { now, retrievedAt });
   assert.equal(snapshot.protocol, 'WLF-RADAR-SNAPSHOT/1');
   assert.equal(snapshot.source, 'https://wlfsolucoesfiscais.online/radar-status.json');
   assert.equal(snapshot.freshness, 'live_public_site_status_fetch');
@@ -73,7 +83,7 @@ test('Radar snapshot distinguishes latest attempt, complete collection, per-sour
   next.setUTCMinutes(17, 0, 0);
   if (next.getTime() <= now.getTime()) next.setUTCHours(next.getUTCHours() + 1);
   assert.equal(snapshot.nextScheduledCollectionAt, next.toISOString());
-  const stale = buildRadarSnapshot(RADAR_STATUS, { now: new Date(Date.parse(RADAR_STATUS.ultimaTentativa) + 5 * 60 * 60 * 1000) });
+  const stale = buildRadarSnapshot(RADAR_STATUS_COMPLETO, { now: new Date(Date.parse(RADAR_STATUS_COMPLETO.ultimaTentativa) + 5 * 60 * 60 * 1000) });
   assert.equal(stale.collectionFreshness, 'stale');
   assert.equal(snapshot.modelCalls, 0);
   assert.equal(snapshot.paidSpendUsd, 0);

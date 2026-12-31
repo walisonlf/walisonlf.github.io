@@ -443,11 +443,6 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
     itensEstado.length >= noticias.length,
     'state.json deve conter o acervo publicado e o histórico de deduplicação',
   );
-  const arquivados = new Set(
-    readdirSync(new URL('../radar/arquivo/noticias/', import.meta.url))
-      .filter((nome) => nome.endsWith('.md')),
-  );
-
   for (const noticia of noticias) {
     const registro = estado.itens?.[String(noticia.campos.id)];
     assert.ok(registro, `${noticia.nome}: publicação sem registro no state.json`);
@@ -460,9 +455,14 @@ test('conjur: acervo publicado é íntegro, sem duplicações e preserva a class
   for (const [id, registro] of itensEstado) {
     const nome = basename(String(registro.arquivo ?? ''));
     if (!nome) continue;
-    assert.ok(
-      arquivos.includes(nome) || arquivados.has(nome),
-      `state.json: item ${id} sem arquivo publicado ou arquivado (${nome})`,
+    // O state.json também é o histórico de deduplicação: item que saiu do
+    // acervo (arquivo removido na curadoria) continua registrado para o
+    // coletor não republicar. O que não pode é o registro apontar para um
+    // arquivo de outro item.
+    assert.equal(
+      nome,
+      `${id}.md`,
+      `state.json: item ${id} aponta para arquivo de outro item (${nome})`,
     );
   }
 });
