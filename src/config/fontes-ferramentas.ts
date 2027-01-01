@@ -27,6 +27,29 @@ export const FONTES_OFICIAIS_BASE: FonteFerramenta[] = [
   },
 ];
 
+const FONTES_MARCOS_2027: FonteFerramenta[] = [
+  {
+    nome: 'Receita Federal e CGIBS — comunicado conjunto de 23/12/2026 (destaque e cobrança em 01/03/2027)',
+    url: 'https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/comite-gestor-do-IBS-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria',
+    descricao: 'Destaque de CBS 10,4% e IBS 0,1% em teste até 28/02/2027, sem recolhimento; cobrança e destaque do IS a partir de 01/03/2027.',
+  },
+  {
+    nome: 'CGIBS — Ato Conjunto RFB/CGIBS nº 28/2026 (conformidade até 28/02/2027)',
+    url: 'https://www.cgibs.gov.br/upload/arquivos/202612/29230731-ato-conjunto-rfb-cgibs-28-29-12-dou.pdf',
+    descricao: 'Estende o Programa Nacional de Conformidade Tributária a jan–fev/2027, com retificação até 28/02/2027.',
+  },
+  {
+    nome: 'CGIBS — Ato Conjunto RFB/CGIBS nº 29/2026 (alíquotas de 2027)',
+    url: 'https://www.cgibs.gov.br/upload/arquivos/202612/29230730-ato-conjunto-rfb-cgibs-29-29-12-dou.pdf',
+    descricao: 'CBS de referência 10,5% e aplicável 10,4% sem lei específica; IBS 0,05% estadual e 0,05% municipal, com reduções e regimes específicos.',
+  },
+  {
+    nome: 'Receita Federal — comunicado conjunto RFB/CGIBS de 30/12/2026 (split payment gradual)',
+    url: 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-rfb-cgibs',
+    descricao: 'Split payment gradual, opcional e B2B na 1ª etapa, conclusão prevista para 2028, sem alterar a cobrança em 01/03/2027.',
+  },
+];
+
 const porSlug: Record<string, FonteFerramenta[]> = {
   'checklist-reforma-2027': FONTES_OFICIAIS_BASE,
   'checklist-saude-fiscal': [
@@ -58,6 +81,7 @@ const porSlug: Record<string, FonteFerramenta[]> = {
   'calculadora-split-payment': FONTES_OFICIAIS_BASE,
   'simulador-cbs-ibs-margem': [
     ...FONTES_OFICIAIS_BASE,
+    ...FONTES_MARCOS_2027,
     {
       nome: 'Planalto — EC 132/2023',
       url: 'https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc132.htm',
@@ -218,6 +242,7 @@ const porSlug: Record<string, FonteFerramenta[]> = {
   ],
   'assistente-fiscal': [
     ...FONTES_OFICIAIS_BASE,
+    ...FONTES_MARCOS_2027,
     {
       nome: 'Portal Nacional da NF-e',
       url: 'https://www.nfe.fazenda.gov.br/',

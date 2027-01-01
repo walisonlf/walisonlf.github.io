@@ -75,6 +75,26 @@ const FONTE_NT_IS_2026_013 = {
   url: 'https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=BEIigWk%2BJUg%3D',
 };
 
+const FONTE_COMUNICADO_23_12_2026 = {
+  nome: 'Receita Federal e CGIBS — comunicado conjunto de 23/12/2026',
+  url: 'https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/comite-gestor-do-IBS-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria',
+};
+
+const FONTE_ATO_28_2026 = {
+  nome: 'CGIBS — Ato Conjunto RFB/CGIBS nº 28/2026 (29/12/2026)',
+  url: 'https://www.cgibs.gov.br/upload/arquivos/202612/29230731-ato-conjunto-rfb-cgibs-28-29-12-dou.pdf',
+};
+
+const FONTE_ATO_29_2026 = {
+  nome: 'CGIBS — Ato Conjunto RFB/CGIBS nº 29/2026 (29/12/2026)',
+  url: 'https://www.cgibs.gov.br/upload/arquivos/202612/29230730-ato-conjunto-rfb-cgibs-29-29-12-dou.pdf',
+};
+
+const FONTE_SPLIT_30_12_2026 = {
+  nome: 'Receita Federal — comunicado conjunto RFB/CGIBS de 30/12/2026 (split payment)',
+  url: 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-rfb-cgibs',
+};
+
 const FONTE_CRED_PRESUMIDO = {
   nome: 'Portal da Conformidade Fácil — Tabela de Crédito Presumido IBS/CBS (cCredPres)',
   url: CREDITO_PRESUMIDO_OFICIAL.fonteUrl,
@@ -255,7 +275,7 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
     id: 'reforma-ato-transitorio-2027',
     titulo: 'Regime transitório de recolhimento estimado de IBS e CBS — Ato Conjunto nº 15/2026',
     texto: limitarTexto(
-      'Aplica-se aos períodos de apuração de janeiro a outubro de 2027, exceto débitos sobre importação de bens materiais. Prevê pagamento de saldo estimado até o último dia útil do mês seguinte; fica dispensado do cálculo e recolhimento estimado quem pagar integralmente o saldo definitivo do respectivo tributo até esse prazo. O saldo definitivo vence em datas próprias previstas nos arts. 2º e 3º do ato. Essa regra transitória de recolhimento é diferente do split payment.',
+      'Aplica-se aos períodos de apuração de janeiro a outubro de 2027, exceto débitos sobre importação de bens materiais. Em jan–fev/2027 não há recolhimento de CBS/IBS (cobrança só em 01/03/2027): não presuma recolhimento estimado no bimestre. Prevê pagamento de saldo estimado até o último dia útil do mês seguinte; fica dispensado do cálculo e recolhimento estimado quem pagar integralmente o saldo definitivo do respectivo tributo até esse prazo. O saldo definitivo vence em datas próprias previstas nos arts. 2º e 3º do ato. Essa regra transitória de recolhimento é diferente do split payment.',
     ),
     href: '/reforma-tributaria',
     fonteNome: 'Receita Federal e CGIBS — Ato Conjunto nº 15/2026',
@@ -274,6 +294,91 @@ export function montarBaseAssistente(opcoes: OpcoesBaseAssistente = {}): Entrada
       'split payment',
     ],
   });
+
+  // Marcos oficiais de 23 a 30/12/2026 — destaque, conformidade, alíquotas e split.
+  // Entradas explícitas para a base não responder janeiro/2027 só com texto de 21/12.
+  base.push(
+    {
+      id: 'reforma-destaque-jan-fev-2027',
+      titulo: 'Destaque em documentos fiscais em jan–fev/2027 — teste sem recolhimento',
+      texto: limitarTexto(
+        'Desde 01/01/2027, o destaque de CBS e IBS nos documentos fiscais usa as alíquotas reais: CBS de 10,4% e IBS de 0,1% (0,05% estadual e 0,05% municipal), com redutores cabíveis. Até 28/02/2027 é destaque em teste, sem incidência ou recolhimento de CBS/IBS; no bimestre seguem PIS/Cofins, IPI, IOF-Seguros, ICMS e ISS nas regras de 31/12/2026. Simples Nacional puro não tem obrigatoriedade de destaque até 28/02/2027. Cobrança de CBS, IBS e Imposto Seletivo e destaque do Imposto Seletivo só a partir de 01/03/2027. Não parametrize o ERP com o destaque de 2026 (CBS 0,9%).',
+      ),
+      href: '/reforma-tributaria',
+      fonteNome: 'Receita Federal e CGIBS — comunicado conjunto de 23/12/2026',
+      fonteUrl: '/reforma-tributaria',
+      fonteOficial: FONTE_COMUNICADO_23_12_2026,
+      tipo: 'regulamentacao',
+      data: '2026-12-23',
+      termos: [
+        'destaque CBS IBS janeiro fevereiro 2027',
+        'destaque documento fiscal 10,4% 0,1%',
+        'sem recolhimento até 28/02/2027',
+        'cobrança 01/03/2027',
+        'destaque imposto seletivo março 2027',
+        'Simples Nacional destaque',
+        'ERP parametrização destaque',
+      ],
+    },
+    {
+      id: 'reforma-ato-conjunto-28-2026-conformidade',
+      titulo: 'Programa Nacional de Conformidade Tributária até 28/02/2027 — Ato Conjunto nº 28/2026',
+      texto: limitarTexto(
+        'O Ato Conjunto RFB/CGIBS nº 28, de 29/12/2026, estende ao período de 01/01 a 28/02/2027 a aplicação do Ato Conjunto RFB/CGIBS nº 5/2026, que regulamenta o Programa Nacional de Conformidade Tributária, enquanto perdurarem os efeitos da decisão que homologou o acordo nas ADIs 8.053 e 8.071. O prazo para promover a retificação das inconsistências comunicadas pela administração tributária fica fixado em 28/02/2027.',
+      ),
+      href: '/reforma-tributaria',
+      fonteNome: 'CGIBS — Ato Conjunto RFB/CGIBS nº 28/2026',
+      fonteUrl: '/reforma-tributaria',
+      fonteOficial: FONTE_ATO_28_2026,
+      tipo: 'regulamentacao',
+      data: '2026-12-29',
+      termos: [
+        'Ato Conjunto 28 2026',
+        'Programa Nacional de Conformidade Tributária PNCT',
+        'conformidade até 28/02/2027',
+        'retificação inconsistências prazo',
+      ],
+    },
+    {
+      id: 'reforma-ato-conjunto-29-2026-aliquotas',
+      titulo: 'Alíquotas de CBS e IBS em 2027 — Ato Conjunto nº 29/2026',
+      texto: limitarTexto(
+        'O Ato Conjunto RFB/CGIBS nº 29, de 29/12/2026, dispõe sobre as alíquotas de CBS e IBS aplicáveis no ano-calendário de 2027. Na regra geral: CBS de referência de 10,5%; na ausência de lei específica, a alíquota aplicável é 10,4% após o redutor legal de 0,1 ponto percentual. IBS de 0,05% estadual e 0,05% municipal (0,1% no total). O ato também trata de reduções, regimes específicos e exceções: confira o enquadramento da operação antes de aplicar qualquer percentual, e lembre que em janeiro e fevereiro de 2027 há destaque em teste sem recolhimento, com cobrança a partir de 01/03/2027.',
+      ),
+      href: '/reforma-tributaria',
+      fonteNome: 'CGIBS — Ato Conjunto RFB/CGIBS nº 29/2026',
+      fonteUrl: '/reforma-tributaria',
+      fonteOficial: FONTE_ATO_29_2026,
+      tipo: 'regulamentacao',
+      data: '2026-12-29',
+      termos: [
+        'Ato Conjunto 29 2026',
+        'alíquota CBS 2027 10,4% 10,5%',
+        'alíquota IBS 2027 0,05% estadual municipal',
+        'alíquotas aplicáveis 2027',
+      ],
+    },
+    {
+      id: 'reforma-split-payment-gradual-2027',
+      titulo: 'Split payment gradual e opcional na 1ª etapa — comunicado de 30/12/2026',
+      texto: limitarTexto(
+        'Comunicado conjunto RFB/CGIBS de 30/12/2026: a primeira etapa de implementação do split payment ocorrerá gradualmente a partir de 2027, com conclusão prevista para 2028. O uso será opcional e restrito às operações entre empresas (B2B), sem aplicação às vendas para consumidores finais pessoas físicas. A expectativa oficial é que, no segundo semestre de 2027, as principais instituições financeiras estejam aptas a oferecer a funcionalidade. A implementação gradual não altera o início da cobrança da CBS e do IBS em 01/03/2027, e o split payment não cria tributo novo nem cobrança adicional sobre pagamentos.',
+      ),
+      href: '/reforma-tributaria',
+      fonteNome: 'Receita Federal e CGIBS — comunicado de 30/12/2026',
+      fonteUrl: '/reforma-tributaria',
+      fonteOficial: FONTE_SPLIT_30_12_2026,
+      tipo: 'regulamentacao',
+      data: '2026-12-30',
+      termos: [
+        'split payment gradual opcional B2B',
+        'split payment 2027 2028',
+        'split payment consumidor final pessoa física',
+        'instituições financeiras segundo semestre 2027',
+        'caixa split payment',
+      ],
+    },
+  );
 
   for (const impacto of impactosReforma) {
     base.push({
