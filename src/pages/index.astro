@@ -78,7 +78,7 @@ const faqJsonLd = {
           <li><span>02</span><div><strong>Se o cadastro e o sistema estão prontos para 2027</strong><small>Produto a produto nos itens que mais vendem e nos mais arriscados.</small></div></li>
           <li><span>03</span><div><strong>Os outros problemas, conferidos junto — e o que corrigir primeiro</strong><small>Cadastro errado, ICMS-ST/DIFAL e crédito perdido, do mais grave ao menor, com ordem e prazo para agir.</small></div></li>
         </ul>
-        <p>Quem analisa e assina: Walison Leopoldino Ferreira · CRC MG-132497/O · 15+ anos de experiência fiscal.</p>
+        <p>Quem analisa e assina: Walison Leopoldino Ferreira, responsável técnico · 15+ anos de experiência fiscal.</p>
         <a class="home-hero-clean__painel-link" href="/diagnostico-reforma-2027/">
           Ver escopo, prazo e o que você recebe <Icon name="arrow-right" size={15} />
         </a>
@@ -89,9 +89,28 @@ const faqJsonLd = {
   <section class="home-trust" aria-label="Experiência e atendimento">
     <div class="container home-trust__grid">
       <div><strong>15+ anos</strong><span>de experiência fiscal do responsável técnico</span></div>
-      <div><strong>CRC MG-132497/O</strong><span>responsável técnico identificado</span></div>
+      <div><strong>Responsável técnico identificado</strong><span>Walison Leopoldino Ferreira · quem analisa e assina</span></div>
       <div><strong>Empresa identificada</strong><span>WLF Soluções Fiscais · CNPJ 70.790.875/0001-10</span></div>
       <div><strong>100% online</strong><span>base em Contagem, BH e Betim · todo o Brasil</span></div>
+    </div>
+  </section>
+
+  <section class="home-destaque-2027" aria-label="Destaque de janeiro e fevereiro de 2027">
+    <div class="container home-destaque-2027__grid">
+      <p>
+        <strong>Jan–fev/2027: destaque em teste.</strong>
+        Os documentos já destacam CBS 10,4% + IBS 0,1% (com redutores cabíveis),
+        sem recolhimento até 28/02/2027; a cobrança começa em 01/03/2027.
+        Simples Nacional puro, sem opção pelo regime regular, só entra no destaque em março.
+      </p>
+      <p class="home-destaque-2027__acoes">
+        <a href="/ferramentas/simulador-cbs-ibs-margem/">Testar no simulador IBS/CBS <Icon name="arrow-right" size={15} /></a>
+        <a
+          href="https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/comite-gestor-do-IBS-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Fonte oficial: comunicado conjunto RFB/CGIBS de 23/12/2026 <Icon name="arrow-up-right" size={15} /></a>
+      </p>
     </div>
   </section>
 
@@ -918,6 +937,43 @@ const faqJsonLd = {
     :global(body) .home-hero-clean .home-hero-clean__painel ul {
       gap: .85rem;
     }
+  }
+
+  /* Faixa curta jan–fev/2027: fato vigente com fonte, sem competir com o hero. */
+  .home-destaque-2027 {
+    background: var(--gold-100, #fff7e0);
+    border-bottom: 1px solid #ead9a6;
+  }
+  .home-destaque-2027__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(240px, .7fr);
+    align-items: center;
+    gap: .5rem 2rem;
+    padding-block: 1rem;
+  }
+  .home-destaque-2027 p {
+    margin: 0;
+    color: var(--navy-900, #0a1c36);
+    font-size: .95rem;
+    line-height: 1.6;
+  }
+  .home-destaque-2027__acoes {
+    display: grid;
+    gap: .25rem;
+  }
+  .home-destaque-2027__acoes a {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    color: var(--navy-900, #0a1c36);
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 760px) {
+    .home-destaque-2027__grid { grid-template-columns: minmax(0, 1fr); }
+    .home-destaque-2027__acoes a { min-height: 44px; }
   }
 
 </style>

@@ -71,7 +71,7 @@ test('consolidação: home tem uma vitrine de ferramentas, sem blocos repetidos'
   assert.ok(!home.includes('aria-label="Pesquisa Tributária gratuita"'), 'sem card duplicado');
   const contar = (href: string) => (home.match(new RegExp(`href="${href}"`, 'g')) ?? []).length;
   assert.equal(contar('/ferramentas/assistente-fiscal/'), 2, 'hero + faixa');
-  assert.equal(contar('/ferramentas/simulador-cbs-ibs-margem/'), 1);
+  assert.equal(contar('/ferramentas/simulador-cbs-ibs-margem/'), 2, 'faixa jan–fev/2027 + faixa de ferramentas');
   assert.equal(contar('/ferramentas/calculadora-split-payment/'), 1);
   assert.equal(contar('/ferramentas/checklist-reforma-2027/'), 1);
   assert.equal(contar('/ferramentas/'), 1, 'catálogo uma vez na faixa');

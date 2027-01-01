@@ -7,7 +7,7 @@ export const faqHome = [
   {
     pergunta: 'Preciso me preparar agora ou posso esperar 2027?',
     resposta:
-      'Não precisa entrar em pânico, mas esperar a virada é o caminho mais apertado. A data honesta hoje: janeiro e fevereiro de 2027 são o período de teste, a cobrança nova está prevista para 01/03/2027 e ainda pode mudar por decisão do STF; ICMS e ISS reduzem gradualmente até 2033. Preço, cadastro e sistema se preparam antes — corrigir tudo com a cobrança já valendo pode gerar documento errado, crédito perdido e margem apertada. O diagnóstico mostra o que ajustar primeiro, com tempo de testar.',
+      'Não precisa entrar em pânico, mas esperar a virada é o caminho mais apertado. Em janeiro e fevereiro de 2027 os documentos já destacam CBS 10,4% e IBS 0,1% (com redutores cabíveis), em teste e sem recolhimento até 28/02/2027; a cobrança começa em 01/03/2027. Simples Nacional puro, sem opção pelo regime regular, só entra no destaque em março (comunicado conjunto RFB/CGIBS de 23/12/2026). ICMS e ISS reduzem gradualmente até 2033. Preço, cadastro e sistema se preparam antes — corrigir tudo com a cobrança já valendo pode gerar documento errado, crédito perdido e margem apertada. O simulador de preço IBS/CBS do site já traz essa premissa, e o diagnóstico mostra o que ajustar primeiro, com tempo de testar.',
   },
   {
     pergunta: 'A WLF atende empresas de outros estados?',
