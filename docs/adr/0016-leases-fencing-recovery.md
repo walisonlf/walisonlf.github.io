@@ -1,6 +1,6 @@
 # ADR 0016 — Leases, fencing e recuperação segura de tarefas
 
-- **Status:** Implementado localmente (migration aditiva `0005_wlf_ai_os_execution_leases.sql` + adaptador `wlf-ai-os/d1-lease-storage.mjs` + testes `tests/wlf-ai-os-execution-lease.test.ts`); sem deploy, sem D1 remoto, sem executor e sem endpoint. A projeção de estado da tarefa e os eventos WLF-AUDIT de lease exigem atualização coordenada de parser/triggers e ficam para a fase seguinte; nesta fase as transições de lease são registradas na tabela append-only `wlf_ai_lease_events`.
+- **Status:** Primitivas de lease implementadas na migration `0005` e no adaptador `wlf-ai-os/d1-lease-storage.mjs`; integração com estado canônico da fila e WLF-AUDIT/1.1 implementada posteriormente pela migration `0006` e pelo ADR 0017, tudo presente na `main` por meio da integração empilhada das PRs #345/#344. A validação da PR #381 (HEAD `d32e1cec553d8bca3485a64e254a512b8db82b6a`, [execução bem-sucedida](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51972572992/job/160690605744)) é evidência daquela PR, não de CI no HEAD atual da `main`. Não implica D1 remoto migrado, deploy de executor, endpoint de execução ou ativação de tarefas de negócio.
 - **Data:** 2026-12-26
 - **Escopo:** definir a reserva temporária de tarefas e a recuperação após falha antes de introduzir qualquer executor.
 - **Dependências:** NEURALESE/1, fila D1, WLF-AUDIT e guardas da migração 0004.
@@ -11,7 +11,7 @@ O D1 já impede transições de estado sem os eventos WLF-AUDIT correspondentes.
 
 Uma lease isolada não resolve esse problema: um worker antigo pode continuar vivo depois de perder a lease. A recuperação precisa de fencing token monotônico, validação no limite de persistência e idempotência durável por efeito.
 
-## Decisão proposta
+## Decisão (proposta original; implementação descrita no ADR 0017)
 
 ### 1. Separar tarefa, tentativa e posse
 

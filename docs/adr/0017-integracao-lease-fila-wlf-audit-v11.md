@@ -1,13 +1,13 @@
 # ADR 0017 — Integração Execution Lease, fila e WLF-AUDIT/1.1
 
-- **Status:** Implementação em PR draft (#345); ainda não integrada à main.
+- **Status:** Implementado na `main` por meio da integração empilhada: PR #345 foi mesclada à branch da PR #344, e a PR #344 foi mesclada à `main`. A migration `0006_wlf_ai_lease_queue_audit_integration.sql`, o adaptador de leases e os testes de integração estão versionados. A validação da PR #381 (HEAD `d32e1cec553d8bca3485a64e254a512b8db82b6a`, [execução bem-sucedida](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51972572992/job/160690605744)) é evidência daquela PR, não de CI no HEAD atual da `main`. Não há ativação no Worker administrativo, D1 remoto pós-migrations, endpoint de execução ou executor de tarefas de negócio.
 - **Data:** 26/12/2026
 - **Escopo:** projetar o ciclo de vida das leases no estado canônico da fila e anexar todos os eventos de execução à cadeia criptográfica WLF-AUDIT.
 - **Dependência:** PR #344 / ADR 0016 (leases, fencing e recuperação segura).
 
 ## Contexto
 
-A PR #344 introduz tentativas, fencing tokens, ledger de idempotência por efeito e recuperação sem retry automático. Naquela fase, o adaptador grava eventos em wlf_ai_lease_events, mas ainda não projeta as transições em wlf_ai_tasks e não anexa os eventos de lease à cadeia WLF-AUDIT.
+A PR #344 introduziu tentativas, fencing tokens, ledger de idempotência por efeito e recuperação sem retry automático. Na fase inicial, o adaptador gravava eventos em `wlf_ai_lease_events`; a integração definida neste ADR foi incorporada na sequência pela migration 0006, que projeta transições em `wlf_ai_tasks` e vincula eventos de lease à cadeia WLF-AUDIT/1.1.
 
 Uma segunda trilha operacional sem vínculo criptográfico com a cadeia oficial não é suficiente para provar o estado histórico da tarefa. A fila, o controle de posse e a auditoria devem convergir em uma única transação, sem alterar os registros 1.0 existentes.
 
@@ -53,7 +53,7 @@ Cada operação de lease escreve, em um único D1 batch:
 
 Se qualquer trigger, constraint, projeção ou elo de auditoria falhar, toda a transação deve ser revertida.
 
-### 5. Estados de recuperação
+### 5. Estados de recuperação na migration 0006 (fase inicial)
 
 recovery_status usa apenas NONE, RECOVERABLE_NO_EFFECTS e REVIEW_REQUIRED.
 
@@ -64,7 +64,7 @@ Projeções:
 - tentativa abandonada sem efeitos: RUNNING → BLOCKED, RECOVERABLE_NO_EFFECTS;
 - efeito presente ou ambíguo: RUNNING → BLOCKED, REVIEW_REQUIRED.
 
-Recuperação não reabre tarefa. O claim guard exige recovery_status='NONE', logo nenhum novo claim é permitido após abandono/revisão nesta fase. Uma futura reabertura deverá ser uma operação distinta, autenticada, autorizada pelo proprietário, auditada e explicitamente aprovada. Timeout não é aprovação e não autoriza retry.
+Na fase da migration 0006, a recuperação não reabria tarefa: o claim guard exigia `recovery_status='NONE'`, impedindo novo claim após abandono/revisão. A migration 0007 e a ADR 0018 acrescentaram depois um requeue controlado e explicitamente aprovado; ele só autoriza retornar a tarefa elegível sem efeitos para `READY` e não faz claim nem inicia execução. Timeout não é aprovação e não autoriza retry automático.
 
 ### 6. Executor permanece desativado
 
@@ -74,17 +74,17 @@ A aprovação humana continua separada de execução. Nenhum MCP aprova ou execu
 
 ## Plano de validação
 
-A PR #345 deve provar:
+A verificação da PR #381, no HEAD `d32e1cec553d8bca3485a64e254a512b8db82b6a`, concluiu com sucesso na [execução 51972572992](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51972572992/job/160690605744). A cobertura abaixo é daquela PR; ela não comprova CI no HEAD atual da `main`:
 - cadeia mista 1.0/1.1 válida e hashes 1.0 preservados;
 - cabeça e versão correspondentes ao total de eventos das duas tabelas;
 - claim, heartbeat, reserva/resolução de efeitos e conclusão com projeção canônica;
 - recuperação sem efeitos e com efeitos;
-- tarefa recuperada permanece BLOCKED e não pode ser reivindicada;
+- na fase da migration 0006, a recuperação mantinha a tarefa em BLOCKED e sem claim direto; a migration 0007 adiciona requeue controlado com aprovação explícita do proprietário, retorno a READY e claim posterior separado com fencing token novo;
 - evento forjado, tentativa obsoleta, efeito incompatível, duplicação e conflito de cabeça são rejeitados;
 - falha em qualquer parte não deixa escrita parcial;
 - runtime de leitura e metadados retornam exatamente o estado auditado;
 - migrations e adaptadores executam em D1 local real/SQLite compatível;
-- suíte completa, build, dry-runs e CI verde no SHA exato.
+- suíte completa, build e dry-runs executados com sucesso no workflow da PR #381 citado acima; o resultado não é CI no HEAD atual da `main`.
 
 ## Consequências e limites
 
@@ -100,4 +100,4 @@ Leases e fencing não garantem exactly-once para efeitos distribuídos. Efeitos 
 - O Worker de produção wlf-assistente-fiscal permanece intocado.
 - Não usar dados reais de clientes, CPF/CNPJ, XML, SPED, credenciais ou documentos fiscais.
 - Utilizar somente ferramentas/serviços gratuitos e ambientes locais.
-- A PR #345 permanece separada e dependente da revisão/integração da PR #344.
+- Histórico de integração: PR #345 foi mesclada à branch `feat/wlf-execution-lease-recovery`; a PR #344, que levou essa linha de desenvolvimento à `main`, foi mesclada em `main`. O código está integrado, mas permanece sem ativação no Worker administrativo e sem confirmação de migrations no D1 remoto.

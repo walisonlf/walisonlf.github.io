@@ -1,6 +1,6 @@
 # ADR 0018 — Owner Recovery & Controlled Requeue
 
-- Status: proposta implementada em PR empilhada; não integrada
+- Status: implementada no repositório e integrada à `main` pela PR #381; adaptador não integrado ao Worker de produção; aplicação no D1 remoto não verificada
 - Data: 2026-12-26
 - Depende de: ADR 0016 e ADR 0017
 
@@ -24,15 +24,13 @@ A recuperação de uma lease expirada termina em `BLOCKED`. Uma tentativa sem ef
 
 ## Consequências
 
-- Um proprietário autenticado pode reabrir somente uma tarefa sem qualquer efeito histórico, com evento de auditoria append-only.
-- A PR não implementa reconciliação de efeitos ambíguos. O bloqueio é intencional e fail-closed.
+- A biblioteca/harness implementa uma operação pela qual o proprietário, após validação de identidade e aprovação explícita, pode autorizar o retorno de uma tarefa sem efeitos históricos; não há endpoint ativo nem integração ao Worker de produção.
+- Esta ADR não implementa reconciliação de efeitos ambíguos. Tarefas com efeitos ou incerteza permanecem bloqueadas; o bloqueio é intencional e fail-closed.
 - A verificação de identidade ocorre na camada de aplicação. O schema valida o formato e as condições transacionais do evento; a chave JWKS e a allowlist devem permanecer configuração confiável no futuro ponto de integração.
 - Não se promete exactly-once para efeitos distribuídos.
 - Esta decisão não autoriza merge, deploy, D1 remoto, Access app real, secrets, DNS ou operação de produção.
 
-## Validação exigida
+## Validação registrada
 
-- Testes de assinatura Access simulada, allowlist, issuer/audience, expiração e assinatura adulterada.
-- Testes SQLite de transição, auditoria mista, fencing monotônico e negação de requeue para `REVIEW_REQUIRED` e qualquer efeito prévio.
-- Smoke de Wrangler com D1 local real, executando o caminho positivo e as negações.
-- CI completa sem publicação.
+- A verificação da PR #381, “Validar site antes da publicação”, concluiu com sucesso na execução [51972572992](https://github.com/walisonlf/walisonlf.github.io/actions/runs/51972572992/job/160690605744), em 2026-12-26 às 16:07 UTC. O workflow executou a suíte de testes, smokes com D1 local e validações sem publicação.
+- Esse resultado não comprova aplicação da migration no D1 remoto, configuração de Cloudflare Access real nem integração do adaptador ao Worker de produção.

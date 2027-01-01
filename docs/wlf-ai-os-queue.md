@@ -57,9 +57,9 @@ O limite padrão é de 5.000 eventos, configurável até 10.000. A leitura busca
 - Sem novos provisionamentos, bindings adicionais, secrets, alterações de Access, deploy de produção ou publicação de efeitos externos; o D1 existente permanece exclusivo do Preview.
 
 
-## Lease-to-Queue & WLF-AUDIT/1.1 — implementação em PR #345
+## Lease-to-Queue & WLF-AUDIT/1.1 — implementado na main
 
-A fase de integração está na branch empilhada feat/wlf-lease-queue-audit-integration, na PR https://github.com/walisonlf/walisonlf.github.io/pull/345, cuja base é a branch da PR #344. A PR #345 permanece draft e ainda não foi integrada à main.
+A integração foi desenvolvida em PRs empilhadas: a PR #345 foi mesclada à branch `feat/wlf-execution-lease-recovery` e a PR #344 levou essa linha de desenvolvimento à `main`. As migrations `0005` e `0006`, o adaptador `wlf-ai-os/d1-lease-storage.mjs` e os testes correspondentes estão integrados ao código principal e validados localmente/CI.
 
 ### Compatibilidade de auditoria
 
@@ -89,11 +89,11 @@ Recuperação é terminal nesta fase: a tarefa permanece BLOCKED mesmo quando a 
 
 ### Limites atuais
 
-- O adaptador permanece biblioteca sem endpoint, handler, executor, cron ou chamada externa; não é importado pelo Worker administrativo.
-- A migration 0006 e todos os smokes são locais; nenhum banco remoto foi criado ou alterado.
+- O adaptador de leases permanece biblioteca e é usado pelo harness de runtime D1 local/testes; não é importado por `wlf-ai-os/worker.mjs`, o Worker administrativo publicado. Não há endpoint de execução, handler de negócio, executor ou cron que consuma leases.
+- A migration 0006 e os smokes de integração foram validados localmente/CI. Isso não comprova aplicação das migrations no D1 remoto nem altera o banco remoto.
 - WLF-AUDIT/1.1 adiciona eventos operacionais; não introduz retry automático nem promete exactly-once para efeitos distribuídos.
 - Dados persistidos continuam limitados a metadados operacionais e referências opacas; nenhum dado fiscal ou pessoal real deve ser usado.
-- PR #345 depende da revisão/integração de #344. Nenhuma das duas PRs foi mesclada.
+- Integração no Git: PR #345 mesclada à branch-base da PR #344; PR #344 mesclada à `main`. A integração documental e de código está concluída, sem implicar deploy/ativação remota.
 
 ## Ativação do preview
 
@@ -125,9 +125,9 @@ O adaptador de aprovação insere a decisão e anexa o evento dentro do mesmo `D
 **Limite:** o D1 agora conhece transições de execução, mas isso não é um executor. Nenhum agente chama handlers e nenhum efeito externo é iniciado. Não há retry após `RUNNING` ou `FAILED`; recuperação e idempotência de efeitos precisam de desenho e revisão próprios. Eventos `AUDIT.ALERT` persistidos ficam bloqueados até que o esquema modele `REVIEW_REQUIRED`, evitando snapshots inconsistentes.
 
 
-## Desenho da próxima etapa — leases e recuperação
+## Histórico do desenho da próxima etapa — leases e recuperação
 
-O ADR 0016 define a proposta de leases, fencing tokens, heartbeat, recuperação de tentativas abandonadas, idempotência por efeito e persistência sanitizada de resultados. O documento está em estado **proposto**, não implementado. A próxima alteração funcional deve ser uma migration aditiva e adaptadores locais, acompanhados de testes concorrentes no D1 local real. Não alterar a migration 0004 nem introduzir executor, cron, chamada externa, Worker publicado ou D1 remoto nessa etapa. Timeout sozinho nunca autoriza retry: se não houver prova de que a tentativa anterior não produziu efeito, a tarefa deve exigir revisão manual. A semântica exactly-once não será prometida para efeitos distribuídos.
+O texto original abaixo registrava a proposta do ADR 0016 antes da implementação. Ele foi supersedido pelas migrations aditivas `0005` e `0006`, pelo adaptador e pelos testes descritos nas seções seguintes e no ADR 0017. Permanecem válidos os limites de segurança: timeout não autoriza retry automático, efeitos ambíguos exigem revisão, e exactly-once não é prometido para efeitos distribuídos.
 
 ## Execution Lease & Recovery — implementado localmente
 
