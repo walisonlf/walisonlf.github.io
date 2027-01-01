@@ -178,7 +178,7 @@ function ativo(href: string): boolean {
 
   menu?.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => {
-      if (window.matchMedia('(max-width: 1023px)').matches) fecharMenu();
+      if (window.matchMedia('(max-width: 1279px)').matches) fecharMenu();
     });
   });
 
@@ -190,11 +190,11 @@ function ativo(href: string): boolean {
   });
 
   window.addEventListener('resize', () => {
-    if (window.matchMedia('(min-width: 1024px)').matches) fecharMenu();
+    if (window.matchMedia('(min-width: 1280px)').matches) fecharMenu();
   });
 
   const submenus = document.querySelectorAll<HTMLDetailsElement>('.submenu');
-  const consultaDesktop = window.matchMedia('(min-width: 1024px)');
+  const consultaDesktop = window.matchMedia('(min-width: 1280px)');
   const fechamentos = new WeakMap<HTMLDetailsElement, number>();
 
   submenus.forEach((submenu) => {
@@ -531,7 +531,7 @@ function ativo(href: string): boolean {
     width: 100%;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1280px) {
     .header-home-mobile {
       display: none;
     }
@@ -661,27 +661,6 @@ function ativo(href: string): boolean {
     }
   }
 
-  @media (min-width: 1024px) and (max-width: 1140px) {
-    .navegacao__lista {
-      gap: 0;
-    }
-
-    .navegacao__link {
-      padding-inline: 0.55rem;
-      font-size: 0.86rem;
-    }
-
-    .navegacao__cta {
-      margin-left: 0.3rem;
-    }
-
-    .navegacao__cta .btn {
-      padding-inline: 0.8rem;
-      font-size: 0.82rem;
-      white-space: nowrap;
-    }
-  }
-
   @media (max-width: 380px) {
     .header__inner {
       gap: 0.5rem;
@@ -715,7 +694,7 @@ function ativo(href: string): boolean {
     }
   }
 
-  @media (max-width: 1023px) {
+  @media (max-width: 1279px) {
     .site-header.menu-aberto .marca {
       color: var(--white);
     }

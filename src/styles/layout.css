@@ -287,7 +287,7 @@ body .site-header .marca__descritor {
   letter-spacing: 0.14em;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   body .site-header .navegacao__link {
     font-size: 0.86rem;
     padding-inline: 0.25rem;
@@ -313,14 +313,6 @@ body .site-header .marca__descritor {
     white-space: nowrap;
     padding-inline: 0.65rem;
     font-size: 0.82rem;
-  }
-}
-
-/* Faixa estreita do desktop: menu continua cabendo em uma linha. */
-@media (min-width: 1024px) and (max-width: 1140px) {
-  body .site-header .navegacao__link {
-    font-size: 0.86rem;
-    padding-inline: 0.25rem;
   }
 }
 
