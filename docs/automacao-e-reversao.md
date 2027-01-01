@@ -10,8 +10,8 @@ horário de Brasília (UTC-3).
 
 | Automação | Quando | O que faz | Onde ver |
 |---|---|---|---|
-| Radar Tributário (`radar.yml`) | 4x/dia (00h, 06h, 12h, 18h) | Coleta fontes, classifica por regras e propõe por PR; **mescla sozinho somente se** `npm run verify` passar e a trava de qualidade (`radar/trava-publicacao.mjs`) aprovar todos os itens — fonte oficial ou externa rotulada permitida, filtro fiscal, análise externa só com revisão editorial, sem duplicado/superado, datas/fontes válidas. Qualquer falha mantém o PR aberto para revisão humana, sem publicar | Actions → Radar Tributário; PRs abertos |
-| Saúde das fontes do Radar (`radar-health.yml`) | 2x/dia (05h23, 17h23) | Confere se as fontes respondem, sem coletar | Actions |
+| Radar Tributário (`radar.yml`) | A cada hora, no minuto 17 (cron `17 * * * *` UTC) | Coleta fontes, classifica por regras e propõe por PR; **mescla sozinho somente se** `npm run verify` passar e a trava de qualidade (`radar/trava-publicacao.mjs`) aprovar todos os itens — fonte oficial ou externa rotulada permitida, filtro fiscal, análise externa só com revisão editorial, sem duplicado/superado, datas/fontes válidas. Qualquer falha mantém o PR aberto para revisão humana, sem publicar | Actions → Radar Tributário; PRs abertos |
+| Saúde das fontes do Radar (`radar-health.yml`) | A cada 6h, no minuto 23 (cron `23 */6 * * *` UTC) + após cada coleta do Radar | Confere se as fontes respondem, sem coletar | Actions |
 | Classificação IBS/CBS (`dados-classificacao.yml`) | Seg 02h47 | Reconfere a tabela oficial CST/cClassTrib; mudança vira PR | Actions / PRs |
 | Crédito presumido (`dados-credito-presumido.yml`) | Seg 03h17 | Monitora cCredPres, somente leitura (dry-run) | Actions |
 | NCM (`dados-ncm.yml`) | Dia 1º, 01h23 | Reconfere a tabela oficial de NCM; mudança vira PR | Actions / PRs |
@@ -20,16 +20,13 @@ horário de Brasília (UTC-3).
 | Verificação de PR (`verify-pr.yml`) | Todo PR para `main` | Auditoria de dependências, tipos, testes das ferramentas, tabelas oficiais, build, Worker (dry-run), links internos, SEO técnico **e acessibilidade** (`scripts/check-acessibilidade.mjs`, encadeada no `check:seo`) | Check "Validar site antes da publicação" no PR |
 | Publicação do site (`deploy.yml`) | Push na `main` | Repete tipos/testes/tabelas/build/links/SEO/acessibilidade e só então publica no GitHub Pages | Actions → Publicar site |
 | Publicação do Worker (`deploy-worker.yml`) | Push na `main` que toca o Assistente | Publica o Worker do Assistente Fiscal na Cloudflare (plano gratuito) | Actions |
-| Monitor público (`monitor-public.yml`) | Após cada deploy + seg 09h30 | Testa site e Assistente publicados e a API CNAE do IBGE | Actions |
+| Monitor público (`monitor-public.yml`) | Após cada deploy + a cada 6h, no minuto 37 (cron `37 */6 * * *` UTC) | Testa site e Assistente publicados e a API CNAE do IBGE | Actions |
 | Dependabot (`.github/dependabot.yml`) | Seg (semanal) | Propõe atualizações de npm e GitHub Actions por PR agrupado, máx. 3 abertos, espera de 7 dias, sem salto major de Astro/TypeScript | PRs com label `dependencies` |
 | Visitas (Cloudflare Web Analytics) | Contínuo | Contador gratuito de visitas; resumo diário preparado pelo Muse (~09h) | Painel Cloudflare / resumo do Muse |
 
-Monitoramento reforçado do site no ar (a cada 6h, com issue de alerta que
-abre em falha e fecha sozinha na recuperação) foi preparado em PR próprio
-(`scripts/monitorar-site.mjs` + workflow `monitorar-site.yml`); o arquivo de
-workflow precisa ser adicionado pela interface web do GitHub, porque o App
-do Muse não tem permissão para gravar em `.github/workflows/`. Até lá, o
-monitor público semanal + pós-deploy acima continua valendo.
+O monitoramento do site no ar já roda a cada 6h pelo `monitor-public.yml`
+(acima), além da checagem após cada deploy. Falha nesse workflow aparece
+vermelha em Actions para revisão; ele não abre issue de alerta automática.
 
 ## O que só precisa do toque de Walison
 
