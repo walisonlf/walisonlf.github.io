@@ -19,8 +19,13 @@ test('cabeçalho: página inicial tem acesso direto em telas móveis e desktop',
   assert.match(header, /<span>Início<\/span>/);
   assert.match(header, /\.header-home-mobile\s*\{[\s\S]*?display: inline-flex/);
   assert.match(header, /\.navegacao__item--inicio\s*\{[\s\S]*?display: none/);
-  assert.match(header, /@media \(min-width: 1024px\)[\s\S]*?\.header-home-mobile\s*\{[\s\S]*?display: none/);
-  assert.match(header, /@media \(min-width: 1024px\)[\s\S]*?\.navegacao__item--inicio\s*\{[\s\S]*?display: block/);
+  // Menu desktop medido em produção (01/01/2027): em 1024px a navegação
+  // estourava para 1248px, cortando "Sobre" e o CTA fora da tela em todas
+  // as páginas. Desktop só a partir de 1280px; abaixo, menu hambúrguer.
+  assert.match(header, /@media \(min-width: 1280px\)[\s\S]*?\.header-home-mobile\s*\{[\s\S]*?display: none/);
+  assert.match(header, /@media \(min-width: 1280px\)[\s\S]*?\.navegacao__item--inicio\s*\{[\s\S]*?display: block/);
+  assert.doesNotMatch(header, /@media \(min-width: 1024px\)/);
+  assert.match(header, /matchMedia\('\(min-width: 1280px\)'\)/);
   assert.match(header, /@media \(max-width: 380px\)[\s\S]*?padding-inline: 1rem[\s\S]*?header-home-mobile/);
   assert.match(icon, /home: '<path/);
 });
