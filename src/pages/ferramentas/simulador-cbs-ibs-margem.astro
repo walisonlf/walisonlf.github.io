@@ -12,19 +12,19 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
   ferramenta={ferramenta}
   premissas={[
     'Estimativa educativa: os percentuais são premissas de estudo informadas por você, não apuração de IBS/CBS devido.',
-    'Referências oficiais datadas (revisão de 22/12/2026): teste de 2026 com CBS de 0,9% e IBS de 0,1% em destaque informativo; alíquota de referência da CBS para 2027 de 10,5% (Resolução do Senado nº 61/2026), com redutor legal de 0,1 p.p.',
+    'Referências oficiais datadas (revisão de 01/01/2027): em janeiro e fevereiro de 2027 o destaque nos documentos já usa CBS de 10,4% e IBS de 0,1% (0,05% estadual e 0,05% municipal), com redutores aplicáveis, em caráter de teste e sem incidência ou recolhimento até 28/02/2027 (comunicado RFB/CGIBS de 23/12/2026; Ato Conjunto RFB/CGIBS nº 29/2026, de 29/12/2026). A CBS de referência de 2027 é 10,5% (Resolução do Senado nº 61/2026), com redutor legal de 0,1 p.p. para a alíquota aplicável de 10,4% na ausência de lei específica.',
     'A margem é calculada como preço de venda menos custo e menos tributos sobre o preço.',
     'O cenário “com repasse” calcula o preço que preserva o lucro absoluto do cenário atual.',
     'Não há consideração de créditos, regimes específicos, benefícios ou outros custos indiretos.',
   ]}
   limitacoes={[
     'Não calcula imposto devido, não indica regime tributário e não promete economia, margem ou qualquer resultado.',
-    'Não fixa alíquota de IBS: a carga combinada futura depende de alíquotas de referência, reduções, regimes específicos e créditos do caso concreto.',
+    'O IBS de transição de 2027 é 0,1% (0,05% estadual e 0,05% municipal), mas a carga combinada efetiva da empresa depende de reduções, regimes específicos, créditos e do enquadramento do caso concreto — não use 10,5% como carga automática.',
     'Não substitui precificação oficial, análise contábil ou estudo de formação de preço.',
     'Não considera elasticidade de demanda, concorrência ou contratos de longo prazo.',
     'A margem informada é apenas uma referência de conferência; o cálculo usa os valores digitados.',
   ]}
-  revisao="2026-12-22"
+  revisao="2027-01-01"
   relacionados={['calculadora-split-payment', 'radar-complexidade-operacional', 'checklist-reforma-2027']}
 >
   <div class="wlf-tool">
@@ -64,8 +64,8 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
         </div>
 
         <div class="linha-acoes">
-          <button type="button" class="btn btn--outline btn--sm" data-preset-hipotetica="1">
-            Premissa: teste 2026 (0,9% + 0,1%)
+          <button type="button" class="btn btn--outline btn--sm" data-preset-hipotetica="10,5">
+            Premissa: destaque jan–fev/2027 (CBS 10,4% + IBS 0,1%, sem recolhimento)
           </button>
           <button type="button" class="btn btn--outline btn--sm" data-preset-hipotetica="10,4">
             Premissa: só CBS 2027 após redutor (10,4%)
@@ -153,7 +153,7 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
       <p class="nota-calculo">
         Simulação educativa com premissas informadas pelo usuário. Não representa apuração de
         imposto, não confirma alíquota efetiva e não garante resultado financeiro. Revisão técnica:
-        22/12/2026.
+        01/01/2027.
       </p>
 
       <div class="tool-acoes no-print">
@@ -179,20 +179,37 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
         <strong>Isto é uma estimativa, não uma apuração.</strong> Use as referências abaixo apenas
         como ponto de partida das premissas — a carga real depende de produto, regime, créditos,
         reduções e regulamentação. Base oficial: EC 132/2023, LC 214/2025 e LC 227/2026 (Planalto),
-        Receita Federal e CGIBS. Revisão desta página: 22/12/2026.
+        Receita Federal e CGIBS, comunicado conjunto de 23/12/2026 e Atos Conjuntos
+        RFB/CGIBS nº 28/2026 e nº 29/2026, de 29/12/2026. Revisão desta página: 01/01/2027.
       </p>
       <ul class="check-list">
         <li>
-          <strong>Vigente/teste:</strong> em 2026, destaque informativo de CBS de 0,9% e IBS de
-          0,1%. Decisão individual de 21/12/2026, com eficácia imediata, mantém em janeiro e
-          fevereiro de 2027 o regime tributário vigente em 31/12/2026, como período de testes e
-          adaptação (nota oficial da AGU de 21/12/2026).
+          <strong>Vigente/teste (janeiro e fevereiro de 2027):</strong> o regime tributário de
+          31/12/2026 continua valendo para cobrança (PIS/Cofins, IPI, IOF-Seguros, ICMS e ISS),
+          mas o destaque nos documentos fiscais já mudou: destaque com CBS de 10,4% e IBS de 0,1%
+          (0,05% estadual e 0,05% municipal), aplicando redutores quando cabíveis, em caráter de
+          teste, sem incidência ou recolhimento de CBS/IBS até 28/02/2027. Não parametrize o ERP
+          com o destaque de 2026 (CBS 0,9% e IBS 0,1%). Exceção informada no comunicado: Simples
+          Nacional puro, sem opção pelo regime regular, não tem obrigatoriedade de destaque até
+          28/02/2027 (comunicado conjunto RFB/CGIBS de 23/12/2026).
         </li>
         <li>
-          <strong>Futuro publicado:</strong> alíquota de referência da CBS para 2027 fixada em
-          10,5% pela Resolução do Senado nº 61/2026, com redutor legal de 0,1 ponto percentual
-          (10,4% após o redutor, nas hipóteses da lei). O acordo homologado desloca a cobrança
-          efetiva de CBS, das novas alíquotas do IBS e do Imposto Seletivo para 01/03/2027.
+          <strong>Conformidade:</strong> o Programa Nacional de Conformidade Tributária foi
+          estendido para 01/01 a 28/02/2027, com retificação das inconsistências comunicadas até
+          28/02/2027 (Ato Conjunto RFB/CGIBS nº 28/2026, de 29/12/2026), enquanto perdurarem os
+          efeitos da decisão judicial.
+        </li>
+        <li>
+          <strong>Futuro publicado — alíquotas de 2027:</strong> CBS de referência de 10,5% (Resolução do Senado
+          nº 61/2026); na ausência de lei específica, a alíquota aplicável é 10,4% após o redutor
+          legal de 0,1 ponto percentual. IBS de 0,05% estadual e 0,05% municipal. Reduções,
+          regimes específicos e exceções constam do Ato Conjunto RFB/CGIBS nº 29/2026, de
+          29/12/2026 — confira o enquadramento antes de usar qualquer percentual como premissa.
+        </li>
+        <li>
+          <strong>Cobrança:</strong> incidência e cobrança de CBS, IBS e Imposto Seletivo começam
+          em 01/03/2027; a obrigatoriedade de destaque do Imposto Seletivo também só começa em
+          01/03/2027 (até lá, destaque e recolhimento de IPI seguem as regras atuais).
         </li>
         <li>
           <strong>Pendente:</strong> o referendo do Plenário do STF. A sessão virtual prevista de
@@ -201,8 +218,10 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
           individual continua eficaz enquanto não houver nova deliberação.
         </li>
         <li>
-          <strong>IBS:</strong> este simulador não fixa percentual futuro de IBS. Informe a sua
-          premissa de carga combinada e trate o resultado como cenário, não como alíquota oficial.
+          <strong>Como usar aqui:</strong> o botão de destaque jan–fev/2027 soma CBS 10,4% + IBS
+          0,1% = 10,5% apenas como premissa de cenário da regra geral, sem reduções e sem
+          créditos. Em janeiro e fevereiro esse percentual é destaque de teste, não recolhimento;
+          a partir de 01/03/2027 a carga real depende do enquadramento da operação.
         </li>
       </ul>
       <div class="linha-acoes">
@@ -211,8 +230,8 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
       </div>
       <p class="small muted">
         Os botões de premissa no formulário apenas preenchem o campo “carga tributária
-        hipotética”. O preset de 10,4% é só a CBS de referência após o redutor — não é a carga
-        combinada IBS+CBS da sua empresa.
+        hipotética”. O preset de 10,4% é só a CBS aplicável após o redutor; o de 10,5% soma o IBS de
+        transição da regra geral. Nenhum dos dois é a carga efetiva da sua empresa.
       </p>
     </details>
 
