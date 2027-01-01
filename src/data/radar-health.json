@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-31T21:25:40.026Z",
-  "status": "saudavel",
+  "checkedAt": "2027-01-01T02:45:51.914Z",
+  "status": "parcial",
   "fontesAtivas": 9,
-  "fontesOficiaisDisponiveis": 9,
-  "falhasFontesOficiais": 0,
-  "avisos": 0,
+  "fontesOficiaisDisponiveis": 7,
+  "falhasFontesOficiais": 2,
+  "avisos": 2,
   "fontes": [
     {
       "id": "rfb-noticias",
@@ -16,9 +16,8 @@
     {
       "id": "cgibs-noticias",
       "naturezaFonte": "oficial",
-      "ok": true,
-      "itens": 10,
-      "itensComData": 10
+      "ok": false,
+      "motivo": "indisponivel"
     },
     {
       "id": "cgibs-atos-conjuntos",
@@ -58,9 +57,8 @@
     {
       "id": "sefaz-mg-noticias",
       "naturezaFonte": "oficial",
-      "ok": true,
-      "itens": 23,
-      "itensComData": 23
+      "ok": false,
+      "motivo": "indisponivel"
     },
     {
       "id": "contagem-fazenda-noticias",
