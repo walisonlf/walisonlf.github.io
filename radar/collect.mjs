@@ -13,6 +13,7 @@
 import { fontes, radar } from './sources.config.mjs';
 import { baixar } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
+import { urlsFonte } from './lib/fonte-urls.mjs';
 import { classificarItem, itemForaDoRadar, ehNoticiaFiscalTributaria } from './lib/classify.mjs';
 import { encontrarAtoPosterior } from './lib/trava-publicacao.mjs';
 import { derivarNaturezaConteudo, derivarStatusVerificacao, resumirStatusExecucao } from './lib/status.mjs';
@@ -77,18 +78,29 @@ for (const fonte of fontesAtivas) {
   };
 
   try {
-    const resposta = await baixar(fonte.url, {
-      respeitarRobots:
-        fonte.respeitarRobots ?? (fonte.tipo === 'html' || fonte.tipo === 'json'),
-      accept:
-        fonte.tipo === 'html'
-          ? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5'
-          : fonte.tipo === 'json'
-            ? 'application/json,*/*;q=0.5'
-            : 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5',
-    });
-
-    let itens = parseFonte(resposta.texto, fonte);
+    let itens = null;
+    let ultimoErroColeta = null;
+    for (const urlColeta of urlsFonte(fonte)) {
+      try {
+        const resposta = await baixar(urlColeta, {
+          respeitarRobots:
+            fonte.respeitarRobots ?? (fonte.tipo === 'html' || fonte.tipo === 'json'),
+          accept:
+            fonte.tipo === 'html'
+              ? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5'
+              : fonte.tipo === 'json'
+                ? 'application/json,*/*;q=0.5'
+                : 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5',
+        });
+        itens = parseFonte(resposta.texto, fonte);
+        break;
+      } catch (erro) {
+        ultimoErroColeta = erro;
+        // Fallback de ano só para listagem vazia; falha real não é mascarada.
+        if (!String(erro?.message ?? '').startsWith('Nenhum item encontrado')) break;
+      }
+    }
+    if (!itens) throw ultimoErroColeta;
 
     itens = itens.filter((item) => {
       // A classificação específica considera título e resumo; categorias territoriais

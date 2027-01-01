@@ -251,6 +251,7 @@ export const fontes = [
     exigirTermoFiscal: true,
     maxItens: 20,
     enriquecer: false,
+    fallbackAnoAnterior: true,
     observacao:
       'Listagem oficial de notícias da SEFAZ-MG (HTML, sem RSS), verificada em 22/12/2026; coleta só de itens com termo fiscal.',
     seletores: {

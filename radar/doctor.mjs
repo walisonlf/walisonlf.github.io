@@ -11,6 +11,7 @@ import { dirname } from 'node:path';
 import { fontes, radar, fontesMonitoradas } from './sources.config.mjs';
 import { baixar, permitidoPorRobots } from './lib/fetch.mjs';
 import { parseFonte } from './lib/parse.mjs';
+import { urlsFonte } from './lib/fonte-urls.mjs';
 
 const modoEstrito = process.argv.includes('--strict');
 const argumentoJson = process.argv.find((arg) => arg.startsWith('--json='));
@@ -45,14 +46,27 @@ for (const fonte of fontes) {
         continue;
       }
     }
-    const resposta = await baixar(fonte.url, {
-      respeitarRobots,
-      accept:
-        fonte.tipo === 'html'
-          ? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5'
-          : 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5',
-    });
-    const itens = parseFonte(resposta.texto, fonte);
+    let itens = null;
+    let resposta = null;
+    let ultimoErroColeta = null;
+    for (const urlColeta of urlsFonte(fonte)) {
+      try {
+        resposta = await baixar(urlColeta, {
+          respeitarRobots,
+          accept:
+            fonte.tipo === 'html'
+              ? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5'
+              : 'application/rss+xml,application/atom+xml,application/xml,text/xml;q=0.9,*/*;q=0.5',
+        });
+        itens = parseFonte(resposta.texto, fonte);
+        break;
+      } catch (erro) {
+        ultimoErroColeta = erro;
+        // Fallback de ano só para listagem vazia; falha real não é mascarada.
+        if (!String(erro?.message ?? '').startsWith('Nenhum item encontrado')) break;
+      }
+    }
+    if (!itens) throw ultimoErroColeta;
     const comData = itens.filter((item) => item.publicadoEm).length;
     console.log(
       `✔ ${fonte.id}: ${itens.length} itens (${comData} com data)${naturezaFonte !== 'oficial' ? ` [${naturezaFonte}]` : ''}, ${resposta.texto.length} bytes, ${Date.now() - inicio}ms`,
