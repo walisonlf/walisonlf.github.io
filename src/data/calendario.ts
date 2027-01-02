@@ -52,15 +52,15 @@ export const eventosCalendario: EventoCalendario[] = [
   {
     id: 'reforma-2027-split-payment',
     data: '2027-01-01',
-    titulo: 'Split payment: implementação gradual conforme atos e normas técnicas',
+    titulo: 'Split payment: 1ª etapa gradual, opcional e só B2B (comunicado de 30/12/2026)',
     descricao:
-      'O split payment está previsto na LC 214/2025 e tem implementação gradual conforme o escopo, os procedimentos e os cronogramas dos atos e das normas técnicas aplicáveis. Não deve ser descrito como genericamente facultativo; a aplicação depende da hipótese e do desenho normativo correspondente.',
+      'Comunicado conjunto RFB/CGIBS de 30/12/2026: a primeira etapa do split payment, previsto na LC 214/2025, será implementada gradualmente a partir de 2027, com conclusão prevista para 2028. Nessa etapa o uso é opcional e restrito às operações entre empresas (B2B), sem aplicação às vendas para consumidores finais pessoas físicas. A expectativa oficial é que, no segundo semestre de 2027, as principais instituições financeiras estejam aptas a oferecer a funcionalidade. A implementação gradual não altera o início da cobrança da CBS e do IBS em 01/03/2027, e o crédito não depende só do split payment.',
     categoria: 'Split Payment',
     status: 'regulamentacao',
-    fonteNome: 'Planalto — LC 214/2025',
-    fonteUrl: 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm',
+    fonteNome: 'Receita Federal e CGIBS — comunicado conjunto de 30/12/2026',
+    fonteUrl: 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-rfb-cgibs',
     notaData:
-      'Data anual de referência. O cronograma e as regras operacionais devem ser conferidos nos atos e notas técnicas vigentes; não presume aplicação uniforme ou facultatividade geral.',
+      'Data anual de referência da primeira etapa. Opcional e só B2B vale para esta etapa; etapas seguintes dependem de atos e normas técnicas vigentes.',
   },
   {
     id: 'reforma-2027-imposto-seletivo',
