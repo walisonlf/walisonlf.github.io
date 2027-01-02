@@ -244,7 +244,7 @@ export const conteudoGuias: Record<string, ConteudoGuia> = {
         paragrafos: [
           'No split payment, quando o cliente paga, o valor é dividido na liquidação financeira: uma parte vai para a empresa e a parte correspondente ao IBS e à CBS é destinada ao recolhimento do tributo, conforme as regras da LC 214/2025 e a regulamentação complementar.',
           'A retenção não é perda definitiva nem tributo a mais: o valor retido é considerado na apuração de IBS e CBS. O efeito imediato está no prazo e na previsibilidade do dinheiro disponível para a operação.',
-          'O mecanismo está previsto em lei complementar vigente; detalhes operacionais — meios de pagamento alcançados, cronograma de implantação e procedimentos de ajuste — dependem de atos complementares. Trate como pendente o que ainda não foi publicado, sem ignorar o que já está na lei.',
+          'O mecanismo está previsto em lei complementar vigente. Pelo comunicado conjunto RFB/CGIBS de 30/12/2026, a primeira etapa será gradual a partir de 2027, opcional e restrita às operações entre empresas (B2B), sem aplicação às vendas para consumidores finais pessoas físicas, com conclusão prevista para 2028. A cobrança de CBS e IBS em 01/03/2027 não depende do split payment. Detalhes operacionais das etapas seguintes dependem de atos complementares.',
         ],
       },
       {

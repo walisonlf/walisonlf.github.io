@@ -65,13 +65,16 @@ test('calendário: incorpora a decisão de 21/12/2026 e não antecipa a cobranç
   assert.doesNotMatch(etapa2027.descricao, /Em 01\/01\/2027, PIS e Cofins são extintos/i);
 });
 
-test('calendário: não repete CBS 2027 como taxa fechada de 2028 nem afirma facultatividade geral', () => {
+test('calendário: split payment opcional e B2B na 1ª etapa conforme comunicado de 30/12/2026', () => {
   const texto = eventosCalendario.map((evento) => evento.titulo + ' ' + evento.descricao).join('\n').toLowerCase();
   assert.doesNotMatch(texto, /10,4% em 2027 e 2028/);
   const split = eventosCalendario.find((evento) => evento.id === 'reforma-2027-split-payment');
   assert.ok(split);
-  assert.doesNotMatch(split.titulo, /facultativ/i);
-  assert.match(split.descricao, /não deve ser descrito como genericamente facultativo/i);
+  assert.match(split.titulo, /opcional e só B2B/i);
+  assert.match(split.descricao, /comunicado conjunto RFB\/CGIBS de 30\/12\/2026/i);
+  assert.match(split.descricao, /conclusão prevista para 2028/i);
+  assert.match(split.descricao, /não altera o início da cobrança/i);
+  assert.doesNotMatch(split.descricao, /genericamente facultativo/i);
   assert.ok(eventosCalendario.some((evento) => evento.id === 'reforma-2027-regime-transitorio-ato-15-2026'));
   const seletivo = eventosCalendario.find((evento) => evento.id === 'reforma-2027-imposto-seletivo');
   assert.ok(seletivo);
