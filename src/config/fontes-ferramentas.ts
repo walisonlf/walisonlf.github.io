@@ -78,7 +78,7 @@ const porSlug: Record<string, FonteFerramenta[]> = {
       descricao: 'Padrão nacional da nota fiscal de serviço eletrônica.',
     },
   ],
-  'calculadora-split-payment': FONTES_OFICIAIS_BASE,
+  'calculadora-split-payment': [...FONTES_OFICIAIS_BASE, ...FONTES_MARCOS_2027],
   'simulador-cbs-ibs-margem': [
     ...FONTES_OFICIAIS_BASE,
     ...FONTES_MARCOS_2027,

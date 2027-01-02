@@ -259,7 +259,7 @@ export const perguntasPlanos = [
   {
     pergunta: 'Preciso me preparar agora ou posso esperar 2027?',
     resposta:
-      'A data honesta hoje: janeiro e fevereiro de 2027 são o período de teste, a cobrança nova está prevista para 01/03/2027 e ainda pode mudar por decisão do STF; ICMS e ISS reduzem gradualmente até 2033. Preço, cadastro e sistema se preparam antes da virada — deixar para corrigir com a cobrança já valendo é mais apertado e pode gerar documento errado e crédito perdido.',
+      'A data honesta hoje: em janeiro e fevereiro de 2027 a nota já destaca CBS de 10,4% e IBS de 0,1% em teste, sem recolhimento até 28/02/2027; a cobrança nova começa em 01/03/2027, data definitiva comunicada por Receita Federal e CGIBS em 23/12/2026 (o referendo do Plenário do STF, pendente, não suspende a eficácia da decisão). ICMS e ISS reduzem gradualmente na transição até 2033. Preço, cadastro e sistema se preparam antes da virada — deixar para corrigir com a cobrança já valendo é mais apertado e pode gerar documento errado e crédito perdido.',
   },
   {
     pergunta: 'O valor do Diagnóstico Essencial é abatido se eu contratar outro plano?',

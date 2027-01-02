@@ -12,7 +12,7 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
   ferramenta={ferramenta}
   premissas={[
     'A retenção informada é uma premissa hipotética de estudo, não a alíquota oficial do split payment.',
-    'Somente vendas B2B são consideradas na retenção simulada; vendas B2C entram apenas na receita total.',
+    'Somente vendas B2B são consideradas na retenção simulada; vendas B2C entram apenas na receita total. Pelo comunicado conjunto RFB/CGIBS de 30/12/2026, a 1ª etapa do split payment é opcional e restrita a operações entre empresas (B2B), fora o consumidor final pessoa física.',
     'O “capital comprometido” estima o estoque de tributos embutido nos recebíveis B2B em aberto: retenção mensal multiplicada pelo prazo médio de recebimento em meses.',
     'Cenários otimista e pessimista alteram prazo e retenção em pontos fixos, apenas para leitura de sensibilidade.',
   ]}
@@ -21,10 +21,10 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
     'Não compara com o calendário atual de vencimento de tributos: o efeito líquido no caixa depende de quando o tributo seria pago hoje e de quando o pagamento é liquidado.',
     'Não modela antecipação de recebíveis, custo financeiro, inadimplência ou fluxo detalhado por nota.',
     'O valor estimado não é custo adicional nem perda de receita: representa a parcela do preço que será segregada no momento do pagamento.',
-    'O split payment integra a implementação gradual do IBS/CBS. O escopo, os procedimentos e o cronograma devem ser conferidos nas normas técnicas e atos vigentes; este simulador não determina a obrigação aplicável a cada operação.',
+    'O split payment terá implementação gradual a partir de 2027, com conclusão prevista para 2028 (comunicado conjunto RFB/CGIBS de 30/12/2026): 1ª etapa opcional, só B2B, fora o consumidor final pessoa física, com as principais instituições financeiras aptas a oferecer a funcionalidade no 2º semestre de 2027, segundo a expectativa oficial. Isso não altera o início da cobrança de CBS e IBS em 01/03/2027. Este simulador é uma simulação com premissas hipotéticas e não determina a obrigação aplicável a cada operação.',
     'Não implementa o vínculo técnico entre NF-e e transação financeira previsto na Nota Técnica 2026.006 v1.02, nem realiza conciliação de pagamentos por documento fiscal.',
   ]}
-  revisao="2026-12-20"
+  revisao="2027-01-02"
   relacionados={['simulador-cbs-ibs-margem', 'checklist-reforma-2027', 'calculadora-retrabalho-fiscal']}
 >
   <div class="wlf-tool">
@@ -140,8 +140,10 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
       <p class="nota-calculo">
         Modelo educativo simplificado. O resultado estima o estoque de tributos embutido nos
         recebíveis B2B em aberto, não calcula imposto devido e não compara automaticamente com o
-        calendário atual de vencimento de tributos. O split payment será implementado conforme a
-        regulamentação, com escopo, operações e prazos próprios. Revisão técnica: 16/12/2026.
+        calendário atual de vencimento de tributos. É uma simulação com premissas hipotéticas, não
+        a apuração do tributo devido. Pelo comunicado conjunto RFB/CGIBS de 30/12/2026, o split
+        payment entra de forma gradual a partir de 2027 (conclusão prevista para 2028), opcional e
+        só entre empresas (B2B) na 1ª etapa. Revisão técnica: 02/01/2027.
       </p>
 
       <div class="tool-acoes no-print">
@@ -166,11 +168,16 @@ const linkWhatsApp = urlWhatsAppFerramenta(ferramenta.nome, ferramenta.slug);
     <div class="aviso aviso--neutral" role="note">
       <Icon name="info" size={20} />
       <p>
-        <strong>Como o split payment entra em 2027.</strong> A implementação é gradual, com procedimentos, escopo e cronograma definidos por atos e normas
-        técnicas. Não se deve presumir que toda operação esteja sujeita ao mesmo procedimento ou que
-        a adoção seja facultativa em qualquer cenário. Não há uma alíquota única de retenção aplicável
-        a todas as operações: os percentuais do formulário são premissas de estudo para medir
-        sensibilidade de caixa.
+        <strong>Como o split payment entra em 2027.</strong> Pelo comunicado conjunto RFB/CGIBS de
+        30/12/2026, a implementação é gradual a partir de 2027, com conclusão prevista para 2028:
+        na 1ª etapa o uso é opcional e restrito a operações entre empresas (B2B), fora o
+        consumidor final pessoa física, e a expectativa oficial é que as principais instituições
+        financeiras estejam aptas a oferecer a funcionalidade no 2º semestre de 2027. A
+        implementação gradual não altera o início da cobrança de CBS e IBS em 01/03/2027, e o
+        split payment não cria tributo novo. Não há uma alíquota única de retenção aplicável a
+        todas as operações: os percentuais do formulário são premissas de estudo para medir
+        sensibilidade de caixa. Esta página é uma simulação, não a apuração do tributo devido.
+        <a href="https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-rfb-cgibs" target="_blank" rel="noopener noreferrer">Ler o comunicado conjunto RFB/CGIBS de 30/12/2026</a>.
       </p>
     </div>
 
