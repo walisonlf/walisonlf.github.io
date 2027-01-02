@@ -1,11 +1,12 @@
 /**
  * Conteúdo da página Reforma Tributária.
- * Revisão editorial: 21/12/2026.
+ * Revisão editorial: 02/01/2027 (comunicados conjuntos RFB/CGIBS de 23/12/2026
+ * e 30/12/2026; Atos Conjuntos RFB/CGIBS nº 28/2026 e nº 29/2026, de 29/12/2026).
  * Legislação de referência: EC 132/2023, LC 214/2025 e LC 227/2026.
  * Regulamentação e cronograma devem ser conferidos nas fontes oficiais antes de decisões.
  */
 
-export const revisaoReforma = '2026-12-21';
+export const revisaoReforma = '2027-01-02';
 
 export type StatusInformacao = 'publicado' | 'regulamentacao' | 'projecao';
 
@@ -16,7 +17,7 @@ export const rotulosStatus: Record<StatusInformacao, string> = {
 };
 
 export const resumoReforma =
-  'A reforma tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS e cria o Imposto Seletivo. Em 21/12/2026, decisão individual do ministro Dias Toffoli homologou acordo com eficácia imediata, com eficácia imediata, para deslocar a cobrança efetiva de CBS, das novas alíquotas do IBS e do IS para 01/03/2027. Até 28/02/2027, permanece o regime tributário vigente em 31/12/2026. Em 21/12/2026, pedido de destaque do ministro Flávio Dino interrompeu a sessão virtual; o julgamento seguirá no Plenário presencial, sem data definida. A decisão individual continua eficaz enquanto não houver nova deliberação. Atos operacionais complementares ainda podem esclarecer obrigações acessórias. A preparação de cadastros, ERP, documentos, preços, margem e caixa continua necessária.';
+  'A reforma tributária do consumo substitui gradualmente ICMS, ISS, PIS e COFINS por IBS e CBS e cria o Imposto Seletivo. Em janeiro e fevereiro de 2027, os documentos já destacam CBS de 10,4% e IBS de 0,1% em caráter de teste, sem recolhimento até 28/02/2027, e permanece o regime tributário vigente em 31/12/2026 (PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS), conforme o comunicado conjunto RFB/CGIBS de 23/12/2026. A incidência e a cobrança de CBS, IBS e Imposto Seletivo começam em 01/03/2027, data comunicada como definitiva e improrrogável; a decisão homologada em 21/12/2026 tem eficácia imediata e o referendo do Plenário do STF, ainda pendente, não suspende essa eficácia. O Ato Conjunto RFB/CGIBS nº 28/2026, de 29/12/2026, estende o Programa Nacional de Conformidade Tributária a janeiro e fevereiro de 2027, com retificação até 28/02/2027; o Ato Conjunto nº 29/2026, da mesma data, fixa as alíquotas de 2027 (CBS de referência de 10,5% e aplicável de 10,4% sem lei específica; IBS de 0,05% estadual e 0,05% municipal). O split payment será implementado de forma gradual a partir de 2027, com conclusão prevista para 2028: na 1ª etapa o uso é opcional e restrito a operações entre empresas (B2B), fora o consumidor final pessoa física, conforme o comunicado conjunto RFB/CGIBS de 30/12/2026. A preparação de cadastros, ERP, documentos, preços, margem e caixa continua necessária.';
 
 export const tributosReforma = [
   {
@@ -37,7 +38,7 @@ export const tributosReforma = [
     nome: 'Contribuição sobre Bens e Serviços',
     substitui: 'PIS e COFINS',
     descricao:
-      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 houve fase de teste, com CBS de 0,9% e IBS de 0,1% em destaque informativo. Decisão individual de 21/12/2026, com eficácia imediata, homologou acordo para postergar a cobrança efetiva da CBS para 01/03/2027. Até 28/02/2027, permanecem exigíveis PIS/Pasep e Cofins, além dos demais tributos do regime vigente em 31/12/2026. A alíquota-padrão de referência da CBS para 2027 foi fixada em 10,5%, com redutor legal de 0,1 ponto percentual; a aplicação prática deve observar a decisão judicial e os atos complementares. Para 2028, não se deve repetir automaticamente o percentual de 2027.',
+      'Contribuição federal que substitui o PIS e a COFINS. Em 2026 houve fase de teste, com CBS de 0,9% e IBS de 0,1% em destaque informativo. Em janeiro e fevereiro de 2027, o destaque já usa a alíquota real de 10,4%, em caráter de teste e sem recolhimento até 28/02/2027; até lá permanecem exigíveis PIS/Pasep e Cofins, além dos demais tributos do regime vigente em 31/12/2026. A cobrança efetiva da CBS começa em 01/03/2027, data definitiva comunicada por Receita Federal e CGIBS em 23/12/2026. A alíquota de referência da CBS para 2027 é 10,5% (Resolução do Senado nº 61/2026), com redutor legal de 0,1 ponto percentual, resultando nos 10,4% aplicáveis sem lei específica, conforme o Ato Conjunto RFB/CGIBS nº 29/2026, de 29/12/2026. Para 2028, não se deve repetir automaticamente o percentual de 2027.',
     pontos: [
       'Substitui PIS e COFINS.',
       'Modelo de não cumulatividade com regras próprias de crédito.',
@@ -66,7 +67,7 @@ export const cronogramaReforma = [
     titulo: 'Ano de teste',
     status: 'regulamentacao' as StatusInformacao,
     descricao:
-      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais. A decisão individual de 21/12/2026 prorrogou o período de testes para janeiro e fevereiro de 2027, mantendo nesse bimestre o regime tributário vigente em 31/12/2026. A cobrança efetiva de CBS, novas alíquotas do IBS e IS foi deslocada para 01/03/2027, com julgamento presencial ainda sem data definida após pedido de destaque em 21/12/2026; a decisão individual continua eficaz.',
+      'Destaque informativo de CBS (0,9%) e IBS (0,1%) nos documentos fiscais. O período de testes foi estendido a janeiro e fevereiro de 2027, já com as alíquotas reais de CBS 10,4% e IBS 0,1% em destaque, sem recolhimento até 28/02/2027, mantido nesse bimestre o regime tributário vigente em 31/12/2026 (comunicado conjunto RFB/CGIBS de 23/12/2026). A incidência e a cobrança de CBS, IBS e Imposto Seletivo começam em 01/03/2027, data comunicada como definitiva e improrrogável; o referendo do Plenário do STF, ainda pendente, não suspende a eficácia imediata da decisão homologada em 21/12/2026.',
     marcos: [
       'Novos campos e alíquotas de teste nos documentos fiscais.',
       'Adaptação de ERP, emissores e integrações.',
@@ -78,14 +79,15 @@ export const cronogramaReforma = [
     titulo: 'Adaptação e início efetivo em março',
     status: 'regulamentacao' as StatusInformacao,
     descricao:
-      'A decisão individual de 21/12/2026 do ministro Dias Toffoli homologou, com eficácia imediata e com julgamento presencial pendente após pedido de destaque, acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. Em janeiro e fevereiro de 2027 permanece o regime tributário vigente em 31/12/2026: PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS; o período será usado para continuidade dos testes e adaptação. O julgamento foi levado ao Plenário presencial por pedido de destaque em 21/12/2026 e ainda não tem data definida; a decisão individual continua eficaz. Atos complementares podem esclarecer obrigações acessórias e os efeitos sobre regimes transitórios já publicados. O Capítulo IV da Lei 15.588/2026 tem produção de efeitos legais prevista para 02/02/2027, mas a cobrança do IS foi postergada para 01/03/2027 pela decisão. O split payment terá primeira etapa gradual a partir de 2027, opcional e restrita a operações entre empresas (B2B), com conclusão prevista para 2028, conforme comunicado conjunto RFB/CGIBS de 30/12/2026. O Ato Conjunto RFB/CGIBS nº 15/2026 foi publicado para períodos de apuração de janeiro a outubro de 2027; sua aplicação aos meses de janeiro e fevereiro deve ser conferida à luz da decisão e de atos complementares, sem presumir recolhimento de IBS/CBS nesse bimestre.',
+      'Em janeiro e fevereiro de 2027, os documentos já destacam CBS de 10,4% e IBS de 0,1% (0,05% estadual e 0,05% municipal) em caráter de teste, sem recolhimento até 28/02/2027, e permanece o regime tributário vigente em 31/12/2026: PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS; o optante pelo Simples Nacional puro, sem opção pelo regime regular, só entra no destaque em março. A incidência e a cobrança de CBS, IBS e Imposto Seletivo começam em 01/03/2027, data definitiva e improrrogável segundo o comunicado conjunto RFB/CGIBS de 23/12/2026; a decisão homologada em 21/12/2026 tem eficácia imediata e o referendo do Plenário do STF, ainda pendente, não suspende essa eficácia. O pedido de destaque de 21/12/2026 levou a análise ao Plenário presencial, ainda sem data definida, e a decisão individual continua eficaz enquanto não houver nova deliberação. O Ato Conjunto RFB/CGIBS nº 28/2026, de 29/12/2026, estende o Programa Nacional de Conformidade Tributária a janeiro e fevereiro de 2027, com retificação até 28/02/2027; o Ato Conjunto nº 29/2026, da mesma data, fixa as alíquotas de 2027 (CBS de referência de 10,5% e aplicável de 10,4% sem lei específica). O Capítulo IV da Lei 15.588/2026 tem produção de efeitos legais prevista para 02/02/2027, mas o destaque e a cobrança do IS só começam em 01/03/2027. O split payment entra de forma gradual a partir de 2027, com conclusão prevista para 2028: na 1ª etapa o uso é opcional e restrito a operações entre empresas (B2B), fora o consumidor final pessoa física, conforme o comunicado conjunto RFB/CGIBS de 30/12/2026, sem alterar o início da cobrança em 01/03/2027. O Ato Conjunto RFB/CGIBS nº 15/2026 foi publicado para períodos de apuração de janeiro a outubro de 2027; sua aplicação aos meses de janeiro e fevereiro deve ser conferida à luz dos atos posteriores, sem presumir recolhimento de IBS/CBS nesse bimestre.',
     marcos: [
-      'Cobrança efetiva da CBS, das novas alíquotas do IBS e do IS deslocada para 01/03/2027 por decisão individual de 21/12/2026, com eficácia imediata; a sessão virtual foi interrompida por pedido de destaque em 21/12/2026 e o julgamento presencial ainda não tem data definida.',
-      'Até 28/02/2027, permanecem PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS, conforme decisão individual de 21/12/2026; a cobrança efetiva dos novos tributos está prevista para 01/03/2027, enquanto não houver nova deliberação do Plenário.',
+      'Jan–fev/2027: destaque de CBS 10,4% + IBS 0,1% em teste, sem recolhimento até 28/02/2027; permanecem PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. Simples Nacional puro só entra no destaque em março.',
+      'Cobrança de CBS, IBS e Imposto Seletivo a partir de 01/03/2027, data definitiva e improrrogável (comunicado conjunto RFB/CGIBS de 23/12/2026); o referendo do Plenário do STF, pendente, não suspende a eficácia imediata da decisão homologada em 21/12/2026.',
+      'Ato Conjunto RFB/CGIBS nº 28/2026, de 29/12/2026: conformidade (PNCT) estendida a jan–fev/2027, com retificação até 28/02/2027. Ato Conjunto nº 29/2026, de 29/12/2026: alíquotas de 2027 (CBS referência 10,5%, aplicável 10,4%; IBS 0,05% estadual + 0,05% municipal).',
       'Imposto Seletivo: o Capítulo IV da Lei 15.588/2026 produz efeitos a partir de 02/02/2027 (art. 40, III).',
       'NF-e/NFC-e: NT 2026.013 v1.00 prevê campos do IS em produção a partir de 02/02/2027 e regras de validação em produção a partir de 15/03/2027; cronograma técnico distinto da vigência legal.',
 
-      'Split payment em primeira etapa gradual a partir de 2027, opcional e só B2B, com conclusão prevista para 2028 (comunicado conjunto RFB/CGIBS de 30/12/2026); cobrança de CBS/IBS mantida em 01/03/2027.',
+      'Split payment gradual a partir de 2027, com conclusão prevista para 2028: 1ª etapa opcional e só entre empresas (B2B), fora o consumidor final pessoa física (comunicado conjunto RFB/CGIBS de 30/12/2026).',
       'Regime transitório do Ato Conjunto RFB/CGIBS nº 15/2026 para períodos de apuração de janeiro a outubro de 2027: recolhimento estimado no mês seguinte, com dispensa condicionada ao pagamento integral no prazo do ato; não se confunde com split payment e não alcança importação de bens materiais.',
     ],
   },
@@ -275,17 +277,17 @@ export const perguntasReforma = [
   {
     pergunta: 'O que muda para a minha empresa em 2026?',
     resposta:
-      '2026 foi o ano de teste, com destaque informativo de CBS e IBS. A decisão individual de 21/12/2026 estendeu o período de testes a janeiro e fevereiro de 2027 e manteve nesse bimestre o regime tributário vigente em 31/12/2026. A empresa deve aproveitar o prazo adicional para adaptar sistemas, cadastros e documentos, acompanhando o julgamento presencial, ainda sem data definida, e as orientações complementares.',
+      '2026 foi o ano de teste, com destaque informativo de CBS e IBS. O teste foi estendido a janeiro e fevereiro de 2027, já com destaque de CBS 10,4% e IBS 0,1% sem recolhimento até 28/02/2027, mantido nesse bimestre o regime tributário vigente em 31/12/2026. A empresa deve aproveitar o prazo para adaptar sistemas, cadastros e documentos antes da cobrança, que começa em 01/03/2027.',
   },
   {
     pergunta: 'Quando começa a cobrança efetiva de CBS, IBS e Imposto Seletivo?',
     resposta:
-      'Em 21/12/2026, o ministro Dias Toffoli homologou acordo que desloca para 01/03/2027 o início da cobrança efetiva da CBS, das novas alíquotas do IBS e do Imposto Seletivo. A decisão individual tem eficácia imediata. Em 21/12/2026, pedido de destaque interrompeu a sessão virtual e levou o tema ao Plenário presencial, ainda sem data definida; a decisão individual continua eficaz. Até 28/02/2027, permanece o regime tributário vigente em 31/12/2026, com PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. Acompanhe eventual nova deliberação do Plenário e os atos complementares antes de parametrizar a operação.'
+      'A incidência e a cobrança de CBS, IBS e Imposto Seletivo começam em 01/03/2027, data comunicada como definitiva e improrrogável por Receita Federal e CGIBS em 23/12/2026. A decisão homologada em 21/12/2026 tem eficácia imediata e o referendo do Plenário do STF, ainda pendente, não suspende essa eficácia. Em janeiro e fevereiro de 2027, o destaque de CBS 10,4% e IBS 0,1% é em caráter de teste, sem recolhimento até 28/02/2027 (o Simples Nacional puro só entra no destaque em março), e permanece o regime tributário vigente em 31/12/2026, com PIS/Pasep, Cofins, IPI, IOF-Seguros, ICMS e ISS. O Ato Conjunto RFB/CGIBS nº 28/2026, de 29/12/2026, estende a conformidade a jan–fev/2027 com retificação até 28/02/2027, e o Ato Conjunto nº 29/2026, da mesma data, fixa as alíquotas de 2027.'
   },
   {
     pergunta: 'O split payment já está valendo?',
     resposta:
-      'O split payment está previsto na LC 214/2025. Pelo comunicado conjunto RFB/CGIBS de 30/12/2026, a primeira etapa será gradual a partir de 2027, opcional e restrita às operações entre empresas (B2B), sem aplicação às vendas para consumidores finais pessoas físicas, com conclusão prevista para 2028. A expectativa oficial é que as principais instituições financeiras ofereçam a funcionalidade no segundo semestre de 2027. Isso não altera a cobrança de CBS e IBS em 01/03/2027, e o aproveitamento de créditos não depende exclusivamente do split payment.',
+      'O split payment está previsto na LC 214/2025 e entra de forma gradual a partir de 2027, com conclusão prevista para 2028. Pelo comunicado conjunto RFB/CGIBS de 30/12/2026, na 1ª etapa o uso é opcional e restrito a operações entre empresas (B2B), fora o consumidor final pessoa física, com as principais instituições financeiras aptas a oferecer a funcionalidade no 2º semestre de 2027, segundo a expectativa oficial. A implementação gradual não altera o início da cobrança de CBS e IBS em 01/03/2027, e o aproveitamento de créditos não depende exclusivamente do split payment.',
   },
   {
     pergunta: 'O regime transitório de recolhimento de 2027 é o split payment?',
@@ -320,6 +322,26 @@ export const perguntasReforma = [
 ];
 
 export const fontesOficiais = [
+  {
+    nome: 'Receita Federal e CGIBS — comunicado conjunto de 23/12/2026 (destaque e cobrança em 01/03/2027)',
+    url: 'https://www.gov.br/fazenda/pt-br/canais_atendimento/imprensa/notas-conjuntas/comite-gestor-do-IBS-e-receita-federal-emitem-comunicado-conjunto-sobre-adiamento-da-reforma-tributaria',
+    descricao: 'Destaque de CBS 10,4% e IBS 0,1% em teste até 28/02/2027, sem recolhimento; cobrança e destaque do IS a partir de 01/03/2027.',
+  },
+  {
+    nome: 'CGIBS — Ato Conjunto RFB/CGIBS nº 28/2026 (conformidade até 28/02/2027)',
+    url: 'https://www.cgibs.gov.br/upload/arquivos/202612/29230731-ato-conjunto-rfb-cgibs-28-29-12-dou.pdf',
+    descricao: 'Estende o Programa Nacional de Conformidade Tributária a jan–fev/2027, com retificação até 28/02/2027.',
+  },
+  {
+    nome: 'CGIBS — Ato Conjunto RFB/CGIBS nº 29/2026 (alíquotas de 2027)',
+    url: 'https://www.cgibs.gov.br/upload/arquivos/202612/29230730-ato-conjunto-rfb-cgibs-29-29-12-dou.pdf',
+    descricao: 'CBS de referência 10,5% e aplicável 10,4% sem lei específica; IBS 0,05% estadual e 0,05% municipal, com reduções e regimes específicos.',
+  },
+  {
+    nome: 'Receita Federal — comunicado conjunto RFB/CGIBS de 30/12/2026 (split payment gradual)',
+    url: 'https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/dezembro/comunicado-conjunto-rfb-cgibs',
+    descricao: 'Split payment gradual, opcional e B2B na 1ª etapa, conclusão prevista para 2028, sem alterar a cobrança em 01/03/2027.',
+  },
   {
     nome: 'Receita Federal — Reforma Tributária do Consumo',
     url: 'https://www.gov.br/receitafederal/pt-br/acesso-a-informacao/acoes-e-programas/reforma-tributaria-do-consumo/entenda',
