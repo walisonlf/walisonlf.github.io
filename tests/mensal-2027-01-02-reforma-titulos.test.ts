@@ -43,3 +43,14 @@ test('títulos sem marca duplicada em modelo de relatório e SAP Reforma', () =>
   const sap = ler('src/pages/sap-reforma.astro');
   assert.match(sap, /titulo="Reforma Tributária no SAP S\/4HANA \| WLF Reforma Lab"\s+tituloCompleto/);
 });
+
+test('diagnóstico Reforma 2027 alinhado ao comunicado RFB/CGIBS de 23/12/2026 (P2 do Juiz, PR #490)', () => {
+  const diagnostico = ler('src/pages/diagnostico-reforma-2027.astro');
+  assert.doesNotMatch(diagnostico, /ainda podendo mudar/);
+  assert.doesNotMatch(diagnostico, /ainda pode mudar por decisão do STF/);
+  assert.match(diagnostico, /CBS de 10,4% e IBS de 0,1% em teste, sem recolhimento até 28\/02\/2027/);
+  assert.match(diagnostico, /cobrança nova começa em 01\/03\/2027, data definitiva/);
+
+  const dados = ler('src/data/reforma-tributaria.ts');
+  assert.match(dados, /aproveitamento de créditos não depende exclusivamente do split payment/);
+});
